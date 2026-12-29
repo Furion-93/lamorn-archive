@@ -72,7 +72,7 @@ inline void PushBack(BlockQueue* q, BlockQueueBlock* b) {
 }
 
 inline BlockQueueBlock* NewBlock() {
-    return new (AllocTagged(sizeof(BlockQueueBlock), 2, 1, 8, "NA(0)", "uint8")) BlockQueueBlock;
+    return new (AllocArray(sizeof(BlockQueueBlock))) BlockQueueBlock;
 }
 
 inline BlockQueueBlock* TakeSpare(LocalList& spare) {

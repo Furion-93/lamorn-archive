@@ -1,8 +1,9 @@
 // Constructor of the object with vtable 0x71017C4320 (destructor body at 0x7100F30044).
 // Names are guesses.
+#include "math/Numbers.h"
 #include "types.h"
 
-extern u8 G_71017C4320[] __asm__("g_71017C4320");
+extern u8 vt_BufferOwner[] __asm__("g_71017C4320");
 
 struct ObjF2FFE8 {
     ObjF2FFE8();  // 0x7100F2FFE8
@@ -41,7 +42,7 @@ static_assert(sizeof(ObjF2FFE8) == 0x110);
 
 // 0x7100F2FFE8
 ObjF2FFE8::ObjF2FFE8() {
-    mVtable = G_71017C4320;
+    mVtable = vt_BufferOwner;
     mUnk08 = 0;
     mUnk10 = 0;
     mUnk18 = 0;
@@ -52,7 +53,7 @@ ObjF2FFE8::ObjF2FFE8() {
     mUnkB8 = 0;
     mUnkBC = 0;
     mUnkC0 = -1;
-    mUnkC4 = 3.40282347e+38f;
+    mUnkC4 = kMaxFloat;
     mUnkC8 = 0;
     mUnkD8 = 0;
     mUnkE0 = 0;

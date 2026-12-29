@@ -10,7 +10,7 @@
 // {count, capacity, data}, given by the owner of the effect
 struct PositionArray {
     [[gnu::always_inline]] void Reallocate(s64 capacity) {
-        Vec3* fresh = (Vec3*)operator new[](capacity * sizeof(Vec3), "NA(0)", nullptr);
+        Vec3* fresh = (Vec3*)HeapAllocArray(capacity * sizeof(Vec3));
         for (s64 i = 0; i < mCount; i++)
             fresh[i] = mData[i];
         HeapFree(mData);
@@ -59,7 +59,7 @@ INLINE void SetParticle(GraphContext* ctx, Particle* particle, s32 age) {
         percent = 0.0f;
     } else {
         f32 length = life ? (f32)life : 1.0f;
-        f32 share = Clamp01(((stepMode == 1 ? 0.0f : subFrame) + (f32)age) * FastRecip(length));
+        f32 share = Clamp01(((stepMode == SystemDesc::kWholeFrames ? 0.0f : subFrame) + (f32)age) * FastRecip(length));
         progress.mShare = share;
         percent = share * 100.0f;
     }

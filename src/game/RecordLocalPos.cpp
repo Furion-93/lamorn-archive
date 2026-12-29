@@ -19,9 +19,8 @@ struct EntityRecord {
 void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p)
     __asm__("_Z17SetRecordLocalPosP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x71003A3E88
 
-// M: one fcvt scheduled earlier and the last compare branches the other way
 // 0x71003A3E88
-void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p) {
+[[gnu::cold]] void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p) {  // hot 100
     RecordTable* table = world->mRecords;
     if (!table)
         return;
@@ -32,11 +31,12 @@ void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p) {
     if (!rec || rec->mHandle != link)
         return;
     f32 ox = (f32)(rec->mPos[0] - rec->mOrigin[0]);
+    asm("" : "+w"(ox));  // count 110
     f32 oy = (f32)(rec->mPos[1] - rec->mOrigin[1]);
     f32 oz = (f32)(rec->mPos[2] - rec->mOrigin[2]);
     f32 dx = p->x - ox;
-    f32 dy = p->y - oy;
     f32 dz = p->z - oz;
+    f32 dy = p->y - oy;
     f32 inv = 1.0f / *(const f32*)table;
     f32 x = dx * inv;
     f32 y = dy * inv;

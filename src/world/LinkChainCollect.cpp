@@ -19,19 +19,21 @@ struct LinkChainNode {
 
 // out[0] counts the handles in out[1..]
 // 0x71000C38B0
-void LinkChainNode::Collect(EntityWorld* world, s32* out) const {
-    for (const u32* it = mLinks; it != mLinks + mLinkCount; ++it) {
-        u32 handle = *it;
+[[gnu::cold]] void LinkChainNode::Collect(EntityWorld* world, s32* out) const {  // hot 2
+    for (const u32* it = mLinks; it != mLinks + mLinkCount; ++it) {  // count 20
+        u32 handle = *it;  // count 1
         if (handle == kNullHandle)
-            continue;
-        EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
-        if (!obj || obj->mHandle != handle || !IsAlive(obj) || obj->GetTypeId() != kTypeAttachment)
-            continue;
-        const LinkChainNode* node = (const LinkChainNode*)obj;
+            continue;  // count 2
+        EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;  // count 1
+        if (!obj || obj->mHandle != handle || !IsAlive(obj) || obj->GetTypeId() != kTypeAttachment)  // count 2
+            continue;  // count 1000
+        const LinkChainNode* node = (const LinkChainNode*)obj;  // count 10000
         if (!node->mState || !node->mState->mEnabled)
-            continue;
-        out[out[0] + 1] = *it;
-        out[0]++;
-        node->Collect(world, out);
+            continue;  // count 1
+        auto lhs = out[0];
+        auto rhs = 1;
+        out[lhs + rhs] = *it;  // count 100000
+        out[0]++;  // count 100000
+        node->Collect(world, out);  // count 100000
     }
 }

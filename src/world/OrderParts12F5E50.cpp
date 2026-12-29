@@ -1,19 +1,20 @@
 // Reorders the parts of a group component after a change: the outputs (`count`, +8, +0x50) are cleared,
 // Fn_71012613B4 resets the state at +0x18 and the mode (+0x258) becomes 2 or 8 by the owner's flag (+0x20 -> +0x90
-// -> +0x3E78). Init9E7728 runs, then every part (+0x270, 0x2C bytes, its object at +4) of type 0xB2BEEA9F gets the
+// -> +0x3E78). Init9E7728 runs, then every part (+0x270, 0x2C bytes, its object at +4) of type kTypePsybot gets the
 // group's id (+0x18) and, when the definition (+8) has one (+0x213), its second id (+0x1F8); every index goes into
 // the order ring (+0x280) at +0x29C. Unless the definition keeps the order (+0x210), the live parts' keys go through
 // Fn_7100985770 and the part list is sorted by the result (Init83D380). Finally +0x27C is cleared, the time
-// difference (*start - *count) stored at +0x244 and the owner's typed connections of g_7101A27320 fire.
+// difference (*start - *count) stored at +0x244 and the owner's typed connections of kOrdered fire.
 // Names are guesses.
-// Status M: REAL-EQUAL in 96 hand-made states, 61 % / 38 % covered (of at most 62 % reachable); 7 of the 9 executed mutants
-// differ, 15 of 24 are in code that never runs. 876 of the original's 2332 bytes (+0x248-3AC, 3F8-434, 704-71C,
+// Status M: REAL-EQUAL in 96 hand-made states, 61 % / 38 % covered (of at most 62 % reachable); 7 of the 9 executed
+// mutants differ, 15 of 24 are in code that never runs. 876 of the original's 2332 bytes (+0x248-3AC, 3F8-434, 704-71C,
 // 734-81C, 838-880, 894-918) cannot run: the key vector is a local that is reserved once, empty, for all parts, so
 // growing, copying and the release of an older block never happen (62 % is the most one can reach). The other two
-// mutants: the sort's key pointer (weak, stack argument) and a register copy in an unrolled copy loop. 0xEDC vs
-// 0x91C bytes: the copy loops are unrolled here.
+// mutants: the sort's key pointer (weak, stack argument) and a register copy in an unrolled copy loop. 0xEDC vs 0x91C
+// bytes: the copy loops are unrolled here.
 //   tools/synthsnap.py 0x71012F5E50 tools/synth/OrderParts12F5E50.py
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x71012F5E50 --real --no-step-in --native 0x71012F676C --max-calls 3000
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "memory/Alloc.h"
 #include "ui/SendStateFrom.h"
@@ -49,7 +50,7 @@ struct KeyVec {
 
     [[gnu::always_inline]] void HeapReserve(s64 n) {
         if (mHeap.mCapacity < (u32)n) {
-            u32* data = (u32*)operator new[](n * 4, "NA(0)", nullptr);
+            u32* data = (u32*)HeapAllocArray(n * 4);
             for (s64 i = 0, k = mHeap.mCount; i < k; i++)
                 data[i] = mHeap.mData[i];
             HeapFree(mHeap.mData);
@@ -62,7 +63,7 @@ struct KeyVec {
             u32 c = mHeap.mCapacity;
             u32 nc = c == 0 ? 4 : c * 2;
             if (c < nc) {
-                u32* data = (u32*)operator new[]((s64)(s32)nc * 4, "NA(0)", nullptr);
+                u32* data = (u32*)HeapAllocArray((s64)(s32)nc * 4);
                 for (s64 i = 0, k = mHeap.mCount; i < k; i++)
                     data[i] = mHeap.mData[i];
                 HeapFree(mHeap.mData);
@@ -154,8 +155,6 @@ struct Self {
     u16 m27C;          // 0x27C
     u8 _27E[2];
     RingU32 mOrder;    // 0x280
-
-    s32 GetOrderEnd() const { return *(const s32*)((const u8*)&mOrder + 0x1C); }
 };
 static_assert(__builtin_offsetof(Self, mOrder) == 0x280);
 
@@ -167,7 +166,7 @@ struct Out {
     u32 m50;     // 0x50
 };
 
-// the object of a part, type 0xB2BEEA9F
+// the object of a part, type kTypePsybot
 struct PartObject {
     u8 _00[0xB4];
     Id mGroup;  // 0xB4
@@ -219,14 +218,14 @@ void OrderParts(Self* self, EntityWorld* world, const u32* start, Out* out) {
         u32 index = 0;
         for (Part *p = self->mParts, *end = p + n; p != end; ++p) {
             EntityBase* e = Alive(world, p->mObject);
-            if (e && e->GetTypeId() == 0xB2BEEA9F) {
+            if (e && e->GetTypeId() == kTypePsybot) {
                 __builtin_memcpy(&((PartObject*)e)->mGroup, self->mId, sizeof(Id));
                 Def* def = self->mDef;
                 if (def->mHasSecond)
                     __builtin_memcpy(&((PartObject*)e)->mSecond, &def->mSecond, sizeof(Id));
             }
             u32 v = index;
-            b5::RingU32InsertB(&self->mOrder, self->GetOrderEnd(), 1, &v);
+            b5::RingU32InsertB(&self->mOrder, self->mOrder.mCount, 1, &v);
             index++;
         }
     }

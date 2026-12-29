@@ -1,5 +1,6 @@
 // The direction at a point from the nearest of an object's entries: the first entry that contains the
 // point, else the one whose closest point is nearest; {0, 1, 0} without entries. Names are guesses.
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "util/CString.h"
 
@@ -56,7 +57,7 @@ struct EntryField {
 __attribute__((no_builtin("memcpy"))) Vec3 EntryField::DirectionAt(const Vec3* point) {  // hot
     Frame frame(mOwner->mFrame);
     void* best = nullptr;
-    f32 bestDist = 3.4028235e38f;
+    f32 bestDist = kMaxFloat;
     Entry* e = mEntries;
     Entry* end = e + mCount;
     for (; e != end; ++e) {

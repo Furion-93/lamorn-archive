@@ -39,7 +39,7 @@ void MovingObject::AddPush(const Vec3* d) {
     mChanged |= 0x100;
 }
 
-extern const f32 kNearEpsilonA29898 __asm__("g_71013BEF94");
+extern const f32 kMinSpeedChange __asm__("g_71013BEF94");
 
 struct MovingObjectB0 {
     u8 _00[8];
@@ -52,7 +52,7 @@ void AddVelocity(MovingObjectB0* self, const Vec3* d) __asm__("_Z10InitA29898P9O
 
 // 0x7100A29898
 void AddVelocity(MovingObjectB0* self, const Vec3* d) {
-    if (IsSmall(*d, kNearEpsilonA29898))
+    if (IsSmall(*d, kMinSpeedChange))
         return;
     self->mSpeed += *d;
     self->mChanged |= 0x800;

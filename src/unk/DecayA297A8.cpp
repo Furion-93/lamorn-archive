@@ -8,6 +8,8 @@
 #include "math/Near.h"
 #include "types.h"
 
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
 struct OmegaGriever {
     u8 _00[0x20];
     u64 mEntity;  // 0x20
@@ -32,7 +34,7 @@ void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) {  // hot 1000
         return;
     if (__builtin_fabsf(self->mHeightOffset) < kEpsilon)
         return;
-    u8* object = FindMovingObject(world, self->mEntity, 0xFFFFFFFF);
+    u8* object = FindMovingObject(world, self->mEntity, kNoIndex);
     if (!object)
         return;
     f32 steps = dt / kFadeTime;

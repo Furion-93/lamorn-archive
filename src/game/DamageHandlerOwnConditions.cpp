@@ -75,8 +75,8 @@ struct PosturePart {
     u8 _8C[0x3FA - 0x8C];
     bool mUnk3FA;
 };
-struct Unk86692789 {
-    enum : u32 { kType = 0x86692789 };
+struct FreezingComponent {
+    enum : u32 { kType = kTypeFreezing };
 
     u8 _000[0xCF8];
     u32 mUnkCF8;
@@ -124,8 +124,8 @@ struct Unk6B3CDB28 {
     u8 _00[0x43];
     bool mUnk43;
 };
-struct UnkC1C02476 {
-    enum : u32 { kType = 0xC1C02476 };
+struct SpawnComponent {
+    enum : u32 { kType = kTypeSpawn };
 
     u8 _000[0x190];
     bool mUnk190;
@@ -220,7 +220,7 @@ struct WorldView {
     };
 
     [[gnu::always_inline]] static const WorldView* Of(StateContext* ctx) {
-        return (const WorldView*)((const u8*)ctx + 0x6F0298);
+        return (const WorldView*)&((const EntityWorld*)ctx)->mView;
     }
     [[gnu::always_inline]] bool Sees(StateContext* ctx, const EntityInfo* entity) const {
         EntityBox box(ctx, entity);
@@ -426,7 +426,7 @@ void DamageHandler::CollectOwnConditions(StateContext* ctx, const EntityInfo* en
         set(names.mIFS, unk->mUnkC8);
     if (const auto* unk = FindOf<PosturePart>(ctx, side, entity, mPosture))  // inline FindOf
         set(names.mDOW, unk->mUnk88 == 7);
-    if (const auto* unk = FindOf<Unk86692789>(ctx, side, entity, mUnk86692789))  // inline FindOf
+    if (const auto* unk = FindOf<FreezingComponent>(ctx, side, entity, mFreezing))  // inline FindOf
         set(names.mFRZ, (unk->mUnkCF8 | unk->mUnkD1C) != 0);
 
     Vec velocity = GetVelocity(ctx, entity);
@@ -446,7 +446,7 @@ void DamageHandler::CollectOwnConditions(StateContext* ctx, const EntityInfo* en
         set(names.mICV, IsInICV(ctx, unk));  // inline IsInICV
     if (const auto* unk = FindOf<Unk6B3CDB28>(ctx, side, entity, mUnk6B3CDB28, CastTo6B3CDB28))  // inline FindOf
         set(names.mDOR, unk->mUnk43);
-    if (const auto* unk = FindOf<UnkC1C02476>(ctx, side, entity, mUnkC1C02476))  // inline FindOf
+    if (const auto* unk = FindOf<SpawnComponent>(ctx, side, entity, mSpawn))  // inline FindOf
         set(names.mPSA, unk->mUnk190);
     if (const auto* shield = FindOf<DamageShield>(ctx, side, entity, mShield))  // inline FindOf
         set(names.mARM, (shield->mValue > 0.0f) & shield->IsActive());

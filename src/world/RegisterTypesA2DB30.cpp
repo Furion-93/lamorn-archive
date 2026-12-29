@@ -15,7 +15,7 @@ struct TypedEntry {
 };
 
 struct TypedVector;
-void ReserveA2DB30(TypedVector* v, s64 count) __asm__("Fn_7100A2E5EC");
+void Reserve(TypedVector* v, s64 count) __asm__("Fn_7100A2E5EC");
 void Insert(TypedVector* v, TypedEntry* pos, s64 n, const TypedEntry* first)
     __asm__("Fn_7100A405CC");
 
@@ -25,7 +25,7 @@ struct TypedVector {
     TypedEntry* mData;  // 0x08
 
     void Append(const TypedEntry* first, s64 n) {
-        ReserveA2DB30(this, mCount + n);
+        Reserve(this, mCount + n);
         Insert(this, mData + mCount, n, first);
     }
 };

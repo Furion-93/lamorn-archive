@@ -17,7 +17,7 @@ struct PostingComponent : CEntityComponent {
     [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
 };
 
-extern u32 gMessage1A1A924 __asm__("g_7101A1A924");  // 0x7101A1A924
+extern u32 gMessage __asm__("g_7101A1A924");  // 0x7101A1A924
 
 void PostFF9CD0(PostingComponent* self) __asm__("Fn_7100FF9CD0");
 // 0x7100FF9CD0
@@ -32,7 +32,7 @@ void Post12553A4(PostingComponent* self) __asm__("Fn_71012553A4");
 // 0x71012553A4
 void Post12553A4(PostingComponent* self) {  // hot
     if (self->IsActive() && self->mProps->mPosts) {
-        u32 message = gMessage1A1A924;
+        u32 message = gMessage;
         ConnectionArgs args((RefCounted*)gNullBytes);
         Post(self, message, args);
     }  // inline ~TRef

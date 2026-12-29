@@ -4,7 +4,7 @@
 #include "main/Module.h"
 
 // 0x7100745D48
-[[gnu::cold]] void BuildNodeTransform745D48(OptionalNodeTransform* out, NodeSource* source,
+[[gnu::cold]] void BuildNodeTransform(OptionalNodeTransform* out, NodeSource* source,
                                                const TransformNode* node) {  // hot
     if (node->mMode == 0) {
         out->mValid = 0;

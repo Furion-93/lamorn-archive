@@ -41,7 +41,7 @@ void CopyRecords(const Record* first, const Record* last, Record* dst) {  // hot
         if ((first->mCount | first->mCapacity) != 0) {
             Item* items;
             if (cap)
-                items = (Item*)AllocTagged(cap * sizeof(Item), 2, 1, 8, "NA(0)", "uint8");
+                items = (Item*)AllocArray(cap * sizeof(Item));
             else
                 items = nullptr;  // warm 1
             dst->mItems = items;

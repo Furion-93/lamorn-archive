@@ -53,7 +53,7 @@ void SmallTarget::Set(const Source* src) {
     m4C = mParams.mF[4];
 }
 
-extern const s32 kTableDD97EC[];  // 0x71013CE304
+extern const s32 kModeOfIndex[] __asm__("kTableDD97EC");  // 0x71013CE304
 
 struct LargeTarget {
     u8 _00[0x30];
@@ -79,7 +79,7 @@ void LargeTarget::Set(const Source* src) {
     mIndex60 = mParams.mIndex;
     s32 value = mParams.mMode;
     if (value == -1)
-        value = kTableDD97EC[mParams.mIndex];
+        value = kModeOfIndex[mParams.mIndex];
     mTableValue = value;
     m68 = src->mParams.mF[0];
     m74 = src->mParams.mF[1];

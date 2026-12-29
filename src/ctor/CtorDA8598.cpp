@@ -1,17 +1,10 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 struct ObjDA8598 {
-    f32 mUnk00;  // 0x00
-    f32 mUnk04;  // 0x04
-    f32 mUnk08;  // 0x08
-    u8 mPad0C[0xC];
-    u16 mUnk18;  // 0x18
-    u16 mUnk1A;  // 0x1A
-    u16 mUnk1C;  // 0x1C
-    u16 mUnk1E;  // 0x1E
-    u16 mUnk20;  // 0x20
-    u16 mUnk22;  // 0x22
+    u8 mPad00[0x18];
+    u64 mUnk18;  // 0x18
 };
 
 struct RetDA8598 {
@@ -23,46 +16,39 @@ struct RetDA8598 {
     f32 mUnk14;  // 0x14
 };
 
-RetDA8598 Fn_7100DA8598(ObjDA8598* self) __asm__("Fn_7100DA8598");
+RetDA8598 InitDA8598(ObjDA8598* self) __asm__("Fn_7100DA8598");
 
 // 0x7100DA8598
-RetDA8598 Fn_7100DA8598(ObjDA8598* self) {
+RetDA8598 InitDA8598(ObjDA8598* self) {
     RetDA8598 ret;
-    u32 v0 = (u32)(s16)self->mUnk18;
-    f32 v1 = self->mUnk08;
-    f32 v2 = self->mUnk00;
-    f32 v3 = self->mUnk04;
-    f32 t0 = (f32)(s32)v0;
-    u32 v4 = (u32)(s16)self->mUnk1A;
-    f32 t1 = v2 * t0;
-    f32 t2 = (f32)(s32)v4;
-    u32 v5 = (u32)(s16)self->mUnk1C;
-    f32 t3 = (f32)(s32)v5;
-    u32 v6 = (u32)(s16)self->mUnk1E;
-    f32 t4 = (f32)(s32)v6;
-    u32 v7 = (u32)(s16)self->mUnk20;
-    f32 t5 = v3 * t2;
-    f32 t6 = v1 * t3;
-    f32 t7 = (f32)(s32)v7;
-    u32 v8 = (u32)(s16)self->mUnk22;
-    f32 t8 = (f32)(s32)v8;
-    f32 t9 = v2 * t4;
-    f32 t10 = v2 * 0.5f;
-    f32 t11 = v3 * t7;
-    f32 t12 = v3 * 0.5f;
-    f32 t13 = v1 * 0.5f;
-    f32 t14 = t1 - t10;
-    f32 t15 = t10 + t9;
-    f32 t16 = v1 * t8;
-    f32 t17 = t5 - t12;
-    f32 t18 = t6 - t13;
-    f32 t19 = t12 + t11;
-    ret.mUnk00 = t14;
-    ret.mUnk04 = t17;
-    f32 t20 = t13 + t16;
-    ret.mUnk08 = t18;
-    ret.mUnk0C = t15;
-    ret.mUnk10 = t19;
-    ret.mUnk14 = t20;
+    f32 made = 0.5f;
+    f32 field8 = At<f32>(self, 8);
+    f32 field0 = At<f32>(self, 0);
+    f32 field4 = At<f32>(self, 4);
+    f32 made2 = (f32)(s32)((s32)(s16)At<u16>(self, 0x18));
+    f32 made3 = field0 * made2;
+    f32 made4 = (f32)(s32)((s32)(s16)At<u16>(self, 0x1A));
+    f32 made5 = (f32)(s32)((s32)(s16)At<u16>(self, 0x1C));
+    f32 made6 = (f32)(s32)((s32)(s16)At<u16>(self, 0x1E));
+    f32 made7 = field4 * made4;
+    f32 made8 = field8 * made5;
+    f32 made9 = (f32)(s32)((s32)(s16)At<u16>(self, 0x20));
+    f32 made10 = (f32)(s32)((s32)(s16)At<u16>(self, 0x22));
+    f32 made11 = field0 * made6;
+    f32 made12 = field0 * made;
+    f32 made13 = field4 * made9;
+    asm volatile("" : "+w"(made13));
+    f32 made14 = field4 * made;
+    f32 made15 = field8 * made;
+    f32 inner = made12 + made11;
+    f32 made16 = field8 * made10;
+    f32 made17 = made8 - made15;
+    f32 inner2 = made14 + made13;
+    At<f32>((u8*)&ret, 0) = made3 - made12;
+    At<f32>((u8*)&ret, 4) = made7 - made14;
+    At<f32>((u8*)&ret, 8) = made17;
+    At<f32>((u8*)&ret, 0xC) = inner;
+    At<f32>((u8*)&ret, 0x10) = inner2;
+    At<f32>((u8*)&ret, 0x14) = made15 + made16;
     return ret;
 }

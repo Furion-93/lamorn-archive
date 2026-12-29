@@ -18,7 +18,7 @@ static inline void MoveConstruct(ResHandle* dst, ResHandle& src) {
     if ((size_t)mCapacity >= capacity)
         return;
     size_t bytes = capacity * sizeof(ResHandle);
-    ResHandle* data = bytes ? static_cast<ResHandle*>(AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8")) : nullptr;
+    ResHandle* data = bytes ? static_cast<ResHandle*>(AllocArray(bytes)) : nullptr;
     ResHandle* old = mData;
     if (mCount != 0) {
         ResHandle* dst = data;

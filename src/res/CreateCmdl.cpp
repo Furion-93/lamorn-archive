@@ -1,5 +1,6 @@
 // The CMDL and SMDL factories: make_shared a model resource from the game allocator, then wrap the
 // shared pointer in a second make_shared object that is returned. Names are guesses.
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "res/FactoryResources.h"
 #include "util/Bytes.h"
@@ -14,7 +15,7 @@ extern ENGINE_API u8 kModelHolderVtable[] __asm__("g_71017B1700");  // GOT
 template <u8* BlockVtable, u8* ObjectVtable>
 [[gnu::always_inline]] inline ShapeShared CreateModel() {
     typedef SharedBlock<ModelResource> ModelBlock;
-    ModelBlock* modelBlock = (ModelBlock*)AllocGameMemory(sizeof(ModelBlock), 1, 0x23, nullptr);
+    ModelBlock* modelBlock = AllocGameFor<ModelBlock>(0x23);
     ModelResource* model = &modelBlock->mObject;
     model->mUnk08 = 0;
     model->mUnk10 = 1;
@@ -45,7 +46,7 @@ template <u8* BlockVtable, u8* ObjectVtable>
     ReleaseSharedValue(empty);
 
     typedef SharedBlock<ModelHolder> HolderBlock;
-    HolderBlock* holderBlock = (HolderBlock*)AllocGameMemory(sizeof(HolderBlock), 1, 0x23, nullptr);
+    HolderBlock* holderBlock = AllocGameFor<HolderBlock>(0x23);
     ModelHolder* holder = &holderBlock->mObject;
     holderBlock->mRefCount = 1;
     holder->mVtable = kModelHolderVtable + kVtableHeader;

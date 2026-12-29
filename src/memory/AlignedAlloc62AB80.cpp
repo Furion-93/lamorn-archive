@@ -15,7 +15,7 @@ struct Allocator : VirtualSlots<12> {
 };
 
 // AllocWithInterface17 (0x7100104A98) with the tag and heap arguments its callers pass
-void* AllocWithInterface17_62AB80(size_t size, u32 flags, s32 unk, s32 one, size_t align, const char* tag,
+void* AllocWithInterface17(size_t size, u32 flags, s32 unk, s32 one, size_t align, const char* tag,
                                   const void* heap) __asm__("_Z20AllocWithInterface17mjiPKvm");
 
 void* AlignedAlloc(u64 size, Allocator* allocator, const void* heap)
@@ -27,5 +27,5 @@ void* AlignedAlloc(u64 size, Allocator* allocator, const void* heap) {
     AllocIface* iface = nullptr;
     if (allocator && allocator->Query(0x17, &iface))
         return iface->Alloc(aligned, 0x40, 0x2002, 0x15, nullptr);
-    return AllocWithInterface17_62AB80(aligned, 0x2002, 0x15, 1, 0x40, "NA(0)", heap);  // cold
+    return AllocWithInterface17(aligned, 0x2002, 0x15, 1, 0x40, "NA(0)", heap);  // cold
 }

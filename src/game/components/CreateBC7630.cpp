@@ -1,4 +1,4 @@
-// The component with which a being gets out of the way of others (type 444959ad, Avoider in
+// The component with which a being gets out of the way of others (kTypeAvoider, Avoider in
 // world/Steer12C8C94.cpp). Names are guesses.
 #include "game/ComponentParts.h"
 

@@ -18,7 +18,7 @@ void ReserveAssetRefs(HeapArray<AssetRef>* v, u64 count)
     u64 bytes = count * sizeof(AssetRef);
     AssetRef* data;
     if (bytes) {
-        data = (AssetRef*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");
+        data = (AssetRef*)AllocArray(bytes);
     } else {
         data = nullptr;  // cold
         __asm__ volatile("");  // cold

@@ -4,6 +4,7 @@
 // is either constant - a place in the pool of floats - or has keys: then its reference names a group and a key in it,
 // that is a pair of values in fixed point, at a time and with one over the time until the second. Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 
 struct Quat4;
 void QuatNlerpMid(Quat4* out, const Quat4* a, Quat4* b, f32 t);  // 0x710021E5C0
@@ -77,7 +78,7 @@ struct KeyRef {
     KeyRef(s16 ref) : mGroup((u16)ref >> 10 & 0xF), mKey((u16)ref & 0x3FF) {}
 
     const KeyTime* GetTime(const KeyedAnimation* animation) const {
-        const KeyTime* times = (const KeyTime*)((const u8*)animation + animation->mTimes);
+        const KeyTime* times = AtOffset<const KeyTime>(animation, animation->mTimes);
         return times + (u32)(animation->mHeader->mGroups[mGroup].mFirstTime + mKey);
     }
     template <typename T>

@@ -1,6 +1,7 @@
 // Queues an object on the deferred release list. Names are guesses.
 #include "game/DeferredRelease.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 
 // 0x71001F3C2C
 void DeferredReleaseList::Add(IReleasable* item) {
@@ -17,7 +18,7 @@ void DeferredReleaseList::Add(IReleasable* item) {
         }
         s32 index = -1;
         for (s32 k = 0; k < 4; k++) {
-            if (__atomic_exchange_n(&mLock[order[k]], 1, __ATOMIC_SEQ_CST) == 0) {
+            if (ExchangeValue(&mLock[order[k]], 1) == 0) {
                 index = order[k];
                 break;
             }

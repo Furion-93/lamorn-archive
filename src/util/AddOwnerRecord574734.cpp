@@ -7,6 +7,7 @@
 #include <arm_neon.h>
 
 #include "math/Transform.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
@@ -75,7 +76,8 @@ struct Listener {
 
 extern const u8 gListenerVtable[] __asm__("g_71017C4050");  // 0x71017C4050
 void Callback() __asm__("Fn_7100BEA710");                    // 0x7100BEA710
-Object* FindObject(u32 id, u32 a1, u32 mode) __asm__("Fn_71000895C0");  // 0x71000895C0
+struct EntityWorld;
+Object* FindObject(u32 id, EntityWorld* world, u32 mode) __asm__("Fn_71000895C0");  // 0x71000895C0
 
 struct Rows {
     float32x4_t r[3];
@@ -115,12 +117,12 @@ static inline void FillRecord(OwnerRecord* rec, const Rows& own, const Matrix34&
     new (&rec->mBlocks[2]) DecomposedTransform(DecomposeTransform(&parent));
 }
 
-OwnerRecord* AddOwnerRecord(void* owner, u32 a1, u32 mode, const u32* id, Records* records,
+OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32* id, Records* records,
                             Records* previous)
     __asm__("_Z20AddOwnerRecord574734PvjjPKjP13Records574734S3_");  // 0x7100574734
 
 // 0x7100574734
-OwnerRecord* AddOwnerRecord(void* owner, u32 a1, u32 mode, const u32* id, Records* records,
+OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32* id, Records* records,
                             Records* previous) {
     if (mode == 1 && previous) {
         OwnerRecord* items = previous->mItems;
@@ -154,12 +156,12 @@ OwnerRecord* AddOwnerRecord(void* owner, u32 a1, u32 mode, const u32* id, Record
             return &records->mItems[records->mCount - 1];
         }
     }
-    Object* obj = FindObject(*id, a1, mode);
+    Object* obj = FindObject(*id, world, mode);
     if (!obj)
         return nullptr;
     Rows own = ScaledRows(obj);
     Matrix34 parent = ScaledParent(obj->mParent);
-    Listener* node = (Listener*)operator new(sizeof(Listener), "NA(0)", nullptr);
+    Listener* node = AllocFor<Listener>();
     node->mVtable = gListenerVtable;
     node->mPrev = nullptr;
     node->mNext = nullptr;

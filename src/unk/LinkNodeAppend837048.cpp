@@ -4,7 +4,7 @@
 #include "shapes/NewLinkNodePushBack.h"
 #include "unk/HeapTag.h"
 
-extern u8 G_71017BD800[] __asm__("g_71017BD800");
+extern u8 kLinkNodeVtable[] __asm__("g_71017BD800");
 
 struct LinkOwner {
     u8 _000[0x158];
@@ -17,7 +17,7 @@ struct LinkOwner {
 LinkNodeIter LinkOwner::Append(const LinkItem* item) {
     ListRaw16* list = &mNodes;
     LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)kHeapTag, nullptr);
-    n->vtable = G_71017BD800;
+    n->vtable = kLinkNodeVtable;
     n->prev = nullptr;
     n->next = nullptr;
     n->item.mLink = nullptr;

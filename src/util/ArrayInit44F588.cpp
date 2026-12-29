@@ -33,7 +33,7 @@ void InitArray(HeapArray<Elem>* self, u32 capacity) {
     self->mData = nullptr;
     if (capacity == 0)
         return;
-    auto* data = (Elem*)operator new[]((u64)capacity * sizeof(Elem), "NA(0)", nullptr);
+    auto* data = (Elem*)HeapAllocArray((u64)capacity * sizeof(Elem));
     Elem* old = self->mData;
     if (self->mCount != 0) {  // cold
         Elem* dst = data;  // cold

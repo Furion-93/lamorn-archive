@@ -6,6 +6,7 @@
 // uncovered (a lock is never held in one thread). The original is bigger (its back-off loops are copied).
 #include "jobs/HandleListJob.h"
 #include "render/DrawCall.h"
+#include "util/Atomic.h"
 #include "util/SharedHandle.h"
 #include "util/VirtualSlots.h"
 
@@ -153,8 +154,8 @@ struct UploadDependency {
 [[gnu::always_inline]] static inline void ResetJob(PassJob* self) {
     for (PassListenerEntry *entry = self->mListeners, *end = entry + self->mNumListeners; entry != end; ++entry)
         entry->mListener->Notify();
-    __atomic_store_n(&self->mIsDone[0], 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&self->mIsDone[1], 0, __ATOMIC_RELEASE);
+    StoreRelease(&self->mIsDone[0], 0);
+    StoreRelease(&self->mIsDone[1], 0);
 }
 
 [[gnu::always_inline]] static inline JobHandle StartUploads(PassJob* self, ViewPass* pass) {

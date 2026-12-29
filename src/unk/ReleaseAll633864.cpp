@@ -2,13 +2,14 @@
 // objects. Names are guesses.
 #include "memory/GameMemory.h"
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/OwnedObject.h"
+#include "util/VirtualSlots.h"
 
 extern s32 gPoolCount __asm__("g_71018520BC");  // 0x71018520BC
 
-struct PoolItem {
-    virtual void Unk00();
-    void Release() { ((void (*)(PoolItem*))(*(void***)this)[0x128 / 8])(this); }
+struct PoolItem : VirtualSlots<37> {
+    virtual void Release();  // +0x128
 };
 
 struct Pool {
@@ -38,7 +39,7 @@ void ReleaseAll(Object* o) __asm__("_Z16ReleaseAll633864P9Obj633864");  // 0x710
             } while (++i < pool->mCount);  // warm 1
         }
         if (Pool* p = o->mPool) {  // warm 3
-            __atomic_sub_fetch(&gPoolCount, 1, __ATOMIC_SEQ_CST);  // warm 3
+            DropCount(&gPoolCount);  // warm 3
             FreeGameMemory(p->mItems);                             // warm 3
             FreeGameMemory(p);     // warm 3
         }
@@ -63,7 +64,7 @@ void ReleasePool(Object* o) __asm__("_Z17ReleasePoolB8C54CP9Obj633864");  // 0x7
     for (s64 i = 0; i < pool->mCount; i++)  // warm 10
         pool->mItems[i]->Release();  // warm 1
     if (Pool* p = o->mPool) {  // warm 10
-        __atomic_sub_fetch(&gPoolCount, 1, __ATOMIC_SEQ_CST);
+        DropCount(&gPoolCount);
         FreeGameMemory(p->mItems);  // warm 10
         FreeGameMemory(p);          // warm 10
     }

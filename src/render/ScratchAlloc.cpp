@@ -2,6 +2,7 @@
 // src/render/RenderDeviceSetup.cpp) and falls back to the thread's allocator like operator new.
 // Names are guesses.
 #include "memory/ThreadAlloc.h"
+#include "util/Atomic.h"
 
 struct RenderScratchSlots {
     u8* mBuffer;  // 0x00, 2 MB
@@ -16,7 +17,7 @@ void* AllocScratch(size_t size) {
     if (size == 0)
         return nullptr;
     if (size <= 0x10000) {
-        u32 mask = __atomic_load_n(&gRenderScratch.mFree, __ATOMIC_ACQUIRE);
+        u32 mask = LoadAcquire(&gRenderScratch.mFree);
         u32 count = gRenderScratch.mCount;
         if (count != 0) {
             u32 slot;

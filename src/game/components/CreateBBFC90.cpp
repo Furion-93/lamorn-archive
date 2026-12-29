@@ -1,4 +1,4 @@
-// The TextureSwitcher component (type d8726471): gives an image one of several textures. Names are guesses.
+// The TextureSwitcher component (kTypeSpriteComponent): gives an image one of several textures. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kTextureSwitcherVtable[] __asm__("g_71017D1EF0");  // 0x71017D1EF0

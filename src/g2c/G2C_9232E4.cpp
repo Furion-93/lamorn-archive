@@ -47,19 +47,19 @@ OFFSET_ASSERT(Part, mUnk38, 0x38);
 OFFSET_ASSERT(Part, mUnk4C, 0x4C);
 OFFSET_ASSERT(Part, mUnk64, 0x64);
 
-struct Obj9232E4 {
+struct TwoPartObject {
     u8 _0000[0x30];
     const Settings* mSettings;  // 0x0030
     u8 _0038[0x7164 - 0x38];
     Part mFirst;                // 0x7164
     Part mSecond;               // 0x71F4
 };
-OFFSET_ASSERT(Obj9232E4, mFirst, 0x7164);
+OFFSET_ASSERT(TwoPartObject, mFirst, 0x7164);
 
-void ApplySettings(Obj9232E4* self) __asm__("Fn_71009232E4");
+void ApplySettings(TwoPartObject* self) __asm__("Fn_71009232E4");
 
 // 0x71009232E4
-void ApplySettings(Obj9232E4* self) {
+void ApplySettings(TwoPartObject* self) {
     const Settings* settings = self->mSettings;
 
     Part& first = self->mFirst;

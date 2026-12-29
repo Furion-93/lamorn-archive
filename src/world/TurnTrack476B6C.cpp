@@ -14,7 +14,7 @@ extern const f32 kAngleScale __asm__("g_71013BE4D4");
 
 struct AngleOwner;
 void CopyAngle(AngleOwner* self) __asm__("_Z15CopyAngle6F6DF0P16AngleOwner6F6DF0");  // 0x71006F6DF0
-AudioVec3 Direction(EntityBase* target, EntityWorld* world, u64 a2) __asm__("_Z9Get47717CP9Obj47717Cmm");
+AudioVec3 Direction(EntityBase* target, EntityWorld* world, u64 unk) __asm__("_Z9Get47717CP9Obj47717Cmm");
 void Step(void* self, EntityWorld* world, f32 dt) __asm__("Fn_7100476E58");
 
 struct Curves {

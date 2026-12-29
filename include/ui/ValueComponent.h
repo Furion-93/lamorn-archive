@@ -4,9 +4,11 @@
 // report. Names are guesses.
 #include "game/Component.h"
 #include "game/ComponentState.h"
+#include "memory/Alloc.h"
 #include "ui/Message.h"
 #include "ui/SceneCalls.h"
 #include "util/TList.h"
+#include "util/VirtualSlots.h"
 
 struct ComponentDesc;
 struct GuidIdWorld;
@@ -99,6 +101,12 @@ public:
 // a member function of another object that wants to know when the value changes
 struct ValueListener {
     struct Target;
+    // its virtual functions; the classes are only known by their vtables
+    struct Functions : VirtualSlots<1> {
+        virtual void Delete();  // +0x08
+    };
+
+    [[gnu::always_inline, gnu::nodebug]] void Delete() { ((Functions*)this)->Delete(); }
 
     void* vtable;
     ValueListener* mPrev;                          // 0x08
@@ -134,7 +142,7 @@ struct ValueListenerListBase : TListBase<ValueListener> {
     // Add for lists whose listeners take other arguments, with the class of the listener
     template <class T, class Function>
     [[gnu::always_inline]] ValueListener* Listen(void* vtable, T* target, Function function) {
-        ValueListener* l = (ValueListener*)operator new(sizeof(ValueListener), "NA(0)", nullptr);
+        ValueListener* l = AllocFor<ValueListener>();
         l->vtable = vtable;
         l->mPrev = nullptr;
         l->mNext = nullptr;

@@ -2,16 +2,16 @@
 #include "types.h"
 #include "util/VirtualSlots.h"
 
-struct Vec3B762C {
+struct Vec3 {
     float x, y, z;
 };
 
 // ---- a value from the source the mode selects
 class Source : public VirtualSlots<4> {
 public:
-    virtual Vec3B762C Get(float t);  // 0x20
+    virtual Vec3 Get(float t);  // 0x20
 };
-struct ObjB2FEC {
+struct SourceOwner {
     u8 unk00[0x18];
     s32 mMode;         // 0x18
     u8 unk1C[0x44];
@@ -22,10 +22,10 @@ struct ObjB2FEC {
     } mB;                   // 0x70, mode 4
 };
 
-Vec3B762C GetB2FEC(ObjB2FEC* self, float t) __asm__("fn_71012B2FEC");
+Vec3 Get(SourceOwner* self, float t) __asm__("fn_71012B2FEC");
 // 0x71012B2FEC
-Vec3B762C GetB2FEC(ObjB2FEC* self, float t) {  // hot
-    Vec3B762C r = {0.0f, 0.0f, 0.0f};
+Vec3 Get(SourceOwner* self, float t) {  // hot
+    Vec3 r = {0.0f, 0.0f, 0.0f};
     Source* src;
     if ((u32)(self->mMode - 1) < 3) {
         src = self->mSourceA;

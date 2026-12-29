@@ -27,5 +27,5 @@ void* LockedHeap866D0::Alloc(size_t size, size_t align) {  // hot
     } else {
         UnlockMutex(lock);
     }
-    return AllocTagged(size, 2, 1, align, "NA(0)", "uint8");
+    return AllocTagged(size, kAllocAligned, 1, align, "NA(0)", "uint8");
 }

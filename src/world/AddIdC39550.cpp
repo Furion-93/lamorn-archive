@@ -1,6 +1,6 @@
 // Adds an id to a list when the flag at 0x341 is set, the timer at 0x334 runs or the value at 0x330 reaches
 // the owner's limit at +0x5C, and the id is in the list at 0x1A0 and not yet in the list at 0x248. Both lists
-// keep up to 32 ids inline and move to a growable array once full (Prepare: Init470574). Names are guesses.
+// keep up to 32 ids inline and move to a growable array once full (Prepare: Init). Names are guesses.
 // Status U: 83 differences (find loop counts up, heap move block not after the return). Generated equiv
 // INCONCLUSIVE 68 %, 0 different; synth states (tools/synth/AddIdC39550.py, --real --no-step-in) REAL-EQUAL 100 %,
 // breaks caught (limit 33, count += 2, wrong begin).
@@ -25,7 +25,7 @@ struct HybridIdList {
 };
 static_assert(sizeof(HybridIdList) == 0xA8);
 
-u64 Init470574(HybridIdList* list) __asm__("_Z10Init470574P9Obj470574");
+u64 Init(HybridIdList* list) __asm__("_Z10Init470574P9Obj470574");
 
 struct Owner {
     u8 mPad0[0x5C];
@@ -65,7 +65,7 @@ void AddId(IdCollector* self, u64, u32 id) {  // hot 100000
     if (!Contains(&self->mKnown, id) || Contains(&self->mAdded, id))
         return;
     HybridIdList* list = &self->mAdded;
-    Init470574(list);
+    Init(list);
     s32 count = list->mCount + 1;
     if ((u32)count > 32u && !list->mOnHeap) {
         list->mOnHeap = true;

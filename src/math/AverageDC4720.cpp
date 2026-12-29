@@ -8,10 +8,10 @@ struct Points {
     Vec3 mPoints[1];  // 0x68
 };
 
-Vec3 AverageDC4720(const Points* self) __asm__("_Z13AverageDC4720PK12PointsDC4720");  // 0x7100DC4720
+Vec3 Average(const Points* self) __asm__("_Z13AverageDC4720PK12PointsDC4720");  // 0x7100DC4720
 
 // 0x7100DC4720
-Vec3 AverageDC4720(const Points* self) {
+Vec3 Average(const Points* self) {
     u32 n = self->mCount;
     f32 x = 0.0f, z = 0.0f, y = 0.0f;
     for (u32 i = 0; i < n; ++i) {

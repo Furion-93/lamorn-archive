@@ -1,5 +1,7 @@
 // ModelListRenderer: see include/ui/ModelListRenderer.h. What loads the models is in src/ctor/Ctor8C06E4.cpp.
+#include "memory/HeapAlloc.h"
 #include "ui/ModelListRenderer.h"
+#include "ui/NodeCalls.h"
 
 extern u8 vt_ModelListRenderer[] __asm__("g_71017F94F0");  // 0x71017F94F0
 extern u8 vt_ModelListNodes[] __asm__("g_71017F94B0");     // 0x71017F94B0
@@ -18,7 +20,7 @@ u32 ModelListSource::GetType() {
 
 // 0x7100C84E3C
 OwnedRenderer ModelListSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {  // hot
-    ModelListRenderer* renderer = (ModelListRenderer*)::operator new(0x118, "NA(0)", nullptr);
+    ModelListRenderer* renderer = AllocFor<ModelListRenderer>();
     TSharedPtr<ImageSource> source(*self);
     ConstructImageRenderer(renderer, &source);
     *(void**)renderer = vt_ModelListRenderer;
@@ -222,11 +224,11 @@ bool ModelListNodes::IsAnyDrawn() {
 }
 
 // 0x7101152064
-[[gnu::cold]] bool ModelListNodes::HasUnk18(u32 a1) {
+[[gnu::cold]] bool ModelListNodes::HasUnk18(u32 unk) {
     bool found = false;
     for (const AnimatedModel& item : mRenderer->mItems) {
         ModelNode* node = item.mNode.mPtr;
-        found = (*(bool (***)(ModelNode*, u32))node)[3](node, a1);
+        found = ((NodeCalls*)node)->HasUnk18(unk);
         if (found)
             break;
     }

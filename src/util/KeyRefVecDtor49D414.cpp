@@ -1,5 +1,6 @@
 // Destroys a {count, capacity, data} vector of {key, reference} pairs: releases every reference, then
 // frees the buffer through its heap. Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
@@ -19,7 +20,7 @@ void DestroyKeyRefVec(KeyRefVec* v) {  // hot
     if (n != 0) {
         KeyRef* end = p + n;
         do {
-            if (__atomic_sub_fetch(&p->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10000
+            if (DropCount(&p->mRef->mRefCount) <= 0)  // count 10000
                 p->mRef->Destroy();  // warm 1
             p++;
         } while (p != end);

@@ -77,7 +77,7 @@ OperandValue ConditionClause::GetOperand(StateContext* ctx, CEntityComponent* se
             if (CFloatValueComponent* number = CastToFloatValue(e))
                 value = number->mValue, valid = true;
             break;
-        case 0x528C1159:
+        case kTypeNumber:
             if ((e = CastTo528C1159(e)))
                 value = ((NumberComponent*)e)->mNumber, valid = true;
             break;
@@ -85,7 +85,7 @@ OperandValue ConditionClause::GetOperand(StateContext* ctx, CEntityComponent* se
             if (CEnumSelectorComponent* selector = CastToEnumSelector(e))
                 value = selector->GetSelectedValue(), valid = true;
             break;
-        case (s32)0x91C301A5:
+        case (s32)kTypeItemSwitch:
             if ((e = CastTo91C301A5(e)))
                 value = GetOwnCounter(e, ctx), valid = true;
             break;

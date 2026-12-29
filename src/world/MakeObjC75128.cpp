@@ -8,6 +8,8 @@
 // equiv EQUAL 93 %; breaks caught (+0x124 not -1; shared pointer not stored: weak, the object comes from the
 // stubbed operator new).
 #include "game/SharedSource.h"
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
 #include "main/Module.h"
 #include "util/Heap.h"
@@ -84,7 +86,7 @@ struct ValueBlock {
     s32 mRefCount;  // 0x08
     Value mValue;   // 0x10
 };
-extern u8 vt_ValueBlockC75128[] __asm__("g_71017F2D40");
+extern u8 vt_ValueBlock[] __asm__("g_71017F2D40");
 
 struct Maker : VirtualSlots<5> {
     virtual MaybeOwned Make(Maker** holder);  // +0x28
@@ -99,8 +101,8 @@ struct Source {
     Maker* mMaker;  // 0x178
 };
 
-extern u8 vt_BaseC75128[] __asm__("g_71017E3790");
-extern u8 vt_ObjC75128[] __asm__("g_71017F3010");
+extern u8 vt_ValueBase[] __asm__("g_71017E3790");
+extern u8 kVtable8E01A99B[] __asm__("g_71017F3010");
 
 struct ValueObject {
     u8* mVtbl;                   // 0x00
@@ -134,14 +136,14 @@ OwnedObj MakeObj(void* self, const SharedSource* src)
 
 // 0x7100C75128
 OwnedObj MakeObj(void* self, const SharedSource* src) {
-    ValueObject* o = (ValueObject*)operator new(sizeof(ValueObject), "NA(0)", nullptr);
+    ValueObject* o = AllocFor<ValueObject>();
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();
-    o->mVtbl = vt_BaseC75128;
+    o->mVtbl = vt_ValueBase;
     o->mSource = tmp;
     owner->AddRef();
-    o->mVtbl = vt_ObjC75128;
+    o->mVtbl = kVtable8E01A99B;
     FillBytes(o->m18, 0, sizeof(o->m18));
     o->m80 = -1;
     o->m88 = -1;
@@ -177,27 +179,27 @@ OwnedObj MakeObj(void* self, const SharedSource* src) {
     }
     if (o->mSource.mPtr->mHasShared) {
         Value v = MakeValue(o->mSource.mPtr->mC0);  // warm 1
-        ValueBlock* block = (ValueBlock*)operator new(sizeof(ValueBlock), "NA(0)", nullptr);  // warm 1
+        ValueBlock* block = AllocFor<ValueBlock>();  // warm 1
         block->mRefCount = 1;  // warm 1
-        block->mVtbl = vt_ValueBlockC75128;  // warm 1
+        block->mVtbl = vt_ValueBlock;  // warm 1
         new (&block->mValue) Value(static_cast<Value&&>(v));  // warm 1
         Value* nv = &block->mValue;  // warm 1
         RefCounted* nb = (RefCounted*)block;  // warm 1
         if (o->mShared.mPtr != nv) {  // warm 1
-            if (__atomic_sub_fetch(&o->mShared.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
+            if (DropCount(&o->mShared.mOwner->mRefCount) <= 0)  // warm 10
                 o->mShared.mOwner->Destroy();  // warm 1
             o->mShared.mPtr = nv;  // warm 10
             o->mShared.mOwner = nb;  // warm 10
             nb = &gEmptyKeyedObject;  // warm 10
             nb->AddRef();  // warm 10
         }
-        if (__atomic_sub_fetch(&nb->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 1
+        if (DropCount(&nb->mRefCount) <= 0)  // warm 1
             nb->Destroy();  // warm 1
     }  // warm 10
     OwnedObj r;
     r.mPtr = o;
     r.mOwned = 1;
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
     return r;
 }

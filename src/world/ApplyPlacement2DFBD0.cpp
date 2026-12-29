@@ -126,7 +126,7 @@ struct Rotation {
         return;
     if (params->mStaysUpright)
         target.y = pos.y;
-    Assign(m, LookAt(&pos, &target, &kUnitY, 1.9073486e-06f));
+    Assign(m, LookAt(&pos, &target, &kUnitY));
 }
 
 // the length of a column

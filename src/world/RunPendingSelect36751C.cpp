@@ -5,8 +5,11 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/VirtualSlots.h"
+
+static constexpr u32 kNoToken = 0xFFFFFFFF;
 
 extern const u32 kNoKind __asm__("g_71013CB294");
 
@@ -74,7 +77,7 @@ void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) __asm__("fn_71
 
 // 0x710036751C
 void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 10000
-    if (self->mTokenId == 0xFFFFFFFF)
+    if (self->mTokenId == kNoToken)
         return;
     u32 handle = self->mTokenPool;  // count 1000
     if (handle != kNullHandle) {    // count 1000
@@ -90,7 +93,7 @@ void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 1000
                 RefCounted* owner = it->mOwner;
                 owner->AddRef();
                 s32 k = group->mGroupKey;
-                if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&owner->mRefCount) <= 0)
                     owner->Destroy();  // cold
                 if (k == key)
                     break;
@@ -108,12 +111,12 @@ void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 1000
             }
             if (group)
                 ReleaseToken(group, world, id);
-            if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&owner->mRefCount) <= 0)
                 owner->Destroy();  // warm 1
         }
     }
     self->mUnk5B0 = 0;
-    self->mTokenId = 0xFFFFFFFF;
+    self->mTokenId = kNoToken;
     OptionalAction* action = &self->mAction;
     if (action->mHas && !action->mIsLocked && action->mAction->GetProps()->mKind != kNoKind)
         ((OptionalRefs*)action)->Reset();

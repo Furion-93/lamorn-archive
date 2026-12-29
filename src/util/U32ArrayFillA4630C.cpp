@@ -14,7 +14,7 @@ void FillU32Array(HeapArray<u32>* a, s64 n, const u32* value) {
     a->mCapacity = (s32)n;
     if ((s32)n < 1)
         return;
-    u32* data = (u32*)AllocTagged((u64)(u32)n * 4, 2, 1, 8, "NA(0)", "uint8");
+    u32* data = (u32*)AllocArray((u64)(u32)n * 4);
     a->mData = data;
 #pragma nounroll
     for (s64 i = 0; i < n; ++i)

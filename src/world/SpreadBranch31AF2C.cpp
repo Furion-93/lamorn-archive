@@ -165,7 +165,7 @@ static inline Side ChooseSide(BranchEffect* self, EffectContext* ctx, PointArray
     } else if (first.x == second.x && first.y == second.y && first.z == second.z) {
         side.mDir = {0.0f, 1.0f, 0.0f};
     } else {
-        Matrix34 m = LookAt(&points[0], &points[1], &kUnitY, 1.9073486e-06f);
+        Matrix34 m = LookAt(&points[0], &points[1], &kUnitY);
         side.mDir = UpOf(m);
     }
     return side;

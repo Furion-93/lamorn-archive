@@ -1,5 +1,6 @@
 // Small helpers without a better home. Names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 
 // --- counters
@@ -172,7 +173,7 @@ struct OwnedTriple929744 {
     u64 mValue;            // 0x10
 };
 
-extern "C" const void* const vt_71017B5B50[];
+extern "C" const void* const vt_TripleHolder[] __asm__("vt_71017B5B50");
 
 struct TripleHolder929744 {
     const void* mVt;          // 0x00
@@ -183,10 +184,10 @@ struct TripleHolder929744 {
 
 // 0x7100929744
 TripleHolder929744::TripleHolder929744(const OwnedTriple929744& data) {
-    mVt = vt_71017B5B50;
+    mVt = vt_TripleHolder;
     mData.mObject = data.mObject;
     mData.mOwner = data.mOwner;
     mData.mValue = data.mValue;
     if (mData.mOwner)
-        __atomic_add_fetch(&mData.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST);  // cold
+        AddCount(&mData.mOwner->mRefCount);  // cold
 }

@@ -8,6 +8,7 @@
 // its commands are ProxyCommand (include/input/RenderCommand.h).
 #include "main/MainLoop.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 
 // what a sender does while the ring or the FIFO is full (src/input/ThreadYield.cpp)
 void ThreadYield();  // 0x710099CBE8
@@ -28,7 +29,7 @@ struct RenderRing {
         if (end > mEnd) {
             end = mBegin + total;  // warm 100
             for (;;) {  // warm 100
-                u8* read = __atomic_load_n(&mRead, __ATOMIC_ACQUIRE);  // warm 100
+                u8* read = LoadAcquire(&mRead);  // warm 100
                 if ((mWrite >= read ||  // warm 100
                      mEnd < read) &&  // cold
                     end < read)  // warm 100
@@ -38,7 +39,7 @@ struct RenderRing {
             mWrite = mBegin;  // warm 100
         } else {
             for (;;) {
-                u8* read = __atomic_load_n(&mRead, __ATOMIC_ACQUIRE);
+                u8* read = LoadAcquire(&mRead);
                 if (mWrite >= read)
                     break;
                 if (end < read)
@@ -65,12 +66,11 @@ struct CommandFifo {
     u32 mTail;                     // 0x4004, written by the render thread
 
     [[gnu::always_inline]] void Push(RenderCommand* cmd) {  // hot 100000
-        while (((__atomic_load_n(&mHead, __ATOMIC_ACQUIRE) + 1) & (kSize - 1)) ==
-               __atomic_load_n(&mTail, __ATOMIC_ACQUIRE))
+        while (((LoadAcquire(&mHead) + 1) & (kSize - 1)) ==
+               LoadAcquire(&mTail))
             ThreadYield();  // cold
-        mItems[__atomic_load_n(&mHead, __ATOMIC_ACQUIRE)] = cmd;
-        __atomic_store_n(&mHead, (__atomic_load_n(&mHead, __ATOMIC_ACQUIRE) + 1) & (kSize - 1),
-                         __ATOMIC_RELEASE);
+        mItems[LoadAcquire(&mHead)] = cmd;
+        StoreRelease(&mHead, (LoadAcquire(&mHead) + 1) & (kSize - 1));
     }
 };
 OFFSET_ASSERT(CommandFifo, mHead, 0x4000);
@@ -96,7 +96,7 @@ public:
     static void* operator new(size_t, void* where) { return where; }
     // hands the entry back to the ring
     static void operator delete(void* ptr) {
-        __atomic_store_n(&gRenderRing->mRead, (u8*)ptr + ((u32*)ptr)[-1], __ATOMIC_RELEASE);
+        StoreRelease(&gRenderRing->mRead, (u8*)ptr + ((u32*)ptr)[-1]);
     }
 
     // one 64-bit unit: the original sets both with a single 64-bit store

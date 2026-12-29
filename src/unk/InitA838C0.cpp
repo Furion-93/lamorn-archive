@@ -16,11 +16,11 @@ extern ENGINE_API u8 gType[] __asm__("gTypeA838C0");  // GOT entry 0x71018231E8
 void AddNode(LocalPool* pool, const float* a, const float* b, u64 arg) __asm__("Fn_7100A83950");
 Object BuildParamBlock(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 
-void InitA838C0(Object* out, u64 arg, float a, float b);
-void InitA838C0(Object* out, u64 arg, float a, float b) __asm__("_Z10InitA838C0P9ObjA838C0mff");
+void Init(Object* out, u64 arg, float a, float b) __asm__("_Z10InitA838C0P9ObjA838C0mff");
+void Init(Object* out, u64 arg, float a, float b) __asm__("_Z10InitA838C0P9ObjA838C0mff");
 
 // 0x7100A838C0
-void InitA838C0(Object* out, u64 arg, float a, float b) {
+void Init(Object* out, u64 arg, float a, float b) {
     LocalPool pool;
     pool.mLast = 0;
     pool.mCount = 0;

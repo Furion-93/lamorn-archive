@@ -18,8 +18,8 @@ struct Plane {
     Plane(const Vec3& normal, f32 distance) : mNormal(normal), mDistance(distance) {}
 };
 
-extern const f32 kTinyComponent1B8168;  // 0x71013BEF18, 1e-3
-extern const f32 kParallelDot1B8168;    // 0x71013BEA08, 1e-20
+extern const f32 kTinyComponent __asm__("kTinyComponent1B8168");  // 0x71013BEF18, 1e-3
+extern const f32 kParallelDot __asm__("kParallelDot1B8168");  // 0x71013BEA08, 1e-20
 
 OptionalPoint RayGroundHit(const Vec3* from, const Vec3* to)
     __asm__("_Z12RayGroundHitPK11Vec3_1B8168S1_");  // 0x71001B8168
@@ -35,11 +35,11 @@ OptionalPoint RayGroundHit(const Vec3* from, const Vec3* to) {
     OptionalPoint r;
     Vec3 d = *to - *from;
     if ((IsFinite(d.x) & IsFinite(d.y) & IsFinite(d.z)) && Dot(d, d) >= kMinLengthSq &&
-        !IsSmall(d, kTinyComponent1B8168)) {
+        !IsSmall(d, kTinyComponent)) {
         [[gnu::used]] static const Plane kGround(kUnitZ, 0.0f);
         Vec3 dir = NormalizedInline(d);
         f32 along = vec::Dot(kGround.mNormal, dir);
-        if (!(__builtin_fabsf(along) < kParallelDot1B8168)) {
+        if (!(__builtin_fabsf(along) < kParallelDot)) {
             f32 t = -(vec::Dot(kGround.mNormal, *from) - kGround.mDistance) / along;
             if (t > 0.0f) {
                 r.mValue = dir * t + *from;

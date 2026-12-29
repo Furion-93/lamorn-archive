@@ -6,6 +6,7 @@
 #include "audio/SlotVoice.h"
 #include "game/AssetRef.h"
 #include "math/Constants.h"
+#include "memory/Alloc.h"
 #include "util/FastMath.h"
 #include "util/NameHash.h"
 #include "util/Random.h"
@@ -55,19 +56,15 @@ static inline void UpdateListenerParams(AudioSlot* slot) {
     u32 flags = slot->mSoundFlags;
     if (flags == 0)
         return;
-    f32 range;
     if (!slot->mHasListener || gAudioListenerReady != 1 ||
         (slot->mListener.mId != kAnyListener && gAudioListener.mId.mId != slot->mListener.mId)) {
         if (flags & AudioSlot::kInputDistance) {
             slot->mOutDistance = 0.0f;
             slot->mOutDistanceXZ = 0.0f;
         }
-        range = 0.0f;
-        if (!(flags & AudioSlot::kInputRange))
-            goto voice;
-        goto out_range;
-    }
-    {
+        if (flags & AudioSlot::kInputRange)
+            slot->mOutRange = 0.0f;
+    } else {
         const f32* l = gAudioListener.mTransform;
         if (!IsFinite(l))
             l = kIdentity34;
@@ -132,15 +129,13 @@ static inline void UpdateListenerParams(AudioSlot* slot) {
             else
                 slot->mOutCone = (1.0f - angle) / (1.0f - cone) - 1.0f;
         }
-        if (!(flags & AudioSlot::kInputRange))
-            goto voice;
-        range = slot->mPan.w;
-        if (!(range >= 0.0f))
-            range = slot->mOutDistance;
+        if (flags & AudioSlot::kInputRange) {
+            f32 range = slot->mPan.w;
+            if (!(range >= 0.0f))
+                range = slot->mOutDistance;
+            slot->mOutRange = range;
+        }
     }
-out_range:
-    slot->mOutRange = range;
-voice:
     if (flags & AudioSlot::kInputPlayTime)
         slot->mOutPlayTime = slot->mVoiceVec.mSize == 0 ? 0.0f : GetVoicePlayTime(*slot->mVoiceVec.begin());
 }
@@ -207,7 +202,7 @@ static inline s32 PickLayerItem(AudioSlot* slot, AudioSlot::Layer* layers, Audio
     if (last == -1 || total != 0.0f) {
         u32 seed = StepRandom(slot->mSeed);
         slot->mSeed = seed;
-        f32 r = total * (f32)(seed & 0xFFFFFFF) * 3.7252903e-09f + 0.0f;
+        f32 r = total * (f32)(seed & 0xFFFFFFF) * kRandomStep + 0.0f;
         pick = -1;
         i = 0;
         for (; i < n; i++) {
@@ -265,7 +260,7 @@ static inline void ProcessEvents(AudioSlot* slot, f32 dt) {
     SlotEventQueue& queue = slot->mEvents;
     u32 count = pending.mSize;
     if ((u32)queue.mCapacity < count) {
-        SlotEvent* data = (SlotEvent*)AllocTagged((s64)(s32)count * sizeof(SlotEvent), 2, 1, 8, "NA(0)", "uint8");
+        SlotEvent* data = (SlotEvent*)AllocArray((s64)(s32)count * sizeof(SlotEvent));
         for (s64 i = 0; i != queue.mCount; i++) {
             u64 at = i + queue.mHead;
             data[i] = queue.mData[at - (at >= (u64)(s64)queue.mCapacity ? queue.mCapacity : 0)];
@@ -311,7 +306,7 @@ static inline f32 GetVoiceLoudness(SlotVoice* voice) {
             if (!cache)
                 continue;
         }
-        if (cache->mMagic != 0x504D5343 || !cache->mLoudness || cache->mLoudness[i].mCount == 0)
+        if (cache->mMagic != kLoudnessMagic || !cache->mLoudness || cache->mLoudness[i].mCount == 0)
             continue;
         u64 info2 = SourceInfo(sound->mSource.mPtr);
         f32 volume;

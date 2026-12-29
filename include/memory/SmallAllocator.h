@@ -3,6 +3,7 @@
 // one arena with a bitmap behind it (1 bit per 32 bytes), split into six slices, and 23 block size
 // bins (32 bytes .. 96 KB). Only the fields the setup touches are known; names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 
 // 0x10 bytes
 struct SmallAllocSlice {
@@ -32,29 +33,32 @@ struct SmallFreeList {
             order[j] = i;
         }
         for (s32 index : order) {
-            if (__atomic_exchange_n(&mLock[index], 1, __ATOMIC_SEQ_CST) == 0)
+            if (ExchangeValue(&mLock[index], 1) == 0)
                 return index;
         }
         return -1;
     }
 
-    // puts the chain first .. *last (count nodes) in front of a shard
-    [[gnu::always_inline]] void Push(SmallNode* first, SmallNode** last, s32 count) {
-        s32 index;
+    // locks a shard, however long it takes: its index
+    [[gnu::always_inline]] s32 LockAny() {
         for (;;) {
             s32 tries = 0x20;
             do {
-                index = TryLock();
+                s32 index = TryLock();
                 if (index >= 0)
-                    goto locked;
+                    return index;
             } while (--tries > 0);
             ThreadYield();
         }
-    locked:
+    }
+
+    // puts the chain first .. *last (count nodes) in front of a shard
+    [[gnu::always_inline]] void Push(SmallNode* first, SmallNode** last, s32 count) {
+        s32 index = LockAny();
         *last = mHead[index];
         mHead[index] = first;
         mCount[index] += count;
-        __atomic_exchange_n(&mLock[index], 0, __ATOMIC_SEQ_CST);
+        ExchangeValue(&mLock[index], 0);
     }
 
     s32 mCount[5];         // 0x00

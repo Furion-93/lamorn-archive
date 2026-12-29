@@ -2,6 +2,7 @@
 // Frame pools of FramePoolsReset0CBF98.cpp. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 struct RenderScratchSlots {
     u8* mBuffer;  // 0x00, 2 MB
@@ -62,7 +63,7 @@ SIZE_ASSERT(FramePool, 0x2E0);
     u8* base = gRenderScratch.mBuffer;  // cold
     if (base <= (u8*)block && (u8*)block < base + 0x200000) {  // cold
         u32 bit = (u32)(1ull << (((u8*)block - base) >> 16));  // cold
-        u32 mask = __atomic_load_n(&gRenderScratch.mFree, __ATOMIC_ACQUIRE);  // cold
+        u32 mask = LoadAcquire(&gRenderScratch.mFree);  // cold
         while (!__atomic_compare_exchange_n(&gRenderScratch.mFree, &mask, mask | bit, true, __ATOMIC_SEQ_CST,  // cold
                                             __ATOMIC_SEQ_CST)) {  // cold
         }

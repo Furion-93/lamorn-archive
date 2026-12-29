@@ -66,7 +66,8 @@ struct SystemDesc : VirtualSlots<3> {
         return mFollowKind == kFollowsMovement || (mFollowKind == kFollowsMovementUnlessSet && !mUnkB4.IsSet());
     }
 
-    u32 mStepMode;  // 0x08, 1: the particles do not use the time since the last whole frame
+    static constexpr u32 kWholeFrames = 1;  // the particles do not use the time since the last whole frame
+    u32 mStepMode;  // 0x08
     u8 _0C[4];
     ValueWriters* mWriters;          // 0x10
     ValueWriters* mParticleWriters;  // 0x18

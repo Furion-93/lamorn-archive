@@ -1541,7 +1541,7 @@ mit einem eigenen Pull Request nach.
 
 `kCrc32Table` war in `src/util/GuidHash.cpp` mit einer anderen Adresse (0x71013C3D14) deklariert als in den
 CRC-Funktionen (0x71013C416C). Seit check.py Datenadressen vergleicht, kostete das zwei passende Funktionen. Die
-Tabelle in GuidHash.cpp heißt jetzt `kCrc32Table3C3D14`.
+Tabelle in GuidHash.cpp hat seitdem das eigene Symbol `kCrc32Table3C3D14`.
 
 ## Profil für alle Funktionen (`MP4_PGO_ALL=1`, Dezember 2026)
 
@@ -2900,3 +2900,109 @@ Reihenfolge des Originals hingeschrieben, eine je Befehl, und danach fallen alle
   (0x7100E77F68).
 - *Noch offen:* Steht im Original `ldr x21, [sp, #0x10]` mitten zwischen den letzten Zuweisungen, hält eine flüchtige
   Barriere danach das Laden am Ende fest (0x710066D784, 0x71005B61C8, 0x71011E0024).
+
+### Dreiundzwanzigste Runde
+
+37 Funktionen, diesmal mit Verzweigungen und Schleifen. Solche ohne Verzweigung stehen in `src/ctor/` kaum noch auf
+M. Der Text entsteht aus dem Kontrollfluss des Originals: verschachtelte `if`/`else` und `for (;;)` in der Reihenfolge
+der Befehle. Ein Register mit mehreren Quellen wird eine Variable. Danach werden Barrieren und Blockzähler *zusammen*
+gesucht. Nacheinander blieb die Suche oft bei zwei oder drei Abweichungen stehen (0x7101201158, 0x71003FE650).
+
+- *Fehlende Argumente:* Setzt das Original vor einem Aufruf mehr Register als die Deklaration Parameter hat, dann hat die
+  aufgerufene Funktion mehr Parameter. Ohne sie fehlt ein `mov x2, x21`, oder der Wert landet in `x8` (0x71007E574C).
+  Umgekehrt bringt ein erfundener Parameter `movi d0` bis `d3` hinein (0x7100D8D550).
+- *`mov w0, wzr` statt `mov x0, xzr`:* Das Ergebnis ist 32 Bit breit. Mit `u32 found = 0;` vor den Zweigen setzt clang
+  die Null nur dort, wo nicht ohnehin schon ein Nullzeiger im Register steht (0x7100F3313C, 0x7100F5EB04).
+- *`and x9, x8, #0x1ffff` und `lsl` statt `ubfiz`:* Zwischen Maske und Schieben gehört eine Barriere. In einer Bedingung
+  mit `&&` braucht es dafür eine kleine Inline-Funktion (`Masked` in 0x7100C6A830).
+- *`asr` trotz vorherigem Vergleich:* Weiß clang aus der Abfrage, dass der Wert nicht negativ ist, macht es `lsr` daraus.
+  Eine Kopie mit Barriere vor dem Schieben verhindert das (0x7100862780).
+- *`tst w1, #1` am Parameter:* Der Parameter ist `bool`, nicht `u64` (0x71003FE650).
+- *`tbz w9, #0` neben `cmp w9, #0`:* Derselbe Wahrheitswert, einmal als Zahl und einmal als Bit gelesen. Vor der zweiten
+  Abfrage steht eine Kopie mit Barriere (0x7100D61B20).
+- *`subs x23, x23, #0x40` als Schleifenzähler:* Die Zahl der Bytes vor der Schleife ausrechnen und mit einer Barriere
+  versehen. Sonst zählt clang von einem negativen Wert aufwärts (0x7100A970D4).
+- *Gemeinsame Befehle am Ende zweier Zweige:* Stehen sie im Original doppelt, hilft das Datei-Flag
+  `-mllvm -sink-common-insts=false` (0x71008E8278).
+- *Gewicht für eine leere Kante:* `else { last = (u32)(u64)self;  // cold }` gibt einem Zweig ohne eigenen Befehl einen
+  Zähler (0x710123D41C, 0x7100F762A8). clang löscht die Zuweisung, der Zähler bleibt.
+- *Bedingung nicht umbrechen:* Die Zähler hängen an der Zeile. Steht die zweite Hälfte eines `||` in einer eigenen Zeile,
+  fehlt ihr der Zähler, und die Blöcke liegen anders (0x71008E8278).
+- *Noch offen:* Bäume aus Vergleichen, die im Original ein `switch` sind (0x71007863B4, 0x71007BCB28), das Kopieren von
+  zwölf Bytes nach `sp + 4` mit `ldr x9`/`stur x9` (0x7100189D30) und zusammengelegte Aufrufe am Ende zweier Zweige
+  (0x710006A228).
+
+### Vierundzwanzigste Runde
+
+54 Funktionen. Zwei Änderungen am Verfahren haben sie gebracht, nicht neue Formen im Quelltext:
+
+- *Die Suche rechnete an Ballast:* Das Profil für die Einzelprobe enthielt Füllzeilen (3,8 MB), die am Objekt nichts
+  ändern. Ohne sie dauert ein Versuch 0,03 s statt 0,29 s. Mit zehnmal so vielen Versuchen fallen Funktionen, die lange
+  bei zwei Abweichungen standen, auch solche, die nach einer falschen Form aussahen (`b.eq` statt `b.ne` am
+  Schleifenende in 0x7100E81F8C, die Stelle einer Konstante in 0x710033F8D0, der Vergleichsbaum in 0x71007BCB28).
+  Eine Minute je Funktion lohnt sich deshalb, bevor man von Hand am Text sucht.
+- *Ausgelagerte Zweige gleich mitgeben:* Steht der Inhalt eines `if` im Original hinter der Stelle, an der es danach
+  weitergeht, oder hinter dem `ret`, dann ist er kalt. Mit `// cold` an allen diesen Zweigen beginnt die Suche mit rund
+  einem Drittel weniger Abweichungen (0x71006AA6C4, 0x71000D787C).
+
+Einzelne Befunde:
+
+- *Lokale Puffer einzeln anlegen:* Ein gemeinsames Feld für den ganzen Stapel ergibt `mov x10, sp; add x0, x10, #0x10`.
+  Mit einem Feld für jede Adresse, die das Original bildet, steht dort `add x0, sp, #0x10` (0x7100752280, 0x71008F7EDC).
+- *Aufruf mit zu wenig Argumenten:* Wird eine Funktion über einen Zeigertyp mit weniger Parametern gerufen, als ihre
+  Deklaration hat, füllt clang mit Nullen auf (`mov w3, wzr`). Die Deklaration muss die kleinere Zahl haben
+  (0x71008F7EDC). Fehlt umgekehrt `fmov s0, #1.0`, dann fehlt der Deklaration ein `f32` (0x7100843414).
+- *`mov w12, w2` statt `mov x12, x2`:* Der Wert ist 32 Bit breit. Soll der Parameter wegen des Namens `u64` bleiben,
+  genügt am Anfang eine Kopie mit Barriere: `u32 index = (u32)a2;` (0x7100E664C8). Bei einem Ergebnis muss schon der
+  Zeigertyp des Aufrufs `u32` liefern (0x710114C4A0).
+- *`ldaxr`/`subs`/`stlxr`/`b.ne`:* Das ist `__atomic_sub_fetch(p, 1, __ATOMIC_ACQ_REL)`, verglichen mit 0.
+- *Rücksprung mit eigenem Gewicht:* `if (item == end) { break; }` und danach ein eigener Befehl oder eine leere Barriere
+  mit `// cold` trennt die Kante zurück von der Kante hinaus. Damit kommt 0x710090A05C ohne `goto` aus.
+- *Noch offen:* Vektorbefehle auf halben Registern (`mov v0.s[1], v1.s[0]`, `zip1`, `movi v0.2s`), echte `switch`-Tabellen
+  und Schleifen, die aus zwei Ebenen zugleich verlassen werden. Für sie entsteht noch kein Text.
+
+## Form und Zähler gemeinsam suchen (`tools/formfit.py`, 28.12.2026)
+
+Kleine allgemeine Funktionen (`Reserve`, `InsertElements`, `MeasureList`) blieben lange bei 2 bis 40 Abweichungen, weil
+Schreibweise und Blockzähler nur zusammen treffen. `formfit.py` nimmt eine Vorlage mit Auswahlen
+(`tools/forms/reserve.t`, `insert.t`) und sucht beides zugleich, dazu den Eintrittszähler und `[[gnu::cold]]`.
+
+- *Zähler weit streuen:* Anteile von 0,000001 bis 30 am Eintrittszähler. Wer nur `cold` und einige runde Werte probiert,
+  verpasst die meisten Treffer. Der Körper eines gemeinsamen Helfers muss dafür in der Funktion ausgeschrieben sein.
+- *Spills um einen Aufruf statt geretteter Register* (`str x3, [x29, #0x18]` vor `bl`): Der Block mit dem Aufruf ist
+  äußerst selten, also `// hot 1000000` oder mehr und kleine Zähler darin (`MeasureRareList` in `game/PropertySize.h`).
+- *Reserve:* Es zählt, ob `if (bytes) data = …; else data = nullptr;` oder das Gegenteil dasteht, ob die Schleife bis zu
+  einem Endzeiger oder über `s64 left` in Byte läuft, `do` oder `for`, und wer von `src` und `dst` zuerst deklariert ist.
+- *InsertElements:* `u64 e = out + n; T* to = data + out;`, die Schleife über `to`, danach `out = e`. So steht das `add` für
+  den Endindex vor der Schleife (0x7100248F00). Mit `data[out++]` rechnet clang ihn erst dahinter.
+- *Ring:* zuerst `u64* from = ring->mData;`, dann `idx = head + i; if (cap <= idx) idx = i + (head - cap);`.
+- *`csel … ne` nach einem Lesen:* den Wert im inneren Block zurückschreiben (`count = value`).
+- *Falsche Treffer:* `// inline X` auf der Zeile eines Aufrufs in einem Helfer kann das Profil erst im echten Bau ändern.
+  `formfit.py` prüft einen Treffer deshalb noch einmal aus einer Datei, die ihn enthält; das letzte Wort hat der Bau.
+- *`[[gnu::cold]]` am Aufgerufenen ändert die Aufrufer:* clang hält den Zweig mit dem Aufruf dann für selten. Kleine
+  `Push…`-Funktionen brauchen danach `// hot`, und ein klein gewordenes `Reserve` braucht `[[gnu::noinline]]`.
+
+## Zufällig statt der Reihe nach suchen (`tools/permute.py`, 29.12.2026)
+
+Über tausend Funktionen, die meisten in `src/lifted`, wichen nur noch um 1 bis 5 Befehle ab. Alle Werkzeuge mit festen Listen von
+Änderungen waren daran vorbeigelaufen. `permute.py` ändert die Zeilen hinter den abweichenden Befehlen zufällig. In 25 Sekunden je
+Funktion passten 245 von 1.300 genau (bei 2 Befehlen Abstand jede vierte, bei 5 jede siebte), rund 300 weitere kamen näher.
+Bei 6 bis 10 Befehlen Abstand waren es 78 von 947, ein zweiter Lauf mit anderem Startwert (`--seed`) brachte von 856 noch 77.
+`--near` sucht von der besten Fassung eines früheren Laufs aus weiter. Von 814 Funktionen, die näher gekommen waren, trafen so nur
+noch 26: Wer nach zwei Läufen nicht passt, braucht meist eine andere Form der Quelle.
+Bei 11 bis 16 Befehlen Abstand waren es 57 von 771 (3 davon passten schon vorher, siehe unten), und von den 350, die danach
+höchstens 7 Befehle entfernt waren, noch 13.
+
+- *Mehrere Änderungen zugleich:* Oft hilft erst die zweite, und die erste allein bringt nichts oder schadet. Deshalb geht die Suche
+  auch über gleich gute und selten über etwas schlechtere Fassungen.
+- *Der Abstand zählt:* Steht ein Befehl nur an der falschen Stelle, ist er näher am Ziel, je weniger Plätze fehlen. Ohne dieses Maß
+  sehen alle Fassungen mit gleich vielen Abweichungen gleich aus.
+- *`asm volatile` neben `asm`:* Flüchtige Barrieren behalten ihre Reihenfolge untereinander, gewöhnliche nicht. Beide werden gebraucht.
+- *Aufräumen danach:* Von einem Dutzend Änderungen eines Treffers sind meist eine bis drei nötig; der Rest wird zurückgenommen.
+- *Tempo:* Von 120 ms je Übersetzung gingen 95 für das Lesen des Textprofils drauf (4 MB Füller, die nur die Zusammenfassung
+  formen). Als Binärprofil mit derselben Zusammenfassung dauert sie 25 ms, das Objekt ist Byte für Byte gleich
+  (`tools/quickscore.py`).
+- *Meldung `0 -> 0`:* Die unveränderte Quelle passt für sich allein, im vollen Bau aber nicht. Zwei Ursachen: Steht zwischen dem
+  Adresskommentar und der Definition noch ein `struct`, hält `pgo.py` dieses für die Funktion, und ihr Profil geht verloren (der
+  Kommentar gehört direkt über die Definition). Oder die übrigen Funktionen derselben Datei ändern die Registerwahl; dann hilft
+  eine eigene Datei (`src/util/RefEntryVecReserve3E2AF4.cpp`).

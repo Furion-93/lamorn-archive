@@ -8,9 +8,9 @@
 #include "memory/Alloc.h"
 #include "memory/GameMemory.h"
 #include "render/MaterialParams.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
 
 // {count, capacity, data} in the game's own memory
 template <class T>
@@ -18,7 +18,7 @@ struct GameArray {
     [[gnu::always_inline]] void Reserve(s32 capacity) {
         if (mCapacity >= (u32)capacity)
             return;
-        T* fresh = (T*)AllocGameMemory(capacity * (s32)sizeof(T), 1, 0xF, nullptr);
+        T* fresh = (T*)AllocGameMemory32(capacity * (s32)sizeof(T), kZeroed, 0xF, nullptr);
         T* old = mData;
         for (s64 i = 0, n = (s32)mCount; i < n; ++i)
             fresh[i] = old[i];
@@ -36,7 +36,7 @@ struct GameArray {
 template <class T>
 struct HeapGameArray : GameArray<T> {
     [[gnu::always_inline]] void ReserveOnHeap(s32 capacity) {
-        T* fresh = (T*)operator new[]((s64)capacity * sizeof(T), "NA(0)", nullptr);
+        T* fresh = (T*)HeapAllocArray((s64)capacity * sizeof(T));
         T* old = this->mData;
         for (s64 i = 0, n = (s32)this->mCount; i < n; ++i)
             fresh[i] = old[i];
@@ -205,7 +205,7 @@ void DestroyRenderState(ParticleRenderState* state) __asm__("Fn_71000FBD68");  /
     ParticleRenderState* old = *slot;
     if (old == state)
         return;
-    if (old && __atomic_sub_fetch(&old->mRefCount, 1, __ATOMIC_ACQ_REL) <= 0) {
+    if (old && DropCountAcqRel(&old->mRefCount) <= 0) {
         DestroyRenderState(old);  // cold
         FreeGameMemory(old);      // cold
     }

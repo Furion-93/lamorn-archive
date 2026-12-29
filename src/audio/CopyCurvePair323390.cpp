@@ -1,5 +1,6 @@
 // Copy of two curves and a word, a parameter that several components have (types 0xE459DFE7, 0x48B9723D, 0x23956FEA,
 // 0x343A47F7). Names are guesses.
+#include "math/Numbers.h"
 #include "util/Heap.h"
 
 struct Curve;
@@ -17,8 +18,8 @@ struct Curve {
     u8 mMode;       // 0x2A
 
     Curve()
-        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-__FLT_MAX__),
-          mMax(__FLT_MAX__), mFlags(0), mMode(0) {}
+        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-kMaxFloat),
+          mMax(kMaxFloat), mFlags(0), mMode(0) {}
 };
 static_assert(sizeof(Curve) == 0x30);
 

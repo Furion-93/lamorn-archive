@@ -2,6 +2,8 @@
 // own id). Names are guesses.
 #include "types.h"
 
+static constexpr u32 kNoId = 0xFFFFFFFF;
+
 struct Requirements {
     u8 unk000[0x84];
     s8 mRequired[6];  // 0x84
@@ -16,7 +18,7 @@ struct Requirements {
 // 0x71001A0474
 [[gnu::cold]] bool Requirements::IsMissing(const u8* flags, const u32* ids) const {
     u8 bits = *flags;
-    if (mId != 0xFFFFFFFF && (ids[0] == mId || ids[1] == mId))
+    if (mId != kNoId && (ids[0] == mId || ids[1] == mId))
         return false;
     return (mRequired[0] > 0 && !(bits & 1)) || (mRequired[1] > 0 && !(bits & 2)) ||
            (mRequired[2] > 0 && !(bits & 4)) || (mRequired[3] > 0 && !(bits & 8)) ||

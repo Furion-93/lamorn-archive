@@ -1,6 +1,7 @@
 // How the damage component finds out what a damage will do: which part is hit, which responses count, how much is left
 // of the amount and what it takes from the shield and the health. Nothing of the entity is changed here.
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "math/MinMax.h"
 #include "util/InlineFree.h"
 
@@ -67,7 +68,7 @@ template <class T>
                                                               const DamageEffect& effect,
                                                               const DamageResponses* responses) const {
     f32 amount = info.mTotalAmount;
-    if ((mEntity->flags8C & 0x80) && __builtin_fabsf(amount) >= 0.00001f)
+    if ((mEntity->flags8C & kEntityIsPlayer) && __builtin_fabsf(amount) >= 0.00001f)
         return AtLeast1(GetExtraFactor(ctx, mEntity, responses) * (AtLeast1(amount) * effect.mFactor));
     return GetExtraFactor(ctx, mEntity, responses) * (amount * effect.mFactor);
 }

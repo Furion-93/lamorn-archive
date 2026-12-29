@@ -2,10 +2,12 @@
 // CHintSystem::HandleMessage: see include/ui/HintSystemComponent.h.
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
 #include "ui/HintSystemComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/FilteredConnections.h"
 #include "ui/ListControllerComponent.h"
+#include "util/Atomic.h"
 #include "util/BoolValue.h"
 #include "util/Heap.h"
 
@@ -32,7 +34,7 @@ struct TextArguments {
     [[gnu::always_inline]] ~TextArguments() {
         for (s64 i = 0; i < mCount; i++) {
             TextArgument& arg = mItems[i];
-            if (arg.mIsText && arg.mBuffer && __atomic_sub_fetch(&arg.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+            if (arg.mIsText && arg.mBuffer && DropCount(&arg.mBuffer->refCount) == 0)
                 HeapFree(arg.mBuffer);
         }
     }
@@ -147,7 +149,7 @@ inline void TextComponent::SetPage(u32 page) {
     for (s32 tab = 0; tab != MapDirectory::kNumTabs; tab++) {
         bool known = directory->IsTabKnown(tab);
         u32 state = gHintIds.mStateTabKnown;
-        MessageValueBlock* block = (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
+        MessageValueBlock* block = AllocFor<MessageValueBlock>();
         block->value.b = known;
         block->refCount = 1;
         block->vtable = vt_BoolValueBlock;

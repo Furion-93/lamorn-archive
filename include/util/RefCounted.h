@@ -3,6 +3,7 @@
 // deleting destructor (vtable slot 1). Layout and release pattern from MainLoop::~MainLoop
 // (0x710097CEB4); names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 
 class RefCounted {
 public:
@@ -10,9 +11,9 @@ public:
     virtual void Unk00();
     virtual void Destroy();  // vtable +0x08, called when the last reference goes away
 
-    void AddRef() { __atomic_add_fetch(&mRefCount, 1, __ATOMIC_SEQ_CST); }
+    void AddRef() { AddCount(&mRefCount); }
     void Release() {
-        if (__atomic_sub_fetch(&mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mRefCount) <= 0)
             Destroy();  // inline-cold
     }
 
@@ -33,18 +34,18 @@ public:
     explicit TRef(T* ptr) : mPtr(ptr) { mPtr->AddRef(); }
     TRef(const TRef& other) : mPtr(other.mPtr) { mPtr->AddRef(); }
     ~TRef() {
-        if (__atomic_sub_fetch(&mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mPtr->mRefCount) <= 0)
             mPtr->Destroy();  // inline-cold
     }
 
     void ReleaseRef() {
-        if (__atomic_sub_fetch(&mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mPtr->mRefCount) <= 0)
             mPtr->Destroy();  // inline-cold
     }
 
     // drop the current object, then point at (and keep) ptr
     void Reset(T* ptr) {
-        if (__atomic_sub_fetch(&mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mPtr->mRefCount) <= 0)
             mPtr->Destroy();  // inline-cold
         mPtr = ptr;
         mPtr->AddRef();

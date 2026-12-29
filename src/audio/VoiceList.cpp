@@ -23,8 +23,9 @@ void Voice::Update(f32 dt) {
         mState = Finished;
 }
 
+void UpdateVoiceList(void* list) __asm__("_Z14UpdateUnk33070Pv");
 // 0x7100DD5EB4
-void UpdateUnk33070(void* data) {
+void UpdateVoiceList(void* data) {
     VoiceList* list = (VoiceList*)data;  // hot
     for (TSharedPtr<Voice>* it = list->mVoices.begin(); it != list->mVoices.end();) {
         TSharedPtr<Voice> voice = *it;

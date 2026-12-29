@@ -13,6 +13,7 @@
 #include "ui/HudMessage.h"
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
+#include "util/Atomic.h"
 #include "util/Guid.h"
 
 struct EntityWorld;
@@ -111,7 +112,7 @@ struct QueuedText {
         to.mBuffer = from.mBuffer;
         to.mLength = from.mLength;
         if (to.mBuffer)
-            __atomic_add_fetch(&to.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&to.mBuffer->refCount);
     }
 
     u32 mChannel;     // 0x00, HudMessage::Channel

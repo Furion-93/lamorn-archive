@@ -4,6 +4,7 @@
 // WaitForLock. Names are guesses.
 #include "nn/os.h"
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/SpinWait.h"
 
 struct IndexPool {
@@ -48,6 +49,6 @@ u32 IndexPool::Take() {  // hot
     u16 gen = *g + 1;
     *g = gen & 0x7FFF;
     u32 h = id | (u32)gen << 17;
-    __atomic_store_n(&mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&mLock, 0);
     return h;
 }

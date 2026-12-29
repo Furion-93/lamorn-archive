@@ -32,7 +32,6 @@ struct List {
     void Clear() __asm__("_ZN10List9168685ClearEv");  // 0x7100916868
 };
 
-// M: the second loop's latch is inverted (cbnz back + b ret, original cbz ret + b back)
 // 0x7100916868
 void List::Clear() {  // hot
     Node* n = mHead;
@@ -52,4 +51,5 @@ void List::Clear() {  // hot
         Remove(n);  // inline Remove
         n = next;
     } while (n);
+    asm("" : "+r"(n));
 }

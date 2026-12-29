@@ -1,6 +1,7 @@
 // Appending one engine String to another: makes the own buffer unique with room for both (capacity
 // starting at 8 and doubling), then copies the other's characters behind it. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/String.h"
 #include "util/Heap.h"
 
@@ -20,7 +21,7 @@ String& AppendString(String& self, const String& other) {  // hot
             while (cap < need)  // cold
                 cap *= 2;  // cold
         }  // cold
-        u64* buf = (u64*)operator new[](cap + 0x10, "NA(0)", nullptr);  // cold
+        u64* buf = (u64*)HeapAllocArray(cap + 0x10);  // cold
         char* data = (char*)(buf + 2);  // cold
         buf[0] = cap;  // cold
         ((StringBuffer*)buf)->refCount = 1;  // cold
@@ -31,7 +32,7 @@ String& AppendString(String& self, const String& other) {  // hot
             *dst++ = *src++;  // count 100
         data[self.mLength] = 0;  // count 10
         if (self.mBuffer &&  // cold
-            __atomic_sub_fetch(&self.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+            DropCount(&self.mBuffer->refCount) == 0)  // cold
             HeapFree(self.mBuffer);  // cold
         self.mData = data;  // count 10
         self.mBuffer = (StringBuffer*)buf;  // count 10

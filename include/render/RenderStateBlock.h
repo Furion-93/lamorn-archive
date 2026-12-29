@@ -36,6 +36,8 @@ struct RenderStateBlock {
         kAll = 0xFFFF,
     };
 
+    static constexpr u32 kAllTargets = 0xFFFFFFFF;  // as targetMode: the first target's state is for all
+
     // every group with its default, but none of them marked as set
     [[gnu::always_inline]] void SetDefaults() {
         dirty = 0;
@@ -67,8 +69,8 @@ struct RenderStateBlock {
     u32 state110;                    // 0x110, bit 15, line width
 
     [[gnu::always_inline]] void Merge(const RenderStateBlock& s) {
-        if (s.dirty & 1) {
-            dirty |= 1;
+        if (s.dirty & kBlend) {
+            dirty |= kBlend;
             targetMode = s.targetMode;
             if (this != &s) {
                 for (s32 i = 0; i < s.targetCount; i++)
@@ -76,86 +78,86 @@ struct RenderStateBlock {
                 targetCount = s.targetCount;
             }
         }
-        if (s.dirty & 2) {
+        if (s.dirty & kCullMode) {
             state04 = s.state04;
-            dirty |= 2;
+            dirty |= kCullMode;
         }
-        if (s.dirty & 4) {
+        if (s.dirty & kFrontFace) {
             state05 = s.state05;
-            dirty |= 4;
+            dirty |= kFrontFace;
         }
-        if (s.dirty & 8) {
-            dirty |= 8;
+        if (s.dirty & kDepth) {
+            dirty |= kDepth;
             state08[0] = s.state08[0];
             state08[1] = s.state08[1];
             state08[2] = s.state08[2];
         }
-        if (s.dirty & 0x20) {
+        if (s.dirty & kPolygonMode) {
             stateE8 = s.stateE8;
-            dirty |= 0x20;
+            dirty |= kPolygonMode;
         }
-        if (s.dirty & 0x40) {
-            dirty |= 0x40;
+        if (s.dirty & kUnkEC) {
+            dirty |= kUnkEC;
             for (int i = 0; i < 4; i++)
                 stateEC[i] = s.stateEC[i];
         }
-        if (s.dirty & 0x80) {
+        if (s.dirty & kUnkFC) {
             stateFC = s.stateFC;
-            dirty |= 0x80;
+            dirty |= kUnkFC;
         }
-        if (s.dirty & 0x100) {
+        if (s.dirty & kUnk100) {
             state100 = s.state100;
-            dirty |= 0x100;
+            dirty |= kUnk100;
         }
-        if (s.dirty & 0x400) {
-            dirty |= 0x400;
+        if (s.dirty & kColorMask) {
+            dirty |= kColorMask;
             stateA0 = s.stateA0;
         }
-        if (s.dirty & 0x10) {
-            dirty |= 0x10;
+        if (s.dirty & kStencil) {
+            dirty |= kStencil;
             for (int i = 0; i < 5; i++)
                 state20[i] = s.state20[i];
         }
-        if (s.dirty & 0x800) {
-            dirty |= 0x800;
+        if (s.dirty & kStencilMasks) {
+            dirty |= kStencilMasks;
             state34 = s.state34;
             state36 = s.state36;
         }
-        if (s.dirty & 0x1000) {
-            dirty |= 0x1000;
+        if (s.dirty & kDepthBias) {
+            dirty |= kDepthBias;
             state14[0] = s.state14[0];
             state14[1] = s.state14[1];
             state14[2] = s.state14[2];
         }
-        if (s.dirty & 0x2000) {
-            dirty |= 0x2000;
+        if (s.dirty & kAlphaToCoverage) {
+            dirty |= kAlphaToCoverage;
             state37 = s.state37;
         }
-        if (s.dirty & 0x4000) {
-            dirty |= 0x4000;
+        if (s.dirty & kRaster) {
+            dirty |= kRaster;
             state104[0] = s.state104[0];
             state104[1] = s.state104[1];
             state104[2] = s.state104[2];
         }
-        if (s.dirty & 0x200) {
-            dirty |= 0x200;
+        if (s.dirty & kViewports) {
+            dirty |= kViewports;
             if (this != &s) {
                 for (s32 i = 0; i < s.viewportCount; i++)
                     viewports[i] = s.viewports[i];
                 viewportCount = s.viewportCount;
             }
         }
-        if (s.dirty & 0x8000) {
+        if (s.dirty & kLineWidth) {
             state110 = s.state110;
-            dirty |= 0x8000;
+            dirty |= kLineWidth;
         }
     }
 
     // default values for the groups in bits
     [[gnu::always_inline]] void Reset(u32 bits) {
-        if (bits & 1) {
+        if (bits & kBlend) {
             targetCount = 1;
-            targetMode = 0xFFFFFFFF;
+            targetMode = kAllTargets;
             RenderStateTarget& t = targets[0];
             t.data[0] = 0;
             t.data[1] = 0;
@@ -164,7 +166,7 @@ struct RenderStateBlock {
             t.data[4] = 0;
             t.data[5] = 1;
             t.data[6] = 0;
-            dirty |= 1;
+            dirty |= kBlend;
             const u32* def = kDefaultTargetData;
             t.data[7] = def[0];
             t.data[8] = def[1];
@@ -172,78 +174,78 @@ struct RenderStateBlock {
             t.data[10] = def[3];
             t.data[11] = 0xFFFFFFFF;
         }
-        if (bits & 2) {
-            dirty |= 2;
+        if (bits & kCullMode) {
+            dirty |= kCullMode;
             state04 = 2;
         }
-        if (bits & 4) {
+        if (bits & kFrontFace) {
             state05 = 0;
-            dirty |= 4;
+            dirty |= kFrontFace;
         }
-        if (bits & 8) {
-            dirty |= 8;
+        if (bits & kDepth) {
+            dirty |= kDepth;
             state08[0] = 1;
             state08[1] = 4;
             state08[2] = 1;
         }
-        if (bits & 0x20) {
-            dirty |= 0x20;
+        if (bits & kPolygonMode) {
+            dirty |= kPolygonMode;
             stateE8 = 1;
         }
-        if (bits & 0x40) {
-            dirty |= 0x40;
+        if (bits & kUnkEC) {
+            dirty |= kUnkEC;
             stateEC[0] = 0;
             stateEC[1] = 0;
             stateEC[2] = 0;
             stateEC[3] = 0x3F800000;
         }
-        if (bits & 0x80) {
-            dirty |= 0x80;
+        if (bits & kUnkFC) {
+            dirty |= kUnkFC;
             stateFC = 0x3F800000;
         }
-        if (bits & 0x100) {
+        if (bits & kUnk100) {
             state100 = 0;
-            dirty |= 0x100;
+            dirty |= kUnk100;
         }
-        if (bits & 0x400) {
-            dirty |= 0x400;
+        if (bits & kColorMask) {
+            dirty |= kColorMask;
             stateA0 = 0xFF0F;
         }
-        if (bits & 0x10) {
+        if (bits & kStencil) {
             state20[4] = 0;
-            dirty |= 0x10;
+            dirty |= kStencil;
             state20[0] = 0;
             state20[1] = 0;
             state20[2] = 0;
             state20[3] = 0;
         }
-        if (bits & 0x800) {
-            dirty |= 0x800;
+        if (bits & kStencilMasks) {
+            dirty |= kStencilMasks;
             state34 = 0xFF00;
             state36 = 0xFF;
         }
-        if (bits & 0x1000) {
+        if (bits & kDepthBias) {
             state14[0] = 0;
             state14[1] = 0;
             state14[2] = 0;
-            dirty |= 0x1000;
+            dirty |= kDepthBias;
         }
-        if (bits & 0x2000) {
+        if (bits & kAlphaToCoverage) {
             state37 = 0;
-            dirty |= 0x2000;
+            dirty |= kAlphaToCoverage;
         }
-        if (bits & 0x4000) {
+        if (bits & kRaster) {
             state104[2] = 0;
             state104[0] = kDefaultState104A;
-            dirty |= 0x4000;
+            dirty |= kRaster;
             state104[1] = kDefaultState104B;
         }
-        if (bits & 0x200) {
+        if (bits & kViewports) {
             viewportCount = 0;
-            dirty |= 0x200;
+            dirty |= kViewports;
         }
-        if (bits & 0x8000) {
-            dirty |= 0x8000;
+        if (bits & kLineWidth) {
+            dirty |= kLineWidth;
             state110 = 0x3F800000;
         }
     }

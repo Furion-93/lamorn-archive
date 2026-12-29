@@ -2,8 +2,10 @@
 // the id without the lock, else under the registry's spin lock appends it with an empty slot (a small
 // vector of keyed references with room for one inline). The invalid id gets slot -2. The other copy of
 // this code (dupes.py) is the same constructor for another registry type. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/Heap.h"
@@ -105,7 +107,7 @@ extern Registry* gRegistry __asm__("g_710182FB50");
 extern const Id108120 gInvalidId __asm__("g_710182F520");
 extern u8* const gBaseVtable __asm__("g_7101822F28");  // GOT entry
 extern u8 gVtable[] __asm__("g_7101776590");
-extern u8 gVtable202EF0[] __asm__("g_7101776600");
+extern u8 gOtherVtable[] __asm__("g_7101776600");
 
 struct GuidSlotHandle {
     void* mVtable;  // 0x00
@@ -140,11 +142,11 @@ void InitGuidSlotHandle202EF0(GuidSlotHandle* self, const Id108120* id, u32 arg)
     } else {
         Registry* r = gRegistry;
         if (!r) {
-            r = (Registry*)operator new(sizeof(Registry), "NA(0)", nullptr);
+            r = AllocFor<Registry>();
             ConstructRegistry(r);
             gRegistry = r;
         }
-        s64 found = Find(r, id, __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE));
+        s64 found = Find(r, id, LoadAcquire(&r->mCount));
         if (found >= 0) {
             slot = (s32)found;
         } else {
@@ -166,17 +168,17 @@ void InitGuidSlotHandle202EF0(GuidSlotHandle* self, const Id108120* id, u32 arg)
                     WaitForLock((FrameTiming*)&r->mSpinCount);
                 }
             }
-            found = Find(r, id, __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE));
+            found = Find(r, id, LoadAcquire(&r->mCount));
             if (found >= 0) {
                 slot = (s32)found;
             } else {
-                u32 n = __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE);
+                u32 n = LoadAcquire(&r->mCount);
                 r->mIds[n] = *id;
                 r->mSlots[n] = Slot();
-                __atomic_add_fetch(&r->mCount, 1, __ATOMIC_ACQ_REL);
+                AddCountAcqRel(&r->mCount);
                 slot = (s32)n;
             }
-            __atomic_store_n(&r->mLock, 0, __ATOMIC_RELEASE);
+            StoreRelease(&r->mLock, 0);
         }
     }
     self->mSlot = slot;
@@ -193,10 +195,10 @@ void InitGuidSlotHandle108120(GuidSlotHandle* self, const Id108120* id, u32 arg)
 // destroys the items of the empty temporary Slot and never runs.
 // 0x7100202EF0
 void InitGuidSlotHandle202EF0(GuidSlotHandle* self, const Id108120* id, u32 arg) {
-    InitGuidSlotHandle(self, id, arg, gVtable202EF0);
+    InitGuidSlotHandle(self, id, arg, gOtherVtable);
 }
 
-extern ENGINE_API const Id108120 gInvalidIdGot131530;  // GOT entry 0x71018231E8
+extern ENGINE_API const Id108120 gInvalidIdGot __asm__("gInvalidIdGot131530");  // GOT entry 0x71018231E8
 
 s32 FindOrAddGuidSlot(const Id108120* id) __asm__("fn_7100131530");
 
@@ -204,15 +206,15 @@ s32 FindOrAddGuidSlot(const Id108120* id) __asm__("fn_7100131530");
 // is read through the GOT here
 // 0x7100131530
 s32 FindOrAddGuidSlot(const Id108120* id) {
-    if (id->lo == gInvalidIdGot131530.lo && id->hi == gInvalidIdGot131530.hi)
+    if (id->lo == gInvalidIdGot.lo && id->hi == gInvalidIdGot.hi)
         return -2;
     Registry* r = gRegistry;
     if (!r) {
-        r = (Registry*)operator new(sizeof(Registry), "NA(0)", nullptr);
+        r = AllocFor<Registry>();
         ConstructRegistry(r);
         gRegistry = r;
     }
-    s64 found = Find(r, id, __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE));
+    s64 found = Find(r, id, LoadAcquire(&r->mCount));
     if (found >= 0)
         return (s32)found;
     for (s32 i = 0;; i++) {
@@ -233,16 +235,16 @@ s32 FindOrAddGuidSlot(const Id108120* id) {
         }
     }
     s32 slot;
-    found = Find(r, id, __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE));
+    found = Find(r, id, LoadAcquire(&r->mCount));
     if (found >= 0) {
         slot = (s32)found;
     } else {
-        u32 n = __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE);
+        u32 n = LoadAcquire(&r->mCount);
         r->mIds[n] = *id;
         r->mSlots[n] = Slot();
-        __atomic_add_fetch(&r->mCount, 1, __ATOMIC_ACQ_REL);
+        AddCountAcqRel(&r->mCount);
         slot = (s32)n;
     }
-    __atomic_store_n(&r->mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&r->mLock, 0);
     return slot;
 }

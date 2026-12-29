@@ -3,6 +3,8 @@
 #include "math/Types.h"
 #include "ui/Component.h"
 
+static constexpr u32 kStateTriggered = 0x804BFD32;
+
 struct ParamSet;
 struct EntityWorld;
 struct EntityBase;
@@ -50,5 +52,5 @@ void ProximityTrigger::Update(EntityWorld* world, f32 outer, f32 inner, f32 scal
         linked->mFlag = false;                                                           // cold
     }
     if (!mMuted)                                      // cold
-        SendState(0x804BFD32, (StateContext*)world);  // cold
+        SendState(kStateTriggered, (StateContext*)world);  // cold
 }

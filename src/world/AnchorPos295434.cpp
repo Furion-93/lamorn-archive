@@ -5,7 +5,9 @@
 #include "math/Types.h"
 #include "math/VectorMath.h"
 
-struct World062890;
+static constexpr u32 kNameAnchor = 0x97EDB496;
+
+struct World;
 struct Handle {
     u32 mValue;
 };
@@ -17,7 +19,7 @@ struct HashedObject {
     u8 unk00[0x38];
     Xform* mXform;  // 0x38
 };
-HashedObject* FindEntityBehind(Handle handle, World062890* world)
+HashedObject* FindEntityBehind(Handle handle, World* world)
     __asm__("_Z24ResolveParamObject06289012Handle062890P11World062890");  // 0x7100062890
 
 // a temporary name holder: its vtable 0x7101809EB8, destroyed by Fn_7100588AC0
@@ -63,9 +65,9 @@ Vec3 AnchorPos(Owner* self, EntityWorld* world, const Request* req) {  // hot
     } else if (mode == Request::kOfNamed) {
         NameArg arg;
         arg.mVtable = kNameArgVtable;
-        u32 handle = FindNamed(self, world->mObjectTable, 0x97EDB496, &arg);
+        u32 handle = FindNamed(self, world->mObjectTable, kNameAnchor, &arg);
         DestroyNameArg(&arg);
-        if (HashedObject* o = FindEntityBehind(Handle{handle}, (World062890*)world)) {
+        if (HashedObject* o = FindEntityBehind(Handle{handle}, (World*)world)) {
             const Xform* x = o->mXform;  // cold
             pos = Vec3{x->m[3], x->m[7], x->m[11]};  // cold
         }

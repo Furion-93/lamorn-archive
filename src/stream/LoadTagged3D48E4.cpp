@@ -58,7 +58,7 @@ void ReadNavReach(NavReach* reach, CInputStream& in) {  // hot
     else
         tag = __builtin_bswap32(ReadLongOutOfLine(in));  // cold
     if (tag == 'CCAD') {
-        NavReach::Table* table = (NavReach::Table*)operator new(kReachTableCcadSize, "NA(0)", nullptr);
+        NavReach::Table* table = (NavReach::Table*)HeapAlloc(kReachTableCcadSize);
         ConstructReachTableCcad(table, in);
         SetTable(reach, table);
     } else if (tag == 'CCAT') {

@@ -5,6 +5,8 @@
 #include "audio/SlotTimer.h"
 #include "audio/SlotVoice.h"
 #include "game/AssetRef.h"
+#include "math/Numbers.h"
+#include "memory/Alloc.h"
 #include "util/Random.h"
 #include "util/TaggedAlloc.h"
 
@@ -29,7 +31,7 @@ static inline void PushListenerRef(AudioSlot* slot, const ListenerId& id) {
             capacity <<= 1;
         ListenerId* data = nullptr;
         if (capacity * sizeof(ListenerId) != 0) {
-            data = (ListenerId*)AllocTagged(capacity * sizeof(ListenerId), 2, 1, 8, "NA(0)", "uint8");
+            data = (ListenerId*)AllocArray(capacity * sizeof(ListenerId));
             count = slot->mRefCount;
         }
         ListenerId* old = slot->mRefs;
@@ -47,7 +49,7 @@ static inline void PushListenerRef(AudioSlot* slot, const ListenerId& id) {
     if (count >= capacity) {
         s32 grown = capacity != 0 ? capacity * 2 : 4;
         if (capacity < grown) {
-            ListenerId* data = (ListenerId*)AllocTagged((s64)grown * sizeof(ListenerId), 2, 1, 8, "NA(0)", "uint8");
+            ListenerId* data = (ListenerId*)AllocArray((s64)grown * sizeof(ListenerId));
             ListenerId* old = slot->mRefs;
             if (slot->mRefCount != 0) {
                 for (ListenerId *it = old, *end = old + slot->mRefCount, *d = data; it != end; ++it, ++d)
@@ -69,7 +71,7 @@ bool UpdateListenerTriggers(AudioSlot* slot, SlotEvent* e, s32 count, ListenerTr
 
 // the time left of the timer, at most a point's length
 static inline f32 TriggerLength(const SlotEvent* e, f32 length) {
-    f32 left = e->mValue > 0.0f ? e->mValue - e->mTime : 3.4028235e+38f;
+    f32 left = e->mValue > 0.0f ? e->mValue - e->mTime : kMaxFloat;
     if (length - left < 0.0f)
         left = length;
     return left;

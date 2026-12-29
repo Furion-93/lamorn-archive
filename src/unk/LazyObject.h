@@ -1,7 +1,10 @@
 #pragma once
 // An object that is made when it is asked for the first time, with its parameters and its owner. Names are guesses.
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "types.h"
+
+static constexpr u16 kNoIndex = 0xFFFF;  // the object is the only one of its kind
 
 struct LazyObjectOwner;
 
@@ -12,7 +15,7 @@ struct LazyObjectParams {
 class LazyObjectBase {
 public:
     explicit LazyObjectBase(u32 kind)
-        : mKind(kind), mIndex(0xFFFF), unk40(0),
+        : mKind(kind), mIndex(kNoIndex), unk40(0),
           mParams{0x3D, 0x11, 0x1E, 0x1C, 0xD, 0}, mIds{-1, -1, -1, -1, -1}, mEnabled(true) {}
     virtual ~LazyObjectBase();  // +0x08 (deleting)
     virtual void Unk10();
@@ -24,7 +27,7 @@ public:
     virtual void Unk40();
     virtual void Handle(LazyObjectOwner* owner, const u32* handle);  // +0x48
 
-    static void* operator new(size_t size) { return AllocGameMemory((s32)size, 1, 0x23, nullptr); }
+    static void* operator new(size_t size) { return AllocGameMemory((s32)size, kZeroed, 0x23, nullptr); }
 
     u32 mKind;     // 0x08
     u16 mIndex;    // 0x0C

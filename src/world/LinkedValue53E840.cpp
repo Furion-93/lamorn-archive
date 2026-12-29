@@ -6,12 +6,12 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "math/MinMax.h"
+#include "math/Numbers.h"
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
 
 static constexpr u32 kLinkResult = 0x3308E76E;
 static constexpr u32 kLinkOperand = 0xF2833AA4;
-static constexpr f32 kMaxFloat = 3.4028235e38f;
 
 struct NumberProps {
     enum Source : s32 { kLinked, kTwoComponents };

@@ -19,17 +19,29 @@ static inline VoiceFilter* Grow(HeapArray<VoiceFilter>* heap) {
 }
 
 // 0x7100DD5374
-void ReserveVoiceFilterHeap(void* heapArg, s64 capacity) {
+void ReserveVoiceFilterHeap(void* heapArg, s64 capacity) {  // hot 100
+    using T = VoiceFilter;
     HeapArray<VoiceFilter>* heap = (HeapArray<VoiceFilter>*)heapArg;
-    if ((u64)(s64)heap->mCapacity >= (u64)capacity)
+    if ((u64)capacity <= (u64)(s64)heap->mCapacity)
         return;
-    u64 size = (u64)capacity * sizeof(VoiceFilter);
-    VoiceFilter* data = size ? (VoiceFilter*)new ("NA(0)", nullptr) u8[size] : nullptr;
-    VoiceFilter* dst = data;
-#pragma nounroll
-    for (VoiceFilter *it = heap->mData, *end = it + heap->mCount; it != end; it++, dst++)
-        *dst = *it;
-    Free(heap->mData);
+    u64 bytes = (u64)capacity * sizeof(T);
+    T* data;
+    if (!bytes)
+        data = nullptr;
+    else
+        data = (T*)HeapAllocArray(bytes);
+    T* old = heap->mData;
+    if (heap->mCount != 0) {
+        T* src = old;
+        T* dst = data;
+        T* end = src + heap->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {  // count 10
+            *dst = *src;  // count 10
+        }  // count 10
+        old = heap->mData;
+    }
+    Free(old);
     heap->mData = data;
     heap->mCapacity = capacity;
 }

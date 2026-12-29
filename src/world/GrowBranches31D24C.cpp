@@ -72,7 +72,7 @@ void GrowBranches(BranchEffect* self, EffectContext* ctx, f32 width, f32 widthFa
         {
             AudioVec3 axis;  // count 4000
             {
-                Matrix34 frame = LookAt(p0, p1, &kUnitY, 1.9073486e-06f);      // count 4000
+                Matrix34 frame = LookAt(p0, p1, &kUnitY);      // count 4000
                 AudioVec3 up = UpOf(frame);  // count 4000
                 NormalizedSafe(&axis, &up);  // count 4000
             }

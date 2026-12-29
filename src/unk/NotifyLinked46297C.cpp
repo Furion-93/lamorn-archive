@@ -8,18 +8,18 @@
 #include "game/EntityHandle.h"
 #include "types.h"
 
-struct SmallPairList46297C;
+struct SmallPairList;
 
 // 0x54-byte selection; PairListHolder.cpp has the layout
 struct Selection {
     u8 _00[0x54];
-    Selection(const SmallPairList46297C* list, u32 param)
+    Selection(const SmallPairList* list, u32 param)
         __asm__("_ZN14PairListHolderC1EPK13SmallPairListj");
     Selection(u32 id, u32 param) __asm__("Fn_71001F00D8");
 };
 
 struct Owner;
-void Select(Owner* owner, Selection* sel, u32 a1) __asm__("_Z10Init1EE804P9Obj1EE804Phm");
+void Select(Owner* owner, Selection* sel, u32 unk) __asm__("_Z10Init1EE804P9Obj1EE804Phm");
 
 struct OptPtr {
     void* mValue;
@@ -27,7 +27,7 @@ struct OptPtr {
 };
 
 // the optional pointer arrives split: value (undefined when empty) and flag
-void Notify(void* obj, u32 id, u32 a1, u32 param, void* value, u8 has) __asm__("Fn_7100EF1020");
+void Notify(void* obj, u32 id, u32 unk, u32 param, void* value, u8 has) __asm__("Fn_7100EF1020");
 
 struct Linked {
     Owner* mOwner;          // 0x00
@@ -41,10 +41,10 @@ struct Linked {
     u32 mParam;             // 0x7C
 };
 
-void NotifyLinked(Linked* self, u32 a1, const OptPtr* arg) __asm__("fn_710046297C");
+void NotifyLinked(Linked* self, u32 unk, const OptPtr* arg) __asm__("fn_710046297C");
 
 // 0x710046297C
-void NotifyLinked(Linked* self, u32 a1, const OptPtr* arg) {  // hot
+void NotifyLinked(Linked* self, u32 unk, const OptPtr* arg) {  // hot
     // the value of an empty optional is whatever x24 held on entry (the callee ignores it then)
     void* value;
     {
@@ -54,12 +54,12 @@ void NotifyLinked(Linked* self, u32 a1, const OptPtr* arg) {  // hot
     }
     if (self->mUseList) {
         Owner* owner = self->mOwner;  // warm 300
-        Selection sel((const SmallPairList46297C*)self->mList, self->mParam);  // warm 300
-        Select(owner, &sel, a1);  // warm 300
+        Selection sel((const SmallPairList*)self->mList, self->mParam);  // warm 300
+        Select(owner, &sel, unk);  // warm 300
     } else if (self->mIdCount != 0) {
         Owner* owner = self->mOwner;  // warm 1
         Selection sel(*self->mIds, self->mParam);  // warm 1
-        Select(owner, &sel, a1);  // warm 1
+        Select(owner, &sel, unk);  // warm 1
     }
     if (self->mObjCount == 0)
         return;
@@ -70,7 +70,7 @@ void NotifyLinked(Linked* self, u32 a1, const OptPtr* arg) {  // hot
             u8 has = arg->mHas;  // warm
             if (has)  // warm
                 value = arg->mValue;  // warm 1
-            Notify(*p, *id, a1, self->mParam, value, has);  // warm
+            Notify(*p, *id, unk, self->mParam, value, has);  // warm
         }
         ++p;  // warm
         ++id;  // warm

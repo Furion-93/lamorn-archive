@@ -2,6 +2,7 @@
 // CCharacterVariantComponent: see include/ui/CharacterVariantComponent.h.
 #include "game/ComponentTypes.h"
 #include "memory/Alloc.h"
+#include "memory/GameMemory.h"
 #include "ui/CharacterVariantComponent.h"
 #include "game/DamageComponent.h"
 #include "game/AssetAcquire.h"
@@ -9,6 +10,7 @@
 #include "ui/HudMessage.h"
 #include "ui/LinkIterator.h"
 #include "ui/RendererEntity.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/StaticGuard.h"
@@ -161,7 +163,7 @@ void ReserveIndices(ModelIndices* indices, u64 capacity) __asm__(
     "_Z19ReserveGameU32Pool8P12PolicyVectorIj16GameMemoryPolicyILi8EEEm");  // 0x71002190D4
 // ReserveIndices without the check
 [[gnu::always_inline]] static inline void SetIndexCapacity(ModelIndices* indices, u64 capacity) {
-    s32* data = (s32*)AllocGameMemoryWide(capacity * sizeof(s32), 1, 8, nullptr);
+    s32* data = (s32*)AllocGameMemoryWide(capacity * sizeof(s32), kZeroed, 8, nullptr);
     s32* old = indices->mData;
     if (indices->mCount != 0) {
         const s32* it = old;                    // cold
@@ -222,7 +224,7 @@ bool CharacterAsset::Variant::CollectModels(const CharacterAsset* asset, ModelIn
 void NeededModels::Reserve(u64 capacity) {  // hot 1000000
     if (capacity <= (u64)(s64)mCapacity)
         return;
-    NeededModel* data = (NeededModel*)AllocGameMemoryWide(capacity * sizeof(NeededModel), 1, 8, nullptr);
+    NeededModel* data = (NeededModel*)AllocGameMemoryWide(capacity * sizeof(NeededModel), kZeroed, 8, nullptr);
     NeededModel* old = mData;
     if (s64 count = mCount) {
         NeededModel* to = data;                                                // cold
@@ -322,7 +324,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     character = renderer->mCharacter;
     if (!character)
         return;
-    if (!(__atomic_load_n((u8*)&gModelsSceneKeyGuard, __ATOMIC_ACQUIRE) & 1) &&
+    if (!IsInitialized(&gModelsSceneKeyGuard) &&
         __cxa_guard_acquire(&gModelsSceneKeyGuard))
         MakeEmpty(&gModelsSceneKey, &gModelsSceneKeyGuard);
     const CharacterAsset* asset = character->mAsset;
@@ -381,8 +383,8 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     if (!asset->mLocked)
         return;
     AssetObject* object = asset->mObj;
-    if (__atomic_sub_fetch(&object->mLockCount, 1, __ATOMIC_SEQ_CST) == 0) {
-        if (__atomic_load_n(&object->mPayload, __ATOMIC_ACQUIRE))
+    if (DropCount(&object->mLockCount) == 0) {
+        if (LoadAcquire(&object->mPayload))
             if (AssetPayload* payload = __atomic_exchange_n(&object->mPayload, nullptr, __ATOMIC_SEQ_CST))
                 FreePayload(object, payload);
     }
@@ -442,7 +444,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     for (AssetRef *it = mAssets.mData, *end = it + mAssets.mCount; it != end; it++) {
         if (!it->mLocked)
             continue;
-        AssetPayload* payload = __atomic_load_n(&it->mObj->mPayload, __ATOMIC_ACQUIRE);
+        AssetPayload* payload = LoadAcquire(&it->mObj->mPayload);
         if (!payload || !payload->mObject)
             return false;
     }
@@ -534,7 +536,7 @@ bool CCharacterVariantComponent::ApplyAtStart(StateContext* ctx) {
 // --- events
 
 [[gnu::always_inline]] static inline void SetCapacity(CCharacterVariantComponent::Assets* assets, s32 capacity) {
-    AssetRef* data = (AssetRef*)operator new[]((s64)capacity * sizeof(AssetRef), "NA(0)", nullptr);
+    AssetRef* data = (AssetRef*)HeapAllocArray((s64)capacity * sizeof(AssetRef));
     if (assets->mCount != 0) {
         AssetRef* to = data;
 #pragma nounroll
@@ -552,7 +554,7 @@ bool CCharacterVariantComponent::ApplyAtStart(StateContext* ctx) {
 void CCharacterVariantComponent::OnLinksResolved(StateContext* ctx) {
     ResolveLinks(this, ctx);
     if (const CharacterRenderer* renderer = FindCharacter(ctx)) {
-        if (!(__atomic_load_n((u8*)&gRequestsSceneKeyGuard, __ATOMIC_ACQUIRE) & 1) &&
+        if (!IsInitialized(&gRequestsSceneKeyGuard) &&
             __cxa_guard_acquire(&gRequestsSceneKeyGuard))
             MakeEmpty(&gRequestsSceneKey, &gRequestsSceneKeyGuard);
         AssetRequests requests = {0, 0, nullptr};

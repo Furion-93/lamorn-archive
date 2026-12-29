@@ -25,7 +25,7 @@ SlotVoiceData::SlotVoiceData(SlotVoice::Owner* item, AudioSlot* slot, u32 sound,
 
     Sound* s = nullptr;
     if (gAudioEngine && mSound != kNoSound) {
-        s = &gAudioEngine->mSounds[mSound & 0xFFFF];
+        s = &gAudioEngine->mSounds[Sound::IndexOf(mSound)];
         if (s->mHandle != mSound)
             s = nullptr;
     }

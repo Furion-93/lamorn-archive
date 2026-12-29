@@ -4,7 +4,7 @@
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
-extern u8 G_7101782CA8[] __asm__("g_7101782CA8");
+extern u8 kRefHolderVtable[] __asm__("g_7101782CA8");
 
 struct RefHolder {
     void* mVtbl;
@@ -20,7 +20,7 @@ void InitRefHolder(RefHolder* self, s32 id, const SharedRef* ref)
 void InitRefHolder(RefHolder* self, s32 id, const SharedRef* ref) {
     self->mId = id;
     self->mKind = 5;
-    self->mVtbl = G_7101782CA8;
+    self->mVtbl = kRefHolderVtable;
     self->mRef.mPtr = ref->mPtr;
     self->mRef.mOwner = ref->mOwner;
     self->mRef.mOwner->AddRef();

@@ -3,6 +3,7 @@
 // old elements and frees the old buffer). Names are guesses.
 #include "memory/Alloc.h"
 #include "shapes/CountedBuffer.h"
+#include "util/Atomic.h"
 #include "util/PlacementNew.h"
 
 struct CountedBufferTypeStats {
@@ -56,7 +57,7 @@ void InitOwnedVec(OwnedVec* self, u32 low, u32 type, const u64* key, s32 capacit
     self->mLow = low;
     self->mHigh = 0;
     gCountedBufferTypes[self->mType].mLive++;
-    __atomic_add_fetch(&gCountedBufferObjects, 1, __ATOMIC_SEQ_CST);
+    AddCount(&gCountedBufferObjects);
     self->mVtbl = gOwnedVecVtbl;
     self->mKey = *key;
     self->mCount = 0;
@@ -64,7 +65,7 @@ void InitOwnedVec(OwnedVec* self, u32 low, u32 type, const u64* key, s32 capacit
     self->mData = nullptr;
     if (capacity == 0)
         return;
-    auto* data = (OwnedPtr*)operator new[]((s64)capacity * sizeof(OwnedPtr), "NA(0)", nullptr);
+    auto* data = (OwnedPtr*)HeapAllocArray((s64)capacity * sizeof(OwnedPtr));
     OwnedPtr* old = self->mData;
     if (self->mCount != 0) {
         OwnedPtr* dst = data;  // cold

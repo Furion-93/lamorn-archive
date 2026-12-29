@@ -28,5 +28,5 @@ struct NodeSource : VirtualSlots<6> {
     virtual NodeTransform GetTransform(const void* node);  // slot 6, 0x30
 };
 
-void BuildNodeTransform745D48(OptionalNodeTransform* out, NodeSource* source, const TransformNode* node)
+void BuildNodeTransform(OptionalNodeTransform* out, NodeSource* source, const TransformNode* node)
     __asm__("_Z24BuildNodeTransform745D48P27OptionalNodeTransform745D48P16NodeSource745D48PK13TransformNode");  // 0x7100745D48

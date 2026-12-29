@@ -46,7 +46,8 @@ bool RequestAttachMemoryPool(MemoryPoolType* pool);
 bool RequestDetachMemoryPool(MemoryPoolType* pool);
 struct MemoryPoolType {
     void* _pMemoryPoolInfo;
-    enum State : s32 {};  // 1: attach done, 3: detach done (as the engine reads it)
+    // as the engine reads it; the other values are not known
+    enum State : s32 { kAttached = 1, kDetached = 3 };
 };
 MemoryPoolType::State GetMemoryPoolState(const MemoryPoolType* pool);
 struct FinalMixType {
@@ -240,6 +241,8 @@ struct SoundSend {
 // RecycleSounds resets a finished one with ~Sound + value-initialized Sound() (memset + the defaults).
 struct Sound {
     static constexpr u32 kNoSound = 0xFFFFFFFF;  // as mHandle
+    // the index of the sound with this handle in AudioEngine::mSounds
+    [[gnu::always_inline, gnu::nodebug]] static constexpr u32 IndexOf(u32 handle) { return handle & 0xFFFF; }
 
     static constexpr u32 kActive = 0x1;
     static constexpr u32 kFirstUpdate = 0x2;   // its voices have not got their volume and pitch yet
@@ -573,7 +576,7 @@ struct AudioEngine : HeapObject {
     void SetGroups(TSharedArray<AudioGroup>* groups);  // 0x71008B535C
 
     Sound* FindSound(u32 handle) {
-        Sound* sound = &mSounds[handle & 0xFFFF];
+        Sound* sound = &mSounds[Sound::IndexOf(handle)];
         return sound->mHandle == handle ? sound : nullptr;
     }
     // 0x7100DCAF20
@@ -607,6 +610,7 @@ struct AudioEngine : HeapObject {
     u16 mSoundGeneration;                     // 0x004, high half of the next sound handle
     u8 unk006[2];
     u32 mOutputRate;                          // 0x008, Hz
+    enum Flags : u32 { kCaptures = 1 << 1 };
     u32 mFlags;                               // 0x00C
     f32 mRange;                               // 0x010, for all voices, negative: unset
     f32 mOcclusionGain;                       // 0x014, of a fully occluded voice
@@ -651,14 +655,17 @@ struct AudioEngine : HeapObject {
     nn::os::MutexType* mutex() { return mMutex.get(); }
     // memory pools waiting for the renderer (0x2E8, 0x328)
     struct MemoryPool {
+        // which step the renderer has done for the pool; the names are guesses
+        enum State : u8 { kReleased, kDetached, kAttaching, kAttached, kDetaching };
+
         nn::audio::MemoryPoolType mPool;  // 0x00
-        u8 mState;                        // 0x08, atomic
+        u8 mState;                        // 0x08, a State, atomic
     };
     struct MemoryPoolList {
         void Reserve(s32 capacity) {
             if ((u32)mCapacity >= (u32)capacity)
                 return;
-            MemoryPool** data = (MemoryPool**)::operator new[]((s64)capacity * sizeof(MemoryPool*), "NA(0)", nullptr);
+            MemoryPool** data = (MemoryPool**)HeapAllocArray((s64)capacity * sizeof(MemoryPool*));
             MemoryPool** old = mData;
             if (s32 count = mCount) {
                 MemoryPool** dst = data;

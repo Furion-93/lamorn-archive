@@ -4,7 +4,9 @@
 #include "main/Module.h"
 #include "math/Near.h"
 #include "math/Types.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
@@ -23,15 +25,15 @@ struct Scales {
 
 void InitScales(Scales* s) __asm__("_Z16InitScales5F2E00P12Scales5F2E00");  // 0x71005F2E00
 
-// m: store scheduling differs (the 0x10 pair is stored first in the original)
 // 0x71005F2E00
 void InitScales(Scales* s) {
-    s->mUnk10[0] = 1.0f;
-    s->mUnk10[1] = 0.0f;
-    s->mScale[0] = 1.0f;
     s->mScale[1] = 1.0f;
-    s->mScale[2] = 1.0f;
+    s->mUnk10[1] = 0.0f;
     s->mScale[3] = 1.0f;
+    s->mScale[0] = 1.0f;
+    s->mScale[2] = 1.0f;
+    s->mUnk10[0] = 1.0f;
+    asm volatile("" : : "r"(s));
     s->mFlag18 = 0;
     FillBytes(s->mData, 0, sizeof(s->mData));
     s->mValid = 1;
@@ -190,12 +192,12 @@ struct FreeList {
     void ReleaseAll() __asm__("_ZN14FreeList9FFE0010ReleaseAllEv");  // 0x71009FFE00
 };
 
-// M: clang threads the first empty pop to the exit and counts down, the original loops plainly
 // 0x71009FFE00
-void FreeList::ReleaseAll() {
+[[gnu::cold]] void FreeList::ReleaseAll() {
     s32 count = 0;
     for (FreeNode* n = mHead; n; n = n->mNext)
         count++;
+        asm volatile("" : "+r"(count));
     for (; count != 0; count--)
         if (FreeNode* n = Pop())
             mRelease(n);
@@ -350,7 +352,7 @@ struct List {
     };
 
     void Remove(ListNode* n) __asm__("_ZN10List9879286RemoveEP14ListNode987928");  // 0x7100987928
-    Iter Erase(ListNode* n) __asm__("_ZN10List9879285EraseEP14ListNode987928");    // 0x710073FF34
+    Iter Erase(ListNode* n) __asm__("_ZN10List9879285EraseEP14ListNode987928");  // 0x710073FF34
 };
 
 // 0x7100987928
@@ -417,7 +419,7 @@ void BackRefOwner::Init() {
     mUnk10 = 0;
     mUnk00 = {};
     FillBytes(mData, 0, sizeof(mData));
-    BackRef* r = (BackRef*)AllocGameMemory(0x34, 1, 15, nullptr);
+    BackRef* r = (BackRef*)AllocGameMemory(0x34, kZeroed, 15, nullptr);
     r->mUnk00[0] = 0;
     r->mUnk00[1] = 0;
     r->mRefCount = 0;
@@ -426,7 +428,7 @@ void BackRefOwner::Init() {
     r->mOwner = nullptr;
     r->mUnk28 = 0;
     mBackRef = r;
-    __atomic_add_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST);
+    AddCount(&r->mRefCount);
     mBackRef->mOwner = this;
 }
 
@@ -560,9 +562,9 @@ struct OptPair {
 // 0x71005549AC
 void OptPair::Reset() {  // hot 10000
     if (mHasValue) {
-        if (__atomic_sub_fetch(&mSecond.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mSecond.mOwner->mRefCount) <= 0)
             mSecond.mOwner->Destroy();  // warm 500
-        if (__atomic_sub_fetch(&mFirst.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mFirst.mOwner->mRefCount) <= 0)
             mFirst.mOwner->Destroy();  // warm 500
     }
 }
@@ -595,7 +597,8 @@ u32 PackFlags(const Flags* f) {
 struct Request {
     u16 mMask;    // 0x00
     s32 mSlot;    // 0x04
-    u32 mFlags;   // 0x08, 1 / 8: always, 4: needs the enable flag
+    enum Flags : u32 { kAlways = 1 << 0 | 1 << 3, kNeedsEnabled = 1 << 2 };
+    u32 mFlags;   // 0x08
     u32 mKey;     // 0x0C
 };
 
@@ -623,9 +626,9 @@ bool Gate::Allows(const Request* r) const {
     s32 state;
     if (r->mSlot == -1) {
         state = 1;
-    } else if (r->mFlags & 9) {
+    } else if (r->mFlags & Request::kAlways) {
         state = 0;
-    } else if ((r->mFlags & 4) && !mEnabled) {
+    } else if ((r->mFlags & Request::kNeedsEnabled) && !mEnabled) {
         state = 1;
     } else {
         state = -1;
@@ -716,10 +719,10 @@ Record& Record::operator=(const Record& o) {  // hot
 }
 
 // --- the same message to the first handler slot of an id
-bool SendFixedMsg40B9A0(Sender* s, u32 id) __asm__("_Z18SendFixedMsg40B9A0P12Sender6DB15Cj");  // 0x710040B9A0
+bool SendFixedMsg(Sender* s, u32 id) __asm__("_Z18SendFixedMsg40B9A0P12Sender6DB15Cj");  // 0x710040B9A0
 
 // 0x710040B9A0
-bool SendFixedMsg40B9A0(Sender* s, u32 id) {
+bool SendFixedMsg(Sender* s, u32 id) {
     Dispatch* d = s->mContext->mDispatch;
     if (!d)
         return false;

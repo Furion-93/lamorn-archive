@@ -3,8 +3,8 @@
 #include "util/Opaque.h"
 
 // COutputStream::Write without capturing the source (lets the last call stay a tail call)
-NOCAPTURE void WriteD99644(COutputStream* out, const void* src, u64 size) __asm__("_ZN13COutputStream5WriteEPKvm");
-void PutToD699C4(const void* rec, COutputStream* out) __asm__("Fn_7100D699C4");  // 0x7100D699C4
+NOCAPTURE void Write(COutputStream* out, const void* src, u64 size) __asm__("_ZN13COutputStream5WriteEPKvm");
+void PutTo(const void* rec, COutputStream* out) __asm__("Fn_7100D699C4");  // 0x7100D699C4
 
 struct Rec {
     u32 mValue;     // 0x00
@@ -23,6 +23,6 @@ void PutTo(const Rec* r, COutputStream* out) {
         va = a;
     else
         va = __builtin_bswap32(a);  // cold
-    WriteD99644(out, &va, 4);
-    PutToD699C4(Opaque(r)->mRest, out);
+    Write(out, &va, 4);
+    PutTo(Opaque(r)->mRest, out);
 }

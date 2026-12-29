@@ -1,6 +1,8 @@
 // Release of a ref-counted blob made of sections of buffer references; the last release drops every
 // buffer and frees the blob. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 extern "C" int printf(const char* fmt, ...);
@@ -29,7 +31,7 @@ struct SectionBlob {
     u8 unk20[8];
     s32 mSectionOffsets[1];  // 0x28, from the blob start
 
-    BlobSection* Section(u32 i) { return (BlobSection*)((u8*)this + mSectionOffsets[i]); }
+    BlobSection* Section(u32 i) { return AtOffset<BlobSection>(this, mSectionOffsets[i]); }
 };
 
 void ReleaseSectionBlob(SectionBlob* blob);  // 0x71001DDD3C
@@ -43,7 +45,7 @@ void ReleaseSectionBlob(SectionBlob* blob) {
         BlobSection* section = blob->Section(i);
         for (u64 j = 0; j < section->mCount; j++) {
             BlobBuffer* buffer = section->mItems[j].mBuffer;
-            if (buffer && __atomic_sub_fetch(&buffer->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+            if (buffer && DropCount(&buffer->mRefCount) == 0)
                 HeapFree(section->mItems[j].mBuffer);
         }
     }
@@ -52,7 +54,7 @@ void ReleaseSectionBlob(SectionBlob* blob) {
         printf("How?");
         storage = blob->mStorage;
     }
-    if (storage && __atomic_sub_fetch(&storage->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+    if (storage && DropCount(&storage->mRefCount) == 0)
         Free(blob->mStorage);
     Allocator* owner = gHeapRegions.owners[((uintptr_t)blob - gHeapRegions.base) >> 20];
     if (!owner)

@@ -55,5 +55,5 @@ Matrix34 SpiderBall::GetFrameOnSurface(const BallPose* pose, const AudioVec3* ey
     }
     f32 ex = eye->x, ey = eye->y, ez = eye->z;
     AudioVec3 target = {d.x + ex, d.y + ey, d.z + ez};
-    return LookAt(eye, &target, up, 1.9073486e-06f);
+    return LookAt(eye, &target, up);
 }

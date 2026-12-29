@@ -5,6 +5,7 @@
 // Status M: tools/synth/RunJobsOf22F6C0.py, equiv.py --real --no-step-in --max-insns 200000: no difference (88 % /
 // 86 %; the waiting for the lock is not covered, one note for the bytes behind the delegate passed to its function).
 #include "main/UpdateJobs.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 
 void LockJobs() __asm__("_Z17LockShutdownStatev");  // 0x710022FBC8
@@ -33,7 +34,7 @@ u32 RunJobsOf(JobTarget* target) {
         return 1;
     }
     u32 ran = 0;
-    while (__atomic_load_n(&target->mBusy, __ATOMIC_ACQUIRE) & 1) {
+    while (LoadAcquire(&target->mBusy) & 1) {
         UpdateJob job;
         LockUpdateJobs();
         UpdateJobSystem* system = gUpdateJobs;

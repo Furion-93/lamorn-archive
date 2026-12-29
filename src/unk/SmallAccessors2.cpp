@@ -17,7 +17,7 @@ struct TableEntry : VirtualSlots<5> {
     virtual void Unk60();
     virtual void Unk68();
     virtual void Call70(TableOwner* owner, u64 arg);            // 0x70
-    virtual void Call78(u64 arg, TableOwner* owner, u64 arg2);  // 0x78
+    virtual void Call78(u64 arg, TableOwner* owner, u64 secondArg);  // 0x78
 };
 struct Listener : VirtualSlots<3> {
     virtual void Notify(u64 arg);  // 0x18
@@ -96,7 +96,7 @@ struct FlagUser {
 
 void CallEntry28(const EntryKey* key, TableOwner* owner, u64 arg) __asm__("_Z10CallE53B90PKtPhm");  // 0x7100E53B90
 void CallEntry78(const EntryKey* key, u64 arg, TableOwner* owner,
-                 u64 arg2) __asm__("_Z10CallE53C60PKtmPhm");  // 0x7100E53C60
+                 u64 secondArg) __asm__("_Z10CallE53C60PKtmPhm");  // 0x7100E53C60
 void CallEntry70(const EntryKey* key, TableOwner* owner, u64 arg) __asm__("_Z10CallE53C80PKtPhm");  // 0x7100E53C80
 bool AtMost(LimitedValue* self) __asm__("_Z13AtMost130B2D4Ph");                                 // 0x710130B2D4
 void Notify(ListenerRef* self) __asm__("_Z12NotifyD56254Ph");                                  // 0x7100D56254
@@ -116,8 +116,8 @@ void CallEntry28(const EntryKey* key, TableOwner* owner, u64 arg) {
 }
 
 // 0x7100E53C60
-void CallEntry78(const EntryKey* key, u64 arg, TableOwner* owner, u64 arg2) {
-    EntryOf(key, owner)->Call78(arg, owner, arg2);
+void CallEntry78(const EntryKey* key, u64 arg, TableOwner* owner, u64 secondArg) {
+    EntryOf(key, owner)->Call78(arg, owner, secondArg);
 }
 
 // 0x7100E53C80

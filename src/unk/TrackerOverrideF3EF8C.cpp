@@ -17,7 +17,7 @@ struct Node {
 };
 
 // Tracker::HasChanged
-bool HasChangedF3EF8C(Tracker* self) __asm__("_ZN13Tracker8635A410HasChangedEv");
+bool HasChanged(Tracker* self) __asm__("_ZN13Tracker8635A410HasChangedEv");
 
 struct Tracker {
     u8 mUnk00[0x40];
@@ -46,7 +46,7 @@ void Tracker::SetOverrideA(f32 value) {  // hot
     mHasOverrideA = has;
     if (Listener* l = mNode.mListener) {
         Node* node = Opaque(&mNode);
-        l->OnChanged(node, HasChangedF3EF8C(this));
+        l->OnChanged(node, HasChanged(this));
     }
 }
 
@@ -64,6 +64,6 @@ void Tracker::SetOverrideB(f32 value) {  // hot
     mHasOverrideB = has;
     if (Listener* l = mNode.mListener) {
         Node* node = Opaque(&mNode);
-        l->OnChanged(node, HasChangedF3EF8C(this));
+        l->OnChanged(node, HasChanged(this));
     }
 }

@@ -4,7 +4,7 @@
 //  - Base Camp, after the Ice Belt: the Grapple Beam and the Psychic Grapple, else only given at the end of the Flare Pool.
 //  - Save stations: a chip that was found gives its shot at once (Myles' scene still comes), and fast travel to places she has been to.
 //  - Both sticks pressed, or a change of them: the list of all goals that are open now.
-//  - Sol Valley: crystals count twice, the encounters come mixed instead of the same kind in a row and give green energy, the Vi-O-La
+//  - Sol Valley: crystals count twice (or more, settings::CrystalCount, in every kind of game), the encounters come mixed instead of the same kind in a row and give green energy, the Vi-O-La
 //    is faster, and Myles gives each hint once unless he is called.
 // Nothing runs unless freegame::Active(). The addresses in the world and in the save's tables were found with mp4-recomp.
 #include <algorithm>
@@ -110,7 +110,7 @@ GAME void Fn_710074DB30(u8* component, u8* world, const u8* message);  // a mess
 extern const u8 kNoRef[20] __asm__("g_71013CB294");
 GAME void mp4x_bike_radio(u8* world, long long ms);  // BikeRadio.cpp
 GAME void mp4x_bike_log(u8* world, const double* position, bool paused, long long ms);  // BikeLog.cpp
-GAME void mp4x_bike_tune(const double* position, bool paused, long long ms);  // BikeTune.cpp
+GAME void mp4x_bike_tune(const double* position, const float* faces, bool paused, long long ms);  // BikeTune.cpp
 GAME void mp4x_weather(const u8* room, bool valley, bool paused, long long ms);  // Weather.cpp
 GAME void mp4x_weather_cover(u8* world, const double* at);                            // also
 GAME u32 SpawnHere(u8* spawner, u8* world, const void* place, void* made, u64 from) __asm__("Fn_71002DD480");
@@ -1054,8 +1054,6 @@ void GAME OnRushMap(u8* world) {
 
 // ============================================================================ Sol Valley
 
-constexpr int kCrystalsCount = 2;  // every crystal of the valley, that often
-
 // The desert's director draws from 26 encounters; the story stage names one of each kind, so the same comes again and again. Mixed:
 // every variant can come at every stage that has riders and grievers at all (in the first ones only the riders the game has there: she
 // has one energy tank), a kind that just came counts a quarter, the pause until the next varies, and grievers come outside of their 15
@@ -1547,7 +1545,10 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         const u8* room = Room(world);
         const bool paused = PauseOpen(world);
         mp4x_bike_log(world, Position(world), paused, Ms());
-        mp4x_bike_tune(Position(world), paused, Ms());
+        const u8* const self = PlayerEntity(world);
+        const float* const matrix = self ? At<const float*>(self, 0x38) : nullptr;  // 3x4; the third column is the way she looks, on the bike that of the bike
+        const float faces[3] = {matrix ? matrix[2] : 0, matrix ? matrix[6] : 0, matrix ? matrix[10] : 0};
+        mp4x_bike_tune(Position(world), matrix ? faces : nullptr, paused, Ms());
         mp4x_weather(room ? room + kRoomGuid : nullptr, Used(world, kValley), paused, Ms());
         if (room && !paused) mp4x_weather_cover(world, Position(world));
     }
@@ -1666,14 +1667,15 @@ bool mp4x_first_ammo(u8* component, u8* world, const u8* message) {
 
 // The message's value is shared by thousands of crystals and stays: the inventory gets the higher amount
 bool mp4x_more_crystals(u8* component, u8* world, u8* message) {
-    if (!freegame::Active() || At<u32>(message, 64) != 0x7DED1761 || (At<u8>(component, kState) & 0xF8) != 0xD8) return false;
+    const int times = freegame::CrystalTimes();
+    if (times < 2 || At<u32>(message, 64) != 0x7DED1761 || (At<u8>(component, kState) & 0xF8) != 0xD8) return false;
     const u8* p = At<u8*>(message, 72);
     if (!p || At<u32>(p, 8) != kGreenEnergy) return false;
     const int amount = At<int>(p, 28);
     if (amount != 1 && amount != 3 && amount != 6 && amount != 40 && amount != 120 && amount != 200 && amount != 350) return false;  // those crystals have
     u8* inventory = InventoryOf(world);
     if (!inventory) return false;
-    AddAmount(inventory, p + 8, (float)(amount * kCrystalsCount));
+    AddAmount(inventory, p + 8, (float)(amount * times));
     return true;
 }
 

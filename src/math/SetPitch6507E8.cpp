@@ -1,6 +1,7 @@
 // Sets the pitch of the bike's camera, limited to -20 to 15 degrees; `angle` is in radians. Called by ResetBikeCamera
 // (0x7100650338). Names are guesses.
 #include "math/MinMax.h"
+#include "math/Numbers.h"
 #include "types.h"
 
 struct BikeCameraView {
@@ -12,7 +13,7 @@ struct BikeCameraView {
 
 // 0x71006507E8
 [[gnu::cold]] void BikeCameraView::SetPitch(const f32* angle) {
-    f32 degrees = *angle * 57.295776f;
+    f32 degrees = *angle * kDegreesPerRadian;
     degrees = Clamp(degrees, -20.0f, 15.0f);
-    mPitch = degrees * 0.017453292f;
+    mPitch = degrees * kRadiansPerDegree;
 }

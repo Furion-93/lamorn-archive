@@ -17,7 +17,7 @@ void ReserveOwnedItems(HeapArray<OwnedItem>* a, u64 count)
 void ReserveOwnedItems(HeapArray<OwnedItem>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    OwnedItem* data = (OwnedItem*)operator new[](count * sizeof(OwnedItem), "NA(0)", nullptr);
+    OwnedItem* data = (OwnedItem*)HeapAllocArray(count * sizeof(OwnedItem));
     OwnedItem* src = a->mData;
     if (a->mCount != 0) {
         OwnedItem* end = src + a->mCount;

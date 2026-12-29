@@ -26,7 +26,7 @@ RefElemPair844800::RefElemPair844800(const RefElemPair844800& other) {
             e->mRef = o->mRef;
             e->mRef->AddRef();
             u64 m18 = o->m18;
-            e->mVtbl = g_71017763A0;
+            e->mVtbl = kRefElemVtable;
             e->m18 = m18;
             e->m20 = o->m20;
             ++e;

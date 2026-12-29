@@ -7,10 +7,10 @@ struct OptionalRecordBuilder {
     void Begin(const optrec::Vec3f& value);  // 0x7100159B34
 };
 
-extern const optrec::Vec3f g_71013C5874[61];  // 0x71013C5874
-extern const optrec::Vec3f g_71013C6E78[61];  // 0x71013C6E78
-extern const optrec::Vec3f g_71013C847C[61];  // 0x71013C847C
-extern const optrec::Vec3f g_71013C9A80[61];  // 0x71013C9A80
+extern const optrec::Vec3f kPointsRightTop[61] __asm__("g_71013C5874");  // 0x71013C5874
+extern const optrec::Vec3f kPointsRightBottom[61] __asm__("g_71013C6E78");  // 0x71013C6E78
+extern const optrec::Vec3f kPointsLeftBottom[61] __asm__("g_71013C847C");  // 0x71013C847C
+extern const optrec::Vec3f kPointsLeftTop[61] __asm__("g_71013C9A80");  // 0x71013C9A80
 
 template <const optrec::Vec3f* Table>
 [[gnu::always_inline]] inline void BeginPoints(OptionalRecordBuilder* builder) {
@@ -27,20 +27,20 @@ void BeginPoints847790(OptionalRecordBuilder* builder);  // 0x7100847790
 
 // 0x7100846860
 void BeginPoints846860(OptionalRecordBuilder* builder) {
-    BeginPoints<g_71013C5874>(builder);
+    BeginPoints<kPointsRightTop>(builder);
 }
 
 // 0x7100846D70
 void BeginPoints846D70(OptionalRecordBuilder* builder) {
-    BeginPoints<g_71013C6E78>(builder);
+    BeginPoints<kPointsRightBottom>(builder);
 }
 
 // 0x7100847280
 void BeginPoints847280(OptionalRecordBuilder* builder) {
-    BeginPoints<g_71013C847C>(builder);
+    BeginPoints<kPointsLeftBottom>(builder);
 }
 
 // 0x7100847790
 void BeginPoints847790(OptionalRecordBuilder* builder) {
-    BeginPoints<g_71013C9A80>(builder);
+    BeginPoints<kPointsLeftTop>(builder);
 }

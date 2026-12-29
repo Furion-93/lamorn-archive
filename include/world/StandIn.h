@@ -1,6 +1,7 @@
 #pragma once
 // An entity can stand in for another one, e.g. for the camera of the main view: whoever looks it up gets the other
 // one, as long as there is one. Names are guesses.
+#include "game/EntityFlags.h"
 #include "util/VirtualSlots.h"
 #include "world/ComponentTable.h"
 
@@ -15,13 +16,12 @@ public:
     virtual EntityInfo* GetEntity(EntityWorld* world);  // +0x68
 };
 
-static constexpr u16 kIsStandIn = 2;                    // in EntityInfo::flags8C
 static constexpr u32 kTypeViewUser = 0x5E3F39EE;        // stands in for the camera
 static constexpr u32 kClassStandIn = 0x5650B971;
 
 // the entity itself when it stands in for nothing
 [[gnu::always_inline]] inline EntityInfo* ResolveStandIn(EntityWorld* world, EntityInfo* entity) {
-    if (!(entity->flags8C & kIsStandIn))
+    if (!(entity->flags8C & kEntityIsStandIn))
         return entity;
     if (CEntityComponent* user = FindComponent(world, FindSibling(entity, kTypeViewUser))) {
         if (EntityInfo* camera = ((ViewUser*)user)->FindCamera(world))

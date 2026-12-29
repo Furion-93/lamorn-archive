@@ -12,6 +12,7 @@
 #include "audio/VoiceList.h"
 #include "math/Constants.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 #include "util/NameHash.h"
 
 void UpdateAudio(void* data, f32 dt);  // 0x7100945238 (src/audio/Fade.cpp)
@@ -411,7 +412,7 @@ static void UpdateListener(AudioListener* listener) {
 
 // 0x7100236D78
 void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
-    if (__atomic_load_n(&gAudioUsers, __ATOMIC_ACQUIRE) < 1 || !gAudioEngine)
+    if (LoadAcquire(&gAudioUsers) < 1 || !gAudioEngine)
         return;
     if (gAudioPaused)
         dt = 0.0f;
@@ -464,7 +465,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
     }
 
     AudioEngine* engine = gAudioEngine;
-    if (__atomic_load_n(&engine->mUpdating, __ATOMIC_ACQUIRE) & 1)
+    if (LoadAcquire(&engine->mUpdating) & 1)
         return;
 
     // the engine's frame time (AudioEngine::GetFrameTime inlined)

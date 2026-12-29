@@ -3,7 +3,7 @@
 #include "math/EaseRange.h"
 #include "types.h"
 
-extern const f32 kMinRangeD93894;  // 0x71013BEF18, 1e-3
+extern const f32 kMinRange __asm__("kMinRangeD93894");  // 0x71013BEF18, 1e-3
 
 // the table is a static of an inline function (not merged with other globals); 0x7101831320, its guard
 // at 0x7101831370
@@ -24,7 +24,7 @@ EaseRange MakeEaseRange(s8 type, f32 start, f32 end) __asm__("_Z19MakeEaseRangeD
 // 0x7100D93894
 EaseRange MakeEaseRange(s8 type, f32 start, f32 end) {
     const EaseType& t = EaseTypesD93894()[type];
-    f32 e = !(start >= end) ? end : start + kMinRangeD93894;
+    f32 e = !(start >= end) ? end : start + kMinRange;
     f32 length = e - start;
     return {type, start, e, t.mCubic, 1.0f / length, -start / length};
 }

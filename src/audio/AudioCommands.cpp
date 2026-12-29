@@ -4,6 +4,7 @@
 #include "audio/AudioSlot.h"
 #include "audio/AudioVec.h"
 #include "audio/SlotCommands.h"
+#include "memory/Alloc.h"
 #include "util/CString.h"
 #include "util/TaggedAlloc.h"
 
@@ -11,7 +12,7 @@
 void AudioCommand::Execute() {  // hot
     if (mSlot == AudioSlot::kNoSlot)
         return;
-    AudioSlot* slot = &gAudioSlotTable.mSlots[mSlot & 0x7F];
+    AudioSlot* slot = &gAudioSlotTable.mSlots[AudioSlot::IndexOf(mSlot)];
     if ((u32)slot->mId != mSlot)
         return;
     switch (mType) {
@@ -124,7 +125,7 @@ void AudioCommandArray::Reserve(s64 capacity) {
     if ((u64)(s64)mCapacity >= (u64)capacity)
         return;
     size_t bytes = capacity * sizeof(AudioCommand);
-    AudioCommand* data = bytes ? (AudioCommand*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+    AudioCommand* data = bytes ? (AudioCommand*)AllocArray(bytes) : nullptr;
     AudioCommand* old = mData;
     if (mCount != 0) {
         AudioCommand* out = data;  // cold

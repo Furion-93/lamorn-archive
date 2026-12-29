@@ -4,5 +4,5 @@
 #include "util/VirtualSlots.h"
 
 struct Clock : VirtualSlots<5> {
-    virtual void GetTime(void* a1, void* a2, f32* time);  // 0x28
+    virtual void GetTime(void* source, void* unk, f32* time);  // 0x28
 };

@@ -3,6 +3,8 @@
 #include "math/Constants.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
+#include "memory/Alloc.h"
 #include "ui/SliderComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/MessageRecord.h"
@@ -63,8 +65,8 @@ CSliderComponent* CreateSlider(ComponentCreateDesc* desc) {
     mBar = kNullHandle;
     mPosition = 0.0f;
     mRoundedPosition = 0.0f;
-    mDecreaseHeld = {0, 0.0f, __FLT_MAX__};
-    mIncreaseHeld = {0, 0.0f, __FLT_MAX__};
+    mDecreaseHeld = {0, 0.0f, kMaxFloat};
+    mIncreaseHeld = {0, 0.0f, kMaxFloat};
 }
 
 // 0x7100C4E240
@@ -176,7 +178,7 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
         SettingValue value;
         value.mData.mSetting = mProps->mSetting;
         value.mData.mValue = GetValue();
-        SettingValueBlock* block = (SettingValueBlock*)::operator new(sizeof(SettingValueBlock), "NA(0)", nullptr);
+        SettingValueBlock* block = AllocFor<SettingValueBlock>();
         block->vtable = vt_SettingValueBlock;
         block->refCount = 1;
         block->value.vtable = vt_SettingValue;
@@ -220,7 +222,7 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
         held.mTime = 0.0f;  // not held in the last frame
     if (__builtin_fabsf(held.mTime) < kEpsilon) {
         StepBy(ctx, delta);
-        held.mRepeatTime = __FLT_MAX__;
+        held.mRepeatTime = kMaxFloat;
     } else if (held.mTime >= mProps->mRepeatDelay) {
         if (held.mRepeatTime >= FastRecip(mProps->mRate)) {
             StepBy(ctx, delta);

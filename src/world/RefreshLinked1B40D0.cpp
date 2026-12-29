@@ -14,6 +14,9 @@
 #include "util/Heap.h"
 #include "util/NameHash.h"
 
+// where the hash of a descriptor comes from
+enum : u32 { kHashOfName = 0, kHashGiven = 1 };
+
 struct U32Vec {
     s32 mSize;    // 0x00
     s32 mCap;     // 0x04
@@ -21,7 +24,7 @@ struct U32Vec {
 
     [[gnu::always_inline]] void Reserve(s32 n) {
         if (mCap < n) {
-            u32* fresh = (u32*)operator new[](n * 4, "NA(0)", nullptr);
+            u32* fresh = (u32*)HeapAllocArray(n * 4);
             u32* old = mData;
             for (s32 i = 0; i < mSize; i++)
                 fresh[i] = old[i];
@@ -173,9 +176,9 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
     }
     u32 tag = c3 << 24 | c2 << 16 | c1 << 8 | c0;
     u32 hash;
-    if (d->mHashKind == 1)
+    if (d->mHashKind == kHashGiven)
         hash = d->mHash == kNoNameHash ? 0xFFFFFFFF : d->mHash;
-    else if (d->mHashKind != 0)
+    else if (d->mHashKind != kHashOfName)
         hash = 0xFFFFFFFF;
     else
         hash = HashName(d->mHashSource);

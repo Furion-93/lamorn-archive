@@ -170,7 +170,7 @@ int VibrationThreadMain(void* arg);             // 0x7100D348B0
     if ((u64)mCapacity >= capacity)
         return;
     THandle<GameFlowMessage>* data =
-        (THandle<GameFlowMessage>*)operator new[](capacity * sizeof(THandle<GameFlowMessage>), "NA(0)", nullptr);
+        (THandle<GameFlowMessage>*)HeapAllocArray(capacity * sizeof(THandle<GameFlowMessage>));
     if (mCount != 0) {
         THandle<GameFlowMessage>* dst = data;
         for (THandle<GameFlowMessage>* src = mData, *end = mData + mCount; src != end; src++, dst++)  // cold

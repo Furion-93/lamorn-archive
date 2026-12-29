@@ -33,7 +33,7 @@ public:
 
 template <typename T, typename... Args>
 [[gnu::always_inline]] inline AdoptedHandle NewTagged(Args&&... args) {
-    TTaggedBox<T>* box = new (AllocTagged(sizeof(TTaggedBox<T>), 2, 1, 8, "NA(0)", "uint8"))
+    TTaggedBox<T>* box = new (AllocArray(sizeof(TTaggedBox<T>)))
         TTaggedBox<T>(static_cast<Args&&>(args)...);
     return AdoptedHandle{&box->mValue, box};
 }
@@ -222,7 +222,7 @@ RenderDeviceObj::RenderDeviceObj(RenderDeviceSetupPtr& setup, ResHandle& event, 
 // 0x7100911474
 [[gnu::cold]] ConfigTableA::ConfigTableA(s64 count) : mCount(count), mCapacity(count), mEntries(nullptr) {
     if (mCount > 0) {
-        ConfigEntry* entry = static_cast<ConfigEntry*>(operator new[](mCapacity * sizeof(ConfigEntry), "NA(0)", nullptr));
+        ConfigEntry* entry = static_cast<ConfigEntry*>(HeapAllocArray(mCapacity * sizeof(ConfigEntry)));
         mEntries = entry;
 #pragma nounroll
         for (s64 i = 0; i < count; i++, entry++)
@@ -235,7 +235,7 @@ __attribute__((no_builtin("memcpy"))) void ConfigArray::Reserve(size_t capacity)
     if ((size_t)mCapacity >= capacity)
         return;
     size_t bytes = capacity * sizeof(u32);
-    u32* data = bytes ? static_cast<u32*>(operator new[](bytes, "NA(0)", nullptr)) : nullptr;
+    u32* data = bytes ? static_cast<u32*>(HeapAllocArray(bytes)) : nullptr;
     u32* old = mData;
     if (mCount != 0) {
         u32* dst = data;

@@ -3,6 +3,7 @@
 // lock: pause, yield, then WaitForLock). Names are guesses.
 #include "nn/os.h"
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/SpinLock.h"
 #include "util/SpinWait.h"
 
@@ -12,7 +13,7 @@ struct NullControl {
     s32 mWeak;       // 0x10
     s32 mStrong;     // 0x14
 };
-extern NullControl g_710182C840;
+extern NullControl gNullControl __asm__("g_710182C840");
 
 struct Handle {
     ~Handle();  // 0x710001A5B0 (SharedHandle's destructor)
@@ -38,7 +39,7 @@ Handle GetHandle(void* self, Source* source, void* key) __asm__("Fn_7100B88130")
 Handle GetHandle(void* self, Source* source, void* key) {  // hot
     if (source->CanGet())
         return source->Get(key);  // cold
-    SpinLock* lock = &g_710182C840.mLock;
+    SpinLock* lock = &gNullControl.mLock;
     for (s32 i = 0;; i++) {
         s32 expected = 0;
         if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
@@ -56,11 +57,11 @@ Handle GetHandle(void* self, Source* source, void* key) {  // hot
             WaitForLock((FrameTiming*)lock);  // cold
         }
     }
-    g_710182C840.mStrong++;
-    g_710182C840.mWeak++;
-    __atomic_store_n(&lock->mLock, 0, __ATOMIC_RELEASE);
+    gNullControl.mStrong++;
+    gNullControl.mWeak++;
+    StoreRelease(&lock->mLock, 0);
     Handle h;
-    h.mControl = &g_710182C840;
+    h.mControl = &gNullControl;
     h.mObject = nullptr;
     return h;
 }

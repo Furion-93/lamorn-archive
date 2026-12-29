@@ -3,7 +3,9 @@
 // a list of the types of its components next to their handles, so one of these numbers is also what a component looks
 // another one of its entity up with. src/reflect/TypeTable.cpp has nearly all types.
 // The names are guesses; what they come from stands behind them: the script functions that use the component, or the
-// file with the class. Those without a remark are described in tools/assets/known/types_s3.tsv. Most components have the same number as their class (GetClassType).
+// file with the class. "own:" are script functions that the component itself registers (RegisterScriptFunctions in
+// src/game/components), so there the name is as good as the game's. Those without a remark are described in
+// tools/assets/known/types_s3.tsv. Most components have the same number as their class (GetClassType).
 #include "types.h"
 
 enum ComponentTypeId : u32 {
@@ -20,8 +22,8 @@ enum ComponentTypeId : u32 {
 
     // --- movement
     kTypeMovement = 0xD0368513,          // SetMovementContext, Positioning_UpdateLocomotionMode
-    kTypeMoveState = 0xA60A6693,         // stands, falls, flies, swims, ...: game/DamageHandlerOwnConditions.cpp
-    kTypeNavigation = 0x228A335D,        // "..._UpdateNavigationTarget" of all kinds of enemies
+    kTypeMoveState = 0xA60A6693,         // own: SetMovementContext, IsCurrentMovementContext; stands, falls, flies, ...
+    kTypeNavigation = 0x228A335D,        // own: NavigateToTarget_HasPath; game/components/Init62D0D8.cpp
     kTypeAvoider = 0x444959AD,           // corrects the wanted velocity, world/Steer12C8C94.cpp
     kTypePhysics = 0x02C9D30B,           // PsydroidMarauderNav_ApplyPhysics: takes pushes
     kTypeCharacterPhysics = 0x21C57D2B,  // HitReaction_ApplyLaunchVelocity
@@ -53,7 +55,7 @@ enum ComponentTypeId : u32 {
     kTypePlayerAnimator = 0xE7D5ED8B,     // FirstPersonDoubleJumpArc, BikeDismount, MorphBallInto: plays the movements
     kTypePlayerLocomotion = 0x97EE0FEA,   // AllowJumpOffLedgeFall, UpdateDoubleJumpAllowed, ShouldPlayLandAnimation
     kTypeGunArm = 0x0C7DA72D,             // world/GunArm.h
-    kTypePlayerGrab = 0x4F1C9890,         // SNAC_GrabbedPlayerNotifyGrabbed, ShouldHolsterGun
+    kTypePlayerContextInteraction = 0x4F1C9890,  // own: PCContextInteraction_CanInteract; also being grabbed
     kTypePlayerCollider = 0x1A4117AB,     // SetFirstPersonCollisionObject
     kTypePlayerInteraction = 0xCEA32A41,  // PCContextInteraction_CanCancel
     kTypeProjectile = 0xB692D28B,         // FireBikeProjectile, ExitRemoteControlBeam; game/HitSide.cpp
@@ -62,14 +64,14 @@ enum ComponentTypeId : u32 {
     kTypeCoverPoint = 0xC0366DC7,         // CoverCombat_SearchForCoverPoint
     kTypeInteraction = 0x931B692F,        // ContextInteraction_SearchForInteraction
     kTypeStageCounter = 0xE7C5BA34,       // world/SlotIndex8D2E80.cpp
-    kTypeDestination = 0xD5DCB013,        // GroundLogic_ReserveHopPosition: where to go
+    kTypePositioning = 0xD5DCB013,        // own: HasPositioningComponent; where to go
     kTypeJump = 0x0AE5B877,               // Evade_RequestEvadeJumpUp, SpawnPrepareSpawnJump
-    kTypeTurn = 0x8BB84EB1,               // Griever_SetupFaceTargetFromIdle, ActionPoint_SetupTurnToStop
+    kTypeTurn = 0x8BB84EB1,               // own: Turn_ShouldTurn; game/components/Init8EDB44.cpp
     kTypeApproach = 0x5FF35B9C,           // Guardian_IsApproachingDestination
     kTypePathFollower = 0x49ECFCA2,       // AttackPath, ScriptedPath
     kTypePosture = 0x97422C3F,            // AttackPath_ShouldChangePosture
     kTypeGesture = 0x16169AEA,            // Sylux_IsGestureComplete
-    kTypeActionSelector = 0x949E5BBE,     // RangedCombat_TrySelectAttack, CoverCombat_TrySelectAction
+    kTypeDeployAction = 0x949E5BBE,       // own: DeployAction_TrySelectAnyAction; chooses and runs the attacks
     kTypeSight = 0xB1A9ECED,              // Target_HasLostSightOfTarget
     kTypeHitReaction = 0xCDB24FAD,        // HasAnyHitReactionRequest
     kTypeAttachment = 0x5453C979,         // ContextInteraction_ClearRiders, CarvexCore_DetachVines
@@ -80,6 +82,25 @@ enum ComponentTypeId : u32 {
     kTypeActionPoint = 0x42332AE9,        // ActionPoint_SetupTurnToStop
     kTypeScriptedPath = 0x64BBBBEC,       // ScriptedPath_SetTargetToFirst
 
+    // --- what a character can do; all of them register the script functions that are named
+    kTypeAttackPath = 0xF3133CDF,          // own: AttackPath_HasPath; game/components/InitBF8824.cpp
+    kTypePatrol = 0xFC76D74C,              // own: Patrol_AdvanceTarget
+    kTypeSpawn = 0xC1C02476,               // own: ShouldPlaySpawnAnimation; game/components/InitC17868.cpp
+    kTypeDespawn = 0x52BFD9AD,             // own: ShouldPlayDespawnAnimation
+    kTypeSurfaceAttacher = 0xC8308724,     // own: SurfaceAttachment_Attach; holds on to a kTypeSurfaceAttachment
+    kTypeActionPointUser = 0xFCD5B20F,     // own: ActionPoint_CanGoToActionPoint
+    kTypeWander = 0x24EB1A32,              // own: Wander_CanWander
+    kTypeWaypointScripting = 0x2A7E80CC,   // own: WaypointScripting_SelectWaypoint
+    kTypeLeash = 0xE9B9F6EE,               // own: IsLeashed
+    kTypeTeleport = 0x378AD04B,            // own: Teleport_FindTeleportPosition
+    kTypeHeckler = 0x2E8A5117,             // own: Heckler_ShouldHeckle
+    kTypeAim = 0x87CF06DF,                 // own: StartAiming, IsAimingAtTarget
+    kTypeFlinch = 0x874AA246,              // own: StartFlinch
+    kTypeFreezing = 0x86692789,            // own: Ice_IsFreezing
+    kTypeBurning = 0x5904644C,             // own: Fire_IsOnFire
+    kTypeShock = 0xD73EBB11,               // own: Thunder_IsBeingShocked
+    kTypeCharacterCollision = 0x4368E960,  // own: DisableAllCollision, HasBumpedWall, IsOnGround
+
     // --- crowds, places and rooms
     kTypeCrowdPlaces = 0x7240E1B9,     // PlacesComponent in ui/CrowdRenderer.h: also the parts that damage can hit
     kTypeCrowdPlaceKeys = 0x7BA9E07D,  // PlaceKeysComponent in ui/CrowdRenderer.h
@@ -88,6 +109,7 @@ enum ComponentTypeId : u32 {
     kTypeSpawner = 0xDE522669,         // world/Spawner.h
     kTypeRoomPortal = 0x5B5FB670,      // world/RoomManager.h
     kTypeRoomRef = 0x83CC17AA,         // world/RoomManager.h
+    kTypeDoor = 0x3984067F,            // port/launcher/BossRush.cpp: the doors, which can be locked during a fight
     kTypeProximityGroup = 0x0289CF4F,  // ui/ImageWidget.cpp
     kTypeTokenPool = 0x3DA7DA05,       // world/RunPendingSelect36751C.cpp
     kTypeLiquid = 0xE1E1C49C,          // IsInLiquidOfType
@@ -179,6 +201,27 @@ enum ComponentTypeId : u32 {
     kTypeTimerCompanion = 0x2582C855,
     kTypeUserAccountSelector = 0x2376DE64,
 
+    // --- others: from the file that is named, or from tools/assets/known
+    kTypeRoomVariable = 0xF05BC9C3,
+    kTypeVariableReader = 0xF34EDD1F,  // ui/VariableReaderComponent.h
+    kTypeVariableDisplay = 0xC338FD04,  // game/GameVariableUsers.cpp
+    kTypeFireBlocker = 0xFB450C40,  // keeps the player from shooting, world/GlobalFlagQueries.cpp
+    kTypeModelGroup = 0x451740EB,  // game/components/CreateBBF460.cpp
+    kTypePickup = 0x481EA5AF,  // port/setup/Places.cpp
+    kTypeRoomEffect = 0xCD098F70,  // has a model, too: world/GatherPose2C8820.cpp, port/src/pcmenu/Looks.cpp
+    kTypeItemSwitch = 0x91C301A5,  // remembers that an item was taken, docs/claude/port.md
+    kTypeScene = 0xC9EEBC83,  // port/src/pcmenu/ChipScenes.cpp
+    kTypeSceneShot = 0x89F426F2,  // port/src/pcmenu/ChipScenes.cpp
+    kTypeFogZone = 0x84FB5798,  // anim/BlendPose38D6A0.cpp
+    kTypeAnchor = 0x0AB8E103,  // world/Blocked1214F88.cpp
+    kTypeGates = 0xA17D5F1F,  // ui/SetStateA42738.cpp
+    kTypePlacedEffect = 0x8FD0BA5E,  // ui/SetStateA42738.cpp
+    kTypeElapsedTime = 0x862D63F4,  // ui/ElapsedTimeComponent.h
+    kTypeLinkedTransform = 0x4A304F57,  // ui/LinkedRefCopyB33648.cpp
+    kTypeEntityHolder = 0x01F84AC1,  // holds a number of entities, ui/RemoveId8F0B48.cpp
+    kTypeNumber = 0x528C1159,  // NumberComponent in ui/ConditionOperand.cpp
+    kTypeEntitySize = 0x9E20D0AF,  // world/ParamSize2A1930.cpp
+
     // --- types that are not in src/reflect/TypeTable.cpp
     kTypeFreeAim = 0x23766EB1,          // game/PlayerAim.h
     kTypeLockOn = 0xF29B7124,           // game/PlayerAim.h
@@ -207,6 +250,29 @@ enum ComponentTypeId : u32 {
     kTypePsybotManager = 0xA2BFA246,    // Psybot_RegisterWithManager, Psybot_AttackPattern
     kTypeGrieverRoles = 0xA2EF0D7C,     // Griever_RequestRole, Griever_RoleExists
     kTypeWallJump = 0x10F0704A,         // OmegaGriever_StartWallJump
+    kTypeBikeRider = 0x0A6893AB,        // own: BikeSummonButtonPressedRecently, UpdateCurrentBikeMode
+    kTypeBikeMount = 0x387CD84E,        // own: SummonBike, IsBikeMountDisallowed
+    kTypeBikeBoost = 0x7C0C8199,        // own: CanTriggerBikeBoost
+    kTypeGrapple = 0x1D25A83B,          // own: CanGrapple, IsGrappling
+    kTypeGrappleLatch = 0xAD5E5963,     // own: IsLatching, LatchReleasedButton
+    kTypeLegacyPower = 0x76A933C3,      // own: HasLegacySuit, IsLegacyPowerEnabled
+    kTypePlayerBlizzard = 0xFB5F652A,   // own: CheckForBlizzard, ForceLeftArmCover
+    kTypePlayerJump = 0x9E4D5A1B,       // own: AllowDoubleJump, AtJumpApex
+    kTypeMorphBallBoost = 0xE9D3DC6E,   // own: ShouldMorphBallBoost
+    kTypeSpiderBall = 0x64C9FB49,       // own: AttachedToSpiderBallTrackOrSurface
+    kTypeTelekinesis = 0x46669DA2,      // own: BeginTelekinesis, IsUsingTelekinesis
+    kTypePsychicGrip = 0xA5194D9E,      // own: BeginPsychicGripPull
+
+    // --- single kinds of enemies
+    kTypePsybot = 0xB2BEEA9F,            // own: Psybot_CanStartAttackPattern
+    kTypeSnowWolf = 0xAA8E6057,          // own: SnowWolf_HasAttackerRole
+    kTypePsydroidAeronaut = 0x1F4352A4,  // own: PsydroidAeronaut_AllowAttacks
+    kTypePsydroidMarauder = 0xBCEDD586,  // own: PsydroidMarauder_CheckSpawn
+    kTypeGriever = 0xCB0DB5E2,           // own: Griever_AllowFollowUpEvade
+    kTypeOmegaGriever = 0x7A5A87BA,      // own: OmegaGriever_AlignForFallFromWall
+    kTypeGullbat = 0xC35E891D,           // own: Gullbat_IsCirclingTarget
+    kTypeSuppressorTank = 0x807AEBFC,    // own: SuppressorTank_RollInto
+    kTypeVarmisBehavior = 0xBE520F96,    // own: Varmis_CanAttack; game/components/Init1361968.cpp
     kTypeOnOff = 0x3B81DCA3,            // sends a state when its flag changes, world/ForEachTyped.cpp
 };
 

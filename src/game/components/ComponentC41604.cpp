@@ -1,3 +1,4 @@
+// Component kTypeMenuItemVariant (game/ComponentTypes.h).
 // Component with a callback whose destructor clears a buffer it owns (only the destructor is
 // known). Names are guesses.
 #include "game/Component.h"

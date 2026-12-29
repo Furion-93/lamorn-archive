@@ -5,6 +5,7 @@
 // M: REAL-EQUAL with tools/synth/AnimDeltas285230.py (90 %); the translation name init with a guard taken is not run.
 #include "math/Types.h"
 #include "ui/CharacterRenderer.h"
+#include "util/AtOffset.h"
 #include "util/ExitHandler.h"
 #include "util/StaticGuard.h"
 
@@ -59,7 +60,7 @@ struct RootMotionReader {
 };
 
 static inline const AnimatedCharacter::Pose* GetPose(const AnimatedCharacter* character) {
-    return (const AnimatedCharacter::Pose*)((const u8*)character + character->mPose);
+    return AtOffset<const AnimatedCharacter::Pose>(character, character->mPose);
 }
 
 static inline s32 FindName(const NameTable* table, u32 hash, bool* found) {
@@ -99,14 +100,14 @@ void RootMotionReader::Update(void* arg, const AnimatedCharacter* character, boo
         return;
     }
     // the two names are static variables of the function
-    if (!(__atomic_load_n((u8*)&gRotationFlagGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gRotationFlagGuard)) {
         if (__cxa_guard_acquire(&gRotationFlagGuard)) {                                  // cold
             new (&gRotationFlagName) HashedName(MakeHashedName(kRotationFlagName));      // cold
             RegisterExitHandler(DestroyHashedName, &gRotationFlagName, gProgramHandle);  // cold
             __cxa_guard_release(&gRotationFlagGuard);                                    // cold
         }
     }
-    if (!(__atomic_load_n((u8*)&gMovementFlagGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gMovementFlagGuard)) {
         if (__cxa_guard_acquire(&gMovementFlagGuard)) {                                  // cold
             new (&gMovementFlagName) HashedName(MakeHashedName(kMovementFlagName));      // cold
             RegisterExitHandler(DestroyHashedName, &gMovementFlagName, gProgramHandle);  // cold
@@ -128,7 +129,7 @@ void RootMotionReader::Update(void* arg, const AnimatedCharacter* character, boo
             Quat mRotation;
             Vec3 mMovement;
         };
-        const RootMotion* root = (const RootMotion*)((const u8*)pose + offset);
+        const RootMotion* root = AtOffset<const RootMotion>(pose, offset);
         Motion motion;
         motion.mValid = true;
         motion.mMovement = root->mMovement;

@@ -1,3 +1,4 @@
+// Component kTypeDespawn (game/ComponentTypes.h).
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"

@@ -39,7 +39,7 @@ void PairArrays6626F0::GrowOne() {
     ReservePodElems66265C(&mB, cap);        // warm 10
 }
 
-void ReservePodElems5DA3D8(PodElemArray<0x14>* a, u64 count)
+void ReservePodElems(PodElemArray<0x14>* a, u64 count)
     __asm__("_Z25ReserveHeapPodElems5DA3D8P12PodElemArrayILm20EEm");  // 0x71005DA3D8
 void ReservePodElems84CF60(PodElemArray<0x8>* a, u64 count) __asm__("Fn_710084CF60");  // 0x710084CF60
 
@@ -63,6 +63,6 @@ void PairArrays::GrowOne() {
         cap = next;                         // warm 10
         next <<= 1;                         // warm 10
     } while (cap < need);                   // warm 10
-    ReservePodElems5DA3D8(&mA, cap);                      // warm 10
+    ReservePodElems(&mA, cap);                      // warm 10
     ReservePodElems84CF60(&mB, cap);        // warm 10
 }

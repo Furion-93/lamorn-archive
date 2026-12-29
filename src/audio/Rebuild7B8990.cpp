@@ -12,6 +12,7 @@
 //   tools/synthsnap.py 0x71007B8990 tools/synth/Rebuild7B8990.py
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x71007B8990 --real --no-step-in
 #include "game/EntityWorld.h"
+#include "math/Numbers.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
 #include "util/Heap.h"
@@ -60,8 +61,8 @@ struct LocalCurve {
     u16 mFlags;
     u8 mMode;
     LocalCurve()
-        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-__FLT_MAX__),
-          mMax(__FLT_MAX__), mFlags(0), mMode(0) {}
+        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-kMaxFloat),
+          mMax(kMaxFloat), mFlags(0), mMode(0) {}
     ~LocalCurve() {
         if (mInline != mKeys && mKeys)
             HeapFree(mKeys);
@@ -184,7 +185,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) __asm__("Fn_71007B89
 // 0x71007B8990
 void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
     {
-        u8* block = (u8*)operator new(0x78, "NA(0)", nullptr);
+        u8* block = (u8*)HeapAlloc(0x78);
         *(s32*)(block + 8) = 1;
         *(u8**)block = gRumbleDataVtbl;
         memset(block + 0x10, 0, 0x68);
@@ -197,7 +198,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
         s32 n = self->mProps->mCount;
         HeapArray<void*>& a = self->mAssets;
         if ((u32)a.mCapacity < (u32)n) {
-            void** p = (void**)operator new[]((s64)n * 8, "NA(0)", nullptr);
+            void** p = (void**)HeapAllocArray((s64)n * 8);
             void** old = a.mData;
             if (s64 c = a.mCount) {
                 for (s64 i = 0; i < c; i++) {
@@ -217,7 +218,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
     {
         s32 n = self->mProps->mCount;
         if ((u32)d->mKeys.mCapacity < (u32)n) {
-            Key20* p = (Key20*)operator new[]((s64)n * 0x14, "NA(0)", nullptr);
+            Key20* p = (Key20*)HeapAllocArray((s64)n * 0x14);
             Key20* old = d->mKeys.mData;
             if (s64 c = d->mKeys.mCount) {
                 for (s64 i = 0; i < c; i++)
@@ -229,7 +230,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
             d->mKeys.mCapacity = n;
         }
         if ((u32)d->mTracks.mCapacity < (u32)n) {
-            u64* p = (u64*)operator new[]((s64)n * 8, "NA(0)", nullptr);
+            u64* p = (u64*)HeapAllocArray((s64)n * 8);
             u64* old = d->mTracks.mData;
             if (s64 c = d->mTracks.mCount) {
                 for (s64 i = 0; i < c; i++)
@@ -246,7 +247,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
         RumbleData* dd = self->mData.mPtr;                                                        \
         s32 n = self->mProps->mCount;                                                             \
         if ((u32)dd->arr.mCapacity < (u32)n) {                                                    \
-            u8* p = (u8*)operator new[]((s64)n * (size), "NA(0)", nullptr);                       \
+            u8* p = (u8*)HeapAllocArray((s64)n * (size));                       \
             u8* old = (u8*)dd->arr.mData;                                                         \
             if (s64 c = dd->arr.mCount) {                                                         \
                 for (s64 i = 0; i < c; i++)                                                       \
@@ -382,7 +383,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
                     s64 cap = NewCap(r.mCapacity);
                     while (cap < cnt + 1)
                         cap *= 2;
-                    u64* p = cap * 8 ? (u64*)operator new[](cap * 8, "NA(0)", nullptr) : nullptr;
+                    u64* p = cap * 8 ? (u64*)HeapAllocArray(cap * 8) : nullptr;
                     s64 j = 0;
                     for (; j < i; j++)
                         p[j] = r.mData[j];
@@ -407,7 +408,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
             __builtin_memcpy(&n0, e->mFile, 8);
             __builtin_memcpy(&n1, e->mFile + 8, 8);
             if (n0 || n1) {
-                asset = operator new(0x20, "NA(0)", nullptr);
+                asset = HeapAlloc(0x20);
                 InitAsset(asset, loader, e->mFile, assetFile + 0x10);
             }
             HeapArray<void*>& o = self->mAssets;

@@ -2,6 +2,7 @@
 // an arena array of strings. Names are guesses.
 #include "unk/ArenaVector.h"
 #include "unk/OwnedArrays.h"
+#include "util/Atomic.h"
 #include "util/EmptyText.h"
 
 namespace {
@@ -19,7 +20,7 @@ struct HeapString {
     StringRefBuffer* mBuffer;
     u64 mLength;
     ~HeapString() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mBuffer && DropCount(&mBuffer->mRefCount) == 0)
             HeapFree(mBuffer);
     }
 };

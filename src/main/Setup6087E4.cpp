@@ -1,4 +1,4 @@
-// Loads the module object from its arguments stream (Init6086B4): clears the tree at +0x1D0 and the
+// Reads the map directory from the save data (Init, 0x71006086B4): clears the tree at +0x1D0 and the
 // element list, reads the tree, an id array, the 0xF8-byte elements (read one by one and moved in),
 // another id array, the {id, count} pairs (counts from version 0x2F on), the part at +0xA228, the guid
 // at +0xA250, two 11-byte values, the part's last array, a 64-bit value, a byte, and from version 0x30
@@ -101,22 +101,22 @@ struct Value11 {
 };
 
 struct Tree;
-void ClearTree360228(Tree* tree, void* root) __asm__("fn_7100360228");
+void ClearTree(Tree* tree, void* root) __asm__("fn_7100360228");
 struct Obj609D48;
-void Init609D48(Obj609D48* self, u8* in);  // 0x7100609D48
-void DestroyElems74E3F0(ModuleElement* begin, ModuleElement* end) __asm__("Fn_710074E3F0");
+void Init(Obj609D48* self, u8* in) __asm__("_Z10Init609D48P9Obj609D48Ph");  // 0x7100609D48
+void DestroyElems(ModuleElement* begin, ModuleElement* end) __asm__("Fn_710074E3F0");
 void ReadIds609430(OwnedArray* out, CInputStream* in) __asm__("Fn_7100609430");
-void ReserveElems609A74(void* array, s64 count) __asm__("Fn_7100609A74");
-void ReadElem609294(ModuleElement* out, CInputStream* in, u32 version) __asm__("Fn_7100609294");
+void ReserveElems(void* array, s64 count) __asm__("Fn_7100609A74");
+void ReadElem(ModuleElement* out, CInputStream* in, u32 version) __asm__("Fn_7100609294");
 void ReadIds16D538(OwnedArray* out, CInputStream* in) __asm__("Fn_710016D538");
-void ReservePairs609944(void* array, u64 count) __asm__("_Z21ReservePodElems609944P12PodElemArrayILm8EEm");
-s32 ReadCount5523C4(CInputStream& in) __asm__("fn_71005523C4");
-void ReadPart60922C(PartSource* out, CInputStream* in) __asm__("Fn_710060922C");
-void SetPart6099D4(void* part, PartSource* src) __asm__("Fn_71006099D4");
+void ReservePairs(void* array, u64 count) __asm__("_Z21ReservePodElems609944P12PodElemArrayILm8EEm");
+s32 ReadCount(CInputStream& in) __asm__("fn_71005523C4");
+void ReadPart(PartSource* out, CInputStream* in) __asm__("Fn_710060922C");
+void SetPart(void* part, PartSource* src) __asm__("Fn_71006099D4");
 void ReadIdAndGuid(Guid* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-void ReadValue6090A4(Value11* out, CInputStream* in) __asm__("Fn_71006090A4");
-void ReadLast609260(LastSource* out, CInputStream* in) __asm__("Fn_7100609260");
-u64 ReadValue6098D4(CInputStream* in) __asm__("fn_71006098D4");
+void ReadValue(Value11* out, CInputStream* in) __asm__("Fn_71006090A4");
+void ReadLast(LastSource* out, CInputStream* in) __asm__("Fn_7100609260");
+u64 ReadValue(CInputStream* in) __asm__("fn_71006098D4");
 
 extern const Guid kNoGuid __asm__("g_71013CB294");
 
@@ -169,18 +169,18 @@ void Setup(Module* self, CInputStream* in, u32 version) __asm__("fn_71006087E4")
 void Setup(Module* self, CInputStream* in, u32 version) {  // hot
     void* root = *(void**)&self->mTree14[5];
     if (root)
-        ClearTree360228((Tree*)self->mTree, root);
+        ClearTree((Tree*)self->mTree, root);
     for (u32& v : self->mTree14)
         v = 0;
     self->mIds.mCount = 0;
-    DestroyElems74E3F0(self->mElems.mData, self->mElems.mData + self->mElems.mCount);
+    DestroyElems(self->mElems.mData, self->mElems.mData + self->mElems.mCount);
     self->mPart.mUnk00 = 0;
     self->mPart.mUnk10 = 0;
     self->mElems.mCount = 0;
     self->mIdsB.mCount = 0;
     self->mPairs.mCount = 0;
     self->mPart.mGuid = kNoGuid;
-    Init609D48((Obj609D48*)self->mTree, (u8*)in);
+    Init((Obj609D48*)self->mTree, (u8*)in);
     {
         OwnedArray ids;
         ReadIds609430(&ids, in);
@@ -188,12 +188,12 @@ void Setup(Module* self, CInputStream* in, u32 version) {  // hot
     }
     {
         s32 n = in->ReadLong();
-        ReserveElems609A74(&self->mElems, n);
+        ReserveElems(&self->mElems, n);
         for (; n != 0; n--) {
             ModuleElement e;
-            ReadElem609294(&e, in, version);
+            ReadElem(&e, in, version);
             if (self->mElems.mCount >= self->mElems.mCapacity)
-                ReserveElems609A74(&self->mElems, self->mElems.mCapacity == 0 ? 4 : self->mElems.mCapacity * 2);  // cold
+                ReserveElems(&self->mElems, self->mElems.mCapacity == 0 ? 4 : self->mElems.mCapacity * 2);  // cold
             ModuleElement* dst = &self->mElems.mData[self->mElems.mCount++];
             for (s32 i = 0; i < 5; i++)
                 MovePair(&dst->mPairs[i], &e.mPairs[i]);
@@ -208,12 +208,12 @@ void Setup(Module* self, CInputStream* in, u32 version) {  // hot
     }
     {
         s32 n = in->ReadLong();
-        ReservePairs609944(&self->mPairs, n);
+        ReservePairs(&self->mPairs, n);
         for (; n != 0; n--) {
             u32 id = in->ReadLongInline();
-            s32 count = version >= 0x2F ? ReadCount5523C4(*in) : 0;
+            s32 count = version >= 0x2F ? ReadCount(*in) : 0;
             if (self->mPairs.mCount >= self->mPairs.mCapacity)
-                ReservePairs609944(&self->mPairs, self->mPairs.mCapacity == 0 ? 4 : self->mPairs.mCapacity * 2);  // cold
+                ReservePairs(&self->mPairs, self->mPairs.mCapacity == 0 ? 4 : self->mPairs.mCapacity * 2);  // cold
             IdCount* dst = &self->mPairs.mData[self->mPairs.mCount++];
             dst->mId = id;
             dst->mCount = count;
@@ -221,8 +221,8 @@ void Setup(Module* self, CInputStream* in, u32 version) {  // hot
     }
     {
         PartSource src;
-        ReadPart60922C(&src, in);
-        SetPart6099D4(&self->mPart, &src);
+        ReadPart(&src, in);
+        SetPart(&self->mPart, &src);
     }
     {
         Guid guid;
@@ -231,25 +231,25 @@ void Setup(Module* self, CInputStream* in, u32 version) {  // hot
     }
     {
         Value11 v;
-        ReadValue6090A4(&v, in);
+        ReadValue(&v, in);
         self->mPart.mValueA = v;
     }
     {
         Value11 v;
-        ReadValue6090A4(&v, in);
+        ReadValue(&v, in);
         self->mPart.mValueB = v;
     }
     {
         LastSource src;
-        ReadLast609260(&src, in);
+        ReadLast(&src, in);
         self->mPart.mLast.MoveFrom(src.mArray);
         self->mPart.mLastValue = src.mValue;
     }
-    self->mValue1C0 = ReadValue6098D4(in);
+    self->mValue1C0 = ReadValue(in);
     self->mByte1C8 = in->ReadByte();
     if (version > 0x2F) {
         self->mFlag = in->ReadBool();
         if (version >= 0x33)
-            self->mCount = ReadCount5523C4(*in);
+            self->mCount = ReadCount(*in);
     }
 }

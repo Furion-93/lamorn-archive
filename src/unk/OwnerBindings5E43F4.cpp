@@ -22,7 +22,7 @@ void ResolveOwnerBindings(Owner* owner) {
     KeyBindingList list;
     KeyBinding b[3] = {
         {kTypePathFollower, &owner->mA, 0},
-        {0xC8308724, &owner->mB, 0},
+        {kTypeSurfaceAttacher, &owner->mB, 0},
         {kTypeSurfaceAttachment, &owner->mC, 0},
     };
     list.mData = b;

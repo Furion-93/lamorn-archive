@@ -83,7 +83,7 @@ struct CellList {
         if ((u64)mCapacity >= count)
             return;
         u64 size = count * sizeof(Cell);
-        Cell* data = size ? (Cell*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+        Cell* data = size ? (Cell*)AllocArray(size) : nullptr;
 #pragma nounroll
         for (s32 i = 0; i < mCount; i++)
             CopyBytes(&data[i], &mData[i], sizeof(Cell));

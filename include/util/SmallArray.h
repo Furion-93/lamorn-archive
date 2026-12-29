@@ -32,7 +32,7 @@ struct HeapItems {
         : mCount(other.mCount), mCapacity(other.mCapacity), mItems(nullptr) {
         if (other.mCount == 0 && other.mCapacity == 0)
             return;
-        mItems = mCapacity != 0 ? (T*)operator new[]((s64)mCapacity * sizeof(T), "NA(0)", nullptr) : nullptr;  // cold
+        mItems = mCapacity != 0 ? (T*)HeapAllocArray((s64)mCapacity * sizeof(T)) : nullptr;  // cold
         T *to = mItems, *from = other.mItems;                                                                  // cold
 #pragma nounroll
         for (s64 left = mCount; left != 0; --left, ++from, ++to)  // cold
@@ -60,7 +60,7 @@ struct HeapItems {
     [[gnu::noinline]] void Reserve(size_t capacity) {
         if ((size_t)mCapacity >= capacity)
             return;
-        T* items = capacity * sizeof(T) != 0 ? (T*)operator new[](capacity * sizeof(T), "NA(0)", nullptr) : nullptr;
+        T* items = capacity * sizeof(T) != 0 ? (T*)HeapAllocArray(capacity * sizeof(T)) : nullptr;
         if (mCount != 0) {
             T* to = items;
 #pragma nounroll

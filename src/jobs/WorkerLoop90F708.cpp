@@ -9,6 +9,7 @@
 #include "jobs/RunOneJob.h"
 #include "main/TickInfo.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 
 extern const f32 kOverflowPeriod __asm__("g_71013BEF88");  // 0.04 s
 
@@ -29,7 +30,7 @@ void WorkerLoop(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* runnin
     s64 lastOverflow = nn::os::GetSystemTick().value;
     s64 lastYield = nn::os::GetSystemTick().value;
     s32 idle = 10;
-    while (__atomic_load_n(running, __ATOMIC_ACQUIRE) & 1) {
+    while (LoadAcquire(running) & 1) {
         for (JobLaneRef* lane : lanes) {
             JobBase* job;
             if (lane->mLane->Pop(job) && job) {

@@ -2,7 +2,7 @@
 // RefHolderDtor shape members, src/shapes/RefHolderDtor.h). Names are guesses.
 #include "util/SharedPtr.h"
 
-extern u8 gVtbl1783D68[] __asm__("g_7101783D68");
+extern u8 kNodeVtable[] __asm__("g_7101783D68");
 
 struct SharedRefNode {
     void* mVtbl;                // 0x00
@@ -21,7 +21,7 @@ void InitSharedRefNode(SharedRefNode* n, u32 id, void* unused, const TSharedPtr<
 // 0x7100656078
 // M: the original stores 0x2C and 0x2E..0x31 separately instead of merging them with mId
 void InitSharedRefNode(SharedRefNode* n, u32 id, void* unused, const TSharedPtr<void>& ref) {
-    n->mVtbl = gVtbl1783D68;
+    n->mVtbl = kNodeVtable;
     n->mUnk08 = 0;
     n->mUnk10 = 0;
     n->mRef.mPtr = ref.mPtr;

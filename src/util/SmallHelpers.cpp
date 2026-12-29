@@ -4,10 +4,7 @@
 #include "math/VectorMath.h"
 #include "util/Opaque.h"
 #include "util/VirtualSlots.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "world/Navigator.h"
 
 extern "C" void* memset(void* dst, int c, size_t n);
 
@@ -88,15 +85,15 @@ struct PosSource {
     u8 unk38[0x28];
     PosVec mPos;     // 0x60
 };
-PosSource* UpdateFC1210(PosSource* self) __asm__("Fn_7100FC1210");
-struct PosVec UpdateFC153C(struct PosSource* self) __asm__("Fn_7100FC153C");
+PosSource* Update(PosSource* self) __asm__("Fn_7100FC1210");
+struct PosVec ComputePos(struct PosSource* self) __asm__("Fn_7100FC153C");
 
 PosVec UpdateAndGetPos(PosSource* self) __asm__("fn_7100FC1804");
 // 0x7100FC1804
 [[gnu::cold]] PosVec UpdateAndGetPos(PosSource* self) {
     if (self->mCfg->mFlag)
-        return UpdateFC1210(self)->mPos;
-    return UpdateFC153C(self);  // cold
+        return Update(self)->mPos;
+    return ComputePos(self);  // cold
 }
 
 void* Find8FE760(void* self) __asm__("Fn_71008FE760");
@@ -122,6 +119,8 @@ struct NodeItem {
 };
 struct NodeLink {
     u8 unk00[0x34];
+    static constexpr s32 kSelectsChild = 4;
+
     s32 mKind;   // 0x34
     s32 mIndex;  // 0x38
 };
@@ -141,7 +140,7 @@ float ResolveValueTail(ValueNode* self) __asm__("Fn_71005F2EE4");
 // 0x71005F2EE4
 float ResolveValue(ValueNode* self) {
     NodeLink* link = self->mLink;
-    if (link && link->mKind == 4) {
+    if (link && link->mKind == NodeLink::kSelectsChild) {
         s32 i = link->mIndex;
         NodeItem* item = &self->mItems[i];
         ValueNode* b = item->mB;
@@ -158,9 +157,9 @@ struct FlagEntry {
 };
 FlagEntry* Find6F5D3C(void* key) __asm__("Fn_71006F5D3C");
 
-bool HasFlag(void* a0, void* a1, void* key) __asm__("fn_71006F5D04");
+bool HasFlag(void*, void*, void* key) __asm__("fn_71006F5D04");
 // 0x71006F5D04
-bool HasFlag(void* a0, void* a1, void* key) {
+bool HasFlag(void*, void*, void* key) {
     FlagEntry* obj = Find6F5D3C(key);
     return obj && obj->mFlag;
 }
@@ -190,7 +189,7 @@ struct SharedHandle {
     u8* mCtrl;      // 0x08
     u64 mExtra;     // 0x10
 };
-void Init4BA2DC(SharedHandle* self, u8* a1, u64 a2) __asm__("_Z10Init4BA2DCP9Obj4BA2DCPhm");  // 0x71004BA2DC
+void Init(SharedHandle* self, u8* arg, u64 unk) __asm__("_Z10Init4BA2DCP9Obj4BA2DCPhm");  // 0x71004BA2DC
 
 SharedHandle CopyAndInit(const SharedHandle* src, u8* arg) __asm__("fn_71004BA2A0");
 // 0x71004BA2A0
@@ -198,7 +197,7 @@ SharedHandle CopyAndInit(const SharedHandle* src, u8* arg) {
     SharedHandle r = *src;
     if (r.mCtrl)
         __atomic_fetch_add((s32*)(r.mCtrl + 8), 1, __ATOMIC_SEQ_CST);  // cold
-    Init4BA2DC(&r, arg, (u64)-1);
+    Init(&r, arg, (u64)-1);
     return r;
 }
 
@@ -233,46 +232,42 @@ struct PoolResult {
 struct NodePool;
 PoolResult BuildParamBlock(NodePool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 void* EnsureType() __asm__("Fn_710029A8C0");
-extern u8 G_7101831BB8[] __asm__("g_7101831BB8");  // the static type that Fn_710029A8C0 sets up
+extern u8 gParamType[] __asm__("g_7101831BB8");  // the static type that Fn_710029A8C0 sets up
 
 void BuildTyped29A878(PoolResult* out, NodePool* pool) __asm__("Fn_710029A878");
 // 0x710029A878
 void BuildTyped29A878(PoolResult* out, NodePool* pool) {
     EnsureType();
-    new (out) PoolResult(BuildParamBlock(pool, G_7101831BB8, 0, 0));
+    new (out) PoolResult(BuildParamBlock(pool, gParamType, 0, 0));
 }
 
-// result of fn_710022CE58 (in memory)
-struct BuildResult {
-    u8 data[0x10];
-    ~BuildResult();
+// ---- walks of a character on the navigation mesh, see WalkRegions in include/world/NavMesh.h
+struct WalkEnd : NavWalkEnd {
+    ~WalkEnd();
 };
-struct BuildParams {
-    u8 unk000[0xBA8];
-    float mF3;    // 0xBA8
-    float mF2;    // 0xBAC
-    u8 unkBB0[0x30];
-    u32 mA3;      // 0xBE0
-    u32 mA4;      // 0xBE4
-    u8 unkBE8[8];
-    u32 mA5;      // 0xBF0
-    u32 mA6;      // 0xBF4
-    u8 unkBF8[0x10];
-    u32 mA7;      // 0xC08
-};
-BuildResult Build22CE58(BuildParams* o, u64 a1, u64 a2, u32 a3, u32 a4, u32* a5, u32* a6, u32 a7, float f0,
-                         float f1, float f2, float f3, s32 limit) __asm__("fn_710022CE58");
+// from a point in a direction, for a character with these limits; meshId kOwnMesh: on the mesh of the navigator
+constexpr s32 kOwnMesh = -1;
+WalkEnd Walk(Navigator* navigator, const AudioVec3* from, const AudioVec3* dir, u32 flags, u32 mask,
+             const u8* accessFlags, const u32* accessIds, u32 layers, f32 range, f32 searchRange, f32 radius,
+             f32 height, s32 meshId) __asm__("fn_710022CE58");  // 0x710022CE58
 
-BuildResult Build888FF0(BuildParams* o, u64 a1, u64 a2, u32 a3, float f0, float f1) __asm__("Fn_7100888FF0");
+WalkEnd WalkWithFlags(Navigator* navigator, const AudioVec3* from, const AudioVec3* dir, u32 flags, f32 range,
+                      f32 searchRange) __asm__("Fn_7100888FF0");
 // 0x7100888FF0
-BuildResult Build888FF0(BuildParams* o, u64 a1, u64 a2, u32 a3, float f0, float f1) {
-    return Build22CE58(o, a1, a2, a3, o->mA4, &o->mA5, &o->mA6, o->mA7, f0, f1, o->mF2, o->mF3, -1);
+WalkEnd WalkWithFlags(Navigator* navigator, const AudioVec3* from, const AudioVec3* dir, u32 flags, f32 range,
+                      f32 searchRange) {
+    return Walk(navigator, from, dir, flags, navigator->mMask, navigator->mAccessFlags, navigator->mAccessIds,
+                navigator->mLayers, range, searchRange, navigator->mRadius, navigator->mHeight, kOwnMesh);
 }
 
-BuildResult Build6892E4(BuildParams* o, u64 a1, u64 a2, float f0, float f1) __asm__("fn_71006892E4");
+WalkEnd WalkWithOwnFlags(Navigator* navigator, const AudioVec3* from, const AudioVec3* dir, f32 range,
+                         f32 searchRange) __asm__("fn_71006892E4");
 // 0x71006892E4
-BuildResult Build6892E4(BuildParams* o, u64 a1, u64 a2, float f0, float f1) {
-    return Build22CE58(o, a1, a2, o->mA3, o->mA4, &o->mA5, &o->mA6, o->mA7, f0, f1, o->mF2, o->mF3, -1);
+WalkEnd WalkWithOwnFlags(Navigator* navigator, const AudioVec3* from, const AudioVec3* dir, f32 range,
+                         f32 searchRange) {
+    return Walk(navigator, from, dir, navigator->mFlags, navigator->mMask, navigator->mAccessFlags,
+                navigator->mAccessIds, navigator->mLayers, range, searchRange, navigator->mRadius, navigator->mHeight,
+                kOwnMesh);
 }
 
 struct Opts {
@@ -283,13 +278,13 @@ struct RunResult {
     u64 v[2];
     RunResult(const RunResult&);
 };
-RunResult Run1B5378(void* a0, u64 a1, u64 a2, void* a3, u32 a4, void* a5, u32 a6, u32 a7, Opts opts,
+RunResult RunOn(void* target, u64 unk1, u64 unk2, void* unk3, u32 mode, void* offset, u32 unk6, u32 unk7, Opts opts,
                        void* extra) __asm__("Fn_71001B5378");
 
-RunResult Run8B3250(void* a0, u64 a1, u64 a2) __asm__("fn_71008B3250");
+RunResult Run(void* target, u64 unk1, u64 unk2) __asm__("fn_71008B3250");
 // 0x71008B3250
-RunResult Run8B3250(void* a0, u64 a1, u64 a2) {
-    return Run1B5378(a0, a1, a2, nullptr, 1, nullptr, 5, 0, Opts{}, nullptr);
+RunResult Run(void* target, u64 unk1, u64 unk2) {
+    return RunOn(target, unk1, unk2, nullptr, 1, nullptr, 5, 0, Opts{}, nullptr);
 }
 
 // ---- float helpers
@@ -355,9 +350,9 @@ struct VecProviderUser {
     VecProvider* mProvider;  // 0x38
 };
 
-DirVec GetB762C(VecProviderUser* self, const DirVec& v, float t) __asm__("fn_71012B762C");
+DirVec Get(VecProviderUser* self, const DirVec& v, float t) __asm__("fn_71012B762C");
 // 0x71012B762C
-DirVec GetB762C(VecProviderUser* self, const DirVec& v, float t) {
+DirVec Get(VecProviderUser* self, const DirVec& v, float t) {
     DirVec r = v;
     if (self->mMode == 1 && self->mProvider)
         r = self->mProvider->Get(v, t);
@@ -380,8 +375,8 @@ bool GetRatio(void* self, const RatioSource* obj, void* unused, float* out) __as
 // 0x7100DF5C6C
 bool GetRatio(void* self, const RatioSource* obj, void* unused, float* out) {
     const RatioParts* inner = obj->mInner;
-    __attribute__((neon_vector_type(2))) float d = {(float)inner->mDen, 1.0f};
     float num = (float)inner->mNum;
+    __attribute__((neon_vector_type(2))) float d = {(float)inner->mDen, 1.0f};
     __attribute__((neon_vector_type(2))) float r = __builtin_neon_vrecpe_v(d, 9);
     r = r * __builtin_neon_vrecps_v(r, d, 9);
     r = r * __builtin_neon_vrecps_v(r, d, 9);
@@ -393,13 +388,13 @@ struct TargetHolder {
     u8 unk00[0xF8];
     void* mTarget;  // 0xF8
 };
-void* GetE4D79C(void* target) __asm__("Fn_7100E4D79C");
+void* Get(void* target) __asm__("Fn_7100E4D79C");
 
 bool HasTarget(TargetHolder* self) __asm__("fn_710114E2B4");
 // 0x710114E2B4
 bool HasTarget(TargetHolder* self) {
     void* target = self->mTarget;
-    return target && GetE4D79C(target);
+    return target && Get(target);
 }
 
 // result of the hook (in memory)
@@ -417,6 +412,8 @@ HookResult CallHook() {
     return HookResult{nullptr};
 }
 
+// Two that only pass their ten arguments on; what these are is not known, so they are numbered like the registers and
+// stack slots they come in.
 class ForwardTarget : public VirtualSlots<17> {
 public:
     virtual u64 Call(u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1, u64 s2);  // 0x88
@@ -472,8 +469,8 @@ PairListHolder MakePairListHolder(const PairListSelector* sel, s32 row, const Pa
 }
 
 // 0x71012B766C
-DirVec GetDefaultB766C(VecProviderUser* self) __asm__("fn_71012B766C");
-DirVec GetDefaultB766C(VecProviderUser* self) {
+DirVec GetDefault(VecProviderUser* self) __asm__("fn_71012B766C");
+DirVec GetDefault(VecProviderUser* self) {
     if (self->mMode == 1 && self->mProvider)
         return self->mProvider->GetDefault();
     return DirVec{0.0f, 0.0f, 0.0f};
@@ -606,7 +603,7 @@ class ValueLink : public VirtualSlots<6> {
 public:
     virtual void Refresh();  // 0x30
 
-    void Update() __asm__("_ZN10Obj10C1AB06UpdateEv");            // 0x71010C1AB0
+    void Update() __asm__("_ZN10Obj10C1AB06UpdateEv");  // 0x71010C1AB0
     void Advance(float dt) __asm__("_ZN10Obj10C1B047AdvanceEf");  // 0x71010C1B04
     u8 unk08[0x18];
     ValueSource* mSource;  // 0x20

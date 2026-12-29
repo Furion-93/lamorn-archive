@@ -1,12 +1,13 @@
 // Move assignment of NamedEntry (ShutdownStepA resets gDefaultEntry with it).
 #include "shutdown/Shutdown.h"
+#include "util/Atomic.h"
 #include "util/InlineFree.h"
 
 // 0x7100DDB000
 NamedEntry& NamedEntry::operator=(NamedEntry&& other) {  // hot
     mId = other.mId;
     if (mName.mBuffer) {
-        if (__atomic_sub_fetch(&mName.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&mName.mBuffer->refCount) == 0)  // cold
             Free(mName.mBuffer);
     }
     mName.mData = other.mName.mData;

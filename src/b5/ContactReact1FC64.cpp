@@ -14,6 +14,7 @@
 #include <arm_neon.h>
 
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "game/HitSource.h"
 #include "math/Constants.h"
@@ -79,11 +80,6 @@ struct ModelComponent {
     };
     u8 _000[0x2E8];
     Unk2E8** mUnk2E8;  // 0x2E8
-};
-// EntityInfo::flags8C
-enum : u16 {
-    kUnk100 = 0x100,
-    kNotAWall = 0x800,  // running into it does nothing (a guess)
 };
 struct ContactReaction {
     u8 _00[0x20];
@@ -212,7 +208,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
             f32 along = Dot(contact->mNormal, direction);
             if (along < self->mMaxAgainst) {
                 if (Counts(world, mover, hits, contact, *frame || mover->mUnk1C0)) {
-                    if (self->mAlways || !(InfoOf(FindAlive(world, contact->mEntity))->flags8C & kUnk100))
+                    if (self->mAlways || !(InfoOf(FindAlive(world, contact->mEntity))->flags8C & kEntityUnk100))
                         self->mBelow = true;
                 }
             }
@@ -241,7 +237,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
                 continue;
             EntityBase* other = FindAlive(world, contact->mEntity);
             const EntityInfo* info = other ? InfoOf(other) : nullptr;
-            if (!info || !(info->flags8C & kNotAWall)) {
+            if (!info || !(info->flags8C & kEntityNotAWall)) {
                 self->mHitWall = true;
                 wall = pair;
                 break;
@@ -274,7 +270,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     if (EntityBase* other = FindAlive(world, hits->mContacts.mData->Other(me)->mEntity)) {
         const EntityInfo* info = InfoOf(other);
         if (info && ((EntityBase*)info)->GetTypeId() == kTypeEntity) {
-            if (info->flags8C & kNotAWall)
+            if (info->flags8C & kEntityNotAWall)
                 return;
             via = info;
         }

@@ -322,7 +322,7 @@ static_assert(sizeof(BodyMover::Result) == 0x34);
 struct ContactFilter {
     virtual void Unk00();
     virtual void Unk08();
-    virtual bool Check(World* world, u32 a2, Pose* pose, u32* body, CastResult* result, CastResult* out);  // +0x10
+    virtual bool Check(World* world, u32 unk, Pose* pose, u32* body, CastResult* result, CastResult* out);  // +0x10
 };
 
 // handles of the bodies a body goes through

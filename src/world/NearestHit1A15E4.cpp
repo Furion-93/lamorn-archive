@@ -113,13 +113,14 @@ void CollectParts(Collider* c, HeapArray<Part>* out) __asm__("_Z10Init1A3080P9Ob
 void Reserve(SmallVec<Collider*>* v, s64 n) __asm__("Fn_71001A2F64");
 void PushHeap(void* heap, Collider* const* value) __asm__("Fn_7100875C88");
 
-Collider* Fn_71001A15E4(World* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
-                        const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin)
+// FindNearestRegion of world/NavMesh.h
+Collider* FindNearestRegion(World* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
+                            const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin)
     __asm__("Fn_71001A15E4");
 
 // 0x71001A15E4
-Collider* Fn_71001A15E4(World* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
-                        const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin) {
+Collider* FindNearestRegion(World* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
+                            const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin) {
     SmallVec<Cell*> cells;
     cells.Init();
     CollectCells((CellGrid*)(world->mGrids + (s64)world->mGridCount * 0x58 - 0x58), &cells, p, radius);
@@ -140,7 +141,7 @@ Collider* Fn_71001A15E4(World* world, const f32* p, u32 flags, u32 maskHi, u32 s
                 HeapArray<Part> parts = {0, 0, nullptr};
                 s32 hint = world->mPartHint;
                 if (hint) {
-                    Part* fresh = (Part*)operator new[]((s64)hint * 16, "NA(0)", nullptr);
+                    Part* fresh = (Part*)HeapAllocArray((s64)hint * 16);
                     if (parts.mCount) {
                         Part* src = parts.mData;
                         Part* dst = fresh;

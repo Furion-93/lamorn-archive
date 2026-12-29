@@ -14,6 +14,7 @@
 #include "math/Transform.h"
 #include "math/Vectors.h"
 #include "ui/CharacterRenderer.h"
+#include "util/AtOffset.h"
 #include "util/FastMath.h"
 
 extern const f32 kFlatSquare __asm__("g_71013BEF18");
@@ -120,7 +121,7 @@ static inline Matrix34 ModelToWorld(AnimatedCharacter* character) {
     c = vsetq_lane_f32(sz * vgetq_lane_f32(c, 2), c, 2);
     Matrix34 w;
     if (pose->mHasRoot) {
-        const DecomposedTransform* t = (const DecomposedTransform*)((u8*)pose + ref->mRoot);
+        const DecomposedTransform* t = AtOffset<const DecomposedTransform>(pose, ref->mRoot);
         f32 qw = t->rotW, qx = t->rot[0], qy = t->rot[1], qz = t->rot[2];
         f32 x2 = qx + qx, y2 = qy + qy, z2 = qz + qz;
         f32 xx = qx * x2, yy = qy * y2, zz = qz * z2;

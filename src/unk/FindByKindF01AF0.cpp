@@ -3,18 +3,21 @@
 // 0xFF when there is none. Names are guesses.
 #include "types.h"
 
-struct SpanF01AF0 {
+struct ItemSpan {
     u64* mData;
     u64 mCount;
 };
 
 struct Groups {
-    SpanF01AF0 Span(u32 first, u32 last) const __asm__("_ZNK12GroupsE665184SpanEjj");
+    ItemSpan Span(u32 first, u32 last) const __asm__("_ZNK12GroupsE665184SpanEjj");
 };
 
 struct Entry {
-    u32 mId;     // low 24 bits
-    u8 mFlags;   // 0x04, low nibble: kind - 1
+    static constexpr u32 kIdMask = 0xFFFFFF;
+    static constexpr u8 kKindMask = 0xF;  // of mFlags, kind - 1
+
+    u32 mId;     // 0x00
+    u8 mFlags;   // 0x04
     u8 _05[3];
 };
 
@@ -43,12 +46,12 @@ Result FindByKind(Owner* self, u32 kind, u8 wanted)
         r.mValue = 0xFF;
         return r;
     }
-    SpanF01AF0 s = self->mGroups->Span(0, self->mLast);
+    ItemSpan s = self->mGroups->Span(0, self->mLast);
     for (u64 n = s.mCount; n != 0; --n) {
         Entry* e = (Entry*)&s.mData[n - 1];
-        if ((u32)(e->mFlags & 0xF) + 1 != kind)
+        if ((u32)(e->mFlags & Entry::kKindMask) + 1 != kind)
             continue;
-        r = Lookup(e->mId & 0xFFFFFF, e, 0.0f);
+        r = Lookup(e->mId & Entry::kIdMask, e, 0.0f);
         if (r.mValue == wanted)
             return r;
     }

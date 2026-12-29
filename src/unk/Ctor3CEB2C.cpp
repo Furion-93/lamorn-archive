@@ -2,6 +2,8 @@
 // resource (counter found through two relative offsets) and copies packed flags. Layout only from this
 // function; names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
 
 extern u8 gVtbl[] __asm__("g_71017B3000");
 
@@ -75,10 +77,10 @@ Handle3CEB2C::Handle3CEB2C(const Desc* desc) {
     mResource = nullptr;
     if (Resource* res = desc->mResource) {
         mResource = res;
-        ResourceHeader* header = (ResourceHeader*)((u8*)res + res->mHeaderOffset);
+        ResourceHeader* header = AtOffset<ResourceHeader>(res, res->mHeaderOffset);
         s32 off = header->mCounterOffset;
-        s32* counter = off ? (s32*)((u8*)header + off) : nullptr;
-        __atomic_add_fetch(counter, 1, __ATOMIC_SEQ_CST);
+        s32* counter = off ? AtOffset<s32>(header, off) : nullptr;
+        AddCount(counter);
     }
     mByte = desc->mByte;
     mKind = desc->mKind;

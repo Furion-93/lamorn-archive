@@ -22,7 +22,7 @@
 // target was set).
 
 struct Obj;
-Vec4 Point(Obj* self, u8* a1, u64 a2) __asm__("Fn_71003AC85C");
+Vec4 Point(Obj* self, u8* entity, u64 mode) __asm__("Fn_71003AC85C");
 AudioVec3 EntityPoint(EntityWorld* world, void* context, u32 handle,
                       u32 mode) __asm__("_Z11EntityPointP11EntityWorldPvjj");
 
@@ -108,7 +108,7 @@ static inline AudioVec3 Translation(const State* st) {
 
 static inline void SetPose(State* st, const AudioVec3& eye) {
     if (st->mHasTarget) {
-        Matrix34 m = LookAt(&eye, &st->mTarget, &kUnitY, 1.9073486e-06f);
+        Matrix34 m = LookAt(&eye, &st->mTarget, &kUnitY);
         memcpy(&st->mPose, &m, sizeof(Matrix34));
     } else {
         SetPositionOf(st->mPose, eye);

@@ -1,3 +1,4 @@
+// Component of type 0x4490513E; what it does is not known.
 // Component with a heap array, keyed references, an optional resource handle and an owned object
 // (only the destructor is known). Names are guesses.
 #include "game/Component.h"
@@ -6,8 +7,8 @@
 #include "util/InlineBuffer.h"
 #include "KeyedRef.h"
 
-struct ComponentC39DFC : Component {
-    ~ComponentC39DFC() __asm__("Fn_7100C39DFC");  // 0x7100C39DFC
+struct Component4490513E : Component {
+    ~Component4490513E() __asm__("Fn_7100C39DFC");  // 0x7100C39DFC
 
     u8 _38[0xD0 - 0x38];
     PodArray array;                              // 0xD0
@@ -18,7 +19,7 @@ struct ComponentC39DFC : Component {
     ComponentOptional<ResHandlePad> handle;      // 0x120
     ComponentUnique object;   // 0x140
 };
-OFFSET_ASSERT(ComponentC39DFC, object, 0x140);
+OFFSET_ASSERT(Component4490513E, object, 0x140);
 
 // 0x7100C39DFC
-ComponentC39DFC::~ComponentC39DFC() {}
+Component4490513E::~Component4490513E() {}

@@ -3,6 +3,7 @@
 // listeners when the value changes. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/VirtualSlots.h"
 #include "world/ScaleListener.h"
 
 struct SpeedValue {
@@ -12,11 +13,12 @@ struct SpeedValue {
     bool mHasSpeed; // 0x75
 };
 
-struct State {
-    virtual void Unk000();
-    // vtable +0x60: factor for the world, +0x188: speed record
-    f32 Factor(EntityWorld* world) { return ((f32(*)(State*, EntityWorld*))(*(void***)this)[0x60 / 8])(this, world); }
-    SpeedValue* Speed() { return ((SpeedValue * (*)(State*))(*(void***)this)[0x188 / 8])(this); }
+struct State : VirtualSlots<12> {
+    virtual f32 Factor(EntityWorld* world);  // +0x60
+};
+// the same object, for a function further back in the vtable
+struct SpeedState : VirtualSlots<49> {
+    virtual SpeedValue* Speed();  // +0x188
 };
 
 struct StateSlot {
@@ -55,7 +57,7 @@ void ScaledComponent::Start(EntityWorld* world, f32 time) {
     if (mLinked) {
         Target* e = (Target*)FindTypedEntityOnce(world, mTarget, kTypePhysics);
         f32 factor = mStates[mState].mState->Factor(world);
-        SpeedValue* s = mStates[mState].mState->Speed();
+        SpeedValue* s = ((SpeedState*)mStates[mState].mState)->Speed();
         f32 next = s->mSpeed + 1.0f;
         f32 speed = s->mHasSpeed ? next : 1.0f;
         f32 scale = factor * speed;

@@ -1,4 +1,5 @@
 // Destroys a range of 0x28-byte items holding two TRefs (+0x08 and +0x18). Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 struct RefPairItem {
@@ -16,9 +17,9 @@ void DestroyRefPairRange(RefPairItem* begin, RefPairItem* end)
 void DestroyRefPairRange(RefPairItem* begin, RefPairItem* end) {
 #pragma nounroll
     for (; begin != end; ++begin) {  // hot
-        if (__atomic_sub_fetch(&begin->mSecond.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&begin->mSecond.mPtr->mRefCount) <= 0)
             begin->mSecond.mPtr->Destroy();  // count 300
-        if (__atomic_sub_fetch(&begin->mFirst.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&begin->mFirst.mPtr->mRefCount) <= 0)
             begin->mFirst.mPtr->Destroy();  // count 100
     }
 }
@@ -30,30 +31,30 @@ void DestroyRefPairRange3DD7F0(RefPairItem* begin, RefPairItem* end)
 void DestroyRefPairRange3DD7F0(RefPairItem* begin, RefPairItem* end) {
 #pragma nounroll
     for (; begin != end; ++begin) {
-        if (__atomic_sub_fetch(&begin->mSecond.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 100
+        if (DropCount(&begin->mSecond.mPtr->mRefCount) <= 0)  // count 100
             begin->mSecond.mPtr->Destroy();  // count 1
-        if (__atomic_sub_fetch(&begin->mFirst.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+        if (DropCount(&begin->mFirst.mPtr->mRefCount) <= 0)  // count 10
             begin->mFirst.mPtr->Destroy();  // cold
     }
 }  // hot
 
-struct RefPairItemA5B010 {
+struct LateRefPairItem {
     u8 mUnk00[0x28];
     TRef<RefCounted> mFirst;   // 0x28
     u64 mUnk30;
     TRef<RefCounted> mSecond;  // 0x38
 };
 
-void DestroyRefPairRangeA5B010(RefPairItemA5B010* begin, RefPairItemA5B010* end)
+void DestroyRefPairRange(LateRefPairItem* begin, LateRefPairItem* end)
     __asm__("Fn_7100A5B010");  // 0x7100A5B010
 
 // 0x7100A5B010
-void DestroyRefPairRangeA5B010(RefPairItemA5B010* begin, RefPairItemA5B010* end) {
+void DestroyRefPairRange(LateRefPairItem* begin, LateRefPairItem* end) {
 #pragma nounroll
     for (; begin != end; ++begin) {
-        if (__atomic_sub_fetch(&begin->mSecond.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 100
+        if (DropCount(&begin->mSecond.mPtr->mRefCount) <= 0)  // count 100
             begin->mSecond.mPtr->Destroy();  // count 1
-        if (__atomic_sub_fetch(&begin->mFirst.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+        if (DropCount(&begin->mFirst.mPtr->mRefCount) <= 0)  // count 10
             begin->mFirst.mPtr->Destroy();  // cold
     }
 }  // hot

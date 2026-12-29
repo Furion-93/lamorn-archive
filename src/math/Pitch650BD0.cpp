@@ -3,9 +3,10 @@
 #include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/MinMax.h"
+#include "math/Numbers.h"
 
 // 0x7100650BD0
 [[gnu::cold]] f32 PitchOf(const Vec3* dir) {
     // the pi/2 constants are literal pool entries (-pi/2 at 0x71013BE8F4, pi/2 at 0x71013BE9B0)
-    return Clamp(asinf(ClampSigned(-dir->y)), -1.57079637f, 1.57079637f);
+    return Clamp(asinf(ClampSigned(-dir->y)), -numbers::kHalfPi, numbers::kHalfPi);
 }

@@ -25,7 +25,7 @@ String FormatString(const char* fmt, ...) {
         size_t len = (size_t)n;
         int size = n + 1;
         size_t cap = len + 1;
-        u64* buf = (u64*)operator new[](cap + 0x10, "NA(0)", nullptr);
+        u64* buf = (u64*)HeapAllocArray(cap + 0x10);
         buf[0] = cap;
         char* data = (char*)(buf + 2);
         ((StringBuffer*)buf)->refCount = 1;

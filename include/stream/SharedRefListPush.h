@@ -3,6 +3,7 @@
 // src/shapes/ReadSharedPtrListPush.h, but both releases are rare: their Destroy calls lie behind the
 // loop, before the slow Read. Names are guesses.
 #include "shapes/ReadSharedPtrList.h"
+#include "util/Atomic.h"
 
 // The pointer that is read; released at the end of each round. First: this release is likelier than
 // that of the argument, its Destroy block comes first.
@@ -13,7 +14,7 @@ struct LoadedRef {
 
     LoadedRef() : mPtr(nullptr), mOwner(&gNullResource) { mOwner->AddRef(); }
     ~LoadedRef() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0) {
+        if (DropCount(&mOwner->mRefCount) <= 0) {
             if (First)
                 mOwner->Destroy();  // count 2
             else
@@ -32,7 +33,7 @@ struct SharedArg {
         mOwner->AddRef();
     }
     [[gnu::always_inline]] ~SharedArg() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();  // count 1
     }
 };

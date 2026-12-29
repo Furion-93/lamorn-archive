@@ -222,9 +222,11 @@ void AddOnTick(PlacesComponent* places, const PlaceTick* call) __asm__("Fn_71001
 
 // from the third component that knows of the places (type b1409466)
 struct PlaceEvent {
+    static constexpr s32 kUsed = 1;  // somebody stands there now
+
     u8 _00[0x3C];
     u16 mPlace;  // 0x3C
-    s32 mKind;   // 0x40, 1: somebody stands there now
+    s32 mKind;   // 0x40
 };
 typedef RendererCall<void(StateContext*, const PlaceEvent*)> PlaceEventCall;
 

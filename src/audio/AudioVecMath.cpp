@@ -77,22 +77,22 @@ bool CanNormalizeVec(const AudioVec3* v) {
     return false;  // cold
 }
 
-void NormalizeInPlace66BAEC(AudioVec3* v);  // 0x710066BAEC
+void NormalizeInPlace(AudioVec3* v) __asm__("_Z22NormalizeInPlace66BAECP9AudioVec3");  // 0x710066BAEC
 
 // 0x710066BAEC
-void NormalizeInPlace66BAEC(AudioVec3* v) {
+void NormalizeInPlace(AudioVec3* v) {
     float32x4_t q = LoadVec4(v);
     q = vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0);
     vst1_f32(&v->x, vget_low_f32(q));
     vst1q_lane_f32(&v->z, q, 2);
 }
 
-f32 SafeNormalize73A394(AudioVec3* v);  // 0x710073A394
+f32 SafeNormalize(AudioVec3* v) __asm__("_Z19SafeNormalize73A394P9AudioVec3");  // 0x710073A394
 
 // normalizes in place and returns the old length; zero (and 0) when a component is not finite or
 // the vector is too short
 // 0x710073A394
-f32 SafeNormalize73A394(AudioVec3* v) {
+f32 SafeNormalize(AudioVec3* v) {
     const u32* bits = (const u32*)v;
     if ((~bits[0] & 0x7F800000) != 0 && (~bits[1] & 0x7F800000) != 0 && (~bits[2] & 0x7F800000) != 0 &&
         __builtin_bit_cast(f32, bits[0]) * __builtin_bit_cast(f32, bits[0]) +

@@ -13,7 +13,9 @@
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "ui/CharacterRenderer.h"
+#include "util/AtOffset.h"
 #include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
 struct RootMotion {
     Quat mRotation;  // 0x00
@@ -81,7 +83,7 @@ static inline bool MovesUnscaled(const CharacterRenderer* renderer) {
     u32 flag = renderer->mNoScaleProp;
     if (!character || flag == PoseValue::kNowhere)
         return false;
-    return ((const AnimatedCharacter::Pose*)((const u8*)character + character->mPose))->GetFlag(flag);
+    return AtOffset<const AnimatedCharacter::Pose>(character, character->mPose)->GetFlag(flag);
 }
 
 // the movement of the root in the scale of the entity
@@ -167,14 +169,18 @@ static inline void TellListeners(AnimatedEntity* entity) {
     }
 }
 
+// an entity that has a mover
+struct MovedEntity : VirtualSlots<18> {
+    virtual Mover* GetMover(EntityWorld* world);  // +0x90
+};
+
 static inline Mover* FindMover(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 0xFE) != 0xDA)
+    if (!e || e->mHandle != handle || !IsAliveAndActive(e))
         return nullptr;
-    typedef Mover* GetMover(EntityBase * e, EntityWorld * world);
-    return ((GetMover*)(*(void***)e)[0x90 / 8])(e, world);
+    return ((MovedEntity*)e)->GetMover(world);
 }
 
 // adds the motion to what the mover does in its next step, as speeds
@@ -297,7 +303,7 @@ void CharacterRenderer::Tick(StateContext* ctx, f32 dt) {
         u8 flags = pose->mRootFlags;
         s16 offset;
         if (flags && (offset = pose->mRootMotion)) {
-            const RootMotion* root = (const RootMotion*)((u8*)pose + offset);
+            const RootMotion* root = AtOffset<const RootMotion>(pose, offset);
             Mover* mover = FindMover(world, mMover);
             AnimatedEntity* entity = (AnimatedEntity*)mOwner->mEntity;
             if (!mover)

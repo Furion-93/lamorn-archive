@@ -2,15 +2,12 @@
 // script function.
 #include "ai/IceBeltBoss.h"
 
-// M: scheduling only: the item pointer (out + 4) is set up after the division constant
-// (original before)
 // 0x7100A7225C
 void IceBeltBoss::GetActiveWalls(EntityWorld* world, WallList* out) {  // hot
     s32 n = mWallCount;
+    u32* items = out->mItems;
     if (n == 0)
         return;
-    u32* items = out->mItems;
-    asm volatile("" : "+r"(items));
     IceWall* wall = mWalls;
     IceWall* end = wall + n;
 #pragma clang loop unroll(disable)

@@ -3,6 +3,7 @@
 
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "math/Numbers.h"
 #include "memory/Alloc.h"
 #include "ui/BoundsMath.h"
 #include "ui/MenuItemArea.h"
@@ -55,8 +56,8 @@ bool GetTextBounds(TextComponent* text, Aabb* bounds) __asm__("Fn_71000F5874"); 
         mCircle.mOwned = false;
         mCircle.mObject = nullptr;
     }
-    mMin = {__FLT_MAX__, __FLT_MAX__};
-    mMax = {-__FLT_MAX__, -__FLT_MAX__};
+    mMin = {kMaxFloat, kMaxFloat};
+    mMax = {-kMaxFloat, -kMaxFloat};
 }
 
 // 0x71005BE360
@@ -66,9 +67,9 @@ CMenuItemArea* CreateMenuItemArea(ComponentCreateDesc* desc) {  // hot 100000
     if (ComponentArena* arena = desc->arena) {
         u8* next = arena->base + arena->used;
         where = (u8*)(((uintptr_t)next + 63) & ~(uintptr_t)63);
-        arena->used = (uintptr_t)(where + (arena->used - (uintptr_t)next)) + 0xC0;
+        arena->used = (uintptr_t)(where + (arena->used - (uintptr_t)next)) + sizeof(CMenuItemArea);
     } else {
-        where = (u8*)operator new(0xC0, "NA(0)", nullptr);  // cold
+        where = (u8*)HeapAlloc(sizeof(CMenuItemArea));  // cold
     }
     return new (where) CMenuItemArea((ComponentDesc*)desc);
 }
@@ -95,7 +96,7 @@ u32 CMenuItemArea::GetClassType() const {
 [[gnu::always_inline]] static inline void Reserve(AreaContent& handles, u32 capacity) {
     if (handles.mCapacity >= capacity)
         return;
-    u32* data = (u32*)AllocTagged((s64)(s32)capacity * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");  // cold
+    u32* data = (u32*)AllocArray((s64)(s32)capacity * sizeof(u32));  // cold
     u32* to = data;  // cold
     for (u32 *from = handles.mData, *end = from + handles.mCount; from != end; from++, to++)
         *to = *from;  // cold
@@ -179,8 +180,8 @@ void CMenuItemArea::Tick(StateContext* ctx, f32 dt) {  // hot 2
     }
     if (mProps->mShape != MenuItemAreaProps::kContent)
         return;
-    mMin = {__FLT_MAX__, __FLT_MAX__};
-    mMax = {-__FLT_MAX__, -__FLT_MAX__};
+    mMin = {kMaxFloat, kMaxFloat};
+    mMax = {-kMaxFloat, -kMaxFloat};
     EntityEntry* entries = ((EntityWorld*)ctx)->mEntries;
     Aabb bounds;  // not set before the first text or image that is there
     for (u32 *it = mContent.mData, *end = it + mContent.mCount; it != end; it++) {

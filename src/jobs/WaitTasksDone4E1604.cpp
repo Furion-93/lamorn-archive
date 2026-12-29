@@ -1,5 +1,6 @@
 // Waits (1 ms sleeps) until the two tasks an object tracks have finished, then clears its busy flag.
 // Names are guesses.
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 #include "util/SharedHandle.h"
 
@@ -16,7 +17,7 @@ struct TaskPair {
 };
 
 static inline bool IsDone(Task* t) {
-    return __atomic_load_n(&t->mDone, __ATOMIC_ACQUIRE);
+    return LoadAcquire(&t->mDone);
 }
 
 void WaitTasksDone(TaskPair* p) __asm__("_Z19WaitTasksDone4E1604P14TaskPair4E1604");  // 0x71004E1604

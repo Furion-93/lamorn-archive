@@ -4,6 +4,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
+#include "util/Atomic.h"
 #include "util/ExitHandler.h"
 #include "util/StaticGuard.h"
 #include "util/VirtualSlots.h"
@@ -47,7 +48,7 @@ s32 LinkedRefCall(EntityWorld* world) {
         r->mHandle == handle) {
         ref = &r->mRef;
     } else {
-        if (!(__atomic_load_n(&gNullRefGuard, __ATOMIC_ACQUIRE) & 1)) {  // warm 50
+        if (!(LoadAcquire(&gNullRefGuard) & 1)) {  // warm 50
             if (__cxa_guard_acquire((u64*)&gNullRefGuard)) {               // cold
                 gNullRef.mPtr = nullptr;                                        // cold
                 gNullRef.mCtrl = gNullCtrl;                              // cold

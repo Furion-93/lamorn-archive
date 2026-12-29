@@ -7,6 +7,7 @@
 #include "effect/ParticleRenderState.h"
 #include "effect/ParticleSystem.h"
 #include "math/VectorMath.h"
+#include "memory/GameMemory.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
 
@@ -105,7 +106,8 @@ INLINE void SetFirstPoint(GraphContext* ctx, const Swoosh* self) {
     } else {
         f32 frame = ctx->mSubFrame + 0.0f;
         f32 length = life != 0 ? (f32)life : 1.0f;
-        f32 share = Clamp01((ctx->mSystem->mBaseDesc->mStepMode == 1 ? 0.0f : frame) * FastRecip(length));
+        f32 share = Clamp01((ctx->mSystem->mBaseDesc->mStepMode == SystemDesc::kWholeFrames ? 0.0f : frame) *
+                            FastRecip(length));
         age.mShare = share;
         percent = share * 100.0f;
     }
@@ -132,7 +134,7 @@ INLINE ParticleRenderState* TakeUnusedState(RenderStateList* list) {
 }
 
 INLINE ParticleRenderState* AddNewState(Swoosh* self) {
-    ParticleRenderState* state = (ParticleRenderState*)AllocGameMemory(sizeof(ParticleRenderState), 1, 0xF, nullptr);
+    ParticleRenderState* state = AllocGameFor<ParticleRenderState>(0xF);
     state->mRefCount = 0;
     __builtin_memset(state->_08, 0, __builtin_offsetof(ParticleRenderState, mPlacement) - 8);
     state->mPlacement.mInverseScale = {0.0f, 0.0f, 0.0f};
@@ -143,7 +145,7 @@ INLINE ParticleRenderState* AddNewState(Swoosh* self) {
     state->mAlpha = 0.0f;
     state->mMaxParticles = 1;
 
-    SwooshRenderData* data = (SwooshRenderData*)AllocGameMemory(sizeof(SwooshRenderData), 1, 0xF, nullptr);
+    SwooshRenderData* data = AllocGameFor<SwooshRenderData>(0xF);
     data->mPoints = {0, 0, nullptr};
     data->mVectors = {0, 0, nullptr};
     data->mSizes = {0, 0, nullptr};
@@ -163,7 +165,7 @@ INLINE ParticleRenderState* AddNewState(Swoosh* self) {
     data->mPoints.Reserve(self->mCapacity);
     data->mVectors.Reserve(self->mCapacity);
 
-    MaterialParams* params = (MaterialParams*)AllocGameMemory(sizeof(MaterialParams), 1, 0xF, nullptr);
+    MaterialParams* params = AllocGameFor<MaterialParams>(0xF);
     params->mRecords = {nullptr, 0, 0};
     params->mRows = {nullptr, 0, 0};
     params->mOwned = nullptr;

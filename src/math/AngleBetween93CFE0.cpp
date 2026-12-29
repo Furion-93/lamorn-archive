@@ -1,5 +1,5 @@
 // The signed angle from b to a of two 2D vectors (-atan2 of cross and dot), wrapped into [-pi, pi]
-// like GraphWrapPi (graph/GraphMath.h), with the scale written as r * (-1/2pi). Names are guesses.
+// like WrapHalfTurn (math/WrapTurn.h), with the scale written as r * (-1/2pi). Names are guesses.
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "types.h"

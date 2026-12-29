@@ -8,6 +8,19 @@
 #include "ui/Message.h"
 #include "ui/SystemStateWatcher.h"
 
+// what the options menu sends
+static constexpr u32 kMsgReportCurrent = 0x62B7704C;
+static constexpr u32 kMsgMasterVolume = 0xB047AB8F;
+static constexpr u32 kMsgIgnored = 0xCE04D877;
+static constexpr u32 kMsgBrightness = 0x42B3C103;
+static constexpr u32 kMsgFloat980 = 0xFCEE62E9;
+static constexpr u32 kMsgDisplayMode = 0x75905E1C;
+static constexpr u32 kMsgFloat974 = 0x4CDC3038;
+static constexpr u32 kMsgFloatPair = 0x564D31C9;
+static constexpr u32 kMsgByteSetting = 0x3D8281A3;
+static constexpr u32 kMsgAudioOutput = 0xE5A7917A;
+static constexpr u32 kMsgSetCurrent = 0x26737ADC;
+
 // the original calls even the one-store setters below instead of inlining them
 #define NOINLINE __attribute__((noinline))
 
@@ -95,42 +108,42 @@ NOINLINE void CGraphicsSettingsComponent::ApplyWorldSetting(StateContext* ctx, M
 
 void CGraphicsSettingsComponent::HandleMessage(StateContext* ctx, Message* msg) {
     switch (msg->id) {
-    case 0x62B7704C:
+    case kMsgReportCurrent:
         return HandleMessage62B7704C(ctx, msg);
-    case (s32)0xB047AB8F:
+    case (s32)kMsgMasterVolume:
         if (IsActive())
             ApplyMasterVolume(msg->value->f);
         return;
     case 'XDEL':
-    case (s32)0xCE04D877:
+    case (s32)kMsgIgnored:
         return;
-    case 0x42B3C103:
+    case kMsgBrightness:
         return ApplyWorldSetting(ctx, msg->value);
-    case (s32)0xFCEE62E9:
+    case (s32)kMsgFloat980:
         if (IsActive())
             SetSettingFloat980(msg->value->f);
         return;
-    case 0x75905E1C:
+    case kMsgDisplayMode:
         if (IsActive()) {
             s32 mode = msg->value->i;
             if (mode != -1)
                 SetDisplayModeValue(gDisplayConfig, mode);
         }
         return;
-    case 0x4CDC3038:
+    case kMsgFloat974:
         if (IsActive())
             SetSettingFloat974(msg->value->f);
         return;
-    case 0x564D31C9:
+    case kMsgFloatPair:
         return ApplyPair(msg->value);
-    case 0x3D8281A3: {
+    case kMsgByteSetting: {
         u32 v = msg->value->u;
         gSettingByteCB4 = v < 3 ? v : 2;
         return;
     }
-    case (s32)0xE5A7917A:
+    case (s32)kMsgAudioOutput:
         return SetAudioOutputOption(msg->value->i == 1);
-    case 0x26737ADC:
+    case kMsgSetCurrent:
         return HandleMessage26737ADC(ctx, msg->value);
     case 'ACTV':
         return HandleActivate(this, ctx, msg);

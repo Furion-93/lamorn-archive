@@ -22,10 +22,10 @@ struct OverrideB {
     void* mOverride;
 };
 
-void* Select1115EFC(OverrideB* self, bool useOverride) __asm__("Fn_7101115EFC");  // 0x7101115EFC
+void* Select(OverrideB* self, bool useOverride) __asm__("Fn_7101115EFC");  // 0x7101115EFC
 
 // 0x7101115EFC
-void* Select1115EFC(OverrideB* self, bool useOverride) {
+void* Select(OverrideB* self, bool useOverride) {
     void* p = self->mOverride;
     return useOverride && p ? p : self->mInline;
 }

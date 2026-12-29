@@ -8,7 +8,8 @@
 
 EntityBase* FindComponent6AD190(EntityWorld* world, u32 handle);         // 0x71006AD190
 EntityBase* FindComponent692790(EntityWorld* world, u32 handle);         // 0x7100692790
-EntityBase* FindComponent368B40(EntityWorld* world, const u32* handle);  // 0x7100368B40
+EntityBase* FindComponent(EntityWorld* world, const u32* handle)
+    __asm__("_Z19FindComponent368B40P11EntityWorldPKj");  // 0x7100368B40
 
 // 0x71006AD190
 EntityBase* FindComponent6AD190(EntityWorld* world, u32 handle) {
@@ -29,7 +30,7 @@ EntityBase* FindComponent692790(EntityWorld* world, u32 handle) {
 }
 
 // 0x7100368B40
-EntityBase* FindComponent368B40(EntityWorld* world, const u32* handle) {
+EntityBase* FindComponent(EntityWorld* world, const u32* handle) {
     u32 h = *handle;
     if (h != kNullHandle) {
         EntityBase* e = FindAliveEntity(world, h);
@@ -93,10 +94,11 @@ Vec3 QueryValue(const ParamSet& params, EntityWorld* world) {
     return *(e ? &((const VectorComponent*)e)->mVectorB : &kZero);
 }
 
-u32* FindLinkedRecord666548(const ParamUser* user, EntityWorld* world);  // 0x7100666548
+u32* FindLinkedRecord(const ParamUser* user, EntityWorld* world)
+    __asm__("_Z22FindLinkedRecord666548PK9ParamUserP11EntityWorld");  // 0x7100666548
 
 // 0x7100666548 (the same body as FindLinkedRecord, 0x71001A9FD0)
-u32* FindLinkedRecord666548(const ParamUser* user, EntityWorld* world) {
+u32* FindLinkedRecord(const ParamUser* user, EntityWorld* world) {
     u32 handle = user->mParams->Get(kTypeCharacterPhysics);
     if (handle != kNullHandle) {
         EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;

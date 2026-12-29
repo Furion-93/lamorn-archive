@@ -1,6 +1,7 @@
 // The storage of an AudioSlot's voice vector: the heap part and the move from the inline items onto
 // the heap. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "memory/Alloc.h"
 #include "util/String.h"
 #include "util/TaggedAlloc.h"
 
@@ -53,7 +54,7 @@ void ReserveVoiceHeap(void* heapArg, s64 capacity) {
     if ((u64)(s64)heap->mCapacity >= (u64)capacity)
         return;
     u64 size = (u64)capacity * sizeof(SlotVoice*);
-    SlotVoice** data = size ? (SlotVoice**)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8")
+    SlotVoice** data = size ? (SlotVoice**)AllocArray(size)
                             : nullptr;
     SlotVoice** dst = data;
     for (SlotVoice **it = heap->mData, **end = it + heap->mCount; it != end; it++, dst++) {

@@ -15,7 +15,7 @@ void SetRenderTargets(RenderDrawContext* ctx, const RenderTargetSet* set);  // 0
 void SetRenderTargets(RenderDrawContext* ctx, const RenderTargetSet* set) {
     RenderStateBlock s;
     s.dirty = 0;
-    s.Reset(0xFFFF);
+    s.Reset(RenderStateBlock::kAll);
     s.targetMode = set->mode;
     if ((const void*)&s.targetMode != (const void*)set) {
         s32 n = set->count;

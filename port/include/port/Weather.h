@@ -120,7 +120,8 @@ struct Shown {
     float dense = 1;       // more than 1: a strong storm lets her see less far
     float leanX = 0, leanZ = 0, sandAt = 0, rainFlow = 0, sandFlow = 0;  // Air
     float light[3] = {1, 1, 1};  // of the time of day, on clouds and dust
-    float sun[3] = {-0.906f, 0.423f, 0.016f}, sunlight = 1;  // the way to it, and how much of it the time of day has
+    float sun[3] = {-0.788f, 0.342f, 0.512f}, sunlight = 1;  // the way to it, and how much of it the time of day has
+    float lamp[3] = {}, lampWay[3] = {0, 0, -1}, lampLight = 0;  // the light of the bike (biketune::Lamp), which rain and sand fly through
 };
 void Update(float seconds, bool outside, bool calm, float sun = Climate::kNoSun);  // sun: its angle, as in Climate
 void Guest(bool on, float x, float z);  // for the next Update on: a sandstorm over that place

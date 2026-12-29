@@ -32,10 +32,10 @@ struct VariableSignals {
 CVariableReaderComponent::~CVariableReaderComponent() {}
 
 u32 CVariableReaderComponent::GetType() const {
-    return 0xF34EDD1F;
+    return kTypeVariableReader;
 }
 u32 CVariableReaderComponent::GetClassType() const {
-    return 0xF34EDD1F;
+    return kTypeVariableReader;
 }
 
 // 0x7100636AB4
@@ -217,7 +217,7 @@ void CVariableReaderComponent::SetOwnMaximum(StateContext* ctx, s32 value) {
     if (signal->mBusy) {
         SignalRequest request;
         request.mNode = node;
-        request.mKind = 2;  // link
+        request.mKind = SignalRequest::kLink;
         QueueSignalRequest(&signal->mQueue, &request);
     } else {
         node->mNext = (SignalNode*)&signal->mList;

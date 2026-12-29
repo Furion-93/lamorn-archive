@@ -64,7 +64,7 @@ void FinishSlot(AudioSlot* slot) {
     if ((u64)(s64)mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(f32);
-    f32* data = bytes ? (f32*)operator new[](bytes, "NA(0)", nullptr)
+    f32* data = bytes ? (f32*)HeapAllocArray(bytes)
                       : nullptr;  // cold
     f32* out = data;
 #pragma nounroll

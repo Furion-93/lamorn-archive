@@ -11,6 +11,7 @@
 #include "math/CMath.h"
 #include "math/MatrixMath.h"
 #include "math/Vectors.h"
+#include "math/WrapTurn.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
@@ -183,9 +184,7 @@ template <class T>
     f32 yaw = acosf(vec::ClampSigned(vec::Dot(flat, forward)));
     if (side < 0.0f)
         yaw = -yaw;
-    yaw = vec::Clamp(yaw, kNegPi, kPi);
-    yaw = yaw - (f32)(s32)(yaw * kInvTwoPi) * kTwoPi;
-    return yaw < 0.0f ? yaw + kTwoPi : yaw;
+    return WrapTurn(vec::Clamp(yaw, kNegPi, kPi));
 }
 
 // 0x7100AB1C64

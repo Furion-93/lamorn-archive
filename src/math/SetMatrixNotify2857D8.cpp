@@ -29,16 +29,20 @@ struct MatrixOwner {
     MatrixListenerNode* mListeners;  // 0x178
 };
 
+static inline bool IsNear(const Matrix34& m, const Matrix34& other) {
+    const f32* a = &m.m[0][0];
+    const f32* b = &other.m[0][0];
+    for (int i = 0; i < 12; i++) {
+        if (!IsNear(a[i], b[i], kFloatEpsilon))
+            return false;
+    }
+    return true;
+}
+
 // 0x71002857D8
 void MatrixOwner::SetMatrix(const Matrix34* m) {
-    const f32* a = &m->m[0][0];
-    const f32* b = &mState->mMatrix.m[0][0];
-    for (int i = 0; i < 12; i++) {
-        if (!IsNear(a[i], b[i], kFloatEpsilon))  // cold
-            goto changed;
-    }
-    return;
-changed:
+    if (IsNear(*m, mState->mMatrix))  // cold
+        return;
     mState->mMatrix = *m;
     f32 x = m->m[0][3];
     f32 y = m->m[1][3];

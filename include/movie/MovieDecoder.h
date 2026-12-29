@@ -4,6 +4,7 @@
 // guesses except those of the SDK.
 #include "movie/MovieChunk.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
@@ -48,7 +49,7 @@ struct ThreadName {
     // profile: _ZN10ThreadNameD2Ev
     ~ThreadName() {
         if (mBuffer &&
-            __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+            DropCount(&mBuffer->refCount) == 0)  // cold
             HeapFree(mBuffer);  // cold
     }
 };

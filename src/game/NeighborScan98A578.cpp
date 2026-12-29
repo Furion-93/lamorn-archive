@@ -215,7 +215,7 @@ extern const f32 kTimeLimit __asm__("g_71013BE7F0");  // 0x71013BE7F0, 0.0005 se
     }
     n->mIsDone = true;
     if (self->mState.mCurrentPortal == n->mHandle) {
-        WorldRooms* worldRooms = (WorldRooms*)((u8*)world + 0x6F0260);
+        WorldRooms* worldRooms = (WorldRooms*)&world->mRooms;
         for (s32 i = 0; i < n->mCount; i++) {
             RoomPortal* neighbor =
                 (RoomPortal*)FindTypedEntityOnceIn(table, n->mNeighbors[i], RoomPortal::kClass);

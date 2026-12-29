@@ -4,6 +4,7 @@
 
 #include "graph/FloatNode.h"
 #include "math/CMath.h"
+#include "math/Numbers.h"
 #include "util/FastMath.h"
 #include "util/FastTrig.h"
 
@@ -82,9 +83,9 @@ bool EulerToQuatNode::Evaluate(void* ctx, s32 index, Quat* out) {
     mX->Evaluate(ctx, index, &deg[0]);
     mY->Evaluate(ctx, index, &deg[1]);
     mZ->Evaluate(ctx, index, &deg[2]);
-    f32 ax = deg[0] * 0.0174532924f;
-    f32 ay = deg[1] * 0.0174532924f;
-    f32 az = deg[2] * 0.0174532924f;
+    f32 ax = deg[0] * kRadiansPerDegree;
+    f32 ay = deg[1] * kRadiansPerDegree;
+    f32 az = deg[2] * kRadiansPerDegree;
 
     if (mOrder == 0) {
         f32 sx = FastSin(ax);

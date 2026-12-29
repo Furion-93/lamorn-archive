@@ -41,12 +41,12 @@ struct Node : VirtualSlots<4> {
     s32 mGrowth;  // 0x248
 };
 
-u64 MeasureSelf(Node* self, u64 a1, u64 a2, u64 a3) __asm__("_Z9Init860F0P8Obj860F0mmm");
+u64 MeasureSelf(Node* self, u64 limit, u64 values, u64 ownValues) __asm__("_Z9Init860F0P8Obj860F0mmm");
 
-u64 MeasureTree(Node* self, u32 arg1, u64 arg2) __asm__("fn_7100085E58");
+u64 MeasureTree(Node* self, u32 limit, u64 values) __asm__("fn_7100085E58");
 
 // 0x7100085E58
-u64 MeasureTree(Node* self, u32 arg1, u64 arg2) {
+u64 MeasureTree(Node* self, u32 limit, u64 values) {
     if (self->mChildCount != 0) {
         NodeScope<Node> scope;
         OpenScope(scope, self);
@@ -60,7 +60,7 @@ u64 MeasureTree(Node* self, u32 arg1, u64 arg2) {
                 if (!child || child->mChannels->mHidden != 0)
                     continue;
                 s32 before = child->GetCount();
-                MeasureTree(child, arg1, arg2);
+                MeasureTree(child, limit, values);
                 s32 grown = child->GetCount() - before;
                 if (grown > 0)
                     self->mGrowth += grown;
@@ -68,5 +68,5 @@ u64 MeasureTree(Node* self, u32 arg1, u64 arg2) {
         }
         CloseScope(scope);
     }
-    return MeasureSelf(self, arg1, arg2, 0);
+    return MeasureSelf(self, limit, values, 0);
 }

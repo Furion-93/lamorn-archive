@@ -6,6 +6,9 @@
 #include "ui/CharacterRenderer.h"
 #include "ui/ModelListRenderer.h"
 #include "ui/ModelRenderer.h"
+#include "ui/NodeCalls.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 
 typedef MaterialParams::List ParamList;
@@ -62,7 +65,7 @@ static constexpr u32 kTex2 = 0x32584554;
     while (capacity < wanted)  // cold
         capacity *= 2;         // cold
     u64 size = capacity * sizeof(MaterialParam);
-    MaterialParam* data = size ? (MaterialParam*)operator new[](size, "NA(0)", nullptr) : nullptr;
+    MaterialParam* data = size ? (MaterialParam*)HeapAllocArray(size) : nullptr;
     MaterialParam* old = list->mData;
     if (list->mCount) {
         MaterialParam* src = old;
@@ -108,7 +111,7 @@ void SkinnedNode::SetParam(const MaterialParam& param) {
 
 template <typename Node>
 [[gnu::always_inline]] static inline const void* Find(const Node* node, const u64* name, bool unk28) {
-    AssetPayload* payload = __atomic_load_n(&node->mModel.mObj->mPayload, __ATOMIC_ACQUIRE);
+    AssetPayload* payload = LoadAcquire(&node->mModel.mObj->mPayload);
     if (payload && payload->mObject) {
         const void* found;
         {
@@ -163,7 +166,7 @@ template <typename Skinned, typename Model>
 [[gnu::always_inline]] static inline void ForEachNode(AnimatedCharacter* character, Skinned skinned, Model model) {
     if (!character->mNodes)
         return;
-    Nodes* nodes = (Nodes*)((u8*)character + character->mNodes);
+    Nodes* nodes = AtOffset<Nodes>(character, character->mNodes);
     do {
         if (nodes->mCount) {
             TSharedPtr<ImageNode>* data = nodes->GetData();
@@ -186,9 +189,9 @@ bool CharacterNodes::IsAnyDrawn() {
     if (!mCharacter->mNodes)
         return false;
     bool isDrawn = false;
-    const Nodes* nodes = (const Nodes*)((const u8*)mCharacter + mCharacter->mNodes);
+    const Nodes* nodes = AtOffset<const Nodes>(mCharacter, mCharacter->mNodes);
     do {
-        const TSharedPtr<ImageNode>* data = (const TSharedPtr<ImageNode>*)((const u8*)nodes + nodes->mData);
+        const TSharedPtr<ImageNode>* data = AtOffset<const TSharedPtr<ImageNode>>(nodes, nodes->mData);
 #pragma nounroll
         for (u64 i = nodes->mCount; i != 0; i--, data++) {
             if (const ImageNode* node = data->mPtr)
@@ -201,11 +204,11 @@ bool CharacterNodes::IsAnyDrawn() {
 
 // M: the order of the blocks; equiv EQUAL (100 %)
 // 0x710114EE14
-[[gnu::cold]] bool CharacterNodes::HasUnk18(u32 a1) {
+[[gnu::cold]] bool CharacterNodes::HasUnk18(u32 unk) {
     bool found = false;
     auto ask = [&](ImageNode* node) {
         if (!found)
-            found = (*(bool (***)(ImageNode*, u32))node)[3](node, a1);
+            found = ((NodeCalls*)node)->HasUnk18(unk);
     };
     ForEachNode(mCharacter, ask, ask);
     return found;

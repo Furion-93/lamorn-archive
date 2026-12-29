@@ -2,6 +2,7 @@
 // handle list that is still alive, like NotifyWeak0C1744.cpp; while deferred (+0x28 != 0) the call goes
 // to Fn_71001506B8 instead. Names are guesses.
 #include "jobs/ReleaseStrong.h"
+#include "util/Atomic.h"
 #include "util/SharedHandle.h"
 #include "util/WeakListener.h"
 
@@ -23,10 +24,10 @@ void NotifyWeak(WeakList* self, void* arg) __asm__("fn_71001503C0");
 void NotifyWeak(WeakList* self, void* arg) {
     if (self->mDeferred != 0) {
         Defer(self, arg);
-        __atomic_store_n(&self->mDispatched, true, __ATOMIC_RELEASE);
+        StoreRelease(&self->mDispatched, true);
         return;
     }
-    __atomic_store_n(&self->mDispatched, true, __ATOMIC_RELEASE);
+    StoreRelease(&self->mDispatched, true);
     if (s64 n = self->mCount) {
         for (WeakHandle *it = self->mItems, *end = it + n; it != end; ++it) {
             SharedControl* c = it->mControl;

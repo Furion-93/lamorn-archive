@@ -7,6 +7,7 @@
 // too): layout and spills differ.
 #include "game/AssetRef.h"
 #include "game/InputStream.h"
+#include "memory/Alloc.h"
 #include "unk/NodePool.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
@@ -172,7 +173,7 @@ struct SharedObjectRef {
 
     SharedObjectRef(OwnedObject* p) : mPtr(p), mOwner(nullptr) {
         if (p) {
-            ObjectHolder* h = (ObjectHolder*)operator new(sizeof(ObjectHolder), "NA(0)", nullptr);
+            ObjectHolder* h = AllocFor<ObjectHolder>();
             h->mRefCount = 1;
             h->mObject = p;
             h->mVtable = gObjectHolderVtable + 0x10;
@@ -229,7 +230,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
     ParamPool pool;
     pool.mLast = 0;
     pool.mCount = 0;
-    *((u8*)&pool + 0xC) = 0;
+    pool.mIsTaken = 0;
     pool.mBuffer.mSize = 0;
     pool.mBuffer.mOnHeap = 0;
     pool.mBuffer.mInlineSize = 0;
@@ -281,8 +282,8 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
             u64 end = (u64)(s64)pool.mBuffer.mSize + 7;
             Words4Node* node = AddNode<Words4Node>(&pool);
             node->mKey = key;
-            node->mType = 3;
-            node->mNext = 0xFFFF;
+            node->mType = PoolNode::kWords4;
+            node->mNext = kNoNextNode;
             node->mOffset = 0;
             node->mVtable = gWords4NodeVtable;
             node->mValue = value;
@@ -294,8 +295,8 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
             u64 end = (u64)(s64)pool.mBuffer.mSize + 7;
             LongNode* node = AddNode<LongNode>(&pool);
             node->mKey = key;
-            node->mType = 1;
-            node->mNext = 0xFFFF;
+            node->mType = PoolNode::kF32;
+            node->mNext = kNoNextNode;
             node->mOffset = 0;
             node->mValue = value;
             node->mVtable = gLongNodeVtable;
@@ -307,7 +308,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
         case kParamObject: {
             u32 source = in->ReadLongInline();  // inline ReadLongInline
             if (source == kObjectBuffer) {
-                BufferObject* object = (BufferObject*)operator new(sizeof(BufferObject), "NA(0)", nullptr);
+                BufferObject* object = AllocFor<BufferObject>();
                 object->mBuffer.mData = nullptr;
                 object->mKey = key;
                 object->mKind = 5;
@@ -367,7 +368,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
             PoolNode* cur = node;
             node = (PoolNode*)(nodes + next);
             cur->Destroy();
-        } while (next != 0xFFFF && nodes);
+        } while (next != kNoNextNode && nodes);
     }
     void* storage = pool.mBuffer.mHeap.mData;
     if (storage)

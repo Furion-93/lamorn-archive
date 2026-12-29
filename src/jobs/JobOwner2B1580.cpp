@@ -65,7 +65,7 @@ struct JobOwner {
     u8 mWork[1];  // 0x68, set up by 0x71002B1AF4
 };
 
-void InitWork2B1AF4(void* work, const Key& key, u64 a, u64 c, u64 b, u64 e, u64 f, u64 d, u64 g,
+void InitWork(void* work, const Key& key, u64 a, u64 c, u64 b, u64 e, u64 f, u64 d, u64 g,
                     u64 h) __asm__("Fn_71002B1AF4");
 
 void InitJobOwner(JobOwner* self, s32 id, const Key& key, u64 a, u64 b, u64 c, u64 d,
@@ -105,5 +105,5 @@ void InitJobOwner(JobOwner* self, s32 id, const Key& key, u64 a, u64 b, u64 c, u
         else
             control2->mLock.Unlock();
     }
-    InitWork2B1AF4(work, key, a, c, b, e, f, d, g, h);
+    InitWork(work, key, a, c, b, e, f, d, g, h);
 }

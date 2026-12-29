@@ -3,24 +3,25 @@
 #include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 
-extern const f32 kOppositeDot1EDDCC;  // 0x71013BEB90, -0.99981
-extern const f32 kSameDot1EDDCC;      // 0x71013BEF20, 0.9999985
+extern const f32 kOppositeDot __asm__("kOppositeDot1EDDCC");  // 0x71013BEB90, -0.99981
+extern const f32 kSameDot __asm__("kSameDot1EDDCC");  // 0x71013BEF20, 0.9999985
 
 namespace {
 
 inline f32 PiValue() {
-    return 3.14159265f;
+    return numbers::kPi;
 }
 
 enum Alignment { kApart, kSame, kOpposite };
 
 inline Alignment AlignmentOf(f32 dot) {
-    if (dot >= kSameDot1EDDCC)
+    if (dot >= kSameDot)
         return kSame;
-    if (dot > kOppositeDot1EDDCC)
+    if (dot > kOppositeDot)
         return kApart;
     return kOpposite;  // also NaN
 }

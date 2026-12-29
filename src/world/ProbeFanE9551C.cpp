@@ -14,6 +14,7 @@
 #include "math/Transform.h"
 #include "physics/Raycast.h"
 #include "util/CString.h"
+#include "util/VirtualSlots.h"
 
 struct Euler {
     f32 x, y, z;
@@ -43,13 +44,8 @@ struct FanSettings {
     f32 mExtraReach;  // 0x14
 };
 
-struct Target;
-struct TargetVtable {
-    void* _00[0x90 / 8];
-    AudioVec3 (*GetPosition)(Target* self, EntityWorld* world, u32 mode);  // 0x90
-};
-struct Target {
-    const TargetVtable* mVtbl;
+struct Target : VirtualSlots<18> {
+    virtual AudioVec3 GetPosition(EntityWorld* world, u32 mode);  // +0x90
 };
 
 struct FanSource {
@@ -88,7 +84,7 @@ void UpdateFan(ProbeFan* self, EntityWorld* world, u64 unused, const FanSource* 
     Target* target = FindTarget(world, src->mHandle);
     if (!target)
         return;
-    AudioVec3 pos = target->mVtbl->GetPosition(target, world, 2);
+    AudioVec3 pos = target->GetPosition(world, 2);
     FanSettings* p = self->mParams;
     f32 minReach = p->mMinReach + p->mExtraReach;
     f32 count = (f32)self->mCount;

@@ -2,6 +2,7 @@
 // 512 KB and more): neighbours that are free are merged before the block goes into its list. Names
 // are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 
 struct BinHeapBlock {
     // of mPrevAndFlags
@@ -140,7 +141,7 @@ found:
     // split off the rest
     u64 used = (size + 0x2F) & ~(u64)0x1F;
     if (next && used < (u64)((u8*)next - (u8*)result) - 0x10) {
-        BinHeapBlock* rest = (BinHeapBlock*)((u8*)result + used);
+        BinHeapBlock* rest = AtOffset<BinHeapBlock>(result, used);
         rest->mPrevAndFlags = (uintptr_t)result | 1;
         rest->mNext = next;
         rest->mFreePrev = nullptr;
@@ -165,20 +166,19 @@ u64 BinHeap::Free(void* ptr) {
     }
     BinHeapBlock* next = block->mNext;
     BinHeapBlock* cur = block->Prev();
-    uintptr_t nextFlags;
+    uintptr_t nextFlags = BinHeapBlock::kInUse;
     if (!cur || (cur->mPrevAndFlags & BinHeapBlock::kInUse)) {
         cur = block;
-        if (!next)
-            goto insert;
-        nextFlags = next->mPrevAndFlags;
+        if (next)
+            nextFlags = next->mPrevAndFlags;
     } else {
         Unlink(this, cur);
         cur->mPrevAndFlags |= BinHeapBlock::kInUse;
         cur->mNext = next;
-        if (!next)
-            goto insert;
-        nextFlags = (next->mPrevAndFlags & BinHeapBlock::kFlags) | (uintptr_t)cur;
-        next->mPrevAndFlags = nextFlags;
+        if (next) {
+            nextFlags = (next->mPrevAndFlags & BinHeapBlock::kFlags) | (uintptr_t)cur;
+            next->mPrevAndFlags = nextFlags;
+        }
     }
     if (!(nextFlags & BinHeapBlock::kInUse)) {
         Unlink(this, next);
@@ -188,14 +188,12 @@ u64 BinHeap::Free(void* ptr) {
         if (after)
             after->mPrevAndFlags = (after->mPrevAndFlags & BinHeapBlock::kFlags) | (uintptr_t)cur;
     }
-insert : {
     BinHeapBlock** list = &mFreeLists[SizeClass(cur->Size())];
     cur->mFreePrev = nullptr;
     cur->mFreeNext = *list;
     if (*list)
         (*list)->mFreePrev = cur;
     *list = cur;
-}
     u64 freed = next ? (u64)((u8*)next - (u8*)block) : 0x10;
     cur->mPrevAndFlags &= ~(uintptr_t)0xF;
     return freed;

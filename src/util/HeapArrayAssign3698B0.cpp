@@ -31,7 +31,7 @@ Array& Array::operator=(const Array& other) {
     }
     Item* dst;
     if ((u32)mCapacity < (u32)n) {
-        Item* data = static_cast<Item*>(AllocTagged((size_t)n * sizeof(Item), 2, 1, 8, "NA(0)", "uint8"));
+        Item* data = static_cast<Item*>(AllocArray((size_t)n * sizeof(Item)));
         Item* old = mData;
         if (mCount != 0) {
             Item* d = data;  // cold

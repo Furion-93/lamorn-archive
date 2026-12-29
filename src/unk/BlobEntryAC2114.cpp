@@ -1,6 +1,7 @@
 // Looks up a 40-byte entry in a serialized blob: an index table maps the id to a group (top 4 bits) and
 // an index into that group's array. Offsets are relative to their containing header. Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 
 struct Entry {
     u8 mUnk00[0x28];
@@ -27,7 +28,7 @@ struct Blob {
 
 static inline Groups* GetGroups(Blob* b) {
     s32 off = b->mGroupsOffset;
-    return off ? (Groups*)((u8*)b + off) : nullptr;
+    return off ? AtOffset<Groups>(b, off) : nullptr;
 }
 
 Entry* FindEntry(Blob* blob, u32 id) __asm__("_Z15FindEntryAC2114P10BlobAC2114j");  // 0x7100AC2114
@@ -40,10 +41,10 @@ Entry* FindEntry(Blob* blob, u32 id) {
     Entry* r = nullptr;
     Groups* groups = GetGroups(blob);
     if (blob->mGroupsOffset) {
-        u32 v = ((u32*)((u8*)blob + blob->mIndexOffset))[id];  // cold
+        u32 v = AtOffset<u32>(blob, blob->mIndexOffset)[id];  // cold
         u32 g = v >> 28;  // cold
         if (g < groups->mGroupCount) {  // cold
-            Group* group = (Group*)((u8*)groups + groups->mGroupOffsets[g]);
+            Group* group = AtOffset<Group>(groups, groups->mGroupOffsets[g]);
             u32 idx = v & 0xFFFFFFF;
             r = group->mCount > idx ? &group->mEntries[idx] : nullptr;
         }

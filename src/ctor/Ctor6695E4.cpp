@@ -26,49 +26,46 @@ u64 Init6695E4(Obj6695E4* self, u64 a1);
 // 0x71006695E4
 u64 Init6695E4(Obj6695E4* self, u64 a1) {
     GuidRefOwner_ResolveHandles(self, a1);
-    u8* v0 = (u8*)self->mUnk30;
-    u64 v1 = self->mUnk20;
-    Fn_710033B5A0(v0 + 0x48, v1, At<u8*>(v1, 0x38) + 0x30, (u8*)self + 0x38);
-    u8* v3 = (u8*)self->mUnk20;
-    u64 r2 = AllocTagged(0x40, kAllocTag, 0);
-    At<void*>(r2, 0) = Vtable_71017BE978;
-    __builtin_memset((u8*)(void*)r2 + 0x8, 0, 0x10);
-    At<void*>(r2, 0x18) = self;
-    At<void*>(r2, 0x20) = G_7100C2B3D4;
-    __builtin_memset((u8*)(void*)r2 + 0x28, 0, 0x10);
-    At<void*>(r2, 0x38) = v3 + 0x178;
-    u64 v4 = At<u64>(v3, 0x180);
-    At<u64>(r2, 0x8) = v4;
-    At<u64>(r2, 0x10) = 0;
-    if (v4 != 0) {
-        At<u64>(v4, 0x10) = r2;  // warm 1
+    u64 inner = self->mUnk30 + 72;
+    u64 field20 = self->mUnk20;
+    u64 inner2 = At<u64>(field20, 0x38) + 48;
+    Fn_710033B5A0((void*)inner, field20, (void*)inner2, (u8*)self + 0x38);
+    u64 field202 = self->mUnk20;
+    u64 inner3 = field202 + 0x178;
+    u64 result = AllocTagged(0x40, (u8*)kAllocTag, 0);
+    At<u64>(result, 0) = (u64)((u8*)Vtable_71017BE978);
+    At<u64>(result, 8) = 0;
+    At<u64>(result, 0x10) = 0;
+    At<u64>(result, 0x18) = (u64)self;
+    At<u64>(result, 0x20) = (u64)((u8*)G_7100C2B3D4);
+    At<u64>(result, 0x28) = 0;
+    At<u64>(result, 0x30) = 0;
+    At<u64>(result, 0x38) = inner3;
+    u64 value180 = At<u64>(field202, 0x180);
+    At<u64>(result, 8) = value180;
+    At<u64>(result, 0x10) = 0;
+    if (value180 != 0) {
+        At<u64>(value180, 0x10) = result;  // warm 1
     }
-    At<void*>(v3, 0x188) = At<u8*>(v3, 0x188) + 0x1;
-    if (At<u64>(v3, 0x178) == 0) {
-        At<u64>(v3, 0x178) = r2;
+    u64 inner4 = At<u64>(field202, 0x188) + 1;
+    At<u64>(field202, 0x188) = inner4;
+    if (At<u64>(field202, 0x178) == 0) {
+        At<u64>(inner3, 0) = result;
     }
-    if (At<u64>(v3, 0x180) == v4) {
-        At<u64>(v3, 0x180) = r2;
+    if (At<u64>(field202, 0x180) == value180) {
+        At<u64>(field202, 0x180) = result;
     }
-    u64 v8 = self->mUnk90;
-    u64 m2;
-    if (v8 != r2) {
-        self->mUnk90 = r2;  // cold
-        u64 m0;  // cold
-        if (v8 == 0) {  // cold
-            m0 = r2;  // cold
-        } else {
-            u64 r3 = ((u64 (*)(u64))(At<u64>(At<u8*>(v8, 0), 0x8)))(v8);  // cold
-            m0 = r3;  // cold
+    u64 field90 = self->mUnk90;
+    if (field90 != result) {
+        self->mUnk90 = result;  // cold
+        if (field90 != 0) {  // cold
+            u64 method = At<u64>(At<u64>(field90, 0), 8);  // cold
+            result = ((u64 (*)(u64))method)(field90);  // cold
         }
-        m2 = m0;  // cold
-    } else {
-        m2 = r2;
     }
-    u32 t0 = (u32)(((u32)self->mUnk1C) & 0xF8u);
-    if (t0 != 0xD8u) {
-        return m2;  // cold
-    } else {
+    u32 bits = self->mUnk1C & 248;
+    if (bits == 216) {
         return Fn_71006696F4(self, a1);
     }
+    return result;
 }

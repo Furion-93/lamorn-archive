@@ -1,4 +1,4 @@
-// The matrix an entity is attached with: through link kTypeMorphBall (unless link 0x0A6893AB's entity asks
+// The matrix an entity is attached with: through link kTypeMorphBall (unless link kTypeBikeRider's entity asks
 // for the model node) either the transform's matrix or, for a facing target, a frame built around a
 // forward vector at the transform's position; else node matrices of the resolved model by name (the
 // first gives the result, the second goes to the entity's own matrix at 0x4BC), each moved by a rotated
@@ -131,7 +131,7 @@ static inline void MovedNode(Matrix34* out, const Matrix34& node, const Xform* x
     }
 }
 
-// type 0x0A6893AB
+// type kTypeBikeRider
 struct NodeUser {
     u8 _00[0x5BA];
     bool mUsesNode;  // 0x5BA
@@ -152,7 +152,7 @@ Matrix34 AttachMatrix(Self* self, EntityWorld* world, bool ownForward)
 Matrix34 AttachMatrix(Self* self, EntityWorld* world, bool ownForward) {
     Matrix34 out = kIdentityMatrix;
     bool useNode = false;
-    if (EntityBase* e = FindTypedEntity(world, self->mObj->Get(0x0A6893AB), 0x0A6893AB))
+    if (EntityBase* e = FindTypedEntity(world, self->mObj->Get(kTypeBikeRider), kTypeBikeRider))
         useNode = ((NodeUser*)e)->mUsesNode;
     EntityBase* t = FindTypedEntity(world, self->mObj->Get(kTypeMorphBall), kTypeMorphBall);
     if (!useNode) {

@@ -1,10 +1,11 @@
+// Component of type 0xAFFE9CF9; what it does is not known.
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 
-struct ComponentBF0EB0 : Component {
-    ~ComponentBF0EB0() __asm__("Fn_7100BF0EB0");  // 0x7100BF0EB0
+struct ComponentAFFE9CF9 : Component {
+    ~ComponentAFFE9CF9() __asm__("Fn_7100BF0EB0");  // 0x7100BF0EB0
 
     u8 _38[0x8];
     Callback callback40;  // 0x40
@@ -17,7 +18,7 @@ struct ComponentBF0EB0 : Component {
     ComponentUnique object108;  // 0x108
     ComponentUnique object110;  // 0x110
 };
-OFFSET_ASSERT(ComponentBF0EB0, object110, 0x110);
+OFFSET_ASSERT(ComponentAFFE9CF9, object110, 0x110);
 
 // 0x7100BF0EB0
-ComponentBF0EB0::~ComponentBF0EB0() {}  // hot
+ComponentAFFE9CF9::~ComponentAFFE9CF9() {}  // hot

@@ -7,7 +7,7 @@ struct Elem34 {
     u8 mBytes[0x34];
 };
 
-// ReservePodElemsAC8B80 (src/util/PodElemReserve.cpp)
+// ReservePodElems (0x7100AC8B80, src/util/PodElemReserve.cpp)
 void Reserve(HeapArray<Elem34>* a, u64 count) __asm__("_Z21ReservePodElemsAC8B80P12PodElemArrayILm52EEm");
 
 void PushPod34(HeapArray<Elem34>* a, const void* value)

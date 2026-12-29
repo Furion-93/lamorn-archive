@@ -1,5 +1,6 @@
 // Moves a keyed reference with two words into place and then resets the source's reference once more
 // through a temporary empty one. Names are guesses.
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
 
 struct Keyed {
@@ -21,7 +22,7 @@ void MoveKeyed(Keyed* dst, Keyed* src) {  // hot 100000
     dst->mB = src->mB;
     TKeyedPtr<void> empty;
     if (src->mRef.mPtr != empty.mPtr) {
-        if (__atomic_sub_fetch(&src->mRef.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
+        if (DropCount(&src->mRef.mOwner->mRefCount) <= 0)  // warm 10
             src->mRef.mOwner->Destroy();  // cold
         src->mRef.mPtr = empty.mPtr;  // warm 10
         src->mRef.mOwner = empty.mOwner;  // warm 10

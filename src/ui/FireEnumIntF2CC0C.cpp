@@ -7,6 +7,7 @@
 #include "ui/Message.h"
 #include "ui/ScriptEvents.h"
 #include "ui/SendStateFrom.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 void InitIntValue(MessageValue* value) __asm__("Fn_7100681EC4");
@@ -46,18 +47,18 @@ void FireEventWithIntVar(CEntityComponent* self, StateContext* ctx, ScriptEvent*
                 InitIntValue(&value);
                 value.i = (s32)(__builtin_bit_cast(f32, number.value) + kFloatEpsilon);
                 MessageValueBlock* block =
-                    (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
+                    AllocFor<MessageValueBlock>();
                 block->refCount = 1;
                 block->vtable = vt_IntValueBlock;
                 block->value.vtable = vt_IntValue;
                 block->value.i = value.i;
                 EventArgs args = {&block->value, (RefCounted*)block};
                 RefCounted* moved = &gEmptyKeyedObject;
-                __atomic_add_fetch(&moved->mRefCount, 1, __ATOMIC_SEQ_CST);
+                AddCount(&moved->mRefCount);
                 FireConnection(self, ctx, conn, (ConnectionArgs*)&args, &sender);
-                if (__atomic_sub_fetch(&args.owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&args.owner->mRefCount) <= 0)
                     args.owner->Destroy();  // cold
-                if (__atomic_sub_fetch(&moved->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&moved->mRefCount) <= 0)
                     moved->Destroy();  // cold
             }
         }

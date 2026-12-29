@@ -2,6 +2,7 @@
 // the first owner of names that a node or else an image leads to. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Owner;
 struct String;
@@ -23,15 +24,8 @@ extern u8 kColliderVisitorVtable[] __asm__("g_71017DAE28");  // 0x71017DAE28
 
 enum ItemType : u32 { kImageWidget = kTypeImageWidget, kCollider = kColliderClass };  // see game/HitSource.h
 
-struct Node {
-    struct VTable {
-        u8 _00[0x88];
-        Owner* (*mGetOwner)(Node* self);  // 0x88
-    };
-
-    Owner* GetOwner() { return mVtable->mGetOwner(this); }
-
-    const VTable* mVtable;  // 0x00
+struct Node : VirtualSlots<17> {
+    virtual Owner* GetOwner();  // +0x88
 };
 
 template <class T>

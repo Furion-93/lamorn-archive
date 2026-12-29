@@ -2,6 +2,7 @@
 // through 0x71003B8780) and takes each one over whose key differs from the stored one. Three
 // identical copies (D). Names are guesses.
 #include "game/EntityWorld.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 struct KeyedRef {
@@ -11,11 +12,11 @@ struct KeyedRef {
     // profile: _ZN8KeyedRef6UpdateERKS_
     [[gnu::always_inline]] void Update(const KeyedRef& other) {
         if (mKey != other.mKey) {
-            if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_ACQ_REL) <= 0)  // warm 10
+            if (DropCountAcqRel(&mRef->mRefCount) <= 0)  // warm 10
                 mRef->Destroy();  // cold
             mKey = other.mKey;  // warm 10
             mRef = other.mRef;  // warm 10
-            __atomic_add_fetch(&mRef->mRefCount, 1, __ATOMIC_ACQ_REL);  // warm 10
+            AddCountAcqRel(&mRef->mRefCount);  // warm 10
         }
     }
 };

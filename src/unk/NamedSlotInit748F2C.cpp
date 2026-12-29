@@ -5,6 +5,8 @@
 #include "util/PlacementNew.h"
 #include "util/String.h"
 
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
 struct NamedSlot {
     char mName[0xC8];  // 0x00
     String mView;      // 0xC8
@@ -27,7 +29,7 @@ void InitNamedSlot(NamedSlot* self, const String* name) {
     FormatString(self->mName, sizeof(self->mName), "%s", name->mData);
     new (view) String(MakeString(self->mName));
     self->mHandle = ~0ull;
-    self->mIndex = 0xFFFFFFFF;
+    self->mIndex = kNoIndex;
     self->mUnkF0 = 0;
     self->mKind = 0xFF;
 }

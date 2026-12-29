@@ -10,6 +10,7 @@
 // M (equiv --real over tools/synth/FindVolume3456F4.py: REAL-EQUAL, 94 %/93 % covered; a wrong plane bound or mode test
 // is caught): ~270 lines differ (the compiler unswitches the plain loop).
 #include "math/Types.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 struct Volume;
@@ -40,6 +41,8 @@ struct VolumeList {
 };
 
 struct VolumeNode {
+    enum Kind : u32 { kLeaf = 0, kSplitsY = 2, kSplitsXZ = 4 };  // any other kind: goes to child 0
+
     u32 mKind;                 // 0x00
     u8 _04[0x1C - 4];
     Vec3 mSplit;        // 0x1C
@@ -103,13 +106,13 @@ bool IsInVolume(VolumeWorld* world, const Vec3* point, u32 types, u32 groups, bo
         VolumeNode* node = &world->mTree.mNodes[world->mTree.mCount - 1];
         for (;;) {
             u32 child;
-            if (node->mKind == 4) {
+            if (node->mKind == VolumeNode::kSplitsXZ) {
                 child = x > node->mSplit.x;
                 if (z > node->mSplit.z)
                     child |= 2;
-            } else if (node->mKind == 0) {
+            } else if (node->mKind == VolumeNode::kLeaf) {
                 break;
-            } else if (node->mKind == 2) {
+            } else if (node->mKind == VolumeNode::kSplitsY) {
                 child = y > node->mSplit.y ? 1 : 0;
             } else {
                 child = 0;  // cold
@@ -132,7 +135,7 @@ bool IsInVolume(VolumeWorld* world, const Vec3* point, u32 types, u32 groups, bo
             if (volume->mOwner && volume->mOwner->mResolves) {
                 ResolvedVolume r = ResolveVolume(volume, point);
                 volume = r.mVolume;
-                if (__atomic_sub_fetch(&r.mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&r.mRef->mRefCount) <= 0)
                     r.mRef->Destroy();
                 if (!volume)
                     continue;

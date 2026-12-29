@@ -1,4 +1,8 @@
 #include "memory/Alloc.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
+
+static constexpr u32 kNoId = 0xFFFFFFFF;
 
 // Sets up the slot tables of a body (the object a component reaches through its +0x16 offset, see
 // src/unk/AimJointE4CD54.cpp) from the component's description: four blocks of field slots (each slot a
@@ -52,16 +56,16 @@ struct Part {
 
 inline PartRef::PartRef(Part* p) : mPtr(p) {
     if (mPtr)
-        __atomic_add_fetch(&mPtr->mRefs, 1, __ATOMIC_SEQ_CST);
+        AddCount(&mPtr->mRefs);
 }
 
 inline PartRef::PartRef(const PartRef& other) : mPtr(other.mPtr) {
     if (mPtr)
-        __atomic_add_fetch(&mPtr->mRefs, 1, __ATOMIC_SEQ_CST);
+        AddCount(&mPtr->mRefs);
 }
 
 inline PartRef::~PartRef() {
-    if (mPtr && __atomic_sub_fetch(&mPtr->mRefs, 1, __ATOMIC_SEQ_CST) == 0)
+    if (mPtr && DropCount(&mPtr->mRefs) == 0)
         mPtr->Destroy();
 }
 
@@ -121,14 +125,14 @@ struct Desc {
     IdValue* mIds;  // 0x50
 };
 
-struct Info4C4FF0 {
+struct BodyInfo {
     const u8* mCode0;  // 0x00
     const u8* mCode1;  // 0x08
     u8 _10[0x20 - 0x10];
     Part* mHead;  // 0x20
 };
 
-struct Body4C4FF0 {
+struct SlotBody {
     u8 _00[0x04];
     u32 mFlagsA;  // 0x04
     u32 mFlagsB;  // 0x08
@@ -143,7 +147,7 @@ struct Body4C4FF0 {
     u8 _2A[0x30 - 0x2A];
     u8* mSlots[4];  // 0x30
 
-    Info4C4FF0* Info() { return (Info4C4FF0*)((u8*)this + mInfo); }
+    BodyInfo* Info() { return AtOffset<BodyInfo>(this, mInfo); }
 };
 
 struct Comp {
@@ -152,7 +156,7 @@ struct Comp {
     u8 _10[0x16 - 0x10];
     u16 mBody;  // 0x16
 
-    Body4C4FF0* Body() { return (Body4C4FF0*)((u8*)this + mBody); }
+    SlotBody* Body() { return AtOffset<SlotBody>(this, mBody); }
 };
 
 // in front of the slots that the init programs work on (the first block has only 0x20 bytes of it)
@@ -168,7 +172,7 @@ typedef const u8* (*Op4C4FF0)(const u8* pc, u8* a, u8* b);
 extern Op4C4FF0 const gOpsA[] __asm__("g_71017B3A98");
 extern Op4C4FF0 const gOpsB[] __asm__("g_71017B3B48");
 
-void SetupBody(Body4C4FF0* self, Comp* comp) __asm__("Fn_71004C4FF0");  // 0x71004C4FF0
+void SetupBody(SlotBody* self, Comp* comp) __asm__("Fn_71004C4FF0");  // 0x71004C4FF0
 
 [[gnu::always_inline]] static inline void Run(Op4C4FF0 const* ops, const u8* pc, u8* a, u8* b) {
     #pragma nounroll
@@ -208,15 +212,15 @@ static inline u32 FindId(const LayoutB* b) {
         if ((w & 0x28000000) == 0x28000000)
             return w;
     }
-    return 0xFFFFFFFF;
+    return kNoId;
 }
 
 static inline void Attach(Comp* comp, PartRef part) {
-    Info4C4FF0* info = comp->Body()->Info();
+    BodyInfo* info = comp->Body()->Info();
     if (!info->mHead) {
         info->mHead = part.mPtr;
         if (part.mPtr)
-            __atomic_add_fetch(&part.mPtr->mRefs, 1, __ATOMIC_SEQ_CST);
+            AddCount(&part.mPtr->mRefs);
     } else {
         Part* last = info->mHead;
         #pragma nounroll
@@ -227,9 +231,9 @@ static inline void Attach(Comp* comp, PartRef part) {
 }
 
 // 0x71004C4FF0
-void SetupBody(Body4C4FF0* self, Comp* comp) {
+void SetupBody(SlotBody* self, Comp* comp) {
     Desc* desc = comp->mDesc;
-    Info4C4FF0* info = self->Info();
+    BodyInfo* info = self->Info();
     LayoutC* c = desc->mC;
     LayoutA* a = desc->mA;
     LayoutB* b = desc->mB;
@@ -239,7 +243,7 @@ void SetupBody(Body4C4FF0* self, Comp* comp) {
         self->mFlagsB &= ~0x100u;
 
     self->mSlots[0] = BuildSlots<0>(a->mFields, a->mCount);
-    const u64* defaults = (const u64*)((u8*)a + a->mDefaultsOff);
+    const u64* defaults = AtOffset<const u64>(a, a->mDefaultsOff);
     self->mMask = 0;
     #pragma nounroll
     for (u64 i = 0; i < a->mCount; i++) {
@@ -283,7 +287,7 @@ void SetupBody(Body4C4FF0* self, Comp* comp) {
     }
 
     u32 id = FindId(b);
-    if (id != 0xFFFFFFFF && (id & 0x20000000)) {
+    if (id != kNoId && (id & 0x20000000)) {
         self->mId = id;
         Desc* d = comp->mDesc;
         #pragma nounroll

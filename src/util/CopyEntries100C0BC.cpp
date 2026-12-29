@@ -28,7 +28,7 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
     out->mCount = 0;
     s32 n = src->mCount;
     if ((u32)out->mCapacity < (u32)n) {
-        Entry* data = (Entry*)operator new[]((s64)n * sizeof(Entry), "NA(0)", nullptr);
+        Entry* data = (Entry*)HeapAllocArray((s64)n * sizeof(Entry));
         Entry* old = out->mData;
         if (out->mCount != 0) {
             Entry* dst = data;
@@ -53,7 +53,7 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
             if (out->mCount >= out->mCapacity) {
                 s32 cap = out->mCapacity == 0 ? 4 : out->mCapacity * 2;
                 if ((u32)out->mCapacity < (u32)cap) {
-                    Entry* data = (Entry*)operator new[]((s64)cap * sizeof(Entry), "NA(0)", nullptr);
+                    Entry* data = (Entry*)HeapAllocArray((s64)cap * sizeof(Entry));
                     Entry* old = out->mData;
                     if (out->mCount != 0) {
                         Entry* dst = data;

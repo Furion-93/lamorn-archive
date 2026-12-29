@@ -11,6 +11,7 @@
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/FastMath.h"
@@ -132,7 +133,7 @@ s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchPr
     if (bucket == end)
         return -1;
     s32 best = -1;
-    f32 bestScore = -3.4028235e38f;
+    f32 bestScore = -kMaxFloat;
     f32 fwdSq = LengthSquared(fwd);
     Interaction** link = &bucket->mHead->mFirst;
     for (;;) {

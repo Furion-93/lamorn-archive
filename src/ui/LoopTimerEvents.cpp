@@ -191,7 +191,7 @@ void CLoopTimerComponent::FireEvents(StateContext* ctx, f32 from, f32 to) {
     SortEvents(due.mData, due.mData + due.mCount);
     for (s64 i = 0; i < due.mCount; i++) {
         Connection* conn = &mDef->connections[due.mData[i].mConnection];
-        if (!(conn->flags & 2))
+        if (!(conn->flags & Connection::kDelivers))
             continue;
         ReceiverRange receivers((ReceiverWorld*)ctx, conn);
         MessageDispatcher* dispatcher = (MessageDispatcher*)mEntity->calls;

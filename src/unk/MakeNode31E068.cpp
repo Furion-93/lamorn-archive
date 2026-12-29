@@ -2,8 +2,10 @@
 // type 3 in the top four bits) that keeps references to the source's parent and to extra. A source whose
 // parent chain starts with type-3 nodes first gets their scales set to 1.5^depth (at most 16); when that
 // chain is 8 or more deep the source's cached object (+0x50) is returned instead. Names are guesses.
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 struct Counted {
     void* mVtable;
@@ -48,9 +50,9 @@ extern u8 kVtable[] __asm__("g_71017B4448");
 extern u32 gNextId __asm__("g_7101826E48");  // 0x7101826E48
 
 static inline u32 NextId() {
-    u32 id = __atomic_add_fetch(&gNextId, 1, __ATOMIC_SEQ_CST) & 0xFFFFFFF;
+    u32 id = AddCount(&gNextId) & 0xFFFFFFF;
     if (id == 0xFFFFFFF)
-        id = __atomic_add_fetch(&gNextId, 1, __ATOMIC_SEQ_CST) & 0xFFFFFFF;  // cold
+        id = AddCount(&gNextId) & 0xFFFFFFF;  // cold
     return id;
 }
 
@@ -80,7 +82,7 @@ void* MakeNode(void* self, u64 arg, Source* src, Counted* extra) {
         if ((u32)deepest >= 8)  // cold
             return src->mCached;  // cold
     }
-    Made* m = (Made*)AllocGameMemory(0x48, 1, 10, nullptr);
+    Made* m = AllocGameFor<Made>(10);
     Node* parent = src->mParent;
     m->mVtable = kBaseVtable;
     m->mUnk08 = 0;

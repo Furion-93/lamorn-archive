@@ -1,5 +1,6 @@
 // Copy assignment of an optional polymorphic value holding a shared reference ({object, owner}), a
 // word and a u32; the engaged flag is at +0x28. Names are guesses.
+#include "util/Atomic.h"
 #include "util/OptRefValue.h"
 #include "util/RefCounted.h"
 
@@ -10,7 +11,7 @@
     if (o.mEngaged) {
         if (mEngaged) {
             if (mPtr != o.mPtr) {
-                if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&mOwner->mRefCount) <= 0)
                     mOwner->Destroy();  // warm 2
                 mPtr = o.mPtr;
                 mOwner = o.mOwner;

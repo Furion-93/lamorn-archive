@@ -3,7 +3,7 @@
 // Names are guesses.
 #include "game/AssetRef.h"
 
-extern ENGINE_API const void* const gAssetEntryVt53DBCC[];  // GOT entry 0x7101823BD8
+extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
 
 struct Key53DBCC {
     u64 lo, hi;
@@ -20,4 +20,4 @@ struct AssetEntry53DBCC {
 
 // 0x710053DBCC
 AssetEntry53DBCC::AssetEntry53DBCC(void* unused, const AssetRef& ref, const Key53DBCC& key, u64 value)
-    : mVtbl(&gAssetEntryVt53DBCC[2]), mRef(ref), mKey(key), mValue((u16)value) {}
+    : mVtbl(&vt_AssetRequest[2]), mRef(ref), mKey(key), mValue((u16)value) {}

@@ -24,7 +24,7 @@ struct PtrRing12 {
 void PtrRing12::Reserve(u64 capacity) {
     if (mCapacity >= capacity)
         return;
-    Elem12* data = capacity * sizeof(Elem12) ? (Elem12*)operator new[](capacity * sizeof(Elem12), "NA(0)", nullptr)
+    Elem12* data = capacity * sizeof(Elem12) ? (Elem12*)HeapAllocArray(capacity * sizeof(Elem12))
                                              : nullptr;  // cold
     Elem12* it = mCount != 0 ? mHead : nullptr;
     Elem12* dst = data;

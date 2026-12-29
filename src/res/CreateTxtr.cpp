@@ -1,5 +1,6 @@
 // The TXTR (texture) and LTPB (light probe) factories: make_shared from the game allocator. Names are
 // guesses.
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "res/FactoryResources.h"
 #include "util/PlacementNew.h"
@@ -19,7 +20,7 @@ ShapeShared CreateTxtr() __asm__("_Z10CreateTxtrv");
 // 0x710031FEF0
 ShapeShared CreateTxtr() {
     typedef SharedBlock<TextureResource> Block;
-    Block* block = (Block*)AllocGameMemory(sizeof(Block), 1, 0x23, nullptr);
+    Block* block = AllocGameFor<Block>(0x23);
     TextureResource* texture = &block->mObject;
     block->mRefCount = 1;
     texture->mVtable = kTextureVtable + kVtableHeader;
@@ -43,7 +44,7 @@ ShapeShared CreateLtpb() __asm__("_Z10CreateLtpbv");
 // 0x7100BA2340
 ShapeShared CreateLtpb() {
     typedef SharedBlock<LightProbeResource> Block;
-    Block* block = (Block*)AllocGameMemory(sizeof(Block), 1, 0x23, nullptr);
+    Block* block = AllocGameFor<Block>(0x23);
     LightProbeResource* probe = &block->mObject;
     block->mRefCount = 1;
     block->mVtable = kLightProbeBlockVtable;

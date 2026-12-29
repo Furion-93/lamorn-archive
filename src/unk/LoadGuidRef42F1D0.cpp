@@ -5,6 +5,8 @@
 #include "types.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u16 kNoIndex = 0xFFFF;
+
 struct CInputStream;
 
 struct GuidEntry {
@@ -49,10 +51,10 @@ void GuidRef::Load(LazyOwner* owner, CInputStream* in, s32 type) {
     if (!table)
         return;
     u16 index = table->FindIndex(&guid, type);
-    if (index == 0xFFFF)
+    if (index == kNoIndex)
         return;
     u32* handle = &table->mEntries[(s16)index].mHandle;
-    void* obj = GetLazyObject(owner, (*handle >> 26) & 7, 0xFFFF)->Resolve(handle);
+    void* obj = GetLazyObject(owner, (*handle >> 26) & 7, kNoIndex)->Resolve(handle);
     if (obj)
         mObject = obj;
 }

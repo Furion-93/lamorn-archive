@@ -1,5 +1,6 @@
 // Base destructor of an object that stops and drops a shared handle, deletes an owned object and
 // frees two heap buffers. Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
@@ -46,16 +47,16 @@ HandleOwnerE3C530::~HandleOwnerE3C530() {
         RefCounted* empty = &gNullResource;  // warm 1
         empty->AddRef();  // warm 1
         if (mHandle) {  // warm 1
-            if (__atomic_sub_fetch(&mHandleOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
+            if (DropCount(&mHandleOwner->mRefCount) <= 0)  // warm 10
                 mHandleOwner->Destroy();  // cold
             mHandle = nullptr;  // warm 10
             mHandleOwner = empty;  // warm 10
             empty->AddRef();  // warm 10
         }
-        if (__atomic_sub_fetch(&empty->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 1
+        if (DropCount(&empty->mRefCount) <= 0)  // warm 1
             empty->Destroy();  // warm 1
     }
-    if (__atomic_sub_fetch(&mHandleOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&mHandleOwner->mRefCount) <= 0)
         mHandleOwner->Destroy();  // warm 2
     if (Owned* owned = mOwned) {
         mOwned = nullptr;

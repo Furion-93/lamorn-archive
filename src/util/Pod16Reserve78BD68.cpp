@@ -20,7 +20,7 @@ struct Pod16Array {
     u64 bytes = count * sizeof(Pod16);  // warm 10
     Pod16* data;  // warm 10
     if (bytes) {  // warm 10
-        data = (Pod16*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");  // warm 10
+        data = (Pod16*)AllocArray(bytes);  // warm 10
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3

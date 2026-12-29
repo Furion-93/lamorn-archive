@@ -10,6 +10,7 @@
 #include "res/AssetRequest.h"
 #include "ui/OwnedMembers.h"
 #include "ui/ValueComponent.h"
+#include "util/Atomic.h"
 #include "util/HeapFreeSel.h"
 #include "util/Mutex.h"
 #include "util/SharedPtr.h"
@@ -401,13 +402,13 @@ SIZE_ASSERT(QuadRenderer, 0x138);
 // differs, and that decides where its block lies.
 // profile: _ZL13ReleaseMemberPP10RefCounted
 [[gnu::always_inline]] static inline void ReleaseMember(RefCounted** owner) {
-    if (__atomic_sub_fetch(&(*owner)->mRefCount, 1, __ATOMIC_ACQ_REL) <= 0)
+    if (DropCountAcqRel(&(*owner)->mRefCount) <= 0)
         (*owner)->Destroy();  // warm 1
 }
 
 // profile: _ZL17ReleaseMemberColdPP10RefCounted
 [[gnu::always_inline]] static inline void ReleaseMemberCold(RefCounted** owner) {
-    if (__atomic_sub_fetch(&(*owner)->mRefCount, 1, __ATOMIC_ACQ_REL) <= 0)
+    if (DropCountAcqRel(&(*owner)->mRefCount) <= 0)
         (*owner)->Destroy();  // cold
 }
 

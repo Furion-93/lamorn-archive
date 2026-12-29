@@ -9,10 +9,15 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/SpinLock.h"
 #include "util/SpinWait.h"
 #include "world/FirstLinked.h"
+
+// names of links
+static constexpr u32 kLinkHealth = 0x2D514AD0;
+static constexpr u32 kLinkTarget = 0x8F04C951;
 
 extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
 
@@ -37,7 +42,7 @@ inline void Lock(SpinLock* lock) {
 }
 
 [[gnu::always_inline]] inline void Unlock(SpinLock* lock) {
-    __atomic_store_n(&lock->mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&lock->mLock, 0);
 }
 
 // the control block of a shared object
@@ -136,12 +141,18 @@ struct Self : LinkEntityFL {
     Targets* mTargets;  // 0x690
 };
 
+// the linked health component as it is used here
+struct CallbackUser {
+    u8 _00[0x80];
+    void* mCallback;  // 0x80
+};
+
 void LinkTargets(Self* self, EntityWorld* world) __asm__("fn_710068721C");
 
 // 0x710068721C
 void LinkTargets(Self* self, EntityWorld* world) {
     ((GuidRefOwner*)self)->ResolveHandles((GuidIdWorld*)world);
-    LinkEntityFL* linked = FindFirstLinked(self, world, 0x2D514AD0, kTypeHealth, kTypeHealth);
+    LinkEntityFL* linked = FindFirstLinked(self, world, kLinkHealth, kTypeHealth, kTypeHealth);
     if (!linked)
         linked = FindEntity(*self->mParams, world);
     if (!linked) {
@@ -180,9 +191,9 @@ void LinkTargets(Self* self, EntityWorld* world) {
             Unlock(&c->mLock);
         else
             delete c;
-        *(void**)((u8*)linked + 0x80) = self->mCallback.mObject;
+        ((CallbackUser*)linked)->mCallback = self->mCallback.mObject;
     }
-    s32 target = FindLinkedTarget((CEntityComponent*)self, (World0A6F8C*)world->mObjectTable, 0x8F04C951);
+    s32 target = FindLinkedTarget((CEntityComponent*)self, (World0A6F8C*)world->mObjectTable, kLinkTarget);
     if (target == -1) {
         if (!self->mTargets)
             return;
@@ -202,7 +213,7 @@ void LinkTargets(Self* self, EntityWorld* world) {
             ResetBufferOwnerC8(&fresh);
         }
         PrepareTargets(self->mTargets);
-        FillTargets(self->mTargets, world, self, 0x8F04C951);
+        FillTargets(self->mTargets, world, self, kLinkTarget);
         if (IsActiveState(self->mFlags)) {
             ((ActiveList*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, true);
             StartTargets(self->mTargets, world, self);

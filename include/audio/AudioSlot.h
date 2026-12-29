@@ -3,6 +3,7 @@
 // voices that play through engine sounds. Names are guesses.
 #include "audio/AudioEngine.h"
 #include "audio/Curve.h"
+#include "util/Atomic.h"
 #include "util/String.h"
 
 // the result of the listener's panning: 4 floats returned in s0-s3
@@ -74,7 +75,7 @@ struct SlotVoice {
         };
         // the resource is loaded once its data pointer is set and points at something
         bool IsLoaded() {
-            void** data = __atomic_load_n(&mRes->mData, __ATOMIC_ACQUIRE);
+            void** data = LoadAcquire(&mRes->mData);
             return data && *data;
         }
 
@@ -305,6 +306,12 @@ struct SlotSmallVector {
 
 // 0x3B8-byte entries of the table at 0x7101833120
 struct AudioSlot {
+    // the index of the slot with this id in gAudioSlotTable
+    template <class T>
+    [[gnu::always_inline, gnu::nodebug]] static constexpr T IndexOf(T id) {
+        return id & 0x7F;
+    }
+
     // the owner's layers (0x88 bytes each); the last one carries the current level
     struct Layer {
         // the layer's state across slots: the last pick and the frame it was made in
@@ -624,9 +631,9 @@ void FinishAudioSlot(const u32* handle);  // 0x71000A3E40
     u32 handle = *id;
     if (handle == AudioSlot::kNoSlot)
         return false;
-    if ((u32)gAudioSlotTable.mSlots[handle & 0x7F].mId != handle)
+    if ((u32)gAudioSlotTable.mSlots[AudioSlot::IndexOf(handle)].mId != handle)
         return false;
-    return (gAudioSlotTable.mSlots[handle & 0x7F].mFlags & AudioSlot::kFinishing) == 0;
+    return (gAudioSlotTable.mSlots[AudioSlot::IndexOf(handle)].mFlags & AudioSlot::kFinishing) == 0;
 }
 
 OFFSET_ASSERT(AudioSlot, mPlayFlags, 0x58);

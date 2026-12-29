@@ -346,7 +346,8 @@ Read this before changing anything under port/.
   goes to memory last. gl::CopyTexture takes such a texture too if it is the last one written (its target whole): the scan visor copies
   the scene's depth in every frame, before that through the CPU together with the window's 3840x2160 depth over the same memory
   (a few images per second with Vulkan). Before the order was kept the scan visor found no target as soon as the resolution was lowered (the object ids
-  are the stencil of a 120x100 region). Tried and dropped: storing the binaries of undrawn background
+  are the stencil of a 120x100 region). In a scene larger than 1600x900 the game leaves that copy out; mp4x_scan_size/_region/_cells (Resolution.cpp, PORT)
+  take the same part of the picture with more pixels and hand over the middle one of each cell. Tried and dropped: storing the binaries of undrawn background
   links. NVIDIA's glGetProgramBinary takes some 40 ms each on the drawing thread, the first start got far slower.
   Uploads ahead of the first draw (UploadAhead, once per present, before the blit; MP4_GL_AHEAD=<ms>, 2, with a software renderer 0, 0 off; at most 32 MiB
   per present and MP4_GL_AHEAD_MB, a quarter of the card's memory, 1024 to 4096, of textures not drawn yet): a mirror used to be made and filled by the first draw that
@@ -788,8 +789,8 @@ Read this before changing anything under port/.
   second float, 0.4 after exposure) into 1/4 of the size, 3b3530f8189a5107 adds the blurred result to the picture (ONE, ONE). The setting is a factor in the last step
   (blend colour, drawn again for more than 1) and lowers the threshold above 100 %. The factor alone shows little: few places pass the threshold.
 - "Light Shafts" (nvn/ShaftPass.inc, command OpShafts): the light of Sol Valley is baked, there is no sun light and no shadow map to read a direction from. kSun
-  (launcher/Weather.cpp) comes from the brightest place of the sky: panorama 4096x1024 and the haze at the horizon, both drawn with depth range 1-1. Their dome is turned: azimuth in the world = in the
-  dome + 54 degrees. The height, 25 degrees, is chosen: the real one is at the horizon, behind the rocks. The pass
+  (launcher/Weather.cpp) was first the brightest place of the sky: panorama 4096x1024 and the haze at the horizon, both drawn with depth range 1-1. Their dome is turned: azimuth in the world = in the
+  dome + 54 degrees. kSun is where the painted shadows have the sun, 237 degrees and 20 high: the clouds that glow are on that side; the time of day goes through it. The pass
   runs at half size over the finished picture, after the weather and before the displays: sky from the depth, two gatherings of 12 steps towards the sun, blended
   ONE, ONE_MINUS_SRC_COLOR. mp4port_replay draws with OpenGL only; a capture made before OpShafts has no shafts.
 - "Sol Valley Weather" (port/Weather.h): the game has none, the light of the desert is baked. A pass of our own (WeatherPass.inc, command OpWeather) runs after
@@ -800,6 +801,9 @@ Read this before changing anything under port/.
   while it rains only; a ray costs about 30 us, starts above all mountains (one from within the rock misses its surface). Its uniforms fill the push constants of Vulkan nearly (30 of 32 numbers). The sounds are added in AudioOut's Push.
   On the bike (30 m/s when its display says 700: half a meter from image to image) nothing small may keep its place in the world: it would jump. weather::Air gives rain and sand phases of their own, less than a
   quarter of a drop per 1/60 s, and the way they come from (ride and wind). Shadows of clouds end at 700 m: at 10 km one step of the depth is tens of meters, so mountains got noise.
+  How they look: a drop is mixed in with the colour of the sky, not added (bright before the land, hardly seen before the clouds); its density follows gusts in world coordinates, the wind leans it (Move() in
+  core/Weather.cpp, on top of Air's). Sand is mostly wisps (noise along the way the air moves, on shells around her), single grains only between them: many bright lines looked like rain. Beam() is the light of the bike on
+  both, the same cone as in LampPass.inc. To tune the shader without linking the game again: let Weather() load it from a file when that changes (locally, not kept).
 - "Time of Day in Sol Valley" (port/DayTime.h, SkyPass.inc, command OpSky): a pass of our own before the weather's, over the finished picture. Sky is depth 1 (the far mountains
   are level with a depth of their own, about 10 km away), it is dyed and keeps the game's clouds: they are pale, the sky is violet. Everything else is dyed too, except cold strong
   colours near by (lamps, crystals, shots: the desert has none). Colours come from DayTime.cpp; the weather gets them as Shown::light, which fills its 32 uniforms: more go through PassMore, see below.
@@ -807,14 +811,20 @@ Read this before changing anything under port/.
   than rays; gaps near by are asked again soon, for land loaded later, ForPicture closes small ones and says how sure each cell is, so the light goes over within 50 m: before, the known part ended in a straight edge); the pass
   walks over them towards the sun (Lit). The game's own shadows are painted, from a sun at (-0.788, 0.342, 0.512), 33 degrees from -x towards +z and 20 high (found by comparing pictures);
   they leave 63/40/35 % of red/green/blue. The same walk towards that sun says where they are, and the pass divides by it. Overhangs count as solid to the ground: heights only.
+  Rows of patches, light and dark, had three causes: Lit took steps longer than a cell (33 m at 500 m), so a single rock threw a row of copies: now it goes from one line of the grid to the next and over
+  whole blocks of 8 x 8 cells that are too low (level 3 of the texture is their highest point, no smaller picture). The rays hit bodies that move: the bike has an invisible shell of 43 m around it (body kind 1), a ring of rocks
+  where the land falls away; RayDown (launcher/Weather.cpp) takes only bodies of kind 2, which stand still. And the painted shadow was taken out where none is: that makes nothing lighter than kSunlit now, sand in the sun.
   Near is the same walk along the depth of the picture, 11 m far, for stones and all else smaller than a cell. The slope of the heights makes the side towards the sun lighter; what the painted
   sun did to it comes out only where that sun shone. Sky::hidden, how much of the sun the weather takes, softens all of it.
+  The sun's course (DayTime.cpp) goes through the painted sun (kPainted): "Day" is that place, and there the ground keeps the game's own light and shadows, our coarse heights would only darken it wrongly.
+  The disc of the sun is seen only when it is low: the game's sky has none, only clouds that glow. The moon stands across from the sun, its face (seas, craters) is reckoned in the pass (Face, Height).
+  Round smooths the direction of rock faces over 7 m: the triangles of the towers showed one by one in low light. Compare the sky with Light Shafts off, their glow covers the west.
   Numbers beyond the 32 uniforms go through PassMore (PicturePass.inc), a texture of one row in unit 3: Sky::hidden, and for the weather the sun and Look::wet.
   Steep walls (slope from the depth) take no shadow from the cell they stand in (heights every 6 m gave hard upright seams): their light goes by the way they face, and Lit is asked 7 m before them.
 - Storms on their way (weather::Storm, only while the weather changes): an ellipse that starts 2.4 km upwind and crosses at 24 m/s, in world coordinates. Look (rain, sand) follows from her place in it; from outside
   Storm() in WeatherPass.inc walks through it: 18 steps through the front of dust, and for thunder a veil without steps and 12 steps through the cloud. It ends 3 km behind her or after 8 minutes. A chosen kind has no ellipse.
   Weight() is the choice by the sun's angle. Lightning strikes a place (Shown::strike): direction, reach, shadows (Lit and Near towards it) and the delay of the thunder come from there; the heights are kept for rain without a time of day too.
-- The light of the bike (LampPass.inc, command OpLamp, biketune::Lamp): after the sky, before the weather. The way it shines comes from where she has been (biketune::Heading), it stays when she stands.
+- The light of the bike (LampPass.inc, command OpLamp, biketune::Lamp): after the sky, before the weather. The way it shines is that of her entity (third column of its matrix, on the bike that of the bike; biketune::Heading): guessed from her movement it shone backward after a turn. It ends softly past the angle of no light: the normals are those of whole triangles, single ones were black.
 - Always on, without a setting (Build.cpp): UnlockHard (title, new game), UnlockHardInGame (options of the pause menu, variable 0xF19B0CAF) and OpenDesigns (pause menu, page "amiibo", 8832ea4d C4357). The designs: the choice is the enum variable
   0xDEEC41D3, which the bike in universeRoom reads by itself; each design has a switch (05dd288e) that a gate (9340932c) sets from boolean variables (one per 50 km), and a second
   set of seven for name and picture. The switches start on and lose their gates. The heading MenuTitle_amiibo is changed in ChangeText (PcMenu.cpp).
@@ -954,6 +964,8 @@ Read this before changing anything under port/.
   Tests: StoryRounds in RandomizerTest ("story <folder with randomizer_places.txt> <seeds>" for the real places).
   The desert (FreeGame.cpp Mix, LeaveBehind): the encounter director has one place for the encounters 0 to 11 and frees it when the enemies have fallen, or minutes after she rode
   away. LeaveBehind ends one (slot + 0x61, the game's own way out) whose nearest enemy is 250 m away and was nearer before, or grievers when she rides off before they came. Grievers keep the 15 areas of the game (encounter + 0x48, + 0x50): in others none comes out, seen in the game; Free Roam still lifts that. On foot the game brings nothing else (encounter + 0x74 riding, + 0x75 on foot). An encounter in one slot holds back the other: Mix takes out the sniper's scenes (20, 21, 22, 24), the last of which is open at the end of the story. The slot has its place as a matrix at + 0x14; director + 0x1D8: she is on foot. States of a slot: 1 to 4 it runs, 5 it goes, 6 pause, 7 waiting.
+  Crystals (settings::CrystalCount, MP4_CRYSTALS, freegame::CrystalTimes()): mp4x_more_crystals adds the higher amount itself, the message is shared by thousands of crystals; TakeCrystal does it for
+  one that holds the crystals of another. What places outside of the valley give stays: the text of their window is in the package.
   Hordes (Horde.inc, settings::Horde, MP4_HORDE; each step of the director, in every kind of game): while an encounter of 3 to 11 runs, its own spawner (component DE522669, kHordes by GUID) is called
   directly: Fn_71002DD480(spawner, world, {id -1, 3 x 4 matrix, valid}, list, -1) makes its enemy at that place; its limit of living ones (config + 0x98) is raised first. The enemies belong to the encounter's
   room and go with it; the room's "all have fallen" (slot + 0x60, delay + 0x50) is held back until the wave is over. Grievers move to the walkable ground of the encounter (15 m) wherever they are made. Not used: gullbats (sit until she comes near) and broodlings (a swarm without health). All times there are the game's seconds, so a slow computer does not cut a wave short.

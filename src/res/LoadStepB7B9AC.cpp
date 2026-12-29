@@ -12,7 +12,9 @@
 #include "memory/ThreadAlloc.h"
 #include "nn/os.h"
 #include "res/AssetLoading.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 #include "util/VectorInsert.h"  // placement new
 
@@ -40,7 +42,7 @@ struct Unpacker {
 void UnpackStep(Unpacker* p, u32 maxBytes) __asm__("_Z10UnpackStepP12PackUnpackerj");
 
 static inline void Release(RefCounted* owner) {
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
 }
 
@@ -101,7 +103,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
             u64 stored = file->GetStoredSize();
             u64 padding = file->GetPadding();
             if (file->GetSize() == file->GetStoredSize()) {
-                u8* buf = (u8*)AllocTagged(size, 2, 1, file->GetAlignment(), "NA(0)", "uint8");
+                u8* buf = (u8*)AllocTagged(size, kAllocAligned, 1, file->GetAlignment(), "NA(0)", "uint8");
                 SetBuffer(self, buf);
                 AsyncReadPtr* op = &f.io.op;
                 if (key->mKind == 'ROOM')
@@ -112,7 +114,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
                 self->mState = AssetLoad::kReading;
             } else {
                 u64 total = padding + (stored > size ? stored : size);
-                u8* buf = (u8*)AllocTagged(total, 2, 1, file->GetAlignment(), "NA(0)", "uint8");
+                u8* buf = (u8*)AllocTagged(total, kAllocAligned, 1, file->GetAlignment(), "NA(0)", "uint8");
                 SetBuffer(self, buf);
                 u8* dst = buf + (total - stored);
                 AsyncReadPtr* op = &f.io.op;
@@ -177,7 +179,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
                 }
                 nn::os::MutexType* mutex = &jobs->mMutex;
                 nn::os::LockMutex(mutex);
-                u8 done = __atomic_load_n(&jobs->mJobs[self->mUnpackJob]->mIsDone, __ATOMIC_ACQUIRE);
+                u8 done = LoadAcquire(&jobs->mJobs[self->mUnpackJob]->mIsDone);
                 nn::os::UnlockMutex(mutex);
                 jobs = gUnpackJobs;
                 if (!(done & 1)) {
@@ -234,7 +236,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
                     self->mState = AssetLoad::kStart;
                 }
                 if (r.mOwned && r.mObject)
-                    ((void (*)(void*))(*(void***)r.mObject)[1])(r.mObject);
+                    ((OwnedObject*)r.mObject)->Delete();
                 DestroyInputStream(in.Base());
                 PopAllocScope(&slot.scope);
                 r.mOwned = false;

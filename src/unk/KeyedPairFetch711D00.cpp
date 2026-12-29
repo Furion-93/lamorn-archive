@@ -1,5 +1,6 @@
 // Copies two shared pointers out of a holder's two sources (virtual getter, slot 4) into a pair of
 // pointers; a missing source gives an empty pointer. Names are guesses.
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
@@ -51,17 +52,17 @@ void FetchKeyedPair(KeyedHolder* self, KeyedPair* out) {  // hot
     }
     gEmptyKeyedObject.AddRef();
     if (out->mA.mPtr != pA) {
-        if (__atomic_sub_fetch(&out->mA.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&out->mA.mOwner->mRefCount) <= 0)
             out->mA.mOwner->Destroy();  // warm 8
         out->mA.mPtr = pA;
         out->mA.mOwner = oA;
         oA = &gEmptyKeyedObject;
         oA->AddRef();
     }
-    if (__atomic_sub_fetch(&oA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&oA->mRefCount) <= 0)
         oA->Destroy();  // warm 7
     if (a) {
-        if (__atomic_sub_fetch(&tA->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&tA->mOwner->mRefCount) <= 0)
             tA->mOwner->Destroy();  // warm 4
     }
 
@@ -82,17 +83,17 @@ void FetchKeyedPair(KeyedHolder* self, KeyedPair* out) {  // hot
     }
     gEmptyKeyedObject.AddRef();
     if (out->mB.mPtr != pB) {
-        if (__atomic_sub_fetch(&out->mB.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&out->mB.mOwner->mRefCount) <= 0)
             out->mB.mOwner->Destroy();  // warm 6
         out->mB.mPtr = pB;
         out->mB.mOwner = oB;
         oB = &gEmptyKeyedObject;
         oB->AddRef();
     }
-    if (__atomic_sub_fetch(&oB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&oB->mRefCount) <= 0)
         oB->Destroy();  // warm 5
     if (b) {
-        if (__atomic_sub_fetch(&tB->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&tB->mOwner->mRefCount) <= 0)
             tB->mOwner->Destroy();  // warm 3
     }
 }

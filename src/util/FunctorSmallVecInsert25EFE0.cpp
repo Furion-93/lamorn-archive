@@ -15,7 +15,7 @@ void FunctorSmallVec25EFE0::Insert(Functor25EFE0* pos, const Functor25EFE0* firs
     mCount = mCount + (s32)n;
     SpillToHeap(this, mCount);
     if (!mOnHeap) {
-        FunctorInline25EFE0& in = mInline;
+        FunctorInlineArray& in = mInline;
         if (off < 0 || last == first || at > in.mCount)
             return;
         if (at != in.mCount) {

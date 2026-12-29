@@ -7,6 +7,7 @@
 // Names are guesses.
 #include "audio/Curve.h"
 #include "render/ModelEffect.h"
+#include "util/Atomic.h"
 
 // two rows: the new u and v from u, v, 0 and 1
 struct UvMatrix {
@@ -99,7 +100,7 @@ struct UvAsset {
     };
 
     const UvClip* GetClip(u64 group) const {
-        return __atomic_load_n(&mClips[group].mPtr->mLoaded, __ATOMIC_ACQUIRE)->mData->mClip;
+        return LoadAcquire(&mClips[group].mPtr->mLoaded)->mData->mClip;
     }
 
     u8 _00[0x10];

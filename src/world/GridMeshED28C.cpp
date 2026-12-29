@@ -25,7 +25,7 @@ struct Array {
     [[gnu::always_inline]] void ReserveFor(s64 need) {
         if ((u32)mCapacity >= (u32)need)
             return;
-        T* fresh = (T*)operator new[](need * 12, "NA(0)", nullptr);
+        T* fresh = (T*)HeapAllocArray(need * 12);
         if (mCount) {
             T* src = mData;
             T* dst = fresh;
@@ -74,8 +74,8 @@ struct Owner {
     Shape* mShape;  // 0x08
 };
 
-extern const f32 g_71013BE78C __asm__("g_71013BE78C");
-extern const f32 g_71013C3578[] __asm__("g_71013C3578");  // grid scale per level
+extern const f32 kMinExtentFactor __asm__("g_71013BE78C");
+extern const f32 kLevelScale[] __asm__("g_71013C3578");  // grid scale per level
 extern const f32 kCellOffset[] __asm__("g_71013C3548");   // cell size per level
 
 Vec3 SamplePoint(void* sampler, u64 level, const GridKey* key) __asm__("_Z9InitED960P8ObjED960mm");
@@ -83,7 +83,7 @@ void ReserveVertices(Array<Vec3>* a, s64 cap) __asm__("_Z24ReservePacked12HeapAr
 void GrowTris(Array<Tri>* a, s64 cap) __asm__("_Z17ReserveVec3BA1C0CP15Vec3ArrayBA1C0Cm");
 void PushTri(Array<Tri>* a, const Tri* t) __asm__("Fn_710101F954");
 
-s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris)
+s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris)
     __asm__("Fn_71000ED28C");
 
 [[gnu::always_inline]] static inline void PushVert(Array<Vec3>* a, Vec3 v) {
@@ -116,7 +116,7 @@ s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
 }
 
 // 0x71000ED28C
-s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris) {
+s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris) {
     (void)unused;
     Box box = self->mShape->GetBounds();
     f32 x0 = box.mMin[0], y0 = box.mMin[1], x1 = box.mMax[0], y1 = box.mMax[1];
@@ -128,8 +128,8 @@ s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
     f32 cy = (y0 + y1) * 0.5f;
     f32 cx = (x0 + x1) * 0.5f;
     ShapeInfo* info = self->mShape->GetInfo();
-    f32 minExt = info->mMinExtent * g_71013BE78C;
-    f32 scale = g_71013C3578[level];
+    f32 minExt = info->mMinExtent * kMinExtentFactor;
+    f32 scale = kLevelScale[level];
     f32 cell = kCellOffset[level];
     f32 ex = Max(hx, minExt);
     f32 ey = Max(hy, minExt);

@@ -13,8 +13,8 @@ struct AudioStreamParams {
     f32 mStartOffset;      // 0x18
     volatile u8 mFlags1C;  // 0x1C
     u8 mOutputMode;        // 0x1D
-    u8 mMode1E;            // 0x1E
-    volatile u8 mMode1F;   // 0x1F
+    u8 mAudible;           // 0x1E
+    volatile u8 mTracks;   // 0x1F
     u32 mSeed;             // 0x20
     u8 mHasSeed;           // 0x24
     u8 unk25[3];

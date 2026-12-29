@@ -7,43 +7,43 @@
 typedef void (*NvnProc)();
 
 // the NVN function pointers (addresses of pfnc_nvn* in src/nvn/NvnLoadCProcs.cpp)
-extern NvnProc pfncBlendStateSetBlendTarget __asm__("g_710182D038");             // 0x710182D038
-extern NvnProc pfncBlendStateSetBlendFunc __asm__("g_710182D040");               // 0x710182D040
-extern NvnProc pfncBlendStateSetBlendEquation __asm__("g_710182D048");           // 0x710182D048
-extern NvnProc pfncColorStateSetBlendEnable __asm__("g_710182D0B0");             // 0x710182D0B0
-extern NvnProc pfncColorStateSetLogicOp __asm__("g_710182D0B8");                 // 0x710182D0B8
-extern NvnProc pfncChannelMaskStateSetChannelMask __asm__("g_710182D0E8");       // 0x710182D0E8
+extern NvnProc pfncBlendStateSetBlendTarget __asm__("g_710182D038");  // 0x710182D038
+extern NvnProc pfncBlendStateSetBlendFunc __asm__("g_710182D040");  // 0x710182D040
+extern NvnProc pfncBlendStateSetBlendEquation __asm__("g_710182D048");  // 0x710182D048
+extern NvnProc pfncColorStateSetBlendEnable __asm__("g_710182D0B0");  // 0x710182D0B0
+extern NvnProc pfncColorStateSetLogicOp __asm__("g_710182D0B8");  // 0x710182D0B8
+extern NvnProc pfncChannelMaskStateSetChannelMask __asm__("g_710182D0E8");  // 0x710182D0E8
 extern NvnProc pfncMultisampleStateSetMultisampleEnable __asm__("g_710182D100");  // 0x710182D100
-extern NvnProc pfncMultisampleStateSetSamples __asm__("g_710182D108");           // 0x710182D108
+extern NvnProc pfncMultisampleStateSetSamples __asm__("g_710182D108");  // 0x710182D108
 extern NvnProc pfncMultisampleStateSetAlphaToCoverageEnable __asm__("g_710182D110");  // 0x710182D110
 extern NvnProc pfncMultisampleStateSetSampleLocationsEnable __asm__("g_710182D180");  // 0x710182D180
 extern NvnProc pfncMultisampleStateSetSampleLocationsGridEnable __asm__("g_710182D198");  // 0x710182D198
-extern NvnProc pfncMultisampleStateSetSampleLocations __asm__("g_710182D1A8");   // 0x710182D1A8
-extern NvnProc pfncPolygonStateSetCullFace __asm__("g_710182D1B8");              // 0x710182D1B8
-extern NvnProc pfncPolygonStateSetFrontFace __asm__("g_710182D1C0");             // 0x710182D1C0
-extern NvnProc pfncPolygonStateSetPolygonMode __asm__("g_710182D1C8");           // 0x710182D1C8
+extern NvnProc pfncMultisampleStateSetSampleLocations __asm__("g_710182D1A8");  // 0x710182D1A8
+extern NvnProc pfncPolygonStateSetCullFace __asm__("g_710182D1B8");  // 0x710182D1B8
+extern NvnProc pfncPolygonStateSetFrontFace __asm__("g_710182D1C0");  // 0x710182D1C0
+extern NvnProc pfncPolygonStateSetPolygonMode __asm__("g_710182D1C8");  // 0x710182D1C8
 extern NvnProc pfncPolygonStateSetPolygonOffsetEnables __asm__("g_710182D1D0");  // 0x710182D1D0
 extern NvnProc pfncDepthStencilStateSetDepthTestEnable __asm__("g_710182D200");  // 0x710182D200
 extern NvnProc pfncDepthStencilStateSetDepthWriteEnable __asm__("g_710182D208");  // 0x710182D208
-extern NvnProc pfncDepthStencilStateSetDepthFunc __asm__("g_710182D210");        // 0x710182D210
+extern NvnProc pfncDepthStencilStateSetDepthFunc __asm__("g_710182D210");  // 0x710182D210
 extern NvnProc pfncDepthStencilStateSetStencilTestEnable __asm__("g_710182D218");  // 0x710182D218
-extern NvnProc pfncDepthStencilStateSetStencilFunc __asm__("g_710182D220");      // 0x710182D220
-extern NvnProc pfncDepthStencilStateSetStencilOp __asm__("g_710182D228");        // 0x710182D228
-extern NvnProc pfncCommandBufferBindBlendState __asm__("g_710182D2D8");          // 0x710182D2D8
-extern NvnProc pfncCommandBufferBindChannelMaskState __asm__("g_710182D2E0");    // 0x710182D2E0
-extern NvnProc pfncCommandBufferBindColorState __asm__("g_710182D2E8");          // 0x710182D2E8
-extern NvnProc pfncCommandBufferBindMultisampleState __asm__("g_710182D2F0");    // 0x710182D2F0
-extern NvnProc pfncCommandBufferBindPolygonState __asm__("g_710182D2F8");        // 0x710182D2F8
-extern NvnProc pfncCommandBufferBindDepthStencilState __asm__("g_710182D300");   // 0x710182D300
-extern NvnProc pfncCommandBufferSetScissors __asm__("g_710182D3B8");             // 0x710182D3B8
-extern NvnProc pfncCommandBufferSetDepthRanges __asm__("g_710182D3D0");          // 0x710182D3D0
-extern NvnProc pfncCommandBufferSetStencilValueMask __asm__("g_710182D410");     // 0x710182D410
-extern NvnProc pfncCommandBufferSetStencilMask __asm__("g_710182D418");          // 0x710182D418
-extern NvnProc pfncCommandBufferSetStencilRef __asm__("g_710182D420");           // 0x710182D420
-extern NvnProc pfncCommandBufferSetBlendColor __asm__("g_710182D428");           // 0x710182D428
-extern NvnProc pfncCommandBufferSetLineWidth __asm__("g_710182D438");            // 0x710182D438
-extern NvnProc pfncCommandBufferSetPolygonOffsetClamp __asm__("g_710182D440");   // 0x710182D440
-extern NvnProc pfncCommandBufferSetDepthClamp __asm__("g_710182D458");           // 0x710182D458
+extern NvnProc pfncDepthStencilStateSetStencilFunc __asm__("g_710182D220");  // 0x710182D220
+extern NvnProc pfncDepthStencilStateSetStencilOp __asm__("g_710182D228");  // 0x710182D228
+extern NvnProc pfncCommandBufferBindBlendState __asm__("g_710182D2D8");  // 0x710182D2D8
+extern NvnProc pfncCommandBufferBindChannelMaskState __asm__("g_710182D2E0");  // 0x710182D2E0
+extern NvnProc pfncCommandBufferBindColorState __asm__("g_710182D2E8");  // 0x710182D2E8
+extern NvnProc pfncCommandBufferBindMultisampleState __asm__("g_710182D2F0");  // 0x710182D2F0
+extern NvnProc pfncCommandBufferBindPolygonState __asm__("g_710182D2F8");  // 0x710182D2F8
+extern NvnProc pfncCommandBufferBindDepthStencilState __asm__("g_710182D300");  // 0x710182D300
+extern NvnProc pfncCommandBufferSetScissors __asm__("g_710182D3B8");  // 0x710182D3B8
+extern NvnProc pfncCommandBufferSetDepthRanges __asm__("g_710182D3D0");  // 0x710182D3D0
+extern NvnProc pfncCommandBufferSetStencilValueMask __asm__("g_710182D410");  // 0x710182D410
+extern NvnProc pfncCommandBufferSetStencilMask __asm__("g_710182D418");  // 0x710182D418
+extern NvnProc pfncCommandBufferSetStencilRef __asm__("g_710182D420");  // 0x710182D420
+extern NvnProc pfncCommandBufferSetBlendColor __asm__("g_710182D428");  // 0x710182D428
+extern NvnProc pfncCommandBufferSetLineWidth __asm__("g_710182D438");  // 0x710182D438
+extern NvnProc pfncCommandBufferSetPolygonOffsetClamp __asm__("g_710182D440");  // 0x710182D440
+extern NvnProc pfncCommandBufferSetDepthClamp __asm__("g_710182D458");  // 0x710182D458
 extern NvnProc pfncCommandBufferSetConservativeRasterEnable __asm__("g_710182D460");  // 0x710182D460
 
 template <typename F>
@@ -59,14 +59,14 @@ typedef void (*FnPP)(void*, const void*);
 typedef void (*FnPF)(void*, f32);
 typedef void (*FnPFFF)(void*, f32, f32, f32);
 
-extern const u32 kBlendEquations[4] __asm__("g_71013BE360");     // 0x71013BE360
-extern const u32 kBlendFuncs[19] __asm__("g_71013C2A3C");        // 0x71013C2A3C
-extern const u32 kCompareFuncs[8] __asm__("g_71013BFB90");       // 0x71013BFB90
+extern const u32 kBlendEquations[4] __asm__("g_71013BE360");  // 0x71013BE360
+extern const u32 kBlendFuncs[19] __asm__("g_71013C2A3C");  // 0x71013C2A3C
+extern const u32 kCompareFuncs[8] __asm__("g_71013BFB90");  // 0x71013BFB90
 extern const RenderStateViewport kDefaultViewport __asm__("g_71013C2A2C");  // 0x71013C2A2C
-extern const f32 kSampleLocations[] __asm__("g_71013C2A0C");     // 0x71013C2A0C
+extern const f32 kSampleLocations[] __asm__("g_71013C2A0C");  // 0x71013C2A0C
 extern const f32 kPolygonOffsetEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC
 
-s32 LevelOf015BD0(s32 v);
+s32 LevelOf(s32 v) __asm__("_Z13LevelOf015BD0i");
 
 struct GpuCommandBuffer {
     u8 _00[0x28];
@@ -179,7 +179,7 @@ void FlushStates(GpuStateCache* self, GpuDevice* device) {
             for (s32 i = 0; i < 2; i++) {
                 if (!(1u << i & mode))
                     continue;
-                s32 j = mode == 0xFFFFFFFF ? 0 : i;
+                s32 j = mode == RenderStateBlock::kAllTargets ? 0 : i;
                 const RenderStateTarget& t = p.targets[j];
                 if (SameTarget(t, self->targets[i]))
                     continue;
@@ -207,7 +207,7 @@ void FlushStates(GpuStateCache* self, GpuDevice* device) {
                               t.data[1] == 0 && t.data[4] == 0;
                 Nvn<FnPII>(pfncColorStateSetBlendEnable)(&self->colorState, i, !opaque);
                 s32 logic = (s32)t.data[11];
-                Nvn<FnPI>(pfncColorStateSetLogicOp)(&self->colorState, logic != -1 ? LevelOf015BD0(logic) : 3);
+                Nvn<FnPI>(pfncColorStateSetLogicOp)(&self->colorState, logic != -1 ? LevelOf(logic) : 3);
                 self->changed |= kColorState;
             }
             break;

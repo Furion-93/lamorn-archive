@@ -35,7 +35,7 @@ void ResolveRef(ResolveContext* ctx, AnimationRef* ref) {
     if (!src)
         return;
     AnimationType** types = gAnimationTypesPtr;
-    AnimationType* type = types[src->mType & 0xF];
+    AnimationType* type = types[AnimationTypeIndex(src->mType)];
     PlayingAnimation* animation;
     if (ctx->mFlags & ResolveContext::kUseAlt)
         animation = type->FindMainAlt(src, false);  // cold
@@ -51,7 +51,7 @@ void ResolveRef(ResolveContext* ctx, AnimationRef* ref) {
                 break;                     // cold
             }
         if (found == last)  // warm 300
-            animation = types[animation->mType & 0xF]->FindMain(animation, false);  // warm 300
+            animation = types[AnimationTypeIndex(animation->mType)]->FindMain(animation, false);  // warm 300
     }
     ref->mResolved = animation;
 }

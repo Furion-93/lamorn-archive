@@ -3,6 +3,7 @@
 #include "audio/AudioTables.h"
 #include "audio/Fade.h"
 #include "audio/VoiceList.h"
+#include "memory/Alloc.h"
 #include "util/TaggedAlloc.h"
 
 // destroy every element, keep the buffer (0x7100579DE8 for AudioGroup)
@@ -35,7 +36,7 @@ template <typename T> void TSharedArray<T>::Reserve(s64 capacity) {
     if ((u64)(s64)mCapacity >= (u64)capacity)
         return;
     size_t bytes = capacity * sizeof(TSharedPtr<T>);  // warm
-    TSharedPtr<T>* data = bytes ? (TSharedPtr<T>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // warm
+    TSharedPtr<T>* data = bytes ? (TSharedPtr<T>*)HeapAllocArray(bytes) : nullptr;  // warm
     TSharedPtr<T>* old = mData;  // warm
     if (mCount != 0) {  // warm
         TSharedPtr<T>* out = data;  // cold
@@ -60,7 +61,7 @@ template <> void TSharedArray<Voice>::Reserve(s64 capacity) {
     if ((u64)(s64)mCapacity >= (u64)capacity)
         return;
     TSharedPtr<Voice>* data =
-        (TSharedPtr<Voice>*)AllocTagged(capacity * sizeof(TSharedPtr<Voice>), 2, 1, 8, "NA(0)", "uint8");
+        (TSharedPtr<Voice>*)AllocArray(capacity * sizeof(TSharedPtr<Voice>));
     TSharedPtr<Voice>* old = mData;
     if (mCount != 0) {
         TSharedPtr<Voice>* out = data;  // cold

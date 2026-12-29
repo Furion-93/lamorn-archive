@@ -1,11 +1,12 @@
+// Component kTypeWander (game/ComponentTypes.h).
 // Component with two owned objects, a list of keyed references and five heap arrays (only the
 // destructor is known). Names are guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 #include "KeyedRef.h"
 
-struct ComponentC1B604 : Component {
-    ~ComponentC1B604() __asm__("Fn_7100C1B604");  // 0x7100C1B604
+struct WanderComponent : Component {
+    ~WanderComponent() __asm__("Fn_7100C1B604");  // 0x7100C1B604
 
     ComponentUnique objectA;  // 0x38
     ComponentUnique objectB;  // 0x40
@@ -21,7 +22,7 @@ struct ComponentC1B604 : Component {
     PodArray arrayD;                             // 0x260
     PodArray arrayE;                             // 0x270
 };
-OFFSET_ASSERT(ComponentC1B604, arrayE, 0x270);
+OFFSET_ASSERT(WanderComponent, arrayE, 0x270);
 
 // 0x7100C1B604
-ComponentC1B604::~ComponentC1B604() {}
+WanderComponent::~WanderComponent() {}

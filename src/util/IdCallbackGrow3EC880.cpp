@@ -29,7 +29,7 @@ void IdCallbackArray::Grow(u64 n) {
     while (cap < need)
         cap <<= 1;
     u64 bytes = cap * sizeof(IdCallback);
-    IdCallback* data = bytes ? (IdCallback*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+    IdCallback* data = bytes ? (IdCallback*)HeapAllocArray(bytes) : nullptr;
     IdCallback* old = mData;
     if (mCount != 0) {
         IdCallback* dst = data;

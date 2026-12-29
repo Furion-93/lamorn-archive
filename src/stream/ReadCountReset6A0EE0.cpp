@@ -8,6 +8,7 @@
 // [[gnu::cold]] with `hot 10000` keeps `current` in w3 (moved only around the slow read).
 #include "game/InputStream.h"
 #include "shapes/ReserveSharedArena.h"
+#include "util/Atomic.h"
 
 typedef void ReserveFunc(SharedArenaVec* array, u64 capacity);
 void Reserve6A10AC(SharedArenaVec* array, u64 capacity) __asm__("Fn_71006A10AC");  // 0x71006A10AC
@@ -17,7 +18,7 @@ void Reserve6E743C(SharedArenaVec* array, u64 capacity) __asm__("Fn_71006E743C")
 [[gnu::always_inline]] static inline void ReleaseAll(TSharedPtr<u8>* data, s32 count) {
 #pragma clang loop unroll(disable)
     for (TSharedPtr<u8>*p = data, *end = data + count; p != end; ++p) {  // warm 1
-        if (__atomic_sub_fetch(&p->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 1
+        if (DropCount(&p->mOwner->mRefCount) <= 0)  // warm 1
             p->mOwner->Destroy();  // warm 1
     }
 }

@@ -6,8 +6,8 @@
 #include "render/DrawCall.h"
 #include "util/SharedPtr.h"
 
-extern const u8 vt_7101785A18[];
-extern const u8 vt_7101782D70[];
+extern const u8 vt_ResourceParamsBase[] __asm__("vt_7101785A18");
+extern const u8 vt_ResourceParamsRef[] __asm__("vt_7101782D70");
 
 // Moves everything a bit nearer or farther in the projection, so that an object is seen before what it lies on; the
 // projection from before is put back at the end
@@ -220,8 +220,8 @@ void DrawInPass(DrawableObject* self, DrawScene* scene, RenderDrawContext* ctx, 
     self->Draw(ctx, &setup, view, material);
 
     if (resourceParams.mIsActive) {
-        resourceParams.mVtable28 = vt_7101785A18;
-        resourceParams.mVtable48 = vt_7101782D70 + 0x10;
+        resourceParams.mVtable28 = vt_ResourceParamsBase;
+        resourceParams.mVtable48 = vt_ResourceParamsRef + 0x10;
         ((TSharedPtr<void>*)resourceParams.mRef)->~TSharedPtr();
     }
     if (saved.mIsSaved)

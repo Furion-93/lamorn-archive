@@ -14,7 +14,7 @@ void FinishAudioSlot(const u32* handle) {
     if (nn::os::GetCurrentThread() == gAudioThread) {
         if (id == AudioSlot::kNoSlot)
             return;
-        AudioSlot* slot = &gAudioSlots[id & 0x7F];
+        AudioSlot* slot = &gAudioSlots[AudioSlot::IndexOf(id)];
         if ((u32)slot->mId == id)
             FinishSlot(slot);
         return;

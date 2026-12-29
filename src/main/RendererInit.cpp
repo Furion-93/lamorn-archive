@@ -39,7 +39,7 @@ void ResetString(String* str);       // 0x7100911418
 void InitRendererBase() {
     if (gRenderBase)
         return;  // cold
-    gRenderBase = new (AllocTagged(sizeof(RenderBase), 0, 1, 8, "NA(0)", nullptr)) RenderBase();
+    gRenderBase = new (AllocObject(sizeof(RenderBase))) RenderBase();
     gRenderBaseOwned = true;
     StartRenderBase();
 }

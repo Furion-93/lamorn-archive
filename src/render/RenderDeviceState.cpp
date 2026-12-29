@@ -1,8 +1,10 @@
 // The render device globals PrepareRenderDevice sets up through RenderDeviceState: a callback in an
 // engine list, memory ranges, the hooks the engine calls into the renderer and two engine
 // descriptors. The first construction does the work, the last destruction undoes it. Names are guesses.
+#include "memory/HeapAlloc.h"
 #include "render/RenderDevice.h"
 #include "render/ShaderCache.h"
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/Mutex.h"
 #include "unk/NodePool.h"
@@ -247,7 +249,7 @@ void AcquireRenderShaders() {  // hot
 
 // 0x7100D53F30
 void ReleaseRenderShaders() {
-    if (__atomic_sub_fetch(&gShaderCacheUsers, 1, __ATOMIC_SEQ_CST) == 0) {
+    if (DropCount(&gShaderCacheUsers) == 0) {
         RemoveEngineCallback(&gShaderCacheCallback);
         if (gShaderCache.mSet)
             gShaderCache.mValue.~ShaderCache();  // cold
@@ -298,12 +300,12 @@ void ConstructRenderHookDObj(RenderHookDObj* obj, void* ctx) __asm__("Fn_7100E30
 
 // 0x7100E30444
 RenderHookResult RenderHookD(void* ctx) {
-    RenderHookDObj* obj = (RenderHookDObj*)operator new(0x20, "NA(0)", nullptr);
+    RenderHookDObj* obj = (RenderHookDObj*)HeapAlloc(0x20);
     ConstructRenderHookDObj(obj, ctx);
     return RenderHookResult{obj};
 }
 
-u32 Kind8363E0(u64 value);  // 0x71008363E0
+u32 Kind(u64 value) __asm__("_Z10Kind8363E0m");  // 0x71008363E0
 u64 RunRenderJob(void* ctx, void* job, u64 value, u32 kind) __asm__("Fn_71008363F8");
 
 // modes 0 and 1 take the kind from the value, others run with kind 0
@@ -311,7 +313,7 @@ u64 RunRenderJob(void* ctx, void* job, u64 value, u32 kind) __asm__("Fn_71008363
 u64 RenderWorkerMain(void* ctx, void* unused, void* job, u64 value, u32 mode) {
     u32 kind;
     if (mode <= 1)
-        kind = Kind8363E0(value);
+        kind = Kind(value);
     else
         kind = 0;  // cold
     return RunRenderJob(ctx, job, value, kind);

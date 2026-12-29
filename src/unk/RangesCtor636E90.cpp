@@ -4,7 +4,7 @@
 #include "game/ValueRange.h"
 #include "types.h"
 
-extern u8 g_71018016B0[] __asm__("g_71018016B0");  // 0x71018016B0, vtable
+extern u8 kVtable7F4F6E1E[] __asm__("g_71018016B0");  // 0x71018016B0, vtable
 
 struct IdShared;
 void ConstructIdShared(IdShared* p) __asm__("_ZN14IdShared57370CC1Ev");  // 0x710057370C
@@ -37,4 +37,4 @@ struct Ranges636E90 {
 };
 
 // 0x7100636E90
-Ranges636E90::Ranges636E90() : mVtbl(g_71018016B0) {}
+Ranges636E90::Ranges636E90() : mVtbl(kVtable7F4F6E1E) {}

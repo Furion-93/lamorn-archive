@@ -10,6 +10,7 @@
 // last changes the low half of a table key, which the memory compare takes for float rounding).
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/Atomic.h"
 #include "util/StaticGuard.h"
 
 struct EntityWorld;
@@ -175,7 +176,7 @@ extern bool gHandlersSorted861 __asm__("g_71018AE9C0");
 }
 
 [[gnu::always_inline]] inline Entry861* Handlers861() {
-    if (!(__atomic_load_n(&gHandlersGuard861, __ATOMIC_ACQUIRE) & 1)) {
+    if (!(LoadAcquire(&gHandlersGuard861) & 1)) {
         if (__cxa_guard_acquire((u64*)&gHandlersGuard861)) {
         Set861(&gHandlers861[0], (s32)0xF56646E4, &Owner861::HA90C5C, 0);
         Set861(&gHandlers861[1], (s32)0x52AA67B6, &Owner861::H915624, 0);

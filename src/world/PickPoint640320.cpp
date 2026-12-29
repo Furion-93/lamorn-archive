@@ -15,6 +15,7 @@
 #include "audio/AudioVec.h"
 #include "math/CMath.h"
 #include "math/Vectors.h"
+#include "math/WrapTurn.h"
 
 extern const f32 kYawMin __asm__("g_71013BEB2C");
 extern const f32 kYawMax __asm__("g_71013BED30");  // pi
@@ -22,8 +23,9 @@ extern const f32 kLenEps[2] __asm__("g_71013BF2E0");
 extern const f32 kTakeShare __asm__("g_71013BE794");
 extern const f32 kShortShare __asm__("g_71013BE564");
 
-struct Obj640320;
-struct Arg7 {
+struct Obj;
+// an optional f32 in one register
+struct PackedOptional {
     u64 mValue;
 };
 
@@ -45,13 +47,13 @@ struct Probe {
     bool mHit;       // 0x0C
     ~Probe() {}
 };
-Probe ProbeFrom(Obj640320* obj, void* ctx, const void* from, const AudioVec3* target, void* a5,
-                void* a6, f32 f3) __asm__("Fn_710080E770");
-Probe ProbeVia(Obj640320* obj, const AudioVec3* from, const AudioVec3* via, void* a5, void* a6,
-               bool* take, void* ctx, f32 f3) __asm__("Fn_710080EAD0");
-AudioVec3 Compute(Obj640320* obj, const AudioVec3* alt, const AudioVec3* from, void* a4,
-                  const AudioVec3* target, Arg7* a7, void* a5, void* a6, void* ctx, void* s8,
-                  f32 f0, f32 f1, f32 f2) __asm__("_Z10InitD26860P9ObjD26860PhS1_mS1_S1_mmmmfff");
+Probe ProbeFrom(Obj* obj, void* ctx, const void* from, const AudioVec3* target, void* bodyGroups,
+                void* collidesWith, f32 margin) __asm__("Fn_710080E770");
+Probe ProbeVia(Obj* obj, const AudioVec3* from, const AudioVec3* via, void* bodyGroups, void* collidesWith,
+               bool* take, void* ctx, f32 margin) __asm__("Fn_710080EAD0");
+AudioVec3 Compute(Obj* obj, const AudioVec3* alt, const AudioVec3* from, const AudioVec3* forward,
+                  const AudioVec3* target, PackedOptional* range, void* bodyGroups, void* collidesWith, void* ctx,
+                  void* unk, f32 f0, f32 margin, f32 f2) __asm__("_Z10InitD26860P9ObjD26860PhS1_mS1_S1_mmmmfff");
 
 [[gnu::always_inline]] inline AudioVec3 SafeNormalized(const AudioVec3& v) {
     if (!CanNormalize(v)) {
@@ -72,9 +74,7 @@ AudioVec3 Compute(Obj640320* obj, const AudioVec3* alt, const AudioVec3* from, v
     f32 a = acosf(vec::ClampSigned(Dot(h, fwd)));
     if (side < 0.0f)
         a = -a;
-    a = vec::Clamp(a, kYawMin, kYawMax);
-    a = a - (f32)(s32)(a * kInvTwoPi) * kTwoPi;
-    return a < 0.0f ? a + kTwoPi : a;
+    return WrapTurn(vec::Clamp(a, kYawMin, kYawMax));
 }
 [[gnu::always_inline]] inline f32 Yaw(const AudioVec3& v) {
     return YawOf(SafeNormalized(v));
@@ -98,21 +98,21 @@ AudioVec3 Compute(Obj640320* obj, const AudioVec3* alt, const AudioVec3* from, v
     return __builtin_fabsf(sign * d);
 }
 
-AudioVec3 PickPoint(Obj640320* obj, const AudioVec3* from, const AudioVec3* alt, const AudioVec3* target,
-                    void* a4, void* a5, void* a6, Arg7 a7, OptVec* cache, void* s8, void* ctx,
-                    f32 f0, f32 f1, f32 f2, f32 f3) __asm__("Fn_7100640320");
+AudioVec3 PickPoint(Obj* obj, const AudioVec3* from, const AudioVec3* alt, const AudioVec3* target,
+                    const AudioVec3* forward, void* bodyGroups, void* collidesWith, PackedOptional range, OptVec* cache,
+                    void* unk, void* ctx, f32 f0, f32 f1, f32 f2, f32 margin) __asm__("Fn_7100640320");
 
 // 0x7100640320
-AudioVec3 PickPoint(Obj640320* obj, const AudioVec3* from, const AudioVec3* alt, const AudioVec3* target,
-                    void* a4, void* a5, void* a6, Arg7 a7, OptVec* cache, void* s8, void* ctx,
-                    f32 f0, f32 f1, f32 f2, f32 f3) {
+AudioVec3 PickPoint(Obj* obj, const AudioVec3* from, const AudioVec3* alt, const AudioVec3* target,
+                    const AudioVec3* forward, void* bodyGroups, void* collidesWith, PackedOptional range, OptVec* cache,
+                    void* unk, void* ctx, f32 f0, f32 f1, f32 f2, f32 margin) {
     AudioVec3 result = *target;
     bool cached = cache->mHas;
     AudioVec3 first;
     const AudioVec3* q;
     const AudioVec3* p;
     if (cached) {
-        Probe r = ProbeFrom(obj, ctx, cache, target, a5, a6, f3);
+        Probe r = ProbeFrom(obj, ctx, cache, target, bodyGroups, collidesWith, margin);
         if (!r.mHit) {
             cache->Set(*target);
             return result;
@@ -130,15 +130,15 @@ AudioVec3 PickPoint(Obj640320* obj, const AudioVec3* from, const AudioVec3* alt,
     mid.x = (q->x + from->x) * 0.5f;
     mid.y = target->y;
     mid.z = (q->z + from->z) * 0.5f;
-    Probe r2 = ProbeVia(obj, &pc, &mid, a5, a6, &take, ctx, f3);
+    Probe r2 = ProbeVia(obj, &pc, &mid, bodyGroups, collidesWith, &take, ctx, margin);
     AudioVec3 via = r2.mHit ? r2.mPos : mid;
-    Probe r3 = ProbeFrom(obj, ctx, &via, target, a5, a6, f3);
+    Probe r3 = ProbeFrom(obj, ctx, &via, target, bodyGroups, collidesWith, margin);
     if (!r3.mHit) {
         cache->Set(*target);
         return result;
     }
     AudioVec3 third = r3.mPos;
-    AudioVec3 c = Compute(obj, alt, from, a4, target, &a7, a5, a6, ctx, s8, f0, f1, f2);
+    AudioVec3 c = Compute(obj, alt, from, forward, target, &range, bodyGroups, collidesWith, ctx, unk, f0, f1, f2);
     AudioVec3 dc = c - *from;
     AudioVec3 d1;
     if (cached)

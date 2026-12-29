@@ -1,6 +1,7 @@
 // Destroys an array of {key, counted reference} entries (every reference released), then frees the
 // storage unless it is the inline one. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -19,7 +20,7 @@ void Array::Destroy() {
     if (s32 n = mCount) {  // count 10
 #pragma clang loop unroll(disable)
         for (KeyedRef* end = e + n; e != end; ++e) {  // count 100
-            if (__atomic_sub_fetch(&e->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 100
+            if (DropCount(&e->mRef->mRefCount) <= 0)  // count 100
                 e->mRef->Destroy();  // cold
         }
         e = mData;  // count 100

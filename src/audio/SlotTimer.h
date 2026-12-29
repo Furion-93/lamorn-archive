@@ -1,6 +1,7 @@
 #pragma once
 // Starting, pausing and timing the sound of an audio slot. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "memory/Alloc.h"
 #include "types.h"
 
 // out-of-line pieces of the slot update
@@ -43,11 +44,12 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
             priority = (s32)p;
     }
     if (engine) {
-        Sound* s = &engine->mSounds[sound & 0xFFFF];
+        Sound* s = &engine->mSounds[Sound::IndexOf(sound)];
         if (s->mHandle == sound) {
             PauseSound(s, engine, true, (s->mFlags >> 12) & 1);
             u32 flags = s->mFlags;
-            u32 low = (flags & 7) | (slot->mFlags57 & AudioSlot::kSpatial) << 3;  // Sound::kSpatial
+            u32 low = (flags & (Sound::kActive | Sound::kFirstUpdate | Sound::kRewind)) |
+                      (slot->mFlags57 & AudioSlot::kSpatial) << 3;  // Sound::kSpatial
             s->mFlags = (flags & ~0xFu) | low;
             s->mFlags = (flags & ~0x1FFu) | (flags & 0xF0) | low | (slot->mOutputMode == 1) << 8;  // Sound::kMuted
         }
@@ -62,7 +64,7 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
             capacity <<= 1;
         ReserveVoices(&voices, capacity);
     }
-    SlotVoiceData* voice = new (AllocTagged(sizeof(SlotVoiceData), 0, 1, 8, "NA(0)", nullptr))
+    SlotVoiceData* voice = new (AllocObject(sizeof(SlotVoiceData)))
         SlotVoiceData(item, slot, sound, &slot->mSeed, value, slot->mStartOffset);
     SlotVoice* owned = voice;
     PushVoice(&voices, &owned);

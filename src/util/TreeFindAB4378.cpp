@@ -1,5 +1,5 @@
 // Finds a u32 key in a binary tree (root at +0x18, header at +0x08); returns {node or null, header}.
-// Same pattern as Find555CB0 (src/unk/SmallW2r13.cpp). Names are guesses.
+// Same pattern as Find (0x7100555CB0, src/unk/SmallW2r13.cpp). Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
 

@@ -2,7 +2,7 @@
 // to it (empty when missing). Names are guesses.
 #include "util/SharedPtr.h"
 
-extern ENGINE_API RefCounted gNullResource50B840 __asm__("g_7101825338");  // 0x7101825338, gNullResource without the GOT
+extern ENGINE_API RefCounted gNullResourceRelaxed __asm__("g_7101825338");  // 0x7101825338, without the GOT
 
 struct Key {
     u64 a;  // 0x00
@@ -39,7 +39,7 @@ TSharedPtr<Entry> Owner::Find(const Key& key) const {  // hot
                 return n->mEntry;  // warm 10
         }
     }
-    TSharedPtr<Entry> r(nullptr, &gNullResource50B840, TSharedPtr<Entry>::AdoptTag());  // cold
+    TSharedPtr<Entry> r(nullptr, &gNullResourceRelaxed, TSharedPtr<Entry>::AdoptTag());  // cold
     r.mOwner->AddRef();  // cold
     return r;  // cold
 }

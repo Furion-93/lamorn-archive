@@ -17,11 +17,11 @@ void HandleDeactivate(void* a, void* b, TagMessage* m) __asm__("Fn_71005072C4");
 void BaseHandleMessage(void* a, void* b, TagMessage* m) __asm__("Fn_710042FD18");
 
 // exact copies: 0x7100F3B0B8, 0x7100FAB2A8, 0x710127BFEC
-void DispatchByTagC18370(void* a, void* b, TagMessage* m)
+void DispatchByTag(void* a, void* b, TagMessage* m)
     __asm__("_Z19DispatchByTagC18370PvS_P16TagMessageC18370");  // 0x7100C18370
 
 // 0x7100C18370
-void DispatchByTagC18370(void* a, void* b, TagMessage* m) {  // hot
+void DispatchByTag(void* a, void* b, TagMessage* m) {  // hot
     switch (m->mTag) {
     case 'XDEL':
         return;

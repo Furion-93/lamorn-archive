@@ -6,6 +6,9 @@
 #include "memory/StaticAlloc.h"
 #include "util/FormatString.h"
 
+// a performance configuration of nn::oe for the boost mode
+static constexpr u32 kBoostConfig = 0x92220008;
+
 extern u8 gStaticArena[0x1000];  // 0x7101829000
 extern size_t gStaticArenaUsed;  // 0x710182A000
 
@@ -57,7 +60,7 @@ void InitAppServices(App* app) {
     PlatformInfo* info;
     if (gPerformanceConfigValid == 1) {
         switch (gPerformanceConfig) {
-        case (s32)0x92220008:
+        case (s32)kBoostConfig:
             info = gPlatformInfo;
             info->mCpuClock = 1020, info->mGpuClock = 460, info->mMemClock = 1331;
             return;

@@ -1,7 +1,7 @@
 // Small helpers with many callers. Names are guesses.
 #include "types.h"
 
-extern u8 gVtbl17B8948[] __asm__("g_71017B8948");
+extern u8 kIdHandleVtable[] __asm__("g_71017B8948");
 
 // a vtable pointer and a 32-bit id
 struct IdHandle {
@@ -14,7 +14,7 @@ void InitIdHandle(IdHandle* self, u32 id);  // 0x71005401E8
 // 0x71005401E8
 void InitIdHandle(IdHandle* self, u32 id) {
     self->mId = id;
-    self->mVtbl = gVtbl17B8948;
+    self->mVtbl = kIdHandleVtable;
 }
 
 struct EntryTable {

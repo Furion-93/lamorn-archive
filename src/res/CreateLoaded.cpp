@@ -1,5 +1,6 @@
 // Factories (GENP, ELC2) that make_shared a particle resource holding a copy of its loader callback and
 // return it through a moved-from temporary. Names are guesses.
+#include "memory/Alloc.h"
 #include "res/FactoryResources.h"
 #include "res/LoaderCallback.h"
 
@@ -32,7 +33,7 @@ template <LoaderFn Fn>
 [[gnu::always_inline]] inline ShapeShared CreateLoaded() {
     typedef SharedBlock<ParticleResource> Block;
     LoaderCallback loader(Fn);
-    Block* block = (Block*)operator new(sizeof(Block), "NA(0)", nullptr);
+    Block* block = AllocFor<Block>();
     ParticleResource* resource = &block->mObject;
     block->mRefCount = 1;
     block->mVtable = kParticleResourceBlockVtable;

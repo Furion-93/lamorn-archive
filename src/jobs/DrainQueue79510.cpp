@@ -5,9 +5,11 @@
 // signalled) unless it is still running and not done. A done job lets the shared deque trim itself
 // (fn_71000799B0); an empty own deque trims itself too. Names are guesses.
 #include "jobs/Job.h"
+#include "main/FrameRate.h"
 #include "main/TickInfo.h"
 #include "nn/os.h"
 #include "render/RenderDevice.h"
+#include "util/Atomic.h"
 #include "util/BlockDeque.h"
 
 extern const s32 gFrameRateMode __asm__("g_7101826D70");  // 0x7101826D70, 0 = 30 fps
@@ -56,7 +58,7 @@ void DrainQueue(Owner* self) {
     ItemDeque* deque = &self->mDeque;
     u64 start = nn::os::GetSystemTick().value;
     s32 n = deque->mCount;
-    bool fast = gFrameRateMode == 0;
+    bool fast = gFrameRateMode == k30Fps;
     if (n != 0) {
         f32 budget = kBudget[fast];
         DrainJob* job = self->mJob;
@@ -75,8 +77,8 @@ void DrainQueue(Owner* self) {
             if (!(spent < budget) || left == 0)
                 break;
         } while (true);
-        if (n >= 1 && (!(__atomic_load_n(&job->mRunning, __ATOMIC_ACQUIRE) & 1) || job->IsDone())) {
-            __atomic_store_n(&job->mRunning, 1, __ATOMIC_RELEASE);
+        if (n >= 1 && (!(LoadAcquire(&job->mRunning) & 1) || job->IsDone())) {
+            StoreRelease(&job->mRunning, 1);
             JobQueue* jobs = gJobSystem->mQueue;
             DrainJob* next = self->mJob;
             next->Prepare();

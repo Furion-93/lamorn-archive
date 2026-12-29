@@ -10,6 +10,7 @@
 #include "game/MapDirectory.h"
 #include "game/PlayerAim.h"
 #include "math/Directions.h"
+#include "math/Numbers.h"
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "unk/ParamSet.h"
@@ -45,7 +46,7 @@ OFFSET_ASSERT(Scannable, mFlags, 0x2D8);
 struct SeenEntity : ParamSet {
     static constexpr u16 kKnown = 0x100;  // of the flags at 0x8C
 
-    u16 GetFlags() const { return *(const u16*)((const u8*)this + 0x8C); }
+    u16 GetFlags() const { return mEntityFlags; }
 };
 
 // lets only components through that are enabled and active; an object with nothing but a vtable
@@ -120,7 +121,7 @@ struct ScanTargets {
             if (t->mEntity == entity)
                 return t;
         ScanTarget* added = &mTargets[mCount++];
-        *added = {ScanTarget::kUnranked, entity, kNullHandle, 3.4028235e38f, 0, 0, 0, 0, 0};
+        *added = {ScanTarget::kUnranked, entity, kNullHandle, kMaxFloat, 0, 0, 0, 0, 0};
         return added;
     }
 

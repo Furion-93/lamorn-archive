@@ -17,7 +17,13 @@
 #include "math/Near.h"
 #include "math/Transform.h"
 #include "ui/Component.h"
+#include "util/Atomic.h"
 #include "util/VirtualSlots.h"
+
+// once at the first hit, in every frame with one, once when there is none any more
+static constexpr u32 kStateHit = 0x290E4E8E;
+static constexpr u32 kStateHitting = 0x1BD630B4;
+static constexpr u32 kStateHitEnded = 0x94EE8B98;
 
 enum BeamState { kBeamStarting, kBeamRunning, kBeamStopping, kBeamOff };
 
@@ -34,7 +40,7 @@ struct JobHolder {
 };
 
 static inline bool Busy(JobTarget* t) {
-    return __atomic_load_n(&t->mFlags, __ATOMIC_ACQUIRE) & 1;
+    return LoadAcquire(&t->mFlags) & 1;
 }
 
 struct OptMatrix {
@@ -47,16 +53,22 @@ struct Anchor {
     u8 _00[0x30];
     s32 mRefCount;  // 0x30
 };
+// the player's component as it is used here
+struct PlayerWithAnchor {
+    u8 _000[0x820];
+    Anchor* mAnchor;  // 0x820
+};
+
 void DestroyAnchor(Anchor* a) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 
 struct AnchorRef {
     Anchor* mPtr;
     explicit AnchorRef(Anchor* p) : mPtr(p) {
         if (mPtr)
-            __atomic_add_fetch(&mPtr->mRefCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&mPtr->mRefCount);
     }
     ~AnchorRef() {
-        if (mPtr && __atomic_sub_fetch(&mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (mPtr && DropCount(&mPtr->mRefCount) <= 0)
             DestroyAnchor(mPtr);
     }
 };
@@ -277,12 +289,12 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
                         AudioVec3 from = PositionOf(at);
                         AudioVec3 to = {normal.x + at.m[0][3], normal.y + at.m[1][3], normal.z + at.m[2][3]};
                         AudioVec3 up = UpOf(at);
-                        *(Matrix34*)at.m = LookAt(&from, &to, &up, 1.9073486e-06f);
+                        *(Matrix34*)at.m = LookAt(&from, &to, &up);
                     }
                     JobList* j = self->mEffect;
                     j->RunBusy();
                     if (!j->mOwner) {
-                        AnchorRef anchor(*(Anchor**)((u8*)((EntityWorld*)ctx)->mPlayer + 0x820));
+                        AnchorRef anchor(((const PlayerWithAnchor*)((EntityWorld*)ctx)->mPlayer)->mAnchor);
                         self->mEffect->Start(self->mEntity, ctx, 1, &anchor, 1, 0, &at);
                     } else {
                         self->mEffect->Update(ctx, &at);
@@ -319,10 +331,10 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
             if (!self->mHitting) {
                 ConnectionArgs args;
                 self->mHitting = true;
-                Fire(self, ctx, 0x290E4E8E, &args, &sender);
+                Fire(self, ctx, kStateHit, &args, &sender);
             }
             ConnectionArgs args;
-            Fire(self, ctx, 0x1BD630B4, &args, &sender);
+            Fire(self, ctx, kStateHitting, &args, &sender);
             return;
         }
     }
@@ -333,7 +345,7 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
         sender.valid = true;
         memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
         ConnectionArgs args(ConnectionArgs::Direct{});
-        Fire(self, ctx, 0x94EE8B98, &args, &sender);
+        Fire(self, ctx, kStateHitEnded, &args, &sender);
     }
     self->mHitLength = self->mLength;
     if (JobList* j = self->mEffect) {

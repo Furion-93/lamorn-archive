@@ -2,12 +2,9 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
-#define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-#define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
 extern u8 G_7101833118[] __asm__("g_7101833118");
-f32 Fn_710005F030(void*, u64) __asm__("Fn_710005F030");
+u64 Fn_710005F030(void*, u32) __asm__("Fn_710005F030");
 
 struct Obj78FFA8 {
     u8 mPad00[0x10];
@@ -21,91 +18,89 @@ u64 Fn_710078FFA8(Obj78FFA8* self, f32 f0) __asm__("Fn_710078FFA8");
 // 0x710078FFA8
 u64 Fn_710078FFA8(Obj78FFA8* self, f32 f0) {
     alignas(4) u8 locC[0x4];
-    u64 v0 = (u64)(s32)self->mUnk10;
-    u64 m18;
-    if ((u32)v0 == 0) {
-        m18 = (u64)self;
+    u64 total10 = (u64)(s32)self->mUnk10;
+    u64 result;
+    if (total10 == 0) {
+        result = (u64)self;
     } else {
-        u64 v1 = self->mUnk18;
-        u64 t0 = (u64)&((u64*)(v1))[v0];
-        u64 m15;
-        f32 l0 = f0;
-        u64 l1 = (u64)self;
-        u64 l2 = v1;
+        u64 begin = self->mUnk18;
+        u64 end0 = (u64)&((u64*)(begin))[total10];
+        u64 last;
+        u64 answer = (u64)self;
+        u64 item = begin;
         for (;;) {
-            u8* v2 = At<u8*>(l2, 0);
-            u64 m13;
-            if (v2 == 0) {
-                m13 = l1;
+            u8* group = At<u8*>(item, 0);
+            u64 next;
+            if (group == 0) {
+                next = answer;
             } else {
-                u64 v3 = (u64)(s32)At<u32>(v2, 0x68);
-                u64 m11;
-                if ((u32)v3 == 0) {
-                    m11 = l1;
+                u64 handles = (u64)(s32)At<u32>(group, 0x68);
+                u64 groupAnswer;
+                if (handles == 0) {
+                    groupAnswer = answer;
                 } else {
-                    u64 v4 = At<u64>(v2, 0xA0);
-                    u64 t1 = (u64)&((f32*)(v4))[v3];
-                    u64 m8;
-                    u64 l3 = v4;
+                    u64 list = At<u64>(group, 0xA0);
+                    u64 listEnd = (u64)&((f32*)(list))[handles];
+                    u64 found;
+                    u64 cursor = list;
                     for (;;) {
-                        u32 v5 = At<u32>(l3, 0);
-                        if ((u32)(v5 + 1) == 0) {
-                            if ((u64)((u64)l3 + 0x4) == t1) {
-                                m8 = l1;
+                        u32 first = At<u32>(cursor, 0);
+                        if (first + 1 == 0) {
+                            if (cursor + 4 == listEnd) {  // cold
+                                found = answer;
                                 break;
                             }
-                            l3 = (u64)((u64)l3 + 0x4);
+                            cursor = cursor + 4;
+                            asm volatile("" : : : "memory");
                             continue;
                         }
-                        u64 t2 = (u64)v5 & 0x7Full;
-                        u8* t3 = (u8*)((u64)((u64)G_7101833118 + (u64)(u32)t2 * (u64)(u32)0x3B8u));
-                        u32 v6 = At<u32>(t3, 0x8);
-                        if ((v6 != v5) ? (u64)((u64)l3 + 0x4) != t1 : 0) {
-                            l3 = (u64)((u64)l3 + 0x4);
+                        u64 index = first & 0x7F;
+                        u8* entry = (u8*)((u64)(G_7101833118 + (u64)index * 0x3B8));
+                        u32 second = At<u32>(entry, 8);
+                        if ((second != first) ? cursor + 4 != listEnd : 0) {
+                            cursor = cursor + 4;
                             continue;
                         }
-                        if (v6 == v5) {
-                            u64 m4;
-                            f32 l4 = l0;
-                            u64 l5 = l1;
-                            u64 l6 = v4;
-                            u64 l7 = v3 << 2;
-                            for (;;) {
-                                At<u32>(locC, 0) = At<u32>(l6, 0);
-                                f32 r0 = Fn_710005F030(locC, 0x11);
-                                u64 xj0_0 = JUNK_X(0);
-                                u64 t5 = l7 - 4;
-                                if (l7 == 4) {
-                                    m4 = xj0_0;
+                        if (second == first) {
+                            u64 lastAnswer;  // warm 10
+                            u64 running = answer;  // warm 10
+                            u32* handle = (u32*)(list);  // warm 10
+                            u32* end = handle + (s64)(s32)handles;  // warm 10
+                            u64 remaining = handles << 2;  // warm 10
+                            for (;;) {  // warm 10
+                                At<u32>(locC, 0) = At<u32>(handle, 0);
+                                u64 answer2 = Fn_710005F030(locC, 0x11);
+                                u64 left = remaining - 4;
+                                if (handle + 1 == end) {
+                                    lastAnswer = answer2;
                                     break;
                                 }
-                                l4 = r0;
-                                l5 = xj0_0;
-                                l6 = (u64)l6 + 0x4;
-                                l7 = t5;
+                                running = answer2;
+                                handle = handle + 1;
+                                remaining = left;
                             }
-                            At<u32>(v2, 0x68) = 0;
-                            At<u32>(v2, 0x70) = 0;
-                            At<u32>(v2, 0x90) = 0;
-                            m8 = m4;
+                            At<u32>(group, 0x68) = 0;
+                            At<u32>(group, 0x70) = 0;
+                            At<u32>(group, 0x90) = 0;
+                            found = lastAnswer;
                             break;
                         }
-                        m8 = l1;
+                        found = answer;
                         break;
                     }
-                    m11 = m8;
+                    groupAnswer = found;
                 }
-                m13 = m11;
+                next = groupAnswer;
             }
-            if ((u64)l2 + 0x8 != t0) {
-                l1 = m13;
-                l2 = (u64)l2 + 0x8;
+            if (item + 0x8 != end0) {
+                answer = next;
+                item = item + 8;
                 continue;
             }
-            m15 = m13;
+            last = next;
             break;
         }
-        m18 = m15;
+        result = last;
     }
-    return m18;
+    return result;
 }

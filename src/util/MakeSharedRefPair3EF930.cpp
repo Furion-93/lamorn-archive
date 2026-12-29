@@ -25,7 +25,7 @@ TSharedPtr<u8*> MakeSharedRefPair(const ValueRef* a, const ValueRef* b)
 
 // 0x71003EF930
 TSharedPtr<u8*> MakeSharedRefPair(const ValueRef* a, const ValueRef* b) {
-    SharedRefPairBlock* blk = (SharedRefPairBlock*)operator new(0x38, "NA(0)", nullptr);
+    SharedRefPairBlock* blk = AllocFor<SharedRefPairBlock>();
     blk->mCount = 1;
     blk->mVtbl = gSharedRefPairCtrlVtbl;
     blk->mObjVtbl = gSharedRefPairVtbl;

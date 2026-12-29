@@ -3,6 +3,8 @@
 #include "ui/Component.h"
 #include "util/Random.h"
 
+static constexpr u32 kStateFired = 0x7FEB052C;
+
 struct HeckleProps {
     u8 _00[0x48];
     f32 mChance;  // 0x48
@@ -30,6 +32,6 @@ void HeckleTrigger::TryFire(StateContext* ctx, bool forced) {
         mForced = forced;
         mWaited = 0;
         mWait = mProps->mWait;
-        SendState(0x7FEB052C, ctx);
+        SendState(kStateFired, ctx);
     }
 }

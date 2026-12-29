@@ -21,7 +21,7 @@ void SetBolt(ElectricRenderData* data, u32 index, const BoltPoints* points, cons
     s32 capacity = points->mCapacity;
     BoltPoint* copy = nullptr;
     if (capacity != 0)
-        copy = (BoltPoint*)operator new[](capacity * sizeof(BoltPoint), "NA(0)", nullptr);
+        copy = (BoltPoint*)HeapAllocArray(capacity * sizeof(BoltPoint));
     for (s32 i = 0; i < count; i++)
         copy[i] = points->mData[i];
     f32 length = 0.0f;
@@ -49,7 +49,7 @@ void SetBolt(ElectricRenderData* data, u32 index, const BoltPoints* points, cons
     own.mCount = 0;
     u32 wanted = branches->mCount;
     if ((u32)own.mCapacity < wanted) {
-        BoltBranch* fresh = (BoltBranch*)operator new[](wanted * sizeof(BoltBranch), "NA(0)", nullptr);
+        BoltBranch* fresh = (BoltBranch*)HeapAllocArray(wanted * sizeof(BoltBranch));
         BoltBranch* old = own.mData;
         for (s32 i = 0; i < own.mCount; i++) {
             fresh[i] = old[i];

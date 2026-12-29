@@ -202,13 +202,19 @@ struct ResolveSlotTarget {
 const void* ResolveTarget(EntityWorld* world, ParamSource* source, const ParamUser* explicitTarget, s32 mode)
     __asm__("_Z13ResolveTargetP11ObjectTableP11ParamSourcePK9ParamUseri");  // 0x71001B8E20
 
+// a target that is given to ResolveTarget
+struct ExplicitTarget {
+    void* mUnk00;
+    const void* mParams;  // 0x08
+};
+
 // 0x71001B8E20
 const void* ResolveTarget(EntityWorld* world, ParamSource* source, const ParamUser* explicitTarget, s32 mode) {
     switch (mode) {
     case 0:
         return source->GetParams();
     case 1:
-        return explicitTarget ? *(const void* const*)((const u8*)explicitTarget + 8) : nullptr;
+        return explicitTarget ? ((const ExplicitTarget*)explicitTarget)->mParams : nullptr;
     case 3: {
         const ParamSet* params = source->GetParams();
         EntityBase* obj = world->Find(params->Get(kTypeTargeting), kTypeTargeting);
@@ -288,13 +294,14 @@ NameRef20 GetSourceName(const NameSource* source, EntityWorld* world, const Para
 struct BoundCall {
     void* mObject;  // 0x00
     u64 mFunc;      // 0x08, function or vtable offset
+    static constexpr u64 kIsVirtual = 1;  // of mAdjust
     u64 mAdjust;    // 0x10, this adjustment << 1 | virtual
     u64 unk18;
 
     f32 Call(EntityWorld* world) const {
         typedef f32 (*Fn)(void*, EntityWorld*);
         void* self = (u8*)mObject + ((s64)mAdjust >> 1);
-        Fn fn = (mAdjust & 1) ? *(Fn*)(*(u8**)self + mFunc) : (Fn)mFunc;
+        Fn fn = (mAdjust & kIsVirtual) ? *(Fn*)(*(u8**)self + mFunc) : (Fn)mFunc;
         return fn(self, world);
     }
 };
@@ -413,7 +420,8 @@ HashedObject* FindArm(EntityWorld* world, u32 handle) {
 
 struct FlaggedObject {
     u8 unk00[0xDBC];
-    u32 mStateFlags;  // 0xDBC, bit 15 = disabled
+    enum StateFlags : u32 { kIsDisabled = 1 << 15 };
+    u32 mStateFlags;  // 0xDBC
 };
 
 HashedObject* FindUsableArm(EntityWorld* world, u32 handle)
@@ -426,7 +434,8 @@ HashedObject* FindUsableArm(EntityWorld* world, u32 handle) {
     if (!obj || !obj->mParams)
         return nullptr;
     HashedObject* linked = LiveObject(world, obj->mParams->Get(kTypeNaniteArm));
-    if (!linked || !IsActiveState(linked->mFlags) || (((FlaggedObject*)linked)->mStateFlags & 0x8000))
+    if (!linked || !IsActiveState(linked->mFlags) ||
+        (((FlaggedObject*)linked)->mStateFlags & FlaggedObject::kIsDisabled))
         return nullptr;
     return linked;
 }

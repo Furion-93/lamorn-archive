@@ -8,12 +8,14 @@
 #include "util/SharedHandle.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
 // Status M: equiv EQUAL (98 %/98 %, 148 inputs); instructions differ (block layout).
 
 struct Reader {
     virtual void Unk00();
     virtual void Destroy();  // +0x08
-    virtual TKeyedPtr<void> Read(u8* dst, u32 size, u64 a3, u32 a4, u32 offset, u32 mode, bool flag);  // +0x10
+    virtual TKeyedPtr<void> Read(u8* dst, u32 size, u64, u32, u32 offset, u32 mode, bool flag);  // +0x10
 };
 
 struct SlotFactory {
@@ -107,9 +109,9 @@ u32 ReadSlot(Table* table, const Key* key, u8* dst, bool flag, Out* out) {
     s32 rel = slot - first;
     if (slot < first || slot > table->mLast)
         return 0;
-    u32 index = 0xFFFFFFFF;
+    u32 index = kNoIndex;
     if ((u32)first <= 11 && slot < 12)
-        index = (u32)rel < table->mCount ? (u32)rel : 0xFFFFFFFF;
+        index = (u32)rel < table->mCount ? (u32)rel : kNoIndex;
     Cell* cell = &table->mCells[index];
     u32 size = cell->mSize;
     s32 x = key->mX, y = key->mY;

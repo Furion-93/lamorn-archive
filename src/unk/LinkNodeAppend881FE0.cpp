@@ -4,7 +4,7 @@
 #include "unk/HeapTag.h"
 
 extern u8 vt_ScoreListener[] __asm__("g_710180CAE8");
-extern u8 G_71017D1718[] __asm__("g_71017D1718");
+extern u8 kLinkNodeVtable[] __asm__("g_71017D1718");
 
 struct LinkOwner881FE0 {
     u8 _000[0x38];
@@ -27,5 +27,5 @@ struct LinkOwner {
 
 // 0x7100C2C5A4
 LinkNodeIter LinkOwner::Append(const LinkItem* item) {                         // hot
-    return NewLinkNodePushBack<kHeapTag, G_71017D1718, false>(&mNodes, item);  // inline NewLinkNodePushBack
+    return NewLinkNodePushBack<kHeapTag, kLinkNodeVtable, false>(&mNodes, item);  // inline NewLinkNodePushBack
 }

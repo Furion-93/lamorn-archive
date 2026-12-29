@@ -17,8 +17,6 @@ struct EntryReporter {
     f32 mSecondTimeLeft;  // 0x8C
 };
 
-// M: the two out-of-line blocks that set the flag (false for one that is not active, true for the second countdown)
-// are placed in the opposite order around the null-listener return
 // 0x7100A26084
 void EntryReporter::UpdateHasWork() {  // hot
     bool hasWork;
@@ -28,6 +26,7 @@ void EntryReporter::UpdateHasWork() {  // hot
         else
             hasWork = mFirstTimeLeft > 0.0f;
     } else {
+        asm volatile("" : "+r"(hasWork));  // cold
         hasWork = false;  // cold
     }
     if (mListener)

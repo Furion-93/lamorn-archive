@@ -17,10 +17,10 @@ struct InlineVec {
     u32* mBegin;       // 0x20, mInline or mData
 };
 
-void Insert35DCAC(InlineVec* v, u32* pos, const u32* first, const u32* last) __asm__("fn_710035DCAC");
+void Insert(InlineVec* v, u32* pos, const u32* first, const u32* last) __asm__("fn_710035DCAC");
 
 // 0x710035DCAC
-void Insert35DCAC(InlineVec* v, u32* pos, const u32* first, const u32* last) {
+void Insert(InlineVec* v, u32* pos, const u32* first, const u32* last) {
     s64 n = last - first;  // hot
     s64 idx = pos - v->mBegin;
     u32 total = v->mTotal + (u32)n;
@@ -28,7 +28,7 @@ void Insert35DCAC(InlineVec* v, u32* pos, const u32* first, const u32* last) {
     if (!v->mOnHeap && total >= 2) {
         v->mOnHeap = 1;
         if ((u32)v->mCapacity < total) {
-            u32* data = (u32*)AllocTagged((s64)(s32)total * 4, 2, 1, 8, "NA(0)", "uint8");
+            u32* data = (u32*)AllocArray((s64)(s32)total * 4);
             u32* src = v->mData;
             if (v->mCount != 0) {
                 u32* dst = data;
@@ -56,7 +56,7 @@ void Insert35DCAC(InlineVec* v, u32* pos, const u32* first, const u32* last) {
             s64 newCap = cap32 ? cap32 * 2 : 4;
             while ((u64)newCap < (u64)(n + count))
                 newCap *= 2;
-            u32* nd = newCap * 4 ? (u32*)AllocTagged(newCap * 4, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+            u32* nd = newCap * 4 ? (u32*)AllocArray(newCap * 4) : nullptr;
             s64 k = at - v->mData;
             s64 j = 0;
             #pragma nounroll

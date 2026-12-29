@@ -4,26 +4,26 @@
 // keys up in it too. Names are guesses.
 #include "types.h"
 
-struct KeyValue82F558 {
+struct KeyValue {
     s32 mKey;
     u32 mValue;
 };
 
-extern KeyValue82F558 gKeyValues82F098[0x72];  // 0x710182F098
-void SortKeyValues(KeyValue82F558* begin, KeyValue82F558* end) __asm__("Fn_71007AB3E0");
+extern KeyValue gKeyValues[0x72] __asm__("gKeyValues82F098");  // 0x710182F098
+void SortKeyValues(KeyValue* begin, KeyValue* end) __asm__("Fn_71007AB3E0");
 
-struct KeyValueTable82F558 {
-    KeyValue82F558* mData;
+struct KeyValueTable {
+    KeyValue* mData;
     u64 mCount;
 
-    KeyValueTable82F558() : mData(nullptr), mCount(0) {
-        SortKeyValues(gKeyValues82F098, gKeyValues82F098 + 0x72);  // cold
-        mData = gKeyValues82F098;  // cold
+    KeyValueTable() : mData(nullptr), mCount(0) {
+        SortKeyValues(gKeyValues, gKeyValues + 0x72);  // cold
+        mData = gKeyValues;  // cold
         mCount = 0x72;  // cold
     }
 };
 
-[[gnu::always_inline]] inline const KeyValueTable82F558& GetKeyValueTable82F558() {
-    static KeyValueTable82F558 sTable;  // cold
+[[gnu::always_inline]] inline const KeyValueTable& GetKeyValueTable() {
+    static KeyValueTable sTable;  // cold
     return sTable;
 }

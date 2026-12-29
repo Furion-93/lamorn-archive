@@ -3,6 +3,7 @@
 // threads that wait for a request park an FsWaiter with its id. Names are guesses.
 #include "main/Thread.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/TList.h"
 
@@ -22,7 +23,7 @@ public:
     using Callback = void (*)(u8 result, FsRequestInfo* info, void* user);
 
     FsRequest(Callback callback, void* user)
-        : mPrev(nullptr), mNext(nullptr), mId(__atomic_add_fetch(&gFsRequestId, 1, __ATOMIC_SEQ_CST)), mPriority(0), mHints(0), mCallback(callback),
+        : mPrev(nullptr), mNext(nullptr), mId(AddCount(&gFsRequestId)), mPriority(0), mHints(0), mCallback(callback),
           mUser(user) {}
     virtual ~FsRequest() {}
     // "id=... pri=... [name] <Describe> [hint|=...]" at buf + pos; how many characters it wrote

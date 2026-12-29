@@ -9,8 +9,10 @@
 #include "audio/VoiceFilter.h"
 #include "audio/VoicePan.h"
 #include "math/Constants.h"
+#include "math/EqualPower.h"
 #include "math/IsFinite.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "memory/Alloc.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
@@ -264,7 +266,7 @@ static inline void AddFilter(VoiceFilters& filters, const MixerFilter* f, const 
             continue;
         switch (f.mType) {
         case MixerFilter::kLowPass:
-            if (e.mQ <= 0.70710677f && f.mQ <= 0.70710677f) {
+            if (e.mQ <= numbers::kSqrtHalf && f.mQ <= numbers::kSqrtHalf) {
                 if (f.mFrequency < e.mFrequency) {
                     e = f;
                     it->mSource = 0;
@@ -273,7 +275,7 @@ static inline void AddFilter(VoiceFilters& filters, const MixerFilter* f, const 
             }
             break;
         case MixerFilter::kHighPass:
-            if (e.mQ <= 0.70710677f && f.mQ <= 0.70710677f) {
+            if (e.mQ <= numbers::kSqrtHalf && f.mQ <= numbers::kSqrtHalf) {
                 if (e.mFrequency < f.mFrequency) {
                     e = f;
                     it->mSource = 0;
@@ -497,7 +499,7 @@ static inline void ApplyMixerChannel(AudioMixerChannel* ch, VoiceMix& mix, f32& 
             AddFilter(mix.mFilters, f, 0);
     }
     mix.mPitch = ch->mPitch * mix.mPitch;
-    bool ducked = ch->mValid & 0x10;
+    bool ducked = ch->mValid & AudioMixerChannel::kDucked;
     f32 gain = ducked ? 0.0f : DbToGain(ch->mVolumeOffset + ch->mVolume) * ch->mGain;
     volume = gain * volume;
     mix.mSendVolumes[0] = mix.mSendVolumes[0] + (ducked ? -96.0f : ch->mSendVolumes[0]);
@@ -576,21 +578,6 @@ static inline void ScaleOutputs(VoiceOutputs& out, AudioSlot* slot) {
         (*g)[3] = slot->mSpeakerGains[1] * (*g)[3];
         (*g)[4] = slot->mSpeakerGains[2] * (*g)[4];
         (*g)[5] = slot->mSpeakerGains[3] * (*g)[5];
-    }
-}
-
-// equal power: sqrt(1 - t) and sqrt(t) for t in 0..1
-static inline void EqualPower(f32 t, f32& a, f32& b) {
-    a = 1.0f;
-    b = 0.0f;
-    if (t >= 1.5259022e-05f) {
-        if (t <= 0.99998474f) {
-            a = FastSqrt(1.0f - t);
-            b = FastSqrt(t);
-        } else {
-            a = 0.0f;
-            b = 1.0f;
-        }
     }
 }
 
@@ -712,7 +699,7 @@ static inline void PanPositioned(SlotVoiceData* voice, AudioSlot* slot, VoiceMix
                         PanQuad(dir[0], dir[1], g);
                         a = g[0];
                     } else {
-                        f32 angle = mix.mSpread * 0.7853982f;
+                        f32 angle = mix.mSpread * numbers::kQuarterPi;
                         Mat33 r33 = SpreadRotation(&angle);
                         f32* rot = r33.m;
                         f32 l[6], r[6];
@@ -741,16 +728,16 @@ static inline void PanPositioned(SlotVoiceData* voice, AudioSlot* slot, VoiceMix
                 g[2] = gain * c;
                 g[3] = gain * d;
             } else if (spread >= 1.0f) {
-                g[0] = 0.4472136f;
-                g[1] = 0.4472136f;
-                g[2] = 0.4472136f;
-                g[3] = 0.4472136f;
-                g[4] = 0.4472136f;
+                g[0] = kFifthOfPower;
+                g[1] = kFifthOfPower;
+                g[2] = kFifthOfPower;
+                g[3] = kFifthOfPower;
+                g[4] = kFifthOfPower;
             } else {
                 // 5.0
                 f32 a, b, c, d, e;
                 if (mix.mSpread > 0.0f) {
-                    f32 angle = mix.mSpread * 0.7853982f;
+                    f32 angle = mix.mSpread * numbers::kQuarterPi;
                     Mat33 r33 = SpreadRotation(&angle);
                     f32* rot = r33.m;
                     f32 v0[2] = {rot[0] * dir[0] + dir[1] * rot[1], rot[3] * dir[0] + dir[1] * rot[4]};
@@ -787,11 +774,11 @@ static inline void PanPositioned(SlotVoiceData* voice, AudioSlot* slot, VoiceMix
                 g[4] = e;
                 g[5] = 0.0f;
                 if (spread > 0.0f) {
-                    g[0] = a + spread * (0.4472136f - a);
-                    g[1] = b + spread * (0.4472136f - b);
-                    g[2] = c + spread * (0.4472136f - c);
-                    g[3] = d + spread * (0.4472136f - d);
-                    g[4] = e + spread * (0.4472136f - e);
+                    g[0] = a + spread * (kFifthOfPower - a);
+                    g[1] = b + spread * (kFifthOfPower - b);
+                    g[2] = c + spread * (kFifthOfPower - c);
+                    g[3] = d + spread * (kFifthOfPower - d);
+                    g[4] = e + spread * (kFifthOfPower - e);
                 }
             }
         } else if (kind == kLfe) {
@@ -927,7 +914,7 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
     {
         AudioEngine* e = gAudioEngine;
         if (e && mSound != kNoSound) {
-            sound = &e->mSounds[mSound & 0xFFFF];
+            sound = &e->mSounds[Sound::IndexOf(mSound)];
             if (sound->mHandle != mSound)
                 sound = nullptr;
         }

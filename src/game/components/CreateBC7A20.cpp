@@ -1,4 +1,4 @@
-// A component of type c5bfd655. Names are guesses.
+// A component of type 0xC5BFD655. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponentC5BFD655Vtable[] __asm__("g_71017BED40");  // 0x71017BED40

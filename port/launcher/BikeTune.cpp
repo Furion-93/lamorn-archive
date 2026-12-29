@@ -44,7 +44,7 @@ GAME void mp4x_material(u8* self, u8* in, u64 size, Material* out, f32 a, f32 b,
 GAME void mp4x_material_of_game(u8* self, u8* in, u64 size, Material* out, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h);
 GAME void mp4x_drawn(const u8* user, u8** out);  // the values a drawn part reads, taken from the block of its material at [user]
 GAME void mp4x_drawn_of_game(const u8* user, u8** out);
-GAME void mp4x_bike_tune(const double* position, bool paused, long long ms);
+GAME void mp4x_bike_tune(const double* position, const float* faces, bool paused, long long ms);
 GAME bool mp4x_bike_eye(u8* world, float (*matrix)[4]);
 }
 
@@ -252,9 +252,9 @@ Trail gTrail;
 Heading gHeading;
 std::mutex gTrailLock;
 double gClock = 0;
-[[gnu::noinline]] void TrailOn(const double* position, double step, bool shines, bool rides) {
+[[gnu::noinline]] void TrailOn(const double* position, const float* faces, double step, bool shines, bool rides) {
     std::lock_guard lock(gTrailLock);
-    gHeading.At(position, step, rides);
+    gHeading.At(position, faces, step, rides);
     gTrail.At(position, gClock, shines);
 }
 double gAt[3] = {};
@@ -306,7 +306,7 @@ GAME void mp4x_drawn(const u8* user, u8** out) {
 }
 
 // each frame, in the world she is in (FreeGame.cpp), after mp4x_bike_log
-GAME void mp4x_bike_tune(const double* position, bool paused, long long ms) {
+GAME void mp4x_bike_tune(const double* position, const float* faces, bool paused, long long ms) {
     static long long last = 0, looked = 0;
     static int paint = 0, glow = 0;
     const double step = (double)std::clamp<long long>(ms - last, 0, 100) / 1000;
@@ -321,7 +321,7 @@ GAME void mp4x_bike_tune(const double* position, bool paused, long long ms) {
     gRides = port::bikeradio::Rides();
     std::copy(position, position + 3, gAt);
     gClock += step;
-    if (step > 0) TrailOn(position, step, gRides && settings::Value(settings::BikeTrail), gRides);
+    if (step > 0) TrailOn(position, faces, step, gRides && settings::Value(settings::BikeTrail), gRides);
     // from one place of the camera to the next in half a second
     const int view = settings::Value(settings::BikeCamera);
     const bool ours = gRides && view && !mp4x_scene_runs();

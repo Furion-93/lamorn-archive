@@ -40,10 +40,11 @@ struct Self {
     u32 mMovement;  // 0x94, handle
 };
 
-// a bound member function: object, function (or vtable offset when mAdj bit 0 is set), adjustment * 2
+// a bound member function: object, function (or vtable offset with kIsVirtual), adjustment * 2
 struct Delegate {
     u8* mObj;
     u64 mFn;
+    static constexpr s64 kIsVirtual = 1;  // of mAdj
     s64 mAdj;
     void* mExtra;
 };
@@ -59,12 +60,14 @@ Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mt
                const Delegate* radii, f32 inner, f32 outer, f32 extra)
     __asm__("_Z11Avoid349350P10Self349350P11EntityWorldP10EntityBasePK15Matrix34_349350PK14Delegate349350fff");
 
-static inline bool IsSet(const Delegate* d) { return d->mObj || d->mFn || (d->mAdj & 1) || d->mExtra; }
+static inline bool IsSet(const Delegate* d) {
+    return d->mObj || d->mFn || (d->mAdj & Delegate::kIsVirtual) || d->mExtra;
+}
 
 static inline void ChangeRadii(const Delegate* d, EntityWorld* world, EntityBase* other, f32* inner, f32* outer) {
     u8* obj = d->mObj + (d->mAdj >> 1);
     u64 fn = d->mFn;
-    if (d->mAdj & 1)
+    if (d->mAdj & Delegate::kIsVirtual)
         fn = *(u64*)(*(u8**)obj + fn);
     ((RadiiFn)fn)(obj, world, other, inner, outer);
 }

@@ -2,7 +2,7 @@
 #include "res/AppResources.h"
 #include "util/OwnedObject.h"
 
-struct OptRes766BC {
+struct OptionalResource {
     alignas(8) u8 mStorage[0x18];
     u8 mEngaged;  // 0x18
 };
@@ -10,10 +10,10 @@ struct OptRes766BC {
 struct OptResPairA766BC {
     ~OptResPairA766BC();  // 0x7100A766BC
 
-    OptRes766BC mFirst;   // 0x00
+    OptionalResource mFirst;   // 0x00
     OwnedObject* mOwned;  // 0x20
     u8 unk28[0x10];
-    OptRes766BC mSecond;       // 0x38
+    OptionalResource mSecond;       // 0x38
 };
 
 // 0x7100A766BC

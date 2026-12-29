@@ -20,24 +20,23 @@ struct Obj6CD718 {
 void Init6CD718(Obj6CD718* self, f32 f0, f32 f1, f32 f2);
 
 // 0x71006CD718
-void Init6CD718(Obj6CD718* self, f32 f0, f32 f1, f32 f2) {
-    u64 v0 = self->mUnk30;
-    u64 v1 = (u64)(s32)self->mUnk12C;
-    u32 v3 = self->mUnk130;
-    u64 v4 = At<u64>(At<u64>(v0, 0x20) + (v1 << 5), 0x18);
-    u64 t1 = v4 + (u64)(u32)v3 * (u64)(u32)0x88u;
-    u32 v5 = At<u8>(t1, 0x84);
-    f32 m0;
-    u64 m4;
-    if (v5 != 0) {
-        m0 = self->mUnk174;  // cold
-        m4 = (u64)self;  // cold
-    } else {
-        f32 v7 = self->mUnk168;
-        u64 t2 = v4 + (u64)(u32)v3 * (u64)(u32)0x88u;
-        f32 r0 = EvaluateCurveAt(t2, 0, v7, f1, f2);
-        m0 = r0;
-        m4 = 0;
+[[gnu::cold]] void Init6CD718(Obj6CD718* self, f32 f0, f32 f1, f32 f2) {
+    f32 value;
+    u64 field12C = (s64)(s32)self->mUnk12C;
+    u64 made = At<u64>(self->mUnk30, 0x20);
+    u32 field130 = self->mUnk130;
+    u64 inner = made + (field12C << 5);
+    asm("" : "+r"(inner));
+    u32 constant = 0x88;
+    asm("" : "+r"(constant));
+    u64 value18 = At<u64>(inner, 0x18);
+    asm volatile("" : "+r"(value18));
+    u64 inner2 = value18 + (u64)(u32)field130 * (u64)(u32)constant;
+    if (At<u8>(inner2, 0x84) == 0) {
+        u64 inner3 = value18 + (u64)(u32)field130 * (u64)(u32)0x88;
+        value = EvaluateCurveAt(inner3, 0, self->mUnk168, f1, f2);
+    } else {  // cold
+        value = self->mUnk174;
     }
-    self->mUnk170 = m0;
+    self->mUnk170 = value;
 }

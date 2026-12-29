@@ -71,7 +71,7 @@ void AddModule(const Module& module) {
     if ((size_t)(s64)heap.mCapacity >= count)
         return;
     size_t bytes = count * sizeof(Module);
-    Module* data = bytes ? static_cast<Module*>(operator new[](bytes, "NA(0)", nullptr)) : nullptr;
+    Module* data = bytes ? static_cast<Module*>(HeapAllocArray(bytes)) : nullptr;
     Module* to = data;
     for (Module& module : heap)
         new (to++) Module(module);

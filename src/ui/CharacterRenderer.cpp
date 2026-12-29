@@ -6,6 +6,8 @@
 
 #include "ui/ComponentLinks.h"
 #include "ui/ModelNodeDesc.h"
+#include "ui/NodeCalls.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 #include "world/RoomManager.h"
 
@@ -86,7 +88,7 @@ void DestroyCharacterRenderer(CharacterRenderer* self) {
         HeapFreeSel(events);  // inline HeapFreeSel
     }
     if (AnimatedCharacter* character = self->mCharacter) {
-        if (__atomic_sub_fetch(&character->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+        if (DropCountAcqRel(&character->mRefCount) == 0)
             character->Destroy();  // cold
         self->mCharacter = nullptr;
     }
@@ -220,7 +222,7 @@ void RemoveFollower(Follower* follower, StateContext* ctx,
 // 0x710079ACB0
 [[gnu::cold]] void CharacterRenderer::Unload(StateContext* ctx, CEntityComponent* owner) {
     if (ImageNode* node = GetMainNodeShared(mCharacter).mPtr)
-        (*(void (***)(ImageNode*))node)[5](node);  // its V28
+        ((NodeCalls*)node)->V28();
     ImageRenderer::Unload(ctx, owner);
     if (mIsUnloaded)
         return;  // cold
@@ -375,7 +377,6 @@ void CharacterRenderer::SetParam(u32 param, const ImageColor* value) {
     }
 }
 
-// M: the original reads the count again each time; equiv EQUAL (100 %)
 // 0x710114DE3C
 void CharacterRenderer::SetUnkFlag(u8 flag) {
     mUnkFlag = flag;
@@ -388,6 +389,7 @@ void CharacterRenderer::SetUnkFlag(u8 flag) {
         TSharedPtr<ImageNode>* data = nodes->GetData();
 #pragma nounroll
         for (u64 i = 0; i < nodes->mCount; i++) {                             // count 10000
+            asm volatile("" : : "r"(i));
             if (ImageNode* node = data[i].mPtr) {                             // count 10000
                 node->mFlags96 = (node->mFlags96 & ~0x20) | (flag & 1) << 5;  // count 400
             }

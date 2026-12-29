@@ -2,6 +2,7 @@
 // (render/RenderTarget.h) and the scene command of kind 1 (render/SceneCommand.h). The entry goes back to the ring.
 // Each translation unit that uses a command has its own copy. Names are guesses.
 #include "render/RenderQueue.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 extern u8 gTargetCommandVtbl[] __asm__("g_7101775518");  // 0x7101775518
@@ -20,10 +21,10 @@ struct CommandWithRef {
 // profile: _ZL13DeleteCommandP14CommandWithRefPh
 [[gnu::always_inline]] static inline void DeleteCommand(CommandWithRef* self, u8* vtable) {  // hot 100000
     self->mVtable = vtable;
-    if (__atomic_sub_fetch(&self->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mOwner->mRefCount) <= 0)
         self->mOwner->Destroy();  // cold
     u32 size = ((u32*)self)[-1];
-    __atomic_store_n(&(*(RenderRing**)gRenderRingLocal)->mRead, size + (u8*)self, __ATOMIC_RELEASE);
+    StoreRelease(&(*(RenderRing**)gRenderRingLocal)->mRead, size + (u8*)self);
 }
 
 void DeleteTargetCommand(CommandWithRef* self) __asm__("_Z25DeleteTargetCommandD53018P9RefHolder");

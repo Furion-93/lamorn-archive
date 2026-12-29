@@ -8,9 +8,13 @@
 #include "audio/AudioVec.h"
 #include "math/IsFinite.h"
 #include "res/AppResources.h"
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/Heap.h"
 #include "util/Random.h"
+
+// whether a stream gets a flag
+enum : u8 { kAsOwner = 0, kOn = 1, kOff = 2 };
 
 // the listener (0x7101832FD8)
 struct AudioListenerState {
@@ -46,8 +50,8 @@ struct AudioStreamParams {
     f32 mStartOffset;   // 0x18, seconds, negative: the sound's
     u8 mFlags1C;        // 0x1C
     u8 mOutputMode;     // 0x1D
-    u8 mMode1E;         // 0x1E
-    u8 mMode1F;         // 0x1F
+    u8 mAudible;        // 0x1E
+    u8 mTracks;         // 0x1F
     u32 mSeed;          // 0x20
     u8 mHasSeed;        // 0x24
     u8 unk25[3];
@@ -195,7 +199,7 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
         alignas(8) u8 storage[sizeof(AudioSlot)];
         AudioSlot* tmp = (AudioSlot*)storage;
         ConstructAudioSlot(tmp, &result, channel);
-        MoveAudioSlot(&gAudioSlots[result.mId & 0x7F], tmp);
+        MoveAudioSlot(&gAudioSlots[AudioSlot::IndexOf(result.mId)], tmp);
         tmp->Reset();
     }
     if (result.mId == AudioSlot::kNoSlot)
@@ -206,7 +210,7 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
         StringBuffer* buffer = owner->mName.mBuffer;
         if (!gAudioStreamName.mName.mBuffer || gAudioStreamName.mName.mBuffer != buffer) {
             if (StringBuffer* old = gAudioStreamName.mName.mBuffer) {
-                if (__atomic_sub_fetch(&old->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+                if (DropCount(&old->refCount) == 0)
                     HeapFree(gAudioStreamName.mName.mBuffer);
                 buffer = owner->mName.mBuffer;
             }
@@ -214,7 +218,7 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
             gAudioStreamName.mName.mBuffer = buffer;
             gAudioStreamName.mName.mLength = owner->mName.mLength;
             if (buffer)
-                __atomic_add_fetch(&buffer->refCount, 1, __ATOMIC_SEQ_CST);
+                AddCount(&buffer->refCount);
         } else {
             gAudioStreamName.mName.mData = owner->mName.mData;
             gAudioStreamName.mName.mLength = owner->mName.mLength;
@@ -224,7 +228,7 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
         if (result.mId == AudioSlot::kNoSlot)
             return result;
     }
-    u32 i = result.mId & 0x7F;
+    u32 i = AudioSlot::IndexOf(result.mId);
     AudioSlot* slot = &gAudioSlots[i];
     if (slot->mId != (s32)result.mId)
         return result;
@@ -251,17 +255,17 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
     u32 low;
     u16 high;
     if (!(p->mFlags1C & AudioSlot::kSpatial)) {
-        low = p->mMode1F == 2 ? 0 : p->mMode1F == 1 ? AudioSlot::kTracked : (owner->mFlags & Owner::kTracked) << 2;
+        low = p->mTracks == kOff ? 0 : p->mTracks == kOn ? AudioSlot::kTracked : (owner->mFlags & Owner::kTracked) << 2;
         high = 0;
         low |= flags & ~(u32)AudioSlot::kTracked;
         ownerFlags = owner->mFlags;
     } else {
         ownerFlags = owner->mFlags;
-        low = p->mMode1F == 2 ? 0 : p->mMode1F == 1 ? AudioSlot::kTracked : (ownerFlags & Owner::kTracked) << 2;
+        low = p->mTracks == kOff ? 0 : p->mTracks == kOn ? AudioSlot::kTracked : (ownerFlags & Owner::kTracked) << 2;
         low |= flags & ~(u32)AudioSlot::kTracked;
-        if (!(flags & AudioSlot::kPositioned) || p->mMode1E == 2)
+        if (!(flags & AudioSlot::kPositioned) || p->mAudible == kOff)
             high = 0;
-        else if (p->mMode1E == 1)
+        else if (p->mAudible == kOn)
             high = AudioSlot::kAudible;
         else
             high = (ownerFlags >> 1) & AudioSlot::kAudible;  // Owner::kAudible

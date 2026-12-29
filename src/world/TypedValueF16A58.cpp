@@ -3,7 +3,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
-extern const u32 kValueMapF16A58[];  // 0x71013CFE44
+extern const u32 kLevelValues[] __asm__("kValueMapF16A58");  // 0x71013CFE44
 
 // returned through x8: not trivially copyable in the original
 struct TaggedValue {
@@ -37,7 +37,7 @@ TaggedValue GetValue(const Owner* owner, EntityWorld* world, const Slot* slots, 
     u32 v = slots[index].mValue;
     if (v == 0) {
         EntityBase* e = FindTypedEntityOnce(world, owner->mLinkHandle, kTypeMoveState);  // warm 400
-        v = e ? kValueMapF16A58[((Linked*)e)->mIndex] : 0;  // warm 400
+        v = e ? kLevelValues[((Linked*)e)->mIndex] : 0;  // warm 400
     }
     return TaggedValue(v, 4);  // hot
 }

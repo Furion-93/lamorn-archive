@@ -39,17 +39,18 @@ struct Object {
     u8* mValues;           // 0x088, 16-byte slots
     u8 pad090[0xE8 - 0x90];
     const void* mVtable;   // 0x0E8
-    u8 m0F0[0x268];        // 0x0F0
+    u8 m0F0[0x58];         // 0x0F0
+    u8 mUnk148[0x210];     // 0x148, see Fn_7100646000
 };
 
 extern const u8 gVtable[] __asm__("g_71017BA578");  // 0x71017BA578
 
 Base MakeBase(Source* src) __asm__("Fn_7100645FB0");  // 0x7100645FB0
-void Init646000(u8* self) __asm__("Fn_7100646000");                        // 0x7100646000
+void Init(u8* self) __asm__("Fn_7100646000");  // 0x7100646000
 void ReserveHeaders(HeapArray<Header>* a, u64 count)
     __asm__("_Z25ReserveHeapPodElems5DA3D8P12PodElemArrayILm20EEm");  // 0x71005DA3D8
 void ReserveKeys(HeapArray<u32>* a, u64 count) __asm__("_ZN11ConfigArray7ReserveEm");  // 0x7100647B74
-void ReserveValues(s32* a, u64 count) __asm__("Fn_7100647F0C");                       // 0x7100647F0C
+void ReserveValues(s32* a, u64 count) __asm__("Fn_7100647F0C");  // 0x7100647F0C
 void InsertKey(HeapArray<u32>* a, u32* pos, s64 n, const u32* value)
     __asm__("_Z16InsertU32CopiesBP16HeapRecordVectorIjEPjlPKj");  // 0x710024928C
 void InsertValue(s32* a, u8* pos, const u8* value, u64 unk)
@@ -90,7 +91,7 @@ static inline void InsertHeader(HeapArray<Header>* a, Header* pos, const Header&
         while ((u64)newCap < (u64)(count + 1))
             newCap *= 2;
         u64 bytes = newCap * sizeof(Header);
-        Header* fresh = bytes ? (Header*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+        Header* fresh = bytes ? (Header*)HeapAllocArray(bytes) : nullptr;
         s64 idx = pos - a->mData;
         for (s64 i = 0; i < idx; i++)
             fresh[i] = a->mData[i];
@@ -121,8 +122,8 @@ void BuildSorted(Object* self, Source* src) {
     new (&self->mBase) Base(MakeBase(src));
     __builtin_memset(&self->mHeaders, 0, 0x88);
     self->mVtable = gVtable;
-    __builtin_memset(self->m0F0, 0, sizeof(self->m0F0));
-    Init646000((u8*)self + 0x148);
+    __builtin_memset(self->m0F0, 0, sizeof(self->m0F0) + sizeof(self->mUnk148));
+    Init(self->mUnk148);
     s64 n = src->mCount;
     ReserveHeaders(&self->mHeaders, n);
     ReserveKeys(&self->mKeys, n);

@@ -11,6 +11,7 @@
 #include "graph/GraphMath.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 
 extern const f32 kCos1 __asm__("g_71013BE5A4");     // 0x71013BE5A4
 extern const f32 kCos2 __asm__("g_71013BE69C");     // 0x71013BE69C
@@ -38,13 +39,8 @@ struct Target {
     Node* mNode;  // 0x08
 };
 
-struct Viewer;
-struct ViewerVtbl {
-    void* _00[2];
-    Node* (*GetNode)(Viewer* self);  // 0x10
-};
-struct Viewer {
-    const ViewerVtbl* mVtbl;
+struct Viewer : VirtualSlots<2> {
+    virtual Node* GetNode();  // +0x10
 };
 
 struct Self {
@@ -82,7 +78,7 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     if (!target)
         return false;
     Xform* to = target->mNode->mXform;
-    Xform* from = viewer->mVtbl->GetNode(viewer)->mXform;
+    Xform* from = viewer->GetNode()->mXform;
     AudioVec3 v = to->mPos - from->mPos;
     AudioVec3 dir = GetVelocity(ctx, target->mNode);
     AudioVec3 nv = {0.0f, 0.0f, 0.0f};
@@ -97,7 +93,7 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     if (angle > kPi)
         return true;
     f32 dot = Dot(v, dir);
-    f32 a = GraphWrapPi(angle);
+    f32 a = WrapHalfTurn(angle);
     f32 x = a * a;
     f32 x2 = x * x;
     f32 x3 = x * x2;

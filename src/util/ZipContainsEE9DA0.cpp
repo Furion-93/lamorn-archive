@@ -36,12 +36,13 @@ struct ValueF89510 {
     u8 _00[0x08];
 };
 
-bool ZipContainsF89510(u32* firstKey, ValueF89510* firstValue, u32* lastKey, ValueF89510* lastValue,
-                       const u32* const* key);  // 0x7100F89510
+bool ZipContains(u32* firstKey, ValueF89510* firstValue, u32* lastKey, ValueF89510* lastValue,
+                       const u32* const* key)
+    __asm__("_Z17ZipContainsF89510PjP11ValueF89510S_S1_PKPKj");  // 0x7100F89510
 
 // M: lower_bound eor form (unreachable with LLVM 19)
 // 0x7100F89510
-bool ZipContainsF89510(u32* firstKey, ValueF89510* firstValue, u32* lastKey, ValueF89510* lastValue,
+bool ZipContains(u32* firstKey, ValueF89510* firstValue, u32* lastKey, ValueF89510* lastValue,
                        const u32* const* key) {
     s64 bytes = (char*)lastKey - (char*)firstKey;
     if (bytes > 0) {

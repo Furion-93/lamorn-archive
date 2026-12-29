@@ -6,8 +6,11 @@
 // Status M: REAL-EQUAL on hand-made states (tools/synth/IdRecord394300.py, --real --no-step-in --native
 // 0x7100E23920), 67 % covered: the rest are the inline creations after each counter read, reachable only
 // when the counter store changes the owner's pointer; 9 broken lines DIFFERENT.
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "unk/LazyObject.h"
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
 extern u8 gIdRecordVtbl0[] __asm__("g_7101788160");
 extern u8 gIdRecordVtbl[] __asm__("g_71017ACCA0");
@@ -24,22 +27,30 @@ struct IdRecord {
     u16 mTag;        // 0x38
 };
 
+// the functions of IdRecord
+struct IdRecordFunctions : VirtualSlots<50> {
+    virtual u32* GetFirstId();  // +0x190
+};
+
 LazyObjectBase* LazyObject3Of(LazyObjectOwner* owner, s32 kind, const u16* index) __asm__("Fn_71004674C4");
 extern const u8 gLazyObject0Vtbl[] __asm__("g_710178EC98");
 
 void InitIdRecord(IdRecord* self, LazyObjectOwner* owner, const u64* a, const u64* b, const u64* c,
                   const u64* d, const u64* key, s32 mode, u16 tag) __asm__("fn_7100394300");
 
-// the id reservation, virtual +0x10 of the lazy objects
+// the lazy objects with their function for ids
+struct IdSource : VirtualSlots<2> {
+    virtual u32 ReserveId(s32 kind, s32 type, s32 id, u64 value);  // +0x10
+};
 [[gnu::always_inline]] inline u32 ReserveId(LazyObjectBase* o, s32 kind, s32 type, s32 id, u64 value) {
-    return (*(u32 (**)(LazyObjectBase*, s32, s32, s32, u64))(*(u8**)o + 0x10))(o, kind, type, id, value);
+    return ((IdSource*)o)->ReserveId(kind, type, id, value);
 }
 
 // new LazyObject0 (LazyChannelSet.cpp), with its vtable by address
 [[gnu::always_inline]] inline LazyObjectBase* NewObject0() {
-    LazyObjectBase* o = (LazyObjectBase*)AllocGameMemory(0x78, 1, 0x23, nullptr);
+    LazyObjectBase* o = AllocGameFor<LazyObjectBase>(0x23);
     o->mKind = 0;
-    o->mIndex = 0xFFFF;
+    o->mIndex = kNoIndex;
     o->unk40 = 0;
     o->mParams = LazyObjectParams{0x3D, 0x11, 0x1E, 0x1C, 0xD, 0};
     for (s32& id : o->mIds)
@@ -64,7 +75,7 @@ void InitIdRecord(IdRecord* self, LazyObjectOwner* owner, const u64* a, const u6
     self->mVtbl = gIdRecordVtbl0;
     self->mTypeId = 0x11D000D;
     ++gIdRecordCount;
-    __atomic_add_fetch(&gIdRecordObjects, 1, __ATOMIC_SEQ_CST);
+    AddCount(&gIdRecordObjects);
     self->mUnk18 = 0;
     self->mIds[0] = self->mIds[1] = self->mIds[2] = self->mIds[3] = 0;
     self->mVtbl = gIdRecordVtbl;
@@ -73,7 +84,7 @@ void InitIdRecord(IdRecord* self, LazyObjectOwner* owner, const u64* a, const u6
     if (mode == 0) {
         s32 id = Object0(owner)->mParams.mValues[0]++;
         u32 r = ReserveId(Object0(owner), 0, 3, id, *a);
-        *(*(u32* (**)(IdRecord*))((u8*)self->mVtbl + 0x190))(self) = r;
+        *((IdRecordFunctions*)self)->GetFirstId() = r;
         id = Object0(owner)->mParams.mValues[0]++;
         self->mIds[1] = ReserveId(Object0(owner), 0, 3, id, *b);
         if (*c) {
@@ -81,8 +92,8 @@ void InitIdRecord(IdRecord* self, LazyObjectOwner* owner, const u64* a, const u6
             self->mIds[2] = ReserveId(Object0(owner), 0, 4, id, *c);
         }
         if (*d) {
-            id = owner->Get(0, 0xFFFF)->mParams.mValues[0]++;  // cold
-            self->mIds[3] = ReserveId(owner->Get(0, 0xFFFF), 0, 3, id, *d);  // cold
+            id = owner->Get(0, kNoIndex)->mParams.mValues[0]++;  // cold
+            self->mIds[3] = ReserveId(owner->Get(0, kNoIndex), 0, 3, id, *d);  // cold
         }
     } else if (mode == 3) {
         LazyObjectBase* o = LazyObject3Of(owner, 3, &self->mTag);

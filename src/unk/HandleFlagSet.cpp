@@ -14,7 +14,6 @@ bool SetPoseFlag(AnimatedCharacter* self, u32 flag, bool value)
     __asm__("_Z13SetHandleFlagP14FlagTableOwnerjb");  // 0x71006A4888
 
 // 0x71006A4888
-// m: register choice for the mask and the loaded word differs
 bool SetPoseFlag(AnimatedCharacter* self, u32 flag, bool value) {
     bool valid = (flag & 0x7FFFFFFF) != 0x7FFFFFFF;
     if (valid) {
@@ -25,8 +24,11 @@ bool SetPoseFlag(AnimatedCharacter* self, u32 flag, bool value) {
             u32 word = (flag >> 11) & 0x1F;
             u32* bits = &blocks[block]->mBits[word];
             u32 mask = 1u << bit;
-            u32 set = (u32)value << bit;
-            *bits = (*bits & ~mask) | set;
+            asm volatile("" : "+r"(word));
+            u32 set = value << bit;
+            asm volatile("" : "+r"(set));
+            asm volatile("" : : "r"(block));
+            *bits = set | (*bits & ~mask);
         }
     }
     return valid;

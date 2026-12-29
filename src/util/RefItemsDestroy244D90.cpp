@@ -2,6 +2,7 @@
 // pointee, freed with Free when it drops to zero). Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 struct Counted {
     u64 mUnk00;
@@ -23,7 +24,7 @@ void DestroyRefItems(RefItem* first, RefItem* last) {
 #pragma nounroll
     for (; first != last; ++first) {
         if (Counted* r = first->mRef) {
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 300
+            if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }
     }

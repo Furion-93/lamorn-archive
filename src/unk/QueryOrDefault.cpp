@@ -4,7 +4,7 @@
 #include "types.h"
 #include "util/VirtualSlots.h"
 
-extern u8 gVtbl1809C88[] __asm__("g_7101809C88");
+extern u8 kDefaultResultVtable[] __asm__("g_7101809C88");
 
 struct QueryTarget {
     virtual void Unk00();
@@ -43,11 +43,11 @@ void* QueryOrDefault(QuerySource** src) {
         QueryHandle h = s->Open(src);
         result = h.mPtr->Get();
     } else {
-        DefaultQueryResult* r = (DefaultQueryResult*)operator new(0x18, "NA(0)", nullptr);
+        DefaultQueryResult* r = AllocFor<DefaultQueryResult>();
         r->mUnk08 = 0;
         r->mUnk10 = 0;
         r->mUnk14 = 3;
-        r->mVtbl = gVtbl1809C88;
+        r->mVtbl = kDefaultResultVtable;
         result = r;
     }
     return result;

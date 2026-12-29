@@ -1,3 +1,4 @@
+// Component kTypeAttackPath (game/ComponentTypes.h).
 // Component with an owned object, a heap array and an optional pair of references (only the
 // destructor is known). Names are guesses.
 #include "game/Component.h"

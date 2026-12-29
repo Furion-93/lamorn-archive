@@ -3,6 +3,7 @@
 #include "audio/AudioEngine.h"
 #include "audio/SlotVoice.h"
 #include "math/CMath.h"
+#include "math/Numbers.h"
 #include "util/FastMath.h"
 
 // coefficients {b0, b1, b2, -a1, -a2}, normalized by a0
@@ -27,7 +28,7 @@ static inline f32 Cutoff(const MixerFilter* filter, f32 rate) {
 }
 // tan of the prewarped cutoff
 static inline f32 Warp(f32 cutoff, f32 rate) {
-    return tanf(cutoff * 3.1415927f / rate);
+    return tanf(cutoff * numbers::kPi / rate);
 }
 static inline f32 ShelfGain(f32 db) {
     f32 g = __builtin_fabsf(db);
@@ -135,7 +136,7 @@ static inline f32 ShelfGain(f32 db) {
         f32 g = ShelfGain(db);
         f32 s = k * FastSqrt(g + g);
         f32 k2 = k * k;
-        f32 r = k * 1.4142135f;
+        f32 r = k * numbers::kSqrt2;
         f32 gk2 = k2 * g;
         f32 b0, b1, b2, a0, a1, a2;
         if (db >= 0.0f) {
@@ -167,7 +168,7 @@ static inline f32 ShelfGain(f32 db) {
         f32 g = ShelfGain(db);
         f32 s = k * FastSqrt(g + g);
         f32 k2 = k * k;
-        f32 r = k * 1.4142135f;
+        f32 r = k * numbers::kSqrt2;
         f32 b1, b2, a1, a2;
         [[gnu::nodebug]] f32 b0, a0;
         if (db >= 0.0f) {
@@ -194,7 +195,7 @@ static inline f32 ShelfGain(f32 db) {
         break;
     }
     case MixerFilter::kOnePoleLowPass: {
-        f32 e = expf(Cutoff(filter, rate) * -6.2831855f / rate);
+        f32 e = expf(Cutoff(filter, rate) * -numbers::kTwoPi / rate);
         coeffs[1] = 0.0f;
         coeffs[2] = 0.0f;
         coeffs[3] = e;

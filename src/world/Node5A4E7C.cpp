@@ -8,7 +8,7 @@
 #include "util/Heap.h"
 #include "world/NodeDesc.h"
 
-extern u8 vt_71017D2350[] __asm__("g_71017D2350");
+extern u8 kVtable62913993[] __asm__("g_71017D2350");
 
 struct Info {
     u8 _00[0x18];
@@ -52,7 +52,7 @@ void InitNode(Node* self, Desc* desc) __asm__("Fn_71005A4E7C");
 // entries in x1).
 // 0x71005A4E7C
 void InitNode(Node* self, Desc* desc) {
-    self->mVtable = vt_71017BDA60;
+    self->mVtable = kComponentBaseVtable;
     self->mOwnerA.mOwned = desc->mOwnerA.mOwned;
     self->mOwnerA.mPtr = desc->mOwnerA.mPtr;
     desc->mOwnerA.mOwned = false;
@@ -64,7 +64,7 @@ void InitNode(Node* self, Desc* desc) {
     self->mOwnedB = desc->mOwnerB.mOwned;
     self->mInfo = (Info*)desc->mOwnerB.mPtr;
     desc->mOwnerB.mOwned = false;
-    self->mVtable = vt_71017D2350;
+    self->mVtable = kVtable62913993;
     self->mUnk40[0] = 0;
     self->mUnk40[1] = 0;
     self->mUnk40[2] = 0;
@@ -81,7 +81,7 @@ void InitNode(Node* self, Desc* desc) {
         self->mUnkB0[i] = 0;
     u32 cap = self->mInfo->mEntryCount;
     if (cap != 0) {
-        Entry* fresh = (Entry*)operator new[]((s64)(s32)cap * sizeof(Entry), "NA(0)", nullptr);
+        Entry* fresh = (Entry*)HeapAllocArray((s64)(s32)cap * sizeof(Entry));
         Entry* old = self->mEntries;
         s64 count = self->mCount;
         if (count != 0) {

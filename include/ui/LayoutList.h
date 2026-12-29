@@ -5,6 +5,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/Ticker.h"
+#include "util/OwnedObject.h"
 
 
 // a function that may change where an entity goes to while the list moves
@@ -16,7 +17,7 @@ typedef TListBase<MoveModifier> MoveModifierList;
 struct MoveModifier {
     struct Target;
 
-    void Delete() { (*(void (***)(MoveModifier*))this)[1](this); }
+    void Delete() { ((OwnedObject*)this)->Delete(); }
 
     void* vtable;
     MoveModifier* mPrev;                                         // 0x08

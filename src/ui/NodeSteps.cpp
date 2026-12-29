@@ -4,7 +4,9 @@
 // others. A step begins with a byte for its kind, the index in the table 0x71017B4E98; its values follow without
 // alignment. The function returns the next step. Names are guesses.
 #include "math/CMath.h"
+#include "math/Numbers.h"
 #include "ui/PoseSteps.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 
 typedef AnimatedCharacter::Nodes::Frame Frame;
@@ -51,12 +53,12 @@ const u8* PlaceSkinnedNode(const u8* step, Frame* frame, ImageNode* node) {
     JointPose* const* pose = frame->mPose;
     JointPose* old = skinned->mPose;
     if (old != *pose) {
-        if (old && __atomic_sub_fetch(&old->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (old && DropCount(&old->mRefCount) == 0)
             DestroyPose(old);  // cold
         JointPose* now = *pose;
         skinned->mPose = now;
         if (now)
-            __atomic_add_fetch(&now->mRefCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&now->mRefCount);
     }
     if (const Aabb* bounds = frame->mBounds) {
         skinned->mValidBounds = &skinned->mBounds;
@@ -125,7 +127,7 @@ template <typename Node>
     f32 y = GetNumber(step, 1, isConstant, frame, 0.0f) - 0.5f;                              // inline GetNumber
     f32 scaleX = GetNumber(step, 2, isConstant, frame, 1.0f);                                // inline GetNumber
     f32 scaleY = GetNumber(step, 3, isConstant, frame, 1.0f);                                // inline GetNumber
-    f32 angle = GetNumber(step, 4, isConstant, frame, 0.0f) * (1.0f / 360.0f) * 6.2831855f;  // inline GetNumber
+    f32 angle = GetNumber(step, 4, isConstant, frame, 0.0f) * (1.0f / 360.0f) * numbers::kTwoPi;  // inline GetNumber
     f32 sine = sinf(angle);
     f32 cosine = cosf(angle);
     MaterialParam param;

@@ -22,7 +22,7 @@ void CopyU64Items(const U64Source* src, HeapArray<u64>* out) {  // hot
     out->mCount = 0;
     u32 n = src->mCount;
     if ((u32)out->mCapacity < n) {
-        u64* data = (u64*)operator new[]((s64)(s32)n * 8, "NA(0)", nullptr);  // warm 300
+        u64* data = (u64*)HeapAllocArray((s64)(s32)n * 8);  // warm 300
         u64* old = out->mData;  // warm 300
         if (out->mCount != 0) {  // warm 300
             u64* dst = data;  // warm 2

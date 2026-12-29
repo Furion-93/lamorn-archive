@@ -5,6 +5,8 @@
 #include "game/EntityWorld.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u32 kNoId = 0xFFFFFFFF;
+
 struct Vec3 { f32 x, y, z; };
 struct Mtx34 { f32 m[3][4]; };
 
@@ -119,7 +121,7 @@ void TrackPos(Self* self, EntityWorld* world, const Msg* msg, Out* out,
     out->mHandle = src->mHandle;
     u32 id = self->mId;
     u32 shared = self->mShared;
-    if (id != 0xFFFFFFFF) {
+    if (id != kNoId) {
         Sys* sys = ((SysHolder*)world->mView)->mSys;  // cold
         if (shared) {  // cold
             sys->mProvider->Get()->Remove(world, id);  // cold

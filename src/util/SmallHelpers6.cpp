@@ -29,11 +29,11 @@ Vec3 PosByCurve(PositionByMode* self, Target* target, void* a, void* b, f32 t)
 void* PickBase(PositionByMode* self) __asm__("Fn_71012B7874");
 Vec3 PosFrom(PositionByMode* self, void* b, void* base, f32 t) __asm__("Fn_71012B78C0");
 
-Vec3 GetPos12B76BC(PositionByMode* self, Target* target, void* a, void* b, f32 t)
+Vec3 GetPos(PositionByMode* self, Target* target, void* a, void* b, f32 t)
     __asm__("Fn_71012B76BC");
 
 // 0x71012B76BC
-[[gnu::cold]] Vec3 GetPos12B76BC(PositionByMode* self, Target* target, void* a, void* b, f32 t) {  // hot 1
+[[gnu::cold]] Vec3 GetPos(PositionByMode* self, Target* target, void* a, void* b, f32 t) {  // hot 1
     void* base;
     switch (self->mMode) {
     case 1:
@@ -58,7 +58,7 @@ struct Floats3f {
     f32 f0, f1, f2;
 };
 struct Obj1291450;
-Floats3f Init1291450(Obj1291450* self, u8* a1);  // 0x7101291450
+Floats3f Init(Obj1291450* self, u8* point) __asm__("_Z11Init1291450P10Obj1291450Ph");  // 0x7101291450
 
 struct Shape {
     u8 unk00[0x38];
@@ -75,10 +75,10 @@ struct HandlePosition {
     u32 mHandle;          // 0x80
 };
 
-Floats3f GetPos1291054(HandlePosition* self, EntityWorld* world) __asm__("Fn_7101291054");
+Floats3f GetPos(HandlePosition* self, EntityWorld* world) __asm__("Fn_7101291054");
 
 // 0x7101291054
-Floats3f GetPos1291054(HandlePosition* self, EntityWorld* world) {
+Floats3f GetPos(HandlePosition* self, EntityWorld* world) {
     u32 handle = self->mHandle;
     if (handle != kNullHandle) {
         EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
@@ -89,7 +89,7 @@ Floats3f GetPos1291054(HandlePosition* self, EntityWorld* world) {
             u8* data = shape->mData;
             if (!self->mSettings->mTransform)
                 return *(Floats3f*)(data + 0x3C);  // warm 100
-            return Init1291450((Obj1291450*)world, data + 0x3C);
+            return Init((Obj1291450*)world, data + 0x3C);
         }
     }
     return Floats3f{0.0f, 0.0f, 0.0f};

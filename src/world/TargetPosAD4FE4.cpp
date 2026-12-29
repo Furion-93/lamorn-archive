@@ -8,7 +8,7 @@
 #include "math/Types.h"
 #include "util/VirtualSlots.h"
 
-extern const f32 g_71013BECC4 __asm__("g_71013BECC4");  // 0x71013BECC4, 0.3
+extern const f32 kHeightOffset __asm__("g_71013BECC4");  // 0x71013BECC4, 0.3
 
 struct Object : VirtualSlots<3> {
     virtual u32 GetTypeHash();  // 0x18
@@ -57,5 +57,5 @@ Vec3 TargetPos(EntityWorld* world, const TargetRef* ref) {
     if (obj->GetTypeHash() != kPlayerBaseClass)
         return {0.0f, 0.0f, 0.0f};
     const Matrix34* m = obj->GetTransform(world);
-    return {m->m[0][3] + 0.0f, m->m[1][3] + g_71013BECC4, m->m[2][3] + 0.0f};
+    return {m->m[0][3] + 0.0f, m->m[1][3] + kHeightOffset, m->m[2][3] + 0.0f};
 }

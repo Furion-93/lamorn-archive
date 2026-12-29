@@ -38,7 +38,7 @@ struct TransformFollower : CEntityComponent {
 [[gnu::always_inline]] inline Matrix34 GetLookAt(Mover* mover, const AudioVec3* pos, f32 threshold) {
     AudioVec3 off = GetPathDirection(mover, threshold);
     AudioVec3 target = {off.x + pos->x, off.y + pos->y, off.z + pos->z};
-    return LookAt(pos, &target, &kUnitY, 1.9073486e-06f);
+    return LookAt(pos, &target, &kUnitY);
 }
 
 void FireReached(TransformFollower* self, StateContext* ctx) __asm__("fn_71003417E4");

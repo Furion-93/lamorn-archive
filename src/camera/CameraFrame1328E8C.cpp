@@ -14,15 +14,20 @@
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/MinMax.h"
+#include "math/Numbers.h"
 #include "math/VectorMath.h"
+#include "math/WrapTurn.h"
 #include "memory/Alloc.h"
 #include "ui/MapModelViewer.h"
+#include "util/Atomic.h"
 #include "util/EmptyText.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/NameHash.h"
 #include "util/Product.h"
+
+static constexpr u32 kNotFound = 0xFFFFFFFF;
 
 template <typename T>
 [[gnu::always_inline]] static inline T& At(void* p, s64 off) {
@@ -102,7 +107,7 @@ namespace {
         return true;
     if (!asset->mIsBound)
         return false;
-    void** loaded = __atomic_load_n((void***)(asset->mEntry + 0x38), __ATOMIC_ACQUIRE);
+    void** loaded = LoadAcquire((void***)(asset->mEntry + 0x38));
     if (!loaded || !*loaded)
         return false;
     void* data = At<void*>(GetAsset(asset), 8);
@@ -134,11 +139,6 @@ namespace {
     f32 y = d < 0.0f ? -length : length;
     return atan2f(-m[8], y);
 }
-[[gnu::always_inline]] inline f32 Wrap2Pi(f32 a) {
-    f32 k = (f32)(s32)(a * kInvTwoPi);
-    a = a - k * kTwoPi;
-    return a < 0.0f ? a + kTwoPi : a;
-}
 
 // looks at the area map from the side the player looks from, at the pitch of the settings
 [[gnu::always_inline]] inline void LookFromPlayersSide(MapModelViewer* self, MapCamera* camera, const f32* m) {
@@ -146,7 +146,7 @@ namespace {
     f32 length = 0.0f;
     if (square > 0.0f)
         length = square * FastRsqrt(square);
-    f32 yaw = Wrap2Pi(YawOf(m, length));
+    f32 yaw = WrapTurn(YawOf(m, length));
     f32 halfYaw = yaw * 0.5f;
     f32 cosYaw = cosf(halfYaw);
     f32 sinYaw = sinf(halfYaw);
@@ -170,7 +170,7 @@ namespace {
 [[gnu::always_inline]] inline u32* CopyWords(const Bits* bits) {
     s32 count = bits->mWordCount;
     s32 capacity = bits->mCapacity;
-    u32* copy = capacity ? (u32*)operator new[]((u64)(s64)capacity * 4, "NA(0)", nullptr) : nullptr;
+    u32* copy = capacity ? (u32*)HeapAllocArray((u64)(s64)capacity * 4) : nullptr;
     const u32* words = bits->mWords;
     for (s64 i = 0; i < count; ++i)
         copy[i] = words[i];
@@ -187,7 +187,7 @@ namespace {
     const f32* b = data ? data->mBox : kZeroBox;
     for (s32 k = 0; k < 6; ++k)
         out[k] = b[k];
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
 }
 
@@ -227,7 +227,7 @@ namespace {
         f32 length = 0.0f;
         if (square > 0.0f)
             length = square * FastRsqrt(square);
-        f32 yaw = Wrap2Pi(YawOf(m, length) + kPi);
+        f32 yaw = WrapTurn(YawOf(m, length) + kPi);
         f32 halfYaw = yaw * 0.5f;
         f32 cosine = cosf(halfYaw);
         f32 sine = sinf(halfYaw);
@@ -243,8 +243,10 @@ namespace {
     Guid* first = scene->mRooms;
     Guid* playerRoom = FindGuid(first, first + scene->mRoomCount, &self->mPlayerRoom);
     first = scene->mRooms;
-    if (playerRoom == first + scene->mRoomCount || !scene->mModels)
-        goto done;
+    if (playerRoom == first + scene->mRoomCount || !scene->mModels) {
+        CountDown(camera, dt);
+        return;
+    }
     {
         RoomModel* models = scene->mModels;
         MapProgress* progress = TablesOf(ctx)->mProgress;
@@ -330,22 +332,18 @@ namespace {
             f32 wanted = size * tanf(fov * kNegTwoPi * 0.5f + kHalfPi);
             f32 most = settings->mMaxAutoFrameDistance;
             wanted = Min(wanted, most);
-            if (!camera->mSnapsDistance) {
-                f32 distance = camera->mArea.mDistance;
-                f32 step = settings->mAutoFrameDistanceRate * dt;
-                if (!(__builtin_fabsf(distance - wanted) < step)) {
-                    camera->mArea.mDistance = distance + (distance < wanted ? step : -step);
-                    goto freeBits;
-                }
+            f32 distance = camera->mArea.mDistance;
+            f32 step = settings->mAutoFrameDistanceRate * dt;
+            if (!camera->mSnapsDistance && !(__builtin_fabsf(distance - wanted) < step)) {
+                camera->mArea.mDistance = distance + (distance < wanted ? step : -step);
+            } else {
+                camera->mArea.mDistance = wanted;
+                camera->mSnapsDistance = false;
             }
-            camera->mArea.mDistance = wanted;
-            camera->mSnapsDistance = false;
         }
-    freeBits:
         if (shown)
             HeapFree(shown);
     }
-done:
     CountDown(camera, dt);
 }
 
@@ -402,10 +400,9 @@ extern const f32 kUnitYXY[2] __asm__("g_71013BF300");
 
 namespace {
 
-[[gnu::always_inline]] inline u32 TypeOf(void* o) { return ((u32(*)(void*))(*(void***)o)[2])(o); }
 [[gnu::always_inline]] inline bool HasFlagFilter(Connection* c) {
-    void* o = c->filter;
-    return o && TypeOf(o) == 0x0A78C2DD;
+    EntityBase* filter = (EntityBase*)c->filter;
+    return filter && filter->GetTypeId() == 0x0A78C2DD;
 }
 
 [[gnu::always_inline]] inline void MakeSender(SenderInfo* s, const CEntityComponent* component) {
@@ -459,7 +456,7 @@ namespace {
 }
 
 [[gnu::always_inline]] inline void Release(NameBuffer* o) {
-    if (o && __atomic_sub_fetch(&o->mRefs, 1, __ATOMIC_SEQ_CST) == 0)
+    if (o && DropCount(&o->mRefs) == 0)
         HeapFree(o);
 }
 
@@ -497,7 +494,7 @@ namespace {
                 doubled <<= 1;
             } while (capacity < need);
         }
-        NameBuffer* buffer = (NameBuffer*)operator new[](capacity + 0x10, "NA(0)", nullptr);
+        NameBuffer* buffer = (NameBuffer*)HeapAllocArray(capacity + 0x10);
         buffer->mCapacity = capacity;
         buffer->mRefs = 1;
         data = (char*)buffer + 0x10;
@@ -678,10 +675,10 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
     }
     if (camera->mLevelChanged) {
         Counter* level = (Counter*)FindComponent(ctx, self->mLevelCounter);
-        if (level && TypeOf(level) != kTypeIntCounter)
+        if (level && ((EntityBase*)level)->GetTypeId() != kTypeIntCounter)
             level = nullptr;
         Counter* levelCount = (Counter*)FindComponent(ctx, self->mLevelCountCounter);
-        if (levelCount && TypeOf(levelCount) == kTypeIntCounter && level) {
+        if (levelCount && ((EntityBase*)levelCount)->GetTypeId() == kTypeIntCounter && level) {
             u8 sender[0x38];
             *(u32*)sender = self->mId;
             sender[0x34] = 0;
@@ -819,14 +816,14 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
                 }
             }
             if (!found)
-                state = FindInRecord(records + (map - maps), &self->mCursorRoom) != 0xFFFFFFFF ? 2 : 1;
+                state = FindInRecord(records + (map - maps), &self->mCursorRoom) != kNotFound ? 2 : 1;
             if (ids.mData)
                 HeapFree(ids.mData);
         }
     }
     if (state != camera->mCursorRoomState) {
         Switch* noMarker = (Switch*)FindComponent(ctx, self->mNoMarkerSwitch);
-        if (noMarker && TypeOf(noMarker) == kTypeBoolSwitch && noMarker->mIsOn != (state != 0) &&
+        if (noMarker && ((EntityBase*)noMarker)->GetTypeId() == kTypeBoolSwitch && noMarker->mIsOn != (state != 0) &&
             !noMarker->mIsChanging) {
             noMarker->mIsOn = state != 0;
             noMarker->mIsChanging = true;
@@ -974,7 +971,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
         if (wordCount) {
             u32* words;
             if (covered.mCapacity < (u32)wordCount) {
-                words = (u32*)operator new[]((u64)(s64)wordCount * 4, "NA(0)", nullptr);
+                words = (u32*)HeapAllocArray((u64)(s64)wordCount * 4);
                 u32* prev = covered.mWords;
                 for (s64 i = 0, k = covered.mWordCount; i < k; ++i)
                     words[i] = prev[i];
@@ -1035,7 +1032,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
         r = vmul_f32(r, vrsqrts_f32(one, vmul_f32(r, r)));
         r = vmul_f32(r, vrsqrts_f32(one, vmul_f32(r, r)));
         float32x4_t n = vmulxq_lane_f32(vld1q_f32(kUnitY), r, 0);
-        f32 nearestDistance = 3.4028235e38f;
+        f32 nearestDistance = kMaxFloat;
         // kept together like in the original (the box test and the selection get them as one block)
         struct {
             Guid room;
@@ -1049,7 +1046,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
         nearestRoom = {0, 0};
         Box& box = nearest.box;
         Vec3& hitNormal = nearest.normal;
-        hitDistance = 3.4028235e38f;
+        hitDistance = kMaxFloat;
         box = kEmptyBox;
         hitNormal = {vgetq_lane_f32(n, 0), vgetq_lane_f32(n, 1), vgetq_lane_f32(n, 2)};
         s32 modelCount = scene->mModelCount;
@@ -1106,7 +1103,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
                         Extend(&box, &bounds[3]);
                     }
                 }
-                if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&owner->mRefCount) <= 0)
                     owner->Destroy();  // cold
             }
         }

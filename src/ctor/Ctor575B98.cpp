@@ -1,9 +1,9 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
-extern u8 kNoParam[] __asm__("g_71013CE3C0");
 u64 Fn_7100575D70(u64, void*) __asm__("Fn_7100575D70");
 u64 Fn_7100575E08(u64, void*) __asm__("Fn_7100575E08");
 u64 CastEntity575D28(u64) __asm__("_Z16CastEntity575D28P10EntityBase");
@@ -22,103 +22,48 @@ u32 Fn_7100575B98(Obj575B98* self, u64 a1) __asm__("Fn_7100575B98");
 
 // 0x7100575B98
 u32 Fn_7100575B98(Obj575B98* self, u64 a1) {
-    u8* v0 = (u8*)self->mUnk20;
-    u64 v1 = At<u64>(v0, 0xF0);
-    u64 v2 = (u64)(s32)At<u32>(v0, 0xE8);
-    u64 m11;
-    if ((u32)v2 == 0) {
-        u64 m0;  // cold
-        if (v1 == (v1 + (v2 << 2))) {  // cold
-            m0 = (u64)kNoParam;
-        } else {  // cold
-            m0 = At<u64>(v0, 0xB0) + (v1 - v1);
-        }
-        m11 = m0;  // cold
+    u8* params = (u8*)self->mUnk20;
+    u32 handle = ((const ParamSet*)params)->GetCounted(0xD5DCB013);  // inline GetCounted
+    self->mUnkE0 = handle;
+    u32 valid = handle != 0xFFFFFFFF ? 1 : 0;
+    u64 target;
+    EntityBase* entity = FindLiveEntityRare((EntityWorld*)a1, handle);
+    if (!entity) {
+        target = 0;
     } else {
-        u64 m4;
-        u64 l0 = v1;
-        u64 l1 = v2 << 2;
-        for (;;) {
-            u32 v4 = At<u32>(l0, 0);
-            if (v4 == 0xD5DCB013u) {
-                u64 t4 = (u64)&((f32*)(v1))[v2];
-                if (l0 == t4) {
-                    m4 = (u64)kNoParam;
-                    break;
-                } else {
-                    m4 = At<u64>(v0, 0xB0) + (l0 - v1);
-                    break;
-                }
-            } else {
-                u64 t7 = l1 - 4;
-                if (l1 == 4) {
-                    m4 = (u64)kNoParam;
-                    break;
-                }
-                l0 = (u64)l0 + 0x4;
-                l1 = t7;
-            }
-        }
-        m11 = m4;
+        target = (u64)entity;
     }
-    u32 v6 = At<u32>(m11, 0);
-    self->mUnkE0 = v6;
-    u32 t8 = (u32)(((u64)v6 != 0xFFFFFFFFull) ? 1 : 0);
-    u64 m21;
-    u64 m18;
-    EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v6);
-    if (!ent0) {
-        m18 = 0;
+    u64 part = CastEntity575D28(target);
+    u64 near = Fn_7100575D70(part, (u8*)self->mUnk30 + 8);
+    if (near != 0) {
+        return valid;
     } else {
-        u64 m16;
-        m16 = (u64)ent0;
-        m18 = m16;
-    }
-    m21 = m18;
-    u64 r0 = CastEntity575D28(m21);
-    u64 r1 = Fn_7100575D70(r0, ((u8*)self->mUnk30) + 0x8);
-    u32 m57;
-    if (r1 != 0) {
-        m57 = t8;
-    } else {
-        u32 v11 = self->mUnkE0;
-        u64 m31;
-        u64 m28;
-        EntityBase* ent1 = FindLiveEntityRare((EntityWorld*)a1, v11);
-        if (!ent1) {
-            m28 = 0;
+        u64 target2;
+        EntityBase* entity2 = FindLiveEntityRare((EntityWorld*)a1, self->mUnkE0);
+        if (!entity2) {
+            target2 = 0;
         } else {
-            u64 m26;  // cold
-            m26 = (u64)ent1;  // cold
-            m28 = m26;  // cold
+            target2 = (u64)entity2;
         }
-        m31 = m28;
-        u64 r2 = CastEntity575D28(m31);
-        u64 r3 = Fn_7100575E08(r2, ((u8*)self->mUnk30) + 0x8);
-        u32 m49;
-        if (r3 == 0) {
-            u64 v16 = self->mUnk38;
-            u32 m41;
-            if (v16 == 0) {
-                m41 = 0;
+        u64 part2 = CastEntity575D28(target2);
+        u64 far = Fn_7100575E08(part2, (u8*)self->mUnk30 + 8);
+        if (far == 0) {
+            u64 field38 = self->mUnk38;  // warm 1
+            if (field38 == 0) {  // warm 1
+                return 0;
             } else {
-                u8* v18 = (u8*)self->mUnk30;
-                u8* r4 = (u8*)(((u64 (*)(u64))VtableEntry(v16, 0x90))(v16));
-                u32 v20 = At<u32>(r4, 0);
-                u32 v21 = At<u32>(v18, 0x8);
-                u32 m33;
-                if (v20 == v21) {
-                    m33 = t8;
+                u8* wanted = (u8*)self->mUnk30;
+                u8* key = (u8*)(((u64 (*)(u64))VtableEntry(field38, 0x90))(field38));
+                u32 first = At<u32>(key, 0);
+                if (first == At<u32>(wanted, 8)) {
+                    return valid;
                 } else {
-                    m33 = 0;
+                    asm volatile("" : : : "memory");
+                    return 0;
                 }
-                m41 = m33;
             }
-            m49 = m41;
         } else {
-            m49 = t8;
+            return valid;
         }
-        m57 = m49;
     }
-    return m57;
 }

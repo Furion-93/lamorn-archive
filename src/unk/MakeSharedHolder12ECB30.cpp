@@ -24,7 +24,7 @@ SharedHolder MakeSharedHolder() __asm__("_Z23MakeSharedHolder12ECB30v");  // 0x7
 
 // 0x71012ECB30
 SharedHolder MakeSharedHolder() {
-    DefaultBlocksHolder12ECF5C* holder = (DefaultBlocksHolder12ECF5C*)operator new(0x40, "NA(0)", nullptr);
+    DefaultBlocksHolder12ECF5C* holder = AllocFor<DefaultBlocksHolder12ECF5C>();
     ConstructHolder(holder);
     return {&holder->mObjVtable, holder};
 }

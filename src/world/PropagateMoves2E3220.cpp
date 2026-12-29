@@ -117,7 +117,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
         if (parent == kNullHandle)
             return;
         EntityBase* component = world->mEntries[SlotOf(parent)].mEntity;
-        if (!component || component->mHandle != parent || (component->mFlags & 7) == 4)
+        if (!component || component->mHandle != parent || IsGone(component))
             return;
         entity = EntityOf(component);
     }

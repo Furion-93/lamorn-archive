@@ -14,7 +14,7 @@ void ReserveAppResUnk90s(AppResUnk90Array* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(AppResUnk90);
-    AppResUnk90* data = bytes ? (AppResUnk90*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    AppResUnk90* data = bytes ? (AppResUnk90*)HeapAllocArray(bytes) : nullptr;  // hot
     AppResUnk90* old = a->mItems;
     if (a->mCount != 0) {
         AppResUnk90* dst = data;  // cold

@@ -1,10 +1,11 @@
-// A component of type 97422c3f. Names are guesses.
+// The component kTypePosture. Names are guesses.
 #include "game/ComponentParts.h"
+#include "math/Numbers.h"
 
-extern const u8 kComponent97422C3FVtable[] __asm__("g_71017CB070");  // 0x71017CB070
+extern const u8 kPostureComponentVtable[] __asm__("g_71017CB070");  // 0x71017CB070
 void OnSignal() __asm__("Fn_7100F5FE84");                            // 0x7100F5FE84
 
-struct Component97422C3FProps {
+struct PostureProps {
     u8 _00[0x8];
     u32 mUnk08;  // 0x08
     u32 mUnk0C;  // 0x0C, with mHasUnk0C
@@ -12,12 +13,12 @@ struct Component97422C3FProps {
     bool mHasUnk0C;  // 0x1C
 };
 
-struct alignas(64) Component97422C3F : Component {
-    Component97422C3F(ComponentCreateDesc* desc)
-        : Component(desc, kComponent97422C3FVtable),
+struct alignas(64) PostureComponent : Component {
+    PostureComponent(ComponentCreateDesc* desc)
+        : Component(desc, kPostureComponentVtable),
           mListener(this, OnSignal),
-          mUnk88(Props<Component97422C3FProps>()->mUnk08),
-          mUnk90(ComponentRareValue(&Props<Component97422C3FProps>()->mHasUnk0C, &Props<Component97422C3FProps>()->mUnk0C, 0xFFFFFFFFu)) {}
+          mUnk88(Props<PostureProps>()->mUnk08),
+          mUnk90(ComponentRareValue(&Props<PostureProps>()->mHasUnk0C, &Props<PostureProps>()->mUnk0C, 0xFFFFFFFFu)) {}
 
     u8 _38[0x40 - 0x38];
     ComponentListener mListener;                 // 0x40
@@ -31,13 +32,13 @@ struct alignas(64) Component97422C3F : Component {
     u8 _9C[0xA0 - 0x9C];
     u64 mUnkA0[2] = {};  // 0xA0
 };
-SIZE_ASSERT(Component97422C3F, 0xC0);
+SIZE_ASSERT(PostureComponent, 0xC0);
 
-Component97422C3F* CreateComponent97422C3F(ComponentCreateDesc* desc)
+PostureComponent* CreatePostureComponent(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC3570P19ComponentCreateDesc");
 
 // 0x7100BC3570
-Component97422C3F* CreateComponent97422C3F(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(Component97422C3F));  // count 100000 // inline ComponentAlloc
-    return new (where) Component97422C3F(desc);  // count 100000
+PostureComponent* CreatePostureComponent(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(PostureComponent));  // count 100000 // inline ComponentAlloc
+    return new (where) PostureComponent(desc);  // count 100000
 }

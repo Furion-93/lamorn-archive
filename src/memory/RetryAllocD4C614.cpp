@@ -37,11 +37,11 @@ struct Heap {
     bool mLocked;         // 0x58
 };
 
-void* AllocateD4C614(Heap* self, u64 size, u64 align, u32 flags, u32 tag, void* info)
+void* Allocate(Heap* self, u64 size, u64 align, u32 flags, u32 tag, void* info)
     __asm__("_Z14AllocateD4C614P10HeapD4C614mmjjPv");
 
 // 0x7100D4C614
-void* AllocateD4C614(Heap* self, u64 size, u64 align, u32 flags, u32 tag, void* info) {  // hot 2
+void* Allocate(Heap* self, u64 size, u64 align, u32 flags, u32 tag, void* info) {  // hot 2
     if (!self->mProvider)
         return nullptr;
     Allocator* found = nullptr;
@@ -53,13 +53,12 @@ void* AllocateD4C614(Heap* self, u64 size, u64 align, u32 flags, u32 tag, void* 
             if (self->mLocked) {  // cold
                 Lock(&self->mMutex);
                 p = a->Allocate(size, align, flags, tag, info);
-                if (p)
-                    goto done;
             }
-            p = self->mOnOom(self->mOnOomArg, size, align, flags, self)  // cold
-                    ? a->Allocate(size, align, flags, tag, info)  // cold
-                    : nullptr;  // cold
-        done:
+            if (!p) {  // cold
+                p = self->mOnOom(self->mOnOomArg, size, align, flags, self)  // cold
+                        ? a->Allocate(size, align, flags, tag, info)  // cold
+                        : nullptr;  // cold
+            }
             if (self->mLocked)  // cold
                 Unlock(&self->mMutex);  // count 3000
         }

@@ -18,6 +18,7 @@ enum Id {
     Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints, RandoShots,
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     Horde,     // so many enemies at once in Sol Valley, 0: as in the game
+    CrystalCount,  // every crystal of Sol Valley, that often; see freegame::CrystalTimes
     VarmisGuest, VarmisWon,  // launcher/Varmis.inc, work in progress: he comes back to Sol Valley; he was beaten there, which gives a paint
     MenuMemory,  // the pause menu opens where it was left
     ChipShots,  // the shot of a chip where the chip is found (src/pcmenu/ChipScenes.h); see ChipsAtOnce

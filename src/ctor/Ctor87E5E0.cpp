@@ -22,49 +22,32 @@ void Fn_710087E5E0(Obj87E5E0* self, u64 a1, u32 a2) __asm__("Fn_710087E5E0");
 
 // 0x710087E5E0
 void Fn_710087E5E0(Obj87E5E0* self, u64 a1, u32 a2) {
-    u8* v0 = (u8*)self->mUnk30;
-    u8* t0 = (u8*)((u64)((u64)self + 0x6FA8ull));
-    u64 v1 = self->mUnk6F48;
-    At<u8>(t0, 0x370) = 0;
-    u64 v2 = At<u64>(v0, 0x64);
-    u32 m1;
-    if (v1 == v2) {
-        u64 v3 = self->mUnk6F50;  // cold
-        u64 v4 = At<u64>(v0, 0x6C);  // cold
-        u32 t1 = v3 == v4;  // cold
-        m1 = t1;  // cold
-    } else {
-        m1 = 0;
+    u64 field6F502;
+    u64 field30 = self->mUnk30;
+    u32 value = 0;
+    u64 inner = (u64)self + 0x6FA8;
+    asm volatile("" : "+r"(inner));
+    u64 field6F48 = self->mUnk6F48;
+    At<u8>(inner, 0x370) = 0;
+    if (field6F48 == At<u64>(field30, 0x64)) {
+        u64 field6F50 = self->mUnk6F50;  // count 50
+        value = (u32)(field6F50 == At<u64>(field30, 0x6C));  // count 50
     }
-    u32 v5 = At<u32>(t0, 0x368);
-    u32 v6 = At<u32>(t0, 0x364);
-    if ((((u32)(v5 + 1) == 0) ? (u32)(v6 + 1) == 0 : 0) ? m1 != 0 : 0) {
-        u32 t2 = (u32)a2 & 1;  // cold
-        Fn_710087D748(self, a1, 0xB, (u64)t2);
-        return;  // cold
+    u32 value368 = At<u32>(inner, 0x368);
+    u32 value364 = At<u32>(inner, 0x364);
+    if ((value368 == -1 && value364 == -1) && value != 0) {
+        Fn_710087D748(self, a1, 0xB, a2 & 1);
+        return;
     }
-    At<u8>(t0, 0x370) = (u8)m1;
-    u64 v7 = self->mUnk6F28;
-    if (v1 == v7) {
-        u64 v8 = self->mUnk6F50;  // cold
-        u64 v9 = self->mUnk6F30;  // cold
-        if (v8 != v9) {  // cold
-            u8* t3 = (u8*)((u64)((u64)self + 0x6F48ull));  // cold
-            u64 v10 = At<u64>(t3, 0);  // cold
-            u64 v11 = At<u64>(t3, 0x8);  // cold
-            self->mUnk6F80 = v11;  // cold
-            self->mUnk6F78 = v10;  // cold
-            At<u32>(t0, 0) = 0xA;  // cold
-            return;  // cold
-        }
-        u32 t4 = (u32)a2 & 1;  // cold
-        Fn_710087D748(self, a1, 0xA, (u64)t4);
-        return;  // cold
+    At<u8>(inner, 0x370) = (u8)value;
+    if (field6F48 != self->mUnk6F28 || (field6F502 = self->mUnk6F50) != self->mUnk6F30) {
+        u64 inner2 = (u64)self + 0x6F48;
+        asm("" : "+r"(inner2));
+        u64 first = At<u64>(inner2, 0);
+        self->mUnk6F80 = At<u64>(inner2, 8);
+        self->mUnk6F78 = first;
+        At<u32>(inner, 0) = 0xA;
+        return;
     }
-    u8* t5 = (u8*)((u64)((u64)self + 0x6F48ull));
-    u64 v12 = At<u64>(t5, 0);
-    u64 v13 = At<u64>(t5, 0x8);
-    self->mUnk6F80 = v13;
-    self->mUnk6F78 = v12;
-    At<u32>(t0, 0) = 0xA;
+    Fn_710087D748(self, a1, 0xA, a2 & 1);  // warm 1
 }

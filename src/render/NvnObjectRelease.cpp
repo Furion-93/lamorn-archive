@@ -2,6 +2,7 @@
 // Releasing an owned NVN wrapper object: finalize the NVN object when it was initialized, then give the
 // memory back to its heap. Names are guesses; which NVN finalize function the GOT slot holds is not
 // known.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
 
@@ -53,7 +54,7 @@ NvnBackedObject::~NvnBackedObject() {
         pfnc_nvnMemoryObjectFinalize(this);
         mOffset = 0;
         mSize = 0;
-        if (__atomic_sub_fetch(&mMemory.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mMemory.mOwner->mRefCount) <= 0)
             mMemory.mOwner->Destroy();  // warm 1
         mMemory.mPtr = nullptr;
         mMemory.mOwner = &gNullResource;

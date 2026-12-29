@@ -13,14 +13,14 @@ void CloneBuffer(Buffer189900** out, Source* src) __asm__("fn_7100189900");
 // the GOT entry of a value object's class (its vtable is 0x10 bytes in)
 extern u8* const gValueClass __asm__("g_7101822F90");  // 0x7101822F90
 
-struct Value35DA84 {
+struct ParamValue {
     u64 a, b;
 };
 
 struct ParamSource : VirtualSlots<4> {
     virtual Source* Buffer(u32 id);            // +0x20
     virtual void Unk28();
-    virtual const Value35DA84* Value(u32 id);  // +0x30
+    virtual const ParamValue* Value(u32 id);  // +0x30
     virtual void Unk38();
     virtual void Unk40();
     virtual void* Object(u32 id);              // +0x48
@@ -30,7 +30,7 @@ struct ValueParam {
     u8* mVtbl;          // 0x00
     u32 mId;            // 0x08
     u32 mType;          // 0x0C
-    Value35DA84 mValue; // 0x10
+    ParamValue mValue; // 0x10
 };
 
 void InitObjectParam(void* self, u32 id, void* object) __asm__("Fn_710035E7E0");
@@ -97,8 +97,8 @@ void Snapshot(ParamSet* self, void** out, u64 count, u64 allowLo, u64 allowHi) {
                 value = true;
         }
         if (value) {
-            if (const Value35DA84* v = source->Value(id)) {
-                auto* param = (ValueParam*)operator new(0x20, "NA(0)", nullptr);
+            if (const ParamValue* v = source->Value(id)) {
+                auto* param = AllocFor<ValueParam>();
                 param->mVtbl = gValueClass + 0x10;
                 param->mId = id;
                 param->mType = 2;
@@ -107,7 +107,7 @@ void Snapshot(ParamSet* self, void** out, u64 count, u64 allowLo, u64 allowHi) {
             }
         } else if ((1u << type) & 0x404) {
             if (void* obj = source->Object(id)) {
-                void* param = operator new(0x20, "NA(0)", nullptr);
+                void* param = HeapAlloc(0x20);
                 InitObjectParam(param, id, obj);
                 out[written++] = param;
             }

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-u64 Fn_710042FD18() __asm__("Fn_710042FD18");
+u64 Fn_710042FD18(void*) __asm__("Fn_710042FD18");
 u64 HandleICTV(void*) __asm__("Fn_71005072C4");
 u64 HandleACTV(void*) __asm__("Fn_7100507A34");
 u64 ActivateObject3C29A0(void*) __asm__("_Z20ActivateObject3C29A0P23ActivatableObject3C29A0PvS1_");
@@ -21,30 +21,36 @@ void GetC2081C(ObjC2081C* self, u64 a1, u8* a2);
 
 // 0x7100C2081C
 void GetC2081C(ObjC2081C* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x41435456:  // 'ACTV'  // cold
-            HandleACTV(self);  // cold
+    u32 value40 = At<u32>(a2, 0x40);
+    if (value40 == 0x5844454C) {
+        u32 made = At<u8>(self, 0x1C);
+        u32 made2 = At<u8>(self, 0x38);
+        if ((made & 248) != 216 || made2 == 0) {
+            return;
+        }
+        u8* inner = (u8*)self + 0x40;  // warm 1
+        ActiveList43F518_SetActive(inner, a1, self, 0);  // warm 1
+        return;  // warm 1
+    }
+    if ((s32)value40 <= 0x49434D4F) {  // cold
+        if (value40 != 0x41434D50) {  // cold
+            if (value40 == 0x41435456) {  // cold
+                HandleACTV(self);  // cold
+                return;  // cold
+            }
+            Fn_710042FD18(self);  // cold
             return;  // cold
-        case 0x49435456:  // 'ICTV'  // cold
+        }
+        ActivateObject3C29A0(self);  // cold
+        return;  // cold
+    }
+    if (value40 != 0x49434D50) {  // cold
+        if (value40 == 0x49435456) {  // cold
             HandleICTV(self);  // cold
             return;  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            ActivateObject3C29A0(self);  // cold
-            return;  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            Node55868C_ClearPending(self);  // cold
-            return;  // cold
-        case 0x5844454C:  // 'XDEL'
-            break;
-        default:  // cold
-            Fn_710042FD18();  // cold
-            return;  // cold
+        }
+        Fn_710042FD18(self);  // cold
+        return;  // cold
     }
-        u32 v1 = self->mUnk1C;
-        u32 v2 = self->mUnk38;
-    if ((v1 & 0xF8u) == 0xD8u && v2 != 0) {
-        ActiveList43F518_SetActive((u8*)self + 0x40, a1, self, 0);
-        return;
-    }
+    Node55868C_ClearPending(self);  // cold
 }

@@ -1,11 +1,12 @@
+// Component kTypeDoor (game/ComponentTypes.h).
 // Component with two callbacks and lists of keyed references (only the destructor is known). Names
 // are guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 #include "KeyedRef.h"
 
-struct ComponentBDD200 : Component {
-    ~ComponentBDD200() __asm__("Fn_7100BDD200");  // 0x7100BDD200
+struct DoorComponent : Component {
+    ~DoorComponent() __asm__("Fn_7100BDD200");  // 0x7100BDD200
 
     u64 _38;
     Callback callbackA;                            // 0x40
@@ -21,11 +22,11 @@ struct ComponentBDD200 : Component {
     ComponentUnique object;     // 0x168
     ComponentRef<ComponentOwnedObject> owned;      // 0x170
 };
-OFFSET_ASSERT(ComponentBDD200, fixedB, 0x130);
-OFFSET_ASSERT(ComponentBDD200, owned, 0x170);
+OFFSET_ASSERT(DoorComponent, fixedB, 0x130);
+OFFSET_ASSERT(DoorComponent, owned, 0x170);
 
 // 0x7100BDD200
-ComponentBDD200::~ComponentBDD200() {
+DoorComponent::~DoorComponent() {
     if (owned.owned) {
         if (ComponentOwnedObject* obj = owned.ptr)
             delete obj;

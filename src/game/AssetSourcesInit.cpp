@@ -5,13 +5,14 @@
 #include "util/ExitHandler.h"
 #include "util/SharedHandle.h"
 
-void DestroyNoAssetSource(void*) __asm__("Fn_710014D810");   // ~WeakHandle thunk
+void DestroyNoAssetSource(void*) __asm__("Fn_710014D810");  // ~WeakHandle thunk
 void DestroyAssetSources(void*) __asm__("Fn_7100D51864");
 void DestroyAssetSourcesLock(void*) __asm__("Fn_71007EEB04");  // empty
 
+void InitAssetSources() __asm__("_Z22InitAssetSourcesD51D00v");
 // M: the last block schedules the callee-saved restores earlier (equiv: no difference)
 // 0x7100D51D00
-void InitAssetSourcesD51D00() {  // hot
+void InitAssetSources() {  // hot
     SharedControl* control = &gNullSharedControl;
     SpinLock* lock = &control->mLock;
     for (s32 i = 0;; i++) {

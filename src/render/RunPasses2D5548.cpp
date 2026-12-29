@@ -19,8 +19,6 @@
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
 extern "C" NOCAPTURE void* memset(void* dst, int c, size_t size);
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap)
-    __asm__("_Z11AllocTaggedmiimPKcPKv");
 
 // functions of the command buffer, as in render/VertexValues.cpp
 typedef void (*BindFeedbackBufferProc)(void* commands, s32 index, u64 address, u64 size);
@@ -196,16 +194,15 @@ struct PassArgs {
 static_assert(sizeof(PassArgs) == 0x140);
 
 // Drawable of render/DrawPassItems.cpp
-struct PassDrawable {
-    typedef void (*DrawProc)(PassDrawable* self, DrawScene* scene, RenderDrawContext* ctx, void* user, void* args);
-
+struct PassDrawable : VirtualSlots<17> {
     // `args`: PassArgs or the Pass
-    [[gnu::always_inline]] void DrawAll(DrawScene* scene, RenderDrawContext* ctx, void* user, void* args) {
-        (*(DrawProc*)(*(u8**)this + 0x88))(this, scene, ctx, user, args);  // Draw
-        (*(DrawProc*)(*(u8**)this + 0x90))(this, scene, ctx, user, args);  // DrawPost
-    }
+    virtual void Draw(DrawScene* scene, RenderDrawContext* ctx, void* user, void* args);      // +0x88
+    virtual void DrawPost(DrawScene* scene, RenderDrawContext* ctx, void* user, void* args);  // +0x90
 
-    void* mVtable;
+    [[gnu::always_inline]] void DrawAll(DrawScene* scene, RenderDrawContext* ctx, void* user, void* args) {
+        Draw(scene, ctx, user, args);
+        DrawPost(scene, ctx, user, args);
+    }
 };
 
 struct BufferMemory {
@@ -351,7 +348,7 @@ Buffer* MakeBuffer(s32* shallRun) __asm__("Fn_71008CC468");                     
     HeapArray<u32>* ids = &self->mPassIds;
     if (self->mNumPasses > (u64)(s64)ids->mCapacity) {
         s32 capacity = (s32)self->mNumPasses;
-        u32* data = (u32*)AllocTagged(self->mNumPasses * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");
+        u32* data = (u32*)AllocArray(self->mNumPasses * sizeof(u32));
         if (ids->mCount != 0) {
             u32* from = ids->mData;
             u32* end = from + ids->mCount;

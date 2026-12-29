@@ -51,7 +51,7 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
     ReserveInline(list, count);
     if (list->mIsOnHeap) {
         if (list->mHeapCapacity < (u32)count) {
-            NavRegion** items = (NavRegion**)operator new[]((s64)count * sizeof(NavRegion*), "NA(0)", nullptr);
+            NavRegion** items = (NavRegion**)HeapAllocArray((s64)count * sizeof(NavRegion*));
             for (s64 i = 0; i < list->mHeapCount; i++)
                 items[i] = list->mHeap[i];
             HeapFree(list->mHeap);

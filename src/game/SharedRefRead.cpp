@@ -2,6 +2,7 @@
 // empty). The same code exists 13 times (one per element type, identical machine code). Names are
 // guesses.
 #include "game/InputStream.h"
+#include "util/Atomic.h"
 #include "util/SharedPtr.h"
 
 // addressed directly here (adrp+add), not through the GOT
@@ -13,7 +14,7 @@ struct LoadedSharedRef {
     RefCounted* mOwner;
     LoadedSharedRef() : mPtr(nullptr), mOwner(&gNullResourceLocal) { mOwner->AddRef(); }
     ~LoadedSharedRef() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();  // cold
     }
 };
@@ -31,14 +32,14 @@ void ReadSharedRef(TSharedPtr<void>* out, CInputStream* stream, void* ctx) {
     RefCounted* owner = loaded.mOwner;
     owner->AddRef();
     if (out->mPtr != ptr) {
-        if (__atomic_sub_fetch(&out->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&out->mOwner->mRefCount) <= 0)
             out->mOwner->Destroy();
         out->mPtr = ptr;
         out->mOwner = owner;
         owner = &gNullResource;
         owner->AddRef();
     }
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();
 }
 
@@ -55,13 +56,13 @@ void ReadSharedRefGot(TSharedPtr<void>* out, CInputStream* stream, void* ctx) {
     RefCounted* owner = loaded.mOwner;
     owner->AddRef();
     if (out->mPtr != ptr) {
-        if (__atomic_sub_fetch(&out->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&out->mOwner->mRefCount) <= 0)
             out->mOwner->Destroy();  // cold
         out->mPtr = ptr;
         out->mOwner = owner;
         owner = &gNullResource;
         owner->AddRef();
     }
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
 }

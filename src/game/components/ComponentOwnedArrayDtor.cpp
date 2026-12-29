@@ -3,10 +3,6 @@
 // guesses.
 #include "game/components/ComponentBufDtor.h"
 
-[[gnu::always_inline]] static inline void*& PointerAt(Component* self, u64 offset) {
-    return *(void**)((u8*)self + offset);
-}
-
 // an array of pointers that own their objects
 struct PtrArrayComponent {
     u8 _00[0x38];
@@ -37,38 +33,58 @@ void DeleteWithPointerArray(Component* self) { // hot
 }
 
 // two heap buffers
+struct TwoBufferComponent {
+    u8 _00[0x40];
+    void* mFirst;   // 0x40
+    u8 _48[8];
+    void* mSecond;  // 0x50
+};
+
 void DeleteWithTwoBuffers(Component* self) __asm__("Fn_7100F0AFF0");
 
 // 0x7100F0AFF0
 void DeleteWithTwoBuffers(Component* self) { // hot
-    ComponentBufDtorFree(PointerAt(self, 0x50));
-    ComponentBufDtorFree(PointerAt(self, 0x40));
+    ComponentBufDtorFree(((TwoBufferComponent*)self)->mSecond);
+    ComponentBufDtorFree(((TwoBufferComponent*)self)->mFirst);
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
     ComponentBufDtorSelf(self);
 }
 
 // an object and a callback
+struct ObjectCallbackComponent {
+    u8 _00[0x40];
+    alignas(8) u8 mCallback[0x40];   // 0x40, a Callback
+    ComponentOwnedObject* mObject;  // 0x80
+};
+
 void DeleteWithObjectAndCallback(Component* self) __asm__("Fn_7100F66184");
 
 // 0x7100F66184
 void DeleteWithObjectAndCallback(Component* self) { // hot
-    ComponentOwnedObject** p = (ComponentOwnedObject**)((u8*)self + 0x80);
+    ComponentOwnedObject** p = &((ObjectCallbackComponent*)self)->mObject;
     if (ComponentOwnedObject* obj = *p) {
         *p = nullptr;  // warm 200
         delete obj;  // warm 200
     }
-    ((Callback*)((u8*)self + 0x40))->~Callback();
+    ((Callback*)((ObjectCallbackComponent*)self)->mCallback)->~Callback();
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
     ComponentBufDtorSelf(self);
 }
 
-// two heap buffers, the first further back
+// two heap buffers, the second further back
+struct TwoBufferComponentB {
+    u8 _000[0x40];
+    void* mFirst;   // 0x040
+    u8 _048[0x2E0 - 0x48];
+    void* mSecond;  // 0x2E0
+};
+
 void DeleteWithTwoBuffersB(Component* self) __asm__("_Z11Init123A448P10Obj123A448");
 
 // 0x710123A448
 void DeleteWithTwoBuffersB(Component* self) { // hot
-    ComponentBufDtorFree(PointerAt(self, 0x2E0));
-    ComponentBufDtorFree(PointerAt(self, 0x40));
+    ComponentBufDtorFree(((TwoBufferComponentB*)self)->mSecond);
+    ComponentBufDtorFree(((TwoBufferComponentB*)self)->mFirst);
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
     ComponentBufDtorSelf(self);
 }

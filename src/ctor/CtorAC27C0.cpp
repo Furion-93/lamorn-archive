@@ -58,74 +58,81 @@ struct Arg1_AC27C0 {
 void Fn_7100AC27C0(ObjAC27C0* self, Arg1_AC27C0* a1) __asm__("Fn_7100AC27C0");
 
 // 0x7100AC27C0
-void Fn_7100AC27C0(ObjAC27C0* self, Arg1_AC27C0* a1) {
-    self->mUnk00 = a1->mUnk00;
-    self->mUnk08 = a1->mUnk08;
-    self->mUnk0C = (u8)((u32)a1->mUnk0C);
-    a1->mUnk08 = 0;
-    a1->mUnk0C = 0;
-    u64 v3 = (u64)(s32)a1->mUnk10;
-    self->mUnk10 = (u32)v3;
-    if (!((s32)(u32)v3 < (s32)1)) {
-        u64 l0 = (u64)a1 + 0x14;
-        u64 l1 = v3;
-        u64 l2 = (u64)self + 0x14;
+[[gnu::cold]] void Fn_7100AC27C0(ObjAC27C0* self, Arg1_AC27C0* a1) {
+    u64 value;
+    u64 value2;
+    self->mUnk00 = At<u32>(a1, 0);
+    self->mUnk08 = At<u32>(a1, 8);
+    self->mUnk0C = (u8)At<u8>(a1, 0xC);
+    At<u32>(a1, 8) = 0;
+    At<u8>(a1, 0xC) = 0;
+    u64 left = (s64)(s32)At<u32>(a1, 0x10);
+    asm("" : "+r"(left));
+    self->mUnk10 = (u32)left;
+    if ((s32)(u32)left >= 1) {
+        u64 at = (u64)((u8*)self + 0x14);
+        u64 at2 = (u64)((u8*)a1 + 0x14);
         for (;;) {
-            u64 t0 = l1 - 1;
-            At<u32>(l2, 0) = At<u32>(l0, 0);
-            if (l1 == 1) {
+            u32 first = At<u32>(at2, 0);
+            at2 = at2 + 4;
+            u64 copy = left;
+            left = left - 1;
+            At<u32>(at, 0) = first;
+            at = at + 4;
+            if (copy == 1) {
                 break;
             }
-            l0 = (u64)l0 + 0x4;
-            l1 = t0;
-            l2 = (u64)l2 + 0x4;
         }
     }
-    u32 v5 = a1->mUnk98;
-    a1->mUnk10 = 0;
-    self->mUnk98 = v5;
-    self->mUnk9C = a1->mUnk9C;
-    self->mUnkA0 = a1->mUnkA0;
+    At<u32>(a1, 0x10) = 0;
+    self->mUnk98 = At<u32>(a1, 0x98);
+    self->mUnk9C = At<u32>(a1, 0x9C);
+    self->mUnkA0 = At<u64>(a1, 0xA0);
     At<u64>(a1, 0x98) = 0;
-    a1->mUnkA0 = 0;
-    u32 v8 = self->mUnk0C;
-    u64 m3 = v8 != 0 ? self->mUnkA0 : (u64)self + 0x14;
-    self->mUnkA8 = m3;
-    self->mUnkB0 = a1->mUnkB0;
-    self->mUnkB4 = (u8)((u32)a1->mUnkB4);
-    a1->mUnkB0 = 0;
-    a1->mUnkB4 = 0;
-    u64 v12 = (u64)(s32)a1->mUnkB8;
-    self->mUnkB8 = (u32)v12;
-    if (!((s32)(u32)v12 < (s32)1)) {
-        u64 l3 = (u64)a1 + 0xBC;
-        u64 l4 = v12;
-        u64 l5 = (u64)self + 0xBC;
+    At<u64>(a1, 0xA0) = 0;
+    if (self->mUnk0C == 0) {
+        value = (u64)((u8*)self + 0x14);
+    } else {
+        value = self->mUnkA0;  // count 400
+    }
+    self->mUnkA8 = value;
+    self->mUnkB0 = At<u32>(a1, 0xB0);
+    self->mUnkB4 = (u8)At<u8>(a1, 0xB4);
+    At<u32>(a1, 0xB0) = 0;
+    At<u8>(a1, 0xB4) = 0;
+    u64 left2 = (s64)(s32)At<u32>(a1, 0xB8);
+    asm("" : "+r"(left2));
+    self->mUnkB8 = (u32)left2;
+    if ((s32)(u32)left2 >= 1) {
+        u64 at3 = (u64)((u8*)self + 0xBC);
+        u64 at4 = (u64)((u8*)a1 + 0xBC);
         for (;;) {
-            u32 v13 = At<u8>(l3, 0);
-            u64 t1 = l4 - 1;
-            At<u8>(l5, 0) = (u8)v13;
-            if (l4 == 1) {
+            u32 first2 = At<u8>(at4, 0);
+            at4 = at4 + 1;
+            u64 copy2 = left2;
+            left2 = left2 - 1;
+            At<u8>(at3, 0) = (u8)first2;
+            at3 = at3 + 1;
+            if (copy2 == 1) {
                 break;
             }
-            l3 = (u64)l3 + 0x1;
-            l4 = t1;
-            l5 = (u64)l5 + 0x1;
         }
     }
-    u32 v14 = a1->mUnkE0;
-    a1->mUnkB8 = 0;
-    self->mUnkE0 = v14;
-    self->mUnkE4 = a1->mUnkE4;
-    self->mUnkE8 = a1->mUnkE8;
+    At<u32>(a1, 0xB8) = 0;
+    self->mUnkE0 = At<u32>(a1, 0xE0);
+    self->mUnkE4 = At<u32>(a1, 0xE4);
+    self->mUnkE8 = At<u64>(a1, 0xE8);
     At<u64>(a1, 0xE0) = 0;
-    a1->mUnkE8 = 0;
-    u32 v17 = self->mUnkB4;
-    u64 m7 = v17 != 0 ? self->mUnkE8 : (u64)self + 0xBC;
-    self->mUnkF0 = m7;
-    u64 v19 = a1->mUnk100;
-    u64 v20 = a1->mUnk108;
-    self->mUnk100 = v19;
-    self->mUnk108 = v20;
-    self->mUnk110 = a1->mUnk110;
+    At<u64>(a1, 0xE8) = 0;
+    if (self->mUnkB4 == 0) {
+        value2 = (u64)((u8*)self + 0xBC);  // count 100000
+    } else {
+        value2 = self->mUnkE8;
+    }
+    self->mUnkF0 = value2;
+    u64 value100 = At<u64>(a1, 0x100);
+    u64 value108 = At<u64>(a1, 0x108);
+    self->mUnk100 = value100;
+    self->mUnk108 = value108;
+    self->mUnk110 = At<u32>(a1, 0x110);
 }

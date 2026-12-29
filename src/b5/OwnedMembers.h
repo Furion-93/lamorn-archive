@@ -1,6 +1,7 @@
 #pragma once
 // Members that clean up after themselves, for the destructors in this folder. In a header so that their PGO markers
 // apply. Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/LocalArrayRelease.h"
 #include "util/RefCounted.h"
@@ -40,7 +41,7 @@ struct UniqueHeapPtr {
 // a String (util/String.h) whose buffer goes straight to its heap instead of through Free
 struct OwnedString {
     ~OwnedString() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 300
+        if (mBuffer && DropCount(&mBuffer->refCount) == 0)  // warm 300
             HeapFree(mBuffer);                                                            // warm 300
     }
     const char* mData;
@@ -51,7 +52,7 @@ struct OwnedString {
 // a reference that is never null
 struct OwnedRef {
     ~OwnedRef() {
-        if (__atomic_sub_fetch(&mObject->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mObject->mRefCount) <= 0)
             mObject->Destroy();  // warm 300
     }
     RefCounted* mObject;
@@ -59,7 +60,7 @@ struct OwnedRef {
 // the same where the destructor ran often in the original's profile
 struct OftenReleasedRef {
     ~OftenReleasedRef() {  // hot 1000000
-        if (__atomic_sub_fetch(&mObject->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mObject->mRefCount) <= 0)
             mObject->Destroy();  // warm 300
     }
     RefCounted* mObject;
@@ -73,14 +74,14 @@ struct KeyedRef {
 [[gnu::always_inline]] inline void ReleaseRefs(KeyedRef* refs, s32 count) {
 #pragma nounroll
     for (KeyedRef *it = refs, *end = refs + count; it != end; ++it)                 // warm 300
-        if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 300
+        if (DropCount(&it->mRef->mRefCount) <= 0)  // warm 300
             it->mRef->Destroy();                                                     // warm 300
 }
 // the same where the original never had one in its profile
 [[gnu::always_inline]] inline void ReleaseRareRefs(KeyedRef* refs, s32 count) {
 #pragma nounroll
     for (KeyedRef *it = refs, *end = refs + count; it != end; ++it)                 // cold
-        if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
+        if (DropCount(&it->mRef->mRefCount) <= 0)  // cold
             it->mRef->Destroy();                                                     // warm 300
 }
 
@@ -141,7 +142,7 @@ struct SharedBlock {
 struct SharedBlockRef {
     ~SharedBlockRef() {
         if (mBlock) {                                                            // cold
-            if (__atomic_sub_fetch(&mBlock->mCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+            if (DropCount(&mBlock->mCount) == 0)  // cold
                 Free(mBlock);                                                    // cold
         }
     }

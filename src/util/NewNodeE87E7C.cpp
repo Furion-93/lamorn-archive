@@ -27,7 +27,7 @@ Node* NewNode(void* key, void* link, Value* value) __asm__("_Z13NewNodeE87E7CPvS
 
 // 0x7100E87E7C
 Node* NewNode(void* key, void* link, Value* value) {
-    Node* n = (Node*)operator new[](0x28, "NA(0)", nullptr);
+    Node* n = (Node*)HeapAllocArray(sizeof(Node));
     n->mKey = key;
     n->mLink = link;
     new (&n->mValue) Value(static_cast<Value&&>(*value));

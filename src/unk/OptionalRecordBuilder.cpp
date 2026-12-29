@@ -75,7 +75,7 @@ namespace {
 // OptionalRecordVector::Reserve with the allocation inline, out-of-line AllocTagged and Free
 [[gnu::always_inline]] inline void ReserveInlineFree(OptionalRecordVector* v, u64 capacity) {
     u64 size = capacity * sizeof(OptionalRecordD8);
-    OptionalRecordD8* data = size ? (OptionalRecordD8*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+    OptionalRecordD8* data = size ? (OptionalRecordD8*)AllocArray(size) : nullptr;
     OptionalRecordD8* old = v->mData;
     if (s32 n = v->mCount) {
         OptionalRecordD8* dst = data;

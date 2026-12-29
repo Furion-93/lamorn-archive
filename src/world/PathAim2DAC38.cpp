@@ -16,6 +16,8 @@
 #include "math/Transform.h"
 #include "util/Product.h"
 
+static constexpr u32 kUnused = 0xFFFFFFFF;  // a column of a query that is not asked for
+
 struct OptionalPoint {
     f32 x, y, z;
     bool mHas;  // 0x0C
@@ -96,8 +98,13 @@ extern const f32 kMinDistance __asm__("g_71013BEA10");  // 0x71013BEA10
 extern const f32 kAtCenter __asm__("g_71013BEEAC");     // 0x71013BEEAC, 1e-5
 extern const Vec3 kSideDirs[] __asm__("g_71018F28EC");  // 0x71018F28EC
 
-EntityBase* CastEntity5EBE90(EntityBase* e);
-EntityBase* CastEntity6BE93C(EntityBase* e);
+EntityBase* AsType986AD9EA(EntityBase* e) __asm__("_Z16CastEntity5EBE90P10EntityBase");
+EntityBase* AsMovement(EntityBase* e) __asm__("_Z16CastEntity6BE93CP10EntityBase");
+// the component the evader looks at, as it is used here
+struct ValueSource {
+    u8 _000[0x280];
+    u8 mValue[1];  // 0x280, the real size is not known
+};
 u32 GetSourceValue(u8* p, EntityWorld* world) __asm__("Fn_71002C6DC0");  // 0x71002C6DC0
 bool FindEvadeMove(Evader* self, EntityWorld* world, TableQuery* query, EvadeMove* out)
     __asm__("Fn_71002DB1FC");  // 0x71002DB1FC
@@ -137,13 +144,13 @@ static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center
     f32 radius = Vec3Length(&d);
     if (__builtin_fabsf(radius) < kAtCenter)
         return false;
-    Matrix34 look = LookAt(&middle, &me, &kUnitY, 1.9073486e-06f);
+    Matrix34 look = LookAt(&middle, &me, &kUnitY);
     f32 angle = distance / radius;
     if (side == kLeft)
         angle = -angle;
     Vec3 end = PointOnCircle(look, angle, middle, radius, height);
     Vec3 halfWay = PointOnCircle(look, angle * 0.5f, middle, radius, height);
-    EntityBase* ground = CastEntity6BE93C(FindLiveEntity(world, self->mGround));
+    EntityBase* ground = AsMovement(FindLiveEntity(world, self->mGround));
     PutOnGround(world, ground, &halfWay, 0.0f);
     PutOnGround(world, ground, &end, 0.0f);
     path->Add(halfWay);
@@ -155,8 +162,8 @@ static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center
 // 0x71002DAC38
 OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path) {
     OptionalPoint out;
-    EntityBase* source = CastEntity5EBE90(FindLiveEntity(world, self->mSource));
-    u32 sourceValue = GetSourceValue((u8*)source + 0x280, world);
+    EntityBase* source = AsType986AD9EA(FindLiveEntity(world, self->mSource));
+    u32 sourceValue = GetSourceValue(((ValueSource*)source)->mValue, world);
     EvadeMove move;
     move.mOffset = {0.0f, 0.0f, 0.0f};
     move.mDistance = -1.0f;
@@ -168,7 +175,7 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
     query.mColumns[1] = {mode, 4};
     query.mColumns[2] = {sourceValue, 4};
     for (int i = 3; i < 8; i++)
-        query.mColumns[i] = {0xFFFFFFFF, 0xFFFFFFFF};
+        query.mColumns[i] = {kUnused, kUnused};
     if (!FindEvadeMove(self, world, &query, &move)) {
         out.mHas = false;
         return out;
@@ -204,7 +211,7 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
     Vec3 dir = RotateVector(&place->mMatrix, &sideDir);
     Vec3 end = {origin.x + Product(distance, dir.x), origin.y + Product(distance, dir.y),
                 origin.z + Product(distance, dir.z)};
-    PutOnGround(world, CastEntity6BE93C(FindLiveEntity(world, self->mGround)), &end, 0.0f);
+    PutOnGround(world, AsMovement(FindLiveEntity(world, self->mGround)), &end, 0.0f);
     if (!NearlyEqual(end, origin, kNearEpsilon))
         path->Add(end);
     out.Set(end);

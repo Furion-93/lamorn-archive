@@ -9,6 +9,7 @@
 #include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
+#include "math/WrapTurn.h"
 
 extern const f32 kParallelEps __asm__("g_71013BEEAC");  // 1e-5
 extern const float32x4_t kUnitY __asm__("g_71013BE320");  // {0, 1, 0, 0}
@@ -30,11 +31,7 @@ static inline f32 Yaw(const Matrix34* m) {
         a = acosf(vec::Min(vec::Max(-1.0f, vec::Dot(h, fwd)), 1.0f));
         if (side < 0.0f)
             a = -a;
-        a = vec::Min(vec::Max(kNegPi, a), kPi);
-        f32 q = (f32)(s32)(a * kInvTwoPi);
-        a = a - q * kTwoPi;
-        if (a < 0.0f)
-            a = a + kTwoPi;
+        a = WrapTurn(vec::Min(vec::Max(kNegPi, a), kPi));
     }
     return a;
 }

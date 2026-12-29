@@ -44,8 +44,8 @@ AudioStreamId StartStream(Owner* owner, const AssetGuid* sound, f32 level, f32 v
     p.mStartOffset = -1.0f;
     p.mFlags1C = AudioSlot::kUsesSends;
     p.mOutputMode = 0;
-    p.mMode1E = 0;
-    p.mMode1F = 0;
+    p.mAudible = 0;
+    p.mTracks = 0;
     p.mPitchScale = 1.0f;
     p.mPitch = 0.0f;
     p.mDepth = 0.0f;

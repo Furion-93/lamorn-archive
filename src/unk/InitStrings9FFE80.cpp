@@ -15,7 +15,7 @@ void DestroyStringsGot_7101823078(void*) __asm__("_Z28DestroyStringsGot_71018230
 void DestroyStrings_710(void*) __asm__("fn_7100D8C2F0");  // 0x7100D8C2F0
 
 [[gnu::always_inline]] inline void InitStrings(void (*dtor)(void*)) {
-    if (__atomic_load_n((u8*)&gStringsGuard_7101823080, __ATOMIC_ACQUIRE) & 1)
+    if (IsInitialized(&gStringsGuard_7101823080))
         return;
     if (!__cxa_guard_acquire(&gStringsGuard_7101823080))  // cold
         return;  // cold

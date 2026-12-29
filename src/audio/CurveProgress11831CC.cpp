@@ -29,16 +29,14 @@ struct Progress {
     f32 Get() __asm__("_ZN15Progress11831CC3GetEv");  // 0x71011831CC
 };
 
-// M: block order: the original tests mode 1 first and keeps the mode 2 path inline (curve call and
-// default duration out of line); clang tests mode 2 first
 // 0x71011831CC
-f32 Progress::Get() {
+[[gnu::cold]] f32 Progress::Get() {
     s32 mode = mDesc->mMode;
     f32 t = ((Clock*)mClock)->GetTime();
     f32 duration;
     if (mode == 1) {
-        const void* curve = mDesc->mCurve;
-        return EvaluateCurveAt(curve, t + CurveStart(curve), nullptr);
+        const void* curve = mDesc->mCurve;  // count 500
+        return EvaluateCurveAt(curve, t + CurveStart(curve), nullptr);  // count 500
     }
     if (mode == 2) {
         duration = mDuration;
@@ -47,6 +45,5 @@ f32 Progress::Get() {
         duration = mDesc->mDuration;
     }
     f32 progress = t / duration;
-    asm("" : "+w"(progress));  // keeps the select (CodeGenPrepare would branch around the fdiv)
     return duration > 0.0f ? progress : 1.0f;
 }

@@ -8,7 +8,8 @@ struct Threshold {
     f32 mLow;    // 0x04
     f32 mHigh;   // 0x08
     u8 unk0C[8];
-    u8 mState;   // 0x14, bit 6 kept separately
+    static constexpr u8 kSeparateBit = 1 << 6;  // of mState, does not count
+    u8 mState;   // 0x14
 };
 
 s32 UpdateThreshold(Threshold* t, f32 v) __asm__("_Z21UpdateThreshold444A8CP15Threshold444A8Cf");  // 0x7100444A8C
@@ -17,12 +18,12 @@ s32 UpdateThreshold(Threshold* t, f32 v) __asm__("_Z21UpdateThreshold444A8CP15Th
 s32 UpdateThreshold(Threshold* t, f32 v) {  // hot
     s32 r = 0;
     if (t->mValue > t->mLow && t->mLow >= v) {
-        if ((t->mState & ~0x40) == 0)  // warm
+        if ((t->mState & ~Threshold::kSeparateBit) == 0)  // warm
             t->mState = 0;  // cold
         r = 1;  // warm
     }
     if (t->mValue < t->mHigh && t->mHigh <= v) {
-        if ((t->mState & ~0x40) == 1)  // warm
+        if ((t->mState & ~Threshold::kSeparateBit) == 1)  // warm
             t->mState = 1;  // warm 50
         r = 2;  // warm
     }

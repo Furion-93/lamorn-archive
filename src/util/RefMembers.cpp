@@ -1,4 +1,5 @@
 // Releasing reference members and clearing reference arrays. Names are guesses.
+#include "util/Atomic.h"
 #include "util/SharedPtr.h"
 #include "util/RefCounted.h"
 
@@ -23,10 +24,10 @@ struct RefItemList {
     RefItem16* mData;  // 0x18
 };
 
-void ReleaseRefs6CC398(TwoRefs<0x98, 0xC8>* self) __asm__("Fn_71006CC398");  // 0x71006CC398
+void ReleaseRefs(TwoRefs<0x98, 0xC8>* self) __asm__("Fn_71006CC398");  // 0x71006CC398
 
 // 0x71006CC398
-void ReleaseRefs6CC398(TwoRefs<0x98, 0xC8>* self) {
+void ReleaseRefs(TwoRefs<0x98, 0xC8>* self) {
     self->mRefB.ReleaseRef();  // inline ReleaseRef
     self->mRefA.ReleaseRef();  // inline ReleaseRef
 }
@@ -87,18 +88,18 @@ void ReleaseRefs570C2C(TwoRefs<0x10, 0x20>* self) {
     self->mRefA.ReleaseRef();  // inline ReleaseRef
 }
 
-void ReleaseRefs4E8B94(TwoRefs<0x38, 0x68>* self) __asm__("Fn_71004E8B94");  // 0x71004E8B94
+void ReleaseRefs(TwoRefs<0x38, 0x68>* self) __asm__("Fn_71004E8B94");  // 0x71004E8B94
 
 // 0x71004E8B94
-void ReleaseRefs4E8B94(TwoRefs<0x38, 0x68>* self) {
+void ReleaseRefs(TwoRefs<0x38, 0x68>* self) {
     self->mRefB.ReleaseRef();  // inline ReleaseRef
     self->mRefA.ReleaseRef();  // inline ReleaseRef
 }
 
-void ReleaseRefs4480D0(TwoRefs<0x30, 0x50>* self) __asm__("_ZN13TwoRefs4480D07ReleaseEv");  // 0x71004480D0
+void ReleaseRefs(TwoRefs<0x30, 0x50>* self) __asm__("_ZN13TwoRefs4480D07ReleaseEv");  // 0x71004480D0
 
 // 0x71004480D0
-void ReleaseRefs4480D0(TwoRefs<0x30, 0x50>* self) {
+void ReleaseRefs(TwoRefs<0x30, 0x50>* self) {
     self->mRefB.ReleaseRef();  // inline ReleaseRef
     self->mRefA.ReleaseRef();
 }
@@ -143,7 +144,7 @@ void ClearRefItems6CA6E8(RefItemList* self) {
 #pragma clang loop unroll(disable)
         for (RefItem16 *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
             RefCounted* r = it->mRef.mPtr;  // count 10
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+            if (DropCount(&r->mRefCount) <= 0)  // count 10
                 it->mRef.mPtr->Destroy();  // cold
         }
     }
@@ -171,7 +172,7 @@ void ClearRefItems6616F8(RefItemList* self) {
 #pragma clang loop unroll(disable)
         for (RefItem16 *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
             RefCounted* r = it->mRef.mPtr;  // count 10
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+            if (DropCount(&r->mRefCount) <= 0)  // count 10
                 it->mRef.mPtr->Destroy();  // cold
         }
     }
@@ -186,7 +187,7 @@ void ClearRefItems5E8368(RefItemList* self) {
 #pragma clang loop unroll(disable)
         for (RefItem16 *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
             RefCounted* r = it->mRef.mPtr;  // count 10
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+            if (DropCount(&r->mRefCount) <= 0)  // count 10
                 it->mRef.mPtr->Destroy();  // cold
         }
     }

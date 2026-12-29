@@ -39,12 +39,12 @@ struct Handle {
 
 void InitBase(void* self, void* a, void* b, Handle handle, u32 flags) __asm__("Fn_71009296C0");
 void Register(void* self) __asm__("Fn_7100EB01EC");
-extern u8 vt_710180A228[] __asm__("g_710180A228");
+extern u8 kVtable[] __asm__("g_710180A228");
 
-void InitA4C2A0(void** self, void* a, const Handle& handle, void* b, u32 flags) __asm__("fn_7100A4C2A0");
+void Init(void** self, void* a, const Handle& handle, void* b, u32 flags) __asm__("fn_7100A4C2A0");
 // 0x7100A4C2A0
-void InitA4C2A0(void** self, void* a, const Handle& handle, void* b, u32 flags) {  // hot
+void Init(void** self, void* a, const Handle& handle, void* b, u32 flags) {  // hot
     InitBase(self, a, b, handle, flags);  // inline Handle
-    *self = vt_710180A228;
+    *self = kVtable;
     Register(self);
 }

@@ -10,7 +10,7 @@ struct Registry {
     s32 mUses;       // 0x14
 };
 
-extern Registry g_710182C840;
+extern Registry gNullControl __asm__("g_710182C840");
 
 struct Ref {
     Registry* mOwner;  // 0x00

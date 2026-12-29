@@ -10,7 +10,7 @@ struct ListItem {
 };
 OFFSET_ASSERT(ListItem, mOwner, 0x38);
 
-struct ObjA61864 {
+struct ItemListOwner {
     [[gnu::always_inline]] void Clear() {
         TListBase<ListItem>::Iterator it = mItems.Begin();
         while (it.mNode)
@@ -21,10 +21,10 @@ struct ObjA61864 {
     TListBase<ListItem> mItems;  // 0x28
 };
 
-void ReleaseItems(ObjA61864* self) __asm__("Fn_7100A61864");
+void ReleaseItems(ItemListOwner* self) __asm__("Fn_7100A61864");
 
 // 0x7100A61864
-void ReleaseItems(ObjA61864* self) {
+void ReleaseItems(ItemListOwner* self) {
     for (ListItem* item = self->mItems.mHead; item; item = item->mNext)
         item->mOwner = nullptr;
     self->Clear();

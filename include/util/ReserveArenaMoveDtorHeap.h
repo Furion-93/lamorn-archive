@@ -18,7 +18,7 @@ template <void (*Move)(void*, void*), void (*Dtor)(void*), int Size>
         arena->used = (uintptr_t)(p + bytes) + (arena->used - (uintptr_t)cur);
         v->holder.buffer = buf;
     } else
-        buf = operator new[](bytes, "NA(0)", nullptr);  // warm 450000
+        buf = HeapAllocArray(bytes);  // warm 450000
     u8* old = (u8*)v->data;
     if (v->size) {
         u8* dst = (u8*)buf;  // warm 1

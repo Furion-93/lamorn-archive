@@ -1,4 +1,5 @@
 // Small leaf functions found by next.py (round 6). Names are guesses.
+#include "game/ComponentState.h"
 #include "game/EntityHandle.h"
 #include "types.h"
 #include "unk/NotifyTarget.h"
@@ -114,7 +115,7 @@ struct Object {
 // 0x71007E0910
 void Object::NotifyAbove() {
     if (mTargetA)
-        mTargetA->Set(mValueA, ((mKind & 0x98) == 0x98) & (mLevel > mOwner->mLevel));
+        mTargetA->Set(mValueA, ((mKind & kComponentSwitchedOn) == kComponentSwitchedOn) & (mLevel > mOwner->mLevel));
 }
 
 // --- 0x7100650834: sets up a blend: target (+0x00), start/end (+0x0C/+0x10); close ranges (< 25) start

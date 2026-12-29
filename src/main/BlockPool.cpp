@@ -7,11 +7,10 @@ BlockPool::BlockPool(size_t count, size_t size, size_t align, int flags)
     size_t stride = ((size > 8 ? size : 8) + (align - 1)) & -align;
     size_t total = stride * count;
     void* memory = AllocBlocks(total, align, flags);
-    if (!memory)
-        goto allocated;  // cold
-    mBase = static_cast<u8*>(memory);
-    mSize = total;
-allocated:
+    if (memory) {  // hot
+        mBase = static_cast<u8*>(memory);
+        mSize = total;
+    }
     u8* base = mBase;
     s64 used = mSize;
     if (used < 1)

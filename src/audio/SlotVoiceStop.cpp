@@ -10,7 +10,7 @@ void SlotVoiceData::Stop() {
     if (mState == kWaiting) {
         // never started: resume the sound so its voices are freed
         if (engine && mSound != kNoSound) {
-            Sound* s = &engine->mSounds[mSound & 0xFFFF];
+            Sound* s = &engine->mSounds[Sound::IndexOf(mSound)];
             if (s->mHandle == mSound) {
                 u32 flags = s->mFlags;
                 s->mFlags = flags & ~Sound::kPaused;
@@ -30,7 +30,7 @@ void SlotVoiceData::Stop() {
         if (mFlags & kPaused) {
             finished = true;
         } else if (engine && mSound != kNoSound) {
-            Sound* s = &engine->mSounds[mSound & 0xFFFF];
+            Sound* s = &engine->mSounds[Sound::IndexOf(mSound)];
             if (s->mHandle == mSound && s->mVoiceCount == 0)
                 finished = true;
         }

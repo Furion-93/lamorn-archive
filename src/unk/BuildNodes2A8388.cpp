@@ -28,7 +28,7 @@ struct WordNodePool : NodePool {
     ValueNode* node = (ValueNode*)(pool->mBuffer.mData + offset);
     node->mType = type;
     node->mWords = 3;
-    node->mNext = 0xFFFF;
+    node->mNext = kNoNextNode;
     node->mFlags = 0;
     node->mVtable = gValueNodeVtable;
     node->mValue = value;
@@ -85,7 +85,7 @@ Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) {
     LocalPool pool;
     pool.mLast = 0;
     pool.mCount = 0;
-    *((u8*)&pool + 0xC) = 0;
+    pool.mIsTaken = 0;
     pool.mBuffer.mSize = 0;
     pool.mBuffer.mOnHeap = 0;
     pool.mBuffer.mInlineSize = 0;
@@ -125,7 +125,7 @@ Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) {
             PoolNode* cur = node;
             node = (PoolNode*)(nodes + next);
             cur->Destroy();
-        } while (next != 0xFFFF && nodes);
+        } while (next != kNoNextNode && nodes);
     }
     HeapFree(pool.mBuffer.mHeap.mData);
     return r;

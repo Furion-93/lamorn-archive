@@ -21,7 +21,7 @@ struct PtrVec {
         while ((u64)cap < need)
             cap *= 2;
         u64 bytes = (u64)cap * 8;
-        void** buf = bytes != 0 ? (void**)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+        void** buf = bytes != 0 ? (void**)HeapAllocArray(bytes) : nullptr;
         s64 idx = pos - mData;
         u64 j = 0;
 #pragma nounroll

@@ -3,6 +3,7 @@
 // WaitForLock). Names are guesses.
 #include "types.h"
 #include "unk/SpinRegistry.h"
+#include "util/Atomic.h"
 #include "util/SpinLock.h"
 #include "util/SpinWait.h"
 
@@ -10,7 +11,7 @@ void MakeRef(Ref* out) __asm__("_Z13MakeRef58448CP9Ref58448C");  // 0x710058448C
 
 // 0x710058448C
 [[gnu::cold]] void MakeRef(Ref* out) {  // hot
-    SpinLock* lock = &g_710182C840.mLock;
+    SpinLock* lock = &gNullControl.mLock;
     for (s32 i = 0;; i++) {
         s32 expected = 0;
         if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
@@ -28,9 +29,9 @@ void MakeRef(Ref* out) __asm__("_Z13MakeRef58448CP9Ref58448C");  // 0x710058448C
             WaitForLock((FrameTiming*)lock);  // cold
         }
     }
-    g_710182C840.mUses++;
-    g_710182C840.mRefs++;
-    __atomic_store_n(&lock->mLock, 0, __ATOMIC_RELEASE);
-    out->mOwner = &g_710182C840;
+    gNullControl.mUses++;
+    gNullControl.mRefs++;
+    StoreRelease(&lock->mLock, 0);
+    out->mOwner = &gNullControl;
     out->mUnk08 = 0;
 }

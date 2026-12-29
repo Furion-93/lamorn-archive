@@ -14,7 +14,7 @@ struct BindingSet {
 };
 
 // GetBoundValue (0x710036366C, src/world/BindingValueLookup.cpp); the caller passes itself on in x2
-const Value20* GetBoundValue7061E0(const BindingSet* self, const u32* key, const void* caller)
+const Value20* GetBoundValue(const BindingSet* self, const u32* key, const void* caller)
     __asm__("_Z13GetBoundValuePK10BindingSetPKj");
 
 // an inline channel (0x20 bytes)
@@ -70,7 +70,7 @@ Value20 ChannelValue(ChannelOwner* self, EntityWorld* world) {
         BindingSet* set = (BindingSet*)world->mUnk6F0290;
         const Value20* v;
         if (o->mUseKey) {
-            v = GetBoundValue7061E0(set, &o->mKey, self);
+            v = GetBoundValue(set, &o->mKey, self);
         } else {
             u32 id = o->mValueId;
             Key20* vkeys = set->mValueKeys;

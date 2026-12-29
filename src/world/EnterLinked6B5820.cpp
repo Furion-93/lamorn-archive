@@ -1,8 +1,9 @@
 // Tells the owner (type kTypeTargeting) of each object in a list that something has entered; the objects are those of
-// type 0xB2BEEA9F that are still there. Names are guesses.
+// type kTypePsybot that are still there. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
-static constexpr u32 kPartClass = 0xB2BEEA9F;
+static constexpr u32 kPartClass = kTypePsybot;
 
 struct OwnedPart {
     EntityBase* GetOwner(EntityWorld* world)

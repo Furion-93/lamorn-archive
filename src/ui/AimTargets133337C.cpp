@@ -11,6 +11,7 @@
 #include "math/MatrixMath.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "ui/Component.h"
@@ -19,6 +20,8 @@
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/StaticGuard.h"
+
+static constexpr u32 kNoPart = 0xFFFFFFFF;
 
 extern const u32 gEventExtra __asm__("g_71013CFA08");
 extern u32 gShowKind __asm__("g_7101AA0350");
@@ -295,7 +298,7 @@ extern u32 gStateIdTable[9] __asm__("g_7101AA1FE4");
 extern u64 gStateIdGuard __asm__("g_7101AA2008");
 
 static inline const u32* GetStateIds() {
-    if (!(__atomic_load_n((u8*)&gStateIdGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gStateIdGuard)) {
         if (__cxa_guard_acquire(&gStateIdGuard)) {
             for (s32 i = 0; i < 9; i++)
                 gStateIdTable[i] = gStateIds[i];
@@ -321,7 +324,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
     s32 state = 0;
     bool lock = false;
     u32 targetId = kNullHandle;
-    u32 targetPart = 0xFFFFFFFF;
+    u32 targetPart = kNoPart;
     Vec3 target;
     bool move = false;   // a target was found: move the body
     switch (set->mMode) {
@@ -340,7 +343,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
         } else {
             locked = false;
             targetId = kNullHandle;
-            targetPart = 0xFFFFFFFF;
+            targetPart = kNoPart;
             state = aim->mHover != kNullHandle ? 2 : 1;
         }
         lock = locked;
@@ -510,7 +513,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             p[1].mValid = true;
         lock = false;
         targetId = kNullHandle;
-        targetPart = 0xFFFFFFFF;
+        targetPart = kNoPart;
         f32 d = len * self->mStep;
         switch (dir) {
         case 0:
@@ -616,7 +619,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
                     total = s->mTime;
                 }
                 float32x2_t r = vrecpe_f32(vset_lane_f32(total, vdup_n_f32(1.0f), 0));
-                f32 k = FastSin(t * vget_lane_f32(r, 0) * 1.5707964f);
+                f32 k = FastSin(t * vget_lane_f32(r, 0) * numbers::kHalfPi);
                 f32 nt = t + dt;
                 Vec3 cur = body->mTransform->mPos;
                 f32 rest = 1.0f - k;

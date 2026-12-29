@@ -1,5 +1,6 @@
 // Feeding the next wave buffers of a sound's source to its hardware voices. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/EqualPower.h"
 #include "util/FastMath.h"
 #include "util/VirtualSlots.h"
 
@@ -102,8 +103,8 @@ void SetSoundOutputs(Sound* sound, AudioEngine* engine, const VoiceOutputs* outp
         return;
     f32 a = 1.0f;
     f32 b = 0.0f;
-    if (crossfade >= 1.5259022e-05f) {
-        if (crossfade <= 0.99998474f) {
+    if (crossfade >= kFadeStart) {
+        if (crossfade <= kFadeEnd) {
             a = FastSqrt(1.0f - crossfade);
             b = FastSqrt(crossfade);
         } else {

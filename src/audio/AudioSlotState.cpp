@@ -5,6 +5,7 @@
 #include "audio/SoundShape.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
@@ -39,7 +40,7 @@ extern AudioSlotIds gAudioSlotIds;  // 0x7101850968
 
 // profile: _ZL14ClearAudioNamev
 [[gnu::always_inline]] static inline void ClearAudioName() {
-    if (gAudioName.mBuffer && __atomic_sub_fetch(&gAudioName.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+    if (gAudioName.mBuffer && DropCount(&gAudioName.mBuffer->refCount) == 0)  // cold
         HeapFree(gAudioName.mBuffer);  // cold
     gAudioName.mData = "";  // cold
     gAudioName.mBuffer = nullptr;  // cold
@@ -101,7 +102,7 @@ void AudioSlot::ResetState() {
     u32 id = mId;
     if (id != AudioSlot::kNoSlot) {
         mId = -1;
-        gAudioSlotIds.Release(id & 0x7F);
+        gAudioSlotIds.Release(AudioSlot::IndexOf(id));
     }
 }
 

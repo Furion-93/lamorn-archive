@@ -17,19 +17,26 @@ void SetSlotValues(AudioSlot* slot, const void* values);  // 0x7100B89A6C
 AudioSlot* FindOldestSlot(void* key);                     // 0x7100DC8498
 
 // 0x7100733F48
-void SlotValueArray::Reserve(s64 capacity) {  // hot
+void SlotValueArray::Reserve(s64 capacity) {  // hot 100
+    using T = SlotValue;
     if ((u64)(s64)mCapacity >= (u64)capacity)
         return;
-    SlotValue* data = nullptr;
-    if (capacity * sizeof(SlotValue) != 0)
-        data = (SlotValue*)AllocTagged(capacity * sizeof(SlotValue), 2, 1, 8, "NA(0)", "uint8");
-    SlotValue* old = mData;
+    u64 bytes = (u64)capacity * sizeof(T);
+    T* data;
+    if (!bytes)
+        data = nullptr;
+    else
+        data = (T*)AllocArray(bytes);
+    T* old = mData;
     if (mCount != 0) {
-        SlotValue* d = data;
-        #pragma nounroll
-        for (SlotValue *it = old, *end = old + mCount; it != end; ++it, ++d)
-            *d = *it;
-        old = mData;
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = mData;  // cold
     }
     Free(old);
     mData = data;
@@ -50,7 +57,7 @@ void SetSlotValues(AudioSlot* slot, const void* values) {
     const SlotValueArray* src = (const SlotValueArray*)values;
     u32 n = src->mCount;
     if ((u32)dst.mCapacity < n) {
-        SlotValue* data = (SlotValue*)AllocTagged((s64)(s32)n * sizeof(SlotValue), 2, 1, 8, "NA(0)", "uint8");
+        SlotValue* data = (SlotValue*)AllocArray((s64)(s32)n * sizeof(SlotValue));
         SlotValue* old = dst.mData;
         if (dst.mCount != 0) {
             SlotValue* d = data;  // cold
@@ -221,7 +228,7 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
 
     // room for four events
     SlotEventQueue& q = slot->mEvents;
-    SlotEvent* data = (SlotEvent*)AllocTagged(4 * sizeof(SlotEvent), 2, 1, 8, "NA(0)", "uint8");
+    SlotEvent* data = (SlotEvent*)AllocArray(4 * sizeof(SlotEvent));
     s64 count = q.mCount;
     for (s64 i = 0; i != count; i++) {
         u64 at = q.mHead + i;

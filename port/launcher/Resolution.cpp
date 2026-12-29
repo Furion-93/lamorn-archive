@@ -3,6 +3,7 @@
 // (Fn_7100A1D1B0) as soon as their size at 0x710182E4DC is another one. Both get the port's size here.
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -237,4 +238,54 @@ void mp4x_follow_resolution() {
     SetModes(w, h);
     if (larger) mp4x_target_size[0] = 0;
     sShrinkIn = holdW > w || holdH > h ? 10 : 0;
+}
+
+// The scan visor finds its target in a small copy of the scene's stencil (the ids of the objects): Fn_71003323E4 takes 120 x 100
+// pixels around the aim out of a scene of up to 1600 x 900 and reads them back; the game makes fewer cells of them in a smaller one.
+// In a larger scene, which the console never has, it left the copy out, and nothing could be scanned with supersampling or a large
+// picture. Here such a scene counts as one of 1600 x 900: the copy takes the same part of the picture with more pixels, and the game
+// gets the one in the middle of each cell (PORT in port/tools/x86_src.py).
+static constexpr uint32_t kScanScene[2] = {1600, 900}, kScanCells[2] = {120, 100};
+
+static double ScanScale(const uint32_t* size) {
+    return std::max({1.0, (double)size[0] / kScanScene[0], (double)size[1] / kScanScene[1]});
+}
+
+// `texture`: the game's object of the scene's depth, its size at +0x14
+GAME uint32_t mp4x_scan_size(const uint8_t* texture, uint32_t axis) {
+    uint32_t size[2];
+    std::memcpy(size, texture + 0x14, sizeof(size));
+    return (uint32_t)(size[axis] / ScanScale(size) + 1e-6);
+}
+
+// `region`: x, y, z, width, height, depth of the copy, in pixels of the scene the game counts with
+GAME void mp4x_scan_region(const uint8_t* texture, uint32_t* region) {
+    uint32_t size[2];
+    std::memcpy(size, texture + 0x14, sizeof(size));
+    const double scale = ScanScale(size);
+    if (scale == 1.0) return;
+    for (int i = 0; i < 2; i++) {
+        const uint32_t length = std::min((uint32_t)std::ceil(kScanCells[i] * scale), size[i]);
+        region[i] = std::min((uint32_t)(region[i] * scale), size[i] - length);
+        region[3 + i] = length;
+    }
+}
+
+// `copy`: the object that was read back, the size of its region at +0x18; `mapped`: +0x10 its memory, +0x18 the bytes of a row
+GAME void mp4x_scan_cells(const uint8_t* copy, uint8_t* mapped) {
+    static uint32_t sCells[kScanCells[1]][kScanCells[0]];  // the render thread's
+    uint32_t size[2], pitch;
+    const uint8_t* from;
+    std::memcpy(size, copy + 0x18, sizeof(size));
+    std::memcpy(&from, mapped + 0x10, sizeof(from));
+    std::memcpy(&pitch, mapped + 0x18, sizeof(pitch));
+    if (!from || (size[0] <= kScanCells[0] && size[1] <= kScanCells[1])) return;
+    for (uint32_t y = 0; y < kScanCells[1]; y++) {
+        const uint8_t* const row = from + (size_t)((2 * y + 1) * size[1] / (2 * kScanCells[1])) * pitch;
+        for (uint32_t x = 0; x < kScanCells[0]; x++) std::memcpy(&sCells[y][x], row + (size_t)((2 * x + 1) * size[0] / (2 * kScanCells[0])) * 4, 4);
+    }
+    const uint32_t* const cells = sCells[0];
+    pitch = sizeof(sCells[0]);
+    std::memcpy(mapped + 0x10, &cells, sizeof(cells));
+    std::memcpy(mapped + 0x18, &pitch, sizeof(pitch));
 }

@@ -1,5 +1,6 @@
 // GameLoader::Load: one step of loading a game. mStep says which; a step that has to wait returns and is tried again
 // with the next call, the others go on by themselves or with the next call as in the original. Names are guesses.
+#include "util/Atomic.h"
 #include "util/InlineFreeCold.h"
 
 #include "game/GameLoaderParts.h"
@@ -55,8 +56,8 @@ INLINE void StartMusic(const AssetRef& music) {
 // the asset may be unloaded again
 INLINE void Unlock(AssetRef& asset) {
     AssetObject* object = asset.mObj;
-    if (__atomic_sub_fetch(&object->mLockCount, 1, __ATOMIC_SEQ_CST) == 0 &&
-        __atomic_load_n(&object->mPayload, __ATOMIC_ACQUIRE)) {
+    if (DropCount(&object->mLockCount) == 0 &&
+        LoadAcquire(&object->mPayload)) {
         if (AssetPayload* payload = __atomic_exchange_n(&object->mPayload, nullptr, __ATOMIC_ACQUIRE))
             FreePayload(object, payload);
     }
@@ -67,8 +68,8 @@ INLINE void StopMusic(GameLoader& loader) {
     u32 voice = loader.mMusicVoice;
     if (voice == (u32)-1)
         return;
-    const AudioSlot& slot = gAudioSlotTable.mSlots[voice & 0x7F];
-    if ((u32)slot.mId != voice || slot.mFlags & 0x10)
+    const AudioSlot& slot = gAudioSlotTable.mSlots[AudioSlot::IndexOf(voice)];
+    if ((u32)slot.mId != voice || slot.mFlags & AudioSlot::kFinishing)
         return;
     FinishAudioSlot(&loader.mMusicVoice);
     loader.mMusic.mData = nullptr;
@@ -305,7 +306,7 @@ INLINE void Append(String& text, const String& tail) {
         for (u64 i = 0; i != text.mLength; i++)
             buffer->Text()[i] = text.mData[i];
         buffer->Text()[text.mLength] = 0;
-        if (old && __atomic_sub_fetch(&old->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (old && DropCount(&old->mRefCount) == 0)
             Free(old);
         text.mData = buffer->Text();
         text.mBuffer = (StringBuffer*)buffer;
@@ -320,7 +321,7 @@ INLINE void Append(String& text, const String& tail) {
 INLINE String Join(const String& first, const String& second) {
     String text = first;
     if (text.mBuffer)
-        __atomic_add_fetch(&text.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+        AddCount(&text.mBuffer->refCount);
     Append(text, second);
     return text;
 }
@@ -449,7 +450,7 @@ INLINE bool HaveWorldsSettled(GameLoader& loader, f32 time) {
     bool busy = false;
     for (const SharedHandle& world : loader.mWorlds.mHandles) {
         if (world.mObject)
-            busy |= RunWaitingCall((u8*)world.mObject + 0x38, (CWorld*)world.mObject, time);
+            busy |= RunWaitingCall(((EntityWorld*)world.mObject)->mObjectTable, (CWorld*)world.mObject, time);
     }
     if (LevelIntro* intro = loader.mIntro.mData)
         busy |= !intro->IsDone(loader.GetWorld(kWorldGame));

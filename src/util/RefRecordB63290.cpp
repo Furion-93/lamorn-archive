@@ -1,7 +1,7 @@
 // Record holding a reference to the shared empty keyed object. Names are guesses.
 #include "util/RefCounted.h"
 
-extern const void* const kVtableB63290[];  // 0x7101775240
+extern const void* const kVtable[] __asm__("kVtableB63290");  // 0x7101775240
 
 struct RecordB63290 {
     const void* mVtable;
@@ -19,7 +19,7 @@ struct RecordB63290 {
 // 0x7100B63290
 RecordB63290::RecordB63290(const u64* id) {
     mUnk08 = 0;
-    mVtable = kVtableB63290;
+    mVtable = kVtable;
     mUnk10 = 0;
     mUnk18 = 0;
     mUnk20 = 0;

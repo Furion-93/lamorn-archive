@@ -57,21 +57,21 @@ void SortTypeFilterItems(TypeFilterItem** first, TypeFilterItem** last) __asm__(
     RegisterExitHandler(DestroyTypeFilter, f, gProgramHandle);
 }
 
-extern TypeFilter g_7101831E18;  // 0x7101831E18
-extern u32 g_7101831E10[2];      // 0x7101831E10
-extern TypeFilter g_7101832A68;  // 0x7101832A68
-extern u32 g_7101832A60[2];      // 0x7101832A60
-extern TypeFilter g_7101874710;  // 0x7101874710
-extern u32 g_7101874704[2];      // 0x7101874704
+extern TypeFilter gTypeFilterA __asm__("g_7101831E18");  // 0x7101831E18
+extern u32 gTypeFilterWordsA[2] __asm__("g_7101831E10");  // 0x7101831E10
+extern TypeFilter gTypeFilterB __asm__("g_7101832A68");  // 0x7101832A68
+extern u32 gTypeFilterWordsB[2] __asm__("g_7101832A60");  // 0x7101832A60
+extern TypeFilter gTypeFilterC __asm__("g_7101874710");  // 0x7101874710
+extern u32 gTypeFilterWordsC[2] __asm__("g_7101874704");  // 0x7101874704
 
 void Init_00DA1B10() {  // 0x7100DA1B10
-    InitTypeFilter(&g_7101831E18, g_7101831E10);
+    InitTypeFilter(&gTypeFilterA, gTypeFilterWordsA);
 }
 
 void Init_00DB2CB0() {  // 0x7100DB2CB0
-    InitTypeFilter(&g_7101832A68, g_7101832A60);
+    InitTypeFilter(&gTypeFilterB, gTypeFilterWordsB);
 }
 
 void Init_00E13530() {  // 0x7100E13530
-    InitTypeFilter(&g_7101874710, g_7101874704);
+    InitTypeFilter(&gTypeFilterC, gTypeFilterWordsC);
 }

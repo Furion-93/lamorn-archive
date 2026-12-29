@@ -36,7 +36,7 @@ struct SharedSystemC2Array {
     s32 mCapacity;
     u8* mItems;
 };
-void DestroySharedSystemC2Items(u8* begin, u8* end) __asm__("Fn_7100E29E40");  // --- 0x7100E29E40 (DestroyRefItemsE29E40)
+void DestroySharedSystemC2Items(u8* begin, u8* end) __asm__("Fn_7100E29E40");  // --- 0x7100E29E40 (DestroyRefItems)
 
 // 0x7100E29E08
 SharedSystemC2Unk10::~SharedSystemC2Unk10() {

@@ -1,5 +1,6 @@
 // Destructor of an object that is an array of 11 Strings, last element first, with the String
 // destructor (and Free) expanded inline.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
@@ -17,7 +18,7 @@ void DestroyStringArray11(StringArray11* a) {
         StringBuffer* buf = s.mBuffer;
         if (!buf)
             continue;
-        if (__atomic_sub_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm
+        if (DropCount(&buf->refCount) == 0)  // warm
             HeapFree(s.mBuffer);  // warm
     }
 }
@@ -31,7 +32,7 @@ void DestroyStringRange(String* first, String* last) {
         StringBuffer* buf = first->mBuffer;  // count 100
         if (!buf)  // count 20
             continue;
-        if (__atomic_sub_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // count 20
+        if (DropCount(&buf->refCount) == 0)  // count 20
             HeapFree(first->mBuffer);  // cold
     }
 }
@@ -53,7 +54,7 @@ void ClearSmallStringVector(SmallStringVector* v) {
     String* end = data + v->mCount;
 #pragma nounroll
     for (String* it = data; it != end; ++it)
-        if (it->mBuffer && __atomic_sub_fetch(&it->mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // count 100
+        if (it->mBuffer && DropCount(&it->mBuffer->refCount) == 0)  // count 100
             Free(it->mBuffer);  // count 20
     data = v->mData;
     if (v->mBegin == data)

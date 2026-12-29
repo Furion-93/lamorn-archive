@@ -40,44 +40,44 @@ void SetUnkA0_7E77A0(EntityWorld* world, const HandleList* list, u32 value) __as
     ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { ((EntityFade*)e)->mUnkA0 = value; });
 }
 
-void Apply881208(EntityBase* e, void* arg) __asm__("Fn_7100881208");  // 0x7100881208
+void Apply(EntityBase* e, void* arg) __asm__("Fn_7100881208");  // 0x7100881208
 void ApplyAll881154(EntityWorld* world, void* arg, const HandleList* list) __asm__("Fn_7100881154");
 // 0x7100881154
 [[gnu::cold]] void ApplyAll881154(EntityWorld* world, void* arg, const HandleList* list) {
-    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply881208(e, arg); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply(e, arg); });
 }
 
 void ApplyAll881210(EntityWorld* world, void* arg, const HandleList* list) __asm__("Fn_7100881210");
 // 0x7100881210
 [[gnu::cold]] void ApplyAll881210(EntityWorld* world, void* arg, const HandleList* list) {
-    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply881208(e, arg); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply(e, arg); });
 }
 
-void Apply8D0808(EntityBase* e, void* self, EntityWorld* world, u32 arg) __asm__("Fn_71008D0808");  // 0x71008D0808
+void Apply(EntityBase* e, void* self, EntityWorld* world, u32 arg) __asm__("Fn_71008D0808");  // 0x71008D0808
 void ApplyAll8D073C(void* self, EntityWorld* world, u32 arg, const HandleList* list) __asm__("Fn_71008D073C");
 // 0x71008D073C
 [[gnu::cold]] void ApplyAll8D073C(void* self, EntityWorld* world, u32 arg, const HandleList* list) {
-    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply8D0808(e, self, world, arg); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply(e, self, world, arg); });
 }
 
 void ApplyAll8D09C4(void* self, EntityWorld* world, u32 arg, const HandleList* list) __asm__("Fn_71008D09C4");
 // 0x71008D09C4
 [[gnu::cold]] void ApplyAll8D09C4(void* self, EntityWorld* world, u32 arg, const HandleList* list) {
-    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply8D0808(e, self, world, arg); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply(e, self, world, arg); });
 }
 
-void SetOn7AD57C(EntityBase* e, void* arg, EntityWorld* world, bool on)
+void SetOn(EntityBase* e, void* arg, EntityWorld* world, bool on)
     __asm__("_ZN19FlagComponent7AD57C5SetOnEPvP12StateContextb");  // 0x71007AD57C
 void SetAllOn7AD4B4(EntityWorld* world, void* arg, const HandleList* list) __asm__("Fn_71007AD4B4");
 // 0x71007AD4B4
 [[gnu::cold]] void SetAllOn7AD4B4(EntityWorld* world, void* arg, const HandleList* list) {
-    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { SetOn7AD57C(e, arg, world, true); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { SetOn(e, arg, world, true); });
 }
 
 void SetAllOn7AD5B0(EntityWorld* world, void* arg, const HandleList* list) __asm__("Fn_71007AD5B0");
 // 0x71007AD5B0
 [[gnu::cold]] void SetAllOn7AD5B0(EntityWorld* world, void* arg, const HandleList* list) {
-    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { SetOn7AD57C(e, arg, world, true); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { SetOn(e, arg, world, true); });
 }
 
 struct SwitchEntity {

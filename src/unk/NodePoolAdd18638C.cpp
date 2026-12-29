@@ -1,7 +1,7 @@
 // NodePool::Add of a node holding a type and a value (node vtable 0x71017778E8). Names are guesses.
 #include "unk/NodePool.h"
 
-extern u8 g_71017778E8[] __asm__("g_71017778E8");  // vtable of the value node
+extern u8 vt_ValueNode[] __asm__("g_71017778E8");  // vtable of the value node
 
 struct ValueNode {
     void* mVtable;  // 0x00
@@ -24,10 +24,10 @@ NodePool18638C& NodePool18638C::Add(u32 type, u32 value) {  // hot 100000
     ValueNode* node = (ValueNode*)(mBuffer.mData + offset);
     node->mType = type;
     node->mWords = 0;
-    node->mNext = 0xFFFF;
+    node->mNext = kNoNextNode;
     node->mFlags = 0;
     node->mValue = value;
-    node->mVtable = g_71017778E8;
+    node->mVtable = vt_ValueNode;
     Link(offset, end);  // inline Link
     return *this;
 }

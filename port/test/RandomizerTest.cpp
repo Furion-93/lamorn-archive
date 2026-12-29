@@ -1236,6 +1236,22 @@ int main(int argc, char** argv) {
     CHECK(!crystal(expansion->guid, own) && stock(key).capacity == step && crystals() == own);  // grown back
     CHECK(crystal(item->guid, itemOwn) && stock(itemKey).amount == 1 && stock(itemKey).capacity == 1);
     CHECK(!crystal(item->guid, itemOwn) && crystals() == own + itemOwn);
+    {  // a crystal with the crystals of another: as often as the setting says, and the line tells it
+        using namespace port::settings;
+        const Place* other = nullptr;
+        for (const Place& place : places)
+            if (const int content = contentAt(place); place.kind >= K_CRYS0 && content >= K_CRYS0 && content < NKIND && content != place.kind) other = &place;
+        CHECK(other);
+        for (const int i : {2, 0}) {
+            if (!other) break;
+            const int before = crystals(), amount = g_kind[contentAt(*other)].amt, gives = amount * Of(CrystalCount).values[(size_t)i];
+            SetPosition(CrystalCount, i), port::message::sTold.clear();
+            CHECK(crystal(other->guid, g_kind[other->kind].amt) && crystals() == before + gives);
+            CHECK(port::message::sTold.size() == 1 && port::message::sTold[0].find(std::to_string(gives)) != std::string::npos);
+        }
+        reset();
+        CHECK(crystal(expansion->guid, own) && crystal(item->guid, itemOwn) && !crystal(expansion->guid, own) && !crystal(item->guid, itemOwn));  // as before, for what follows
+    }
     const u32 lineSize = sizeof(TakenEntry), endSize = sizeof(TakenEnd);
     {
         // back at a checkpoint from before it, with no slot loaded: the crystal has it again, also after another expansion of the same kind

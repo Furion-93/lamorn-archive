@@ -1,4 +1,4 @@
-// The component that plays an effect (type a6eed34f, kTypeEffect in world/KeyedEntityFind11F1118.cpp). Names are
+// The component that plays an effect (kTypeEffect, as in world/KeyedEntityFind11F1118.cpp). Names are
 // guesses.
 #include "game/ComponentParts.h"
 

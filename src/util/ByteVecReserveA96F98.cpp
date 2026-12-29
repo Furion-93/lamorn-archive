@@ -9,7 +9,7 @@ void ReserveBytes(HeapArray<u8>* v, u64 capacity) __asm__("_Z18ReserveBytesA96F9
 void ReserveBytes(HeapArray<u8>* v, u64 capacity) {  // hot
     if ((u64)(s64)v->mCapacity >= capacity)
         return;
-    u8* data = (u8*)operator new[](capacity, "NA(0)", nullptr);
+    u8* data = (u8*)HeapAllocArray(capacity);
     u8* src = v->mData;
     if (s64 n = v->mCount) {
         u8* dst = data;  // cold

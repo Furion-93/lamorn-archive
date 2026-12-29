@@ -8,14 +8,14 @@ struct Val20 {
 
 const Val20* GetDefaultVal20() __asm__("Fn_71001CFE90");
 
-struct Obj88A1D0 {
+struct ValueWithZeros {
     Val20 mValue;  // 0x00
     u64 mZero[4];  // 0x18
 };
 
-void InitObj(Obj88A1D0* self) __asm__("Fn_710088A1D0");
+void InitObj(ValueWithZeros* self) __asm__("Fn_710088A1D0");
 // 0x710088A1D0
-void InitObj(Obj88A1D0* self) {
+void InitObj(ValueWithZeros* self) {
     self->mValue = *GetDefaultVal20();
     self->mZero[0] = 0;
     self->mZero[1] = 0;

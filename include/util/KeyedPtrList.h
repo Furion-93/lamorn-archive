@@ -2,6 +2,7 @@
 // Shared pointer list with room for 0x40 pointers inline and a heap array after them, as fn_71003D9A80
 // has it on the stack (the out-of-line destructor of a similar list is SharedArrays, 0x7100211D40).
 // Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 
@@ -11,7 +12,7 @@ struct KeyedListPtr {
         mOwner->AddRef();
     }
     [[gnu::always_inline]] ~KeyedListPtr() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();  // cold
     }
     void* mPtr;
@@ -36,7 +37,7 @@ struct KeyedPtrList {
         }
 #pragma nounroll
         for (s64 i = 0; i < mFixedCount; i++)  // count 2000
-            if (__atomic_sub_fetch(&Fixed()[i].mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 2000
+            if (DropCount(&Fixed()[i].mOwner->mRefCount) <= 0)  // count 2000
                 Fixed()[i].mOwner->Destroy();  // warm 500
     }
     KeyedListPtr* Fixed() { return (KeyedListPtr*)mStorage; }

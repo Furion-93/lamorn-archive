@@ -14,7 +14,7 @@ void JobPtrSet::Reserve(size_t n) {
 // 0x7100AC5A18
 void JobPtrSet::HashSet::Reserve(size_t n) {
     if ((size_t)(s64)mCapacity < n) {
-        void** fresh = n << 3 ? static_cast<void**>(operator new[](n << 3, "NA(0)", nullptr)) : nullptr;  // cold: n == 0
+        void** fresh = n << 3 ? static_cast<void**>(HeapAllocArray(n << 3)) : nullptr;  // cold: n == 0
         void** old = static_cast<void**>(mBegin);
         if (mCount != 0) {
             void** dst = fresh;  // cold

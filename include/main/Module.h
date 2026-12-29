@@ -85,50 +85,62 @@ public:
 };
 
 // 0x710097DED0: builds the module (0x710097E578) on the stack and registers it (0x710097E014)
-void RegisterModule(u64 tag, ModuleFn f0, ModuleFn f1, ModuleFn f2, ModuleFn f3, ModuleFn f4, ModuleFn f5,
-                    ModuleFn f6, ModuleCb0 c0, ModuleCb0 c1, ModuleCb1 c2, ModuleCb0 c3, ModuleCb2 c4,
-                    ModuleCb3 c5, ModuleCb4 c6, ModuleCb5 c7, ModuleCb6 c8, ModuleCb7 c9, ModuleCb8 c10,
-                    ModuleCb0 c11, ModuleCb9 c12);
+void RegisterModule(u64 tag, ModuleFn makeWorldPart, ModuleFn makeLevelServices, ModuleFn makeLevelIntro,
+                    ModuleFn makeLevelHandler, ModuleFn makeHudHandler, ModuleFn makePauseHandler,
+                    ModuleFn makeMovieHandler, ModuleCb0 enterA, ModuleCb0 leaveA, ModuleCb1 enterB, ModuleCb0 leaveB,
+                    ModuleCb2 stateMade, ModuleCb3 isReady, ModuleCb4 readMapDirectory,
+                    ModuleCb5 readMapDirectoryInto, ModuleCb6 makeMapDirectory, ModuleCb7 makePlayerState,
+                    ModuleCb8 makeUnk1A8, ModuleCb0 unk1A0, ModuleCb9 getFlags);
 
 // 0x1E0 bytes: one registered module (built on the stack, then copied into the module list)
-// the plain part of a Module; copied with a real memcpy call
+// the plain part of a Module; copied with a real memcpy call. The functions have other parameters and results than
+// ModuleFn; the callers (game/GameLoaderLoad.cpp, game/HandlerCommands.cpp) know them. Null: the module has none.
 struct ModuleHead {
-    ModuleHead(u32 tag, ModuleFn f0, ModuleFn f1, ModuleFn f2, ModuleFn f3, ModuleFn f4, ModuleFn f5, ModuleFn f6)
-        : mTag(tag), mF0(f0), mF1(f1), mF2(f2), mF3(f3), mF4(f4), mF5(f5), mF6(f6) {}
+    ModuleHead(u32 tag, ModuleFn makeWorldPart, ModuleFn makeLevelServices, ModuleFn makeLevelIntro,
+               ModuleFn makeLevelHandler, ModuleFn makeHudHandler, ModuleFn makePauseHandler,
+               ModuleFn makeMovieHandler)
+        : mTag(tag), mMakeWorldPart(makeWorldPart), mMakeLevelServices(makeLevelServices),
+          mMakeLevelIntro(makeLevelIntro), mMakeLevelHandler(makeLevelHandler), mMakeHudHandler(makeHudHandler),
+          mMakePauseHandler(makePauseHandler), mMakeMovieHandler(makeMovieHandler) {}
     ModuleHead(const ModuleHead& other) {
         CopyBytes(this, &other, sizeof(ModuleHead));
     }
 
-    u32 mTag;         // 0x00
-    ModuleFn mF0;     // 0x08
-    ModuleFn mF1;     // 0x10
-    ModuleFn mF2;     // 0x18
-    ModuleFn mF3;     // 0x20
-    ModuleFn mF4;     // 0x28
-    ModuleFn mF5;     // 0x30
-    ModuleFn mF6;     // 0x38, makes the handler that plays a movie, see MakeMovieHandler (game/GameLoaderParts.h)
+    u32 mTag;                     // 0x00
+    ModuleFn mMakeWorldPart;      // 0x08, for the constructor of a world (0x71002AD568), called by 0x71002B35A0
+    ModuleFn mMakeLevelServices;  // 0x10, MakeLevelServices
+    ModuleFn mMakeLevelIntro;     // 0x18, MakeLevelIntro
+    ModuleFn mMakeLevelHandler;   // 0x20, MakeLevelHandler
+    ModuleFn mMakeHudHandler;     // 0x28, MakeHudHandler
+    ModuleFn mMakePauseHandler;   // 0x30, MakePauseHandler
+    ModuleFn mMakeMovieHandler;   // 0x38, MakeMovieHandler
 };
 
 struct Module : ModuleHead {
     Module(const Module& other);  // 0x710097E2F0
-    Module(u64 tag, ModuleFn f0, ModuleFn f1, ModuleFn f2, ModuleFn f3, ModuleFn f4, ModuleFn f5, ModuleFn f6,
-           const ModuleCb0& c0, const ModuleCb0& c1, const ModuleCb1& c2, const ModuleCb0& c3, const ModuleCb2& c4,
-           const ModuleCb3& c5, const ModuleCb4& c6, const ModuleCb5& c7, const ModuleCb6& c8, const ModuleCb7& c9,
-           const ModuleCb8& c10, const ModuleCb0& c11, const ModuleCb9& c12);  // 0x710097E578
+    // 0x710097E578
+    Module(u64 tag, ModuleFn makeWorldPart, ModuleFn makeLevelServices, ModuleFn makeLevelIntro,
+           ModuleFn makeLevelHandler, ModuleFn makeHudHandler, ModuleFn makePauseHandler, ModuleFn makeMovieHandler,
+           const ModuleCb0& enterA, const ModuleCb0& leaveA, const ModuleCb1& enterB, const ModuleCb0& leaveB,
+           const ModuleCb2& stateMade, const ModuleCb3& isReady, const ModuleCb4& readMapDirectory,
+           const ModuleCb5& readMapDirectoryInto, const ModuleCb6& makeMapDirectory,
+           const ModuleCb7& makePlayerState, const ModuleCb8& makeUnk1A8, const ModuleCb0& unk1A0,
+           const ModuleCb9& getFlags);
 
-    StoredCallback<ModuleCb0::Sig> mC0;    // 0x40
-    StoredCallback<ModuleCb0::Sig> mC1;    // 0x60
-    StoredCallback<ModuleCb1::Sig> mC2;    // 0x80
-    StoredCallback<ModuleCb0::Sig> mC3;    // 0xA0
-    StoredCallback<ModuleCb2::Sig> mC4;    // 0xC0, hears of a new GameState, see TellModuleOfState
-    StoredCallback<ModuleCb3::Sig> mC5;    // 0xE0
-    StoredCallback<ModuleCb4::Sig> mC6;    // 0x100
-    StoredCallback<ModuleCb5::Sig> mC7;    // 0x120
-    StoredCallback<ModuleCb6::Sig> mC8;    // 0x140
-    StoredCallback<ModuleCb7::Sig> mC9;    // 0x160, makes the player's state, see MakePlayerState (game/GameStateParts.h)
-    StoredCallback<ModuleCb8::Sig> mC10;   // 0x180, makes another part of the session
-    StoredCallback<ModuleCb0::Sig> mC11;   // 0x1A0
-    StoredCallback<ModuleCb9::Sig> mC12;   // 0x1C0
+    // the module comes into use in two steps, A and B, and leaves again: src/shutdown/AppStates.cpp
+    StoredCallback<ModuleCb0::Sig> mEnterA;                // 0x40
+    StoredCallback<ModuleCb0::Sig> mLeaveA;                // 0x60
+    StoredCallback<ModuleCb1::Sig> mEnterB;                // 0x80, with the GameState and a part of it
+    StoredCallback<ModuleCb0::Sig> mLeaveB;                // 0xA0
+    StoredCallback<ModuleCb2::Sig> mStateMade;             // 0xC0, hears of a new GameState, see TellModuleOfState
+    StoredCallback<ModuleCb3::Sig> mIsReady;               // 0xE0, asked with the GameState until it says yes
+    StoredCallback<ModuleCb4::Sig> mReadMapDirectory;      // 0x100, from save data and its version
+    StoredCallback<ModuleCb5::Sig> mReadMapDirectoryInto;  // 0x120, the same into one that may be there already
+    StoredCallback<ModuleCb6::Sig> mMakeMapDirectory;      // 0x140, an empty one, see MakeMapDirectory
+    StoredCallback<ModuleCb7::Sig> mMakePlayerState;       // 0x160, see MakePlayerState (game/GameStateParts.h)
+    StoredCallback<ModuleCb8::Sig> mMakeUnk1A8;            // 0x180, makes another part of the session
+    StoredCallback<ModuleCb0::Sig> mUnk1A0;                // 0x1A0, does nothing in both modules
+    StoredCallback<ModuleCb9::Sig> mGetFlags;              // 0x1C0, GameLoader::Flags, returned as a number
 };
 SIZE_ASSERT(Module, 0x1E0);
 

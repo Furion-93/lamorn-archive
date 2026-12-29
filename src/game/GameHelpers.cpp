@@ -1,6 +1,7 @@
 // Small helpers of the game system (include/main/GameSystem.h): the timer and handler boxes the
 // GameSystem constructor creates, the shared state it acquires and the quit event. Names are guesses.
 #include "main/IOWin.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "nn/os.h"
 #include "util/PlacementNew.h"
@@ -119,7 +120,7 @@ CpuBoost::CpuBoost(bool active) : mActive(active) {  // hot
 void AcquireSharedState() {  // hot
     EngineServices* state = gEngineServices;
     if (!state) {
-        state = new (AllocGameMemory(sizeof(EngineServices), 1, 6, nullptr)) EngineServices();
+        state = new (AllocGameMemory(sizeof(EngineServices), kZeroed, 6, nullptr)) EngineServices();
         gEngineServices = state;
     }
     state->mUsers++;

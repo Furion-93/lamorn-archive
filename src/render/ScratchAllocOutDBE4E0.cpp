@@ -1,12 +1,13 @@
 // ScratchArena::Alloc with the result written through a pointer. Names are guesses.
 #include "render/ScratchArena.h"
 
-void ScratchAllocOutDBE4E0(ScratchArena* arena, void** out, u64 size);  // 0x7100DBE4E0
+void ScratchAllocOut(ScratchArena* arena, void** out, u64 size)
+    __asm__("_Z21ScratchAllocOutDBE4E0P12ScratchArenaPPvm");  // 0x7100DBE4E0
 
 // Status M: clang forwards the new block to the pointer computation and folds 8 + 7; the original
 // reloads mHead after the join.
 // 0x7100DBE4E0
-void ScratchAllocOutDBE4E0(ScratchArena* arena, void** out, u64 size) {
+void ScratchAllocOut(ScratchArena* arena, void** out, u64 size) {
     if (size == 0) {
         *out = nullptr;  // cold
         return;

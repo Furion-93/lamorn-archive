@@ -4,6 +4,8 @@
 #include "types.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u16 kNoIndex = 0xFFFF;
+
 struct Node;
 
 struct Children {
@@ -47,6 +49,12 @@ struct SlotList {
     u64 mCount;     // 0x08
 };
 
+// of Desc::mFlags
+enum DescFlags : u8 {
+    kStays = 1 << 0,     // it is not refreshed
+    kIsCopied = 1 << 1,  // a copy takes its place
+};
+
 void RebindSlots(void* ctx, const SlotList* list) __asm__("_Z17RebindSlots4B3A04PvPK14SlotList4B3A04");  // 0x71004B3A04
 
 // 0x71004B3A04
@@ -57,9 +65,9 @@ void RebindSlots(void* ctx, const SlotList* list) __asm__("_Z17RebindSlots4B3A04
         if (!node)
             continue;
         u8 flags = node->mDesc->mFlags;
-        if (flags & 2) {
+        if (flags & kIsCopied) {
             Parent* parent = node->mDesc->mParent;  // count 1
-            Node* copy = CopyNode(node, ctx, 0, 0xFFFF);  // count 1
+            Node* copy = CopyNode(node, ctx, 0, kNoIndex);  // count 1
             copy->Attach(ctx, parent);  // count 1
             if (parent) {  // cold
                 if (Children* children = parent->mChildren) {  // count 2
@@ -70,8 +78,8 @@ void RebindSlots(void* ctx, const SlotList* list) __asm__("_Z17RebindSlots4B3A04
                 }
             }
             *slot = copy;  // count 1
-        } else if (!(flags & 1)) {
-            node->Refresh(ctx, 0, 0xFFFF, 0);
+        } else if (!(flags & kStays)) {
+            node->Refresh(ctx, 0, kNoIndex, 0);
         }
     }
 }

@@ -65,7 +65,7 @@ void* GetSlot(Outer* o, u32 index) {
 
 // --- 0x710050D1AC: object with vtable 0x71017FDE70 that points at another one (m: the original
 // materializes the vtable address after the flag stores)
-extern u8 G_71017FDE70[] __asm__("g_71017FDE70");
+extern u8 vt_Watcher[] __asm__("g_71017FDE70");
 
 struct Watcher {
     void* mVtable;  // 0x00
@@ -83,7 +83,7 @@ void InitWatcher(Watcher* w, void* target) {
     w->mUnk14 = 0;
     w->mActive = true;
     w->mUnk18 = false;
-    w->mVtable = G_71017FDE70;
+    w->mVtable = vt_Watcher;
 }
 
 // --- 0x71005D6A08: a cleared pointer and two default ids
@@ -121,7 +121,7 @@ void CopyFloat2(const Vec2* src, Vec2* dst) {
 }
 
 // --- 0x710082C668: object with vtable 0x7101777AB8 and two u32
-extern ENGINE_API u8 G_7101777AB8[] __asm__("g_7101777AB8");
+extern ENGINE_API u8 vt_Pair[] __asm__("g_7101777AB8");
 
 struct Pair {
     void* mVtable;  // 0x00
@@ -133,7 +133,7 @@ void InitPair(Pair* p, u32 a, u32 b) __asm__("_Z14InitPair82C668P10Pair82C668jj"
 
 // 0x710082C668
 void InitPair(Pair* p, u32 a, u32 b) {
-    p->mVtable = G_7101777AB8 + 0x10;
+    p->mVtable = vt_Pair + 0x10;
     p->mA = a;
     p->mB = b;
 }

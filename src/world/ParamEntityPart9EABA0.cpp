@@ -5,11 +5,11 @@
 
 struct ParamSet;
 
-EntityBase* FindEntity5C5260(const ParamSet& params, EntityWorld* world)
+EntityBase* FindPlayerAnimator(const ParamSet& params, EntityWorld* world)
     __asm__("_Z16FindEntity5C5260RK8ParamSetP11EntityWorld");
-EntityBase* FindEntity6384F8(const ParamSet& params, EntityWorld* world)
+EntityBase* FindAnimatedModel(const ParamSet& params, EntityWorld* world)
     __asm__("_Z16FindEntity6384F8RK8ParamSetP11EntityWorld");
-EntityBase* FindEntity6A1484(const ParamSet& params, EntityWorld* world)
+EntityBase* FindImageWidget(const ParamSet& params, EntityWorld* world)
     __asm__("_Z16FindEntity6A1484RK8ParamSetP11EntityWorld");
 EntityBase* CastEntity(EntityBase* e) __asm__("Fn_7100AC258C");
 
@@ -25,12 +25,12 @@ u8* ParamEntityPart(EntityWorld* world, const ParamSet* params)
 // 0x71009EABA0
 u8* ParamEntityPart(EntityWorld* world, const ParamSet* params) {
     u8* part;
-    if (EntityBase* e = CastEntity(FindEntity6A1484(*params, world))) {
+    if (EntityBase* e = CastEntity(FindImageWidget(*params, world))) {
         part = ((EntityData*)e)->mData + 0x18;
-    } else if (EntityBase* e = FindEntity5C5260(*params, world)) {
+    } else if (EntityBase* e = FindPlayerAnimator(*params, world)) {
         part = ((EntityData*)e)->mData + 8;
         asm("" : "+r"(part));  // keeps the two +0x18 paths from sharing the add
-    } else if (EntityBase* e = FindEntity6384F8(*params, world)) {
+    } else if (EntityBase* e = FindAnimatedModel(*params, world)) {
         part = ((EntityData*)e)->mData + 0x18;  // cold
     } else {
         part = nullptr;

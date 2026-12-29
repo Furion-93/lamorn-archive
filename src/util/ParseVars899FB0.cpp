@@ -7,6 +7,7 @@
 // laid out as cold blocks. Hand-made states (tools/synth/ParseVars899FB0.py, equiv --real --no-step-in):
 // REAL-EQUAL, 96 %/97 % in 6 states (not covered: releases of MakeString results, which never own a
 // buffer); broken lines (bool test, comment char, changed flag, name length, blank space, type) are caught.
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/String.h"
 
@@ -23,15 +24,15 @@ struct Str {
     Str(const char* str, size_t n, const Alloc& alloc = Alloc()) __asm__("_ZN6StringC1EPKcm");
     // profile: _ZN9Str899FB0D2Ev
     ~Str() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (mBuffer && DropCount(&mBuffer->refCount) == 0)  // cold
             Free(mBuffer);  // cold
     }
 };
 
-struct Id899FB0 {
+struct StringId {
     u64 mA, mB;
 
-    bool operator!=(const Id899FB0& o) const { return !(mA == o.mA && mB == o.mB); }
+    bool operator!=(const StringId& o) const { return !(mA == o.mA && mB == o.mB); }
 };
 
 struct Var {
@@ -45,7 +46,7 @@ struct Var {
 
 Var* FindVar(const char* name, size_t len) __asm__("_Z9Get89A3E0P9Obj89A3E0Ph");
 int CompareStr(const Str& a, const String& b) __asm__("Fn_710089A350");
-Id899FB0 IdOf(const String& s) __asm__("Fn_710093B260");
+StringId IdOf(const String& s) __asm__("Fn_710093B260");
 
 static inline bool IsSpace(u8 c) {
     return c <= ' ' && ((1ull << c) & 0x100002600ull) != 0;
@@ -111,8 +112,8 @@ void ParseVars(const char* text, u32 len) {
                 *v = value.i;
             } else if (type == 3) {
                 sscanf(p, " = %127s", value.text);
-                var->mChanged = *(Id899FB0*)var->mValue != IdOf(MakeString(value.text));
-                *(Id899FB0*)var->mValue = IdOf(MakeString(value.text));
+                var->mChanged = *(StringId*)var->mValue != IdOf(MakeString(value.text));
+                *(StringId*)var->mValue = IdOf(MakeString(value.text));
             } else if (type == 2) {
                 sscanf(p, " = %f", &value.f);
                 f32* v = (f32*)var->mValue;

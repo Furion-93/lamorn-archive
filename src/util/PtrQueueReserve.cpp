@@ -20,7 +20,7 @@ struct PtrQueue {
 void PtrQueue::Reserve(u64 capacity) {
     if ((u64)mCapacity >= capacity)
         return;
-    u64* data = capacity * 8 ? (u64*)operator new[](capacity * 8, "NA(0)", nullptr) : nullptr;  // hot
+    u64* data = capacity * 8 ? (u64*)HeapAllocArray(capacity * 8) : nullptr;  // hot
     s64 count = mCount;
 #pragma nounroll
     for (s64 i = 0; i != count; ++i)  // hot
@@ -54,7 +54,8 @@ struct Queue2 {
 void Queue2::Reserve(u64 capacity) {
     if ((u64)mCapacity >= capacity)
         return;
-    QueueItem20* data = capacity * sizeof(QueueItem20) ? (QueueItem20*)operator new[](capacity * sizeof(QueueItem20), "NA(0)", nullptr) : nullptr;  // hot
+    QueueItem20* data =  // hot
+        capacity * sizeof(*data) ? (QueueItem20*)HeapAllocArray(capacity * sizeof(*data)) : nullptr;  // hot
     s64 count = mCount;
 #pragma nounroll
     for (s64 i = 0; i != count; ++i)  // hot
@@ -88,7 +89,8 @@ struct Queue36 {
 void Queue36::Reserve(u64 capacity) {
     if ((u64)mCapacity >= capacity)
         return;
-    QueueItem36* data = capacity * sizeof(QueueItem36) ? (QueueItem36*)operator new[](capacity * sizeof(QueueItem36), "NA(0)", nullptr) : nullptr;  // hot
+    QueueItem36* data =  // hot
+        capacity * sizeof(*data) ? (QueueItem36*)HeapAllocArray(capacity * sizeof(*data)) : nullptr;  // hot
     s64 count = mCount;
     u64 size = (sizeof(QueueItem36));
     QueueItem36* dst = data;
@@ -125,7 +127,7 @@ void Queue28::Reserve(u64 capacity) {
     if (mCapacity >= capacity)
         return;
     u64 bytes = capacity * sizeof(QueueItem28);
-    QueueItem28* data = bytes ? (QueueItem28*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    QueueItem28* data = bytes ? (QueueItem28*)HeapAllocArray(bytes) : nullptr;  // hot
     if (mCount != 0) {
         u64 size = Opaque<u64>(sizeof(QueueItem28));  // warm 300
         QueueItem28* it = mHead;  // warm 300

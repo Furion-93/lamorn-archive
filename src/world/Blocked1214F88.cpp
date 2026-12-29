@@ -1,7 +1,7 @@
 // Whether the way of an entity is free. It is while the entity is busy or held, and when its target (parameter
-// 0x0A6893AB) has no weight in the view's table. Else the ground decides: what its body stands on, or, when that says
-// nothing, what its shape (kTypeBikeShape; a box is made shorter) hits when it is swept down by 20 from where it is or
-// from its anchor (0x0AB8E103). Ground on the layers mFreeLayers does not count. Names are guesses.
+// kTypeBikeRider) has no weight in the view's table. Else the ground decides: what its body stands on, or, when that
+// says nothing, what its shape (kTypeBikeShape; a box is made shorter) hits when it is swept down by 20 from where it
+// is or from its anchor (0x0AB8E103). Ground on the layers mFreeLayers does not count. Names are guesses.
 // Status M: equiv REAL-EQUAL (87 % / 89 %, MP4_EQUIV_INTRET=1) with tools/synth/Blocked1214F88.py; 7 of 7 break
 // tests caught.
 #include "game/ComponentTypes.h"
@@ -279,7 +279,7 @@ enum class Ground { kUnknown, kCounts, kFree };
 bool IsWayFree(Self* self, EntityWorld* world) {
     if (self->mBusy != 0 || self->mIsHeld)
         return true;
-    Entity* target = FindTyped(world, self->mParams->Get(0x0A6893AB), 0x0A6893AB);
+    Entity* target = FindTyped(world, self->mParams->Get(kTypeBikeRider), kTypeBikeRider);
     if (!target)
         return true;
     u32 id = target->mProps->mId;
@@ -321,7 +321,7 @@ bool IsWayFree(Self* self, EntityWorld* world) {
     CastResult result;
     Matrix from;
     memcpy(&from, params->mTransform, sizeof(from));
-    if (EntityBase* anchor = FindTypedEntity(world, params->Get(0x0AB8E103), 0x0AB8E103))
+    if (EntityBase* anchor = FindTypedEntity(world, params->Get(kTypeAnchor), kTypeAnchor))
         memcpy(&from, &((Anchor*)anchor)->mTransform, sizeof(from));
     if (CastShape(physics, shape.mPtr, &from, self->mCollidesWith, self->mBodyGroups, kNullHandle, &phys::kDown,
                   &distance, &result) == phys::kFree)

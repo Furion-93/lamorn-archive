@@ -8,7 +8,7 @@ namespace b5 {
 struct LocalArrays6B6938;
 }
 
-void DestroyLocalArrays6B6938(b5::LocalArrays6B6938* a) __asm__("_ZN2b517LocalArrays6B6938D1Ev");
+void DestroyLocalArrays(b5::LocalArrays6B6938* a) __asm__("_ZN2b517LocalArrays6B6938D1Ev");
 
 // three small sound buffers after a LocalArrays6B6938 base part at +0x18
 struct SoundBuffersA15E28 {
@@ -29,5 +29,5 @@ void SoundBuffersA15E28::Destroy() {
     DestroySoundSmallBuffer((SoundSmallBuffer*)mUnk2B0);
     DestroySoundSmallBuffer((SoundSmallBuffer*)mUnk280);
     DestroySoundSmallBuffer((SoundSmallBuffer*)mUnk250);
-    DestroyLocalArrays6B6938((b5::LocalArrays6B6938*)mUnk18);
+    DestroyLocalArrays((b5::LocalArrays6B6938*)mUnk18);
 }

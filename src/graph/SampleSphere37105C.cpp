@@ -53,7 +53,7 @@ Matrix34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
     return out;
 }
 
-// GraphWrapPi with the sums kept (instcombine would select the addend) and the NaN test of the original
+// WrapHalfTurn with the sums kept (instcombine would select the addend) and the NaN test of the original
 [[gnu::always_inline]] static inline f32 WrapPi(f32 a) {
     if (!(__builtin_fabsf(a) <= kPi)) {
         f32 r = a + (f32)(s32)(a * kInvTwoPi) * kNegTwoPi;

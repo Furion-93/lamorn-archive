@@ -3,6 +3,7 @@
 // from a source; the audio update answers each request's ticket with the sound id. {count, capacity,
 // data} of 0xD8-byte entries, freed through the owning heap. Names are guesses.
 #include "audio/AudioEngine.h"
+#include "memory/Alloc.h"
 #include "res/AppResources.h"
 #include "util/TaggedAlloc.h"
 
@@ -136,7 +137,7 @@ void AudioList::Reserve(s64 capacity) {
     if ((u64)(s64)mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(AudioListEntry);
-    AudioListEntry* data = bytes ? (AudioListEntry*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+    AudioListEntry* data = bytes ? (AudioListEntry*)AllocArray(bytes) : nullptr;
     AudioListEntry* old = this->data();
     if (mCount != 0) {
         AudioListEntry* out = data;

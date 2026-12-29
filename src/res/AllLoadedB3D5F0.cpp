@@ -1,6 +1,7 @@
 // build-flags: -falign-loops=16
 // Tells whether all of some unpack jobs are done. False when there are no unpack jobs at all. Names are guesses.
 #include "jobs/UnpackJobs.h"
+#include "util/Atomic.h"
 
 bool AreUnpackJobsDone(const u32* indices, u32 count) __asm__("_Z15AllLoadedB3D5F0PKjj");  // 0x7100B3D5F0
 
@@ -16,7 +17,7 @@ bool AreUnpackJobsDone(const u32* indices, u32 count) {
     if (count != 0) {
         u64 i = 0;
         for (; i < count; i++) {
-            if (!__atomic_load_n(&jobs->mJobs[indices[i]]->mIsDone, __ATOMIC_ACQUIRE))  // cold
+            if (!LoadAcquire(&jobs->mJobs[indices[i]]->mIsDone))  // cold
                 break;  // cold
         }
         areAllDone = i >= count;

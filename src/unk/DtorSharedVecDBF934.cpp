@@ -1,6 +1,7 @@
 // Destructor of an object with an asset reference (+0x28), two heap buffers (+0x58, +0x68), a vector
 // of shared pointers (+0x70) and a reference (+0xA0). Names are guesses.
 #include "game/AssetRef.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
 
@@ -22,19 +23,19 @@ struct Object {
     void Destroy() __asm__("Fn_7100DBF934");
 };
 
-extern u8 vt_7101785C40[] __asm__("vt_7101785C40");
+extern u8 vt_ModelNodePart[] __asm__("vt_7101785C40");
 
 // M: the block order matches; the original keeps this in x19 from the start and the vector data in
 // x1, here the data and the count go to x19/x21
 // 0x7100DBF934
 void Object::Destroy() {  // hot
-    mVtable = vt_7101785C40;
-    if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    mVtable = vt_ModelNodePart;
+    if (DropCount(&mRef->mRefCount) <= 0)
         mRef->Destroy();  // warm 3
     TSharedPtr<void>* data = mData;
     if (mCount != 0) {
         for (TSharedPtr<void>*p = data, *end = data + mCount; p != end; ++p) {  // warm 2
-            if (__atomic_sub_fetch(&p->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 2
+            if (DropCount(&p->mOwner->mRefCount) <= 0)  // warm 2
                 p->mOwner->Destroy();  // warm 2
         }
         data = mData;  // warm 2

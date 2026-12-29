@@ -2,7 +2,7 @@
 // mId. Names are guesses.
 #include "unk/SelfRef569820.h"
 
-void SwapSelfRef569820(IdSelfRef& a, IdSelfRef& b) __asm__("_Z17SwapSelfRef569820R13SelfRef569820S0_");  // 0x7100569820
+void SwapSelfRef(IdSelfRef& a, IdSelfRef& b) __asm__("_Z17SwapSelfRef569820R13SelfRef569820S0_");  // 0x7100569820
 
 void Sort3SelfRef(IdSelfRef* a, IdSelfRef* b, IdSelfRef* c)
     __asm__("_Z18Sort3SelfRef5698B0P13SelfRef569820S0_S0_");  // 0x71005698B0
@@ -14,7 +14,7 @@ void Sort3SelfRef(IdSelfRef* a, IdSelfRef* b, IdSelfRef* c)
 // 0x71005698B0
 void Sort3SelfRef(IdSelfRef* a, IdSelfRef* b, IdSelfRef* c) {
     if ((s32)b->mId < (s32)a->mId)
-        SwapSelfRef569820(*a, *b);
+        SwapSelfRef(*a, *b);
     if ((s32)c->mId < (s32)b->mId) {
         alignas(8) u8 buf[sizeof(IdSelfRef)];
         IdSelfRef& t = *(IdSelfRef*)buf;

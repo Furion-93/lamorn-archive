@@ -37,7 +37,7 @@ bool IsGlobalFlagBSet(EntityWorld* world) {
     EntityBase* gun = world->Find(GetParam(globals, kTypePlayerGun), kTypePlayerGun);
     if (gun && ((PlayerGunState*)gun)->mUnk3D7)
         return true;
-    EntityBase* blocker = world->Find(GetParam(globals, 0xFB450C40), 0xFB450C40);
+    EntityBase* blocker = world->Find(GetParam(globals, kTypeFireBlocker), kTypeFireBlocker);
     if (blocker && ((Blocker*)blocker)->mBlocks)
         return true;
     return false;
@@ -51,7 +51,7 @@ bool IsAnyGlobalFlagSet(EntityWorld* world) {
     EntityBase* gun = world->Find(GetParam(globals, kTypePlayerGun), kTypePlayerGun);
     if (gun && (((PlayerGunState*)gun)->mUnk3D6 || ((PlayerGunState*)gun)->mUnk3D7))
         return true;
-    EntityBase* blocker = world->Find(GetParam(globals, 0xFB450C40), 0xFB450C40);
+    EntityBase* blocker = world->Find(GetParam(globals, kTypeFireBlocker), kTypeFireBlocker);
     if (blocker && ((Blocker*)blocker)->mBlocks)
         return true;
     return false;

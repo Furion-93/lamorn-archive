@@ -6,6 +6,7 @@
 // % in 64 states (weak notes only on the stack behind the arrays), 22/24 mutations noticed. Fn_710070C780 (W) counts
 // s0-s7 as read, so the bounds' max z is left in s1 before the call as in the original.
 #include "math/VectorMath.h"
+#include "memory/HeapAlloc.h"
 #include "util/Product.h"
 #include "world/PathMesh.h"
 
@@ -145,7 +146,7 @@ void* BuildRibbonMesh(PathMover* mover, void* upperMaterial, void* edgeMaterial,
         __asm__ volatile("" : : "w"(z));
     }
     BuildMeshBuffers(&vertices, &triangles, &buffers, &parts);
-    mesh = operator new(kPathMeshSize, "NA(0)", nullptr);
+    mesh = HeapAlloc(kPathMeshSize);
     ConstructPathMesh(mesh, &vertices, &buffers, &parts, &materials);
     return mesh;
 }

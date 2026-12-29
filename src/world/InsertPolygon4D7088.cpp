@@ -16,12 +16,15 @@
 #include "math/Near.h"
 #include "math/VectorMath.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 #include "util/RefCounted.h"
+
+static constexpr u32 kNoId = 0xFFFFFFFF;
 
 extern const f32 kSame __asm__("g_71013BEE0C");
 
@@ -177,7 +180,7 @@ static inline s64 FindVertex(Node* n, const AudioVec3& p) {
 }
 
 static inline void ReleaseRef(RefCounted* r) {
-    if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&r->mRefCount) <= 0)
         r->Destroy();  // cold
 }
 
@@ -250,7 +253,7 @@ bool InsertPolygon(Node* self, u64 world, u8* frame, Planes* planes, u32 kind, u
 
     HeapArray<Leaf> leaves;
     leaves.mCount = 0;
-    leaves.mData = (Leaf*)operator new[](0x90, "NA(0)", nullptr);
+    leaves.mData = (Leaf*)HeapAllocArray(9 * sizeof(Leaf));
     leaves.mCapacity = 9;
     CollectLeaves(self, &leaves);
     if (leaves.mCount != 0) {
@@ -307,7 +310,7 @@ bool InsertPolygon(Node* self, u64 world, u8* frame, Planes* planes, u32 kind, u
     }
     if (inner) {
         Mark(inner, kind, 1);
-        if (self->mId == 0xFFFFFFFF) {
+        if (self->mId == kNoId) {
             inner->mId = (u32)id;
             for (s64 i = 0; i < VertexCount(inner); ++i)
                 if (Link* l = Vertices(inner)[i].mLink)

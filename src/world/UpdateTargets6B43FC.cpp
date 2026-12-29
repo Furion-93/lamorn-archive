@@ -1,8 +1,8 @@
 // Per-frame state machine of a target tracker (state at +0x234). It collects the targets of an id
-// list given by the caller (type 0xB2BEEA9F) into its own list (+0x18, 16 inline slots, then a heap
+// list given by the caller (type kTypePsybot) into its own list (+0x18, 16 inline slots, then a heap
 // vector), hands targets in states 2/3 (+0x17C) their position instead, counts down two timers, keeps
 // a second list (+0xE8) in step with the caller's and finally drops targets that reached state 2/3
-// from its own list. States: 1 = notify the targets, 2/6 = collect, 3 = wait, 4 = track, 0/5 = idle.
+// from its own list. The states are listed at Tracker::mState.
 // Callers: 4. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
@@ -10,6 +10,17 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
+
+// Tracker::mState
+enum : s32 {
+    kIdle = 0,
+    kNotifies = 1,         // tells the targets, once
+    kCollects = 2,         // until none is left
+    kWaits = 3,
+    kTracks = 4,
+    kEnded = 5,
+    kKeepsCollecting = 6,  // also when none is left
+};
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 
@@ -91,7 +102,7 @@ struct HeapIds {
 
     void Reserve(s32 n) {
         if ((u32)mCap < (u32)n) {
-            u32* fresh = (u32*)operator new[]((s64)n * 4, "NA(0)", nullptr);
+            u32* fresh = (u32*)HeapAllocArray((s64)n * 4);
             u32* old = mData;
             if (mCount != 0) {
                 u32* dst = fresh;
@@ -198,24 +209,24 @@ struct Tracker {
 
 void Goto(Tracker* self, EntityWorld* world, void* ctx, u32 state,
           const IdList* ids) __asm__("Fn_71006B5A90");  // 0x71006B5A90
-void Untrack(Tracker* self, u64 a1, u64 a2, u32 id) __asm__("Fn_7100887368");  // 0x7100887368
+void Untrack(Tracker* self, u64, u64, u32 id) __asm__("Fn_7100887368");  // 0x7100887368
 void SetPos(Object* receiver, EntityWorld* world,
             PosParam* param) __asm__("Fn_71006B419C");  // 0x71006B419C
 void* Notify(Object* target, EntityWorld* world) __asm__("Fn_7100887138");  // 0x7100887138
 void NotifyA(void* n, EntityWorld* world) __asm__("Fn_7100F13D38");  // 0x7100F13D38
 void NotifyB(void* n, EntityWorld* world) __asm__("Fn_7100F13C98");  // 0x7100F13C98
 
-static const u32 kTarget = 0xB2BEEA9F;
+static const u32 kTarget = kTypePsybot;
 
 // 0x71006B43FC
 void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
     switch (mState) {
-    case 0:
-    case 5:
+    case kIdle:
+    case kEnded:
         mIds.Clear();
         break;
-    case 2:
-    case 6: {
+    case kCollects:
+    case kKeepsCollecting: {
         mIds.Clear();
         s32 kept = 0;
         for (u32* it = ids->mBegin; it != ids->mBegin + ids->mTotal; ++it) {
@@ -234,11 +245,11 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
                 kept++;
             }
         }
-        if ((!mOwner->mPartial && kept < ids->mTotal) || (kept == 0 && mState == 2))
-            Goto(this, world, ctx, 3, ids);
+        if ((!mOwner->mPartial && kept < ids->mTotal) || (kept == 0 && mState == kCollects))
+            Goto(this, world, ctx, kWaits, ids);
         break;
     }
-    case 1:
+    case kNotifies:
         for (u32 id : *ids) {
             Object* t = Live(world, id, kTarget);
             if (!t || mOwner->mSilent)
@@ -247,9 +258,9 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
             NotifyA(n, world);
             NotifyB(n, world);
         }
-        SetState(2);
+        SetState(kCollects);
         break;
-    case 3:
+    case kWaits:
         if (mWaitFrames >= 1) {
             mWaitFrames--;
             return;
@@ -260,14 +271,14 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
                 break;
         }
         if (mOwner->mTracks)
-            Goto(this, world, ctx, 4, ids);
+            Goto(this, world, ctx, kTracks, ids);
         else
-            SetState(5);
+            SetState(kEnded);
         break;
-    case 4: {
+    case kTracks: {
         Owner* owner = mOwner;
         if (!owner->mTracks || mBudgetTotal == 0) {
-            SetState(5);
+            SetState(kEnded);
             break;
         }
         if (owner->mBudget) {
@@ -293,12 +304,12 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
             if (f != end) {
                 Target* t = (Target*)Live(world, id, kTarget);
                 if (t) {
-                    Parent* p = (Parent*)Live(world, t->mParent, kTypeActionSelector);
+                    Parent* p = (Parent*)Live(world, t->mParent, kTypeDeployAction);
                     Goal* g;
                     if (p->mGoalCount != 0 && (g = p->mGoals[p->mGoalCount - 1].mGoal) && !g->IsDone()) {
                         keep = true;
                     } else {
-                        p = (Parent*)Live(world, t->mParent, kTypeActionSelector);
+                        p = (Parent*)Live(world, t->mParent, kTypeDeployAction);
                         keep = p->m180 || p->m1B0 || p->m1B8 || p->mGoalCount;
                     }
                 }
@@ -309,7 +320,7 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
                 Untrack(this, JUNK_X(1), JUNK_X(2), id);
         }
         if (mTracked.mTotal == 0 && mBudgetLeft <= 0)
-            SetState(5);
+            SetState(kEnded);
         break;
     }
     }

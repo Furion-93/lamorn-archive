@@ -1,28 +1,29 @@
 #pragma once
 // Types of CopyShared38A440.cpp (in a header so that their markers reach the profile). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 
-struct Guid38A440 {
+struct RecordGuid {
     u64 mLo, mHi;
 };
-extern const Guid38A440 kNullGuid38A440 __asm__("g_71013CE3B0");  // 0x71013CE3B0
+extern const RecordGuid kNullRecordGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
-struct KeyRef38A440 {
+struct SharedKeyRef {
     void* mKey;        // 0x00
     RefCounted* mRef;  // 0x08
 
-    KeyRef38A440() : mKey(nullptr), mRef(&gEmptyKeyedObject) { mRef->AddRef(); }
-    KeyRef38A440(const KeyRef38A440& other) : mKey(other.mKey), mRef(other.mRef) { mRef->AddRef(); }
-    ~KeyRef38A440() {
-        if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    SharedKeyRef() : mKey(nullptr), mRef(&gEmptyKeyedObject) { mRef->AddRef(); }
+    SharedKeyRef(const SharedKeyRef& other) : mKey(other.mKey), mRef(other.mRef) { mRef->AddRef(); }
+    ~SharedKeyRef() {
+        if (DropCount(&mRef->mRefCount) <= 0)
             mRef->Destroy();  // cold
     }
-    KeyRef38A440& operator=(const KeyRef38A440& other) {
+    SharedKeyRef& operator=(const SharedKeyRef& other) {
         if (mKey != other.mKey) {
-            if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&mRef->mRefCount) <= 0)
                 mRef->Destroy();  // cold
             mKey = other.mKey;
             mRef = other.mRef;
@@ -32,45 +33,45 @@ struct KeyRef38A440 {
     }
 };
 
-struct ElemA38A440 {
+struct TwoRefElem {
     u8 _00[0x1F];
-    KeyRef38A440 mFirst;   // 0x20
-    KeyRef38A440 mSecond;  // 0x30
+    SharedKeyRef mFirst;   // 0x20
+    SharedKeyRef mSecond;  // 0x30
 };
-static_assert(sizeof(ElemA38A440) == 0x40);
+static_assert(sizeof(TwoRefElem) == 0x40);
 
-struct ElemB38A440 {
+struct OneRefElem {
     u64 _00[3];
-    KeyRef38A440 mRef;  // 0x18
+    SharedKeyRef mRef;  // 0x18
     u8 mFlag;           // 0x28
 };
-static_assert(sizeof(ElemB38A440) == 0x30);
+static_assert(sizeof(OneRefElem) == 0x30);
 
 // {tag, owner, count, capacity, data}: the owner points back at the list while it is its own
 template <class T>
-struct List38A440 {
+struct RecordList {
     void* mTag;     // 0x00
     void* mOwner;   // 0x08
     s32 mCount;     // 0x10
     u32 mCapacity;  // 0x14
     T* mData;       // 0x18
 
-    List38A440() : mTag(nullptr), mOwner(nullptr), mCount(0), mCapacity(0), mData(nullptr) {}
-    [[gnu::always_inline]] List38A440(const List38A440& other) : mTag(nullptr), mOwner(nullptr) {
+    RecordList() : mTag(nullptr), mOwner(nullptr), mCount(0), mCapacity(0), mData(nullptr) {}
+    [[gnu::always_inline]] RecordList(const RecordList& other) : mTag(nullptr), mOwner(nullptr) {
         s32 n = other.mCount;
         T* src = other.mData;
         mCount = n;
         mCapacity = n;
         mData = nullptr;
         if (n >= 1) {
-            T* dst = (T*)operator new[](mCapacity * sizeof(T), "NA(0)", nullptr);  // warm 100
+            T* dst = (T*)HeapAllocArray(mCapacity * sizeof(T));  // warm 100
             mData = dst;  // warm 100
 #pragma nounroll
             for (T* end = src + n; src != end; ++src, ++dst)  // warm 100
                 new (dst) T(*src);  // warm 100
         }
     }
-    [[gnu::always_inline]] ~List38A440() {
+    [[gnu::always_inline]] ~RecordList() {
 #pragma nounroll
         for (T *it = mData, *end = mData + mCount; it != end; ++it)
             it->~T();
@@ -79,7 +80,7 @@ struct List38A440 {
         else
             Free(mData);
     }
-    [[gnu::always_inline]] List38A440& operator=(List38A440&& src) {
+    [[gnu::always_inline]] RecordList& operator=(RecordList&& src) {
         if (this == &src)
             return *this;  // cold
         T* data = mData;
@@ -113,19 +114,19 @@ struct List38A440 {
         src.mData = nullptr;
         return *this;
     }
-    [[gnu::always_inline]] List38A440& operator=(const List38A440& other) {
-        *this = List38A440(other);
+    [[gnu::always_inline]] RecordList& operator=(const RecordList& other) {
+        *this = RecordList(other);
         return *this;
     }
 };
 
-struct Record38A440 {
-    KeyRef38A440 mKey;              // 0x00
-    Guid38A440 mId = kNullGuid38A440;  // 0x10
-    List38A440<ElemA38A440> mFirst;    // 0x20
-    List38A440<ElemB38A440> mSecond;   // 0x40
+struct TwoListRecord {
+    SharedKeyRef mKey;              // 0x00
+    RecordGuid mId = kNullRecordGuid;  // 0x10
+    RecordList<TwoRefElem> mFirst;    // 0x20
+    RecordList<OneRefElem> mSecond;   // 0x40
 
-    [[gnu::always_inline]] Record38A440& operator=(const Record38A440& other) {
+    [[gnu::always_inline]] TwoListRecord& operator=(const TwoListRecord& other) {
         mKey = other.mKey;
         mId = other.mId;
         mFirst = other.mFirst;
@@ -133,21 +134,21 @@ struct Record38A440 {
         return *this;
     }
 };
-static_assert(sizeof(Record38A440) == 0x60);
+static_assert(sizeof(TwoListRecord) == 0x60);
 
-void DestroyRecord38A440(Record38A440* record) __asm__("_ZN12SharedArraysD1Ev");  // 0x7100211D40
+void DestroyRecord(TwoListRecord* record) __asm__("_ZN12SharedArraysD1Ev");  // 0x7100211D40
 
 // {owned, record}; the destructor makes it be returned in memory
-struct Ref38A440 {
-    ~Ref38A440() {
+struct OwnedRecordRef {
+    ~OwnedRecordRef() {
         if (mOwned) {
-            if (Record38A440* record = mRecord) {
-                DestroyRecord38A440(record);
+            if (TwoListRecord* record = mRecord) {
+                DestroyRecord(record);
                 HeapFree(record);
             }
         }
     }
     bool mOwned;            // 0x00
-    Record38A440* mRecord;  // 0x08
+    TwoListRecord* mRecord;  // 0x08
 };
 

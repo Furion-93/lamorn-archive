@@ -4,7 +4,7 @@
 #include "game/ComponentDesc.h"
 #include "types.h"
 
-extern u8 G_71017BDA60[] __asm__("g_71017BDA60");  // vtable
+extern u8 kComponentBaseVtable[] __asm__("g_71017BDA60");  // vtable
 
 static inline void MoveRef(OwnedRef* dst, OwnedRef* src) {
     dst->owned = src->owned;
@@ -13,7 +13,7 @@ static inline void MoveRef(OwnedRef* dst, OwnedRef* src) {
 }
 
 void ComponentBaseCtor(ComponentBase* self, ComponentDesc* desc) {
-    self->vtable = G_71017BDA60;
+    self->vtable = kComponentBaseVtable;
     MoveRef(&self->first, &desc->first);
     self->id = desc->id;
     self->kind = 0;

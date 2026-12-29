@@ -1,6 +1,7 @@
 // build-flags: -falign-loops=16
 // Complete destructor of the CountedBuffer.h base level (vtable 0x7101788160).
 #include "shapes/CountedBuffer.h"
+#include "util/Atomic.h"
 
 struct CountedBufferBase {
     ~CountedBufferBase();  // 0x71005E5880
@@ -15,12 +16,12 @@ CountedBufferBase::~CountedBufferBase() {
     CountedBufferData* b = buf;
     vtbl = gCountedBufferVtbl0;
     if (b) {
-        __atomic_sub_fetch(&gCountedBuffers, 1, __ATOMIC_SEQ_CST);  // cold
+        DropCount(&gCountedBuffers);  // cold
         FreeStreamBuffer(b->data);  // cold
         FreeStreamBuffer((const u8*)b);  // cold
         buf = nullptr;  // cold
     }
-    __atomic_sub_fetch(&gCountedBufferObjects, 1, __ATOMIC_SEQ_CST);
+    DropCount(&gCountedBufferObjects);
 }
 
 extern u8 gCountedBufferVtbl4[] __asm__("g_710178D7E0");
@@ -45,17 +46,17 @@ CountedBuffer6::~CountedBuffer6() {
     CountedBufferData* buf = (CountedBufferData*)p[2];
     p[0] = gCountedBufferVtbl0;
     if (buf) {
-        __atomic_sub_fetch(&gCountedBuffers, 1, __ATOMIC_SEQ_CST);  // cold
+        DropCount(&gCountedBuffers);  // cold
         FreeStreamBuffer(buf->data);  // cold
         FreeStreamBuffer((const u8*)buf);  // cold
         p[2] = nullptr;  // cold
     }
-    __atomic_sub_fetch(&gCountedBufferObjects, 1, __ATOMIC_SEQ_CST);
+    DropCount(&gCountedBufferObjects);
 }
 
 
 extern u8 gCountedBufferHeapVtbl2[] __asm__("g_71017A3400");
-extern u8 gCountedBufferHeapVtbl794C90[] __asm__("g_7101794C90");
+extern u8 gCountedBufferHeapVtbl8[] __asm__("g_7101794C90");
 
 void DeletingCountedBufferHeapE0F8F4(void** self);  // 0x7100E0F8F4
 void DeletingCountedBufferHeapDF9C34(void** self);  // 0x7100DF9C34
@@ -67,5 +68,5 @@ void DeletingCountedBufferHeapE0F8F4(void** self) {  // hot
 
 // 0x7100DF9C34
 void DeletingCountedBufferHeapDF9C34(void** self) {  // hot
-    DeletingCountedBufferHeap<gCountedBufferHeapVtbl794C90, 8>(self);
+    DeletingCountedBufferHeap<gCountedBufferHeapVtbl8, 8>(self);
 }

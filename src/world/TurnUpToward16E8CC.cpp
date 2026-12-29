@@ -17,6 +17,7 @@
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 #include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
 struct PoseOwner {
     u8 unk00[0x18];
@@ -38,15 +39,12 @@ extern u64 sMaxDotGuard __asm__("g_71018DCBB0");  // 0x71018DCBB0
 extern f32 sMinDot __asm__("g_71018DCBB8");       // 0x71018DCBB8
 extern u64 sMinDotGuard __asm__("g_71018DCBC0");  // 0x71018DCBC0
 
-// the entity being turned: the virtual at +0x90 gives its pose; its +0x20 is the matrix owner
-struct Turner;
-typedef PoseOwner* (*GetPoseFn)(Turner* self, EntityWorld* world);
-struct Turner {
-    void** mVtbl;
+// the entity being turned; its +0x20 is the matrix owner
+struct Turner : VirtualSlots<18> {
+    virtual PoseOwner* GetPose(EntityWorld* world);  // +0x90
+
     u8 mUnk08[0x10];
     u32 mHandle;  // 0x18
-
-    PoseOwner* GetPose(EntityWorld* world) { return ((GetPoseFn)mVtbl[0x90 / 8])(this, world); }
 };
 
 void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* rate, f32 dt) __asm__(
@@ -63,7 +61,7 @@ inline f32 MinDot() {
 
 // what `static const f32 v = init();` compiles to, with the variable and guard at known addresses
 inline f32 GuardedStatic(f32* v, u64* guard, f32 (*init)()) {
-    if (!(__atomic_load_n((u8*)guard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(guard)) {
         if (__cxa_guard_acquire(guard)) {  // cold
             *v = init();                   // cold
             __cxa_guard_release(guard);    // cold

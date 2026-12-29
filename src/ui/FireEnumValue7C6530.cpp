@@ -41,7 +41,7 @@ void FireEventWithRealVar(CEntityComponent* self, StateContext* ctx, ScriptEvent
                 InitFloatValue(&value);
                 value.f = __builtin_bit_cast(f32, number.value);
                 MessageValueBlock* block =
-                    (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
+                    AllocFor<MessageValueBlock>();
                 block->refCount = 1;
                 block->vtable = vt_FloatValueBlock;
                 block->value.vtable = vt_FloatValue;

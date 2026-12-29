@@ -8,6 +8,8 @@
 #include "world/PositionSet.h"
 #include "world/RoomManager.h"
 
+static constexpr u32 kNoPosition = 0xFFFFFFFF;
+
 extern const u32 kNoEntity __asm__("kParamDefault");  // 0x71013CE3C0
 
 struct PositionLogic {
@@ -45,7 +47,7 @@ bool PositionLogic::CanUsePosition(EntityWorld* world, MovementComponent* moveme
     if (!set)                                            // warm 10
         return false;                                    // warm 10
     u32 positionKey = points[(u32)index].mPositionKey;   // warm 10
-    if (positionKey == 0xFFFFFFFF)                       // warm 10
+    if (positionKey == kNoPosition)                       // warm 10
         return false;                                    // warm 10
     Position* position = nullptr;                        // warm 10
     for (s64 i = 0; i != set->mPositionCount; i++) {     // warm 10

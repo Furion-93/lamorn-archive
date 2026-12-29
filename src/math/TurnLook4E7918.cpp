@@ -13,6 +13,7 @@
 #include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
+#include "math/WrapTurn.h"
 #include "util/CString.h"
 #include "util/FastMath.h"
 
@@ -48,12 +49,6 @@ struct TurnedObject {
     Matrix34 mMatrix;  // 0x48
 };
 
-static inline f32 Wrap(f32 a) {
-    f32 n = (f32)(s32)(a * kInvTwoPi);
-    f32 r = a - n * kTwoPi;
-    return r < 0.0f ? r + kTwoPi : r;
-}
-
 // the angle between two vectors, 0 when one of them is (nearly) zero
 static inline f32 AngleBetweenInline(const AudioVec3& a, const AudioVec3& b) {
     f32 la = Length(a);
@@ -83,7 +78,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
     if (self->mIsAligned) {
         AudioVec3 aim = p + f;
         AudioVec3 up = UpOf(*target);
-        out = LookAt(&p, &aim, &up, 1.9073486e-6f);
+        out = LookAt(&p, &aim, &up);
         return out;
     }
     f32 k = 1.0f - t;
@@ -98,7 +93,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
             b0 = self->mStartAngles.pitch, b1 = self->mStartAngles.yaw, b2 = self->mStartAngles.roll;
         }
         base.pitch = (b0 - cur.pitch) * k + cur.pitch;
-        f32 w = Wrap(cur.yaw);
+        f32 w = WrapTurn(cur.yaw);
         f32 sign = b1 < cur.yaw ? -1.0f : 1.0f;
         f32 diff = __builtin_fabsf(b1 - cur.yaw);
         if (diff > kPi) {
@@ -106,7 +101,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
             sign = -sign;
         }
         f32 step = sign * diff;
-        base.yaw = Wrap(w + (step * k + 0.0f));
+        base.yaw = WrapTurn(w + (step * k + 0.0f));
         base.roll = (b2 - cur.roll) * k + cur.roll;
         out = FromAngles(&base, &p);
         return out;
@@ -155,7 +150,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
                     yaw = -yaw;
                 yaw = Max(kNegPi, yaw);
                 yaw = yaw + kNegPi >= 0.0f ? kPi : yaw;
-                yaw = Wrap(yaw);
+                yaw = WrapTurn(yaw);
             }
             Angles a;
             a.pitch = pitch;
@@ -166,6 +161,6 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
         }
     }
     AudioVec3 aim = {p.x + r.x, p.y + r.y, p.z + r.z};
-    out = LookAt(&p, &aim, &kUnitY, 1.9073486e-6f);
+    out = LookAt(&p, &aim, &kUnitY);
     return out;
 }

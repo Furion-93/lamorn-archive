@@ -1,6 +1,8 @@
 // acos(x): a polynomial up to |x| = 0.925, linear interpolation in a table of 64 doubles above
 // (the same approximation as AcosNormalized in src/audio/AudioSlotChannels.cpp, without the scaling by
 // 1 / pi). NaN outside [-1, 1]. Names are guesses.
+#include "math/AngleMath.h"
+#include "math/Numbers.h"
 #include "types.h"
 
 extern const f64 kAcosTable[65] __asm__("g_71013BFF60");  // acos on [0.925, 1]
@@ -22,14 +24,7 @@ f32 Acos(f32 x) __asm__("_Z10Acos739C60f");  // 0x7100739C60
         f64 frac = t * 63.0 - __builtin_floor(s);  // count 10
         r = (f32)(kAcosTable[i] + (kAcosTable[i + 1] - kAcosTable[i]) * frac);  // count 10
     } else {
-        f32 x2 = x * x;
-        f32 s = a * -0.9982272f + 1.5707964f;
-        f32 p = x2 * a;
-        s = p * -0.20586604f + s;
-        p = x2 * p;
-        s = p * 0.114254236f + s;
-        p = x2 * p;
-        r = p * -0.29697824f + s;
+        r = AcosPolynomial(x, a);
     }
-    return x < 0.0f ? 3.1415927f - r : r;
+    return x < 0.0f ? numbers::kPi - r : r;
 }

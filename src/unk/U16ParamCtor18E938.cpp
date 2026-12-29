@@ -2,6 +2,7 @@
 // reference and a default u16; the current value starts as the first array item. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 extern u8 gU16ParamVtbl[] __asm__("g_71017B0200");    // --- 0x71017B0200
 extern u8 gU16ParamSubVtbl[] __asm__("g_71017B0000"); // --- 0x71017B0000
@@ -57,7 +58,7 @@ void ConstructU16Param(U16Param* p, const U16ParamSrc* src, const u16* def) {  /
         src->mCapacity != 0) {  // cold
         u16* items;
         if (cap)
-            items = (u16*)AllocTagged(cap * sizeof(u16), 2, 1, 8, "NA(0)", "uint8");
+            items = (u16*)AllocArray(cap * sizeof(u16));
         else
             items = nullptr;  // cold
         p->mItems = items;
@@ -75,7 +76,7 @@ void ConstructU16Param(U16Param* p, const U16ParamSrc* src, const u16* def) {  /
     p->mRef = ref;
     p->mUnk48 = src->mUnk28;
     if (ref)
-        __atomic_add_fetch(&ref->mRefCount, 1, __ATOMIC_SEQ_CST);
+        AddCount(&ref->mRefCount);
     p->mDefault = d;
     if (p->mCount)
         p->mValue = p->mItems[0];

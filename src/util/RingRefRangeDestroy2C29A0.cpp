@@ -1,5 +1,6 @@
 // Destroys a range of 0x60-byte items of a ring buffer given by two {ring, index} iterators: each
 // item's counted reference at +0x48 is released. Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 struct RingItem {
@@ -34,7 +35,7 @@ void DestroyRingRange(RingIter first, RingIter last)
 void DestroyRingRange(RingIter first, RingIter last) {  // hot 100000
     for (; first.mRing != last.mRing || first.mIndex != last.mIndex; ++first.mIndex) {
         RingItem* item = first.Get();
-        if (__atomic_sub_fetch(&item->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&item->mRef->mRefCount) <= 0)
             item->mRef->Destroy();  // cold
     }
 }

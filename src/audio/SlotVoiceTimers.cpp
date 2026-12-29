@@ -1,6 +1,7 @@
 // The storage of an AudioSlot's timers (running looped layers): the heap part and the move from the
 // inline items onto the heap. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/String.h"
 #include "util/TaggedAlloc.h"
@@ -24,7 +25,7 @@ void ReserveTimerHeap(void* heapArg, s64 capacity) {
     if ((u64)(s64)heap->mCapacity >= (u64)capacity)
         return;
     u64 size = (u64)capacity * sizeof(SlotEvent);
-    SlotEvent* data = size ? (SlotEvent*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8")
+    SlotEvent* data = size ? (SlotEvent*)AllocArray(size)
                            : nullptr;  // cold
     SlotEvent* dst = data;
 #pragma nounroll

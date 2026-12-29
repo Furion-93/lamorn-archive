@@ -63,13 +63,12 @@ bool CloserPred1All(const CloserPred* pred, const Placed* a, const Placed* b)
     __asm__("_Z20CloserPred168F44CallPK16CloserPred168F44PK12Placed168F44S4_");  // 0x7100168F44
 
 // sort predicate: a is closer to the center than b
-// m: same operations, scheduled differently
 // 0x7100168F44
 bool CloserPred1All(const CloserPred* pred, const Placed* a, const Placed* b) {
-    const Vec3& c = *pred->center;
     Vec3 pa = PositionOf(a->mtx);
-    Vec3 pb = PositionOf(b->mtx);
+    const Vec3& c = *pred->center;
     Vec3 da = pa - c;
+    Vec3 pb = PositionOf(b->mtx);
     Vec3 db = pb - c;
     f32 la = Dot(da, da);
     f32 lb = Dot(db, db);

@@ -29,6 +29,6 @@ void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up) {  // hot
     self->mTarget = *target;
     if (!self->mHasTarget)
         self->mHasTarget = true;
-    Matrix34 m = LookAt(&eye, target, up, 1.9073486e-06f);
+    Matrix34 m = LookAt(&eye, target, up);
     CopyBytes(&self->mMatrix, &m, sizeof(m));
 }

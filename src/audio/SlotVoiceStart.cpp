@@ -52,7 +52,7 @@ u32 StartSoundOf(SlotVoice::Owner* item, bool flag, f32 unk) {
     }
     if (sound == Sound::kNoSound)
         return sound;
-    Sound* s = &engine->mSounds[sound & 0xFFFF];
+    Sound* s = &engine->mSounds[Sound::IndexOf(sound)];
     if (s->mHandle != sound || !shared)
         return sound;
     s->mLimit = item->mSharedLimit;  // warm

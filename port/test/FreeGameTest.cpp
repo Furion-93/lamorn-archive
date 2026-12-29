@@ -86,9 +86,27 @@ extern "C" GAME void __real_fn_7100135F98(u8*, u8*, u8*, void*, const void*, con
 extern "C" GAME void __real__Z10Init138890P9Obj138890PhS1_S1_S1_(u8*, u8*, u8*, u8*, u8*) {}
 static bool sWalls = false;  // rocks everywhere
 extern "C" GAME bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, float) __asm__("_Z13RaycastBD1638P11WorldBD1638PK10Vec3BD1638S3_PS1_Pbf");
-bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, float) {
-    hit[0] = start[0], hit[1] = sWalls && std::fmod(std::fabs(start[0]), 200.0f) > 60 ? 40 : 3, hit[2] = start[2];
+bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, float) {  // the camera of the bike
+    hit[0] = start[0], hit[1] = 3, hit[2] = start[2];
     return *found = true;
+}
+// include/physics/Raycast.h. A shell that moves with her is always in the way, 50 m high; only bodies that stand still may count
+extern "C" {
+extern const u8 g_710179FB90[8] = {};
+GAME void Fn_71002E26FC(u8*, const void*, const u32*, void* candidates) { static_cast<u32*>(candidates)[0] = 2, static_cast<u32*>(candidates)[1] = 0x10001, static_cast<u32*>(candidates)[2] = 0x10002; }
+GAME u32 Fn_7100122EA0(u8* physics, const void* candidates, const void* segment, const void*, u32, void* hit) {
+    const u32* const c = static_cast<const u32*>(candidates);
+    const float* const start = static_cast<const float*>(segment);
+    float height = sWalls && std::fmod(std::fabs(start[0]), 200.0f) > 60 ? 40 : 3;
+    for (u32 i = 0; i < c[0]; i++)
+        if (At<u32>(At<u8*>(physics, 0x10 + 8 * (c[1 + i] & 0x7FF)), 0xC) != 2) height = 50;
+    return static_cast<float*>(hit)[3] = start[1] - height, 2;
+}
+}
+static void Stand(u8* physics) {  // the two bodies
+    static u8 moves[16], still[16];
+    At<u32>(moves, 0xC) = 1, At<u32>(still, 0xC) = 2;
+    At<u8*>(physics, 0x18) = moves, At<u8*>(physics, 0x20) = still;
 }
 extern "C" GAME void __wrap_fn_7100135F98(u8*, u8*, u8*, void*, const void*, const void*);
 u64 __real__ZN6CWorld18UpdateSaveRequestsEv(u8*, float seconds) { return sUpdates++, (u64)(seconds * 100); }
@@ -254,7 +272,7 @@ struct Being {
 struct Game {
     std::vector<u8> world = std::vector<u8>(0x700000), shared = std::vector<u8>(0x82000), menu = std::vector<u8>(0x200), table = std::vector<u8>(0x4900);
     std::vector<u8> game = std::vector<u8>(0x20), inventory = std::vector<u8>(0x80), rooms = std::vector<u8>(0x100), change = std::vector<u8>(0x100);
-    std::vector<u8> body = std::vector<u8>(0x40), holder = std::vector<u8>(0x20), room = std::vector<u8>(0x5000), node = std::vector<u8>(0x20), end = std::vector<u8>(0x20);
+    std::vector<u8> body = std::vector<u8>(0x40), holder = std::vector<u8>(0x28), room = std::vector<u8>(0x5000), node = std::vector<u8>(0x20), end = std::vector<u8>(0x20);
     std::vector<u8> keys, values, records = std::vector<u8>(0x28 * 64), variables = std::vector<u8>(0x24 * 64);
     int known = 0, count = 0;
 
@@ -265,7 +283,7 @@ struct Game {
         At<int>(inventory.data(), 0x48) = (int)items.size(), At<u8*>(inventory.data(), 0x50) = keys.data(), At<u8*>(inventory.data(), 0x60) = values.data();
         At<u8*>(table.data(), 0x4800) = records.data();
         At<u8*>(world.data(), kRooms) = rooms.data(), At<u8*>(world.data(), kChange) = change.data(), At<u8*>(world.data(), kBody) = holder.data();
-        At<u8*>(holder.data(), 0x10) = body.data(), At<u8*>(rooms.data(), 0) = room.data();
+        At<u8*>(holder.data(), 0x10) = body.data(), Stand(holder.data()), At<u8*>(rooms.data(), 0) = room.data();
         At<u8*>(rooms.data(), kActiveRooms) = node.data(), At<u8*>(rooms.data(), kActiveRooms + 8) = end.data();
         At<u8*>(node.data(), 8) = end.data(), At<u8*>(node.data(), 0x10) = room.data(), At<int>(room.data(), kRoomState) = 3;
         Visit(kEverywhere);
@@ -372,11 +390,12 @@ void TestDayTime() {
     }
     CHECK(rises == 1 && sets == 1 && night > 6000 && day > 9000 && quickest < 0.005f);
     CHECK(std::abs(clock.Angle() - 60) < 2);
-    // a chosen one comes within seconds and stays; under a roof there is none of it
+    // a chosen one comes within seconds and stays; under a roof there is none of it. By day the sun is where the game's own shadows have it
     for (const int kind : {(int)kNight, (int)kMorning, (int)kEvening, (int)kDay}) {
         for (int i = 0; i < 100; i++) clock.Step(0.1f, kind, true);
         const Sky s = clock.Now();
         CHECK((s.night > 0.99f) == (kind == kNight) && (s.dusk > 0.5f) == (kind == kEvening || kind == kMorning) && (kind == kNight || (s.sun[0] < 0) == (kind != kMorning)));
+        if (kind == kDay) CHECK(s.dusk == 0 && std::hypot(s.sun[0] + 0.788f, s.sun[1] - 0.342f, s.sun[2] - 0.512f) < 0.01f);
     }
     for (int i = 0; i < 20; i++) clock.Step(0.1f, kNight, false);
     CHECK(clock.Now().amount == 0);
@@ -587,7 +606,9 @@ void TestWeather() {
     uint32_t version = 0;
     std::vector<float> heights(Cover::kSize * Cover::kSize);
     const double at[3] = {1, 2, 3};
-    u8 world[8] = {};
+    static std::vector<u8> whole(0x6F02C0), physics(0x4010);
+    u8* const world = whole.data();
+    At<u8*>(world, 0x6F02B8) = physics.data(), Stand(physics.data());
     SetPosition(port::settings::Weather, 4), run(desert, true), mp4x_weather_cover(world, at);
     CHECK(!CoverNow(&version, heights.data()));
     SetPosition(port::settings::Weather, 5), run(desert, true);
@@ -911,7 +932,7 @@ GAME void __real__Z10Init3BAD20P9Obj3BAD20Phmffffffff(u8* self, u8*, u64, u8** o
 GAME void __real_Fn_7100189424(const u8*, u8** out) { *out = sCopy; }
 GAME void mp4x_drawn(const u8* user, u8** out);
 GAME void mp4x_material(u8* self, u8* in, u64 size, u8** out, float, float, float, float, float, float, float, float);
-GAME void mp4x_bike_tune(const double* position, bool paused, long long ms);
+GAME void mp4x_bike_tune(const double* position, const float* faces, bool paused, long long ms);
 GAME bool mp4x_bike_eye(u8* world, float (*matrix)[4]);
 }
 static void TestBikeTune(u8* w) {
@@ -979,16 +1000,16 @@ static void TestBikeTune(u8* w) {
     double where[3] = {};
     long long now = Ms() + 40000000;
     SetPosition(BikePaint, 8), SetPosition(BikeGlow, 7);
-    mp4x_bike_tune(where, false, now += 20);
+    mp4x_bike_tune(where, nullptr, false, now += 20);
     Paint((uint32_t)Value(BikePaint), c);
     CHECK(Value(BikePaint) == 0x1450D8 && !std::memcmp(block + 16, c, 12) && block[19] == 1);
     Light((uint32_t)Value(BikeGlow), c);
     CHECK(!std::memcmp(block + 20, c, 12) && block[23] == 1 && !std::memcmp(copy + 16, c, 12));
     SetPosition(BikePaint, 0), SetPosition(BikeGlow, 0);
-    mp4x_bike_tune(where, false, now += 20);
+    mp4x_bike_tune(where, nullptr, false, now += 20);
     CHECK(block[16] == 1 && block[18] == 1 && !std::memcmp(block + 20, own, 16) && !std::memcmp(copy + 16, own, 16));
     block[16] = 5, SetPosition(BikeGlow, 7);  // it is something else now: hands off
-    mp4x_bike_tune(where, false, now += 20);
+    mp4x_bike_tune(where, nullptr, false, now += 20);
     CHECK(block[16] == 5 && block[20] == 8);
     Reset(BikeGlow);
 
@@ -1008,6 +1029,19 @@ static void TestBikeTune(u8* w) {
     CHECK(!ride(40, 1 / 60.0) || points[0].at[0] > 2000);
     ride(40, 1);
     CHECK(!ride(0, 2));
+
+    // the light at the front shines where the bike looks, also when it stands, rolls back or was put somewhere else; off the bike it goes out
+    Heading heading;
+    Lamp lamp;
+    const float south[3] = {0, 0, 1}, east[3] = {1, 0, 0};
+    CHECK(!heading.Now(&lamp));
+    for (int i = 0; i < 60; i++) p[2] -= 0.05, heading.At(p, south, 1 / 60.0, true);
+    CHECK(heading.Now(&lamp) && lamp.way[2] > 0.99f && lamp.strength == 1 && lamp.at[2] > p[2] + 1);
+    p[0] -= 500;
+    for (int i = 0; i < 60; i++) heading.At(p, east, 1 / 60.0, true);
+    CHECK(heading.Now(&lamp) && lamp.way[0] > 0.99f && lamp.at[0] > p[0] + 1);
+    for (int i = 0; i < 60; i++) heading.At(p, east, 1 / 60.0, false);
+    CHECK(!heading.Now(&lamp));
 
     // the camera: the game's own while nothing is chosen
     float m[3][4] = {{1, 0, 0, 0}, {0, 1, 0, 3}, {0, 0, 1, 6}};
@@ -1620,6 +1654,17 @@ int main(int argc, char** argv) {
     CHECK(!mp4x_more_crystals(component.data(), w, message.data()));
     At<int>(payload.data(), 28) = 40, At<u32>(payload.data(), 8) = kFire;
     CHECK(!mp4x_more_crystals(component.data(), w, message.data()) && sAdded == 80);
+
+    {  // the setting, in every kind of game; Free Roam never less than twice
+        using namespace port::settings;
+        At<u32>(payload.data(), 8) = kGreenEnergy;
+        const int gives[] = {80, 80, 120, 200, 400};
+        for (int i = 0; i < 5; i++) {
+            SetPosition(CrystalCount, i), sAdded = 0;
+            CHECK(!Pending(CrystalCount) && mp4x_more_crystals(component.data(), w, message.data()) && sAdded == gives[i] && At<int>(payload.data(), 28) == 40);
+        }
+        SetPosition(CrystalCount, 0), sAdded = 80;
+    }
 
     // tiles: the game's formula inside, never outside of the table far off
     std::vector<u8> window(0x30000), tile(0x10);

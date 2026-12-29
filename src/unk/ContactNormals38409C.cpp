@@ -4,6 +4,7 @@
 // M: REAL-EQUAL with tools/synth/ContactNormals38409C.py (59 %); the rest cannot run: with more than 20
 // contacts Reserve spills before the loop, so the in-loop spill, the copies of old elements and the regrowth
 // of the heap array never happen.
+#include "math/Numbers.h"
 #include "physics/Physics.h"
 #include "shapes/PushPod12.h"
 #include "util/Heap.h"
@@ -27,7 +28,7 @@ struct WallNormals {
     [[gnu::always_inline]] void Spill(u64 n) {
         mSpilled = 1;
         if ((u64)mHeap.mCapacity < n) {
-            Pod12* p = (Pod12*)operator new[](n * sizeof(Pod12), "NA(0)", nullptr);
+            Pod12* p = (Pod12*)HeapAllocArray(n * sizeof(Pod12));
             for (s32 i = 0, c = mHeap.mCount; i < c; i++)
                 p[i] = mHeap.mData[i];
             Free(mHeap.mData);
@@ -47,7 +48,7 @@ struct WallNormals {
                 return;
         }
         if ((u64)mHeap.mCapacity < n) {
-            Pod12* p = (Pod12*)operator new[](n * sizeof(Pod12), "NA(0)", nullptr);
+            Pod12* p = (Pod12*)HeapAllocArray(n * sizeof(Pod12));
             Pod12* old = mHeap.mData;
             for (s32 i = 0, c = mHeap.mCount; i < c; i++)
                 p[i] = old[i];
@@ -83,7 +84,7 @@ struct EntityBody {
 };
 
 static constexpr f32 kMaxUp = 0.76604444f;    // cos 40 degrees, what is steeper is no floor
-static constexpr f32 kMinUp = -0.70710677f;   // -cos 45 degrees, below is a ceiling
+static constexpr f32 kMinUp = -numbers::kSqrtHalf;   // -cos 45 degrees, below is a ceiling
 static constexpr f32 kParallel = 0.1f;        // of the squared sine of the angle between two walls
 
 bool FindSteepestContact(void* unused, const EntityBody* body, const phys::CastHits* hits, phys::Vec3* normal,

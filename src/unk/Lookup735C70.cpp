@@ -5,6 +5,7 @@
 struct LookupQuery {
     u16 mMask;    // warm 500
     s32 mIndex;   // 0x04
+    enum Flags : u32 { kIsAlways0 = 1 << 0 | 1 << 3, kNeedsEnabled = 1 << 2 };
     u32 mFlags;   // 0x08
     u32 mKey;     // 0x0C
 };
@@ -27,28 +28,27 @@ struct LookupTable {
 s32 LookupValue(const LookupTable* t, const LookupQuery* q)
     __asm__("_Z17LookupValue735C70PK17LookupTable735C70PK17LookupQuery735C70");  // 0x7100735C70
 
-// M: rare blocks in another order, the original returns through one shared mov w0, w8; ret
 // 0x7100735C70
-s32 LookupValue(const LookupTable* t, const LookupQuery* q) {  // hot
+[[gnu::cold]] s32 LookupValue(const LookupTable* t, const LookupQuery* q) {  // hot 100000
     if (q->mIndex == -1)
         return 1;  // cold
-    if (q->mFlags & 9)
+    if (q->mFlags & LookupQuery::kIsAlways0)
         return 0;  // cold
-    if ((q->mFlags & 4) && !t->mEnabled)
+    if ((q->mFlags & LookupQuery::kNeedsEnabled) && !t->mEnabled)
         return 1;  // cold
-    s32 value = -1;
     const LookupOverride* it = t->mOverrides;
+    s32 value = -1;
     for (const LookupOverride* end = it + t->mOverrideCount; it != end; ++it) {
         if (it->mKey == q->mKey) {
-            value = it->mValue;  // warm 1
+            value = it->mValue;  // count 30000
             break;  // warm 1
         }
     }
     if (value == -1)
-        value = t->mValues[q->mIndex];
+        value = t->mValues[q->mIndex];  // cold
     if (value != 0)
         return value;
-    if (q->mMask == 0)  // warm 2
+    if (q->mMask == 0)  // count 30000
         return 0;  // warm 2
     return (t->mMask & q->mMask) == 0;  // warm 2
 }

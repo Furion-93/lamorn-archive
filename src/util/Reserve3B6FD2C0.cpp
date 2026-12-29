@@ -13,13 +13,13 @@ struct Vec3B {
     Elem3* mData;   // 0x08
 };
 
-void Reserve6FD2C0(Vec3B* vec, u64 cap) __asm__("_Z13Reserve6FD2C0P12Vec3B_6FD2C0m");  // 0x71006FD2C0
+void Reserve(Vec3B* vec, u64 cap) __asm__("_Z13Reserve6FD2C0P12Vec3B_6FD2C0m");  // 0x71006FD2C0
 
 // 0x71006FD2C0
-void Reserve6FD2C0(Vec3B* vec, u64 cap) {
+void Reserve(Vec3B* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    Elem3* data = (Elem3*)operator new[](cap * sizeof(Elem3), "NA(0)", nullptr);
+    Elem3* data = (Elem3*)HeapAllocArray(cap * sizeof(Elem3));
     Elem3* old = vec->mData;
     if (vec->mSize != 0) {
         Elem3* dst = data;  // cold

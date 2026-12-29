@@ -2,10 +2,8 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-#define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-
 u64 Fn_71001E382C(void*, u64, f32) __asm__("Fn_71001E382C");
-void Fn_710118BA44(void*) __asm__("Fn_710118BA44");
+f32 Fn_710118BA44(void*) __asm__("Fn_710118BA44");
 u64 CastEntity60A9BC(u64) __asm__("_Z16CastEntity60A9BCP10EntityBase");
 
 struct Obj118B870 {
@@ -27,38 +25,31 @@ void Fn_710118B870(Obj118B870* self, Arg1_118B870* a1) __asm__("Fn_710118B870");
 
 // 0x710118B870
 void Fn_710118B870(Obj118B870* self, Arg1_118B870* a1) {
+    f64 value;
+    u8* copy = (u8*)a1;
     self->mUnk74 = 1;
-    u8* v0 = (u8*)self->mUnk08;
-    u64 r0 = ((u64 (*)(void*, void*, u64))At<u64>(a1->mUnk00, 0x38))(a1, v0 + 0x40, 0xF0240D23);
-    u64 r1 = CastEntity60A9BC(r0);
-    if (r1 == 0) {
-        goto tail0;  // cold
-    } else {
-        if (At<u32>(r1, 0x100) == 0) {
-            goto tail0;  // cold
-        } else {
-            if (At<u32>(r1, 0x1B0) == 0) {
-                goto tail0;  // cold
-            } else {
-                f32 s0 = 0.0f;  // s0 as the tail call finds it
-                if (At<u8>(self->mUnk08, 0xD4) == 0) {
-                    u64 v7 = self->mUnk50;  // cold
-                    if (v7 != 0) {  // cold
-                        ((void (*)(void*))At<u64>(self->mUnk20, 0xC0))((u8*)self + 0x20);  // cold
-                        u64 v11 = At<u64>(At<u64>(v7, 0), 0x20);  // cold
-                        ((void (*)(u64, void*))v11)(v7, (u8*)r1 + 0xC0); s0 = JUNK_S(0);  // cold
-                    }
-                } else {
-                    Fn_710118BA44(self);
-                    s0 = JUNK_S(0);
-                }
-                Fn_71001E382C((u8*)self + 0x58, r1, s0);
-                return;
-            }
-        }
-    }
-    tail0:;
-    {
+    u64 inner = self->mUnk08 + 64;
+    u64 method = At<u64>(At<u64>(copy, 0), 0x38);
+    u64 made2 = ((u64 (*)(void*, u64, u32))method)(copy, inner, 0xF0240D23);
+    u64 found = CastEntity60A9BC(made2);
+    if (found == 0 || At<u32>(found, 0x100) == 0 || At<u32>(found, 0x1B0) == 0) {
         return;
     }
+    u32 made3 = At<u8>(self->mUnk08, 0xD4);
+    if (made3 != 0) {
+        value = Fn_710118BA44(self);
+    } else {
+        u64 field50 = self->mUnk50;  // warm 1
+        if (field50 != 0) {  // warm 1
+            u64 inner2 = found + 192;
+            u8* inner3 = (u8*)self + 32;
+            u64 method2 = At<u64>(At<u64>(inner3, 0), 0xC0);
+            ((void (*)(void*))method2)(inner3);
+            u64 method3 = At<u64>(At<u64>(field50, 0), 0x20);
+            value = ((f32 (*)(u64, u64))method3)(field50, inner2);
+        } else {
+            value = 0.0f;
+        }
+    }
+    Fn_71001E382C((u8*)self + 0x58, found, value);
 }

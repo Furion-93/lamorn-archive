@@ -11,6 +11,7 @@
 #include "jobs/ReleaseStrong.h"
 #include "nn/os.h"
 #include "render/RenderDevice.h"
+#include "util/Atomic.h"
 #include "util/VirtualSlots.h"
 
 struct JobGroupListener : VirtualSlots<6> {
@@ -34,7 +35,9 @@ public:
 
     enum State { kRunning = 1, kWaitsForDeps = 2, kDone = 3 };
 
-    s32 mMode;                     // 0x3C, 1 = children are queued one after the other
+    static constexpr s32 kOneByOne = 1;  // the children are queued one after the other
+
+    s32 mMode;                     // 0x3C
     s32 mState;                    // 0x40
     u8 _44[4];
     TJobArray<JobHandle> mChildren;  // 0x48
@@ -51,11 +54,11 @@ void NotifyWaiters(JobGroupB7B3A0* self, JobQueue* queue) __asm__("fn_71000C1744
 
 // 0x7100B7B3A0
 void JobGroupB7B3A0::Notify(JobQueue* queue) { // hot
-    s32 state = __atomic_load_n(&mState, __ATOMIC_ACQUIRE);
+    s32 state = LoadAcquire(&mState);
     if (state == kRunning) {
         u32 next = __atomic_add_fetch(&mNextChild, 1, __ATOMIC_RELEASE);
         if (next != (u32)mChildren.mCount) {
-            if (mMode == 1) {
+            if (mMode == kOneByOne) {
                 JobBase* job = mChildren.mItems[next].mJob;
                 while (!queue->mLanes.mLanes[job->mQueue].mLane->Push(job))
                     queue->RunOneJob((u8)(1ull << (u8)job->mQueue));  // cold
@@ -66,11 +69,11 @@ void JobGroupB7B3A0::Notify(JobQueue* queue) { // hot
         if (!mDone.Empty())
             (mDone.mObj->*mDone.mFn)();
         if (mDeps.mCount != 0) {
-            __atomic_store_n(&mState, kWaitsForDeps, __ATOMIC_RELEASE);
+            StoreRelease(&mState, kWaitsForDeps);
             DeferJobGroup(this, queue);
             return;
         }
-        __atomic_store_n(&mState, kDone, __ATOMIC_RELEASE);
+        StoreRelease(&mState, kDone);
         if (s64 n = mWaiters.mCount) {
             for (JobWeakHandle *it = mWaiters.mItems, *end = it + n; it != end; ++it) {
                 SharedControl* c = it->mControl;
@@ -93,7 +96,7 @@ void JobGroupB7B3A0::Notify(JobQueue* queue) { // hot
     } else if (state == kWaitsForDeps) {
         s32 done = __atomic_add_fetch(&mDepsDone, 1, __ATOMIC_RELAXED);
         if (done == mDeps.mCount) {
-            __atomic_store_n(&mState, kDone, __ATOMIC_RELEASE);
+            StoreRelease(&mState, kDone);
             NotifyWaiters(this, queue);
         }
     }

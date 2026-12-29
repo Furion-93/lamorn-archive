@@ -1,16 +1,20 @@
 // One time-limited step of a loader with three states: state 0 runs Init2DE144 once for every record of the
 // source (+0x30, count at +0x80; the index is kept at +0x110 so a step can stop when the budget is spent and the
 // next one goes on), with a description built from +0x18 / +0x20, a scratch list with 0xC0 inline entries and
-// an index array sized from +0x40; state 1 runs Fn_71002DD480 once when the source's flag +0xA6 is set; state 2
+// an index array sized from +0x40; state 1 runs Spawn once when the source's flag +0xA6 is set; state 2
 // is done. Returns whether it is done. Names are guesses.
 // M: 181 differences (the time check's exit block is laid out first, a1 / self and other registers are swapped).
 // Generated equiv EQUAL 91 %, 0 different; synth states (tools/synth/LoadStepC342C0.py, --real --no-step-in)
 // REAL-EQUAL 65 %; breaks: a wrong state DIFFERENT, missing clears of the scratch list / index count and a
 // wrong description flag only weak (stack arguments of the stubbed Init2DE144).
 #include "main/TickInfo.h"
+#include "memory/Alloc.h"
 #include "nn/os.h"
 #include "util/Bytes.h"
 #include "util/ResizeArray.h"
+
+// StepLoader::mState
+enum : u32 { kBuilds = 0, kSpawns = 1, kDone = 2 };
 
 [[gnu::always_inline]] inline f32 Elapsed(s64 start) {
     s64 now = nn::os::GetSystemTick().value;
@@ -96,21 +100,21 @@ struct StepLoader {
 };
 
 void ReserveHandles(void* set, s64 n) __asm__("Fn_710026E1E0");
-void Init2DE144C342C0(StepLoader* self, void* a1, s32* a2, Scratch* scratch, Desc* desc,
-                      Indices* indices, u64 a6) __asm__("_Z10Init2DE144P9Obj2DE144mmmPhmm");
-u32 Fn_71002DD480C342C0(StepLoader* self, void* a1, Desc* desc, OutList* out, s32 a4)
-    __asm__("Fn_71002DD480");
+void Init2DE144C342C0(StepLoader* self, void* world, s32* unk40, Scratch* scratch, Desc* desc,
+                      Indices* indices, u64 flags) __asm__("_Z10Init2DE144P9Obj2DE144mmmPhmm");
+// Spawn in world/Spawner.h
+u32 Spawn(StepLoader* self, void* world, Desc* desc, OutList* out, s32 unk) __asm__("Fn_71002DD480");
 
-bool LoadStep(StepLoader* self, void* a1, f32 budget) __asm__("_Z14LoadStepC342C0P9ObjC342C0Pvf");
+bool LoadStep(StepLoader* self, void* world, f32 budget) __asm__("_Z14LoadStepC342C0P9ObjC342C0Pvf");
 
 // 0x7100C342C0
-bool LoadStep(StepLoader* self, void* a1, f32 budget) {
+bool LoadStep(StepLoader* self, void* world, f32 budget) {
     s64 start = nn::os::GetSystemTick().value;
     f32 elapsed = Elapsed(start);
     u32 state = self->mState;
-    while (elapsed < budget && state != 2) {
+    while (elapsed < budget && state != kDone) {
         switch (state) {
-        case 0: {
+        case kBuilds: {
             Source* src = self->mSource;
             if (src->m9D && src->mAB) {
                 ReserveHandles(self->m50, src->mCount);
@@ -121,13 +125,13 @@ bool LoadStep(StepLoader* self, void* a1, f32 budget) {
                 Scratch scratch;
                 Indices indices;
                 if (s32 n = self->m40) {
-                    indices.mData = (u32*)AllocTagged((s64)n * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");  // cold
+                    indices.mData = (u32*)AllocArray((s64)n * sizeof(u32));  // cold
                     indices.mCapacity = n;  // cold
                 }
                 while (self->mIndex < self->mSource->mCount) {
                     if (!(Elapsed(start) < budget))
                         break;
-                    Init2DE144C342C0(self, a1, &self->m40, &scratch, &desc, &indices, 0);
+                    Init2DE144C342C0(self, world, &self->m40, &scratch, &desc, &indices, 0);
                     scratch.Clear();
                     indices.mCount = 0;
                     self->mIndex++;
@@ -139,22 +143,22 @@ bool LoadStep(StepLoader* self, void* a1, f32 budget) {
                 self->mState++;
             break;
         }
-        case 1:  // warm 10
+        case kSpawns:  // warm 10
             if (self->mSource->mA6) {  // warm 10
                 Desc desc;  // cold
                 desc.m00 = self->m20->m18;  // cold
                 CopyBytes(desc.m04, self->m20->m38, 0x30);  // cold
                 desc.m34 = 1;  // cold
                 OutList out;  // cold
-                Fn_71002DD480C342C0(self, a1, &desc, &out, -1);  // cold
+                Spawn(self, world, &desc, &out, -1);  // cold
             }  // cold
             self->mState++;  // warm 10
             break;  // warm 10
         default:
-            self->mState = 2;  // cold
+            self->mState = kDone;  // cold
         }
         elapsed = Elapsed(start);
         state = self->mState;
     }
-    return state == 2;
+    return state == kDone;
 }

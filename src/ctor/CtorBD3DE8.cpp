@@ -15,45 +15,55 @@ struct ObjBD3DE8 {
     u64 mUnk48;  // 0x48
 };
 
-u64 InitBD3DE8(ObjBD3DE8* self, u8* a1, u8* a2);
+void InitBD3DE8(ObjBD3DE8* self, u8* a1, u8* a2);
 
 // 0x7100BD3DE8
-u64 InitBD3DE8(ObjBD3DE8* self, u8* a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self, a1);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self, a1);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self, a1);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self, a1);  // cold
-        case 0x5844454C: {  // 'XDEL'
-            u64 v1 = self->mUnk48;
-            u64 m0;
-            if (v1 == 0) {
-                m0 = v1;
-            } else {
-                u64 r6 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
-                m0 = r6;
-            }
-            u64 v4 = self->mUnk30;
-            self->mUnk48 = 0;
-            u64 t0 = (u64)(a1) + 0x6F02B0ull;
-            u64 v5 = At<u64>(t0, 0);
-            if (At<u8>(v4, 0xC) != 0) {
-                At<u16>(v5, 0x6C) = 0;
-            }
-            if (At<u8>(v4, 0xD) != 0) {
-                At<u16>(v5, 0x6E) = 0;
-            }
-            if (At<u8>(v4, 0xE) != 0) {
-                At<u8>(v5, 0x70) = (u8)(At<u8>(v5, 0x70) & 0xFFFFFFFDu);
-            }
-            return m0;
+void InitBD3DE8(ObjBD3DE8* self, u8* a1, u8* a2) {
+    u32 value40 = At<u32>(a2, 0x40);
+    if (value40 == 0x5844454C) {
+        u64 field48 = self->mUnk48;
+        if (field48 != 0) {
+            u64 method = At<u64>(At<u64>(field48, 0), 8);
+            ((void (*)(u64, void*, void*))method)(field48, (u8*)self + 0x40, a2);
         }
-        default:  // cold
-            return Fn_710042FD18(self, a1);  // cold
+        u64 field30 = self->mUnk30;
+        self->mUnk48 = 0;
+        u64 inner = At<u64>((a1 + 0x6F02B0), 0);
+        if (At<u8>(field30, 0xC) != 0) {
+            At<u16>(inner, 0x6C) = 0;
+        }
+        if (At<u8>(field30, 0xD) != 0) {
+            At<u16>(inner, 0x6E) = 0;
+        }
+        u32 valueE = At<u8>(field30, 0xE);
+        asm volatile("" : "+r"(valueE));
+        if (valueE != 0) {
+            u32 bits = At<u8>(inner, 0x70) & 0xFFFFFFFD;
+            At<u8>(inner, 0x70) = (u8)bits;
+        }
+        return;
     }
+    if ((s32)value40 <= 0x49434D4F) {
+        if (value40 != 0x41434D50) {
+            if (value40 == 0x41435456) {
+                HandleACTV(self, a1);
+                return;
+            }
+            Fn_710042FD18(self, a1);
+            return;
+        }
+        ActivateObject3C29A0(self, a1);
+        return;
+    }
+    if (value40 != 0x49434D50) {
+        if (value40 == 0x49435456) {
+            HandleICTV(self, a1);
+            return;
+        }
+        u8* copy = a1;
+        asm volatile("" : "+r"(copy));
+        Fn_710042FD18(self, copy);
+        return;
+    }
+    Node55868C_ClearPending(self, a1);
 }

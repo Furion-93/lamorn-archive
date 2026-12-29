@@ -35,7 +35,7 @@ struct ModelListNodes {
     virtual void V00();
     virtual void V08();
     virtual bool IsAnyDrawn();                                   // +0x10, 0x7101152020
-    virtual bool HasUnk18(u32 a1);                               // +0x18, 0x7101152064, asks each node
+    virtual bool HasUnk18(u32 unk);                              // +0x18, 0x7101152064, asks each node
     virtual const void* FindParam(const u64* name, bool unk28);  // +0x20, 0x7100C84F08, see ModelNode
     virtual void SetParam(const MaterialParam& param);           // +0x28, 0x7100C84FCC
 

@@ -194,7 +194,7 @@ struct Owner {
     if (!moved)
         return;
     AudioVec3 target = {pos.x + step.x, pos.y + step.y, pos.z + step.z};
-    Matrix34 pose = LookAt(&pos, &target, &kUnitY, 1.9073486e-06f);
+    Matrix34 pose = LookAt(&pos, &target, &kUnitY);
     SetAttachTransform((Attachment*)moved, (World*)world, (const Mtx*)&pose, 1, 0, {});
 }
 

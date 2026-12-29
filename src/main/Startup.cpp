@@ -4,6 +4,7 @@
 #include "memory/SmallAllocator.h"
 #include "memory/StaticAlloc.h"
 #include "util/Allocator.h"
+#include "util/Atomic.h"
 #include "util/PlacementNew.h"
 #include "util/String.h"
 
@@ -68,7 +69,7 @@ void AddStartupRef(const String& workDir, const String& config) {
 
 // 0x710097CCD0
 void ReleaseStartupRef() {
-    if (__atomic_sub_fetch(&gStartupRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+    if (DropCount(&gStartupRefCount) == 0)
         OnLastStartupRef();
 }
 

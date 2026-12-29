@@ -94,7 +94,7 @@ namespace {
     ValueNode* node = (ValueNode*)(pool->mBuffer.mData + offset);
     node->mType = type;
     node->mWords = words;
-    node->mNext = 0xFFFF;
+    node->mNext = kNoNextNode;
     node->mFlags = 0;
     node->mVtable = vtable;
     node->mValue = value;
@@ -134,7 +134,7 @@ Result BuildLookup(Items* items) {
     added[1] = 0;
     pool.mLast = 0;
     pool.mCount = 0;
-    *((u8*)&pool + 0xC) = 0;
+    pool.mIsTaken = 0;
     pool.mBuffer.mSize = 0;
     pool.mBuffer.mOnHeap = 0;
     pool.mBuffer.mInlineSize = 0;
@@ -205,7 +205,7 @@ Result BuildLookup(Items* items) {
             PoolNode* cur = node;
             node = (PoolNode*)(nodes + next);
             cur->Destroy();
-        } while (next != 0xFFFF && nodes);
+        } while (next != kNoNextNode && nodes);
     }
     HeapFree(pool.mBuffer.mHeap.mData);
     return result;

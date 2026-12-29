@@ -43,11 +43,11 @@ Accessor Get_7100F3CF20 __asm__("Fn_7100F3CF20");
 Accessor Get_7100F3CF60 __asm__("Fn_7100F3CF60");
 Accessor Get_7100F3CFA0 __asm__("Fn_7100F3CFA0");
 
-void DispatchF3C888(Channel* self, void* out)
+void Dispatch(Channel* self, void* out)
     __asm__("_Z14DispatchF3C888P13ChannelF3C888Pv");
 
 // 0x7100F3C888
-void DispatchF3C888(Channel* self, void* out) {
+void Dispatch(Channel* self, void* out) {
     switch (self->mInfo->mType) {
     case 1: Scalar(self, out, Get_7100F3CA50); return;
     case 2: Scalar(self, out, Get_7100F3CA60); return;

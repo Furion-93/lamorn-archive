@@ -5,17 +5,17 @@
 bool IsBoxInFrustum(const ViewFrustum* frustum, const ViewBox* box)
     __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
 
-// M: the loop keeps an extra down counter and loads the plane distance with ldp.
 // 0x71001B51E0
 bool IsBoxInFrustum(const ViewFrustum* frustum, const ViewBox* box) {
+    bool inside = false;
+    f32 minX = box->mMin.x, minY = box->mMin.y, minZ = box->mMin.z;
+    f32 maxX = box->mMax.x, maxY = box->mMax.y, maxZ = box->mMax.z;
+    asm volatile("" : "+r"(frustum));
     u64 count = frustum->mPlaneCount;
     if (count == 0)
         return true;
-    f32 minX = box->mMin.x, minY = box->mMin.y, minZ = box->mMin.z;
-    f32 maxX = box->mMax.x, maxY = box->mMax.y, maxZ = box->mMax.z;
     u64 i = 0;
     u32 mask = frustum->mPlaneMask;
-    bool inside = false;
     do {
         if (mask & 1) {                                                          // cold
             const ViewPlane& plane = frustum->mPlanes[i];                        // warm 10

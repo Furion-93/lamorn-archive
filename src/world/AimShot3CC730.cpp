@@ -4,6 +4,7 @@
 // the one whose speed is nearest to the preferred one. Names are guesses.
 // Status M: REAL-EQUAL on tools/synth/AimShot3CC730.py (96 states, 98 % of the original covered).
 #include "math/CMath.h"
+#include "math/Numbers.h"
 #include "math/VectorMath.h"
 #include "util/FastTrig.h"
 #include "world/Ballistics.h"
@@ -140,7 +141,7 @@ bool AimShot(const AudioVec3* to, const AudioVec3* velocity, const AudioVec3* ac
     search.mAngle = search.mMiddle;
     search.mHasShot = false;
     f32 coneCosSq = vec::SignedSquare(coneCos);
-    f32 bestError = 3.4028235e+38f;
+    f32 bestError = kMaxFloat;
     for (s32 i = 0; i < kTries; ++i) {
         AudioVec3 shot = {0.0f, 0.0f, 0.0f};
         AudioVec3 impact = {0.0f, 0.0f, 0.0f};

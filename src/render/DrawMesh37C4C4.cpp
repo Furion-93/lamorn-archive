@@ -104,11 +104,11 @@ struct CrowdModel {
 
 extern GpuArenas* const kGpuArenas __asm__("g_7101823880");  // GOT entry 0x7101823880
 
-void DrawParts(Model* model, RenderDrawContext* ctx, DrawSetup* setup, void* constants, u32 a4, IndexedDraws* draws,
+void DrawParts(Model* model, RenderDrawContext* ctx, DrawSetup* setup, void* constants, u32 unk, IndexedDraws* draws,
                void (*bind)()) __asm__("_Z10Init37CAC0P9Obj37CAC0mPhmmmmffffffff");  // 0x710037CAC0
 void PrepareScope(RenderDrawContext* ctx, PartScope* scope, DrawSetup* setup, CrowdOwner* owner,
                   Model* model) __asm__("_Z9InitE7F60P8ObjE7F60mPhS1_S1_");  // 0x71000E7F60
-void DrawPartsWith(Model* model, RenderDrawContext* ctx, DrawSetup* setup, void* material, u32 a4,
+void DrawPartsWith(Model* model, RenderDrawContext* ctx, DrawSetup* setup, void* material, u32 unk,
                    IndexedDraws* draws) __asm__("Fn_710037D360");  // 0x710037D360
 void BindCrowd() __asm__("Fn_7100DBA3F4");                         // 0x7100DBA3F4
 

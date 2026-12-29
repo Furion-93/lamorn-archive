@@ -2,6 +2,8 @@
 #include "audio/AudioDefaults.h"
 #include "main/Module.h"
 
+static constexpr u32 kNoId = 0xFFFFFFFF;
+
 class ENGINE_API TransformSlot;
 
 // vtable through the GOT slot 0x7101823BE0
@@ -19,7 +21,7 @@ public:
 // 0x71001C07E8
 TransformSlot::TransformSlot() {
     CopyBytes(mMatrix, kIdentity34, sizeof(mMatrix));
-    mId = 0xFFFFFFFF;
+    mId = kNoId;
     mUnk3C = 0;
     mFlags = 0;
 }

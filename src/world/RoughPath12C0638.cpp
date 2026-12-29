@@ -16,6 +16,8 @@
 #include "util/Random.h"
 #include "world/Navigator.h"
 
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
 // ---- rays against the physics ----
 
 phys::Body* FindBodyOf(EntityWorld* world, AiEntity* entity, u32 index) __asm__("Fn_710058CB20");  // 0x710058CB20
@@ -169,19 +171,19 @@ bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* ou
                     AudioVec3 wanted = onLeg + (side * sideways + other * wobble);
 
                     // to the side, but not into anything
-                    f32 radius = FindMovement(GetNavigation(self, world), world)->mNavigator->mRadius;
+                    f32 margin = FindMovement(GetNavigation(self, world), world)->mNavigator->mHeight;
                     Segment seg;
                     seg.SetEnds(&onLeg, &wanted);
                     AudioVec3 pos = wanted;
                     {
                         SegmentHit hit;
-                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, 0xFFFFFFFF);
+                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, kNoIndex);
                         if (body) {
                             found.mCount = 0;
                             FindBodiesAlong(GetPhysics(world), &seg, body->mHandle, &found);
                             if (found.mCount &&
                                 CastSegment(GetPhysics(world), &found, &seg, FilterOf(body), &hit)) {
-                                f32 room = hit.mDistance - radius;
+                                f32 room = hit.mDistance - margin;
                                 room = room >= 0.0f ? room : 0.0f;
                                 pos = onLeg + seg.mDir * room;
                             }
@@ -192,7 +194,7 @@ bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* ou
                     {
                         SegmentHit hit;
                         seg.SetEnds(&previous, &pos);
-                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, 0xFFFFFFFF);
+                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, kNoIndex);
                         found.mCount = 0;
                         if (body)
                             FindBodiesAlong(GetPhysics(world), &seg, body->mHandle, &found);

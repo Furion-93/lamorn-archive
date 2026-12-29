@@ -2,6 +2,8 @@
 // the record takes the slot's shared pointer and gets a dirty bit; a changed slot or value is then
 // announced to the listeners at +0x218 (member function pointers). Names are guesses.
 #include "game/EntityWorld.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -55,9 +57,9 @@ void SetSlot(Object* self, Records* records, void* arg, s32 slot, s32 value) {  
         if (h != kNullHandle) {
             Record* rec = (Record*)records->mTable->mRecords[RecordSlotOf(h)];
             if (rec && rec->mHandle == h) {
-                SharedRef* src = (SharedRef*)((u8*)self->mSlots + (s64)slot * 16);
+                SharedRef* src = AtOffset<SharedRef>(self->mSlots, (s64)slot * 16);
                 if (rec->mSlot.mPtr != src->mPtr) {
-                    if (__atomic_sub_fetch(&rec->mSlot.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                    if (DropCount(&rec->mSlot.mOwner->mRefCount) <= 0)
                         rec->mSlot.mOwner->Destroy();
                     rec->mSlot.mPtr = src->mPtr;
                     rec->mSlot.mOwner = src->mOwner;

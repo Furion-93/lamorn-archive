@@ -10,7 +10,7 @@ struct U32GrowVector {
 
     void Grow(u64 n);   // 0x7100004820
     void Grow2(u64 n);  // 0x7100059E90
-    void GrowTagged382260(u64 n);  // 0x7100382260
+    void GrowTagged(u64 n) __asm__("_ZN13U32GrowVector16GrowTagged382260Em");  // 0x7100382260
 };
 
 // 0x7100004820
@@ -25,7 +25,7 @@ void U32GrowVector::Grow(u64 n) {
         next <<= 1;                        // warm
     } while (cap < need);
     u64 size = cap * sizeof(u32);                                                 // warm
-    u32* data = size ? (u32*)operator new[](size, "NA(0)", nullptr) : nullptr;  // warm
+    u32* data = size ? (u32*)HeapAllocArray(size) : nullptr;  // warm
     u32* old = mData;                                                             // warm
     if (mCount != 0) {                                                            // warm
         u32* dst = data;                                                          // warm
@@ -51,7 +51,7 @@ void U32GrowVector::Grow2(u64 n) {
         next <<= 1;                        // warm
     } while (cap < need);
     u64 size = cap * sizeof(u32);                                                 // warm
-    u32* data = size ? (u32*)operator new[](size, "NA(0)", nullptr) : nullptr;  // warm
+    u32* data = size ? (u32*)HeapAllocArray(size) : nullptr;  // warm
     u32* old = mData;                                                             // warm
     if (mCount != 0) {                                                            // warm
         u32* dst = data;                                                          // warm
@@ -67,7 +67,7 @@ void U32GrowVector::Grow2(u64 n) {
 
 // M: the original loads count and capacity with ldp + separate sxtw and branches back to the early ret
 // 0x7100382260
-[[gnu::cold]] void U32GrowVector::GrowTagged382260(u64 n) {  // hot 100000
+[[gnu::cold]] void U32GrowVector::GrowTagged(u64 n) {  // hot 100000
     s32 count = mCount;
     u64 need = n + count;
     u64 cap = (u64)(s64)mCapacity;
@@ -80,7 +80,7 @@ void U32GrowVector::Grow2(u64 n) {
     u64 size = cap * sizeof(u32);  // warm 999
     u32* data;  // warm 999
     if (size) {  // warm 999
-        data = (u32*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8");  // warm 999
+        data = (u32*)AllocArray(size);  // warm 999
         count = mCount;  // warm 999
     } else {  // warm 999
         data = nullptr;  // warm 2

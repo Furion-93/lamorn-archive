@@ -10,6 +10,7 @@
 // {worker, first, count} ranges, and for types 0 / 4 a range that fills a batch is rounded up to 8.
 // Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 #include "util/SharedHandle.h"
@@ -54,7 +55,7 @@ struct KeyRef {
     RefCounted* mRef;
 
     void Reset() {
-        if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mRef->mRefCount) <= 0)
             mRef->Destroy();  // cold
         mKey = nullptr;
         mRef = &gEmptyKeyedObject;
@@ -132,7 +133,7 @@ static inline u32 Work(Worker* w, u64 type) {
         if (cap * sizeof(Range) == 0)
             data = nullptr;  // cold
         else
-            data = (Range*)operator new[](cap * sizeof(Range), "NA(0)", nullptr);
+            data = (Range*)HeapAllocArray(cap * sizeof(Range));
         Range* src = a->mData;
         if (a->mCount != 0) {
             Range* dst = data;

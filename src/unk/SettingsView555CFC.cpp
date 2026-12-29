@@ -2,6 +2,7 @@
 // (+0x30); with neither, a freshly reset settings block on the stack (its buffer released again) whose
 // address is returned anyway, as in the original. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/DefaultId20.h"
 #include "util/SharedBuf.h"
@@ -63,7 +64,7 @@ SettingsView Object::View() {  // hot
     FillBytes(&s, 0, sizeof(s));
     InitSettings(&s);
     if (s.mBuf != nullptr) {  // cold
-        if (__atomic_sub_fetch(&s.mBuf->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&s.mBuf->mRefCount) == 0)  // cold
             Free(s.mBuf);  // cold
     }
 #pragma clang diagnostic push

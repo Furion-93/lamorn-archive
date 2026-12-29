@@ -57,7 +57,7 @@ struct Vector {
 
     static T* Allocate(u64 cap) {
         size_t size = cap * sizeof(T);
-        return size ? (T*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        return size ? (T*)HeapAllocArray(size) : nullptr;
     }
     static void Release(T* data) { Free(data); }
 };

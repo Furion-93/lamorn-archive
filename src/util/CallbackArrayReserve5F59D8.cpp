@@ -21,7 +21,7 @@ void IdCallbackArray::Reserve(u64 count) {  // hot 2
     if ((u64)mCapacity >= count)
         return;
     u64 bytes = count * sizeof(IdCallback);
-    IdCallback* data = bytes ? (IdCallback*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+    IdCallback* data = bytes ? (IdCallback*)HeapAllocArray(bytes) : nullptr;
     IdCallback* old = mData;
     if (mCount != 0) {
         IdCallback* dst = data;
@@ -64,7 +64,7 @@ void CallbackArray::GrowByOne() {  // hot
         next *= 2;
     } while (cap < need);
     u64 bytes = cap * sizeof(StoredCallback<void()>);
-    StoredCallback<void()>* data = bytes ? (StoredCallback<void()>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    StoredCallback<void()>* data = bytes ? (StoredCallback<void()>*)HeapAllocArray(bytes) : nullptr;  // hot
     StoredCallback<void()>* old = mData;
     if (mCount != 0) {
         StoredCallback<void()>* dst = data;  // warm 400

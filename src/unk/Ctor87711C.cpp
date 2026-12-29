@@ -6,7 +6,7 @@
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 
-extern ENGINE_API RefCounted gNullResource87711C __asm__("g_7101825338");  // 0x7101825338, gNullResource without the GOT
+extern ENGINE_API RefCounted gNullResourceRelaxed __asm__("g_7101825338");  // 0x7101825338, without the GOT
 
 struct TreeNode;
 struct Node;
@@ -105,7 +105,7 @@ void InitTree(Tree* self) {
     t->m10 = 0;
     t->m18 = 0;
     t->m20 = 0;
-    new (&t->mRef) TRef<RefCounted>(&gNullResource87711C);
+    new (&t->mRef) TRef<RefCounted>(&gNullResourceRelaxed);
     t->m30 = 0;
     t->m38 = 0;
     t->m40 = 0;

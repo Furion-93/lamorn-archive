@@ -1,5 +1,6 @@
 // Frees a counted array of counted arrays of entries holding two freed-on-last-release objects
 // (work3). Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
@@ -38,10 +39,10 @@ void FreeNested(Outer* o) __asm__("_Z16FreeNestedBB53CCP11OuterBB53CC");  // 0x7
 #pragma nounroll
         for (Entry* ee = e + l->mCount; e != ee; ++e) {  // warm 200
             if (RefObj* a = e->mA)  // warm 200
-                if (__atomic_sub_fetch(&a->mRefs, 1, __ATOMIC_SEQ_CST) == 0)  // warm 20
+                if (DropCount(&a->mRefs) == 0)  // warm 20
                     Free(e->mA);  // cold
             if (RefObj* b = e->mB)  // warm 200
-                if (__atomic_sub_fetch(&b->mRefs, 1, __ATOMIC_SEQ_CST) == 0)  // warm 20
+                if (DropCount(&b->mRefs) == 0)  // warm 20
                     Free(e->mB);  // cold
         }  // warm 200
         if (void* p = l->mData) {  // warm 50

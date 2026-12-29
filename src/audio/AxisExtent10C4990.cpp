@@ -5,6 +5,7 @@
 #include "game/EntityWorld.h"
 #include "math/Functions.h"
 #include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 
 struct HashedObject;
 HashedObject* FindObject(EntityWorld* world, u64 handle)
@@ -17,9 +18,8 @@ struct Offsets {
     AudioVec3 mB;  // 0x48
 };
 
-struct Found {
-    virtual void V00();
-    Offsets* GetOffsets() { return ((Offsets* (*)(Found*))(*(void***)this)[0xC8 / 8])(this); }
+struct Found : VirtualSlots<25> {
+    virtual Offsets* GetOffsets();  // +0xC8
 };
 
 struct Selection {

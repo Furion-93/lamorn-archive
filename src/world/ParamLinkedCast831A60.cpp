@@ -1,4 +1,4 @@
-// The live object whose handle a parameter set holds under 0xFB5F652A, cast to that type.
+// The live object whose handle a parameter set holds under kTypePlayerBlizzard, cast to that type.
 // Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
@@ -8,14 +8,14 @@
 #include "shapes/ParamCastEntity.h"
 #include "world/ParamEntityFind.h"
 
-EntityBase* CastEntityFB5F652A(EntityBase* e) __asm__("Fn_7100831B1C");  // shape member, src/shapes/CastEntityType.h
+EntityBase* AsPlayerBlizzard(EntityBase* e) __asm__("Fn_7100831B1C");  // shape member, src/shapes/CastEntityType.h
 
 EntityBase* FindParamLinked(const ParamSet* params, EntityWorld* world)
     __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");  // 0x7100831A60
 
 // 0x7100831A60
 EntityBase* FindParamLinked(const ParamSet* params, EntityWorld* world) {  // hot
-    return ParamCastEntity<CastEntityFB5F652A, 0xFB5F652A>(params, world);  // inline ParamCastEntity
+    return ParamCastEntity<AsPlayerBlizzard, kTypePlayerBlizzard>(params, world);  // inline ParamCastEntity
 }
 
 // the live object whose handle the set holds under Key, when it reports Key as its type hash

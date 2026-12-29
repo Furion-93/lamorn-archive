@@ -7,6 +7,7 @@
 #include "physics/Physics.h"
 #include "ui/ComponentLinks.h"
 #include "util/Product.h"
+#include "util/VirtualSlots.h"
 #include "world/EntityPlace.h"
 
 
@@ -16,12 +17,8 @@ struct LongShape : phys::Shape {
     phys::Vec3 mEnd;    // 0x30
 };
 
-class MoverComponent : public CEntityComponent {
-public:
-    // vtable +0x80
-    phys::Body* GetBody(EntityWorld* world) {
-        return (*(phys::Body * (**)(MoverComponent*, EntityWorld*))(*(u8**)this + 0x80))(this, world);
-    }
+struct MoverComponent : VirtualSlots<16> {
+    virtual phys::Body* GetBody(EntityWorld* world);  // +0x80
 };
 struct ShapeComponent : CEntityComponent {
     u8 _28[0x38 - 0x28];

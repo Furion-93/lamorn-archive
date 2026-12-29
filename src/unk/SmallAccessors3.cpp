@@ -67,11 +67,11 @@ struct OffsetAt37C {
     f32 mOffset[3];  // 0x37C
 };
 
-void AddOffsetB34154(OffsetAt37C* self, const f32* delta)
+void AddOffset(OffsetAt37C* self, const f32* delta)
     __asm__("_Z15AddOffsetB34154P12OffsetB34154PKf");  // 0x7100B34154
 
 // 0x7100B34154
-void AddOffsetB34154(OffsetAt37C* self, const f32* delta) {
+void AddOffset(OffsetAt37C* self, const f32* delta) {
     self->mOffset[0] = delta[0] + self->mOffset[0];
     self->mOffset[1] = delta[1] + self->mOffset[1];
     self->mOffset[2] = delta[2] + self->mOffset[2];
@@ -178,11 +178,11 @@ struct OffsetAtBC {
     bool mMoved;     // 0x114
 };
 
-void AddOffsetB3D958(OffsetAtBC* self, const f32* delta)
+void AddOffset(OffsetAtBC* self, const f32* delta)
     __asm__("_Z15AddOffsetB3D958P12OffsetB3D958PKf");  // 0x7100B3D958
 
 // 0x7100B3D958
-void AddOffsetB3D958(OffsetAtBC* self, const f32* delta) {
+void AddOffset(OffsetAtBC* self, const f32* delta) {
     self->mOffset[0] = delta[0] + self->mOffset[0];
     self->mOffset[1] = delta[1] + self->mOffset[1];
     self->mOffset[2] = delta[2] + self->mOffset[2];
@@ -251,10 +251,10 @@ struct MatrixOwner {
     u8 mUseLocal;       // 0xCC
 };
 
-const Matrix34* GetMatrixDA8B44(MatrixOwner* self) __asm__("_Z15GetMatrixDA8B44P17MatrixOwnerDA8B44");  // 0x7100DA8B44
+const Matrix34* GetMatrix(MatrixOwner* self) __asm__("_Z15GetMatrixDA8B44P17MatrixOwnerDA8B44");  // 0x7100DA8B44
 
 // 0x7100DA8B44
-const Matrix34* GetMatrixDA8B44(MatrixOwner* self) {
+const Matrix34* GetMatrix(MatrixOwner* self) {
     if (self->mUseLocal)
         return &self->mLocal;
     MatrixLink* link = self->mLink;

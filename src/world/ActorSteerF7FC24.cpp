@@ -11,6 +11,7 @@
 #include "game/SteerGroups.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
 #include "util/FastMath.h"
@@ -247,7 +248,7 @@ static inline bool IsTiny(const Vec3& v) {
 [[gnu::always_inline]] static inline Vec3 RandomDirection(u32* random) {
     u32 v = StepRandom(*random);
     *random = v;
-    f32 angle = RandomUnit(v) * 6.2831855f + 0.0f;
+    f32 angle = RandomUnit(v) * numbers::kTwoPi + 0.0f;
     return {FastCos(angle), 0.0f, FastSin(angle)};
 }
 

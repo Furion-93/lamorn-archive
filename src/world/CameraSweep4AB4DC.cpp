@@ -25,6 +25,8 @@
 #include "util/Heap.h"
 #include "util/Product.h"
 
+static constexpr u32 kNoBody = 0xFFFFFFFF;  // as HitSide::mId
+
 extern const f32 kMinStep __asm__("g_71013BE7F0");
 extern const f32 kMinRadius __asm__("g_71013BECC4");  // 0.3
 extern const f32 kMinSlide __asm__("g_71013BEF18");
@@ -96,8 +98,8 @@ static inline CollisionWorld*& CollisionOf(void* world) { return (CollisionWorld
 enum { kStartsInside = 1, kHit = 2 };
 
 void CreatePhysics(void* world) __asm__("Fn_710017316C");
-u32 CastShape(CollisionWorld* collision, Sphere* shape, const Matrix34* transform, u64 a3, u64 a4, u32 a5,
-              AudioVec3* dir, f32* dist, SweepResult* out) __asm__("Fn_7100091E70");
+u32 CastShape(CollisionWorld* collision, Sphere* shape, const Matrix34* transform, u64 collidesWith, u64 bodyGroups,
+              u32 ignored, AudioVec3* dir, f32* dist, SweepResult* out) __asm__("Fn_7100091E70");
 
 [[gnu::always_inline]] inline void FreeBuffer(void* p) {
     if (p) {
@@ -200,7 +202,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
             s32 normalCount = 0;
             for (Hit *hit = result.mHits.mData, *end = hit + result.mHits.mCount; hit != end; ++hit) {
                 HitSide* side = &hit->mFirst;
-                if (!(hit->mFirst.mId != 0xFFFFFFFF))  // cold
+                if (!(hit->mFirst.mId != kNoBody))  // cold
                     side = &hit->mSecond;              // cold
                 sum += side->mNormal;
                 ++normalCount;
@@ -227,7 +229,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
                 AudioVec3 firstNormal, secondNormal;
                 for (Hit *hit = result.mHits.mData, *last = hit + result.mHits.mCount; hit != last; ++hit) {
                     HitSide* side = &hit->mFirst;
-                    if (!(hit->mFirst.mId != 0xFFFFFFFF))  // cold
+                    if (!(hit->mFirst.mId != kNoBody))  // cold
                         side = &hit->mSecond;              // cold
                     if (planes == 3) {
                         firstNormal = side->mNormal;

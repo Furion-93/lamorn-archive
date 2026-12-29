@@ -1,4 +1,5 @@
 // Resets a state object: drops its reference, clears flags and notifies the listener. Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 // the shared empty object, reached through the GOT (relaxed)
@@ -33,7 +34,7 @@ void ResetState(State* s) __asm__("_Z16ResetState786D9CP11State786D9C");  // 0x7
 
 // 0x7100786D9C
 [[gnu::cold]] void ResetState(State* s) {  // hot
-    if (__atomic_sub_fetch(&s->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&s->mRef->mRefCount) <= 0)
         s->mRef->Destroy();  // warm 300
     RefCounted* null = &gNullResourceLocal;
     s->mKey = 0;

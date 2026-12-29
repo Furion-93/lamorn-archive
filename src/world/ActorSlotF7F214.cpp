@@ -17,6 +17,8 @@
 #include "util/VirtualSlots.h"
 #include "world/ActorSlot.h"
 
+static constexpr u32 kNone = 0xFFFFFFFF;  // no key, no record
+
 extern const f32 kRemoveDelay __asm__("g_71013BE780");
 extern const f32 kCooldownCap __asm__("g_71013BEC88");
 extern const f32 kSpeedEps __asm__("g_71013BEEAC");
@@ -214,7 +216,7 @@ void SetAttachTransform(Attachment* self, World216650* world, const Mtx* src, u3
     // 0x7100216650
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 void Restart(Actor* self, EntityWorld* world, u64 mode) __asm__("Fn_71002BF228");
-u64 Leave(Actor* self, EntityWorld* world, u64 mode, u64 a3, u32* id, f32 dt) __asm__("Fn_710050EB38");
+u64 Leave(Actor* self, EntityWorld* world, u64 mode, u64 index, u32* id, f32 dt) __asm__("Fn_710050EB38");
 f32 ListenerRange(SlotUser* self, EntityWorld* world, EntityBase* user, const Vec3* pos,
                   f32 dt) __asm__("fn_71002BA11C");
 
@@ -276,10 +278,10 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
         if (required->IsMissing(list->mFlags, list->mIds))
             return false;
     }
-    if (entry->mKey == 0xFFFFFFFF)
+    if (entry->mKey == kNone)
         return true;
     u32 id = entry->mRecord;
-    if (id == 0xFFFFFFFF)
+    if (id == kNone)
         return false;
     RecordSet* set = FindRecordSet((Registry*)world->mRooms, id);
     Record* record = set ? FindRecord(set, id) : nullptr;

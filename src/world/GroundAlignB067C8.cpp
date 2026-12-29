@@ -347,7 +347,7 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
         return;
     }
     Vec target = out->mHasTarget ? out->mTarget : next;
-    Matrix34 m = LookAt(&result, &target, &kUnitY, 1.9073486e-06f);
+    Matrix34 m = LookAt(&result, &target, &kUnitY);
     memcpy(out->mMatrix, &m, 0x30);
     if (HasArrived(self, path, result, target)) {
         self->mStuck = 0.0f;

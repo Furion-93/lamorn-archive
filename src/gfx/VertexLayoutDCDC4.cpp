@@ -16,7 +16,8 @@ enum AttrType : u32 { kTwoComponents = 0x14, kThreeComponents = 0x15, kByMask = 
 struct VertexAttr {
     s32 mStream;   // 0x00
     u32 mType;     // 0x04
-    u8 mMask;      // 0x08, the components used, a bit for each
+    enum Components : u8 { kX = 1 << 0, kY = 1 << 1, kZ = 1 << 2, kW = 1 << 3, kXyzw = kX | kY | kZ | kW };
+    u8 mMask;      // 0x08, the components used
     u8 _09[3];
     u32 mKind;     // 0x0C, NumberKind
     s32 mFormat;   // 0x10
@@ -94,7 +95,7 @@ template <class T, class N>
 [[gnu::always_inline]] inline void Reserve(HeapArray<T>* vec, N capacity) {
     if ((u32)vec->mCapacity >= (u32)capacity)
         return;
-    T* data = (T*)AllocTagged(capacity * sizeof(T), 2, 1, 8, "NA(0)", "uint8");
+    T* data = (T*)AllocArray(capacity * sizeof(T));
     for (s32 i = 0; i < vec->mCount; i++)
         data[i] = vec->mData[i];
     HeapFree(vec->mData);
@@ -113,18 +114,18 @@ template <class T>
 // `formats`: by the number of components - 1; `one`, `two`, `three`: the same ones for the types that go by the mask
 [[gnu::always_inline]] inline s32 GetFormat(const VertexAttr* attr, const s32* formats, s32 one, s32 two, s32 three) {
     u32 last = 3;
-    if (attr->mMask != 0xF) {
+    if (attr->mMask != VertexAttr::kXyzw) {
         if (attr->mType == kTwoComponents) {
             last = 1;
         } else if (attr->mType == kThreeComponents) {
             last = 2;
         } else if (attr->mType == kByMask) {
-            s32 format = (attr->mMask & 1) ? one : -1;
-            if (attr->mMask & 2)
+            s32 format = (attr->mMask & VertexAttr::kX) ? one : -1;
+            if (attr->mMask & VertexAttr::kY)
                 format = two;
-            if (attr->mMask & 4)
+            if (attr->mMask & VertexAttr::kZ)
                 format = three;
-            if (!(attr->mMask & 8))
+            if (!(attr->mMask & VertexAttr::kW))
                 return format;
         }
     }

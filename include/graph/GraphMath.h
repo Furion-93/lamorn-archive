@@ -5,19 +5,11 @@
 
 #include "graph/FloatNode.h"
 #include "math/Constants.h"
+#include "math/WrapTurn.h"
 
 extern const f32 kParabolaLinear;   // 0x71013BEA84, 4 / pi
 extern const f32 kParabolaSquare;   // 0x71013BEDBC, -4 / pi^2
 extern const f32 kParabolaRefine;   // 0x71013BE65C, 0.225
-
-static inline f32 GraphWrapPi(f32 a) {
-    if (__builtin_fabsf(a) > kPi) {
-        f32 r = a + (f32)(s32)(a * kInvTwoPi) * kNegTwoPi;
-        f32 lo = (kNegPi - r >= 0.0f) ? r + kTwoPi : r;
-        return (r + kNegPi >= 0.0f) ? r + kNegTwoPi : lo;
-    }
-    return a;
-}
 
 // x in [-pi, pi]
 static inline f32 ParabolicSin(f32 x) {

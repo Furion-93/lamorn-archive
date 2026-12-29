@@ -8,6 +8,10 @@
 #include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 
+static constexpr u32 kUnused = 0xFFFFFFFF;  // a column of a query that is not asked for
+
+static constexpr u32 kAnimationTable = 0x9B5B6527;
+
 struct Query {
     u32 mId;                 // 0x00
     s32 mCount;              // 0x04
@@ -33,16 +37,16 @@ f32 QueryDistance(void* self, Owner* owner, const u32* desc, s32 index, s32 kind
     AnimatedCharacter* character = owner->mCharacter;
     Query out;
     Query query;
-    query.mId = 0x9B5B6527;
+    query.mId = kAnimationTable;
     query.mCount = 8;
     query.mEntries[0] = {0, 4};
     query.mEntries[1] = {0, 4};
     query.mEntries[2] = {kKindValues[kind], 4};
     query.mEntries[3] = {(u32)(index + 1), 4};
     query.mEntries[4] = {*desc, 5};
-    query.mEntries[5] = {4, 0x9B5B6527};
+    query.mEntries[5] = {4, kAnimationTable};
     query.mEntries[6] = {8, 4};
-    query.mEntries[7] = {0xFFFFFFFF, 0xFFFFFFFF};
+    query.mEntries[7] = {kUnused, kUnused};
     QueryList list;
     if (owner->mTarget == nullptr && owner->mRewrite == nullptr && owner->mExtra == nullptr) {
 #pragma nounroll

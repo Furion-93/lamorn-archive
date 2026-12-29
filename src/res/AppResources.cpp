@@ -47,8 +47,8 @@ void FinishAppResources(void* data) {
     if (res->mFreeQueues.mPtr)
         res->mFreeQueues.Clear();
     res->mLoader = SharedHandle();
-    gUnk74D48 = nullptr;
+    gAssets = nullptr;
     gResourceFactory = nullptr;
     gLoader = nullptr;
-    gUnk747F0 = nullptr;
+    gLoaderObject = nullptr;
 }

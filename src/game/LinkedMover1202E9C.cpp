@@ -18,6 +18,12 @@
 #include "ui/Component.h"
 #include "unk/ParamSet.h"
 
+// what a script flow tells its component
+enum : u32 { kMsgEnter = 0, kMsgUpdate = 1, kMsgLeave = 2 };
+
+// GrappleHand::mState
+enum : u32 { kStateDelay = 0, kStateStarted = 1, kStateWaits = 4 };
+
 class LinkChecker {
 public:
     bool IsLinkReady(EntityWorld* world);  // 0x7100092F90
@@ -112,7 +118,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) __
 void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     const ParamSet* params = Params(self);
     EntityWorld* world = (EntityWorld*)ctx;
-    if (msg == 2) {
+    if (msg == kMsgLeave) {
         if (EntityBase* e =
                 FindTypedEntityOnce(world, params->GetCounted(kTypeFirstPersonView), kTypeFirstPersonView)) {
             Wake(e, ctx, 1);
@@ -120,8 +126,8 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         }
         return;
     }
-    if (msg == 1) {
-        if (self->mState != 0) {
+    if (msg == kMsgUpdate) {
+        if (self->mState != kStateDelay) {
             Update(self, ctx, dt);
             return;
         }
@@ -164,8 +170,8 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
                 }
             }
         }
-        if (self->mState != 1)
-            self->mState = 1;
+        if (self->mState != kStateStarted)
+            self->mState = kStateStarted;
         {
             u32 state = gStartState;
             ConnectionArgs args(ConnectionArgs::Direct{});
@@ -210,10 +216,10 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         }
         return;
     }
-    if (msg != 0)
+    if (msg != kMsgEnter)
         return;
 
-    if (self->mState == 4 && self->mArmed) {
+    if (self->mState == kStateWaits && self->mArmed) {
         if (EntityBase* e =
                 FindTypedEntityOnce(world, params->GetCounted(kTypeFirstPersonView), kTypeFirstPersonView))
             ((FirstPersonView*)e)->mUnk3A8 = 1;
@@ -243,8 +249,8 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     }
     if (Watched* w = self->mWatched)
         w->Notify(self->mUnk80, 1);
-    if (self->mState != 0)
-        self->mState = 0;
+    if (self->mState != kStateDelay)
+        self->mState = kStateDelay;
     void* mover = self->mMover;
     self->mUnk15C = 0;
     self->mUnk128 = 0;

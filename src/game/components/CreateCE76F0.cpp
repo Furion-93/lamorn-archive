@@ -1,4 +1,4 @@
-// A component of type b75398e2. Names are guesses.
+// A component of type 0xB75398E2. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponentB75398E2Vtable[] __asm__("g_710180E750");  // 0x710180E750

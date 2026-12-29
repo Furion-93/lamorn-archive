@@ -11,13 +11,13 @@
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x710038A00C --real --no-step-in
 #include "util/KeyedDesc38A00C.h"
 
-extern const Value38A00C kDefaultValue __asm__("g_71013CE3B0");  // 0x71013CE3B0
+extern const DescValue kDefaultValue __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
 struct Body {
-    KeyRef38A00C mKey;               // 0x00
-    Value38A00C mValue;              // 0x10
-    List38A00C<ElemA38A00C> mFirst;  // 0x20
-    List38A00C<ElemB38A00C> mSecond; // 0x40
+    DescKeyRef mKey;               // 0x00
+    DescValue mValue;              // 0x10
+    DescList<DescTwoRefElem> mFirst;  // 0x20
+    DescList<DescOneRefElem> mSecond; // 0x40
 
     explicit Body(RefCounted* empty) : mKey(empty), mValue(kDefaultValue) {}
 };
@@ -29,11 +29,11 @@ struct OptU64 {
 };
 
 struct Desc {
-    KeyRef38A00C mKey;  // 0x00
+    DescKeyRef mKey;  // 0x00
     u64 m10;            // 0x10
     u32 mId;            // 0x18
-    Value38A00C mA;     // 0x1C
-    Value38A00C mB;     // 0x2C
+    DescValue mA;     // 0x1C
+    DescValue mB;     // 0x2C
     bool mModeOne;      // 0x3C
     u8 _3D[3];
     bool m40;           // 0x40
@@ -43,18 +43,18 @@ struct Desc {
 static_assert(__builtin_offsetof(Desc, mA) == 0x1C);
 static_assert(__builtin_offsetof(Desc, mBody) == 0x48);
 
-void InitDesc(Desc* self, u64 id, const Value38A00C* value, const Value38A00C* a,
-              const Value38A00C* b, s32 mode, List38A00C<ElemA38A00C>* first,
-              List38A00C<ElemB38A00C>* second, OptU64* opt) __asm__("fn_710038A00C");
+void InitDesc(Desc* self, u64 id, const DescValue* value, const DescValue* a,
+              const DescValue* b, s32 mode, DescList<DescTwoRefElem>* first,
+              DescList<DescOneRefElem>* second, OptU64* opt) __asm__("fn_710038A00C");
 
 // 0x710038A00C
-void InitDesc(Desc* self, u64 id, const Value38A00C* value, const Value38A00C* a,
-              const Value38A00C* b, s32 mode, List38A00C<ElemA38A00C>* first,
-              List38A00C<ElemB38A00C>* second, OptU64* opt) {  // hot
+void InitDesc(Desc* self, u64 id, const DescValue* value, const DescValue* a,
+              const DescValue* b, s32 mode, DescList<DescTwoRefElem>* first,
+              DescList<DescOneRefElem>* second, OptU64* opt) {  // hot
     RefCounted* null = &gNullResource;
     Body* body = new ("NA(0)", nullptr) Body(null);
-    EmptyRef38A00C empty(null);
-    new (&self->mKey) KeyRef38A00C(null);
+    ExtraEmptyRef empty(null);
+    new (&self->mKey) DescKeyRef(null);
     self->m10 = 0;
     self->mId = (u32)id;
     self->mA = *a;

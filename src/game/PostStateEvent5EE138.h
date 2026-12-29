@@ -25,7 +25,7 @@ public:
 };
 
 // a component handle, passed as a one-word struct
-struct EntityHandle5EE138 {
+struct ComponentHandle {
     u32 value;
 };
 

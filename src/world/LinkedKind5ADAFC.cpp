@@ -30,11 +30,11 @@ struct ChainStart18 {
     u32 mHandle;  // 0x18
 };
 
-u64 GetChainedValue35747C(ChainStart18* owner, EntityWorld* world) __asm__(
+u64 GetChainedValue(ChainStart18* owner, EntityWorld* world) __asm__(
     "_Z17LinkedValue35747CP16ChainOwner35747CP11EntityWorld");  // 0x710035747C (6 exact copies)
 
 // 0x710035747C
-u64 GetChainedValue35747C(ChainStart18* owner, EntityWorld* world) {
+u64 GetChainedValue(ChainStart18* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
     ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;
@@ -49,10 +49,10 @@ struct ChainStart34 {
     u32 mHandle;  // 0x34
 };
 
-u64 GetChainedValue5D19AC(ChainStart34* owner, EntityWorld* world) __asm__("Fn_71005D19AC");  // 0x71005D19AC
+u64 GetChainedValue(ChainStart34* owner, EntityWorld* world) __asm__("Fn_71005D19AC");  // 0x71005D19AC
 
 // 0x71005D19AC
-u64 GetChainedValue5D19AC(ChainStart34* owner, EntityWorld* world) {
+u64 GetChainedValue(ChainStart34* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
     ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;
@@ -67,10 +67,10 @@ struct ChainStart24 {
     u32 mHandle;  // 0x24
 };
 
-u64 GetChainedValue12D87FC(ChainStart24* owner, EntityWorld* world) __asm__("Fn_71012D87FC");  // 0x71012D87FC
+u64 GetChainedValue(ChainStart24* owner, EntityWorld* world) __asm__("Fn_71012D87FC");  // 0x71012D87FC
 
 // 0x71012D87FC
-u64 GetChainedValue12D87FC(ChainStart24* owner, EntityWorld* world) {
+u64 GetChainedValue(ChainStart24* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
     ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;

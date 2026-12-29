@@ -1,6 +1,7 @@
 // Refills a small vector (32 inline 16-byte entries, then a heap array) with one entry per source
 // object: its four floats at +0xCC when it is active (state byte +0x38 neither 0 nor 2, flag +0x78
 // set), {0, 0, 0, FLT_MAX} otherwise. Names are guesses.
+#include "math/Numbers.h"
 #include "types.h"
 #include "util/HeapArray.h"
 
@@ -81,7 +82,7 @@ void CollectBounds(SmallVec* self, SourceList* src) {
             e.mValue[0] = 0.0f;
             e.mValue[1] = 0.0f;
             e.mValue[2] = 0.0f;
-            e.mValue[3] = 3.4028235e38f;
+            e.mValue[3] = kMaxFloat;
         } else {
             e.mValue[0] = s->mValue[0];
             e.mValue[1] = s->mValue[1];

@@ -3,7 +3,7 @@
 #include "memory/Alloc.h"
 #include "util/RefCounted.h"
 
-extern u8 G_71017B00E0[] __asm__("g_71017B00E0");
+extern u8 gU16ParamSub2Vtbl[] __asm__("g_71017B00E0");
 
 struct U16ArrayHolder {
     u8* mVtbl;            // 0x00
@@ -20,7 +20,7 @@ void CopyU16ArrayHolder(U16ArrayHolder* self, const U16ArrayHolder* o)
 
 // 0x7100A81F70
 void CopyU16ArrayHolder(U16ArrayHolder* self, const U16ArrayHolder* o) {  // hot
-    self->mVtbl = G_71017B00E0;
+    self->mVtbl = gU16ParamSub2Vtbl;
     self->mCount = o->mCount;
     s32 capacity = o->mCapacity;
     self->mData = nullptr;
@@ -29,7 +29,7 @@ void CopyU16ArrayHolder(U16ArrayHolder* self, const U16ArrayHolder* o) {  // hot
         o->mCapacity != 0) {  // warm 2
         u16* data;
         if (capacity)
-            data = (u16*)AllocTagged((s64)capacity * 2, 2, 1, 8, "NA(0)", "uint8");
+            data = (u16*)AllocArray((s64)capacity * 2);
         else
             data = nullptr;  // warm 1
         s32 count = self->mCount;

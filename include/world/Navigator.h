@@ -111,8 +111,8 @@ struct Navigator {
     NavPath mPath;   // 0x018
     PathLegs mLegs;  // 0xB20
     u8 _B88[0xBA8 - 0xB88];
-    f32 mRadius;  // 0xBA8, of the character
-    f32 mHeight;  // 0xBAC
+    f32 mHeight;  // 0xBA8, of the character
+    f32 mRadius;  // 0xBAC
     u8 _BB0[4];
     u32 mCosts[2];  // 0xBB4
     u8 _BBC[0xBDC - 0xBBC];
@@ -139,7 +139,7 @@ struct Navigator {
 };
 OFFSET_ASSERT(Navigator, mPath, 0x18);
 OFFSET_ASSERT(Navigator, mLegs, 0xB20);
-OFFSET_ASSERT(Navigator, mRadius, 0xBA8);
+OFFSET_ASSERT(Navigator, mHeight, 0xBA8);
 OFFSET_ASSERT(Navigator, mSearchRange, 0xBDC);
 OFFSET_ASSERT(Navigator, mAccessFlags, 0xBF0);
 OFFSET_ASSERT(Navigator, mCost, 0xC04);

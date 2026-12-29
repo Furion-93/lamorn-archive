@@ -14,6 +14,7 @@
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "math/WrapTurn.h"
 #include "util/Product.h"
 
 struct Bike {
@@ -21,18 +22,18 @@ struct Bike {
     f32 mValue;  // 0x768
 };
 
-struct Angles1F3140 {
+struct PitchYawRoll {
     f32 pitch, yaw, roll;
-    Angles1F3140() {}
-    Angles1F3140(const Angles1F3140& o) : pitch(o.pitch), yaw(o.yaw), roll(o.roll) {}
+    PitchYawRoll() {}
+    PitchYawRoll(const PitchYawRoll& o) : pitch(o.pitch), yaw(o.yaw), roll(o.roll) {}
 };
-Angles1F3140 MatrixAngles1F3140(const Matrix34* m);
+PitchYawRoll MatrixAngles(const Matrix34* m) __asm__("_Z18MatrixAngles1F3140PK8Matrix34");
 void BeginCamera(BikeCamera* self, EntityWorld* world) __asm__("Fn_7100D30184");
 void FollowBike(void* link, const Matrix34* m, f32 value) __asm__("Fn_7101256B68");
 Vec3 GetPosition(FollowedPlayer* player, EntityWorld* world, u64 mode) __asm__("Fn_71001BFD34");
 void ApplyPitchCurve(void* rig, void* a, void* b, void* curve, void* c, const f32* currentPitch, FollowedPlayer* player,
                      const OptionalPitch* value, f32 x) __asm__("Fn_71006ADACC");
-Matrix34 AnglesToMatrix(const Angles1F3140* angles, const AudioVec3* up) __asm__("Fn_71001F3570");
+Matrix34 AnglesToMatrix(const PitchYawRoll* angles, const AudioVec3* up) __asm__("Fn_71001F3570");
 static inline FollowedPlayer* FindPlayer(EntityWorld* world, u32 h) {
     if (h == kNullHandle)
         return nullptr;
@@ -50,7 +51,7 @@ static inline AudioVec3 NormalizedOrZero(const AudioVec3& v) {
     return z;
 }
 
-// the yaw of a direction (as MatrixAngles1F3140 has it for a matrix's forward axis)
+// the yaw of a direction (as MatrixAngles has it for a matrix's forward axis)
 static inline f32 YawOf(const AudioVec3& d) {
     AudioVec3 f = NormalizedInline(d);
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
@@ -63,11 +64,7 @@ static inline f32 YawOf(const AudioVec3& d) {
         a = acosf(Min(Max(-1.0f, vec::Dot(h, fwd)), 1.0f));
         if (side < 0.0f)
             a = -a;
-        a = Min(Max(kNegPi, a), kPi);
-        f32 q = (f32)(s32)(a * kInvTwoPi);
-        a = a - q * kTwoPi;
-        if (a < 0.0f)
-            a = a + kTwoPi;
+        a = WrapTurn(Min(Max(kNegPi, a), kPi));
     }
     return a;
 }
@@ -102,7 +99,7 @@ struct Locals {
     };
     union {
         AudioVec3 direction;  // 0x14
-        Angles1F3140 angles;
+        PitchYawRoll angles;
     };
     union {
         Matrix34 m;  // 0x20
@@ -207,7 +204,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
             f32 offset = self->mFocusOffset;
             AudioVec3 d = {focus.x - (p.x + Product(fx, offset)), 0.0f, focus.z - (p.z + Product(fz, offset))};
             if (CanNormalize(d)) {
-                Angles1F3140& angles = *new (&locals.angles) Angles1F3140(MatrixAngles1F3140(&view));
+                PitchYawRoll& angles = *new (&locals.angles) PitchYawRoll(MatrixAngles(&view));
                 f32 yaw = YawOf(d);
                 angles.yaw = yaw;
                 self->mYaw = yaw;

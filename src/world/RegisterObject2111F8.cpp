@@ -50,8 +50,8 @@ bool RegisterObject(LiveTable* w, EntityBase* o)
 
 // 0x71002111F8
 bool RegisterObject(LiveTable* w, EntityBase* o) {
-    u32 state = o->mFlags & 7;
-    if (state != 4) {
+    u32 life = o->mFlags & kLifeMask;
+    if (life != kIsGone) {
         ObjInfo* info = (ObjInfo*)o->mDef;
         u32 id = o->mHandle;
         const GuidKey* key = &info->mKey;
@@ -90,7 +90,7 @@ bool RegisterObject(LiveTable* w, EntityBase* o) {
                 buckets[b] = node;
             } while (b != 0);
         }
-        if ((o->mFlags & 7) != 4) {
+        if (!IsGone(o)) {
             EntityEntry* slots = w->mSlots;
             u32 tail = w->mLiveTail;
             if (tail != EntityEntry::kNone)
@@ -103,5 +103,5 @@ bool RegisterObject(LiveTable* w, EntityBase* o) {
             w->mLiveCount++;
         }
     }
-    return state != 4;
+    return life != kIsGone;
 }

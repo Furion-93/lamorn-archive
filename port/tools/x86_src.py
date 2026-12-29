@@ -305,6 +305,22 @@ _SHADOWS = 'extern "C" bool mp4x_take_shadow_scale(void* self, bool made); exter
     'extern "C" u32 mp4x_shadow_scale; '
 # Settings of the port (launcher/View.cpp, launcher/Shadows.cpp): with their standard values nothing changes.
 PORT = {
+    # The end of the story leaves a new game in the save (Init8F7564: logbook, times and the finished mark stay, items and rooms do not) and
+    # put it over the save of the last save station: no way back to the other areas. The automatic save takes it instead.
+    'src/ui/HintSystemComponent.cpp': [
+        ('RequestSave(CWorld::kSaveKeepRoom, &kNoSaveLocation);\n',
+         'RequestSave(CWorld::kSaveKeepRoom | CWorld::kSaveAutomatic, &kNoSaveLocation);\n')],
+    # The menu knows a finished save only as the slot's own one: an automatic one had no name ("<ERROR>") and was taken for a game to go on with.
+    # Its row now has the state "finished" (1) as well (FinishedAutosave in Build.cpp: what that leads to), and a row that shows it says so, also
+    # that of the slot (state 3, two saves).
+    'src/ctor/Ctor92CE9C.cpp': [
+        ('u64 Fn_7100C43F7C(void*, u64, u64) __asm__("Fn_7100C43F7C");\n',
+         'u64 Fn_7100C43F7C(void*, u64, u64) __asm__("Fn_7100C43F7C"); '
+         'bool HasStoredPercentage(u64) __asm__("_Z16CheckChild8C4788P11Owner8C4788");\n'),
+        ('    u64 r2 = Fn_7100C43F7C(m26, m28, m25);\n',
+         '    u64 r2 = m28 == 0 && m25 != 0 && HasStoredPercentage(m25) ? 1 : Fn_7100C43F7C(m26, m28, m25);\n'),
+        ('                        u32 v23 = At<u32>((void*)m26, 0x40);\n',
+         '                        u32 v23 = m27 != 0 && HasStoredPercentage(m27) ? 1 : At<u32>((void*)m26, 0x40);\n')],
     # The doors of fp_3030 carry NaN in a fixed texture matrix. Texture units read such a coordinate as 0; one that does not (llvmpipe)
     # hands the NaN on and bloom turns the whole picture white.
     'src/render/UvMotion.cpp': [
@@ -321,7 +337,16 @@ PORT = {
     'src/ctor/Ctor3323E4.cpp': [
         ('void Fn_71003323E4(Obj3323E4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5) __asm__("Fn_71003323E4");\n',
          'void Fn_71003323E4(Obj3323E4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5) __asm__("Fn_71003323E4"); '
-         'extern "C" void mp4x_overlay_projection(void* projection, const void* main_view, const void* view);\n')] + [
+         'extern "C" void mp4x_overlay_projection(void* projection, const void* main_view, const void* view); '
+         'extern "C" u32 mp4x_scan_size(const void* texture, u32 axis); extern "C" void mp4x_scan_region(const void* texture, void* region); '
+         'extern "C" void mp4x_scan_cells(const void* copy, void* mapped);\n'),
+        # the scan visor's copy of the stencil in a scene larger than 1600 x 900 (launcher/Resolution.cpp)
+        ('u32 v1334 = At<u32>((void*)v1323, 0x14);\n', 'u32 v1334 = mp4x_scan_size((void*)v1323, 0);\n'),
+        ('u32 v1335 = At<u32>((void*)v1323, 0x18);\n', 'u32 v1335 = mp4x_scan_size((void*)v1323, 1);\n'),
+        ('f32 v1381 = At<f32>((void*)v1323, 0x14);\n', 'f32 v1381 = __builtin_bit_cast(f32, v1334);\n'),
+        ('f32 v1382 = At<f32>((void*)v1323, 0x18);\n', 'f32 v1382 = __builtin_bit_cast(f32, v1335);\n'),
+        ('Fn_71001D6644(v1346, v1356,', 'mp4x_scan_region((void*)v1323, frame + 0x48A8); Fn_71001D6644(v1346, v1356,'),
+        ('u64 v1421 = At<u64>(frame, 0x28);\n', 'u64 v1421 = At<u64>(frame, 0x28); mp4x_scan_cells((void*)v1418, frame + 0x42F0);\n')] + [
         (line, line + f' mp4x_overlay_projection(frame + 0x48A8, (u8*){main} + 0x18, (u8*){scene} + 0xCC0);')
         for main, scene, line in (
             ('v1766', 'm4245', 'Floats4f r454 = Fn_memcpy((u64)(u64)(frame + 0x48A8), (u64)((u64)v1766 + 0x48), 0x24, 0x0, 0x0);'),

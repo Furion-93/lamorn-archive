@@ -2,6 +2,7 @@
 // +0x10 and frees the block. Names are guesses.
 #include "memory/GameMemory.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 class Owned {
 public:
@@ -19,7 +20,7 @@ void ReleaseRef(Block** ref) __asm__("_Z16ReleaseRef532E80PP11Block532E80");  //
 // 0x7100532E80
 [[gnu::cold]] void ReleaseRef(Block** ref) {  // hot
     if (Block* b = *ref) {
-        if (__atomic_sub_fetch(&b->mCount, 1, __ATOMIC_SEQ_CST) == 0) {
+        if (DropCount(&b->mCount) == 0) {
             if (Owned* p = b->mOwned) {  // warm 100
                 b->mOwned = nullptr;  // warm 100
                 delete p;  // warm 100

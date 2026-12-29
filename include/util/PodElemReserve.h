@@ -27,7 +27,7 @@ template <u64 Size>
     if (count * Size == 0)       // count 100
         data = nullptr;
     else  // count 100
-        data = (PodElem<Size>*)operator new[](count * Size, "NA(0)", nullptr);  // count 100
+        data = (PodElem<Size>*)HeapAllocArray(count * Size);  // count 100
     PodElem<Size>* src = a->mData;  // count 100
     if (a->mCount != 0) {           // count 100
         PodElem<Size>* dst = data;  // count 100000
@@ -50,7 +50,7 @@ template <u64 Size>
     if (count * Size == 0)  // count 50000
         data = nullptr;     // cold
     else  // count 50000
-        data = (PodElem<Size>*)operator new[](count * Size, "NA(0)", nullptr);  // count 50000
+        data = (PodElem<Size>*)HeapAllocArray(count * Size);  // count 50000
     PodElem<Size>* src = a->mData;  // count 50000
     if (a->mCount != 0) {           // count 50000
         PodElem<Size>* dst = data;  // cold
@@ -70,7 +70,7 @@ template <u64 Size>
     if ((u64)a->mCapacity >= count)
         return;
     PodElem<Size>* data =  // count 50000
-        (PodElem<Size>*)operator new[](count * Size, "NA(0)", nullptr);  // count 50000
+        (PodElem<Size>*)HeapAllocArray(count * Size);  // count 50000
     PodElem<Size>* src = a->mData;  // count 50000
     if (a->mCount != 0) {           // count 50000
         PodElem<Size>* dst = data;  // cold
@@ -93,7 +93,7 @@ template <u64 Size>
     if (count * Size == 0)  // count 50000
         data = nullptr;     // cold
     else  // count 50000
-        data = (PodElem<Size>*)operator new[](count * Size, "NA(0)", nullptr);  // count 50000
+        data = (PodElem<Size>*)HeapAllocArray(count * Size);  // count 50000
     PodElem<Size>* src = a->mData;  // count 50000
     if (a->mCount != 0) {           // count 50000
         PodElem<Size>* dst = data;  // count 100
@@ -116,7 +116,7 @@ template <u64 Size>
     if (count * Size == 0)  // count 100
         data = nullptr;     // cold
     else  // count 100
-        data = (PodElem<Size>*)operator new[](count * Size, "NA(0)", nullptr);  // count 100
+        data = (PodElem<Size>*)HeapAllocArray(count * Size);  // count 100
     PodElem<Size>* src = a->mData;  // count 100
     if (a->mCount != 0) {           // count 100
         PodElem<Size>* dst = data;  // cold
@@ -139,7 +139,7 @@ template <u64 Size>
     if (count * Size == 0)  // count 100
         data = nullptr;     // cold
     else  // count 100
-        data = (PodElem<Size>*)operator new[](count * Size, "NA(0)", nullptr);  // count 100
+        data = (PodElem<Size>*)HeapAllocArray(count * Size);  // count 100
     PodElem<Size>* src = a->mData;  // count 100
     if (a->mCount != 0) {           // count 100
         PodElem<Size>* dst = data;  // count 10

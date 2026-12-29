@@ -43,7 +43,7 @@ void FillRecords(Record* records, const Record* src) {
         if ((src->mListA.mCount | src->mListA.mCapacity) != 0) {
             Entry12* items;
             if (r->mListA.mCapacity != 0)
-                items = (Entry12*)operator new[](r->mListA.mCapacity * sizeof(Entry12), "NA(0)", nullptr);
+                items = (Entry12*)HeapAllocArray(r->mListA.mCapacity * sizeof(Entry12));
             else
                 items = nullptr;  // cold
             r->mListA.mItems = items;
@@ -62,7 +62,7 @@ void FillRecords(Record* records, const Record* src) {
         if ((src->mListB.mCount | src->mListB.mCapacity) != 0) {
             Entry16* items;
             if (r->mListB.mCapacity != 0)
-                items = (Entry16*)operator new[](r->mListB.mCapacity * sizeof(Entry16), "NA(0)", nullptr);
+                items = (Entry16*)HeapAllocArray(r->mListB.mCapacity * sizeof(Entry16));
             else
                 items = nullptr;  // cold
             r->mListB.mItems = items;

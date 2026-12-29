@@ -16,8 +16,10 @@
 #include "math/Constants.h"
 #include "math/CurveValue.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "util/Atomic.h"
 #include "util/ExitHandler.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
@@ -551,7 +553,7 @@ template <class R, class... A>
         lockOn ? (TargetPoints*)FindAliveOfClass(world, lockOn->mTargetPoints, kTypeTargetPoints) : nullptr;
     if (!points)
         return;
-    if (!(__atomic_load_n(gFilterGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!(LoadAcquire(gFilterGuard) & 1)) {
         if (__cxa_guard_acquire((u64*)gFilterGuard)) {                    // cold
             RegisterExitHandler(DestroyFilter, gFilter, gProgramHandle);  // cold
             __cxa_guard_release((u64*)gFilterGuard);                      // cold
@@ -788,7 +790,7 @@ template <class R, class... A>
     }
     if (reset) {
         self->mUnk348 = kNone;
-        self->mUnk34C = 3.4028235e+38f;
+        self->mUnk34C = kMaxFloat;
     }
 }
 

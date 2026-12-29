@@ -94,14 +94,14 @@ struct Tracker {
     Entry* mEntries[32];  // 0x38
 };
 
-void Update50BC24(Tracker* self, Entry* entry, u32 slot, u32 a3, u8* a4, Key* key,
+void Update50BC24(Tracker* self, Entry* entry, u32 slot, u32 effect, u8* resource, Key* key,
                   s32 kind) __asm__("Fn_7100F25FE8");  // 0x7100F25FE8
 
-void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 a3, u8* a4, Key* key,
+void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 effect, u8* resource, Key* key,
                s32 kind, bool force) __asm__("fn_710050BC24");  // 0x710050BC24
 
 // 0x710050BC24
-void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 a3, u8* a4, Key* key,
+void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 effect, u8* resource, Key* key,
                s32 kind, bool force) {
     if ((u32)self->mCount >= 32)
         return;
@@ -121,12 +121,12 @@ void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 a3, u8*
             if (j != -1) {
                 if (!force)
                     return;
-                Update50BC24(self, e, j, a3, a4, key, kind);
+                Update50BC24(self, e, j, effect, resource, key, kind);
                 return;
             }
             if ((u32)e->mCount < 8) {
                 s32 k = e->Add();
-                Update50BC24(self, e, k, a3, a4, key, kind);
+                Update50BC24(self, e, k, effect, resource, key, kind);
                 return;
             }
             break;
@@ -146,5 +146,5 @@ void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 a3, u8*
     }
     Entry* e = self->mEntries[slot];
     s32 k = e->Add();
-    Update50BC24(self, e, k, a3, a4, key, kind);
+    Update50BC24(self, e, k, effect, resource, key, kind);
 }

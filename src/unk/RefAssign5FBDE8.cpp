@@ -2,6 +2,7 @@
 // +8 of the referenced block, which goes back to the heap when it drops to zero. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 struct Counted {
     u64 unk00;
@@ -31,7 +32,7 @@ void Holder::Assign(const Triple& o) {
         return;  // count 10
     }
     if (old) {
-        if (__atomic_sub_fetch(&old->mCount, 1, __ATOMIC_SEQ_CST) == 0)  // count 10
+        if (DropCount(&old->mCount) == 0)  // count 10
             Free(mValue.mRef);  // count 1
         ref = o.mRef;  // count 1
     }
@@ -39,5 +40,5 @@ void Holder::Assign(const Triple& o) {
     mValue.mA = o.mA;
     mValue.mC = o.mC;
     if (ref)
-        __atomic_add_fetch(&ref->mCount, 1, __ATOMIC_SEQ_CST);  // count 100
+        AddCount(&ref->mCount);  // count 100
 }

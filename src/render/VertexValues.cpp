@@ -8,6 +8,8 @@
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u32 kNoLayout = 0xFFFFFFFF;
+
 NOCAPTURE void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 NOCAPTURE void FillBytes(void* dst, int c, size_t size) __asm__("memset");
 
@@ -294,7 +296,7 @@ struct OwnedVertexValues {
 
 // 0x7100BA1354
 OwnedVertexValues MakeVertexValues() {
-    VertexValues* effect = (VertexValues*)operator new(sizeof(VertexValues), "NA(0)", nullptr);
+    VertexValues* effect = AllocFor<VertexValues>();
     Construct(effect, ModelEffect::kVertexValues);
     *(const void**)effect = vt_VertexValues;
     new (&effect->mAsset) TSharedPtr<VertexValuesAsset>();
@@ -491,7 +493,7 @@ void VertexValues::Compute(RenderDrawContext* context, const ModelInstance* mode
                 buffers.mVertices.mStreamCount++;
             }
             buffers.mInstances.mStreamCount = 0;
-            buffers.mInstances.mLayout = 0xFFFFFFFF;
+            buffers.mInstances.mLayout = kNoLayout;
             BindDrawBuffers(context, &buffers, nullptr);
 
             CommandBuffer* commands = context->mQueue->GetCommands();

@@ -6,6 +6,7 @@
 // (0x710001A5B0); names are guesses.
 #include "nn/os.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 // spin lock with an adaptive back-off: spin, then `yield`, then YieldThread, then sleep 1 ms
 struct SpinLock {
@@ -35,7 +36,7 @@ struct SpinLock {
             Backoff(i);  // inline Backoff
     }
 
-    void Unlock() { __atomic_store_n(&mLocked, 0, __ATOMIC_RELEASE); }
+    void Unlock() { StoreRelease(&mLocked, 0); }
 
     s32 mSpinCount;  // 0x00, 0 = spin 10000 times before yielding
     s32 mLocked;     // 0x04

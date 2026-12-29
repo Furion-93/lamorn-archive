@@ -24,7 +24,7 @@ RefElemPair::RefElemPair(const RefElemPair& other, u32 value) {
         e->m08 = o.m08;
         e->mRef = o.mRef;
         e->mRef->AddRef();
-        e->mVtbl = g_71017763A0;
+        e->mVtbl = kRefElemVtable;
         e->m18 = o.m18;
         e->m20 = o.m20;
     }

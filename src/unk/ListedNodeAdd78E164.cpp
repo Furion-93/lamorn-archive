@@ -2,11 +2,11 @@
 // list {head, tail, count}. Names are guesses.
 #include "util/Heap.h"
 
-extern u8 G_71017CC7F8[] __asm__("g_71017CC7F8");
-extern u8 G_71017C1850[] __asm__("g_71017C1850");
-extern u8 G_71017DD180[] __asm__("g_71017DD180");
-extern u8 G_71017C32C8[] __asm__("g_71017C32C8");
-extern u8 G_71017DBA78[] __asm__("g_71017DBA78");
+extern u8 kNodeVtableA[] __asm__("g_71017CC7F8");
+extern u8 kNodeVtableB[] __asm__("g_71017C1850");
+extern u8 kNodeVtableC[] __asm__("g_71017DD180");
+extern u8 kNodeVtableD[] __asm__("g_71017C32C8");
+extern u8 kNodeVtableE[] __asm__("g_71017DBA78");
 
 // a callable that points at itself while it holds a target
 struct Callback {
@@ -45,14 +45,14 @@ struct NodeListOwner {
     NodeList mNodes;  // At
 };
 
-NodeIter AddNode78E164(NodeListOwner<0x90>* self, const Callback* cb)
+NodeIter AddNode(NodeListOwner<0x90>* self, const Callback* cb)
     __asm__("_ZN11Owner78E1643AddEPK14Callback78E164");  // 0x710078E164
 
 // 0x710078E164
-NodeIter AddNode78E164(NodeListOwner<0x90>* self, const Callback* cb) {
+NodeIter AddNode(NodeListOwner<0x90>* self, const Callback* cb) {
     NodeList* list = &self->mNodes;
-    Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
-    n->mVtable = G_71017CC7F8;
+    Node* n = static_cast<Node*>(HeapAlloc(sizeof(Node)));
+    n->mVtable = kNodeVtableA;
     n->mPrev = nullptr;
     n->mNext = nullptr;
     n->mCallback = {};
@@ -82,14 +82,14 @@ NodeIter AddNode78E164(NodeListOwner<0x90>* self, const Callback* cb) {
     return n;
 }
 
-NodeIter AddNode8FD944(NodeListOwner<0x8F8>* self, const Callback* cb)
+NodeIter AddNode(NodeListOwner<0x8F8>* self, const Callback* cb)
     __asm__("_ZN19CallbackOwner8FD9443AddERK8CallbackIFvPvEE");  // 0x71008FD944
 
 // 0x71008FD944
-NodeIter AddNode8FD944(NodeListOwner<0x8F8>* self, const Callback* cb) {
+NodeIter AddNode(NodeListOwner<0x8F8>* self, const Callback* cb) {
     NodeList* list = &self->mNodes;
-    Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
-    n->mVtable = G_71017C1850;
+    Node* n = static_cast<Node*>(HeapAlloc(sizeof(Node)));
+    n->mVtable = kNodeVtableB;
     n->mPrev = nullptr;
     n->mNext = nullptr;
     n->mCallback = {};
@@ -119,14 +119,14 @@ NodeIter AddNode8FD944(NodeListOwner<0x8F8>* self, const Callback* cb) {
     return n;
 }
 
-NodeIter AddNode62023C(NodeListOwner<0x50>* self, const Callback* cb)
+NodeIter AddNode(NodeListOwner<0x50>* self, const Callback* cb)
     __asm__("Fn_710062023C");  // 0x710062023C
 
 // 0x710062023C
-NodeIter AddNode62023C(NodeListOwner<0x50>* self, const Callback* cb) {
+NodeIter AddNode(NodeListOwner<0x50>* self, const Callback* cb) {
     NodeList* list = &self->mNodes;
-    Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
-    n->mVtable = G_71017DD180;
+    Node* n = static_cast<Node*>(HeapAlloc(sizeof(Node)));
+    n->mVtable = kNodeVtableC;
     n->mPrev = nullptr;
     n->mNext = nullptr;
     n->mCallback = {};
@@ -156,14 +156,14 @@ NodeIter AddNode62023C(NodeListOwner<0x50>* self, const Callback* cb) {
     return n;
 }
 
-NodeIter AddNode7ED368(NodeListOwner<0x98>* self, const Callback* cb)
+NodeIter AddNode(NodeListOwner<0x98>* self, const Callback* cb)
     __asm__("Fn_71007ED368");  // 0x71007ED368
 
 // 0x71007ED368
-NodeIter AddNode7ED368(NodeListOwner<0x98>* self, const Callback* cb) {
+NodeIter AddNode(NodeListOwner<0x98>* self, const Callback* cb) {
     NodeList* list = &self->mNodes;
-    Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
-    n->mVtable = G_71017C32C8;
+    Node* n = static_cast<Node*>(HeapAlloc(sizeof(Node)));
+    n->mVtable = kNodeVtableD;
     n->mPrev = nullptr;
     n->mNext = nullptr;
     n->mCallback = {};
@@ -193,14 +193,14 @@ NodeIter AddNode7ED368(NodeListOwner<0x98>* self, const Callback* cb) {
     return n;
 }
 
-NodeIter AddNodeA702F8(NodeListOwner<0x268>* self, const Callback* cb)
+NodeIter AddNode(NodeListOwner<0x268>* self, const Callback* cb)
     __asm__("Fn_7100A702F8");  // 0x7100A702F8
 
 // 0x7100A702F8
-NodeIter AddNodeA702F8(NodeListOwner<0x268>* self, const Callback* cb) {
+NodeIter AddNode(NodeListOwner<0x268>* self, const Callback* cb) {
     NodeList* list = &self->mNodes;
-    Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
-    n->mVtable = G_71017DBA78;
+    Node* n = static_cast<Node*>(HeapAlloc(sizeof(Node)));
+    n->mVtable = kNodeVtableE;
     n->mPrev = nullptr;
     n->mNext = nullptr;
     n->mCallback = {};
@@ -230,14 +230,14 @@ NodeIter AddNodeA702F8(NodeListOwner<0x268>* self, const Callback* cb) {
     return n;
 }
 
-NodeIter AddNodeC4BB68(NodeListOwner<0x88>* self, const Callback* cb)
+NodeIter AddNode(NodeListOwner<0x88>* self, const Callback* cb)
     __asm__("Fn_7100C4BB68");  // 0x7100C4BB68
 
 // 0x7100C4BB68
-NodeIter AddNodeC4BB68(NodeListOwner<0x88>* self, const Callback* cb) {
+NodeIter AddNode(NodeListOwner<0x88>* self, const Callback* cb) {
     NodeList* list = &self->mNodes;
-    Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
-    n->mVtable = G_71017DD180;
+    Node* n = static_cast<Node*>(HeapAlloc(sizeof(Node)));
+    n->mVtable = kNodeVtableC;
     n->mPrev = nullptr;
     n->mNext = nullptr;
     n->mCallback = {};

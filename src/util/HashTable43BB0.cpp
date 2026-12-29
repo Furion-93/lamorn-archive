@@ -24,7 +24,7 @@ const HashVal* GetHashVal(u32 index) __asm__("_Z15GetHashVal43BB0j");  // 0x7100
 // x20 (0x1648 vs 0xF18 bytes); call order, hashes and offsets were compared one by one: all 227 the same
 // 0x7100043BB0
 const HashVal* GetHashVal(u32 index) {  // hot
-    if (!(__atomic_load_n((u8*)&gHashValsGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gHashValsGuard)) {
         if (__cxa_guard_acquire(&gHashValsGuard)) {  // cold
             gHashVals.e[0] = *GetDefaultHashVal();  // cold
             InitHashVal(&gHashVals.e[1], 0x27208666);  // cold

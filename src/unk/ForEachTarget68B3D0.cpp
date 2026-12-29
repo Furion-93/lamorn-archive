@@ -32,11 +32,11 @@ void CallAll(Array* a, void* x, void* y) {  // hot
     }
 }
 
-void CallAll6510B0(void* x, void* y, Array* a) __asm__("_Z13CallAll6510B0PvS_P11Array68B3D0");  // 0x71006510B0
+void CallAll(void* x, void* y, Array* a) __asm__("_Z13CallAll6510B0PvS_P11Array68B3D0");  // 0x71006510B0
 
 // --- the same with the array as the last argument
 // 0x71006510B0
-void CallAll6510B0(void* x, void* y, Array* a) {  // hot
+void CallAll(void* x, void* y, Array* a) {  // hot
     if (a->mCount == 0)
         return;
     Entry* it = a->mData;

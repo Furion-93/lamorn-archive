@@ -1,4 +1,5 @@
 // Small helpers, batch 5. Names are guesses.
+#include "math/Numbers.h"
 #include "types.h"
 #include "util/VirtualSlots.h"
 
@@ -312,7 +313,7 @@ s32 Arc::CountSegments() const {
         if (count <= 0.0f)
             return 0;
     }
-    f32 radians = d->mDegrees * 0.0027777778f * 6.2831855f;
+    f32 radians = d->mDegrees * 0.0027777778f * numbers::kTwoPi;
     f32 max = (f32)d->mMax;
     f32 sum = 0.0f;
     s32 i = 0;

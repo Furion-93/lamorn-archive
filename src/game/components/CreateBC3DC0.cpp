@@ -1,9 +1,9 @@
-// A component of type c1c02476. Names are guesses.
+// The component kTypeSpawn. Names are guesses.
 #include "game/ComponentParts.h"
 
-extern const u8 kComponentC1C02476Vtable[] __asm__("g_71017CD1D0");  // 0x71017CD1D0
+extern const u8 kSpawnComponentVtable[] __asm__("g_71017CD1D0");  // 0x71017CD1D0
 
-struct ComponentC1C02476Props {
+struct SpawnProps {
     u8 _000[0x8];
     ComponentEnumRef mUnk08;  // 0x008
     u8 _01C[0x160 - 0x1C];
@@ -14,13 +14,13 @@ struct ComponentC1C02476Props {
     u8 mUnk174;  // 0x174
 };
 
-struct alignas(64) ComponentC1C02476 : Component {
-    ComponentC1C02476(ComponentCreateDesc* desc)
-        : Component(desc, kComponentC1C02476Vtable),
-          mUnk170(Props<ComponentC1C02476Props>()->mUnk08),
-          mUnk184(Props<ComponentC1C02476Props>()->mUnk160),
-          mUnk191(Props<ComponentC1C02476Props>()->mUnk170),
-          mUnk195(Props<ComponentC1C02476Props>()->mUnk174) {}
+struct alignas(64) SpawnComponent : Component {
+    SpawnComponent(ComponentCreateDesc* desc)
+        : Component(desc, kSpawnComponentVtable),
+          mUnk170(Props<SpawnProps>()->mUnk08),
+          mUnk184(Props<SpawnProps>()->mUnk160),
+          mUnk191(Props<SpawnProps>()->mUnk170),
+          mUnk195(Props<SpawnProps>()->mUnk174) {}
 
     u64 mUnk38[4] = {};   // 0x038
     u32 mUnk58 = 0;       // 0x058
@@ -41,13 +41,13 @@ struct alignas(64) ComponentC1C02476 : Component {
     bool mUnk194 = false;                         // 0x194
     u8 mUnk195;                                   // 0x195
 };
-SIZE_ASSERT(ComponentC1C02476, 0x1C0);
+SIZE_ASSERT(SpawnComponent, 0x1C0);
 
-ComponentC1C02476* CreateComponentC1C02476(ComponentCreateDesc* desc)
+SpawnComponent* CreateSpawnComponent(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC3DC0P19ComponentCreateDesc");
 
 // 0x7100BC3DC0
-ComponentC1C02476* CreateComponentC1C02476(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(ComponentC1C02476));
-    return new (where) ComponentC1C02476(desc);
+SpawnComponent* CreateSpawnComponent(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(SpawnComponent));
+    return new (where) SpawnComponent(desc);
 }

@@ -37,68 +37,56 @@ struct Obj7E2A34 {
     u8 mUnkA0;  // 0xA0
 };
 
-u64 Fn_71007E2A34(Obj7E2A34* self, u64 a1) __asm__("Fn_71007E2A34");
+s32 Fn_71007E2A34(Obj7E2A34* self, u64 a1) __asm__("Fn_71007E2A34");
 
 // 0x71007E2A34
-u64 Fn_71007E2A34(Obj7E2A34* self, u64 a1) {
+[[gnu::cold]] s32 Fn_71007E2A34(Obj7E2A34* self, u64 a1) {
     alignas(16) u8 frame[0x10];
     ComponentBaseCtor(self, a1);
     self->mUnk88 = 0;
-    self->mVtable = Vtable_71017D3F98;
-    self->mUnk70 = G_710014D930;
+    At<u64>(self, 0) = (u64)((u8*)Vtable_71017D3F98);
+    At<u64>(self, 0x70) = (u64)((u8*)G_710014D930);
     self->mUnk78 = 0;
-    u64 v0 = self->mUnk30;
-    self->mUnk80 = 0;
-    __builtin_memset((u8*)self + 0x90, 0, 0x11);
-    __builtin_memset((u8*)self + 0x40, 0, 0x28);
-    self->mUnk68 = self;
-    u64 v1 = (u64)(s32)At<u32>(v0, 0x18);
-    ReserveU8HeapArray638F9C((u8*)self + 0x90, v1);
-    u64 v3 = (u64)(s32)At<u32>(self->mUnk30, 0x18);
-    FillBools638F18((u8*)self + 0x90, v3, 0);
-    u64 v5 = (u64)(s32)At<u32>(self->mUnk30, 0x18);
-    u64 r3 = Fn_71007E2B68((u8*)self + 0x80, v5);
-    u64 v6 = self->mUnk30;
-    u32 v7 = At<u32>(v6, 0x18);
-    u64 m8;
-    if ((s32)v7 >= (s32)1) {
-        u64 m4;
-        u64 l0 = 0;
-        u64 l1 = 0;
-        u64 l2 = v6;
-        for (;;) {
-            new (frame) Result(Fn_71007E2B44(At<u64>(l2, 0x20) + l0));
-            u64 r5 = Fn_71007E2C50((u8*)self + 0x80, frame);
-            u32 v9 = At<u8>(frame, 0);
-            u64 m2;
-            if (v9 == 0) {
-                m2 = r5;
-            } else {
-                u64 v10 = At<u64>(frame, 0x8);
-                u64 m0;
-                if (v10 == 0) {
-                    m0 = v10;
-                } else {
-                    u64 r6 = ((u64 (*)(u64))VtableEntry(v10, 0x8))(v10);
-                    m0 = r6;
-                }
-                m2 = m0;
+    u64 field30 = self->mUnk30;
+    self->mUnk98 = 0;
+    u8* inner = (u8*)self + 128;
+    At<u64>(inner, 0) = 0;
+    u8* inner2 = (u8*)self + 144;
+    At<u64>(inner2, 0) = 0;
+    self->mUnkA0 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
+    At<u64>(self, 0x68) = (u64)self;
+    asm volatile("" : : : "memory");
+    ReserveU8HeapArray638F9C(inner2, (s64)(s32)At<u32>(field30, 0x18));
+    u64 made = (s64)(s32)At<u32>(self->mUnk30, 0x18);
+    FillBools638F18(inner2, made, 0);
+    u64 made2 = (s64)(s32)At<u32>(self->mUnk30, 0x18);
+    u64 result2 = Fn_71007E2B68(inner, made2);
+    u64 item = self->mUnk30;
+    if ((s32)At<u32>(item, 0x18) >= 1) {
+        u64 index = 0;  // count 200
+        u64 index2 = 0;  // count 200
+        asm volatile("" : "+r"(index2));  // count 200
+        for (;;) {  // count 200
+            u64 inner3 = At<u64>(item, 0x20) + index;  // count 200
+            new (frame) Result(Fn_71007E2B44(inner3));  // count 200
+            result2 = Fn_71007E2C50(inner, frame);  // count 200
+            if (At<u8>(frame, 0) != 0 && (result2 = At<u64>(frame, 8)) != 0) {  // count 200
+                u64 method = At<u64>(At<u64>(result2, 0), 8);  // cold
+                result2 = ((u64 (*)(u64))method)(result2);  // cold
             }
-            u64 v13 = self->mUnk30;
-            u64 v14 = (u64)(s32)At<u32>(v13, 0x18);
-            if ((s64)(u64)((u8*)l1 + 0x1) >= (s64)v14) {
-                m4 = m2;
+            item = self->mUnk30;  // warm 1
+            index2 = index2 + 1;  // warm 1
+            index = index + 16;  // warm 1
+            asm("" : "+r"(index));  // warm 1
+            if ((s64)index2 >= (s64)((s64)(s32)At<u32>(item, 0x18))) {  // warm 1
                 break;
-            } else {
-                l0 = (u64)l0 + 0x10;
-                l1 = (u64)l1 + 0x1;
-                l2 = v13;
-                continue;
             }
         }
-        m8 = m4;
-    } else {
-        m8 = r3;
     }
-    return m8;
+    return result2;
 }

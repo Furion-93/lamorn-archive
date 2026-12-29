@@ -7,6 +7,13 @@
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 
+// Elements copied in two steps: a body and a last word.
+template <u64 Size>
+struct TailElem {
+    PodElem<Size - 4> mBody;
+    u32 mTail;
+};
+
 // CheckZero: a request for no bytes leaves the array without memory
 template <u64 Size, bool CheckZero = false>
 [[gnu::always_inline]] inline void ReservePodElems(PodElemArray<Size>* a, u64 count) {
@@ -16,7 +23,7 @@ template <u64 Size, bool CheckZero = false>
     if (CheckZero && count * Size == 0)
         data = nullptr;
     else
-        data = (PodElem<Size>*)operator new[](count * Size, "NA(0)", nullptr);
+        data = (PodElem<Size>*)HeapAllocArray(count * Size);
     PodElem<Size>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<Size>* dst = data;
@@ -47,7 +54,7 @@ void ReservePodElems3EC268(PodElemArray<0x20>* a, u64 count) {  // hot 100000
     if (count * sizeof(Elem) == 0)  // count 50000
         data = nullptr;  // cold
     else  // count 50000
-        data = (Elem*)operator new[](count * sizeof(Elem), "NA(0)", nullptr);  // count 50000
+        data = (Elem*)HeapAllocArray(count * sizeof(Elem));  // count 50000
     Elem* src = (Elem*)a->mData;  // count 50000
     if (a->mCount != 0) {  // count 50000
         Elem* dst = data;  // cold
@@ -69,39 +76,98 @@ void ReservePodElems3EC268(PodElemArray<0x20>* a, u64 count) {  // hot 100000
     a->mCapacity = count;  // count 50000
 }
 
-void ReservePodElems4DAA24(PodElemArray<0x94>* a, u64 count);  // 0x71004DAA24
+void ReservePodElems(PodElemArray<0x94>* a, u64 count)
+    __asm__("_Z21ReservePodElems4DAA24P12PodElemArrayILm148EEm");  // 0x71004DAA24
 
 // 0x71004DAA24
-void ReservePodElems4DAA24(PodElemArray<0x94>* a, u64 count) {
+void ReservePodElems(PodElemArray<0x94>* a, u64 count) {
     ReservePodElems<0x94>(a, count);
 }
 
-void ReservePodElems6330E4(PodElemArray<0x24>* a, u64 count);  // 0x71006330E4
+void ReservePodElems(PodElemArray<0x24>* a, u64 count)
+    __asm__("_Z21ReservePodElems6330E4P12PodElemArrayILm36EEm");  // 0x71006330E4
 
 // 0x71006330E4
-void ReservePodElems6330E4(PodElemArray<0x24>* a, u64 count) {
-    ReservePodElems<0x24>(a, count);
+[[gnu::cold]] void ReservePodElems(PodElemArray<0x24>* a, u64 count) {  // hot 100
+    if ((u64)a->mCapacity >= count)
+        return;
+    PodElem<0x24>* data = (PodElem<0x24>*)HeapAllocArray(count * 0x24);
+    PodElem<0x24>* src = a->mData;
+    if (a->mCount != 0) {
+        PodElem<0x24>* dst = data;  // cold
+        PodElem<0x24>* end = src + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)  // count 200
+            *dst = *src;  // count 200
+        src = a->mData;  // cold
+    }  // cold
+    Free(src);
+    a->mData = data;
+    a->mCapacity = count;
 }
 
 void ReservePodElems537A70(PodElemArray<0x28>* a, u64 count);  // 0x7100537A70
 
 // 0x7100537A70
-void ReservePodElems537A70(PodElemArray<0x28>* a, u64 count) {
-    ReservePodElems<0x28>(a, count);
+[[gnu::cold]] void ReservePodElems537A70(PodElemArray<0x28>* a, u64 count) {  // hot 100
+    if ((u64)a->mCapacity >= count)
+        return;
+    PodElem<0x28>* data = (PodElem<0x28>*)HeapAllocArray(count * 0x28);
+    PodElem<0x28>* src = a->mData;
+    if (a->mCount != 0) {
+        PodElem<0x28>* dst = data;  // cold
+        PodElem<0x28>* end = src + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)  // count 200
+            *dst = *src;  // count 200
+        src = a->mData;  // cold
+    }  // cold
+    Free(src);
+    a->mData = data;
+    a->mCapacity = count;
 }
 
 void ReservePodElems44A080(PodElemArray<0x28>* a, u64 count);  // 0x710044A080
 
 // 0x710044A080
-void ReservePodElems44A080(PodElemArray<0x28>* a, u64 count) {
-    ReservePodElems<0x28>(a, count);
+[[gnu::cold]] void ReservePodElems44A080(PodElemArray<0x28>* a, u64 count) {  // hot 100000
+    if ((u64)a->mCapacity >= count)
+        return;
+    PodElem<0x28>* data = (PodElem<0x28>*)HeapAllocArray(count * 0x28);  // count 3000000
+    PodElem<0x28>* src = a->mData;  // count 3000000
+    if (a->mCount != 0) {  // count 3000000
+        PodElem<0x28>* dst = data;  // cold
+        PodElem<0x28>* end = src + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+        src = a->mData;  // cold
+    }  // cold
+    Free(src);  // count 3000000
+    a->mData = data;  // count 3000000
+    a->mCapacity = count;  // count 3000000
 }
 
-void ReservePodElems3EC1C0(PodElemArray<0x70>* a, u64 count);  // 0x71003EC1C0
+void ReservePodElems(PodElemArray<0x70>* a, u64 count)
+    __asm__("_Z21ReservePodElems3EC1C0P12PodElemArrayILm112EEm");  // 0x71003EC1C0
 
 // 0x71003EC1C0
-void ReservePodElems3EC1C0(PodElemArray<0x70>* a, u64 count) {
-    ReservePodElems<0x70>(a, count);
+[[gnu::cold]] void ReservePodElems(PodElemArray<0x70>* a, u64 count) {  // hot 100
+    if ((u64)a->mCapacity >= count)
+        return;
+    PodElem<0x70>* data = (PodElem<0x70>*)HeapAllocArray(count * 0x70);
+    PodElem<0x70>* src = a->mData;
+    if (a->mCount != 0) {
+        PodElem<0x70>* dst = data;  // cold
+        PodElem<0x70>* end = src + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)  // count 200
+            *dst = *src;  // count 200
+        src = a->mData;  // cold
+    }  // cold
+    Free(src);
+    a->mData = data;
+    a->mCapacity = count;
 }
 
 void ReservePodElems3D5888(PodElemArray<0x14>* a, u64 count);  // 0x71003D5888
@@ -114,8 +180,22 @@ void ReservePodElems3D5888(PodElemArray<0x14>* a, u64 count) {  // hot 100000
 void ReservePodElems3D5728(PodElemArray<0x38>* a, u64 count);  // 0x71003D5728
 
 // 0x71003D5728
-void ReservePodElems3D5728(PodElemArray<0x38>* a, u64 count) {
-    ReservePodElems<0x38>(a, count);
+[[gnu::cold]] void ReservePodElems3D5728(PodElemArray<0x38>* a, u64 count) {  // hot 100
+    if ((u64)a->mCapacity >= count)
+        return;
+    PodElem<0x38>* data = (PodElem<0x38>*)HeapAllocArray(count * 0x38);
+    PodElem<0x38>* src = a->mData;
+    if (a->mCount != 0) {
+        PodElem<0x38>* dst = data;  // cold
+        PodElem<0x38>* end = src + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)  // count 200
+            *dst = *src;  // count 200
+        src = a->mData;  // cold
+    }  // cold
+    Free(src);
+    a->mData = data;
+    a->mCapacity = count;
 }
 
 void ReservePodElems5D5F50(PodElemArray<0x18>* a, u64 count);  // 0x71005D5F50
@@ -178,7 +258,23 @@ void ReservePodElems4B779C(PodElemArray<0x14>* a, u64 count);  // 0x71004B779C
 
 // 0x71004B779C
 void ReservePodElems4B779C(PodElemArray<0x14>* a, u64 count) {
-    ReservePodElems<0x14>(a, count);
+    if ((u64)a->mCapacity >= count)
+        return;
+    TailElem<0x14>* data = (TailElem<0x14>*)HeapAllocArray(count * 0x14);
+    TailElem<0x14>* src = (TailElem<0x14>*)a->mData;
+    if (a->mCount != 0) {
+        TailElem<0x14>* dst = data;  // cold
+        TailElem<0x14>* end = src + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            dst->mBody = src->mBody;
+            dst->mTail = src->mTail;
+        }
+        src = (TailElem<0x14>*)a->mData;  // cold
+    }  // cold
+    Free(src);
+    a->mData = (PodElem<0x14>*)data;
+    a->mCapacity = count;
 }
 
 void ReservePodElems3682AC(PodElemArray<0x14>* a, u64 count);  // 0x71003682AC
@@ -192,7 +288,23 @@ void ReservePodElems2E73B8(PodElemArray<0x14>* a, u64 count);  // 0x71002E73B8
 
 // 0x71002E73B8
 void ReservePodElems2E73B8(PodElemArray<0x14>* a, u64 count) {
-    ReservePodElems<0x14>(a, count);
+    if ((u64)a->mCapacity >= count)
+        return;
+    TailElem<0x14>* data = (TailElem<0x14>*)HeapAllocArray(count * 0x14);
+    TailElem<0x14>* src = (TailElem<0x14>*)a->mData;
+    if (a->mCount != 0) {
+        TailElem<0x14>* dst = data;  // cold
+        TailElem<0x14>* end = src + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            dst->mBody = src->mBody;
+            dst->mTail = src->mTail;
+        }
+        src = (TailElem<0x14>*)a->mData;  // cold
+    }  // cold
+    Free(src);
+    a->mData = (PodElem<0x14>*)data;
+    a->mCapacity = count;
 }
 
 void ReservePodElems64ECA4(PodElemArray<0xC>* a, u64 count);  // 0x710064ECA4
@@ -286,7 +398,7 @@ void ReservePodElems3D84C8(PodElemArray<0x4>* a, u64 count) {  // hot 1000
     // the elements are handles: moving one out leaves -1
     if ((u64)a->mCapacity >= count) // hot
         return;
-    s32* data = count * 4 ? (s32*)operator new[](count * 4, "NA(0)", nullptr) : nullptr;
+    s32* data = count * 4 ? (s32*)HeapAllocArray(count * 4) : nullptr;
     s32* src = (s32*)a->mData;
     if (a->mCount != 0) {
         s32* dst = data;
@@ -345,7 +457,7 @@ void ReservePodElems3F3A1C(PodElemArray<0x8>* a, u64 count) {  // hot 1000
     typedef PodElem<0x8> T;
     if ((u64)a->mCapacity >= count)
         return;
-    T* data = (T*)operator new[](count * sizeof(T), "NA(0)", nullptr);  // count 300
+    T* data = (T*)HeapAllocArray(count * sizeof(T));  // count 300
     T* src = a->mData;  // count 300
     if (a->mCount != 0) {  // count 300
         T* dst = data;  // cold
@@ -366,7 +478,7 @@ void ReservePodElems3E216C(PodElemArray<0x8>* a, u64 count) {  // hot 1000
     typedef PodElem<0x8> T;
     if ((u64)a->mCapacity >= count)
         return;
-    T* data = (T*)operator new[](count * sizeof(T), "NA(0)", nullptr);  // count 300
+    T* data = (T*)HeapAllocArray(count * sizeof(T));  // count 300
     T* src = a->mData;  // count 300
     if (a->mCount != 0) {  // count 300
         T* dst = data;  // cold
@@ -498,7 +610,7 @@ void ReservePodElems1030DD4(PodElemArray<0x4>* a, u64 count);  // 0x7101030DD4
 void ReservePodElems1030DD4(PodElemArray<0x4>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<4>* data = (PodElem<4>*)operator new[](count * 4, "NA(0)", nullptr);
+    PodElem<4>* data = (PodElem<4>*)HeapAllocArray(count * 4);
     PodElem<4>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<4>* dst = data;
@@ -516,23 +628,26 @@ void ReservePodElems1030DD4(PodElemArray<0x4>* a, u64 count) {
 void ReservePodElems816BFC(PodElemArray<0x14>* a, u64 count);  // 0x7100816BFC
 
 // 0x7100816BFC
-void ReservePodElems816BFC(PodElemArray<0x14>* a, u64 count) {
+void ReservePodElems816BFC(PodElemArray<0x14>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x14;
-    PodElem<0x14>* data = bytes ? (PodElem<0x14>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
-    PodElem<0x14>* src = a->mData;
-    if (a->mCount != 0) {
-        PodElem<0x14>* dst = data;  // warm 400
-        PodElem<0x14>* end = src + a->mCount;  // warm 400
+    PodElem<0x14>* data;  // count 90000
+    if (count * 0x14 == 0)  // count 90000
+        data = nullptr;
+    else  // count 90000
+        data = (PodElem<0x14>*)HeapAllocArray(count * 0x14);  // count 90000
+    PodElem<0x14>* src = a->mData;  // count 90000
+    if (a->mCount != 0) {  // count 90000
+        PodElem<0x14>* dst = data;  // count 10
+        PodElem<0x14>* end = src + a->mCount;  // count 10
 #pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)  // warm 400
-            *dst = *src;  // warm 400
-        src = a->mData;  // warm 400
-    }
-    Free(src);
-    a->mData = data;
-    a->mCapacity = count;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+        src = a->mData;  // count 10
+    }  // count 10
+    Free(src);  // count 90000
+    a->mData = data;  // count 90000
+    a->mCapacity = count;  // count 90000
 }
 
 void ReservePodElemsAD82E8(PodElemArray<0x10>* a, u64 count);  // 0x7100AD82E8
@@ -543,7 +658,7 @@ void ReservePodElemsAD82E8(PodElemArray<0x10>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x10;
-    PodElem<0x10>* data = bytes ? (PodElem<0x10>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x10>* data = bytes ? (PodElem<0x10>*)HeapAllocArray(bytes) : nullptr;  // hot
     PodElem<0x10>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x10>* dst = data;
@@ -565,7 +680,7 @@ void ReservePodElemsF1EF90(PodElemArray<0x20>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x20;
-    PodElem<0x20>* data = bytes ? (PodElem<0x20>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x20>* data = bytes ? (PodElem<0x20>*)HeapAllocArray(bytes) : nullptr;  // hot
     PodElem<0x20>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x20>* dst = data;
@@ -583,16 +698,16 @@ void ReservePodElemsF1EF90(PodElemArray<0x20>* a, u64 count) {
 struct ElemA {
     u32 v[5];
 };
-void ReservePodElemsDE5CC0(HeapArray<ElemA>* a, u64 count)
+void ReservePodElems(HeapArray<ElemA>* a, u64 count)
     __asm__("_Z21ReservePodElemsDE5CC0P11ArrayDE5CC0m");  // 0x7100DE5CC0
 
 // M: clang counts the copy loop down in bytes; the original compares against an end pointer.
 // 0x7100DE5CC0
-void ReservePodElemsDE5CC0(HeapArray<ElemA>* a, u64 count) {
+void ReservePodElems(HeapArray<ElemA>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(ElemA);
-    ElemA* data = bytes ? (ElemA*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    ElemA* data = bytes ? (ElemA*)HeapAllocArray(bytes) : nullptr;  // hot
     ElemA* src = a->mData;
     if (a->mCount != 0) {
         ElemA* dst = data;
@@ -614,7 +729,7 @@ void ReservePodElemsF63504(PodElemArray<0x1C>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x1C;
-    PodElem<0x1C>* data = bytes ? (PodElem<0x1C>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x1C>* data = bytes ? (PodElem<0x1C>*)HeapAllocArray(bytes) : nullptr;  // hot
     PodElem<0x1C>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x1C>* dst = data;
@@ -637,7 +752,7 @@ void ReservePodElemsF105BC(PodElemArray<0x28>* a, u64 count);  // 0x7100F105BC
 void ReservePodElemsF105BC(PodElemArray<0x28>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<0x28>* data = (PodElem<0x28>*)operator new[](count * 0x28, "NA(0)", nullptr);
+    PodElem<0x28>* data = (PodElem<0x28>*)HeapAllocArray(count * 0x28);
     PodElem<0x28>* src = a->mData;
     if (a->mCount != 0) {
         u64 size = 0x28;
@@ -655,42 +770,44 @@ void ReservePodElemsF105BC(PodElemArray<0x28>* a, u64 count) {
     a->mCapacity = count;
 }
 
-void ReservePodElemsA02158(PodElemArray<0x30>* a, u64 count);  // 0x7100A02158
+void ReservePodElems(PodElemArray<0x30>* a, u64 count)
+    __asm__("_Z21ReservePodElemsA02158P12PodElemArrayILm48EEm");  // 0x7100A02158
 
-// M: block order (the original puts the zero-size allocation after the copy loop) and register choice.
 // 0x7100A02158
-void ReservePodElemsA02158(PodElemArray<0x30>* a, u64 count) {
+[[gnu::cold]] void ReservePodElems(PodElemArray<0x30>* a, u64 count) {  // hot 100
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x30;
-    PodElem<0x30>* data = bytes ? (PodElem<0x30>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
-    PodElem<0x30>* src = a->mData;
-    if (a->mCount != 0) {
-        PodElem<0x30>* dst = data;  // cold
+    PodElem<0x30>* data;  // count 200
+    if (count * 0x30 == 0)  // count 200
+        data = nullptr;
+    else  // count 200
+        data = (PodElem<0x30>*)HeapAllocArray(count * 0x30);  // count 200
+    PodElem<0x30>* src = a->mData;  // count 200
+    if (a->mCount != 0) {  // count 200
+        PodElem<0x30>* dst = data;  // count 50
+        PodElem<0x30>* end = src + a->mCount;  // count 50
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * 0x30; left != 0; left -= 0x30) {  // cold
-            CopyBytes(dst, src, 0x30);  // cold
-            ++src;  // cold
-            ++dst;  // cold
-        }
-        src = a->mData;  // cold
-    }
-    Free(src);
-    a->mData = data;
-    a->mCapacity = count;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+        src = a->mData;  // count 50
+    }  // count 50
+    Free(src);  // count 200
+    a->mData = data;  // count 200
+    a->mCapacity = count;  // count 200
 }
 
-void ReservePodElems0CA358(PodElemArray<2>* a, u64 count);  // 0x71000CA358
+void ReservePodElems(PodElemArray<2>* a, u64 count)
+    __asm__("_Z21ReservePodElems0CA358P12PodElemArrayILm2EEm");  // 0x71000CA358
 
 // 0x71000CA358
-void ReservePodElems0CA358(PodElemArray<2>* a, u64 count) {
+void ReservePodElems(PodElemArray<2>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;  // hot
     PodElem<2>* data;
     if (count * 2 == 0)  // warm 100
         data = nullptr;  // cold
     else  // warm 100
-        data = (PodElem<2>*)operator new[](count * 2, "NA(0)", nullptr);
+        data = (PodElem<2>*)HeapAllocArray(count * 2);
     PodElem<2>* src = a->mData;  // warm 100
     if (a->mCount != 0) {  // warm 100
         PodElem<2>* dst = data;  // cold
@@ -704,82 +821,79 @@ void ReservePodElems0CA358(PodElemArray<2>* a, u64 count) {
     a->mCapacity = count;  // warm 100
 }
 
-void ReservePodElemsAC8B80(PodElemArray<0x34>* a, u64 count);  // 0x7100AC8B80
+void ReservePodElems(PodElemArray<0x34>* a, u64 count)
+    __asm__("_Z21ReservePodElemsAC8B80P12PodElemArrayILm52EEm");  // 0x7100AC8B80
 
-// m: the multiply is scheduled after the destination copy (the size is kept in x23 through Opaque)
 // 0x7100AC8B80
-void ReservePodElemsAC8B80(PodElemArray<0x34>* a, u64 count) {
+[[gnu::cold]] void ReservePodElems(PodElemArray<0x34>* a, u64 count) {  // hot 100
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x34;
-    PodElem<0x34>* data = bytes ? (PodElem<0x34>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x34>* data;
+    if (count * 0x34 == 0)
+        data = nullptr;
+    else
+        data = (PodElem<0x34>*)HeapAllocArray(count * 0x34);
     PodElem<0x34>* src = a->mData;
     if (a->mCount != 0) {
-        PodElem<0x34>* dst = data;
-        u64 size = Opaque<u64>(0x34);
-        s64 left = a->mCount * (s64)(s32)size;
+        PodElem<0x34>* dst = data;  // count 400
+        PodElem<0x34>* end = src + a->mCount;  // count 400
 #pragma clang loop unroll(disable)
-        do {  // hot
-            CopyBytes(dst, src, size);
-            ++src;
-            ++dst;
-        } while ((left -= 0x34) != 0);
-        src = a->mData;
-    }
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+        src = a->mData;  // count 400
+    }  // count 400
     Free(src);
     a->mData = data;
     a->mCapacity = count;
 }
 
-void ReservePodElems101143C(PodElemArray<0x2c>* a, u64 count);  // 0x710101143C
+void ReservePodElems(PodElemArray<0x2c>* a, u64 count)
+    __asm__("_Z22ReservePodElems101143CP12PodElemArrayILm44EEm");  // 0x710101143C
 
-// m: the multiply is scheduled after the destination copy (the size is kept in x23 through Opaque)
 // 0x710101143C
-void ReservePodElems101143C(PodElemArray<0x2c>* a, u64 count) {
+[[gnu::cold]] void ReservePodElems(PodElemArray<0x2c>* a, u64 count) {  // hot 100
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x2c;
-    PodElem<0x2c>* data = bytes ? (PodElem<0x2c>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x2c>* data;
+    if (count * 0x2c == 0)
+        data = nullptr;
+    else
+        data = (PodElem<0x2c>*)HeapAllocArray(count * 0x2c);
     PodElem<0x2c>* src = a->mData;
     if (a->mCount != 0) {
-        PodElem<0x2c>* dst = data;
-        u64 size = Opaque<u64>(0x2c);
-        s64 left = a->mCount * (s64)(s32)size;
+        PodElem<0x2c>* dst = data;  // count 400
+        PodElem<0x2c>* end = src + a->mCount;  // count 400
 #pragma clang loop unroll(disable)
-        do {  // hot
-            CopyBytes(dst, src, size);
-            ++src;
-            ++dst;
-        } while ((left -= 0x2c) != 0);
-        src = a->mData;
-    }
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+        src = a->mData;  // count 400
+    }  // count 400
     Free(src);
     a->mData = data;
     a->mCapacity = count;
 }
 
-void ReservePodElems11EE8D0(PodElemArray<0x58>* a, u64 count);  // 0x71011EE8D0
+void ReservePodElems(PodElemArray<0x58>* a, u64 count)
+    __asm__("_Z22ReservePodElems11EE8D0P12PodElemArrayILm88EEm");  // 0x71011EE8D0
 
-// m: the multiply is scheduled after the destination copy (the size is kept in x23 through Opaque)
 // 0x71011EE8D0
-void ReservePodElems11EE8D0(PodElemArray<0x58>* a, u64 count) {
+[[gnu::cold]] void ReservePodElems(PodElemArray<0x58>* a, u64 count) {  // hot 100
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x58;
-    PodElem<0x58>* data = bytes ? (PodElem<0x58>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x58>* data;
+    if (count * 0x58 == 0)
+        data = nullptr;
+    else
+        data = (PodElem<0x58>*)HeapAllocArray(count * 0x58);
     PodElem<0x58>* src = a->mData;
     if (a->mCount != 0) {
-        PodElem<0x58>* dst = data;
-        u64 size = Opaque<u64>(0x58);
-        s64 left = a->mCount * (s64)(s32)size;
+        PodElem<0x58>* dst = data;  // count 400
+        PodElem<0x58>* end = src + a->mCount;  // count 400
 #pragma clang loop unroll(disable)
-        do {  // hot
-            CopyBytes(dst, src, size);
-            ++src;
-            ++dst;
-        } while ((left -= 0x58) != 0);
-        src = a->mData;
-    }
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+        src = a->mData;  // count 400
+    }  // count 400
     Free(src);
     a->mData = data;
     a->mCapacity = count;
@@ -792,7 +906,7 @@ void ReservePodElemsBA634(PodElemArray<0x10>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x10;
-    PodElem<0x10>* data = bytes ? (PodElem<0x10>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x10>* data = bytes ? (PodElem<0x10>*)HeapAllocArray(bytes) : nullptr;  // hot
     PodElem<0x10>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x10>* dst = data;  // cold
@@ -829,7 +943,7 @@ void ReserveTaggedPodElems33EB18(PodElemArray<0x10>* a, u64 count);  // 0x710033
 
 // 0x710033EB18
 void ReserveTaggedPodElems33EB18(PodElemArray<0x10>* a, u64 count) {
-    ReserveTaggedPodElems<0x10, 0x402>(a, count);
+    ReserveTaggedPodElems<0x10, kAllocAligned | kAllocUseScope>(a, count);
 }
 
 void ReserveTaggedPodElems36E6EC(PodElemArray<4>* a, u64 count);  // 0x710036E6EC
@@ -846,7 +960,7 @@ void ReserveTaggedBytes(PodElemArray<1>* a, u64 count)
 void ReserveTaggedBytes(PodElemArray<1>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<1>* data = (PodElem<1>*)AllocTagged(count, 2, 1, 8, "NA(0)", "uint8");
+    PodElem<1>* data = (PodElem<1>*)AllocArray(count);
     PodElem<1>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<1>* dst = data;  // cold
@@ -866,7 +980,7 @@ void ReserveTaggedPodElems2E72A0(PodElemArray<4>* a, u64 count);  // 0x71002E72A
 void ReserveTaggedPodElems2E72A0(PodElemArray<4>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<4>* data = (PodElem<4>*)AllocTagged(count * 4, 2, 1, 8, "NA(0)", "uint8");
+    PodElem<4>* data = (PodElem<4>*)AllocArray(count * 4);
     PodElem<4>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<4>* dst = data;  // cold
@@ -886,7 +1000,7 @@ void ReserveTaggedPodElems33ED64(PodElemArray<2>* a, u64 count);  // 0x710033ED6
 void ReserveTaggedPodElems33ED64(PodElemArray<2>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<2>* data = (PodElem<2>*)AllocTagged(count * 2, 0x402, 1, 8, "NA(0)", "uint8");
+    PodElem<2>* data = (PodElem<2>*)AllocTagged(count * 2, kAllocAligned | kAllocUseScope, 1, 8, "NA(0)", "uint8");
     PodElem<2>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<2>* dst = data;  // cold
@@ -906,7 +1020,7 @@ void ReserveTaggedPodElems33EDF8(PodElemArray<16>* a, u64 count);  // 0x710033ED
 void ReserveTaggedPodElems33EDF8(PodElemArray<16>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;  // hot
-    PodElem<16>* data = (PodElem<16>*)AllocTagged(count * 16, 2, 1, 8, "NA(0)", "uint8");  // warm 400
+    PodElem<16>* data = (PodElem<16>*)AllocArray(count * 16);  // warm 400
     PodElem<16>* src = a->mData;  // warm 400
     if (a->mCount != 0) {  // warm 400
         PodElem<16>* dst = data;  // cold
@@ -927,7 +1041,7 @@ void ReserveTaggedPodElemsBC580(PodElemArray<8>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 8;
-    PodElem<8>* data = bytes ? (PodElem<8>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
+    PodElem<8>* data = bytes ? (PodElem<8>*)AllocArray(bytes) : nullptr;  // hot
     PodElem<8>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<8>* dst = data;
@@ -948,7 +1062,7 @@ void ReserveTaggedPodElems15D80C(PodElemArray<4>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 4;
-    PodElem<4>* data = bytes ? (PodElem<4>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
+    PodElem<4>* data = bytes ? (PodElem<4>*)AllocArray(bytes) : nullptr;  // hot
     PodElem<4>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<4>* dst = data;
@@ -962,17 +1076,17 @@ void ReserveTaggedPodElems15D80C(PodElemArray<4>* a, u64 count) {
     a->mCapacity = count;
 }
 
-extern PodElemArray<8> g_7101882BB0;  // 0x7101882BB0
+extern PodElemArray<8> gPodElems __asm__("g_7101882BB0");  // 0x7101882BB0
 
 void ReserveGlobalPodElems(u64 count) __asm__("_Z27ReserveGlobalPodElems644508m");  // 0x7100644508
 
 // 0x7100644508
 void ReserveGlobalPodElems(u64 count) {
-    PodElemArray<8>* a = &g_7101882BB0;
+    PodElemArray<8>* a = &gPodElems;
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 8;
-    PodElem<8>* data = bytes ? (PodElem<8>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<8>* data = bytes ? (PodElem<8>*)HeapAllocArray(bytes) : nullptr;  // hot
     PodElem<8>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<8>* dst = data;  // warm 10
@@ -994,7 +1108,7 @@ void ReservePodElems9F74C8(PodElemArray<0x18>* a, u64 count);  // 0x71009F74C8
 void ReservePodElems9F74C8(PodElemArray<0x18>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;  // hot
-    PodElem<0x18>* data = (PodElem<0x18>*)operator new[](count * 0x18, "NA(0)", nullptr);  // warm 10
+    PodElem<0x18>* data = (PodElem<0x18>*)HeapAllocArray(count * 0x18);  // warm 10
     PodElem<0x18>* src = a->mData;  // warm 10
     if (a->mCount != 0) {  // warm 10
         PodElem<0x18>* dst = data;  // warm 1
@@ -1015,7 +1129,7 @@ void ReserveTaggedPodElems973A7C(PodElemArray<8>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 8;
-    PodElem<8>* data = bytes ? (PodElem<8>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
+    PodElem<8>* data = bytes ? (PodElem<8>*)AllocArray(bytes) : nullptr;  // hot
     PodElem<8>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<8>* dst = data;  // warm 10
@@ -1036,7 +1150,7 @@ void ReservePodElems7EE860(PodElemArray<0x38>* a, u64 count);  // 0x71007EE860
 void ReservePodElems7EE860(PodElemArray<0x38>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<0x38>* data = (PodElem<0x38>*)operator new[](count * 0x38, "NA(0)", nullptr);
+    PodElem<0x38>* data = (PodElem<0x38>*)HeapAllocArray(count * 0x38);
     PodElem<0x38>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x38>* dst = data;
@@ -1061,7 +1175,7 @@ void ReservePodElems2902DC(PodElemArray<0x18>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x18;
-    PodElem<0x18>* data = bytes ? (PodElem<0x18>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x18>* data = bytes ? (PodElem<0x18>*)HeapAllocArray(bytes) : nullptr;  // hot
     PodElem<0x18>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x18>* dst = data;
@@ -1081,7 +1195,7 @@ void ReservePodElems1D9598(PodElemArray<0x18>* a, u64 count);  // 0x71001D9598
 void ReservePodElems1D9598(PodElemArray<0x18>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<0x18>* data = (PodElem<0x18>*)AllocTagged(count * 0x18, 2, 1, 8, "NA(0)", "uint8");
+    PodElem<0x18>* data = (PodElem<0x18>*)AllocArray(count * 0x18);
     PodElem<0x18>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x18>* dst = data;
@@ -1104,7 +1218,7 @@ void ReservePodElems3A2F04(PodElemArray<0x8>* a, u64 count) {
     PodElem<0x8>* data;
     {
         AllocFlagsScope scope(0x100);
-        data = (PodElem<0x8>*)AllocTagged(count * 0x8, 2, 1, 8, "NA(0)", "uint8");
+        data = (PodElem<0x8>*)AllocArray(count * 0x8);
     }
     PodElem<0x8>* src = a->mData;
     if (a->mCount != 0) {
@@ -1128,7 +1242,7 @@ void ReservePodElems3A2FA8(PodElemArray<0x10>* a, u64 count) {
     PodElem<0x10>* data;
     {
         AllocFlagsScope scope(0x100);
-        data = (PodElem<0x10>*)AllocTagged(count * 0x10, 2, 1, 8, "NA(0)", "uint8");
+        data = (PodElem<0x10>*)AllocArray(count * 0x10);
     }
     PodElem<0x10>* src = a->mData;
     if (a->mCount != 0) {
@@ -1152,7 +1266,7 @@ void ReservePodElems3A304C(PodElemArray<0x8>* a, u64 count) {
     PodElem<0x8>* data;
     {
         AllocFlagsScope scope(0x100);
-        data = (PodElem<0x8>*)AllocTagged(count * 0x8, 2, 1, 8, "NA(0)", "uint8");
+        data = (PodElem<0x8>*)AllocArray(count * 0x8);
     }
     PodElem<0x8>* src = a->mData;
     if (a->mCount != 0) {
@@ -1169,23 +1283,24 @@ void ReservePodElems3A304C(PodElemArray<0x8>* a, u64 count) {
 
 void ReservePodElems15D8A8(PodElemArray<0x1C>* a, u64 count);  // 0x710015D8A8
 
-// M: clang counts the copy loop down in bytes; the original compares against an end pointer.
 // 0x710015D8A8
 void ReservePodElems15D8A8(PodElemArray<0x1C>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<0x1C>* data = (PodElem<0x1C>*)AllocTagged(count * 0x1C, 2, 1, 8, "NA(0)", "uint8");
-    PodElem<0x1C>* src = a->mData;
+    TailElem<0x1C>* data = (TailElem<0x1C>*)AllocArray(count * 0x1C);
+    TailElem<0x1C>* src = (TailElem<0x1C>*)a->mData;
     if (a->mCount != 0) {
-        PodElem<0x1C>* dst = data;  // cold
-        PodElem<0x1C>* end = src + a->mCount;  // cold
+        TailElem<0x1C>* dst = data;  // cold
+        TailElem<0x1C>* end = src + a->mCount;  // cold
 #pragma clang loop unroll(disable)
-        for (; src != end; ++src)  // cold
-            *dst++ = *src;  // cold
-        src = a->mData;  // cold
-    }
+        for (; src != end; ++src, ++dst) {
+            dst->mBody = src->mBody;
+            dst->mTail = src->mTail;
+        }
+        src = (TailElem<0x1C>*)a->mData;  // cold
+    }  // cold
     Free(src);
-    a->mData = data;
+    a->mData = (PodElem<0x1C>*)data;
     a->mCapacity = count;
 }
 
@@ -1195,7 +1310,7 @@ void ReservePodElems17A2F8(PodElemArray<0x38>* a, u64 count);  // 0x710017A2F8
 void ReservePodElems17A2F8(PodElemArray<0x38>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<0x38>* data = (PodElem<0x38>*)AllocTagged(count * 0x38, 2, 1, 8, "NA(0)", "uint8");
+    PodElem<0x38>* data = (PodElem<0x38>*)AllocArray(count * 0x38);
     PodElem<0x38>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x38>* dst = data;
@@ -1220,7 +1335,7 @@ void ReservePodElems224C70(PodElemArray<0x38>* a, u64 count) {  // hot 1000000
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x38;
-    PodElem<0x38>* data = bytes ? (PodElem<0x38>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x38>* data = bytes ? (PodElem<0x38>*)HeapAllocArray(bytes) : nullptr;  // hot
     PodElem<0x38>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x38>* dst = data;  // cold
@@ -1245,7 +1360,7 @@ void ReservePodElems289F58(PodElemArray<0x14>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x14;
-    PodElem<0x14>* data = bytes ? (PodElem<0x14>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
+    PodElem<0x14>* data = bytes ? (PodElem<0x14>*)AllocArray(bytes) : nullptr;  // hot
     PodElem<0x14>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x14>* dst = data;
@@ -1259,26 +1374,25 @@ void ReservePodElems289F58(PodElemArray<0x14>* a, u64 count) {
     a->mCapacity = count;
 }
 
-void ReservePodElems160E3C(PodElemArray<0x150>* a, u64 count);  // 0x7100160E3C
+void ReservePodElems(PodElemArray<0x150>* a, u64 count)
+    __asm__("_Z21ReservePodElems160E3CP12PodElemArrayILm336EEm");  // 0x7100160E3C
 
-// m: the multiply is scheduled after the destination copy (as ReservePodElems101143C).
 // 0x7100160E3C
-void ReservePodElems160E3C(PodElemArray<0x150>* a, u64 count) {
+void ReservePodElems(PodElemArray<0x150>* a, u64 count) {  // hot 100
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x150;
-    PodElem<0x150>* data = bytes ? (PodElem<0x150>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    PodElem<0x150>* data;
+    if (count * 0x150 == 0)
+        data = nullptr;
+    else
+        data = (PodElem<0x150>*)HeapAllocArray(count * 0x150);
     PodElem<0x150>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x150>* dst = data;
-        u64 size = Opaque<u64>(0x150);
-        s64 left = (s64)(s32)size * a->mCount;
+        PodElem<0x150>* end = src + a->mCount;
 #pragma clang loop unroll(disable)
-        do {  // hot
-            CopyBytes(dst, src, size);
-            ++src;
-            ++dst;
-        } while ((left -= 0x150) != 0);
+        for (; src != end; ++src, ++dst)  // count 90
+            *dst = *src;  // count 90
         src = a->mData;
     }
     Free(src);
@@ -1286,14 +1400,15 @@ void ReservePodElems160E3C(PodElemArray<0x150>* a, u64 count) {
     a->mCapacity = count;
 }
 
-void ReservePodElems289DCC(PodElemArray<0x40>* a, u64 count);  // 0x7100289DCC
+void ReservePodElems(PodElemArray<0x40>* a, u64 count)
+    __asm__("_Z21ReservePodElems289DCCP12PodElemArrayILm64EEm");  // 0x7100289DCC
 
 // 0x7100289DCC
-void ReservePodElems289DCC(PodElemArray<0x40>* a, u64 count) {
+void ReservePodElems(PodElemArray<0x40>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x40;
-    PodElem<0x40>* data = bytes ? (PodElem<0x40>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
+    PodElem<0x40>* data = bytes ? (PodElem<0x40>*)AllocArray(bytes) : nullptr;  // hot
     PodElem<0x40>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x40>* dst = data;
@@ -1318,7 +1433,7 @@ void ReservePodElems4E4368(PodElemArray<0x28>* a, u64 count);  // 0x71004E4368
 void ReservePodElems4E4368(PodElemArray<0x28>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<0x28>* data = (PodElem<0x28>*)AllocTagged(count * 0x28, 2, 1, 8, "NA(0)", "uint8");
+    PodElem<0x28>* data = (PodElem<0x28>*)AllocArray(count * 0x28);
     PodElem<0x28>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x28>* dst = data;
@@ -1343,7 +1458,7 @@ void ReserveTaggedPodElems8B5FF0(PodElemArray<0x60>* a, u64 count);  // 0x71008B
 void ReserveTaggedPodElems8B5FF0(PodElemArray<0x60>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<0x60>* data = (PodElem<0x60>*)AllocTagged(count * 0x60, 2, 1, 8, "NA(0)", "uint8");
+    PodElem<0x60>* data = (PodElem<0x60>*)AllocArray(count * 0x60);
     PodElem<0x60>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x60>* dst = data;  // warm 400
@@ -1368,7 +1483,7 @@ void ReserveTaggedPodElems733E84(PodElemArray<0x38>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x38;
-    PodElem<0x38>* data = bytes ? (PodElem<0x38>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+    PodElem<0x38>* data = bytes ? (PodElem<0x38>*)AllocArray(bytes) : nullptr;
     PodElem<0x38>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x38>* dst = data;  // warm 250
@@ -1386,17 +1501,18 @@ void ReserveTaggedPodElems733E84(PodElemArray<0x38>* a, u64 count) {  // hot
     a->mCapacity = count;
 }
 
-void ReserveHeapPodElems654C1C(PodElemArray<0x10>* a, u64 count);  // 0x7100654C1C
+void ReserveHeapPodElems(PodElemArray<0x10>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems654C1CP12PodElemArrayILm16EEm");  // 0x7100654C1C
 
 // the old buffer goes back to its owning heap (the empty asm keeps the zero-size test a branch)
 // 0x7100654C1C
-[[gnu::cold]] void ReserveHeapPodElems654C1C(PodElemArray<0x10>* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapPodElems(PodElemArray<0x10>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x10;
     PodElem<0x10>* data;
     if (bytes) {
-        data = (PodElem<0x10>*)operator new[](bytes, "NA(0)", nullptr);
+        data = (PodElem<0x10>*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
@@ -1419,18 +1535,19 @@ void ReserveHeapPodElems654C1C(PodElemArray<0x10>* a, u64 count);  // 0x7100654C
     a->mCapacity = count;
 }
 
-void ReserveHeapPodElems52A784(PodElemArray<8>* a, u64 count);  // 0x710052A784
+void ReserveHeapPodElems(PodElemArray<8>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems52A784P12PodElemArrayILm8EEm");  // 0x710052A784
 
 // the old buffer goes back to its owning heap (the empty asm keeps the zero-size test a branch;
 // M: the original returns early through a ret before the prologue that the epilogue branches to)
 // 0x710052A784
-[[gnu::cold]] void ReserveHeapPodElems52A784(PodElemArray<8>* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapPodElems(PodElemArray<8>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 8;
     PodElem<8>* data;
     if (bytes) {
-        data = (PodElem<8>*)operator new[](bytes, "NA(0)", nullptr);
+        data = (PodElem<8>*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
@@ -1459,18 +1576,18 @@ struct ElemB {
     } mHead;     // 0x00
     u32 mTail;   // 0x10
 };
-void ReserveHeapPodElems70C604(HeapArray<ElemB>* a, u64 count)
+void ReserveHeapPodElems(HeapArray<ElemB>* a, u64 count)
     __asm__("_Z25ReserveHeapPodElems70C604P11Array70C604m");  // 0x710070C604
 
 // the old buffer goes back to its owning heap; the items are copied field by field
 // 0x710070C604
-[[gnu::cold]] void ReserveHeapPodElems70C604(HeapArray<ElemB>* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapPodElems(HeapArray<ElemB>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(ElemB);
     ElemB* data;
     if (bytes) {
-        data = (ElemB*)operator new[](bytes, "NA(0)", nullptr);
+        data = (ElemB*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
@@ -1498,17 +1615,18 @@ void ReserveHeapPodElems70C604(HeapArray<ElemB>* a, u64 count)
     a->mCapacity = count;
 }
 
-void ReserveHeapPodElems71F37C(PodElemArray<0x30>* a, u64 count);  // 0x710071F37C
+void ReserveHeapPodElems(PodElemArray<0x30>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems71F37CP12PodElemArrayILm48EEm");  // 0x710071F37C
 
 // the items are copied with memcpy, the old buffer goes back to its owning heap
 // 0x710071F37C
-[[gnu::cold]] void ReserveHeapPodElems71F37C(PodElemArray<0x30>* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapPodElems(PodElemArray<0x30>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x30;
     PodElem<0x30>* data;
     if (bytes) {
-        data = (PodElem<0x30>*)operator new[](bytes, "NA(0)", nullptr);
+        data = (PodElem<0x30>*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 1
         __asm__ volatile("");  // warm 1
@@ -1539,18 +1657,18 @@ struct ElemC {
     u8 mBytes[0x38];
     u32 mTail;
 };
-void ReserveHeapPodElems62425C(HeapArray<ElemC>* a, u64 count)
+void ReserveHeapPodElems(HeapArray<ElemC>* a, u64 count)
     __asm__("_Z25ReserveHeapPodElems62425CP11Array62425Cm");  // 0x710062425C
 
 // the first 0x38 bytes of each item are copied with memcpy, the old buffer goes back to its owning heap
 // 0x710062425C
-[[gnu::cold]] void ReserveHeapPodElems62425C(HeapArray<ElemC>* a, u64 count) {  // hot 100000
+[[gnu::cold]] void ReserveHeapPodElems(HeapArray<ElemC>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(ElemC);
     ElemC* data;
     if (bytes) {
-        data = (ElemC*)operator new[](bytes, "NA(0)", nullptr);
+        data = (ElemC*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
@@ -1590,7 +1708,7 @@ void ReserveTaggedHeapPodElems(PodElemArray<0x24>* a, u64 count)
     size_t bytes = count * 0x24;
     PodElem<0x24>* data;
     if (bytes) {
-        data = (PodElem<0x24>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");
+        data = (PodElem<0x24>*)AllocArray(bytes);
     } else {
         data = nullptr;  // warm 1
         __asm__ volatile("");  // warm 1
@@ -1618,18 +1736,19 @@ void ReserveTaggedHeapPodElems(PodElemArray<0x24>* a, u64 count)
     a->mCapacity = count;
 }
 
-void ReserveHeapPodElems5DA3D8(PodElemArray<0x14>* a, u64 count);  // 0x71005DA3D8
+void ReserveHeapPodElems(PodElemArray<0x14>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems5DA3D8P12PodElemArrayILm20EEm");  // 0x71005DA3D8
 
 // the old buffer goes back to its owning heap (the empty asm keeps the zero-size test a branch;
 // M: the original returns early through a ret before the prologue that the epilogue branches to)
 // 0x71005DA3D8
-[[gnu::cold]] void ReserveHeapPodElems5DA3D8(PodElemArray<0x14>* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapPodElems(PodElemArray<0x14>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x14;
     PodElem<0x14>* data;
     if (bytes) {
-        data = (PodElem<0x14>*)operator new[](bytes, "NA(0)", nullptr);
+        data = (PodElem<0x14>*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
@@ -1658,7 +1777,7 @@ void ReservePodElems1025C4(PodElemArray<0x20>* a, u64 count);  // 0x71001025C4
 void ReservePodElems1025C4(PodElemArray<0x20>* a, u64 count) { // hot
     if ((u64)a->mCapacity >= count)
         return;
-    PodElem<0x20>* data = (PodElem<0x20>*)operator new[](count * 0x20, "NA(0)", nullptr);
+    PodElem<0x20>* data = (PodElem<0x20>*)HeapAllocArray(count * 0x20);
     PodElem<0x20>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x20>* dst = data;  // cold

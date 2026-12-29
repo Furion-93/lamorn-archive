@@ -1,6 +1,7 @@
 // Base constructor of the CountedBuffer.h classes: packs the kind into the header, counts the object
 // per type (plain counter) and in the global object count (atomic). Names are guesses.
 #include "shapes/CountedBuffer.h"
+#include "util/Atomic.h"
 
 struct CountedBufferTypeStats {
     u32 mUnk00;
@@ -27,5 +28,5 @@ void InitCountedBuffer(CountedBufferHeader* self, u32 low, u32 type, u32 high) {
     self->mLow = low;
     self->mHigh = high;
     gCountedBufferTypes[self->mType].mLive++;
-    __atomic_add_fetch(&gCountedBufferObjects, 1, __ATOMIC_SEQ_CST);
+    AddCount(&gCountedBufferObjects);
 }

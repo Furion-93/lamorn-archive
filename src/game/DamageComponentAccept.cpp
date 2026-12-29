@@ -1,5 +1,6 @@
 // Whether a damage counts for the damage component at all.
 #include "game/DamageComponent.h"
+#include "game/EntityFlags.h"
 #include "game/PlayerSession.h"
 
 EntityBase* CastEntity(EntityBase* entity)
@@ -36,7 +37,7 @@ bool CDamageComponent::AcceptsDamage(StateContext* ctx, const DamageSource& sour
     if (mDamageDisabled)
         return false;
     const PlayerHandle* player = ((PlayerSession*)((EntityWorld*)ctx)->mView)->mPlayer;
-    if (mEntity->flags8C & 0x80)
+    if (mEntity->flags8C & kEntityIsPlayer)
         return CanDamagePlayer((EntityWorld*)ctx, player);
     if (player->mUnk134 || player->mUnk190)
         return !mProps->mIgnoresDamageByState;

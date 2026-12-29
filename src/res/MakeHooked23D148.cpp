@@ -1,6 +1,7 @@
 // Create the 0xB0-byte object for a source (Fn_710023D3A4 builds it) unless a hook is installed
 // (0x71018269B8, any function but this one), which then makes it instead. Same as MakeHooked32A020
 // with a 0x48-byte source copy; the constructor also gets the source. Names are guesses.
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "res/HookedMatrix.h"
 #include "util/RefCounted.h"
@@ -29,7 +30,7 @@ void* MakeHooked(void* src, u64 arg, bool flag) {
         return hook(src, arg, flag);
     NoAllocator allocator;
     SharedMatrix matrix = MakeSharedMatrix(&allocator);
-    SourceCopy* copy = (SourceCopy*)AllocGameMemory(0x48, 1, 6, nullptr);
+    SourceCopy* copy = AllocGameFor<SourceCopy>(6);
     copy->mVtable = kSourceCopyVtable;
     CopySource(copy->mSource, src);
     copy->mMatrix = matrix.mMatrix;
@@ -38,7 +39,7 @@ void* MakeHooked(void* src, u64 arg, bool flag) {
     SourceOwner owner;
     owner.mPtr = (KeptSource*)copy;
     owner.mOwns = true;
-    void* self = AllocGameMemory(0xB0, 1, 0xF, nullptr);
+    void* self = AllocGameMemory(0xB0, kZeroed, 0xF, nullptr);
     ConstructObject(self, arg, &owner, src, &matrix, flag);
     return self;
 }

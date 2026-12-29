@@ -1,3 +1,4 @@
+// Component of type 0x49BD721E; what it does is not known.
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"

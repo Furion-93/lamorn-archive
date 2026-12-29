@@ -6,6 +6,7 @@
 //   FillPath (FillPath319B90.cpp)          its course: a line, a Bezier curve or a spline
 //   SpreadBranch (SpreadBranch31AF2C.cpp)  moves the points away from that course
 // All names are guesses.
+#include "effect/ValuePlace.h"
 #include "math/Vectors.h"
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
@@ -47,7 +48,7 @@ struct ValueId {
 
     bool IsSet() const { return mBits & (1u << 30); }
     u32 Bank() const { return (mBits >> 26) & 7; }
-    u32 Index() const { return mBits & 0x7FF; }
+    u32 Index() const { return ValueIndexOf(mBits); }
 };
 
 // where the placement of an effect is among its values
@@ -86,15 +87,9 @@ struct EffectContext {
 };
 
 // something that changes how far the points are away from the course, such as a wave
-struct BranchModifier {
-    void* mVtable;
-
-    void AddWeights(EffectContext* ctx, u32 id, FloatSpan* weights, f32* own) {
-        using Fn = void (*)(BranchModifier*, EffectContext*, u32, FloatSpan*, f32*);
-        (*(Fn*)((u8*)mVtable + 0x178))(this, ctx, id, weights, own);
-    }
-    // whether it has a number of its own for each point
-    bool UsesOwn() { return (*(bool (**)(BranchModifier*))((u8*)mVtable + 0x180))(this); }
+struct BranchModifier : VirtualSlots<47> {
+    virtual void AddWeights(EffectContext* ctx, u32 id, FloatSpan* weights, f32* own);  // +0x178
+    virtual bool UsesOwn();  // +0x180, whether it has a number of its own for each point
 };
 
 struct BranchParams {

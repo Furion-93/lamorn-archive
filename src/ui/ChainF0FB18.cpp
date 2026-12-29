@@ -254,8 +254,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                                 if (count >= cap) {
                                     s32 grow = cap == 0 ? 4 : cap * 2;
                                     if ((u32)cap < (u32)grow) {
-                                        Assignment* fresh = (Assignment*)operator new[]((s64)grow * sizeof(Assignment),
-                                                                                        "NA(0)", nullptr);
+                                        Assignment* fresh = (Assignment*)HeapAllocArray((s64)grow * sizeof(Assignment));
                                         for (s32 k = 0; k < count; k++)
                                             memcpy(&fresh[k], &data[k], sizeof(Assignment));
                                         HeapFree(data);

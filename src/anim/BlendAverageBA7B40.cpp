@@ -2,6 +2,7 @@
 // an array on the stack, a child without rotation or position gets the identity or zero, then the poses are folded into
 // a running mean with the weight 1 / (k + 1). Returns the flags of all children. Names are guesses.
 #include "math/Functions.h"
+#include "util/AtOffset.h"
 #include "util/FastMath.h"
 #include "util/VirtualSlots.h"
 
@@ -50,7 +51,7 @@ u8 EvaluateAverage(AverageNode* self, Pose* out, BlendContext* ctx, void* arg) _
 // loop for children without rotation and position, which leaves 1.0 in s0 (the result is a u8)
 // 0x7100BA7B40
 u8 EvaluateAverage(AverageNode* self, Pose* out, BlendContext* ctx, void* arg) {
-    Children* children = (Children*)((u8*)self + self->mDataOffset);
+    Children* children = AtOffset<Children>(self, self->mDataOffset);
     s64 count = children->mCount;
     Pose* poses = (Pose*)__builtin_alloca(count * sizeof(Pose));
     asm("" : "+r"(poses));  // the original copies poses[0] out even when there is no child

@@ -13,7 +13,8 @@ struct EntityPlace {
     u8 _00[0x38];
     u8* mData;  // 0x38
     u8 _40[0x8C - 0x40];
-    u16 mFlags;  // 0x8C, bit 11: mData has the place, at +0x3C
+    enum Flags : u16 { kHasPlace = 1 << 11 };  // mData has the place, at +0x3C
+    u16 mFlags;  // 0x8C
 };
 
 struct ShieldedComponent : LinkEntityFL {
@@ -58,7 +59,7 @@ void OnShieldHit(ShieldedComponent* self, EntityWorld* world, u32 handle) {  // 
     if (!other || other->mId != handle || !IsAlive(other))
         return;
     EntityPlace* place = other->mPlace;
-    if (!place || !(place->mFlags & 0x800))
+    if (!place || !(place->mFlags & EntityPlace::kHasPlace))
         return;
     UsePlace(self, world, place->mData + 0x3C);
 }

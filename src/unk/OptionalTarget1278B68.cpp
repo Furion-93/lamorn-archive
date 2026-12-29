@@ -1,4 +1,4 @@
-// Wrapper of GetTarget1278B74 for a holder of the target (separate file so it is not inlined).
+// Wrapper of GetTarget for a holder of the target (separate file so it is not inlined).
 // Names are guesses.
 #include "math/Types.h"
 
@@ -17,7 +17,7 @@ struct Holder {
     const Vec3* mTarget;  // 0x08
 };
 
-NOCAPTURE void GetTarget1278B74(OptionalVec3* out, const Vec3* target, const Actor* actor)
+NOCAPTURE void GetTarget(OptionalVec3* out, const Vec3* target, const Actor* actor)
     __asm__("_Z16GetTarget1278B74P20OptionalVec3_1278B74PK12Vec3_1278B74PK12Actor1278B74");  // 0x7101278B74
 OptionalVec3 GetTarget(const Holder* self, void* unused, const Actor* actor)
     __asm__("_Z16GetTarget1278B68PK13Holder1278B68PvPK12Actor1278B74");  // 0x7101278B68
@@ -25,6 +25,6 @@ OptionalVec3 GetTarget(const Holder* self, void* unused, const Actor* actor)
 // 0x7101278B68
 OptionalVec3 GetTarget(const Holder* self, void* unused, const Actor* actor) {
     OptionalVec3 r;
-    GetTarget1278B74(&r, self->mTarget, actor);
+    GetTarget(&r, self->mTarget, actor);
     return r;
 }

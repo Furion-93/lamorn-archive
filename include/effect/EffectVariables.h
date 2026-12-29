@@ -88,6 +88,8 @@ struct EffectTable {
 struct EffectComponent : EntityBase {
     enum : u32 { kType = kTypeEffect };
 
+    static constexpr u32 kNoEffect = 0xFFFFFFFF;  // as GetEffect
+
     // the effect's handle; it lies inside of EntityBase, which goes on to 0x144
     u32 GetEffect() const { return *(const u32*)mUnk38; }  // 0x38
 };

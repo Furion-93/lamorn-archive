@@ -68,7 +68,7 @@ void InitBuffers(Self* self, const Desc* desc) {
     for (s32 i = 0; i < self->BufferCount(); i++) {
         u64 size = desc->mBufferSize; // count 10000
         Buffer buffer;
-        buffer.mData = AllocTagged(size, 2, 1, 8, "NA(0)", "uint8");
+        buffer.mData = AllocArray(size);
         buffer.mSize = size;
         PushBuffer(self, &buffer); // count 10000
         if (buffer.mData) {

@@ -3,6 +3,7 @@
 // waits for and of the jobs that wait for it. Jobs are queued on the lanes of a JobQueue
 // (render/RenderDevice.h) and run by JobQueue::Run. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
@@ -47,7 +48,7 @@ struct TJobArray {
     // grows to cap items, moving the old ones over
     void Reserve(u32 cap) {
         if ((u64)(u32)mCapacity < cap) {
-            T* fresh = static_cast<T*>(operator new[](cap * sizeof(T), "NA(0)", nullptr));
+            T* fresh = static_cast<T*>(HeapAllocArray(cap * sizeof(T)));
             T* old = mItems;
             s32 count = mCount;
             if (count != 0) {
@@ -83,7 +84,7 @@ public:
 
     // waits until a running job has finished (mDone is set by the worker)
     void WaitDone() {
-        if (!mRunning || (__atomic_load_n(&mDone, __ATOMIC_ACQUIRE) & 1))
+        if (!mRunning || (LoadAcquire(&mDone) & 1))
             return;
         u32 n = 0;
         do {
@@ -93,7 +94,7 @@ public:
                 nn::os::SleepThread({1000000});
                 n = 0;
             }
-        } while (!(__atomic_load_n(&mDone, __ATOMIC_ACQUIRE) & 1));
+        } while (!(LoadAcquire(&mDone) & 1));
     }
 
     s32 mQueue;                         // 0x08, the lane of the JobQueue it runs on

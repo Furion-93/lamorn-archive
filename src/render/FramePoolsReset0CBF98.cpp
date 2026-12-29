@@ -4,6 +4,7 @@
 // Status M: the original keeps this in x19 and lays the reset of a pool out of line with the entry loop
 // inline and the list / block parts further out; the profile here gets the order only partly.
 #include "render/FramePools0CBF98.h"
+#include "util/Atomic.h"
 
 struct FramePools {
     FramePool mPools[2];  // 0x000
@@ -21,5 +22,5 @@ void FramePools::Reset() {  // hot
     if (mPools[1].mDirty)
         ResetFramePool(&mPools[1]);  // warm 10
     mPools[1].mDirty = false;
-    __atomic_store_n(&mSlotMask, (u32)~(~0ull << mSlotCount), __ATOMIC_RELEASE);
+    StoreRelease(&mSlotMask, (u32)~(~0ull << mSlotCount));
 }

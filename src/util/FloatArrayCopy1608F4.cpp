@@ -20,7 +20,7 @@ FloatArray1608F4::FloatArray1608F4(const FloatArray1608F4& o) {
     if (o.mSize == 0)  // count 1000
         if (o.mCapacity == 0)  // count 1000
             return;
-    f32* data = cap ? static_cast<f32*>(operator new[](cap * sizeof(f32), "NA(0)", nullptr)) : nullptr;  // hot
+    f32* data = cap ? static_cast<f32*>(HeapAllocArray(cap * sizeof(f32))) : nullptr;  // hot
     mData = data;
     s32 size = mSize;
     if (size) {
@@ -54,7 +54,7 @@ Vec3Array41D078::Vec3Array41D078(const Vec3Array41D078& o) {
         if (o.mCapacity == 0)  // count 1000
             return;
     Vec3* data =
-        cap ? static_cast<Vec3*>(operator new[](cap * sizeof(Vec3), "NA(0)", nullptr)) : nullptr;  // hot
+        cap ? static_cast<Vec3*>(HeapAllocArray(cap * sizeof(Vec3))) : nullptr;  // hot
     mData = data;
     s32 size = mSize;
     if (size) {

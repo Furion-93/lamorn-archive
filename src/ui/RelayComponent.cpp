@@ -46,7 +46,7 @@ void CRelayComponent::Trigger(StateContext* ctx, SenderInfo* sender) {
     u8 flags = mFlags;
     if ((flags & kComponentSwitchedOn) != kComponentSwitchedOn)
         return;
-    if ((flags & 0x60) != 0x40) {
+    if ((flags & kComponentRunMask) != kComponentRunning) {
         if (mProps->mQueueWhileInactive) {
             QueueReserve(&mQueue);
             QueueInsert(&mQueue, mQueue.mCount, sender);

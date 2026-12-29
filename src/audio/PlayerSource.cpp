@@ -6,6 +6,7 @@
 #include "audio/SharedArray.h"
 #include "game/AssetAcquire.h"
 #include "game/AssetRef.h"
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/SharedHandle.h"
 #include "memory/Alloc.h"
@@ -164,14 +165,14 @@ public:
 };
 
 // WeakHandle::~WeakHandle, out of line
-union WeakStorageBA01C {
+union WeakHandleStorage {
     WeakHandle mWeak;
-    WeakStorageBA01C() {}
-    ~WeakStorageBA01C() {}
+    WeakHandleStorage() {}
+    ~WeakHandleStorage() {}
 };
-struct WeakGuardBA01C {
+struct WeakHandleGuard {
     WeakHandle* mWeak;
-    ~WeakGuardBA01C() { mWeak->~WeakHandle(); }
+    ~WeakHandleGuard() { mWeak->~WeakHandle(); }
 };
 
 // M: equiv with hand-made states (tools/synth/StreamedSourceMakeInfo.py, --real --no-step-in --max-insns 300000):
@@ -183,7 +184,7 @@ SourceInfo StreamedSource::MakeInfo() {
     AssetObject* asset = mRef.mObj;
     if (!asset)
         return 0;
-    WeakStorageBA01C storage;
+    WeakHandleStorage storage;
     WeakHandle& weak = *new (&storage.mWeak) WeakHandle(FindAssetSource(asset->mPoolSlot));
     // WeakHandle::Lock with the object read before the lock is taken
     SharedControl* control = weak.mControl;
@@ -194,7 +195,7 @@ SourceInfo StreamedSource::MakeInfo() {
         control->mStrongCount++;
         control->mLock.Unlock();
         if (StreamAssetSource* source = (StreamAssetSource*)object) {
-            WeakGuardBA01C guard{&weak};  // the inline destructor, after the strong handle's
+            WeakHandleGuard guard{&weak};  // the inline destructor, after the strong handle's
             SharedHandle handle(control, object);
             return source->GetInfoMaker()->Make(&asset->mKey);
         }
@@ -284,30 +285,40 @@ u64 GetDeviceBufferBytes(void* buffers) {
 }
 
 // 0x71008B673C
-template <> [[gnu::noinline]] void TSharedArray<AudioPlayer>::Reserve(s64 capacity) {
-    if ((u64)(s64)mCapacity >= (u64)capacity)
+template <> void TSharedArray<AudioPlayer>::Reserve(s64 capacity) {  // hot 100
+    using T = TSharedPtr<AudioPlayer>;
+    if ((u64)capacity <= (u64)(s64)mCapacity)
         return;
-    size_t bytes = capacity * sizeof(TSharedPtr<AudioPlayer>);
-    TSharedPtr<AudioPlayer>* data = nullptr;
-    if (bytes != 0)
-        data = (TSharedPtr<AudioPlayer>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");
-    TSharedPtr<AudioPlayer>* old = mData;
-    if (mCount != 0) {
-        TSharedPtr<AudioPlayer>* out = data;
-        #pragma nounroll
-        for (TSharedPtr<AudioPlayer>*it = old, *end = old + mCount; it != end; ++it, ++out)
-            new (out) TSharedPtr<AudioPlayer>(static_cast<TSharedPtr<AudioPlayer>&&>(*it));
-        old = mData;
-        if (mCount != 0) {
-            #pragma nounroll
-            for (TSharedPtr<AudioPlayer>*it = old, *end = old + mCount; it != end; ++it)
-                it->~TSharedPtr();
-            old = mData;
+    u64 bytes = (u64)capacity * sizeof(T);  // count 55
+    T* data;  // count 55
+    if (bytes)  // count 55
+        data = (T*)AllocArray(bytes);  // count 30
+    else  // count 55
+        data = nullptr;
+    T* old = mData;  // count 55
+    if (mCount != 0) {  // count 55
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) T(static_cast<T&&>(*src));
         }
-    }
-    Free(old);
-    mData = data;
-    mCapacity = capacity;
+        old = mData;  // cold
+        if (mCount != 0) {  // cold
+            T* it = old;  // count 10
+            T* last = it + mCount;  // count 10
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (DropCount(&it->mOwner->mRefCount) <= 0)
+                    it->mOwner->Destroy();  // cold
+            }
+            old = mData;  // count 10
+        }  // cold
+    }  // count 55
+    Free(old);  // count 55
+    mData = data;  // count 55
+    mCapacity = capacity;  // count 55
 }
 
 TSharedPtr<SoundSource> GetPlayerSource(AudioPlayerList* players, SlotVoice::Owner::Resource** res);  // 0x71000B8618

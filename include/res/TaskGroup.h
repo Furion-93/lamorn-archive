@@ -3,6 +3,7 @@
 // scheduler on Wait. ReleaseAppResources (0x7100E44BB4) calls Wait(-1) until everything is done.
 // Layout from Wait (0x71007C8C2C) and the destructor (0x71009BE4AC); names are guesses.
 #include "nn/os.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
 #include "jobs/Job.h"
@@ -84,7 +85,7 @@ public:
     // queues the job on its lane unless it already is; the caller holds mLock
     [[gnu::always_inline]] void Submit() {
         WaitDone();
-        __atomic_store_n(&mSubmitted, 1, __ATOMIC_RELEASE);
+        StoreRelease(&mSubmitted, 1);
         mRunning = true;
         JobQueue* queue = gJobSystem->mQueue;
         Prepare();

@@ -2,6 +2,7 @@
 // arena) and two shared blocks (count at +8, freed with the last release). Names are guesses.
 #include "memory/Alloc.h"
 #include "unk/InlineVec.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 struct Elem {
@@ -53,7 +54,7 @@ void DestroyOwner(Owner* self) __asm__("_Z18DestroyOwner597880P11Owner597880"); 
     else
         Free(d);  // warm 600
     if (self->mSharedB) {
-        if (__atomic_sub_fetch(&self->mSharedB->mRefs, 1, __ATOMIC_ACQ_REL) == 0)  // warm 300
+        if (DropCountAcqRel(&self->mSharedB->mRefs) == 0)  // warm 300
             Free(self->mSharedB);  // warm 300
     }
     d = self->mSecond.mData;
@@ -70,7 +71,7 @@ void DestroyOwner(Owner* self) __asm__("_Z18DestroyOwner597880P11Owner597880"); 
     else
         Free(d);  // warm 590
     if (self->mSharedA) {
-        if (__atomic_sub_fetch(&self->mSharedA->mRefs, 1, __ATOMIC_ACQ_REL) == 0)  // warm 290
+        if (DropCountAcqRel(&self->mSharedA->mRefs) == 0)  // warm 290
             Free(self->mSharedA);  // warm 290
     }
     void* first = self->mFirst.mData;

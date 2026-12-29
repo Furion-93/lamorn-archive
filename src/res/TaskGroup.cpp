@@ -1,5 +1,6 @@
 // TaskGroup: waiting for the tracked tasks and submitting the group's job (see res/TaskGroup.h).
 #include "res/TaskGroup.h"
+#include "util/Atomic.h"
 #include "util/PlacementNew.h"
 
 // 0x71007C8C2C
@@ -26,7 +27,7 @@ bool TaskGroup::Wait(u32 mask) {
     }
     ScheduledJob* job = Job();
     job->mLock.Lock();
-    if (job->mHeaps.mCount != 0 && !(__atomic_load_n(&job->mSubmitted, __ATOMIC_ACQUIRE) & 1))
+    if (job->mHeaps.mCount != 0 && !(LoadAcquire(&job->mSubmitted) & 1))
         job->Submit();
     job->mLock.Unlock();
     return done;

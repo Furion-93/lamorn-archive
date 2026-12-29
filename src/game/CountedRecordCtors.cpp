@@ -2,6 +2,7 @@
 // base level sets the type id and counts the object in a per-type and the global counter. Names are
 // guesses.
 #include "types.h"
+#include "util/Atomic.h"
 
 extern u8 gCountedRecordVtbl0[] __asm__("g_7101788160");
 extern s32 gCountedRecordObjects __asm__("g_71018520C0");
@@ -24,129 +25,129 @@ struct CountedRecord {
     self->mTypeId = typeId;
     asm("" ::: "memory");
     ++*typeCount;
-    __atomic_add_fetch(&gCountedRecordObjects, 1, __ATOMIC_SEQ_CST);
+    AddCount(&gCountedRecordObjects);
     self->mA = a;
     self->mB = b;
     self->mKey = k;
     self->mVtbl = vtbl;
 }
 
-extern s32 gCountedRecordCount3A0798 __asm__("g_710185178C");
-extern u8 gCountedRecordVtbl3A0798[] __asm__("g_7101795748");
+extern s32 gRecordCount590002 __asm__("g_710185178C");
+extern u8 vt_Record590002[] __asm__("g_7101795748");
 
 void InitCountedRecord3A0798(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x71003A0798
 
 // 0x71003A0798
 void InitCountedRecord3A0798(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x590002, &gCountedRecordCount3A0798, gCountedRecordVtbl3A0798);
+    InitCountedRecord(self, a, b, key, 0x590002, &gRecordCount590002, vt_Record590002);
 }
 
-extern s32 gCountedRecordCount3A1FD8 __asm__("g_710185179C");
-extern u8 gCountedRecordVtbl3A1FD8[] __asm__("g_7101795A58");
+extern s32 gRecordCount5B0002 __asm__("g_710185179C");
+extern u8 vt_Record5B0002[] __asm__("g_7101795A58");
 
 void InitCountedRecord3A1FD8(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x71003A1FD8
 
 // 0x71003A1FD8
 void InitCountedRecord3A1FD8(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x5B0002, &gCountedRecordCount3A1FD8, gCountedRecordVtbl3A1FD8);
+    InitCountedRecord(self, a, b, key, 0x5B0002, &gRecordCount5B0002, vt_Record5B0002);
 }
 
-extern s32 gCountedRecordCount3A2218 __asm__("g_7101851794");
-extern u8 gCountedRecordVtbl3A2218[] __asm__("g_71017958D0");
+extern s32 gRecordCount5A0002 __asm__("g_7101851794");
+extern u8 vt_Record5A0002[] __asm__("g_71017958D0");
 
 void InitCountedRecord3A2218(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x71003A2218
 
 // 0x71003A2218
 void InitCountedRecord3A2218(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x5A0002, &gCountedRecordCount3A2218, gCountedRecordVtbl3A2218);
+    InitCountedRecord(self, a, b, key, 0x5A0002, &gRecordCount5A0002, vt_Record5A0002);
 }
 
-extern s32 gCountedRecordCount42F968 __asm__("g_71018515E4");
-extern u8 gCountedRecordVtbl42F968[] __asm__("g_710179BE88");
+extern s32 gRecordCount240001 __asm__("g_71018515E4");
+extern u8 vt_Record240001[] __asm__("g_710179BE88");
 
 void InitCountedRecord42F968(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x710042F968
 
 // 0x710042F968
 void InitCountedRecord42F968(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x240001, &gCountedRecordCount42F968, gCountedRecordVtbl42F968);
+    InitCountedRecord(self, a, b, key, 0x240001, &gRecordCount240001, vt_Record240001);
 }
 
-extern s32 gCountedRecordCount4B70C8 __asm__("g_7101851D34");
-extern u8 gCountedRecordVtbl4B70C8[] __asm__("g_71017A10C8");
+extern s32 gRecordCount10E0005 __asm__("g_7101851D34");
+extern u8 vt_Record10E0005[] __asm__("g_71017A10C8");
 
 void InitCountedRecord4B70C8(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x71004B70C8
 
 // 0x71004B70C8
 void InitCountedRecord4B70C8(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x10E0005, &gCountedRecordCount4B70C8, gCountedRecordVtbl4B70C8);
+    InitCountedRecord(self, a, b, key, 0x10E0005, &gRecordCount10E0005, vt_Record10E0005);
 }
 
-extern s32 gCountedRecordCountDFC618 __asm__("g_71018515EC");
-extern u8 gCountedRecordVtblDFC618[] __asm__("g_710179C010");
+extern s32 gRecordCount250001 __asm__("g_71018515EC");
+extern u8 vt_Record250001[] __asm__("g_710179C010");
 
 void InitCountedRecordDFC618(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x7100DFC618
 
 // 0x7100DFC618
 void InitCountedRecordDFC618(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x250001, &gCountedRecordCountDFC618, gCountedRecordVtblDFC618);
+    InitCountedRecord(self, a, b, key, 0x250001, &gRecordCount250001, vt_Record250001);
 }
 
-extern s32 gCountedRecordCountDFC678 __asm__("g_71018515F4");
-extern u8 gCountedRecordVtblDFC678[] __asm__("g_710179C198");
+extern s32 gRecordCount260001 __asm__("g_71018515F4");
+extern u8 vt_Record260001[] __asm__("g_710179C198");
 
 void InitCountedRecordDFC678(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x7100DFC678
 
 // 0x7100DFC678
 void InitCountedRecordDFC678(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x260001, &gCountedRecordCountDFC678, gCountedRecordVtblDFC678);
+    InitCountedRecord(self, a, b, key, 0x260001, &gRecordCount260001, vt_Record260001);
 }
 
-extern s32 gCountedRecordCountE0E650 __asm__("g_7101851D24");
-extern u8 gCountedRecordVtblE0E650[] __asm__("g_71017A0DB8");
+extern s32 gRecordCount10C0005 __asm__("g_7101851D24");
+extern u8 vt_Record10C0005[] __asm__("g_71017A0DB8");
 
 void InitCountedRecordE0E650(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x7100E0E650
 
 // 0x7100E0E650
 void InitCountedRecordE0E650(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x10C0005, &gCountedRecordCountE0E650, gCountedRecordVtblE0E650);
+    InitCountedRecord(self, a, b, key, 0x10C0005, &gRecordCount10C0005, vt_Record10C0005);
 }
 
-extern s32 gCountedRecordCountE0E6B0 __asm__("g_7101851D2C");
-extern u8 gCountedRecordVtblE0E6B0[] __asm__("g_71017A0F40");
+extern s32 gRecordCount10D0005 __asm__("g_7101851D2C");
+extern u8 vt_Record10D0005[] __asm__("g_71017A0F40");
 
 void InitCountedRecordE0E6B0(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x7100E0E6B0
 
 // 0x7100E0E6B0
 void InitCountedRecordE0E6B0(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0x10D0005, &gCountedRecordCountE0E6B0, gCountedRecordVtblE0E6B0);
+    InitCountedRecord(self, a, b, key, 0x10D0005, &gRecordCount10D0005, vt_Record10D0005);
 }
 
-extern s32 gCountedRecordCountE173BC __asm__("g_7101851B6C");
-extern u8 gCountedRecordVtblE173BC[] __asm__("g_71017A49B0");
+extern s32 gRecordCountD50003 __asm__("g_7101851B6C");
+extern u8 vt_RecordD50003[] __asm__("g_71017A49B0");
 
 void InitCountedRecordE173BC(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x7100E173BC
 
 // 0x7100E173BC
 void InitCountedRecordE173BC(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0xD50003, &gCountedRecordCountE173BC, gCountedRecordVtblE173BC);
+    InitCountedRecord(self, a, b, key, 0xD50003, &gRecordCountD50003, vt_RecordD50003);
 }
 
-extern s32 gCountedRecordCountE1741C __asm__("g_7101851B74");
-extern u8 gCountedRecordVtblE1741C[] __asm__("g_71017A4B38");
+extern s32 gRecordCountD60003 __asm__("g_7101851B74");
+extern u8 vt_RecordD60003[] __asm__("g_71017A4B38");
 
 void InitCountedRecordE1741C(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x7100E1741C
 
 // 0x7100E1741C
 void InitCountedRecordE1741C(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0xD60003, &gCountedRecordCountE1741C, gCountedRecordVtblE1741C);
+    InitCountedRecord(self, a, b, key, 0xD60003, &gRecordCountD60003, vt_RecordD60003);
 }
 
-extern s32 gCountedRecordCountE1747C __asm__("g_7101851B7C");
-extern u8 gCountedRecordVtblE1747C[] __asm__("g_71017A4CC0");
+extern s32 gRecordCountD70003 __asm__("g_7101851B7C");
+extern u8 vt_RecordD70003[] __asm__("g_71017A4CC0");
 
 void InitCountedRecordE1747C(CountedRecord* self, u64 a, u64 b, const u64* key);  // 0x7100E1747C
 
 // 0x7100E1747C
 void InitCountedRecordE1747C(CountedRecord* self, u64 a, u64 b, const u64* key) {
-    InitCountedRecord(self, a, b, key, 0xD70003, &gCountedRecordCountE1747C, gCountedRecordVtblE1747C);
+    InitCountedRecord(self, a, b, key, 0xD70003, &gRecordCountD70003, vt_RecordD70003);
 }

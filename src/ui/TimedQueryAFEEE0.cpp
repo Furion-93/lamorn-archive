@@ -27,7 +27,7 @@ struct SharedObject {
 };
 
 struct ObjectSource : VirtualSlots<3> {
-    virtual SharedObject Get(StateContext* ctx, void* self, void* a3, void* a4);  // +0x18
+    virtual SharedObject Get(StateContext* ctx, void* self, void*, void*);  // +0x18
 };
 
 struct ObjectFilter : VirtualSlots<4> {

@@ -172,7 +172,7 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
             return false;
     }
     if (turns) {
-        Matrix34 look = LookAt(&eye, &player, &kUnitY, 1.9073486e-06f);
+        Matrix34 look = LookAt(&eye, &player, &kUnitY);
         memcpy(at, &look, sizeof(*at));
     }
     return true;

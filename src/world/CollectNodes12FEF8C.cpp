@@ -18,6 +18,7 @@
 #include "util/CString.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 #include "world/GuidHandleMap.h"
 #include "world/NodeAlive.h"
 
@@ -176,7 +177,7 @@ struct Viewer {
     u8 _00[0x38];
     const Matrix34* mMatrix;  // 0x38, the position follows at +0x3C
 
-    const f32* GetPosition() const { return (const f32*)((const u8*)mMatrix + 0x3C); }
+    const f32* GetPosition() const { return &((const EntityPlace*)mMatrix)->mPosition.x; }
 };
 
 [[gnu::always_inline]] inline const u32* ChildHandle(Comp* c, const u32* types, s32 count, u32 type) {
@@ -204,7 +205,7 @@ struct Viewer {
 
 // the heap block grown to `cap`, the old hits copied over and the old block freed
 [[gnu::always_inline]] inline void GrowHeap(HitHeap* heap, s64 cap) {
-    Hit* data = (Hit*)operator new[](cap * sizeof(Hit), "NA(0)", nullptr);
+    Hit* data = (Hit*)HeapAllocArray(cap * sizeof(Hit));
     Hit* old = heap->mData;
     for (s64 i = 0, n = heap->mCount; i < n; i++)
         memcpy(&data[i], &old[i], sizeof(Hit));

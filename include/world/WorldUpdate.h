@@ -1,9 +1,9 @@
 #pragma once
 // How a world does one step: its updater runs, with two flags set for the others meanwhile. Names are guesses.
+#include "game/EntityWorld.h"
 #include "types.h"
 #include "util/VirtualSlots.h"
 
-struct EntityWorld;
 
 struct WorldUpdateArgs {
     u64 mUnk00;
@@ -20,7 +20,7 @@ struct WorldUpdater : VirtualSlots<5> {
     virtual void Update(EntityWorld* world, f32 timeStep, const WorldUpdateContext* ctx);  // +0x28
 };
 
-// at 0x6F0270 of every world
+// the part of every world from EntityWorld::mUpdater on
 struct WorldUpdateState {
     WorldUpdater* mUpdater;  // 0x000
     u8 _008[0x6B0 - 8];
@@ -29,5 +29,5 @@ struct WorldUpdateState {
     bool mIsModeOne;  // 0x6B8, WorldUpdateArgs::mMode was 1
 };
 [[gnu::always_inline]] static inline WorldUpdateState* UpdateStateOf(EntityWorld* world) {
-    return (WorldUpdateState*)((u8*)world + 0x6F0270);
+    return (WorldUpdateState*)&world->mUpdater;
 }

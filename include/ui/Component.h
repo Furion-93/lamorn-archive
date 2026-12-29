@@ -1,6 +1,7 @@
 #pragma once
 // Shared by the UI component sources: how a component fires the connections of one state.
 // Layouts from CEntityComponent::SendState (0x71000C3DB0) and CSystemStateWatcher; names are guesses.
+#include "game/EntityFlags.h"
 #include "util/CString.h"
 #include "util/RefCounted.h"
 
@@ -32,7 +33,8 @@ struct Connection {
     u64 key[2];   // 0x08, the receivers registered under this key (when target is -1)
     u32 target;   // 0x18, handle of the receiving component, -1: look them up by key
     u16 id;       // 0x1C, tells the connections of a component apart (a guess)
-    u8 flags;     // 0x1E, bit 1: deliver (else the receivers get nothing)
+    enum Flags : u8 { kDelivers = 1 << 1 };  // else the receivers get nothing
+    u8 flags;     // 0x1E
     u8 _1F;
     void* filter;  // 0x20, the value object the state is filtered by
     u8 _28[8];
@@ -71,7 +73,7 @@ struct EntityInfo {
     u8 _28[0x38 - 0x28];
     const u8* ref;       // 0x38, 0x30 bytes
     u8 _40[0x8C - 0x40];
-    u16 flags8C;         // 0x8C, 0x80: it may still get a script component
+    u16 flags8C;         // 0x8C, EntityFlag
     u8 _8E[2];
     SceneCalls* calls;   // 0x90, the scene's queue of deferred calls
     u8 _98[0xF8 - 0x98];

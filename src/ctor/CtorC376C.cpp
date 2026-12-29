@@ -22,74 +22,70 @@ void InitC376C(ObjC376C* self, u8* a1, u8* a2);
 // 0x71000C376C
 void InitC376C(ObjC376C* self, u8* a1, u8* a2) {
     alignas(4) u8 loc4[0x1C];
-    u32 v0 = self->mUnk08;
-    if (!((u32)(v0 + 1) == 0)) {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
-        u64 v1 = At<u64>(t2, 0);
-        if (v1 != 0) {
-            if (At<u32>((void*)v1, 0x18) == v0) {
-                u32 t3 = (u32)(((u32)At<u8>((void*)v1, 0x1C)) & 6);
-                if (t3 == 2) {
-                    u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x10)))(v1);
-                    if (!((u32)r0 != 0x5453C979u)) {
+    u32 field08 = self->mUnk08;
+    if (field08 + 1 != 0) {
+        u8* slot = (u8*)((u64)&((Elem10*)(a1 + 0x570160))[((u64)(field08 & 0x1FFFF))]);
+        u64 entity = At<u64>(slot, 0);
+        if (entity != 0) {
+            if (At<u32>(entity, 0x18) == field08) {
+                u32 flags = (u32)((At<u8>(entity, 0x1C)) & 6);
+                if (flags == 2) {
+                    u32 type = ((u32 (*)(u64))(At<u64>(At<u8*>(entity, 0), 0x10)))(entity);
+                    if (type == 0x5453C979) {
                         At<u32>(loc4, 0) = 0;
-                        Floats4f r1 = LinkChainNode_Collect(v1, a1, (loc4 + 0));
+                        LinkChainNode_Collect(entity, a1, loc4 + 0);
                         if (At<u32>(loc4, 0) != 0) {
-                            f32 l0 = r1.f0;  // count 400
-                            f32 l1 = r1.f1;  // count 400
-                            f32 l2 = r1.f2;  // count 400
-                            f32 l3 = r1.f3;  // count 400
-                            u64 l4 = 0;  // count 400
-                            u64 l5 = (u64)(loc4 + 0x4);  // count 400
+                            u64 last = 0;  // count 400
+                            u64 item = (u64)(loc4 + 4);  // count 400
                             for (;;) {  // count 400
-                                u32 v7 = At<u32>((void*)l5, 0);
-                                u64 m7;
-                                if ((u32)(v7 + 1) == 0) {
-                                    m7 = l4;
+                                u32 handle = At<u32>(item, 0);
+                                u64 kept;
+                                if (handle + 1 == 0) {
+                                    kept = last;
                                 } else {
-                                    u64 t4 = (u32)v7 & 0x1FFFFu;
-                                    u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
-                                    u64 v8 = At<u64>(t6, 0);
-                                    u64 m5;
-                                    if (v8 == 0) {
-                                        m5 = l4;
+                                    u64 index = handle & 0x1FFFF;
+                                    u8* slot2 = (u8*)((u64)&((Elem10*)(a1 + 0x570160))[index]);
+                                    u64 other = At<u64>(slot2, 0);
+                                    u64 kept2;
+                                    if (other == 0) {
+                                        kept2 = last;
                                     } else {
-                                        u32 v9 = At<u32>((void*)v8, 0x18);
-                                        u64 m3;
-                                        if (v9 != v7) {
-                                            m3 = l4;
+                                        u32 owner = At<u32>(other, 0x18);
+                                        u64 kept3;
+                                        if (owner != handle) {
+                                            kept3 = last;
                                         } else {
-                                            u32 t7 = (u32)(((u32)At<u8>((void*)v8, 0x1C)) & 6);
-                                            u64 m1;
-                                            if (t7 != 2) {
-                                                m1 = l4;
+                                            u32 flags2 = (u32)((At<u8>(other, 0x1C)) & 6);
+                                            u64 kept4;
+                                            if (flags2 != 2) {
+                                                kept4 = last;
                                             } else {
-                                                u64 v12 = (u64)VtableEntry(v8, 0x10);
-                                                Pair2 p2 = ((Pair2 (*)(u64))v12)(v8);
-                                                u64 y2 = p2.y;
-                                                if (!((u32)p2.x != 0x5453C979u)) {
-                                                    u64 v13 = (u64)(s32)At<u32>(a2, 0);
-                                                    u8* t8 = (u8*)((u64)((u64)a2 + (v13 << 3)));
-                                                    At<u64>(t8, 0x8) = At<u64>((void*)v8, 0x38);
-                                                    u32 t9 = (u32)(At<u32>(a2, 0) + 1);
-                                                    At<u32>(a2, 0) = t9;
+                                                u64 method = (u64)VtableEntry(other, 0x10);
+                                                u32 kind = ((u32 (*)(u64))method)(other);
+                                                u64 none = 0;
+                                                if (kind == 0x5453C979) {
+                                                    u64 used = (u64)(s32)At<u32>(a2, 0);
+                                                    u8* target = (u8*)((u64)((u64)a2 + (used << 3)));
+                                                    At<u64>(target, 8) = At<u64>(other, 0x38);
+                                                    u32 grown = (u32)(At<u32>(a2, 0) + 1);
+                                                    At<u32>(a2, 0) = grown;
                                                 }
-                                                m1 = y2;
+                                                kept4 = none;
                                             }
-                                            m3 = m1;
+                                            kept3 = kept4;
                                         }
-                                        m5 = m3;
+                                        kept2 = kept3;
                                     }
-                                    m7 = m5;
+                                    kept = kept2;
                                 }
-                                u64 v16 = (u64)(s32)At<u32>(loc4, 0);
-                                u8* t10 = (u8*)((u64)((u64)((loc4 + 0x4)) + (v16 << 2)));
-                                if ((u8*)((u8*)l5 + 0x4) == t10) {
+                                u64 total = (u64)(s32)At<u32>(loc4, 0);
+                                u8* end = (u8*)((u64)((u64)(loc4 + 4) + (total << 2)));
+                                if ((u8*)(item + 4) == end) {
                                     break;
                                 }
-                                l4 = m7;
-                                l5 = (u64)(u8*)l5 + 0x4;
+                                last = kept;
+                                item = item + 4;
+                                asm volatile("" : "+r"(item));
                             }
                         }
                     }

@@ -1,5 +1,6 @@
 // Constructor of an object holding a Filter6FEEC4 (mode 4) and a block of float settings.
 // Names are guesses.
+#include "math/Numbers.h"
 #include "types.h"
 
 // as in src/unk/FilterCtor6FEEC4.cpp (0xBC bytes)
@@ -42,4 +43,4 @@ struct Obj6FED60 : Head, Filter6FEEC4 {
 // 0x71006FED60
 Obj6FED60::Obj6FED60()
     : Filter6FEEC4(0, 4, 0, kFilterRate), mE0(0.0f), mE4(1.0f), mE8(1.0f), mEC(25.0f),
-      mF0(80.0f), mF4(12.0f), mF8(18.0f), m100(false), m104(-1.57079637f), m108(0.0f), m10C(0) {}
+      mF0(80.0f), mF4(12.0f), mF8(18.0f), m100(false), m104(-numbers::kHalfPi), m108(0.0f), m10C(0) {}

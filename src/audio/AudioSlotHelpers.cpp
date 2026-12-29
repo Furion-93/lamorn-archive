@@ -29,7 +29,7 @@ static inline Sound* SoundOfVoice(SlotVoice* voice) {
 // 0x7100664DF0
 f32 GetVoicePlayTime(SlotVoice* voice) {
     if (Sound* sound = SoundOfVoice(voice))
-        return sound->mPlayTime;
+        return Opaque(sound)->mPlayTime;
     return 0.0f;
 }
 

@@ -1,4 +1,4 @@
-// The NativeStateGate component (type ceafd99c): fires when a state of the entity's other components changes. Names
+// The NativeStateGate component (kTypeTargetPoints): fires when a state of the entity's other components changes. Names
 // are guesses.
 #include "game/ComponentParts.h"
 

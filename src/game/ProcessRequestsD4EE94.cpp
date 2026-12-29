@@ -8,6 +8,7 @@
 #include "game/AssetAcquire.h"
 #include "memory/GameMemory.h"
 #include "res/AssetLoading.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/SharedHandle.h"
 #include "util/VirtualSlots.h"
@@ -126,7 +127,7 @@ public:
         task->mNext->mPrev = task->mPrev;
         delete task;
         mPending--;
-        __atomic_add_fetch(&mFinished, 1, __ATOMIC_SEQ_CST);
+        AddCount(&mFinished);
     }
     void Fail(LoadTask* task, u8 error) {
         AssetPayload* payload = task->mPayload;

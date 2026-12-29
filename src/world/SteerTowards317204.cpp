@@ -10,10 +10,11 @@
 #include "ai/Carvex.h"
 #include "game/ComponentTypes.h"
 #include "math/CMath.h"
+#include "math/Numbers.h"
 #include "ui/ComponentLinks.h"
 #include "util/StaticGuard.h"
 
-static inline f32 DegToRad(f32 deg) { return deg * 0.017453292f; }
+static inline f32 DegToRad(f32 deg) { return deg * kRadiansPerDegree; }
 
 // function statics of the original, written out so that they keep their addresses
 extern f32 sMaxSide __asm__("g_7101AA94F0");  // 100 degrees
@@ -22,7 +23,7 @@ extern f32 sMaxCone __asm__("g_7101AA9500");  // 60 degrees
 extern u64 sMaxConeGuard __asm__("g_7101AA9508");
 
 [[gnu::always_inline]] static inline f32 StaticAngle(f32* value, u64* guard, f32 deg) {
-    if (!(__atomic_load_n((u8*)guard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(guard)) {
         if (__cxa_guard_acquire(guard)) {  // cold
             *value = DegToRad(deg);        // cold
             __cxa_guard_release(guard);    // cold

@@ -22,7 +22,7 @@ struct KeyedVecVector {
         u64 size = cap * sizeof(KeyedVec);
         if (size == 0)
             return nullptr;  // cold
-        return (KeyedVec*)operator new[](size, "NA(0)", nullptr);
+        return (KeyedVec*)HeapAllocArray(size);
     }
     static void Release(KeyedVec* data) { Free(data); }
 };

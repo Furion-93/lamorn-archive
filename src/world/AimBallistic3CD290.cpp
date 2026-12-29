@@ -8,6 +8,7 @@
 #include <arm_neon.h>
 
 #include "math/CMath.h"
+#include "math/Numbers.h"
 #include "util/FastMath.h"
 #include "world/Ballistics.h"
 
@@ -20,7 +21,7 @@ u32 FindRoots(const Quartic* q, f32* roots) __asm__("_Z9Get3CD6C0P9Obj3CD6C0Ph")
 extern const f32 kFlatSin __asm__("g_71013BEF18");   // 0x71013BEF18, below this the shot is nearly horizontal
 extern const f32 kSteepCos __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5, below this it is vertical
 
-static constexpr f32 kLowest = -3.40282347e+38f;
+static constexpr f32 kLowest = -kMaxFloat;
 
 // the speed that is closest to the wanted one so far
 struct BestSpeed {

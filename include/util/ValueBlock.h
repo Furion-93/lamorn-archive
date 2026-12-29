@@ -21,7 +21,7 @@ struct ValueRef {
 // an object with the default values of its class
 template <typename T>
 [[gnu::always_inline]] inline ValueRef<T> MakeValue(const void* blockVtable) {
-    ValueBlock<T>* block = (ValueBlock<T>*)operator new(sizeof(*block), "NA(0)", nullptr);
+    ValueBlock<T>* block = (ValueBlock<T>*)HeapAlloc(sizeof(*block));
     block->mRefCount = 1;
     block->mVtable = blockVtable;
     new (&block->mObj) T;

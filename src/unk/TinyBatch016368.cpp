@@ -134,8 +134,8 @@ f32 CurveAt::Value() const {
 }
 
 // --- 0x71006C6BF8, 0x7100AF6788: a vtable and cleared bytes
-extern u8 vt_71018123B0[] __asm__("vt_71018123B0");
-extern u8 vt_71017D1398[] __asm__("vt_71017D1398");
+extern u8 kClearedAVtable[] __asm__("vt_71018123B0");
+extern u8 kClearedBVtable[] __asm__("vt_71017D1398");
 
 struct Cleared6C6BF8 {
     void* mVtable;
@@ -146,7 +146,7 @@ struct Cleared6C6BF8 {
 
 // 0x71006C6BF8
 Cleared6C6BF8::Cleared6C6BF8() {
-    mVtable = vt_71018123B0;
+    mVtable = kClearedAVtable;
     int z = 0;
     asm("" : "+r"(z));  // the original sets up the size (w2) before the zero (w1)
     FillBytes(mData, z, sizeof(mData));
@@ -161,7 +161,7 @@ struct ClearedAF6788 {
 
 // 0x7100AF6788
 ClearedAF6788::ClearedAF6788() {
-    mVtable = vt_71017D1398;
+    mVtable = kClearedBVtable;
     int z = 0;
     asm("" : "+r"(z));  // the original sets up the size (w2) before the zero (w1)
     FillBytes(mData, z, sizeof(mData));

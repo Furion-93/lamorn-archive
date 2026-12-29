@@ -63,7 +63,7 @@ void SmallVecFill(SmallVec* self, u64 count, const List* value) {
         if (count != (u64)cur) {
             if (count > (u64)cur) {
                 if ((u64)(s64)self->mHeapCapacity < count) {
-                    List* block = (List*)AllocTagged(count * sizeof(List), 2, 1, 8, "NA(0)", "uint8");  // warm 1
+                    List* block = (List*)AllocArray(count * sizeof(List));  // warm 1
                     List* old = self->mHeap;  // warm 1
                     if (s32 n = self->mHeapCount) {  // warm 1
                         List* d = block;  // cold

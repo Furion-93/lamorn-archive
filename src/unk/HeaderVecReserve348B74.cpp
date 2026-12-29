@@ -1,5 +1,6 @@
 // Reserve of a u32 array whose count and capacity sit in a header in front of the data
 // (data[-2] = count, data[-1] = capacity), allocated from the game memory. Names are guesses.
+#include "memory/GameMemory.h"
 #include "types.h"
 #include "game/EngineServices.h"
 
@@ -16,7 +17,7 @@ void HeaderVec::Reserve(s32 capacity) {
     if (old)
         count = ((s32*)old)[-2];  // cold
     s32 size = capacity * 4 + 8;
-    s32* block = (s32*)AllocGameMemory(size, 1, 8, &size);
+    s32* block = (s32*)AllocGameMemory(size, kZeroed, 8, &size);
     size = (size >> 2) - 2;
     mData = (u32*)(block + 2);
     block[0] = count;

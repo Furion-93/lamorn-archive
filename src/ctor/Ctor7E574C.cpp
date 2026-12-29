@@ -16,53 +16,52 @@ void Fn_71007E574C(Obj7E574C* self, f32 f0) __asm__("Fn_71007E574C");
 
 // 0x71007E574C
 void Fn_71007E574C(Obj7E574C* self, f32 f0) {
-    u64 v0 = self->mUnk278;
-    if (v0 != 0) {
-        u32 v1 = self->mUnk120;  // cold
-        u64 m2;  // cold
-        u64 l0 = v0;  // cold
-        u64 l1 = 0;  // cold
+    u64 item = self->mUnk278;
+    if (item != 0) {
+        u32 field120 = self->mUnk120;  // cold
+        u64 value = 0;  // cold
+        u8* at250 = (u8*)self + 0x250;  // cold
+        asm("" : "+r"(at250));  // cold
+        u64 item2 = item;  // cold
+        asm("" : "+r"(item2));  // cold
         for (;;) {  // cold
-            u32 v2 = At<u32>(l0, 0x1C);
-            u64 t0 = (u64)((v2 < v1) ? (u64)((u64)l0 + 0x8) : l0);
-            u64 t1 = (v2 < v1) ? l1 : l0;
-            u64 v3 = At<u64>(t0, 0);
-            if (v3 != 0) {
-                l0 = v3;
-                l1 = t1;
-                continue;
+            u32 value1C = At<u32>(item2, 0x1C);
+            u32 copy = value1C;
+            u64 picked = copy < (u32)field120 ? (item2 + 8) : item2;
+            value = copy < (u32)field120 ? value : item2;
+            item2 = At<u64>(picked, 0);
+            if (item2 == 0) {
+                break;
             }
-            m2 = t1;
-            break;
         }
-        u64 m4;  // cold
-        u64 l2 = 0;  // cold
-        u64 l3 = v0;  // cold
-        for (;;) {  // cold
-            u32 v4 = At<u32>(l3, 0x1C);
-            u64 t2 = (u64)((v1 < v4) ? l3 : (u64)((u64)l3 + 0x8));
-            u64 t3 = (v1 < v4) ? l3 : l2;
-            u64 v5 = At<u64>(t2, 0);
-            if (v5 != 0) {
-                l2 = t3;
-                l3 = v5;
-                continue;
+        u64 value2 = 0;
+        for (;;) {
+            u32 value1C2 = At<u32>(item, 0x1C);
+            u32 copy2 = value1C2;
+            u64 picked2 = field120 < (u32)copy2 ? item : (item + 8);
+            value2 = field120 < (u32)copy2 ? item : value2;
+            item = At<u64>(picked2, 0);
+            if (item == 0) {
+                break;
             }
-            m4 = t3;
-            break;
         }
-        if (m2 != m4) {  // cold
-            u64 l6 = m2;
-            do {
-                u64 r0 = RBTreeNext((u8*)self + 0x268, l6);
-                l6 = r0;
-            } while (l6 != m4);
-            u64 l8 = m2;
-            do {
-                u64 r1 = RBTreeNext((u8*)self + 0x268, l8);
-                Fn_71007E581C((u8*)self + 0x250, l8, (u8*)self + 0x268);
-                l8 = r1;
-            } while (l8 != m4);
+        if (value != value2) {
+            u64 value3 = value;
+            for (;;) {
+                u64 made = RBTreeNext((u8*)self + 0x268, value3);
+                value3 = made;
+                if (made == value2) {
+                    break;
+                }
+            }
+            for (;;) {
+                u64 made2 = RBTreeNext((u8*)self + 0x268, value);
+                Fn_71007E581C(at250, value, (u8*)self + 0x268);
+                value = made2;
+                if (made2 == value2) {
+                    break;
+                }
+            }
         }
     }
 }

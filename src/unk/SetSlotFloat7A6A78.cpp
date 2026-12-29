@@ -1,5 +1,6 @@
 // Writes a float into the value slot (low 11 bits of the entry's +4 word) of a table entry chosen by
 // a 16-bit index (-1: none). Names are guesses.
+#include "effect/ValuePlace.h"
 #include "util/Opaque.h"
 #include "types.h"
 
@@ -32,5 +33,5 @@ void SetSlotFloat(SlotValues* s, const s16* index, f32 value) {
     SlotEntry* e = Opaque(&table->mEntries[i]);
     f32* values = s->mValues;
     asm volatile("" ::: "memory");
-    values[e->mSlot & 0x7FF] = value;
+    values[ValueIndexOf(e->mSlot)] = value;
 }

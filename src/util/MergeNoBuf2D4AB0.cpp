@@ -1,5 +1,5 @@
 // In-place merge without a buffer (libstdc++'s __merge_without_buffer) of two sorted runs of parallel
-// arrays: u32 keys and u64 values, ordered by key; same as MergeNoBufEE9D10 with 8-byte values swapped
+// arrays: u32 keys and u64 values, ordered by key; same as MergeNoBuf (0x7100EE9D10) with 8-byte values swapped
 // inline. Names are guesses.
 #include "types.h"
 #include "util/KeyLess.h"

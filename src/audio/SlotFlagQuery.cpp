@@ -9,7 +9,7 @@ bool IsSlotPlaying(const u32* id) {
     u32 handle = *id;
     if (handle == AudioSlot::kNoSlot)
         return false;
-    AudioSlot* slot = &gAudioSlotTable.mSlots[handle & 0x7F];
+    AudioSlot* slot = &gAudioSlotTable.mSlots[AudioSlot::IndexOf(handle)];
     if ((u32)slot->mId != handle)
         return false;
     return (slot->mFlags & AudioSlot::kFinishing) == 0;
@@ -30,11 +30,11 @@ void SoundOwner::FinishSound() {
     u32 handle = *id;
     if (handle == AudioSlot::kNoSlot)
         return;  // hot
-    if ((u32)gAudioSlotTable.mSlots[handle & 0x7F].mId != handle)  // warm 10
+    if ((u32)gAudioSlotTable.mSlots[AudioSlot::IndexOf(handle)].mId != handle)  // warm 10
         return;  // warm 10
     // the slot address is computed again (the stride is not reused)
     const AudioSlot* again = (const AudioSlot*)((u8*)gAudioSlotTable.mSlots +
-                                                (u64)(handle & 0x7F) * (u64)Opaque((u32)sizeof(AudioSlot)));  // warm 10
+                                    (u64)AudioSlot::IndexOf(handle) * (u64)Opaque((u32)sizeof(AudioSlot)));  // warm 10
     if (again->mFlags & AudioSlot::kFinishing)  // warm 10
         return;  // warm 10
     FinishAudioSlot(id);  // warm 10

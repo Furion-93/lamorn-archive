@@ -22,7 +22,7 @@ PhaseProps* PhaseUser::GetPhaseProps(EntityWorld* world) {  // hot 100000
     NaniteArmsProps* props = mProps;
     if (phase < props->mPhaseCount)
         return &props->mPhases[phase];
-    if (__atomic_load_n((u8*)&sNoPhasePropsGuard, __ATOMIC_ACQUIRE) & 1)  // count 10
+    if (IsInitialized(&sNoPhasePropsGuard))  // count 10
         return &sNoPhaseProps;                                            // count 10
     if (!__cxa_guard_acquire(&sNoPhasePropsGuard))                        // cold
         return &sNoPhaseProps;                                            // cold

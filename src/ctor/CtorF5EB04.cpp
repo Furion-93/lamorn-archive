@@ -14,40 +14,32 @@ struct ObjF5EB04 {
     u32 mUnk178;  // 0x178
 };
 
-u64 Fn_7100F5EB04(ObjF5EB04* self, u64 a1, u64 a2) __asm__("Fn_7100F5EB04");
+u32 Fn_7100F5EB04(ObjF5EB04* self, u64 a1, u64 a2) __asm__("Fn_7100F5EB04");
 
 // 0x7100F5EB04
-u64 Fn_7100F5EB04(ObjF5EB04* self, u64 a1, u64 a2) {
-    u64 r0 = CastValueRef(a2);
-    u64 m20;
-    if (r0 == 0) {
-        u64 r1 = CastEnumRefB(a2);
-        u64 m12;
-        if (r1 == 0) {
-            m12 = r1;
-        } else {
-            u64 r2 = FindEntity4A1648(self->mUnk20, a1);
-            u64 m6;
-            if (r2 == 0) {
-                m6 = r2;
-            } else {
-                u64 r3 = FindEnumValue(At<u8*>(r2, 0xB8) + 0x3F8, (u64)At<u32>(r1, 0xC));
-                u32 m1;
-                if ((u64)(r3 & 0xFF00000000ull) == 0) {
-                    m1 = 0;
-                } else {
-                    f32 t0 = __builtin_bit_cast(f32, (u32)r3);
-                    u32 v3 = self->mUnk178;
-                    u32 t1 = t0 != t0 ? 0 : t0 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t0 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t0;
-                    m1 = v3 == t1;
-                }
-                m6 = (u64)m1;
-            }
-            m12 = m6;
-        }
-        m20 = m12;
+u32 Fn_7100F5EB04(ObjF5EB04* self, u64 a1, u64 a2) {
+    u32 found = 0;
+    u64 found2 = CastValueRef(a2);
+    if (found2 != 0) {
+        u32 field178 = self->mUnk178;
+        found = field178 == At<u32>(found2, 0xC);
     } else {
-        m20 = (u64)(self->mUnk178 == At<u32>(r0, 0xC));
+        u64 item = CastEnumRefB(a2);  // warm 10
+        if (item != 0) {  // warm 10
+            u64 copy = item;
+            item = FindEntity4A1648(self->mUnk20, a1);
+            if (item != 0) {
+                u64 inner = At<u64>(item, 0xB8) + 0x3F8;
+                u64 found3 = FindEnumValue((void*)inner, At<u32>(copy, 0xC));
+                if ((found3 & 0xFF00000000) != 0) {
+                    f32 made = __builtin_bit_cast(f32, (u32)found3);
+                    u32 made2 = (u32)(s32)made;
+                    found = self->mUnk178 == made2;
+                } else {
+                    found = 0;
+                }
+            }
+        }
     }
-    return m20;
+    return found;
 }

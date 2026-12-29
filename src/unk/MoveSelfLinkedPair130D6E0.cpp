@@ -86,10 +86,11 @@ struct SelfLinkedPair5B99E0 {
     u64 mTail;          // 0xC8
 };
 
-void MoveSelfLinkedPair5B99E0(SelfLinkedPair5B99E0* dst, SelfLinkedPair5B99E0* src);  // 0x71005B99E0
+void MoveSelfLinkedPair(SelfLinkedPair5B99E0* dst, SelfLinkedPair5B99E0* src)
+    __asm__("_Z24MoveSelfLinkedPair5B99E0P20SelfLinkedPair5B99E0S0_");  // 0x71005B99E0
 
 // 0x71005B99E0
-void MoveSelfLinkedPair5B99E0(SelfLinkedPair5B99E0* dst, SelfLinkedPair5B99E0* src) {
+void MoveSelfLinkedPair(SelfLinkedPair5B99E0* dst, SelfLinkedPair5B99E0* src) {
     CopyBytes(dst->mHead, src->mHead, sizeof(dst->mHead));
     MoveSelfLinked((SelfLinked*)dst->mFirst, (SelfLinked*)src->mFirst);
     MoveSelfLinked((SelfLinked*)dst->mSecond, (SelfLinked*)src->mSecond);

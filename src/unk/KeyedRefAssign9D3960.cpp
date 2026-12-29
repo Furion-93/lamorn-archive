@@ -1,5 +1,6 @@
 // build-flags: -falign-loops=16
 // Assigns a {key, reference} pair at +0x10 unless the key is already the same. Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 struct KeyedRef {
@@ -19,7 +20,7 @@ void AssignKeyedRef(KeyedRefOwner* self, const KeyedRef* value)
 void AssignKeyedRef(KeyedRefOwner* self, const KeyedRef* value) {  // hot 10000
     if (self->mValue.mKey == value->mKey)
         return;
-    if (__atomic_sub_fetch(&self->mValue.mRef.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mValue.mRef.mPtr->mRefCount) <= 0)
         self->mValue.mRef.mPtr->Destroy();  // warm 450
     self->mValue.mKey = value->mKey;
     self->mValue.mRef.mPtr = value->mRef.mPtr;

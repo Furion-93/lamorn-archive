@@ -1,11 +1,12 @@
 #pragma once
 // ~String with the heap free inline, for the exit-time destructors of global String tables.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
 [[gnu::always_inline]] inline void ReleaseStringInline(String& s) {
     if (s.mBuffer) {
-        if (__atomic_sub_fetch(&s.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&s.mBuffer->refCount) == 0)  // cold
             HeapFree(s.mBuffer);  // cold
     }
 }

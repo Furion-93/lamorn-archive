@@ -7,8 +7,8 @@
 // by the answer of the modifier that has changed the damage
 extern const s32 kModifierOutcomes[3] __asm__("g_71013D1F80");  // 0x71013D1F80
 
-void Fn_710026EB80(EntityWorld* world, const DamageInfo& info,
-                   HealthResult* result) __asm__("Fn_710026EB80");  // 0x710026EB80, for entities with two of the flags
+// 0x710026EB80, tells the player about a hit; does nothing for entities without two of the flags
+void ShowHit(EntityWorld* world, const DamageInfo& info, HealthResult* result) __asm__("Fn_710026EB80");
 void DamageOverTime_Restart(DamageOverTime* self,
                             const DamageInfo::OptionalOverTime& damage) __asm__("Fn_7100BD20FC");  // 0x7100BD20FC
 
@@ -21,7 +21,7 @@ extern const DamageAmounts kNoDamageAmounts __asm__("g_71013D1F8C");  // 0x71013
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* entity = world->mEntries[SlotOf(handle)].mEntity;
-    if (!entity || entity->mHandle != handle || (entity->mFlags & 0xFE) != 0xDA)
+    if (!entity || entity->mHandle != handle || !IsAliveAndActive(entity))
         return nullptr;
     return (DamageModifier*)entity;
 }
@@ -111,7 +111,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
         if (isChanged && by)
             by->OnDamage(world, source, info, result);
     }
-    Fn_710026EB80(world, info, result);
+    ShowHit(world, info, result);
     AddRecent(world, info, result, {kNullHandle});
     TellListeners(world, {source.mComponent}, info, result);
 }

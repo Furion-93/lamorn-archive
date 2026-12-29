@@ -3,8 +3,6 @@
 #include "util/RefCounted.h"
 #include "util/VirtualSlots.h"
 
-extern RefCounted gNullResource2F3A74 __asm__("gNullResource");
-
 // 12 bytes of value + presence flag at +0x0C
 struct OptVal {
     OptVal() : mPresent(false) {}
@@ -28,7 +26,7 @@ struct Source : VirtualSlots<7> {
 };
 
 struct SourceRef {
-    SourceRef() : mPtr(nullptr), mRef(&gNullResource2F3A74) {}
+    SourceRef() : mPtr(nullptr), mRef(&gNullResourceDirect) {}
     Source* mPtr;
     TRef<RefCounted> mRef;
 };

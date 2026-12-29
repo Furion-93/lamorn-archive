@@ -16,9 +16,10 @@ extern u8 kQueueVtable[] __asm__("g_710180F798");       // 0x710180F798
 extern u8 kQueueVtable2[] __asm__("g_710180F7E0");      // 0x710180F7E0
 extern u8 kQueueVtable3[] __asm__("g_71017CDA08");      // 0x71017CDA08
 extern u8 kNamedIdVtable[] __asm__("g_71017DF7C8");     // 0x71017DF7C8
-extern "C" void Fn_7100719AE0();
-extern "C" void Fn_7100719ADC();
-void Init766F50() __asm__("_Z10Init766F50P9Obj766F50Phffffffff");
+// the member functions behind mCallbacks
+void OnCallback0() __asm__("_Z10Init766F50P9Obj766F50Phffffffff");  // 0x7100766F50
+void OnCallback1() __asm__("Fn_7100719AE0");
+void OnCallback2() __asm__("Fn_7100719ADC");  // the same as OnCallback1
 
 struct StringVector;
 struct Records;
@@ -162,7 +163,7 @@ void ConstructPoolComponent(PoolComponent* self, ComponentDesc* desc) __asm__("f
 void ConstructPoolComponent(PoolComponent* self, ComponentDesc* desc) {
     ComponentBaseCtor(&self->mBase, desc);
     self->mBase.vtable = kVtable;
-    void* functions[3] = {(void*)&Init766F50, (void*)&Fn_7100719AE0, (void*)&Fn_7100719ADC};
+    void* functions[3] = {(void*)&OnCallback0, (void*)&OnCallback1, (void*)&OnCallback2};
     for (s32 i = 0; i < 3; i++) {
         MemberCb* callback = &self->mCallbacks[i];
         callback->mZero[0] = callback->mZero[1] = callback->mZero[2] = callback->mZero[3] = 0;

@@ -1,6 +1,7 @@
 // Acquiring the hardware voices of a sound (from Sound::Play): the sound's voice index array grows to
 // the count, then each entry gets a free voice slot. Names are guesses.
 #include "audio/AudioEngine.h"
+#include "memory/HeapAlloc.h"
 #include "util/CString.h"
 #include "util/VirtualSlots.h"
 
@@ -21,7 +22,7 @@ struct SoundVoiceHeap {
     [[gnu::always_inline]] void ReserveInline(s64 capacity) {
         if ((u64)(s64)mCapacity >= (u64)capacity)
             return;
-        s32* data = (s32*)operator new[](capacity * sizeof(s32), "NA(0)", nullptr);
+        s32* data = (s32*)HeapAllocArray(capacity * sizeof(s32));
         s32* out = data;
         for (s32 *it = mData, *end = it + mCount; it != end; it++, out++)
             *out = *it;
@@ -35,7 +36,7 @@ struct SoundVoiceHeap {
         if (count >= mCapacity) {
             s32 capacity = mCapacity == 0 ? 4 : mCapacity * 2;
             if ((u32)mCapacity < (u32)capacity) {
-                s32* data = (s32*)operator new[]((s64)capacity * sizeof(s32), "NA(0)", nullptr);
+                s32* data = (s32*)HeapAllocArray((s64)capacity * sizeof(s32));
                 s32* out = data;
                 for (s32 *it = mData, *end = it + mCount; it != end; it++, out++)
                     *out = *it;

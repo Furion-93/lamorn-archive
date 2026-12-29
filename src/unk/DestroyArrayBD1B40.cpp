@@ -2,6 +2,7 @@
 // Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/AtOffset.h"
 
 void DestroyMember(void* p) __asm__("Fn_7100019F00");
 
@@ -23,6 +24,6 @@ void DestroyArray(ElemArray* self) {
     s64 bytes = self->mCount * (s64)sizeof(Elem);
 #pragma nounroll
     for (s64 off = 0; off != bytes; off += sizeof(Elem))
-        DestroyMember(((Elem*)((u8*)data + off))->mMember);  // warm 400
+        DestroyMember(AtOffset<Elem>(data, off)->mMember);  // warm 400
     Free(self->mData);  // hot
 }

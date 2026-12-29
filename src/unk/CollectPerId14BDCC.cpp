@@ -28,10 +28,10 @@ bool CollectFromClips(AnimationLayers* layers, AnimatedCharacter* character) {
             arr.mCapacity = (s16)cap;
             arr.mUnk06 = 0;
             arr.mFlags = 0;
-            PlayingAnimation* animation = gAnimationTypes[first->mType & 0xF]->FindClip(first, clip);
+            PlayingAnimation* animation = gAnimationTypes[AnimationTypeIndex(first->mType)]->FindClip(first, clip);
             if (animation)
                 animation->Collect(character, &arr);
-            if (arr.mFlags & 0x7f)
+            if (arr.OwnsBuffer())
                 FreePtrArray(&arr);  // cold
         }
         clips = layers->mCollected;

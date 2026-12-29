@@ -15,4 +15,4 @@ struct ThreeRefs {
     RefCounted* mRefC;  // 0x58
 };
 
-extern u8 G_7101784060[] __asm__("g_7101784060");
+extern u8 kThreeRefsBaseVtable[] __asm__("g_7101784060");

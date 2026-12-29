@@ -18,31 +18,35 @@ u64 Init61B2A4(Obj61B2A4* self, u64 a1, u8* a2);
 
 // 0x710061B2A4
 u64 Init61B2A4(Obj61B2A4* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x49434D50:  // 'ICMP'
+    u32 value40 = At<u32>(a2, 0x40);
+    if ((s32)value40 <= 0x49435455) {
+        if (value40 == 0x41434D50) {
+            return ActivateObject3C29A0(self);  // count 400
+        }
+        if (value40 == 0x41435456) {
+            return HandleACTV(self);  // warm 1
+        }
+        u32 constant = FloatBits(799957.0f);
+        asm volatile("" : "+r"(constant));
+        if (value40 == constant) {
             return Node55868C_ClearPending(self);
-        case 0x547FF186:
-            return Fn_710061B3B0(self, a1);
-        case 0x41434D50:  // 'ACMP'
-            return ActivateObject3C29A0(self);
-        case 0x41435456:  // 'ACTV'
-            return HandleACTV(self);
-        case 0x5844454C: {  // 'XDEL'  // count 100
-            u64 v1 = self->mUnk48;  // count 100
-            u64 m0;  // count 100
-            if (v1 == 0) {  // count 100
-                m0 = v1;  // count 100
-            } else {  // count 100
-                u64 r2 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);  // count 100
-                m0 = r2;  // count 100
-            }  // count 100
-            self->mUnk48 = 0;  // count 100
-            return m0;  // count 100
-        }  // count 100
-        case 0x49435456:  // 'ICTV'
-            return HandleICTV(self);
-        default:
-            return Fn_710042FD18(self);
+        }
+        return Fn_710042FD18(self);
     }
+    if (value40 == 0x547FF186) {
+        return Fn_710061B3B0(self, a1);
+    }
+    if (value40 == 0x5844454C) {  // cold
+        u64 result = self->mUnk48;
+        if (result != 0) {
+            u64 method = At<u64>(At<u64>(result, 0), 8);
+            result = ((u64 (*)(u64, void*, void*))method)(result, (u8*)self + 0x40, a2);
+        }
+        self->mUnk48 = 0;
+        return result;
+    }
+    if (value40 == 0x49435456) {
+        return HandleICTV(self);
+    }
+    return Fn_710042FD18(self);
 }

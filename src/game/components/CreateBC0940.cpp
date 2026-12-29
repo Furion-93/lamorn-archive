@@ -1,4 +1,4 @@
-// A component of type d298fc35. Names are guesses.
+// A component of type 0xD298FC35. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponentD298FC35Vtable[] __asm__("g_71017D3AD8");  // 0x71017D3AD8

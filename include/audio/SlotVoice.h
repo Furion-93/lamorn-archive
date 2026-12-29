@@ -2,6 +2,8 @@
 // The voices of an AudioSlot and the containers of the slot update. Names are guesses.
 #include "audio/AudioSlot.h"
 
+static constexpr u32 kLoudnessMagic = 0x504D5343;  // "CSMP": a file with the loudness of a sound
+
 // a filter type that does nothing without gain (peaking and shelves)
 static inline bool NeedsGain(u32 type) {
     return type < MixerFilter::kNumTypes && ((1u << type) & MixerFilter::kGainTypes);
@@ -15,7 +17,9 @@ struct MixerFilters {
 // the mixer channels at gAudioChannels (0xA4 bytes each)
 struct AudioMixerChannel {
     u8 unk00[2];
-    u8 mValid;       // 0x02: 1 volume, 2 pitch, 4 filters are up to date; 0x10 ducked
+    // of mValid: what is up to date, and whether other sounds make it quieter
+    enum Valid : u8 { kVolumeValid = 1 << 0, kPitchValid = 1 << 1, kFiltersValid = 1 << 2, kDucked = 1 << 4 };
+    u8 mValid;       // 0x02
     u8 unk03[0x21];
     f32 mVolumeOffset;  // 0x24, dB
     f32 mSendVolumes[3];  // 0x28, dB
@@ -167,7 +171,7 @@ inline u32 GetCacheFormat(SlotVoice::Owner* item) {
         if (!cache)  // cold
             return 0;  // cold
     }
-    if (cache->mMagic != 0x504D5343)
+    if (cache->mMagic != kLoudnessMagic)
         return 0;  // cold
     return cache->mFormat;
 }
@@ -200,7 +204,7 @@ struct SlotVoiceData : SlotVoice {
         if (!engine)
             return 48000;  // cold
         if (sound != kNoSound) {
-            Sound* s = &engine->mSounds[sound & 0xFFFF];
+            Sound* s = &engine->mSounds[Sound::IndexOf(sound)];
             if (s->mHandle == sound)
                 return s->mSampleRate;
         }

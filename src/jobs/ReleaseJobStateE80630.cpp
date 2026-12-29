@@ -5,6 +5,7 @@
 #include "main/TickInfo.h"
 #include "nn/os.h"
 #include "res/TaskGroup.h"
+#include "util/Atomic.h"
 #include "util/OwnedObject.h"
 
 extern const f32 kTimeBudget __asm__("g_71013BEF18");  // 0x71013BEF18, 1e-3
@@ -38,7 +39,7 @@ int GetScheduledJobState(ScheduledJob* self) {  // hot
         LockCold(&self->mLock);
     }
     bool more = items.mCount != 0;
-    __atomic_store_n(&self->mSubmitted, more, __ATOMIC_RELEASE);
+    StoreRelease(&self->mSubmitted, more);
     self->mLock.Unlock();
     return more ? 2 : 1;
 }

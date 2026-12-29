@@ -4,9 +4,9 @@
 #include "shapes/NewLinkNodePushBack.h"
 #include "unk/HeapTag.h"
 
-extern u8 G_71017B8208[] __asm__("g_71017B8208");
-extern u8 G_71017C7FD8[] __asm__("g_71017C7FD8");
-extern u8 G_71017725F8[] __asm__("g_71017725F8");
+extern u8 vt_LinkNodeA[] __asm__("g_71017B8208");
+extern u8 vt_LinkNodeB[] __asm__("g_71017C7FD8");
+extern u8 vt_LinkNodeC[] __asm__("g_71017725F8");
 
 // 0x7100BAF430
 LinkNodeIter NewLinkNodePushBackBAF430(ListRaw16* list, const LinkItem* item);
@@ -14,7 +14,7 @@ LinkNodeIter NewLinkNodePushBackBAF430(ListRaw16* list, const LinkItem* item);
 // 0x7100BAF430
 LinkNodeIter NewLinkNodePushBackBAF430(ListRaw16* list, const LinkItem* item) {
     LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)kHeapTag, nullptr);
-    n->vtable = G_71017B8208;
+    n->vtable = vt_LinkNodeA;
     n->prev = nullptr;
     n->next = nullptr;
     n->item.mLink = nullptr;
@@ -47,7 +47,7 @@ LinkNodeIter NewLinkNodePushBack54AE34(ListRaw16* list, const LinkItem* item) __
 // 0x710054AE34
 LinkNodeIter NewLinkNodePushBack54AE34(ListRaw16* list, const LinkItem* item) {
     LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)kHeapTag, nullptr);
-    n->vtable = G_71017C7FD8;
+    n->vtable = vt_LinkNodeB;
     n->prev = nullptr;
     n->next = nullptr;
     n->item.mLink = nullptr;
@@ -80,7 +80,7 @@ LinkNodeIter NewLinkNodePushBack8B63B0(ListRaw16* list, const LinkItem* item) __
 // 0x71008B63B0
 LinkNodeIter NewLinkNodePushBack8B63B0(ListRaw16* list, const LinkItem* item) {
     LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)kHeapTag, nullptr);
-    n->vtable = G_71017725F8;
+    n->vtable = vt_LinkNodeC;
     n->prev = nullptr;
     n->next = nullptr;
     n->item.mLink = nullptr;

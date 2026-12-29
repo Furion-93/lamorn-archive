@@ -1,7 +1,9 @@
 #pragma once
 // The angle and the times that the voices of a slot need for the listener. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/AngleMath.h"
 #include "math/Constants.h"
+#include "math/Numbers.h"
 #include "types.h"
 #include "util/FastMath.h"
 #include "util/NameHash.h"
@@ -17,14 +19,7 @@ static inline f32 AcosNormalized(f32 x) {
     f32 a = __builtin_fabsf(x);
     f32 r;
     if (a <= kStart) {
-        f32 x2 = x * x;
-        r = a * -0.9982272f + 1.5707964f;
-        f32 m = x2 * a;
-        r = m * -0.20586604f + r;
-        m = x2 * m;
-        r = m * 0.114254236f + r;
-        m = x2 * m;
-        r = m * -0.29697824f + r;
+        r = AcosPolynomial(x, a);
     } else {
         f64 t = ((f64)a - kStart) / (f64)(1.0f - kStart);
         f64 s = __builtin_floor(t * 63.0);
@@ -32,7 +27,7 @@ static inline f32 AcosNormalized(f32 x) {
         r = (f32)(kAcosTable[i] + (t * 63.0 - s) * (kAcosTable[i + 1] - kAcosTable[i]));
     }
     if (x < 0.0f)
-        r = 3.1415927f - r;
+        r = numbers::kPi - r;
     return r * kInvPi;
 }
 

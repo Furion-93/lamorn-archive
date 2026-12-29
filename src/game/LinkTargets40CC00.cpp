@@ -3,8 +3,11 @@
 // fallbacks), and finally the two squared ranges of its parameters, ordered when the parameters ask for
 // it. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "world/FirstLinked.h"
+
+static constexpr u32 kLinkTarget = 0x0731D951;
 
 struct GuidIdWorld;
 struct GuidRefOwner {
@@ -96,9 +99,10 @@ struct Comp {
     f32 mRangeBSq;  // 0x1D0
 };
 
-extern "C" void Fn_7100BE0810();
-extern "C" void Fn_71005CFEA4();
-extern u8 g_71017C1878[];  // listener node vtable
+// what the component has called
+void OnLifeChange() __asm__("Fn_7100BE0810");
+void OnDamage() __asm__("Fn_71005CFEA4");  // does the same as OnLifeChange
+extern u8 kCallbackNodeVtable[] __asm__("g_71017C1878");  // listener node vtable
 
 LinkEntityFL* FindFallbackA(Comp* self, void* objects, u32 kind) __asm__("Fn_710040D074");
 LinkEntityFL* FindFallbackB(Comp* self, void* objects, u32 kind) __asm__("Fn_710040D0E8");
@@ -113,10 +117,10 @@ void LinkTargets(Comp* self, EntityWorld* world)
 // 0x710040CC00
 void LinkTargets(Comp* self, EntityWorld* world) {
     ((GuidRefOwner*)self)->ResolveHandles((GuidIdWorld*)world);
-    if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, 0x0731D951, kTypeLife, kTypeLife)) {
+    if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, kLinkTarget, kTypeLife, kTypeLife)) {
         InlineCallback cb;
         cb.mSelf = self;
-        cb.mFn = (void*)Fn_7100BE0810;
+        cb.mFn = (void*)OnLifeChange;
         cb.mUnk10 = 0;
         cb.mFunc = 0;
         Handle h = ((CallbackOwner*)e)->AddCallback(cb);
@@ -129,15 +133,15 @@ void LinkTargets(Comp* self, EntityWorld* world) {
                 old->Release();  // cold
         }
     }
-    if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, 0x0731D951, kTypeDamage, kTypeDamage)) {
+    if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, kLinkTarget, kTypeDamage, kTypeDamage)) {
         self->mTargetId = e->mId;
         ListenerList* list = &((Target*)e)->mListeners;
-        ListenerNode* node = (ListenerNode*)operator new(sizeof(ListenerNode), "NA(0)", nullptr);
-        node->mVtable = g_71017C1878;
+        ListenerNode* node = AllocFor<ListenerNode>();
+        node->mVtable = kCallbackNodeVtable;
         node->mPrev = nullptr;
         node->mNext = nullptr;
         node->mSelf = self;
-        node->mFn = (void*)Fn_71005CFEA4;
+        node->mFn = (void*)OnDamage;
         node->mUnk28 = 0;
         node->mFunc = 0;
         node->mList = list;
@@ -157,10 +161,10 @@ void LinkTargets(Comp* self, EntityWorld* world) {
             if (old)  // cold
                 old->Release();  // cold
         }
-    } else if (LinkEntityFL* a = FindFallbackA(self, world->mObjectTable, 0x0731D951)) {  // cold
+    } else if (LinkEntityFL* a = FindFallbackA(self, world->mObjectTable, kLinkTarget)) {  // cold
         self->mTargetId = a->mId;  // cold
         AttachFallbackA(a, self->mFallback);  // cold
-    } else if (LinkEntityFL* b = FindFallbackB(self, world->mObjectTable, 0x0731D951)) {  // cold
+    } else if (LinkEntityFL* b = FindFallbackB(self, world->mObjectTable, kLinkTarget)) {  // cold
         self->mTargetId = b->mId;  // cold
         AttachFallbackB(b, self->mFallback);  // cold
     }

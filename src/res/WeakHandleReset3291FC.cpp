@@ -31,9 +31,9 @@ void ResetWeakHandle3293FC(WeakHandle* handle) {
 // Release a shared handle whose weak half goes through the out-of-line ~WeakHandle copy 0x7100329E30.
 void DestroyWeakHandle329E30(WeakHandle* handle);  // 0x7100329E30
 
-void ReleaseShared329D18(SharedHandle* handle) __asm__("fn_7100329D18");
+void ReleaseShared(SharedHandle* handle) __asm__("fn_7100329D18");
 // 0x7100329D18
-void ReleaseShared329D18(SharedHandle* handle) {
+void ReleaseShared(SharedHandle* handle) {
     handle->mControl->mLock.Lock();  // inline Lock
     if (--handle->mControl->mStrongCount == 0) {
         handle->mObject = nullptr;

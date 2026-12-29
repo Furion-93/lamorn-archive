@@ -1,4 +1,5 @@
 // Small helpers without a better home. Names are guesses.
+#include "util/AtOffset.h"
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
 #include "util/VirtualSlots.h"
@@ -125,7 +126,7 @@ void SetChainFlag(FlagChainOwner* owner, bool on) {
     u16 off = owner->mChainOffset;
     if (!off)
         return;
-    for (FlagChainNode* n = (FlagChainNode*)((u8*)owner + off); n; n = n->mNext)
+    for (FlagChainNode* n = AtOffset<FlagChainNode>(owner, off); n; n = n->mNext)
         n->mFlags = (n->mFlags & ~2) | (on ? 2 : 0);
 }
 

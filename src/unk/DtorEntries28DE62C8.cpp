@@ -7,7 +7,7 @@
 #include "memory/GameMemory.h"
 #include "types.h"
 
-extern u8 G_710178EA40[] __asm__("g_710178EA40");
+extern u8 kVtable[] __asm__("g_710178EA40");
 
 struct EntryObj {
     virtual void Unk00();
@@ -37,7 +37,7 @@ struct Self {
 void Dtor(Self* self) __asm__("Fn_7100DE62C8");
 // 0x7100DE62C8
 void Dtor(Self* self) { // hot
-    self->mVtable = G_710178EA40;
+    self->mVtable = kVtable;
     if (self->mOwnsEntries) {
         if (self->mCount >= 1) {  // warm 400
             s64 i = 0;  // warm 400

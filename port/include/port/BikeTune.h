@@ -44,9 +44,9 @@ struct Lamp {
     float dusty = 0;                        // how well its beam is seen in the air, 0..1
     float light[3] = {1, 1, 1};             // of the time of day on the ground: what the lamp makes up for
 };
-class Heading {  // from where the bike has been: it goes on looking there when it stands
+class Heading {  // where the bike looks: not where it moves, it also rolls back and is put somewhere else
 public:
-    void At(const double* position, double seconds, bool rides);
+    void At(const double* position, const float* faces, double seconds, bool rides);  // faces: of length 1; null: not known
     bool Now(Lamp* lamp) const;  // at, way and strength. false: off
 
 private:

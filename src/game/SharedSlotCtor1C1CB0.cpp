@@ -2,7 +2,7 @@
 // Fn_71001C1D00). Names are guesses.
 #include "util/SharedPtr.h"
 
-extern u8 G_71017864F8[] __asm__("g_71017864F8");
+extern u8 kVtable[] __asm__("g_71017864F8");
 void InitBase(void* self) __asm__("Fn_71001C1D00");  // 0x71001C1D00
 
 struct SharedSlot {
@@ -16,7 +16,7 @@ void InitSharedSlot(SharedSlot* self) __asm__("_Z20InitSharedSlot1C1CB0P16Shared
 // 0x71001C1CB0
 void InitSharedSlot(SharedSlot* self) {
     InitBase(self);
-    self->mVtbl = G_71017864F8;
+    self->mVtbl = kVtable;
     self->mPtr.mPtr = nullptr;
     self->mPtr.mOwner = &gNullResource;
     self->mPtr.mOwner->AddRef();

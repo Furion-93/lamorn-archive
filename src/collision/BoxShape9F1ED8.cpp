@@ -4,6 +4,7 @@
 // Names are guesses.
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 extern u8 kShapeVtable[] __asm__("g_71017E3790");  // base vtable
@@ -35,7 +36,7 @@ void ConstructBoxShape(BoxShape* o, const Aabb* box) {  // hot
     *(RefCounted**)&o->mRef = null;
     null->AddRef();  // the middle constructor's temporary empty reference
     o->mVtbl = kMiddleVtable;
-    if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&null->mRefCount) <= 0)
         null->Destroy();  // cold
     o->mVtbl = kBoxVtable;
     o->mCenter = (box->min + box->max) * 0.5f;

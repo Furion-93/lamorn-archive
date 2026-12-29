@@ -30,7 +30,7 @@ void CallbackArray::Grow(u64 n) {  // hot
         next *= 2;
     } while (cap < need);
     u64 bytes = cap * sizeof(StoredCallback<void()>);
-    StoredCallback<void()>* data = bytes ? (StoredCallback<void()>*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    StoredCallback<void()>* data = bytes ? (StoredCallback<void()>*)HeapAllocArray(bytes) : nullptr;  // hot
     StoredCallback<void()>* old = mData;
     if (mCount != 0) {
         StoredCallback<void()>* dst = data;  // warm 2

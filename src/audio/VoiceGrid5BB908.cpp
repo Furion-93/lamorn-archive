@@ -5,8 +5,11 @@
 #include <arm_neon.h>
 
 #include "audio/VoiceSettings.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "types.h"
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
 extern s32 gInfoSerial __asm__("g_71018520B8");
 extern s32 gCountedBuffers __asm__("g_71018520BC");
@@ -25,7 +28,9 @@ struct Info {
 
 void InitInfo(Info* info) __asm__("Fn_71000A6308");  // 0x71000A6308
 
-using InfoCreated = void (*)(Settings*);
+struct SettingsWithInfo : VirtualSlots<35> {
+    virtual void OnInfoCreated();  // +0x118
+};
 
 struct CountGrid;
 void ApplyCount(SettingsOwner* owner, u16 count, CountGrid* v) __asm__("Fn_71005BBAE0");  // 0x71005BBAE0
@@ -60,17 +65,17 @@ void CountGrid::Update(SettingsOwner* owner) {
     s32 count = 1;
     Info* info = s->mInfo;
     if (!info) {
-        Info* n = (Info*)AllocGameMemory(0x30, 1, 0x15, nullptr);  // warm 10
-        n->mSerial = __atomic_add_fetch(&gInfoSerial, 1, __ATOMIC_SEQ_CST);  // warm 10
+        Info* n = AllocGameFor<Info>(0x15);  // warm 10
+        n->mSerial = AddCount(&gInfoSerial);  // warm 10
         n->m2C = 0;  // warm 10
         n->mFlags = 0x18;  // warm 10
         n->mOwner = s;  // warm 10
         n->mUser = nullptr;  // warm 10
         n->m18 = 0;  // warm 10
         n->m20 = 0;  // warm 10
-        __atomic_add_fetch(&gCountedBuffers, 1, __ATOMIC_SEQ_CST);  // warm 10
+        AddCount(&gCountedBuffers);  // warm 10
         s->mInfo = n;  // warm 10
-        (*(InfoCreated**)s)[0x118 / 8](s);  // warm 10
+        ((SettingsWithInfo*)s)->OnInfoCreated();  // warm 10
         InitInfo(s->mInfo);  // warm 10
         info = s->mInfo;  // warm 10
     }

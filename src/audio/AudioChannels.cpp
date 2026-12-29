@@ -62,16 +62,16 @@ void DestroyAudioChannels() {  // hot 1
 AudioChannelEntry* FindAudioChannel(u8 id) __asm__("_Z22FindAudioChannel71C418h");  // 0x710071C418
 
 // the entry of a channel id (unk10 maps ids to entry indices, 0xFF = none); null for id 0
-// m: the original sets the null result before the first test and shares the final ret.
 // 0x710071C418
 AudioChannelEntry* FindAudioChannel(u8 id) {
     AudioChannelEntry* e = nullptr;
+                __asm__ volatile("");
+    asm volatile("" : "+r"(e));
     if (id) {
         AudioChannelTable* table = gAudioChannels;
         if (table->mCount != 0) {
             u64 index = table->unk10[id];
-            if (index == 0xFF) {
-                __asm__ volatile("");
+            if (0xFF == index) {
                 return nullptr;
             }
             e = &table->mEntries[index];

@@ -6,15 +6,37 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+**Picture and weather** (Sol Valley)
+- **Rain:** comes in gusts, leans with the wind, splashes on the ground, draws rings in puddles and is lit by the bike's light
+- **Sandstorm:** sand blows by in wisps instead of bright lines. Puddles no longer shine violet in it
+- **Sky:** the sun stands where the game's own shadows have it and has no disc by day, the moon is no longer made of square patches.
+  Thunderstorms at night are brighter, and the bike's light shines where the bike looks
+- Fixed with the time of day: shadows in rows, patches without a cause, burnt-out sand and black triangles in the bike's light
+
+**Game**
+- **Green crystals:** each one in Sol Valley can count 1, 2, 3, 5 or 10 times ("Green Crystals" on the page "Game Mode")
+- **Varmis** shows himself in Sol Valley before the Great Mines (trial)
+- Fixed: the scan visor marked nothing with supersampling and in pictures larger than 1600 x 900, such as 21:9
+- Fixed: the end of the story wrote over the slot's own save. The finished game goes into the automatic save now
+- Fixed: a rare freeze when a film ends
+
 **Boss rush**
 - **From your own game:** with "Boss Rush in Base Camp" a guardian drone of the Chrono Tower hovers in Base Camp and starts a run without a
   restart, against the bosses you have already beaten. Afterwards your game goes on where you left it. Off by default
 - **Rest room first:** a run begins in the rest room, with the clock at zero. The window there counts the fights and has a hint for the boss
 - **Give up a run:** back to the title screen, or to Base Camp if the run came from there
-- **The last hit:** flash and sparks start where it hit, the boss glows red, and the picture blurs until it is black
+- **The last hit:** in slow motion and without the boss's death scene. Flash and sparks start where it hit, the boss glows red, and the
+  picture blurs until it is black
+- After the finale no ending and no credits play, the times of the run show in the rest room
+- Fixed: an invisible wall in the midst of several arenas
 
 **Launcher**
 - In all ten languages of the game; until now only English and German
+- The achievements reach RecompLauncher
+
+**Code**
+- More than 700 further functions match, many of them found by a random search for nearly matching ones (`tools/permute.py`)
+- Many more names for numbers, flags, types, fields and functions
 
 ## v0.4.0 (2026-12-28)
 

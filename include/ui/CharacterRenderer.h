@@ -287,7 +287,7 @@ struct CharacterAsset {
         const Variant* mData[1];  // 0x04
     };
     struct Clip : VirtualSlots<5> {
-        virtual f32 GetDuration(const AnimatedCharacter* character, void* a2) const;  // +0x28, in frames
+        virtual f32 GetDuration(const AnimatedCharacter* character, void* unk) const;  // +0x28, in frames
         virtual void V30();
         virtual void V38();
         virtual void V40();
@@ -298,7 +298,7 @@ struct CharacterAsset {
         virtual void V68();
         virtual f32 GetSpeed(AnimatedCharacter* character);  // +0x70, for each frame
         // +0x78, how far all of it moves the root, returns Pose::RootFlags
-        virtual u32 GetRootMotion(ClipMotion* out, AnimatedCharacter* character, const void* a2);
+        virtual u32 GetRootMotion(ClipMotion* out, AnimatedCharacter* character, const void* unk);
 
         u8 _08[0x11 - 0x08];
         u8 mKind[2];  // 0x11, a u16
@@ -691,7 +691,7 @@ inline SkinnedNode* AnimatedCharacter::GetMainNode() {
 // the character as one of the things that ImageRenderer::GetUnkF8 returns, vtable 0x71017F8B58; see ModelNodes
 struct CharacterNodes : HeapObject {
     bool IsAnyDrawn();                                   // +0x10, 0x710114EDA8
-    bool HasUnk18(u32 a1);                               // +0x18, 0x710114EE14, asks the nodes
+    bool HasUnk18(u32 unk);                              // +0x18, 0x710114EE14, asks the nodes
     const void* FindParam(const u64* name, bool unk28);  // +0x20, 0x7100047BFC, see ModelNode
     // sets it on the nodes whose model knows it
     void SetParam(const MaterialParam& param);  // +0x28, 0x7100058000

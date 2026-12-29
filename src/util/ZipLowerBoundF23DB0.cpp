@@ -44,12 +44,12 @@ struct ZipIterF46560 {
     Value14* mValue;
 };
 
-ZipIterF46560 LowerBoundF46560(ZipIterF46560 first, ZipIterF46560 last, const Key* const* key)
+ZipIterF46560 LowerBound(ZipIterF46560 first, ZipIterF46560 last, const Key* const* key)
     __asm__("_Z16LowerBoundF4656013ZipIterF46560S_PKPK9KeyF23DB0");  // 0x7100F46560
 
 // M: lower_bound eor form (unreachable with LLVM 19)
 // 0x7100F46560
-ZipIterF46560 LowerBoundF46560(ZipIterF46560 first, ZipIterF46560 last, const Key* const* key) {
+ZipIterF46560 LowerBound(ZipIterF46560 first, ZipIterF46560 last, const Key* const* key) {
     s64 len = ((char*)last.mKey - (char*)first.mKey) / (s64)sizeof(Key);
     while (len > 0) {
         s64 half = (u64)len >> 1;

@@ -13,10 +13,11 @@
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
 
-struct GuidPairKey3813B0 {
+struct GuidPairKey {
     u8 _00[0x30];
 };
-bool GuidPairKeyLess3813B0(const GuidPairKey3813B0* a, const GuidPairKey3813B0* b);  // 0x71003813B0
+bool GuidPairKeyLess(const GuidPairKey* a, const GuidPairKey* b)
+    __asm__("_Z21GuidPairKeyLess3813B0PK17GuidPairKey3813B0S1_");  // 0x71003813B0
 
 struct Texture {
     u8 _00[0x14];
@@ -48,14 +49,14 @@ struct OptionalTextureRef {
 };
 
 struct NamedTexture {
-    GuidPairKey3813B0 mKey;  // 0x00
+    GuidPairKey mKey;  // 0x00
     TextureRef mRef;         // 0x30
 };
 
 // sorted by the key
 struct NamedTextures {
     // the first one whose key is not less, or the end
-    [[gnu::always_inline]] NamedTexture* LowerBound(const GuidPairKey3813B0* key) {
+    [[gnu::always_inline]] NamedTexture* LowerBound(const GuidPairKey* key) {
         NamedTexture* first = mData;
         NamedTexture* end = first + mCount;
         if (mCount > 0) {
@@ -64,7 +65,7 @@ struct NamedTextures {
             do {
                 s64 half = (u64)count >> 1;
                 NamedTexture* middle = first + half;
-                if (GuidPairKeyLess3813B0(&middle->mKey, key)) {
+                if (GuidPairKeyLess(&middle->mKey, key)) {
                     first = middle + 1;
                     count = count - half - 1;
                 } else {
@@ -111,7 +112,7 @@ struct RenderTargetSet;
 
 struct PictureDraw {
     u8 _00[8];
-    GuidPairKey3813B0 mTexture;  // 0x08
+    GuidPairKey mTexture;  // 0x08
     f32 mOffsetX;                // 0x38
     f32 mOffsetY;                // 0x3C, down
     f32 mWidth;                  // 0x40
@@ -149,21 +150,21 @@ struct ScreenRect {
 };
 
 extern const QuadOptions kDefaultQuadOptions __asm__("g_71013D58F4");  // 0x71013D58F4
-extern void** gQuadRenderer __asm__("g_71018238F8");                   // GOT entry 0x71018238F8
+extern void** gQuadRenderer __asm__("g_71018238F8");  // GOT entry 0x71018238F8
 
 NOCAPTURE OwnedQuad MakeQuad(AssetRef* texture, const QuadOptions* options) __asm__("Fn_71008DCA60");  // 0x71008DCA60
 // with the part of the texture, both ways from 0 to 1
 NOCAPTURE OwnedQuad MakeQuadOfPart(AssetRef* texture, const PlacedRect* part,
                                    const QuadOptions* options) __asm__("Fn_7100D9C650");  // 0x7100D9C650
-Matrix34 ScaleMatrix(f32 x, f32 y, f32 z) __asm__("Fn_7100916BB0");                       // 0x7100916BB0
-Matrix34 RotationZ(const f32* angle) __asm__("Fn_7100D4D3F0");                            // 0x7100D4D3F0
-ScreenRect GetScreenRect() __asm__("Fn_7100D544E0");                                      // 0x7100D544E0
+Matrix34 ScaleMatrix(f32 x, f32 y, f32 z) __asm__("Fn_7100916BB0");  // 0x7100916BB0
+Matrix34 RotationZ(const f32* angle) __asm__("Fn_7100D4D3F0");  // 0x7100D4D3F0
+ScreenRect GetScreenRect() __asm__("Fn_7100D544E0");  // 0x7100D544E0
 void SetView(ViewMatrices* matrices, const Matrix34& view)
-    __asm__("_ZN14ViewTransforms7SetViewERK8Matrix34");                                               // 0x71000239C4
-void SetLocal(ViewMatrices* matrices, const Matrix34* local) __asm__("Fn_710004A314");                // 0x710004A314
-void SetProjection(ViewMatrices* matrices, const Projection* projection) __asm__("Fn_710004A820");    // 0x710004A820
+    __asm__("_ZN14ViewTransforms7SetViewERK8Matrix34");  // 0x71000239C4
+void SetLocal(ViewMatrices* matrices, const Matrix34* local) __asm__("Fn_710004A314");  // 0x710004A314
+void SetProjection(ViewMatrices* matrices, const Projection* projection) __asm__("Fn_710004A820");  // 0x710004A820
 void SetRenderTargets(RenderDrawContext* ctx, const RenderTargetSet* set);                            // 0x71001F7E94
-void DrawQuad(void* renderer, RenderDrawContext* ctx, Quad* quad) __asm__("Fn_7100060DB8");           // 0x7100060DB8
+void DrawQuad(void* renderer, RenderDrawContext* ctx, Quad* quad) __asm__("Fn_7100060DB8");  // 0x7100060DB8
 
 void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textures) __asm__("fn_7100380F20");
 
@@ -177,10 +178,10 @@ void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textu
 // 0x7100380F20
 void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textures) {  // hot
     OptionalTextureRef ref;
-    const GuidPairKey3813B0* key = &self->mTexture;
+    const GuidPairKey* key = &self->mTexture;
     NamedTexture* end = textures->mData + textures->mCount;
     NamedTexture* found = textures->LowerBound(key);
-    if (found == end || GuidPairKeyLess3813B0(key, &found->mKey))
+    if (found == end || GuidPairKeyLess(key, &found->mKey))
         return;
     new (&ref.mValue) TextureRef(found->mRef);
     ref.mHasValue = true;

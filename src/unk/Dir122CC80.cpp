@@ -4,9 +4,12 @@
 // is not its own), or up {0, 1, 0}. The actor table of the world is created on first use. Names are
 // guesses.
 #include "audio/AudioVec.h"
+#include "game/EntityHandle.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+
+static constexpr u32 kNoId = 0xFFFFFFFF;
 
 struct Actor {
     u32 mId;  // 0x00
@@ -39,9 +42,9 @@ struct ActorTable {
     Actor* mSlots[0x800];  // 0x10, indexed by id & 0x7FF
 
     Actor* Find(u32 id) {
-        if (id == 0xFFFFFFFF)
+        if (id == kNoId)
             return nullptr;
-        Actor* a = mSlots[id & 0x7FF];
+        Actor* a = mSlots[BodySlotOf(id)];
         if (!a || a->mId != id)
             return nullptr;
         return a;

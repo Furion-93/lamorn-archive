@@ -173,7 +173,7 @@ void CBoolStoreComponent::OnStateChange(StateContext* ctx, Message*) {
 [[gnu::always_inline]] inline void OwnedListeners::Reserve(u32 capacity) {
     if ((u32)mCapacity >= capacity)
         return;
-    ComponentUnique* data = (ComponentUnique*)operator new[]((s64)(s32)capacity * sizeof(ComponentUnique), "NA(0)", nullptr);
+    ComponentUnique* data = (ComponentUnique*)HeapAllocArray((s64)(s32)capacity * sizeof(ComponentUnique));
     ComponentUnique* old = mData;
     for (s64 i = 0; i < mCount; i++) {
         data[i].mPtr = old[i].mPtr;

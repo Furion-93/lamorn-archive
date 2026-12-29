@@ -17,7 +17,7 @@ NodePool186534& NodePool186534::Add(u32 type, const Value& value) {  // hot 1000
     ValueNode* node = (ValueNode*)(mBuffer.mData + offset);
     node->mType = type;
     node->mWords = 3;
-    node->mNext = 0xFFFF;
+    node->mNext = kNoNextNode;
     node->mFlags = 0;
     node->mVtable = gValueNodeVtable;
     node->mValue = value;

@@ -3,6 +3,7 @@
 #include "game/ComponentTypes.h"
 #include "ui/EnumSelectorComponent.h"
 #include "ui/FilteredConnections.h"
+#include "util/Atomic.h"
 #include "util/EmptyText.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
@@ -212,7 +213,7 @@ String CEnumSelectorComponent::GetSelectedName() {
     if (mValues.Contains(mIndex)) {
         String name(EnumValueMap::ValueOf(Values()->FindAgain(mIndex).mNode).Name());  // a plain copy
         if (name.mBuffer)
-            __atomic_add_fetch(&name.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&name.mBuffer->refCount);
         return name;
     }
     String none;

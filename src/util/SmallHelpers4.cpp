@@ -1,6 +1,7 @@
 // Small helpers, batch 4. Names are guesses.
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/Numbers.h"
 #include "util/AnimKeys.h"
 
 // ---- the duration of an animation (like Anim11830DC, its data keeps the flag at 0xD4)
@@ -51,6 +52,7 @@ float Anim1192720::GetDuration() {
 
 // ---- copy data into a slice of a renderer memory pool
 #include "audio/AudioEngine.h"
+#include "util/Atomic.h"
 #include "util/VirtualSlots.h"
 
 namespace nn {
@@ -59,7 +61,7 @@ void CopyMemoryPoolData(const MemoryPoolType* pool, void* dst, const void* src, 
 }  // namespace audio
 }  // namespace nn
 
-extern AudioEngine* gAudioUnk513A0;  // 0x71018513A0
+extern AudioEngine* gPoolEngine __asm__("gAudioUnk513A0");  // 0x71018513A0
 
 struct PoolBuffer {
     u8* mBase;                            // 0x00
@@ -84,7 +86,7 @@ void* PoolSlice::Write(size_t offset, const void* src, size_t size) {
     PoolBuffer* buffer = mBuffer;
     void* dst = buffer->mBase + (mOffset + offset);
     asm("" : "+r"(dst));
-    nn::os::MutexType* mutex = gAudioUnk513A0->mutex();
+    nn::os::MutexType* mutex = gPoolEngine->mutex();
     asm volatile("" : : "r"(mutex));
     asm volatile("" : : "r"(mutex));
     nn::os::LockMutex(mutex);
@@ -185,13 +187,13 @@ void PackAngles(const InKey* in, OutKey* out, size_t count) __asm__("Fn_7100DBAA
 // 0x7100DBAA10
 void PackAngles(const InKey* in, OutKey* out, size_t count) {
     for (; count != 0; count--, in++, out++) {
-        float r = in->mDegrees * 0.0027777778f * 6.2831855f;
+        float r = in->mDegrees * 0.0027777778f * numbers::kTwoPi;
         out->mScaleX = 1.0f;
         out->mScaleY = 1.0f;
-        float w = r - (float)(s32)(r * 0.15915494f) * 6.2831855f;
+        float w = r - (float)(s32)(r * numbers::kInvTwoPi) * numbers::kTwoPi;
         if (w < 0.0f)
-            w += 6.2831855f;
-        float t = w / 6.2831855f;
+            w += numbers::kTwoPi;
+        float t = w / numbers::kTwoPi;
         out->mUnk08 = 0x7FFF7FFF;
         out->mAngle = (s32)(t < 1.0f ? t * 65535.0f : 65535.0f);
     }
@@ -353,5 +355,5 @@ void FinishJob(u8 result, Job* job) {
         (job->mTarget->*job->mCallback)(job->mArg);
     job->mResult = result;
     __atomic_thread_fence(__ATOMIC_RELEASE);
-    __atomic_store_n(&job->mDone, true, __ATOMIC_RELAXED);
+    StoreRelaxed(&job->mDone, true);
 }

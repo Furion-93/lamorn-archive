@@ -6,12 +6,13 @@
 // Status M: equiv EQUAL at 100 % / 94 % (47 inputs, --no-step-in --max-insns 200000 --max-calls 3000);
 // every executed one of 16 mutations is caught (10 different, 5 with a memory note).
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "types.h"
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/HeapArray.h"
 
-extern const char kHeapTag[] __asm__("g_71013B3A56");    // "NA(0)"
+extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
 
 struct View {
@@ -29,13 +30,14 @@ void InitTree(void* self) __asm__("fn_710087711C");
 void CopyOwners(void* self, const void* src) __asm__("Fn_71008769B4");
 void CopySlots(void* self, const void* src) __asm__("Fn_710087685C");
 struct Obj8767C0;
-u64 Init8767C0(Obj8767C0* self, u8* src);  // 0x71008767C0
+u64 Init(Obj8767C0* self, u8* src) __asm__("_Z10Init8767C0P9Obj8767C0Ph");  // 0x71008767C0
 struct Obj877004;
-void Init877004(Obj877004* self);  // 0x7100877004
+void Init(Obj877004* self) __asm__("_Z10Init877004P9Obj877004");  // 0x7100877004
 void ReserveRegions(void* array, s64 count) __asm__("Fn_7100876A70");
 void ReserveRegionStates(void* array, s64 count) __asm__("Fn_7100876904");
 struct Obj876F00;
-u64 Init876F00(Obj876F00* self, u64 count, u64 fill);  // 0x7100876F00, resize with a fill value (a pointer)
+u64 Init(Obj876F00* self, u64 count, u64 fill)
+    __asm__("_Z10Init876F00P9Obj876F00mm");  // 0x7100876F00, resize with a fill value (a pointer)
 void CopyRegion(void* out, void* graph, const void* src, void* srcGraph) __asm__("Fn_7100876448");
 void PushRegion(void* array, void* elem) __asm__("Fn_7100875F88");
 void DestroyRegion(void* elem) __asm__("Fn_710087611C");
@@ -137,7 +139,7 @@ struct RegionData {
     f32 mUnkF0;                     // 0xF0
     f32 mEdgeMargin;                // 0xF4
     HeapArray<u8> mUsedSlots;       // 0xF8
-    u8 mUnk108[1];                  // 0x108, Init877004
+    u8 mUnk108[1];                  // 0x108, Init (0x7100877004)
 };
 
 // +0x23620 of the mesh
@@ -211,7 +213,7 @@ struct NavMeshData {
 void CopyNavMesh(NavMeshData* self, NavMeshData* src) __asm__("fn_71008754DC");
 void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
     self->mUnk28 = 0;
-    self->mMin = 3.40282347e+38f;
+    self->mMin = kMaxFloat;
     for (u32& v : self->mUnk04)
         v = 0;
     self->mUnk24 = false;
@@ -227,7 +229,7 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
     RegionData* sb = &src->mBlock;
     CopyOwners(&b->mOwners, &sb->mOwners);
     CopySlots(&b->mSlots, &sb->mSlots);
-    Init8767C0((Obj8767C0*)&b->mArray20, (u8*)&sb->mArray20);
+    Init((Obj8767C0*)&b->mArray20, (u8*)&sb->mArray20);
     SourceRegions* s = (SourceRegions*)&sb->mRegions;
     b->mRegions = {};
     b->mItems = {};
@@ -243,7 +245,7 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
     b->mUnkF0 = s->mUnkC0;
     b->mEdgeMargin = s->mEdgeMargin;
     b->mUsedSlots = {};
-    Init877004((Obj877004*)b->mUnk108);
+    Init((Obj877004*)b->mUnk108);
 
     Pool<0x38, 1024>* pool2 = &self->mNodePool;
     pool2->InitChain();
@@ -278,7 +280,7 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
             u64 g;
             u64 f;
         } fill = {0, 0, 0, -1, {}, 0, 0xFFFFFFFF};
-        Init876F00((Obj876F00*)&b->mRegionStates, n, (u64)&fill);
+        Init((Obj876F00*)&b->mRegionStates, n, (u64)&fill);
         for (s32 i = 0; i < n; i++) {
             u8 tmp[0x158];
             CopyRegion(tmp, self, s->mRegions + i * 0x158, src);

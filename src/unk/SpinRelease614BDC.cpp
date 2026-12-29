@@ -3,6 +3,7 @@
 // release hook; then, under the lock again, the reference count goes down and the last reference
 // deletes the registry and clears the handle. Names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/SpinLock.h"
 #include "util/SpinWait.h"
 
@@ -40,7 +41,7 @@ inline void Lock(SpinLock* lock) {
 }
 
 [[gnu::always_inline]] inline void Unlock(SpinLock* lock) {
-    __atomic_store_n(&lock->mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&lock->mLock, 0);
 }
 
 void ReleaseRef(Ref* ref) __asm__("fn_7100614BDC");

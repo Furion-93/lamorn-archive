@@ -16,6 +16,7 @@
 #include "math/Near.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
+#include "util/Atomic.h"
 #include "util/FastMath.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
@@ -167,7 +168,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
 [[gnu::always_inline]] inline void WaitForModels(EffectGroup* effect) {
     for (s32 i = 0, n = effect->mModelCount; i < n; i++) {
         EffectModel* model = effect->mModels[i]->mModel;
-        if (__atomic_load_n(&model->mJobFlags, __ATOMIC_ACQUIRE) & EffectModel::kHasJobs)
+        if (LoadAcquire(&model->mJobFlags) & EffectModel::kHasJobs)
             RunJobsOf(model);
     }
 }
@@ -345,7 +346,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
             if (__builtin_fabsf(time) < kEpsilon) {
                 shown = false;
                 if (trail)
-                    trail->mVtable->Stop(trail, 2);
+                    trail->Stop(2);
             }
         }
     } else {
@@ -355,11 +356,11 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
             if (trail) {
                 EffectAsset* asset = ((PlayerComponent*)world->mPlayer)->mTrailAsset;
                 if (asset)
-                    __atomic_add_fetch(&asset->mRefCount, 1, __ATOMIC_SEQ_CST);
+                    AddCount(&asset->mRefCount);
                 NoPlacement none;
                 none.mHas = false;
-                trail->mVtable->Start(trail, self->mEntity, world, 1, &asset, 1, 0, &none);
-                if (asset && __atomic_sub_fetch(&asset->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                trail->Start(self->mEntity, world, 1, &asset, 1, 0, &none);
+                if (asset && DropCount(&asset->mRefCount) <= 0)
                     FreeGameMemory(asset);
             }
         }
@@ -439,8 +440,8 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
         effect = self->mEffect;
         effect->SetMovement(&movement);
         Vec3 pos = {ownPose.m[0][3], ownPose.m[1][3], ownPose.m[2][3]};
-        self->mEffect->mVtable->SetPosition(self->mEffect, &pos);
-        self->mEffect->mVtable->Update(self->mEffect, (f64)step, 1);
+        self->mEffect->SetPosition(&pos);
+        self->mEffect->Update((f64)step, 1);
     }
     // the trail that the last listener returns: shown while it wants that, faded out after
     TrailOverride other = {nullptr, false};
@@ -458,7 +459,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
         self->mTrailValues.mColor.w = trailWeight * ownWeight;
         SetTrailParams(self, trail);
         MoveModels(self->mTrail, &movement);
-        self->mTrail->mVtable->Update(self->mTrail, step, &ownPose, world, 1);
+        self->mTrail->Update(step, &ownPose, world, 1);
     }
     if (shown && otherTrail) {
         MoveModels(otherTrail, &movement);
@@ -466,7 +467,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
         otherTrail->mColor[1] = 1.0f;
         otherTrail->mColor[2] = 1.0f;
         otherTrail->mColor[3] = overrideWeight;
-        otherTrail->mVtable->Update(otherTrail, dt, &pose, world, 1);
+        otherTrail->Update(dt, &pose, world, 1);
     }
     {
         ApplyContext c = {self, &velocity, &movement, &step, &pose, world};

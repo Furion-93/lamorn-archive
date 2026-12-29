@@ -25,7 +25,7 @@
 bool MapEnumValue(u32* out, u32 value, const void* table, s32 count) __asm__("_Z12MapEnumValuePjjPK12EnumMapEntryi");
 
 // --- 0x710077A6C0: enum read from the stream, default 4
-extern u8 g_71013D5570[];  // --- 0x71013D5570
+extern u8 kEnumMap3D5570[] __asm__("g_71013D5570");  // --- 0x71013D5570
 
 u32 ReadMappedEnum77A6C0(CInputStream& in);  // 0x710077A6C0
 
@@ -33,11 +33,11 @@ u32 ReadMappedEnum77A6C0(CInputStream& in);  // 0x710077A6C0
 u32 ReadMappedEnum77A6C0(CInputStream& in) {
     u32 value = in.ReadLong();
     u32 mapped;
-    return MapEnumValue(&mapped, value, g_71013D5570, 4) ? mapped : 4;
+    return MapEnumValue(&mapped, value, kEnumMap3D5570, 4) ? mapped : 4;
 }
 
 // --- 0x71007E3270: enum read from the stream, default 4
-extern u8 g_71013D2364[];  // --- 0x71013D2364
+extern u8 kEnumMap3D2364[] __asm__("g_71013D2364");  // --- 0x71013D2364
 
 u32 ReadMappedEnum7E3270(CInputStream& in);  // 0x71007E3270
 
@@ -45,7 +45,7 @@ u32 ReadMappedEnum7E3270(CInputStream& in);  // 0x71007E3270
 u32 ReadMappedEnum7E3270(CInputStream& in) {
     u32 value = in.ReadLong();
     u32 mapped;
-    return MapEnumValue(&mapped, value, g_71013D2364, 6) ? mapped : 4;
+    return MapEnumValue(&mapped, value, kEnumMap3D2364, 6) ? mapped : 4;
 }
 
 // --- 0x71007B31AC: corner of a box in a direction (support point)
@@ -64,10 +64,10 @@ Vec3 SupportPoint(const Box* box, const Vec3* dir) {
 }
 
 // --- 0x710082A9F8: checked entity cast
-EntityBase* CastEntity82A9F8(EntityBase* e);  // 0x710082A9F8
+EntityBase* AsType00F4579F(EntityBase* e) __asm__("_Z16CastEntity82A9F8P10EntityBase");  // 0x710082A9F8
 
 // 0x710082A9F8
-EntityBase* CastEntity82A9F8(EntityBase* e) {
+EntityBase* AsType00F4579F(EntityBase* e) {
     if (e) {  // hot
         if (e->GetTypeId() == 0xF4579F)
             return e;
@@ -105,10 +105,10 @@ struct Params928300 {
     u8 mParam[6][0x30];
 };
 
-void InitParams928300(Params928300* o);  // 0x7100928300
+void InitParams(Params928300* o) __asm__("_Z16InitParams928300P12Params928300");  // 0x7100928300
 
 // 0x7100928300
-void InitParams928300(Params928300* o) {
+void InitParams(Params928300* o) {
     InitConvergenceParam((NamedFloatParam*)o->mParam[0]);
     InitConvergenceParam((NamedFloatParam*)o->mParam[1]);
     InitConvergenceParam((NamedFloatParam*)o->mParam[2]);
@@ -168,22 +168,22 @@ bool TargetFlag(Holder* h) {
 }
 
 // --- 0x710086D8E4: checked entity cast
-EntityBase* CastEntity86D8E4(EntityBase* e);  // 0x710086D8E4
+EntityBase* AsDespawn(EntityBase* e) __asm__("_Z16CastEntity86D8E4P10EntityBase");  // 0x710086D8E4
 
 // 0x710086D8E4
-[[gnu::cold]] EntityBase* CastEntity86D8E4(EntityBase* e) {
+[[gnu::cold]] EntityBase* AsDespawn(EntityBase* e) {
     if (e) {  // hot
-        if (e->GetTypeId() == 0x52BFD9AD)  // warm 10
+        if (e->GetTypeId() == kTypeDespawn)  // warm 10
             return e;  // warm 10
     }
     return nullptr;
 }
 
 // --- 0x71008AFD04: checked entity cast
-EntityBase* CastEntity8AFD04(EntityBase* e);  // 0x71008AFD04
+EntityBase* AsDamageShield(EntityBase* e) __asm__("_Z16CastEntity8AFD04P10EntityBase");  // 0x71008AFD04
 
 // 0x71008AFD04
-[[gnu::cold]] EntityBase* CastEntity8AFD04(EntityBase* e) {
+[[gnu::cold]] EntityBase* AsDamageShield(EntityBase* e) {
     if (e) {  // hot
         if (e->GetTypeId() == kTypeDamageShield)  // warm 10
             return e;  // warm 10
@@ -192,12 +192,12 @@ EntityBase* CastEntity8AFD04(EntityBase* e);  // 0x71008AFD04
 }
 
 // --- 0x71008E022C: checked entity cast
-EntityBase* CastEntity8E022C(EntityBase* e);  // 0x71008E022C
+EntityBase* AsTeleport(EntityBase* e) __asm__("_Z16CastEntity8E022CP10EntityBase");  // 0x71008E022C
 
 // 0x71008E022C
-[[gnu::cold]] EntityBase* CastEntity8E022C(EntityBase* e) {
+[[gnu::cold]] EntityBase* AsTeleport(EntityBase* e) {
     if (e) {  // hot
-        if (e->GetTypeId() == 0x378AD04B)  // warm 10
+        if (e->GetTypeId() == kTypeTeleport)  // warm 10
             return e;  // warm 10
     }
     return nullptr;
@@ -379,10 +379,10 @@ struct IterU {
     void* mTree;
 };
 
-IterU Find555CB0(TreeU* t, u32 key) __asm__("_Z10Find555CB0P11TreeU555CB0j");  // 0x7100555CB0
+IterU Find(TreeU* t, u32 key) __asm__("_Z10Find555CB0P11TreeU555CB0j");  // 0x7100555CB0
 
 // 0x7100555CB0
-[[gnu::cold]] IterU Find555CB0(TreeU* t, u32 key) {
+[[gnu::cold]] IterU Find(TreeU* t, u32 key) {
     NodeU* node = t->mRoot;
     NodeU* found = nullptr;
     if (!node)
@@ -422,10 +422,10 @@ struct IterS {
     void* mTree;
 };
 
-IterS Find71896C(TreeS* t, s32 key) __asm__("_Z10Find71896CP11TreeS71896Ci");  // 0x710071896C
+IterS Find(TreeS* t, s32 key) __asm__("_Z10Find71896CP11TreeS71896Ci");  // 0x710071896C
 
 // 0x710071896C
-[[gnu::cold]] IterS Find71896C(TreeS* t, s32 key) {
+[[gnu::cold]] IterS Find(TreeS* t, s32 key) {
     NodeS* node = t->mRoot;
     NodeS* found = nullptr;
     if (node) {
@@ -458,10 +458,10 @@ struct Params5DABE8 {
     u8 mUnkA2;          // 0xA2
 };
 
-void InitParams5DABE8(Params5DABE8* o);  // 0x71005DABE8
+void InitParams(Params5DABE8* o) __asm__("_Z16InitParams5DABE8P12Params5DABE8");  // 0x71005DABE8
 
 // 0x71005DABE8
-void InitParams5DABE8(Params5DABE8* o) {
+void InitParams(Params5DABE8* o) {
     ResetValueRange((ValueRange*)o->mRangeA);
     ResetValueRange((ValueRange*)o->mRangeB);
     InitConvergenceParam((NamedFloatParam*)o->mParam);
@@ -646,7 +646,7 @@ u8* AllocCounted(s32 n) {
 // --- 0x71009EB350: constructor with two value ranges, an empty id and id references
 struct IdRefs;
 void InitIdRefs(IdRefs* p) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");  // 0x710050D52C
-extern void* g_7101814AA8[];  // --- 0x7101814AA8
+extern void* kVtable492513F9[] __asm__("g_7101814AA8");  // --- 0x7101814AA8
 
 typedef ObjId Id9EB350;
 
@@ -663,7 +663,7 @@ void InitObj(IdHolder* o) __asm__("_Z13InitObj9EB350P9Obj9EB350");  // 0x71009EB
 
 // 0x71009EB350
 void InitObj(IdHolder* o) {
-    o->mVtable = g_7101814AA8;
+    o->mVtable = kVtable492513F9;
     ResetValueRange((ValueRange*)o->mRangeA);
     ResetValueRange((ValueRange*)o->mRangeB);
     o->mId = *(const Id9EB350*)GetDefaultBlock();
@@ -714,7 +714,7 @@ struct IndexList {
     s32 mData[1];
 };
 
-struct Layout629C4C {
+struct Layout {
     s32 mA;        // 0x00
     u8 mB;         // 0x04
     s32 mC;        // 0x08
@@ -729,12 +729,12 @@ struct Layout629C4C {
     s32 mData[1];  // 0x2C
 };
 
-void InitLayout(Layout629C4C* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
+void InitLayout(Layout* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
                 const IndexList* list)
     __asm__("_Z16InitLayout629C4CP12Layout629C4CihiiiiiiiPK15IndexList629C4C");  // 0x7100629C4C
 
 // 0x7100629C4C
-void InitLayout(Layout629C4C* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
+void InitLayout(Layout* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
                 const IndexList* list) {
     o->mA = a;
     o->mB = b;
@@ -827,7 +827,7 @@ void Destroy(Buffers* o) {
 }
 
 // --- 0x71007C6C34: derived object with an id and a 16-byte key
-extern void* g_710179F3D8[];                       // --- 0x710179F3D8
+extern void* kRecordBaseVtable[] __asm__("g_710179F3D8");  // --- 0x710179F3D8
 extern void* vt_Sphere[] __asm__("g_710179FBD0");  // --- 0x710179FBD0
 
 struct Key {
@@ -841,7 +841,7 @@ struct Base {
 
     Base(const u32& v) {
         mUnk08 = -1;
-        mVtable = g_710179F3D8;
+        mVtable = kRecordBaseVtable;
         mUnk0C = v;
     }
 };

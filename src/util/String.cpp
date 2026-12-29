@@ -3,6 +3,7 @@
 // the original calls them from InitMemoryDebug (Compare 0x710097F0EC, ~String 0x710097F080). In that
 // source file the inline Free (util/Heap.h) is visible, so ~String contains the heap lookup.
 // Functions named __decomp_keep_* exist only for this and are ignored by check.py.
+#include "util/Atomic.h"
 #include "util/InlineFree.h"
 #include "util/String.h"
 
@@ -23,13 +24,13 @@ String& String::operator=(const String& other) {
         return *this;  // cold
     }
     if (mBuffer &&
-        __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        DropCount(&mBuffer->refCount) == 0)  // cold
         Free(mBuffer);  // cold
     mBuffer = other.mBuffer;
     mData = other.mData;
     mLength = other.mLength;
     if (mBuffer)
-        __atomic_add_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST);  // cold
+        AddCount(&mBuffer->refCount);  // cold
     return *this;
 }
 

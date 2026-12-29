@@ -7,6 +7,7 @@
 // 80 % covered, generated inputs 0 different at 70 %; a NaN pushed, sorting only past 2 and a negated
 // flag are caught (DIFFERENT).
 #include "game/BestCandidates3F63E4.h"
+#include "math/Numbers.h"
 
 struct CandidateList {
     s32 mCount;    // 0x00
@@ -21,21 +22,21 @@ KeyView GetKeyView(Candidate* c) __asm__("_ZN9Obj555CFC4ViewEv");
 extern const u32 kDefaultKey __asm__("g_71013CB294");
 
 struct Owner;
-void* FindContext(Owner* self, void* a1, const u32* key) __asm__("Fn_71003F6C3C");
-bool Accepts(Owner* self, void* a1, Candidate* c, void* ctx, void* a4) __asm__("Fn_71003F66CC");
-bool CheckContext(void* ctx, void* a1, bool flag) __asm__("Fn_71003F6E88");
+void* FindContext(Owner* self, void* world, const u32* key) __asm__("Fn_71003F6C3C");
+bool Accepts(Owner* self, void* world, Candidate* c, void* ctx, void* keyIndex) __asm__("Fn_71003F66CC");
+bool CheckContext(void* ctx, void* world, bool flag) __asm__("Fn_71003F6E88");
 
 Candidate** Partition(Candidate** first, Candidate** last, Owner* self)
     __asm__("_Z10Init3F73E0P9Obj3F73E0mPh");
 void Erase(CandidateVector* v, Candidate** first, Candidate** last) __asm__("_Z10Init3F7458P9Obj3F7458mm");
 
-CandidateVector BestCandidates(Owner* self, void* a1, const CandidateList* list, void* ctx, void* a4)
+CandidateVector BestCandidates(Owner* self, void* world, const CandidateList* list, void* ctx, void* keyIndex)
     __asm__("fn_71003F63E4");
 
 // 0x71003F63E4
-CandidateVector BestCandidates(Owner* self, void* a1, const CandidateList* list, void* ctx, void* a4) {
+CandidateVector BestCandidates(Owner* self, void* world, const CandidateList* list, void* ctx, void* keyIndex) {
     CandidateVector out;
-    f32 best = -3.4028235e38f;  // the lowest float
+    f32 best = -kMaxFloat;  // the lowest float
     for (Candidate** it = list->mData, **end = it + list->mCount; it != end; ++it) {
         Candidate* c = *it;
         if (c->Count() < 1)
@@ -44,13 +45,13 @@ CandidateVector BestCandidates(Owner* self, void* a1, const CandidateList* list,
         if (!context) {
             KeyView v = GetKeyView(c);
             const u32* key = v.mB ? (const u32*)(v.mB + 0x2C) : v.mA ? (const u32*)(v.mA + 0x2C) : &kDefaultKey;
-            context = FindContext(self, a1, key);
+            context = FindContext(self, world, key);
             if (!context)
                 continue;
         }
-        if (!Accepts(self, a1, c, context, a4))
+        if (!Accepts(self, world, c, context, keyIndex))
             continue;  // cold
-        if (!CheckContext(context, a1, c->Flag()))  // cold
+        if (!CheckContext(context, world, c->Flag()))  // cold
             continue;
         f32 priority = c->Priority();
         if (priority > best) {

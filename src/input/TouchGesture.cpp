@@ -33,6 +33,7 @@ void TouchTrackerBase::UpdateGesture() {
     f32 startX = 0.0f;
     f32 startY = 0.0f;
     bool valid = duration <= 0.5f;
+    bool hasStart = false;
     while (duration <= 0.5f && mIndex != i) {
         TouchSample sample = GetTrack(i);
         s32 count = Unk10();
@@ -42,15 +43,17 @@ void TouchTrackerBase::UpdateGesture() {
             __builtin_memcpy(&startX, &pos, 4);
             __builtin_memcpy(&startY, reinterpret_cast<u8*>(&pos) + 4, 4);
             valid = true;
-            goto done;
+            hasStart = true;
+            break;
         }
         i = WrapTrack(i - 1, count);
         duration += sample.mWeight;
         valid = duration <= 0.5f;
     }
-    startX = 0.0f;
-    startY = 0.0f;
-done:
+    if (!hasStart) {
+        startX = 0.0f;
+        startY = 0.0f;
+    }
     if (duration >= kSwipeMinTime && valid) {
         f32 endX, endY;
         __builtin_memcpy(&endX, &end.mUnk08, 4);

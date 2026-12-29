@@ -9,6 +9,7 @@
 #include "ui/HintSystemComponent.h"
 #include "ui/ListControllerComponent.h"
 #include "ui/MessageRecord.h"
+#include "util/Atomic.h"
 #include "util/ExitHandler.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
@@ -32,7 +33,7 @@ alignas(MapItem) extern u8 gEmptyMapItem[] __asm__("g_7101AA9418");  // 0x7101AA
 extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101AA94E8
 
 [[gnu::always_inline]] static inline const MapItem* GetEmptyMapItem() {
-    if (!(__atomic_load_n((u8*)&gEmptyMapItemGuard, __ATOMIC_ACQUIRE) & 1) &&
+    if (!IsInitialized(&gEmptyMapItemGuard) &&
         __cxa_guard_acquire(&gEmptyMapItemGuard)) {
         new ((MapItem*)gEmptyMapItem) MapItem;
         RegisterExitHandler(DestroyMapItem, gEmptyMapItem, gProgramHandle);
@@ -44,13 +45,13 @@ extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101A
 // String::operator=, inline
 [[gnu::always_inline]] static inline void AssignText(String& to, const String& from) {
     if (!to.mBuffer || to.mBuffer != from.mBuffer) {
-        if (to.mBuffer && __atomic_sub_fetch(&to.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (to.mBuffer && DropCount(&to.mBuffer->refCount) == 0)
             HeapFree(to.mBuffer);
         to.mBuffer = from.mBuffer;
         to.mData = from.mData;
         to.mLength = from.mLength;
         if (to.mBuffer)
-            __atomic_add_fetch(&to.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&to.mBuffer->refCount);
     } else {
         to.mData = from.mData;
         to.mLength = from.mLength;

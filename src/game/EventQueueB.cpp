@@ -1,5 +1,6 @@
 // A ring queue with the layout of EventQueue (main/GameSystem.h) for another element type; its items
 // hold a reference and a shared buffer. Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
@@ -22,10 +23,10 @@ struct QueueBItem {
 
 // 0x7100DC6A84
 [[gnu::noinline]] QueueBItem::~QueueBItem() {  // hot
-    if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&mRef->mRefCount) <= 0)
         mRef->Destroy();  // cold
     if (mBuffer) {
-        if (__atomic_sub_fetch(&mBuffer->mUses, 1, __ATOMIC_SEQ_CST) == 0)  // warm
+        if (DropCount(&mBuffer->mUses) == 0)  // warm
             HeapFree(mBuffer);  // warm
     }
 }

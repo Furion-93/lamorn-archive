@@ -112,7 +112,7 @@ public:
     void AddFactory(u32 fourcc, const FactoryFunc& factory);  // 0x7100855894
     void RegisterFmv() { AddFactory('FMV0', FactoryFunc(CallFactoryFn, CreateFmv)); }
     void RegisterCHPR();                                      // 0x71008553F0
-    void RegisterUnk855440();                                 // 0x7100855440
+    void RegisterSounds() __asm__("_ZN16ResourceRegistry17RegisterUnk855440Ev");  // 0x7100855440
     void RegisterCsmp();                                      // 0x71008554A0
     void RegisterParticles();                                 // 0x71008555B0
     void RegisterModels();                                    // 0x71008556C0

@@ -25,37 +25,37 @@ void Fn_7100693764(Obj693764* self, Arg1_693764* a1) __asm__("Fn_7100693764");
 // 0x7100693764
 void Fn_7100693764(Obj693764* self, Arg1_693764* a1) {
     ConstructPool693840(self, a1);
-    self->mVtable = Vtable_71017B3F18;
-    u32 v0 = a1->mUnk48;
-    self->mUnk30 = v0;
+    At<u64>(self, 0) = (u64)Vtable_71017B3F18;
+    u32 value48 = At<u32>(a1, 0x48);
+    self->mUnk30 = value48;
     self->mUnk34 = 0;
-    self->mUnk38 = a1->mUnk50;
-    if (!((s32)v0 < (s32)1)) {
-        u64 l0 = 0;
-        u64 l1 = 0x4C;
+    self->mUnk38 = At<u64>(a1, 0x50);
+    if ((s32)value48 >= 1) {
+        u64 index = 0;
+        u64 index2 = 0x4C;
+        u64 none = 0xFFFFFFFFFFFFFFFF;
         for (;;) {
-            u64 v2 = self->mUnk38;
-            u8* t0 = (u8*)(v2 + l1);
-            At<u64>(t0, -0x34) = 0;
-            At<u64>(t0, -4) = 0;
-            At<u64>(t0, -0x4C) = 0xFFFFFFFFFFFFFFFF;
-            At<u64>(t0, -0x44) = 0xFFFFFFFFFFFFFFFF;
-            At<u64>(t0, -0x3C) = 0xFFFFFFFFFFFFFFFF;
-            At<u32>(t0, -0x30) = FloatBits(0.5f);
-            At<u64>(t0, -0x2C) = FloatPair(0.75f, 2.0f);
-            At<u64>(t0, -0x24) = FloatPair(2.0f, 0.625f);
-            At<u64>(t0, -0x1C) = FloatPair(0.0625f, 4.0f);
-            At<u64>(t0, -0x14) = FloatPair(0.675f, 1.0f);
-            At<u64>(t0, -0xC) = FloatPair(0.675f, 2.25f);
-            At<u32>(t0, -4) = 0xFFFFFFFF;
-            At<u8>(t0, 0) = 0;
-            u64 v3 = (u64)(s32)self->mUnk30;
-            if ((s64)(u64)((u8*)l0 + 0x1) < (s64)v3) {
-                l0 = (u64)l0 + 0x1;
-                l1 = (u64)l1 + 0x50;
-                continue;
+            index = index + 1;
+            u64 inner = self->mUnk38 + index2;
+            index2 = index2 + 80;
+            asm volatile("" : "+r"(index2));
+            At<u64>(inner, -0x34) = 0;
+            At<u64>(inner, -4) = 0;
+            At<u64>(inner, -0x4C) = none;
+            At<u64>(inner, -0x44) = none;
+            At<u64>(inner, -0x3C) = none;
+            At<u32>(inner, -0x30) = FloatBits(0.5f);
+            At<u64>(inner, -0x2C) = FloatPair(0.75f, 2.0f);
+            At<u64>(inner, -0x24) = FloatPair(2.0f, 0.625f);
+            At<u64>(inner, -0x1C) = FloatPair(0.0625f, 4.0f);
+            At<u64>(inner, -0x14) = FloatPair(0.675f, 1.0f);
+            At<u64>(inner, -0xC) = FloatPair(0.675f, 2.25f);
+            At<u32>(inner, -4) = 0xFFFFFFFF;
+            At<u8>(inner, 0) = 0;
+            u64 field30 = (s64)(s32)self->mUnk30;
+            if ((s64)index >= (s64)field30) {
+                break;
             }
-            break;
         }
     }
 }

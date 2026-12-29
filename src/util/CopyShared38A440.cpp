@@ -12,18 +12,18 @@
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x710038A440 --real --no-step-in
 #include "util/CopyShared38A440.h"
 
-Ref38A440 CopyShared38A440(const Record38A440* src) __asm__("fn_710038A440");
+OwnedRecordRef CopyShared(const TwoListRecord* src) __asm__("fn_710038A440");
 
 // 0x710038A440
-Ref38A440 CopyShared38A440(const Record38A440* src) {  // hot
-    Ref38A440 ref;
+OwnedRecordRef CopyShared(const TwoListRecord* src) {  // hot
+    OwnedRecordRef ref;
     __asm__("" ::"r"(&ref));  // the result's address escapes (it is reloaded after calls in the original)
-    ref.mRecord = new ("NA(0)", nullptr) Record38A440;
+    ref.mRecord = new ("NA(0)", nullptr) TwoListRecord;
     ref.mOwned = true;
     ref.mRecord->mKey = src->mKey;
-    Record38A440* r = ref.mRecord;
+    TwoListRecord* r = ref.mRecord;
     r->mId = src->mId;
-    r->mFirst = List38A440<ElemA38A440>(src->mFirst);  // the copy is made before the target is read
-    ref.mRecord->mSecond = List38A440<ElemB38A440>(src->mSecond);
+    r->mFirst = RecordList<TwoRefElem>(src->mFirst);  // the copy is made before the target is read
+    ref.mRecord->mSecond = RecordList<OneRefElem>(src->mSecond);
     return ref;
 }

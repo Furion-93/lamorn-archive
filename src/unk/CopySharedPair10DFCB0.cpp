@@ -7,11 +7,11 @@
 #include "unk/SharedPairCopy.h"
 #include "util/SharedPtr.h"
 
-void CopySharedPair10DFCB0(SharedPairSrc* self, SharedPairDst* out)
+void CopySharedPair(SharedPairSrc* self, SharedPairDst* out)
     __asm__("_Z21CopySharedPair10DFCB0P20SharedPairSrc10DFCB0P20SharedPairDst10DFCB0");  // 0x71010DFCB0
 
 // 0x71010DFCB0
-void CopySharedPair10DFCB0(SharedPairSrc* self, SharedPairDst* out) {  // hot
+void CopySharedPair(SharedPairSrc* self, SharedPairDst* out) {  // hot
     SharedSource* a = self->mFirst;
     out->mFirst.MoveFromCold(a ? TSharedPtr<SharedObject>(a->Get())
                            : TSharedPtr<SharedObject>());  // warm 1

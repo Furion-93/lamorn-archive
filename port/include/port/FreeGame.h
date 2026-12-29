@@ -14,6 +14,7 @@
 namespace port::freegame {
 
 bool On();      // the switch was on when the program started
+int CrystalTimes();  // how often a crystal of Sol Valley counts: settings::CrystalCount, in Free Roam at least twice
 bool Active();  // the packages of this run have the changes: only then the running side does anything
 
 // What changes in a package: offset in the file and the new bytes. All or nothing: a package of another version gives none.

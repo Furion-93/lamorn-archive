@@ -17,7 +17,7 @@ namespace {
 struct NewBolt : HeapObject, DrawnBolt {
     NewBolt(s32 numPoints) : DrawnBolt{{numPoints, numPoints, nullptr}} {
         if (numPoints > 0) {
-            mPoints.mData = (BoltPoint*)operator new[](numPoints * sizeof(BoltPoint), "NA(0)", nullptr);
+            mPoints.mData = (BoltPoint*)HeapAllocArray(numPoints * sizeof(BoltPoint));
             BoltPoint::Place place;
             place.mRotation = Quat{1.0f, 0.0f, 0.0f, 0.0f};
             for (BoltPoint *p = mPoints.mData, *end = mPoints.mData + numPoints; p != end; ++p) {

@@ -3,6 +3,7 @@
 // evaluated once per sample with the context's position set to that sample (0..1 and percent).
 // Names are guesses.
 #include "math/Constants.h"
+#include "math/WrapTurn.h"
 #include "types.h"
 #include "util/CString.h"
 #include "util/FastMath.h"
@@ -14,12 +15,7 @@ extern const f32 kSin5 __asm__("g_71013BE8FC");      // 0.008087108
 extern const f32 kSin7 __asm__("g_71013BE9B4");      // -0.000152977
 
 static inline f32 Sin(f32 a) {
-    f32 x = a;
-    if (__builtin_fabsf(a) > kPi) {
-        f32 r = a + (f32)(s32)(a * kInvTwoPi) * kNegTwoPi;
-        f32 lo = (kNegPi - r >= 0.0f) ? r + kTwoPi : r;
-        x = (r + kNegPi >= 0.0f) ? r + kNegTwoPi : lo;
-    }
+    f32 x = WrapHalfTurn(a);
     f32 x2 = x * x;
     f32 x3 = x * x2;
     f32 x5 = x2 * x3;

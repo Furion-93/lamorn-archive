@@ -5,10 +5,12 @@
 // rotation counts. That it is a particle is a guess (it is called next to the particle code), like all names.
 // Status M: equiv covers 89 % / 91 % with 0 differences and no notes; ~250 lines differ (layout, scheduling).
 #include "audio/AudioVec.h"
+#include "effect/ValuePlace.h"
 #include "graph/FloatNode.h"
 #include "math/Constants.h"
 #include "math/Functions.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/VectorMath.h"
 
 struct OptVec3 {
@@ -64,9 +66,9 @@ Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3*
         if (!direction->mHas) {
             ValueSlots* slots = self->mSlots;
             f32* values = self->mValues;
-            const Vec3* position = (const Vec3*)&values[slots->mPosition & 0x7FF];
-            const Quat* rotation = (const Quat*)&values[slots->mRotation & 0x7FF];
-            const Vec3* scale = (const Vec3*)&values[slots->mScale & 0x7FF];
+            const Vec3* position = (const Vec3*)&values[ValueIndexOf(slots->mPosition)];
+            const Quat* rotation = (const Quat*)&values[ValueIndexOf(slots->mRotation)];
+            const Vec3* scale = (const Vec3*)&values[ValueIndexOf(slots->mScale)];
             if (!start->mHas)
                 PosePoint(start, &self->mPoints[0], rotation, position, scale);
             if (!end->mHas)
@@ -104,13 +106,13 @@ Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3*
             v.y = -direction->y;
             v.z = -direction->z;
         }
-        f32 angle = 6.2831855f;
+        f32 angle = numbers::kTwoPi;
         return RotationTo(kSegmentBase, &v, &angle);
     }
     case 0:
-        return *(const Quat*)&self->mValues[self->mSlots->mRotation & 0x7FF];
+        return *(const Quat*)&self->mValues[ValueIndexOf(self->mSlots->mRotation)];
     case 2:
-        return *(const Quat*)&self->mValues[self->mSecondSlots->mSecondRotation & 0x7FF];
+        return *(const Quat*)&self->mValues[ValueIndexOf(self->mSecondSlots->mSecondRotation)];
     default:
         return {1.0f, 0.0f, 0.0f, 0.0f};
     }

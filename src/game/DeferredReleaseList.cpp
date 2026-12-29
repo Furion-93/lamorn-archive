@@ -2,6 +2,7 @@
 // The lists live in game memory (AllocGameMemory / FreeGameMemory).
 #include "game/DeferredRelease.h"
 #include "game/EngineServices.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 
 inline DeferredReleaseShard::~DeferredReleaseShard() {
@@ -12,7 +13,7 @@ inline DeferredReleaseShard::~DeferredReleaseShard() {
 void DeferredReleaseShard::Reserve(u64 capacity) {
     if ((u64)(s64)mCapacity >= capacity)
         return;
-    IReleasable** items = (IReleasable**)AllocGameMemory(capacity * sizeof(IReleasable*), 1, 6, nullptr);
+    IReleasable** items = (IReleasable**)AllocGameMemory(capacity * sizeof(IReleasable*), kZeroed, 6, nullptr);
     IReleasable** old = mItems;
     if (mCount != 0) {
         IReleasable** dst = items;

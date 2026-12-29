@@ -26,7 +26,7 @@ struct ByteArray {
         return *this;  // cold
     }
     if ((u32)mCapacity < (u32)n) {
-        u8* data = (u8*)AllocTagged(n, 2, 1, 8, "NA(0)", "uint8");  // warm 3
+        u8* data = (u8*)AllocArray(n);  // warm 3
         u8* old = mData;  // warm 3
         if (mCount != 0) {  // warm 3
             u8* dst = data;  // cold

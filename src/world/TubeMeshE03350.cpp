@@ -237,7 +237,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
     out.mArray.mCapacity = 0;
     out.mArray.mData = nullptr;
     BuildParts(&verts, &quads, &out, &parts);
-    void* mesh = operator new(0x50, "NA(0)", nullptr);
+    void* mesh = HeapAlloc(0x50);
     CtorMesh(mesh, &verts, &out, &parts, &materials);
     return mesh;
 }

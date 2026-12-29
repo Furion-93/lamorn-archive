@@ -1,4 +1,5 @@
 // Event built from a mutex and a condition variable; mode 1 resets automatically. Names are guesses.
+#include "util/Atomic.h"
 #include "util/Mutex.h"
 
 class EventSignal2B3388 {
@@ -14,5 +15,5 @@ public:
 // 0x71002B3388
 EventSignal2B3388::EventSignal2B3388(int mode) : mMutex(0), mCond() {
     mAutoReset = mode == 1;
-    __atomic_store_n(&mSignaled, false, __ATOMIC_RELAXED);
+    StoreRelaxed(&mSignaled, false);
 }

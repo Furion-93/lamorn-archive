@@ -5,6 +5,7 @@
 // there, the merge run natively): REAL-EQUAL at 92 % / 94 % in 64 states, 22/24 mutations noticed.
 #include "memory/Alloc.h"
 #include "render/RenderStateBlock.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
@@ -141,7 +142,7 @@ struct RefTree {
 // what a resource needs to know of an entry; only the parts that are released are named
 struct BindingQuery {
     ~BindingQuery() {
-        if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mRef->mRefCount) <= 0)
             mRef->Destroy();  // cold
     }
 
@@ -274,7 +275,7 @@ extern const ConditionCheckerVtable kConditionCheckerVtable __asm__("g_7101777CA
 // --- making bindings ---
 
 [[gnu::always_inline]] static inline BindingResource* NewResource(const void* vtable) {
-    BindingResource* resource = (BindingResource*)operator new(sizeof(BindingResource), "NA(0)", nullptr);
+    BindingResource* resource = AllocFor<BindingResource>();
     resource->mUnk10 = 0;
     resource->mVtable = vtable;
     resource->mUnk08 = 0;
@@ -324,7 +325,7 @@ extern const ConditionCheckerVtable kConditionCheckerVtable __asm__("g_7101777CA
 [[gnu::always_inline]] static inline void MakeBinding(TKeyedPtr<Binding>* out, const BatchEntry* entry,
                                                       const RenderStateBlock* states) {
     if (states->dirty != 0) {
-        auto* shared = (SharedObject<StateBinding>*)operator new(0x170, "NA(0)", nullptr);
+        auto* shared = (SharedObject<StateBinding>*)HeapAlloc(0x170);
         shared->mRefCount = 1;
         shared->mVtable = kSharedStateBindingVtable;
         InitBinding(&shared->mObject, kResourceVtableGot + 0x10, entry);
@@ -332,7 +333,7 @@ extern const ConditionCheckerVtable kConditionCheckerVtable __asm__("g_7101777CA
         CopyStates(&shared->mObject.mStates, states);
         out->MoveFrom(TKeyedPtr<Binding>(&shared->mObject, (RefCounted*)shared));
     } else {
-        auto* shared = (SharedObject<Binding>*)operator new(0x58, "NA(0)", nullptr);
+        auto* shared = (SharedObject<Binding>*)HeapAlloc(0x58);
         shared->mRefCount = 1;
         shared->mVtable = kSharedBindingVtable;
         InitBinding(&shared->mObject, kResourceVtable + 0x10, entry);
@@ -355,7 +356,7 @@ extern const ConditionCheckerVtable kConditionCheckerVtable __asm__("g_7101777CA
     } else {
         if (mBindingCapacity < (u32)count) {
             TKeyedPtr<Binding>* data =
-                (TKeyedPtr<Binding>*)operator new[]((s64)count * sizeof(TKeyedPtr<Binding>), "NA(0)", nullptr);
+                (TKeyedPtr<Binding>*)HeapAllocArray((s64)count * sizeof(TKeyedPtr<Binding>));
             TKeyedPtr<Binding>* old = mBindings;
             s32 numOld = mNumBindings;
             if (numOld != 0) {
@@ -388,7 +389,7 @@ extern const ConditionCheckerVtable kConditionCheckerVtable __asm__("g_7101777CA
             continue;
         RenderStateBlock states;
         states.dirty = 0;
-        states.Reset(0xFFFF);
+        states.Reset(RenderStateBlock::kAll);
         states.dirty = 0;
         CollectStates(&self->mMaterials[entry->mMaterial], entry, &states);
 

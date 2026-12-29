@@ -2,7 +2,7 @@
 // What a node is made from: an id, a flag and two objects that it may own. Names are guesses.
 #include "types.h"
 
-extern u8 vt_71017BDA60[] __asm__("g_71017BDA60");
+extern u8 kComponentBaseVtable[] __asm__("g_71017BDA60");
 
 struct Owned {
     bool mOwned;  // 0x00

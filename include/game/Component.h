@@ -5,7 +5,7 @@
 // inline. Names are guesses.
 #include "util/Heap.h"
 
-extern u8 G_71017BDA60[] __asm__("g_71017BDA60");  // ComponentBase vtable
+extern u8 kComponentBaseVtable[] __asm__("g_71017BDA60");  // ComponentBase vtable
 
 struct SharedArrays {
     ~SharedArrays();  // 0x7100211D40
@@ -26,7 +26,7 @@ struct ComponentArena {
 
 [[gnu::always_inline]] inline void* ComponentAlloc(ComponentArena* arena, size_t size) {
     if (!arena)
-        return operator new(size, "NA(0)", nullptr);  // cold
+        return HeapAlloc(size);  // cold
     u8* cur = arena->base + arena->used;
     u8* p = (u8*)(((uintptr_t)cur + 63) & ~(uintptr_t)63);
     arena->used = (uintptr_t)(p + size) + (arena->used - (uintptr_t)cur);
@@ -55,7 +55,7 @@ struct Component {
     static void* operator new(size_t, void* where) { return where; }
 
     Component(ComponentCreateDesc* desc) {
-        vtable = G_71017BDA60;
+        vtable = kComponentBaseVtable;
         first.owned = desc->first.owned;
         first.ptr = desc->first.ptr;
         desc->first.owned = false;
@@ -75,7 +75,7 @@ struct Component {
     Component(ComponentCreateDesc* desc, const u8* derived) : Component(desc) { vtable = derived; }
 
     ~Component() {
-        vtable = G_71017BDA60;
+        vtable = kComponentBaseVtable;
         if (second.owned) {
             if (ComponentOwnedObject* obj = second.ptr)  // cold
                 delete obj;  // cold

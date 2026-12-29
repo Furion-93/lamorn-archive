@@ -11,14 +11,14 @@ struct Elem {
 void CopyRange(const Elem* first, const Elem* last, Elem* dst)
     __asm__("_Z15CopyRangeEFA290PK10ElemEFA290S1_PS_");  // 0x7100EFA290
 
-void Reserve368504(HeapArray<Elem>* vec, u64 cap) __asm__("_Z20ReserveEFA290_368504P9VecEFA290m");  // 0x7100368504
+void Reserve(HeapArray<Elem>* vec, u64 cap) __asm__("_Z20ReserveEFA290_368504P9VecEFA290m");  // 0x7100368504
 
 // 0x7100368504
-void Reserve368504(HeapArray<Elem>* vec, u64 cap) {
+void Reserve(HeapArray<Elem>* vec, u64 cap) {
     if ((u64)(s64)vec->mCapacity >= cap)
         return;
     u64 bytes = cap * sizeof(Elem);
-    Elem* data = bytes ? (Elem*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    Elem* data = bytes ? (Elem*)HeapAllocArray(bytes) : nullptr;  // hot
     CopyRange(vec->mData, vec->mData + vec->mCount, data);
     Free(vec->mData);
     vec->mData = data;

@@ -6,6 +6,7 @@
 // guesses.
 // M: equiv EQUAL (99 % / 95 %).
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/VirtualSlots.h"
 
 namespace movie {
@@ -186,7 +187,7 @@ bool StepFrameQueues(FrameQueues* self, s64 now, s64 ahead, s64 hold, s32 flush)
     }
     bool retired = false;
     if (Frame* f = PopFront(&self->mRetired)) {
-        if (__atomic_load_n(&f->mBusy, __ATOMIC_ACQUIRE) || (f->mFence && f->mFence->Passed())) {
+        if (LoadAcquire(&f->mBusy) || (f->mFence && f->mFence->Passed())) {
             PushFrontLinked(&self->mRetired, f);
             retired = flush == 1;
         } else if (flush == 1) {

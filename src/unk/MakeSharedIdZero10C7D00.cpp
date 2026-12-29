@@ -11,14 +11,14 @@ void InitDefaultId(void* id) __asm__("_Z20InitDefaultId11CD27CP11DefaultId20");
 // 0x71005AD8C0
 void InitIdFlag(void* id) __asm__("_Z16InitIdFlag5AD8C0P12IdFlag5AD8C0");
 
-extern u8 g_71017EC5F8[];  // 0x71017EC5F8, block vtable (+0x10)
-extern u8 g_71017EC550[];  // 0x71017EC550, object vtable (+0x10)
-extern u8 g_71017EC880[];  // 0x71017EC880
-extern u8 g_71017EC7D8[];  // 0x71017EC7D8
-extern u8 g_7101805D68[];  // 0x7101805D68
-extern u8 g_7101805CA8[];  // 0x7101805CA8
-extern u8 g_7101805F48[];  // 0x7101805F48
-extern u8 g_7101805E88[];  // 0x7101805E88
+extern u8 kBlockVtable1E1613F2[] __asm__("g_71017EC5F8");  // 0x71017EC5F8, block vtable (+0x10)
+extern u8 kVtable1E1613F2[] __asm__("g_71017EC550");  // 0x71017EC550, object vtable (+0x10)
+extern u8 kBlockVtableCDEEB8F3[] __asm__("g_71017EC880");  // 0x71017EC880
+extern u8 kVtableCDEEB8F3[] __asm__("g_71017EC7D8");  // 0x71017EC7D8
+extern u8 kBlockVtable44AB82AC[] __asm__("g_7101805D68");  // 0x7101805D68
+extern u8 kVtable44AB82AC[] __asm__("g_7101805CA8");  // 0x7101805CA8
+extern u8 kBlockVtableCFDB713D[] __asm__("g_7101805F48");  // 0x7101805F48
+extern u8 kVtableCFDB713D[] __asm__("g_7101805E88");  // 0x7101805E88
 
 struct IdZeroObj {
     void* mVtbl;     // 0x00
@@ -40,7 +40,7 @@ struct SharedIdZero {
 
 template <u8* BlockVtbl, u8* ObjVtbl, void (*Init)(void*)>
 [[gnu::always_inline]] inline SharedIdZero MakeSharedIdZero() {
-    IdZeroBlock* block = (IdZeroBlock*)operator new(0x50, "NA(0)", nullptr);
+    IdZeroBlock* block = AllocFor<IdZeroBlock>();
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
     block->mObj.mVtbl = ObjVtbl;
@@ -59,56 +59,56 @@ SharedIdZero MakeSharedIdZero11C3120() __asm__("_Z23MakeSharedIdZero11C3120v"); 
 
 // 0x71010C7D00
 SharedIdZero MakeSharedIdZero10C7D00() {
-    return MakeSharedIdZero<g_71017EC5F8, g_71017EC550, InitDefaultId>();
+    return MakeSharedIdZero<kBlockVtable1E1613F2, kVtable1E1613F2, InitDefaultId>();
 }
 
 // 0x71010CA130
 SharedIdZero MakeSharedIdZero10CA130() {
-    return MakeSharedIdZero<g_71017EC880, g_71017EC7D8, InitDefaultId>();
+    return MakeSharedIdZero<kBlockVtableCDEEB8F3, kVtableCDEEB8F3, InitDefaultId>();
 }
 
 // 0x71011C2030
 SharedIdZero MakeSharedIdZero11C2030() {
-    return MakeSharedIdZero<g_7101805D68, g_7101805CA8, InitIdFlag>();
+    return MakeSharedIdZero<kBlockVtable44AB82AC, kVtable44AB82AC, InitIdFlag>();
 }
 
 // 0x71011C3120
 SharedIdZero MakeSharedIdZero11C3120() {
-    return MakeSharedIdZero<g_7101805F48, g_7101805E88, InitIdFlag>();
+    return MakeSharedIdZero<kBlockVtableCFDB713D, kVtableCFDB713D, InitIdFlag>();
 }
 
 // --- 0x7101080F20: a larger object; the cleared words are at +0xD8
 void Init8567A0(void* id) __asm__("Fn_71008567A0");
 
-struct IdZeroObj1080F20 {
+struct LargeIdZeroObj {
     void* mVtbl;     // 0x00
     u8 mId[0xD0];    // 0x08
     u64 mUnkD8[4];   // 0xD8
 };
 
-struct IdZeroBlock1080F20 {
+struct LargeIdZeroBlock {
     void* mVtbl;            // 0x00
     u32 mRefCount;          // 0x08
-    IdZeroObj1080F20 mObj;  // 0x10
+    LargeIdZeroObj mObj;  // 0x10
 };
 
-struct SharedIdZero1080F20 {
-    IdZeroObj1080F20* mObj;
-    IdZeroBlock1080F20* mBlock;
-    ~SharedIdZero1080F20();
+struct SharedLargeIdZero {
+    LargeIdZeroObj* mObj;
+    LargeIdZeroBlock* mBlock;
+    ~SharedLargeIdZero();
 };
 
-extern u8 g_71017E5EA8[];  // 0x71017E5EA8, block vtable (+0x10)
-extern u8 g_71017E5CC0[];  // 0x71017E5CC0, object vtable (+0x10)
+extern u8 kBlockVtableFFE7889A[] __asm__("g_71017E5EA8");  // 0x71017E5EA8, block vtable (+0x10)
+extern u8 kVtableFFE7889A[] __asm__("g_71017E5CC0");  // 0x71017E5CC0, object vtable (+0x10)
 
-SharedIdZero1080F20 MakeSharedIdZero1080F20() __asm__("Fn_7101080F20");  // 0x7101080F20
+SharedLargeIdZero MakeSharedIdZero1080F20() __asm__("Fn_7101080F20");  // 0x7101080F20
 
 // 0x7101080F20
-SharedIdZero1080F20 MakeSharedIdZero1080F20() {
-    IdZeroBlock1080F20* block = (IdZeroBlock1080F20*)operator new(0x108, "NA(0)", nullptr);
+SharedLargeIdZero MakeSharedIdZero1080F20() {
+    LargeIdZeroBlock* block = AllocFor<LargeIdZeroBlock>();
     block->mRefCount = 1;
-    block->mVtbl = g_71017E5EA8;
-    block->mObj.mVtbl = g_71017E5CC0;
+    block->mVtbl = kBlockVtableFFE7889A;
+    block->mObj.mVtbl = kVtableFFE7889A;
     Init8567A0(block->mObj.mId);
     block->mObj.mUnkD8[0] = 0;
     block->mObj.mUnkD8[1] = 0;

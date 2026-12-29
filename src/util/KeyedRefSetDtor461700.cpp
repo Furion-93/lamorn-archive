@@ -1,5 +1,6 @@
 // Destructor body of an object with a reference (+0x58), a heap array and a one-element inline array
 // of {key, reference} pairs, on a base that holds a reference at +0x10. Names are guesses.
+#include "util/Atomic.h"
 #include "util/BaseVtable.h"
 #include "util/RefCounted.h"
 #include "util/Heap.h"
@@ -25,7 +26,7 @@ struct KeyedRefSetObject {
 };
 
 static inline void ReleaseRef(TRef<RefCounted>* r) {
-    if (__atomic_sub_fetch(&r->mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&r->mPtr->mRefCount) <= 0)
         r->mPtr->Destroy();  // inline-cold
 }
 

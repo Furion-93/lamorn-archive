@@ -25,7 +25,8 @@ void VariableComponent::SetFloat(EntityWorld* world, f32 value) {
     LinkQuery effects((CEntityComponent*)this, (StateContext*)world, kLinkTarget, EffectComponent::kType);
     for (LinkCursor it = LinkCursor::First(&effects); !it.IsAtEnd(); it.Next()) {
         EffectComponent* component = (EffectComponent*)FindLiveEntity(world, it.mTargets.mHandle);
-        if (!component || component->GetTypeId() != EffectComponent::kType || component->GetEffect() == 0xFFFFFFFF)
+        if (!component || component->GetTypeId() != EffectComponent::kType ||
+            component->GetEffect() == EffectComponent::kNoEffect)
             continue;
         EffectTable* table = EffectTable::Of(world);
         if (!table)

@@ -1,6 +1,7 @@
 #pragma once
 // Per-thread allocation settings read by operator new (0x710001B840). Each table holds 16 thread
 // slots: the owning thread and the value for it. Names are guesses.
+#include "memory/Alloc.h"
 #include "nn/os.h"
 #include "util/Allocator.h"
 #include "util/VirtualSlots.h"
@@ -80,10 +81,6 @@ struct AllocScope {
 };
 SIZE_ASSERT(AllocScope, 0x30);
 
-enum : u16 {
-    kAllocUseScope = 0x400,  // take the allocator from gThreadAllocScope
-};
-
 extern PerThread<u16> gThreadAllocFlags;          // 0x710182C3A0
 extern PerThread<AllocScope> gThreadAllocScope;  // 0x710182C440
 extern const AllocScope kNoAllocScope;           // 0x71013C1A10
@@ -135,6 +132,6 @@ inline void* AllocatorAlloc(Allocator* allocator, size_t size, size_t align, u32
     }
     if (!allocator)
         return nullptr;
-    return reinterpret_cast<AllocatorAllocView*>(allocator)->Alloc(size, (allFlags & 2) ? align : 8, allFlags, unk,
-                                                                   nullptr);
+    return reinterpret_cast<AllocatorAllocView*>(allocator)->Alloc(
+        size, (allFlags & kAllocAligned) ? align : 8, allFlags, unk, nullptr);
 }

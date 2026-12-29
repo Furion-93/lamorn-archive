@@ -1,6 +1,7 @@
 // Sets an optional slot entry (engaged flag +0x18) from an rvalue: assigns through Fn_71006AD7E0 when it
 // holds one already, otherwise move-constructs it. The moved-from entry is left empty (no slots, owner
 // gNullResource). Entry layout as SlotEntryRef (SlotEntryRef.cpp). Names are guesses.
+#include "util/Atomic.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 
@@ -61,13 +62,13 @@ OptionalSlotEntry& OptionalSlotEntry::Set(SlotEntry* v) {  // hot 100000
         RefCounted* empty = &gNullResource;
         empty->AddRef();
         if (v->mSlots) {
-            if (__atomic_sub_fetch(&v->mOwner.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
+            if (DropCount(&v->mOwner.mPtr->mRefCount) <= 0)  // cold
                 v->mOwner.mPtr->Destroy();  // cold
             v->mSlots = nullptr;  // cold
             v->mOwner.mPtr = &gNullResource;  // cold
             v->mOwner.mPtr->AddRef();  // cold
         }
-        if (__atomic_sub_fetch(&empty->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&empty->mRefCount) <= 0)
             empty->Destroy();  // warm 1
         mHas = true;
     }

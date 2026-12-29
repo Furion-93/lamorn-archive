@@ -2,13 +2,14 @@
 // (the InlineVector layout at +0x08, written out for the markers). Names are guesses.
 // M: the original keeps the heap globals in x20/x21 and places the string loop after the return
 // (markers tried: cold, warm, count, hot n).
+#include "util/Atomic.h"
 #include "util/InlineBuffer.h"
 #include "util/String.h"
 
 // String with the buffer freed through the inline heap lookup
-struct StringF08BE4 {
-    [[gnu::always_inline]] ~StringF08BE4() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // count 100
+struct ListedString {
+    [[gnu::always_inline]] ~ListedString() {
+        if (mBuffer && DropCount(&mBuffer->refCount) == 0)  // count 100
             HeapFree(mBuffer);  // count 100
     }
     const char* mData;      // 0x00
@@ -22,15 +23,15 @@ struct StringList {
     void* mPtr;              // 0x10
     s32 mCount;              // 0x18
     s32 mCapacity;           // 0x1C
-    StringF08BE4* mData;     // 0x20
+    ListedString* mData;     // 0x20
 };
 
 void DeleteStringList(StringList* self) __asm__("Fn_7100F08BE4");  // 0x7100F08BE4 (twin 0x7101012B38)
 
 // 0x7100F08BE4
 void DeleteStringList(StringList* self) {
-    for (StringF08BE4 *it = self->mData, *end = it + self->mCount; it != end; ++it)  // count 100
-        it->~StringF08BE4();  // count 100
+    for (ListedString *it = self->mData, *end = it + self->mCount; it != end; ++it)  // count 100
+        it->~ListedString();  // count 100
     void* buffer = self->mData;
     if (self->mPtr == buffer)
         self->mPtr = &self->unk08;

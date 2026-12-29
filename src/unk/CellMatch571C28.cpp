@@ -21,7 +21,8 @@ struct Cell {
     s32 mX;      // 0x0C
     s32 mY;      // 0x10
     u8 _14[0x50 - 0x14];
-    u8 mFlags;  // 0x50, bit 0: valid
+    enum Flags : u8 { kIsValid = 1 << 0 };
+    u8 mFlags;  // 0x50
 
     bool Contains(World* world, const f32* pos)
         __asm__("_ZN10Cell571C288ContainsEP11World571C28PKf");  // 0x7100571C28
@@ -30,7 +31,7 @@ struct Cell {
 // m: register choice (map pointer / level index, second product)
 // 0x7100571C28
 bool Cell::Contains(World* world, const f32* pos) { // hot
-    if (!(mFlags & 1))
+    if (!(mFlags & kIsValid))
         return false;  // cold
     Map* map = world->mMap;
     f32 scale = kCellScale[mLevel];

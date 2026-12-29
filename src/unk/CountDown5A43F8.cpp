@@ -34,11 +34,11 @@ struct Counts8063E4 {
     s32 mCountB;    // 0x2B8
 };
 
-void CountDown8063E4(Counts8063E4* c);  // 0x71008063E4
+void CountDown(Counts8063E4* c) __asm__("_Z15CountDown8063E4P12Counts8063E4");  // 0x71008063E4
 
 // the same at other offsets
 // 0x71008063E4
-void CountDown8063E4(Counts8063E4* c) {
+void CountDown(Counts8063E4* c) {
     s32 total = c->mTotal;
     s32* a = Opaque(&c->mCountA);
     s32* b = Opaque(&c->mCountB);

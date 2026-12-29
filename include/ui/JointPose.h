@@ -1,6 +1,7 @@
 #pragma once
 // Where the joints of a character are, ready for drawing: a matrix for each and the other values that the materials of
 // its models need. Nodes and phases share a pose; poses with the same values share the data. Names are guesses.
+#include "util/Atomic.h"
 #include "util/BlockPool.h"
 
 struct Mtx34;
@@ -49,10 +50,10 @@ JointPose* MakePose(JointPosePools* pools, JointData* data, s32 numMatrices, s32
 
 [[gnu::always_inline]] static inline void SetPose(JointPose** pose, JointPose* other) {
     if (*pose != other) {
-        if (*pose && __atomic_sub_fetch(&(*pose)->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+        if (*pose && DropCountAcqRel(&(*pose)->mRefCount) == 0)
             DestroyPose(*pose);
         *pose = other;
         if (other)
-            __atomic_add_fetch(&other->mRefCount, 1, __ATOMIC_ACQ_REL);
+            AddCountAcqRel(&other->mRefCount);
     }
 }

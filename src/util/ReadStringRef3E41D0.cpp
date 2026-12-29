@@ -5,10 +5,11 @@
 // selects, and inverts the byte-order selects (as PutU32Pair92C494); a profile turns the swaps into branches.
 #include "game/InputStream.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/StringTable3E41D0.h"
 
-extern u8 g_71013BF994;  // 0x71013BF994, ""
+extern u8 kEmptyString __asm__("g_71013BF994");  // 0x71013BF994, ""
 
 // 0x71003E41D0
 StringRef3E41D0 ReadStringRef3E41D0(CInputStream& in, const StringTable3E41D0* table) {
@@ -17,12 +18,12 @@ StringRef3E41D0 ReadStringRef3E41D0(CInputStream& in, const StringTable3E41D0* t
     if (index != -1) {
         s32 len = in.ReadLongInline();
         if (!table) {
-            r.mData = (const char*)&g_71013BF994;
+            r.mData = (const char*)&kEmptyString;
             r.mOwner = nullptr;
             r.mLength = 0;
             return r;
         }
-        const StringChunk3E41D0& c = table->mChunks[index >> table->mShift];
+        const StreamStringChunk& c = table->mChunks[index >> table->mShift];
         s64 pos = index & table->mMask;
         u64 size = c.mSize;
         u64 start = pos;
@@ -35,16 +36,16 @@ StringRef3E41D0 ReadStringRef3E41D0(CInputStream& in, const StringTable3E41D0* t
         r.mOwner = c.mOwner;
         r.mLength = end - start;
         if (r.mOwner)
-            __atomic_add_fetch(&r.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&r.mOwner->mRefCount);
         return r;
     }
-    r.mData = (const char*)&g_71013BF994;
+    r.mData = (const char*)&kEmptyString;
     r.mOwner = nullptr;
     r.mLength = 0;
     s32 len = in.ReadLongInline();
     if (len < 1)
         return r;
-    StringBlock3E41D0* block = (StringBlock3E41D0*)operator new[](len + 1 + sizeof(StringBlock3E41D0), "NA(0)", nullptr);
+    StringBlock3E41D0* block = (StringBlock3E41D0*)HeapAllocArray(len + 1 + sizeof(StringBlock3E41D0));
     block->mCapacity = len + 1;
     char* chars = block->mChars;
     r.mData = chars;

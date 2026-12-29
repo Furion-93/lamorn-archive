@@ -57,7 +57,7 @@ void MoveMarker(MarkerMover* self, EntityWorld* world, const Vec3* position, s32
 // 0x71003D9EF8
 void MoveMarker(MarkerMover* self, EntityWorld* world, const Vec3* position, s32 mode) {  // hot
     if (self->mParams->mIsEnabled) {
-        EntityBase* target = FindTypedEntityOnce(world, self->mTarget, kTypeDestination);
+        EntityBase* target = FindTypedEntityOnce(world, self->mTarget, kTypePositioning);
         if (self->mHasLast) {
             if (EntityBase* markers = FindMarkers(world, target))
                 RemoveMarkers(markers, world, &self->mLast, target->mHandle);

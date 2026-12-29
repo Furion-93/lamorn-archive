@@ -19,70 +19,51 @@ void Fn_71000D787C(ObjD787C* self) __asm__("Fn_71000D787C");
 
 // 0x71000D787C
 void Fn_71000D787C(ObjD787C* self) {
-    alignas(16) u8 frame[0x20];
-    At<u32>(frame, 0x8) = 0;
+    alignas(8) u8 loc8[0x18];
+    At<u32>(loc8, 0) = 0;
     Fn_71000D79A4((u8*)self + 0x38);
-    u32 v0 = self->mUnk44;
-    u32 m0;
-    if ((u32)(v0 + 1) != 0) {
-        At<u32>(frame, 0x8) = 1;
-        At<u32>(frame, 0xC) = v0;
-        self->mUnk44 = 0xFFFFFFFF;
-        m0 = 1;
-    } else {
-        m0 = 0;
+    u32 field44 = self->mUnk44;
+    u32 index = 0;
+    if (field44 != -1) {
+        index = 1;  // cold
+        At<u32>(loc8, 0) = index;  // cold
+        At<u32>(loc8, 4) = field44;  // cold
+        self->mUnk44 = 0xFFFFFFFF;  // cold
     }
+    u8* inner = loc8;
+    asm volatile("" : "+r"(inner));
+    u8* inner2 = inner + 4;
     Fn_71000D79A4((u8*)self + 0x48);
-    u32 v1 = self->mUnk68;
-    u32 m2;
-    if ((u32)(v1 + 1) != 0) {
-        u64 t0 = (u64)(frame + 0xC) + ((u64)(u32)m0 << 2);
-        At<u32>(t0, 0) = v1;
-        u32 t1 = m0 + 1;
-        At<u32>(frame, 0x8) = t1;
-        self->mUnk68 = 0xFFFFFFFF;
-        m2 = t1;
-    } else {
-        m2 = m0;
+    u32 field68 = self->mUnk68;
+    if (field68 != -1) {
+        At<u32>((inner2 + (((u64)(u32)index) << 2)), 0) = field68;  // cold
+        index = index + 1;  // cold
+        At<u32>(loc8, 0) = index;  // cold
+        self->mUnk68 = 0xFFFFFFFF;  // cold
     }
     Fn_71000D79A4((u8*)self + 0x50);
-    u32 v2 = self->mUnk6C;
-    u32 m4;
-    if ((u32)(v2 + 1) != 0) {
-        u64 t2 = (u64)(frame + 0xC) + ((u64)(u32)m2 << 2);
-        At<u32>(t2, 0) = v2;
-        u32 t3 = m2 + 1;
-        At<u32>(frame, 0x8) = t3;
-        self->mUnk6C = 0xFFFFFFFF;
-        m4 = t3;
-    } else {
-        m4 = m2;
+    u32 field6C = self->mUnk6C;
+    if (field6C != -1) {
+        At<u32>((inner2 + (((u64)(u32)index) << 2)), 0) = field6C;  // cold
+        index = index + 1;  // cold
+        At<u32>(loc8, 0) = index;  // cold
+        self->mUnk6C = 0xFFFFFFFF;  // cold
     }
     Fn_71000D79A4((u8*)self + 0x58);
-    u32 v3 = self->mUnk70;
-    u32 m6;
-    if ((u32)(v3 + 1) != 0) {
-        u64 t4 = (u64)(frame + 0xC) + ((u64)(u32)m4 << 2);
-        At<u32>(t4, 0) = v3;
-        u32 t5 = At<u32>(frame, 0x8) + 1;
-        At<u32>(frame, 0x8) = t5;
-        self->mUnk70 = 0xFFFFFFFF;
-        m6 = t5;
-    } else {
-        m6 = m4;
+    u32 field70 = self->mUnk70;
+    if (field70 != -1) {
+        At<u32>((inner2 + (((u64)(u32)index) << 2)), 0) = field70;  // cold
+        index = At<u32>(loc8, 0) + 1;  // cold
+        At<u32>(loc8, 0) = index;  // cold
+        self->mUnk70 = 0xFFFFFFFF;  // cold
     }
     Fn_71000D79A4((u8*)self + 0x60);
-    u32 v5 = self->mUnk74;
-    u32 m8;
-    if ((u32)(v5 + 1) != 0) {
-        u64 t6 = (u64)(frame + 0xC) + ((u64)(s32)m6 << 2);
-        At<u32>(t6, 0) = v5;
-        u32 t7 = At<u32>(frame, 0x8) + 1;
-        At<u32>(frame, 0x8) = t7;
-        self->mUnk74 = 0xFFFFFFFF;
-        m8 = t7;
-    } else {
-        m8 = m6;
+    u32 field74 = self->mUnk74;
+    if (field74 != -1) {
+        At<u32>((inner2 + ((u64)((s64)(s32)index) << 2)), 0) = field74;  // cold
+        index = At<u32>(loc8, 0) + 1;  // cold
+        At<u32>(loc8, 0) = index;  // cold
+        self->mUnk74 = 0xFFFFFFFF;  // cold
     }
-    Fn_71000D7A14(frame + 0xC, (u64)m8);
+    Fn_71000D7A14(inner2, index);
 }

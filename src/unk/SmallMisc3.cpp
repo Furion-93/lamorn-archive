@@ -1,8 +1,10 @@
 // Small unrelated functions (batch 3). Names are guesses.
 #include "game/ComponentTypes.h"
+#include "math/Numbers.h"
 #include "types.h"
 #include "game/ValueRange.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
 #include "util/OwnedObject.h"
@@ -134,6 +136,11 @@ struct Info {
     u32 mValue;  // 0x18
 };
 
+struct PhasedHealth {
+    void* mVtable;
+    Info* mInfo;  // 0x08
+};
+
 struct Owner {
     u8 unk00[0x88];
     EntityBase* mEntity;  // 0x88
@@ -145,7 +152,7 @@ struct Owner {
 u32 Owner::GetValue() {
     if (mEntity->GetTypeId() != kPhasedHealthClass)
         return 1;  // cold
-    return (*(Info**)((u8*)mEntity + 8))->mValue;
+    return ((const PhasedHealth*)mEntity)->mInfo->mValue;
 }
 
 struct Snapshot {
@@ -197,11 +204,10 @@ struct Buckets {
     u64 LargestBlock() const __asm__("_ZNK13BucketsB4108012LargestBlockEv");  // 0x7100B41080
 };
 
-// M: the original recomputes this + i * 8 per bucket and returns through one shared ret.
 // 0x7100B41080
-u64 Buckets::LargestBlock() const {
-    u64 best = 0;
+[[gnu::cold]] u64 Buckets::LargestBlock() const {
     u64 i = 19;
+    u64 best = 0;
     do {
         for (Block* b = mBuckets[i]; b; b = b->mNext) {
             u64 size = b->mEnd ? (u64)(b->mEnd - (u8*)b) - 0x10 : 0;
@@ -210,6 +216,7 @@ u64 Buckets::LargestBlock() const {
         if (best)
             break;
     } while (i-- != 0);
+    asm("" : "+r"(i));
     return best;
 }
 
@@ -318,8 +325,8 @@ struct InlineRange {
         _08 = nullptr;
         _10 = nullptr;
         _18 = nullptr;
-        max = -3.40282347e+38f;
-        min = 3.40282347e+38f;
+        max = -kMaxFloat;
+        min = kMaxFloat;
         _28 = false;
         _29 = false;
         _2A = false;
@@ -563,15 +570,12 @@ struct Key {
     u32 mId;  // 0x00
 };
 
-struct SlotObj;
-struct SlotObjVtbl {
-    void* unk00[0x10];
-    void (*SetEnabled)(SlotObj* self, bool on);  // +0x80
-    void* unk88[0x11];
-    Key* (*GetKey)(SlotObj* self);  // +0x110
+struct SlotObj : VirtualSlots<16> {
+    virtual void SetEnabled(bool on);  // +0x80
 };
-struct SlotObj {
-    SlotObjVtbl* mVtbl;
+// the same object; this function lies far behind the other in its vtable
+struct KeyedSlotObj : VirtualSlots<34> {
+    virtual Key* GetKey();  // +0x110
 };
 
 struct Slot {
@@ -589,8 +593,8 @@ void EnableMatching(Key* key, s32 count, Slot* slots, bool on) {
         return;
 #pragma nounroll
     for (Slot* s = slots; s != slots + count; s++) {
-        if (s->mObj->mVtbl->GetKey(s->mObj)->mId == key->mId)  // hot
-            s->mObj->mVtbl->SetEnabled(s->mObj, on);
+        if (((KeyedSlotObj*)s->mObj)->GetKey()->mId == key->mId)  // hot
+            s->mObj->SetEnabled(on);
     }
 }
 
@@ -684,7 +688,7 @@ void RefEntryArray::Free() {  // hot 10000
     if (count != 0) {
 #pragma nounroll
         for (RefEntry* e = items; e != items + count; e++) {
-            if (__atomic_sub_fetch(&e->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&e->mRef->mRefCount) <= 0)
                 e->mRef->Destroy();  // warm 400
         }
         items = mEntries;

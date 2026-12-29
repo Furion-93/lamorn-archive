@@ -1,6 +1,7 @@
 // Gathers rows of four floats for the material of an effect (render/MaterialParams.h): a program of copies for one,
 // three, one and four floats runs once for every particle. Names are guesses.
 #include "game/InputStream.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "render/MaterialParams.h"
 #include "util/Bytes.h"
@@ -16,7 +17,7 @@ struct Vec4Bits {
 inline void Resize(ParamRows* rows, s32 count) {
     if (rows->mCapacity < count) {
         s32 size = 0;
-        ParamRow* data = (ParamRow*)AllocGameMemory(count * (s32)sizeof(ParamRow), 1, 0xF, &size);
+        ParamRow* data = (ParamRow*)AllocGameMemory(count * (s32)sizeof(ParamRow), kZeroed, 0xF, &size);
         ParamRow* old = rows->mData;
         rows->mCapacity = size >> 4;
         if (old) {

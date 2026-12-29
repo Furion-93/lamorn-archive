@@ -13,8 +13,8 @@ struct Triple2 {
     u64 mB;      // 0x10
 };
 
-void Tail627FE0(u64 value, s8 index) __asm__("Fn_7100627FE0");
-void Tail628000(u64 value, u32 arg) __asm__("Fn_7100628000");
+void Tail(u64 value, s8 index) __asm__("Fn_7100627FE0");
+void Tail(u64 value, u32 arg) __asm__("Fn_7100628000");
 
 struct SlotOwner {
     u8 _00[0x44];
@@ -55,28 +55,28 @@ struct Elem40Owner {
     Elem40* mElems;  // 0x2D0
 };
 
-void Forward627FD4(u64* self, s8 index);            // 0x7100627FD4
-void Forward627FF0(u64* self, s8 index, u32 arg);   // 0x7100627FF0
+void Forward(u64* self, s8 index) __asm__("_Z13Forward627FD4Pma");  // 0x7100627FD4
+void Forward(u64* self, s8 index, u32 arg) __asm__("_Z13Forward627FF0Pmaj");  // 0x7100627FF0
 void SetSlot101D8D0(SlotOwner* self, s8 index, u32 value) __asm__("_Z14SetSlot101D8D0Phaj");  // 0x710101D8D0
 void SetSlot101D8DC(SlotOwner* self, s8 index, u32 value) __asm__("_Z14SetSlot101D8DCPhaj");  // 0x710101D8DC
 void SetSlot101D8E8(SlotOwner* self, s8 index, u32 value) __asm__("_Z14SetSlot101D8E8Phaj");  // 0x710101D8E8
 void SetSlot101D8F4(SlotOwner* self, s8 index, u32 value) __asm__("_Z14SetSlot101D8F4Phaj");  // 0x710101D8F4
-bool HasBits126D220(const FlagsAt474* self) __asm__("_Z14HasBits126D220PKh");  // 0x710126D220
-bool HasBits126F2A0(const FlagsAtDBC* self) __asm__("_Z14HasBits126F2A0PKh");  // 0x710126F2A0
+bool HasBits(const FlagsAt474* self) __asm__("_Z14HasBits126D220PKh");  // 0x710126D220
+bool HasBits(const FlagsAtDBC* self) __asm__("_Z14HasBits126F2A0PKh");  // 0x710126F2A0
 Triple2 MakeTriple(u64 first, const Pair2* pair) __asm__("_Z16MakeTripleD69550mPK11Pair2D69550");  // 0x7100D69550
-u32 GetEntry(EntryOwner* self, u16 index) __asm__("_Z14GetEntry7EB2B8Pht");             // 0x71007EB2B8
-Elem20* GetElem94FFB4(Elem20Owner* self, s32 index) __asm__("_Z13GetElem94FFB4Phi");  // 0x710094FFB4
+u32 GetEntry(EntryOwner* self, u16 index) __asm__("_Z14GetEntry7EB2B8Pht");  // 0x71007EB2B8
+Elem20* GetElem(Elem20Owner* self, s32 index) __asm__("_Z13GetElem94FFB4Phi");  // 0x710094FFB4
 void ClearEntry(EntriesAtD8* self, u64 unused, u16 index) __asm__("_Z16ClearEntryFA6C6CPhmt");  // 0x7100FA6C6C
-Elem40* GetElem132E198(Elem40Owner* self, s32 index) __asm__("_Z14GetElem132E198Phi");  // 0x710132E198
+Elem40* GetElem(Elem40Owner* self, s32 index) __asm__("_Z14GetElem132E198Phi");  // 0x710132E198
 
 // 0x7100627FD4
-void Forward627FD4(u64* self, s8 index) {
-    Tail627FE0(self[index + 1], index);
+void Forward(u64* self, s8 index) {
+    Tail(self[index + 1], index);
 }
 
 // 0x7100627FF0
-void Forward627FF0(u64* self, s8 index, u32 arg) {
-    Tail628000(self[index + 1], arg);
+void Forward(u64* self, s8 index, u32 arg) {
+    Tail(self[index + 1], arg);
 }
 
 // 0x710101D8D0
@@ -100,12 +100,12 @@ void SetSlot101D8F4(SlotOwner* self, s8 index, u32 value) {
 }
 
 // 0x710126D220
-bool HasBits126D220(const FlagsAt474* self) {
+bool HasBits(const FlagsAt474* self) {
     return self->mFlags & 0xC0;
 }
 
 // 0x710126F2A0
-bool HasBits126F2A0(const FlagsAtDBC* self) {
+bool HasBits(const FlagsAtDBC* self) {
     return self->mFlags & 0xC00000;
 }
 
@@ -121,7 +121,7 @@ u32 GetEntry(EntryOwner* self, u16 index) {
 }
 
 // 0x710094FFB4
-Elem20* GetElem94FFB4(Elem20Owner* self, s32 index) {
+Elem20* GetElem(Elem20Owner* self, s32 index) {
     s64 i = index;
     return &self->mElems[i];
 }
@@ -133,7 +133,7 @@ void ClearEntry(EntriesAtD8* self, u64 unused, u16 index) {
 }
 
 // 0x710132E198
-Elem40* GetElem132E198(Elem40Owner* self, s32 index) {
+Elem40* GetElem(Elem40Owner* self, s32 index) {
     s64 i = index;
     return &self->mElems[i];
 }
@@ -219,8 +219,8 @@ struct LimitUser {
     s32 mValue;  // 0xA4
 };
 
-void TailE40D38(ForwardedEntry* entry) __asm__("Fn_7100E40D38");
-void TailF13320(FlushOwner* self, u64 arg, s32* count) __asm__("Fn_7100F13320");
+void Tail(ForwardedEntry* entry) __asm__("Fn_7100E40D38");
+void Tail(FlushOwner* self, u64 arg, s32* count) __asm__("Fn_7100F13320");
 u32 ResultCategory(Result result) __asm__("_Z17GetResultCategoryj");
 
 struct Flags {
@@ -231,18 +231,18 @@ struct Flags {
     u32 mHigh : 2;
 };
 
-Row* GetRow(RowOwner* self, u16 index) __asm__("_Z12GetRowD9A750Pht");                         // 0x7100D9A750
-void ForwardEntry(ForwardOwner* self, u8 index) __asm__("_Z18ForwardEntryEC5174Phh");                   // 0x7100EC5174
-u16 GetEntryField(FieldOwner* self, u8 index) __asm__("_Z19GetEntryFieldE41208Phh");                   // 0x7100E41208
-RowRef710 GetCellDAFC1C(CellGrid* self, u32 x, u32 y, u32 extra) __asm__("_Z13GetCellDAFC1CPhjjj");     // 0x7100DAFC1C
-BytesRef710 GetCellDAFC34(CellGrid* self, u32 x, u32 y, u32 extra) __asm__("_Z13GetCellDAFC34Phjjj");   // 0x7100DAFC34
-BytesRef710 GetCellDAFC4C(CellGrid* self, u32 x, u32 y, u32 extra) __asm__("_Z13GetCellDAFC4CPhjjj");   // 0x7100DAFC4C
+Row* GetRow(RowOwner* self, u16 index) __asm__("_Z12GetRowD9A750Pht");  // 0x7100D9A750
+void ForwardEntry(ForwardOwner* self, u8 index) __asm__("_Z18ForwardEntryEC5174Phh");  // 0x7100EC5174
+u16 GetEntryField(FieldOwner* self, u8 index) __asm__("_Z19GetEntryFieldE41208Phh");  // 0x7100E41208
+RowRef710 GetCellDAFC1C(CellGrid* self, u32 x, u32 y, u32 extra) __asm__("_Z13GetCellDAFC1CPhjjj");  // 0x7100DAFC1C
+BytesRef710 GetCellDAFC34(CellGrid* self, u32 x, u32 y, u32 extra) __asm__("_Z13GetCellDAFC34Phjjj");  // 0x7100DAFC34
+BytesRef710 GetCellDAFC4C(CellGrid* self, u32 x, u32 y, u32 extra) __asm__("_Z13GetCellDAFC4CPhjjj");  // 0x7100DAFC4C
 void FlushIfAnyF128C4(FlushOwner* self, u64 arg) __asm__("_Z16FlushIfAnyF128C4Phm");  // 0x7100F128C4
 void FlushIfAnyF128DC(FlushOwner* self, u64 arg) __asm__("_Z16FlushIfAnyF128DCPhm");  // 0x7100F128DC
-bool IsReady(const Flags* self) __asm__("_Z14IsReady126F288PK12Flags126F288");                 // 0x710126F288
-void AddRate(RateUser* self) __asm__("_Z14AddRate12C2DD0Ph");                                 // 0x71012C2DD0
-bool Reached(LimitUser* self) __asm__("_Z14Reached12F28F4Ph");                                 // 0x71012F28F4
-u32 DeleteFileCategory(const char* path) __asm__("_Z24DeleteFileCategoryD39A70PKc");                // 0x7100D39A70
+bool IsReady(const Flags* self) __asm__("_Z14IsReady126F288PK12Flags126F288");  // 0x710126F288
+void AddRate(RateUser* self) __asm__("_Z14AddRate12C2DD0Ph");  // 0x71012C2DD0
+bool Reached(LimitUser* self) __asm__("_Z14Reached12F28F4Ph");  // 0x71012F28F4
+u32 DeleteFileCategory(const char* path) __asm__("_Z24DeleteFileCategoryD39A70PKc");  // 0x7100D39A70
 
 // 0x7100D9A750
 Row* GetRow(RowOwner* self, u16 index) {
@@ -253,7 +253,7 @@ Row* GetRow(RowOwner* self, u16 index) {
 // 0x7100EC5174
 void ForwardEntry(ForwardOwner* self, u8 index) {
     u64 i = index;
-    TailE40D38(&self->mEntries[i]);
+    Tail(&self->mEntries[i]);
 }
 
 // 0x7100E41208
@@ -284,7 +284,7 @@ BytesRef710 GetCellDAFC4C(CellGrid* self, u32 x, u32 y, u32 extra) {
 void FlushIfAnyF128C4(FlushOwner* self, u64 arg) {
     s32* count = &self->mCountA;
     if (*count > 0) {
-        TailF13320(self, arg, count);
+        Tail(self, arg, count);
     }
 }
 
@@ -292,7 +292,7 @@ void FlushIfAnyF128C4(FlushOwner* self, u64 arg) {
 void FlushIfAnyF128DC(FlushOwner* self, u64 arg) {
     s32* count = &self->mCountB;
     if (*count > 0) {
-        TailF13320(self, arg, count);
+        Tail(self, arg, count);
     }
 }
 

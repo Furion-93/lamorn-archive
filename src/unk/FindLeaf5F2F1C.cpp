@@ -3,6 +3,8 @@
 // Compare LeafValue5F2EAC.cpp. Names are guesses.
 #include "types.h"
 
+static constexpr s32 kSelectsChild = 4;  // the kind of a link of an animation node
+
 struct Node;
 
 struct Link {
@@ -34,7 +36,7 @@ Node* FindLeafTail(Node* node) __asm__("Fn_71005F2F1C");
 // 0x71005F2F1C
 Node* Node::FindLeaf() {
     Link* l = mLink;
-    if (l && l->mKind == 4) {
+    if (l && l->mKind == kSelectsChild) {
         for (Entry *e = mEntries, *end = e + mEntryCount; e != end; ++e) {
             if (e->mLink == l) {
                 Node* over = e->mOverride;

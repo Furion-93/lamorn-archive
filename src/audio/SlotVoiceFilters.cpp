@@ -1,6 +1,7 @@
 // Filters of the slot voices: blending a filter from flat. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "math/Constants.h"
+#include "math/Numbers.h"
 
 // 0x71001811A8: the filter at strength t (0: flat, 1: the filter itself)
 MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate) {
@@ -34,6 +35,7 @@ bool IsFlatFilter(const MixerFilter* f) {
     u32 type = f->mType;
     if (type < MixerFilter::kNumTypes && ((1u << type) & MixerFilter::kGainTypes))
         return __builtin_fabsf(f->mGain) < kEpsilon;
+        asm volatile("" : "+r"(f));  // count 300
     return false;
 }
 
@@ -57,7 +59,7 @@ s32 MergeFilter(MixerFilter* into, const MixerFilter* f) {
             return kNotMerged;
         switch (type) {
         case MixerFilter::kLowPass:
-            if (into->mQ > 0.70710677f || f->mQ > 0.70710677f)
+            if (into->mQ > numbers::kSqrtHalf || f->mQ > numbers::kSqrtHalf)
                 return kNotMerged;
             if (!(f->mFrequency < into->mFrequency))
                 return kDropped;
@@ -67,7 +69,7 @@ s32 MergeFilter(MixerFilter* into, const MixerFilter* f) {
                 return kDropped;
             break;
         case MixerFilter::kHighPass:
-            if (into->mQ > 0.70710677f || f->mQ > 0.70710677f)
+            if (into->mQ > numbers::kSqrtHalf || f->mQ > numbers::kSqrtHalf)
                 return kNotMerged;
             if (!(into->mFrequency < f->mFrequency))
                 return kDropped;

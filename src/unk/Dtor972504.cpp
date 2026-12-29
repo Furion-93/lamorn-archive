@@ -2,6 +2,7 @@
 // shared-count block and a counted object. Names are guesses.
 #include "memory/GameMemory.h"
 #include "res/AppResources.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 struct Owned {
@@ -45,13 +46,13 @@ void DestroyMembers(Object* o) {  // hot
     if (o->mHasOptional)
         o->mOptional.~AppResUnk90();
     if (SharedCount* s = o->mShared) {
-        if (__atomic_sub_fetch(&s->mCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&s->mCount) == 0)  // cold
             HeapFree(o->mShared);  // cold
     }
     if (o->mCounted)
         o->mCounted->mUnk20 = 0;
     if (Counted* c = o->mCounted) {
-        if (__atomic_sub_fetch(&c->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&c->mRefCount) <= 0)
             FreeGameMemory(c);  // cold
         o->mCounted = nullptr;
     }

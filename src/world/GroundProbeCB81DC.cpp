@@ -8,6 +8,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/ParamDefault.h"
+#include "math/Numbers.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
 #include "util/VirtualSlots.h"
@@ -155,7 +156,7 @@ GroundProbe ProbeGround(ProbeOwner* self, EntityWorld* world, const Vec3* pos) {
         out.mSurface = kNoSurface;
         out.mIsOnLayers = false;
         out.mIsUnwalkable = false;
-        f32 highest = -__FLT_MAX__;
+        f32 highest = -kMaxFloat;
         for (ContactPair* it = result.mContacts.begin(); it != result.mContacts.end(); ++it) {
             Contact* contact = &it->mSides[0];                               // count 10000
             if (!(it->mSides[0].mBody != kNullHandle))                       // cold

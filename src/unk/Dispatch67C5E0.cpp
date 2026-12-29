@@ -130,7 +130,7 @@ struct JumpHandler {
     JumpComponent* mOwner;
 };
 
-static constexpr u32 kNamesMessage = 0xF87E56D7;
+static constexpr u32 kJumpMessage = 0xF87E56D7;  // CRC32 (without the final inversion) of "Jump"
 static constexpr u32 kGroupsMessage = 0xDC34D3D0;
 
 void HandleJumpMessage(JumpHandler* self, void* a, u32 b, JumpMessage** message,
@@ -150,7 +150,7 @@ void HandleJumpMessage(JumpHandler* self, void* a, u32 b, JumpMessage** message,
         return;
     JumpRecord record;
     u32 result;
-    if (jump->mType == kNamesMessage) {
+    if (jump->mType == kJumpMessage) {
         AnimationChoice first(jump->mNames.mName[0], jump->mNames.mExtra[0]);
         AnimationChoice second(jump->mNames.mName[1], jump->mNames.mExtra[1]);
         AnimationChoice third(jump->mNames.mName[2], jump->mNames.mExtra[2]);

@@ -10,6 +10,8 @@
 #include "math/MatrixMath.h"
 #include "math/VectorMath.h"
 
+static constexpr u32 kLinkPath = 0x156CA670;
+
 static inline Vec3 Cross(const Vec3& a, const Vec3& b) {
     return Vec3{a.y * b.z - b.y * a.z, a.z * b.x - b.z * a.x, a.x * b.y - b.x * a.y};
 }
@@ -143,7 +145,7 @@ void UpdateAttach(Object* self, EntityWorld* world) {
         Table* table = (Table*)world->mObjectTable;  // cold
         ActiveFilter filter;  // cold
         filter.mVtable = kActiveFilterVtable;  // cold
-        u32 id = FindLinked(self, table, 0x156CA670, kTypeSplinePath, &filter);  // cold
+        u32 id = FindLinked(self, table, kLinkPath, kTypeSplinePath, &filter);  // cold
         DestroyFilter(&filter);  // cold
         if (Target* t = Lookup(table, id)) {  // cold
             Config* cfg = self->mConfig;  // cold

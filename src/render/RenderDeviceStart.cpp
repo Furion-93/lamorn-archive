@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "nn/os.h"
 #include "render/RenderDevice.h"
+#include "util/Atomic.h"
 #include "util/PlacementNew.h"
 
 nn::os::ThreadType* GetCurrentThreadThunk() __asm__("Fn_710093B25C");  // jump to nn::os::GetCurrentThread
@@ -35,7 +36,7 @@ enum {
 struct CommandRing {
     explicit CommandRing(u32 size)
         : mBegin(new ("NA(0)", nullptr, 0, 6) u8[size]), mEnd(nullptr), mRead(nullptr) {
-        __atomic_store_n(&mRead, mBegin, __ATOMIC_RELEASE);
+        StoreRelease(&mRead, mBegin);
         mEnd = mBegin + size;
         mWrite = mBegin;
     }
@@ -71,7 +72,7 @@ ENGINE_API int GraphicsThreadMain(void* device);  // 0x710091BC0C
 // profile: _ZL10CopyHandleR9ResHandleRKS_
 static inline void CopyHandle(ResHandle& dst, const ResHandle& src) {
     if (dst.mData != src.mData) {
-        if (__atomic_sub_fetch(&dst.mObj.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&dst.mObj.mPtr->mRefCount) <= 0)
             dst.mObj.mPtr->Destroy();  // cold
         dst.mData = src.mData;
         dst.mObj.mPtr = src.mObj.mPtr;
@@ -81,7 +82,7 @@ static inline void CopyHandle(ResHandle& dst, const ResHandle& src) {
 // profile: _ZL10MoveHandleR9ResHandleOS_
 static inline void MoveHandle(ResHandle& dst, ResHandle&& src) {
     if (dst.mData != src.mData) {
-        if (__atomic_sub_fetch(&dst.mObj.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&dst.mObj.mPtr->mRefCount) <= 0)
             dst.mObj.mPtr->Destroy();  // cold
         dst.mData = src.mData;
         dst.mObj.mPtr = src.mObj.mPtr;

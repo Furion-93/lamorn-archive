@@ -1,5 +1,5 @@
-// The InputActionListener component (type d616ee8b): waits for an input action of the UI and fires when it comes.
-// Names are guesses.
+// The InputActionListener component (kTypeInputActionListener): waits for an input action of the UI and fires when it
+// comes. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kInputActionListenerVtable[] __asm__("g_71017D4218");  // 0x71017D4218

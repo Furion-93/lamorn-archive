@@ -95,22 +95,30 @@ bool LinkChecker::IsLinkReady(EntityWorld* world) {
     return rec[0x14C / 4] == 1;
 }
 
+// the part of the world from EntityWorld::mRecords on
+struct WorldRecords {
+    RecordTable* mRecords;  // 0x000
+    u8 _008[0x66C - 8];
+    u32 mFrame;  // 0x66C, EntityWorld::mFrame
+};
+static_assert(__builtin_offsetof(EntityWorld, mFrame) - __builtin_offsetof(EntityWorld, mRecords) == 0x66C);
+
 struct LinkHolder {
     u8 mUnk00[0x10];
     EntityBase* mEntity;  // 0x10
 };
 
-bool IsLinkReady4D05D0(EntityWorld* world, LinkHolder* holder)
+bool IsLinkReady(EntityWorld* world, LinkHolder* holder)
     __asm__("_Z17IsLinkReady4D05D0P11EntityWorldP16LinkHolder4D05D0");  // 0x71004D05D0
 
 // LinkChecker::IsLinkReady's check for an entity held directly
 // 0x71004D05D0
-bool IsLinkReady4D05D0(EntityWorld* world, LinkHolder* holder) {
+bool IsLinkReady(EntityWorld* world, LinkHolder* holder) {
     EntityBase* e = holder->mEntity;
     if (!e || e->GetTypeId() != kTypeCharacterPhysics)
         return false;  // warm 2
     RecordTable** records = Opaque(&world->mRecords);
-    if (*(u32*)((u8*)records + 0x66C) == 0) {
+    if (((WorldRecords*)records)->mFrame == 0) {
         if (((LinkedComponent*)e)->mUnk1C0 == 0)  // warm 1
             return true;  // warm 1
     }

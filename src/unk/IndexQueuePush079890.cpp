@@ -4,6 +4,7 @@
 #include "game/EntityHandle.h"
 #include "nn/os.h"
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/SpinWait.h"
 
 struct IndexQueue {
@@ -49,5 +50,5 @@ void IndexQueue::Push(u64 handle) {  // hot
         mTail = id;
       }
     }
-    __atomic_store_n(&mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&mLock, 0);
 }

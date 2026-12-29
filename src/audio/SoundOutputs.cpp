@@ -5,6 +5,7 @@
 #include "audio/VoiceDestination.h"
 #include "audio/VoiceFilter.h"
 #include "math/Constants.h"
+#include "math/EqualPower.h"
 #include "math/Near.h"
 #include "util/VirtualSlots.h"
 
@@ -260,7 +261,7 @@ static inline void SetSlotVolume(AudioEngine* engine, s32 index, f32 volume) {
         return;
     vs->mVolume = volume;
     s8 state = vs->mState;
-    vs->mFlags = (vs->mFlags & ~VoiceSlot::kSilent) | ((volume < 1.5259022e-05f) << 4);
+    vs->mFlags = (vs->mFlags & ~VoiceSlot::kSilent) | ((volume < kFadeStart) << 4);
     nn::audio::SetVoiceVolume(&engine->mVoiceTypes.mPtr[(u32)index],
                               state == VoiceSlot::Free || state > VoiceSlot::Paused ? 0.0f : volume);
 }
@@ -295,16 +296,17 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
             f32 v = muted ? 0.0f : volume;
             u32 channels = 1;
             SoundSourceLevels* src = (SoundSourceLevels*)sound->mSource.mPtr;
-            if (src) {
-                if (src->SetVolume(v))
-                    goto done;
+            bool isSet = src && src->SetVolume(v);
+            if (src && !isSet) {
                 u32 format = src->GetFormat();
                 if ((format & 0xFFFF) == 0 || (format & 0xFF000000) == 0x1000000)
                     channels = (format >> 16) & 0xFF;
                 else
                     channels = CountChannels(format & 0xFFFF);
             }
-            if (n == 0) {
+            if (isSet) {
+                // the source has the volume
+            } else if (n == 0) {
                 for (s64 i = 0; i < sound->mVoiceCount; i++)
                     SetSlotVolume(engine, sound->mVoices[i], v);
             } else {
@@ -322,7 +324,6 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
             }
         }
     }
-done:
     sound->mAppliedVolume = volume;
     sound->mAppliedMuted = muted;
     sound->mVolume = levels->mGain;

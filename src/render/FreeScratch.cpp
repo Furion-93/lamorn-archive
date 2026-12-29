@@ -6,6 +6,7 @@
 // a wrong slot shift and a wrong buffer size are caught.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 struct RenderScratchSlots {
     u8* mBuffer;  // 0x00, 2 MB
@@ -21,7 +22,7 @@ void FreeScratch(void* ptr) {
     u8* p = (u8*)ptr;
     if (gRenderScratch.mBuffer <= p && p < gRenderScratch.mBuffer + 0x200000) {
         u64 bit = 1ull << ((u64)(p - gRenderScratch.mBuffer) >> 16);  // cold
-        u32 mask = __atomic_load_n(&gRenderScratch.mFree, __ATOMIC_ACQUIRE);  // cold
+        u32 mask = LoadAcquire(&gRenderScratch.mFree);  // cold
         while (!__atomic_compare_exchange_n(&gRenderScratch.mFree, &mask, mask | bit, true, __ATOMIC_SEQ_CST,  // cold
                                             __ATOMIC_SEQ_CST)) {  // cold
         }

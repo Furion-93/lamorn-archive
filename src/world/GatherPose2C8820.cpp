@@ -113,7 +113,7 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
         ModelEntity* entity = *it;
         if (!entity)
             continue;
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0x451740EB), 0x451740EB)) {
+        if (auto* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypeModelGroup), kTypeModelGroup)) {
             ModelNodes* nodes = FindNodes(component, arg);
             if (!nodes)
                 continue;
@@ -134,12 +134,12 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
                 GiveToModel(values, model);
             continue;
         }
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0x481EA5AF), 0x481EA5AF)) {
+        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypePickup), kTypePickup)) {
             if (void* model = ((ModelComponentB*)component)->mModel)
                 GiveToOtherModel(values, model);
             continue;
         }
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0xCD098F70), 0xCD098F70)) {
+        if (auto* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypeRoomEffect), kTypeRoomEffect)) {
             if (void* model = ((ModelComponentC*)component)->mModel)
                 GiveToOtherModel(values, model);
             continue;

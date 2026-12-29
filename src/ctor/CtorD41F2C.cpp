@@ -13,99 +13,60 @@ struct ObjD41F2C {
 u32 Fn_7100D41F2C(ObjD41F2C* self, u32 a1) __asm__("Fn_7100D41F2C");
 
 // 0x7100D41F2C
-u32 Fn_7100D41F2C(ObjD41F2C* self, u32 a1) {
-    alignas(8) u8 loc18[0x18];
-    u64 v0 = self->mUnk50;
-    At<u64>(loc18, 0) = 0;
-    u32 m5;
-    if (v0 == 0) {
-        m5 = 0;  // cold
-    } else {
-        u64 r0 = ((u64 (*)(u64, u64, void*))VtableEntry(v0, 0x60))(v0, 1, loc18);
-        u32 m3;
-        if ((((u32)r0 >> 0) & 1) == 0) {
-            m3 = 0;
+[[gnu::cold]] u32 Fn_7100D41F2C(ObjD41F2C* self, u32 a1) {
+    alignas(8) u8 frame[0x8];
+    u32 result;
+    u64 table;
+    u64 table2;
+    u64 table3;
+    u64 table4;
+    u64 field50 = self->mUnk50;
+    At<u64>(frame, 0) = 0;
+    if (field50 != 0) {
+        u64 method = At<u64>(At<u64>(field50, 0), 0x60);
+        u64 answer = ((u64 (*)(u64, u32, void*))method)(field50, 0x1, frame);
+        if (((u32)answer & 1) != 0 && (table = At<u64>(frame, 0)) != 0) {
+            u64 method2 = At<u64>(At<u64>(table, 0), 0x10);
+            u32 made3 = ((u32 (*)(u64, u32))method2)(table, a1);
+            result = (u32)made3;
         } else {
-            u64 v3 = At<u64>(loc18, 0);
-            u32 m1;
-            if (v3 == 0) {
-                m1 = 0;
-            } else {
-                u64 r1 = ((u64 (*)(u64, u64))VtableEntry(v3, 0x10))(v3, (u64)(u32)a1);
-                m1 = (u32)r1;
-            }
-            m3 = m1;
+            result = 0;
         }
-        m5 = m3;
-    }
-    u64 v6 = self->mUnk58;
-    At<u64>(loc18, 0) = 0;
-    u32 m11;
-    if (v6 == 0) {
-        m11 = m5;
     } else {
-        u64 r2 = ((u64 (*)(u64, u64, void*))VtableEntry(v6, 0x60))(v6, 1, loc18);
-        u32 m9;
-        if ((((u32)r2 >> 0) & 1) == 0) {
-            m9 = m5;
-        } else {
-            u64 v9 = At<u64>(loc18, 0);
-            u32 m7;
-            if (v9 == 0) {
-                m7 = m5;
-            } else {
-                u64 r3 = ((u64 (*)(u64, u64))VtableEntry(v9, 0x10))(v9, (u64)(u32)a1);
-                m7 = (u32)r3 + m5;
-            }
-            m9 = m7;
-        }
-        m11 = m9;
+        result = 0;
     }
-    u64 v12 = self->mUnk60;
-    At<u64>(loc18, 0) = 0;
-    u32 m17;
-    if (v12 == 0) {
-        m17 = m11;
-    } else {
-        u64 r4 = ((u64 (*)(u64, u64, void*))VtableEntry(v12, 0x60))(v12, 1, loc18);
-        u32 m15;
-        if ((((u32)r4 >> 0) & 1) == 0) {
-            m15 = m11;
-        } else {
-            u64 v15 = At<u64>(loc18, 0);
-            u32 m13;
-            if (v15 == 0) {
-                m13 = m11;
-            } else {
-                u64 r5 = ((u64 (*)(u64, u64))VtableEntry(v15, 0x10))(v15, (u64)(u32)a1);
-                m13 = (u32)r5 + m11;
-            }
-            m15 = m13;
+    u64 field58 = self->mUnk58;
+    At<u64>(frame, 0) = 0;
+    if (field58 != 0) {
+        u64 method3 = At<u64>(At<u64>(field58, 0), 0x60);
+        u64 answer2 = ((u64 (*)(u64, u32, void*))method3)(field58, 0x1, frame);
+        if (((u32)answer2 & 1) != 0 && (table2 = At<u64>(frame, 0)) != 0) {
+            u64 method4 = At<u64>(At<u64>(table2, 0), 0x10);
+            u32 made6 = ((u32 (*)(u64, u32))method4)(table2, a1);
+            result = (u32)made6 + result;
         }
-        m17 = m15;
     }
-    u64 v18 = self->mUnk68;
-    At<u64>(loc18, 0) = 0;
-    u32 m23;
-    if (v18 == 0) {
-        m23 = m17;
-    } else {
-        u64 r6 = ((u64 (*)(u64, u64, void*))VtableEntry(v18, 0x60))(v18, 1, loc18);
-        u32 m21;
-        if ((((u32)r6 >> 0) & 1) == 0) {
-            m21 = m17;
-        } else {
-            u64 v21 = At<u64>(loc18, 0);
-            u32 m19;
-            if (v21 == 0) {
-                m19 = m17;
-            } else {
-                u64 r7 = ((u64 (*)(u64, u64))VtableEntry(v21, 0x10))(v21, (u64)(u32)a1);
-                m19 = (u32)r7 + m17;
-            }
-            m21 = m19;
+    u64 field60 = self->mUnk60;
+    At<u64>(frame, 0) = 0;
+    if (field60 != 0) {
+        u64 method5 = At<u64>(At<u64>(field60, 0), 0x60);
+        u64 answer3 = ((u64 (*)(u64, u32, void*))method5)(field60, 0x1, frame);
+        if (((u32)answer3 & 1) != 0 && (table3 = At<u64>(frame, 0)) != 0) {
+            u64 method6 = At<u64>(At<u64>(table3, 0), 0x10);
+            u32 made9 = ((u32 (*)(u64, u32))method6)(table3, a1);
+            result = (u32)made9 + result;
         }
-        m23 = m21;
     }
-    return m23;
+    u64 field68 = self->mUnk68;
+    At<u64>(frame, 0) = 0;
+    if (field68 != 0) {
+        u64 method7 = At<u64>(At<u64>(field68, 0), 0x60);
+        u64 answer4 = ((u64 (*)(u64, u32, void*))method7)(field68, 0x1, frame);
+        if (((u32)answer4 & 1) != 0 && (table4 = At<u64>(frame, 0)) != 0) {
+            u64 method8 = At<u64>(At<u64>(table4, 0), 0x10);
+            u32 made12 = ((u32 (*)(u64, u32))method8)(table4, a1);
+            result = (u32)made12 + result;
+        }
+    }
+    return result;
 }

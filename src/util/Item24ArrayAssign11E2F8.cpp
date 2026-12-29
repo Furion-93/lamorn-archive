@@ -35,7 +35,7 @@ struct Item24Array {
         return *this;
     }
     if ((u32)mCapacity < (u32)n) {  // warm 3
-        Item24* data = (Item24*)operator new[](n * sizeof(Item24), "NA(0)", nullptr);  // warm 1
+        Item24* data = (Item24*)HeapAllocArray(n * sizeof(Item24));  // warm 1
         Item24* old = mData;  // warm 1
         if (mCount != 0) {  // warm 1
             Item24* dst = data;  // cold

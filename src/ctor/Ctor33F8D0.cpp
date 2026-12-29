@@ -38,64 +38,70 @@ struct Obj33F8D0 {
     u8 mUnkDE8;  // 0xDE8
 };
 
-u64 Init33F8D0(Obj33F8D0* self, u8* a1);
+void Init33F8D0(Obj33F8D0* self, u8* a1);
 
 // 0x710033F8D0
-u64 Init33F8D0(Obj33F8D0* self, u8* a1) {
+void Init33F8D0(Obj33F8D0* self, u8* a1) {
+    u32 last;
     self->mUnkDE8 = (u8)At<u8>(a1, 0xDE8);
-    u32 v1 = At<u8>(a1, 0xDE8);
-    u64 m3;
-    if (v1 != 0) {
-        u64 v2 = (u64)(s32)At<u32>(a1, 0);
-        self->mUnk00 = (u32)v2;
-        if ((u32)v2 != 0) {
-            u64 l0 = (u64)a1 + 0x4;
-            u64 l1 = v2;
-            u64 l2 = (u64)self + 0x4;
-            for (;;) {  // warm
-                u64 t0 = l1 - 1;  // warm
-                At<u32>(l2, 0) = At<u32>(l0, 0);  // warm
-                if (l1 == 1) {  // warm
-                    break;  // warm
+    if (At<u8>(a1, 0xDE8) != 0) {
+        u64 left = (s64)(s32)At<u32>(a1, 0);  // cold
+        self->mUnk00 = (u32)left;  // cold
+        if ((u32)left != 0) {  // cold
+            u64 at = (u64)((u8*)self + 4);
+            u64 at2 = (u64)(a1 + 4);
+            for (;;) {
+                u32 first = At<u32>(at2, 0);
+                at2 = at2 + 4;
+                u64 copy = left;
+                left = left - 1;
+                At<u32>(at, 0) = first;
+                at = at + 4;
+                if (copy == 1) {
+                    break;
                 }
-                l0 = (u64)l0 + 0x4;  // cold
-                l1 = t0;  // cold
-                l2 = (u64)l2 + 0x4;  // cold
             }
         }
+        u8* at208 = (u8*)self + 0x208;
+        asm volatile("" : "+r"(at208));
         self->mUnk20C = 0;
+        u8* copy2 = at208;
+        asm volatile("" : "+r"(copy2));
         self->mUnk210 = 0;
+        u8* copy3 = at208;
+        asm volatile("" : "+r"(copy3));
         self->mUnk238 = 0;
-        self->mUnk208 = 0;
+        At<u32>(copy2, 0) = 0;
+        u8* inner = copy2 + 12;
         self->mUnk240 = 0;
-        self->mUnk248 = (u8*)self + 0x214;
-        u64 v4 = At<u64>(a1, 0x248);
-        u64 v5 = (u64)(s32)At<u32>(a1, 0x208);
-        Insert((u8*)self + 0x208, (u8*)self + 0x214, v4, v4 + (v5 << 3));
+        At<u64>(self, 0x248) = (u64)inner;
+        u64 value248 = At<u64>(a1, 0x248);
+        u64 inner2 = value248 + (((s64)(s32)At<u32>(a1, 0x208)) << 3);
+        Insert(copy3, inner, value248, inner2);
+        u8* inner3 = at208 + 0x54;
         self->mUnk250 = 0;
         self->mUnk254 = 0;
         self->mUnk258 = 0;
         self->mUnkB60 = 0;
         self->mUnkB68 = 0;
-        self->mUnkB70 = (u8*)self + 0x25C;
-        u64 v6 = At<u64>(a1, 0xB70);
-        u64 v7 = (u64)(s32)At<u32>(a1, 0x250);
-        u64 t2 = v6 + (u64)(s64)(s32)(u32)v7 * (u64)(s64)(s32)0x90u;
-        Fn_7100039660((u8*)self + 0x250, (u8*)self + 0x25C, v6, t2);
+        At<u64>(self, 0xB70) = (u64)inner3;
+        u64 valueB70 = At<u64>(a1, 0xB70);
+        u64 inner4 = valueB70 + (s64)(s32)(u32)((s64)(s32)At<u32>(a1, 0x250)) * (s64)(s32)0x90;
+        Fn_7100039660((u8*)self + 0x250, inner3, valueB70, inner4);
         self->mUnkB7C = 0;
+        u8* atB78 = (u8*)self + 0xB78;
+        asm volatile("" : "+r"(atB78));
         self->mUnkB80 = 0;
         self->mUnkDC8 = 0;
-        self->mUnkB78 = 0;
+        At<u32>(atB78, 0) = 0;
+        u8* inner5 = atB78 + 12;
         self->mUnkDD0 = 0;
-        self->mUnkDD8 = (u8*)self + 0xB84;
-        u64 v8 = At<u64>(a1, 0xDD8);
-        u64 v9 = (u64)(s32)At<u32>(a1, 0xB78);
-        u64 t3 = v8 + (u64)(s64)(s32)(u32)v9 * (u64)(s64)(s32)0xCu;
-        u64 r2 = Fn_7100039914((u8*)self + 0xB78, (u8*)self + 0xB84, v8, t3);
+        At<u64>(self, 0xDD8) = (u64)inner5;
+        u64 valueDD8 = At<u64>(a1, 0xDD8);
+        u64 inner6 = valueDD8 + (s64)(s32)(u32)((s64)(s32)At<u32>(a1, 0xB78)) * (s64)(s32)0xC;
+        Fn_7100039914((u8*)self + 0xB78, inner5, valueDD8, inner6);
         self->mUnkDE0 = At<u32>(a1, 0xDE0);
-        m3 = r2;
     } else {
-        m3 = (u64)self;
+        last = (u32)(u64)self;
     }
-    return m3;
 }

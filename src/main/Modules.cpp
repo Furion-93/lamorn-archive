@@ -1,53 +1,57 @@
-// The two modules RunMain registers: the engine default ('DFLT') and the game ('MPR4'). The callees
-// are not identified yet and keep their addresses as names. Names are guesses.
+// The two modules RunMain registers: the engine default ('DFLT') and the game ('MPR4'). What their functions are for
+// comes from their callers, see include/main/Module.h. Names are guesses.
 #include "main/Module.h"
 
 void InitGameInfo();       // 0x710097E130
 void InitGameModuleInfo();  // 0x710097F580
 
-// --- 'DFLT' ---
-void fn_71007C6FE0();
-void fn_71011F1380();
-void fn_71011F1410();
-void fn_71011F1440();
-void fn_71011F14D0();
-void fn_71011F1590();
-void fn_71011F1640();
-void fn_71011F16F0();
-void fn_71011F1700();
-void fn_71011F1710(void*, void*);
-void fn_71011F1760();
-void fn_71011F1770(void*);
-bool fn_71011F1780(void*);
-void fn_71011F1790(void*, s32);
-void fn_71011F17A0(void*, void*, s32);
-bool fn_71011F17B0();
-s32 fn_71011F17C0();
-u32 fn_71011F17D0();
-void fn_71011F17E0();
-const char* fn_71011F17F0();
+// 'DFLT': what a level gets without an own module; most of them do nothing or return none
+namespace DefaultModule {
+void MakeWorldPart() __asm__("_Z13fn_71007C6FE0v");
+void MakeLevelServices() __asm__("_Z13fn_71011F1380v");
+void MakeLevelIntro() __asm__("_Z13fn_71011F1410v");
+void MakeLevelHandler() __asm__("_Z13fn_71011F1440v");
+void MakeHudHandler() __asm__("_Z13fn_71011F14D0v");
+void MakePauseHandler() __asm__("_Z13fn_71011F1590v");
+void MakeMovieHandler() __asm__("_Z13fn_71011F1640v");
+void EnterA() __asm__("_Z13fn_71011F16F0v");
+void LeaveA() __asm__("_Z13fn_71011F1700v");
+void EnterB(void* state, void* part) __asm__("_Z13fn_71011F1710PvS_");
+void LeaveB() __asm__("_Z13fn_71011F1760v");
+void StateMade(void* state) __asm__("_Z13fn_71011F1770Pv");
+bool IsReady(void* state) __asm__("_Z13fn_71011F1780Pv");
+void ReadMapDirectory(void* data, s32 version) __asm__("_Z13fn_71011F1790Pvi");
+void ReadMapDirectoryInto(void* directory, void* data, s32 version) __asm__("_Z13fn_71011F17A0PvS_i");
+bool MakeMapDirectory() __asm__("_Z13fn_71011F17B0v");
+s32 MakePlayerState() __asm__("_Z13fn_71011F17C0v");
+u32 MakeUnk1A8() __asm__("_Z13fn_71011F17D0v");
+void Unk1A0() __asm__("_Z13fn_71011F17E0v");
+const char* GetFlags() __asm__("_Z13fn_71011F17F0v");  // 2
+}  // namespace DefaultModule
 
-// --- 'MPR4' ---
-void fn_7100CA7A00();
-void fn_71009B36E0();
-void fn_71011F5030();
-void fn_7100A4C190();
-void fn_71009292D0();
-void fn_71009ECBB0();
-void fn_7100AD3DA0();
-void fn_7100865DF0();
-void fn_71011F5060();
-void fn_710094ADE0(void*, void*);
-void fn_71011F5080();
-void fn_71011F50C0(void*);
-bool fn_7100B2A270(void*);
-void fn_7100608640(void*, s32);
-void fn_7100608560(void*, void*, s32);
-bool fn_71009C5460();
-s32 fn_710084ED70();
-u32 fn_7100CA7AC0();
-void fn_71011F50D0();
-const char* fn_71011F50E0();
+// 'MPR4': Metroid Prime 4
+namespace GameModule {
+void MakeWorldPart() __asm__("_Z13fn_7100CA7A00v");
+void MakeLevelServices() __asm__("_Z13fn_71009B36E0v");
+void MakeLevelIntro() __asm__("_Z13fn_71011F5030v");
+void MakeLevelHandler() __asm__("_Z13fn_7100A4C190v");
+void MakeHudHandler() __asm__("_Z13fn_71009292D0v");
+void MakePauseHandler() __asm__("_Z13fn_71009ECBB0v");
+void MakeMovieHandler() __asm__("_Z13fn_7100AD3DA0v");
+void EnterA() __asm__("_Z13fn_7100865DF0v");
+void LeaveA() __asm__("_Z13fn_71011F5060v");
+void EnterB(void* state, void* part) __asm__("_Z13fn_710094ADE0PvS_");  // keeps both
+void LeaveB() __asm__("_Z13fn_71011F5080v");  // the opposite
+void StateMade(void* state) __asm__("_Z13fn_71011F50C0Pv");
+bool IsReady(void* state) __asm__("_Z13fn_7100B2A270Pv");
+void ReadMapDirectory(void* data, s32 version) __asm__("_Z13fn_7100608640Pvi");
+void ReadMapDirectoryInto(void* directory, void* data, s32 version) __asm__("_Z13fn_7100608560PvS_i");
+bool MakeMapDirectory() __asm__("_Z13fn_71009C5460v");
+s32 MakePlayerState() __asm__("_Z13fn_710084ED70v");
+u32 MakeUnk1A8() __asm__("_Z13fn_7100CA7AC0v");
+void Unk1A0() __asm__("_Z13fn_71011F50D0v");
+const char* GetFlags() __asm__("_Z13fn_71011F50E0v");  // 0xE
+}  // namespace GameModule
 
 // names of the seven worlds ("Worlds/Suits/Chrono Tower/zone_c..." and six more)
 struct NameList {
@@ -75,19 +79,24 @@ void RegisterGameModule();     // 0x710097F260
 
 // 0x710097DCF0
 void RegisterDefaultModule() {
-    RegisterModule(0x544C4644, fn_71007C6FE0, fn_71011F1380, fn_71011F1410, fn_71011F1440, fn_71011F14D0,
-                   fn_71011F1590, fn_71011F1640, fn_71011F16F0, fn_71011F1700, fn_71011F1710, fn_71011F1760,
-                   fn_71011F1770, fn_71011F1780, fn_71011F1790, fn_71011F17A0, fn_71011F17B0, fn_71011F17C0,
-                   fn_71011F17D0, fn_71011F17E0, fn_71011F17F0);
+    RegisterModule('TLFD', DefaultModule::MakeWorldPart, DefaultModule::MakeLevelServices,
+                   DefaultModule::MakeLevelIntro, DefaultModule::MakeLevelHandler, DefaultModule::MakeHudHandler,
+                   DefaultModule::MakePauseHandler, DefaultModule::MakeMovieHandler, DefaultModule::EnterA,
+                   DefaultModule::LeaveA, DefaultModule::EnterB, DefaultModule::LeaveB, DefaultModule::StateMade,
+                   DefaultModule::IsReady, DefaultModule::ReadMapDirectory, DefaultModule::ReadMapDirectoryInto,
+                   DefaultModule::MakeMapDirectory, DefaultModule::MakePlayerState, DefaultModule::MakeUnk1A8,
+                   DefaultModule::Unk1A0, DefaultModule::GetFlags);
     InitGameInfo();
 }
 
 // 0x710097F260
 void RegisterGameModule() {
-    RegisterModule(0x3452504D, fn_7100CA7A00, fn_71009B36E0, fn_71011F5030, fn_7100A4C190, fn_71009292D0,
-                   fn_71009ECBB0, fn_7100AD3DA0, fn_7100865DF0, fn_71011F5060, fn_710094ADE0, fn_71011F5080,
-                   fn_71011F50C0, fn_7100B2A270, fn_7100608640, fn_7100608560, fn_71009C5460, fn_710084ED70,
-                   fn_7100CA7AC0, fn_71011F50D0, fn_71011F50E0);
+    RegisterModule('4RPM', GameModule::MakeWorldPart, GameModule::MakeLevelServices, GameModule::MakeLevelIntro,
+                   GameModule::MakeLevelHandler, GameModule::MakeHudHandler, GameModule::MakePauseHandler,
+                   GameModule::MakeMovieHandler, GameModule::EnterA, GameModule::LeaveA, GameModule::EnterB,
+                   GameModule::LeaveB, GameModule::StateMade, GameModule::IsReady, GameModule::ReadMapDirectory,
+                   GameModule::ReadMapDirectoryInto, GameModule::MakeMapDirectory, GameModule::MakePlayerState,
+                   GameModule::MakeUnk1A8, GameModule::Unk1A0, GameModule::GetFlags);
     SetWorldNames(NameList(gWorldNames, 7));
     InitGameModuleInfo();
     GameModuleConfig config = {};

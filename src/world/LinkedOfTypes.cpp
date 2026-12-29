@@ -9,50 +9,50 @@ struct LinkOwner {
     u32 mHandle;
 };
 
-EntityBase* LinkedOfType8C2710(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_71008C2710");
+EntityBase* FindLinkedPhysics(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_71008C2710");
 // 0x71008C2710
-EntityBase* LinkedOfType8C2710(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
+EntityBase* FindLinkedPhysics(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
     return FindTypedLinkOf(world, self->mHandle, 0xD8, kTypePhysics);
 }
 
-EntityBase* LinkedOfType345B84(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100345B84");
+EntityBase* FindLinkedMovement(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100345B84");
 // 0x7100345B84
-EntityBase* LinkedOfType345B84(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
+EntityBase* FindLinkedMovement(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
     return FindTypedLinkOf(world, self->mHandle, 0xDC, kTypeMovement);
 }
 
-EntityBase* LinkedOfType59A894(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_710059A894");
+EntityBase* FindLinkedPathFollower(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_710059A894");
 // 0x710059A894
-EntityBase* LinkedOfType59A894(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
+EntityBase* FindLinkedPathFollower(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
     return FindTypedLinkOf(world, self->mHandle, 0xE8, kTypePathFollower);
 }
 
-EntityBase* LinkedOfType758CCC(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100758CCC");
+EntityBase* FindLinkedAnimatedModel(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100758CCC");
 // 0x7100758CCC
-EntityBase* LinkedOfType758CCC(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
+EntityBase* FindLinkedAnimatedModel(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
     return FindTypedLinkOf(world, self->mHandle, 0xC8, kTypeAnimatedModel);
 }
 
-EntityBase* LinkedOfType9BADE8(const LinkOwner<0x24>* self, EntityWorld* world) __asm__("Fn_71009BADE8");
+EntityBase* FindLinkedPhysics2(const LinkOwner<0x24>* self, EntityWorld* world) __asm__("Fn_71009BADE8");
 // 0x71009BADE8
-EntityBase* LinkedOfType9BADE8(const LinkOwner<0x24>* self, EntityWorld* world) {  // hot
+EntityBase* FindLinkedPhysics2(const LinkOwner<0x24>* self, EntityWorld* world) {  // hot
     return FindTypedLinkOf(world, self->mHandle, 0xD8, kTypePhysics);
 }
 
-EntityBase* LinkedOfTypeB44BD0(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100B44BD0");
+EntityBase* FindLinkedPhysics3(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100B44BD0");
 // 0x7100B44BD0
-EntityBase* LinkedOfTypeB44BD0(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
+EntityBase* FindLinkedPhysics3(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
     return FindTypedLinkOf(world, self->mHandle, 0xD8, kTypePhysics);
 }
 
-EntityBase* LinkedOfType10CE59C(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_71010CE59C");
+EntityBase* FindLinkedPhysics4(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_71010CE59C");
 // 0x71010CE59C
-EntityBase* LinkedOfType10CE59C(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
+EntityBase* FindLinkedPhysics4(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
     return FindTypedLinkOf(world, self->mHandle, 0xD8, kTypePhysics);
 }
 
-EntityBase* LinkedOfType12D8914(const LinkOwner<0x24>* self, EntityWorld* world) __asm__("Fn_71012D8914");
+EntityBase* FindLinkedCharacterPhysics(const LinkOwner<0x24>* self, EntityWorld* world) __asm__("Fn_71012D8914");
 // 0x71012D8914
-EntityBase* LinkedOfType12D8914(const LinkOwner<0x24>* self, EntityWorld* world) {  // hot
+EntityBase* FindLinkedCharacterPhysics(const LinkOwner<0x24>* self, EntityWorld* world) {  // hot
     return FindTypedLinkOf(world, self->mHandle, 0xE0, kTypeCharacterPhysics);
 }

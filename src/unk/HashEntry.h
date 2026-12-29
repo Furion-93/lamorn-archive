@@ -2,7 +2,7 @@
 // An entry of a hash table, and the vtable of the table. Names are guesses.
 #include "types.h"
 
-extern u8 g_71017B3528[];  // 0x71017B3528, vtable of the hash table base
+extern u8 kHashTableBaseVtable[] __asm__("g_71017B3528");  // 0x71017B3528, vtable of the hash table base
 
 struct HashEntry {
     u64 mKey;

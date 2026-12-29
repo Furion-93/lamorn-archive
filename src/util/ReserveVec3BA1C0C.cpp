@@ -14,7 +14,7 @@ struct Vec3Array {
 
     static Elem12* Allocate(u64 cap) {
         u64 size = cap * sizeof(Elem12);
-        return (Elem12*)(size ? operator new[](size, "NA(0)", nullptr) : nullptr);
+        return (Elem12*)(size ? HeapAllocArray(size) : nullptr);
     }
 };
 

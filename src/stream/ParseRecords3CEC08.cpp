@@ -5,6 +5,7 @@
 // data of the file follows as it is: it is unpacked while the animation plays. Names are guesses.
 #include "anim/BitReader.h"
 #include "game/InputStream.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 extern "C" void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap)
@@ -278,7 +279,7 @@ PackedAnimation* ReadPackedAnimation(SharedStream* stream, void* owner) {
         in.mEnd = in.mUnk48 = in.mCapacity;
         in.mOwner = stream->mOwner;
         in.mOwnerRefs = stream->mOwnerRefs;
-        __atomic_add_fetch((s32*)(in.mOwnerRefs + 8), 1, __ATOMIC_SEQ_CST);
+        AddCount((s32*)(in.mOwnerRefs + 8));
         in.mContext = stream->mContext;
         in.mUnk68 = 0;
         header.mUnk00 = 0;

@@ -19,7 +19,7 @@ struct [[gnu::packed]] Key {
     u64 mId1;  // 0x0C
 };
 
-struct Id89F6CC {
+struct OwnId {
     u8 _00[8];
     u64 mId0;  // 0x08
     u64 mId1;  // 0x10
@@ -42,12 +42,12 @@ struct Self {
     u8 _00[0x20];
     Settings* mSettings;  // 0x20
     u8 _28[0x30 - 0x28];
-    Id89F6CC* mId;        // 0x30
+    OwnId* mId;        // 0x30
     u8 _38[0x80 - 0x38];
     Handle mWeak;         // 0x80
 };
 
-extern const u32 g_71013CE3C0 __asm__("g_71013CE3C0");
+extern const u32 kParamDefault __asm__("g_71013CE3C0");
 
 void Apply(Self* self, void* object, Args* args, Key* key, u32 mode) __asm__(
     "Fn_710089F95C");
@@ -59,14 +59,14 @@ void Notify(Self* self, Key* key, u32 mode) __asm__("_Z12Notify89F6CCP10Self89F6
 // --max-calls 1000)
 // 0x710089F6CC
 void Notify(Self* self, Key* key, u32 mode) {
-    Id89F6CC* id = self->mId;
+    OwnId* id = self->mId;
     if (!(id->mId0 == 0 && id->mId1 == 0) && !(key->mId0 == id->mId0 && key->mId1 == id->mId1))
         return;  // hot
     Handle h;  // cold
     LockWeakView(&h, nullptr, self->mWeak);
     if (void* object = h.mObject) {
         Settings* settings = self->mSettings;
-        const u32* tag = settings ? &settings->mTag : &g_71013CE3C0;
+        const u32* tag = settings ? &settings->mTag : &kParamDefault;
         Args args;
         args.mTag = *tag;
         CopyBytes(args.mData, settings->mData, sizeof(args.mData));

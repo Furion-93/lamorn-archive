@@ -1,6 +1,8 @@
 #pragma once
 // How the renderers of models make their node: ModelRenderer::Attach and SpriteRenderer::Attach. Names are guesses.
+#include "memory/GameMemory.h"
 #include "ui/ModelNode.h"
+#include "util/Atomic.h"
 #include "util/VectorInsert.h"
 
 // how much of the light a node gets
@@ -48,7 +50,7 @@ void CopyParams(NodeParams* self, const NodeParams* other) __asm__("_ZN13TripleV
         TSharedPtr<void>* object = objects;  // cold
         TSharedPtr<void>* end = object + mObjects.mCount;  // cold
         do {  // cold
-            if (__atomic_sub_fetch(&object->mOwner->mRefCount, 1, __ATOMIC_ACQ_REL) <= 0)  // cold
+            if (DropCountAcqRel(&object->mOwner->mRefCount) <= 0)  // cold
                 object->mOwner->Destroy();  // cold
         } while (++object != end);  // cold
         objects = mObjects.mData;  // cold
@@ -113,7 +115,6 @@ SkinnedNode* MakeSkinnedNode(const TSharedPtr<ImageScene>* scene, const SkinnedN
 ImageColor GetUnk170Of(const CEntityComponent* component) __asm__("Fn_710049BF70");     // 0x710049BF70
 
 extern u8 vt_ModelNodeCount[] __asm__("g_71017D7638");               // 0x71017D7638
-void* AllocGameMemory(int size, u32 align, int heap, int* outHeap);  // 0x71000FB750
 
 // the reference count of a node
 struct ModelNodeCount {
@@ -125,7 +126,7 @@ struct ModelNodeCount {
 [[gnu::always_inline]] static inline TSharedPtr<ModelNode> MakeShared(ModelNode* node) {
     RefCounted* owner = &gNullResource;
     if (node) {
-        ModelNodeCount* count = (ModelNodeCount*)AllocGameMemory(sizeof(ModelNodeCount), 1, 6, nullptr);
+        ModelNodeCount* count = AllocGameFor<ModelNodeCount>(6);
         count->mRefCount = 1;
         count->mVtable = vt_ModelNodeCount;
         count->mNode = node;

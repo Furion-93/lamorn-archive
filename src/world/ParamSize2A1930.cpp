@@ -2,9 +2,11 @@
 // names (a callback, a stored value, half the larger horizontal extent of a bounding box), else 0 or 0.5
 // depending on which other names are present. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "game/ParamDefault.h"
 #include "math/MinMax.h"
+#include "util/Atomic.h"
 #include "util/VirtualSlots.h"
 
 extern const f32 kSizeEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC
@@ -138,7 +140,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode)
 // address in its own blocks
 // 0x71002A1930
 f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
-    if (params->mFlags & 0x80) {
+    if (params->mFlags & kEntityIsPlayer) {
         if (SizeEntity* e = FindSized(world, params->Get(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
             s32 n = e->mCallbackCount - 1;
             if (n < 0)
@@ -147,14 +149,14 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
             return (cb.mObj->*cb.mFn)(world);
         }
     }
-    if (params->mFlags & 0x100) {
-        if (SizeEntity* e = FindSized(world, params->Get(kTypeDestination), kTypeDestination)) {
+    if (params->mFlags & kEntityUnk100) {
+        if (SizeEntity* e = FindSized(world, params->Get(kTypePositioning), kTypePositioning)) {
             if (mode == 1)
                 return e->m230;
             return e->mUse208 ? e->m208 : e->GetData()->m54;
         }
         if (mode == 1) {
-            if (SizeEntity* e = FindSized(world, params->Get(0x9E20D0AF), 0x9E20D0AF)) {
+            if (SizeEntity* e = FindSized(world, params->Get(kTypeEntitySize), kTypeEntitySize)) {
                 const SizeData* d = e->GetData();
                 if (d->mHas12C)
                     return d->m12C;
@@ -178,7 +180,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
                 f32 size;
                 if (shape)
                     size = HalfExtent(shape->GetBox());
-                if (__atomic_sub_fetch(&count->mUses, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&count->mUses) <= 0)
                     count->Dispose();
                 if (shape)
                     return size;
@@ -189,7 +191,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
         return 0.0f;
     if (params->Get(kTypeCoverPoint) != kNullHandle)
         return 0.0f;
-    if (params->Get(0x9E20D0AF) != kNullHandle)
+    if (params->Get(kTypeEntitySize) != kNullHandle)
         return 0.0f;
     return params->Get(kTypeFollowerValueForwarder) == kNullHandle ? 0.5f : 0.0f;
 }

@@ -23,7 +23,7 @@ struct BlockList {
 };
 
 static inline Block* NewBlock(Block* prev, Block* next, const Item& item) {
-    Block* b = (Block*)operator new[](sizeof(Block), "NA(0)", nullptr);
+    Block* b = (Block*)HeapAllocArray(sizeof(Block));
     b->mPrev = prev;
     b->mNext = next;
     b->mCount = 1;
@@ -31,13 +31,13 @@ static inline Block* NewBlock(Block* prev, Block* next, const Item& item) {
     return b;
 }
 
-void InsertD9B688(BlockList* list, Block* block, u64 index, const Item* value)
+void Insert(BlockList* list, Block* block, u64 index, const Item* value)
     __asm__("_Z12InsertD9B688P15BlockListD9B688P11BlockD9B688mPK10ItemD9B688");  // 0x7100D9B688
 
 // m: the shift loop guard is merged into a subs here, and the original duplicates the link-up
 // into the head-insert branch
 // 0x7100D9B688
-[[gnu::cold]] void InsertD9B688(BlockList* list, Block* block, u64 index, const Item* value) {
+[[gnu::cold]] void Insert(BlockList* list, Block* block, u64 index, const Item* value) {
     list->mVersion++;
     if (block != list->mEnd && block->mCount < 64) {
 #pragma nounroll

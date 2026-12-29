@@ -37,10 +37,10 @@ void BuddyConversation::StopLine() {  // hot 1
     u32 handle = *id;
     if (handle == AudioSlot::kNoSlot)
         return;  // hot
-    if ((u32)gAudioSlotTable.mSlots[handle & 0x7F].mId == handle) {  // warm 10
+    if ((u32)gAudioSlotTable.mSlots[AudioSlot::IndexOf(handle)].mId == handle) {  // warm 10
         // the slot address is computed again (the stride is not reused)
         const AudioSlot* again = (const AudioSlot*)((u8*)gAudioSlotTable.mSlots +
-                                                     (u64)(handle & 0x7F) * (u64)Opaque((u32)sizeof(AudioSlot)));
+                                         (u64)AudioSlot::IndexOf(handle) * (u64)Opaque((u32)sizeof(AudioSlot)));
         if (!(again->mFlags & AudioSlot::kFinishing)) {  // warm 10
             FadeAudioSlot(id, 0.5f, 0.0f);  // cold
             FinishAudioSlot(id);  // cold

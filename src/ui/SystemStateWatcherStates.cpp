@@ -1,6 +1,11 @@
 // CSystemStateWatcher: the system byte and graphics mode states (a separate object in the original).
 #include "ui/SystemStateWatcher.h"
 
+static constexpr u32 kStateGraphicsEqual = 0x1EED566A;
+static constexpr u32 kStateGraphicsDiffer = 0x4928240A;
+static constexpr u32 kStateGraphicsMode0 = 0xF5C3A65D;
+static constexpr u32 kStateGraphicsMode1 = 0xB6571938;
+
 // Defined here and not as extern: only then clang writes the table of their
 // addresses as offsets (ldrsw).
 static constexpr u32 kByteState0 = 0xF7B7AC83;
@@ -31,10 +36,10 @@ void CSystemStateWatcher::SendSystemByteState(StateContext* ctx) {
 }
 
 void CSystemStateWatcher::SendGraphicsModeState(StateContext* ctx) {
-    SendState(GetDisplayMode(gDisplayConfig) == CurrentDisplayMode() ? 0x1EED566A : 0x4928240A, ctx);
+    SendState(GetDisplayMode(gDisplayConfig) == CurrentDisplayMode() ? kStateGraphicsEqual : kStateGraphicsDiffer, ctx);
     if (mGraphicsMode == 0)
-        SendState(0xF5C3A65D, ctx);
+        SendState(kStateGraphicsMode0, ctx);
     if (mGraphicsMode == 1)
-        SendState(0xB6571938, ctx);
+        SendState(kStateGraphicsMode1, ctx);
 }
 

@@ -10,6 +10,8 @@ struct TreeBounds {
 extern const TreeBounds kEmptyTreeBounds __asm__("g_71013C2E70");
 
 struct TreeNode {
+    static constexpr s32 kInner = -1;
+
     s32 mKind;           // 0x00, -1: inner node
     u8 unk04[4];
     TreeBounds mBounds;  // 0x08
@@ -39,13 +41,13 @@ void ClearTree(TreeNode* root) {  // hot
         TreeNode* l = n->mLeft;
         TreeNode* r = n->mRight;
         if (l) {
-            if (l->mKind == -1)
+            if (l->mKind == TreeNode::kInner)
                 stack.items[stack.count++] = l;
             else
                 HeapFree(l);
         }
         if (r) {
-            if (r->mKind == -1)
+            if (r->mKind == TreeNode::kInner)
                 stack.items[stack.count++] = r;
             else
                 HeapFree(r);

@@ -4,6 +4,8 @@
 #include "types.h"
 #include "unk/KindRef.h"
 
+static constexpr u32 kNoLevel = 0xFFFFFFFF;
+
 struct LevelOwner {
     KindRef SlotRef(const KindRefSlots* slots, u32 index)
         __asm__("_ZN16LevelOwner8A6E887SlotRefEPK12KindRefSlotsj");  // 0x71008A6E88
@@ -17,7 +19,7 @@ struct LevelOwner {
 };
 
 static inline u32 LevelOf(u32 v) {
-    if (v == 0xFFFFFFFF)
+    if (v == kNoLevel)
         return 0;
     return v < 5 ? v + 1 : 0;
 }

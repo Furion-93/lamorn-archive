@@ -3,7 +3,7 @@
 #include "shapes/NewLinkNodePushBack.h"
 #include "unk/HeapTag.h"
 
-extern u8 G_71017D1718[] __asm__("g_71017D1718");
+extern u8 kLinkNodeVtable[] __asm__("g_71017D1718");
 
 struct LinkOwner {
     u8 _000[0x1D0];
@@ -14,5 +14,5 @@ struct LinkOwner {
 
 // 0x7100884834
 LinkNodeIter LinkOwner::Append(const LinkItem* item) {                         // hot
-    return NewLinkNodePushBack<kHeapTag, G_71017D1718, false>(&mNodes, item);  // inline NewLinkNodePushBack
+    return NewLinkNodePushBack<kHeapTag, kLinkNodeVtable, false>(&mNodes, item);  // inline NewLinkNodePushBack
 }

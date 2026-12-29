@@ -25,22 +25,23 @@ struct BlockViewOwner {
 void InitBlockView(BlockViewOwner* o, BlockHeader* block)
     __asm__("_Z19InitBlockViewAE9500P20BlockViewOwnerAE9500P17BlockHeaderAE9500");  // 0x7100AE9500
 
-// m: instruction scheduling and register choice differ, and clang duplicates the shared tail into
-// the null path.
 // 0x7100AE9500
 void InitBlockView(BlockViewOwner* o, BlockHeader* block) {
-    BlockView* v = &o->mView;
     u8 modeB;
+    BlockView* v = &o->mView;
     if (block) {
-        u32 flags = block->mFlags;
+    asm("" : "+r"(block));
         u8* end = block->mEnd;
-        u64 size = end ? (u64)(end - (u8*)block) : sizeof(BlockHeader);
+        u32 flags = block->mFlags;
         v->mBlock = block;
+        u64 size = end ? (end - (u8*)block) : sizeof(BlockHeader);
         v->mSize = size;
-        v->mPayload = (u8*)(block + 1);
+        asm volatile("" : : "r"(size));
         v->mPayloadSize = end ? size - sizeof(BlockHeader) : 0;
         modeB = (flags & 1) ? (flags >> 2) & 2 : 1;
-        v->mModeA = (flags >> 1) & 2;
+        v->mPayload = (u8*)(block + 1);
+        v->mModeA = 2 & (flags >> 1);
+        asm volatile("" : : "r"(v));
     } else {
         *v = {};  // cold
         modeB = 0xFF;  // cold

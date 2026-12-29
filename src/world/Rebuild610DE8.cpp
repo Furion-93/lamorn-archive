@@ -70,8 +70,8 @@ Handle AddCallback(EntityBase* entity, const Callback& cb) __asm__("Fn_71008C1F4
 Context* SceneKeyOf(const ParamSet* params) __asm__("Fn_710049BE64");
 u32 GetMask(Context* context) __asm__("Fn_7100611010");
 Resource* Create(const Entry* entry, Context* context, const Options* options,
-                 u64 a3, u32 a4, u64 a5, u32 mask, f32 f0) __asm__("Fn_7100417CFC");
-extern "C" void Init71A428() __asm__("_Z10Init71A428P9Obj71A428mf");
+                 u64 unk138, u32 unk104, u64 unk140, u32 mask, f32 f0) __asm__("Fn_7100417CFC");
+extern "C" void Init() __asm__("_Z10Init71A428P9Obj71A428mf");
 
 void Rebuild(Self* self, EntityWorld* world)
     __asm__("_Z13Rebuild610DE8P10Self610DE8P11EntityWorld");
@@ -81,7 +81,7 @@ void Rebuild(Self* self, EntityWorld* world) {
     const Desc* desc = self->mDesc; // hot 1
     EntityBase* entity = FindEntity(self->mParams, world);
     if (entity) {
-        Handle handle = AddCallback(entity, Callback{self, (void*)&Init71A428, 0, 0});
+        Handle handle = AddCallback(entity, Callback{self, (void*)&Init, 0, 0});
         Resource* p = handle.mPtr;
         handle.mPtr = nullptr;
         Resource* old = self->mCallback;

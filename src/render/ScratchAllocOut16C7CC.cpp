@@ -3,14 +3,15 @@
 #include "render/ScratchArena.h"
 #include "util/Opaque.h"
 
-struct ScratchArenaOwner16C7CC {
+struct ScratchArenaOwner {
     ScratchArena* mArena;  // 0x00
 };
 
-void ScratchAllocOut16C7CC(ScratchArenaOwner16C7CC* owner, void** out, u64 size);  // 0x710016C7CC
+void ScratchAllocOut16C7CC(ScratchArenaOwner* owner, void** out, u64 size)
+    __asm__("_Z21ScratchAllocOut16C7CCP23ScratchArenaOwner16C7CCPPvm");  // 0x710016C7CC
 
 // 0x710016C7CC
-void ScratchAllocOut16C7CC(ScratchArenaOwner16C7CC* owner, void** out, u64 size) {
+void ScratchAllocOut16C7CC(ScratchArenaOwner* owner, void** out, u64 size) {
     if (size == 0) {
         *out = nullptr;  // cold
         return;
@@ -38,10 +39,11 @@ void ScratchAllocOut16C7CC(ScratchArenaOwner16C7CC* owner, void** out, u64 size)
     arena->SetUsedTo(base, ptr, size);  // hot
 }
 
-void ScratchAllocOut16C9B4(ScratchArenaOwner16C7CC* owner, void** out, u64 size);  // 0x710016C9B4
+void ScratchAllocOut16C9B4(ScratchArenaOwner* owner, void** out, u64 size)
+    __asm__("_Z21ScratchAllocOut16C9B4P23ScratchArenaOwner16C7CCPPvm");  // 0x710016C9B4
 
 // 0x710016C9B4
-void ScratchAllocOut16C9B4(ScratchArenaOwner16C7CC* owner, void** out, u64 size) {
+void ScratchAllocOut16C9B4(ScratchArenaOwner* owner, void** out, u64 size) {
     if (size == 0) {
         *out = nullptr;  // warm 500
         return;  // warm 500

@@ -5,10 +5,11 @@
 #include "types.h"
 #include "memory/Alloc.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 #include "util/SharedPtr.h"
 #include "util/SpinWait.h"
 
-struct [[gnu::packed, gnu::aligned(4)]] Id5791B8 {
+struct [[gnu::packed, gnu::aligned(4)]] Id {
     u64 lo, hi;
 };
 
@@ -48,7 +49,7 @@ static_assert(sizeof(Slot) == 0x60);
 
 struct Registry {
     u32 _00;
-    Id5791B8 mIds[0x400];  // 0x00004
+    Id mIds[0x400];  // 0x00004
     u8 _4004[0xC];
     Slot mSlots[0x400];    // 0x04010
     u32 mCount;            // 0x1C010, atomic
@@ -57,20 +58,20 @@ struct Registry {
 };
 static_assert(__builtin_offsetof(Registry, mCount) == 0x1C010);
 
-static inline Id5791B8* Find(Id5791B8* it, Id5791B8* end, const Id5791B8* id) {
+static inline Id* Find(Id* it, Id* end, const Id* id) {
     for (; it != end; ++it)
         if (it->lo == id->lo && it->hi == id->hi)
             break;
     return it;
 }
 
-u32 FindOrAdd(Registry* r, const Id5791B8* id)
+u32 FindOrAdd(Registry* r, const Id* id)
     __asm__("_Z15FindOrAdd5791B8P14Registry5791B8PK8Id5791B8");
 
 // 0x71005791B8
-u32 FindOrAdd(Registry* r, const Id5791B8* id) {
-    Id5791B8* end = r->mIds + __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE);
-    Id5791B8* it = Find(r->mIds, end, id);
+u32 FindOrAdd(Registry* r, const Id* id) {
+    Id* end = r->mIds + LoadAcquire(&r->mCount);
+    Id* it = Find(r->mIds, end, id);
     if (it != end)
         return (u32)(it - r->mIds);
     for (s32 i = 0;; i++) {
@@ -91,20 +92,20 @@ u32 FindOrAdd(Registry* r, const Id5791B8* id) {
         }
     }
     u32 slot;
-    end = r->mIds + __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE);
+    end = r->mIds + LoadAcquire(&r->mCount);
     it = Find(r->mIds, end, id);
     if (it != end) {
         slot = (u32)(it - r->mIds);
     } else {
-        u32 n = __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE);
+        u32 n = LoadAcquire(&r->mCount);
         r->mIds[n] = *id;
         {
             Slot empty;
             r->mSlots[n].MoveFrom(empty);
         }
-        __atomic_add_fetch(&r->mCount, 1, __ATOMIC_ACQ_REL);
+        AddCountAcqRel(&r->mCount);
         slot = n;
     }
-    __atomic_store_n(&r->mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&r->mLock, 0);
     return slot;
 }

@@ -5,6 +5,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/ParamDefault.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "util/VirtualSlots.h"
 
@@ -61,9 +62,10 @@ struct Object : VirtualSlots<3> {
     u8 mFlags;                // 0x1C
     u8 _1D[3];
     Node* mNode;              // 0x20
-
-    // vtable +0x80
-    ShapeSet* Shapes() { return (*(ShapeSet* (**)(Object*))(*(u8**)this + 0x80))(this); }
+};
+// the same object, for a function further back in the vtable
+struct ShapedObject : VirtualSlots<16> {
+    virtual ShapeSet* Shapes();  // +0x80
 };
 
 inline Object* FindAlive(EntityTable* table, u32 handle) {
@@ -89,7 +91,7 @@ f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list,
 // 0x71000AB070
 f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list, Vec3* out) {
     Vec3 best = {0.0f, 0.0f, 0.0f};
-    f32 bestDist = 3.40282347e+38f;
+    f32 bestDist = kMaxFloat;
     for (u32 *it = list->mHandles, *end = it + list->mCount; it != end; ++it) {
         Object* o = FindAlive(table, *it);
         if (!o)
@@ -100,14 +102,14 @@ f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list,
         Object* e = FindAlive(table, node->Get(kColliderClass));
         if (!e || e->GetTypeId() != kColliderClass)
             continue;
-        ShapeSet* set = e->Shapes();
+        ShapeSet* set = ((ShapedObject*)e)->Shapes();
         Xform* xf = node->mXform;
         Placement at;
         __builtin_memcpy(&at.mMatrix, &xf->mMatrix, sizeof(Matrix34));
         at.mUnk3C = {0.0f, 0.0f, 0.0f};
         at.mPos = xf->mPos;
         Vec3 local = {0.0f, 0.0f, 0.0f};
-        f32 localDist = 3.40282347e+38f;
+        f32 localDist = kMaxFloat;
         for (s64 i = 0, n = set->mCount; i < n; ++i) {
             void* shape = set->mEntries[i].mShape;
             if (!shape)

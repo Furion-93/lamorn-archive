@@ -22,7 +22,7 @@ struct RoomInfo {
 
     u32 mUnk00;
     u32 mKind;        // 0x04
-    s32 mTag;         // 0x08, of the module that knows the room, see gAppStates
+    s32 mTag;         // 0x08, of the module that knows the room, see main/Module.h
     RoomKey mParent;  // 0x0C, the room it is part of, empty for a world
     u8 unk1C[0x100 - 0x1C];
 };

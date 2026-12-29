@@ -11,6 +11,7 @@
 #include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 #include "util/FastTrig.h"
@@ -110,7 +111,7 @@ u32 FindContacts(phys::World* world, TestSphere* shape, const Matrix* at, u64 co
                  CastResult* result) __asm__("_Z10Init383750P9Obj383750Phmmmm");  // 0x7100383750
 bool IsIgnored(EntityWorld* world, const Params* params, Contact* contact)
     __asm__("_Z9Get28F250P9Obj28F250PhS1_");  // 0x710028F250
-Vec3 GetAim(WallHandling* self, EntityWorld* world, const AudioVec3* view, AudioVec3* wallNormal, u64 a4)
+Vec3 GetAim(WallHandling* self, EntityWorld* world, const AudioVec3* view, AudioVec3* wallNormal, u64 unk)
     __asm__("_Z10Init28F504P9Obj28F504PhS1_S1_j");  // 0x710028F504
 Vec3 RotateToward(AudioVec3* from, AudioVec3* to, f32* maxAngle)
     __asm__("_Z9Get3BED10P9Obj3BED10PhS1_");                                    // 0x71003BED10
@@ -151,7 +152,7 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
 
 // WithinAngle (src/math/ConeTest.cpp, 0x71006FB338) inline
 [[gnu::always_inline]] inline bool IsWithinAngle(const AudioVec3& a, const AudioVec3& b, f32 angle) {
-    if (angle > 3.14159265f)
+    if (angle > numbers::kPi)
         return true;
     f32 cosSq = SignedSquare(FastCos(angle));
     return SignedSquare(Dot(a, b)) > Dot(b, b) * (Dot(a, a) * cosSq);

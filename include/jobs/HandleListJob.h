@@ -7,7 +7,7 @@
 struct JobHandleVector {
     static JobHandle* Allocate(u64 cap) {
         u64 size = cap * sizeof(JobHandle);
-        return size ? (JobHandle*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        return size ? (JobHandle*)HeapAllocArray(size) : nullptr;
     }
     static void Release(JobHandle* data) { Free(data); }
 

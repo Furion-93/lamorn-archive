@@ -8,6 +8,7 @@
 #include "math/Transform.h"
 #include "math/Vectors.h"
 #include "ui/LinkIterator.h"
+#include "util/Atomic.h"
 #include "util/String.h"
 
 static constexpr u32 kLinkDriven = 0x15739134;
@@ -40,10 +41,10 @@ OptionalMatrix34 GetLinkedMatrix(EntityWorld* world, CEntityComponent* self, u32
 struct NameRef {
     NameRef(const String& name) : mData(name.mData), mBuffer(name.mBuffer), mLength(name.mLength) {
         if (mBuffer)
-            __atomic_add_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&mBuffer->refCount);
     }
     ~NameRef() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mBuffer && DropCount(&mBuffer->refCount) == 0)
             Free(mBuffer);
     }
 

@@ -6,6 +6,8 @@
 #include "util/Opaque.h"
 
 struct BodyRecord {
+    static constexpr s32 kActive = 1;
+
     u32 mHandle;  // 0x000
     u8 unk004[0x148];
     s32 mState;  // 0x14C
@@ -50,8 +52,8 @@ bool PhysicsWorld::IsBodyActive(const BodyUser* user) {
     u32 handle = user->mHandle;
     if (handle == kNullHandle)
         return false;
-    BodyRecord* record = table->mEntries[handle & 0x7FF];
+    BodyRecord* record = table->mEntries[BodySlotOf(handle)];
     if (!record || record->mHandle != handle)
         return false;
-    return record->mState == 1;
+    return record->mState == BodyRecord::kActive;
 }

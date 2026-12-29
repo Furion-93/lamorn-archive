@@ -18,13 +18,13 @@ struct PartitionResult {
 };
 
 typedef SortRecord R;
-void Sort3(R* a, R* b, R* c) __asm__("fn_7100F47CE0");                                  // 0x7100F47CE0
-void Sort5(R* a, R* b, R* c, R* d, R* e) __asm__("Fn_7100781440");                      // 0x7100781440
-void InsertionSort(R* first, R* last) __asm__("Fn_7100781750");                          // 0x7100781750
-void InsertionSortUnguarded(R* first, R* last) __asm__("fn_7100F47BF0");                 // 0x7100F47BF0
-void PartialSort(R* first, R* middle, R* last) __asm__("Fn_7100F48130");                 // 0x7100F48130
-bool InsertionSortIncomplete(R* first, R* last) __asm__("Fn_7100B36AE0");                // 0x7100B36AE0
-R* PartitionLeft(R* first, R* last) __asm__("_Z10InitF47E20P9ObjF47E20Ph");              // 0x7100F47E20
+void Sort3(R* a, R* b, R* c) __asm__("fn_7100F47CE0");  // 0x7100F47CE0
+void Sort5(R* a, R* b, R* c, R* d, R* e) __asm__("Fn_7100781440");  // 0x7100781440
+void InsertionSort(R* first, R* last) __asm__("Fn_7100781750");  // 0x7100781750
+void InsertionSortUnguarded(R* first, R* last) __asm__("fn_7100F47BF0");  // 0x7100F47BF0
+void PartialSort(R* first, R* middle, R* last) __asm__("Fn_7100F48130");  // 0x7100F48130
+bool InsertionSortIncomplete(R* first, R* last) __asm__("Fn_7100B36AE0");  // 0x7100B36AE0
+R* PartitionLeft(R* first, R* last) __asm__("_Z10InitF47E20P9ObjF47E20Ph");  // 0x7100F47E20
 PartitionResult PartitionRight(R* first, R* last) __asm__("_Z10InitF47FA0P9ObjF47FA0mf");  // 0x7100F47FA0
 
 namespace {
@@ -60,10 +60,10 @@ inline void Sort3Inline(R* a, R* b, R* c) {
 
 }  // namespace
 
-void Introsort780E90(R* first, R* last, s64 depth, bool leftmost) __asm__("fn_7100780E90");
+void Introsort(R* first, R* last, s64 depth, bool leftmost) __asm__("fn_7100780E90");
 
 // 0x7100780E90
-void Introsort780E90(R* first, R* last, s64 depth, bool leftmost) {
+void Introsort(R* first, R* last, s64 depth, bool leftmost) {
     for (;;) {
         s64 len = last - first;
         switch (len) {
@@ -136,7 +136,7 @@ void Introsort780E90(R* first, R* last, s64 depth, bool leftmost) {
                 continue;
             }
         }
-        Introsort780E90(first, i, depth, leftmost);
+        Introsort(first, i, depth, leftmost);
         leftmost = false;
         first = ++i;
     }

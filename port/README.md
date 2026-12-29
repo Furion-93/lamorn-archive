@@ -143,7 +143,7 @@ die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
   man schon einmal war. Der Chrono-Turm ist kein Ziel: Dorthin führt die Geschichte erst zum Finale wieder. Ist das Gebiet, in dem man gerade ist, noch nicht fertig, sagt die Frage dazu, dass man den Weg vielleicht noch einmal gehen muss. Vorher legt der
   Port datierte Kopien der Spielstände in `<Save-Ordner>_backup`.
 - **Offene Ziele:** Beide Sticks drücken (oder Pausemenü, „Übersicht“) zeigt, was jetzt alles geht; die Liste kommt auch von selbst, wenn sie sich ändert.
-- **Sol-Tal:** Kristalle zählen doppelt, und die Begegnungen sind gemischt (Reiter, Grievers, Schwärme) mit wechselnden Pausen. Besiegte Gegner geben grüne Kristalle,
+- **Sol-Tal:** Kristalle zählen mindestens doppelt ([mehr](#grüne-kristalle)), und die Begegnungen sind gemischt (Reiter, Grievers, Schwärme) mit wechselnden Pausen. Besiegte Gegner geben grüne Kristalle,
   schwere mehr. Der Boost der Vi-O-La ist schneller und hält länger, und Myles wiederholt einen Hinweis nur noch, wenn man ihn ruft.
 - **Kopfgelder:** Sechs starke Gegner im Sol-Tal, die mit der Geschichte nach und nach dazukommen. Ein Totenkopf auf der Karte des Tals zeigt den Ort; dort kommt der
   Kampf, und der stärkste Gegner darin ist das Ziel. Dafür gibt es einmal 150 grüne Kristalle und eine Erweiterung für Raketen (+5) oder Schuss-Munition (+20).
@@ -181,6 +181,12 @@ Samus' Treffer n-fach (dann ohne Bestzeit).
 gewöhnlichen Spiel, nicht mit Freiem Spiel, Randomizer oder dem Schalter Boss-Rush). Zur Wahl stehen nur Bosse, die in diesem Spielstand schon besiegt sind, davon die eingeschalteten; ohne einen besiegten sagt das nur eine Meldung. Der letzte Kampf der Geschichte
 fehlt dort, denn der letzte Spielstand, mit dem man ins Lager kommt, liegt vor ihm. Das eigene Spiel wartet so lange im Speicher: Nach dem Lauf, mit „Lauf aufgeben“ im Zwischenraum oder mit „Zum Basislager“ auf der Karte im Pausenmenü, steht Samus wieder vor der Drohne, mit allem, was sie vorher hatte. Auf die
 Platte schreibt ein solcher Lauf keinen Spielstand; nur seine Bestzeiten kommen zu den anderen in `save_bossrush/best.txt`. Wer zum Titelbild geht oder das Spiel beendet, macht beim letzten Speichern weiter. `launcher/RushCamp.inc` und `src/pcmenu/CampDrone.cpp`, geprüft von `test/BossRushTest.cpp`, `test/CampDroneTest.cpp` und `test/StoryStartTest.cpp`.
+
+## Grüne Kristalle
+
+Seite „Spielmodus“ der PC-Einstellungen, 1x, 2x, 3x, 5x oder 10x (`CrystalCount`, Anfangswert `MP4_CRYSTALS`), ab Werk 1x wie im Original. So oft zählt jeder Kristall im Sol-Tal,
+sofort und in jeder Spielart. Mit „Freies Spiel“ sind es immer mindestens 2x. Belohnungen für Gegner, Kopfgelder, Rennen und Varmis bleiben gleich, ebenso Kristalle,
+die der Randomizer an andere Orte legt. Wechselt der Wert, zählen nur die danach gesammelten anders.
 
 ## Wüstenhorden
 
@@ -424,6 +430,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Schatten, Staubdunst, Sandstürme und Gewitter mit Regen und Blitzen aufziehen; Bewölkt, Staubdunst, Sandsturm und Gewitter bleiben stehen. Wind, Regen
   und Donner sind zu hören. Unter einem Dach ist nichts davon zu sehen, in Szenen weniger. Nur Bild und Ton: Gegner, Fahrverhalten und Spielstand
   bleiben, wie sie sind. Unter Felsbögen und Überhängen regnet es nicht. Auf der Vi-O-La kommen Regen und Sand der Fahrt entgegen.
+  Regen fällt in Schauern, vom Wind schräg gedrückt; Tropfen spritzen am Boden auf, ziehen Ringe in Pfützen und leuchten im Scheinwerfer auf. Sand weht in Schwaden wie Rauch.
   Im Sandsturm ziehen Böen und Staubwolken vorbei, Sand kriecht in Bändern über den Boden, und der Staub leuchtet zur Sonne hin. Regen macht den Boden
   nass und dunkel, in Mulden spiegelt sich der Himmel; nach dem Regen trocknet er in etwa zweieinhalb Minuten. Bei „Wechselnd“ kommen Stürme sichtbar heran: der Sandsturm als hohe
   Staubwand, das Gewitter als dunkle Wolke mit Regenschleier. Sie ziehen mit dem Wind über Samus hinweg; man kann ihnen entgegen- oder davonfahren. Blitze schlagen an einem Ort ein, erhellen das Land von
@@ -563,6 +570,12 @@ rollt: nach unten auf der dritten, nach oben auf der ersten Zeile. Jeder Platz h
 automatischen Stand. Kopieren und Löschen gehen im Spielmenü mit allen zehn Plätzen; das Spiel kopiert nur auf leere
 Plätze, deshalb rollt die Liste nach der Wahl der Quelle zum nächsten leeren.
 
+- Das Ende der Story kommt in den automatischen Stand, nicht wie im Original in den eigenen. Das Spiel legt dabei ein neues Spiel an, das nur Logbuch,
+  Zeit und den Abschluss behält, und überschrieb damit den Stand der letzten Speicherstation. Der eigene Stand bleibt jetzt, wie er vor dem Finale war,
+  bis man in diesem Platz wieder an einer Station speichert (`FinishGame`, `PORT` in `port/tools/x86_src.py`). Der Abschluss
+  („Mission Complete“, damit auch „Hard“) steht nur im automatischen Stand: Spielt man den eigenen weiter, überschreibt ihn das nächste automatische Speichern.
+  Das Menü kannte einen abgeschlossenen automatischen Stand nicht (Name „<ERROR>“, Start ohne Wahl der Schwierigkeit); jetzt behandelt es ihn wie den eigenen
+  (`FinishedAutosave` in `src/pcmenu/Build.cpp`).
 - Oben rechts in der Zeile steht „Randomizer“ oder „Freies Spiel“, wenn der Stand zuletzt damit gespeichert wurde (beides zugleich
   gibt es nicht). Stände aus „Freies Spiel“ von vor dieser Anzeige bekommen sie beim nächsten Speichern.
 - `save.bin` enthält immer die Plätze 1–3 im Format des Spiels. Ein älterer Bau liest sie unverändert.

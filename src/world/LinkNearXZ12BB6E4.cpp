@@ -63,7 +63,7 @@ bool FindObjects(WaitingPlace* place, EntityWorld* world)
 bool FindObjects(WaitingPlace* place, EntityWorld* world) {
     const PosedEntity* entity = GetLinked(place, world)->mEntity;
     u32 a = place->mObjects[0] = GetComponentOfType(entity, kTypeTargeting);
-    u32 b = place->mObjects[1] = GetComponentOfType(entity, kTypeActionSelector);
+    u32 b = place->mObjects[1] = GetComponentOfType(entity, kTypeDeployAction);
     u32 c = place->mObjects[2] = GetComponentOfType(entity, kTypeNavigation);
     return c != kNullHandle && b != kNullHandle && a != kNullHandle;
 }

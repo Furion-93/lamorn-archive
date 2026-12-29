@@ -9,6 +9,7 @@
 // breaks caught (one AddRef less, item kept by mOwned, result not owned).
 #include "game/SharedSource.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/BaseVtable.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
@@ -17,7 +18,7 @@
 #include "util/VectorInsert.h"
 #include "util/VirtualSlots.h"
 
-extern u8 G_71017F1CC0[] __asm__("g_71017F1CC0");          // list vtable
+extern u8 kVtableAD4A1DEA[] __asm__("g_71017F1CC0");  // list vtable
 
 // a pointer that may own its object
 struct MaybeOwned {
@@ -70,7 +71,7 @@ OwnedList MakeList(void*, const SharedSource* source)
 
 // 0x7100C71C44
 OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
-    List* o = (List*)operator new(sizeof(List), "NA(0)", nullptr);
+    List* o = AllocFor<List>();
     Source* src = source->mPtr;
     RefCounted* owner = source->mOwner;
     owner->AddRef();  // the parameter
@@ -78,14 +79,14 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
     o->mSource = src;
     o->mSourceOwner = owner;
     owner->AddRef();  // the base's copy
-    o->mVtbl = G_71017F1CC0;
+    o->mVtbl = kVtableAD4A1DEA;
     o->mItems.mCount = 0;
     o->mItems.mCapacity = 0;
     o->mItems.mData = nullptr;
     HeapArray<MaybeOwned>* items = &o->mItems;
     s32 n = o->mSource->mCount;
     if (n != 0) {
-        MaybeOwned* data = (MaybeOwned*)operator new[]((s64)n * sizeof(MaybeOwned), "NA(0)", nullptr);
+        MaybeOwned* data = (MaybeOwned*)HeapAllocArray((s64)n * sizeof(MaybeOwned));
         MaybeOwned* old = items->mData;
         if (items->mCount != 0) {
             MaybeOwned* s = old;  // cold
@@ -133,7 +134,7 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
     OwnedList r;
     r.mPtr = o;
     r.mOwned = 1;
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
     return r;
 }

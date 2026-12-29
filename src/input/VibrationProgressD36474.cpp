@@ -21,18 +21,20 @@ public:
 };
 }  // namespace nn::hid
 
-f32 GetVibrationTimeD36474(const nn::hid::VibrationPlayer* player);  // 0x7100D36474
+f32 GetVibrationTime(const nn::hid::VibrationPlayer* player)
+    __asm__("_Z22GetVibrationTimeD36474PKN2nn3hid15VibrationPlayerE");  // 0x7100D36474
 
 // 0x7100D36474
-f32 GetVibrationTimeD36474(const nn::hid::VibrationPlayer* player) {
+f32 GetVibrationTime(const nn::hid::VibrationPlayer* player) {
     f32 position = (f32)player->GetCurrentPosition();
     return position / (f32)player->GetFileInfo().samplingRate;
 }
 
-f32 GetVibrationLengthD364C0(const nn::hid::VibrationPlayer* player);  // 0x7100D364C0
+f32 GetVibrationLength(const nn::hid::VibrationPlayer* player)
+    __asm__("_Z24GetVibrationLengthD364C0PKN2nn3hid15VibrationPlayerE");  // 0x7100D364C0
 
 // 0x7100D364C0
-f32 GetVibrationLengthD364C0(const nn::hid::VibrationPlayer* player) {
+f32 GetVibrationLength(const nn::hid::VibrationPlayer* player) {
     nn::hid::VibrationFileInfo info = player->GetFileInfo();
     f32 length = (f32)info.sampleLength;
     nn::hid::VibrationFileInfo rateInfo = player->GetFileInfo();

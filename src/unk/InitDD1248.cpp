@@ -36,11 +36,11 @@ struct Record {
 void Reserve(List* list, u64 n) __asm__("Fn_7100473F78");
 void Add(List* list, void* key, void* arg) __asm__("Fn_7100DD1314");
 
-void InitDD1248(Record* self, u32 kind, const void* data, void* arg)
+void Init(Record* self, u32 kind, const void* data, void* arg)
     __asm__("_Z10InitDD1248P12RecordDD1248jPKvPv");
 
 // 0x7100DD1248
-void InitDD1248(Record* self, u32 kind, const void* data, void* arg) {
+void Init(Record* self, u32 kind, const void* data, void* arg) {
     self->mScale[0] = 0.0f;
     self->mScale[1] = 1.0f;
     self->mScale[2] = 1.0f;

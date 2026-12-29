@@ -1,11 +1,12 @@
+// Component kTypePositioning (game/ComponentTypes.h).
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 #include "KeyedRef.h"
 
-struct ComponentC108AC : Component {
-    ~ComponentC108AC() __asm__("Fn_7100C108AC");  // 0x7100C108AC
+struct PositioningComponent : Component {
+    ~PositioningComponent() __asm__("Fn_7100C108AC");  // 0x7100C108AC
 
     u8 _38[0x8];
     Callback callback40;            // 0x40
@@ -20,10 +21,10 @@ struct ComponentC108AC : Component {
     u8 _114[0x1B8 - 0x114];
     PodArray array1B8;              // 0x1B8
 };
-OFFSET_ASSERT(ComponentC108AC, array1B8, 0x1B8);
+OFFSET_ASSERT(PositioningComponent, array1B8, 0x1B8);
 
 // 0x7100C108AC
-ComponentC108AC::~ComponentC108AC() {
+PositioningComponent::~PositioningComponent() {
     mCount108 = 0;
     mCount110 = 0;
     array1B8.mCount = 0;

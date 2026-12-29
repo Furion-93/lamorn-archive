@@ -1,5 +1,6 @@
-// The physics of a being that the AI moves (type 02c9d30b, kTypePhysics in game/AiEntity.h). Names are guesses.
+// The physics of a being that the AI moves (kTypePhysics). Names are guesses.
 #include "game/ComponentParts.h"
+#include "math/Numbers.h"
 
 extern const u8 kAiPhysicsVtable[] __asm__("g_71017C7F60");  // 0x71017C7F60
 void OnSignal() __asm__("Fn_7100BEDBEC");                    // 0x7100BEDBEC

@@ -2,6 +2,7 @@
 // +0x28) are released last to first, then the base part (vtable 0x71017E3790, shared pointer at +0x08)
 // and the object is freed through its heap. The layout trick is the one of
 // src/shapes/DeletingThreeShared.h. 4 identical copies (D). Names are guesses.
+#include "util/Atomic.h"
 #include "util/BaseVtable.h"
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
@@ -20,12 +21,12 @@ struct TwoSharedObject {
 void DeletingTwoShared(TwoSharedObject* self) __asm__("Fn_71010ECE68");
 // 0x71010ECE68
 void DeletingTwoShared(TwoSharedObject* self) { // hot
-    if (__atomic_sub_fetch(&self->mRefB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mRefB->mRefCount) <= 0)
         self->mRefB->Destroy();  // warm 1
-    if (__atomic_sub_fetch(&self->mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mRefA->mRefCount) <= 0)
         self->mRefA->Destroy();  // warm 1
     self->mVtable = vt_ImageRendererBase;
-    if (__atomic_sub_fetch(&self->mBaseRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mBaseRef->mRefCount) <= 0)
         self->mBaseRef->Destroy();  // warm 2
     Allocator* heap = gHeapRegions.owners[((uintptr_t)self - gHeapRegions.base) >> 20];
     heap = heap ? heap : gDefaultAllocator;
@@ -38,11 +39,11 @@ void DeletingTwoShared(TwoSharedObject* self) { // hot
 void DtorTwoShared(TwoSharedObject* self) __asm__("Fn_71007A196C");
 // 0x71007A196C
 void DtorTwoShared(TwoSharedObject* self) { // hot 100000
-    if (__atomic_sub_fetch(&self->mRefB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mRefB->mRefCount) <= 0)
         self->mRefB->Destroy();  // warm 1
-    if (__atomic_sub_fetch(&self->mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mRefA->mRefCount) <= 0)
         self->mRefA->Destroy();  // warm 1
     self->mVtable = vt_ImageRendererBase;
-    if (__atomic_sub_fetch(&self->mBaseRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mBaseRef->mRefCount) <= 0)
         self->mBaseRef->Destroy();  // warm 2
 }

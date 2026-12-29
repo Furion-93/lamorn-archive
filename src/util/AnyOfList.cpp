@@ -1,5 +1,6 @@
 // Any of the objects in a list that says yes. Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 #include "util/Delegate.h"
 #include "util/VirtualSlots.h"
 
@@ -49,9 +50,9 @@ bool AnyDEA580(AskedList* self) __asm__("Fn_7100DEA580");
     return false;
 }
 
-bool Any1105F9C(AskedRefList* self, void* a, void* b) __asm__("Fn_7101105F9C");
+bool Any(AskedRefList* self, void* a, void* b) __asm__("Fn_7101105F9C");
 // 0x7101105F9C
-[[gnu::cold]] bool Any1105F9C(AskedRefList* self, void* a, void* b) {  // hot
+[[gnu::cold]] bool Any(AskedRefList* self, void* a, void* b) {  // hot
     for (AskedRef *it = self->mRefs, *end = it + self->mCount; it != end; ++it) {
         if (it->mObject->Unk20(a, b))  // count 100000
             return true;
@@ -64,7 +65,7 @@ typedef Delegate<bool(void*)> AskedCall;
 // where an object holds its number of delegates and the first of them
 template <u64 CountOffset, u64 CallsOffset>
 struct AskedCalls {
-    static s32 CountOf(const void* self) { return *(const s32*)((const u8*)self + CountOffset); }
+    static s32 CountOf(const void* self) { return *AtOffset<const s32>(self, CountOffset); }
     static const AskedCall* FirstOf(const void* self) {
         return *(const AskedCall* const*)((const u8*)self + CallsOffset);
     }

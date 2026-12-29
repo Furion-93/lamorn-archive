@@ -10,6 +10,7 @@
 #include "audio/Curve.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "main/FrameRate.h"
 #include "math/CMath.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
@@ -19,9 +20,11 @@
 #include "game/EntityWorld.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u32 kNameOwner = 0x640E91F1;
+
 extern const u32 kNoHandle __asm__("g_71013CE3C0");
 extern const f32 kShareToTurn __asm__("g_71013BED94");  // times kTwoPi: the angle in the properties to radians
-extern const s32 gRunsAt60 __asm__("g_7101826D70");  // 0: 30 frames per second, see GetFrameTime in game/GameLoader.cpp
+extern const s32 gFrameRateMode __asm__("g_7101826D70");
 
 static constexpr u32 kKindOwner = 0x528C1159;  // the type of the component that has what the properties exclude
 
@@ -324,7 +327,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
     ArmProps* props = self->mProps;
     EntityWorld* objects = world->GetObjects();
     const u32* kind = nullptr;
-    s32 owner = FindByName(self, world->mNames, 0x640E91F1, kKindOwner);
+    s32 owner = FindByName(self, world->mNames, kNameOwner, kKindOwner);
     if (owner != -1) {
         EntityBase* object = objects->mEntries[SlotOf(owner)].mEntity;
         if (object && object->mHandle == (u32)owner && IsAlive(object) && object->GetTypeId() == kKindOwner)
@@ -369,7 +372,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
             if (EntityBase* view = objects->Find(handle, kTypeFirstPersonView))
                 pitch = ClampSigned(__builtin_fabsf(((FirstPersonView*)view)->mPitch->GetValue()));
             f32 y = self->mProps->mPitchCurve.Evaluate(pitch, nullptr);
-            f32 rest = powf(1.0f - y, gRunsAt60 == 0 ? 2.0f : 1.0f);
+            f32 rest = powf(1.0f - y, gFrameRateMode == k30Fps ? 2.0f : 1.0f);
             distance.mHas = true;
             distance.mValue = value * (1.0f - rest) + 0.0f;
             hasHit = true;

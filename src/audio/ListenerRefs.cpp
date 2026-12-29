@@ -10,7 +10,7 @@ void ReserveListenerRefs(s64 capacity) {
     if ((u64)(s64)gListenerRefs.mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(ListenerRef);
-    ListenerRef* data = bytes ? (ListenerRef*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+    ListenerRef* data = bytes ? (ListenerRef*)AllocArray(bytes) : nullptr;
     ListenerRef* old = gListenerRefs.mData;
     ListenerRef* out = data;
 #pragma nounroll

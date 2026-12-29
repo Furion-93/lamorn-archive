@@ -2,7 +2,7 @@
 // from 0x08. Names are guesses.
 #include "util/DefaultId20.h"
 
-extern u8 g_7101804F18[] __asm__("g_7101804F18");  // 0x7101804F18, vtable
+extern u8 kVtable9D60E6C6[] __asm__("g_7101804F18");  // 0x7101804F18, vtable
 
 struct IdValue {
     DefaultId20 mId;  // 0x00
@@ -24,7 +24,7 @@ struct IdValues579B70 {
 
 // 0x7100579B70
 IdValues579B70::IdValues579B70() {
-    mVtbl = g_7101804F18;
+    mVtbl = kVtable9D60E6C6;
     InitIdValue(&mEntryA);
     InitIdValue(&mEntryB);
     InitIdValue(&mEntryC);

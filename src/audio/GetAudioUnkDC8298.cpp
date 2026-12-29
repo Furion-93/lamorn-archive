@@ -10,7 +10,7 @@ struct AudioObject68 {
     void* mBuffer18; // 0x18
     bool mEnabled = true;  // 0x20
 
-    static void* operator new(size_t size) { return ::operator new(size, "NA(0)", nullptr); }
+    static void* operator new(size_t size) { return HeapAlloc(size); }
 };
 
 extern AudioObject68* gAudioObject68 __asm__("gAudioUnkDC8298");  // 0x7101833068

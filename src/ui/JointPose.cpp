@@ -6,10 +6,11 @@
 #include "ui/CharacterPlacement.h"
 #include "ui/CharacterPose.h"
 #include "ui/CharacterRenderer.h"
+#include "util/Atomic.h"
 
 template <void (*FreeList)(void*) = FreeOldList>
 [[gnu::always_inline]] static inline void Release(JointData* data) {
-    if (data && __atomic_sub_fetch(&data->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+    if (data && DropCountAcqRel(&data->mRefCount) == 0)
         data->mPool->Give<FreeList>(data);  // inline Give
 }
 
@@ -17,12 +18,12 @@ template <void (*FreeList)(void*) = FreeOldList>
 JointPose** AssignPose(JointPose** pose, JointPose* const* other) {
     JointPose* old = *pose;
     if (old != *other) {
-        if (old && __atomic_sub_fetch(&old->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+        if (old && DropCountAcqRel(&old->mRefCount) == 0)
             DestroyPose(old);
         JointPose* now = *other;
         *pose = now;
         if (now)
-            __atomic_add_fetch(&now->mRefCount, 1, __ATOMIC_ACQ_REL);
+            AddCountAcqRel(&now->mRefCount);
     }
     return pose;
 }
@@ -45,7 +46,7 @@ void ReleaseData(JointData** data) {
                                                          s32 numMatrices, s32 numFlagWords, s32 numNumbers) {
     pose->mData = data;
     if (data)
-        __atomic_add_fetch(&data->mRefCount, 1, __ATOMIC_ACQ_REL);
+        AddCountAcqRel(&data->mRefCount);
     pose->mNumMatrices = numMatrices;
     pose->mNumNumbers = numNumbers;
     pose->mNumFlagWords = numFlagWords;
@@ -62,7 +63,7 @@ void ReleaseData(JointData** data) {
 struct JointDataRef {
     [[gnu::always_inline]] explicit JointDataRef(JointData* data) : mPtr(data) {
         if (data)
-            __atomic_add_fetch(&data->mRefCount, 1, __ATOMIC_ACQ_REL);
+            AddCountAcqRel(&data->mRefCount);
     }
     [[gnu::always_inline]] ~JointDataRef() { ReleaseData(&mPtr); }
     JointData* mPtr;

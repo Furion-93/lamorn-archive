@@ -2,6 +2,7 @@
 // slot's queue. Names are guesses.
 #include "audio/OutputModeGain.h"
 #include "audio/SlotVoice.h"
+#include "memory/Alloc.h"
 #include "util/NameHash.h"
 #include "util/TaggedAlloc.h"
 
@@ -19,7 +20,7 @@ static inline void GrowEvents(SlotEventQueue& queue) {
     if (count != queue.mCapacity || count < 1)
         return;
     s64 capacity = (s64)count * 2;
-    SlotEvent* data = (SlotEvent*)AllocTagged(capacity * sizeof(SlotEvent), 2, 1, 8, "NA(0)", "uint8");
+    SlotEvent* data = (SlotEvent*)AllocArray(capacity * sizeof(SlotEvent));
     for (s64 i = 0; i != count; i++) {
         u64 at = i + queue.mHead;  // cold
         data[i] = queue.mData[at - (at >= (u64)(s64)queue.mCapacity ? queue.mCapacity : 0)];  // cold

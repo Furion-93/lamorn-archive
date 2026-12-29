@@ -54,7 +54,7 @@ void ReadNavIndexTable(NavIndexTable* table, CInputStream* in) {
     s64 total = (s64)entries->mCount + left;
     if ((u32)entries->mCapacity < (u32)total) {
         NavIndexTable::Entry* data =
-            (NavIndexTable::Entry*)operator new[](total * sizeof(NavIndexTable::Entry), "NA(0)", nullptr);
+            (NavIndexTable::Entry*)HeapAllocArray(total * sizeof(NavIndexTable::Entry));
         NavIndexTable::Entry* old = entries->mData;
         if (entries->mCount != 0) {
 #pragma clang loop unroll(disable)

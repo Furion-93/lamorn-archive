@@ -62,7 +62,6 @@ static inline MovementProps* PropsOf(EntityBase* movement) { return (MovementPro
 OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) __asm__(
     "_Z19ResolveTargetB663C0P11OwnerB663C0P11EntityWorldPvP9PosB663C0");  // 0x7100B663C0
 
-// M: two cold blocks swapped (equiv EQUAL, 97 % coverage)
 // 0x7100B663C0
 OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) {
     EntityBase* movement = FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
@@ -72,6 +71,7 @@ OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, voi
     if (!ControllerOf(movement)->mIsActive) {  // cold
         OptionalContext none;                  // cold
         none.mHas = false;                     // cold
+    asm volatile("" : "+r"(movement));  // count 10
         return none;                           // cold
     }
     u32 context = PropsOf(movement)->mContext;

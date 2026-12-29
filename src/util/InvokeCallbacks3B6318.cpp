@@ -34,7 +34,7 @@ struct Obj3B6610 {
     InlineCallback* mBegin;           // 0x420
 };
 
-u64 Init3B6610(Obj3B6610* self, u64 count);  // 0x71003B6610, moves to the heap past 32
+u64 Init(Obj3B6610* self, u64 count) __asm__("_Z10Init3B6610P9Obj3B6610m");  // 0x71003B6610, moves to the heap past 32
 
 struct Owner {
     u8 mPad0[0x48];
@@ -42,14 +42,14 @@ struct Owner {
     InlineCallback* mData;    // 0x50
 };
 
-void InvokeCallbacks(Owner* self, void* a1, void* a2) __asm__("fn_71003B6318");
+void InvokeCallbacks(Owner* self, void* first, void* second) __asm__("fn_71003B6318");
 
 // Status M: REAL-EQUAL on hand-made states (tools/synth/InvokeCallbacks3B6318.py, --no-step-in), 83 % covered;
 // a copy that does not point at itself and swapped arguments are caught (DIFFERENT). Generated inputs say
 // DIFFERENT: a functor copy points at itself on the stack, a generated (huge) this adjustment moves that
 // address out of the stack range, and the compiled frame is 0x10 bigger, so `this` differs by 0x10.
 // 0x71003B6318
-void InvokeCallbacks(Owner* self, void* a1, void* a2) {
+void InvokeCallbacks(Owner* self, void* first, void* second) {
     s32 n = self->mCount;  // hot
     Obj3B6610 copy;
     copy.mTotal = 0;
@@ -59,11 +59,11 @@ void InvokeCallbacks(Owner* self, void* a1, void* a2) {
     copy.mHeap.mCapacity = 0;
     copy.mHeap.mData = nullptr;
     copy.mBegin = (InlineCallback*)copy.mInline;
-    Init3B6610(&copy, n);
+    Init(&copy, n);
     if (copy.mOnHeap) {
         HeapArray<InlineCallback>* a = &copy.mHeap;
         if ((u32)a->mCapacity < (u32)n) {
-            InlineCallback* data = (InlineCallback*)operator new[]((s64)n * sizeof(InlineCallback), "NA(0)", nullptr);
+            InlineCallback* data = (InlineCallback*)HeapAllocArray((s64)n * sizeof(InlineCallback));
             InlineCallback* src = a->mData;
             if (a->mCount != 0) {
                 InlineCallback* end = src + a->mCount;
@@ -80,7 +80,7 @@ void InvokeCallbacks(Owner* self, void* a1, void* a2) {
     }
     #pragma nounroll
     for (InlineCallback *it = self->mData, *end = it + self->mCount; it != end; ++it) {
-        Init3B6610(&copy, copy.mTotal + 1);
+        Init(&copy, copy.mTotal + 1);
         if (copy.mOnHeap) {
             HeapArray<InlineCallback>* a = &copy.mHeap;
             if (a->mCount >= a->mCapacity)
@@ -95,6 +95,6 @@ void InvokeCallbacks(Owner* self, void* a1, void* a2) {
     }
     #pragma nounroll
     for (InlineCallback *it = copy.mBegin, *end = it + copy.mTotal; it != end; ++it)
-        (it->mSelf->*it->mFn)(a1, a2);
+        (it->mSelf->*it->mFn)(first, second);
     HeapFree(copy.mHeap.mData);
 }

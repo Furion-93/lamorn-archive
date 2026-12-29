@@ -6,6 +6,8 @@
 #include "unk/KeyId.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u32 kNoResult = 0xFFFF;
+
 struct Bits128 {
     u64 w[2];
     bool Test(size_t i) const { return (w[i / 64] & (1ull << (i % 64))) != 0; }
@@ -32,7 +34,7 @@ struct SlotTable {
 static inline u32 Check(const u32* v, const u32* mask) {
     if (*v <= 32 && ((*mask >> *v) & 1))
         return *v;
-    return 0xFFFF;
+    return kNoResult;
 }
 
 // M: block layout and addressing. The original falls through from the found value into the epilogue,
@@ -43,7 +45,7 @@ u32 SlotTable::Lookup(const Key* key, const u32* mask) {
     s32 id = key->mId;
     Bits128 ids = mIds;
     if (!ids.Test(id))
-        return 0xFFFF;
+        return kNoResult;
     for (size_t i = 0; i < mFrontCount; i++) {
         if (mSlotIds[i].Test(id)) {
             if (const u32* v = mSlots[i]->Find(id))
@@ -57,5 +59,5 @@ u32 SlotTable::Lookup(const Key* key, const u32* mask) {
                 return Check(v, mask);
         }
     }
-    return 0xFFFF;
+    return kNoResult;
 }

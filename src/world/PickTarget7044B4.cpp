@@ -2,6 +2,7 @@
 // just done (mLinkedSource), at random. Names are guesses, except that of the script function.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "math/Numbers.h"
 #include "util/Random.h"
 
 struct InteractionId {
@@ -62,7 +63,7 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
         return;                                                                                               // cold
     u32* seed = &user->mRoom->mSeed;                                                                          // cold
     self->mCandidates.mCount = 0;                                                                             // cold
-    FindInteractionsOf(source, world, user, 4, &kNoInteractionId, seed, &self->mCandidates, -3.4028235e38f);  // cold
+    FindInteractionsOf(source, world, user, 4, &kNoInteractionId, seed, &self->mCandidates, -kMaxFloat);  // cold
     self->mCandidate = kNullHandle;                                                                           // cold
     self->mWantedId = kNoInteractionId;                                                                       // cold
     s32 count = self->mCandidates.mCount;                                                                     // cold

@@ -1,6 +1,7 @@
 // CMenuItem: see include/ui/MenuItem.h.
 #include "game/ComponentTypes.h"
 #include "math/Constants.h"
+#include "memory/Alloc.h"
 #include "ui/MenuItem.h"
 #include "game/EntityWorld.h"
 #include "game/GameSession.h"
@@ -77,7 +78,7 @@ void* CreateMenuItem(ComponentCreateDesc* desc) {  // hot 100000
         where = (u8*)(((uintptr_t)next + 63) & ~(uintptr_t)63);
         arena->used = (uintptr_t)(where + (arena->used - (uintptr_t)next)) + 0x340;
     } else {
-        where = (u8*)operator new(0x340, "NA(0)", nullptr);  // cold
+        where = (u8*)HeapAlloc(0x340);  // cold
     }
     return new (where) CMenuItem(desc);
 }
@@ -460,7 +461,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 }
 
 [[gnu::always_inline]] static inline void FillItemStates() {
-    if (!(__atomic_load_n((u8*)&gItemStatesGuard, __ATOMIC_ACQUIRE) & 1) && __cxa_guard_acquire(&gItemStatesGuard)) {
+    if (!IsInitialized(&gItemStatesGuard) && __cxa_guard_acquire(&gItemStatesGuard)) {
         gItemStates[CMenuItem::kDisabled] = 0xDA07DE94;
         gItemStates[CMenuItem::kNormal] = 0xA9FAD299;
         gItemStates[CMenuItem::kActivated] = CMenuItem::kStateActivated;
@@ -552,7 +553,7 @@ void SetItemState(StateContext* ctx, ItemHandle item, ItemHandle sender, s32 sta
     value.mState = state;
     value.mMoveDelay = moveDelay;
     ItemStateValueBlock* block =
-        (ItemStateValueBlock*)operator new(sizeof(ItemStateValueBlock), "NA(0)", nullptr);
+        AllocFor<ItemStateValueBlock>();
     block->vtable = vt_ItemStateValueBlock;
     block->refCount = 1;
     block->value.vtable = vt_ItemStateValue;

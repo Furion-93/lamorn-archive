@@ -1,10 +1,12 @@
 // Selects the first `front` and the last `back` of 20 elements: unless the range is unchanged, the
-// state becomes the first element state that is not -2 (when it was not -2 already), and the masks of
+// state becomes the first element state that is not kNoState (when it was not -2 already), and the masks of
 // the selected elements are copied into the table at 0x20 and ORed together. Names are guesses.
 // Status M: 3000 inputs with valid element pointers run all 86 original instructions with no difference
 // (plain equiv covers 36 %); the block order differs (the original keeps the unchanged return in line
 // and the second state loop at the end).
 #include "types.h"
+
+static constexpr s32 kNoState = -2;
 
 struct MaskPair {
     u64 mA;
@@ -36,15 +38,15 @@ struct Object {
 
 void SelectRange(Object* self, Range range) __asm__("fn_710011E180");
 
-// the first state of the selected elements that is not -2
+// the first state of the selected elements that is not kNoState
 [[gnu::always_inline]] static inline s32 FirstState(const Object* self, Range range) {
     for (u32 i = 0; i < range.mFront; i++)
-        if (self->mElems[i]->mState != -2)
+        if (self->mElems[i]->mState != kNoState)
             return self->mElems[i]->mState;
     for (u32 i = 20 - range.mBack; i < 20; i++)
-        if (self->mElems[i]->mState != -2)
+        if (self->mElems[i]->mState != kNoState)
             return self->mElems[i]->mState;
-    return -2;
+    return kNoState;
 }
 
 // 0x710011E180
@@ -53,7 +55,7 @@ void SelectRange(Object* self, Range range) {
         return;
     self->mBack = range.mBack;
     self->mFront = range.mFront;
-    if (self->mState != -2)
+    if (self->mState != kNoState)
         self->mState = FirstState(self, range);
     u64 a = 0;
     u64 b = 0;

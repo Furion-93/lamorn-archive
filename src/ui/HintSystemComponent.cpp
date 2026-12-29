@@ -343,6 +343,7 @@ void CHintSystem::ReloadFile() {  // hot
 void CHintSystem::SaveFile(StateContext* ctx) {
     if (mFileState == kFileReady && mFile.mObject->SaveIfChanged(GetState(ctx))) {
         SendState(gHintIds.mStateSaving, ctx);
+        asm volatile("" : : "r"(ctx));
         mFileState = kFileBusy;
     } else {
         SendState(gHintIds.mStateNotSaving, ctx);
@@ -419,7 +420,7 @@ void CHintSystem::ReportSaveSkipped(StateContext* ctx) {
 // --- the map menu
 
 // 0x71008F96B4
-void CHintSystem::UpdateSliders(StateContext* ctx) {
+[[gnu::cold]] void CHintSystem::UpdateSliders(StateContext* ctx) {
     EntityWorld* world = (EntityWorld*)ctx;
     SliderBar* base = (SliderBar*)FindTypedEntityOnce(world, mBaseSlider, kTypeSliderBar);
     SliderBar* extra = (SliderBar*)FindTypedEntityOnce(world, mExtraSlider, kTypeSliderBar);

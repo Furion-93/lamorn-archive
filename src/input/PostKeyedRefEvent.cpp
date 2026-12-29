@@ -1,6 +1,8 @@
 // Posts a kind-0 input event whose data is a shared copy of a {key, reference} pair (type id
 // 0x30445548). Names are guesses.
 #include "main/Event.h"
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 #include "util/RefCounted.h"
 
@@ -31,7 +33,7 @@ void PostKeyedRefEvent(InputSystem* sys, const KeyedRefSource* src);  // 0x71001
 void PostKeyedRefEvent(InputSystem* sys, const KeyedRefSource* src) {  // hot 100000
     if (!src->key)
         return;
-    KeyedRefPayloadBlock* b = (KeyedRefPayloadBlock*)operator new(sizeof(KeyedRefPayloadBlock), "NA(0)", nullptr);
+    KeyedRefPayloadBlock* b = AllocFor<KeyedRefPayloadBlock>();
     b->refCount = 1;
     b->objVtbl = gKeyedRefPayloadVtbl;
     b->vtbl = gKeyedRefPayloadBlockVtbl;
@@ -45,7 +47,7 @@ void PostKeyedRefEvent(InputSystem* sys, const KeyedRefSource* src) {  // hot 10
         RefCounted* null = Opaque(&gNullResourceDirect);
         null->AddRef();
         null = Opaque(null);
-        if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&null->mRefCount) <= 0)
             null->Destroy();  // cold
     }
     Event e(0, &b->objVtbl, TRef<RefCounted>(owner, TRef<RefCounted>::Adopt{}));  // inline ~TRef

@@ -324,7 +324,7 @@ struct SortRec12KeyIndex {
 
 namespace {
 
-inline bool RecLess24D290(SortRec12KeyIndex a, SortRec12KeyIndex b) {
+inline bool RecLess(SortRec12KeyIndex a, SortRec12KeyIndex b) {
     return a.mKey < b.mKey || (a.mKey == b.mKey && a.mSub < b.mSub);
 }
 
@@ -336,15 +336,15 @@ void Sort3Rec(SortRec12KeyIndex* a, SortRec12KeyIndex* b, SortRec12KeyIndex* c)
 // m: the original places the early-out ret before the second swap block.
 // 0x710024D290
 [[gnu::cold]] void Sort3Rec(SortRec12KeyIndex* a, SortRec12KeyIndex* b, SortRec12KeyIndex* c) {
-    if (RecLess24D290(*b, *a)) {
+    if (RecLess(*b, *a)) {
         SortRec12KeyIndex t = *a;
         *a = *b;
         *b = t;
     }
-    if (RecLess24D290(*c, *b)) {
+    if (RecLess(*c, *b)) {
         SortRec12KeyIndex t = *c;
         *c = *b;
-        if (RecLess24D290(t, *a)) {
+        if (RecLess(t, *a)) {
             *b = *a;
             *a = t;
         } else {
@@ -451,7 +451,7 @@ struct SortRec20Point {
 
 namespace {
 
-inline bool RecLess1262FF0(const SortRec20Point& a, const SortRec20Point& b) {
+inline bool RecLess(const SortRec20Point& a, const SortRec20Point& b) {
     if (IsNear(a.x, b.x, 1e-5f))
         return a.y < b.y;
     return a.x > b.x;
@@ -463,15 +463,15 @@ void Sort3Rec(SortRec20Point* a, SortRec20Point* b, SortRec20Point* c) __asm__("
 
 // 0x7101262FF0
 [[gnu::cold]] void Sort3Rec(SortRec20Point* a, SortRec20Point* b, SortRec20Point* c) {
-    if (RecLess1262FF0(*b, *a)) {
+    if (RecLess(*b, *a)) {
         SortRec20Point t = *a;
         *a = *b;
         *b = t;
     }
-    if (RecLess1262FF0(*c, *b)) {
+    if (RecLess(*c, *b)) {
         SortRec20Point t = *c;
         *c = *b;
-        if (RecLess1262FF0(t, *a)) {
+        if (RecLess(t, *a)) {
             *b = *a;
             *a = t;
         } else {
@@ -490,7 +490,7 @@ void InsertionSortRec(SortRec20Point* first, SortRec20Point* last) __asm__("Fn_7
     for (SortRec20Point* i = first + 1; i < last; ++i) {
         SortRec20Point t = *i;
         SortRec20Point* j = i;
-        while (j > first && RecLess1262FF0(t, j[-1])) {
+        while (j > first && RecLess(t, j[-1])) {
             SortRec20Point* k = j - 1;
             *j = *k;
             j = k;
@@ -508,7 +508,7 @@ struct SortRec12Point {
 
 namespace {
 
-inline bool RecLess986550(const SortRec12Point& a, const SortRec12Point& b) {
+inline bool RecLess(const SortRec12Point& a, const SortRec12Point& b) {
     if (IsNear(a.x, b.x, 1e-5f))
         return a.y < b.y;
     return a.x > b.x;
@@ -521,15 +521,15 @@ void Sort3Rec(SortRec12Point* a, SortRec12Point* b, SortRec12Point* c) __asm__("
 
 // 0x7100986550
 [[gnu::cold]] void Sort3Rec(SortRec12Point* a, SortRec12Point* b, SortRec12Point* c) {
-    if (RecLess986550(*b, *a)) {
+    if (RecLess(*b, *a)) {
         SortRec12Point t = *a;
         *a = *b;
         *b = t;
     }
-    if (RecLess986550(*c, *b)) {
+    if (RecLess(*c, *b)) {
         SortRec12Point t = *c;
         *c = *b;
-        if (RecLess986550(t, *a)) {
+        if (RecLess(t, *a)) {
             *b = *a;
             *a = t;
         } else {

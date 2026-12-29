@@ -2,6 +2,7 @@
 // the buffer object that owns one (AudioDevice::mUnk18). Names are guesses.
 #include "audio/AudioEngine.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 
 namespace nn {
 namespace audio {
@@ -13,7 +14,7 @@ void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
 [[gnu::noinline]] void AudioEngine::ReleasePool(MemoryPool* pool) {
     nn::os::LockMutex(mutex());
     nn::audio::ReleaseMemoryPool(config(), &pool->mPool);
-    __atomic_store_n(&pool->mState, 0, __ATOMIC_RELEASE);
+    StoreRelease(&pool->mState, MemoryPool::kReleased);
     nn::os::UnlockMutex(mutex());
 }
 
@@ -37,7 +38,7 @@ void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
         UpdateStep3();
         state = nn::audio::GetMemoryPoolState(&pool->mPool);
     }
-    while (state != 3) {
+    while (state != nn::audio::MemoryPoolType::kDetached) {
         nn::os::UnlockMutex(mutex());
         nn::os::TimedWaitLightEvent(mEvent180.get(), nn::TimeSpan{5000000});
         nn::os::LockMutex(mutex());
@@ -45,7 +46,7 @@ void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
         state = nn::audio::GetMemoryPoolState(&pool->mPool);
     }
     nn::audio::ReleaseMemoryPool(config(), &pool->mPool);
-    __atomic_store_n(&pool->mState, 0, __ATOMIC_RELEASE);
+    StoreRelease(&pool->mState, MemoryPool::kReleased);
     nn::os::UnlockMutex(mutex());
     return true;
 }
@@ -105,12 +106,12 @@ public:
     ~AudioPoolBuffer() {
         if (mBuffer) {
             if (gPoolEngine) {
-                if (__atomic_load_n(&mPool.mState, __ATOMIC_ACQUIRE) == 1)
+                if (LoadAcquire(&mPool.mState) == AudioEngine::MemoryPool::kDetached)
                     gPoolEngine->ReleasePool(&mPool);
                 else
                     gPoolEngine->DetachPoolNow(&mPool);  // warm 1
             } else {  // warm 500
-                __atomic_store_n(&mPool.mState, 0, __ATOMIC_RELEASE);  // warm 500
+                StoreRelease(&mPool.mState, AudioEngine::MemoryPool::kReleased);  // warm 500
             }
             mBuffer = nullptr;
         }

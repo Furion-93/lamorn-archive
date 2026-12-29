@@ -4,6 +4,7 @@
 // that read it, which have the original's names (see the list below). All names are guesses unless marked "script".
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 
@@ -28,15 +29,13 @@ struct AiRoom {
 
 // an entity with the handles of its components
 struct AiEntity {
-    enum EntityFlags : u16 { kIsPlayer = 1 << 7 };  // script: ..._TargetIsPlayer
-
     u8 _00[0x18];
     u32 mHandle;              // 0x18
     u8 mFlags;                // 0x1C
     u8 _1D[0x38 - 0x1D];
     AiTransform* mTransform;  // 0x38
     u8 _40[0x8C - 0x40];
-    u16 mEntityFlags;         // 0x8C, see EntityFlags
+    u16 mEntityFlags;         // 0x8C, EntityFlag
     u8 _8E[2];
     AiRoom* mRoom;            // 0x90
     u8 _98[0xB0 - 0x98];
@@ -111,11 +110,11 @@ struct AiHealthHolder : AiComponent {
 OFFSET_ASSERT(AiHealthHolder, mHealth, 0x88);
 // the phase of a health, 0 for one without phases
 u32 GetHealthPhase(AiHealthHolder* holder) __asm__("_Z17TypedHandle71B978P17TypedHolder71B978");  // 0x710071B978
-EntityBase* CastHealthHolder(EntityBase* e) __asm__("_Z16CastEntity56B8F8P10EntityBase");         // 0x710056B8F8
+EntityBase* CastHealthHolder(EntityBase* e) __asm__("_Z16CastEntity56B8F8P10EntityBase");  // 0x710056B8F8
 
 // ---- the component that moves an entity along a path to a point ----
 
 struct Navigation;
 void SetNavigationTarget(Navigation* navigation,
                          const Vec3& target) __asm__("_ZN16TargetPointOwner9SetTargetERK6Point3");  // 0x71003C5D5C
-void SetNavigationValue4ED474(Navigation* navigation, f32 value) __asm__("Fn_71004ED474");
+void SetNavigationValue(Navigation* navigation, f32 value) __asm__("Fn_71004ED474");

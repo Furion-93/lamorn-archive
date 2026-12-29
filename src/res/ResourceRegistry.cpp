@@ -37,14 +37,14 @@ static inline T* LowerBound(T* first, T* last, Key key, GetKey getKey) {
     mFactories.Insert(pos, &entry);
 }
 
-extern const ResourceType kResType1787CA8;  // 0x7101787CA8
-extern const ResourceType kResType1786F48;  // 0x7101786F48
+extern const ResourceType kResTypeCabh __asm__("kResType1787CA8");  // 0x7101787CA8
+extern const ResourceType kResTypeCaud __asm__("kResType1786F48");  // 0x7101786F48
 void CreateCsmp();                          // 0x7100BACE40
 
 // 0x71008554A0
 void ResourceRegistry::RegisterCsmp() {
-    AddType(&kResType1787CA8);
-    AddType(&kResType1786F48);
+    AddType(&kResTypeCabh);
+    AddType(&kResTypeCaud);
     AddFactory('CSMP', FactoryFunc(CallFactoryFn, CreateCsmp));
 }
 
@@ -52,19 +52,19 @@ void ResourceRegistry::RegisterCsmp() {
 void MconHookA();         // 0x710046A944
 void* MconHookB(void* owner, u32 id);  // 0x7100E6AF30 (src/res/ResourceHooks.cpp)
 
-extern const ResourceType kResType179F720;  // 0x710179F720
-extern const ResourceType kResType179F798;  // 0x710179F798
+extern const ResourceType kResTypeClsn __asm__("kResType179F720");  // 0x710179F720
+extern const ResourceType kResTypeDcln __asm__("kResType179F798");  // 0x710179F798
 ENGINE_API void CreateMcon();               // 0x7100B87F00
 
 // 0x7100855510
 void ResourceRegistry::RegisterMcon() {
     SetMconHooks(MconHookA, (HookFn)MconHookB);
-    AddType(&kResType179F720);
-    AddType(&kResType179F798);
+    AddType(&kResTypeClsn);
+    AddType(&kResTypeDcln);
     AddFactory('MCON', FactoryFunc(CallFactoryFn, CreateMcon));
 }
 
-extern const ResourceType kResType17A3578;  // 0x71017A3578
+extern const ResourceType kResTypeXfrm __asm__("kResType17A3578");  // 0x71017A3578
 void CreateGenp();                          // 0x7100B8B5A0
 void CreateSwsh();                          // 0x71006B71D0
 void CreateElc2();                          // 0x7100B8B6C0
@@ -72,7 +72,7 @@ void CreateDpsm();                          // 0x7100B8B7E0
 
 // 0x71008555B0
 void ResourceRegistry::RegisterParticles() {
-    AddType(&kResType17A3578);
+    AddType(&kResTypeXfrm);
     AddFactory('GENP', FactoryFunc(CallFactoryFn, CreateGenp));
     AddFactory('SWSH', FactoryFunc(CallFactoryFn, CreateSwsh));
     AddFactory('ELC2', FactoryFunc(CallFactoryFn, CreateElc2));
@@ -85,8 +85,8 @@ void* ModelHookA();         // 0x7100B87FD0 (src/res/ResourceHooks.cpp)
 void ModelHookB();          // 0x71003F0A10
 
 // types reached through the GOT (engine library)
-extern ENGINE_API const ResourceType kResTypeGot2EA8;  // GOT entry 0x7101822EA8
-extern ENGINE_API const ResourceType kResTypeGot3A88;  // GOT entry 0x7101823A88
+extern ENGINE_API const ResourceType kResTypeFont __asm__("kResTypeGot2EA8");  // GOT entry 0x7101822EA8
+extern ENGINE_API const ResourceType kResTypeOccl __asm__("kResTypeGot3A88");  // GOT entry 0x7101823A88
 
 void CreateCmdl();             // 0x7100BA1D00
 void CreateSmdl();             // 0x7100BA1F20
@@ -100,8 +100,8 @@ ENGINE_API void CreateTecm();  // 0x710079B800
 // 0x71008556C0
 void ResourceRegistry::RegisterModels() {
     SetModelHooks((HookFn)ModelHookA, ModelHookB);
-    AddType(&kResTypeGot2EA8);
-    AddType(&kResTypeGot3A88);
+    AddType(&kResTypeFont);
+    AddType(&kResTypeOccl);
     AddType(GetMatiType());
     AddType(GetShntType());
     AddType(GetReflType());

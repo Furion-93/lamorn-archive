@@ -2,6 +2,7 @@
 // Objects whose release is deferred to the end of a step: four lists, each behind its own spin lock,
 // worked off while the step has time left (ReleaseDeferred, called by UpdateTimers). 0x60 bytes,
 // owned by EngineServices (constructor 0x710096EE28, destructor 0x710096FAF0). Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 class IReleasable {
@@ -60,12 +61,12 @@ struct DeferredReleaseList {
             n++;
         }
         for (s32 k = 0; k < n; k++) {
-            if (__atomic_exchange_n(&mLock[order[k]], 1, __ATOMIC_SEQ_CST) == 0)
+            if (ExchangeValue(&mLock[order[k]], 1) == 0)
                 return order[k];
         }
         return -1;
     }
-    void Unlock(s32 index) { __atomic_exchange_n(&mLock[index], 0, __ATOMIC_SEQ_CST); }
+    void Unlock(s32 index) { ExchangeValue(&mLock[index], 0); }
 
     // queues item on the free list with the fewest entries
     void Add(IReleasable* item);  // 0x71001F3C2C

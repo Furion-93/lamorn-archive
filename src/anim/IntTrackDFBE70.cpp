@@ -18,12 +18,13 @@ struct IntTrack {
     Clock* mClock;   // 0x40
 };
 
-bool SampleIntTrack(IntTrack* self, void* a1, void* a2, s32* out) __asm__("_Z12SampleDFBE70P14IntTrackDFBE70PvS1_Pi");
+bool SampleIntTrack(IntTrack* self, void* source, void* unk, s32* out)
+    __asm__("_Z12SampleDFBE70P14IntTrackDFBE70PvS1_Pi");
 
 // 0x7100DFBE70
-[[gnu::cold]] bool SampleIntTrack(IntTrack* self, void* a1, void* a2, s32* out) {  // hot
+[[gnu::cold]] bool SampleIntTrack(IntTrack* self, void* source, void* unk, s32* out) {  // hot
     f32 time = 0.0f;
-    self->mClock->GetTime(a1, a2, &time);
+    self->mClock->GetTime(source, unk, &time);
     s32 last = self->mCount - 1;
     f32 start = self->mStart;
     f32 rate = self->mRate;

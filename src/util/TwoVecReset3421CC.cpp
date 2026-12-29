@@ -28,7 +28,7 @@ void Reset(TwoVec* self, u32 count) __asm__("fn_71003421CC");
     if (count == 0)
         return;
     if ((u64)(s64)self->mFirst.mCapacity < count) {
-    auto* data = (Elem*)operator new[]((u64)count * sizeof(Elem), "NA(0)", nullptr);  // warm 50
+    auto* data = (Elem*)HeapAllocArray((u64)count * sizeof(Elem));  // warm 50
     Elem* old = self->mFirst.mData;  // warm 50
     if (self->mFirst.mCount != 0) {  // warm 50
         Elem* dst = data;  // warm 2
@@ -47,7 +47,7 @@ void Reset(TwoVec* self, u32 count) __asm__("fn_71003421CC");
     self->mFirst.mCapacity = count;  // warm 50
     }
     if ((u64)(s64)self->mSecond.mCapacity < count) {
-    auto* data = (Elem*)operator new[]((u64)count * sizeof(Elem), "NA(0)", nullptr);  // warm 50
+    auto* data = (Elem*)HeapAllocArray((u64)count * sizeof(Elem));  // warm 50
     Elem* old = self->mSecond.mData;  // warm 50
     if (self->mSecond.mCount != 0) {  // warm 50
         Elem* dst = data;  // warm 2

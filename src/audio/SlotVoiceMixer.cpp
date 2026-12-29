@@ -3,6 +3,7 @@
 // Names are guesses.
 #include "audio/SlotVoice.h"
 #include "math/Constants.h"
+#include "math/Numbers.h"
 
 // the filter blended from flat by t (the rule's mBlend)
 MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate);  // 0x71001811A8
@@ -76,14 +77,14 @@ static inline f32 BlendVolume(const MixerRule* rule, f32 volume) {
             continue;
         switch (f.mType) {
         case MixerFilter::kLowPass:  // low pass: the lowest frequency wins
-            if (it->mQ <= 0.70710677f && f.mQ <= 0.70710677f) {
+            if (it->mQ <= numbers::kSqrtHalf && f.mQ <= numbers::kSqrtHalf) {
                 if (f.mFrequency < it->mFrequency)
                     *it = f;
                 return;
             }
             break;
         case MixerFilter::kHighPass:  // high pass: the highest frequency wins
-            if (it->mQ <= 0.70710677f && f.mQ <= 0.70710677f) {
+            if (it->mQ <= numbers::kSqrtHalf && f.mQ <= numbers::kSqrtHalf) {
                 if (it->mFrequency < f.mFrequency)
                     *it = f;
                 return;
@@ -132,7 +133,7 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
         m->mDirty2[word] &= ~bit;
     }
     AudioMixerChannel* item = &m->mItems[index];
-    if (!(item->mValid & 4)) {
+    if (!(item->mValid & AudioMixerChannel::kFiltersValid)) {
         MixerFilters filters;
         filters.mCount = 0;
         m->mStates.GetFilters(channel, &filters);
@@ -159,9 +160,9 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
                 out.mItems[i] = filters.mItems[i];
             out.mCount = filters.mCount;
         }
-        item->mValid |= 4;
+        item->mValid |= AudioMixerChannel::kFiltersValid;
     }
-    if (!(item->mValid & 2)) {
+    if (!(item->mValid & AudioMixerChannel::kPitchValid)) {
         f32 pitch;
         if (!CombineRules(m, word, bit, MixerRule::kPitch, pitch, [](const MixerRule* r, bool fixed) {
                 return fixed ? r->mPitch : r->mPitch * r->mBlend;
@@ -172,10 +173,10 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
             if (s->mActive && (s->mChannels[word] & bit))
                 scale *= s->mPitch;
         }
-        item->mValid |= 2;
+        item->mValid |= AudioMixerChannel::kPitchValid;
         m->mItems[index].mPitch = pitch * scale;
     }
-    if (item->mValid & 1)
+    if (item->mValid & AudioMixerChannel::kVolumeValid)
         return;
     f32 volume = 0.0f;
     f32 send = 0.0f;

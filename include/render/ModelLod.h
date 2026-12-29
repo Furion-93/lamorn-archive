@@ -8,7 +8,8 @@ struct LodState {
     u8 mCurrent;
     u8 mTarget;  // 0x01
     u8 mFade;  // 0x02
-    u8 mFlags;  // 0x03, bit 0: fade between levels
+    enum Flags : u8 { kFades = 1 << 0 };  // between the levels
+    u8 mFlags;  // 0x03
 };
 
 struct LodSettings {
@@ -16,7 +17,8 @@ struct LodSettings {
     u8 mBias;  // 0x04
     u8 mMinLevel;  // 0x05
     u8 mForcedLevel;  // 0x06
-    u8 mFlags;  // 0x07, bit 0: forced level, bit 1: no fading
+    enum Flags : u8 { kForcesLevel = 1 << 0, kNeverFades = 1 << 1 };
+    u8 mFlags;  // 0x07
 };
 
 struct LodTable {

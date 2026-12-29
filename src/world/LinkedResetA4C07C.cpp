@@ -4,8 +4,9 @@
 // parameters (+0x30 -> +0xB0). Names are guesses.
 #include "game/EntityWorld.h"
 
-EntityBase* CastEntity673A64(EntityBase* e);                         // 0x7100673A64
-EntityBase* CastEntity4F06AC(EntityBase* e);                         // 0x71004F06AC
+EntityBase* AsType71A1C997_2(EntityBase* e)
+    __asm__("_Z16CastEntity673A64P10EntityBase");  // 0x7100673A64
+EntityBase* AsPhysics(EntityBase* e) __asm__("_Z16CastEntity4F06ACP10EntityBase");  // 0x71004F06AC
 void ResetLink(EntityBase* e, EntityWorld* world) __asm__("Fn_71002CF49C");
 void ClearBlock(EntityBase* e, void* block) __asm__("Fn_710096B4C0");
 void SetMode(EntityBase* e, s32 mode) __asm__("Fn_71004F0698");
@@ -38,8 +39,8 @@ void ResetSelf(Linked* self, EntityWorld* world) __asm__("Fn_7100A4C120");
 // 0x7100A4C07C
 void Linked::Reset(EntityWorld* world) {  // hot
     EntityTable* table = world->GetTable();
-    ResetLink(CastEntity673A64(FindAliveEntity(table, mHandleA)), world);
-    EntityBase* b = CastEntity4F06AC(FindAliveEntity(table, mHandleB));
+    ResetLink(AsType71A1C997_2(FindAliveEntity(table, mHandleA)), world);
+    EntityBase* b = AsPhysics(FindAliveEntity(table, mHandleB));
     Block block = {};
     ClearBlock(b, &block);
     SetMode(b, 0);

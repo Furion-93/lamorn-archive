@@ -2,11 +2,12 @@
 // a count, then length-prefixed strings. Names are guesses.
 #include "stream/ReadLongHot.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RBTree.h"
 #include "util/String.h"
 
-extern u8 g_71013BF994;  // 0x71013BF994, ""
+extern u8 kEmptyString __asm__("g_71013BF994");  // 0x71013BF994, ""
 
 // heap block of a string read from a stream: header, then the characters
 struct StringBlock {
@@ -49,7 +50,7 @@ namespace {
 
 [[gnu::always_inline]] inline StringSetNode* NewNode(RBNode* parent, s32 color, const char* data,
                                                     StringBlock* buffer, u64 length) {
-    StringSetNode* n = (StringSetNode*)operator new[](sizeof(StringSetNode), "NA(0)", nullptr);
+    StringSetNode* n = (StringSetNode*)HeapAllocArray(sizeof(StringSetNode));
     n->left = nullptr;
     n->right = nullptr;
     n->parent = parent;
@@ -72,7 +73,7 @@ void ReadStringSet(StringSet* set, CInputStream& in) {
         StringBlock* buffer;  // warm
         u64 length;  // warm
         if ((s32)len > 0) {  // warm
-            buffer = (StringBlock*)operator new[](len + 1 + sizeof(StringBlock), "NA(0)", nullptr);  // warm
+            buffer = (StringBlock*)HeapAllocArray(len + 1 + sizeof(StringBlock));  // warm
             buffer->mCapacity = len + 1;  // warm
             char* chars = buffer->mChars;  // warm
             length = len;  // warm
@@ -83,7 +84,7 @@ void ReadStringSet(StringSet* set, CInputStream& in) {
         } else {
             length = 0;  // warm
             buffer = nullptr;  // warm
-            data = (const char*)&g_71013BF994;  // warm
+            data = (const char*)&kEmptyString;  // warm
         }
 
         StringSetNode* node = (StringSetNode*)set->mTree.root;  // warm
@@ -128,7 +129,7 @@ void ReadStringSet(StringSet* set, CInputStream& in) {
             }
         }
         // already in the set: drop the string
-        if (!isAdded && buffer && __atomic_sub_fetch(&buffer->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm
+        if (!isAdded && buffer && DropCount(&buffer->mRefCount) == 0)  // warm
             HeapFree(buffer);  // warm
     }
 }

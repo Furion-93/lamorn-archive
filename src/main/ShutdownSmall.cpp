@@ -4,6 +4,7 @@
 #include "main/MainLoop.h"
 #include "memory/Alloc.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 
 extern bool gAmiiboThreadRunning;            // 0x7101825014
 extern Thread gAmiiboThread;                 // 0x710182A1F0
@@ -11,7 +12,7 @@ extern nn::os::LightEventType gAmiiboEvent;  // 0x710182A248
 
 // 0x7100D34418
 void ShutdownStepC1() {
-    __atomic_store_n(&gAmiiboThreadRunning, false, __ATOMIC_RELEASE);
+    StoreRelease(&gAmiiboThreadRunning, false);
     nn::os::SignalLightEvent(&gAmiiboEvent);
     gAmiiboThread.Join(-1);
 }

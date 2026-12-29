@@ -1,6 +1,7 @@
 // Releases a handle on a playing sound: finishes the sound if this handle still owns it, then drops the owned object
 // and the reference. Names are guesses.
 #include "audio/AudioSlot.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 struct OwnedSlot {
@@ -27,6 +28,6 @@ void SoundHandle::Release() {
         mOwned = nullptr;  // cold
         owned->Destroy();  // cold
     }
-    if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&mRef->mRefCount) <= 0)
         mRef->Destroy();
 }

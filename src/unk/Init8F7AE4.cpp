@@ -61,7 +61,7 @@ void StartGameState(GameState* state, const RoomsHandle* rooms, GameStart* start
     auto* module = (ModuleTag*)(u64)(u32)state->mLevelTag;
     auto* made = new (&state->mHasMapDirectory) MadeMapDirectory(MakeMapDirectory(module));
     *(u32*)&state->mUnk81C28 = 0;
-    auto* variables = (GameVariableTable*)operator new(0xE0, "NA(0)", nullptr);
+    auto* variables = (GameVariableTable*)HeapAlloc(0xE0);
     InitVariables(variables);
     SetVariables(&state->mVariables, variables);
     if (MapDirectoryCalls* directory = made->mDirectory) {

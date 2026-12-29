@@ -27,7 +27,7 @@ struct Slot {
     u32 mValue;  // 0x04
 };
 
-extern "C" const u32 g_71013D0B34[];
+extern "C" const u32 kValueOfKind[] __asm__("g_71013D0B34");
 
 TaggedValue GetSlotValue(HandleOwner* owner, EntityWorld* world, const Slot* slots, u32 index)
     __asm__("_Z18GetSlotValue5D27A0P17HandleOwner5D27A0P11EntityWorldPK10Slot5D27A0j");  // 0x71005D27A0
@@ -42,7 +42,7 @@ TaggedValue GetSlotValue(HandleOwner* owner, EntityWorld* world, const Slot* slo
             !IsAlive(e) || e->GetTypeId() != kTypePosture)
             value = 1;  // cold
         else
-            value = g_71013D0B34[((const KindComponent*)e)->mKind];
+            value = kValueOfKind[((const KindComponent*)e)->mKind];
     }
     return TaggedValue(value, 4);
 }

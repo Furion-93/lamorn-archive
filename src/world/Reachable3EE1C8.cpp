@@ -5,6 +5,8 @@
 // (PickSpot651DD4.cpp) and four others. Names are guesses.
 #include "world/Navigator.h"
 
+static constexpr u32 kAllTypes = 0xFFFFFFFF;
+
 static constexpr f32 kRetryTime = 0.5f;    // seconds until a failed route is asked again
 static constexpr f32 kStartHeight = 2.0f;  // the search for the region below starts this much higher
 
@@ -47,7 +49,7 @@ WayResult CheckWay(Navigator* self, const AudioVec3* from, const AudioVec3* to, 
         query.mCone = -1.0f;
         query.mRange = self->mNodePath->mRange;
         query.mLinkedTo = -1;
-        query.mTypes = 0xFFFFFFFF;
+        query.mTypes = kAllTypes;
         s32 fromNode = -1;
         s32 toNode = -1;
         FindNearestNode(self->mNodePath, from, &fromNode, &query);

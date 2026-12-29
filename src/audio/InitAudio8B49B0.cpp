@@ -79,7 +79,7 @@ void InitAudio(u32 altRenderer) __asm__("fn_71008B49B0");  // 0x71008B49B0
 void InitAudio(u32 altRenderer) {
     SetAudioChannels(MakeAudioChannels());
     SetSoundStates(MakeSoundStates());
-    void* engine = operator new(0x398, "NA(0)", nullptr);
+    void* engine = HeapAlloc(0x398);
     ConstructAudioEngine(engine, GetAudioSampleRate());
     SetAudioEngine(engine);
     SetEngineOfPools(gAudioEngine);

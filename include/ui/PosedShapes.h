@@ -3,7 +3,9 @@
 // asset describes a shape as numbers and steps: a step takes a joint and some of the numbers and sets the shape by
 // them. Names are guesses.
 #include "game/AssetRef.h"
+#include "memory/HeapAlloc.h"
 #include "ui/CharacterRenderer.h"
+#include "util/Atomic.h"
 
 class COutputStream;
 
@@ -190,12 +192,12 @@ struct PosedShapes {
     [[gnu::always_inline]] PosedShapes(const PosedShapes& other)
         : mCount(other.mCount), mCapacity(other.mCapacity), mData(nullptr) {
         if (mCapacity)
-            mData = (PosedShape**)operator new[](mCapacity * sizeof(PosedShape*), "NA(0)", nullptr);
+            mData = (PosedShape**)HeapAllocArray(mCapacity * sizeof(PosedShape*));
 #pragma nounroll
         for (PosedShape **from = other.mData, **end = from + mCount, **to = mData; from != end; ++from, ++to) {
             *to = *from;
             if (*to)
-                __atomic_add_fetch(&(*to)->mRefCount, 1, __ATOMIC_SEQ_CST);
+                AddCount(&(*to)->mRefCount);
         }
     }
     [[gnu::always_inline]] ~PosedShapes() {

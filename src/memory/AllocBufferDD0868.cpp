@@ -22,5 +22,5 @@ void OwnerDD0868::AllocBuffer(size_t size) {
     if (mAllocator)
         mBuffer = mAllocator->Alloc(size, 0x40, 2, 1, nullptr);
     else
-        mBuffer = AllocTagged(size, 2, 1, 0x40, nullptr, nullptr);  // cold
+        mBuffer = AllocTagged(size, kAllocAligned, 1, 0x40, nullptr, nullptr);  // cold
 }

@@ -11,19 +11,19 @@ struct Functor25EFE0 : ShapeFunctor {
     Functor25EFE0(const Functor25EFE0& other) { ShapeFunctorCopy(this, other); }
 };
 
-struct FunctorHeap25EFE0 {
+struct FunctorHeapArray {
     s32 mCount;               // 0x00
     s32 mCapacity;            // 0x04
     Functor25EFE0* mData;     // 0x08
 
     static Functor25EFE0* Allocate(u64 cap) {
         u64 size = cap << 5;
-        return size ? (Functor25EFE0*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        return size ? (Functor25EFE0*)HeapAllocArray(size) : nullptr;
     }
     static void Release(Functor25EFE0* data) { Free(data); }
 };
 
-struct FunctorInline25EFE0 {
+struct FunctorInlineArray {
     s32 mCount;                  // 0x08
     Functor25EFE0 mItems[1];     // 0x10
 };
@@ -31,8 +31,8 @@ struct FunctorInline25EFE0 {
 struct FunctorSmallVec25EFE0 {
     s32 mCount;                  // 0x00
     bool mOnHeap;                // 0x04
-    FunctorInline25EFE0 mInline; // 0x08
-    FunctorHeap25EFE0 mHeap;     // 0x30
+    FunctorInlineArray mInline; // 0x08
+    FunctorHeapArray mHeap;     // 0x30
     Functor25EFE0* mBegin;       // 0x40
 
     FunctorSmallVec25EFE0() : mCount(0), mOnHeap(false), mHeap{}, mBegin(mInline.mItems) { mInline.mCount = 0; }

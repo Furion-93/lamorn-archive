@@ -12,6 +12,7 @@
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "util/Bytes.h"
 #include "util/FastMath.h"
@@ -26,7 +27,7 @@ struct OptPoint {
 
 struct ActorSelf;
 
-OptPoint FindPoint(Obj* self, u8* a1) __asm__("_Z10Init2C6EE4P9Obj2C6EE4Ph");
+OptPoint FindPoint(Obj* self, u8* world) __asm__("_Z10Init2C6EE4P9Obj2C6EE4Ph");
 Vec3 Target(ActorSelf* self, EntityWorld* world) __asm__("_Z12Target7267CCP15Actor7267CCSelfP11EntityWorld");
 
 // how far a clip turns and moves the character, null: not at all
@@ -135,7 +136,7 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, 
         return;
     Vec3 flat = Flatten(t.mPoint, up);
     Vec3 toward = SafeNormalized(&flat);
-    f32 quarter = 1.57079637f;
+    f32 quarter = numbers::kHalfPi;
     Matrix34 rot = AxisAngleMatrix(up, quarter);
     Vec3 w = {rot.m[0][0] * dir.x + rot.m[0][1] * dir.y + rot.m[0][2] * dir.z,
                rot.m[1][0] * dir.x + rot.m[1][1] * dir.y + rot.m[1][2] * dir.z,

@@ -31,7 +31,7 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
     self->mThird.mCount = 0;
     if (count != 0) {
     if ((u64)(s64)self->mFirst.mCapacity < count) {
-    auto* data = (Elem*)operator new[]((u64)count * sizeof(Elem), "NA(0)", nullptr);  // warm 50
+    auto* data = (Elem*)HeapAllocArray((u64)count * sizeof(Elem));  // warm 50
     Elem* old = self->mFirst.mData;  // warm 50
     if (self->mFirst.mCount != 0) {  // warm 50
         Elem* dst = data;  // warm 2
@@ -50,7 +50,7 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
     self->mFirst.mCapacity = count;  // warm 50
     }
     if ((u64)(s64)self->mSecond.mCapacity < count) {
-    auto* data = (Elem*)operator new[]((u64)count * sizeof(Elem), "NA(0)", nullptr);  // warm 50
+    auto* data = (Elem*)HeapAllocArray((u64)count * sizeof(Elem));  // warm 50
     Elem* old = self->mSecond.mData;  // warm 50
     if (self->mSecond.mCount != 0) {  // warm 50
         Elem* dst = data;  // warm 2
@@ -69,7 +69,7 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
     self->mSecond.mCapacity = count;  // warm 50
     }
     if ((u64)(s64)self->mThird.mCapacity < count) {
-    auto* data = (float*)operator new[]((u64)count * sizeof(float), "NA(0)", nullptr);  // warm 50
+    auto* data = (float*)HeapAllocArray((u64)count * sizeof(float));  // warm 50
     float* old = self->mThird.mData;  // warm 50
     if (self->mThird.mCount != 0) {  // warm 50
         float* dst = data;  // cold

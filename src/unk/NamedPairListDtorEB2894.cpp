@@ -1,5 +1,6 @@
 // Base destructor of an object holding a name and an array of 0x38-byte records with two strings.
 // Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
@@ -38,11 +39,11 @@ NamedPairListEB2894::~NamedPairListEB2894() {
 #pragma nounroll
         for (NamePair *it = data, *end = data + mCount; it != end; ++it) {  // hot
             if (it->mSecond.mBuffer) {  // hot
-                if (__atomic_sub_fetch(&it->mSecond.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 1
+                if (DropCount(&it->mSecond.mBuffer->refCount) == 0)  // warm 1
                     HeapFree(it->mSecond.mBuffer);  // warm 1
             }
             if (it->mFirst.mBuffer) {  // hot
-                if (__atomic_sub_fetch(&it->mFirst.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 1
+                if (DropCount(&it->mFirst.mBuffer->refCount) == 0)  // warm 1
                     HeapFree(it->mFirst.mBuffer);  // warm 1
             }
         }
@@ -56,7 +57,7 @@ NamedPairListEB2894::~NamedPairListEB2894() {
             owner->Free(data);  // cold
     }
     if (mName.mBuffer) {  // hot
-        if (__atomic_sub_fetch(&mName.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&mName.mBuffer->refCount) == 0)  // cold
             HeapFree(mName.mBuffer);  // cold
     }
 }

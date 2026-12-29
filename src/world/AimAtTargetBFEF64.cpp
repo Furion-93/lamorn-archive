@@ -5,6 +5,7 @@
 #include "ai/CoverCombat.h"
 #include "game/ComponentTypes.h"
 #include "math/Functions.h"
+#include "math/Numbers.h"
 #include "util/StaticGuard.h"
 
 struct Navigation {
@@ -45,9 +46,9 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
     f32 sign = kind == kEnterFromFront ? 1.0f : -1.0f;                     // cold
     f32 prod1 = sign * t->m[2][2];                                         // cold
     Vec2 fwd = {sign * t->m[0][2], prod1};                                 // cold
-    if (!(__atomic_load_n((u8*)&sMaxAngleGuard, __ATOMIC_ACQUIRE) & 1)) {  // cold
+    if (!IsInitialized(&sMaxAngleGuard)) {  // cold
         if (__cxa_guard_acquire(&sMaxAngleGuard)) {                        // cold
-            sMaxAngle = Quarter(3.14159265f);                              // cold
+            sMaxAngle = Quarter(numbers::kPi);                              // cold
             __cxa_guard_release(&sMaxAngleGuard);                          // cold
         }
     }
@@ -69,6 +70,6 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
     } else {
         SetNavigationTarget(navigation, TransformOf(point)->mPos);  // cold
     }
-    SetNavigationValue4ED474(navigation, 0.0f);  // cold
+    SetNavigationValue(navigation, 0.0f);  // cold
     navigation->mUnk558 = true;                  // cold
 }

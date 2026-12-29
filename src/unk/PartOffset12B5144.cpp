@@ -31,7 +31,7 @@ struct Object {
     Parts* mParts;  // 0x08
 };
 
-Vec3 PartOffset12B5610(void* ctx, const Matrix34* mtx, f32 a, f32 b) __asm__("Fn_71012B5610");
+Vec3 PartOffset(void* ctx, const Matrix34* mtx, f32 a, f32 b) __asm__("Fn_71012B5610");
 
 Vec3 PartOffset(Object* self, s32 kind, void* ctx, const Matrix34* mtx) __asm__("fn_71012B5144");
 
@@ -54,7 +54,7 @@ Vec3 PartOffset(Object* self, s32 kind, void* ctx, const Matrix34* mtx) {
         Part* second = parts->mSecond;
         if (!second || !parts->mThird)
             return {0.0f, 0.0f, 0.0f};
-        Vec3 a = PartOffset12B5610(ctx, mtx, second->mA, second->mB);
+        Vec3 a = PartOffset(ctx, mtx, second->mA, second->mB);
         Matrix34 moved;
         memcpy(&moved, mtx, sizeof(moved));
         Parts* p = self->mParts;
@@ -65,7 +65,7 @@ Vec3 PartOffset(Object* self, s32 kind, void* ctx, const Matrix34* mtx) {
             moved.m[i][3] = z - Product(sy, mtx->m[i][1]) + moved.m[i][3];
         }
         Part* third = parts->mThird;
-        Vec3 b = PartOffset12B5610(ctx, &moved, third->mA, third->mB);
+        Vec3 b = PartOffset(ctx, &moved, third->mA, third->mB);
         return a + b;
     }
     default:
@@ -73,5 +73,5 @@ Vec3 PartOffset(Object* self, s32 kind, void* ctx, const Matrix34* mtx) {
     }
     if (!part)
         return {0.0f, 0.0f, 0.0f};
-    return PartOffset12B5610(ctx, mtx, part->mA, part->mB);
+    return PartOffset(ctx, mtx, part->mA, part->mB);
 }

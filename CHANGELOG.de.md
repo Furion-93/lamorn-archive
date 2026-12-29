@@ -6,16 +6,38 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+**Bild und Wetter** (Sol-Tal)
+- **Regen:** fällt in Schauern, vom Wind schräg gedrückt, spritzt am Boden auf, zieht Ringe in Pfützen und leuchtet im Licht des Motorrads auf
+- **Sandsturm:** Sand weht in Schwaden statt in hellen Strichen. Pfützen leuchten darin nicht mehr violett
+- **Himmel:** Die Sonne steht dort, wo die Schatten des Spiels sie haben, und ist bei Tag nicht als Scheibe zu sehen; der Mond besteht nicht
+  mehr aus eckigen Flecken. Nächtliche Gewitter sind heller, und das Licht des Motorrads leuchtet dorthin, wohin es schaut
+- Behoben mit der Tageszeit: Schatten in Reihen, Flecken ohne Ursache, überstrahlter Sand und schwarze Dreiecke im Licht des Motorrads
+
+**Spiel**
+- **Grüne Kristalle:** Jeder im Sol-Tal kann 1-, 2-, 3-, 5- oder 10-mal zählen („Grüne Kristalle“ auf der Seite „Spielmodus“)
+- **Varmis** zeigt sich im Sol-Tal schon vor der Großen Mine (Versuch)
+- Behoben: Das Scan-Visier markierte nichts bei Supersampling und in Bildern über 1600 x 900, etwa in 21:9
+- Behoben: Das Ende der Geschichte überschrieb den eigenen Spielstand des Speicherplatzes. Das beendete Spiel steht jetzt im automatischen
+- Behoben: ein seltenes Einfrieren am Ende eines Films
+
 **Boss-Rush**
 - **Aus dem eigenen Spiel:** Mit „Boss-Rush im Basislager“ schwebt dort eine Wächterdrohne aus dem Chrono-Turm und startet einen Lauf ohne
   Neustart, gegen die Bosse, die du schon besiegt hast. Danach geht dein Spiel dort weiter, wo du es verlassen hast. Standardmäßig aus
 - **Zuerst der Zwischenraum:** Ein Lauf beginnt im Zwischenraum, mit der Uhr auf null. Das Fenster dort zählt die Kämpfe und hat einen Tipp
   zum Boss
 - **Lauf aufgeben:** zurück zum Titelbild, oder ins Basislager, wenn der Lauf von dort kam
-- **Der letzte Treffer:** Blitz und Funken gehen von der Stelle des Treffers aus, der Boss glüht rot, und das Bild verwischt, bis es schwarz ist
+- **Der letzte Treffer:** in Zeitlupe und ohne die Todesszene des Bosses. Blitz und Funken gehen von der Stelle des Treffers aus, der Boss
+  glüht rot, und das Bild verwischt, bis es schwarz ist
+- Nach dem Finale laufen weder Ende noch Abspann, die Zeiten des Laufs stehen im Zwischenraum
+- Behoben: eine unsichtbare Wand mitten in mehreren Arenen
 
 **Launcher**
 - In allen zehn Sprachen des Spiels, bisher nur auf Deutsch und Englisch
+- Die Erfolge erreichen den RecompLauncher
+
+**Code**
+- Über 700 weitere Funktionen stimmen überein, viele davon durch eine Zufallssuche für fast passende gefunden (`tools/permute.py`)
+- Viele weitere Namen für Zahlen, Flags, Typen, Felder und Funktionen
 
 ## v0.4.0 (2026-12-28)
 

@@ -23,7 +23,7 @@ Item* Slot::Find(u32 id) {
 }
 
 // --- 0x7100DA4D80: constructor {vtable, a, b}
-extern u8 vt_71017837A0[] __asm__("vt_71017837A0");
+extern u8 vt_PointerPair[] __asm__("vt_71017837A0");
 
 struct PairDA4D80 {
     void* mVtable;  // 0x00
@@ -35,7 +35,7 @@ struct PairDA4D80 {
 
 // 0x7100DA4D80
 PairDA4D80::PairDA4D80(void* a, void* b) {
-    mVtable = vt_71017837A0;
+    mVtable = vt_PointerPair;
     mA = a;
     mB = b;
 }

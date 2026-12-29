@@ -44,7 +44,7 @@ void InitByteBuf(ByteBuf* self, u32 count) {
     self->mCapacity = 0;
     self->mData = nullptr;
     u32 bytes = (count + 63) & ~63u;
-    u8* data = (u8*)operator new[](bytes, "NA(0)", nullptr);
+    u8* data = (u8*)HeapAllocArray(bytes);
     u8* old = self->mData;
     if (s64 n = self->mSize) {
         u8* dst = data;  // cold

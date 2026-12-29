@@ -1,5 +1,5 @@
-// Whether the player shoots the bike's projectile: never in state 1, while the entity's 0x387CD84E component is off or
-// while the player's 0xFB450C40 component blocks it. Else the fire button must be held with a target acquired, or a
+// Whether the player shoots the bike's projectile: never in state 1, while the entity's kTypeBikeMount component is off
+// or while the player's 0xFB450C40 component blocks it. Else the fire button must be held with a target acquired, or a
 // target must still be left.
 // Status M: equiv finds no difference (66 % / 71 % covered); block layout and the search loops differ.
 #include "game/BikeProjectile.h"
@@ -21,11 +21,11 @@ struct Blocker {
 bool IsBikeShooting(BikeProjectile* self, EntityWorld* world) {
     if (self->mState == 1)
         return false;
-    EntityBase* switchable = world->Find(self->mParams->GetSel(0x387CD84E), 0x387CD84E);
+    EntityBase* switchable = world->Find(self->mParams->GetSel(kTypeBikeMount), kTypeBikeMount);
     if (!switchable || !((Enabled*)switchable)->mEnabled)
         return false;
     if (const ParamSet* globals = world->mPlayer->mParams) {
-        EntityBase* blocker = world->Find(globals->GetSel(0xFB450C40), 0xFB450C40);
+        EntityBase* blocker = world->Find(globals->GetSel(kTypeFireBlocker), kTypeFireBlocker);
         if (blocker && ((Blocker*)blocker)->mBlocking)
             return false;
     }

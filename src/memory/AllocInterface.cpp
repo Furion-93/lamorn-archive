@@ -32,5 +32,5 @@ u64 AllocWithInterface17(size_t size, u32 flags, s32 unk, const void* unused, si
     if (!(((AllocatorQueryView*)allocator)->Query(0x17, &iface) & 1))
         return 0;
     u32 all = threadFlags | (flags & 0xFFFF);
-    return iface->Alloc(size, (all & 2) ? align : 8, all, unk, 0);
+    return iface->Alloc(size, (all & kAllocAligned) ? align : 8, all, unk, 0);
 }

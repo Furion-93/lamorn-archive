@@ -98,6 +98,7 @@ console; what changes is up to you.
   - **In Base Camp:** a drone there starts a run out of your own game, against the bosses you have already beaten, and brings you back
     afterwards. Off by default
 - **Desert hordes:** up to 50 enemies at once in Sol Valley, together with any way to play
+- **Green crystals:** each one in Sol Valley can count up to ten times, together with any way to play
 - **Mods for the enemies of the desert:** how often they come, how strong they are, or enemies from other rooms
   ([docs/gegner-mods.md](docs/gegner-mods.md), German)
 

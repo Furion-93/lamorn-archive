@@ -1,5 +1,6 @@
 // Makes the item with an id the current one, searching three item lists in turn; no match clears
 // it (empty pointer on the shared empty owner). Names are guesses.
+#include "util/Atomic.h"
 #include "util/SharedPtr.h"
 
 struct SelectableItem {
@@ -55,7 +56,7 @@ static inline TSharedPtr<SelectableItem> FindItem(ItemSelection* self, const u32
 void ItemSelection::Select(const u32* id) {
     TSharedPtr<SelectableItem> found = FindItem(this, id);  // hot 100000
     if (mCurrent.mPtr != found.mPtr) {
-        if (__atomic_sub_fetch(&mCurrent.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
+        if (DropCount(&mCurrent.mOwner->mRefCount) <= 0)  // cold
             mCurrent.mOwner->Destroy();  // cold
         mCurrent.mPtr = found.mPtr;  // cold
         mCurrent.mOwner = found.mOwner;  // cold

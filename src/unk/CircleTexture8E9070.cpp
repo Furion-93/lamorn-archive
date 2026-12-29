@@ -73,7 +73,7 @@ void CircleTexture(Texture* out) {
     desc.mUnk60 = 0;
     ReserveBuffers(&desc.mBuffers, 1);
     HeldBuffer pixels;
-    pixels.mData = (u8*)operator new[](0x4000, "NA(0)", nullptr);
+    pixels.mData = (u8*)HeapAllocArray(0x4000);
     pixels.mOwned = pixels.mData != nullptr;
     u32 i = 0;
     for (s32 y = 0; y < 64; y++) {

@@ -128,7 +128,7 @@ FixedPose FixPose(World* world, Body* body, Shape* shape, Matrix* at) __asm__("F
 TSharedPtr<Shape> MakeWiderShape(Body* body, f32 by) __asm__("_Z10Init2C3970P9Obj2C3970f");      // 0x71002C3970
 Quat RotationToQuat(const Matrix* m) __asm__("_Z14RotationToQuatRK8Matrix34");                   // 0x7100088B58
 // turns the velocity along what was hit
-Deflection Deflect(Body* body, Pose* pose, CastHits* hits, u8* a4,
+Deflection Deflect(Body* body, Pose* pose, CastHits* hits, const ShapeStep* last,
                    f32 time) __asm__("_Z10InitF70F28P9ObjF70F28PhS1_S1_f");  // 0x7100F70F28
 GroundStep FindGround(ShapeDriver* driver, World* world,
                       Body* body) __asm__("_Z10Init33F120P9Obj33F120mPh");  // 0x710033F120
@@ -151,7 +151,7 @@ extern const u32 gSteppingLayers __asm__("g_7101827618");  // 0x7101827618, bits
 
 namespace phys {
 
-ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted, u8* a4,
+ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted, const ShapeStep* last,
                     f32 dt) __asm__("fn_7100F6E7AC");
 
 namespace {
@@ -258,7 +258,7 @@ struct Direction {
 // copies three padding bytes after mWasDeflected from its stack; garbage in the stack buffers the stubs get),
 // 16 of 24 mutants strong; frame, blocks and spills differ
 // 0x7100F6E7AC
-ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted, u8* a4, f32 dt) {
+ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted, const ShapeStep* last, f32 dt) {
     MotionState* motion = &body->mNext;
     const Vec3 startPos = motion->LocalPos();
     const Quat startRot = motion->mRot;
@@ -437,7 +437,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
         if (end.mState != kFree && !IsAboutZero(end.mWayLength)) {
             time = end.mTimePart * dt;
             if (hits->mHits.mCount) {
-                Deflection deflection = Deflect(body, wanted, hits, a4, time);
+                Deflection deflection = Deflect(body, wanted, hits, last, time);
                 point = deflection.mPoint;
                 normal = deflection.mNormal;
                 wasDeflected = deflection.mHasChanged;

@@ -35,7 +35,7 @@ void CollectIds(void* context, Source* source, IdArray* out) {
         source->Collect(context, &list);
         count = list.mCount;
         if (count >= 1) {
-            ids = (u64*)operator new[]((u64)(u32)count * 8, "NA(0)", nullptr);  // cold
+            ids = (u64*)HeapAllocArray((u64)(u32)count * 8);  // cold
 #pragma nounroll
             for (s64 i = 0; i < count; i++)  // cold
                 ids[i] = list.mIds[i];  // cold

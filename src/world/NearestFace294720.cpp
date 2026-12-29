@@ -2,6 +2,7 @@
 // body's velocity the most. The push counts too, as the velocity it gives a body of this mass. The empty surface when
 // the body is gone or touches nothing. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/Numbers.h"
 #include "physics/Physics.h"
 #include "util/Product.h"
 
@@ -23,7 +24,7 @@ Surface GetSurfaceMovedInto(EntityWorld* world, const u32* handle) {
         f32 x = Product(perMass, motion.mPush.x) + motion.mVelocity.x;
         f32 y = Product(perMass, motion.mPush.y) + motion.mVelocity.y;
         f32 z = Product(perMass, motion.mPush.z) + motion.mVelocity.z;
-        f32 lowest = 3.40282347e+38f;
+        f32 lowest = kMaxFloat;
         ContactPair* found = nullptr;
         ContactPair* pair = body->mNow.mHits.mContacts.mData;
         for (s32 i = 0; i < motion.mHits.mContacts.mCount; i++, pair++) {

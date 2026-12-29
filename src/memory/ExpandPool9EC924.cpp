@@ -4,6 +4,8 @@
 #include "types.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u32 kPoolSize = 0x09A00000;
+
 struct AllocDesc {
     u64 mSize;          // 0x00
     u64 mAlign;         // 0x08
@@ -57,18 +59,18 @@ void ExpandPool(Owner* self) {
         pool = found;
     }
     AllocDesc desc = {};
-    desc.mSize = 0x9A00000;
+    desc.mSize = kPoolSize;
     desc.mAlign = 0x100000;
     desc.mName = "NA(0)";
     desc.mTag = "PooledHeapExpansion";
     desc.mKind = 0x14;
-    void* mem = self->mAllocator->Allocate(0x9A00000, 0x100000, 3, 1, &desc);
+    void* mem = self->mAllocator->Allocate(kPoolSize, 0x100000, 3, 1, &desc);
     if (!mem)
         return;
-    if (MarkRange(self->mRanges, mem, 0x9A00000, true)) {
-        if (pool->AddBlock(mem, 0x9A00000))
+    if (MarkRange(self->mRanges, mem, kPoolSize, true)) {
+        if (pool->AddBlock(mem, kPoolSize))
             return;
-        MarkRange(self->mRanges, mem, 0x9A00000, false);
+        MarkRange(self->mRanges, mem, kPoolSize, false);
     }
     self->mAllocator->Free(mem);
 }

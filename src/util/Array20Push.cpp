@@ -23,7 +23,7 @@ template <bool Tagged>
     u64 size = (u64)capacity * sizeof(Elem20);
     Elem20* data;
     if (Tagged)
-        data = (Elem20*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8");
+        data = (Elem20*)AllocArray(size);
     else
         data = (Elem20*)new ("NA(0)", nullptr) u8[size];
     Elem20* dst = data;

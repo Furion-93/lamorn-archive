@@ -13,6 +13,7 @@
 // speed shows up as argument differences at Fn_710129AE50 (INCONCLUSIVE).
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/WrapAngle.h"
 #include "util/Product.h"
@@ -139,7 +140,7 @@ static inline Body* FindBody(const Wave* self, EntityWorld* world) {
 
 [[gnu::always_inline]] static inline void StartDownward(Wave* self, const Box& box, const Vec3& pos, const Vec3& low,
                                                         const Vec3& high, f32 speed, f32 step) {
-    self->mPhase = 3.14159274f;
+    self->mPhase = numbers::kPi;
     if (pos.y < low.y) {
         self->mState = kToTurn;
         f32 y = pos.y + speed;

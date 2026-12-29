@@ -12,7 +12,10 @@
 
 #include "game/AssetAcquire.h"
 #include "math/RowSum.h"
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
 extern AssetPayload gLoading __asm__("g_710182C7D8");  // 0x710182C7D8, AcquireAssetInline's sLoading
 extern u64 gLoadingGuard __asm__("g_710182C7E8");      // 0x710182C7E8, its guard
@@ -20,8 +23,8 @@ extern RefCounted* gNullOwner __asm__("g_7101822E08");  // 0x7101822E08, the emp
 
 // AcquireAssetInline (game/AssetAcquire.h) with its placeholder at the original's address
 [[gnu::always_inline]] inline void Acquire(AssetObject* asset) {
-    __atomic_add_fetch(&asset->mLockCount, 1, __ATOMIC_SEQ_CST);
-    if (!(__atomic_load_n((u8*)&gLoadingGuard, __ATOMIC_ACQUIRE) & 1)) {
+    AddCount(&asset->mLockCount);
+    if (!IsInitialized(&gLoadingGuard)) {
         if (__cxa_guard_acquire(&gLoadingGuard)) {  // cold
             new (&gLoading) AssetPayload();  // cold
             __cxa_guard_release(&gLoadingGuard);  // cold
@@ -32,9 +35,9 @@ extern RefCounted* gNullOwner __asm__("g_7101822E08");  // 0x7101822E08, the emp
                                      __ATOMIC_SEQ_CST))
         return;
     AllocFlagsScope scope(0x100);
-    __atomic_store_n(&asset->mPayload, new (AllocTagged(0x10, 0, 1, 8, "NA(0)", nullptr)) AssetPayload(),
+    __atomic_store_n(&asset->mPayload, new (AllocObject(sizeof(AssetPayload))) AssetPayload(),
                      __ATOMIC_RELEASE);
-    __atomic_load_n(&asset->mPayload, __ATOMIC_ACQUIRE)->mState = 1;
+    LoadAcquire(&asset->mPayload)->mState = AssetPayload::kLoading;
     // an empty handle on the owner the pointer at 0x7101822E08 names
     ResHandle source(nullptr, gNullOwner, ResHandle::Adopt());
     gNullOwner->AddRef();
@@ -52,7 +55,7 @@ extern RefCounted* gNullOwner __asm__("g_7101822E08");  // 0x7101822E08, the emp
     }
     if (gAssetPool)
         gAssetPool->Load(&asset->mKey, asset->mPoolSlot, source,
-                         __atomic_load_n(&asset->mPayload, __ATOMIC_ACQUIRE));
+                         LoadAcquire(&asset->mPayload));
 }
 
 struct Model {
@@ -87,9 +90,8 @@ struct CompId {
     u32 mModelId;  // 0x54
 };
 
-struct Lookup {
-    virtual void Unk00();
-    AssetRef* Find(u32 id) { return ((AssetRef * (*)(Lookup*, u32))(*(void***)this)[0x178 / 8])(this, id); }
+struct Lookup : VirtualSlots<47> {
+    virtual AssetRef* Find(u32 id);  // +0x178
 };
 struct Scope {
     u8 _000[0x420];
@@ -115,7 +117,7 @@ struct LocalRef {
         mLocked = 0;
         mObj = other.mObj;
         if (mObj) {
-            __atomic_add_fetch(&mObj->mRefCount, 1, __ATOMIC_ACQ_REL);
+            AddCountAcqRel(&mObj->mRefCount);
             if (other.mLocked && !mLocked) {
                 Acquire(mObj);
                 mLocked = 1;
@@ -127,15 +129,15 @@ struct LocalRef {
             Acquire(mObj);
             mLocked = 1;
         }
-        return (AssetData*)__atomic_load_n(&mObj->mPayload, __ATOMIC_ACQUIRE)->mObject;
+        return (AssetData*)LoadAcquire(&mObj->mPayload)->mObject;
     }
     [[gnu::always_inline]] ~LocalRef() {
         AssetObject* asset = mObj;
         if (!asset)
             return;
         if (mLocked) {
-            if (__atomic_sub_fetch(&asset->mLockCount, 1, __ATOMIC_ACQ_REL) == 0) {
-                if (__atomic_load_n(&asset->mPayload, __ATOMIC_ACQUIRE)) {  // cold
+            if (DropCountAcqRel(&asset->mLockCount) == 0) {
+                if (LoadAcquire(&asset->mPayload)) {  // cold
                     AssetPayload* payload = __atomic_exchange_n(&asset->mPayload, nullptr, __ATOMIC_ACQ_REL);  // cold
                     if (payload)  // cold
                         FreePayload(asset, payload);  // cold
@@ -151,8 +153,8 @@ struct LocalRef {
         if (!asset)  // cold
             return;  // cold
         if (AssetPayload* payload = __atomic_exchange_n(&asset->mPayload, nullptr, __ATOMIC_ACQ_REL)) {  // cold
-            payload->mState = 7;  // cold
-            payload->mResult = 0;  // cold
+            payload->mState = AssetPayload::kReleased;  // cold
+            payload->mResult = AssetPayload::kNoResult;  // cold
             FreePayload(asset, payload);  // cold
         }
         HeapFree(asset);  // cold

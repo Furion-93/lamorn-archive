@@ -1,4 +1,4 @@
-// A component of type a10baa67. Names are guesses.
+// A component of type 0xA10BAA67. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponentA10BAA67Vtable[] __asm__("g_71017D48A0");  // 0x71017D48A0

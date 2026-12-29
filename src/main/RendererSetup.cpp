@@ -1,6 +1,7 @@
 // Callees of the InitRenderer steps (src/main/RendererInit.cpp). Names are guesses.
 #include "memory/Alloc.h"
 #include "render/RenderDevice.h"
+#include "util/Atomic.h"
 #include "util/PlacementNew.h"
 #include "util/String.h"
 
@@ -51,7 +52,7 @@ RenderDeviceSetup::RenderDeviceSetup() {
 // 0x7100911418: empty string, dropping the buffer (String::Clear, include/util/String.h)
 [[gnu::noinline]] void ResetString(String* str) {  // hot
     if (StringBuffer* buffer = str->mBuffer) {
-        if (__atomic_sub_fetch(&buffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&buffer->refCount) == 0)  // cold
             Free(str->mBuffer);  // cold
     }
     str->mLength = 0;

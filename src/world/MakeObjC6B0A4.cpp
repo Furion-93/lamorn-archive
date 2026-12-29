@@ -9,6 +9,7 @@
 // Destroy after two AddRefs) is unreachable; breaks caught (one AddRef less, empty items kept, m20 set).
 #include "game/SharedSource.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
@@ -52,8 +53,8 @@ struct Source {
 void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)
     __asm__("_Z23ReserveMaybeOwned58BDE8P12PolicyVectorI13MaybeOwnedPtr16HeapInlinePolicyEm");
 
-extern u8 vt_BaseC6B0A4[] __asm__("g_71017E3790");
-extern u8 vt_ObjC6B0A4[] __asm__("g_71017EDBF8");
+extern u8 vt_ValueBase[] __asm__("g_71017E3790");
+extern u8 kVtableA0CDB928[] __asm__("g_71017EDBF8");
 
 struct ItemsObject {
     u8* mVtbl;                   // 0x00
@@ -78,14 +79,14 @@ OptOwned MakeObj(void* self, const SharedSource* src)
 
 // 0x7100C6B0A4
 OptOwned MakeObj(void* self, const SharedSource* src) {
-    ItemsObject* o = (ItemsObject*)operator new(0x100, "NA(0)", nullptr);
+    ItemsObject* o = AllocFor<ItemsObject>();
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();
-    o->mVtbl = vt_BaseC6B0A4;
+    o->mVtbl = vt_ValueBase;
     o->mSource = tmp;
     owner->AddRef();
-    o->mVtbl = vt_ObjC6B0A4;
+    o->mVtbl = kVtableA0CDB928;
     o->m18 = 0;
     o->m20 = 0;
     o->m28 = 0;
@@ -99,7 +100,7 @@ OptOwned MakeObj(void* self, const SharedSource* src) {
     o->mF0 = 0;
     o->mF8 = -1;
     if (s32 n = o->mSource.mPtr->mCount) {
-        OptOwned* data = (OptOwned*)operator new[]((s64)n * sizeof(OptOwned), "NA(0)", nullptr);  // warm 100
+        OptOwned* data = (OptOwned*)HeapAllocArray((s64)n * sizeof(OptOwned));  // warm 100
         OptOwned* old = o->mItems.mData;  // warm 100
         if (o->mItems.mCount != 0) {  // cold
             OptOwned* dst = data;  // cold
@@ -136,7 +137,7 @@ OptOwned MakeObj(void* self, const SharedSource* src) {
         }
     }
     OptOwned r((OwnedObject*)o);
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
     return r;
 }

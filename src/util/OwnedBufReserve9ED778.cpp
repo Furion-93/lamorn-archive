@@ -15,7 +15,7 @@ void ReserveOwnedBufs(HeapArray<OwnedBuf>* v, u64 count) __asm__("Fn_71009ED778"
 void ReserveOwnedBufs(HeapArray<OwnedBuf>* v, u64 count) {  // hot
     if ((u64)v->mCapacity >= count)
         return;
-    OwnedBuf* data = (OwnedBuf*)operator new[](count * sizeof(OwnedBuf), "NA(0)", nullptr);
+    OwnedBuf* data = (OwnedBuf*)HeapAllocArray(count * sizeof(OwnedBuf));
     OwnedBuf* old = v->mData;
     if (v->mCount != 0) {
         OwnedBuf* d = data;

@@ -3,6 +3,7 @@
 #include "res/HeapSet.h"
 #include "res/TaskGroup.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/PlacementNew.h"
 
@@ -71,7 +72,7 @@ Loader::Loader(AppResUnk00* owner) : mOwner(owner), mUnk10(GetLoaderUnk10()), un
 // the objects are allocated with their full sizes (only parts of their layouts are known)
 template <typename T>
 static inline T* NewObject(size_t size) {
-    return static_cast<T*>(AllocTagged(size, 0, 1, 8, "NA(0)", nullptr));
+    return static_cast<T*>(AllocObject(size));
 }
 
 // 0x7100AE2778
@@ -80,10 +81,10 @@ __attribute__((no_builtin("memset"))) AppResources::AppResources(App* app)
       mLoader(new (NewObject<Loader>(0x88)) Loader(mAssets.mPtr)),
       mAssetNames(new (NewObject<AppResUnk18>(sizeof(AppResUnk18))) AppResUnk18()),
       mUnk20(new (NewObject<AppResUnk20>(sizeof(AppResUnk20))) AppResUnk20(0)),
-      mUnk58(AllocTagged(1, 0, 1, 8, "NA(0)", nullptr)),
+      mUnk58(AllocObject(1)),
       mUnk60(0),
-      mUnk80(new (AllocTagged(0x1C, 0, 1, 8, "NA(0)", nullptr)) AppResUnk80()),
-      mUnk88(memset(AllocTagged(0x90, 0, 1, 8, "NA(0)", nullptr), 0, 0x90)),
+      mUnk80(new (AllocObject(0x1C)) AppResUnk80()),
+      mUnk88(memset(AllocObject(0x90), 0, 0x90)),
       mHasHeldAsset(0),
       mUnkA8(0),
       mUnkB0(MakeAppResUnkB0()) {
@@ -93,17 +94,17 @@ __attribute__((no_builtin("memset"))) AppResources::AppResources(App* app)
         SharedHandle loader(mLoader);
         LockLoaderSlot();
         SetLoaderSlot(gLoaderSlot, &loader);
-        __atomic_store_n(&gLoaderSlotLock, 0, __ATOMIC_RELEASE);
+        StoreRelease(&gLoaderSlotLock, 0);
     }
     {
         AppResUnk00* assets = mAssets.mPtr;
         SharedHandle loader(mLoader);
         assets->mLoader.Assign(loader);
     }
-    gUnk74D48 = mAssets.mPtr;
+    gAssets = mAssets.mPtr;
     gResourceFactory = (ResourceFactory*)mAssets.mPtr;
     gLoader = (Loader*)mLoader.mObject;
     gAppResUnk18 = mAssetNames.mPtr;
     gAppResUnk80 = mUnk80;
-    gUnk747F0 = mLoader.mObject;
+    gLoaderObject = mLoader.mObject;
 }

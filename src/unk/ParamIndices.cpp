@@ -23,7 +23,7 @@ bool ParamIndices::LoadB18898() {
     const ParamSet& p = *mParams;
     bool ok0 = Found(mValues[2], p, kTypeAnimatedModel);
     bool ok1 = Found(mValues[3], p, kTypeDamageParts);
-    bool ok2 = Found(mValues[3], p, 0x87CF06DF);
+    bool ok2 = Found(mValues[3], p, kTypeAim);
     bool ok3 = Found(mValues[4], p, kTypeTargeting);
     bool ok4 = Found(mValues[5], p, kTypeTurn);
     bool ok5 = Found(mValues[6], p, kTypeMoveState);
@@ -41,7 +41,7 @@ void ParamIndices::Load78CFC8() {  // hot
     mValues[2] = (s32)p.Lookup(0xD36B0797);
     mValues[3] = (s32)p.Lookup(kTypeLiquidContact);
     mValues[4] = (s32)p.Lookup(kTypeMovement);
-    mValues[5] = (s32)p.Lookup(0xC8308724);
+    mValues[5] = (s32)p.Lookup(kTypeSurfaceAttacher);
     mValues[6] = (s32)p.Lookup(kTypeSurfaceAttachment);
     mValues[8] = (s32)p.Lookup(kTypeLife);
     mValues[7] = (s32)p.Lookup(kTypeDamage);
@@ -54,7 +54,7 @@ bool ParamIndices::LoadB2D9E4() {
     const ParamSet& p = *mParams;
     bool ok0 = Found(mValues[0], p, kTypeAnimatedModel);
     bool ok1 = Found(mValues[1], p, kTypeTargeting);
-    bool ok2 = Found(mValues[2], p, kTypeActionSelector);
+    bool ok2 = Found(mValues[2], p, kTypeDeployAction);
     bool ok3 = Found(mValues[3], p, kTypeTurn);
     bool ok4 = Found(mValues[5], p, kTypePhysics);
     bool ok5 = Found(mValues[4], p, kTypeNavigation);

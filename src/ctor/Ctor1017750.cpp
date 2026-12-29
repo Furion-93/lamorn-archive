@@ -2,6 +2,10 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
+struct Floats3 {
+    f32 v[3];
+};
+
 struct Floats3f {
     f32 f0, f1, f2;
 };
@@ -27,68 +31,76 @@ u64 Fn_7101017750(Obj1017750* self, u64 a1, u64 a2) __asm__("Fn_7101017750");
 u64 Fn_7101017750(Obj1017750* self, u64 a1, u64 a2) {
     alignas(4) u8 loc14[0xC];
     alignas(4) u8 locC[0x8];
-    u64 r0 = Fn_7100EB3B78(a2);
-    if (r0 == 0) {
-        return r0;
+    f32 value2;
+    u64 value;
+    u64 result = Fn_7100EB3B78(a2);
+    if (result == 0) {
+        return result;
     }
-    u32 v1 = At<u32>((void*)r0, 0x14);
-    u64 r1 = Fn_7101018160(self, a1, (u64)At<u32>((void*)r0, 0x10));
-    if (r1 == 0) {
-        u64 v2 = self->mUnk80;
-        u64 m7;
-        if (v2 == 0) {
-            u8* r2 = (u8*)FindEntity42418C(self->mUnk20, a1);
-            u64 m0 = r2 == 0 ? 0 : At<u64>(r2, 0xB8);
-            m7 = m0;
-        } else {
-            m7 = v2;
+    u32 value14 = At<u32>(result, 0x14);
+    u64 copy = result;
+    u64 made = Fn_7101018160(self, a1, At<u32>(result, 0x10));
+    if (made == 0) {
+        value = self->mUnk80;  // cold
+        if (value == 0) {  // cold
+            u64 found = FindEntity42418C(self->mUnk20, a1);  // cold
+            if (found != 0) {  // cold
+                value = At<u64>(found, 0xB8);  // count 100000
+            } else {
+                value = 0;
+            }
         }
-        return Fn_7100827F8C((u8*)m7 + 0x3F8, (u64)At<u32>((void*)r0, 0xC), 3.4028234663852886e+38f);
+        u64 inner = value + 0x3F8;  // cold
+        f32 made2 = __builtin_bit_cast(f32, 0x7F7FFFFF);  // cold
+        return Fn_7100827F8C((void*)inner, At<u32>(copy, 0xC), made2);  // cold
     }
-    u64 r4 = Fn_7101018160(self, a1, (u64)v1);
-    if (r4 == 0) {
-        u64 v6 = self->mUnk80;
-        u64 m15;
-        if (v6 == 0) {
-            u8* r5 = (u8*)FindEntity42418C(self->mUnk20, a1);
-            u64 m8 = r5 == 0 ? 0 : At<u64>(r5, 0xB8);
-            m15 = m8;
-        } else {
-            m15 = v6;
+    u64 made3 = Fn_7101018160(self, a1, value14);  // cold
+    if (made3 == 0) {  // cold
+        value = self->mUnk80;
+        if (value == 0) {
+            u64 found2 = FindEntity42418C(self->mUnk20, a1);  // count 50
+            if (found2 != 0) {  // count 50
+                value = At<u64>(found2, 0xB8);
+            } else {
+                value = 0;
+            }
         }
-        return Fn_7100827F8C((u8*)m15 + 0x3F8, (u64)At<u32>((void*)r0, 0xC), 3.4028234663852886e+38f);
+        u64 inner2 = value + 0x3F8;
+        f32 made4 = __builtin_bit_cast(f32, 0x7F7FFFFF);
+        return Fn_7100827F8C((void*)inner2, At<u32>(copy, 0xC), made4);
     }
-    Floats3f r7 = Fn_7101017CF0(a1, r1);
-    Floats3f r8 = Fn_7101017CF0(a1, r4);
-    f32 t0 = r7.f0 - r8.f0;
-    f32 t1 = r7.f1 - r8.f1;
-    u32 v10 = (u32)At<u8>((void*)r0, 0x18);
-    f32 t2 = r7.f2 - r8.f2;
-    At<f32>(loc14, 0x8) = t2;
-    At<f32>(loc14, 0x4) = t1;
-    At<f32>(loc14, 0) = t0;
-    f32 m16;
-    if (v10 == 0) {
-        f32 r9 = Vec3Length((loc14 + 0));
-        m16 = r9;
+    Floats3 made5 = __builtin_bit_cast(Floats3, Fn_7101017CF0(a1, made));  // count 100000
+    f32 made6 = made5.v[0];  // count 100000
+    f32 made7 = made5.v[1];  // count 100000
+    f32 made8 = made5.v[2];  // count 100000
+    Floats3 made9 = __builtin_bit_cast(Floats3, Fn_7101017CF0(a1, made3));  // count 100000
+    f32 made10 = made9.v[0];  // count 100000
+    f32 made11 = made9.v[1];  // count 100000
+    f32 made12 = made9.v[2];  // count 100000
+    f32 made13 = made6 - made10;  // count 100000
+    f32 made14 = made7 - made11;  // count 100000
+    u32 value18 = At<u8>(copy, 0x18);  // count 100000
+    f32 made15 = made8 - made12;  // count 100000
+    At<f32>(loc14, 0) = made13;  // count 100000
+    At<f32>(loc14, 4) = made14;  // count 100000
+    asm volatile("" : : : "memory");  // count 100000
+    At<f32>(loc14, 8) = made15;  // count 100000
+    if (value18 != 0) {  // count 100000
+        At<f32>(locC, 0) = made13;  // warm 1
+        At<f32>(locC, 4) = made15;  // warm 1
+        value2 = Vec2Length(locC);  // warm 1
     } else {
-        At<f32>(locC, 0x4) = t2;
-        At<f32>(locC, 0) = t0;
-        f32 r10 = Vec2Length((locC + 0));
-        m16 = r10;
+        value2 = Vec3Length(loc14);  // cold
     }
-    u64 v11 = self->mUnk80;
-    u64 m30;
-    f32 m23;
-    if (v11 == 0) {
-        u8* r11 = (u8*)FindEntity42418C(self->mUnk20, a1);
-        u64 m22 = r11 == 0 ? 0 : At<u64>(r11, 0xB8);
-        m30 = m22;
-        m23 = m16;
-    } else {
-        m30 = v11;
-        m23 = m16;
+    u64 value3 = self->mUnk80;
+    if (value3 == 0) {
+        u64 found3 = FindEntity42418C(self->mUnk20, a1);  // cold
+        if (found3 != 0) {  // cold
+            value3 = At<u64>(found3, 0xB8);
+        } else {
+            value3 = 0;
+        }
     }
-    u64 r12 = Fn_7100827F8C((u8*)m30 + 0x3F8, (u64)At<u32>((void*)r0, 0xC), m23);
-    return r12;
+    result = Fn_7100827F8C((void*)(value3 + 0x3F8), At<u32>(copy, 0xC), value2);
+    return result;
 }

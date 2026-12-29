@@ -90,7 +90,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
             out->mOnHeap = true;  // cold
             if ((u32)out->mHeap.mCapacity < need) {  // cold
                 IdEntry* data = static_cast<IdEntry*>(  // cold
-                    operator new[]((s64)(s32)need * sizeof(IdEntry), "NA(0)", nullptr));  // cold
+                    HeapAllocArray((s64)(s32)need * sizeof(IdEntry)));  // cold
                 IdEntry* src = out->mHeap.mData;  // cold
                 if (out->mHeap.mCount != 0) {  // cold
                     IdEntry* dst = data;  // cold
@@ -136,7 +136,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
             size_t bytes = c * sizeof(Packed16);  // cold
             Packed16* data;
             if (bytes)  // cold
-                data = static_cast<Packed16*>(operator new[](bytes, "NA(0)", nullptr));  // cold
+                data = static_cast<Packed16*>(HeapAllocArray(bytes));  // cold
             else  // cold
                 data = nullptr;  // cold
             Packed16* src = visited->mData;  // cold
@@ -176,7 +176,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
                 size_t bytes = c * sizeof(Packed16);  // cold
                 Packed16* data;
                 if (bytes)  // cold
-                    data = static_cast<Packed16*>(operator new[](bytes, "NA(0)", nullptr));  // cold
+                    data = static_cast<Packed16*>(HeapAllocArray(bytes));  // cold
                 else  // cold
                     data = nullptr;  // cold
                 Packed16* src = visited->mData;  // cold

@@ -1,4 +1,4 @@
-// The component of something that the scan visor can scan (type 157533dd). Names are guesses.
+// The component of something that the scan visor can scan (kTypeScannable). Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kScannableVtable[] __asm__("g_710180E108");  // 0x710180E108

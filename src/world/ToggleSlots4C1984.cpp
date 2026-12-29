@@ -1,6 +1,7 @@
 // Teleport_SetInvisibilityState: switches the effects of an entity that a mask selects on or off. An effect that is on
 // and ready for the first time is appended to the list of its root, under the root's mutex, and registered. Names are
 // guesses, except that of the script function.
+#include "util/AtOffset.h"
 #include "util/Mutex.h"
 
 struct EffectRoot;
@@ -49,7 +50,7 @@ void SetSelectedEffects(EffectSlots* self, void* unused, bool on) __asm__("fn_71
 // M: equiv EQUAL; the original rotates the mask loop differently (block layout)
 // 0x71004C1984
 void SetSelectedEffects(EffectSlots* self, void* unused, bool on) {
-    EffectSlot* slots = (EffectSlot*)((u8*)self + self->mSlotsOffset);
+    EffectSlot* slots = AtOffset<EffectSlot>(self, self->mSlotsOffset);
     for (u32 mask = self->mMask; mask != 0;) {
         u32 lead = __builtin_clz(mask);
         u32 bit = 0x80000000u >> lead;

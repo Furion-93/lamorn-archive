@@ -4,12 +4,13 @@
 // temporary empty reference; the final class (vtable 0x71017F7728) copies a 16-byte value to +0x18.
 // Returns {object, control block}. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/BaseVtable.h"
 #include "util/RefCounted.h"
 
-extern u8 G_71017C7030[] __asm__("g_71017C7030");          // control block vtable
-extern u8 G_71017F77B8[] __asm__("g_71017F77B8");          // middle vtable
-extern u8 G_71017F7728[] __asm__("g_71017F7728");          // final vtable
+extern u8 kHolderBlockVtable[] __asm__("g_71017C7030");  // control block vtable
+extern u8 kHolderMiddleVtable[] __asm__("g_71017F77B8");  // middle vtable
+extern u8 kHolderVtable[] __asm__("g_71017F7728");  // final vtable
 
 struct Value {
     u64 a, b;
@@ -40,9 +41,9 @@ Shared MakeSharedHolder(const Value* value) __asm__("_Z22MakeSharedHolder929A10P
 // 0x7100929A10
 Shared MakeSharedHolder(const Value* value) {  // hot
     ControlBlock* block =
-        (ControlBlock*)operator new(sizeof(ControlBlock), "NA(0)", nullptr);
+        AllocFor<ControlBlock>();
     block->mRefCount = 1;
-    block->mVtbl = G_71017C7030;
+    block->mVtbl = kHolderBlockVtable;
     Holder* o = &block->mObject;
     RefCounted* null = &gNullResource;
     null->AddRef();
@@ -50,10 +51,10 @@ Shared MakeSharedHolder(const Value* value) {  // hot
     o->mUnk08 = nullptr;
     *(RefCounted**)&o->mRef = null;
     null->AddRef();  // the middle constructor's temporary empty reference
-    o->mVtbl = G_71017F77B8;
-    if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    o->mVtbl = kHolderMiddleVtable;
+    if (DropCount(&null->mRefCount) <= 0)
         null->Destroy();  // cold
-    o->mVtbl = G_71017F7728;
+    o->mVtbl = kHolderVtable;
     o->mValue = *value;
     return {o, block};
 }

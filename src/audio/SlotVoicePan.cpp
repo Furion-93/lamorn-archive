@@ -1,6 +1,7 @@
 // The slot's pan values for a voice and the default speaker mix. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "audio/VoicePan.h"
+#include "math/EqualPower.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 
@@ -68,17 +69,8 @@ void PanStereo(const void* format, const f32* pan, VoiceOutputs* out) {
     if (!(fb < 0.0f))
         back = 1.0f;
     f32 t = fb * 0.5f + 0.5f;
-    f32 near = 1.0f;
-    f32 far = 0.0f;
-    if (t >= 1.5259022e-05f) {
-        if (t <= 0.99998474f) {
-            near = FastSqrt(1.0f - t);
-            far = FastSqrt(t);
-        } else {
-            far = 1.0f;
-            near = 0.0f;
-        }
-    }
+    f32 near, far;
+    EqualPower(t, near, far);
     near = near + pan[2];
     if (1.0f - near < 0.0f)
         near = 1.0f;

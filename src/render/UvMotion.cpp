@@ -189,7 +189,7 @@ SIZE_ASSERT(RawUvParams, 0x78);
 [[gnu::always_inline]] static inline void Reserve(UvHeapList<UvTimes>* list, u32 capacity) {
     if ((u32)list->mCapacity >= capacity)
         return;
-    UvTimes* data = (UvTimes*)AllocTagged((s64)(s32)capacity * sizeof(UvTimes), 2, true, 8, "NA(0)", "uint8");
+    UvTimes* data = (UvTimes*)AllocArray((s64)(s32)capacity * sizeof(UvTimes));
     for (s32 i = 0; i < list->mCount; ++i)
         data[i] = list->mData[i];
     Free(list->mData);
@@ -600,12 +600,12 @@ OwnedUvMotion MakeUvMotion(const UvAsset* asset) {
     for (s64 i = 0; i < asset->mNumClips; ++i)
         isFixed &= asset->GetClip(i)->mNumFixed != 0;
     if (isFixed) {
-        FixedUvs* motion = (FixedUvs*)AllocTagged(sizeof(FixedUvs), 0, true, 8, "NA(0)", nullptr);
+        FixedUvs* motion = (FixedUvs*)AllocObject(sizeof(FixedUvs));
         Construct(motion, vt_FixedUvs);
         motion->mHasOverrides = false;
         return OwnedUvMotion(motion);
     }
-    MovingUvs* motion = (MovingUvs*)AllocTagged(sizeof(MovingUvs), 0, true, 8, "NA(0)", nullptr);
+    MovingUvs* motion = (MovingUvs*)AllocObject(sizeof(MovingUvs));
     Construct(motion, vt_MovingUvs);
     Clear(&motion->mTimes);
     motion->mRate = 1.0f;

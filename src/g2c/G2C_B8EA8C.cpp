@@ -8,7 +8,7 @@ struct PointerArray {
     // the allocator may give more than asked for
     [[gnu::always_inline]] void Grow(s32 more) {
         s32 size = 0;
-        void** data = (void**)AllocGameMemory((more + mCapacity) * 8, 1, 15, &size);
+        void** data = (void**)AllocGameMemory((more + mCapacity) * 8, kZeroed, 15, &size);
         void** old = mData;
         mCapacity = size >> 3;
         if (old) {
@@ -23,15 +23,15 @@ struct PointerArray {
     s32 mCapacity;  // 0x0C
 };
 
-struct ObjB8EA8C {
+struct PointerArrayOwner {
     u8 _00[0x60];
     PointerArray mItems;  // 0x60
 };
 
-void AddItem(ObjB8EA8C* self, void* item) __asm__("Fn_7100B8EA8C");
+void AddItem(PointerArrayOwner* self, void* item) __asm__("Fn_7100B8EA8C");
 
 // 0x7100B8EA8C
-void AddItem(ObjB8EA8C* self, void* item) {
+void AddItem(PointerArrayOwner* self, void* item) {
     // a quarter more, but at least four; then the array's own growth, which has nothing left to do
     PointerArray& items = self->mItems;
     if (items.mCapacity <= items.mCount) {

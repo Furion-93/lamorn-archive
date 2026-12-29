@@ -190,7 +190,7 @@ void FireConnection(CEntityComponent* self, StateContext* ctx, Connection* conn,
     s32* numBuckets = Opaque(&w->map.numBuckets);
     ReceiverList* list = Opaque(&w->list);
     ConnectionMessage msg(self->mId, sender, conn->state, conn->message, use);
-    ConnectionFn fn = (conn->flags & 2) ? DeliverConnection : IgnoreConnection;
+    ConnectionFn fn = (conn->flags & Connection::kDelivers) ? DeliverConnection : IgnoreConnection;
     ConnectionCallback cb;
     cb.obj = &cb;
     cb.invoke = &ConnectionCallback::Invoke;

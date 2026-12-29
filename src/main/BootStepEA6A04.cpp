@@ -6,6 +6,7 @@
 #include "main/GameSystem.h"
 #include "memory/Alloc.h"
 #include "nn/os.h"
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
@@ -31,7 +32,7 @@ struct BootHandle {
         o.mObj->AddRef();
     }
     ~BootHandle() {
-        if (__atomic_sub_fetch(&mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mObj->mRefCount) <= 0)
             mObj->Destroy();
     }
 };
@@ -66,7 +67,9 @@ struct ResourceSys {
     u8 _1C[4];
     Bucket mBuckets[4];  // 0x20
     u8 _60[0x80 - 0x60];
-    nn::os::ReaderWriterLockType* LockAt() { return (nn::os::ReaderWriterLockType*)((u8*)this + 0x80); }
+    u8 mLockData[1];  // 0x80, the real size is not known here
+
+    nn::os::ReaderWriterLockType* GetLock() { return (nn::os::ReaderWriterLockType*)mLockData; }
 };
 
 struct AssetNames : VirtualSlots<5> {
@@ -262,7 +265,7 @@ struct BootString {
     u64 mLength;
 
     BootString(const char* str, u64 n) {
-        u8* block = (u8*)operator new[](n + 0x11, "NA(0)", nullptr);
+        u8* block = (u8*)HeapAllocArray(n + 0x11);
         mData = (char*)block + 0x10;
         mBuffer = (StringBuffer*)block;
         *(u64*)block = n + 1;
@@ -272,7 +275,7 @@ struct BootString {
         mData[n] = 0;
     }
     ~BootString() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mBuffer && DropCount(&mBuffer->refCount) == 0)
             HeapFree(mBuffer);
     }
 };
@@ -303,7 +306,7 @@ struct IniLoader {
 [[gnu::always_inline]] static inline void LoadIni(Boot* self, const void* path) {
     u8 found = 0;
     if (!(FindFile(&found, path, 5, 0) & 0xFF) && found) {
-        IniLoader* o = (IniLoader*)operator new(0x58, "NA(0)", nullptr);
+        IniLoader* o = AllocFor<IniLoader>();
         ConstructIniLoader(o, path);
         o->mData = nullptr;
         o->mOwner = &gNullDirect;
@@ -318,13 +321,13 @@ struct IniLoader {
 // all resource items ready (under the read lock)
 [[gnu::always_inline]] static inline bool ResourcesReady() {
     ResourceSys* sys = gResources;
-    nn::os::AcquireReadLock(sys->LockAt());
+    nn::os::AcquireReadLock(sys->GetLock());
     bool ok = true;
     for (Bucket *b = sys->mBuckets, *end = b + sys->mBucketCount; b != end; ++b)
         for (ItemSlot *i = b->mItems, *iend = i + b->mCount; i != iend; ++i)
             if (!i->mItem->IsReady())
                 ok = false;
-    nn::os::ReleaseReadLock(sys->LockAt());
+    nn::os::ReleaseReadLock(sys->GetLock());
     return ok;
 }
 
@@ -381,7 +384,7 @@ void BootStep(Boot* self, EventQueue* queue) {
             }
             {
                 void* param = self->mParam;
-                RefCounted* p = (RefCounted*)operator new(0x38, "NA(0)", nullptr);
+                RefCounted* p = (RefCounted*)HeapAlloc(0x38);
                 p->mRefCount = 1;
                 *(const void**)p = kHandler12BoxVtable;
                 ConstructHandler12((u8*)p + 0x10, param);
@@ -421,7 +424,7 @@ void BootStep(Boot* self, EventQueue* queue) {
                     u64 len = 0;
                     while (buf[len])
                         len++;
-                    if (!(__atomic_load_n((u8*)&gBuildStampSizeGuard, __ATOMIC_ACQUIRE) & 1) &&
+                    if (!IsInitialized(&gBuildStampSizeGuard) &&
                         __cxa_guard_acquire(&gBuildStampSizeGuard)) {
                         gBuildStampSize = kStampEnd - gStampStart + 0x73;
                         __cxa_guard_release(&gBuildStampSizeGuard);
@@ -503,7 +506,7 @@ void BootStep(Boot* self, EventQueue* queue) {
             NextState(self);
             if (name.mStatic) {
                 if (StringBuffer* buf = (StringBuffer*)name.s.mUnk08) {
-                    if (__atomic_sub_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+                    if (DropCount(&buf->refCount) == 0)
                         HeapFree(buf);
                 }
             }
@@ -617,7 +620,7 @@ void BootStep(Boot* self, EventQueue* queue) {
                     self->mHints.mLocked = 1;
                 }
             }
-            void** o = __atomic_load_n((void***)((u8*)self->mHints.mObj + 0x38), __ATOMIC_ACQUIRE);
+            void** o = LoadAcquire((void***)((u8*)self->mHints.mObj + 0x38));
             if (!o || !*o)
                 break;
             AssignOptionalAsset(self->mContext->mShaderHints, &self->mHints);

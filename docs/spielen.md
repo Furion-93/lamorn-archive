@@ -86,6 +86,7 @@ Auf der Seite „Spielmodus“ lassen sich die Gegenstände des Spiels vertausch
 beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man schon hinkommt. Einzelheiten: [port/README.md](../port/README.md#randomizer).
 
 Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein, nach „Jetzt neu starten“.
+**Grüne Kristalle** (1x, 2x, 3x, 5x, 10x) legt fest, wie oft jeder Kristall im Sol-Tal zählt; das wirkt sofort und geht mit allen Spielarten.
 **Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.
 **Varmis-Jagd (WIP)** ist noch in Arbeit: Vor der Großen Mine zeigt sich Varmis schon als Vorbote im Sol-Tal, noch unbesiegbar. Nach der Story wird Varmis ab und zu im Sol-Tal gesichtet, mit Totenkopf auf der Karte; wer hinfährt, kann ihn für Kristalle und einen Lack jagen ([mehr](../port/README.md#varmis-jagd-in-arbeit)).
 **Schüsse direkt beim Chip** gibt Fire, Ice und Thunder Shot samt ihrer Szene schon am Fundort des Chips statt erst im Basislager; nur im gewöhnlichen Spiel, nach einem Neustart ([mehr](../port/README.md#schüsse-direkt-beim-chip)).

@@ -13,10 +13,12 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/EntityHandle.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
+#include "math/Numbers.h"
 #include "math/QuatMath.h"
 #include "math/Transform.h"
 #include "math/Types.h"
@@ -126,7 +128,7 @@ inline Body* FindBody(EntityWorld* world, const Self* self) {
     u32 h = self->mBodyRef->mBody;
     if (h == kNullHandle)
         return nullptr;
-    Body* b = table->mBodies[h & 0x7FF];
+    Body* b = table->mBodies[BodySlotOf(h)];
     if (!b || b->mHandle != h)
         return nullptr;
     return b;
@@ -166,7 +168,7 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
             s32 mode = self->mParams->mAxis;
             AudioVec3 axis = mode == 0 ? kAxisX : mode == 1 ? kUnitY : kUnitZ;
             AudioVec3 dir = vec::SafeNormalized(to);
-            f32 maxAngle = 6.2831855f;
+            f32 maxAngle = numbers::kTwoPi;
             q = TurnFlat(&axis, &dir, &maxAngle);
         }
     }

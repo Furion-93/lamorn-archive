@@ -1,6 +1,7 @@
 // Destructors of objects that keep a heap array of optionally owned entries (+0x18 count, +0x20
 // data): owned entries are deleted, the array is freed, then the base part drops its reference
 // (+0x10). Names are guesses.
+#include "util/Atomic.h"
 #include "util/BaseVtable.h"
 #include "util/Heap.h"
 #include "util/OwnedObject.h"
@@ -19,9 +20,9 @@ struct OwnedList {
     OwnedEntry* mEntries;  // 0x20
 };
 
-extern u8 g_71017E6328[];                                  // 0x71017E6328, vtables (+0x10)
-extern u8 g_71017E7908[];                                  // 0x71017E7908
-extern u8 g_71017E80E8[];                                  // 0x71017E80E8
+extern u8 kVtableDA097CA1[] __asm__("g_71017E6328");  // 0x71017E6328, vtables (+0x10)
+extern u8 kVtableE763A808[] __asm__("g_71017E7908");  // 0x71017E7908
+extern u8 kVtable9C71BB96[] __asm__("g_71017E80E8");  // 0x71017E80E8
 
 template <u8* Vtbl>
 [[gnu::always_inline]] inline void DestroyOwnedList(OwnedList* self) {
@@ -35,7 +36,7 @@ template <u8* Vtbl>
     if (self->mEntries)
         HeapFree(self->mEntries);  // cold
     self->mVtbl = vt_ImageRendererBase;
-    if (__atomic_sub_fetch(&self->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&self->mRef->mRefCount) <= 0)
         self->mRef->Destroy();  // cold
 }
 
@@ -48,15 +49,15 @@ void DestroyOwnedList1097280(OwnedList* self)
 
 // 0x7101083AD4
 void DestroyOwnedList1083AD4(OwnedList* self) {  // hot
-    DestroyOwnedList<g_71017E6328>(self);  // inline DestroyOwnedList
+    DestroyOwnedList<kVtableDA097CA1>(self);  // inline DestroyOwnedList
 }
 
 // 0x71010920AC
 void DestroyOwnedList10920AC(OwnedList* self) {  // hot
-    DestroyOwnedList<g_71017E7908>(self);  // inline DestroyOwnedList
+    DestroyOwnedList<kVtableE763A808>(self);  // inline DestroyOwnedList
 }
 
 // 0x7101097280
 void DestroyOwnedList1097280(OwnedList* self) {  // hot
-    DestroyOwnedList<g_71017E80E8>(self);  // inline DestroyOwnedList
+    DestroyOwnedList<kVtable9C71BB96>(self);  // inline DestroyOwnedList
 }

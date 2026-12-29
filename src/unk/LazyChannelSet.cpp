@@ -64,5 +64,5 @@ void SetLazyObject(LazyObjectOwner* owner, s32 kind, s32 a, s32 b, void* arg)
 
 // 0x7100DDD7B8
 void SetLazyObject(LazyObjectOwner* owner, s32 kind, s32 a, s32 b, void* arg) {
-    owner->Get(kind, 0xFFFF)->Set(kind, a, b, arg);
+    owner->Get(kind, kNoIndex)->Set(kind, a, b, arg);
 }

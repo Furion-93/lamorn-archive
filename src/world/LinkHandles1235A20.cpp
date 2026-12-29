@@ -81,7 +81,7 @@ struct ParamsHolder {
 
 // the entity: the types and handles of its components, and the component that is the entity itself at +0x20
 struct Params : ParamSet {
-    ParamsHolder* GetHolder() const { return *(ParamsHolder* const*)((const u8*)this + 0x20); }
+    ParamsHolder* GetHolder() const { return (ParamsHolder*)mEntity; }
 };
 
 static inline const u32* IdOf(const Params* p) {
@@ -130,7 +130,7 @@ void Setup(u8* setup, EntityWorld* world, const u32* id, const u32* handle, Smal
     __asm__("Fn_7100572CA0");  // 0x7100572CA0
 void FinishA(HandleLinker* self, EntityWorld* world) __asm__("_Z10InitCC7A20P9ObjCC7A20Ph");
 void FinishB(HandleLinker* self, EntityWorld* world) __asm__("_Z10InitCC7C1CP9ObjCC7C1Cmfff");
-extern "C" void Fn_7100CC7D60();
+void OnHitEntity() __asm__("Fn_7100CC7D60");  // an entity with kEntityUnk100 is left out from then on
 
 void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) __asm__("fn_7101235A20");
 
@@ -204,7 +204,7 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
                 Opt b;
                 b.mHas = false;
                 self->mUnk47C = 0xFFFFFFFF;
-                Callback cb = {self, (void*)&Fn_7100CC7D60, 0, 0};
+                Callback cb = {self, (void*)&OnHitEntity, 0, 0};
                 Callback empty = {nullptr, nullptr, 0, 0};
                 if (self->mHasSecond)
                     self->mUnk924 = 0xFFFFFFFF;

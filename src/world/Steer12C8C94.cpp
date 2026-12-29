@@ -17,6 +17,7 @@
 #include "math/Functions.h"
 #include "math/Near.h"
 #include "math/Normalize.h"
+#include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 
@@ -186,7 +187,7 @@ struct Wish {
                                                        bool hasAnchor, const Vec3& anchor, Vec3* outVel,
                                                        f32* outSpeed, f32 dt) {
     f32 range = RangeLeft((Obj*)body->mRange, limits, &GetTarget(self, world)->mXform->mPos);
-    f32 leftSq = 3.4028235e+38f;
+    f32 leftSq = kMaxFloat;
     if (hasAnchor) {
         const Vec3& pos = GetTarget(self, world)->mXform->mPos;
         f32 dx = pos.x - anchor.x;

@@ -146,7 +146,7 @@ s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
     EntityBase* obj = world->mEntries[SlotOf(ref.mId)].mEntity;
     if (!obj || obj->mHandle != ref.mId || !IsAlive(obj))
         return -1;
-    void* target = *(void**)((u8*)obj + 0x20);
+    void* target = obj->mParams;
     if (!target)
         return -1;
     s32* picks = (s32*)__builtin_alloca(kMaxPicks * sizeof(s32));

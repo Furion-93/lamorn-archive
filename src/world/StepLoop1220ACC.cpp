@@ -17,6 +17,7 @@
 // them, +0xB84 moves the clearing of inline slots past the count. The command is in the spec.
 #include <arm_neon.h>
 
+#include "main/FrameRate.h"
 #include "math/CMath.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
@@ -77,7 +78,7 @@ void CheckRetry(RetryCheck* check, Body* a, Body* b, Body* c) __asm__("_Z10Init9
 
 extern const u32 gGoneLayers __asm__("g_710182761C");    // 0x710182761C, bits of Surface::mUnk10
 extern const f32 kStuckDamping __asm__("g_71013BE564");  // 0x71013BE564
-extern const u32 gFrictionMode __asm__("g_7101826D70");  // 0x7101826D70
+extern const u32 gFrameRateMode __asm__("g_7101826D70");  // 0x7101826D70
 static constexpr f64 kDoubleEpsilon = 2.220446049250313e-16;
 static constexpr s32 kMaxTries = 4;      // of steps that got nowhere, in a row
 static constexpr s32 kMaxMoreSteps = 4;  // after the first one
@@ -671,7 +672,7 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
     if (!IsAboutZero(timeLeft))
         ScaleVelocity(body, kStuckDamping);
     if (motion->mIsGrounded == 1)
-        ScaleVelocity(body, powf(motion->mFriction, gFrictionMode == 0 ? 2.0f : 1.0f));
+        ScaleVelocity(body, powf(motion->mFriction, gFrameRateMode == k30Fps ? 2.0f : 1.0f));
     FindGround(world, body);
     MarkHits(body);
     MarkHits(front);

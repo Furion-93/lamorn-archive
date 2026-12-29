@@ -17,7 +17,7 @@ void U32Array::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
     size_t bytes = capacity * sizeof(u32);
-    u32* data = bytes ? static_cast<u32*>(AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8")) : nullptr;
+    u32* data = bytes ? static_cast<u32*>(AllocArray(bytes)) : nullptr;
     u32* old = mData;
     if (mCount != 0) {
         u32* dst = data;  // cold
@@ -42,90 +42,103 @@ void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity);            // 0x71
 void ReservePacked12HeapArray(HeapArray<Packed12>* a, size_t capacity);  // 0x710069FA00
 
 // 0x71005659DC
-// M: block order (the original puts the early ret first) and the copy loop counts up
-void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity) {
+void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity) {  // hot 100
     using T = u32;
-    if ((size_t)a->mCapacity >= capacity)
+    if ((u64)(s64)a->mCapacity >= (u64)capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data = bytes ? static_cast<T*>(AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8")) : nullptr;  // hot
-    T* src = a->mData;
-    if (a->mCount != 0) {
+    u64 bytes = (u64)capacity * sizeof(T);  // count 10
+    T* data;  // count 10
+    if (bytes)  // count 10
+        data = (T*)AllocArray(bytes);
+    else  // count 10
+        data = nullptr;
+    T* old = a->mData;  // count 10
+    if (a->mCount != 0) {  // count 10
+        T* src = old;  // cold
         T* dst = data;  // cold
+        T* end = src + a->mCount;  // cold
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * sizeof(T); left != 0; left -= sizeof(T))  // cold
-            *dst++ = *src++;  // cold
-        src = a->mData;  // cold
-    }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(src);  // cold
-    }
-    a->mData = data;
-    a->mCapacity = (s32)capacity;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = a->mData;  // cold
+    }  // count 10
+    if (old) {  // count 10
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 1
+        if (!owner)  // count 1
+            owner = gDefaultAllocator;
+        if (owner)  // count 1
+            owner->Free(old);
+    }  // count 10
+    a->mData = data;  // count 10
+    a->mCapacity = (s32)capacity;  // count 10
 }
 
 // 0x710069FA00
-// M: as ReserveU32HeapArray
 void ReservePacked12HeapArray(HeapArray<Packed12>* a, size_t capacity) {
     using T = Packed12;
-    if ((size_t)a->mCapacity >= capacity)
+    if ((u64)(s64)a->mCapacity >= (u64)capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data = bytes ? static_cast<T*>(operator new[](bytes, "NA(0)", nullptr)) : nullptr;  // hot
-    T* src = a->mData;
-    if (a->mCount != 0) {
+    u64 bytes = (u64)capacity * sizeof(T);  // count 2
+    T* data;  // count 2
+    if (bytes)  // count 2
+        data = (T*)HeapAllocArray(bytes);  // count 4
+    else  // count 2
+        data = nullptr;
+    T* old = a->mData;  // count 2
+    if (a->mCount != 0) {  // count 2
+        T* src = old;  // cold
         T* dst = data;  // cold
+        T* end = src + a->mCount;  // cold
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * sizeof(T); left != 0; left -= sizeof(T))  // cold
-            *dst++ = *src++;  // cold
-        src = a->mData;  // cold
-    }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = a->mData;  // cold
+    }  // count 2
+    if (old) {  // count 2
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
         if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
+            owner = gDefaultAllocator;
         if (owner)  // cold
-            owner->Free(src);  // cold
-    }
-    a->mData = data;
-    a->mCapacity = (s32)capacity;
+            owner->Free(old);
+    }  // count 2
+    a->mData = data;  // count 2
+    a->mCapacity = (s32)capacity;  // count 2
 }
 
 void ReserveU32HeapArrayNew(HeapArray<u32>* a, size_t capacity);  // 0x7100619678
 
 // 0x7100619678
-// M: the capacity check is merged with the zero-size test and the copy loop counts up
-void ReserveU32HeapArrayNew(HeapArray<u32>* a, size_t capacity) {
+[[gnu::cold]] void ReserveU32HeapArrayNew(HeapArray<u32>* a, size_t capacity) {  // hot 100
     using T = u32;
     if ((size_t)a->mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data;
-    if (bytes)
-        data = static_cast<T*>(operator new[](bytes, "NA(0)", nullptr));
-    else
-        data = nullptr;  // cold
-    T* src = a->mData;
-    if (a->mCount != 0) {
+    size_t bytes = capacity * sizeof(T);  // count 50
+    T* data;  // count 50
+    if (bytes)  // count 50
+        data = static_cast<T*>(HeapAllocArray(bytes));
+    else  // count 50
+        data = nullptr;
+    T* src = a->mData;  // count 50
+    if (a->mCount != 0) {  // count 50
         T* dst = data;
+        T* end = src + a->mCount;
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * sizeof(T); left != 0; left -= sizeof(T))
-            *dst++ = *src++;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
         src = a->mData;
-    }
-    if (src) {
+    }  // count 50
+    if (src) {  // count 50
         Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
         if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
+            owner = gDefaultAllocator;
         if (owner)  // cold
-            owner->Free(src);  // cold
-    }
-    a->mData = data;
-    a->mCapacity = (s32)capacity;
+            owner->Free(src);
+    }  // count 50
+    a->mData = data;  // count 50
+    a->mCapacity = (s32)capacity;  // count 50
 }
 
 struct U16Array {
@@ -141,7 +154,7 @@ void U16Array::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
     size_t bytes = capacity * sizeof(u16);
-    u16* data = bytes ? static_cast<u16*>(AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8")) : nullptr;
+    u16* data = bytes ? static_cast<u16*>(AllocArray(bytes)) : nullptr;
     u16* old = mData;
     if (mCount != 0) {
         u16* dst = data;  // cold
@@ -157,35 +170,36 @@ void U16Array::Reserve(size_t capacity) {
 
 void ReserveU64HeapArray(HeapArray<u64>* a, size_t capacity);  // 0x7100876B3C
 
-// M: as ReserveU32HeapArrayNew (the original keeps the early ret first and the zero-size block last)
 // 0x7100876B3C
-void ReserveU64HeapArray(HeapArray<u64>* a, size_t capacity) {
+[[gnu::cold]] void ReserveU64HeapArray(HeapArray<u64>* a, size_t capacity) {  // hot 100
     using T = u64;
     if ((size_t)a->mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data;
-    if (bytes)
-        data = static_cast<T*>(operator new[](bytes, "NA(0)", nullptr));
-    else
-        data = nullptr;  // cold
-    T* src = a->mData;
-    if (a->mCount != 0) {
+    size_t bytes = capacity * sizeof(T);  // count 50
+    T* data;  // count 50
+    if (bytes)  // count 50
+        data = static_cast<T*>(HeapAllocArray(bytes));
+    else  // count 50
+        data = nullptr;
+    T* src = a->mData;  // count 50
+    if (a->mCount != 0) {  // count 50
         T* dst = data;
+        T* end = src + a->mCount;
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * sizeof(T); left != 0; left -= sizeof(T))
-            *dst++ = *src++;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
         src = a->mData;
-    }
-    if (src) {
+    }  // count 50
+    if (src) {  // count 50
         Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
         if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
+            owner = gDefaultAllocator;
         if (owner)  // cold
-            owner->Free(src);  // cold
-    }
-    a->mData = data;
-    a->mCapacity = (s32)capacity;
+            owner->Free(src);
+    }  // count 50
+    a->mData = data;  // count 50
+    a->mCapacity = (s32)capacity;  // count 50
 }
 
 struct Packed16 {
@@ -194,90 +208,102 @@ struct Packed16 {
 
 void ReservePacked16HeapArrayNew(HeapArray<Packed16>* a, size_t capacity);  // 0x71008D74F0
 
-// M: as ReservePacked12HeapArray
 // 0x71008D74F0
-void ReservePacked16HeapArrayNew(HeapArray<Packed16>* a, size_t capacity) {  // hot
+void ReservePacked16HeapArrayNew(HeapArray<Packed16>* a, size_t capacity) {  // hot 100
     using T = Packed16;
     if ((size_t)a->mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data;
-    if (bytes)
-        data = static_cast<T*>(operator new[](bytes, "NA(0)", nullptr));
-    else
-        data = nullptr;  // cold
-    T* src = a->mData;
-    if (a->mCount != 0) {
-        T* dst = data;  // warm 1
+    size_t bytes = capacity * sizeof(T);  // count 50
+    T* data;  // count 50
+    if (bytes)  // count 50
+        data = static_cast<T*>(HeapAllocArray(bytes));
+    else  // count 50
+        data = nullptr;
+    T* src = a->mData;  // count 50
+    if (a->mCount != 0) {  // count 50
+        T* dst = data;  // cold
+        T* end = src + a->mCount;  // cold
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * sizeof(T); left != 0; left -= sizeof(T))  // warm 1
-            *dst++ = *src++;  // warm 1
-        src = a->mData;  // warm 1
-    }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 2
-        if (!owner)  // warm 2
-            owner = gDefaultAllocator;  // warm 2
-        if (owner)  // warm 2
-            owner->Free(src);  // warm 2
-    }
-    a->mData = data;
-    a->mCapacity = (s32)capacity;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        src = a->mData;  // cold
+    }  // count 50
+    if (src) {  // count 50
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // count 1
+        if (!owner)  // count 1
+            owner = gDefaultAllocator;
+        if (owner)  // count 1
+            owner->Free(src);
+    }  // count 50
+    a->mData = data;  // count 50
+    a->mCapacity = (s32)capacity;  // count 50
 }
 
 void ReservePacked16HeapArray(HeapArray<Packed16>* a, size_t capacity);  // 0x71002E2EB8
 
-// M: the new buffer stays in x0 instead of x21, the copy loop counts up
 // 0x71002E2EB8
-void ReservePacked16HeapArray(HeapArray<Packed16>* a, size_t capacity) {
+void ReservePacked16HeapArray(HeapArray<Packed16>* a, size_t capacity) {  // hot 100
     using T = Packed16;
-    if ((size_t)a->mCapacity >= capacity)
+    if ((u64)(s64)a->mCapacity >= (u64)capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data = bytes ? static_cast<T*>(AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8")) : nullptr;  // hot
-    T* src = a->mData;
-    if (a->mCount != 0) {
+    u64 bytes = (u64)capacity * sizeof(T);  // count 50
+    T* data;  // count 50
+    if (!bytes)  // count 50
+        data = nullptr;
+    else  // count 50
+        data = (T*)AllocArray(bytes);  // count 50
+    T* old = a->mData;  // count 50
+    if (a->mCount != 0) {  // count 50
+        T* src = old;  // cold
         T* dst = data;  // cold
+        T* end = src + a->mCount;  // cold
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * sizeof(T); left != 0; left -= sizeof(T))  // cold
-            *dst++ = *src++;  // cold
-        src = a->mData;  // cold
-    }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(src);  // cold
-    }
-    a->mData = data;
-    a->mCapacity = (s32)capacity;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = a->mData;  // cold
+    }  // count 50
+    if (old) {  // count 50
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 10
+            owner = owner ? owner : gDefaultAllocator;  // cold
+        if (owner)  // count 10
+            owner->Free(old);
+    }  // count 50
+    a->mData = data;  // count 50
+    a->mCapacity = (s32)capacity;  // count 50
 }
 
 void ReserveU16HeapArray(HeapArray<u16>* a, size_t capacity);  // 0x710010BD00
 
-// M: as ReservePacked16HeapArray (buffer in x0, copy loop counts up, the null block is merged)
 // 0x710010BD00
-void ReserveU16HeapArray(HeapArray<u16>* a, size_t capacity) {
+void ReserveU16HeapArray(HeapArray<u16>* a, size_t capacity) {  // hot 100
     using T = u16;
-    if ((size_t)a->mCapacity >= capacity)
+    if ((u64)(s64)a->mCapacity >= (u64)capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data = bytes ? static_cast<T*>(AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8")) : nullptr;  // hot
-    T* src = a->mData;
+    u64 bytes = (u64)capacity * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)AllocArray(bytes);  // count 400
+    else
+        data = nullptr;
+    T* old = a->mData;
     if (a->mCount != 0) {
+        T* src = old;
         T* dst = data;
+        T* end = src + a->mCount;
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * sizeof(T); left != 0; left -= sizeof(T))
-            *dst++ = *src++;
-        src = a->mData;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = a->mData;
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
+    if (old) {
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
         if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
+            owner = gDefaultAllocator;
         if (owner)  // cold
-            owner->Free(src);  // cold
+            owner->Free(old);
     }
     a->mData = data;
     a->mCapacity = (s32)capacity;
@@ -291,7 +317,7 @@ void ReserveU8HeapArray(HeapArray<u8>* a, size_t capacity)
     using T = u8;
     if ((size_t)a->mCapacity >= capacity)
         return;
-    T* data = static_cast<T*>(operator new[](capacity, "NA(0)", nullptr));
+    T* data = static_cast<T*>(HeapAllocArray(capacity));
     T* src = a->mData;
     if (a->mCount != 0) {
         T* dst = data;  // warm 1
@@ -313,35 +339,37 @@ void ReserveU8HeapArray(HeapArray<u8>* a, size_t capacity)
 
 void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity);  // 0x710070D3FC
 
-// M: as ReservePacked16HeapArrayNew
 // 0x710070D3FC
-void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity) {  // hot
+void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity) {  // hot 100
     using T = Packed16;
-    if ((size_t)a->mCapacity >= capacity)
+    if ((u64)(s64)a->mCapacity >= (u64)capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data;
-    if (bytes)
-        data = static_cast<T*>(operator new[](bytes, "NA(0)", nullptr));
-    else
-        data = nullptr;  // cold
-    T* src = a->mData;
-    if (a->mCount != 0) {
-        T* dst = data;  // warm 1
+    u64 bytes = (u64)capacity * sizeof(T);  // count 10
+    T* data;  // count 10
+    if (bytes)  // count 10
+        data = (T*)HeapAllocArray(bytes);
+    else  // count 10
+        data = nullptr;
+    T* old = a->mData;  // count 10
+    if (a->mCount != 0) {  // count 10
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + a->mCount;  // cold
 #pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * sizeof(T); left != 0; left -= sizeof(T))  // warm 1
-            *dst++ = *src++;  // warm 1
-        src = a->mData;  // warm 1
-    }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 450
-        if (!owner)  // warm 450
-            owner = gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(src);  // warm 450
-    }
-    a->mData = data;
-    a->mCapacity = (s32)capacity;
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = a->mData;  // cold
+    }  // count 10
+    if (old) {  // count 10
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 1
+        if (!owner)  // count 1
+            owner = gDefaultAllocator;
+        if (owner)  // count 1
+            owner->Free(old);
+    }  // count 10
+    a->mData = data;  // count 10
+    a->mCapacity = (s32)capacity;  // count 10
 }
 
 // owning pointers (deleted through the vtable) moved into the new buffer, the emptied old ones
@@ -362,7 +390,7 @@ void OwnedArray::Reserve(size_t capacity) {
     size_t bytes = capacity * sizeof(OwnedObject*);
     OwnedObject** data;
     if (bytes)
-        data = static_cast<OwnedObject**>(operator new[](bytes, "NA(0)", nullptr));
+        data = static_cast<OwnedObject**>(HeapAllocArray(bytes));
     else
         data = nullptr;  // cold
     OwnedObject** old = mData;
@@ -407,7 +435,7 @@ void ReserveSelfLinked32HeapArray(HeapArray<SelfLinked32>* a, size_t capacity) {
     if ((size_t)a->mCapacity >= capacity)
         return;
     size_t bytes = capacity * sizeof(T);
-    T* data = bytes ? static_cast<T*>(AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8")) : nullptr;  // hot
+    T* data = bytes ? static_cast<T*>(AllocArray(bytes)) : nullptr;  // hot
     T* src = a->mData;
     if (a->mCount != 0) {
         T* dst = data;  // warm 2

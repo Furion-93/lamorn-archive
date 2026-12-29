@@ -73,7 +73,7 @@ struct AssetRequests {
     void Reserve(u64 capacity) __asm__("Fn_71007DDE40");  // 0x71007DDE40
     [[gnu::always_inline]] void SetCapacity(u64 capacity) {
         u64 size = capacity * sizeof(AssetRequest);
-        AssetRequest* data = size ? (AssetRequest*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        AssetRequest* data = size ? (AssetRequest*)HeapAllocArray(size) : nullptr;
         AssetRequest* old = mData;
         if (s64 count = mCount) {
             AssetRequest* to = data;                                                // cold

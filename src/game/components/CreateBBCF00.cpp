@@ -1,4 +1,4 @@
-// The HudEntryList component (type 1fb9af22): a list of entries on the HUD, one of which is applied by its number.
+// The HudEntryList component (kTypeHudEntryList): a list of entries on the HUD, one of which is applied by its number.
 // Names are guesses.
 #include "game/ComponentParts.h"
 

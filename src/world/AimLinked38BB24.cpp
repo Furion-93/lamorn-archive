@@ -23,6 +23,8 @@
 #include "world/GuidHandleMap.h"
 #include "world/LinkCursor38BB24.h"
 
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
 extern u32 gAimLinkKind __asm__("g_71019F840C");  // 0x71019F840C, the link kind
 
 struct Linked {
@@ -283,7 +285,7 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
         return UpdateFree(self, world);
     EntityBase* tracked = CastTracked(FindAlive(world, self->mTracked));
     if (tracked && IsActiveState(tracked->mFlags)) {
-        self->mTrackPos = LinkedOffset((Owner*)tracked, (World*)world, 0xFFFFFFFF, offset);
+        self->mTrackPos = LinkedOffset((Owner*)tracked, (World*)world, kNoIndex, offset);
         if (!self->mTracking)
             self->mTracking = true;
     } else {

@@ -28,7 +28,7 @@ s32 MovieDecoder::Run() {  // hot 2
                 continue;  // count 1
             u32 need = ((u32)count > (u32)index ? count : index) + 1;  // count 10000
             if ((u32)mChunkCapacity < need) {  // count 10000
-                MovieChunkPtr* data = (MovieChunkPtr*)operator new[](need * sizeof(MovieChunkPtr), "NA(0)", nullptr);  // count 1
+                auto* data = (MovieChunkPtr*)HeapAllocArray(need * sizeof(MovieChunkPtr));  // count 1
                 MovieChunkPtr* old = mChunks;  // count 1
                 if (s64 n = mChunkCount) {  // count 1
                     for (MovieChunkPtr *p = old, *end = old + n, *d = data; p != end; ++p, ++d) {  // count 1
@@ -46,11 +46,11 @@ s32 MovieDecoder::Run() {  // hot 2
                 mChunkCapacity = need;  // count 1
             }
             for (s32 i = mChunkCount; i < index + 1; i++) {  // count 10000
-                MovieChunk* chunk = new (operator new(sizeof(MovieChunk), "NA(0)", nullptr)) MovieChunk();  // count 100
+                MovieChunk* chunk = new (HeapAlloc(sizeof(MovieChunk))) MovieChunk();  // count 100
                 if (mChunkCount >= mChunkCapacity) {  // count 100
                     s32 capacity = mChunkCapacity == 0 ? 4 : mChunkCapacity * 2;  // count 1
                     if ((u32)mChunkCapacity < (u32)capacity) {  // count 1
-                        MovieChunkPtr* data = (MovieChunkPtr*)operator new[](capacity * sizeof(MovieChunkPtr), "NA(0)", nullptr);  // count 1
+                        auto* data = (MovieChunkPtr*)HeapAllocArray(capacity * sizeof(MovieChunkPtr));  // count 1
                         MovieChunkPtr* old = mChunks;  // count 1
                         if (s64 n = mChunkCount) {  // count 1
                             for (MovieChunkPtr *p = old, *end = old + n, *d = data; p != end; ++p, ++d) {  // count 1

@@ -7,6 +7,8 @@
 #include "math/Types.h"
 #include "math/VectorMath.h"
 
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
 // a phys::Body (physics/Physics.h)
 struct Body {
     u8 _00[0x28];
@@ -58,7 +60,7 @@ Vec3 GetFollowedPoint(FollowComponent* self, EntityWorld* world, u32 index, f32 
     Vec3 pos = self->mEntity->mTransform->mPos;
     if (EntityBase* e = FindLiveEntity(world, self->mBodyEntity)) {
         if (e->mParams) {
-            if (Body* body = FindBodyOf(world, e->mParams, 0xFFFFFFFF)) {  // cold
+            if (Body* body = FindBodyOf(world, e->mParams, kNoIndex)) {  // cold
                 if (!(t > 0.0f)) {                                         // cold
                     f64 dx = body->mPos[0] - body->mOrigin[0];
                     f64 dy = body->mPos[1] - body->mOrigin[1];

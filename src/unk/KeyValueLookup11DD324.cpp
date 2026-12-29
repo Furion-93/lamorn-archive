@@ -1,6 +1,7 @@
 // Looks a key up in a list of u32 keys and returns the value at the same index of a parallel list, or
 // the shared default (0x71013CE3C0). Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 #include "util/Opaque.h"
 
 extern const u32 kDefaultValue __asm__("g_71013CE3C0");
@@ -24,8 +25,8 @@ u32 LookupValue(const KeyValueLists* lists, const u32* key) {
     const u32* found = nullptr;
     for (s64 off = 0; n != 0; off += 4, --n) {
         off = off;  // keeps the [keys, off] addressing (no post-increment)
-        if (*(const u32*)((const u8*)lists->mKeys + off) == k) {
-            found = (const u32*)((const u8*)lists->mValues + off);
+        if (*AtOffset<const u32>(lists->mKeys, off) == k) {
+            found = AtOffset<const u32>(lists->mValues, off);
             break;
         }
     }

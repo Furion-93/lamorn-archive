@@ -1,6 +1,7 @@
 // Destructor of an object with two heap buffers, a shared count block and two references. Names are
 // guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/InlineBuffer.h"
 #include "util/RefCounted.h"
 
@@ -12,7 +13,7 @@ struct SharedBlock {
 struct SharedBlockRef {
     ~SharedBlockRef() {
         if (mBlock) {  // cold
-            if (__atomic_sub_fetch(&mBlock->mCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+            if (DropCount(&mBlock->mCount) == 0)  // cold
                 Free(mBlock);  // cold
         }
     }

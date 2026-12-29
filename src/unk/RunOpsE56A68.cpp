@@ -1,5 +1,6 @@
 // Runs the operations that a character has for a value that is not in a block of its pose. Names are guesses.
 #include "ui/CharacterPose.h"
+#include "util/AtOffset.h"
 
 struct OffsetTableOwner;
 void* FindByKey(OffsetTableOwner* self, u16 key)
@@ -17,7 +18,7 @@ struct OpCtx {
 // 0x7100E56A68
 bool RunOperations(CharacterPose* pose, u16 value, u32 bits) {
     const AnimatedCharacter::PlacementRef* ref = pose->GetPlacementRef();
-    OpCtx* ctx = (OpCtx*)((u8*)ref + ref->mOperations);
+    OpCtx* ctx = AtOffset<OpCtx>(ref, ref->mOperations);
     u8* found = (u8*)FindByKey(ctx->mOwner, value);
     if (found) {
         u8* p = found;

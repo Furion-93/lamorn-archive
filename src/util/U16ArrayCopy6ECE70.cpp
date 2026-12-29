@@ -18,7 +18,7 @@ U16Array6ECE70::U16Array6ECE70(const U16Array6ECE70& o) : mCount(o.mCount), mCap
         return;
     u16* data;
     if (mCapacity)
-        data = (u16*)operator new[]((s64)mCapacity * sizeof(u16), "NA(0)", nullptr);
+        data = (u16*)HeapAllocArray((s64)mCapacity * sizeof(u16));
     else
         data = nullptr;  // cold
     mData = data;

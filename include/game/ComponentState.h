@@ -7,8 +7,11 @@ static constexpr u32 kComponentSelfOn = 0x08;    // switched on itself (message 
 static constexpr u32 kComponentEntityOn = 0x10;  // its entity is switched on
 static constexpr u32 kComponentSwitchedOn = 0x80 | kComponentEntityOn | kComponentSelfOn;  // but maybe not running yet
 
+static constexpr u32 kComponentRunMask = 0x60;  // of a component that is switched on, whether it is running
+static constexpr u32 kComponentRunning = 0x40;
+
 static constexpr u32 kComponentStateMask = 0xF8;
-static constexpr u32 kComponentActive = 0xD8;  // enabled and running
+static constexpr u32 kComponentActive = kComponentSwitchedOn | kComponentRunning;  // enabled and running
 
 // flags: the byte at +0x1C
 [[gnu::always_inline, gnu::nodebug]] constexpr bool IsActiveState(u32 flags) {

@@ -1,8 +1,11 @@
 #pragma once
 // The voice panners (src/audio/VoicePan*.cpp). Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
+
+static constexpr f32 kFifthOfPower = 0.4472136f;  // the root of 1 / 5: the gain when five speakers share a sound
 
 static inline Vec2 Normalize2Inline(const Vec2* v) {
     f32 x = v->x;
@@ -125,11 +128,11 @@ static inline void ResizeOutputs(VoiceOutputs* out, u32 n) {
 static inline void PanSpeakerInline(u8 mode, const f32* direction, f32* out, f32 spread, f32 center, f32 gain, f32 width) {
     if (mode == 1) {
         if (spread >= 1.0f) {
-            out[0] = 0.4472136f;
-            out[1] = 0.4472136f;
-            out[2] = 0.4472136f;
-            out[3] = 0.4472136f;
-            out[4] = 0.4472136f;
+            out[0] = kFifthOfPower;
+            out[1] = kFifthOfPower;
+            out[2] = kFifthOfPower;
+            out[3] = kFifthOfPower;
+            out[4] = kFifthOfPower;
             return;
         }
         f32 a, b, c, d, e;
@@ -141,7 +144,7 @@ static inline void PanSpeakerInline(u8 mode, const f32* direction, f32* out, f32
             d = out[3];
             e = out[4];
         } else {
-            f32 angle = width * 0.7853982f;  // cold
+            f32 angle = width * numbers::kQuarterPi;  // cold
             Mat33 r33 = SpreadRotation(&angle);  // cold
             f32* rot = r33.m;  // cold
             f32 x = direction[0];  // cold
@@ -164,11 +167,11 @@ static inline void PanSpeakerInline(u8 mode, const f32* direction, f32* out, f32
             out[4] = e;  // cold
         }
         if (spread > 0.0f) {
-            out[0] = a + spread * (0.4472136f - a);
-            out[1] = b + spread * (0.4472136f - b);
-            out[2] = c + spread * (0.4472136f - c);
-            out[3] = d + spread * (0.4472136f - d);
-            out[4] = e + spread * (0.4472136f - e);
+            out[0] = a + spread * (kFifthOfPower - a);
+            out[1] = b + spread * (kFifthOfPower - b);
+            out[2] = c + spread * (kFifthOfPower - c);
+            out[3] = d + spread * (kFifthOfPower - d);
+            out[4] = e + spread * (kFifthOfPower - e);
         }
     } else if (mode == 0) {
         f32 a, b, c, d;
@@ -179,7 +182,7 @@ static inline void PanSpeakerInline(u8 mode, const f32* direction, f32* out, f32
                 PanQuad(direction[0], direction[1], out);
                 a = out[0];
             } else {
-                f32 angle = width * 0.7853982f;
+                f32 angle = width * numbers::kQuarterPi;
                 Mat33 r33 = SpreadRotation(&angle);
                 f32* rot = r33.m;
                 f32 x = direction[0];

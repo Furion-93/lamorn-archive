@@ -2,6 +2,7 @@
 // (gRenderBaseParts), RenderBase (decompression worker threads) and the job system. Names are guesses.
 #include "memory/Alloc.h"
 #include "render/RenderDevice.h"
+#include "util/Atomic.h"
 
 // --- block pools ---
 
@@ -101,7 +102,7 @@ void CreateJobSystem() {  // hot
 
 // 0x7100D4FF50
 void DestroyJobSystem() {
-    if (__atomic_sub_fetch(&gJobSystemRefs, 1, __ATOMIC_SEQ_CST) == 0) {
+    if (DropCount(&gJobSystemRefs) == 0) {
         delete gJobSystem;
         gJobSystem = nullptr;
     }

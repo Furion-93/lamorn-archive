@@ -14,12 +14,15 @@
 #include "game/SteerGroups.h"
 #include "math/CMath.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "unk/ParamSet.h"
 #include "util/FastMath.h"
 
 using namespace vec;
+
+static constexpr u32 kAeronaut = kTypePsydroidAeronaut;
 
 // the angle between two vectors, 0 when one of them is (almost) zero
 static inline f32 AngleBetween(const Vec3& a, const Vec3& b) {
@@ -277,7 +280,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                     if (groups->mCount != 0) {
                         Vec3 to = {body->mTransform->mPos.x - at.mValue.x, 0.0f,
                                            body->mTransform->mPos.z - at.mValue.z};
-                        f32 best = 6.2831855f;
+                        f32 best = numbers::kTwoPi;
                         f32 count = 1.0f;
                         for (GroupSlot *s = groups->mSlots, *sEnd = s + groups->mCount; s != sEnd; ++s) {
                             if (!s->mBucket)
@@ -288,7 +291,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                                 Body* nb = n->mBody;
                                 if (nb->mId == body->mId)
                                     continue;
-                                EntityBase* ne = FindTypedEntity(world, nb->Params()->GetSel(0x1F4352A4), 0x1F4352A4);
+                                EntityBase* ne = FindTypedEntity(world, nb->Params()->GetSel(kAeronaut), kAeronaut);
                                 if (!ne)
                                     continue;
                                 if ((SameSide(world, ((Mover*)ne)->mBody, &at) ^ side) & 1)
@@ -305,7 +308,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                             }
                         }
                         if (count > 1.0f) {
-                            f32 limit = 6.2831855f / count * 0.5f;
+                            f32 limit = numbers::kTwoPi / count * 0.5f;
                             if (best < limit)
                                 target = (best / limit * 0.25f + 0.75f) * set->mSpeed;
                         }
@@ -336,7 +339,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
             }
             self->mSpeed = Min(target, v);
         }
-        State* st = (State*)FindTypedEntityEven(world, self->mStateEntity, 0x1F4352A4);
+        State* st = (State*)FindTypedEntityEven(world, self->mStateEntity, kAeronaut);
         self->mVel = fwd * self->mSpeed;
         Transform* tr = mover->mBody->mTransform;
         Vec3 pos = tr->mPos;
@@ -349,7 +352,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
             } else {
                 Mover* m2 = Get<Mover>(world, self->mMover);
                 TurnSource* ts = Get<TurnSource>(world, m2->mTurnSource);
-                f32 maxTurn = (*ts->mRate)->mRate * dt * 0.017453292f;
+                f32 maxTurn = (*ts->mRate)->mRate * dt * kRadiansPerDegree;
                 f32 angle = AngleBetween(fwd, d);
                 Vec3 n = NormalizedInline(d);
                 if (angle > maxTurn) {

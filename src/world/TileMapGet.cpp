@@ -1,6 +1,7 @@
 // Layers of a window of 112 x 84 cells that wraps round: the cell at `pos` relative to the window's corner, moved by
 // the current scroll offset. Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 
 struct TilePos {
     s32 mLayer;  // 0x00
@@ -26,7 +27,7 @@ struct TileMap {
     }
     template <typename T, u64 Offset>
     [[gnu::always_inline]] T Get(const TilePos& pos) const {
-        return ((const T*)((const u8*)this + Offset))[(u32)IndexOf(pos)];
+        return AtOffset<const T>(this, Offset)[(u32)IndexOf(pos)];
     }
 };
 

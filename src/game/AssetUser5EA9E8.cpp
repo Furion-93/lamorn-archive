@@ -8,8 +8,10 @@
 #include "game/AssetAcquire.h"
 #include "game/AssetRefValue.h"
 #include "game/AssetUserBase.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/VectorInsert.h"  // placement new
+#include "util/OwnedObject.h"
 #include "util/VirtualSlots.h"
 
 void ConstructAssetTask(void* self, s32 kind, const AssetRefWithValue& asset, const AssetTaskPayload& payload)
@@ -212,7 +214,7 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
         if (!data) {
             AssetObject* asset = mine->mRef.mObj;
             AssetPayload* loaded;
-            if (mine->mRef.mLocked && (loaded = __atomic_load_n(&asset->mPayload, __ATOMIC_ACQUIRE)) &&
+            if (mine->mRef.mLocked && (loaded = LoadAcquire(&asset->mPayload)) &&
                 loaded->mObject) {
                 data = ((AssetData*)mine->mRef.Get())->mData;
                 mine->mValue = (u64)data;
@@ -248,7 +250,7 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
             }
             self->mIsTaskMade = true;
             if (made)
-                (**(void (***)(void*))task)(task);  // its destructor
+                ((OwnedObject*)task)->Destroy();
         }
     }
     if (self->mIsActive) {

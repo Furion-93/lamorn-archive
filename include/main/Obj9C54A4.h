@@ -1,5 +1,6 @@
 #pragma once
-// The 0xA298-byte module object of Fn_71009C5460 (src/main/Modules.cpp). Names are guesses.
+// A map directory (game/MapDirectory.h, 0xA298 bytes) as the module of the game makes it: GameModule::MakeMapDirectory
+// and ReadMapDirectory in src/main/Modules.cpp. Names are guesses.
 #include "util/Bytes.h"
 #include "util/ObjId.h"
 
@@ -18,7 +19,7 @@ struct ModuleSlot {
     u8 _0B;
 };
 
-struct NodePoolModule {
+struct NewMapDirectory {
     const void* mVtable;    // 0x00
     u8 mUnk08;              // 0x08
     u8 _09[3];
@@ -45,14 +46,14 @@ struct NodePoolModule {
     s32 mHandle2;           // 0xA290
     u32 mUnkA294;           // 0xA294
 };
-static_assert(__builtin_offsetof(NodePoolModule, mNodes) == 0x200, "nodes");
-static_assert(__builtin_offsetof(NodePoolModule, mSlots) == 0xA264, "slots");
-static_assert(sizeof(NodePoolModule) == 0xA298, "size");
+static_assert(__builtin_offsetof(NewMapDirectory, mNodes) == 0x200, "nodes");
+static_assert(__builtin_offsetof(NewMapDirectory, mSlots) == 0xA264, "slots");
+static_assert(sizeof(NewMapDirectory) == 0xA298, "size");
 
-extern const u8 g_710180C730[] __asm__("g_710180C730");
+extern const u8 vt_NewMapDirectory[] __asm__("g_710180C730");
 
-static inline void InitInline9C54A4(NodePoolModule* self) {
-    self->mVtable = g_710180C730;
+static inline void InitInline(NewMapDirectory* self) {
+    self->mVtable = vt_NewMapDirectory;
     self->mUnk08 = 0;
     self->mUnk0C = 0;
     self->mUnk10 = -1;
@@ -83,4 +84,4 @@ static inline void InitInline9C54A4(NodePoolModule* self) {
     self->mUnkA294 = 0;
 }
 
-void Init9C54A4(NodePoolModule* self) __asm__("_Z10Init9C54A4P9Obj9C54A4");  // 0x71009C54A4
+void Init(NewMapDirectory* self) __asm__("_Z10Init9C54A4P9Obj9C54A4");  // 0x71009C54A4

@@ -22,20 +22,22 @@ struct Owner {
     void NotifyAll() __asm__("_ZN11Owner9258449NotifyAllEv");  // 0x7100925844
 };
 
-// m: scheduling of the data load and the register pair of the last loop differ
 // 0x7100925844
 void Owner::NotifyAll() {  // hot
     Entry* it = mA.mData;
+    asm("" : "+r"(it));
 #pragma nounroll
     for (s64 left = mA.mCount * (s32)sizeof(Entry); left != 0; left -= sizeof(Entry), ++it)
         if (Notified* o = it->mObj)
             o->Notify();
     it = mB.mData;
+    asm("" : "+r"(it));
 #pragma nounroll
     for (s64 left = mB.mCount * (s32)sizeof(Entry); left != 0; left -= sizeof(Entry), ++it)
         if (Notified* o = it->mObj)
             o->Notify();
     it = mC.mData;
+    asm("" : "+r"(it));
 #pragma nounroll
     for (s64 left = mC.mCount * (s32)sizeof(Entry); left != 0; left -= sizeof(Entry), ++it)
         if (Notified* o = it->mObj)

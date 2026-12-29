@@ -1,5 +1,6 @@
 // CharacterInstances: see include/ui/CrowdRenderer.h.
 #include "game/AssetAcquire.h"
+#include "memory/Alloc.h"
 #include "ui/BoundsMath.h"
 #include "ui/CharacterDesc.h"
 #include "ui/CharacterPlacement.h"
@@ -8,6 +9,7 @@
 #include "ui/CrowdSounds.h"
 #include "ui/IdentityMatrix.h"
 #include "ui/SetNodeDrawn.h"
+#include "util/Atomic.h"
 #include "util/Random.h"
 
 // --- the beginning and the end
@@ -45,13 +47,13 @@ void ConstructInstances(CharacterInstances* self,
     ConstructColors(&self->mColors);
     self->mSounds = nullptr;
     CopyAsset(&self->mAssetRef, desc->mAsset);
-    SharedPlacement* placement = (SharedPlacement*)::operator new(sizeof(SharedPlacement), "NA(0)", nullptr);
+    SharedPlacement* placement = AllocFor<SharedPlacement>();
     *(Mtx34*)placement->mToWorld = kIdentity;
     *(Position3*)placement->mScale = kUnitScale;
     placement->mPosition[0] = placement->mPosition[1] = placement->mPosition[2] = 0.0f;
     placement->mRefCount = 0;
     self->mPlacement = placement;
-    __atomic_add_fetch(&placement->mRefCount, 1, __ATOMIC_ACQ_REL);
+    AddCountAcqRel(&placement->mRefCount);
     ReservePhases(&self->mPhases, desc->mUnk04);
     self->AddPlaces(desc->mNumPlaces);
     MakeSounds(self);
@@ -67,7 +69,7 @@ void ReleaseInstances(CharacterInstances* self) __asm__("_Z16ReleaseInstancesP18
 // M: equiv EQUAL (100 %); the order of the blocks
 // 0x710049BEB0
 void ReleaseInstances(CharacterInstances* self) {
-    if (__atomic_sub_fetch(&self->mRefCount, 1, __ATOMIC_ACQ_REL) == 0 && self) {
+    if (DropCountAcqRel(&self->mRefCount) == 0 && self) {
         DestroyInstances(self);  // cold
         HeapFreeSel(self);       // inline HeapFreeSel
     }
@@ -165,7 +167,7 @@ s32 CharacterInstances::AddPhase(s32 variant, const String* clip, f32 start) {
             ReleasePlacement(desc.mPlacement);
         desc.mPlacement = mPlacement;
         if (mPlacement)
-            __atomic_add_fetch(&mPlacement->mRefCount, 1, __ATOMIC_ACQ_REL);  // cold
+            AddCountAcqRel(&mPlacement->mRefCount);  // cold
     }
     desc.mNodeMaker = mNodeMaker;
     desc.mIsActive = false;
@@ -200,7 +202,7 @@ s32 CharacterInstances::AddPhase(s32 variant, const String* clip, f32 start) {
         ReserveCharacters(&mCharacters, mCharacters.mCapacity ? mCharacters.mCapacity * 2 : 4);  // cold
     mCharacters.mData[mCharacters.mCount++] = character.mPtr;
     if (character.mPtr)
-        __atomic_add_fetch(&character.mPtr->mRefCount, 1, __ATOMIC_ACQ_REL);
+        AddCountAcqRel(&character.mPtr->mRefCount);
     Release(character.mPtr);
     return phase;
 }
@@ -211,10 +213,10 @@ void ReleaseUnk10(s32* object) __asm__("Fn_7100E2EA54");  // 0x7100E2EA54
 
 [[gnu::always_inline]] static inline void AddRef(JointPose* pose) {
     if (pose)
-        __atomic_add_fetch(&pose->mRefCount, 1, __ATOMIC_ACQ_REL);
+        AddCountAcqRel(&pose->mRefCount);
 }
 [[gnu::always_inline]] static inline void ReleasePose(JointPose* pose) {
-    if (pose && __atomic_sub_fetch(&pose->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+    if (pose && DropCountAcqRel(&pose->mRefCount) == 0)
         DestroyPose(pose);
 }
 [[gnu::always_inline]] inline CharacterInstances::Phase::Phase(const Phase& other)
@@ -222,7 +224,7 @@ void ReleaseUnk10(s32* object) __asm__("Fn_7100E2EA54");  // 0x7100E2EA54
     AddRef(mPose);
     mUnk10 = other.mUnk10;
     if (mUnk10)
-        __atomic_add_fetch(mUnk10, 1, __ATOMIC_ACQ_REL);  // cold
+        AddCountAcqRel(mUnk10);  // cold
     mValidBounds = nullptr;
     if (other.mValidBounds) {
         mValidBounds = &mBounds;
@@ -245,7 +247,7 @@ void ReservePhases(CrowdList<CharacterInstances::Phase>* phases, u64 capacity) {
     using Phase = CharacterInstances::Phase;
     if ((u64)(s64)phases->mCapacity >= capacity)
         return;
-    Phase* data = (Phase*)::operator new[](capacity * sizeof(Phase), "NA(0)", nullptr);
+    Phase* data = (Phase*)HeapAllocArray(capacity * sizeof(Phase));
     Phase* to = data;
 #pragma nounroll
     for (const Phase& phase : *phases)

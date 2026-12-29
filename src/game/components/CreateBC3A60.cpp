@@ -1,9 +1,9 @@
-// A component of type fc76d74c. Names are guesses.
+// The component kTypePatrol. Names are guesses.
 #include "game/ComponentParts.h"
 
-extern const u8 kComponentFC76D74CVtable[] __asm__("g_71017CC780");  // 0x71017CC780
+extern const u8 kPatrolComponentVtable[] __asm__("g_71017CC780");  // 0x71017CC780
 
-struct ComponentFC76D74CProps {
+struct PatrolProps {
     u8 _00[0x8];
     f32 mDistance;  // 0x08
     u8 _0C[0x10 - 0xC];
@@ -41,13 +41,13 @@ struct ComponentPart178 {
     u32 mUnk04[14] = {};
 };
 
-struct alignas(64) ComponentFC76D74C : Component {
-    ComponentFC76D74C(ComponentCreateDesc* desc)
-        : Component(desc, kComponentFC76D74CVtable),
-          mUnk38(Props<ComponentFC76D74CProps>()->mDistance),
-          mUnk1B4(Props<ComponentFC76D74CProps>()->mUnk10),
-          mUnk1C1(Props<ComponentFC76D74CProps>()->mUnk2B),
-          mUnk1C2(Props<ComponentFC76D74CProps>()->mUnk2C) {}
+struct alignas(64) PatrolComponent : Component {
+    PatrolComponent(ComponentCreateDesc* desc)
+        : Component(desc, kPatrolComponentVtable),
+          mUnk38(Props<PatrolProps>()->mDistance),
+          mUnk1B4(Props<PatrolProps>()->mUnk10),
+          mUnk1C1(Props<PatrolProps>()->mUnk2B),
+          mUnk1C2(Props<PatrolProps>()->mUnk2C) {}
 
     ComponentPart38 mUnk38;     // 0x038
     u32 mUnk13C = kNullHandle;  // 0x13C
@@ -73,13 +73,13 @@ struct alignas(64) ComponentFC76D74C : Component {
     u8 mUnk1C2;                                                             // 0x1C2
     bool mUnk1C3 = false;                                                   // 0x1C3
 };
-SIZE_ASSERT(ComponentFC76D74C, 0x200);
+SIZE_ASSERT(PatrolComponent, 0x200);
 
-ComponentFC76D74C* CreateComponentFC76D74C(ComponentCreateDesc* desc)
+PatrolComponent* CreatePatrolComponent(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC3A60P19ComponentCreateDesc");
 
 // 0x7100BC3A60
-ComponentFC76D74C* CreateComponentFC76D74C(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(ComponentFC76D74C));
-    return new (where) ComponentFC76D74C(desc);
+PatrolComponent* CreatePatrolComponent(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(PatrolComponent));
+    return new (where) PatrolComponent(desc);
 }

@@ -1,6 +1,7 @@
 // port/FreeGame.h: the switch and the changes in the packages
 #include "port/FreeGame.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
@@ -31,6 +32,7 @@ std::atomic<bool> gGoals{false};
 
 bool On() { return settings::AtStart(settings::FreeGame); }
 bool Active() { return gActive; }
+int CrystalTimes() { return std::max(settings::Value(settings::CrystalCount), gActive ? 2 : 1); }
 
 bool Changes(const std::string& name) {
     for (const char* n : kNames)

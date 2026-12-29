@@ -33,11 +33,11 @@ bool RandomInConeNode::Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, Vec3
 
     f32 ra = Random01(ctx);
     f32 rb = Random01(ctx);
-    f32 a = GraphWrapPi((spreadA * 0.5f - spreadA * ra + 0.0f) * kDegToRad);
-    f32 b = GraphWrapPi((spreadB * 0.5f - spreadB * rb + 0.0f) * kDegToRad);
-    f32 cosB = ParabolicSin(GraphWrapPi(b + kHalfPi));
+    f32 a = WrapHalfTurn((spreadA * 0.5f - spreadA * ra + 0.0f) * kDegToRad);
+    f32 b = WrapHalfTurn((spreadB * 0.5f - spreadB * rb + 0.0f) * kDegToRad);
+    f32 cosB = ParabolicSin(WrapHalfTurn(b + kHalfPi));
     f32 sinB = ParabolicSin(b);
-    f32 cosA = ParabolicSin(GraphWrapPi(a + kHalfPi));
+    f32 cosA = ParabolicSin(WrapHalfTurn(a + kHalfPi));
     f32 sinA = ParabolicSin(a);
 
     Vec3 v;

@@ -1,5 +1,6 @@
 // reserve() of a {count, capacity, data} vector of 0x30-byte items on the game allocator (items are
 // moved with memcpy). Names are guesses.
+#include "memory/GameMemory.h"
 #include "types.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
@@ -17,7 +18,7 @@ void ReserveGameVec(HeapArray<Item>* v, u64 capacity)
 void ReserveGameVec(HeapArray<Item>* v, u64 capacity) {
     if ((u64)(s64)v->mCapacity >= capacity)
         return;
-    Item* data = (Item*)AllocGameMemory(capacity * sizeof(Item), 1, 0xF, nullptr);
+    Item* data = (Item*)AllocGameMemory(capacity * sizeof(Item), kZeroed, 0xF, nullptr);
     Item* src = v->mData;
     if (v->mCount != 0) {
         Item* dst = data;

@@ -1,6 +1,7 @@
 // Destructors of inline-storage arrays of {word, reference} items: the references are released,
 // then the buffer is freed unless it is the inline storage. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 struct RefItem16 {
@@ -26,66 +27,156 @@ struct InlineRefArray {
         Free(data);
 }
 
+// The same where arrays are nearly always empty.
+// profile: _Z26DestroyEmptyInlineRefArrayP14InlineRefArray
+[[gnu::always_inline]] inline void DestroyEmptyInlineRefArray(InlineRefArray* a) {  // hot 100
+    RefItem16* it = a->mData;
+    if (a->mCount != 0) {
+        RefItem16* end = it + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        do {  // count 50
+            if (DropCount(&it->mRef.mPtr->mRefCount) <= 0)  // count 50
+                it->mRef.mPtr->Destroy();  // count 400
+            ++it;  // count 50
+        } while (it != end);  // count 50
+        it = a->mData;  // cold
+    }
+    if (a->mPtr == it)
+        a->mPtr = a;  // count 50
+    else
+        Free(it);  // count 50
+}
+
 void DestroyInlineRefArray6A6A48(InlineRefArray* a);  // 0x71006A6A48
 
 // 0x71006A6A48
-void DestroyInlineRefArray6A6A48(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+void DestroyInlineRefArray6A6A48(InlineRefArray* a) {  // hot 100
+    RefItem16* it = a->mData;
+    if (a->mCount != 0) {
+        RefItem16* end = it + a->mCount;  // count 30
+#pragma clang loop unroll(disable)
+        do {  // count 30
+            if (DropCount(&it->mRef.mPtr->mRefCount) <= 0)  // count 30
+                it->mRef.mPtr->Destroy();  // count 10
+            ++it;  // count 30
+        } while (it != end);  // count 30
+        it = a->mData;  // count 30
+    }  // count 30
+    if (a->mPtr == it)
+        a->mPtr = a;
+    else
+        Free(it);  // cold
 }
 
 void DestroyInlineRefArray661774(InlineRefArray* a) __asm__("Fn_7100661774");  // 0x7100661774
 
 // 0x7100661774
 void DestroyInlineRefArray661774(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+    RefItem16* it = a->mData;
+    if (a->mCount != 0) {
+        RefItem16* end = it + a->mCount;  // count 30
+#pragma clang loop unroll(disable)
+        do {  // count 4
+            if (DropCount(&it->mRef.mPtr->mRefCount) <= 0)  // count 4
+                it->mRef.mPtr->Destroy();  // cold
+            ++it;  // count 4
+        } while (it != end);  // count 4
+        it = a->mData;  // count 30
+    }  // count 30
+    if (a->mPtr == it)
+        a->mPtr = a;  // count 30
+    else
+        Free(it);  // cold
 }
 
 void DestroyInlineRefArray5E83E4(InlineRefArray* a) __asm__("Fn_71005E83E4");  // 0x71005E83E4
 
 // 0x71005E83E4
 void DestroyInlineRefArray5E83E4(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+    RefItem16* it = a->mData;
+    if (a->mCount != 0) {
+        RefItem16* end = it + a->mCount;  // count 30
+#pragma clang loop unroll(disable)
+        do {  // count 2
+            if (DropCount(&it->mRef.mPtr->mRefCount) <= 0)  // count 2
+                it->mRef.mPtr->Destroy();  // cold
+            ++it;  // count 2
+        } while (it != end);  // count 2
+        it = a->mData;  // count 30
+    }  // count 30
+    if (a->mPtr == it)
+        a->mPtr = a;  // count 2
+    else
+        Free(it);  // cold
 }
 
 void DestroyInlineRefArray6B6ED4(InlineRefArray* a);  // 0x71006B6ED4
 
 // 0x71006B6ED4
-void DestroyInlineRefArray6B6ED4(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+void DestroyInlineRefArray6B6ED4(InlineRefArray* a) {  // hot 100
+    RefItem16* it = a->mData;
+    if (a->mCount != 0) {
+        RefItem16* end = it + a->mCount;
+#pragma clang loop unroll(disable)
+        do {  // count 3000
+            if (DropCount(&it->mRef.mPtr->mRefCount) <= 0)  // count 3000
+                it->mRef.mPtr->Destroy();
+            ++it;  // count 3000
+        } while (it != end);  // count 3000
+        it = a->mData;
+    }
+    if (a->mPtr == it)
+        a->mPtr = a;
+    else
+        Free(it);
 }
 
 void DestroyInlineRefArray673F98(InlineRefArray* a);  // 0x7100673F98
 
 // 0x7100673F98
-void DestroyInlineRefArray673F98(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+void DestroyInlineRefArray673F98(InlineRefArray* a) {  // hot 100
+    DestroyEmptyInlineRefArray(a);  // inline DestroyEmptyInlineRefArray
 }
 
 void DestroyInlineRefArray615BA0(InlineRefArray* a) __asm__("Fn_7100615BA0");  // 0x7100615BA0
 
 // 0x7100615BA0
-void DestroyInlineRefArray615BA0(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+void DestroyInlineRefArray615BA0(InlineRefArray* a) {  // hot 100
+    DestroyEmptyInlineRefArray(a);  // inline DestroyEmptyInlineRefArray
 }
 
 void DestroyInlineRefArray60DB20(InlineRefArray* a);  // 0x710060DB20
 
 // 0x710060DB20
-void DestroyInlineRefArray60DB20(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+void DestroyInlineRefArray60DB20(InlineRefArray* a) {  // hot 100
+    DestroyEmptyInlineRefArray(a);  // inline DestroyEmptyInlineRefArray
 }
 
 void DestroyInlineRefArray5B25FC(InlineRefArray* a) __asm__("Fn_71005B25FC");  // 0x71005B25FC
 
 // 0x71005B25FC
-void DestroyInlineRefArray5B25FC(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+void DestroyInlineRefArray5B25FC(InlineRefArray* a) {  // hot 100
+    DestroyEmptyInlineRefArray(a);  // inline DestroyEmptyInlineRefArray
 }
 
 void DestroyInlineRefArray5840F0(InlineRefArray* a);  // 0x71005840F0
 
 // 0x71005840F0
-void DestroyInlineRefArray5840F0(InlineRefArray* a) {
-    DestroyInlineRefArray(a);
+void DestroyInlineRefArray5840F0(InlineRefArray* a) {  // hot 100
+    RefItem16* it = a->mData;
+    if (a->mCount != 0) {
+        RefItem16* end = it + a->mCount;
+#pragma clang loop unroll(disable)
+        do {
+            if (DropCount(&it->mRef.mPtr->mRefCount) <= 0)
+                it->mRef.mPtr->Destroy();
+            ++it;
+        } while (it != end);
+        it = a->mData;
+    }
+    if (a->mPtr == it)
+        a->mPtr = a;  // count 50
+    else
+        Free(it);  // cold
 }
 

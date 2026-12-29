@@ -19,7 +19,7 @@ void PushFront(void* owner, List* list) __asm__("_Z15PushFrontBAE718PvP10ListBAE
 
 // 0x7100BAE718
 void PushFront(void* owner, List* list) { // hot
-    Node* node = (Node*)operator new[](sizeof(Node), "NA(0)", nullptr);
+    Node* node = (Node*)HeapAllocArray(sizeof(Node));
     node->mPrev = nullptr;
     node->mNext = nullptr;
     Node* head = list->mHead;

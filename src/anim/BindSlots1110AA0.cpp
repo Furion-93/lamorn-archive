@@ -12,6 +12,8 @@
 #include "math/MinMax.h"
 #include "ui/CharacterPose.h"
 
+static constexpr u32 kAnimationTable = 0x9B5B6527;
+
 struct AudioVec3;
 
 struct HashedName {
@@ -113,7 +115,7 @@ void CollectMotions(MotionCollector* self, World* world) {
         }
         AnimatedCharacter* character = h->mCharacter;
         if (RowTables* table = (RowTables*)character->GetAnimations()->mTables) {
-            Rows* rows = table->Find(0x9B5B6527);
+            Rows* rows = table->Find(kAnimationTable);
             for (u64 i = 0; i < 7; i++) {
                 const NameHash* name = GetName(self, i);
                 if (*name == *NoName())

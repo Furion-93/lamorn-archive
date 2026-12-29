@@ -14,7 +14,7 @@ bool ParamBlock::Load() {
     const ParamSet& p = *mParams;
     bool ok = (mValues[0] = p.Get(kTypeAnimatedModel)) != -1;
     ok &= (mValues[1] = p.Get(kTypeTargeting)) != -1;
-    ok &= (mValues[2] = p.Get(kTypeActionSelector)) != -1;
+    ok &= (mValues[2] = p.Get(kTypeDeployAction)) != -1;
     ok &= (mValues[3] = p.Get(kTypeTurn)) != -1;
     ok &= (mValues[5] = p.Get(kTypePhysics)) != -1;
     ok &= (mValues[4] = p.Get(kTypeNavigation)) != -1;

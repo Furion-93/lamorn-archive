@@ -16,38 +16,67 @@ struct Obj7BCB28 {
     u64 mUnk38;  // 0x38
 };
 
-u64 Init7BCB28(Obj7BCB28* self, u64 a1, u8* a2);
+void Init7BCB28(Obj7BCB28* self, u64 a1, u8* a2);
 
 // 0x71007BCB28
-u64 Init7BCB28(Obj7BCB28* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x4CF4ED4:
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                if ((At<u32>(self, 0x3C) - 1) <= 1) {
-                    At<u32>(self, 0x3C) = 3;
-                }
+void Init7BCB28(Obj7BCB28* self, u64 a1, u8* a2) {
+    u32 value40 = At<u32>(a2, 0x40);
+    if (value40 != 0x4CF4ED4) {
+        if ((s32)value40 <= 0x41434D4F) {
+            if (value40 == 0x2E9A4F38) {
+                Fn_71007BCC2C(self, a1);  // count 5000
+                return;  // count 5000
+            } else {
+                asm volatile("" : : : "memory");  // warm 10
             }
-            return (u64)self;
-        case 0x5844454C:  // 'XDEL'  // count 100
-            return (u64)self;  // count 100
-        case 0x2E9A4F38:  // count 100
-            return Fn_71007BCC2C(self, a1);  // count 100
-        case 0x49435456:  // 'ICTV'  // count 100
-            return HandleICTV(self);  // count 100
-        case 0x49434D50:  // 'ICMP'  // count 100
-            return Node55868C_ClearPending(self);  // count 100
-        case 0x8567BC1A:  // count 100
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 100
-                return (u64)self;  // count 100
-            }  // count 100
-            self->mUnk38 = 0;  // count 100
-            return (u64)self;  // count 100
-        case 0x41434D50:  // 'ACMP'  // count 100
-            return ActivateObject3C29A0(self);  // count 100
-        case 0x41435456:  // 'ACTV'  // count 100
-            return HandleACTV(self);  // count 100
-        default:  // count 100
-            return Fn_710042FD18();  // count 100
+            if (value40 != 0x8567BC1A) {  // cold
+                Fn_710042FD18();  // cold
+                return;  // cold
+            }
+            u32 bits = self->mUnk1C & 248;
+            if (bits == 216) {
+                self->mUnk38 = 0;
+                return;
+            }
+            return;
+        }
+        u32 constant = 0x49435455;  // count 400
+        asm volatile("" : "+r"(constant));  // count 400
+        if ((s32)value40 > (s32)constant) {  // count 400
+            if (value40 == 0x5844454C) {
+                return;
+            }
+            if (value40 != 0x49435456) {  // warm 1
+                Fn_710042FD18();
+                return;
+            }
+            HandleICTV(self);
+            return;
+        }
+        u32 constant2 = 0x41434D50;  // warm 10
+        asm("" : "+r"(constant2));  // warm 10
+        if (value40 == constant2) {  // warm 10
+            ActivateObject3C29A0(self);  // count 200
+            return;  // count 200
+        }
+        u32 constant3 = 0x41435456;
+        asm("" : "+r"(constant3));
+        if (value40 == constant3) {
+            HandleACTV(self);
+            return;
+        }
+        if (value40 == 0x49434D50) {  // count 5000
+            Node55868C_ClearPending(self);
+            return;
+        }
+        Fn_710042FD18();  // count 50
+        return;  // count 50
+    }
+    u32 bits2 = self->mUnk1C & 248;
+    if (bits2 == 216) {
+        u32 made = At<u32>(self, 0x3C) - 1;
+        if (made <= 1) {
+            At<u32>(self, 0x3C) = 3;  // count 400
+        }
     }
 }

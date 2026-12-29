@@ -2,6 +2,7 @@
 // a reference object (vtable per value type, bits 21..25 of the entry's word) holding the low 11 bits as id
 // and the entry's pointer; type 11 goes through a setter call. Kind 0 gives the empty reference; any other
 // kind or an unknown type leaves out untouched. Names are guesses.
+#include "effect/ValuePlace.h"
 #include "types.h"
 
 struct Entry {
@@ -34,7 +35,7 @@ extern u8 kRefType13[] __asm__("g_710178EEC0");
 void SetPtr(void** out, void* value) __asm__("Fn_7100298348");
 
 static inline void Fill(Ref* out, Entry* e, const void* vtable) {
-    out->mId = e->mBits & 0x7FF;
+    out->mId = ValueIndexOf(e->mBits);
     out->mPtr = e->mPtr;
     out->mVtable = vtable;
 }
@@ -65,7 +66,7 @@ void TypedRef(Owner* self, Ref* out, s32 index) {
             void* p;
             SetPtr(&p, e->mPtr);
             out->mPtr = p;
-            out->mId = self->mEntries[index].mBits & 0x7FF;
+            out->mId = ValueIndexOf(self->mEntries[index].mBits);
             out->mVtable = kRefType11;
             break;
         }

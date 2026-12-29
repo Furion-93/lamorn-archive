@@ -5,9 +5,9 @@
 #include "types.h"
 #include "util/VirtualSlots.h"
 
-struct ComponentD95BA4;
+struct Component;
 struct Entry : VirtualSlots<3> {
-    virtual ComponentD95BA4* Find(s32 id);  // 0x18
+    virtual Component* Find(s32 id);  // 0x18
 };
 
 struct Table {
@@ -29,22 +29,22 @@ struct Context {
     u8* mKey;  // 0x00, the key starts at +4
 };
 
-u64 Use(void* self, void* key, ComponentD95BA4* component) __asm__("Fn_71005FD750");
+u64 Use(void* self, void* key, Component* component) __asm__("Fn_71005FD750");
 
-u64 FindComponent(void* self, void* a1, void* a2, Table* table, const Key* key,
+u64 FindComponent(void* self, void*, void*, Table* table, const Key* key,
                   Context* context)
     __asm__("_Z19FindComponentD95BA4PvS_S_P11TableD95BA4PK9KeyD95BA4P13ContextD95BA4");
 
 // M: the loops address the masks differently (strength reduction) and the blocks are laid out
 // in another order; equiv: no difference at 100 %
 // 0x7100D95BA4
-u64 FindComponent(void* self, void* a1, void* a2, Table* table, const Key* key,
+u64 FindComponent(void* self, void*, void*, Table* table, const Key* key,
                   Context* context) {  // hot
     s64 id = key->mId;
     u64 mask[2] = {table->mMask[0], table->mMask[1]};
     u64 word = (u64)id >> 6;
     u64 bit = 1ull << id;
-    ComponentD95BA4* found = nullptr;
+    Component* found = nullptr;
     if (mask[word] & bit) {
         for (u64 i = 0; i < table->mFrontCount; i++) {
             if (table->mMasks[i][word] & bit) {

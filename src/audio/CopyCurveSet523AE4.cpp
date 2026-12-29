@@ -3,6 +3,8 @@
 // M: equiv REAL-EQUAL on tools/synth/CopyCurveSet523AE4.py (--real --no-step-in), 47 % covered: the rest
 // frees the fresh result's (empty) old keys and name buffer, or moves a curve whose inline pointer is the
 // stack temporary itself.
+#include "math/Numbers.h"
+#include "util/Atomic.h"
 #include "util/EmptyText.h"
 #include "util/Heap.h"
 
@@ -22,8 +24,8 @@ struct Curve {
     u8 mMode;       // 0x2A
 
     Curve()
-        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-__FLT_MAX__),
-          mMax(__FLT_MAX__), mFlags(0), mMode(0) {}
+        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-kMaxFloat),
+          mMax(kMaxFloat), mFlags(0), mMode(0) {}
     Curve(const Curve& other);  // not used: the results are built in place
     ~Curve() {
         if (mInline != mKeys)
@@ -127,13 +129,13 @@ CurveSet CopyCurveSet(const CurveSet* src) {
     r.mCurve = src->mCurve;
     r.mBlock = src->mBlock;
     if (r.mName.mBuffer != src->mName.mBuffer) {
-        if (r.mName.mBuffer && __atomic_sub_fetch(&r.mName.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (r.mName.mBuffer && DropCount(&r.mName.mBuffer->refCount) == 0)
             HeapFree(r.mName.mBuffer);
         r.mName.mData = src->mName.mData;
         r.mName.mBuffer = src->mName.mBuffer;
         r.mName.mLength = src->mName.mLength;
         if (r.mName.mBuffer)
-            __atomic_add_fetch(&r.mName.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&r.mName.mBuffer->refCount);
     } else {
         r.mName.mData = src->mName.mData;
         r.mName.mLength = src->mName.mLength;

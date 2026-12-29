@@ -1,4 +1,4 @@
-// The component that gives an image its material (type 27807e39, MaterialComponent in ui/ImageWidget.cpp). Names
+// The component that gives an image its material (type 0x27807E39, MaterialComponent in ui/ImageWidget.cpp). Names
 // are guesses.
 #include "game/ComponentParts.h"
 

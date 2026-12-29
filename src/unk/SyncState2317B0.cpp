@@ -2,6 +2,7 @@
 // fields), then a list of shared pointers, which is only assigned again when its id changed, and the
 // values after it. Names are guesses.
 #include "game/InputStream.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "util/Bytes.h"
 #include "util/SharedPtr.h"
@@ -13,7 +14,7 @@ struct SharedPtrVector {
     TSharedPtr<void>* mData;  // 0x08
 
     static TSharedPtr<void>* Allocate(u64 cap) {
-        return (TSharedPtr<void>*)AllocGameMemory((s32)(cap << 4), 1, 6, nullptr);
+        return (TSharedPtr<void>*)AllocGameMemory((s32)(cap << 4), kZeroed, 6, nullptr);
     }
     static void Release(TSharedPtr<void>* data) { FreeStreamBuffer((const u8*)data); }
 
@@ -58,7 +59,8 @@ struct Target {
 
 struct State {
     u8 mUnk00[0x48];
-    u8 mFlags;        // 0x48, 1: enabled, 2: pending
+    enum Flags : u8 { kEnabled = 1 << 0, kPending = 1 << 1 };
+    u8 mFlags;        // 0x48
     u8 mUnk49[7];
     Target* mTarget;  // 0x50
     u8 mUnk58[8];
@@ -79,8 +81,8 @@ void SyncState(State* self) __asm__("_Z15SyncState2317B0P11State2317B0");  // 0x
 // The 0x30-byte block is copied by a memcpy call like in the original (x0 is left at its destination).
 // 0x71002317B0
 __attribute__((no_builtin("memcpy"))) void SyncState(State* self) {
-    if (self->mFlags & 2) {
-        bool on = self->mFlags & 1;
+    if (self->mFlags & State::kPending) {
+        bool on = self->mFlags & State::kEnabled;
         self->mTarget->mEnabled = on;
         if (on) {
             Target* t = self->mTarget;
@@ -94,7 +96,7 @@ __attribute__((no_builtin("memcpy"))) void SyncState(State* self) {
     } else {
         self->mTarget->mEnabled = false;  // cold
     }
-    if (!(self->mFlags & 2))
+    if (!(self->mFlags & State::kPending))
         return;
     Target* t = self->mTarget;
     if (t->mListId != self->mList.mId) {

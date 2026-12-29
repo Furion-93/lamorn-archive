@@ -1,5 +1,6 @@
 // Destructor of an array of {String, String, word} records: the strings drop their buffers, then the
 // array goes back to its heap. Names are guesses.
+#include "util/Atomic.h"
 #include "util/String.h"
 #include "util/Heap.h"
 
@@ -31,10 +32,10 @@ StringPairArray3FC270::~StringPairArray3FC270() {  // hot
 #pragma nounroll
         for (StringPair *it = data, *end = data + mCount; it != end; ++it) {  // warm 450
             if (it->mSecond.mBuffer &&  // warm 450
-                __atomic_sub_fetch(&it->mSecond.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 450
+                DropCount(&it->mSecond.mBuffer->refCount) == 0)  // warm 450
                 Free(it->mSecond.mBuffer);  // warm 300
             if (it->mFirst.mBuffer &&  // warm 450
-                __atomic_sub_fetch(&it->mFirst.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 450
+                DropCount(&it->mFirst.mBuffer->refCount) == 0)  // warm 450
                 Free(it->mFirst.mBuffer);  // warm 300
         }
         data = mData;  // warm 450

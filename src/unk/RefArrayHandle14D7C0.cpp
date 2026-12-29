@@ -2,6 +2,7 @@
 // its game memory freed. Names are guesses.
 #include "memory/GameMemory.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 struct RefArrayOwner {
     s32 mRefCount;  // 0x00
@@ -18,7 +19,7 @@ struct RefArrayHandle {
 // 0x710014D7C0
 [[gnu::cold]] void RefArrayHandle::Reset() {  // hot 10000
     if (RefArrayOwner* owner = mOwner) {  // hot
-        if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) == 0) {
+        if (DropCount(&owner->mRefCount) == 0) {
             owner->ReleaseItems();  // warm 300
             FreeGameMemory(owner);  // warm 300
         }

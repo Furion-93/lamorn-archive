@@ -4,6 +4,7 @@
 // here that check is duplicated into the cold block.
 // Assigns the shared pointer that an object at +Off hands out (vtable +0x20, by value), or an empty one
 // when there is no object.
+#include "util/Atomic.h"
 #include "util/SharedPtr.h"
 #include "util/VirtualSlots.h"
 
@@ -14,7 +15,7 @@ struct SharedSource : VirtualSlots<4> {
 // move assignment (not in util/SharedPtr.h): take other's object and owner, leave it on the null owner
 [[gnu::always_inline]] inline void GetSharedFromMove(TSharedPtr<void>& d, TSharedPtr<void>&& s) {
     if (d.mPtr != s.mPtr) {
-        if (__atomic_sub_fetch(&d.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&d.mOwner->mRefCount) <= 0)
             d.mOwner->Destroy();  // cold
         d.mPtr = s.mPtr;
         d.mOwner = s.mOwner;

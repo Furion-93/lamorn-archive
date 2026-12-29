@@ -1,12 +1,12 @@
 // Unlinks a node from an intrusive {head, tail, count} list. Names are guesses.
 #include "util/LinkedNodes.h"
 
-void UnlinkNodeB1A060(LinkedNodes<0x620>* list, LinkedNode<0x620>* node)
+void UnlinkNode(LinkedNodes<0x620>* list, LinkedNode<0x620>* node)
     __asm__("_ZN10ListB1A0606RemoveEP10NodeB1A060");  // 0x7100B1A060
 
 // m: LLVM 19 forwards node->mNext across the prev->mNext store instead of reloading it
 // 0x7100B1A060
-void UnlinkNodeB1A060(LinkedNodes<0x620>* list, LinkedNode<0x620>* node) { // hot
+void UnlinkNode(LinkedNodes<0x620>* list, LinkedNode<0x620>* node) { // hot
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)
@@ -21,11 +21,11 @@ void UnlinkNodeB1A060(LinkedNodes<0x620>* list, LinkedNode<0x620>* node) { // ho
 }
 
 // --- the same with the links at +0x10E0 / +0x10E8
-void UnlinkNodeAA0698(LinkedNodes<0x10E0>* list, LinkedNode<0x10E0>* node)
+void UnlinkNode(LinkedNodes<0x10E0>* list, LinkedNode<0x10E0>* node)
     __asm__("_ZN10ListAA06986RemoveEP10NodeAA0698");  // 0x7100AA0698
 
 // 0x7100AA0698
-void UnlinkNodeAA0698(LinkedNodes<0x10E0>* list, LinkedNode<0x10E0>* node) {
+void UnlinkNode(LinkedNodes<0x10E0>* list, LinkedNode<0x10E0>* node) {
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)
@@ -100,7 +100,7 @@ void UnlinkEFB1A8(OwnedNode* node) { // hot
 
 // --- a node (links at +0x08/+0x10) that knows its list (+0x38): taken out and forgotten
 void UnlinkE72EAC(OwnedNode* node) __asm__("Fn_7100E72EAC");
-// m: like UnlinkNodeB1A060 (node->mNext is not loaded again after the prev store)
+// m: like UnlinkNode (0x7100B1A060; node->mNext is not loaded again after the prev store)
 // 0x7100E72EAC
 void UnlinkE72EAC(OwnedNode* node) {  // hot
     OwnedNodes* l = node->mList;
@@ -123,7 +123,7 @@ void UnlinkE72EAC(OwnedNode* node) {  // hot
 
 // the same with the tail update inline
 void UnlinkE833B8(OwnedNode* node) __asm__("Fn_7100E833B8");
-// m: like UnlinkNodeB1A060 (node->mNext is not loaded again after the prev store)
+// m: like UnlinkNode (0x7100B1A060; node->mNext is not loaded again after the prev store)
 // 0x7100E833B8
 void UnlinkE833B8(OwnedNode* node) {  // hot
     OwnedNodes* l = node->mList;

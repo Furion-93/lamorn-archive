@@ -2,6 +2,7 @@
 // The two sides of a node. The game changes the node (ImageNode and what is made from it); the thread that draws the
 // scene reads a copy of its values, the NodeState. WriteState brings the copy up to date. The scene gets a NodePart
 // for each node, from which that thread makes its own object. Names are guesses.
+#include "memory/Alloc.h"
 #include "ui/ImageRenderer.h"
 #include "util/PlacementNew.h"
 
@@ -64,7 +65,7 @@ struct CountedState {
 // `vtable`: the block's; the state is not yet set
 template <typename T>
 [[gnu::always_inline]] static inline CountedState<T>* AllocState(const void* vtable) {
-    auto* block = (CountedState<T>*)::operator new(sizeof(CountedState<T>), "NA(0)", nullptr);
+    auto* block = AllocFor<CountedState<T>>();
     block->mRefCount = 1;
     block->mVtable = vtable;
     return block;

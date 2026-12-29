@@ -1,5 +1,6 @@
 // Destructor of a set of buffers: two plain buffers, an array of owned objects and an arena array of
 // shared pointers (unk/ArenaVector.h layout). Names are guesses.
+#include "util/Atomic.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
@@ -62,7 +63,7 @@ BufferSet54AAEC::~BufferSet54AAEC() {  // hot
     if (mSharedCount != 0) {
 #pragma nounroll
         for (TSharedPtr<void> *it = shared, *end = shared + mSharedCount; it != end; ++it)
-            if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&it->mOwner->mRefCount) <= 0)
                 it->mOwner->Destroy();  // warm 400
         shared = mShared;
     }

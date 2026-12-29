@@ -27,8 +27,11 @@ struct Queue {
     Ring mRing;     // 0x08
 };
 
-using VfnC0 = void (*)(Owner*, bool, f64);
-using VfnC8 = void (*)(Owner*, f64);
+// the owner with the functions for the commands, which lie further behind in its vtable
+struct CommandedOwner : VirtualSlots<24> {
+    virtual void RunFirst(bool a, f64 dt);  // +0xC0
+    virtual void RunSecond(f64 dt);         // +0xC8
+};
 
 void Tick(Owner* owner, bool* first, f64 dt) __asm__("Fn_710019AD30");
 
@@ -50,10 +53,10 @@ void PumpQueue(Queue* self, f64 dt) {
         self->mRing.mRead = (self->mRing.mRead + 1) & 7;  // cold
         if (cmd == 0) {  // cold
             Owner* o = self->mOwner;  // cold
-            (*(VfnC0**)o)[0xC0 / 8](o, false, dt);  // cold
+            ((CommandedOwner*)o)->RunFirst(false, dt);  // cold
         } else if (cmd == 1) {  // cold
             Owner* o = self->mOwner;  // cold
-            (*(VfnC8**)o)[0xC8 / 8](o, dt);  // cold
+            ((CommandedOwner*)o)->RunSecond(dt);  // cold
         }
     }
     Tick(self->mOwner, &first, dt);

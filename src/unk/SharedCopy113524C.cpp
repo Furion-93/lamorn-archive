@@ -1,5 +1,6 @@
 // Copies a value of the type D11826F6 (see src/unk/MakeShared2.cpp) or of one of its two relatives into a new shared
 // one: what the default-value maker of the type makes is filled with the values of self. Names are guesses.
+#include "util/Atomic.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "util/Opaque.h"
@@ -45,10 +46,10 @@ template <TSharedPtr<CopyObj> (*Create)()>
         RefCounted* null = Opaque(&gNullBlock);
         null->AddRef();
         asm("" : "+r"(null));
-        if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&null->mRefCount) <= 0)
             null->Destroy();  // cold
     }
-    if (__atomic_sub_fetch(&t.p.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&t.p.mOwner->mRefCount) <= 0)
         t.p.mOwner->Destroy();  // cold
     return r;
 }

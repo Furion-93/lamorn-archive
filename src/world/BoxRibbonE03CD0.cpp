@@ -7,6 +7,7 @@
 // vertex passed on the stack, weak). Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2.
 #include "math/Functions.h"
 #include "math/VectorMath.h"
+#include "memory/HeapAlloc.h"
 #include "world/PathMesh.h"
 
 extern const MeshBounds kEmptyBounds __asm__("g_71013C2E70");  // min 1e12, max -1e12
@@ -142,7 +143,7 @@ void* BuildPipeMesh(PathMover* mover, const AudioVec3* firstUp, void* material, 
     buffers.mArray.mCapacity = 0;
     buffers.mArray.mData = nullptr;
     BuildMeshBuffers(&vertices, &triangles, &buffers, &parts);
-    void* mesh = operator new(kPathMeshSize, "NA(0)", nullptr);
+    void* mesh = HeapAlloc(kPathMeshSize);
     ConstructPathMesh(mesh, &vertices, &buffers, &parts, &materials);
     return mesh;
 }

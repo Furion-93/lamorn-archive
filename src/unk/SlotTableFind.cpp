@@ -6,6 +6,8 @@
 #include "types.h"
 #include "util/VirtualSlots.h"
 
+static constexpr u16 kNoResult = 0xFFFF;
+
 struct SlotTableHandler : VirtualSlots<8> {
     virtual const u32* Find(s32 index);  // +0x40
 };
@@ -32,8 +34,8 @@ u16 SlotTableFindB(void* self, SlotTable* table, const SlotTableKey* key, const 
 static inline u16 SlotTableResult(const u32* value, const u32* allowed) {
     u32 v = *value;
     if (v > 32)
-        return 0xFFFF;
-    return (*allowed >> v) & 1 ? (u16)v : (u16)0xFFFF;
+        return kNoResult;
+    return (*allowed >> v) & 1 ? (u16)v : (u16)kNoResult;
 }
 
 // 0x7100D6FF50
@@ -43,7 +45,7 @@ u16 SlotTableFind(void* self, SlotTable* table, const SlotTableKey* key, const u
     u64 known[2] = {table->known[0], table->known[1]};
     u64 bit = (u64)1 << index;
     if (!(known[word] & bit))
-        return 0xFFFF;
+        return kNoResult;
     for (u64 i = 0; i < table->front; i++) {
         if (table->masks[i][word] & bit) {
             if (const u32* value = table->handlers[i]->Find((s32)index))
@@ -57,7 +59,7 @@ u16 SlotTableFind(void* self, SlotTable* table, const SlotTableKey* key, const u
                 return SlotTableResult(value, allowed);
         }
     }
-    return 0xFFFF;
+    return kNoResult;
 }
 
 // 0x7100D706C4
@@ -67,7 +69,7 @@ u16 SlotTableFindB(void* self, SlotTable* table, const SlotTableKey* key, const 
     u64 known[2] = {table->known[0], table->known[1]};
     u64 bit = (u64)1 << index;
     if (!(known[word] & bit))
-        return 0xFFFF;
+        return kNoResult;
     for (u64 i = 0; i < table->front; i++) {
         if (table->masks[i][word] & bit) {
             if (const u32* value = table->handlers[i]->Find((s32)index))
@@ -81,5 +83,5 @@ u16 SlotTableFindB(void* self, SlotTable* table, const SlotTableKey* key, const 
                 return SlotTableResult(value, allowed);
         }
     }
-    return 0xFFFF;
+    return kNoResult;
 }

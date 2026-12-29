@@ -20,7 +20,12 @@ struct RegionNode {
     virtual u64 GetSize();   // +0x18
     virtual u8* GetBegin();  // +0x20
     u8 _8_[0x10];
-    u32 mBits;  // bit 0: signed mode, bit 1: last, bits 2..: byte offset of the previous node
+    enum Bits : u32 {
+        kUnk1 = 1 << 0,  // gives the mode of the region
+        kIsLast = 1 << 1,
+        kFlagMask = kUnk1 | kIsLast,  // the rest is the distance back to the previous node, in bytes
+    };
+    u32 mBits;
 };
 
 struct RegionVisitor;
@@ -101,8 +106,8 @@ int ForEachRegion(RegionOwner* self, RegionCallback cb, void* ctx) {
             cb(0, &nodeInfo, ctx);
             bits = node->mBits;
             count++;
-            node = (RegionNode*)((u64)node - (bits & ~3u));
-        } while (!(bits & 2) && node);
+            node = (RegionNode*)((u64)node - (bits & ~RegionNode::kFlagMask));
+        } while (!(bits & RegionNode::kIsLast) && node);
     }
     return count;
 }
@@ -114,7 +119,8 @@ bool VisitRegion(u32 index, RegionInfo* info, RegionVisitor* visitor) {
     if (node) {
         u32 bits = node->mBits;
         RegionCallback cb = visitor->mCallback;
-        visitor->mNode = (bits & 2) ? nullptr : (RegionNode*)((u64)node - (bits & ~3u));
+        visitor->mNode = (bits & RegionNode::kIsLast) ? nullptr
+                                                      : (RegionNode*)((u64)node - (bits & ~RegionNode::kFlagMask));
         u64 user = info->mUser;
         u8* begin = node->GetBegin();
         u64 size = node->GetSize();

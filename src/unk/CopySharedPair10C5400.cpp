@@ -1,7 +1,8 @@
 // Fills two shared pointers (+0x08 and +0x18) of out from the objects at +0x08 and +0x18 of self:
 // each one's virtual getter (slot 4) when it exists, an empty pointer otherwise, moved into the
 // destination. The getter's result is a temporary of the derived type, converted (moved) into the base
-// pointer that is assigned, and dropped at the end of the statement. Like CopySharedPair10DFCB0, but assigning another object is rare. 2 copies. Names are guesses.
+// pointer that is assigned, and dropped at the end of the statement. Like CopySharedPair (0x71010DFCB0), but
+// assigning another object is rare. 2 copies. Names are guesses.
 // Status m: the owner left in the temporary after the rare assignment is a phi that LLVM 19 coalesces
 // differently (one more register copy on the hot path per pointer).
 #include "unk/SharedPairCopy.h"

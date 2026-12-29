@@ -1,4 +1,4 @@
-// The RowLogic component (type 10ea9ec8): keeps the parts of a row of a menu in place. Names are guesses.
+// The RowLogic component (kTypeRowLogic): keeps the parts of a row of a menu in place. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kRowLogicVtable[] __asm__("g_71017D7D00");   // 0x71017D7D00

@@ -1,4 +1,4 @@
-// A component of type f190a097. Names are guesses.
+// A component of type 0xF190A097. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponentF190A097Vtable[] __asm__("g_71017D7910");  // 0x71017D7910

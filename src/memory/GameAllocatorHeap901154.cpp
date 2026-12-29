@@ -4,7 +4,7 @@
 #include "types.h"
 #include "util/CString.h"
 
-extern u8 vt_7101773B40[] __asm__("vt_7101773B40");  // 0x7101773B40
+extern u8 vt_CGameAllocatorHeap[] __asm__("vt_7101773B40");  // 0x7101773B40
 
 struct GameAllocatorHeap901154 {
     void* mVtable;         // 0x00
@@ -22,12 +22,12 @@ struct GameAllocatorHeap901154 {
 
 // 0x7100901154
 GameAllocatorHeap901154::GameAllocatorHeap901154(const char* name) {
-    mVtable = vt_7101773B40;
+    mVtable = vt_CGameAllocatorHeap;
     mUnk08 = false;
-    mVtable10 = vt_7101773B40 + 0xD0;
-    mVtable18 = vt_7101773B40 + 0x108;
-    mVtable20 = vt_7101773B40 + 0x138;
-    mVtable28 = vt_7101773B40 + 0x168;
+    mVtable10 = vt_CGameAllocatorHeap + 0xD0;
+    mVtable18 = vt_CGameAllocatorHeap + 0x108;
+    mVtable20 = vt_CGameAllocatorHeap + 0x138;
+    mVtable28 = vt_CGameAllocatorHeap + 0x168;
     if (!name) {
         asm("");
         name = "CGameAllocatorHeap";

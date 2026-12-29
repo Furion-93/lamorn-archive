@@ -1,9 +1,9 @@
 // Finds the object with a 20-byte id in an owner's handle array; null when none has it. Names are guesses.
 #include "util/ObjId.h"
 
-struct ObjDD4970;
+struct Obj;
 struct Handle {
-    ObjDD4970* mObj;
+    Obj* mObj;
 };
 
 Handle** FindById(Handle** first, Handle** last, const ObjId* id)

@@ -11,15 +11,22 @@ float Sure(vec2 at) {
     return smoothstep(0.0, 1.0, mix(mix(h.w, h.z, f.x), mix(h.x, h.y, f.x), f.y));
 }
 float Lit(vec3 from, vec3 to) {  // how much of a light in that direction gets there
-    float level = max(length(to.xz), 0.02), open = 1.0, r = 8.0;  // r: meters over the ground; the first cells are the place itself
+    float level = max(length(to.xz), 0.02), open = 1.0, r = 8.0, y = from.y + 1.0;  // r: meters over the ground; the first cells are the place itself
     vec2 way = to.xz / level;
+    way = mix(vec2(-1.0), vec2(1.0), greaterThanEqual(way, vec2(0.0))) * max(abs(way), vec2(1e-5));
     float rise = to.y / level;
-    for (int i = 0; i < 44; i++) {
-        vec2 at = from.xz + way * r;
+    vec2 ahead = step(0.0, way);
+    // from one line between the middles of the cells to the next: between them the land has no higher point. Longer steps passed over single rocks, whose
+    // shadows were rows of patches. Where all of a block is too low for it, over the whole block at once
+    for (int i = 0; i < 260; i++) {
+        vec2 at = from.xz + way * r, p = at / 6.0 - 0.5, inside = p + way * 0.004;
         if (max(abs(at.x - Middle().x), abs(at.y - Middle().y)) > 750.0) break;
-        open = min(open, (from.y + 1.0 + rise * r - Land(at)) / (0.8 + r * 0.03) + 0.5);
+        open = min(open, (y + rise * r - Land(at)) / (0.8 + r * 0.03) + 0.5);
         if (open <= 0.0) return 0.0;
-        r += 3.0 + r * 0.06;
+        vec2 block = floor(inside / 8.0), far = ((block + ahead) * 8.0 - p) / way, next = (floor(inside) + ahead - p) / way;
+        float over = max(min(far.x, far.y), 0.0) * 6.0;
+        bool low = (y + rise * r - texelFetch(heights, ivec2(block) & 31, 3).r) / (0.8 + (r + over) * 0.03) + 0.5 >= open;
+        r += max(low ? over : min(next.x, next.y) * 6.0, 0.02);
     }
     return smoothstep(0.0, 1.0, open);
 }
@@ -58,7 +65,7 @@ void BindLand(GLuint unit, float middle[2]) {
     const bool fresh = !land;
     if (fresh) {
         glf.CreateTextures(GL_TEXTURE_2D, 1, &land);
-        glf.TextureStorage2D(land, 1, GL_RG32F, daytime::Relief::kSize, daytime::Relief::kSize);
+        glf.TextureStorage2D(land, 4, GL_RG32F, daytime::Relief::kSize, daytime::Relief::kSize);
         glf.CreateSamplers(1, &sampler);  // over the edge it begins again
         glf.SamplerParameteri(sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glf.SamplerParameteri(sampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -67,6 +74,17 @@ void BindLand(GLuint unit, float middle[2]) {
         glf.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glf.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
         glf.TextureSubImage2D(land, 0, 0, 0, daytime::Relief::kSize, daytime::Relief::kSize, GL_RG, GL_FLOAT, heights.data());
+        // level 3 is no smaller picture of it but the highest point of each block of 8 x 8 cells, the first ones of its neighbours too
+        constexpr int kSize = daytime::Relief::kSize, kBlock = 8, kBlocks = kSize / kBlock;
+        static std::vector<float> top((size_t)(2 * kBlocks * kBlocks));
+        for (int z = 0; z < kBlocks; z++)
+            for (int x = 0; x < kBlocks; x++) {
+                float most = daytime::Relief::kNone;
+                for (int k = 0; k <= kBlock; k++)
+                    for (int i = 0; i <= kBlock; i++) most = std::max(most, heights[(size_t)(2 * (((z * kBlock + k) % kSize) * kSize + (x * kBlock + i) % kSize))]);
+                top[(size_t)(2 * (z * kBlocks + x))] = most;
+            }
+        glf.TextureSubImage2D(land, 3, 0, 0, kBlocks, kBlocks, GL_RG, GL_FLOAT, top.data());
     }
     middle[0] = at[0], middle[1] = at[1];
     glf.BindTextureUnit(unit, land);
@@ -117,9 +135,55 @@ vec3 Stars(vec3 dir, float pixel) {  // on the faces of a cube, one cell in six 
     float bright = (0.08 + 0.92 * pow(k, 6.0)) * (0.85 + 0.15 * sin(time * (1.5 + 3.0 * h) + h * 400.0));
     return mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.86, 0.70), h * 5.8) * bright * exp(-dot(to, to) / (size * size));
 }
+// The face of the moon: seas, highlands, craters. Noise is turned from one octave to the next, else its cells show as squares
+float Rough(vec2 p, int octaves) {
+    float sum = 0.0, all = 0.0, part = 0.5;
+    for (int i = 0; i < octaves; i++) {
+        sum += part * Noise(p), all += part, part *= 0.5;
+        p = vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 2.03 + vec2(7.1, 3.7);
+    }
+    return sum / all;
+}
+float Craters(vec2 p, int kind) {  // the height: a bowl with a rim in some of the cells
+    vec2 cell = floor(p);
+    float h = 0.0;
+    for (int j = -1; j <= 1; j++)
+        for (int i = -1; i <= 1; i++) {
+            vec2 c = cell + vec2(i, j);
+            ivec3 k = ivec3(c, kind);
+            if (Hash(k) > 0.38) continue;
+            float wide = Hash(k + ivec3(0, 0, 1)), radius = 0.16 + 0.30 * wide * wide;
+            float r = length(p - c - 0.25 - 0.5 * vec2(Hash(k + ivec3(0, 0, 2)), Hash(k + ivec3(0, 0, 3)))) / radius;
+            h += radius * (smoothstep(0.3, 1.0, r) * (1.0 - smoothstep(1.0, 1.9, r)) - 0.35 * (1.0 - smoothstep(0.2, 1.0, r)));
+        }
+    return h;
+}
+float Height(vec2 p) { return 0.035 * Rough(p * 4.0 + vec2(2.0, 9.0), 4) + Craters(p * 2.3, 20) * 0.24 + Craters(p * 4.6, 40) * 0.10; }
+vec3 Face(vec2 m, float texel) {  // m: 1 at its edge
+    float z = sqrt(max(1.0 - dot(m, m), 0.0)), by = max(texel * 1.2, 0.02);
+    vec2 p = m * 1.35 / (1.0 + 0.55 * z), o = vec2(by, 0.0);  // it is a ball: closer together at the edge
+    vec2 slope = vec2(Height(p + o) - Height(p - o), Height(p + o.yx) - Height(p - o.yx)) / (2.0 * by);
+    vec2 bent = vec2(Rough(p * 2.1 + vec2(8.0, 3.0), 3), Rough(p * 2.1 + vec2(1.0, 17.0), 3)) - 0.5;
+    float land = smoothstep(0.36, 0.62, Rough(p * 1.35 + vec2(4.3, 1.2) + bent * 0.9, 5));
+    return mix(vec3(0.36, 0.38, 0.43), vec3(0.86, 0.86, 0.82), land) * (0.93 + 0.14 * Rough(p * 7.0, 3)) * clamp(1.0 - 0.30 * dot(slope, vec2(0.8, 0.6)), 0.72, 1.18) * (0.62 + 0.38 * sqrt(z));
+}
 const vec3 kPainted = vec3(-0.788, 0.342, 0.512);  // found by comparing: with it the shadows below cover those of the game, also of single pillars
 vec2 Middle() { return vec2(midX, midZ); }
-)" LAND_GLSL R"(void main() {
+)" LAND_GLSL R"(vec3 Round(vec3 here, vec3 n, float dist) {  // the way a rock faces, over some meters: that of its single triangles shows each of them
+    vec2 texel = 1.0 / vec2(textureSize(before, 0)), wide = 0.5 / vec2(length(vec3(rx, ry, rz)), length(vec3(ux, uy, uz))) / dist;  // of the picture, for a meter
+    vec3 sum = n;
+    for (int i = 0; i < 16; i++) {
+        float r = 7.0 * sqrt((float(i) + 0.5) / 16.0), turn = float(i) * 2.399963;
+        vec2 at = pos + vec2(cos(turn), sin(turn)) * min(wide * r, vec2(0.12)), by = max(texel, wide * 0.12);
+        if (min(at.x, at.y) < 0.0 || max(at.x, at.y) > 1.0) continue;
+        vec3 p = Place(at), m = cross(Nearer(Place(at + vec2(by.x, 0.0)) - p, p - Place(at - vec2(by.x, 0.0))), Nearer(Place(at + vec2(0.0, by.y)) - p, p - Place(at - vec2(0.0, by.y))));
+        m /= max(length(m), 1e-9);
+        m *= dot(m, p) > 0.0 ? -1.0 : 1.0;
+        sum += m * (1.0 - smoothstep(6.0, 12.0, length(p - here))) * max(dot(m, n), 0.0) * (1.0 - 0.5 * r / 7.0);
+    }
+    return sum / max(length(sum), 1e-9);
+}
+void main() {
     vec4 was = textureLod(before, pos, 0);
     float d = textureLod(depths, pos * vec2(partX, partY), 0).r;
     vec2 at = pos * 2.0 - 1.0;
@@ -148,29 +212,31 @@ vec2 Middle() { return vec2(midX, midZ); }
             float dust = 0.55 * Noise(q) + 0.3 * Noise(q * 2.3 + 5.0) + 0.15 * Noise(q * 5.1 + 9.0);
             c += night * up * (0.35 + 0.65 * clear) * (Stars(r, pixel) * (0.8 + band) + vec3(0.030, 0.034, 0.060) * band * smoothstep(0.25, 0.8, dust));
             // the moon rises as the sun sets
-            vec3 moon = normalize(vec3(-sun.x, -sun.y, -sun.z + 0.45)), side = normalize(cross(moon, vec3(0.0, 0.0, 1.0)));
+            vec3 moon = normalize(vec3(-sun.x, -sun.y, -sun.z - 0.45)), side = normalize(cross(moon, vec3(0.0, 0.0, 1.0)));
             vec2 m = vec2(dot(dir, side), dot(dir, cross(side, moon))) / 0.042;
             float r2 = dot(m, m), ahead = dot(dir, moon);
             if (ahead > 0.0) {
-                float edge = 1.0 - smoothstep(1.0 - pixel / 0.042 * 1.5, 1.0 + pixel / 0.042 * 0.5, sqrt(r2));
-                float seas = 0.62 * Noise(m * 2.3 + 11.0) + 0.38 * Noise(m * 5.7 + 3.0);
-                vec3 face = mix(vec3(0.42, 0.45, 0.52), vec3(0.93, 0.94, 0.90), smoothstep(0.3, 0.62, seas)) * (1.0 - 0.25 * r2);
-                c = mix(c, face, edge * night) + night * vec3(0.16, 0.20, 0.32) * (0.5 * exp(-max(sqrt(r2) - 1.0, 0.0) * 1.1) + 0.12 * exp(-sqrt(r2) * 0.13)) * (1.0 - edge);
+                float r = sqrt(r2), texel = pixel / 0.042, edge = 1.0 - smoothstep(1.0 - texel * 0.9, 1.0 + texel * 0.9, r), out_ = max(r - 1.0, 0.0);
+                if (edge > 0.0) c = mix(c, Face(m, texel), edge * night);
+                c += night * vec3(0.16, 0.20, 0.32) * (0.42 * exp(-out_ * 2.2) + 0.14 * exp(-out_ * 0.35)) * (1.0 - edge);
             }
         }
-        // the sun: white by day, orange and larger to the eye when it is low
-        float away = length(dir - sun), red = smoothstep(0.30, 0.02, sun.y);
+        // the sun, orange and larger to the eye when it is low. By day it is not seen, as in the game: there only the clouds before it glow
+        float away = length(dir - sun), red = smoothstep(0.30, 0.02, sun.y), seen = 1.0 - smoothstep(0.14, 0.30, sun.y);
         vec3 light = mix(vec3(1.0, 0.94, 0.80), vec3(1.0, 0.42, 0.12), red);
-        c += light * (exp(-away * mix(26.0, 15.0, red)) * 0.55 + exp(-away * 5.0) * 0.12) * smoothstep(-0.16, 0.02, sun.y);
-        c = mix(c, mix(vec3(1.0, 0.98, 0.92), vec3(1.0, 0.70, 0.36), red), 1.0 - smoothstep(0.024, 0.0275, away));
+        c += light * (exp(-away * mix(26.0, 15.0, red)) * 0.55 + exp(-away * 5.0) * 0.12) * smoothstep(-0.16, 0.02, sun.y) * seen;
+        c = mix(c, mix(vec3(1.0, 0.98, 0.92), vec3(1.0, 0.70, 0.36), red), (1.0 - smoothstep(0.024, 0.0275, away)) * seen);
     } else {
+        // cold and strong colours near by: lamps, crystals, shots, the bike's light. The desert has none
+        float shines = smoothstep(0.10, 0.35, max(c.g, c.b) - c.r) * smoothstep(0.55, 0.75, full);
         float dist = gun ? 1.0 : depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0) * far;
         if (!gun) {
             vec3 eye = vec3(ex, ey, ez), place = eye + dir * dist;
-            float a = Lit(place, sun.y > 0.0 ? sun : normalize(vec3(-sun.x, -sun.y, -sun.z + 0.45)));
+            float a = Lit(place, sun.y > 0.0 ? sun : normalize(vec3(-sun.x, -sun.y, -sun.z - 0.45)));
             // the light painted on the land has shadows of its own, from one and the same sun: those out, ours in
             float edge = (1.0 - smoothstep(500.0, 740.0, max(abs(place.x - midX), abs(place.z - midZ)))) * Sure(place.xz);  // Relief knows no more
             const vec3 kShade = vec3(0.63, 0.40, 0.35);  // measured: what the game leaves of the light
+            const float kSunlit = 0.38;                  // also: how light its sand is in the sun
             // heights every 6 m say nothing about a steep wall: it keeps its light. What stands on the ground near by, she herself, goes with the ground
             vec2 texel = 1.0 / vec2(textureSize(before, 0));
             vec3 here = dir * dist, across = Nearer(Place(pos + vec2(texel.x, 0.0)) - here, here - Place(pos - vec2(texel.x, 0.0)));
@@ -181,25 +247,32 @@ vec2 Middle() { return vec2(midX, midZ); }
             float known = edge, steep = (1.0 - smoothstep(0.45, 0.75, abs(n.y))) * (1.0 - stands);
             edge *= max(smoothstep(0.45, 0.75, abs(n.y)), stands) * (1.0 - smoothstep(2.5, 5.0, abs(over)));  // nor about a ledge
             float b = Lit(place, kPainted), hidden = texelFetch(more, ivec2(0, 0), 0).r, strong = smoothstep(0.0, 0.07, abs(sun.y)) * (1.0 - 0.9 * hidden);
-            vec3 shade = mix(kShade, vec3(0.62), max(dusk, night)), to = sun.y > 0.0 ? sun : normalize(vec3(-sun.x, -sun.y, -sun.z + 0.45));
+            vec3 shade = mix(kShade, vec3(0.62), max(dusk, night)), to = sun.y > 0.0 ? sun : normalize(vec3(-sun.x, -sun.y, -sun.z - 0.45));
             // a slope toward the sun gets more of it than level ground, one away from it less: what the painted light has of that out, too
             vec3 slope = normalize(vec3(Land(place.xz - vec2(6.0, 0.0)) - Land(place.xz + vec2(6.0, 0.0)), 12.0, Land(place.xz - vec2(0.0, 6.0)) - Land(place.xz + vec2(0.0, 6.0))));
             float ours = clamp(dot(slope, to) / max(to.y, 0.2), 0.0, 2.0), theirs = mix(1.0, clamp(dot(slope, kPainted) / kPainted.y, 0.0, 2.0), b);
             float tilt = clamp((0.65 + 0.35 * mix(1.0, ours, strong)) / (0.65 + 0.35 * theirs), 0.7, 1.25);
             if (dist < 90.0 && a > 0.0) a = min(a, mix(Near(here, to), 1.0, smoothstep(50.0, 90.0, dist)));
             vec3 open = mix(shade, vec3(1.0), mix(0.6, 1.0, strong));  // where nothing is known of shadows: the light all the land has now
-            c *= mix(open, min(mix(shade, vec3(1.0), mix(0.6, a, strong)) * mix(1.0, tilt, a) / mix(kShade, vec3(1.0), b), vec3(2.6)), edge);
+            // the painted shadow out: but nothing gets lighter than sand in the sun is. What is as light as that lies in no shadow, whatever the heights say
+            vec3 undo = 1.0 / mix(kShade, vec3(1.0), b);
+            float lit = dot(c * undo, vec3(0.2126, 0.7152, 0.0722));
+            undo = mix(vec3(1.0), undo, clamp((max(kSunlit, grey) - grey) / max(lit - grey, 1e-5), 0.0, 1.0));
+            c *= mix(open, min(mix(shade, vec3(1.0), mix(0.6, a, strong)) * mix(1.0, tilt, a) * undo, vec3(2.6)), edge);
             // a steep wall by the way it faces: light where the sun is, darker on the other side
             if (steep > 0.0) {
+                n = Round(here, n, dist);
                 vec3 front = place + vec3(n.x, 0.0, n.z) * 7.0;
                 float sunny = max(dot(n, to), 0.0) * strong, there = known > 0.0 ? mix(1.0, Lit(front, to), known) : 1.0;
                 float wall = (0.50 + 0.85 * sunny * there) / (0.50 + 0.85 * max(dot(n, kPainted), 0.0) * smoothstep(0.02, 0.12, grey));
                 c *= mix(1.0, clamp(wall, 0.55, 1.7), steep * mix(0.35, 1.0, strong) * (1.0 - smoothstep(1200.0, 2600.0, dist)));
             }
+            // where the sun is that of the painted light, the game's own shadows are right, and finer than any out of the heights
+            c = mix(c, own, smoothstep(0.985, 0.999, dot(to, kPainted)) * (1.0 - max(dusk, night)) * (1.0 - hidden));
         }
         float distant = 1.0 - exp(-dist / 2500.0);
-        // cold and strong colours near by: lamps, crystals, shots, the bike's light. The desert has none
-        float shines = smoothstep(0.10, 0.35, max(c.g, c.b) - c.r) * smoothstep(0.55, 0.75, full) * exp(-dist / 90.0);
+        shines *= exp(-dist / 90.0);
+        c = mix(c, own, shines);
         vec3 light = mix(groundLight, skyLight, distant * 0.75);
         light = mix(light, vec3(1.0), max(shines * 0.85, gun ? 0.3 : 0.0));
         c = mix(c, mix(c, vec3(grey), 0.45) * pow(max(grey, 0.0005), -0.3) * 0.72, night * (1.0 - shines)) * light;  // what lies in shadow stays visible at night

@@ -5,6 +5,8 @@
 #include "util/CString.h"
 #include "util/Opaque.h"
 
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
 struct LockedIdTable {
     struct Entry {
         u32 mValue;
@@ -20,7 +22,7 @@ struct LockedIdTable {
 
 // 0x71000CD970
 bool LockedIdTable::Get(u32 index, u32* out) {
-    if (index == 0xFFFFFFFF) {
+    if (index == kNoIndex) {
         *out = 0;  // cold
     } else {
         nn::os::ReaderWriterLockType* lock = ((nn::os::ReaderWriterLockType*)mLock);
@@ -28,7 +30,7 @@ bool LockedIdTable::Get(u32 index, u32* out) {
         *out = mEntries[index].mValue;
         nn::os::ReleaseReadLock(lock);
     }
-    return index != 0xFFFFFFFF;
+    return index != kNoIndex;
 }
 
 class SlotCallable {
@@ -66,13 +68,15 @@ struct SwitchStateComponent {
     void SetOn(StateContext* ctx, bool on);  // 0x7100069E20
 };
 
+static constexpr u32 kStateSwitched = 0xA5E1E779;
+
 // 0x7100069E20
 void SwitchStateComponent::SetOn(StateContext* ctx, bool on) {
     if (mOn == (u8)on)
         return;
     mOn = on;
     CEntityComponent* self = (CEntityComponent*)this;
-    self->SendState(0xA5E1E779, ctx);
+    self->SendState(kStateSwitched, ctx);
     u64 state = mOn ? 0xCB61BC41ull : 0xCF170E3Dull;
     self->SendState((u32)Opaque(state), ctx);
 }
@@ -101,8 +105,8 @@ struct IdVec3 {
 struct Quad4 {
     u32 v[4];
 };
-extern const IdVec3 g_71013C2B50[];                       // 0x71013C2B50
-extern const IdVec3 g_71013C2C40[];                       // 0x71013C2C40
+extern const IdVec3 kPresetsA[] __asm__("g_71013C2B50");  // 0x71013C2B50
+extern const IdVec3 kPresetsB[] __asm__("g_71013C2C40");  // 0x71013C2C40
 extern Quad4 gDefaultBlendColor __asm__("g_710182EFA0");  // 0x710182EFA0
 
 struct PresetState {
@@ -122,8 +126,8 @@ void PresetState::Init(s32 preset) {
     mHandle = -1;
     mKind = 1;
     mPreset = preset;
-    mA = g_71013C2B50[preset].mVec;
-    mB = g_71013C2C40[preset].mVec;
+    mA = kPresetsA[preset].mVec;
+    mB = kPresetsB[preset].mVec;
     mExtra = gDefaultBlendColor;
     mLast = -1;
 }

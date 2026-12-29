@@ -4,6 +4,7 @@
 
 #include "graph/FloatNode.h"
 #include "math/CMath.h"
+#include "math/Numbers.h"
 #include "util/FastMath.h"
 
 extern Vec3 gCylinderAxis;  // 0x7101874810
@@ -39,7 +40,7 @@ bool RandomInCylinderNode::Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, 
     mDirScale->Evaluate(ctx, index, &dirScale);
     mOnSurface->EvaluateBool(ctx, index, &onSurface);
 
-    f32 angle = RandomRange(ctx, 0.0f, 6.28318548f);
+    f32 angle = RandomRange(ctx, 0.0f, numbers::kTwoPi);
     f32 r = radius;
     if (!onSurface)
         r = radius * RoughSqrt(RandomRange(ctx, 0.0f, 1.0f));

@@ -56,7 +56,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
         AiEntity* player = ((AiComponent*)world->mPlayer)->mEntity;
         if (!player)
             break;
-        r = LookAt(&pos, (const Vec3*)&player->mTransform->mPos, &kUnitY, 1.9073486e-6f);
+        r = LookAt(&pos, (const Vec3*)&player->mTransform->mPos, &kUnitY);
         CopyBytes(&m, &r, 0x30);
         break;
     }
@@ -67,7 +67,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
         const Vec3& p = player->mTransform->mPos;             // cold
         Vec3 d = pos - p;  // cold
         t = pos + d;            // cold
-        r = LookAt(&pos, &t, &kUnitY, 1.9073486e-6f);           // cold
+        r = LookAt(&pos, &t, &kUnitY);           // cold
         CopyBytes(&m, &r, 0x30);                           // cold
         break;
     }
@@ -89,7 +89,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
             s = SafeNormalized(&v);                               // cold
         }
         t = {px - s.x, pos.y - s.y, pz - s.z};         // cold
-        r = LookAt(&pos, &t, &kUnitY, 1.9073486e-6f);  // cold
+        r = LookAt(&pos, &t, &kUnitY);  // cold
         CopyBytes(&m, &r, 0x30);                       // cold
         break;
     }
@@ -99,7 +99,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
             break;
         const Matrix34* ref = GetArenaTransform(e, world);  // cold
         t = PositionOf(*ref);     // cold
-        r = LookAt(&pos, &t, &kUnitY, 1.9073486e-6f);       // cold
+        r = LookAt(&pos, &t, &kUnitY);       // cold
         CopyBytes(&m, &r, 0x30);                            // cold
         break;
     }

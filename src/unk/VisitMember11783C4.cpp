@@ -22,18 +22,18 @@ struct Visited : VisitedBase0 {
     }
 };
 
-void Accept11783C4(Visited<0x30>* self, VisitorC4* v) __asm__("Fn_71011783C4");
+void Accept(Visited<0x30>* self, VisitorC4* v) __asm__("Fn_71011783C4");
 // 0x71011783C4
-void Accept11783C4(Visited<0x30>* self, VisitorC4* v) { self->Accept(v); }
+void Accept(Visited<0x30>* self, VisitorC4* v) { self->Accept(v); }
 
 // the thunk for the base at +0x18
 void Accept11783E0(u8* base18, VisitorC4* v) __asm__("Fn_71011783E0");
 // 0x71011783E0
 void Accept11783E0(u8* base18, VisitorC4* v) { ((Visited<0x30>*)(base18 - 0x18))->Accept(v); }
 
-void Accept1182EAC(Visited<0x40>* self, VisitorC4* v) __asm__("Fn_7101182EAC");
+void Accept(Visited<0x40>* self, VisitorC4* v) __asm__("Fn_7101182EAC");
 // 0x7101182EAC
-void Accept1182EAC(Visited<0x40>* self, VisitorC4* v) { self->Accept(v); }
+void Accept(Visited<0x40>* self, VisitorC4* v) { self->Accept(v); }
 
 void Accept1182EC8(u8* base18, VisitorC4* v) __asm__("Fn_7101182EC8");
 // 0x7101182EC8

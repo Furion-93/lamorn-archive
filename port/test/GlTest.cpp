@@ -4986,11 +4986,12 @@ static void Run() {
             CHECK(part(1, 500, 216, 0) < part(0, 500, 216, 0) / 2 && part(1, 500, 216, 2) * 10 > part(1, 500, 216, 0) * 7 && part(1, 710, 210, 1) > 210);
             CHECK(std::abs(part(0, 100, 216, 2) - part(0, 101, 217, 2)) <= 1);
         }
-        // shadows of the land: a wall in the west whose shadow the game has painted is too low for the sun at noon: the sand gets lighter than without it.
+        // shadows of the land: by day the sun is that of the game, and so are the shadows, whatever the heights say. A wall in the west whose shadow the game has
+        // painted does not hide the sun at noon, in the south: the sand gets lighter than without it.
         // One in the east throws a shadow only in the morning, and hardly any with the sun behind a storm
         {
             using namespace port::daytime;
-            int green[3][3];
+            int green[3][5];  // by day, in the morning, in the morning behind a storm, by day on sand that lies in the sun, at noon
             for (int land = 0; land < 3; land++) {
                 port::settings::SetPosition(port::settings::DayTime, 0);
                 const float at[3] = {10, 2, 10};
@@ -5002,12 +5003,14 @@ static void Run() {
                 port::settings::SetPosition(port::settings::DayTime, kDay);
                 for (int i = 0; i < 20; i++) Update(0.1f, true);
                 for (int i = 0; i < 160; i++) UpdateRelief(at, land == 0 ? nothing : land == 1 ? west : east, nullptr);
-                for (int morning = 0; morning < 3; morning++) {
+                for (int run = 0; run < 5; run++) {
+                    const bool morning = run == 1 || run == 2;
                     Clock clock;
                     for (int i = 0; i < 200; i++) clock.Step(0.1f, morning ? kMorning : kDay, true);
+                    for (int i = 0; run == 4 && i < 6000 && std::abs(clock.Angle() - 90) > 1; i++) clock.Step(0.1f, 1, true, 20);
                     Sky sky = clock.Now();
-                    sky.hidden = morning == 2 ? 1.0f : 0.0f;
-                    const float sand[4] = {0.4f, 0.2f, 0.1f, 1};
+                    sky.hidden = run == 2 ? 1.0f : 0.0f;
+                    const float sand[4] = {run == 3 ? 0.85f : 0.4f, run == 3 ? 0.62f : 0.2f, run == 3 ? 0.4f : 0.1f, 1};
                     nvnCommandBufferBeginRecording(&cb);
                     nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
                     nvnCommandBufferClearColor(&cb, 0, sand, 0xF);
@@ -5020,15 +5023,81 @@ static void Run() {
                     uint32_t texel = 0;
                     const CopyRegion middle{384, 216, 0, 1, 1, 1};
                     nvnTextureReadTexels(&wide, nullptr, &middle, &texel);
-                    green[land][morning] = (int)(texel >> 8 & 0xFF);
+                    green[land][run] = (int)(texel >> 8 & 0xFF);
                 }
             }
             port::settings::SetPosition(port::settings::DayTime, 0);
             std::printf("shadows of the land: open %d %d, wall in the west %d %d, in the east %d %d\n", green[0][0], green[0][1], green[1][0], green[1][1], green[2][0], green[2][1]);
-            CHECK(std::abs(green[0][0] - 51) <= 2 && green[1][0] * 10 > green[0][0] * 13 && std::abs(green[2][0] - green[0][0]) <= 2);
+            std::printf("at noon: open %d, wall in the west %d\n", green[0][4], green[1][4]);
+            CHECK(std::abs(green[0][0] - 51) <= 2 && std::abs(green[1][0] - 51) <= 2 && std::abs(green[2][0] - 51) <= 2);
+            CHECK(std::abs(green[0][4] - 51) <= 2 && green[1][4] * 10 > green[0][4] * 13);
             CHECK(green[2][1] * 10 < green[0][1] * 9);
+            std::printf("sand in the sun: open %d, wall in the west %d\n", green[0][3], green[1][3]);
+            CHECK(std::abs(green[0][3] - green[1][3]) <= 6);
             std::printf("in a storm: open %d, wall in the east %d\n", green[0][2], green[2][2]);
             CHECK(green[2][2] < green[0][2] && (green[0][2] - green[2][2]) * 3 < green[0][1] - green[2][1]);
+        }
+        // the sun is seen when it is low; by day the sky there is that of the game
+        for (const int kind : {(int)port::daytime::kEvening, (int)port::daytime::kDay}) {
+            port::daytime::Clock clock;
+            for (int i = 0; i < 200; i++) clock.Step(0.1f, kind, true);
+            const port::daytime::Sky sky = clock.Now();
+            const float violet[4] = {0.3f, 0.15f, 0.8f, 1}, *s = sky.sun, flat = std::hypot(s[0], s[2]);
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferClearColor(&cb, 0, violet, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{-s[2] / flat, 0, s[0] / flat}, {-s[0] * s[1] / flat * 0.56f, flat * 0.56f, -s[2] * s[1] / flat * 0.56f}, {-s[0], -s[1], -s[2]}, {10, 2, 10}, -1.0f, -0.2f};
+            port::nvn::DrawSky(reinterpret_cast<NVNcommandBuffer*>(&cb), view, sky);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            uint32_t texel = 0;
+            const CopyRegion middle{384, 216, 0, 1, 1, 1};
+            nvnTextureReadTexels(&wide, nullptr, &middle, &texel);
+            const int red = (int)(texel & 0xFF), green = (int)(texel >> 8 & 0xFF), blue = (int)(texel >> 16 & 0xFF);
+            std::printf("towards the sun %s: %d %d %d\n", kind == port::daytime::kDay ? "by day" : "in the evening", red, green, blue);
+            if (kind == port::daytime::kDay) CHECK(std::abs(red - 77) <= 2 && std::abs(green - 38) <= 2 && std::abs(blue - 204) <= 2);
+            else CHECK(red > 240 && green > 150);
+        }
+        // a single rock, one cell wide and 250 m away, throws one shadow in the morning: with steps longer than the cells it was a row of patches
+        {
+            using namespace port::daytime;
+            std::vector<uint32_t> all(768 * 432);
+            const float at[3] = {10, 2, 10};
+            const auto nothing = [](void*, const float*, float, float*) { return false; };
+            const auto rock = [](void*, const float f[3], float, float* h) { return *h = std::floor(f[0] / 6) == 43 && std::floor(f[2] / 6) == 3 ? 60.0f : 0.0f, true; };
+            port::settings::SetPosition(port::settings::DayTime, 0);
+            for (int i = 0; i < 20; i++) Update(0.1f, true);
+            UpdateRelief(at, nothing, nullptr);  // forgets
+            port::settings::SetPosition(port::settings::DayTime, kDay);
+            for (int i = 0; i < 20; i++) Update(0.1f, true);
+            for (int i = 0; i < 2100; i++) UpdateRelief(at, rock, nullptr);
+            Clock clock;
+            for (int i = 0; i < 200; i++) clock.Step(0.1f, kMorning, true);
+            const Sky sky = clock.Now();
+            const float sand[4] = {0.4f, 0.2f, 0.1f, 1};
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferClearColor(&cb, 0, sand, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / 150 + 1.0f) / 2, 1, 0, 0xFF);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0, -0.5625f}, {0, 1, 0}, {10, 150, 10}, -1.0f, -0.2f};  // from 150 m above, 300 m wide
+            port::nvn::DrawSky(reinterpret_cast<NVNcommandBuffer*>(&cb), view, sky);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            const CopyRegion whole{0, 0, 0, 768, 432, 1};
+            nvnTextureReadTexels(&wide, nullptr, &whole, all.data());
+            port::settings::SetPosition(port::settings::DayTime, 0);
+            // across its way, column by column: the darkest texel against the lightest, which is beside it
+            int least = 255, most = 0;
+            for (int x = 0; x < 768; x++) {
+                int dark = 255, light = 0;
+                for (int y = 0; y < 432; y++) dark = std::min(dark, (int)(all[(size_t)(y * 768 + x)] >> 8 & 0xFF)), light = std::max(light, (int)(all[(size_t)(y * 768 + x)] >> 8 & 0xFF));
+                least = std::min(least, light - dark), most = std::max(most, light - dark);
+            }
+            std::printf("shadow of a single rock: darker by %d to %d\n", least, most);
+            CHECK(least >= 3 && most <= 8);
         }
         // the ground 2 m below her is darker when it is wet, and as it was when it is dry
         {

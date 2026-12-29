@@ -1,4 +1,5 @@
-// A component is activated. It drops the links that are not kept and looks up six other components of its entity
+// The component for the appearance of a character is activated (kTypeSpawn: its script functions are Spawn_...).
+// It drops the links that are not kept and looks up six other components of its entity
 // (without animated model, character physics and script it is activated later). It looks up the two animation names
 // of its properties, takes a flag from the nodes of the model when asked to (+0x191 and +0x195) and collects the
 // records of the asset list that its properties mark (+0x058). Then it has itself called by the script, the
@@ -10,13 +11,15 @@
 #include "game/ComponentTypes.h"
 #include "memory/Alloc.h"
 #include "unk/ParamSet.h"
+#include "util/AtOffset.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
-extern "C" void Fn_7100C17360();
-extern "C" void Fn_7100F8CA30();
-extern "C" void Fn_7100F8CE40();
-extern "C" void Fn_7100F8CEC8();
+// what the component has called; the parameters are not written down here
+void RegisterScriptFunctions() __asm__("Fn_7100C17360");  // ShouldPlaySpawnAnimation, Spawn_...
+void OnRestart() __asm__("Fn_7100F8CA30");
+void OnSpawn() __asm__("Fn_7100F8CE40");  // from the own list
+void OnUnkA3FE9467() __asm__("Fn_7100F8CEC8");  // state 0 runs the own list
 
 struct Config {
     u8 _000[0x20];
@@ -113,10 +116,10 @@ void PushRecord(SmallVec* v, const Record* r) __asm__("Fn_71008EC410");
 
 void ReserveCallbacks(HeapArray<BoundCallback>* v, s64 capacity) __asm__("fn_71008AC774");
 
-void AddCallbackC17868(EntityBase* owner, const BoundCallback& cb) __asm__(
+void AddCallback(EntityBase* owner, const BoundCallback& cb) __asm__(
     "_ZN20CallbackHolder5F570C11AddCallbackERK14InlineCallback");  // 0x71005F570C
 
-struct Comp {
+struct SpawnComponent {
     u8 _000[0x10];
     ComponentDef* mDef;                   // 0x010
     u8 _018[0x20 - 0x18];
@@ -134,7 +137,7 @@ struct Comp {
     u32 mModel;                           // 0x120
     u32 mCharacterPhysics;                // 0x124
     u32 mScript;                          // 0x128
-    u32 mHandleE;                         // 0x12C
+    u32 mJump;                         // 0x12C
     u32 mMoveState;                       // 0x130
     u32 mTargeting;                       // 0x134
     u8 _138[0x188 - 0x138];
@@ -172,7 +175,7 @@ static inline bool Flagged(Config* cfg, u32 key) {
 }
 
 // 0x7100C17868
-void Comp::Init(EntityWorld* world) {
+void SpawnComponent::Init(EntityWorld* world) {
     DropUnkeptLinks(mDef);
     const ParamSet* entity = mEntity;
     u32 a = mModel = entity->GetSel(kTypeAnimatedModel);
@@ -183,7 +186,7 @@ void Comp::Init(EntityWorld* world) {
         return;
     }
     mMoveState = entity->GetSel(kTypeMoveState);
-    mHandleE = entity->GetSel(kTypeJump);
+    mJump = entity->GetSel(kTypeJump);
     mTargeting = entity->GetSel(kTypeTargeting);
     Config* cfg = mConfig;
     if (cfg->mUseNameA && cfg->mHasNameA) {
@@ -206,7 +209,7 @@ void Comp::Init(EntityWorld* world) {
         skel->GetTypeId();
         Model* model = skel->mAnim->mModel;
         if (u64 first = model->mFirst) {
-            ModelNode* n = (ModelNode*)((u8*)model + first);
+            ModelNode* n = AtOffset<ModelNode>(model, first);
             do {
                 n->mFlags &= ~2;
                 n = n->mNext;
@@ -241,11 +244,11 @@ void Comp::Init(EntityWorld* world) {
     EntityBase* idOwner = world->mEntries[SlotOf(mScript)].mEntity;
     idOwner->GetTypeId();
     {
-        BoundCallback cb = {this, (void*)Fn_7100C17360, 0, 0};
+        BoundCallback cb = {this, (void*)RegisterScriptFunctions, 0, 0};
         AddScriptCallback(idOwner, cb, 1);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, mEntity->GetSel(kTypeRestarter), kTypeRestarter)) {
-        BoundCallback cb = {this, (void*)Fn_7100F8CA30, 0, 0};
+        BoundCallback cb = {this, (void*)OnRestart, 0, 0};
         AddRestartCallback(e, cb);
     }
     {
@@ -259,7 +262,7 @@ void Comp::Init(EntityWorld* world) {
             while ((u64)n < need)
                 n <<= 1;
             size_t size = n * sizeof(BoundCallback);
-            BoundCallback* data = size ? (BoundCallback*)operator new[](size, "NA(0)", nullptr) : nullptr;
+            BoundCallback* data = size ? (BoundCallback*)HeapAllocArray(size) : nullptr;
             BoundCallback* old = v->mData;
             if (s64 count = v->mCount) {
                 BoundCallback* d = data;
@@ -288,10 +291,10 @@ void Comp::Init(EntityWorld* world) {
         }
         BoundCallback* slot = &v->mData[count];
         v->mCount = count + 1;
-        *slot = {this, (void*)Fn_7100F8CE40, 0, 0};
+        *slot = {this, (void*)OnSpawn, 0, 0};
     }
     if (EntityBase* e = FindTypedEntityOnce(world, mEntity->GetSel(0xA3FE9467), 0xA3FE9467)) {
-        BoundCallback cb = {this, (void*)Fn_7100F8CEC8, 0, 0};
-        AddCallbackC17868(e, cb);
+        BoundCallback cb = {this, (void*)OnUnkA3FE9467, 0, 0};
+        AddCallback(e, cb);
     }
 }

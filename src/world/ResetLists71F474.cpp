@@ -33,7 +33,7 @@ void ResetActorLists(ActorLists* self) __asm__("Fn_710071F474");
     do {
         ActorList* list = &self->mLists[i];  // cold
         if (list->mCapacity < 32) {  // count 100000
-            ActorEntry* fresh = static_cast<ActorEntry*>(operator new[](32 * sizeof(ActorEntry), "NA(0)", nullptr));  // cold
+            ActorEntry* fresh = static_cast<ActorEntry*>(HeapAllocArray(32 * sizeof(ActorEntry)));  // cold
             ActorEntry* old = list->mItems;  // cold
             s64 count = list->mCount;  // cold
             if (count != 0) {  // count 1

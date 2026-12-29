@@ -25,7 +25,7 @@ bool PassesThreshold(const u32* type, const Value* v) {
     return v->mValue > kThreshold;
 }
 
-extern const f32 kThresholdA8A560 __asm__("g_71013BE8B0");  // -0.70710677 (-sqrt(1/2))
+extern const f32 kBelowThreshold __asm__("g_71013BE8B0");  // -0.70710677 (-sqrt(1/2))
 
 bool BelowThreshold(const u32* type, const Value* v)
     __asm__("_Z20BelowThresholdA8A560PKjPK11Value8CDD40");  // 0x7100A8A560
@@ -38,5 +38,5 @@ bool BelowThreshold(const u32* type, const Value* v) {
         return true;  // cold
     if (t == gTypeAlways || t == gTypeNeverA)
         return false;
-    return v->mValue < kThresholdA8A560;  // warm 10
+    return v->mValue < kBelowThreshold;  // warm 10
 }

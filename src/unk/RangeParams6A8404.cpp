@@ -1,5 +1,6 @@
 // Default-initialises a parameter block: an unbounded float range, two empty names and a 5 / 360 pair.
 // Names are guesses.
+#include "math/Numbers.h"
 #include "util/EmptyText.h"
 #include "util/String.h"
 
@@ -29,8 +30,8 @@ RangeParams6A8404::RangeParams6A8404() {
     mUnk00[1] = 0;
     mUnk00[2] = 0;
     mUnk00[3] = 0;
-    mMin = -3.40282347e+38f;
-    mMax = 3.40282347e+38f;
+    mMin = -kMaxFloat;
+    mMax = kMaxFloat;
     mFlag28 = 0;
     mFlag29 = 0;
     mFlag2A = 0;

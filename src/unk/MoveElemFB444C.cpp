@@ -3,6 +3,7 @@
 #include "nn/os.h"
 #include "types.h"
 #include "unk/SpinRegistry.h"
+#include "util/Atomic.h"
 #include "util/SpinLock.h"
 
 struct [[gnu::packed]] Tail {
@@ -23,7 +24,7 @@ void MoveElem(Elem* self, Elem* other) __asm__("_Z14MoveElemFB444CP10ElemFB444CS
 void MoveElem(Elem* self, Elem* other) {  // hot
     self->mUnk00 = other->mUnk00;
     self->mRef = other->mRef;
-    SpinLock* lock = &g_710182C840.mLock;
+    SpinLock* lock = &gNullControl.mLock;
     for (s32 i = 0;; i++) {
         s32 expected = 0;
         if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
@@ -41,10 +42,10 @@ void MoveElem(Elem* self, Elem* other) {  // hot
             nn::os::SleepThread({1000000});  // warm 30
         }
     }
-    g_710182C840.mUses++;
-    g_710182C840.mRefs++;
-    __atomic_store_n(&lock->mLock, 0, __ATOMIC_RELEASE);
-    other->mRef.mOwner = &g_710182C840;
+    gNullControl.mUses++;
+    gNullControl.mRefs++;
+    StoreRelease(&lock->mLock, 0);
+    other->mRef.mOwner = &gNullControl;
     other->mRef.mUnk08 = 0;
     self->mTail = other->mTail;
 }

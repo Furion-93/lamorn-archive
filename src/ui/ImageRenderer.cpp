@@ -2,12 +2,16 @@
 #include <arm_neon.h>
 
 #include "math/Near.h"
+#include "math/Numbers.h"
+#include "memory/Alloc.h"
+#include "memory/GameMemory.h"
 #include "ui/ConstructImageRenderer.h"
 #include "ui/ImageRenderer.h"
 
 #include "ui/QuadNodeDesc.h"
 #include "ui/SceneCalls.h"
 #include "ui/SetNodeDrawn.h"
+#include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/VectorInsert.h"
 
@@ -34,7 +38,7 @@ void AddRenderer(EntityInfo* entity, CEntityComponent* owner, ImageRenderer* ren
 void RemoveNode(ImageScene* scene, ImageNode* node) __asm__("Fn_71001558A4");      // 0x71001558A4
 
 // false: something of it, a particle effect for example, goes on for a while
-bool SetCharacterActive(AnimatedCharacter* character, bool active, bool a2) __asm__("Fn_71004C1674");  // 0x71004C1674
+bool SetCharacterActive(AnimatedCharacter* character, bool active, bool unk) __asm__("Fn_71004C1674");  // 0x71004C1674
 
 void SetPicture(QuadNode* node, const u32* picture) __asm__("Fn_7101154610");  // 0x7101154610
 
@@ -72,7 +76,7 @@ void ImageRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
 // TSharedPtr::Reset where the old object hardly ever goes away
 template <typename T>
 [[gnu::always_inline]] static inline void Drop(TSharedPtr<T>* pointer) {
-    if (__atomic_sub_fetch(&pointer->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&pointer->mOwner->mRefCount) <= 0)
         pointer->mOwner->Destroy();  // cold
     pointer->mPtr = nullptr;
     pointer->mOwner = &gNullResource;
@@ -428,7 +432,7 @@ void ImageRenderer::SetMaterial(const TSharedPtr<PlacementMaterial>* material) {
 
 // 0x7100C8527C
 OwnedRenderer QuadSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {
-    QuadRenderer* renderer = (QuadRenderer*)::operator new(sizeof(QuadRenderer), "NA(0)", nullptr);
+    QuadRenderer* renderer = AllocFor<QuadRenderer>();
     TSharedPtr<ImageSource> source(*self);
     Construct(renderer, source);
     *(void**)renderer = vt_QuadRenderer;
@@ -541,7 +545,6 @@ void* QuadRenderer::AsImageConst() {
 }
 
 extern u8 vt_QuadNodeCount[] __asm__("g_71017F9BD0");  // 0x71017F9BD0
-void* AllocGameMemory(int size, u32 align, int heap, int* outHeap);  // 0x71000FB750
 
 // the reference count of a node
 struct QuadNodeCount {
@@ -553,7 +556,7 @@ struct QuadNodeCount {
 [[gnu::always_inline]] static inline TSharedPtr<QuadNode> MakeShared(QuadNode* node) {
     RefCounted* owner = &gNullResource;
     if (node) {
-        QuadNodeCount* count = (QuadNodeCount*)AllocGameMemory(sizeof(QuadNodeCount), 1, 6, nullptr);
+        QuadNodeCount* count = AllocGameFor<QuadNodeCount>(6);
         count->mRefCount = 1;
         count->mVtable = vt_QuadNodeCount;
         count->mNode = node;
@@ -573,8 +576,8 @@ struct Bounds2 {
         mMax[1] = y > mMax[1] ? y : mMax[1];
     }
 
-    f32 mMin[2] = {__FLT_MAX__, __FLT_MAX__};
-    f32 mMax[2] = {-__FLT_MAX__, -__FLT_MAX__};
+    f32 mMin[2] = {kMaxFloat, kMaxFloat};
+    f32 mMax[2] = {-kMaxFloat, -kMaxFloat};
 };
 
 // 0x71001215F8

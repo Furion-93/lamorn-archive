@@ -3,11 +3,14 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/HitSource.h"
+#include "main/FrameRate.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "ui/ComponentLinks.h"
 #include "util/FastMath.h"
+#include "world/EntityPlace.h"
 
 using Vec = Collider::Vec;
 
@@ -68,7 +71,7 @@ bool GetFastVelocity(StateContext* ctx, const EntityInfo* entity, Vec* velocity,
         f32 size = vec::Min(vec::Min(bounds.mMax.x - bounds.mMin.x, bounds.mMax.y - bounds.mMin.y),
                        bounds.mMax.z - bounds.mMin.z);
         f32 perSecond =
-            vget_lane_f32(vrecpe_f32(vset_lane_f32(kFrameTimes[gFrameRateMode == 0], vdup_n_f32(1.0f), 0)), 0);
+            vget_lane_f32(vrecpe_f32(vset_lane_f32(kFrameTimes[gFrameRateMode == k30Fps], vdup_n_f32(1.0f), 0)), 0);
         f32 speed = size * 0.5f * perSecond;
         fast = vec::Min(kFastSpeed2, speed * speed);
     }
@@ -96,7 +99,7 @@ HitSide GetSideOf(const Vec& direction, const Matrix34& place, const u16& sides)
     Vec frontRight = Normalized(front.x - left.x, front.y - left.y, front.z - left.z);
 
     HitSide side = (HitSide)-1;
-    f32 most = -3.4028235e38f;
+    f32 most = -kMaxFloat;
     auto test = [&](HitSide candidate, f32 value) __attribute__((always_inline)) {
         bool isMore = value > most;
         f32 newMost = isMore ? value : most;
@@ -120,7 +123,7 @@ HitSide GetSideOf(const Vec& direction, const Matrix34& place, const u16& sides)
 }
 
 [[gnu::always_inline]] static inline Vec GetPosition(const EntityInfo* entity) {
-    return *(const Vec*)((const u8*)entity->ref + 0x3C);  // behind the place and its scale
+    return *(const Vec*)&GetPlace(entity)->mPosition;
 }
 
 // the middle of the entity's collider, if it has one

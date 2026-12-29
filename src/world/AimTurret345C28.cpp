@@ -9,6 +9,7 @@
 #include "camera/BikeCamera.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "util/FastTrig.h"
 
@@ -39,8 +40,8 @@ static inline f32 PitchOf(const AudioVec3& dir) {
     return vec::Min(vec::Max(-kHalfPi, asinf(vec::ClampSigned(-dir.y))), kHalfPi);
 }
 
-static inline f32 WrapTwoPi(f32 a) {
-    a = a - (f32)(s32)(a * 0.15915494f) * kTwoPi;
+static inline f32 WrapYaw(f32 a) {
+    a = a - (f32)(s32)(a * numbers::kInvTwoPi) * kTwoPi;
     if (a < 0.0f)
         a = a + kTwoPi;
     return a;
@@ -176,7 +177,7 @@ static inline void TurnByStick(BikeCameraView* self, f32 stickX, f32 extraTurn, 
     [[gnu::nodebug]] f32 perUnit = dt * vget_lane_f32(e, 0) * kHalfPi;
     f32 extra = vec::Min(vec::Max(-100.0f, -extraTurn), 100.0f) * perUnit;
     f32 sum = turn + extra;
-    self->mWantedYaw = WrapTwoPi(self->mWantedYaw + sum);
+    self->mWantedYaw = WrapYaw(self->mWantedYaw + sum);
 }
 
 // the shorter way around
@@ -190,7 +191,7 @@ static inline void FollowYaw(BikeCameraView* self, f32 dt) {
         distance = kTwoPi - distance;
     }
     f32 step = part * (sign * distance);
-    self->mYaw = WrapTwoPi(self->mYaw + step);
+    self->mYaw = WrapYaw(self->mYaw + step);
 }
 
 // where x is between 0 and `end`, from 0 to 1; 1 when they are the same
@@ -263,6 +264,6 @@ void UpdateBikeView(BikeCameraView* self, const AudioVec3* player, const AudioVe
             self->mHasTimer = false;
         }
     }
-    static constexpr f32 kMinPitch = -0.34906584f, kMaxPitch = 0.2617994f;  // -20 and 15 degrees
+    static constexpr f32 kMinPitch = -20.0f * kRadiansPerDegree, kMaxPitch = 15.0f * kRadiansPerDegree;
     self->mPitch = vec::Min(vec::Max(kMinPitch, self->mHeightPitch + self->mSlopePitch), kMaxPitch);
 }

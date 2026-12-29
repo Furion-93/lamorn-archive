@@ -98,7 +98,7 @@ static inline u64 DecrementIndex(const SlotEventQueue* q, u64 at) {
     if ((u64)(s64)queue->mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(SlotEvent);
-    SlotEvent* data = bytes ? (SlotEvent*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+    SlotEvent* data = bytes ? (SlotEvent*)AllocArray(bytes) : nullptr;
 #pragma nounroll
     for (s64 i = 0, n = queue->mCount; i != n; i++)
         data[i] = queue->mData[WrapIndex(queue, i + queue->mHead)];  // warm

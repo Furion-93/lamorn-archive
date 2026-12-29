@@ -20,7 +20,7 @@ struct RecordVector {
 
     static Record743944* Allocate(u64 cap) {
         size_t size = cap * sizeof(Record743944);
-        return size ? (Record743944*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        return size ? (Record743944*)HeapAllocArray(size) : nullptr;
     }
     static void Release(Record743944* data) { Free(data); }
 

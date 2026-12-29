@@ -1,17 +1,17 @@
-// A component of type 2d0f036c. Names are guesses.
+// The component kTypeSurfaceAttachment. Names are guesses.
 #include "game/ComponentParts.h"
 
-extern const u8 kComponent2D0F036CVtable[] __asm__("g_71017C8670");  // 0x71017C8670
+extern const u8 kSurfaceAttachmentComponentVtable[] __asm__("g_71017C8670");  // 0x71017C8670
 
-struct Component2D0F036CProps {
+struct SurfaceAttachmentComponentProps {
     u8 _00[0xD0];
     u8 mUnkD0;  // 0xD0
 };
 
-struct alignas(64) Component2D0F036C : Component {
-    Component2D0F036C(ComponentCreateDesc* desc)
-        : Component(desc, kComponent2D0F036CVtable),
-          mUnkB8(Props<Component2D0F036CProps>()->mUnkD0) {}
+struct alignas(64) SurfaceAttachmentComponent : Component {
+    SurfaceAttachmentComponent(ComponentCreateDesc* desc)
+        : Component(desc, kSurfaceAttachmentComponentVtable),
+          mUnkB8(Props<SurfaceAttachmentComponentProps>()->mUnkD0) {}
 
     u64 mUnk38[2] = {};                                       // 0x38
     u32 mUnk48[3] = {kNullHandle, kNullHandle, kNullHandle};  // 0x48
@@ -28,13 +28,13 @@ struct alignas(64) Component2D0F036C : Component {
     u8 mUnkB8;            // 0xB8
     bool mUnkB9 = false;  // 0xB9
 };
-SIZE_ASSERT(Component2D0F036C, 0xC0);
+SIZE_ASSERT(SurfaceAttachmentComponent, 0xC0);
 
-Component2D0F036C* CreateComponent2D0F036C(ComponentCreateDesc* desc)
+SurfaceAttachmentComponent* CreateSurfaceAttachmentComponent(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC3430P19ComponentCreateDesc");
 
 // 0x7100BC3430
-Component2D0F036C* CreateComponent2D0F036C(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(Component2D0F036C));
-    return new (where) Component2D0F036C(desc);
+SurfaceAttachmentComponent* CreateSurfaceAttachmentComponent(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(SurfaceAttachmentComponent));
+    return new (where) SurfaceAttachmentComponent(desc);
 }

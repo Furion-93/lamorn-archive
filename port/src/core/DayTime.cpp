@@ -13,10 +13,10 @@ namespace port::daytime {
 namespace {
 
 constexpr float kDegrees = 3.14159265f / 180;
-constexpr float kAngles[] = {50, 3, -145, 176};  // of the kinds that stay
+constexpr float kAngles[] = {38, 5, -135, 174};  // of the kinds that stay
 constexpr float kDoor = 1.5f;                   // seconds until it is gone inside
-constexpr float kTwilight = 12;                 // degrees above and below the horizon
-constexpr float kByDay = 156.0f / (20 * 60), kInTwilight = 48.0f / (8 * 60), kByNight = 156.0f / (12 * 60);  // degrees per second: 40 minutes in all
+constexpr float kTwilight = 20;                 // degrees above and below the horizon
+constexpr float kByDay = 140.0f / (20 * 60), kInTwilight = 80.0f / (8 * 60), kByNight = 140.0f / (12 * 60);  // degrees per second: 40 minutes in all
 
 float Smooth(float a, float b, float v) {
     v = std::clamp((v - a) / (b - a), 0.0f, 1.0f);
@@ -52,14 +52,15 @@ void Clock::Step(float seconds, int setting, bool outside, float speed) {
 
 Sky Clock::Now() const {
     Sky s;
-    // over the place where the brightest part of the game's own sky is (-x), and a little to the south at noon
-    const float x = -std::cos(mAngle * kDegrees), y = std::sin(mAngle * kDegrees) * 0.92f, z = 0.02f + std::sin(mAngle * kDegrees) * 0.38f;
+    // it sets where the game's own sky is brightest (-x) and is, at 38 degrees, where the light painted on the land comes from (kPainted in SkyPass.inc):
+    // the shadows of the day are those of the game. Its highest is 34 degrees, in the south
+    const float x = -std::cos(mAngle * kDegrees), y = std::sin(mAngle * kDegrees) * 0.5554f, z = std::sin(mAngle * kDegrees) * 0.8316f;
     const float length = std::sqrt(x * x + y * y + z * z);
     s.sun[0] = x / length, s.sun[1] = y / length, s.sun[2] = z / length;
     s.amount = mOpen, s.time = mTime;
     const float height = s.sun[1];
     s.night = 1 - Smooth(-0.22f, 0.02f, height);
-    s.dusk = Smooth(-0.24f, -0.03f, height) * (1 - Smooth(0.05f, 0.34f, height));
+    s.dusk = Smooth(-0.24f, -0.03f, height) * (1 - Smooth(0.05f, 0.32f, height));
     constexpr float kGround[2][3] = {{0.92f, 0.60f, 0.50f}, {0.090f, 0.155f, 0.36f}}, kSky[2][3] = {{0.70f, 0.48f, 0.60f}, {0.028f, 0.042f, 0.115f}};
     for (int i = 0; i < 3; i++) {
         const auto light = [&](const float (*of)[3]) {

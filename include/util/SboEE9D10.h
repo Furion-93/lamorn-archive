@@ -3,12 +3,12 @@
 // is stored inline then). Copying re-points the pointer. Names are guesses.
 #include "types.h"
 
-struct SboEE9D10 {
-    SboEE9D10(const SboEE9D10& o) : mPtr(o.mPtr), mA(o.mA), mB(o.mB), mTag(o.mTag) {
+struct Sbo {
+    Sbo(const Sbo& o) : mPtr(o.mPtr), mA(o.mA), mB(o.mB), mTag(o.mTag) {
         if (mTag)
             mPtr = this;  // cold
     }
-    SboEE9D10& operator=(const SboEE9D10& o) {
+    Sbo& operator=(const Sbo& o) {
         if (&o != this) {
             mPtr = o.mPtr;
             u64 a = o.mA, b = o.mB;

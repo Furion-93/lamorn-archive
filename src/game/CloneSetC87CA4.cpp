@@ -3,6 +3,7 @@
 // Returns it as an owned optional pointer. Names are guesses.
 #include "game/SharedSource.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
@@ -45,8 +46,8 @@ struct Source {
 void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)
     __asm__("_Z23ReserveMaybeOwned58BDE8P12PolicyVectorI13MaybeOwnedPtr16HeapInlinePolicyEm");
 
-extern u8 vt_SetBaseC87CA4[] __asm__("g_71017E3790");
-extern u8 vt_SetC87CA4[] __asm__("g_71017FB178");
+extern u8 vt_ValueBase[] __asm__("g_71017E3790");
+extern u8 kVtableF8E103C7[] __asm__("g_71017FB178");
 
 struct Set {
     u8* mVtbl;                   // 0x00
@@ -63,19 +64,19 @@ OptOwned MakeSet(void* self, const SharedSource* src)
 // or an empty item made owned is caught.
 // 0x7100C87CA4
 OptOwned MakeSet(void* self, const SharedSource* src) {
-    Set* set = (Set*)operator new(0x28, "NA(0)", nullptr);
+    Set* set = AllocFor<Set>();
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();
-    set->mVtbl = vt_SetBaseC87CA4;
+    set->mVtbl = vt_ValueBase;
     set->mSource = tmp;
     owner->AddRef();
-    set->mVtbl = vt_SetC87CA4;
+    set->mVtbl = kVtableF8E103C7;
     set->mItems.mData = nullptr;
     set->mItems.mCount = 0;
     set->mItems.mCapacity = 0;
     if (s32 n = set->mSource.mPtr->mCount) {
-        OptOwned* data = (OptOwned*)operator new[]((s64)n * sizeof(OptOwned), "NA(0)", nullptr);  // warm 100
+        OptOwned* data = (OptOwned*)HeapAllocArray((s64)n * sizeof(OptOwned));  // warm 100
         OptOwned* old = set->mItems.mData;  // warm 100
         if (set->mItems.mCount != 0) {  // warm 100
             OptOwned* dst = data;  // cold
@@ -113,7 +114,7 @@ OptOwned MakeSet(void* self, const SharedSource* src) {
         }
     }
     OptOwned r((OwnedObject*)set);
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // warm 1
     return r;
 }

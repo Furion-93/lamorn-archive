@@ -13,6 +13,7 @@
 // 2, first maker not called, empty pointers not pushed).
 #include "game/SharedSource.h"
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
@@ -21,11 +22,12 @@
 #include "util/VirtualSlots.h"
 
 extern ENGINE_API RefCounted gNull __asm__("g_7101825338");  // 0x7101825338, without the GOT
-extern u8 vt_BaseC59380[] __asm__("g_71017E3790");
-extern u8 vt_ObjC59380[] __asm__("g_71017E5900");
-extern u8 vt_OwnerBlockC59380[] __asm__("g_71017C2E50");
+extern u8 vt_ValueBase[] __asm__("g_71017E3790");
+extern u8 kVtable3FF09494[] __asm__("g_71017E5900");
+extern u8 vt_OwnerBlock[] __asm__("g_71017C2E50");
 
-void Fn_7100564108(void* self, void* a1) __asm__("Fn_7100564108");
+// 0x7100564108, the object at +0x18 from the source
+void ConstructInner(void* self, void* source) __asm__("Fn_7100564108");
 
 // {owned, object}
 struct MaybeOwned {
@@ -86,7 +88,7 @@ struct Shared {
     }
     // profile: _ZN6SharedD2Ev
     ~Shared() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();  // cold
     }
 };
@@ -94,9 +96,9 @@ struct Shared {
 // profile: _Z8ToSharedR10MaybeOwned
 [[gnu::always_inline]] inline Shared ToShared(MaybeOwned& item) {
     if (OwnedObject* p = item.Release()) {
-        OwnerBlock* b = (OwnerBlock*)operator new(0x18, "NA(0)", nullptr);
+        OwnerBlock* b = AllocFor<OwnerBlock>();
         b->mRefCount = 1;
-        b->mVtable = vt_OwnerBlockC59380;
+        b->mVtable = vt_OwnerBlock;
         b->mPtr = p;
         return Shared(p, (RefCounted*)b);
     }
@@ -130,15 +132,15 @@ MaybeOwned MakeObj(void* self, const SharedSource* src)
 
 // 0x7100C59380
 MaybeOwned MakeObj(void* self, const SharedSource* src) {  // hot
-    ListObject* o = (ListObject*)operator new(0xD0, "NA(0)", nullptr);
+    ListObject* o = AllocFor<ListObject>();
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();
-    o->mVtbl = vt_BaseC59380;
+    o->mVtbl = vt_ValueBase;
     o->mSource = tmp;
     owner->AddRef();
-    o->mVtbl = vt_ObjC59380;
-    Fn_7100564108(o->m18, (u8*)o->mSource.mPtr + 8);
+    o->mVtbl = kVtable3FF09494;
+    ConstructInner(o->m18, (u8*)o->mSource.mPtr + 8);
     o->mList.mCount = 0;
     o->mList.mCapacity = 0;
     o->mList.mData = nullptr;
@@ -151,7 +153,7 @@ MaybeOwned MakeObj(void* self, const SharedSource* src) {  // hot
     new (&o->mC0) Shared();
     s32 n = o->mSource.mPtr->mCount;
     if ((u32)o->mList.mCapacity < (u32)n) {
-        Shared* data = (Shared*)operator new[]((s64)n * sizeof(Shared), "NA(0)", nullptr);  // cold
+        Shared* data = (Shared*)HeapAllocArray((s64)n * sizeof(Shared));  // cold
         Shared* old = o->mList.mData;  // cold
         if (o->mList.mCount != 0) {  // cold
             Shared* dst = data;  // cold
@@ -188,7 +190,7 @@ MaybeOwned MakeObj(void* self, const SharedSource* src) {  // hot
     MaybeOwned r;
     r.mOwned = 1;
     r.mPtr = (OwnedObject*)o;
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
     return r;
 }

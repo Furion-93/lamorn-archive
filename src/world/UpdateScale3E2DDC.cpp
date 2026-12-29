@@ -8,6 +8,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "util/VirtualSlots.h"
 
 struct Factor {
     u8 _00[0x64];
@@ -15,10 +16,8 @@ struct Factor {
     u8 _68[0x75 - 0x68];
     bool mHasExtra;  // 0x75
 };
-struct EntryObj {
-    void** mVtable;
-    // vtable +0x188
-    Factor* GetFactor() { return ((Factor * (*)(EntryObj*)) mVtable[0x188 / 8])(this); }
+struct EntryObj : VirtualSlots<49> {
+    virtual Factor* GetFactor();  // +0x188
 };
 struct EntrySlot {
     EntryObj* mObj;
@@ -112,12 +111,12 @@ struct Comp {
 };
 
 void UpdateController(Controller* c, EntityWorld* world, u32 mode, f32 f) __asm__("Fn_71003E3104");
-void Finish(Controller* c, EntityWorld* world, u32 mode, void* a3, f32 f) __asm__("Fn_71001EC92C");
+void Finish(Controller* c, EntityWorld* world, u32 mode, void* context, f32 f) __asm__("Fn_71001EC92C");
 
-void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) __asm__("fn_71003E2DDC");
+void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* context, f32 f) __asm__("fn_71003E2DDC");
 
 // 0x71003E2DDC
-void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) {
+void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* context, f32 f) {
     Main* main = (Main*)FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
     EntityEntry* table = world->mEntries;
     EntityBase* owner = GetEntityAt(table, self->mHandle);
@@ -158,9 +157,9 @@ void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) {
         f32 v = main->mValue444;  // cold
         ctrl->mState->mValue = __builtin_fabsf(v);  // cold
     } else if (mode == 2) {
-        Finish(ctrl, world, mode, a3, f);  // cold
+        Finish(ctrl, world, mode, context, f);  // cold
         return;  // cold
     }
     UpdateController(ctrl, world, mode, f);
-    Finish(ctrl, world, mode, a3, f);
+    Finish(ctrl, world, mode, context, f);
 }

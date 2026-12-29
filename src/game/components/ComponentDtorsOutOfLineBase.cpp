@@ -34,7 +34,7 @@ void DestroyComponentCallbackUnique80(ComponentCallbackUnique80* self) __asm__("
 
 #include "util/RefCounted.h"
 
-extern u8 G_71017C01B0[] __asm__("g_71017C01B0");
+extern u8 kRef40Callback80Vtable[] __asm__("g_71017C01B0");
 
 struct ComponentRef40Callback80 : Component {
     u8 _38[0x8];
@@ -48,7 +48,7 @@ void DestroyComponentRef40Callback80(ComponentRef40Callback80* self);  // 0x7100
 
 // 0x7100F064B0
 void DestroyComponentRef40Callback80(ComponentRef40Callback80* self) {
-    self->vtable = G_71017C01B0;
+    self->vtable = kRef40Callback80Vtable;
     self->callback80.~Callback();
     self->ref40.~TRef();  // inline hot ~TRef
     DestroyComponent(self);

@@ -43,8 +43,8 @@ AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const AssetGui
     p.mStartOffset = -1.0f;
     p.mFlags1C = AudioSlot::kSpatial | AudioSlot::kUsesSends;
     p.mOutputMode = 0;
-    p.mMode1E = 0;
-    p.mMode1F = 0;
+    p.mAudible = 0;
+    p.mTracks = 0;
     p.mDepth = 0.0f;
     p.unk3C = 1.0f;
     p.mRange = -1.0f;

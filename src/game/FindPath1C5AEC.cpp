@@ -38,7 +38,7 @@ struct SortedTables {
     ClipTable* mData;  // 0x08
 };
 
-u64 Fn_7100216E2C(ClipTable* self, QueryPath* path, u64 a2, f32 f0) __asm__("Fn_7100216E2C");  // 0x7100216E2C
+u64 FindInTable(ClipTable* self, QueryPath* path, u64 unk, f32 weight) __asm__("Fn_7100216E2C");  // 0x7100216E2C
 
 u64 FindPath(Owner** owner, void* self, u32 id, const QueryPath* path, f32 weight)
     __asm__("Fn_71001C5AEC");  // 0x71001C5AEC
@@ -116,5 +116,5 @@ u64 FindPath(Owner** ownerRef, void* self, u32 id, const QueryPath* path, f32 we
         }
     }
     if (first == end || (s32)id < first->mId) return 0xFFFFFFFF00000000;
-    return Fn_7100216E2C(first, &out.mPath, 0xFFFFFFFF, weight);
+    return FindInTable(first, &out.mPath, 0xFFFFFFFF, weight);
 }

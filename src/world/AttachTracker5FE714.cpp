@@ -38,7 +38,7 @@ public:
         if (old != listener) {
             mListener = listener;  // cold
             if (old)
-                (*(void (**)(ValueListener*))(*(u8**)old + 8))(old);  // cold
+                old->Delete();  // cold
         }
     }
 

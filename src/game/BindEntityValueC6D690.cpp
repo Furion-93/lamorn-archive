@@ -1,12 +1,13 @@
-// Keeps the handle of an entity and the value that its parameters have under the key 0x2A7E80CC, the handle of an
-// entity of that type (src/reflect/TypeTable.cpp). Names are guesses.
+// Keeps the handle of an entity and the value that its parameters have under the key kTypeWaypointScripting, the handle
+// of an entity of that type (src/reflect/TypeTable.cpp). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 struct KeyValueLists;
 u32 GetComponentOfType(const KeyValueLists* lists, u32 key)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
-static constexpr u32 kLinkedType = 0x2A7E80CC;
+static constexpr u32 kLinkedType = kTypeWaypointScripting;
 
 struct EntityLinkBinder {
     // always true; slot +0x18 of the vtable 0x71017EE968

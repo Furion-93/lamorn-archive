@@ -36,7 +36,7 @@ struct CallbackArray463130 : HeapArray<InlineCallback463130> {};
         next *= 2;
     } while (c < need);
     InlineCallback463130* data =
-        c * sizeof(InlineCallback463130) ? (InlineCallback463130*)operator new[](c * sizeof(InlineCallback463130), "NA(0)", nullptr) : nullptr;
+        c * sizeof(*data) ? (InlineCallback463130*)HeapAllocArray(c * sizeof(*data)) : nullptr;
     InlineCallback463130* src = a->mData;
     if (a->mCount != 0) {
         InlineCallback463130* end = src + a->mCount;  // cold

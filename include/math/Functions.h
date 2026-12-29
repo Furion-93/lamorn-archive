@@ -42,9 +42,10 @@ Matrix34 Multiply(const Matrix34& a, const Matrix34& b) __asm__("_Z14Mtx34Mul571
 Vec3 TransformPoint(const Matrix34& m, const Vec3& point) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");  // 0x710040C238
 // without the translation
 Vec3 RotateVector(const Matrix34* m, const Vec3* v) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");  // 0x71005A1330
-// z looks from `eye` to `target`; the identity at `eye` if they are closer than minLength
+// z looks from `eye` to `target`; the identity at `eye` if they are closer than minLength; the game always
+// passes the same number
 Matrix34 LookAt(const Vec3* eye, const Vec3* target, const Vec3* up,
-                f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
+                f32 minLength = 1.9073486e-06f) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
 Matrix34 MatrixFromColumns(const Vec3* x, const Vec3* y, const Vec3* z, const Vec3* translation) __asm__(
     "_Z23MatrixFromColumns650EBCPK4Vec3S1_S1_S1_");  // 0x7100650EBC
 Matrix34 WithTranslation(const Matrix34& m, const f32* translation)

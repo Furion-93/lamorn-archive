@@ -24,7 +24,7 @@ extern u64 gGuardScaleY __asm__("g_710182FB10");
 extern f32 gScaleY __asm__("g_710182FB08");
 
 [[gnu::always_inline]] inline f32 GetScaleX() {
-    if (!(__atomic_load_n((u8*)&gGuardScaleX, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gGuardScaleX)) {
         if (__cxa_guard_acquire(&gGuardScaleX)) {  // cold
             gScaleX = 0.01f;                        // cold
             __cxa_guard_release(&gGuardScaleX);    // cold
@@ -34,7 +34,7 @@ extern f32 gScaleY __asm__("g_710182FB08");
 }
 
 [[gnu::always_inline]] inline f32 GetScaleY() {
-    if (!(__atomic_load_n((u8*)&gGuardScaleY, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gGuardScaleY)) {
         if (__cxa_guard_acquire(&gGuardScaleY)) {  // cold
             gScaleY = 0.01f;                        // cold
             __cxa_guard_release(&gGuardScaleY);    // cold
@@ -70,7 +70,7 @@ extern u8 vt_SharedArray[] __asm__("g_71017B00C0");
     b->state34 = 0xFF00;
     b->state36 = 0xFF;
     b->state37 = 0;
-    b->targetMode = 0xFFFFFFFF;
+    b->targetMode = RenderStateBlock::kAllTargets;
     b->targetCount = 1;
     RenderStateTarget& t = b->targets[0];
     t.data[0] = 0;
@@ -354,7 +354,7 @@ void ConstructFontText(FontText* self, s32 id, FontTextDesc* desc, const TShared
     if (desc->mIds.mCount || desc->mIds.mCapacity) {
         u64* data = nullptr;
         if (desc->mIds.mCapacity)
-            data = (u64*)operator new[]((s64)desc->mIds.mCapacity * sizeof(u64), "NA(0)", nullptr);
+            data = (u64*)HeapAllocArray((s64)desc->mIds.mCapacity * sizeof(u64));
         self->mIds.mData = data;
         for (s32 i = 0; i < self->mIds.mCount; i++)
             data[i] = desc->mIds.mData[i];

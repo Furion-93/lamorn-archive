@@ -13,12 +13,12 @@ struct StackPtrArray : PtrArray {
         mUnk02 = -1;
         mCapacity = (s16)cap;
         mUnk06 = 0;
-        mFlags = 0x80;
+        mFlags = kBeganOnStack;
         mItems = items;
     }
     // profile: _ZN13StackPtrArrayD2Ev
     ~StackPtrArray() {
-        if (mFlags & 0x7f)
+        if (OwnsBuffer())
             FreePtrArray(this);  // cold
     }
 };
@@ -106,7 +106,7 @@ bool StepFixed(SteppedAnimation* self, AnimatedCharacter* character, f32 dt) {  
             }
         } while (left > 0.0f);
     }
-    gAnimationTypes[self->mAnimation->mType & 0xF]->Update(self->mAnimation);
+    gAnimationTypes[AnimationTypeIndex(self->mAnimation->mType)]->Update(self->mAnimation);
     if (flags & CharacterPose::kUnk0)
         pose->mFlags |= CharacterPose::kUnk0;  // cold
     return true;

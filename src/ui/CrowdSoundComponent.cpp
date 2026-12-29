@@ -3,9 +3,11 @@
 
 #include "game/EntityWorld.h"
 #include "game/PlayerSession.h"
+#include "math/Numbers.h"
 #include "ui/ComponentLinks.h"
 #include "ui/IdentityMatrix.h"
 #include "ui/RendererEntity.h"
+#include "util/AtOffset.h"
 #include "util/FastMath.h"
 #include "util/HeapFreeSel.h"
 #include "util/Opaque.h"
@@ -131,7 +133,7 @@ u32 CCrowdSoundComponent::GetClassType() const {
     f32 y = player.m[1][3];
     f32 z = player.m[2][3];
     const PlacesComponent* places = GetPlaces(ctx);
-    f32 min = __FLT_MAX__;
+    f32 min = kMaxFloat;
     u16 nearest = kNoPlace;
 #pragma nounroll
     for (const u16 *it = places->mPlacesInUse, *end = it + places->mNumPlacesInUse; it != end; it++) {
@@ -262,7 +264,7 @@ void CCrowdSoundComponent::Tick(StateContext* ctx, f32 dt) {
         if (instances.mPtr->mSounds)                                                        // warm
             if (CrowdSoundGroup* group = instances.mPtr->mSounds->FindGroup(&mCrowdSound))  // warm
                 if (group->mTransform)                                                      // warm
-                    *(PlaceTransform*)((u8*)group + group->mTransform) = middle;            // warm
+                    *AtOffset<PlaceTransform>(group, group->mTransform) = middle;            // warm
     }
     mTimeLeft -= dt;
     if (mTimeLeft <= 0.0f) {

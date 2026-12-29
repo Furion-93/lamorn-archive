@@ -1,5 +1,6 @@
 // How the nodes of images and models are made: a state, a part for the scene with a copy of the description, the node.
 // See include/ui/NodeState.h. The parts and the states of models are described here; names are guesses.
+#include "memory/GameMemory.h"
 #include "ui/CharacterPlacement.h"
 #include "ui/CharacterRenderer.h"
 #include "ui/ModelNodeDesc.h"
@@ -55,13 +56,13 @@ OFFSET_ASSERT(QuadNodePart, mState, 0xE8);
     block->mState.mUnk58 = false;
     TSharedPtr<QuadNodeState> state = Share(block);
 
-    QuadNodePart* part = (QuadNodePart*)AllocGameMemory(sizeof(QuadNodePart), 1, 6, nullptr);
+    QuadNodePart* part = AllocGameFor<QuadNodePart>(6);
     part->mVtable = vt_QuadNodePart;
     CopyDesc(&part->mDesc, desc);
     new (&part->mState) TSharedPtr<QuadNodeState>(state);
     OwnedNodePart owned((NodePart*)part);
 
-    QuadNode* node = (QuadNode*)AllocGameMemory(sizeof(QuadNode), 1, 6, nullptr);
+    QuadNode* node = AllocGameFor<QuadNode>(6);
     ConstructImageNode(node, scene, &owned, (const TSharedPtr<NodeState>&)state, transform, isDrawn);
     node->mChanges = 0;
     node->mVtable = vt_QuadNode;
@@ -102,14 +103,14 @@ struct SimpleModelNodePart {
     block->mState.mUvPhase = 1.0f;
     TSharedPtr<SimpleModelNodeState> state = Share(block);
 
-    SimpleModelNodePart* part = (SimpleModelNodePart*)AllocGameMemory(sizeof(SimpleModelNodePart), 1, 6, nullptr);
+    SimpleModelNodePart* part = AllocGameFor<SimpleModelNodePart>(6);
     part->mVtable = vt_SimpleModelNodePart;
     part->mDesc.mVtable = &vt_AssetRequest[2];
     memcpy(&part->mDesc.mLoader, &desc->mLoader, 0x46);
     new (&part->mState) TSharedPtr<SimpleModelNodeState>(state);
     OwnedNodePart owned((NodePart*)part);
 
-    SimpleModelNode* node = (SimpleModelNode*)AllocGameMemory(sizeof(SimpleModelNode), 1, 6, nullptr);
+    SimpleModelNode* node = AllocGameFor<SimpleModelNode>(6);
     ConstructImageNode(node, scene, &owned, (const TSharedPtr<NodeState>&)state, transform, isDrawn);
     node->mChanges = 0;
     node->mVtable = vt_SimpleModelNode;
@@ -235,13 +236,13 @@ template <typename Node, typename State, typename Part, typename Desc>
     Construct(&block->mState);
     TSharedPtr<State> state = Share(block);
 
-    Part* part = (Part*)AllocGameMemory(sizeof(Part), 1, 6, nullptr);
+    Part* part = AllocGameFor<Part>(6);
     part->mVtable = vtPart;
     CopyDesc(&part->mDesc, desc);
     new (&part->mState) TSharedPtr<State>(state);
     OwnedNodePart owned((NodePart*)part);
 
-    Node* node = (Node*)AllocGameMemory(sizeof(Node), 1, 6, nullptr);
+    Node* node = AllocGameFor<Node>(6);
     Construct(node, scene, &owned, desc, &state, transform, &desc->mModel, isDrawn);
     return node;
 }
@@ -293,10 +294,18 @@ SkinnedNode* MakeSkinnedNode(const TSharedPtr<ImageScene>* scene, const SkinnedN
     node->mFlags96 = (node->mFlags96 & ~0x20) | self->mUnkFlag << 5;
     node->mUnk94 = self->mUnk30;
 }
-// M: one register; equiv EQUAL (100 %)
 // 0x710114F8EC
-[[gnu::noinline]] void CharacterNodeMaker::SetFlags(ImageNode* node) const {
-    SetNodeFlags(this, node);
+[[gnu::noinline]] void CharacterNodeMaker::SetFlags(ImageNode* node) const {  // hot 100
+    bool bit2 = this->mLight.mFlags >> 1 & 1;
+    node->mFlags96 = (node->mFlags96 & ~4) | bit2 << 2;
+    bool bit1 = this->mLight.mFlags >> 2 & 1;
+    node->mFlags96 = (node->mFlags96 & ~2) | bit1 << 1;
+    bool bit6 = this->mFlags >> 4 & 1;
+    node->mFlags96 = (node->mFlags96 & ~0x40) | bit6 << 6;
+    auto rhs = this->mUnkFlag;
+    auto lhs = (node->mFlags96 & ~0x20);
+    node->mFlags96 = lhs | rhs << 5;
+    node->mUnk94 = this->mUnk30;
 }
 
 // an asset, kept loaded as long as this exists
@@ -410,7 +419,7 @@ TSharedPtr<ImageNode> MakeCharacterNode(AnimatedCharacter* character, AssetLoade
     }
     if (!node.mPtr)
         return TSharedPtr<ImageNode>();  // cold
-    NodeCount* count = (NodeCount*)AllocGameMemory(sizeof(NodeCount), 1, 6, nullptr);
+    NodeCount* count = AllocGameFor<NodeCount>(6);
     count->mVtable = vt_NodeCount;
     count->mRefCount = 1;
     count->mNode = node.mPtr;

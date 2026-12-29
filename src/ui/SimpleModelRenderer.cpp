@@ -1,7 +1,10 @@
 // SimpleModelRenderer: see include/ui/SimpleModelRenderer.h.
+#include "memory/Alloc.h"
+#include "memory/GameMemory.h"
 #include "ui/SimpleModelRenderer.h"
 
 #include "ui/ConstructImageRenderer.h"
+#include "util/Atomic.h"
 
 extern u8 vt_SimpleModelRenderer[] __asm__("g_7101819058");   // 0x7101819058
 extern u8 vt_SimpleModelNodeCount[] __asm__("g_7101819268");  // 0x7101819268
@@ -14,7 +17,7 @@ u32 SimpleModelSource::GetType() {
 // M: the order of the colours' stores; equiv EQUAL (100 %)
 // 0x7100D09520
 OwnedRenderer SimpleModelSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {
-    SimpleModelRenderer* renderer = (SimpleModelRenderer*)::operator new(sizeof(SimpleModelRenderer), "NA(0)", nullptr);
+    SimpleModelRenderer* renderer = AllocFor<SimpleModelRenderer>();
     TSharedPtr<ImageSource> source(*self);
     Construct(renderer, source);
     *(void**)renderer = vt_SimpleModelRenderer;
@@ -26,7 +29,7 @@ OwnedRenderer SimpleModelSource::MakeRenderer(const TSharedPtr<ImageSource>* sel
 void DestroySimpleModelRenderer(SimpleModelRenderer* self) __asm__("_ZN19SimpleModelRendererD2Ev");
 // 0x7100D0969C
 [[gnu::noinline]] void DestroySimpleModelRenderer(SimpleModelRenderer* self) {
-    if (__atomic_sub_fetch(&self->mModel.mOwner->mRefCount, 1, __ATOMIC_ACQ_REL) <= 0)
+    if (DropCountAcqRel(&self->mModel.mOwner->mRefCount) <= 0)
         self->mModel.mOwner->Destroy();  // cold
     DestroyImageRenderer(self);
 }
@@ -92,7 +95,6 @@ ModelFlags WithMasks10000(const ModelFlags* flags, u32 mask1C, u32 mask1D) __asm
 
 extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
 
-void* AllocGameMemory(int size, u32 align, int heap, int* outHeap);                     // 0x71000FB750
 
 // the reference count of a node
 struct SimpleModelNodeCount {
@@ -105,7 +107,7 @@ struct SimpleModelNodeCount {
     RefCounted* owner = &gNullResource;
     if (node) {
         SimpleModelNodeCount* count =
-            (SimpleModelNodeCount*)AllocGameMemory(sizeof(SimpleModelNodeCount), 1, 6, nullptr);
+            AllocGameFor<SimpleModelNodeCount>(6);
         count->mRefCount = 1;
         count->mVtable = vt_SimpleModelNodeCount;
         count->mNode = node;

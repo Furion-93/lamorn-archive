@@ -13,7 +13,9 @@
 #include "game/ComponentTypes.h"
 #include "graph/GraphMath.h"
 #include "math/Functions.h"
+#include "math/Numbers.h"
 #include "physics/Raycast.h"
+#include "util/Atomic.h"
 #include "util/Product.h"
 #include "util/StaticGuard.h"
 #include "world/Navigator.h"
@@ -35,7 +37,7 @@ static inline bool IsWithinAngle(const Vec2& a, const Vec2& b, const f32& angle)
     if (angle > kPi)
         return true;
     f32 d = a.x * b.x + a.y * b.y;
-    f32 x = GraphWrapPi(angle);
+    f32 x = WrapHalfTurn(angle);
     f32 x2 = x * x;
     f32 s = x2 * kCos1 + 1.0f;
     f32 p = x2 * x2;
@@ -49,6 +51,18 @@ static inline bool IsWithinAngle(const Vec2& a, const Vec2& b, const f32& angle)
     f32 c2 = c >= 0.0f ? cc : -cc;
     return d2 > (b.x * b.x + b.y * b.y) * ((a.x * a.x + a.y * a.y) * c2);
 }
+
+// what is read of the record of the own body
+struct PhysicsRecord {
+    u8 _000[0x198];
+    u64 mFilter;  // 0x198, for CastSegmentFor
+};
+
+// what is read of the component behind Self::mUnkB8
+struct StateComponent {
+    u8 _00[0x88];
+    s32 mState;  // 0x88
+};
 
 // the horizontal direction from b to a, normalized; zero when not finite or too short
 static inline AudioVec3 FlatDirection(const AudioVec3& a, const AudioVec3& b) {
@@ -115,9 +129,9 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             if (dx * dx + dz * dz < reach * reach)
                 continue;
             AudioVec3 dir = FlatDirection((const AudioVec3&)mine->mPos, (const AudioVec3&)there->mPos);
-            if (!(__atomic_load_n(&sMaxAngleGuard, __ATOMIC_ACQUIRE) & 1)) {
+            if (!(LoadAcquire(&sMaxAngleGuard) & 1)) {
                 if (__cxa_guard_acquire((u64*)&sMaxAngleGuard)) {
-                    sMaxAngle = 0.785398185f;
+                    sMaxAngle = numbers::kQuarterPi;
                     __cxa_guard_release((u64*)&sMaxAngleGuard);
                 }
             }
@@ -139,7 +153,7 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             SegmentHit hit;
             if (!*records)
                 CreatePhysics(world);
-            if (CastSegmentFor(*records, &seg, *(u64*)((u8*)record + 0x198), *record, &hit) != SegmentHit::kHit)
+            if (CastSegmentFor(*records, &seg, ((PhysicsRecord*)record)->mFilter, *record, &hit) != SegmentHit::kHit)
                 continue;
             f32 y = seg.mStart.y + Product(hit.mDistance, seg.mDir.y);
             if (!(__builtin_fabsf(y - TransformOf(point)->mPos.y) < 0.25f))
@@ -150,7 +164,7 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
         } else if (kind == kEnterInPlace) {
             EntityBase* state = table[SlotOf(self->mUnkB8)].mEntity;
             state->GetTypeId();
-            if (*(s32*)((u8*)state + 0x88) != 8)
+            if (((const StateComponent*)state)->mState != 8)
                 continue;
             AiTransform* own = self->mEntity->mTransform;
             f32 dist = entry->mDistance;

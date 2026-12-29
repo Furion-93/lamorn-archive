@@ -68,7 +68,7 @@ void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime) {
             // a copy, reporting a room changes the list
             s32 capacity = loading->mAwaitedCapacity;
             RoomId* awaited =
-                capacity != 0 ? (RoomId*)operator new[]((s64)capacity * sizeof(RoomId), "NA(0)", nullptr) : nullptr;
+                capacity != 0 ? (RoomId*)HeapAllocArray((s64)capacity * sizeof(RoomId)) : nullptr;
             const RoomId* src = loading->mAwaited;
             for (s64 i = 0; i != n; i++)
                 awaited[i] = src[i];

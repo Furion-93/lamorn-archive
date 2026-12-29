@@ -2,6 +2,7 @@
 // and two zeroed words) and lets an out-of-line function fill it from the caller's data.
 // Names are guesses.
 
+#include "util/Atomic.h"
 #include "util/EmptyText.h"
 #include "util/SharedClone.h"
 #include "util/SharedPtr.h"
@@ -21,10 +22,10 @@ struct InitBlock {
     InitObj mObj;  // 0x10
 };
 
-extern u8 g_71017C11E8[];  // 0x71017C11E8, block vtable (+0x10)
-extern u8 g_71017E1288[];  // 0x71017E1288, object vtable (+0x10)
-extern u8 g_7101806A18[];  // 0x7101806A18
-extern u8 g_71018069B0[];  // 0x71018069B0
+extern u8 kBlockVtable4F0CD05E[] __asm__("g_71017C11E8");  // 0x71017C11E8, block vtable (+0x10)
+extern u8 kVtable4F0CD05E[] __asm__("g_71017E1288");  // 0x71017E1288, object vtable (+0x10)
+extern u8 kBlockVtableE365961B[] __asm__("g_7101806A18");  // 0x7101806A18
+extern u8 kVtableE365961B[] __asm__("g_71018069B0");  // 0x71018069B0
 
 // 0x71010540D8
 void Fill10540D8(void* src, InitObj* obj) __asm__("Fn_71010540D8");
@@ -33,7 +34,7 @@ void Fill11C9254(void* src, InitObj* obj) __asm__("Fn_71011C9254");
 
 template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(void*, InitObj*)>
 [[gnu::always_inline]] inline TSharedPtr<InitObj> MakeSharedInit(void* src) {
-    InitBlock* block = (InitBlock*)operator new(0x30, "NA(0)", nullptr);
+    InitBlock* block = AllocFor<InitBlock>();
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
     block->mObj.mVtbl = ObjVtbl;
@@ -49,10 +50,10 @@ template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(void*, InitObj*)>
         RefCounted* null = Opaque(&gNullBlock);
         null->AddRef();
         asm("" : "+r"(null));
-        if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&null->mRefCount) <= 0)
             null->Destroy();  // cold
     }
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
     return r;
 }
@@ -62,10 +63,10 @@ TSharedPtr<InitObj> MakeSharedInit11C9134(void* src) __asm__("_Z21MakeSharedInit
 
 // 0x7101053FB8
 TSharedPtr<InitObj> MakeSharedInit1053FB8(void* src) {  // hot
-    return MakeSharedInit<g_71017C11E8, g_71017E1288, Fill10540D8>(src);  // inline MakeSharedInit
+    return MakeSharedInit<kBlockVtable4F0CD05E, kVtable4F0CD05E, Fill10540D8>(src);  // inline MakeSharedInit
 }
 
 // 0x71011C9134
 TSharedPtr<InitObj> MakeSharedInit11C9134(void* src) {  // hot
-    return MakeSharedInit<g_7101806A18, g_71018069B0, Fill11C9254>(src);  // inline MakeSharedInit
+    return MakeSharedInit<kBlockVtableE365961B, kVtableE365961B, Fill11C9254>(src);  // inline MakeSharedInit
 }

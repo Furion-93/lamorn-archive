@@ -1,6 +1,7 @@
 // How the damage component processes a damage: it finds out what the damage does (EvaluateDamage), changes the health
 // and what else the damage changes, starts damage over time and tells everybody who wants to know.
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/ProcessedDamage.h"
 #include "game/SpreadDamage.h"
 #include "ui/LinkIterator.h"
@@ -95,7 +96,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     HealthHolder* holder = FindHealthHolder(this, ctx, {source.mEntity});
     if (!holder)
         return;
-    if (mTookDeathFall && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->flags8C & 0x80)) {
+    if (mTookDeathFall && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->flags8C & kEntityIsPlayer)) {
         DamageWorldState* state = GetDamageState(ctx);
         state->mHealthLoss = amount;
         state->mPlaces = places;

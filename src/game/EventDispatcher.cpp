@@ -66,7 +66,7 @@ void EventQueue::Grow(u64 capacity) {
     size_t size = capacity * sizeof(Event);
     Event* data;
     if (size)
-        data = (Event*)operator new[](size, "NA(0)", nullptr);  // warm 600
+        data = (Event*)HeapAllocArray(size);  // warm 600
     else
         data = nullptr;
     MoveEvents(EventIter{this, 0}, EventIter{this, (u64)(s64)mCount}, data);

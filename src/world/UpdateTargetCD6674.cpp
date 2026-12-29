@@ -7,6 +7,7 @@
 // 0x10 smaller; the failed first lookup goes through a jump of its own). Generated equiv INCONCLUSIVE 88 % / 88 %,
 // 0 different, no notes; a swapped list source is caught, the last-entry index and the flag mask are not.
 #include "game/BikeProjectile.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/GameSession.h"
 #include "math/Types.h"
@@ -88,10 +89,10 @@ void PublishBikeTargets(BikeProjectile* self, EntityWorld* world, GameSession* s
     if (!c)
         return;
     EntityEntry* table = world->mEntries;
-    u32 th = self->mParams->GetCounted(0x387CD84E);  // inline GetCounted
+    u32 th = self->mParams->GetCounted(kTypeBikeMount);  // inline GetCounted
     EntityBase* te;
     if (th == kNullHandle || !(te = table[SlotOf(th)].mEntity) || te->mHandle != th || !IsAlive(te) ||
-        te->GetTypeId() != 0x387CD84E || te->GetTypeId() != 0x387CD84E) {
+        te->GetTypeId() != kTypeBikeMount || te->GetTypeId() != kTypeBikeMount) {
         asm("");  // cold
     } else if (((Blockable*)te)->mIsOn) {
         ParamSet* ps = world->mPlayer->mParams;  // warm 30

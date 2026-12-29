@@ -2,7 +2,7 @@
 // that is rebuilt right away. Names are guesses.
 #include "types.h"
 
-extern u8 G_71017BE808[] __asm__("g_71017BE808");
+extern u8 kVtable[] __asm__("g_71017BE808");
 
 struct SlotGroupSource;
 
@@ -31,7 +31,7 @@ struct SlotListOwnerBase {
     void* mVtbl;
     u32 m08;  // 0x08
 
-    SlotListOwnerBase() : m08(1) { mVtbl = G_71017BE808; }
+    SlotListOwnerBase() : m08(1) { mVtbl = kVtable; }
 };
 
 struct SlotListOwner367C28 : SlotListOwnerBase {

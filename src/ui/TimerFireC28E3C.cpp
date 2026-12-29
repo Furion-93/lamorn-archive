@@ -6,6 +6,12 @@
 #include "util/Opaque.h"
 #include "util/PlacementNew.h"
 
+// the states of the two timers
+static constexpr u32 kFirstAfterOn = 0x719CE465;
+static constexpr u32 kFirstAfterOff = 0x0874D764;
+static constexpr u32 kSecondAfterOn = 0x2355C53B;
+static constexpr u32 kSecondAfterOff = 0x13C78E61;
+
 struct ValueListener {
     virtual void V00();
     virtual void V08();
@@ -94,11 +100,11 @@ void UpdateSecondTimer(SecondTimer* self, StateContext* ctx, f32 dt) __asm__("fn
 // M: the connection loop and the second phase are laid out differently; equiv EQUAL (100 %/100 % in 88 inputs)
 // 0x7100C28E3C
 void UpdateFirstTimer(FirstTimer* self, StateContext* ctx, f32 dt) {       // hot
-    TickTimer<0x719CE465, 0x0874D764>(self, ctx, dt);  // inline TickTimer
+    TickTimer<kFirstAfterOn, kFirstAfterOff>(self, ctx, dt);  // inline TickTimer
 }
 
 // M: like UpdateFirstTimer; equiv EQUAL (100 %/100 % in 87 inputs)
 // 0x7100C29A08
 void UpdateSecondTimer(SecondTimer* self, StateContext* ctx, f32 dt) {    // hot
-    TickTimer<0x2355C53B, 0x13C78E61>(self, ctx, dt);  // inline TickTimer
+    TickTimer<kSecondAfterOn, kSecondAfterOff>(self, ctx, dt);  // inline TickTimer
 }

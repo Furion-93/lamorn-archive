@@ -13,7 +13,7 @@ void ReserveHandles(HandleArray* handles, u64 capacity)
 struct PlaceBits {
     [[gnu::always_inline]] explicit PlaceBits(s32 count) {
         u64 numWords = ((u64)(s64)count + 31) / 32;
-        mWords = numWords != 0 ? (u32*)operator new[](numWords * sizeof(u32), "NA(0)", nullptr) : nullptr;
+        mWords = numWords != 0 ? (u32*)HeapAllocArray(numWords * sizeof(u32)) : nullptr;
         memset(mWords, 0, numWords * sizeof(u32));
     }
     [[gnu::always_inline]] ~PlaceBits() { HeapFree(mWords); }
@@ -209,7 +209,7 @@ struct PlaceBits {
     if (BringIntoView(focused, &oldRow))
         ShowRows(ctx, mRow, oldRow, true);
 
-    MoveModifier* modifier = (MoveModifier*)operator new(sizeof(MoveModifier), "NA(0)", nullptr);
+    MoveModifier* modifier = AllocFor<MoveModifier>();
     modifier->vtable = vt_MoveModifier;
     modifier->mPrev = nullptr;
     modifier->mNext = nullptr;

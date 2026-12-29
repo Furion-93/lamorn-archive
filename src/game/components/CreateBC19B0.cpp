@@ -1,4 +1,4 @@
-// A component of type 9aafcb03. Names are guesses.
+// A component of type 0x9AAFCB03. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponent9AAFCB03Vtable[] __asm__("g_71017D2890");  // 0x71017D2890

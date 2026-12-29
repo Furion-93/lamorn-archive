@@ -1,14 +1,16 @@
 // What happens to the nodes of models besides drawing (ui/NodeState.h): they get animations, are asked for their
 // materials and go. Names are guesses.
+#include "memory/HeapAlloc.h"
 #include "shapes/HeapFreeCold.h"
 #include "shapes/ThreeRefsDtor.h"
 #include "ui/CharacterRenderer.h"
 #include "ui/JointPose.h"
 #include "ui/ModelNodeState.h"
 #include "ui/UvAnimations.h"
+#include "util/Atomic.h"
 
-extern ENGINE_API u8 G_7101784F08[] __asm__("g_7101784F08");  // the vtable of ImageNode, from 16 bytes before it
-extern ENGINE_API u8 G_7101784060[] __asm__("g_7101784060");             // the same for the class it is made from
+extern ENGINE_API u8 kImageNodeVtable[] __asm__("g_7101784F08");  // the vtable of ImageNode, from 16 bytes before it
+extern ENGINE_API u8 kThreeRefsBaseVtable[] __asm__("g_7101784060");  // the same for the class it is made from
 extern u8 vt_ModelNodeState[] __asm__("g_7101785BC0");        // 0x7101785BC0
 extern u8 vt_ModelNode[] __asm__("g_7101785BE0");             // 0x7101785BE0
 extern u8 vt_SkinnedNodeState[] __asm__("g_71017B1290");      // 0x71017B1290
@@ -34,7 +36,7 @@ template <typename List>
     if (s64 count = list->mCount) {
 #pragma nounroll
         for (auto *it = data, *end = data + count; it != end; ++it) {                  // warm 10
-            if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
+            if (DropCount(&it->mOwner->mRefCount) <= 0)  // warm 10
                 it->mOwner->Destroy();                                                 // warm 10
         }
         data = list->mData;  // warm 10
@@ -70,7 +72,7 @@ template <typename List>
 // profile: _ZL12ReleaseOwnerI17PlacementMaterialEvP10TSharedPtrIT_E
 template <typename T>
 [[gnu::always_inline]] static inline void ReleaseOwner(TSharedPtr<T>* pointer) {
-    if (__atomic_sub_fetch(&pointer->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&pointer->mOwner->mRefCount) <= 0)
         pointer->mOwner->Destroy();  // cold
 }
 
@@ -90,7 +92,7 @@ void Destroy(ModelNode* node) {
     FreeParams(&node->mParams);                            // inline FreeParams
     DestroyList(&node->mGiven);                            // inline DestroyList
     DestroyList(&node->mAnimations);                       // inline DestroyList
-    ThreeRefsDtor<G_7101784F08, G_7101784060>((u8*)node);  // inline ThreeRefsDtor
+    ThreeRefsDtor<kImageNodeVtable, kThreeRefsBaseVtable>((u8*)node);  // inline ThreeRefsDtor
 }
 
 // M: the loops that wait for the lock
@@ -103,9 +105,9 @@ void Destroy(SkinnedNode* node) {
     DestroyList(&node->mGiven);       // inline DestroyList
     DestroyList(&node->mAnimations);  // inline DestroyList
     if (JointPose* pose = node->mPose)
-        if (__atomic_sub_fetch(&pose->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+        if (DropCountAcqRel(&pose->mRefCount) == 0)
             DestroyPose(pose);
-    ThreeRefsDtor<G_7101784F08, G_7101784060>((u8*)node);  // inline ThreeRefsDtor
+    ThreeRefsDtor<kImageNodeVtable, kThreeRefsBaseVtable>((u8*)node);  // inline ThreeRefsDtor
 }
 
 // --- what the drawing thread knows of them
@@ -129,7 +131,7 @@ void Destroy(SkinnedNodeState* state) {
     DestroyList(&state->mGiven);           // inline DestroyList
     DestroyList(&state->mAnimations);      // inline DestroyList
     if (JointPose* pose = state->mPose)
-        if (__atomic_sub_fetch(&pose->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+        if (DropCountAcqRel(&pose->mRefCount) == 0)
             DestroyPose(pose);  // warm 100
 }
 
@@ -156,7 +158,7 @@ void Destroy(SkinnedNodeState* state) {
     while (capacity < wanted)
         capacity *= 2;
     u64 size = capacity * sizeof(LockedAnimation);
-    LockedAnimation* data = size ? (LockedAnimation*)operator new[](size, "NA(0)", nullptr) : nullptr;
+    LockedAnimation* data = size ? (LockedAnimation*)HeapAllocArray(size) : nullptr;
     LockedAnimation* old = list->mData;
     if (list->mCount != 0) {
         LockedAnimation* to = data;
@@ -216,7 +218,7 @@ u32 AddAnimation(SkinnedNode* node, LockedAnimation* animation) {
 // whether one of the model's materials has the id; false: also if the model is not loaded
 template <typename Node>
 [[gnu::always_inline]] static inline bool HasId(const Node* node, u32 id) {
-    AssetPayload* payload = __atomic_load_n(&node->mModel.mObj->mPayload, __ATOMIC_ACQUIRE);
+    AssetPayload* payload = LoadAcquire(&node->mModel.mObj->mPayload);
     if (!payload || !payload->mObject)
         return false;
     LoadedModel model(node->mModel);

@@ -472,13 +472,13 @@ struct DamageHandler : CEntityComponent {
     u32 mMoveState;        // 0x1F48, from here to 0x1F6C: of the components with these names or types
     u32 mUnk01B1EBDD;      // 0x1F4C
     u32 mPosture;          // 0x1F50
-    u32 mUnk86692789;      // 0x1F54
+    u32 mFreezing;      // 0x1F54
     u32 mUnk51422A18;      // 0x1F58
     u32 mAttachment;       // 0x1F5C
     u32 mLiquidContact;    // 0x1F60
     u32 mUnk9E73EB5D;      // 0x1F64
     u32 mUnk6B3CDB28;      // 0x1F68
-    u32 mUnkC1C02476;      // 0x1F6C
+    u32 mSpawn;      // 0x1F6C
     u32 mShield;           // 0x1F70
     u32 mInteractionUser;  // 0x1F74
     u32 mParts;            // 0x1F78, of a DamagePartsComponent

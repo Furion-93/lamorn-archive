@@ -2,20 +2,8 @@
 // capacity is the last one any such array grew to) and lets the first hit's target handle it.
 // Names are guesses.
 #include "types.h"
+#include "util/PtrArrayA59D74.h"
 #include "util/VirtualSlots.h"
-
-struct PtrArray {
-    s16 mCount;     // 0x00
-    s16 mUnk02;     // 0x02
-    s16 mCapacity;  // 0x04
-    u8 mUnk06;
-    u8 mFlags;      // 0x07, low 7 bits: owned heap buffer
-    void** mItems;  // 0x08
-};
-
-void FreePtrArray(PtrArray* a) __asm__("Fn_71000F0194");
-
-extern s32 gPtrArrayLastCapacity __asm__("g_7101826E4C");
 
 struct Ctx;
 struct Hit;
@@ -77,7 +65,7 @@ bool FindFirst(void* self, void* arg, Ctx* ctx) {
             break;
     }
     bool result = hit && (*hit->mTarget)->Handle(arg, hit, ctx);
-    if (arr.mFlags & 0x7f)
+    if (arr.OwnsBuffer())
         FreePtrArray(&arr);  // cold
     return result;
 }

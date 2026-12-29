@@ -17,7 +17,7 @@ void RunSlotCommand(const u32* handle, u32 command) {  // hot
         u32 id = *handle;
         if (id == AudioSlot::kNoSlot)
             return;
-        AudioSlot* slot = &gAudioSlotTable.mSlots[id & 0x7F];
+        AudioSlot* slot = &gAudioSlotTable.mSlots[AudioSlot::IndexOf(id)];
         if ((u32)slot->mId != id)
             return;
         switch (command) {

@@ -24,7 +24,7 @@ struct U32HeapVector {
     }
     u32* dst;
     if (mCapacity < n) {
-        u32* data = (u32*)operator new[]((s64)(s32)n * sizeof(u32), "NA(0)", nullptr);  // cold
+        u32* data = (u32*)HeapAllocArray((s64)(s32)n * sizeof(u32));  // cold
         u32* old = mData;  // cold
         if (mCount != 0) {  // cold
             u32* d = data;  // cold

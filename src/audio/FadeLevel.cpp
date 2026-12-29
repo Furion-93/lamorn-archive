@@ -1,6 +1,7 @@
 // Fade::SetLevel and other small audio helpers. Names are guesses.
 #include "audio/AudioTables.h"
 #include "audio/Fade.h"
+#include "util/Atomic.h"
 
 // 0x71009452E8
 void Fade::SetLevel(f32 level) {
@@ -18,12 +19,12 @@ bool IsDeviceStateRunning(u8* device);  // 0x7100DCE5A8
 
 // 0x7100DCE594
 bool IsDeviceStateStopped(u8* device) {  // hot
-    return __atomic_load_n(device + 0x38, __ATOMIC_ACQUIRE) == 4;
+    return LoadAcquire(device + 0x38) == 4;
 }
 
 // 0x7100DCE5A8
 bool IsDeviceStateRunning(u8* device) {  // hot
-    return __atomic_load_n(device + 0x38, __ATOMIC_ACQUIRE) == 1;
+    return LoadAcquire(device + 0x38) == 1;
 }
 
 extern AudioBankSet gAudioBanks;  // 0x7101833090

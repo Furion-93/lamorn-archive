@@ -1,4 +1,5 @@
 #include "math/Types.h"
+#include "util/AtOffset.h"
 
 // A transform block (rotation, scale, offset) inside a component; the component's flag at +0x25 says
 // whether it is used. Names are guesses.
@@ -34,12 +35,12 @@ const f32* SetScale(const f32* in, Object* obj, const f32* scale) __asm__("Fn_71
 // 0x7100E58320
 const f32* SetScale(const f32* in, Object* obj, const f32* scale) {
     f32 s = *scale;
-    Comp* comp = (Comp*)((u8*)obj + obj->mComp);
+    Comp* comp = AtOffset<Comp>(obj, obj->mComp);
     if (s == 1.0f) {
         comp->mHasTransform = false;  // cold
     } else {
-        Header* h = (Header*)((u8*)comp + comp->mHeader);
-        Transform* t = (Transform*)((u8*)comp + h->mTransform);
+        Header* h = AtOffset<Header>(comp, comp->mHeader);
+        Transform* t = AtOffset<Transform>(comp, h->mTransform);
         t->mScale[0] = Vec2{s, s};
         t->mRot[0] = Vec2{1.0f, 0.0f};
         t->mRot[1] = Vec2{0.0f, 0.0f};

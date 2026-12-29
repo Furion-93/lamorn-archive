@@ -94,19 +94,15 @@ void UpdateSlotOwner(AudioSlot* slot) {
     u32 flags = slot->mSoundFlags;
     if (flags == 0)
         return;
-    f32 range;
     if (!slot->mHasListener || gAudioListenerReady != 1 ||
         (slot->mListener.mId != kAnyListener && gAudioListener.mId.mId != slot->mListener.mId)) {
         if (flags & AudioSlot::kInputDistance) {  // cold
             slot->mOutDistance = 0.0f;  // cold
             slot->mOutDistanceXZ = 0.0f;  // cold
         }
-        range = 0.0f;  // cold
-        if (!(flags & AudioSlot::kInputRange))  // cold
-            goto voice;  // cold
-        goto out_range;  // cold
-    }
-    {
+        if (flags & AudioSlot::kInputRange)  // cold
+            slot->mOutRange = 0.0f;  // cold
+    } else {
         const f32* l = gAudioListener.mTransform;
         if (!IsFinite(l))
             l = kIdentity34;  // cold
@@ -124,15 +120,13 @@ void UpdateSlotOwner(AudioSlot* slot) {
             else
                 slot->mOutCone = (1.0f - angle) / (1.0f - cone) - 1.0f;
         }
-        if (!(flags & AudioSlot::kInputRange))
-            goto voice;
-        range = slot->mPan.w;
-        if (!(range >= 0.0f))
-            range = slot->mOutDistance;
+        if (flags & AudioSlot::kInputRange) {
+            f32 range = slot->mPan.w;
+            if (!(range >= 0.0f))
+                range = slot->mOutDistance;
+            slot->mOutRange = range;
+        }
     }
-out_range:
-    slot->mOutRange = range;
-voice:
     if (flags & AudioSlot::kInputPlayTime)
         slot->mOutPlayTime = slot->mVoiceCount == 0 ? 0.0f : GetVoicePlayTime(slot->mVoices[0]);
 }

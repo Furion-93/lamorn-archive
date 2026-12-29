@@ -15,21 +15,29 @@ Pair2 GetE664C8(ObjE664C8* self, u64 a1, u64 a2);
 
 // 0x7100E664C8
 Pair2 GetE664C8(ObjE664C8* self, u64 a1, u64 a2) {
-    u64 v0 = (u64)(s32)self->mUnk50;
-    u8* v1 = (u8*)self->mUnk70;
-    u32 m0;
-    if ((u32)a1 == 0) {
-        m0 = 0;  // cold
+    u32 index = (u32)a2;
+    asm("" : "+r"(index));
+    u64 value;
+    u32 value2;
+    u64 field50 = (s64)(s32)self->mUnk50;
+    asm("" : "+r"(field50));
+    u64 field70 = self->mUnk70;
+    asm volatile("" : "+r"(field70));
+    if ((u32)a1 != 0) {
+        u32 made = (u32)a1 - 1;
+        value = field50 - 1;
+        u64 picked = made < (u32)field50 ? (u64)made : value;
+        value2 = At<u32>((field70 + (picked << 2)), 0);
     } else {
-        u32 t0 = (u32)a1 - 1;
-        u64 t1 = (u64)((t0 < (u32)v0) ? (u64)t0 : (u64)((u8*)v0 - 1));
-        u64 t2 = (u64)(v1) + (t1 << 2);
-        m0 = At<u32>(t2, 0);
+        value2 = 0;  // cold
+        value = field50 - 1;  // cold
     }
-    u64 t3 = (u64)(((u32)v0 > (u32)a2) ? (u64)(u32)a2 : (u64)((u8*)v0 - 1));
-    u64 t4 = (u64)(v1) + (t3 << 2);
-    u32 v3 = At<u32>(t4, 0);
-    u64 v4 = self->mUnk28;
-    u64 t5 = v4 + (u64)(u32)m0 * (u64)(u32)0x14u;
-    return Pair2{t5, (u64)(v3 - m0)};
+    u32 copy = (u32)field50;
+    asm volatile("" : "+r"(copy));
+    u64 picked2 = copy > (u32)index ? index : value;
+    u32 inner = At<u32>((field70 + (picked2 << 2)), 0);
+    u64 field28 = self->mUnk28;
+    asm("" : "+r"(field28));
+    u64 inner2 = field28 + (u64)(u32)value2 * (u64)(u32)0x14;
+    return Pair2{inner2, (u64)(inner - value2)};
 }

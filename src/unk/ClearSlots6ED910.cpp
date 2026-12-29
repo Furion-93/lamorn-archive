@@ -1,6 +1,7 @@
 // Drops the effects that the animations of a character have started: each goes to the handler for its kind. Names are
 // guesses.
 #include "ui/CharacterRenderer.h"
+#include "util/AtOffset.h"
 
 // `list`: an EffectList or EffectHandles; `data`: what follows the byte for the kind
 typedef void (*EffectHandler)(void* list, u8* data, EffectEntry* entry);
@@ -13,7 +14,7 @@ void DropEffects(AnimatedCharacter* character) __asm__("_Z16ClearSlots6ED910P15S
     u16 offset = character->mEffects;
     if (offset == 0)
         return;
-    auto* effects = (AnimatedCharacter::Effects*)((u8*)character + offset);
+    auto* effects = AtOffset<AnimatedCharacter::Effects>(character, offset);
     if (EffectList* list = effects->mEffects) {
 #pragma nounroll
         for (s64 i = 0; i < list->mCount; i++) {  // warm 300

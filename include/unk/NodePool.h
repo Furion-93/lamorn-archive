@@ -1,22 +1,37 @@
 #pragma once
 // A chain of polymorphic nodes packed into a SmallByteBuffer: every node starts 8-aligned, u16 at
-// node + 0xE is the byte offset of the next one (0xFFFF ends the chain). mLast is the offset of
+// node + 0xE is the byte offset of the next one (kNoNextNode ends the chain). mLast is the offset of
 // the newest node. Names are guesses.
 #include "memory/SmallByteBuffer.h"
 #include "util/Heap.h"
 
+static constexpr u16 kNoNextNode = 0xFFFF;  // as PoolNode::mNext
+
 struct PoolNode {
+    // the type of the value in a pool for parameters (game/ParamBlock1392A0.cpp)
+    enum ValueType : s32 {
+        kU32 = 0,
+        kF32 = 1,
+        kVec4 = 2,
+        kWords4 = 3,  // 16 bytes, too
+        kMatrix = 4,
+        kReference = 5,
+        kTexture = 6,
+        kOwned = 7,  // a pointer that is moved into the block
+    };
+
     virtual void Destroy();  // +0x00
     u32 mType;   // 0x08
     u16 mWords;  // 0x0C
-    u16 mNext;   // 0x0E, byte offset of the next node, 0xFFFF = none
+    u16 mNext;   // 0x0E, byte offset of the next node, or kNoNextNode
 };
 
-void Fn_7100186820(u8* buffer, s64 capacity) __asm__("Fn_7100186820");  // ReserveSmallVectorAt<.., 0x410>
+void ReserveNodeBuffer(u8* buffer, s64 capacity) __asm__("Fn_7100186820");  // ReserveSmallVectorAt<.., 0x410>
 
 struct NodePool {
     u64 mLast;                     // 0x000
     u32 mCount;                    // 0x008
+    u8 mIsTaken;                   // 0x00C, a guess: 1 once a parameter block is made from the nodes
     SmallByteBuffer186660 mBuffer; // 0x010 (heap data at 0x428, data at 0x430)
 
     // a full buffer doubles its capacity from base (at least the missing bytes) until size fits
@@ -26,7 +41,7 @@ struct NodePool {
             n = base;  // warm 1
         while (n < size)  // count 2
             n *= 2;  // count 2
-        Fn_7100186820((u8*)&mBuffer, n);  // warm 1
+        ReserveNodeBuffer((u8*)&mBuffer, n);  // warm 1
     }
 
     // grows the buffer to size bytes

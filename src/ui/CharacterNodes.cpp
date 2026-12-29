@@ -4,6 +4,7 @@
 
 #include "game/AssetAcquire.h"
 #include "math/RowSum.h"
+#include "memory/Alloc.h"
 #include "ui/BoundsMath.h"
 #include "ui/CharacterPlacement.h"
 #include "ui/CharacterPose.h"
@@ -11,6 +12,8 @@
 #include "ui/SetNodeDrawn.h"
 #include "ui/NodeState.h"
 #include "ui/PosedShapes.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 typedef AnimatedCharacter::Nodes Nodes;
@@ -64,7 +67,7 @@ void SetModelBounds(CharacterAsset::Model* model, const CharacterAsset* asset,
 [[gnu::always_inline]] static inline bool IsLoaded(const AssetRef* asset) {
     if (!asset)
         return false;
-    AssetPayload* payload = __atomic_load_n(&asset->mObj->mPayload, __ATOMIC_ACQUIRE);
+    AssetPayload* payload = LoadAcquire(&asset->mObj->mPayload);
     return payload && payload->mObject;
 }
 
@@ -175,7 +178,7 @@ extern const void* const vt_ShapeBounds[] __asm__("g_71017B4A00");  // 0x71017B4
 
 [[gnu::always_inline]] static inline ModelBounds* NewModelBounds(const CharacterAsset* asset) {
     u32 joint = FindBoundsJoint(asset);
-    ModelBounds* bounds = (ModelBounds*)operator new(sizeof(ModelBounds), "NA(0)", nullptr);
+    ModelBounds* bounds = AllocFor<ModelBounds>();
     *(const void**)bounds = vt_ModelBounds;
     bounds->mBounds = kEmptyBounds;
     bounds->mJoint = joint;
@@ -183,7 +186,7 @@ extern const void* const vt_ShapeBounds[] __asm__("g_71017B4A00");  // 0x71017B4
 }
 
 [[gnu::always_inline]] static inline ShapeBounds* NewShapeBounds(const PosedShapes& shapes) {
-    ShapeBounds* bounds = (ShapeBounds*)operator new(sizeof(ShapeBounds), "NA(0)", nullptr);
+    ShapeBounds* bounds = AllocFor<ShapeBounds>();
     *(const void**)bounds = vt_ShapeBounds;
     bounds->mBounds = kEmptyBounds;
     new (&bounds->mShapes) PosedShapes(shapes);
@@ -250,7 +253,7 @@ union WeakSlot {
             AssignShared(&source, &strong);
             DestroyWeakHandle(&weak.mWeak);
         }
-        AssetRef* created = (AssetRef*)operator new(sizeof(AssetRef), "NA(0)", nullptr);
+        AssetRef* created = AllocFor<AssetRef>();
         AssetLoader* loader = (AssetLoader*)source.mObject;
         AssetRequest request;
         MakeModelRequest(&request, &asset->mModels[index].mKind, &asset->mSceneKey, 0);
@@ -281,7 +284,7 @@ union WeakSlot {
 }
 
 [[gnu::always_inline]] static inline void DropNode(TSharedPtr<ImageNode>* node) {
-    if (__atomic_sub_fetch(&node->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&node->mOwner->mRefCount) <= 0)
         node->mOwner->Destroy();  // cold
     node->mPtr = nullptr;
     node->mOwner = &gNullResource;
@@ -477,7 +480,7 @@ bool Nodes::UpdateSkinned(Frame* frame) {
     if (!character->mNodes)
         return;
     s32 shown = *index;
-    Nodes* nodes = (Nodes*)((u8*)character + character->mNodes);
+    Nodes* nodes = AtOffset<Nodes>(character, character->mNodes);
     do {
         if (nodes->mSet != set)
             continue;

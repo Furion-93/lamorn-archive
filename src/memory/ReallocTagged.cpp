@@ -35,8 +35,8 @@ void* ReallocTagged(void* ptr, size_t size, int flags, int unk, size_t align, co
     void* result = nullptr;
     if (allocator) {
         u32 allFlags = threadFlags | (flags & 0xFFFF);
-        result = reinterpret_cast<AllocatorAllocView*>(allocator)->Alloc(size, (allFlags & 2) ? align : 8, allFlags,
-                                                                         unk, nullptr);
+        result = reinterpret_cast<AllocatorAllocView*>(allocator)->Alloc(
+            size, (allFlags & kAllocAligned) ? align : 8, allFlags, unk, nullptr);
         if (result) {
             if (Allocator* owner = FindOwner(ptr)) {
                 size_t old = reinterpret_cast<AllocatorSizeView*>(owner)->GetSize(ptr);

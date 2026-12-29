@@ -3,6 +3,7 @@
 #include "math/Constants.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
+#include "memory/Alloc.h"
 #include "ui/ListControllerComponent.h"
 #include "ui/ComponentLinks.h"
 #include "ui/MessageRecord.h"
@@ -205,7 +206,7 @@ void CListController::TickInputEnabled(StateContext* ctx) {
 }
 
 [[gnu::always_inline]] static inline MessageValueBlock* NewBoolValue(bool value) {
-    MessageValueBlock* block = (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
+    MessageValueBlock* block = AllocFor<MessageValueBlock>();
     block->value.b = value;
     block->refCount = 1;
     block->vtable = vt_BoolValueBlock;

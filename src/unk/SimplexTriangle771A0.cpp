@@ -20,7 +20,7 @@ struct Simplex {
 static_assert(__builtin_offsetof(Simplex, mPoint) == 0xCC);
 
 struct Obj74CC0;
-u32 SegmentStep74CC0(Simplex* self, AudioVec3* dir) __asm__("_Z9Init74CC0P8Obj74CC0Ph");  // 0x7100074CC0
+u32 SegmentStep(Simplex* self, AudioVec3* dir) __asm__("_Z9Init74CC0P8Obj74CC0Ph");  // 0x7100074CC0
 
 static inline AudioVec3 Point(const TripleEntryArrays& t, s32 i) {
     Entry16 v = t.mA.mItems[i];
@@ -98,10 +98,10 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir) {
             }
             // edge 0-1: drop vertex 2
             RemoveAll(t, 2);
-            return SegmentStep74CC0(self, dir);
+            return SegmentStep(self, dir);
         }
     }
     // degenerate, or edge 1-2: drop vertex 0
     RemoveAll(t, 0);
-    return SegmentStep74CC0(self, dir);
+    return SegmentStep(self, dir);
 }

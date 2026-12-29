@@ -9,6 +9,7 @@
 // step and copy size caught). ~245 lines differ: the handle loop's latch is placed on top and the registers differ from
 // there.
 #include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "res/AppResources.h"
@@ -149,7 +150,7 @@ void UpdateFog(FogFade* self, EntityWorld* world, const Fog* wanted, FogChange* 
         const u32* h = zones->mData;
         const u32* end = h + n;
         do {
-            FogZone* zone = (FogZone*)FindTypedEntityOnceIn(world->mEntries, *h, 0x84FB5798);
+            FogZone* zone = (FogZone*)FindTypedEntityOnceIn(world->mEntries, *h, kTypeFogZone);
             if (zone && zone->mEnabled) {
                 if (Accepts(zone))
                     accepted = zone;

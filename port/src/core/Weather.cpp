@@ -320,7 +320,9 @@ void Move(const float at[3]) {
     gHer[0] = at[0], gHer[1] = at[2];
     gStep = 0;
     std::lock_guard lock(gLock);
-    gShown.leanX = air.LeanX(), gShown.leanZ = air.LeanZ(), gShown.sandAt = air.SandAt(), gShown.rainFlow = air.Rain(), gShown.sandFlow = air.Sand();
+    // the wind leans the rain too, in gusts
+    const float blown = 0.24f * std::min(wind, 1.2f) * (1 + 0.25f * std::sin(gShown.time * 0.7f) + 0.15f * std::sin(gShown.time * 1.9f));
+    gShown.leanX = air.LeanX() - kWind[0] * blown, gShown.leanZ = air.LeanZ() - kWind[1] * blown, gShown.sandAt = air.SandAt(), gShown.rainFlow = air.Rain(), gShown.sandFlow = air.Sand();
 }
 
 void UpdateCover(const float at[3], Cover::Ray ray, void* world) {

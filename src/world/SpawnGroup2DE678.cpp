@@ -36,7 +36,7 @@ struct PtrList {
         GrowInline(this, n);
         if (mOnHeap) {
             if (n > (u64)(s64)mHeap.mCapacity) {
-                void** p = n * 8 ? (void**)operator new[](n * 8, "NA(0)", nullptr) : nullptr;
+                void** p = n * 8 ? (void**)HeapAllocArray(n * 8) : nullptr;
                 void** src = mHeap.mData;
                 for (s64 k = 0, c = mHeap.mCount; k < c; k++)
                     p[k] = src[k];

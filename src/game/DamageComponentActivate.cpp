@@ -1,4 +1,5 @@
 // The damage component when it is switched on, and the last damages it keeps for its connections.
+#include "game/EntityFlags.h"
 #include "math/Constants.h"
 #include "math/Near.h"
 #include "memory/Alloc.h"
@@ -74,7 +75,7 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
         ScriptCallback callback = {this, (void*)AddScriptFunctions};
         if (EntityBase* e = FindTypedEntityOnce((EntityWorld*)ctx, script, kTypeScript))
             AddScriptCallback(e, callback, 1);
-    } else if (mEntity->flags8C & 0x80) {
+    } else if (mEntity->flags8C & kEntityIsPlayer) {
         if (ScriptOwner* owner = FindScriptOwner(*(const ParamSet*)mEntity, (EntityWorld*)ctx)) {
             ScriptListenerPtr listener = ListenForScript(owner, {this, (void*)OnScriptAdded});
             mScriptListener.Set(listener.Release());

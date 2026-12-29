@@ -6,8 +6,8 @@
 #include "game/EntityWorld.h"
 #include "util/DeferredSignal.h"
 
-void LinkOrQueue123EF4(u8* self, void** node) __asm__("Fn_7100123EF4");   // 0x7100123EF4
-void QueueRequest3CE70(u8* queue, void* request) __asm__("Fn_710003CE70");  // 0x710003CE70
+void LinkOrQueue123EF4(u8* self, void** node) __asm__("Fn_7100123EF4");  // 0x7100123EF4
+void QueueRequest(u8* queue, void* request) __asm__("Fn_710003CE70");  // 0x710003CE70
 
 struct SignalFilter {
     SignalListener* mObj;                                         // 0x00
@@ -75,7 +75,7 @@ void InvokeSignals(SignalHolders* self, u8* ctx, SignalFilter* filter, f32 dt) {
                 (filter->mObj->*filter->mFn)(l, ctx, v);
             u32 count = s->mCount;
             s->mBusy = 0;
-            Flush(s, count, [s](SignalNode* node) { LinkOrQueue<QueueRequest3CE70>((u8*)s, (void**)node); });
+            Flush(s, count, [s](SignalNode* node) { LinkOrQueue<QueueRequest>((u8*)s, (void**)node); });
         }
     }
 }

@@ -2,6 +2,7 @@
 // Strings read from a stream as references into a shared string table (ReadStringRef3E41D0.cpp).
 // Names are guesses.
 #include "game/InputStream.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 // heap block of a string read from a stream: header, then the characters (StringSetRead.cpp)
@@ -12,7 +13,7 @@ struct StringBlock3E41D0 {
     char mChars[];  // 0x10
 };
 
-struct StringChunk3E41D0 {
+struct StreamStringChunk {
     const char* mData;         // 0x00
     StringBlock3E41D0* mOwner; // 0x08
     u64 mSize;                 // 0x10
@@ -21,8 +22,8 @@ struct StringChunk3E41D0 {
 struct StringTable3E41D0 {
     s32 mShift;                   // 0x00
     s32 mMask;                    // 0x04
-    StringChunk3E41D0* mUnk08;
-    StringChunk3E41D0* mChunks;   // 0x10
+    StreamStringChunk* mUnk08;
+    StreamStringChunk* mChunks;   // 0x10
 };
 
 struct StringRef3E41D0 {
@@ -37,7 +38,7 @@ StringRef3E41D0 ReadStringRef3E41D0(CInputStream& in, const StringTable3E41D0* t
 // read again after the count drops)
 [[gnu::always_inline]] inline void ReleaseStringRef(StringRef3E41D0* ref) {
     if (ref->mOwner)
-        if (__atomic_sub_fetch(&ref->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&ref->mOwner->mRefCount) == 0)  // cold
             HeapFree(ref->mOwner);  // cold
 }
 
@@ -47,13 +48,13 @@ StringRef3E41D0 ReadStringRef3E41D0(CInputStream& in, const StringTable3E41D0* t
             goto same;
     }
     if (dst->mOwner)
-        if (__atomic_sub_fetch(&dst->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&dst->mOwner->mRefCount) == 0)  // cold
             HeapFree(dst->mOwner);  // cold
     dst->mOwner = src.mOwner;
     dst->mData = src.mData;
     dst->mLength = src.mLength;
     if (dst->mOwner)
-        __atomic_add_fetch(&dst->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST);  // cold
+        AddCount(&dst->mOwner->mRefCount);  // cold
     return;
 same:
     dst->mData = src.mData;  // cold

@@ -3,6 +3,8 @@
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
 
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
 phys::Matrix MatrixOfPose(const phys::Pose* pose) __asm__("_Z16PoseMatrixE05BB0PK10PoseE05BB0");  // 0x7100E05BB0
 phys::Matrix GetMatrix(const phys::Body* body) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");           // 0x71001B7C1C
 // asks the mover of the body
@@ -31,7 +33,7 @@ phys::Matrix GetLinkedMatrix(MatrixOwner* self, EntityWorld* world, f32 t) __asm
         return r;  // warm 300
     if (!e->mParams)
         return r;
-    phys::Body* body = FindBodyOf(world, e->mParams, 0xFFFFFFFF);  // warm 300
+    phys::Body* body = FindBodyOf(world, e->mParams, kNoIndex);  // warm 300
     if (!body)                                                     // warm 300
         return r;
     if (!(t > 0.0f)) {        // warm 300

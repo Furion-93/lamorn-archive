@@ -10,6 +10,7 @@
 #include "game/ParamDefault.h"
 #include "math/Functions.h"
 #include "math/Normalize.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "util/Product.h"
 #include "world/GuidHandleMap.h"
@@ -17,7 +18,7 @@
 
 u32 FindGuidHandle(const GuidHandleMap* map, const GuidKey* key);  // 0x710029C6A8
 
-extern u32 g_71018BC1C0;            // 0x71018BC1C0, the reference kind that is searched
+extern u32 gTargetRefKind __asm__("g_71018BC1C0");  // 0x71018BC1C0, the reference kind that is searched
 
 // what mXform points to: the matrix, and the position again behind it
 struct Pose {
@@ -142,7 +143,7 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
             return false;
         Ref* ref = refs->mItems;
         Ref* end = ref + n;
-        u32 kind = g_71018BC1C0;
+        u32 kind = gTargetRefKind;
         u32 owner = self->mOwnerId;
         if (mode == 2) {
             for (;; ++ref) {
@@ -156,7 +157,7 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
         } else {
             const Pose* o = from->mXform;
             f32 ox = o->mPos[0], oy = o->mPos[1], oz = o->mPos[2];
-            f32 best = 3.40282347e+38f;
+            f32 best = kMaxFloat;
             target = nullptr;
             for (; ref != end; ++ref) {
                 if (ref->mKind != kind || ref->mOwner->mId != owner)

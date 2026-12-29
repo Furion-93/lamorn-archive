@@ -2,6 +2,7 @@
 // (+0x10): moves them into a new block (the moved-from references point at gNullResource), releases
 // the old references and frees the old block. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
@@ -50,7 +51,7 @@ void RecordVec::Reserve(u64 capacity) {
             Record* last = src + m;
 #pragma clang loop unroll(disable)
             for (; src != last; src++)
-                if (__atomic_sub_fetch(&src->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&src->mRef->mRefCount) <= 0)
                     src->mRef->Destroy();  // cold
             src = mData;
         }

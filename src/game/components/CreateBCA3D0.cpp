@@ -1,4 +1,4 @@
-// A component of type ddd9f7b8. Names are guesses.
+// A component of type 0xDDD9F7B8. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponentDDD9F7B8Vtable[] __asm__("g_71017C0DB0");  // 0x71017C0DB0

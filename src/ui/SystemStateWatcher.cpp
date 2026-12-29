@@ -7,6 +7,8 @@
 #include "game/ComponentState.h"
 #include "ui/SystemStateWatcher.h"
 
+static constexpr u32 kStateSelection = 0x48B77599;
+
 void CSystemStateWatcher::Activate(StateContext* ctx) {
     ActivateComponent(this, ctx);
     if (!IsActiveState(mFlags) || !mProps->mEnabled)
@@ -38,5 +40,5 @@ void CSystemStateWatcher::FireSelection(StateContext* ctx) {
     memcpy(sender.ref, mEntity->ref, sizeof(sender.ref));
     sender.valid = true;
     ConnectionArgs args;
-    FireConnections(ctx, 0x48B77599, &mProps->mSelection, &args, &sender);
+    FireConnections(ctx, kStateSelection, &mProps->mSelection, &args, &sender);
 }

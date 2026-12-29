@@ -20,14 +20,13 @@ struct Vec3Track {
     Vec3* mKeys;  // 0x40
 };
 
-bool SampleVec3Track(Vec3Track* self, void* a1, void* a2,
+bool SampleVec3Track(Vec3Track* self, void* source, void* unk,
                      Vec3* out) __asm__("_Z12SampleE15930P15Vec3TrackE15930PvS1_P10Vec3E15930");
 
-// M: register choice and load order in the interpolation
 // 0x7100E15930
-[[gnu::cold]] bool SampleVec3Track(Vec3Track* self, void* a1, void* a2, Vec3* out) {  // hot
+[[gnu::cold]] bool SampleVec3Track(Vec3Track* self, void* source, void* unk, Vec3* out) {  // hot
     f32 time = 0.0f;
-    self->mClock->GetTime(a1, a2, &time);
+    self->mClock->GetTime(source, unk, &time);
     s32 last = self->mCount - 1;
     f32 start = self->mStart;
     f32 rate = self->mRate;
@@ -54,8 +53,8 @@ bool SampleVec3Track(Vec3Track* self, void* a1, void* a2,
         const Vec3& a = self->mKeys[(u32)index];
         const Vec3& b = self->mKeys[(u32)(index + 1)];
         f32 inv = 1.0f - frac;
+        Vec3 pa = a * inv;
         Vec3 pb = frac * b;
-        Vec3 pa = inv * a;
         *out = pa + pb;
     }
     return true;

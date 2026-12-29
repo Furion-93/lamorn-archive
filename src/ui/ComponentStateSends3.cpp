@@ -5,6 +5,8 @@
 #include "ui/Component.h"
 #include "util/Opaque.h"
 
+static constexpr u32 kStateRunning = 0xB005125C;
+
 struct RunningComponent : CEntityComponent {
     u8 unk28[0xEAC];
     f32 mTimer;  // 0xED4
@@ -16,7 +18,7 @@ void SendIfRunning(RunningComponent* self, StateContext* ctx,
 // 0x7100F5E2B0
 [[gnu::cold]] void SendIfRunning(RunningComponent* self, StateContext* ctx, bool send) {
     if (IsActiveState(self->mFlags) && self->mTimer > 0.0f && Opaque(send))
-        self->SendState(0xB005125C, ctx);
+        self->SendState(kStateRunning, ctx);
 }
 
 extern u32 gPendingState __asm__("g_71019D9400");  // 0x71019D9400

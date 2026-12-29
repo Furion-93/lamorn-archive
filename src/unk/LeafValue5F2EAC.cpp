@@ -3,6 +3,8 @@
 // function.
 #include "types.h"
 
+static constexpr s32 kSelectsChild = 4;  // the kind of a link of an animation node
+
 struct AnimationNode;
 
 struct Selection {
@@ -35,7 +37,7 @@ f32 GetPlayingTime(AnimationNode* node) __asm__("Fn_71005F2EAC");
 // 0x71005F2EAC
 f32 AnimationNode::GetTime() {
     Selection* selection = mSelection;
-    if (selection && selection->mKind == 4) {
+    if (selection && selection->mKind == kSelectsChild) {
         s32 index = selection->mIndex;
         Child* child = &mChildren[index];
         AnimationNode* replacement = child->mReplacement;

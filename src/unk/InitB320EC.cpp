@@ -31,10 +31,10 @@ struct Object {
     bool mFlagB;              // 0x139
 };
 
-void InitB320EC(Object* self) __asm__("_Z10InitB320ECP9ObjB320EC");  // 0x7100B320EC
+void Init(Object* self) __asm__("_Z10InitB320ECP9ObjB320EC");  // 0x7100B320EC
 
 // 0x7100B320EC
-void InitB320EC(Object* self) {
+void Init(Object* self) {
     new (&self->mContact) String(MakeString("Contact_LegForm"));
     new (&self->mBall) String(MakeString("SpikeBall"));
     for (int i = 0; i < 8; i++)

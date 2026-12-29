@@ -3,7 +3,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
-extern const u32 g_71013CFE18[];  // 0x71013CFE18, mode per entity state
+extern const u32 kModeOfState[] __asm__("g_71013CFE18");  // 0x71013CFE18, mode per entity state
 
 // a component of type kTypeDamageHandler
 class Entity {
@@ -53,7 +53,7 @@ Mode Owner::GetMode(EntityWorld* world, const Entry* entries, u32 index) {  // h
     if (mode == 0) {
         Entity* e = FindAlive(world, mLinked);
         if (e && e->GetTypeId() == kTypeDamageHandler)
-            mode = g_71013CFE18[e->mState];
+            mode = kModeOfState[e->mState];
         else
             mode = 3;
     }

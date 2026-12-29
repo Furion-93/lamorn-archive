@@ -19,6 +19,7 @@
 #include "math/MatrixMath.h"
 #include "math/Normalize.h"
 #include "math/Vectors.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/StaticGuard.h"
 #include "world/GroundCast.h"
@@ -117,7 +118,7 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
 }
 
 [[gnu::always_inline]] static inline const void* GetGroundFilter(const SplineSpawner* self) {
-    if (!(__atomic_load_n(&sGroundFilterGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!(LoadAcquire(&sGroundFilterGuard) & 1)) {
         if (__cxa_guard_acquire((u64*)&sGroundFilterGuard)) {
             u32 layers = GetGroundLayers();
             MakeGroundFilter(&sGroundFilter, &layers);

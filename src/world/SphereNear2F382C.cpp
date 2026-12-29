@@ -116,7 +116,7 @@ bool InReach(Self* self, EntityWorld* world, const Vec3* pos, u32 id, f32 margin
         Entity* ent = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
         if (!ent || ent->mId != handle || !IsAlive(ent))
             continue;
-        if (ent->TypeId() != kTypeDestination)
+        if (ent->TypeId() != kTypePositioning)
             continue;
         if (!((Owner*)ent)->GetValue().mPresent)
             continue;

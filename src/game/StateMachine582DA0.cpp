@@ -22,11 +22,11 @@ struct StateId {
     u32 mValue;
 };
 
-// the id getter sits at +0x188 of the state's vtable
-inline const StateId* GetStateId(BehaviorState* s) {
-    typedef const StateId* (*Fn)(BehaviorState*);
-    return (*(Fn**)s)[0x188 / 8](s);
-}
+// the same class; its function for the id lies far behind the others
+struct StateWithId : VirtualSlots<49> {
+    virtual const StateId* GetId();  // +0x188
+};
+inline const StateId* GetStateId(BehaviorState* s) { return ((StateWithId*)s)->GetId(); }
 
 struct BehaviorStates {
     u8 mUnk00[0xF0];

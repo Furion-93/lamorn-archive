@@ -22,12 +22,12 @@ struct PlaybackRatioOut {
     u32 looping;
 };
 
-extern "C" void Fn_71008BFC64(void* sub);  // 0x71008BFC64, not decompiled yet
+void UpdateCurve(void* sub) __asm__("Fn_71008BFC64");  // 0x71008BFC64
 extern const float gPlaybackRatioEps __asm__("g_71013BEEAC");  // 1e-5
 
 template <int Sub, int Iface, int Out>
 [[gnu::always_inline]] inline void UpdatePlaybackRatio(u8* self) {
-    Fn_71008BFC64(self + Sub);
+    UpdateCurve(self + Sub);
     PlaybackRatioSource* src = (PlaybackRatioSource*)(self + Iface);
     float ratio, scale;
     u32 flag;
@@ -66,7 +66,7 @@ struct PlaybackRatioSourceWithOut : PlaybackRatioSource {
 
 template <int Sub, int Iface, int Out>
 [[gnu::always_inline]] inline void UpdatePlaybackRatioLooping(u8* self) {
-    Fn_71008BFC64(self + Sub);
+    UpdateCurve(self + Sub);
     auto* src = (PlaybackRatioSourceWithOut<Out - Iface>*)(self + Iface);
     float v = src->GetValue();
     asm("" : "+r"(src));  // the original keeps only src from here on

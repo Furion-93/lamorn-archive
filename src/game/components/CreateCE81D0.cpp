@@ -1,4 +1,4 @@
-// A component of type e459dfe7, which has five lists. Names are guesses.
+// A component of type 0xE459DFE7, which has five lists. Names are guesses.
 #include "game/ListsComponent.h"
 
 ListsComponent* CreateListsComponent(ComponentCreateDesc* desc)

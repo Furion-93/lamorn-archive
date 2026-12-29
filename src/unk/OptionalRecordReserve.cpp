@@ -11,7 +11,7 @@ void OptionalRecordVector::Reserve(u64 capacity) {
     u64 size = capacity * sizeof(OptionalRecordD8);
     OptionalRecordD8* data;
     if (size)
-        data = (OptionalRecordD8*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8");
+        data = (OptionalRecordD8*)AllocArray(size);
     else
         data = nullptr;
     OptionalRecordD8* old = mData;

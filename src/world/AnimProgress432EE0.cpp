@@ -4,6 +4,7 @@
 // as they are. Names are guesses.
 // Status M: equiv EQUAL (100 % covered); the blocks are laid out differently (the original merges the kObject path into
 // the kPlace tail and puts the call for kind 3 after the search of kClock).
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/ParamDefault.h"
 #include "math/Types.h"
@@ -121,7 +122,7 @@ void MeasureProgress(EntityWorld* world, void* context, const Place* place, Path
     case kClock: {
         if (!obj)
             return;
-        u32 type = 0x862D63F4;
+        u32 type = kTypeElapsedTime;
         u32 handle = obj->mParams->GetLink(type);
         if (handle == kNullHandle)
             return;

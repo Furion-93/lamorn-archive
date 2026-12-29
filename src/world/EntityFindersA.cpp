@@ -4,16 +4,18 @@
 #include "unk/ParamSet.h"
 #include "world/ParamEntityFind.h"
 
-EntityBase* FindEntity26E414(const ParamSet& params, EntityWorld* world);  // 0x710026E414
-EntityBase* FindEntity278988(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity278988RK8ParamSetP11EntityWorld");  // 0x7100278988
+EntityBase* FindDamageParts(const ParamSet& params, EntityWorld* world)
+    __asm__("_Z16FindEntity26E414RK8ParamSetP11EntityWorld");  // 0x710026E414
+EntityBase* FindGesture(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity278988RK8ParamSetP11EntityWorld");  // 0x7100278988
 
 // 0x710026E414
-EntityBase* FindEntity26E414(const ParamSet& params, EntityWorld* world) {  // hot
+EntityBase* FindDamageParts(const ParamSet& params, EntityWorld* world) {  // hot
     return FindParamEntity(params, world, kTypeDamageParts);  // inline FindParamEntity
 }
 
 // 0x7100278988
-EntityBase* FindEntity278988(const ParamSet* params, EntityWorld* world) {  // hot
+EntityBase* FindGesture(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(kTypeGesture);  // inline GetCounted
     EntityBase* e;
     if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10

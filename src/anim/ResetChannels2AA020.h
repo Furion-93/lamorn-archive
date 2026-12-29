@@ -1,5 +1,6 @@
 #pragma once
 // Types of ResetChannels2AA020.cpp (a header so that the markers in the inline helpers count).
+#include "util/Atomic.h"
 #include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
@@ -16,7 +17,7 @@ struct KeyedRef {
 
     KeyedRef() : mKey(0), mObj(&gEmptyKeyedObject) { mObj->AddRef(); }
     ~KeyedRef() {
-        if (__atomic_sub_fetch(&mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mObj->mRefCount) <= 0)
             mObj->Destroy();  // cold
     }
 };

@@ -40,7 +40,7 @@ struct U32Vector {
             data = (u32*)ptr;
             mArenaData = data;
         } else {
-            data = (u32*)operator new[](bytes, "NA(0)", nullptr);  // cold
+            data = (u32*)HeapAllocArray(bytes);  // cold
         }
         u32* old = mData;
         if (mCount != 0) {
@@ -113,8 +113,8 @@ struct Guid {
 };
 extern const Guid kNullGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
-extern void* vt_71017BDA60[] __asm__("vt_71017BDA60");
-extern void* vt_71017BD8F8[] __asm__("vt_71017BD8F8");
+extern void* kComponentBaseVtable[] __asm__("vt_71017BDA60");
+extern void* vt_CEntity[] __asm__("vt_71017BD8F8");
 
 static_assert(sizeof(U32Vector) == 0x20);
 struct Object {
@@ -171,7 +171,7 @@ void Construct(Object* self, Src* src, const Desc* desc)
 
 // 0x710023128C
 void Construct(Object* self, Src* src, const Desc* desc) {
-    self->mVtbl = vt_71017BDA60;
+    self->mVtbl = kComponentBaseVtable;
     self->mOwnsA = src->mOwnsA;
     self->mA = src->mA;
     src->mOwnsA = false;
@@ -186,7 +186,7 @@ void Construct(Object* self, Src* src, const Desc* desc) {
     self->mOwnsB = src->mOwnsB;
     self->mB = src->mB;
     src->mOwnsB = false;
-    self->mVtbl = vt_71017BD8F8;
+    self->mVtbl = vt_CEntity;
     self->mDesc = self->mDescCopy;
     CopyBytes(self->mDescCopy, desc, sizeof(self->mDescCopy));
     self->mMode = 0;

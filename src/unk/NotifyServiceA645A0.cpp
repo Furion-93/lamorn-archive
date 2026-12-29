@@ -32,7 +32,7 @@ void NotifyService(void* obj) {
 }
 
 // --- wraps an object through service 0x17 (the default object for null)
-class ServiceA06880 {
+class WrapService {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -52,5 +52,5 @@ void* WrapObject(void* obj) {
     Service* service = nullptr;
     if (!provider->GetService(0x17, service))
         return nullptr;  // cold
-    return ((ServiceA06880*)service)->Wrap(obj, 0x40, 0x2002, 0x15, nullptr);
+    return ((WrapService*)service)->Wrap(obj, 0x40, 0x2002, 0x15, nullptr);
 }

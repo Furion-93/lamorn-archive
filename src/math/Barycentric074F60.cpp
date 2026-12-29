@@ -9,11 +9,11 @@ struct Bary {
     f32 u, v, w;  // weights of a, b, c
 };
 
-Bary Barycentric074F60(const Vec3* a, const Vec3* b, const Vec3* c,
+Bary Barycentric(const Vec3* a, const Vec3* b, const Vec3* c,
                        const Vec3* p) __asm__("fn_7100074F60");
 
 // 0x7100074F60
-Bary Barycentric074F60(const Vec3* a, const Vec3* b, const Vec3* c,
+Bary Barycentric(const Vec3* a, const Vec3* b, const Vec3* c,
                        const Vec3* p) {  // hot
     f64 e0x = b->x - a->x, e0y = b->y - a->y, e0z = b->z - a->z;
     f64 e1x = c->x - a->x, e1y = c->y - a->y, e1z = c->z - a->z;

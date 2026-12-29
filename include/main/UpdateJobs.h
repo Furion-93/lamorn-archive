@@ -1,6 +1,7 @@
 #pragma once
 // The jobs that update objects of the world: two ring queues of up to 1023 jobs (each target picks one of them) under
 // one lock, run by the world update and by whoever waits for a target. Names are guesses.
+#include "util/Atomic.h"
 #include "util/SharedHandle.h"
 #include "util/VirtualSlots.h"
 
@@ -200,7 +201,7 @@ static inline bool TryLock(s32* lock) {
 }
 
 static inline void UnlockUpdateJobs() {
-    __atomic_store_n(&gUpdateJobLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&gUpdateJobLock, 0);
 }
 
 // runs a job that was taken out of its queue
@@ -208,5 +209,5 @@ static inline void UnlockUpdateJobs() {
     job->mTarget->Run(job->mFlag, job->mTime);
     __atomic_fetch_sub(gUpdateJobs->PendingOf(job->mTarget), 1, __ATOMIC_ACQ_REL);
     job->mDone.Call(job);
-    __atomic_store_n(&job->mTarget->mBusy, 0, __ATOMIC_RELEASE);
+    StoreRelease(&job->mTarget->mBusy, 0);
 }

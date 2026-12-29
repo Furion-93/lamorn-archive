@@ -1,8 +1,11 @@
-// Finds a node by id and sets the flag of the component at +0x10 of it. Names are guesses.
+// Finds a node by id and sets the flag of the component in it. Names are guesses.
 #include "game/EntityHandle.h"
 #include "types.h"
 
-struct Node;
+struct Node {
+    u8 _00[0x10];
+    u8 mComponent[1];  // 0x10, the real size is not known
+};
 struct NodeLists {
     Node* Find(u32 id) __asm__("_ZN15NodeLists9386604FindEj");  // 0x7100938660
 };
@@ -19,5 +22,5 @@ void NodeSetFlag(NodeLists* lists, u32 id, bool flag) {
     Node* node = lists->Find(id);
     if (!node)
         return;
-    SetComponentFlag((u8*)node + 0x10, flag);
+    SetComponentFlag(node->mComponent, flag);
 }

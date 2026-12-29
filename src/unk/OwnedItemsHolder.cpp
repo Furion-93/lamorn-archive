@@ -1,5 +1,6 @@
 // A holder of owned items (the count comes from its description) on top of a base that keeps an
 // intrusive reference and a heap-allocated shared counter. Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/OwnedObject.h"
 
@@ -27,12 +28,12 @@ class ResourceHolderBase {
 public:
     virtual ~ResourceHolderBase() {
         if (CountedResource* r = mResource) {
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+            if (DropCount(&r->mRefCount) == 0)
                 r->Destroy();  // cold
             mResource = nullptr;
         }
         if (mCounter) {
-            if (__atomic_sub_fetch(&mCounter->mCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 2
+            if (DropCount(&mCounter->mCount) == 0)  // warm 2
                 HeapFree(mCounter);  // warm 2
         }
     }

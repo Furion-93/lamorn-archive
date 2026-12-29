@@ -1,6 +1,7 @@
 // Creation of the main render target (InitRenderTarget, called by MainLoop::Run) and the commands
 // that tell the render thread about it. Names are guesses.
 #include "render/FrameRender.h"
+#include "util/Atomic.h"
 
 void PumpLoader();  // 0x710027AF4C
 
@@ -35,7 +36,7 @@ struct RenderSetupHandle {
     }
     // profile: _ZN17RenderSetupHandleD2Ev
     ~RenderSetupHandle() {
-        if (__atomic_sub_fetch(&mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mObj->mRefCount) <= 0)
             mObj->Destroy();  // cold
     }
 
@@ -47,7 +48,7 @@ struct RenderSetupHandle {
 struct TargetHandle {
     // profile: _ZN12TargetHandleD2Ev
     ~TargetHandle() {
-        if (__atomic_sub_fetch(&mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mObj->mRefCount) <= 0)
             mObj->Destroy();  // cold
     }
 
@@ -80,7 +81,7 @@ struct RenderDevice {
 // profile: _ZL10MoveHandleR9ResHandleR12TargetHandle
 static inline void MoveHandle(ResHandle& dst, TargetHandle& src) {
     if (dst.mData != src.mData) {
-        if (__atomic_sub_fetch(&dst.mObj.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&dst.mObj.mPtr->mRefCount) <= 0)
             dst.mObj.mPtr->Destroy();  // cold
         dst.mData = src.mData;
         src.mData = nullptr;

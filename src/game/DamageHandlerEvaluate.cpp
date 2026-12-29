@@ -23,8 +23,8 @@ extern const MaskEntry kFirstHitFlags[] __asm__("g_71018FFAF8");  // 0x71018FFAF
 extern const DamageInfo kNoDamage __asm__("g_71018FF5D8");        // 0x71018FF5D8
 
 // for entities with two of the flags
-void Fn_710026EB80(EntityWorld* world, const DamageInfo& info,
-                   HealthResult* result) __asm__("Fn_710026EB80");  // 0x710026EB80
+// 0x710026EB80, tells the player about a hit; does nothing for entities without two of the flags
+void ShowHit(EntityWorld* world, const DamageInfo& info, HealthResult* result) __asm__("Fn_710026EB80");
 
 struct CollisionLayers {
     u8 _00000[0xAEE64];
@@ -288,7 +288,7 @@ HitPair DamageHandler::HitByDamage(StateContext* ctx, const HitRules* rules, con
         }
         if (result->mOutcome != HealthResult::kNone)
             hit.mSecond.mHealthResult = *result;
-        Fn_710026EB80((EntityWorld*)ctx, damage, result);
+        ShowHit((EntityWorld*)ctx, damage, result);
     }
     if (hit.mFirst.mFlags & HitHalf::kBlocksDamage) {
         result->mHealth = 0;

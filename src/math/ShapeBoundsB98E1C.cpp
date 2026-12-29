@@ -1,6 +1,7 @@
 // World bounds of a shape: the local box (a sphere around a center, or a box from its corner and size)
 // grown into an optional box in the result, then moved by the pose (rotation from a quaternion, scale and
 // translation, or a full matrix). Names are guesses.
+#include "effect/ValuePlace.h"
 #include "math/Box.h"
 #include "math/RowSum.h"
 #include "math/Types.h"
@@ -26,6 +27,11 @@ struct ShapeDesc {
     Part* mCenter;  // 0x158
     Part* mCorner;  // 0x160
     u8 mPad168[0x10];
+    enum Flags : u16 {
+        kHasCorner = 1 << 6,
+        kHasRadius = 1 << 7,
+        kUsesOwnMatrix = 1 << 8,  // else its pose places it
+    };
     u16 mFlags;  // 0x178
 };
 
@@ -57,7 +63,7 @@ struct Result {
     OptBox mBounds;  // 0x20
 };
 
-Matrix34 Fn_7100091AD8(ShapeObj* obj) __asm__("Fn_7100091AD8");
+Matrix34 GetPose(ShapeObj* obj) __asm__("Fn_7100091AD8");
 
 OptBox* ShapeBounds(Result* self, Ctx* ctx)
     __asm__("_Z17ShapeBoundsB98E1CP12ResultB98E1CP9CtxB98E1C");  // 0x7100B98E1C
@@ -104,12 +110,12 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx) {
     Vec3 lo;
     Vec3 hi;
     u16 flags = desc->mFlags;
-    if (flags & 0x80) {
+    if (flags & ShapeDesc::kHasRadius) {
         f32 r = 0.0f;
         desc->mRadius->GetRadius(ctx, obj->mId, &r);
         lo = {center.x - r, center.y - r, center.z - r};
         hi = {r + center.x, r + center.y, r + center.z};
-    } else if (flags & 0x40) {
+    } else if (flags & ShapeDesc::kHasCorner) {
         desc->mCorner->GetPoint(ctx, obj->mId, &lo);
         hi = lo + center;
     }
@@ -141,16 +147,16 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx) {
     }
 
     Box* b = &self->mBounds.mStorage;
-    if (obj->mDesc->mFlags & 0x100) {
-        Matrix34 m = Fn_7100091AD8(obj);  // cold
+    if (obj->mDesc->mFlags & ShapeDesc::kUsesOwnMatrix) {
+        Matrix34 m = GetPose(obj);  // cold
         float32x4_t row[3] = {vld1q_f32(m.m[0]), vld1q_f32(m.m[1]), vld1q_f32(m.m[2])};
         Transform(b, row);
     } else {
         PoseIndices* pose = obj->mPose;
         f32* vals = obj->mValues;
-        const f32* t = vals + (pose->mTranslation & 0x7FF);
-        const f32* q = vals + (pose->mRotation & 0x7FF);
-        const f32* s = vals + (pose->mScale & 0x7FF);
+        const f32* t = vals + ValueIndexOf(pose->mTranslation);
+        const f32* q = vals + ValueIndexOf(pose->mRotation);
+        const f32* s = vals + ValueIndexOf(pose->mScale);
         f32 w = q[0], x = q[1], y = q[2], z = q[3];
         f32 x2 = x + x, y2 = y + y, z2 = z + z;
         f32 xy = x2 * y, wx = w * x2, xx = x * x2, xz = x2 * z;

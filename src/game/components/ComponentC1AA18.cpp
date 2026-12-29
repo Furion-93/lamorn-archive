@@ -1,10 +1,11 @@
+// Component kTypeTurn (game/ComponentTypes.h).
 // Component with two callbacks and seven heap arrays (only the destructor is known). Names are
 // guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 
-struct ComponentC1AA18 : Component {
-    ~ComponentC1AA18() __asm__("Fn_7100C1AA18");  // 0x7100C1AA18
+struct TurnComponent : Component {
+    ~TurnComponent() __asm__("Fn_7100C1AA18");  // 0x7100C1AA18
 
     u64 _38;
     Callback callbackA;  // 0x40
@@ -23,7 +24,7 @@ struct ComponentC1AA18 : Component {
     u8 _3F0[0x480 - 0x3F0];
     PodArray arrayG;     // 0x480
 };
-OFFSET_ASSERT(ComponentC1AA18, arrayG, 0x480);
+OFFSET_ASSERT(TurnComponent, arrayG, 0x480);
 
 // 0x7100C1AA18
-ComponentC1AA18::~ComponentC1AA18() {}
+TurnComponent::~TurnComponent() {}

@@ -4,14 +4,14 @@
 #include "math/EaseRange.h"
 #include "util/StaticGuard.h"
 
-extern const f32 kMinRange214190;  // 0x71013BEF18, 1e-3
+extern const f32 kMinRange __asm__("kMinRange214190");  // 0x71013BEF18, 1e-3
 
 // a static of an inline function in the original, written out here so that it keeps its address
 extern EaseType sTypes[4] __asm__("g_7101831320");  // 0x7101831320
 extern u64 sTypesGuard __asm__("g_7101831370");            // 0x7101831370
 
 inline EaseType* EaseTypes() {
-    if (!(__atomic_load_n((u8*)&sTypesGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&sTypesGuard)) {
         if (__cxa_guard_acquire(&sTypesGuard)) {  // cold
             sTypes[0] = EaseType(0, 0.0f, 0.0f, 0.0f, 1.0f);  // cold
             sTypes[1] = EaseType(1, 0.0f, 0.0f, -1.0f, 1.0f);  // cold
@@ -36,7 +36,7 @@ EaseRange MakeScaledEaseRange(const f32* factors, s8 type, f32 start, f32 end) {
     fs = fs < 0.0f ? 0.0f : fs;
     end = fe * end;
     start = fs * start;
-    f32 e = !(start >= end) ? end : start + kMinRange214190;
+    f32 e = !(start >= end) ? end : start + kMinRange;
     f32 length = e - start;
     return {type, start, e, t.mCubic, 1.0f / length, -start / length};
 }

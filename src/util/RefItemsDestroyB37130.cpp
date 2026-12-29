@@ -2,6 +2,7 @@
 // pointee, freed with Free when it drops to zero). Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/Atomic.h"
 
 struct Counted {
     u64 mUnk00;
@@ -24,7 +25,7 @@ void DestroyRefItems(RefItem* first, RefItem* last)
 #pragma nounroll
     do {
         if (Counted* r = first->mRef) {
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 300
+            if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }
     } while (++first != last);
@@ -36,16 +37,17 @@ struct RefItemE29E40 {
     u8 unk10[0x18];
 };
 
-void DestroyRefItemsE29E40(RefItemE29E40* first, RefItemE29E40* last);  // 0x7100E29E40
+void DestroyRefItems(RefItemE29E40* first, RefItemE29E40* last)
+    __asm__("_Z21DestroyRefItemsE29E40P13RefItemE29E40S0_");  // 0x7100E29E40
 
 // 0x7100E29E40
-[[gnu::cold]] void DestroyRefItemsE29E40(RefItemE29E40* first, RefItemE29E40* last) {  // hot
+[[gnu::cold]] void DestroyRefItems(RefItemE29E40* first, RefItemE29E40* last) {  // hot
     if (first == last)
         return;
 #pragma nounroll
     do {
         if (Counted* r = first->mRef) {
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 300
+            if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }
     } while (++first != last);
@@ -57,16 +59,17 @@ struct RefItemE66C50 {
     u64 mUnk18;
 };
 
-void DestroyRefItemsE66C50(RefItemE66C50* first, RefItemE66C50* last);  // 0x7100E66C50
+void DestroyRefItems(RefItemE66C50* first, RefItemE66C50* last)
+    __asm__("_Z21DestroyRefItemsE66C50P13RefItemE66C50S0_");  // 0x7100E66C50
 
 // 0x7100E66C50
-[[gnu::cold]] void DestroyRefItemsE66C50(RefItemE66C50* first, RefItemE66C50* last) {  // hot
+[[gnu::cold]] void DestroyRefItems(RefItemE66C50* first, RefItemE66C50* last) {  // hot
     if (first == last)
         return;
 #pragma nounroll
     do {
         if (Counted* r = first->mRef) {
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 300
+            if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }
     } while (++first != last);

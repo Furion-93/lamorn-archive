@@ -34,7 +34,7 @@ AdoptedHandle LoadDefaultResources();  // 0x71009394D0
 // 0x71009394D0
 AdoptedHandle LoadDefaultResources() {
     DefaultResources* res =
-        new (AllocTagged(sizeof(DefaultResources), 2, 1, 8, "NA(0)", "uint8")) DefaultResources();
+        new (AllocArray(sizeof(DefaultResources))) DefaultResources();
     return AdoptedHandle{&res->mListA, res};
 }
 

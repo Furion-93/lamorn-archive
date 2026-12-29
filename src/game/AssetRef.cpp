@@ -1,6 +1,7 @@
 // build-flags: -faapcs-bitfield-load
 // AssetRef: releasing a reference. All names are guesses.
 #include "game/AssetRef.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 // 0x71000AC7F0
@@ -16,7 +17,7 @@ AssetRef::AssetRef(const AssetRef& other) {
     mLocked = 0;
     mObj = other.mObj;
     if (mObj) {
-        __atomic_add_fetch(&mObj->mRefCount, 1, __ATOMIC_ACQ_REL);
+        AddCountAcqRel(&mObj->mRefCount);
         if (other.mLocked && !mLocked)
             Lock();
     }
@@ -38,9 +39,9 @@ AssetRef::~AssetRef() {  // hot
     if (!asset)
         return;
     if (mLocked) {
-        if (__atomic_sub_fetch(&asset->mLockCount, 1, __ATOMIC_ACQ_REL) == 0) {
+        if (DropCountAcqRel(&asset->mLockCount) == 0) {
             // last lock: unload the payload
-            if (__atomic_load_n(&asset->mPayload, __ATOMIC_ACQUIRE)) {  // cold
+            if (LoadAcquire(&asset->mPayload)) {  // cold
                 AssetPayload* payload = __atomic_exchange_n(&asset->mPayload, nullptr, __ATOMIC_ACQ_REL);  // cold
                 if (payload)  // cold
                     FreePayload(asset, payload);  // cold
@@ -56,8 +57,8 @@ AssetRef::~AssetRef() {  // hot
     if (!asset)  // cold
         return;  // cold
     if (AssetPayload* payload = __atomic_exchange_n(&asset->mPayload, nullptr, __ATOMIC_ACQ_REL)) {  // cold
-        payload->mState = 7;  // cold
-        payload->mResult = 0;  // cold
+        payload->mState = AssetPayload::kReleased;  // cold
+        payload->mResult = AssetPayload::kNoResult;  // cold
         FreePayload(asset, payload);  // cold
     }
     HeapFree(asset);  // cold
@@ -78,9 +79,9 @@ AssetRef& AssetRef::operator=(const AssetRef& other) {
     if (&other != this) {
         if (AssetObject* asset = mObj) {
             if (mLocked) {
-                if (__atomic_sub_fetch(&asset->mLockCount, 1, __ATOMIC_ACQ_REL) == 0) {
+                if (DropCountAcqRel(&asset->mLockCount) == 0) {
                     // last lock: unload the payload
-                    if (__atomic_load_n(&asset->mPayload, __ATOMIC_ACQUIRE)) {  // cold
+                    if (LoadAcquire(&asset->mPayload)) {  // cold
                         AssetPayload* payload = __atomic_exchange_n(&asset->mPayload, nullptr, __ATOMIC_ACQ_REL);  // cold
                         if (payload)  // cold
                             FreePayload(asset, payload);  // cold
@@ -92,7 +93,7 @@ AssetRef& AssetRef::operator=(const AssetRef& other) {
         }
         mObj = other.mObj;
         if (mObj) {
-            __atomic_add_fetch(&mObj->mRefCount, 1, __ATOMIC_ACQ_REL);
+            AddCountAcqRel(&mObj->mRefCount);
             if (other.mLocked && !mLocked) {
                 AcquireAsset(mObj);
                 mLocked = 1;
@@ -108,9 +109,9 @@ AssetRef& AssetRef::operator=(AssetRef&& other) {
     if (&other != this) {
         if (AssetObject* asset = mObj) {
             if (mLocked) {
-                if (__atomic_sub_fetch(&asset->mLockCount, 1, __ATOMIC_ACQ_REL) == 0) {
+                if (DropCountAcqRel(&asset->mLockCount) == 0) {
                     // last lock: unload the payload
-                    if (__atomic_load_n(&asset->mPayload, __ATOMIC_ACQUIRE)) {  // cold
+                    if (LoadAcquire(&asset->mPayload)) {  // cold
                         AssetPayload* payload = __atomic_exchange_n(&asset->mPayload, nullptr, __ATOMIC_ACQ_REL);  // cold
                         if (payload) {  // cold
                             if (asset->mPoolSlot >= 1) {  // cold
@@ -156,7 +157,7 @@ bool CachedAssetRef::HasData() {
     void* d = mData;
     if (!d) {
         if (mRef.mLocked) {  // cold
-            AssetPayload* p = __atomic_load_n(&mRef.mObj->mPayload, __ATOMIC_ACQUIRE);  // cold
+            AssetPayload* p = LoadAcquire(&mRef.mObj->mPayload);  // cold
             if (p && p->mObject) {  // cold
                 d = ((CachedAssetData*)mRef.Get())->mData;  // cold
                 mData = d;  // cold
@@ -180,7 +181,7 @@ struct AssetRefWithData {
     void* d = mData;
     if (!d) {
         if (mRef.mLocked) {  // warm 400
-            AssetPayload* p = __atomic_load_n(&mRef.mObj->mPayload, __ATOMIC_ACQUIRE);  // warm 400
+            AssetPayload* p = LoadAcquire(&mRef.mObj->mPayload);  // warm 400
             if (p && p->mObject) {  // warm 400
                 d = ((CachedAssetData*)mRef.Get())->mData;  // warm 400
                 mData = d;  // warm 400

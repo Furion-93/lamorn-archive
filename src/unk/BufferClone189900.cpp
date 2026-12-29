@@ -5,7 +5,7 @@
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
 
-extern u8 vt_7101783878[] __asm__("vt_7101783878");  // 0x7101783878
+extern u8 vt_Buffer[] __asm__("vt_7101783878");  // 0x7101783878
 
 struct Source : VirtualSlots<4> {
     virtual const void* Data();  // +0x20
@@ -27,17 +27,17 @@ void CloneBuffer(Buffer** out, Source* src) __asm__("fn_7100189900");
 // 0x7100189900
 [[gnu::cold]] void CloneBuffer(Buffer** out, Source* src) {
     u32 kind = src->mKind;
-    Buffer* buf = (Buffer*)operator new(0x20, "NA(0)", nullptr);
+    Buffer* buf = AllocFor<Buffer>();
     buf->mKind = kind;
     buf->mType = 5;
-    buf->mVtbl = vt_7101783878;
+    buf->mVtbl = vt_Buffer;
     buf->mSize = 0;
     buf->mCapacity = 0;
     buf->mData = nullptr;
     u32 n = src->Size();
     u8* data;
     if ((u64)buf->mCapacity < n) {
-        data = (u8*)operator new[](n, "NA(0)", nullptr);
+        data = (u8*)HeapAllocArray(n);
         u8* old = buf->mData;
         if (s64 count = buf->mSize) {
             u8* dst = data;  // cold

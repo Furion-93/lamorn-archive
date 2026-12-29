@@ -5,36 +5,34 @@
 
 s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c);  // 0x710047AB20
 
-// m: the cold d == 0 block (FastSqrt of 0) comes before the swap for a < 0 (block layout only); the NaN
-// discriminant gives no roots, as in the original
 // 0x710047AB20
-s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c) {
+[[gnu::cold]] s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c) {  // hot 100
     s32 count;
     if (__builtin_fabsf(a) < kFloatEpsilon) {
-        if (__builtin_fabsf(b) < kFloatEpsilon) {  // cold
-            count = 0;  // cold
-        } else {
+        if (__builtin_fabsf(b) < kFloatEpsilon) {  // count 1
+            count = 0;
+        } else {  // count 1
             roots[0] = -c / b;  // cold
             count = 1;  // cold
-        }
+        }  // count 1
     } else {
-        f32 d = b * b + a * -4.0f * c;
-        if (!(d >= 0.0f)) {  // also NaN
-            count = 0;  // cold
-        } else {
-            f32 s = FastSqrt(d);
-            f32 inv = 0.5f / a;
-            f32 lo = inv * (-b - s);
-            f32 hi = inv * (s - b);
-            if (a < 0.0f) {
-                roots[0] = hi;  // cold
-                roots[1] = lo;  // cold
-            } else {
-                roots[0] = lo;
-                roots[1] = hi;
-            }
-            count = 2;
-        }
+        f32 d = b * b + a * -4.0f * c;  // count 400
+        if (!(d >= 0.0f)) {  // count 400  // also NaN
+            count = 0;
+        } else {  // count 400
+            f32 s = FastSqrt(d);  // count 3000
+            f32 inv = 0.5f / a;  // count 3000
+            f32 lo = inv * (-b - s);  // count 3000
+            f32 hi = inv * (s - b);  // count 3000
+            if (a < 0.0f) {  // count 3000
+                roots[0] = hi;
+                roots[1] = lo;
+            } else {  // count 3000
+                roots[0] = lo;  // count 400
+                roots[1] = hi;  // count 400
+            }  // count 3000
+            count = 2;  // count 3000
+        }  // count 400
     }
     return count;
 }

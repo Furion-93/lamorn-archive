@@ -1,6 +1,7 @@
 // Release of a counted block {count, -, owned object at +0x10}: the last reference deletes the object
 // (vtable +0x08) and frees the block. Names are guesses.
 #include "game/EngineServices.h"
+#include "util/Atomic.h"
 #include "util/OwnedObject.h"
 
 struct CountedOwner {
@@ -37,16 +38,14 @@ struct Holder {
     void Reset() __asm__("_ZN12Holder7F28AC5ResetEv");  // 0x71007F28AC
 };
 
-// M: block layout only (the original moves the free after the return; below warm 400 clang also
-// stops keeping this in x19)
 // 0x71007F28AC
-void Holder::Reset() {  // hot
+void Holder::Reset() {  // hot 100000
     if (!mShared)
         return;
     mShared->mOwner = nullptr;
     if (Shared* s = mShared) {
-        if (__atomic_sub_fetch(&s->mRefs, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&s->mRefs) <= 0)
             FreeGameMemory(s);  // warm 500
-    }
     mShared = nullptr;
+    }
 }

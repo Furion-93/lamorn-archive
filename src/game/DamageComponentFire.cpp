@@ -1,6 +1,7 @@
 // Telling the connections of a component about a damage. Each of them has a filter (DamageFilterProps) that says which
 // damage it wants to know about, whose id and place the receivers get to see and which amount goes with it.
 #include "game/ComponentTypes.h"
+#include "util/Crc32.h"
 #include "util/EmptyText.h"
 #include "util/InlineFree.h"
 
@@ -16,8 +17,8 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 
 // the name of a part that was left empty
 [[gnu::always_inline]] static inline u32 GetNoPartName() {
-    if (!(__atomic_load_n((u8*)&gNoPartNameGuard, __ATOMIC_ACQUIRE) & 1) && __cxa_guard_acquire(&gNoPartNameGuard)) {
-        gNoPartName = Crc32UpdateString(kEmptyText, 0xFFFFFFFF);
+    if (!IsInitialized(&gNoPartNameGuard) && __cxa_guard_acquire(&gNoPartNameGuard)) {
+        gNoPartName = Crc32UpdateString(kEmptyText, kCrc32Start);
         __cxa_guard_release(&gNoPartNameGuard);
     }
     return gNoPartName;

@@ -4,6 +4,9 @@
 // guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/Atomic.h"
+
+static constexpr u16 kNoIndex = 0xFFFF;
 
 extern u8 gCountedVtbl0[] __asm__("g_7101788160");
 extern u8 gCountedVtbl1[] __asm__("g_710178E420");
@@ -19,14 +22,14 @@ struct Counted {
 
 [[gnu::always_inline]] inline Counted* NewCounted(const u32* desc, u32 typeId, s32* typeCount,
                                                   u8* vtbl) {
-    Counted* self = (Counted*)operator new(0x20, "NA(0)", nullptr);
+    Counted* self = AllocFor<Counted>();
     self->mBuf = nullptr;
     self->mVtbl = gCountedVtbl0;
     self->mTypeId = typeId;
     ++*typeCount;
-    __atomic_add_fetch(&gCountedObjects, 1, __ATOMIC_SEQ_CST);
+    AddCount(&gCountedObjects);
     self->mVtbl = gCountedVtbl1;
-    self->mIndex = 0xFFFF;
+    self->mIndex = kNoIndex;
     self->mDesc = *desc;
     self->mVtbl = vtbl;
     return self;

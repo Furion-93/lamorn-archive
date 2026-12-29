@@ -22,6 +22,7 @@ from common import BUILD, FUNCTIONS_CSV, ROOT  # noqa: E402
 
 MAX_SIZE = 5 << 20
 IGNORED = ('orig/', 'build/', 'toolchains/', '.venv/')
+PICTURES = ('docs/cover.png',)    # drawn from data/functions.csv, no game graphics; .decompbuddy.json shows it
 PRIVATE = [    # what, a quick test, the test
     ('a path of a machine', re.compile(r'Users|/home/'), re.compile(r'[A-Za-z]:[\\/]+Users[\\/]+(?!<|Anna)\w[\w.~-]*[\\/]|/(?:home|Users)/(?!<|anna)[a-z][\w.-]*/')),
     ('an e-mail address', re.compile('@'), re.compile(r'(?<=[\w.+-])@(?!users\.noreply\.github\.com|anthropic\.com|example\.)[\w-]+(?:\.[\w-]+)*\.(?:com|de|net|org|at|ch|io|eu)\b')),
@@ -60,7 +61,8 @@ def check_repo():
         with open(full, 'rb') as f:
             data = f.read()
         if b'\0' in data:   # programs, pictures, sounds, saves, archives
-            problems.append(f'{path}: not a text file; the repository holds no binary data')
+            if path not in PICTURES:
+                problems.append(f'{path}: not a text file; the repository holds no binary data')
             continue
         text = data.decode('utf-8', 'replace')
         if path.endswith(('.md', '.py')):

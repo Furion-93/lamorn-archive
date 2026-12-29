@@ -55,7 +55,7 @@ console; what changes is up to you.
 - Four quality levels and a search for the best one on your PC; F4 compares with the original picture
 
 **Controls**
-- Mouse and keyboard, in the menus too; keys and controller buttons can be reassigned
+- Mouse and keyboard with the usual PC keys, in the menus too; keys and controller buttons can be reassigned
 - Switch, Xbox and PlayStation controllers with matching symbols in texts and menus
 - Aiming by motion sensor if the controller has one; trigger resistance on the DualSense
 - Adjustable: mouse speed, vibration, sensitivity and dead zone of the sticks

@@ -52,12 +52,14 @@ GAME void mp4x_story_frame(u8* world);
 bool mp4x_story_on();
 GAME int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine);  // FreeGame.cpp (Varmis.inc): 1 as a guest, 2 as a herald
 GAME void mp4x_bossrush_loaded(bool fresh, const u8* table);  // BossRush.cpp: a new game begins, or one goes on from a save
+GAME void mp4x_bossrush_beaten(u8* table);              // there: all of them, and what they had is taken
 bool mp4x_bossrush_on();                                      // there
 void mp4x_bossrush_left();                                    // there: the title screen, or a save is read from the file
 bool mp4x_story_keys(const u8* world, u32* keys, int* goal);
 GAME const u8* mp4x_story_room(const u8* world);  // these four for BossRush.cpp
 GAME int* mp4x_story_variable(u8* world, const u8* variable);
 GAME int* mp4x_story_variable_in(const u8* table, const u8* variable);
+GAME void mp4x_story_enter(u8* table, const u8* room, const u8* variable, int value);  // the same, with the room if the table has none
 GAME void mp4x_story_put(const u8* table, const u8* room, const u8* variable, int value);
 GAME float mp4x_story_amount(const u8* world, u32 item);  // she has now; -1: nothing is known
 GAME bool mp4x_story_equipped(const u8* world);
@@ -70,6 +72,10 @@ GAME void mp4x_story_anew_over(u8* world);  // once that save is made: the table
 void mp4x_story_back();                         // and it is that game again
 GAME bool mp4x_story_been(u8* world, const u8* room);  // in this game, ever
 GAME void mp4x_story_move(u8* world, const double* at);  // puts her there, in the room she is in
+GAME bool mp4x_story_finish(u8* table);            // these four for AfterFinish.cpp: the finale is over. false: this is not the table of a whole game
+GAME int mp4x_story_finished(const u8* table);     // 0 no, 1 yes, 2 and she has not gone on since
+GAME void mp4x_story_goes_on(u8* table);           // now she does
+GAME void mp4x_story_rescue(u8* table);            // an empty table: as when everything is done
 }
 
 namespace {
@@ -104,7 +110,8 @@ constexpr Entry kStory[] = {
 
 constexpr Guid kEverywhere("4cc32d0a4fc4ae42839a4c349bd1e865");
 constexpr Guid kMark("613d53e00482994bb6d5979bb059f06c");  // in every save, and nothing in the game asks for it
-enum : int { kMode = 1 << 30, kEquipped = 1 << 29, kAmmo = 1 << 28, kReopened = 1 << 27, kGoalShift = 16, kGoalBits = 7 };  // of it; the lowest bits: kPlaces
+enum : int { kMode = 1 << 30, kEquipped = 1 << 29, kAmmo = 1 << 28, kReopened = 1 << 27, kFinished = 1 << 26, kJustFinished = 1 << 25, kGoalShift = 16, kGoalBits = 7 };  // of it; the lowest bits: kPlaces
+// kFinished: the finale is over (AfterFinish.cpp), in games of the usual kind too. kJustFinished: the save of that moment.
 // The three bits from kGoalShift on: how many keys open the tower in this game (setting RandoKeys when it began). 0, in older games: all five
 
 constexpr Guid kKeys[5] = {"502499cfec61d3418c46326c58c265c7", "138986326619604b8932f9d3b2fd33de", "8068f23d78f91b47981f6fc951fb0d4b",
@@ -149,6 +156,7 @@ constexpr Guid kToGive("ab2b58e88c9210409b975910b32b5dd4");  // 1 from a crystal
 std::atomic<bool> gHasCrystals = false;  // as she is now
 
 std::atomic<bool> gOn = false;  // the running game is one of these
+std::atomic<bool> gFinished = false;  // it goes on after the finale
 std::atomic<bool> gLoaded = false;  // it just began or was loaded
 
 // the entry of a room in the table, and the variable of a room
@@ -190,8 +198,7 @@ int Goal(const u8* table) {
     return goal >= 1 && goal < 5 ? goal : 5;
 }
 
-void GAME FillStory(u8* table) {
-    const int mark = kMode | kReopened | std::clamp(port::settings::Value(port::settings::RandoKeys), 1, 5) << kGoalShift;
+void GAME FillStory(u8* table, int mark) {
     int rooms = 0, variables = 0;
     for (size_t i = 0; i < std::size(kStory);) {
         const Entry& room = kStory[i++];
@@ -216,13 +223,14 @@ void GAME FillStory(u8* table) {
     port::Log("story start: a new game after the story, %d rooms, %d variables, %d keys open the tower", rooms, variables, Goal(table));
 }
 
+int NewMark() { return kMode | kReopened | std::clamp(port::settings::Value(port::settings::RandoKeys), 1, 5) << kGoalShift; }
 constexpr Guid kTitle("f18946f8b257de4297d766a9af787a2a");
 void GAME BeforeRoom(u8* table, const u8* room) {
     namespace settings = port::settings;
     if (kTitle.Is(room)) return mp4x_bossrush_left();
     if (At<int>(table, 0) > 2) return;
-    gOn = settings::StoryStarts();
-    if (gOn) gLoaded = true, FillStory(table), mp4x_bossrush_loaded(true, table);
+    gOn = settings::StoryStarts(), gFinished = false;
+    if (gOn) gLoaded = true, FillStory(table, NewMark()), mp4x_bossrush_loaded(true, table);
 }
 
 // ---- equipment
@@ -389,6 +397,8 @@ void GAME Places(u8* world, int* mark) {
 }  // namespace
 
 u64 __wrap_Fn_71001028E0(const u8* room, u8* world, const u8* variable) {
+    // after the finale Base Camp is as before the way into the tower was open: from in there nothing leads back
+    if (gFinished && kStageVariable.Is(variable)) return 1ull << 32 | (u32)(kCamp.Is(room + 0x10) ? kStageBefore : kStageEnd);
     if (!gOn) return __real_Fn_71001028E0(room, world, variable);
     for (const auto& s : kShown) {
         if (At<u32>(variable, 0) != At<u32>(s.variable.bytes, 0) || !s.variable.Is(variable)) continue;
@@ -611,7 +621,7 @@ void mp4x_story_loaded(u8* game) {
     if (!table) return;
     if (const u8* inventory = At<u8*>(At<u8*>(game, 8), 0x7F5F0)) LookForCrystals(inventory), ReadyAltar(table, RoomIn(table, kAltar));
     const int* mark = VariableIn(table, kMark, kEverywhere);
-    gOn = mark && *mark & kMode, gLoaded = true;
+    gOn = mark && *mark & kMode, gFinished = mark && *mark & kFinished, gLoaded = true;
     if (gOn) mp4x_bossrush_loaded(false, table);
     if (gOn) port::Log("story start: this game plays after the story, %d of %d keys", Keys(table), Goal(table));
 }
@@ -626,10 +636,10 @@ bool mp4x_story_been(u8* world, const u8* room) {
     return false;
 }
 // What the table held: its fields and its rooms, which are in it or where +0x4800 points. Their lists of variables stay where they are
-struct { std::vector<u8> fields, rooms; bool on; } gBefore;
+struct { std::vector<u8> fields, rooms; bool on, finished; } gBefore;
 [[gnu::noinline]] void KeepTable(const u8* table) {
     const u8* rooms = At<u8*>(table, 0x4800);
-    gBefore = {{table, table + 0x4808}, {rooms, rooms + 0x28 * (size_t)At<int>(table, 0)}, gOn};
+    gBefore = {{table, table + 0x4808}, {rooms, rooms + 0x28 * (size_t)At<int>(table, 0)}, gOn, gFinished};
 }
 [[gnu::noinline]] void PutTable(u8* table) {
     if (gBefore.fields.empty()) return;
@@ -640,7 +650,7 @@ struct { std::vector<u8> fields, rooms; bool on; } gBefore;
 void mp4x_story_anew_over(u8* world) {
     if (u8* table = TableOf(Shared(world))) PutTable(table);
 }
-void mp4x_story_back() { gOn = gBefore.on, gLoaded = true; }
+void mp4x_story_back() { gOn = gBefore.on, gFinished = gBefore.finished, gLoaded = true; }
 void mp4x_story_anew(u8* world) {
     u8* table = TableOf(Shared(world));
     if (!table) return;
@@ -648,7 +658,34 @@ void mp4x_story_anew(u8* world) {
     // Its rooms lie in the table, or outside once there are more than 460 (+4): both lists have a count of their own
     std::memset(At<u8*>(table, 0x4800), 0, 0x28 * (size_t)At<int>(table, 0));
     At<int>(table, 0) = At<int>(table, 8) = At<int>(table, 0x47F0) = 0;
-    gOn = gLoaded = true, FillStory(table), mp4x_bossrush_loaded(true, table);
+    gOn = gLoaded = true, gFinished = false, FillStory(table, NewMark()), mp4x_bossrush_loaded(true, table);
+}
+
+bool mp4x_story_finish(u8* table) {
+    int* stage = VariableIn(table, kStageVariable, kJungle);
+    u8* everywhere = RoomIn(table, kEverywhere);
+    if (!stage || *stage <= kStageBefore || !everywhere) return false;  // nobody gets into the tower like that
+    const int* mark = VariableIn(table, kMark, kEverywhere);
+    Put(everywhere, kMark, (mark ? *mark : 0) | kFinished | kJustFinished);
+    *stage = kStageBefore;  // see __wrap_Fn_71001028E0
+    return true;
+}
+int mp4x_story_finished(const u8* table) {
+    const int* mark = VariableIn(table, kMark, kEverywhere);
+    return !mark || !(*mark & kFinished) ? 0 : *mark & kJustFinished ? 2 : 1;
+}
+void mp4x_story_goes_on(u8* table) {
+    if (int* mark = VariableIn(table, kMark, kEverywhere)) *mark &= ~kJustFinished;
+}
+// The game's own save of a finished game has her things, but nothing of the rooms. So: the world after the story, the bosses, Sylux and the altar done, their
+// items and those of the scenes taken. What else lies around is not known, all of it is there again.
+void mp4x_story_rescue(u8* table) {
+    FillStory(table, kMode | kReopened | kEquipped | kAmmo | kFinished | 5 << kGoalShift | ((1 << std::size(kPlaces)) - 1));
+    if (u8* everywhere = RoomIn(table, kEverywhere)) {
+        for (const Guid& key : kKeys) Put(everywhere, key, 1);
+        Put(everywhere, kFruit, 1);
+    }
+    mp4x_bossrush_beaten(table);
 }
 
 // The keys of this game as bits (Fury Green, Volt Forge, Flare Pool, Ice Belt, Great Mines) and how many open the tower; false: another kind of game
@@ -679,6 +716,15 @@ void mp4x_story_put(const u8* table, const u8* room, const u8* variable, int val
     Guid name("00000000000000000000000000000000"), of = name;
     std::memcpy(name.bytes, variable, 16), std::memcpy(of.bytes, room, 16);
     if (u8* entry = table ? RoomIn(table, of) : nullptr) Put(entry, name, value);
+}
+void mp4x_story_enter(u8* table, const u8* room, const u8* variable, int value) {
+    Guid name("00000000000000000000000000000000"), of = name;
+    std::memcpy(name.bytes, variable, 16), std::memcpy(of.bytes, room, 16);
+    alignas(8) u8 key[0x30] = {};
+    std::memcpy(key, room, 16);
+    At<int>(key, 40) = -1;
+    u8* entry = RoomIn(table, of);
+    Put(entry ? entry : __real_Fn_7100658484(table, key), name, value);
 }
 int* mp4x_story_variable(u8* world, const u8* variable) { return mp4x_story_variable_in(TableOf(Shared(world)), variable); }
 int* mp4x_story_variable_in(const u8* table, const u8* variable) {
@@ -761,7 +807,7 @@ void mp4x_story_frame(u8* world) {
     if (!gOn) return;
     int* mark = VariableIn(TableOf(shared), kMark, kEverywhere);
     if (!inventory || !mark || !Room(world)) return;
-    if (int* stage = VariableIn(TableOf(shared), kStageVariable, kJungle); stage && *stage == kStageBefore && Keys(TableOf(shared)) >= Goal(TableOf(shared))) {
+    if (int* stage = VariableIn(TableOf(shared), kStageVariable, kJungle); stage && !gFinished && *stage == kStageBefore && Keys(TableOf(shared)) >= Goal(TableOf(shared))) {
         *stage = kStageEnd;
         port::Log("story start: %d keys, Duke offers the way into the tower", Keys(TableOf(shared)));
     }

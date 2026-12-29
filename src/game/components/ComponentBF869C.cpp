@@ -25,4 +25,4 @@ struct ComponentBF869C : Component {
 OFFSET_ASSERT(ComponentBF869C, refs, 0xA8);
 
 // 0x7100BF869C
-ComponentBF869C::~ComponentBF869C() {}
+ComponentBF869C::~ComponentBF869C() {}  // inline ~Component warm 100 ~ComponentOwnedRef hot ~ComponentOptional warm 10 ~PodArray

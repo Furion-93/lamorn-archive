@@ -24,38 +24,44 @@ u64 Fn_7100CEF050(ObjCEF050* self) __asm__("Fn_7100CEF050");
 
 // 0x7100CEF050
 u64 Fn_7100CEF050(ObjCEF050* self) {
-    u64 v1 = self->mUnk130;
-    if (self->mUnkF8 != 0 && v1 != 0) {
-        u64 v2 = self->mUnk138;
-        u64 l0 = v1;
-        for (;;) {
-            u64 t0 = (u64)(((u64)((u8*)l0 + 0x10) == (u64)((u8*)self + 0x12C)) ? (u64)((u8*)self + 0xFC) : (u64)((u8*)l0 + 0x10));
-            if (t0 == v2) {
+    u64 value = self->mUnk130;
+    if (self->mUnkF8 != 0 && value != 0) {
+        u8* at12C = (u8*)self + 0x12C;  // warm 1
+        u8* atFC = (u8*)self + 0xFC;  // warm 1
+        u64 field138 = self->mUnk138;  // warm 1
+        for (;;) {  // warm 1
+            u64 inner = 16 + value;
+            value = inner == (u64)at12C ? (u64)atFC : inner;
+            asm volatile("" : : : "memory");
+            if (value == field138) {
                 break;
             }
-            l0 = t0;
         }
     }
     Free(self->mUnk60);
-    u64 v4 = self->mUnk50;
-    if (v4 != 0) {
-        self->mUnk50 = 0;
-        ((void (*)(u64))VtableEntry(v4, 0x8))(v4);
+    u64 field50 = self->mUnk50;
+    if (field50 != 0) {
+        self->mUnk50 = 0;  // cold
+        u64 method = At<u64>(At<u64>(field50, 0), 8);  // cold
+        ((void (*)(u64))method)(field50);  // cold
     }
-    u64 v7 = self->mUnk48;
-    if (v7 != 0) {
-        self->mUnk48 = 0;
-        ((void (*)(u64))VtableEntry(v7, 0x8))(v7);
+    u64 field48 = self->mUnk48;
+    if (field48 != 0) {
+        self->mUnk48 = 0;  // cold
+        u64 method2 = At<u64>(At<u64>(field48, 0), 8);  // cold
+        ((void (*)(u64))method2)(field48);  // cold
     }
-    u64 v10 = self->mUnk40;
-    if (v10 != 0) {
-        self->mUnk40 = 0;
-        ((void (*)(u64))VtableEntry(v10, 0x8))(v10);
+    u64 field40 = self->mUnk40;
+    if (field40 != 0) {
+        self->mUnk40 = 0;  // cold
+        u64 method3 = At<u64>(At<u64>(field40, 0), 8);  // cold
+        ((void (*)(u64))method3)(field40);  // cold
     }
-    u64 v13 = self->mUnk38;
-    if (v13 != 0) {
-        self->mUnk38 = 0;
-        ((void (*)(u64))VtableEntry(v13, 0x8))(v13);
+    u64 field38 = self->mUnk38;  // count 100000
+    if (field38 != 0) {  // count 100000
+        self->mUnk38 = 0;  // cold
+        u64 method4 = At<u64>(At<u64>(field38, 0), 8);  // cold
+        ((void (*)(u64))method4)(field38);  // cold
     }
     return Fn_71002ED5C4(self);
 }

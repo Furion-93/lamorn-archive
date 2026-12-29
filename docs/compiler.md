@@ -2961,6 +2961,32 @@ Einzelne Befunde:
 - *Noch offen:* Vektorbefehle auf halben Registern (`mov v0.s[1], v1.s[0]`, `zip1`, `movi v0.2s`), echte `switch`-Tabellen
   und Schleifen, die aus zwei Ebenen zugleich verlassen werden. Für sie entsteht noch kein Text.
 
+### Fünfundzwanzigste Runde
+
+Weitere 53 Funktionen aus `src/ctor/`. Diesmal lag es öfter an falsch geratenen Typen als an Marken und Barrieren:
+
+- **`mov w20, w2` statt `mov x20, x2`** am Anfang: Der Parameter ist `u32`, nicht `u64`. Rufen andere Dateien die Funktion
+  unter ihrem alten Namen auf, behält die Deklaration ihn mit `__asm__("…")` (`0x71002E3A2C`, `0x71003FDEC0`).
+- **Ein `mov x2, xzr` zu viel** vor einem Aufruf: Die Deklaration des Gerufenen hat ein Argument mehr als das Original
+  (`AssetRef` kopieren braucht zwei, `0x71001D470C`; Konstruktor in `0x71005B5074`).
+- **`orr x8, x23, #8` statt `add x8, x23, #8`:** clang kennt die unteren Bits der Adresse. Der Puffer ist zu streng
+  ausgerichtet, `alignas(8)` statt `alignas(16)` hilft (`0x7100EBED40`).
+- **`add x8, x8, #0x38` / `ldar x8, [x8]`** ist ein atomarer Ladezugriff:
+  `__atomic_load_n(&At<u64>(slot, 0), __ATOMIC_ACQUIRE)` (`0x7100830ED0`, `0x7100558BD8`). Ein gewöhnliches Laden
+  unterscheidet sich nur in diesem einen Befehl und fällt beim Lesen kaum auf.
+- **Derselbe Schluss in beiden Zweigen:** Steht er im Original nur einmal, war der erste Zweig eine Vorbereitung mit
+  frühem `return`, und der Rest folgt für beide (`0x7100558BD8`).
+- **Reihenfolge der Faktoren** (`fmul v0, v0, v6` oder `fmul v0, v6, v0`): Sie hängt davon ab, welcher Wert zuerst
+  entsteht, nicht davon, wie die Multiplikation geschrieben ist. Es hilft, die Zeile mit dem Laden zu verschieben
+  (`0x7100B8F89C`) oder einen Faktor vorher durch eine eigene Variable mit Barriere zu führen (`0x7100E027DC`).
+- **NEON:** Die Folge `ext` / `fadd` / `faddp` ist `RowSum` aus `math/RowSum.h`. Gibt eine Funktion drei Zahlen zurück und
+  setzt s3 nie, ist der Rückgabetyp ein Struct aus drei `f32`, nicht aus vier.
+- Eine lange Bedingung darf auf mehrere Zeilen, wenn jede Zeile ihre eigene Marke trägt. In einer Funktion mit Marken
+  braucht auch eine bisher unmarkierte Bedingung dann `// count 100000` in jeder Zeile (`0x71002E3A2C`).
+
+Offen bleiben Funktionen mit `csel …, ne`, bei denen der seltene Block nur eine Kopie enthielte (`0x7100F050D0`), und
+Schleifenenden mit umgedrehter Bedingung (`cbz` hinaus, `b` zurück, `0x71004D9CCC`).
+
 ## Form und Zähler gemeinsam suchen (`tools/formfit.py`, 28.12.2026)
 
 Kleine allgemeine Funktionen (`Reserve`, `InsertElements`, `MeasureList`) blieben lange bei 2 bis 40 Abweichungen, weil
@@ -3006,3 +3032,14 @@ höchstens 7 Befehle entfernt waren, noch 13.
   Adresskommentar und der Definition noch ein `struct`, hält `pgo.py` dieses für die Funktion, und ihr Profil geht verloren (der
   Kommentar gehört direkt über die Definition). Oder die übrigen Funktionen derselben Datei ändern die Registerwahl; dann hilft
   eine eigene Datei (`src/util/RefEntryVecReserve3E2AF4.cpp`).
+- *Neue Änderungen:* vertauschte Operanden mit Klammern, umgekehrte Bedingungen (`c ? a : b`, `if … goto`), andere Ganzzahltypen und
+  eine eigene Variable je Wert. Ein Lauf mit 12 Sekunden je Funktion über alle 2.491 mit höchstens 16 Befehlen Abstand traf noch 56,
+  bei 1.186 weiteren wurde der Abstand kleiner.
+
+## Selten ist nicht nie: Destruktoren der Komponenten (`include/game/Component.h`, 29.12.2026)
+
+Die Freigabe der Mitglieder war als nie ausgeführt (`// cold`) markiert. Im Original ist sie selten (`// warm 10`), nur der Block von
+`second` lief nie. Der Unterschied zeigt sich in der Lage der Blöcke: Nie ausgeführte Blöcke stehen ganz am Ende, seltene bleiben in
+der Funktion. Ohne eigenes Profil des Destruktors verdoppelt clang außerdem die Prüfung des nächsten Mitglieds in beide Zweige.
+Deshalb tragen die Destruktoren Marker für ihre eingebauten Aufrufe, zum Beispiel
+`~X() {}  // inline ~Callback ~Component hot ~ComponentOwnedRef warm 10 ~ComponentUnique`. Damit passen 36 Destruktoren.

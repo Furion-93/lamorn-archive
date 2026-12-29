@@ -15,4 +15,4 @@ struct ComponentBF011C : Component {
 OFFSET_ASSERT(ComponentBF011C, object50, 0x50);
 
 // 0x7100BF011C
-ComponentBF011C::~ComponentBF011C() {}  // hot
+ComponentBF011C::~ComponentBF011C() {}  // inline ~Component warm 10 ~ComponentUnique

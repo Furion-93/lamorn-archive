@@ -13,11 +13,11 @@ struct Record {
 void CopyRange(const Record* first, const Record* last, Record* dst)
     __asm__("_Z15CopyRangeA0CCA0PK12RecordA0CCA0S1_PS_");  // 0x7100A0CCA0
 
-// m: the loop latch branches to the exit (b.eq) and jumps back unconditionally in the original
 // 0x7100A0CCA0
-void CopyRange(const Record* first, const Record* last, Record* dst) {
+void CopyRange(const Record* first, const Record* last, Record* dst) {  // hot 100
     if (first == last)
         return;  // hot
+    asm volatile("" : "+r"(dst));
 #pragma nounroll
     for (; first != last; ++first, ++dst) {  // warm 10
         dst->mUnk00 = first->mUnk00;  // warm 10

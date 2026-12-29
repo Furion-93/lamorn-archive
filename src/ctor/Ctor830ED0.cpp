@@ -33,92 +33,100 @@ struct Obj830ED0 {
 void Init830ED0(f32 f0, Obj830ED0* self, u64 a1, u8* a2, u8* a3, u8* a4, f32 f1, u8* a5);
 
 // 0x7100830ED0
-void Init830ED0(f32 f0, Obj830ED0* self, u64 a1, u8* a2, u8* a3, u8* a4, f32 f1, u8* a5) {
+[[gnu::cold]] void Init830ED0(f32 f0, Obj830ED0* self, u64 a1, u8* a2, u8* a3, u8* a4, f32 f1, u8* a5) {
     Fn_71008310AC(self, a1, f0);
-    u64 v0 = At<u64>(a2, 0);
+    u64 first = At<u64>(a2, 0);
     At<u64>(a2, 0) = 0;
-    self->mUnk1E0 = v0;
-    u32 v1 = At<u8>(a2, 0x8);
-    At<u8>(a2, 0x8) = 0;
-    self->mUnk1E8 = (u8)v1;
-    u64 v2 = At<u64>(a2, 0x10);
+    u64 constant = FloatPair(1.0f, 1.0f);
+    self->mUnk1E0 = first;
+    u32 second = At<u8>(a2, 8);
+    At<u8>(a2, 8) = 0;
+    self->mUnk1E8 = (u8)second;
+    u64 third = At<u64>(a2, 0x10);
     At<u64>(a2, 0x10) = 0;
-    self->mUnk1F0 = v2;
-    u64 v3 = At<u64>(a3, 0);
+    self->mUnk1F0 = third;
+    u64 first2 = At<u64>(a3, 0);
     At<u64>(a3, 0) = 0;
-    self->mUnk1F8 = v3;
-    u32 v4 = At<u8>(a3, 0x8);
-    At<u8>(a3, 0x8) = 0;
-    self->mUnk200 = (u8)v4;
-    u64 v5 = At<u64>(a3, 0x10);
+    self->mUnk1F8 = first2;
+    u32 second2 = At<u8>(a3, 8);
+    At<u8>(a3, 8) = 0;
+    self->mUnk200 = (u8)second2;
+    u64 third2 = At<u64>(a3, 0x10);
     At<u64>(a3, 0x10) = 0;
     self->mUnk210 = 0;
-    self->mUnk208 = v5;
-    At<u64>(self, 0x214) = FloatPair(1.0f, 1.0f);
-    At<u64>(self, 0x21C) = FloatPair(1.0f, 1.0f);
+    self->mUnk208 = third2;
+    At<u64>(self, 0x214) = constant;
+    u8* at21C = (u8*)self + 0x21C;
+    asm volatile("" : "+r"(at21C));
+    At<u64>(at21C, 0) = constant;
     self->mUnk228 = At<u32>(a4, 0);
-    self->mUnk22C = At<u32>(a4, 0x4);
-    self->mUnk230 = At<u64>(a4, 0x8);
+    self->mUnk22C = At<u32>(a4, 4);
+    self->mUnk230 = At<u64>(a4, 8);
     At<u64>(a4, 0) = 0;
-    At<u64>(a4, 0x8) = 0;
+    At<u64>(a4, 8) = 0;
     self->mUnk238 = f1;
     self->mUnk240 = At<u32>(a5, 0);
-    self->mUnk244 = At<u32>(a5, 0x4);
-    self->mUnk248 = At<u64>(a5, 0x8);
+    self->mUnk244 = At<u32>(a5, 4);
+    self->mUnk248 = At<u64>(a5, 8);
     At<u64>(a5, 0) = 0;
-    At<u64>(a5, 0x8) = 0;
+    At<u64>(a5, 8) = 0;
     if (self->mUnk1E8 == 0) {
         AcquireAsset(self->mUnk1E0);
         self->mUnk1E8 = 1;
     }
-    Fn_7100480868((u8*)self + 0x1E0);
+    u8* at1E0 = (u8*)self + 0x1E0;
+    asm("" : "+r"(at1E0));
+    Fn_7100480868(at1E0);
     if (self->mUnk200 == 0) {
         AcquireAsset(self->mUnk1F8);
         self->mUnk200 = 1;
     }
-    CachedAssetRef_HasData((u64)self + 0x1F8);
-    u64 v16 = (u64)(s32)self->mUnk228;
-    if ((u32)v16 != 0) {
-        u64 l0 = self->mUnk230;
-        u64 l1 = (v16 + (v16 << 1)) << 3;
+    CachedAssetRef_HasData((u64)((u8*)self + 0x1F8));
+    u64 field228 = (s64)(s32)self->mUnk228;
+    if ((u32)field228 != 0) {
+        u64 at = self->mUnk230;
+        u64 inner = field228 + (field228 << 1);
+        u64 left = inner << 3;
         for (;;) {
-            if (At<u8>(l0, 0x8) == 0) {
-                AcquireAsset(At<u64>(l0, 0));
-                At<u8>(l0, 0x8) = 1;
+            if (At<u8>(at, 8) == 0) {
+                AcquireAsset(At<u64>(at, 0));
+                At<u8>(at, 8) = 1;
             }
-            if (At<u64>(l0, 0x10) == 0) {
-                u8* t2 = (u8*)__atomic_load_n(&At<u64>(At<u8*>(l0, 0), 0x38), __ATOMIC_ACQUIRE);
-                if (t2 != 0) {
-                    if (At<u64>(t2, 0) != 0) {
-                        u8* r6 = (u8*)AssetRef_Get(l0);
-                        At<u64>(l0, 0x10) = At<u64>(r6, 0x8);
-                    }
+            if (At<u64>(at, 0x10) == 0) {
+                u64 inner2 = At<u64>(at, 0) + 56;  // cold
+                u64 made = __atomic_load_n(&At<u64>(inner2, 0), __ATOMIC_ACQUIRE);  // cold
+                if (made != 0 && At<u64>(made, 0) != 0) {  // cold
+                    u64 made2 = AssetRef_Get(at);
+                    At<u64>(at, 0x10) = At<u64>(made2, 8);
                 }
             }
-            u64 t3 = l1 - 0x18ull;
-            if (l1 == 0x18ull) {
+            at = at + 24;
+            u64 same = left;
+            left = left - 24;
+            asm volatile("" : "+r"(left));
+            if (same == 24) {
                 break;
             }
-            l0 = (u64)l0 + 0x18;
-            l1 = t3;
         }
     }
-    u64 v24 = (u64)(s32)self->mUnk240;
-    if ((u32)v24 != 0) {
-        u64 l2 = self->mUnk248;
-        u64 l3 = (v24 + (v24 << 1)) << 3;
+    u64 field240 = (s64)(s32)self->mUnk240;
+    if ((u32)field240 != 0) {
+        u64 at2 = self->mUnk248;
+        u64 inner3 = field240 + (field240 << 1);
+        u64 left2 = inner3 << 3;
         for (;;) {
-            if (At<u8>(l2, 0x8) == 0) {
-                AcquireAsset(At<u64>(l2, 0));
-                At<u8>(l2, 0x8) = 1;
+            if (At<u8>(at2, 8) == 0) {
+                AcquireAsset(At<u64>(at2, 0));
+                At<u8>(at2, 8) = 1;
             }
-            CachedAssetRef_HasData(l2);
-            u64 t6 = l3 - 0x18ull;
-            if (l3 == 0x18ull) {
+            CachedAssetRef_HasData(at2);
+            at2 = at2 + 24;
+            u64 same2 = left2;
+            left2 = left2 - 24;
+            asm volatile("" : "+r"(left2));
+            if (same2 == 24) {
                 break;
             }
-            l2 = (u64)l2 + 0x18;
-            l3 = t6;
         }
     }
 }

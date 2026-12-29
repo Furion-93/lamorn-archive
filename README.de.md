@@ -56,7 +56,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
 
 **Steuerung**
-- Maus und Tastatur, auch in den Menüs; Tasten und Controller-Knöpfe frei belegbar
+- Maus und Tastatur mit der am PC üblichen Belegung, auch in den Menüs; Tasten und Controller-Knöpfe frei belegbar
 - Switch-, Xbox- und PlayStation-Controller mit den passenden Symbolen in Texten und Menüs
 - Zielen mit Bewegungssensor, wenn der Controller einen hat; Widerstand der Trigger beim DualSense
 - Einstellbar: Mausgeschwindigkeit, Vibration, tote Zone der Sticks

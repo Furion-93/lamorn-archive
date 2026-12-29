@@ -18225,9 +18225,11 @@ u32 F_7100B8B1AC(u8* p0, u8* p1, u8* p2, u32 p3, u32 p4) __asm__("Fn_7100B8B1AC"
 // 0x7100B8B408 equal
 u32 F_7100B8B408(u8* p0, u8* p1, u8* p2, u32 p3, u32 p4) __asm__("Fn_7100B8B408");
 [[gnu::cold]] u32 F_7100B8B408(u8* p0, u8* p1, u8* p2, u32 p3, u32 p4) {  // hot 100000
+    u64 x710;
     u8 (*it0)[1], (*en0)[1];
-    u64 x19, x20, x24, x22, x21, x23, x8, x25, t0, x5, t1, t2, x26, t3, x9, x10, e0, t5, t6, x6;
-    u32 t4;
+    u64 x19, x20, x24, x22, x21, x23, x8, x25, t0, x5, t1, t2, x26, t3, x10, e0, t5, t6, x6;
+    s32 x9;
+    s64 t4;
     alignas(8) u8 L_58[8];
     alignas(2) u8 L_5E[6];
     u64 x0 = (u64)p0;
@@ -18293,19 +18295,22 @@ u32 F_7100B8B408(u8* p0, u8* p1, u8* p2, u32 p3, u32 p4) __asm__("Fn_7100B8B408"
     t4 = (u32)((u32)x21);
     *(u64*)((u8*)x19 + 104) = (u64)x23;
     *(u32*)((u8*)x19 + 164) = (u32)0;
-    if (((s32)t4 < (s32)(u32)1LL)) goto L_114;
+    if ((s32)1LL > (s32)t4) goto L_114;
+    x10 = (u64)(0 + L_5E);
+    x8 = (u32)((x22) + ((u32)(x22) << 1));
     x9 = (u32)((u32)x21);
-    x10 = (u64)(L_5E + 0);
-    x8 = (u32)((u32)((u32)x22) + ((u32)((u32)((u32)x22)) << 1));
-    x8 = (u32)((u32)(u32)((u32)x8) << 1);
+    x710 = (u32)((x8) << 1);
     it0 = (u8 (*)[1])x10;
     en0 = (u8 (*)[1])((u8*)it0 + x9);
+    x8 = x710;
+    x10 = (u64)it0;
     L_104:;  // count 10000
     x10 = (u64)it0;  // count 10000
     *(u8*)((u8*)it0) = (u8)(u32)x8;  // count 10000
+    x8 = (u32)((x8) + 0x1ULL);
+    asm volatile("" : "+r"(x8));
     ++it0;  // count 10000
-    x10 = (u64)it0;  // count 10000
-    x8 = (u32)((u32)((u32)x8) + 0x1ULL);  // count 10000
+    x10 = (s64)it0;
     if (it0 != en0) goto L_104;  // count 10000
     x10 = (u64)it0;
     L_114:;
@@ -19016,7 +19021,7 @@ Big F_7100B8CCD4(u8* p0) __asm__("Fn_7100B8CCD4");
 
 // 0x7100B8D628 equal
 void F_7100B8D628(u64 x0, u64 x1) __asm__("Fn_7100B8D628");
-void F_7100B8D628(u64 x0, u64 x1) {  // hot 100000
+[[gnu::cold]] void F_7100B8D628(u64 x0, u64 x1) {
     u64 x20, x19, x2, x8, t1, x21, t3, t4, t5;
     u32 t0, t2;
     x20 = x0;
@@ -19053,11 +19058,12 @@ void F_7100B8D628(u64 x0, u64 x1) {  // hot 100000
     t3 = x8;  // cold
     x0 = ((u64 (*)(u64, u64))t3)(x0, x1);  // cold
     x8 = (u64)(s64)*(s32*)((u8*)x20 + 24);  // cold
+    t5 = x8;
     x21 = x21 + 0x1ULL;  // cold
     t4 = x21;  // cold
-    t5 = x8;  // cold
-    if (((s64)t4 >= (s64)t5)) goto L_58;  // cold
-    goto L_6C;  // cold
+    if (!((s64)t5 <= (s64)t4)) goto L_6C;  // count 1
+    asm("" : "+r"(t4));  // count 1
+    goto L_58;
 }
 
 // 0x7100B8D76C equal
@@ -22461,12 +22467,13 @@ void F_7100B9B3D8(u8* p0, u8* p1) __asm__("Fn_7100B9B3D8");
     x1 = x19;
     ((void (*)(u8*, u8*))C_7100592AE8)((u8*)x0, (u8*)x1); return;
     L_38:;
+    x21 = ((u64)(60 + (u8*)x20));  // count 10
     x0 = x19;  // count 1
     x2 = (u32)(0xFFFFULL);  // count 1
-    x21 = Opaque((u64)((u8*)x20 + 60));  // count 1
     x1 = x21;  // count 1
-    x0 = ((u32 (*)(u8*, u8*, u32))C_71001AE934)((u8*)x0, (u8*)x1, (u32)x2);  // count 1
-    *(u32*)((u8*)x21) = (u32)(u32)x0;  // count 1
+    x0 = ((u32 (*)(u8*, u8*, u32))C_71001AE934)((u8*)x0, (u8*)x1, x2);  // count 10
+    asm volatile("" : "+r"(x21));  // count 10
+    *(u32*)((u8*)x21) = x0;  // count 10
     goto L_20;  // count 1
 }
 
@@ -30450,26 +30457,29 @@ void F_7100BAE340(u8* p0) __asm__("Fn_7100BAE340");
 void F_7100BB00A4(u8* p0, u8* p1) __asm__("Fn_7100BB00A4");
 [[gnu::cold]] void F_7100BB00A4(u8* p0, u8* p1) {  // hot 100000
     u32 t0, t1, t2, t3, t4;
-    u64 x9, x8, x2;
+    u64 x8, x2;
+    u32 x9;
+    u64 x1 = (u64)p1;
     bool t5;
     alignas(8) u8 L_18[8];
     u64 x0 = (u64)p0;
-    u64 x1 = (u64)p1;
-    t0 = *(u32*)((u8*)x0 + 8);
+    t0 = *(u32*)(x0 + (u8*)8);
     x9 = (u32)(t0);
     t1 = *(u32*)((u8*)x0 + 12);
     x8 = (u32)(t1);
     t2 = (u32)((u32)x9);
     t3 = (u32)((u32)x8);
-    if (((u32)t3 != (u32)t2)) goto L_14;
+    if (t2 != t3) goto L_14;
     L_C:;  // count 10000
     *(u32*)((u8*)x0 + 12) = (u32)(u32)x9;  // count 10000
     return;  // count 10000
     L_14:;  // count 10000
     if (!((u32)x9)) goto L_1C;  // count 10000
-    if (((u32)x8)) goto L_C;  // count 1
+    asm("" : "+r"(x9));
+    if (x8) goto L_C;
     L_1C:;  // count 10000
     t4 = (u32)((u32)x9);  // count 1
+    x8 = (u64)((u8*)x0 + 16);  // cold
     t5 = ((u32)t4 != (u32)(u32)0LL);  // count 1
     *(u8**)(L_18) = (u8*)x0;  // count 1
     x2 = (u32)((u32)t5);  // count 1

@@ -24,4 +24,4 @@ struct Scannable : Component {
 OFFSET_ASSERT(Scannable, array298, 0x298);
 
 // 0x7100CC9764
-Scannable::~Scannable() {}  // hot
+Scannable::~Scannable() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique ~PodArray

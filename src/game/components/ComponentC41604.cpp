@@ -23,8 +23,8 @@ ComponentC41604::~ComponentC41604() {
     mUnk88 = 0;
     mUnk90 = 0;
     if (mData) {
-        HeapFree(mData);  // cold
-        mData = nullptr;  // cold
+        HeapFree(mData);  // warm 10
+        mData = nullptr;  // warm 10
     }
     mUnk98 = 0;
 }

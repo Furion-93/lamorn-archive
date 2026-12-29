@@ -22,4 +22,4 @@ struct MoveState : Component {
 OFFSET_ASSERT(MoveState, array148, 0x148);
 
 // 0x7100C0AEB4
-MoveState::~MoveState() {}  // hot
+MoveState::~MoveState() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique ~PodArray

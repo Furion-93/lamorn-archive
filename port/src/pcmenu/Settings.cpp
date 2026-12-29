@@ -85,7 +85,8 @@ const Info kInfo[kIds] = {
     {"Radio", Kind::Named, 1, 0, 0, 0, {1, 2, 0}, {"V_On", "V_TextOnly", "V_Off"}},
     {"SubtitleSize", Kind::Named, 100, 0, 0, 0, {75, 100, 125, 150}, {"=75 %", "=100 %", "=125 %", "=150 %"}},
     {"Speakers", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Auto", "V_Stereo"}, true},
-    {"MouseLook", Kind::Switch, 0},
+    {"KeySet", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_KeysPc", "V_KeysSwitch"}},
+    {"MouseLook", Kind::Switch, 1},
     {"MouseSteers", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Stick", "V_Motion"}},
     {"MouseSpeed", Kind::Slider, 100, 10, 10, 29},
     {"MouseInvert", Kind::Switch, 0},
@@ -120,6 +121,7 @@ const Info kInfo[kIds] = {
     {"VarmisWon", Kind::Number, 0, 0, 1, 1},
     {"MenuMemory", Kind::Switch, 1},
     {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"AfterFinish", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_NewGame", "V_GoesOn"}},
     {"Dares", Kind::Switch, 0},
     {"BossRush", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RushCarvex", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
@@ -183,7 +185,7 @@ int gStart[kIds];
 std::atomic<uint32_t> gGeneration{1};
 
 std::mutex gLock;  // keys, file
-std::vector<int> gKeys[kKeyActions], gDefaultKeys[kKeyActions];
+std::vector<int> gKeys[kKeyActions], gDefaultKeys[kKeySets][kKeyActions];
 int gPad[kPadActions] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 bool gKeysStored = false, gPadStored = false;
 std::string gPath;
@@ -222,10 +224,17 @@ void ReadQuality() {  // after a change of one of its settings
     gHasCustom = true;
 }
 
+void KeysOfSet() {  // gives up the player's own keys
+    std::lock_guard lock(gLock);
+    std::copy_n(gDefaultKeys[Own(KeySet)], (int)kKeyActions, gKeys);
+    gKeysStored = false;
+}
+
 void Apply(Id id) {
     const int v = Own(id);
     switch (id) {
     case Fullscreen: gWindow = true; break;
+    case KeySet: KeysOfSet(); break;
     case WindowSize: gSize = true; break;
     case PictureFormat: gSize = v != kAsWindow; break;
     case Mode: nn::oe::SetHostOperationMode(v ? nn::oe::OperationMode_Handheld : nn::oe::OperationMode_Console); break;
@@ -339,7 +348,7 @@ void NewSeed() {
 }
 
 void Reset(Id id) {
-    if (id == Quality || id == VarmisWon || Own(id) == kInfo[id].standard) return;  // the first follows from the others, the second is won
+    if (id == Quality || id == VarmisWon || !(Own(id) != kInfo[id].standard || (id == KeySet && Differs(id)))) return;  // the first follows from the others, the second is won
     OwnAgain(id);
     gValue[id] = kInfo[id].standard;
     gStored[id] = true;
@@ -349,7 +358,13 @@ void Reset(Id id) {
     Changed();
 }
 
-bool Differs(Id id) { return id != Quality && !OfGame(id) && kInfo[id].kind != Kind::Number && Own(id) != kInfo[id].standard; }
+bool Differs(Id id) {
+    if (id == KeySet) {
+        std::lock_guard lock(gLock);
+        if (gKeysStored) return true;
+    }
+    return id != Quality && !OfGame(id) && kInfo[id].kind != Kind::Number && Own(id) != kInfo[id].standard;
+}
 
 void Mirror(Id id, int value) {
     if (gValue[id].exchange(value) != value) gGeneration++;
@@ -386,6 +401,7 @@ bool Enabled(Id id) {
     case LookX: case LookY: case LookInvertX: case LookInvertY: case GyroAim: case LockX: case LockY: case LockInvertX: case LockInvertY:
         return Own(ControlType) == 0;  // the pointer has its own ones
     case Dares: return !AtStart(FreeGame);
+    case AfterFinish: return !AtStart(BossRush);
     case RushCamp: case ChipShots: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
     default: return true;
     }
@@ -419,12 +435,9 @@ std::string LanguageCode() { return Value(Language) ? kLanguages[Value(Language)
 
 // ---------------------------------------------------------------------------- keys
 
-void DefaultKeys(const std::vector<int> (&keys)[kKeyActions]) {
+void DefaultKeys(int set, const std::vector<int> (&keys)[kKeyActions]) {
     std::lock_guard lock(gLock);
-    for (int a = 0; a < kKeyActions; a++) {
-        gDefaultKeys[a] = keys[a];
-        if (!gKeysStored) gKeys[a] = keys[a];
-    }
+    std::copy_n(keys, (int)kKeyActions, gDefaultKeys[set]);
 }
 std::vector<int> Keys(int action) {
     std::lock_guard lock(gLock);
@@ -479,7 +492,7 @@ void BindPad(int action, int button) {
 void ResetKeys() {
     {
         std::lock_guard lock(gLock);
-        for (int a = 0; a < kKeyActions; a++) gKeys[a] = gDefaultKeys[a];
+        std::copy_n(gDefaultKeys[Own(KeySet)], (int)kKeyActions, gKeys);
         for (int a = 0; a < kPadActions; a++) gPad[a] = a;
         gKeysStored = gPadStored = false;
     }
@@ -550,6 +563,8 @@ void Load() {
     std::ifstream in;
     if (!gPath.empty()) in.open(HostPath(gPath));
     int count = 0;
+    bool own[kKeyActions] = {};  // keys from the file
+    gKeysStored = false;
     for (std::string line; std::getline(in, line);) {
         const size_t eq = line.find('=');
         if (line.empty() || line[0] == '#' || eq == std::string::npos) continue;
@@ -576,7 +591,7 @@ void Load() {
             const int action = std::atoi(key.c_str() + 3);
             std::vector<int> keys;
             for (const std::string& w : words) keys.push_back(KeyOf(w));
-            if ((ok = action < kKeyActions && std::find(keys.begin(), keys.end(), 0) == keys.end())) gKeys[action] = keys, gKeysStored = true;
+            if ((ok = action < kKeyActions && std::find(keys.begin(), keys.end(), 0) == keys.end())) gKeys[action] = keys, own[action] = gKeysStored = true;
         } else {
             for (int i = 0; i < kIds && !ok; i++) {
                 if (key != kInfo[i].key || i == Quality) continue;
@@ -592,6 +607,12 @@ void Load() {
         if (ok) count++;
         else Log("settings: line not understood: %s", line.c_str());
     }
+    if (gKeysStored && !gStored[KeySet]) {  // from before there was a choice: all stays as the player knows it
+        gValue[KeySet] = 1, gStored[KeySet] = true;
+        if (!gStored[MouseLook]) gValue[MouseLook] = 0, gStored[MouseLook] = true;
+    }
+    for (int a = 0; a < kKeyActions; a++)
+        if (!own[a]) gKeys[a] = gDefaultKeys[Own(KeySet)][a];
     ReadQuality();
     if (count) Log("settings: %d from %s", count, gPath.c_str());
     if (gStored[Shaders]) Apply(Shaders);

@@ -13,4 +13,4 @@ struct ComponentC05BC0 : Component {
 OFFSET_ASSERT(ComponentC05BC0, object48, 0x48);
 
 // 0x7100C05BC0
-ComponentC05BC0::~ComponentC05BC0() {}  // hot
+ComponentC05BC0::~ComponentC05BC0() {}  // inline ~Component warm 100 ~PodArray warm 10 ~ComponentUnique

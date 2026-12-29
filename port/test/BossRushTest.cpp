@@ -57,6 +57,7 @@ void mp4x_story_put(const u8*, const u8* room, const u8* variable, int value) {
     CHECK(value == 1 && !kNone.Is(variable) && std::any_of(std::begin(kBosses), std::end(kBosses), [&](const auto& b) { return b.room.Is(room); }));
     sTaken++;
 }
+void mp4x_story_enter(u8*, const u8*, const u8*, int) {}
 float mp4x_story_amount(const u8*, u32 item) { return item == kEnergy ? sEnergy : -1; }
 bool mp4x_story_equipped(const u8*) { return true; }
 bool mp4x_story_spot(const u8*, double* at) { return std::copy(sAt, sAt + 3, at), true; }

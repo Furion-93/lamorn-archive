@@ -316,11 +316,11 @@ PORT = {
     'src/ctor/Ctor92CE9C.cpp': [
         ('u64 Fn_7100C43F7C(void*, u64, u64) __asm__("Fn_7100C43F7C");\n',
          'u64 Fn_7100C43F7C(void*, u64, u64) __asm__("Fn_7100C43F7C"); '
-         'bool HasStoredPercentage(u64) __asm__("_Z16CheckChild8C4788P11Owner8C4788");\n'),
+         'extern "C" bool mp4x_finish_new(u64); extern "C" bool mp4x_finish_named(u64);\n'),
         ('    u64 r2 = Fn_7100C43F7C(m26, m28, m25);\n',
-         '    u64 r2 = m28 == 0 && m25 != 0 && HasStoredPercentage(m25) ? 1 : Fn_7100C43F7C(m26, m28, m25);\n'),
+         '    u64 r2 = m28 == 0 && mp4x_finish_new(m25) ? 1 : Fn_7100C43F7C(m26, m28, m25);\n'),
         ('                        u32 v23 = At<u32>((void*)m26, 0x40);\n',
-         '                        u32 v23 = m27 != 0 && HasStoredPercentage(m27) ? 1 : At<u32>((void*)m26, 0x40);\n')],
+         '                        u32 v23 = mp4x_finish_named(m27) ? 1 : At<u32>((void*)m26, 0x40);\n')],
     # The doors of fp_3030 carry NaN in a fixed texture matrix. Texture units read such a coordinate as 0; one that does not (llvmpipe)
     # hands the NaN on and bloom turns the whole picture white.
     'src/render/UvMotion.cpp': [

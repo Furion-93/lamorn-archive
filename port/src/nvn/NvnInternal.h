@@ -7,11 +7,13 @@
 // heap object in the first 8 bytes (device, queue, command buffer, window, pools).
 // GPU addresses are host pointers: memory pool storage is CPU memory here.
 #include "port/Port.h"
+#include "port/ShadersAhead.h"
 
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <vector>
 
@@ -427,6 +429,8 @@ void RampSeen(const TextureState& s);  // Ramps.cpp
 void GlProgramShadersSet(ProgramImpl* impl);
 void GlProgramChanging(ProgramImpl* impl);   // before its stages change: no link reads them any more
 void GlProgramFinalized(ProgramImpl* impl);  // any thread; its GL programs go at the next present
+// a program object without a game's one, from memory outside of all pools; null if a stage is not the expected one (ShadersAhead.h)
+std::unique_ptr<ProgramImpl> ProgramOf(const port::ahead::Stage* stages, int count);
 // CPU or copy commands wrote pool memory: virtual pages mapped to it and GL mirrors follow (NvnObjects.cpp)
 void PoolMemoryWritten(const void* address, size_t size);
 bool PoolMemoryMapped(const void* address, size_t size);  // PoolMemoryWritten would have something to copy

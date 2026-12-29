@@ -78,6 +78,7 @@ GAME bool mp4x_paused(const u8* world);                           // FreeGame.cp
 GAME const u8* mp4x_story_room(const u8* world);                  // StoryStart.cpp: the room she is in, null: none, or it changes
 GAME int* mp4x_story_variable(u8* world, const u8* variable);     // there, null: no room has it yet
 GAME int* mp4x_story_variable_in(const u8* table, const u8* variable);  // there: the same before there is a world
+GAME void mp4x_story_enter(u8* table, const u8* room, const u8* variable, int value);  // there: the same, and the room if there is none
 GAME void mp4x_story_put(const u8* table, const u8* room, const u8* variable, int value);  // there
 GAME float mp4x_story_amount(const u8* world, u32 item);          // there
 GAME bool mp4x_story_equipped(const u8* world);                   // there
@@ -98,6 +99,7 @@ GAME Health __real__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10Dama
 GAME Health __wrap__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInfo12EntityHandlebRK12DamageEffectPif(u8* component, u8* world, const u8* info, u32 source, bool hurts, const u8* effect, int* fate, float amount);
 GAME void mp4x_bossrush_frame(u8* world, float seconds);
 GAME void mp4x_bossrush_loaded(bool fresh, const u8* table);
+GAME void mp4x_bossrush_beaten(u8* table);  // for StoryStart.cpp, in any game
 void mp4x_bossrush_start(u8* room);
 int mp4x_bossrush_slots();
 float mp4x_bossrush_force();
@@ -986,6 +988,15 @@ void mp4x_bossrush_loaded(bool fresh, const u8* table) {
     Leaves();
     if (fresh) port::nvn::gl::HidePicture(1500, true);  // the menu
     port::Log("boss rush: %s", fresh ? "a new run" : "the game goes on from a save");
+}
+
+void mp4x_bossrush_beaten(u8* table) {
+    for (const auto& b : kBosses)
+        if (!b.beaten.Is(kNone.bytes)) {
+            if (int* v = mp4x_story_variable_in(table, b.beaten.bytes)) *v = std::max(*v, b.value);
+            else mp4x_story_enter(table, b.room.bytes, b.beaten.bytes, b.value);
+        }
+    for (const auto& f : kFinds) mp4x_story_enter(table, f.room.bytes, f.taken.bytes, 1);
 }
 
 void mp4x_start_bossrush() {

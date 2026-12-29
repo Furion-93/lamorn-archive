@@ -24,61 +24,124 @@ void Fn_7100E79C34(ObjE79C34* self, u8* a1, u64 a2) __asm__("Fn_7100E79C34");
 
 // 0x7100E79C34
 void Fn_7100E79C34(ObjE79C34* self, u8* a1, u64 a2) {
-    u64 m3;
-    void* m0;
-    u64 m2;
-    u64 m1;
-    u64 m5;
-    u64 m4;
-    if ((((u32)a2 >> 0) & 1) != 0) {
-        m3 = 0;  // cold
-        m0 = a1;  // cold
-        m2 = 0;  // cold
-        m1 = 0;  // cold
-        m5 = 0;  // cold
-        m4 = 0;  // cold
+    u64 value5;
+    u64 value2;
+    u64 value4;
+    u64 value;
+    u64 value3;
+    if (((u32)a2 & 1) == 0) {
+        u64 first = At<u64>(a1, 0);
+        value = first - At<u64>(a1, 8);
+        u64 value18 = At<u64>(a1, 0x18);
+        asm volatile("" : : : "memory");
+        value2 = first - value18;
+        value3 = first - At<u64>(a1, 0x28);
+        asm("" : "+r"(value3));
+        value4 = first - At<u64>(a1, 0x38);
+        value5 = first - At<u64>(a1, 0x48);
     } else {
-        u64 v0 = At<u64>(a1, 0);
-        u64 t0 = v0 - At<u64>(a1, 0x8);
-        u64 v2 = At<u64>(a1, 0x18);
-        u64 v3 = At<u64>(a1, 0x28);
-        u64 v4 = At<u64>(a1, 0x38);
-        u64 v5 = At<u64>(a1, 0x48);
-        m3 = t0;
-        m0 = a1;
-        m2 = v0 - v2;
-        m1 = v0 - v3;
-        m5 = v0 - v4;
-        m4 = v0 - v5;
+        value = 0;  // cold
+        asm volatile("" : "+r"(value));  // cold
+        value3 = 0;  // cold
+        value2 = 0;  // cold
+        asm volatile("" : "+r"(value2));  // cold
+        value4 = 0;  // cold
+        asm volatile("" : : : "memory");  // cold
+        value5 = 0;  // cold
     }
-    u64 v6 = self->mUnk08;
-    u64 v7 = self->mUnk10;
-    u64 v8 = self->mUnk18;
-    self->mUnk08 = (v6 < m3) ? 0 : (v6 - m3);
-    u64 v9 = At<u64>(m0, 0x10);
-    self->mUnk10 = (v9 > v7) ? v9 : v7;
-    self->mUnk18 = (v8 < m2) ? 0 : (v8 - m2);
-    u32 v10 = At<u32>(m0, 0x20);
-    u32 v11 = self->mUnk20;
-    u32 v12 = self->mUnk24;
-    self->mUnk20 = v11 + v10;
-    self->mUnk24 = v12 + At<u32>(m0, 0x24);
-    u64 v14 = self->mUnk28;
-    u32 v15 = self->mUnk30;
-    u32 v16 = self->mUnk34;
-    self->mUnk28 = (v14 < m1) ? 0 : (v14 - m1);
-    self->mUnk30 = v15 + At<u32>(m0, 0x30);
-    self->mUnk34 = v16 + At<u32>(m0, 0x34);
-    u64 v19 = self->mUnk38;
-    u32 v20 = self->mUnk40;
-    u32 v21 = self->mUnk44;
-    self->mUnk38 = (v19 < m5) ? 0 : (v19 - m5);
-    self->mUnk40 = v20 + At<u32>(m0, 0x40);
-    self->mUnk44 = v21 + At<u32>(m0, 0x44);
-    u64 v24 = self->mUnk48;
-    u32 v25 = self->mUnk50;
-    u32 v26 = self->mUnk54;
-    self->mUnk48 = (v24 < m4) ? 0 : (v24 - m4);
-    self->mUnk50 = v25 + At<u32>(m0, 0x50);
-    self->mUnk54 = v26 + At<u32>(m0, 0x54);
+    u64 field08 = self->mUnk08;
+    u64 field10 = self->mUnk10;
+    u64 picked = field08 < (u64)value ? 0 : (field08 - value);
+    u64 field18 = self->mUnk18;
+    asm volatile("" : "+r"(field18));
+    self->mUnk08 = picked;
+    u64 third = At<u64>(a1, 0x10);
+    asm volatile("" : : : "memory");
+    u64 picked2 = third > (u64)field10 ? third : field10;
+    asm volatile("" : : : "memory");
+    asm volatile("" : : : "memory");
+    u64 made = field18 - value2;
+    asm("" : "+r"(made));
+    u64 picked3 = field18 < (u64)value2 ? 0 : made;
+    asm volatile("" : "+r"(picked3));
+    self->mUnk10 = picked2;
+    self->mUnk18 = picked3;
+    u32 value20 = At<u32>(a1, 0x20);
+    u32 field20 = self->mUnk20;
+    self->mUnk20 = field20 + value20;
+    u32 value24 = At<u32>(a1, 0x24);
+    u32 held = self->mUnk24;
+    asm("" : "+r"(held));
+    u32 inner = value24 + held;
+    asm volatile("" : "+r"(inner));
+    asm volatile("" : : : "memory");
+    self->mUnk24 = inner;
+    asm volatile("" : : : "memory");
+    u64 field28 = self->mUnk28;
+    u64 made2 = field28 - value3;
+    asm volatile("" : "+r"(made2));
+    asm volatile("" : : : "memory");
+    u32 field30 = self->mUnk30;
+    u32 field34 = self->mUnk34;
+    asm volatile("" : : : "memory");
+    u64 picked4 = field28 < (u64)value3 ? 0 : made2;
+    asm volatile("" : : : "memory");
+    self->mUnk28 = picked4;
+    u32 held2 = field30;
+    asm volatile("" : "+r"(held2));
+    u64 held3 = At<u32>(a1, 0x30);
+    asm volatile("" : "+r"(held3));
+    asm volatile("" : : : "memory");
+    self->mUnk30 = held2 + held3;
+    asm volatile("" : : : "memory");
+    u32 value34 = At<u32>(a1, 0x34);
+    asm("" : "+r"(value34));
+    u32 held4 = field34;
+    asm volatile("" : "+r"(held4));
+    asm volatile("" : : : "memory");
+    self->mUnk34 = value34 + held4;
+    u64 field38 = self->mUnk38;
+    asm volatile("" : : : "memory");
+    u64 made3 = field38 - value4;
+    asm("" : "+r"(made3));
+    asm volatile("" : : : "memory");
+    u32 field40 = self->mUnk40;
+    u32 field44 = self->mUnk44;
+    asm("" : "+r"(field44));
+    u64 picked5 = field38 < (u64)value4 ? 0 : made3;
+    asm("" : "+r"(picked5));
+    asm volatile("" : : : "memory");
+    self->mUnk38 = picked5;
+    u64 value40 = At<u32>(a1, 0x40);
+    asm volatile("" : "+r"(value40));
+    asm volatile("" : : : "memory");
+    u64 held5 = value40;
+    asm volatile("" : "+r"(held5));
+    u32 inner2 = held5 + field40;
+    asm volatile("" : "+r"(inner2));
+    self->mUnk40 = inner2;
+    u32 value44 = At<u32>(a1, 0x44);
+    asm volatile("" : : : "memory");
+    u32 held6 = field44;
+    asm volatile("" : "+r"(held6));
+    u32 inner3 = held6 + value44;
+    asm("" : "+r"(inner3));
+    asm volatile("" : : : "memory");
+    self->mUnk44 = inner3;
+    u32 field50 = self->mUnk50;
+    u64 field48 = self->mUnk48;
+    u64 made4 = field48 - value5;
+    asm("" : "+r"(made4));
+    u64 picked6 = field48 < (u64)value5 ? 0 : made4;
+    u32 field54 = self->mUnk54;
+    self->mUnk48 = picked6;
+    u32 value50 = At<u32>(a1, 0x50);
+    u32 held7 = field50;
+    asm volatile("" : "+r"(held7));
+    self->mUnk50 = held7 + value50;
+    u64 value54 = At<u32>(a1, 0x54);
+    asm volatile("" : "+r"(value54));
+    u32 held8 = field54;
+    u64 held9 = value54;
+    self->mUnk54 = held8 + held9;
 }

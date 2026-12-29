@@ -9,7 +9,7 @@ struct Result {
 };
 
 extern u8 Vtable_71017CCFF0[] __asm__("g_71017CCFF0");
-void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
+void ComponentBaseCtor(void*) __asm__("Fn_7100283BC0");
 Result MakeOwned5B5180(void*, void*) __asm__("_Z15MakeOwned5B5180PvS_");
 void Query5B5100_Init(void*, f32, u32, u32, s32) __asm__("_ZN11Query5B51004InitEfjji");
 
@@ -26,21 +26,27 @@ struct Obj5B5074 {
     u8 mUnk194;  // 0x194
 };
 
-void Fn_71005B5074(Obj5B5074* self, u64 a1) __asm__("Fn_71005B5074");
+void Fn_71005B5074(Obj5B5074* self, s32 a1) __asm__("Fn_71005B5074");
 
 // 0x71005B5074
-void Fn_71005B5074(Obj5B5074* self, u64 a1) {
-    ComponentBaseCtor(self, a1);
-    u8* v0 = (u8*)self->mUnk30;
-    self->mVtable = Vtable_71017CCFF0;
-    new ((u8*)self + 0x38) Result(MakeOwned5B5180(self, v0 + 0x8));
-    Query5B5100_Init((u8*)self + 0x40, At<f32>(self->mUnk30, 0x108), 0, 0, 1);
-    u64 v3 = self->mUnk30;
-    self->mUnk188 = 0xFFFFFFFF;
-    self->mUnk178 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk180 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk170 = 0xFFFFFFFFFFFFFFFF;
-    At<u64>(self, 0x18C) = 0;
-    self->mUnk194 = (u8)At<u8>(v3, 0x120);
+void Fn_71005B5074(Obj5B5074* self, s32 a1) {
+    ComponentBaseCtor(self);
+    At<u64>(self, 0) = (u64)((u8*)Vtable_71017CCFF0);
+    u8* at38 = (u8*)self + 0x38;
+    u64 inner = 8 + self->mUnk30;
+    new (at38) Result(MakeOwned5B5180(self, (void*)inner));
+    f32 made = At<f32>(self->mUnk30, 0x108);
+    Query5B5100_Init((u8*)self + 0x40, made, 0, 0, 1);
+    u64 field30 = self->mUnk30;
+    u64 none = 0xFFFFFFFFFFFFFFFF;
+    asm("" : "+r"(none));
+    u8* at18C = (u8*)self + 0x18C;
+    asm("" : "+r"(at18C));
+    self->mUnk188 = (u32)none;
+    self->mUnk178 = none;
+    self->mUnk180 = none;
+    self->mUnk170 = none;
+    At<u64>(at18C, 0) = 0;
+    self->mUnk194 = (u8)At<u8>(field30, 0x120);
     At<u32>(self, 0x195) = 0x101;
 }

@@ -21,4 +21,4 @@ struct ComponentAFFE9CF9 : Component {
 OFFSET_ASSERT(ComponentAFFE9CF9, object110, 0x110);
 
 // 0x7100BF0EB0
-ComponentAFFE9CF9::~ComponentAFFE9CF9() {}  // hot
+ComponentAFFE9CF9::~ComponentAFFE9CF9() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique

@@ -62,6 +62,7 @@
 #include "port/Pause.h"
 #include "port/Port.h"
 #include "port/Settings.h"
+#include "port/ShadersAhead.h"
 
 namespace port::nvn {
 
@@ -2690,6 +2691,7 @@ struct LinkJob {
     bool allNames = false;
     std::atomic<bool> wanted{false}, effect{false};  // HurryLink
     std::atomic<bool> urgent{false};                 // a draw waits
+    std::atomic<bool> ahead{false};                  // of a list, the game has not asked for it (AheadPrograms.inc)
     std::atomic<uint32_t> raster{2 << 2};            // vk::PrepareProgram
     std::atomic<bool> done{false};
 };
@@ -3133,7 +3135,12 @@ void TellShaders() {
     }
     const double now = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     progress.Next(now, (int)(queued + gLinking.size() + LinksOpen()), gLinksDone, gLinksMade, LoadingScreen());
-    if (!progress.visible) port::message::Progress(nullptr);
+    const ahead::Progress list = ahead::Now();
+    const bool title = gLinksDone < (uint64_t)ShaderProgress::kTitle * 11 / 10;
+    if (list.active && list.compiled >= ShaderProgress::kFew && (title || !progress.visible)) {  // before a level: how much of all; in one only that it goes on
+        const int percent = std::min(100 * list.done / std::max(list.programs, 1), 99);
+        port::message::Progress("R_MsgShaders", std::to_string(percent) + " %", title ? percent : -1);
+    } else if (!progress.visible) port::message::Progress(nullptr);
     else if (progress.percent < 0) port::message::Progress("R_MsgShaders", std::to_string(progress.count));
     else port::message::Progress("R_MsgShaders", std::to_string(progress.percent) + " %", progress.percent);
     uint64_t programs = 0;
@@ -3319,9 +3326,13 @@ void Share(GlProgram* p, const std::string& key) {
 
 std::function<bool(bool)> MakeSharedContext(SDL_Window* window);
 void QueueStore(GLuint id, const std::string& file);
+bool gLinkingAhead = false;        // Link is called for a list (AheadPrograms.inc)
+int gAheadOpen = 0;                // jobs with LinkJob::ahead that are not done
+void AheadFinished(bool compiled);
 #include "Linker.inc"
+#include "AheadPrograms.inc"
 bool LinkReady(const GlProgram* p) { return p->job->done.load(); }
-size_t LinksOpen() { return gLinkJobs.size(); }
+size_t LinksOpen() { return gLinkJobs.size() - (size_t)gAheadOpen; }
 
 // The binary cache in the background of the film and the title: one image takes PrewarmMs of it, the programs used last
 // first, so that a room finds its programs there. A rejected file (another driver) stays for PruneCacheFolder.
@@ -3597,6 +3608,10 @@ GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool 
     if (feedback) p->id = glf.CreateProgram(), CaptureOutputs(impl, p);
     std::string key;
     if (compiled) key = ProgramCacheKey(variant, p->feedbackWords.size() && p->feedbackWords.back() < 0x20, sources);
+    if (gLinkingAhead && (!compiled || gShared.count(key) || gLinkJobs.count(key))) {
+        delete p;
+        return nullptr;
+    }
     if (compiled && !feedback && Sharing()) {
         const auto it = gShared.find(key);
         const bool fresh = it != gShared.end() && !it->second.setUp;
@@ -3611,6 +3626,7 @@ GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool 
         if (it == gShared.end() && (background || running != gLinkJobs.end()) && LinksInBackground()) {
             if (running != gLinkJobs.end()) {
                 p->job = running->second;
+                AskedFor(p->job);
             } else {
                 std::vector<std::pair<GLenum, std::string>> texts;
                 size_t at = 0;
@@ -6047,6 +6063,7 @@ void GlPoolFinalized(const void* data, size_t size) {
 }
 
 void GlProgramShadersSet(ProgramImpl* impl) {
+    ListProgram(impl, nullptr);
     std::lock_guard<std::mutex> lock(gPrewarmMutex);
     if (std::find(gPrewarm.begin(), gPrewarm.end(), impl) == gPrewarm.end()) gPrewarm.push_back(impl);
 }
@@ -6206,6 +6223,7 @@ void Announce(std::vector<ComingProgram> programs) {
     int fresh = 0, linking = 0;
     for (const ComingProgram& c : programs) {
         ProgramImpl* const impl = c.program;
+        ListProgram(impl, &c);
         impl->announced = impl->generation + 1;
         gAnnounced++;
         GlProgram*& p = VariantsOf(impl)->variants[{c.variant, c.intTextures}];
@@ -7174,6 +7192,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     ApplyWritten();
     WatchCompileStall();
     CollectLinks(true);
+    TakeAhead();
     PreloadPrograms();
     MarkGpu("present: textures ahead");
     UploadAhead();
@@ -7546,6 +7565,7 @@ ReadBackStats ReadBacks() {
     return gReadStats;
 }
 void FinishStores(double seconds) {
+    StopAhead();
     {
         std::lock_guard<std::recursive_mutex> lock(gMutex);
         StopLinks();
@@ -7576,3 +7596,45 @@ uint64_t TextureCopies() { return gTextureCopies; }
 }  // namespace gl
 
 }  // namespace port::nvn
+
+namespace port::ahead {
+using nvn::gAheadList;
+bool Begin(uint64_t list, int programs) {
+    std::unique_lock<std::mutex> lock(gAheadList.mutex);
+    gAheadList.asked = true;
+    gAheadList.changed.wait(lock, [] { return gAheadList.state != 0; });
+    if (gAheadList.state < 0) return false;
+    const std::string& build = port::shader::TranslatorBuildId();
+    uint64_t h = nvn::Fnv(list ^ 0xCBF29CE484222325ull, gAheadList.driver.data(), gAheadList.driver.size());
+    h = nvn::Fnv(h, build.data(), build.size());
+    char name[40];
+    std::snprintf(name, sizeof(name), "prepared_%016llx.txt", (unsigned long long)h);
+    gAheadList.mark = port::Utf8Path(port::HostPath(port::GetConfig().shaderCachePath) / name);
+    std::error_code ec;
+    if (std::filesystem::exists(port::HostPath(gAheadList.mark), ec)) return false;
+    gAheadList.now = {}, gAheadList.now.programs = programs, gAheadList.now.active = true;
+    gAheadList.ended = false, gAheadList.since = std::chrono::steady_clock::now();
+    return true;
+}
+bool Add(const Stage* stages, int count, uint64_t variant, uint64_t intTextures, uint32_t raster) {
+    std::unique_ptr<nvn::ProgramImpl> impl;
+    if (!(variant & nvn::kFeedbackVariant)) impl = nvn::ProgramOf(stages, count);
+    std::unique_lock<std::mutex> lock(gAheadList.mutex);
+    if (!impl) {
+        gAheadList.now.wrong++, gAheadList.now.done++;
+        return gAheadList.state > 0;
+    }
+    gAheadList.changed.wait(lock, [] { return gAheadList.state < 0 || gAheadList.queue.size() < nvn::kAheadQueue; });
+    if (gAheadList.state < 0) return false;
+    gAheadList.queue.push_back({std::move(impl), variant, intTextures, raster});
+    return true;
+}
+void End() {
+    std::lock_guard<std::mutex> lock(gAheadList.mutex);
+    gAheadList.ended = true;
+}
+Progress Now() {
+    std::lock_guard<std::mutex> lock(gAheadList.mutex);
+    return gAheadList.now;
+}
+}  // namespace port::ahead

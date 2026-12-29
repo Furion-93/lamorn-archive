@@ -46,24 +46,34 @@ MP4_ROMFS=/pfad/zum/dump/romfs MP4_SAVE=~/mp4/save MP4_CACHE=~/mp4/cache build/x
 Weitere Variablen (Ton, Sprache, Handheld, Switch 2, Diagnose) stehen in [`port/README.md`](../port/README.md).
 Relative Pfade gelten vom Arbeitsordner aus.
 
-Steuerung mit Tastatur und Maus (eigene Belegung über `MP4_KEYS`, siehe `port/README.md`):
+Steuerung mit Tastatur und Maus. In den PC-Einstellungen unter „Knöpfe und Tasten“ lässt sich jede Taste ändern und zwischen zwei
+Vorgaben wählen: „PC“ (ab Werk) und „Konsole“, die frühere Belegung nach den Knöpfen des Controllers. Wer schon eigene Tasten hatte, behält sie.
+Eine Datei dafür nimmt `MP4_KEYS`, siehe `port/README.md`.
 
-| Taste | Switch |
+| PC | Konsole | Switch | Zu Fuß | Morph Ball | Vi-O-La |
+|---|---|---|---|---|---|
+| WASD | WASD | linker Stick | gehen | rollen | lenken |
+| Maus, Pfeiltasten | Pfeiltasten | rechter Stick | umsehen | umsehen | umsehen |
+| Linksklick, Strg rechts, T | Leertaste, Linksklick | ZR | schießen | Bombe | Gas |
+| Rechtsklick, linke Umschalttaste, G | linke Umschalttaste, Rechtsklick | ZL | Ziel erfassen, scannen, greifen | an Schienen halten | bremsen, scannen |
+| Leertaste, Backspace | Backspace | B | springen | | Boost |
+| F, Enter | Enter | A | interagieren, schießen | Bombe | schießen |
+| E, mittlere Maustaste | E | R | Rakete, gewählter Schuss | | Gas |
+| Q | Q | L | springen | | bremsen |
+| R | X | X | Visier wechseln | springen | Visier wechseln |
+| C | Y oder Z | Y | Morph Ball | Morph Ball | |
+| V | Escape | + | Vi-O-La rufen | Vi-O-La rufen | absteigen |
+| Tab, Escape | Tab | − | Menü | Menü | Menü |
+| 1 / 2 / 3 / 4 | L / I / K / J | Steuerkreuz rechts / oben / unten / links | Rakete, Eis, Feuer, Blitz | | |
+| X / Z | Strg links / rechts | Klick linker / rechter Stick | | | |
+
+In Menüs bestätigt Enter, Backspace geht zurück, Q und E blättern, Escape schließt.
+
+Die Maus steuert ab Werk den Blick, sobald das Spiel läuft (abschaltbar: „Mit der Maus umsehen“).
+
+| Taste | Wirkung |
 |---|---|
-| WASD | linker Stick |
-| Pfeiltasten | rechter Stick |
-| Enter | A |
-| Backspace | B |
-| X | X |
-| Y oder Z | Y |
-| Q / E | L / R |
-| linke Umschalttaste | ZL |
-| Leertaste | ZR |
-| Strg links / rechts | Klick linker / rechter Stick |
-| I / J / K / L | Steuerkreuz oben / links / unten / rechts |
-| Escape | + |
-| Tab | − |
-| F1 | Maus fangen: sie steuert den rechten Stick, linke Taste ZR, rechte Taste ZL |
+| F1 | Maus freigeben oder wieder fangen |
 | F2 | Schnellmenü (auch: − gedrückt halten) |
 | F3 | Leistungsanzeige: aus, Bilder pro Sekunde, Details |
 | F4 | Vergleich: Originalbild ↔ eigene Bildeinstellungen |

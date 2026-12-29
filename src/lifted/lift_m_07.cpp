@@ -10256,7 +10256,7 @@ void F_7100883614(u64 x0, u64 x1) {  // hot 100000
     x20 = x1;
     x19 = x0;
     x8 = *(u64*)((u8*)x8 + 24);
-    if ((x8)) goto L_B0;
+    if (x8) goto L_B0;
     L_28:;  // count 50000
     x0 = x19;  // count 50000
     x1 = x20;  // count 50000
@@ -19064,10 +19064,11 @@ void F_71008B9D64(u8* p0, u32 p1) __asm__("Fn_71008B9D64");
     x9 = (u64)((u8*)x9 + 1);
     t3 = x9;
     if (((u64)t3 >= (u64)(u64)5LL)) {
-    x10 = Opaque((u32)(u32)(0x8ULL));  // count 500
+    x10 = (0x8ULL);
     L_78:;  // count 180
     t7 = x10;  // count 180
     t8 = x9;  // count 180
+    asm volatile("" : : "r"(x9));
     x10 = (u64)x10 << 1;  // count 180
     if (((u64)t7 < (u64)t8)) goto L_78;  // count 180
     }
@@ -19689,7 +19690,7 @@ void F_71008C60A0(u8* p0) {
     U2 t0, t1;
     u64 x0 = (u64)p0;
     x8 = *(u64*)((u8*)x0);
-    if ((x8)) goto L_C;
+    if (x8) goto L_C;
     L_8:;
     return;
     L_C:;
@@ -27885,7 +27886,7 @@ void F_71008EFAA0(u64 x0) __asm__("Fn_71008EFAA0");
     u64 x8, x19, x1;
     alignas(8) u8 L_8[8];
     x8 = *(u64*)((u8*)x0 + 112);
-    if ((x8)) goto L_C;
+    if (x8) goto L_C;
     return;
     L_C:;
     x19 = x0 + 0xA0ULL;  // count 2
@@ -34059,13 +34060,13 @@ void F_71009168F4(u8* p0) __asm__("Fn_71009168F4");
     u64 x8, x9, x10, t0, t1, t2, t3, t4, x11, x12;
     u64 x0 = (u64)p0;
     x8 = *(u64*)((u8*)x0);
-    if ((x8)) goto L_C;
+    if (x8) goto L_C;
     L_8:;
     return;
     L_C:;
     *(u64*)((u8*)x8 + 56) = (u64)0;
     x8 = *(u64*)((u8*)x8 + 16);
-    if ((x8)) goto L_C;
+    if (x8) goto L_C;
     x9 = (u64)*(u8**)((u8*)x0);
     w0_0 = x9;
     L_w0_0:;
@@ -36060,7 +36061,7 @@ void F_710091F0C4(u8* p0) {
     U2 t0, t1;
     u64 x0 = (u64)p0;
     x8 = *(u64*)((u8*)x0);
-    if ((x8)) goto L_C;
+    if (x8) goto L_C;
     L_8:;
     return;
     L_C:;

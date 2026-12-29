@@ -4120,6 +4120,7 @@ void F_71000D8A10(u8* p0, u8* p1, u32 p2) __asm__("Fn_71000D8A10");
     asm("" : : "r"(x8));  // count 50000
     *(u8**)(L_50 + 8) = (u8*)x0;  // count 50000
     x0 = x21;  // count 50000
+    asm volatile("" : : "r"(x23));
     *(u16*)(L_50) = (u16)(u32)x23;  // count 50000
     x1 = (u64)((u8*)x8 + 1);  // count 50000
     x0 = ((u64 (*)(u8*, u8*))C_71000D8C04)((u8*)x0, (u8*)x1);  // count 50000
@@ -4163,9 +4164,9 @@ void F_71000D8A10(u8* p0, u8* p1, u32 p2) __asm__("Fn_71000D8A10");
     x0 = ((u64 (*)(u8*))C_71000D8CF0)((u8*)x0);  // count 92
     goto L_104;  // count 92
     L_170:;  // count 84
-    x1 = x19;  // count 84
     x0 = (u64)((u8*)x20 + 136);  // count 84
-    x0 = ((u64 (*)(u8*, u8*))C_71000D8D38)((u8*)x0, (u8*)x1);  // count 84
+    x0 = ((u64 (*)(u8*, u8*))C_71000D8D38)((u8*)x0, (u8*)Opaque(x1));  // count 84
+    x1 = x19;  // count 84
     goto L_30;  // count 84
 }
 
@@ -39543,8 +39544,9 @@ void F_7100313B4C(u8* p0, u8* p1) __asm__("Fn_7100313B4C");
 
 // 0x7100314368 equal
 void F_7100314368(u8* p0, u32 p1) __asm__("Fn_7100314368");
-[[gnu::cold]] void F_7100314368(u8* p0, u32 p1) {
-    u64 x19, x20, x8, x2, t0, x3, t1;
+void F_7100314368(u8* p0, u32 p1) {
+    u64 x19, x8, x2, t0, x3, t1;
+    u32 x20;
     u64 x0 = (u64)p0;
     u64 x1 = (u64)p1;
     x19 = x0;
@@ -39558,6 +39560,7 @@ void F_7100314368(u8* p0, u32 p1) __asm__("Fn_7100314368");
     t0 = x8;
     x0 = ((u64 (*)(u8*, u8*, u32))t0)((u8*)x0, (u8*)x1, (u32)x2);
     L_30:;
+    asm volatile("" : "+r"(x20));
     if (!(((u32)x20 >> 0 & 1))) goto L_58;
     L_34:;
     x2 = Opaque((u32)(u32)(0x1ULL));
@@ -46259,7 +46262,7 @@ void F_710035E680(u8* p0) {  // hot 1000
     alignas(8) u8 L_18[8];
     u64 x0 = (u64)p0;
     x8 = *(u64*)((u8*)x0);
-    if ((x8)) goto L_C;
+    if (x8) goto L_C;
     L_8:;
     return;
     L_C:;  // count 300

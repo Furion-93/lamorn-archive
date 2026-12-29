@@ -17,4 +17,4 @@ struct ComponentC4F528 : Component {
 OFFSET_ASSERT(ComponentC4F528, object98, 0x98);
 
 // 0x7100C4F528
-ComponentC4F528::~ComponentC4F528() {}  // hot
+ComponentC4F528::~ComponentC4F528() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique

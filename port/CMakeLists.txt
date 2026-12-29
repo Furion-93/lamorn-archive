@@ -213,7 +213,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart BossRush SaveSlots Looks ChipScenes CampDrone Mods BikeRadio RecompLauncher)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart AfterFinish BossRush SaveSlots Looks ChipScenes CampDrone Mods BikeRadio RecompLauncher)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)

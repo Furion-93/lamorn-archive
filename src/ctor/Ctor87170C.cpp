@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 #include "util/PlacementNew.h"
 
 // a result built where the caller says (x8); its size does not matter
@@ -9,7 +10,7 @@ struct Result {
 
 Result MakePass() __asm__("Fn_71002D6A30");
 void UniquePass(void*) __asm__("Fn_71002D6A88");
-void PushPass(void*, void*) __asm__("Fn_71002D6B00");
+void PushPass(void*) __asm__("Fn_71002D6B00");
 void Init2D5E58(void*, u64) __asm__("_Z10Init2D5E58P9Obj2D5E58m");
 
 struct Obj87170C {
@@ -24,17 +25,18 @@ void Fn_710087170C(Obj87170C* self) __asm__("Fn_710087170C");
 
 // 0x710087170C
 void Fn_710087170C(Obj87170C* self) {
-    alignas(8) u8 loc18[0x18];
+    alignas(8) u8 frame[0x8];
     Init2D5E58((u8*)self + 0x210, 3);
     for (;;) {
-        u32 v0 = self->mUnk214;
-        u32 v1 = self->mUnk23C;
-        if ((s32)self->mUnk210 < (s32)((v0 == 0) ? 3 : v1)) {
-            new (loc18) Result(MakePass());  // cold
-            PushPass((u8*)self + 0x210, loc18);  // cold
-            UniquePass(loc18);  // cold
-            continue;  // cold
+        u32 field210 = self->mUnk210;
+        u32 field214 = self->mUnk214;
+        u32 field23C = self->mUnk23C;
+        u32 picked = field214 == 0 ? 0x3 : field23C;
+        if ((s32)field210 >= (s32)picked) {
+            break;
         }
-        break;
+        new (frame) Result(MakePass());  // warm 1
+        ((void (*)(void*, void*))PushPass)((u8*)self + 0x210, frame);  // warm 1
+        UniquePass(frame);  // warm 1
     }
 }

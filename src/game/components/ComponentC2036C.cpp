@@ -19,4 +19,4 @@ struct ComponentC2036C : Component {
 OFFSET_ASSERT(ComponentC2036C, array178, 0x178);
 
 // 0x7100C2036C
-ComponentC2036C::~ComponentC2036C() {}  // hot
+ComponentC2036C::~ComponentC2036C() {}  // inline ~Callback ~Component hot ~ComponentUnique warm 10 ~PodArray

@@ -65,6 +65,9 @@ GAME void __wrap__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8* inv
 GAME void _ZN17GameVariableTable8SetValueERK15GameVariableRefi(u8* inventory, const u8* key, u64 amount);
 // the save file system
 GAME u64 __real__Z10Init8F7564P9Obj8F7564Phjj(u8* saves, u8* game, u32 slot, u32 header);  // game -> slot
+GAME bool mp4x_finish_saves(u8* saves, u8* state, u32 entry);  // these three: AfterFinish.cpp
+GAME void mp4x_finish_saved(u8* state, bool finishes);
+GAME void mp4x_finish_loaded(u8* saves, u64 entry, u8* game);
 GAME u64 __wrap__Z10Init8F7564P9Obj8F7564Phjj(u8* saves, u8* game, u32 slot, u32 header);
 GAME u64 __real_Fn_7100978FEC(u8* saves, u64 slot, u8* game);  // slot -> game
 GAME u64 __wrap_Fn_7100978FEC(u8* saves, u64 slot, u8* game);
@@ -1094,7 +1097,9 @@ void __wrap__Z13AddToVariableP17GameVariableTablePhRK15GameVariableRef10ShowChan
 }
 
 u64 __wrap__Z10Init8F7564P9Obj8F7564Phjj(u8* saves, u8* game, u32 slot, u32 header) {
+    const bool finishes = mp4x_finish_saves(saves, game, slot);
     const u64 result = __real__Z10Init8F7564P9Obj8F7564Phjj(saves, game, slot, header);
+    mp4x_finish_saved(game, finishes);
     SetRound(slot, Now());
     if (slot < port::slots::kRows) sHintWanted = true;  // the player saved, not the game by itself
     if (slot < kSlotCount) SetTaken(&sSlotTaken[StateOf(slot)], &sTaken), port::slots::Changed(slot, true);
@@ -1108,7 +1113,7 @@ u64 __wrap_Fn_7100978FEC(u8* saves, u64 slot, u8* game) {
         port::slots::Changed((u32)slot, true);
     }
     const u64 result = __real_Fn_7100978FEC(saves, slot, game);
-    if ((u32)slot < kSlotCount) mp4x_story_loaded(game);
+    if ((u32)slot < kSlotCount) mp4x_finish_loaded(saves, slot, game), mp4x_story_loaded(game);
     return result;
 }
 

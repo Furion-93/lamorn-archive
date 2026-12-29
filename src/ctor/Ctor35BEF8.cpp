@@ -23,47 +23,59 @@ u64 Init35BEF8(Obj35BEF8* self, u64 a1, u64 a2);
 // 0x710035BEF8
 u64 Init35BEF8(Obj35BEF8* self, u64 a1, u64 a2) {
     alignas(8) u8 loc8[0x68];
-    u64 v0 = self->mUnk50;
-    u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v0, 0), 0x30)))(v0);
-    u64 v3 = self->mUnk50;
-    At<u8>(loc8, 0x4) = 0xFF;
-    At<u32>(loc8, 0x6) = 0x10000;
+    u64 field50 = self->mUnk50;
+    u64 method = At<u64>(At<u64>(field50, 0), 0x30);
+    u64 made2 = ((u64 (*)(u64, u64, u64))method)(field50, a1, a2);
+    u64 field502 = self->mUnk50;
+    u8* inner = loc8;
+    asm volatile("" : "+r"(inner));
+    At<u8>(loc8, 4) = 0xFF;
+    u64 same = a1;
+    asm volatile("" : "+r"(same));
+    At<u32>(loc8, 6) = 0x10000;
     At<u64>(loc8, 0xC) = 0;
-    u32 v4 = (u32)(s16)At<u16>((void*)v3, 0x14);
-    At<u64>(loc8, 0x28) = v3;
+    u32 value14 = (s32)(s16)At<u16>(field502, 0x14);
+    At<u64>(loc8, 0x28) = field502;
     At<u64>(loc8, 0x30) = a2;
-    u64 v5 = self->mUnk30;
+    u64 field30 = self->mUnk30;
+    asm volatile("" : : : "memory");
     At<u16>(loc8, 0x20) = 0;
+    asm volatile("" : : : "memory");
     At<u64>(loc8, 0x58) = 0;
+    asm volatile("" : : : "memory");
     At<u64>(loc8, 0x18) = a1;
-    At<u32>(loc8, 0) = v4;
-    At<u64>(loc8, 0x38) = v5;
+    asm volatile("" : : : "memory");
+    At<u32>(loc8, 0) = value14;
+    At<u64>(loc8, 0x38) = field30;
     At<u64>(loc8, 0x40) = 0;
-    At<u8>(loc8, 0x5) = (u8)((u32)self->mUnk7D);
-    u32 v7 = self->mUnk60;
+    asm volatile("" : : : "memory");
+    At<u8>(loc8, 5) = (u8)self->mUnk7D;
+    u32 field60 = self->mUnk60;
+    asm volatile("" : : : "memory");
     At<u64>(loc8, 0x48) = 0;
     At<u64>(loc8, 0x50) = 0;
-    At<u32>(loc8, 0x60) = v7;
+    At<u32>(loc8, 0x60) = field60;
     At<u8>(loc8, 0xA) = 1;
-    u64 r1 = Fn_710029060C(r0, a1, (loc8 + 0));
-    if (r1 != 0) {
-        ((void (*)(void*, u64, u64))At<u64>((u8*)self->mUnk00, 0x90))(self, a1, r1);
+    u64 made3 = ((u64 (*)(u64, u64, void*))Fn_710029060C)(made2, same, inner);
+    if (made3 != 0) {
+        u64 method2 = At<u64>(self->mUnk00, 0x90);
+        ((void (*)(void*, u64, u64))method2)(self, a1, made3);
     }
-    u64 v10 = At<u64>(loc8, 0x50);
-    u64 v11 = self->mUnk40;
-    if (v11 != v10) {
-        if (v11 != 0) {
-            u32 v12 = At<u32>((void*)v11, 0x8);
-            u32 t0 = (u32)(v12 - 1);
-            At<u32>((void*)v11, 0x8) = t0;
-            if ((s32)v12 <= (s32)1) {
-                ((void (*)(u64))(At<u64>(At<u8*>((void*)v11, 0), 0x8)))(v11);
+    u64 value50 = At<u64>(loc8, 0x50);
+    u64 field40 = self->mUnk40;
+    if (field40 != value50) {
+        if (field40 != 0) {  // count 700
+            u32 second = At<u32>(field40, 8);
+            At<u32>(field40, 8) = second - 1;
+            if ((s32)second <= 1) {
+                u64 method3 = At<u64>(At<u64>(field40, 0), 8);  // count 200
+                ((void (*)(u64))method3)(field40);  // count 200
             }
         }
-        self->mUnk40 = v10;
-        if (v10 != 0) {
-            u32 t1 = (u32)(At<u32>((void*)v10, 0x8) + 1);
-            At<u32>((void*)v10, 0x8) = t1;
+        self->mUnk40 = value50;  // count 400
+        if (value50 != 0) {  // count 400
+            u32 inner2 = At<u32>(value50, 8) + 1;
+            At<u32>(value50, 8) = inner2;
         }
     }
     return 0;

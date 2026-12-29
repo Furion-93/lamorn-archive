@@ -74,6 +74,9 @@ void Set(u8* inventory, const u8* key, size_t field, int value) {
 bool mp4x_more_crystals(u8*, u8*, u8*) { return false; }
 bool mp4x_first_ammo(u8*, u8*, const u8*) { return false; }
 void mp4x_story_loaded(u8*) {}
+bool mp4x_finish_saves(u8*, u8*, u32) { return false; }
+void mp4x_finish_saved(u8*, bool) {}
+void mp4x_finish_loaded(u8*, u64, u8*) {}
 static bool sStoryRuns;  // what StoryStart.cpp says of the keys
 static u32 sKeys;
 static int sGoal = 5;

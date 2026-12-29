@@ -25,4 +25,4 @@ struct LinkedDamageComponent : Component {
 OFFSET_ASSERT(LinkedDamageComponent, object290, 0x290);
 
 // 0x7100BD2FF4
-LinkedDamageComponent::~LinkedDamageComponent() {}
+LinkedDamageComponent::~LinkedDamageComponent() {}  // inline ~Callback ~Component warm 100 ~ComponentOwnedRef warm 10 ~PodArray hot ~ComponentUnique

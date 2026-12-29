@@ -31,4 +31,4 @@ struct DistanceThresholdTrigger : Component {
 OFFSET_ASSERT(DistanceThresholdTrigger, ownerB, 0xF8);
 
 // 0x7100BDBD24
-DistanceThresholdTrigger::~DistanceThresholdTrigger() {}
+DistanceThresholdTrigger::~DistanceThresholdTrigger() {}  // inline ~Callback ~Component ~InlineUnique warm 10 ~ComponentUnique

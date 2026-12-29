@@ -17,4 +17,4 @@ struct ComponentCEAB3C : Component {
 OFFSET_ASSERT(ComponentCEAB3C, object60, 0x60);
 
 // 0x7100CEAB3C
-ComponentCEAB3C::~ComponentCEAB3C() {}  // hot
+ComponentCEAB3C::~ComponentCEAB3C() {}  // inline ~Component warm 10 ~ComponentUnique

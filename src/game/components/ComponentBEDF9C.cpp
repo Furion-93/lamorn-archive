@@ -17,4 +17,4 @@ struct PhysicsComponent : Component {
 OFFSET_ASSERT(PhysicsComponent, arrays, 0x160);
 
 // 0x7100BEDF9C
-PhysicsComponent::~PhysicsComponent() {}  // hot
+PhysicsComponent::~PhysicsComponent() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique ~PodArray

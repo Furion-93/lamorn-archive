@@ -13,7 +13,14 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   mehr aus eckigen Flecken. Nächtliche Gewitter sind heller, und das Licht des Motorrads leuchtet dorthin, wohin es schaut
 - Behoben mit der Tageszeit: Schatten in Reihen, Flecken ohne Ursache, überstrahlter Sand und schwarze Dreiecke im Licht des Motorrads
 
+**Steuerung**
+- **Neue Tasten ab Werk:** Die Maus steuert von Anfang an den Blick, Linksklick schießt, Rechtsklick erfasst Ziele und scannt, die Leertaste
+  springt, Escape öffnet das Menü. „Knöpfe und Tasten“ schaltet zurück auf die frühere Belegung („Konsole“). Eigene Tasten bleiben erhalten
+
 **Spiel**
+- **Nach dem Finale:** Ein abgeschlossener Stand geht an der Speicherstation im Sol-Tal weiter, mit Ausrüstung und Fortschritt. Steht
+  „Nach dem Finale“ auf neues Spiel, beginnt eines mit Logbuch wie im Original
+- **Weniger Ruckler beim ersten Start:** Die Shader für Titelbild und erstes Gebiet werden aus deinen eigenen Spieldateien vorbereitet
 - **Grüne Kristalle:** Jeder im Sol-Tal kann 1-, 2-, 3-, 5- oder 10-mal zählen („Grüne Kristalle“ auf der Seite „Spielmodus“)
 - **Varmis** zeigt sich im Sol-Tal schon vor der Großen Mine (Versuch)
 - Behoben: Das Scan-Visier markierte nichts bei Supersampling und in Bildern über 1600 x 900, etwa in 21:9

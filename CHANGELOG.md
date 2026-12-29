@@ -13,7 +13,14 @@ What changed for players and for people who work on the code. The newest changes
   Thunderstorms at night are brighter, and the bike's light shines where the bike looks
 - Fixed with the time of day: shadows in rows, patches without a cause, burnt-out sand and black triangles in the bike's light
 
+**Controls**
+- **New keys by default:** the mouse looks from the start, left click fires, right click locks on and scans, Space jumps, Escape opens the
+  menu. "Buttons and Keys" switches back to the earlier keys ("Console"). Keys of your own stay as they are
+
 **Game**
+- **After the finale:** a finished save goes on at the save station in Sol Valley with your gear and progress. "After the Finale" set to a
+  new game leads to one with the logbook, as in the original
+- **Fewer stutters at the first start:** the shaders of the title and the first level are prepared from your own game files
 - **Green crystals:** each one in Sol Valley can count 1, 2, 3, 5 or 10 times ("Green Crystals" on the page "Game Mode")
 - **Varmis** shows himself in Sol Valley before the Great Mines (trial)
 - Fixed: the scan visor marked nothing with supersampling and in pictures larger than 1600 x 900, such as 21:9

@@ -1091,10 +1091,8 @@ void OverrideGlsl(uint64_t hash, port::shader::Translation& t) {
     port::Log("nvn: GLSL of shader %016llx replaced from %s", (unsigned long long)hash, dir);
 }
 
-NVNboolean nvnProgramSetShaders(NVNprogram* program, int count, const ShaderData* stages) {
-    ProgramImpl* impl = Program(program);
-    if (!impl) return 0;
-    GlProgramChanging(impl);
+// sizes: readable bytes of each stage's code, null: up to the end of its pool
+void SetStages(ProgramImpl* impl, int count, const ShaderData* stages, const size_t* sizes) {
     impl->stages.clear();
     impl->constants.clear();
     impl->hashes.clear();
@@ -1107,8 +1105,8 @@ NVNboolean nvnProgramSetShaders(NVNprogram* program, int count, const ShaderData
     for (int i = 0; i < count; i++) {
         const uint8_t* code = reinterpret_cast<const uint8_t*>((uintptr_t)stages[i].data);
         if (!code) continue;
-        size_t size = 0;
-        {
+        size_t size = sizes ? sizes[i] : 0;
+        if (!sizes) {
             std::lock_guard<std::mutex> lock(gPoolMutex);
             auto it = gPools.upper_bound((uintptr_t)code);
             if (it != gPools.begin()) {
@@ -1140,6 +1138,13 @@ NVNboolean nvnProgramSetShaders(NVNprogram* program, int count, const ShaderData
         impl->stages.push_back(std::move(t));
         impl->constants.push_back(std::move(options.constants));
     }
+}
+
+NVNboolean nvnProgramSetShaders(NVNprogram* program, int count, const ShaderData* stages) {
+    ProgramImpl* impl = Program(program);
+    if (!impl) return 0;
+    GlProgramChanging(impl);
+    SetStages(impl, count, stages, nullptr);
     port::LogOnce("nvn-shaders", "nvn: shaders are translated to GLSL (drawn by the OpenGL backend when it runs)");
     GlProgramShadersSet(impl);
     capture::OnProgram(program);
@@ -1147,6 +1152,22 @@ NVNboolean nvnProgramSetShaders(NVNprogram* program, int count, const ShaderData
 }
 
 }  // namespace
+
+std::unique_ptr<ProgramImpl> ProgramOf(const port::ahead::Stage* stages, int count) {
+    std::vector<ShaderData> data;
+    std::vector<size_t> sizes;
+    for (int i = 0; i < count; i++) {
+        const port::ahead::Stage& s = stages[i];
+        if (s.length > s.size || Fnv1a(s.code, s.length) != s.hash) return nullptr;
+        data.push_back({(NVNbufferAddress)(uintptr_t)s.code, s.control}), sizes.push_back(s.size);
+    }
+    auto impl = std::make_unique<ProgramImpl>();
+    SetStages(impl.get(), count, data.data(), sizes.data());
+    impl->sources.clear();  // the caller's memory
+    for (int i = 0; i < count; i++)
+        if ((size_t)i >= impl->stages.size() || !impl->stages[i].ok) return nullptr;
+    return impl;
+}
 
 uint64_t TranslationCacheHits() { return gTranslationHits.load(); }
 uint64_t TranslationCacheMisses() { return gTranslationMisses.load(); }

@@ -8,6 +8,8 @@ the same distance:
     statements moved, operands swapped, `x = a + b` in two statements
     casts between the integer types, Opaque()
     counts of a block, the function's entry count, [[gnu::cold]]
+    a condition turned round (`c ? a : b`, `if (c) goto A; goto B;`), operands of a nested expression swapped
+    another integer type for a variable, a variable of its own for one value of a reused one
 
 About 30 variants a second (quickscore.py). A match then loses every change it does not need, and is checked once more
 the way the other tools do it.
@@ -46,6 +48,7 @@ DECLARATION = re.compile(r'\s*(?:bool|[usf]\d+) \w+(?:, \w+)*;$')
 FIXED = re.compile(r'\s*(?:L_\w+:|(?:goto|return|if|else|case|default|break|continue)\b)')
 OPERANDS = re.compile(r'(\([^()]*\)\w*|\b\w+\b|\([us]\d+\)\w+) (\+|\*|&|\||\^|==|!=|<|>|<=|>=) (\([^()]*\)\w*|\w+\b)')
 MIRROR = {'<': '>', '>': '<', '<=': '>=', '>=': '<='}
+INVERSE = {'==': '!=', '!=': '==', '<': '>=', '>': '<=', '<=': '>', '>=': '<'}
 SHARES = (0, 1e-4, 1e-3, .01, .1, .3, .5, .9, 1, 1.1, 2, 10, 30)
 LOST = 25  # a differing instruction that is nowhere in the other code
 
@@ -54,6 +57,46 @@ def split(line):
     """-> (code, marker or comment)"""
     i = line.find('  // ')
     return (line, '') if i < 0 else (line[:i], line[i:])
+
+
+def group(code, i):
+    """the brackets around position i of a line, or its right side -> (start, end)"""
+    a, depth = i, 0
+    while a > 0:
+        c = code[a - 1]
+        depth += (c == ')') - (c == '(')
+        if depth < 0 or not depth and (code.startswith(' = ', a - 3) or code.startswith('return ', a - 7)):
+            break
+        a -= 1
+    e, depth = i, 0
+    while e < len(code):
+        depth += (code[e] == '(') - (code[e] == ')')
+        if depth < 0 or code[e] in ';,':
+            break
+        e += 1
+    return a, e
+
+
+def operators(text, ops):
+    """[(position, operator)] of the operators outside brackets"""
+    out, depth = [], 0
+    for i, c in enumerate(text):
+        depth += (c == '(') - (c == ')')
+        if not depth and c == ' ':
+            m = re.match(r' (\S+) ', text[i:])
+            if m and m[1] in ops:
+                out.append((i, m[1]))
+    return out
+
+
+def inverse(cond):
+    if cond.startswith('!(') and group(cond, 2) == (2, len(cond) - 1):
+        return cond[2:-1]
+    found = operators(cond, set(INVERSE) | {'&&', '||'})
+    if len(found) == 1 and found[0][1] in INVERSE:
+        i, op = found[0]
+        return '%s %s %s' % (cond[:i], INVERSE[op], cond[i + len(op) + 2:])
+    return cond[1:] if re.match(r'!\w+$', cond) else '!%s' % cond if re.match(r'\w+$', cond) else '!(%s)' % cond
 
 
 def code_of(lines):
@@ -80,7 +123,9 @@ class Walk:
         self.start = tuple(self.b.lines[self.b.start:self.b.end + 1])
         self.names = liftaim.Names(self.b, self.start)
         self.rng = random.Random(seed * 7919 + addr)
-        self.head = next(k for k, x in enumerate(self.start) if split(x)[0].rstrip().endswith('{'))
+        self.head = next((k for k, x in enumerate(self.start) if split(x)[0].rstrip().endswith('{')), None)
+        if self.head is None:
+            raise ValueError('nothing to change in a body of one line')
         self.seen, self.words = {}, {}
 
     def cost(self, body):
@@ -111,8 +156,9 @@ class Walk:
         """a variant one change away, or None"""
         k = self.rng.choices(range(len(body)), w)[0]
         k = min(max(k, self.head + 1), len(body) - 2)
-        kind = self.rng.choices((self.barrier, self.unbarrier, self.move, self.swap, self.cast, self.halve, self.count, self.entry),
-                                (30, 10, 30, 10, 8, 4, 6, 2))[0]
+        kind = self.rng.choices((self.barrier, self.unbarrier, self.move, self.swap, self.cast, self.halve, self.count,
+                                 self.entry, self.commute, self.flip, self.branch, self.retype, self.fresh),
+                                (24, 10, 24, 5, 8, 4, 6, 2, 8, 6, 6, 5, 8))[0]
         t = list(body)
         return tuple(t) if kind(t, k) and tuple(t) != body else None
 
@@ -167,6 +213,100 @@ class Walk:
             return False
         m = self.rng.choice(found)
         t[k] = code[:m.start()] + '%s %s %s' % (m[3], MIRROR.get(m[2], m[2]), m[1]) + code[m.end():] + mark
+        return True
+
+    def commute(self, t, k):
+        """swap() for operands that contain brackets"""
+        code, mark = split(t[k])
+        ops = set('+*&|^') | set(INVERSE)
+        found = [m.start() for m in re.finditer(r' (?:[-+*&|^<>]|[=!<>]=) ', code) if m[0].strip() in ops]
+        if not found:
+            return False
+        a, e = group(code, self.rng.choice(found))
+        inner = operators(code[a:e], ops | {'-', '/', '%', '<<', '>>', '&&', '||', '?', ':', '='})
+        if len(inner) != 1 or inner[0][1] not in ops:
+            return False
+        i, op = inner[0]
+        right = code[a + i + len(op) + 2:e]
+        t[k] = '%s%s %s %s%s%s' % (code[:a], right, MIRROR.get(op, op), code[a:a + i], code[e:], mark)
+        return True
+
+    def flip(self, t, k):
+        """`c ? a : b` -> `!c ? b : a`"""
+        near = [i for i in range(max(self.head + 1, k - 4), min(len(t) - 1, k + 5)) if ' ? ' in split(t[i])[0]]
+        if not near:
+            return False
+        k = self.rng.choice(near)
+        code, mark = split(t[k])
+        a, e = group(code, code.index(' ? '))
+        inner = operators(code[a:e], {'?', ':'})
+        if [op for _i, op in inner] != ['?', ':']:
+            return False
+        (q, _), (c, _) = inner
+        text = code[a:e]
+        t[k] = '%s%s ? %s : %s%s%s' % (code[:a], inverse(text[:q]), text[c + 3:], text[q + 3:c], code[e:], mark)
+        return True
+
+    def branch(self, t, k):
+        """`if (c) goto A; goto B;` <-> `if (!c) goto B; goto A;`; before `B:;` the second jump is left out"""
+        near = [i for i in range(max(self.head + 1, k - 4), min(len(t) - 2, k + 5))
+                if re.match(r'\s*if \(.*\) goto \w+;$', split(t[i])[0])]
+        if not near:
+            return False
+        k = self.rng.choice(near)
+        code, mark = split(t[k])
+        m = re.match(r'(\s*)if \((.*)\) goto (\w+);$', code)
+        after, mark2 = split(t[k + 1])
+        g, label = re.match(r'\s*goto (\w+);$', after), re.match(r'\s*(\w+):;?$', after)
+        if g:
+            t[k + 1] = '%sgoto %s;%s' % (m[1], m[3], mark2)
+        elif label:
+            t.insert(k + 1, '%sgoto %s;%s' % (m[1], m[3], mark))
+        else:
+            return False
+        t[k] = '%sif (%s) goto %s;%s' % (m[1], inverse(m[2]), (g or label)[1], mark)
+        return True
+
+    def retype(self, t, k):
+        """another integer type for a variable of the line"""
+        names = self.used(split(t[k])[0])
+        if not names:
+            return False
+        v = self.rng.choice(names)
+        for i in range(self.head + 1, len(t)):
+            code, mark = split(t[i])
+            m = re.match(r'(\s*)([us](?:32|64)) (.*);$', code) if DECLARATION.match(code) else None
+            if m and v in m[3].split(', '):
+                rest = [x for x in m[3].split(', ') if x != v]
+                new = self.rng.choice([x for x in ('u32', 's32', 'u64', 's64') if x != m[2]])
+                t[i:i + 1] = (['%s%s %s;%s' % (m[1], m[2], ', '.join(rest), mark)] if rest else []) + [
+                    '%s%s %s;' % (m[1], new, v)]
+                return True
+        return False
+
+    def fresh(self, t, k):
+        """a variable of its own for the value set in the line, up to the next one in the same block"""
+        code, mark = split(t[k])
+        m = re.match(r'(\s*)(\w+) = (.*;)$', code)
+        if not m or not self.names.any.fullmatch(m[2]):
+            return False
+        v, name = m[2], 'x%d' % self.rng.randrange(100, 1000)
+        found = [re.match(r'\s*(\w+) (.*);$', y) for y in code_of(t[self.head + 1:]) if DECLARATION.match(y)]
+        kind = next((x for x in found if v in x[2].split(', ')), None)
+        if not kind or any(re.search(r'\b%s\b' % name, y) for y in t):
+            return False
+        e = k + 1
+        while e < len(t) - 1 and not JUMP.search(split(t[e])[0]) and not re.match(r'\s*%s = ' % v, split(t[e])[0]):
+            e += 1
+        end = re.match(r'(\s*%s = )(.*)$' % v, t[e])
+        for i in range(k + 1, e):
+            t[i] = re.sub(r'\b%s\b' % v, name, t[i])
+        t[k] = '%s%s = %s%s' % (m[1], name, m[3], mark)
+        if end:
+            t[e] = end[1] + re.sub(r'\b%s\b' % v, name, end[2])
+        else:  # still used behind the block
+            t.insert(e, '%s%s = %s;%s' % (m[1], v, name, mark))
+        t.insert(self.head + 1, '%s%s %s;' % (m[1], self.rng.choice((kind[1], kind[1], 'u64', 'u32', 's64')), name))
         return True
 
     def cast(self, t, k):

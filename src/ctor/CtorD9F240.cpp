@@ -9,7 +9,7 @@ struct Result {
 };
 
 void Fn_7100160830(void*, u64) __asm__("Fn_7100160830");
-u64 Fn_7100160978(u64, void*) __asm__("Fn_7100160978");
+u64 Fn_7100160978(u64) __asm__("Fn_7100160978");
 Result Fn_7100D9EEE0(void*, u64) __asm__("Fn_7100D9EEE0");
 void Fn_7100D9F0C0(void*) __asm__("Fn_7100D9F0C0");
 u64 Fn_7100DC31C8(void*, u64) __asm__("Fn_7100DC31C8");
@@ -29,81 +29,65 @@ void Fn_7100D9F240(ObjD9F240* self, Arg1_D9F240* a1, u64 a2, u64 a3, f32 f0) __a
 
 // 0x7100D9F240
 void Fn_7100D9F240(ObjD9F240* self, Arg1_D9F240* a1, u64 a2, u64 a3, f32 f0) {
-    alignas(16) u8 loc10[0x60];
+    alignas(8) u8 loc38[0x8];
+    alignas(16) u8 loc10[0x10];
     alignas(16) u8 loc0[0x10];
-    u64 v0 = (u64)(s32)a1->mUnk130;
+    u64 at;
+    u64 second;
+    u64 value130 = (s64)(s32)At<u32>(a1, 0x130);
     At<u64>(loc10, 0) = 0;
-    At<u64>(loc10, 0x8) = 0;
-    u64 m51;
-    if ((u32)v0 == 0) {
-        m51 = 0;
-    } else {
-        u64 v1 = a1->mUnk138;
-        u64 m22;
-        f32 l0 = f0;
-        u64 l1 = (u64)self;
-        u64 l2 = v1;
-        u64 l3 = v0 << 3;
-        for (;;) {
-            u64 v2 = At<u64>(l2, 0);
-            new (loc0) Result(Fn_7100D9EEE0(self, v2));
-            u64 v3 = At<u64>(loc0, 0x8);
-            u64 m4;
-            if (v3 == 0) {
-                Fn_7100D9F0C0(loc10);
-                At<u64>(loc10, 0x28) = v2;
-                u64 r2 = Fn_7100160978((u64)loc10, loc10 + 0x28);
-                m4 = r2;
+    At<u64>(loc10, 8) = 0;
+    if ((u32)value130 != 0) {
+        u64 item = At<u64>(a1, 0x138);  // warm 1
+        u64 left = value130 << 3;  // warm 1
+        asm("" : "+r"(left));  // warm 1
+        for (;;) {  // warm 1
+            u64 first = At<u64>(item, 0);
+            new (loc0) Result(Fn_7100D9EEE0(self, first));
+            if (At<u64>(loc0, 8) != 0) {
+                At<u64>(loc38, 0) = first;
+                ((u64 (*)(u64, void*))Fn_7100160978)(a2, loc38);
+                PushMaybeOwned(a3, loc0);
             } else {
-                At<u64>(loc10, 0x28) = v2;
-                Fn_7100160978(a2, loc10 + 0x28);
-                u64 r4 = PushMaybeOwned(a3, loc0);
-                m4 = r4;
+                Fn_7100D9F0C0(loc10);  // warm 10
+                At<u64>(loc38, 0) = first;  // warm 10
+                ((u64 (*)(u64, void*))Fn_7100160978)((u64)(loc10), loc38);  // warm 10
             }
-            u32 v4 = At<u8>(loc0, 0);
-            u64 m16;
-            if (v4 == 0) {
-                m16 = m4;
-            } else {
-                u64 v5 = At<u64>(loc0, 0x8);
-                u64 m10;
-                if (v5 == 0) {
-                    m10 = v5;
-                } else {
-                    u64 r5 = ((u64 (*)(u64))VtableEntry(v5, 0x8))(v5);
-                    m10 = r5;
-                }
-                m16 = m10;
+            if (At<u8>(loc0, 0) != 0 && (second = At<u64>(loc0, 8)) != 0) {
+                u64 method = At<u64>(At<u64>(second, 0), 8);
+                ((void (*)(u64))method)(second);
             }
-            u64 t1 = l3 - 8;
-            if (l3 == 8) {
-                m22 = m16;
+            item = 8 + item;
+            u64 same = left;
+            left = left - 8;
+            if (same == 8) {
                 break;
             }
-            l1 = m16;
-            l2 = (u64)l2 + 0x8;
-            l3 = t1;
         }
-        u64 v8 = At<u64>(loc10, 0x8);
-        u64 v9 = (u64)(s32)At<u32>(loc10, 0);
-        u64 m40;
-        if ((u32)v9 == 0) {
-            m40 = v8;
-        } else {
-            u64 t2 = v9 << 3;
-            u64 l4 = m22;
-            u64* l5 = (u64*)(v8);
-            u64* e5 = l5 + v9;
-            for (; l5 != e5; ++l5) {
-                u64 v10 = At<u64>(l5, 0);
-                Fn_7100160830((u8*)a1 + 0xC8, v10);
-                Fn_7100160830((u8*)a1 + 0x128, v10);
-                u64 r8 = Fn_7100DC31C8(a1, v10);
-                l4 = r8;
+        at = At<u64>(loc10, 8);  // cold
+        u64 first2 = (s64)(s32)At<u32>(loc10, 0);  // cold
+        if ((u32)first2 != 0) {  // cold
+            u8* inner = (u8*)a1 + 0xC8;  // warm 1
+            u8* inner2 = (u8*)a1 + 0x128;  // warm 1
+            u64 left2 = first2 << 3;  // warm 1
+            for (;;) {  // warm 1
+                u64 first3 = At<u64>(at, 0);
+                at = at + 8;
+                Fn_7100160830(inner, first3);
+                Fn_7100160830(inner2, first3);
+                Fn_7100DC31C8(a1, first3);
+                u64 same2 = left2;
+                left2 = left2 - 8;
+                asm("" : "+r"(left2));
+                if (same2 == 8) {
+                    break;
+                }
             }
-            m40 = At<u64>(loc10, 0x8);
+            at = At<u64>(loc10, 8);  // cold
         }
-        m51 = m40;
+    } else {
+        at = 0;  // cold
+        asm volatile("" : : : "memory");  // cold
     }
-    Free(m51);
+    Free(at);
 }

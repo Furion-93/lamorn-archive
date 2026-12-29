@@ -2,16 +2,6 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-template <int N>
-struct Copy8 {
-    u64 mData[N / 8];
-};
-
-template <int N>
-struct Copy4 {
-    u32 mData[N / 4];
-};
-
 void Fn_71012F58E4(void*, void*) __asm__("Fn_71012F58E4");
 
 struct Obj12F5D50 {
@@ -51,21 +41,38 @@ void Fn_71012F5D50(Obj12F5D50* self, Arg1_12F5D50* a1) __asm__("Fn_71012F5D50");
 
 // 0x71012F5D50
 void Fn_71012F5D50(Obj12F5D50* self, Arg1_12F5D50* a1) {
-    Fn_71012F58E4((u8*)self + 0x8, (u8*)a1 + 0x8);
-    u64 v0 = self->mUnk1D0;
-    u64 v1 = self->mUnk1D8;
-    a1->mUnk1E0 = self->mUnk1E0;
-    a1->mUnk1D0 = v0;
-    a1->mUnk1D8 = v1;
-    u64 v4 = At<u64>(self, 0x1E4);
-    At<Copy4<12>>(a1, 0x1EC) = At<Copy4<12>>(self, 0x1EC);
-    At<u64>(a1, 0x1E4) = v4;
-    a1->mUnk208 = self->mUnk208;
-    At<Copy8<16>>(a1, 0x1F8) = At<Copy8<16>>(self, 0x1F8);
-    a1->mUnk20C = self->mUnk20C;
-    a1->mUnk210 = (u8)self->mUnk210;
-    a1->mUnk211 = (u8)self->mUnk211;
-    a1->mUnk212 = (u8)self->mUnk212;
-    a1->mUnk213 = (u8)self->mUnk213;
-    a1->mUnk214 = (u8)self->mUnk214;
+    u8* at8 = (u8*)self + 8;
+    Fn_71012F58E4(at8, (u8*)a1 + 8);
+    u64 field1D0 = self->mUnk1D0;
+    u64 field1D8 = self->mUnk1D8;
+    asm volatile("" : : : "memory");
+    At<u32>(a1, 0x1E0) = self->mUnk1E0;
+    asm volatile("" : : : "memory");
+    At<u64>(a1, 0x1D0) = field1D0;
+    At<u64>(a1, 0x1D8) = field1D8;
+    u8* at1E4 = (u8*)self + 0x1E4;
+    asm volatile("" : "+r"(at1E4));
+    asm volatile("" : : : "memory");
+    u8* inner = (u8*)a1 + 0x1E4;
+    asm("" : "+r"(inner));
+    asm volatile("" : : : "memory");
+    u64 first = At<u64>(at1E4, 0);
+    asm("" : "+r"(first));
+    u32 field1F4 = self->mUnk1F4;
+    asm volatile("" : "+r"(field1F4));
+    u64 second = At<u64>(at1E4, 8);
+    At<u32>(a1, 0x1F4) = field1F4;
+    At<u64>(inner, 0) = first;
+    At<u64>(inner, 8) = second;
+    u64 field1F8 = self->mUnk1F8;
+    u64 field200 = self->mUnk200;
+    At<u32>(a1, 0x208) = self->mUnk208;
+    At<u64>(a1, 0x1F8) = field1F8;
+    At<u64>(a1, 0x200) = field200;
+    At<u32>(a1, 0x20C) = self->mUnk20C;
+    At<u8>(a1, 0x210) = (u8)self->mUnk210;
+    At<u8>(a1, 0x211) = (u8)self->mUnk211;
+    At<u8>(a1, 0x212) = (u8)self->mUnk212;
+    At<u8>(a1, 0x213) = (u8)self->mUnk213;
+    At<u8>(a1, 0x214) = (u8)self->mUnk214;
 }

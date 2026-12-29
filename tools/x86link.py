@@ -1093,7 +1093,8 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 '_ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo', '_Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses',   # these sixteen: FreeGame.cpp
                 '_ZN11RenderLayerC1EP18RenderLayerCreatorPK11LayerParamsPK10LayerRangemmPK11LayerBoundsS7_jm',   # Detail.cpp
                 'Fn_710092CD64', 'Fn_710092C954', 'Fn_710092D73C', 'Fn_710092D830', 'Fn_7100EC88F4', 'Fn_7100EC8D6C',
-                '_Z10Init978E2CP9Obj978E2CPhS1_')   # these seven: SaveSlots.cpp
+                '_Z10Init978E2CP9Obj978E2CPhS1_',   # these seven: SaveSlots.cpp
+                'Fn_7100C43F7C')   # AfterFinish.cpp
 
 
 # not vectorized: g++ 13 for Windows ends with an internal error in big functions that keep such a value across calls
@@ -1109,7 +1110,7 @@ def link_exe(objs, data_s, port_lib, extra=()):
         print(r.stderr[-4000:])
         return 1
     launcher = []
-    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'SaveSlots'):
+    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'SaveSlots'):
         launcher.append(os.path.join(OUT, f'launcher_{name}.o'))
         r = subprocess.run([gxx, *LAUNCHER_FLAGS, '-c', os.path.join(ROOT, 'port', 'launcher', name + '.cpp'),
                             '-I', os.path.join(ROOT, 'port', 'include')] + cflags + ['-o', launcher[-1]],

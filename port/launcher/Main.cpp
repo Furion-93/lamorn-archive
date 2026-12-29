@@ -109,6 +109,7 @@ double mp4x_test_seconds();  // Test.cpp
 void mp4x_start_resolution();  // Resolution.cpp
 void mp4x_start_randomizer();  // Randomizer.cpp
 void mp4x_start_bossrush();    // BossRush.cpp
+void mp4x_start_shaders();     // ShadersAhead.cpp
 
 // Crashes and MP4X_STACKS: addresses as in `llvm-nm` of the program (tools/x86link.py --where)
 #ifdef _WIN32
@@ -533,6 +534,7 @@ int main(int, char**) {
     mp4x_start_resolution();
     mp4x_start_randomizer();
     mp4x_start_bossrush();
+    mp4x_start_shaders();
     std::fprintf(stderr, "[mp4x] nnMain\n");
     nnMain();
     port::Shutdown();

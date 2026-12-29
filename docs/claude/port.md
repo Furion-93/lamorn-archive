@@ -368,6 +368,14 @@ Read this before changing anything under port/.
   shape with the last picture in it (seen 2 s long in a Chrono Tower cutscene). gMissingMeshes (key: the index range)
   therefore leaves out the depth draw too from the next frame on, and the colors in a frame without that depth.
   Tests: gl::HoldLinks keeps links from counting as complete.
+  Programs of a list, before the game asks (port/ShadersAhead.h, nvn/AheadPrograms.inc; launcher/ShadersAhead.cpp + .inc): threads of the launcher
+  read a material, unpack it with the game's zstd (.pak: MTRL asset, one frame at 0x20 with more frames in it; MaterialArchive.arc: frames
+  only; a frame: code of all stages, then a control section 0x800 each, magic 34 12 76 98) and call ahead::Add, which translates and queues. TakeAhead
+  (once per present) gives them to Link with gLinkingAhead; LinkJob::ahead keeps them behind all other jobs, AskedFor makes one normal when the game
+  wants it. Not counted in gLinksDone (the title's percentage). End writes prepared_<list, driver, translator>.txt.
+  New list: runs with MP4_GPU=vulkan MP4_SHADER_LIST=<run>/list.txt MP4_SHADER_DUMP=<run>/dump, then tools/shaderlist.py <romfs> <run>... (20 s).
+  Found 2026-12-29: 1324 programs of one way into the first level, all but 3 known from two other ways; a depth-only pixel shader of 0x90 bytes is in no
+  file, its programs are left to the game. All programs in the materials are some 48000, so without a list it does not work.
   Link thread (Linker.inc; needs parallel compile and shared programs; with Vulkan without a limit and a wait, src/vk has no driver lock): links, loads from the binary cache and asks for
   the places of all uniforms and blocks (AskNames; each question waits for the driver) in a context of its own
   (port::GetLinkWindow). Link(background) queues a LinkJob, CollectLinks takes the finished ones into gShared once per present, WaitForLink
@@ -1002,6 +1010,10 @@ Read this before changing anything under port/.
   The round of each save slot is a tail of save.bin (struct Tail): added after _Z10Init92C2A0 has written the buffer, read before
   Fn_710071E520. Not behind a slot: the reader (Fn_710071E88C) parses slot after slot from one stream and writes each anew. Set by saving
   (_Z10Init8F7564), copying (Fn_7100EC8F90) and deleting (Fn_7100EC8F4C), compared when a slot is loaded (Fn_7100978FEC).
+  "After the Finale" (AfterFinish, launcher/AfterFinish.cpp): Init8F7564 (state -> entry) has a cold branch for MapDirectory::mGameFinished (state+0x81C20, byte +8) that writes a new
+  game with only inventory, logbook, time and header; the live state still holds the whole room table at that time. The launcher clears the flag for the write and marks the table instead
+  (bits 25 and 26 of the variable 613d53e0 that also holds the mark of "After the Story"). Stage ea1dd95f in the jungle: from 11 on Duke offers the tower, 12 is the end; Fn_71001028E0 tells
+  Base Camp 10 and every other room 12. Fn_7100C43F7C says what a menu row holds (1 finished), the row names itself in Fn_710092CE9C.
 - Boss rush (settings::BossRush, MP4_BOSSRUSH; launcher/BossRush.cpp, called from FreeGame.cpp's wrap of UpdateSaveRequests): a new game starts as in After the Story (settings::StoryStarts), without a
   randomizer round. Each row of the slot page has the room a new game begins in (data +0x38), the save station (Build.cpp); when the page opens, mp4x_bossrush_start puts the first boss's there, whose `before` is put into the table right after the story (mp4x_bossrush_loaded). Begin, in the first frame in a room, gives her everything and keeps the save of the run's start.
   Not with Aberax first (`later`): when the game begins in his room, the film of his death (C3918) plays over the fight, whatever is loaded after that. There it is the station, behind a black picture (gl::HidePicture), and OnTheWay goes on to him when the scene of her arrival has run: straight on from the loading screen is too early, the film plays then too. The runs of the test script have to be looked at past the first five seconds of the fight: the film looks like a scene before it.

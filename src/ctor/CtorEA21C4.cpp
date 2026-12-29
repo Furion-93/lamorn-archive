@@ -8,7 +8,6 @@ struct Result {
     u8 mData[0x18];
 };
 
-extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern u8 kPushStep[] __asm__("g_71013BEA10") __attribute__((aligned(8)));
 extern u8 kDegToRadCF[] __asm__("g_71013BEF24") __attribute__((aligned(4)));
 void Fn_710051E104(void*, void*) __asm__("Fn_710051E104");
@@ -28,25 +27,26 @@ void InitEA21C4(ObjEA21C4* self, u8* a1);
 // 0x7100EA21C4
 void InitEA21C4(ObjEA21C4* self, u8* a1) {
     alignas(4) u8 locC[0x24];
-    u64 v0 = self->mUnk40;
-    u64 v1 = At<u64>(v0, 0);
-    f32 r0 = ((f32 (*)(u64))At<u64>(v1, 0x20))(v0);
-    f32 t0 = __builtin_fabsf(r0);
-    if (!(!(t0 < At<f32>(kPushStep, 0)))) {
-        u32 v4 = self->mUnk38;
-        if (v4 != 0) {
-            self->mUnk38 = 0;
-            self->mUnk4C = 1;
-        }
+    u64 field40 = self->mUnk40;
+    u64 method = At<u64>(At<u64>(field40, 0), 0x20);
+    f32 made2 = ((f32 (*)(u64, void*))method)(field40, a1);
+    f32 made3 = __builtin_fabsf(made2);
+    if (made3 < At<f32>(kPushStep, 0) && self->mUnk38 != 0) {
+        self->mUnk38 = 0;
+        self->mUnk4C = 1;
     }
-    f32 v5 = self->mUnk48;
+    f32 field48 = self->mUnk48;
+    u8* inner = a1 + 4;
     if (At<u8>(a1, 0x14) == 0) {
-        At<u64>(a1, 0x4) = 0;
-        At<u64>(a1, 0xC) = 0;
+        At<u64>(inner, 0) = 0;
+        At<u64>(inner, 8) = 0;
         At<u8>(a1, 0x14) = 1;
     }
-    f32 t1 = r0 * At<f32>(kDegToRadCF, 0);
-    At<f32>(a1, 0xC) = t1 + v5;
-    new (locC) Result(EulerMatrixDDA9E4((u8*)a1 + 0x4));
-    Fn_710051E104((u8*)a1 + 0x48, locC);
+    f32 made4 = made2 * At<f32>(kDegToRadCF, 0);
+    f32 held = field48;
+    asm volatile("" : "+w"(held));
+    At<f32>(a1, 0xC) = made4 + held;
+    u8* inner2 = a1 + 0x48;
+    new (locC) Result(EulerMatrixDDA9E4(inner));
+    Fn_710051E104(inner2, locC);
 }

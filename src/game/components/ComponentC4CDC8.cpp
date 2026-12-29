@@ -19,4 +19,4 @@ struct ComponentC49D730E : Component {
 OFFSET_ASSERT(ComponentC49D730E, objectA8, 0xA8);
 
 // 0x7100C4CDC8
-ComponentC49D730E::~ComponentC49D730E() {}  // hot
+ComponentC49D730E::~ComponentC49D730E() {}  // inline ~Callback ~Component hot ~ComponentOwnedRef warm 10 ~ComponentUnique

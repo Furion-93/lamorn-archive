@@ -106,7 +106,7 @@ Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HA
 `MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
 (jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
 `glNamedBufferSubData` statt gemappt), `MP4_GLSHADOW=0` (GL-Zustand bei jedem Draw komplett setzen),
-`MP4_GL_PREWARM=0` (Programme nicht schon im Hintergrund linken), `MP4_GL_PREWARM_MS=<ms>` (so lange pro Bild, Standard `2`), `MP4_GPUTIME=<ms>` (Bilder, für die die Grafikkarte länger braucht, mit den teuersten Draws), `MP4_GL_ASYNC` (Draws, deren
+`MP4_SHADERS_AHEAD=0` (Shader des ersten Levels nicht beim Start vorbereiten, `1`: auch mit Software-Renderer), `MP4_GL_PREWARM=0` (Programme nicht schon im Hintergrund linken), `MP4_GL_PREWARM_MS=<ms>` (so lange pro Bild, Standard `2`), `MP4_GPUTIME=<ms>` (Bilder, für die die Grafikkarte länger braucht, mit den teuersten Draws), `MP4_GL_ASYNC` (Draws, deren
 Programm noch im Hintergrund linkt: Standard `2` lässt nur Objekte im Bild aus, sie erscheinen dann einen Moment später,
 statt dass das Bild ruckelt; `0` wartet immer, `1` lässt alle aus), `MP4_GL_COMPILE_THREADS=<n>` (Threads,
 die der Treiber zum Übersetzen nimmt, Standard ein Viertel der Kerne, nach einem Bild über 0,8 s alle; `-1` immer alle), `MP4_GL_SHARE=0` (gleiche Programme nicht
@@ -355,9 +355,8 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
   `Handheld` (Handheld-Modus) und bekommt zusätzlich Tastatur und Maus. **F11** wechselt den Modus,
   **Alt+Enter** schaltet Vollbild ein und aus (`MP4_FULLSCREEN` startet im Vollbild).
   `NpadFullKeyState` usw. haben das SDK-Layout (0x28 Bytes), Stick-Bereich ±0x7FFF.
-- Tastatur: WASD linker Stick, Pfeiltasten rechter Stick, Enter A, Backspace B, X X, Y/Z Y, Q L,
-  E R, linke Umschalttaste ZL, Leertaste ZR, Escape Plus, Tab Minus, Strg links/rechts Stick-Klick,
-  I/J/K/L Steuerkreuz.
+- Tastatur: zwei Vorgaben (`KeySet` in `pc_settings.ini`: `0` PC, `1` Konsole), Tabelle in [`docs/spielen.md`](../docs/spielen.md). Eigene Tasten
+  liegen darüber. Hat eine `pc_settings.ini` eigene Tasten und kein `KeySet`, ist sie älter: Dann gilt die Vorgabe der Konsole, und die Maus bleibt aus.
 - Controller: Tasten nach ihrer Position wie auf dem Switch- / Switch-2-Controller:
 
   | Switch | A | B | X | Y | L / R | ZL / ZR | Plus | Minus | Stick-Klick |
@@ -377,12 +376,12 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
   Lichtleiste zeigt die Spielerfarbe (1 orange, 2 blau, 3 grün, 4 lila); beim DualSense geben die adaptiven
   Trigger Widerstand (ZR stärker als ZL) und werden beim Beenden zurückgesetzt. Steam Input sollte für den
   Controller aus sein, sonst sieht das Spiel einen Xbox-Controller ohne Sensoren.
-- **F1** fängt die Maus: Sie steuert dann den rechten Stick (mit `Mouse=gyro` den Bewegungssensor), die linke
-  Taste ist ZR, die rechte ZL. Ohne Fang ist die Maus der Touchscreen (1280×720).
+- Beim Spielen ist die Maus ab Werk gefangen (`MouseLook`), **F1** gibt sie frei und fängt sie wieder: Sie steuert den rechten Stick (mit
+  `Mouse=gyro` den Bewegungssensor), die linke Taste ist ZR, die rechte ZL. Ohne Fang ist die Maus der Touchscreen (1280×720).
 - Bewegungssensor: `GetSixAxisSensorState` liefert Beschleunigung, Drehrate, Winkel und Lage aus dem Sensor des
   Controllers (sofern SDL ihn kennt) oder aus der Maus.
 - Eigene Belegung: Datei in `MP4_KEYS` / `Config::keysPath`, eine Zeile pro Taste, SDL-Tastennamen, mehrere mit
-  Komma. Genannte Tasten ersetzen die Vorgabe.
+  Komma. Genannte Tasten ersetzen die Vorgabe der Konsole, die dann auch gilt.
 - `MP4_HIDLOG=1` protokolliert jeden Wechsel der gedrückten Tasten.
 
   ```
@@ -570,11 +569,10 @@ rollt: nach unten auf der dritten, nach oben auf der ersten Zeile. Jeder Platz h
 automatischen Stand. Kopieren und Löschen gehen im Spielmenü mit allen zehn Plätzen; das Spiel kopiert nur auf leere
 Plätze, deshalb rollt die Liste nach der Wahl der Quelle zum nächsten leeren.
 
-- Das Ende der Story kommt in den automatischen Stand, nicht wie im Original in den eigenen. Das Spiel legt dabei ein neues Spiel an, das nur Logbuch,
-  Zeit und den Abschluss behält, und überschrieb damit den Stand der letzten Speicherstation. Der eigene Stand bleibt jetzt, wie er vor dem Finale war,
-  bis man in diesem Platz wieder an einer Station speichert (`FinishGame`, `PORT` in `port/tools/x86_src.py`). Der Abschluss
-  („Mission Complete“, damit auch „Hard“) steht nur im automatischen Stand: Spielt man den eigenen weiter, überschreibt ihn das nächste automatische Speichern.
-  Das Menü kannte einen abgeschlossenen automatischen Stand nicht (Name „<ERROR>“, Start ohne Wahl der Schwierigkeit); jetzt behandelt es ihn wie den eigenen
+- Das Ende der Story kommt in den automatischen Stand, nicht wie im Original in den eigenen (`FinishGame`, `PORT` in `port/tools/x86_src.py`).
+  Der eigene Stand bleibt, wie er vor dem Finale war, bis man in diesem Platz wieder an einer Station speichert. Vorher wird der Platz
+  auf einen leeren kopiert, siehe „Nach dem Finale“.
+- Das Menü kannte einen abgeschlossenen automatischen Stand nicht (Name „<ERROR>“, Start ohne Wahl der Schwierigkeit); jetzt behandelt es ihn wie den eigenen
   (`FinishedAutosave` in `src/pcmenu/Build.cpp`).
 - Oben rechts in der Zeile steht „Randomizer“ oder „Freies Spiel“, wenn der Stand zuletzt damit gespeichert wurde (beides zugleich
   gibt es nicht). Stände aus „Freies Spiel“ von vor dieser Anzeige bekommen sie beim nächsten Speichern.
@@ -584,6 +582,24 @@ Plätze, deshalb rollt die Liste nach der Wahl der Quelle zum nächsten leeren.
   lesen, bleibt sie als `slots_4_to_10.bin.damaged` erhalten.
 - Das Spiel arbeitet weiter mit seiner Tabelle aus sechs Einträgen; welche Plätze gerade darin stehen, wechselt beim
   Rollen. `mp4port_saveslots_test` prüft das mit einem nachgebauten Spiel (alle 90 Kopien, Neustart, beschädigte Datei).
+
+### Nach dem Finale (`launcher/AfterFinish.cpp`)
+
+Im Original schreibt das Spiel nach dem Finale ein neues Spiel: Inventar, Logbuch, Zeit und der Abschluss bleiben, der Zustand aller Räume fällt
+weg. Weiterspielen kann man damit nicht, die Wahl führt zur Schwierigkeit und an den Anfang. Hier bleibt der Stand vollständig.
+
+- **Einstellung** „Nach dem Finale“ (`AfterFinish`, Seite „Spielmodus“), sie gilt beim Laden:
+  - „Weiterspielen“ (ab Werk): Samus steht an der Speicherstation im Sol-Tal, mit Ausrüstung, Karte und Fortschritt.
+  - „Neues Spiel“: wie im Original. Das gilt nur, bis man mit dem Stand einmal weitergespielt hat; danach ist er ein gewöhnlicher Stand.
+- Das Finale gilt danach als erledigt: Die Räume sehen es als abgeschlossen, das Basislager bietet den Weg in den Chrono-Turm nicht an. Noch einmal
+  spielen lässt es sich mit dem Stand von davor.
+- **Kopie:** Treffen in einem Platz ein Stand von vor und einer von nach dem Finale aufeinander, wird der Platz vor dem Überschreiben auf einen leeren
+  kopiert, mit einer Meldung. Ist keiner frei, sagt eine Meldung auch das, und es wird wie sonst gespeichert.
+- **Stände von früher**, die noch das Spiel selbst abgeschlossen hat, enthalten den Zustand der Räume nicht mehr. Mit „Weiterspielen“
+  bekommen sie die Welt aus „Nach der Story“ und behalten Ausrüstung, Logbuch und Zeit: Die Bosse sind besiegt, die Gebiete offen, eingesammelte
+  Gegenstände liegen aber wieder da.
+- Für das Spiel ohne diesen Bau ist es ein gewöhnlicher Stand. Der Vermerk steht in einer Variablen der Raumtabelle, die das Spiel nicht auswertet.
+- Im Boss-Rush gilt nichts davon. Geprüft mit `mp4port_afterfinish_test`.
 
 ### Ton (`nn/audio.h`)
 
@@ -803,6 +819,11 @@ Command Buffer werden damit ausgeführt.
   oder geänderter Übersetzer ergibt also neue Dateien. Beim nächsten Start lädt `glProgramBinary` das
   Programm ohne Kompilieren und Linken; lehnt der Treiber einen Blob ab, wird normal gelinkt und neu
   gespeichert. Treiber ohne Binärformate und `MP4_GLCACHE=0` schalten den Cache ab.
+- **Vorbereiten beim ersten Start:** Titel und erstes Level brauchen immer dieselben Programme. `launcher/ShadersAhead.inc` sagt, welche das
+  sind und an welcher Stelle der eigenen Spieldateien ihre Shader liegen (nur Stellen und Prüfsummen, erzeugt von `tools/shaderlist.py`).
+  `launcher/ShadersAhead.cpp` holt sie ab dem Start aus dem RomFS, der Port übersetzt sie im Hintergrund, hinter allem, was das Spiel selbst gerade
+  braucht. Das läuft, während Logos, Titel und Vorspann zu sehen sind; die Meldung „Shader werden übersetzt“ zeigt den Anteil. Je Treiber
+  geschieht es einmal (`prepared_<Schlüssel>.txt` im Ordner `MP4_SHADERCACHE`). `MP4_SHADERS_AHEAD=0` schaltet es ab.
 - **Linken im Hintergrund:** Mit `GL_KHR_parallel_shader_compile` (NVIDIA, AMD, Mesa) startet der nächste
   Draw nach `nvnProgramSetShaders` das Kompilieren und Linken, ohne darauf zu warten; die Compiler-Threads
   des Treibers arbeiten, während das Spiel weiter lädt, und der erste Draw mit dem Programm findet es meist

@@ -23,4 +23,4 @@ struct OptionSetting : Component {
 OFFSET_ASSERT(OptionSetting, arrays, 0xA8);
 
 // 0x7100BDF8BC
-OptionSetting::~OptionSetting() {}  // hot
+OptionSetting::~OptionSetting() {}  // inline ~Callback ~PodArrayPair ~Component warm 10 ~ComponentUnique

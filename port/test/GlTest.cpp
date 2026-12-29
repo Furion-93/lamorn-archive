@@ -15,6 +15,7 @@ int CompileThreads();
 #endif
 #include "port/Port.h"
 #include "port/Settings.h"
+#include "port/ShadersAhead.h"
 
 #include "MaxwellAsm.h"
 #include "FeedbackLayout.h"
@@ -4439,6 +4440,56 @@ static void Run() {
                 CHECK(first == 1 && second == 0 && third == 0 && last == 3);  // never colors without depth or the reverse
                 CHECK(DepthDrawsLeftOut() - depth0 == (uint64_t)waited);
                 CHECK(frame() == 3);
+                // Programs of a list, compiled before the game sets them: its own object then finds the program there. A shader that is not the
+                // listed one (another version of the game) is not used
+                if (std::getenv("MP4_TEST_LINK_THREAD")) {
+                    unsigned fbo = 0, color = 0;
+                    reinterpret_cast<void (*)(int, unsigned*)>(GlProc("glCreateFramebuffers"))(1, &fbo);
+                    reinterpret_cast<void (*)(unsigned, int, unsigned*)>(GlProc("glCreateTextures"))(0x0DE1, 1, &color);
+                    reinterpret_cast<void (*)(unsigned, int, unsigned, int, int)>(GlProc("glTextureStorage2D"))(color, 1, 0x8058, 8, 8);
+                    reinterpret_cast<void (*)(unsigned, unsigned, unsigned, int)>(GlProc("glNamedFramebufferTexture"))(fbo, 0x8CE0, color, 0);
+                    SetPresentTarget(fbo, 8, 8);
+                    SetEnv("MP4_SHADERS_AHEAD", "1");
+                    SetLinkContext(MakeSharedContext());  // FinishStores above ended the thread
+                    SetBackgroundLinks(true), SetSharedPrograms(true);
+                    nvnProgramFinalize(&linking[5]);
+                    shader(5, 0.34375f);  // writes the code; its program goes before it is linked
+                    nvnProgramFinalize(&linking[5]);
+                    const auto stage = [&](size_t at) {
+                        const uint8_t* code = bufMem.data() + at;
+                        port::shader::Options options;
+                        options.namePrefix = "*";
+                        const uint32_t used = (uint32_t)std::min<size_t>(bufMem.size() - at, port::shader::Translate(code, bufMem.size() - at, options).codeSize + 0xD0);
+                        uint64_t hash = 1469598103934665603ull;
+                        for (uint32_t i = 0; i < used; i++) hash = (hash ^ code[i]) * 1099511628211ull;
+                        return port::ahead::Stage{code, bufMem.size() - at, nullptr, used, hash};
+                    };
+                    const port::ahead::Stage good[2] = {stage(0x1000), stage(0x3F100 + 5 * 0x100)};
+                    port::ahead::Stage bad[2] = {good[0], good[1]};
+                    bad[1].hash ^= 1;
+                    std::atomic<bool> added{false}, began{false};
+                    std::thread adds([&] {
+                        began = port::ahead::Begin(0x54657374, 2);
+                        if (began) port::ahead::Add(good, 2, 0, 0, 2 << 2), port::ahead::Add(bad, 2, 0, 0, 2 << 2), port::ahead::End();
+                        added = true;
+                    });
+                    for (int i = 0; i < 2000 && (!added || port::ahead::Now().active); i++) {
+                        frame();
+                        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                    }
+                    adds.join();
+                    const port::ahead::Progress list = port::ahead::Now();
+                    std::printf("programs ahead of the game: %d of %d done, %d compiled, %d did not fit\n", list.done, list.programs, list.compiled, list.wrong);
+                    CHECK(began && !list.active && list.done == 2 && list.compiled == 1 && list.wrong == 1);
+                    const uint64_t left = DrawsLeftOut(), hits = SharedPrograms();
+                    ShaderData both[2] = {{base + 0x1000, nullptr}, {base + 0x3F100 + 5 * 0x100, nullptr}};
+                    HoldLinks(true), SetAsyncDraws(0);  // Vulkan without parts of pipelines makes the rest now
+                    CHECK(nvnProgramInitialize(&linking[5], &device) && nvnProgramSetShaders(&linking[5], 2, both));
+                    CHECK(drawOn(&screen, &screenDepth, 5, 12) == 1 && DrawsLeftOut() == left && SharedPrograms() == hits + 1);
+                    HoldLinks(false), SetAsyncDraws(2);
+                    SetBackgroundLinks(false), SetSharedPrograms(false);
+                    SetPresentTarget(0, 0, 0);
+                }
                 // Vulkan: a cut of a scene to an object whose shaders the driver has yet to compile. The picture before stays until then,
                 // and the scene must not run ahead meanwhile: few images, not one every 2 ms
                 if (const char* gpu = std::getenv("MP4_TEST_GPU"); gpu && std::string(gpu) == "vulkan") {

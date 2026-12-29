@@ -14,4 +14,4 @@ struct IdRouter : Component {
 OFFSET_ASSERT(IdRouter, objects, 0xD0);
 
 // 0x7100BDEDC4
-IdRouter::~IdRouter() {}
+IdRouter::~IdRouter() {}  // inline ~Component warm 100 ~PodArray warm 10 ~ComponentUnique

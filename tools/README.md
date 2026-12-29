@@ -157,6 +157,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `ci_check.py` | The checks of a pull request on GitHub, also by hand: nothing private or binary, src/ compiles, port/launcher compiles, its wrapped functions have the names of x86link.py, no include means another file on Windows, what makes a component returns it |
 | `x86check.py` | Checks how much of src/ compiles for x86-64 (the first step towards a native build) |
 | `x86link.py` | Links the x86-64 objects of src/ (tools/x86check.py --obj) with port/ into a Windows or Linux executable |
+| `shaderlist.py` | Which programs a level needs and where their shaders lie in the RomFS (from runs with `MP4_SHADER_LIST`), for compiling them ahead: writes `port/launcher/ShadersAhead.inc` |
 | `x86_returns.py` | Writes config/x86_returns_arg.txt: the functions of the original that call something and still have their first argument in x0 at every return (they save and restore it) |
 | `junkuse.py` | Finds registers that the x86 build turns into 0 although src/ uses their value |
 | `uninit.py` | Finds locals of src/ that are read before anything was written into them, and calls that lose the address for a result |

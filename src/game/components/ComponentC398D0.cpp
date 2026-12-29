@@ -19,4 +19,4 @@ struct ComponentC398D0 : Component {
 OFFSET_ASSERT(ComponentC398D0, object70, 0x70);
 
 // 0x7100C398D0
-ComponentC398D0::~ComponentC398D0() {}  // hot
+ComponentC398D0::~ComponentC398D0() {}  // inline ~Component ~TRef warm 100 ~ComponentOptional warm 10 ~ComponentUnique

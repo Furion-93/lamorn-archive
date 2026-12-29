@@ -30,4 +30,4 @@ struct TextComponent : Component {
 OFFSET_ASSERT(TextComponent, array, 0x348);
 
 // 0x7100C4862C
-TextComponent::~TextComponent() {}
+TextComponent::~TextComponent() {}  // inline ~Callback ~Component hot ~TRef warm 100 ~String warm 1 ~ComponentFixedArray warm 10 ~PodArray

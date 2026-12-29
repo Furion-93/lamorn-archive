@@ -27352,6 +27352,7 @@ void F_710126A008(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     t4 = x23;
     t5 = x22;
     if (((u64)t4 != (u64)t5)) goto L_40;
+    asm volatile("" : "+r"(t4));
     L_C8:;
     return;
 }

@@ -598,10 +598,13 @@ std::u16string SignText(int a, Device device) {
     }
     if (device >= kXbox) return Fitted(NameOfButton(settings::PadButton(a), device, lang), lang);
     if (device == kMouse && a < 2 && MenuOpen()) return Fitted(Text(a ? "R_RightClick" : "R_LeftClick", lang), lang);
+    if (a >= 12 && MenuOpen()) a += 8;  // the arrows, which move the cursor there as the D-pad does (Hid.cpp: ReadKeyboard)
     std::vector<int> keys = settings::Keys(a);
     if (look && !MenuOpen())
         for (int k : keys)
-            if (k >= settings::kMouse1) return Fitted(NameOfKey(k, lang), lang);
+            if (k == settings::kMouse1 || k == settings::kMouse1 + 2) return Fitted(NameOfKey(k, lang), lang);  // the left and the right one have a name
+    if (MenuOpen())  // "F" and "Space" are for playing, Enter and Backspace for menus
+        while (keys.size() > 1 && keys[1] < settings::kMouse1) keys.erase(keys.begin());
     return keys.empty() ? std::u16string() : Fitted(NameOfKey(keys[0], lang), lang);
 }
 

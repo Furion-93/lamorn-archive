@@ -21,4 +21,4 @@ struct ComponentC11A5C : Component {
 OFFSET_ASSERT(ComponentC11A5C, arrayE8, 0xE8);
 
 // 0x7100C11A5C
-ComponentC11A5C::~ComponentC11A5C() {}  // hot
+ComponentC11A5C::~ComponentC11A5C() {}  // inline ~Callback ~Component hot ~TRef warm 10 ~ComponentUnique ~PodArray

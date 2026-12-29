@@ -3,12 +3,12 @@
 
 #include "types.h"
 #include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 extern u8 kRadToDeg[] __asm__("g_71013BE4D4") __attribute__((aligned(4)));
-extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
-f32 Fn_AngleBetween(void*, void*) __asm__("_Z12AngleBetweenRK5Vec3fS1_") NOCAPTURE;
+f32 Fn_AngleBetween(void*, void*) __asm__("_Z12AngleBetweenRK5Vec3fS1_");
 u64 FindParamEntity7BE030(u64, u64) __asm__("_Z21FindParamEntity7BE030PK8ParamSetP11EntityWorld");
 
 struct ObjCC3728 {
@@ -20,83 +20,72 @@ u32 Fn_7100CC3728(ObjCC3728* self, u64 a1) __asm__("Fn_7100CC3728");
 
 // 0x7100CC3728
 u32 Fn_7100CC3728(ObjCC3728* self, u64 a1) {
-    alignas(4) u8 loc4[0x1C];
-    u64 v0 = self->mUnk20;
-    At<u32>(loc4, 0x14) = 0;
-    At<u64>(loc4, 0xC) = 0;
-    u64 r0 = FindParamEntity7BE030(v0, a1);
-    f32 m0;
-    f32 m1;
-    if (r0 == 0) {
-        m0 = 0.0f;  // cold
-        m1 = 0.0f;  // cold
+    alignas(16) u8 loc10[0x10];
+    alignas(4) u8 loc4[0xC];
+    f32 value;
+    u32 result;
+    f32 value2;
+    At<u32>(loc10, 8) = 0;
+    At<u64>(loc10, 0) = 0;
+    u64 found = FindParamEntity7BE030(self->mUnk20, a1);
+    if (found != 0) {
+        value = At<f32>(found, 0x598);
+        At<u32>(loc10, 4) = 0;
+        At<f32>(loc10, 0) = value;
+        value2 = At<f32>(found, 0x5A0);
+        At<f32>(loc10, 8) = value2;
     } else {
-        f32 v1 = At<f32>(r0, 0x598);
-        At<u32>(loc4, 0x10) = 0;
-        At<f32>(loc4, 0xC) = v1;
-        f32 v2 = At<f32>(r0, 0x5A0);
-        At<f32>(loc4, 0x14) = v2;
-        m0 = v1;
-        m1 = v2;
+        value2 = 0.0f;
+        value = 0.0f;
     }
-    f32 t1 = __builtin_elementwise_fma(m1, m1, m0 * m0);
-    u32 m15;
-    f32 m13;
-    v4f m14;
-    if (!(t1 > 0.0f)) {
-        m15 = 2;  // warm 1
-        m13 = t1;  // warm 1
-        m14 = vsetq_lane_f32(m1, vdupq_n_f32(0), 0);  // warm 1
-    } else {
-        v4f t2 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-        f64 v3 = At<f64>(kRsqrtMin, 0);
-        v4f t3 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t1, vdupq_n_f32(0), 0), 0), t2, 0);
-        v4f t4 = vcombine_f32(vget_low_f32(vmaxq_f32(t3, vreinterpretq_f32_f64(vsetq_lane_f64(v3, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-        v4f t5 = vcombine_f32(vrsqrte_f32(vget_low_f32(t4)), vdup_n_f32(0));
-        v4f t6 = vcombine_f32(vmul_f32(vget_low_f32(t5), vget_low_f32(t5)), vdup_n_f32(0));
-        v4f t7 = vcombine_f32(vrsqrts_f32(vget_low_f32(t4), vget_low_f32(t6)), vdup_n_f32(0));
-        v4f t8 = vcombine_f32(vmul_f32(vget_low_f32(t5), vget_low_f32(t7)), vdup_n_f32(0));
-        v4f t9 = vcombine_f32(vmul_f32(vget_low_f32(t8), vget_low_f32(t8)), vdup_n_f32(0));
-        v4f t10 = vcombine_f32(vrsqrts_f32(vget_low_f32(t4), vget_low_f32(t9)), vdup_n_f32(0));
-        v4f t11 = vcombine_f32(vmul_f32(vget_low_f32(t8), vget_low_f32(t10)), vdup_n_f32(0));
-        f32 t12 = t1 * vgetq_lane_f32(t11, 0);
-        u32 m10;
-        f32 m6;
-        v4f m7;
-        if (!(t12 >= 0.25f)) {
-            m10 = 2;  // warm 1
-            m6 = 0.25f;  // warm 1
-            m7 = t11;  // warm 1
-        } else {
-            u64 v4 = self->mUnk20;
-            At<u32>(loc4, 0x4) = 0;
-            u64 v5 = At<u64>(v4, 0x38);
-            At<f32>(loc4, 0) = At<f32>(v5, 0x8);
-            At<f32>(loc4, 0x8) = At<f32>(v5, 0x28);
-            f32 r1 = Fn_AngleBetween(loc4 + 0xC, loc4);
-            f32 t13 = r1 * At<f32>(kRadToDeg, 0);
-            u32 m4;
-            f32 m3;
-            if (!(t13 <= 135.0f)) {
-                m4 = 6;  // warm 1
-                m3 = t13;  // warm 1
-            } else {
-                u32 m2;
-                if (!(t12 >= 9.75f)) {
-                    m2 = 4;  // warm 1
+    f32 made = value * value;
+    f32 inner = value2 * value2 + made;
+    if (inner > 0.0) {
+        float32x2_t made2 = vdup_n_f32(1.0f);  // warm 10
+        float32x2_t made3 = vset_lane_f32(inner, made2, 0);  // warm 10
+        float32x2_t held = At<float32x2_t>(kRsqrtMin, 0);  // warm 10
+        float32x2_t made4 = vmax_f32(made3, held);  // warm 10
+        float32x2_t made5 = vrsqrte_f32(made4);  // warm 10
+        float32x2_t made6 = vmul_f32(made5, made5);  // warm 10
+        float32x2_t made7 = vrsqrts_f32(made4, made6);  // warm 10
+        float32x2_t made8 = vmul_f32(made5, made7);  // warm 10
+        float32x2_t made9 = vmul_f32(made8, made8);  // warm 10
+        float32x2_t made10 = vrsqrts_f32(made4, made9);  // warm 10
+        float32x2_t made11 = vmul_f32(made8, made10);  // warm 10
+        f32 made12 = inner * vget_lane_f32(made11, 0);  // warm 10
+        f32 made13 = 0.25f;  // warm 10
+        if (made12 >= made13) {  // warm 10
+            u64 field20 = self->mUnk20;
+            u8* inner2 = loc10;
+            asm volatile("" : "+r"(inner2));
+            u8* inner3 = loc4;
+            asm volatile("" : "+r"(inner3));
+            At<u32>(loc4, 4) = 0;
+            u64 value38 = At<u64>(field20, 0x38);
+            At<f32>(loc4, 0) = At<f32>(value38, 8);
+            At<f32>(loc4, 8) = At<f32>(value38, 0x28);
+            f32 made14 = Fn_AngleBetween(inner2, inner3);
+            f32 made15 = made14 * At<f32>(kRadToDeg, 0);
+            f32 made16 = __builtin_bit_cast(f32, 0x43070000);
+            if (made15 <= made16) {
+                f32 made17 = __builtin_bit_cast(f32, 0x411C0000);  // count 200
+                if (made12 >= made17) {  // count 200
+                    result = 5;  // warm 10
+                    asm volatile("" : : : "memory");  // warm 10
                 } else {
-                    m2 = 5;
+                    result = 4;  // cold
+                    asm volatile("" : "+r"(result));  // cold
                 }
-                m4 = m2;
-                m3 = 9.75f;
+            } else {
+                result = 6;  // warm 1
+                asm volatile("" : : : "memory");  // warm 1
             }
-            m10 = m4;
-            m6 = m3;
-            m7 = vsetq_lane_f32(135.0f, vdupq_n_f32(0), 0);
+        } else {
+            result = 2;
         }
-        m15 = m10;
-        m13 = m6;
-        m14 = m7;
+    } else {
+        result = 2;  // cold
+        asm volatile("" : : : "memory");  // cold
     }
-    return m15;
+    return result;
 }

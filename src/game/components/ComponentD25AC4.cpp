@@ -28,4 +28,4 @@ struct Component9188F23C : Component {
 OFFSET_ASSERT(Component9188F23C, entries, 0xE0);
 
 // 0x7100D25AC4
-Component9188F23C::~Component9188F23C() {}
+Component9188F23C::~Component9188F23C() {}  // inline ~Callback ~Component hot ~ComponentOptional warm 100 ~DestroyArray ~PodArray warm 10 ~ComponentUnique

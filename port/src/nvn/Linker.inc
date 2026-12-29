@@ -136,7 +136,7 @@ void LinkThread() {
                     continue;
                 }
                 EndLink(*running[i]);
-                if (gVulkan && running[i]->wanted) vk::PrepareProgram(running[i]->id, running[i]->raster);
+                if (gVulkan && (running[i]->wanted || running[i]->ahead)) vk::PrepareProgram(running[i]->id, running[i]->raster);
                 done.push_back(std::move(running[i]));
                 running.erase(running.begin() + (ptrdiff_t)i);
             }
@@ -188,13 +188,33 @@ bool LinksInBackground() {  // GL thread; starts the thread
     return w.usable > 0;
 }
 
+// gLinker.mutex held: where a job of the game goes, before those of the list (AheadPrograms.inc)
+std::deque<LinkJobRef>::iterator FirstAhead() {
+    return std::find_if(gLinker.jobs.begin(), gLinker.jobs.end(), [](const LinkJobRef& j) { return j->ahead.load(); });
+}
+void AskedFor(const LinkJobRef& job) {  // GL thread: the game wants a program of the list that is not there yet
+    if (!job->ahead) return;
+    gAheadOpen--;
+    AheadFinished(false);
+    std::lock_guard<std::mutex> lock(gLinker.mutex);
+    const auto it = std::find(gLinker.jobs.begin(), gLinker.jobs.end(), job);
+    if (it == gLinker.jobs.end()) {
+        job->ahead = false;
+        return;
+    }
+    gLinker.jobs.erase(it);
+    gLinker.jobs.insert(FirstAhead(), job);
+    job->ahead = false;
+}
+
 LinkJobRef QueueLink(const std::string& key, const std::string& file, std::vector<std::pair<GLenum, std::string>> sources) {
     LinkJobRef& job = gLinkJobs[key];
     if (job) return job;
     job = std::make_shared<LinkJob>();
     job->key = key, job->file = file, job->sources = std::move(sources);
+    job->ahead = gLinkingAhead, gAheadOpen += gLinkingAhead;
     std::lock_guard<std::mutex> lock(gLinker.mutex);
-    gLinker.jobs.push_back(job);
+    gLinker.jobs.insert(gLinkingAhead ? gLinker.jobs.end() : FirstAhead(), job);
     gLinker.wake.notify_all();
     return job;
 }
@@ -213,9 +233,14 @@ void CollectLinks(bool present) {  // GL thread
     for (const LinkJobRef& job : finished) {
         if (!job->sources.empty()) {
             gLinkJobs.erase(job->key);
-            gLinksDone++;
             if (job->cached) gCacheHits++;
-            else gLinksMade++;
+            if (job->ahead) {
+                gAheadOpen--;
+                AheadFinished(!job->cached);
+            } else {
+                gLinksDone++;
+                gLinksMade += !job->cached;
+            }
         }
         if (!job->id) continue;
         if (!job->linked || gShared.count(job->key)) {
@@ -226,7 +251,7 @@ void CollectLinks(bool present) {  // GL thread
         s.id = job->id, s.idleSince = gPresents;
         s.locations = std::move(job->locations), s.allNames = job->allNames;
         gSharedIdle++;
-        gPreloaded += job->sources.empty();
+        gPreloaded += job->sources.empty() || job->ahead;  // stays until something else asks for the room
         if (!job->cached && !job->file.empty()) QueueStore(job->id, job->file);
     }
 }
@@ -247,18 +272,18 @@ void HurryLink(const LinkJobRef& job, bool effect) {  // GL thread
     if (gVulkan && it == w.jobs.end() && job->id) vk::HurryProgram(job->id, effect);
     if (it != w.jobs.end()) {  // else the driver has it
         w.jobs.erase(it);
-        const auto rank = [](const LinkJobRef& j) { return j->effect ? 0 : j->wanted ? 1 : 2; };
+        const auto rank = [](const LinkJobRef& j) { return j->effect ? 0 : j->wanted ? 1 : j->ahead ? 3 : 2; };
         w.jobs.insert(std::find_if(w.jobs.begin(), w.jobs.end(), [&](const LinkJobRef& j) { return rank(j) > rank(job); }), job);
     }
     w.wake.notify_all();
 }
 
-// tests: 0 an effect's, 1 an object's that was left out, 2 nothing has asked for it; -1 no link thread
+// tests: 0 an effect's, 1 an object's that was left out, 2 nothing has asked for it, 3 of the list (AheadPrograms.inc); -1 no link thread
 std::vector<int> LinkRanks() {
     if (gLinker.usable <= 0) return {-1};
     std::vector<int> ranks;
     std::lock_guard<std::mutex> lock(gLinker.mutex);
-    for (const LinkJobRef& j : gLinker.jobs) ranks.push_back(j->effect ? 0 : j->wanted ? 1 : 2);
+    for (const LinkJobRef& j : gLinker.jobs) ranks.push_back(j->effect ? 0 : j->wanted ? 1 : j->ahead ? 3 : 2);
     return ranks;
 }
 
@@ -299,6 +324,6 @@ void StopLinks() {  // before FinishStores: what is linked still goes to the cac
     CollectLinks(false);
     w.usable = 0;  // after the end the game's threads may still draw
     w.jobs.clear(), w.preload.clear(), w.finished.clear(), w.hurried = 0;
-    gLinkJobs.clear();
+    gLinkJobs.clear(), gAheadOpen = 0;
     w.current = nullptr;
 }

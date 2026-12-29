@@ -63,6 +63,7 @@ void mp4x_give_place(u8*, u32) { sGiven++; }
 void mp4x_give_prologue(u8*) {}
 bool mp4x_bossrush_on() { return false; }
 GAME void mp4x_bossrush_loaded(bool, const u8*) {}
+GAME void mp4x_bossrush_beaten(u8*) {}
 static int sLeft = 0;
 void mp4x_bossrush_left() { sLeft++; }
 static bool sGuest = false;
@@ -228,6 +229,31 @@ int main() {
     CHECK(At<int>(entry, 0x18) == 10 && At<int>(entry, 0x1C) >= 10);
     const u8* list = At<u8*>(entry, 0x20);
     for (int i = 0; i < 10; i++) CHECK(At<int>(list + 0x24 * i, 0x14) == (i == 2 ? 77 : i));
+    {  // the finale is over: Base Camp is as before the way into the tower, every other room as after it
+        int* const stage = VariableIn(table.bytes, kStageVariable, kJungle);
+        *stage = kStageBefore;
+        CHECK(!mp4x_story_finish(table.bytes) && mp4x_story_finished(table.bytes) == 0);
+        *stage = kStageEnd;
+        CHECK(told(kCamp, kStageVariable) == kStageEnd);
+        const int was = *VariableIn(table.bytes, kMark, kEverywhere);
+        CHECK(mp4x_story_finish(table.bytes) && *stage == kStageBefore && mp4x_story_finished(table.bytes) == 2);
+        mp4x_story_goes_on(table.bytes);
+        CHECK(mp4x_story_finished(table.bytes) == 1 && *VariableIn(table.bytes, kMark, kEverywhere) == (was | kFinished));
+        gFinished = true;
+        CHECK(told(kCamp, kStageVariable) == kStageBefore && told(kGarden, kStageVariable) == kStageEnd);
+        for (const Guid& key : kKeys) *VariableIn(table.bytes, key, kEverywhere) = 1;
+        stand(kGarden, 5), frame();
+        CHECK(*stage == kStageBefore);  // and Duke does not ask again
+        gFinished = false;
+        Table empty;
+        mp4x_story_rescue(empty.bytes);
+        CHECK(mp4x_story_finished(empty.bytes) == 1 && Keys(empty.bytes) == 5 && empty.Value(kFruit, kEverywhere) == 1 && At<int>(empty.bytes, 0) > 300);
+        const int mark = *VariableIn(empty.bytes, kMark, kEverywhere);
+        CHECK(Goal(empty.bytes) == 5 && mark & kMode && mark & kEquipped && (mark & 0xFFF) == (1 << std::size(kPlaces)) - 1);
+        const int rooms = At<int>(empty.bytes, 0);
+        mp4x_story_enter(empty.bytes, kIce.bytes, kKeys[0].bytes, 3), mp4x_story_enter(empty.bytes, kIce.bytes, kKeys[0].bytes, 4);
+        CHECK(empty.Value(kKeys[0], kIce) == 4 && At<int>(empty.bytes, 0) <= rooms + 1);
+    }
     // what she has, remembered and put back
     sValue = value, At<float>(value, 12) = 40, At<float>(value, 0) = 7;
     mp4x_story_keep(world, false), At<float>(value, 12) = At<float>(value, 0) = 0, mp4x_story_keep(world, true);

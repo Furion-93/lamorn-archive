@@ -26,4 +26,4 @@ struct ComponentC5BFD655 : Component {
 OFFSET_ASSERT(ComponentC5BFD655, owner, 0x128);
 
 // 0x7100BD0008
-ComponentC5BFD655::~ComponentC5BFD655() {}
+ComponentC5BFD655::~ComponentC5BFD655() {}  // inline ~Callback ~Component warm 10 ~InlineUnique ~PodArray warm 100 ~ComponentUnique

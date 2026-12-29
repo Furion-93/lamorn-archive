@@ -16,73 +16,48 @@ void Init11310AC(Obj11310AC* self, u64 a1, u8* a2);
 
 // 0x71011310AC
 void Init11310AC(Obj11310AC* self, u64 a1, u8* a2) {
-    alignas(16) u8 frame[0x10];
-    f32 v0 = At<f32>(a2, 0x24);
-    u64 m7;
-    if (v0 <= 0.0f) {
-        m7 = (u64)self;
-    } else {
-        f32 v1 = At<f32>(a2, 0xE8);
-        u64 m6;
-        if (v1 >= 0.0f) {
-            m6 = (u64)self;
-        } else {
-            u64 v2 = self->mUnk08;
-            u32 v3 = At<u8>(v2, 0x14);
-            f32 m1;
-            u64 m3;
-            f32 m0;
-            u64 m2;
-            if (v3 == 0) {
-                m1 = v1;
-                m3 = v2;
-                m0 = v0;
-                m2 = (u64)self;
-            } else {
-                f32 v4 = At<f32>(a2, 0x84);
-                At<u32>(frame, 0x8) = 0;
-                At<f32>(frame, 0x4) = v4;
-                At<f32>(frame, 0xC) = At<f32>(a2, 0x8C);
+    alignas(4) u8 loc4[0xC];
+    f32 value3;
+    f32 value = At<f32>(a2, 0x24);
+    if (!(value <= 0.0)) {
+        f32 value2 = At<f32>(a2, 0xE8);
+        if (!(value2 >= 0.0)) {
+            u64 item = self->mUnk08;
+            if (At<u8>(item, 0x14) != 0) {
+                u8* inner = a2 + 0x10;
+                At<u32>(loc4, 4) = 0;
+                At<f32>(loc4, 0) = At<f32>(a2, 0x84);
+                At<f32>(loc4, 8) = At<f32>(a2, 0x8C);
                 MotionOwner269CF0_ResetMotion(a2);
-                u64 r1 = DirtyVecHolder53E3D4_SetVec((u8*)a2 + 0x10, frame + 0x4);
-                f32 v6 = At<f32>(a2, 0xE8);
-                f32 v7 = At<f32>(a2, 0x24);
-                u64 v8 = self->mUnk08;
-                m1 = v6;
-                m3 = v8;
-                m0 = v7;
-                m2 = r1;
+                DirtyVecHolder53E3D4_SetVec(inner, loc4);
+                value2 = At<f32>(a2, 0xE8);
+                value = At<f32>(a2, 0x24);
+                item = self->mUnk08;
             }
-            u32 v9 = At<u32>(m3, 0x8);
-            f32 t1 = -m1 / m0;
-            u64 m5;
-            if (v9 == 1) {
-                f32 t3 = m0 * (t1 * At<f32>(m3, 0x10));
-                f32 t4 = t3 * 0.0f;
-                At<f32>(frame, 0x4) = t4;
-                At<f32>(frame, 0x8) = t3;
-                At<f32>(frame, 0xC) = t4;
-                u64 r2 = Mover7273B8_AddOffset((u8*)a2 + 0x10, frame + 0x4);
-                m5 = r2;
-            } else {
-                u64 m4;
-                if (v9 != 0) {
-                    m4 = m2;
-                } else {
-                    f32 r3 = Fn_71007E64EC(At<f32>(m3, 0xC), t1);
-                    f32 t5 = r3 * At<f32>(a2, 0x24);
-                    f32 t6 = t5 * 0.0f;
-                    At<f32>(frame, 0x4) = t6;
-                    At<f32>(frame, 0x8) = t5;
-                    At<f32>(frame, 0xC) = t6;
-                    u64 r4 = Mover7273B8_AddOffset((u8*)a2 + 0x10, frame + 0x4);
-                    m4 = r4;
+            u32 second = At<u32>(item, 8);
+            f32 made = (-value2) / value;
+            if (second != 1) {
+                if (second == 0) {
+                    value = Fn_71007E64EC(At<f32>(item, 0xC), made);
+                    value3 = At<f32>(a2, 0x24);
+                    f32 made2 = value * value3;
+                    f32 made3 = 0.0f;
+                    f32 made4 = made2 * made3;
+                    At<f32>(loc4, 0) = made4;
+                    At<f32>(loc4, 4) = made2;
+                    At<f32>(loc4, 8) = made4;
+                    Mover7273B8_AddOffset(a2 + 0x10, loc4);
                 }
-                m5 = m4;
+            } else {
+                value3 = made * At<f32>(item, 0x10);
+                f32 made5 = value * value3;
+                f32 made6 = 0.0f;
+                f32 made7 = made5 * made6;
+                At<f32>(loc4, 0) = made7;
+                At<f32>(loc4, 4) = made5;
+                At<f32>(loc4, 8) = made7;
+                Mover7273B8_AddOffset(a2 + 0x10, loc4);
             }
-            m6 = m5;
         }
-        m7 = m6;
     }
-
 }

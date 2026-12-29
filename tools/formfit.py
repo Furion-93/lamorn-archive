@@ -65,7 +65,7 @@ def definition(lines, addr):
     while not re.sub(r'\s*//.*', '', lines[e]).endswith(('{', '}')):
         e += 1
     if re.sub(r'\s*//.*', '', lines[e]).endswith('{'):
-        e = lines.index('}', e)
+        e = next(k for k in range(e, len(lines)) if lines[k].startswith('}'))
     return i, e
 
 

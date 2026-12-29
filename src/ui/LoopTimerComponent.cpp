@@ -23,7 +23,7 @@ void AssignMessage(MessageRecord* to, const MessageRecord* from) __asm__("_ZN12R
 }
 
 // 0x7100C49ED0
-CLoopTimerComponent::~CLoopTimerComponent() {}  // hot
+CLoopTimerComponent::~CLoopTimerComponent() {}
 
 u32 CLoopTimerComponent::GetType() const {
     return kTypeLoopTimer;

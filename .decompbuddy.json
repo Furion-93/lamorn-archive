@@ -1,0 +1,6 @@
+{
+  "title": "Metroid Prime 4: Beyond (lamorn-archive)",
+  "description": "A decompilation of the Switch 1 version, built as a native PC game for Windows and Linux. Up to 4K, 60 to 144 FPS or unlimited, ultrawide, mouse and keyboard, a field of view setting, and every cutscene can be skipped. Optional extras: Randomizer, Free Roam, boss rush, photo mode and 40 achievements. Still a test version: played up to and including Volt Forge, so expect bugs after that.",
+  "install_notes": "You need your own dump of the Switch 1 version with its update, extracted as exefs and romfs with game and update merged, or as a .nup package. The Switch 2 version does not work.\n\nStart Launcher.exe (Linux: the AppImage), choose the folder of your game, then Install and Play. The launcher checks the dump. If it has to copy the game, that takes about 27 GB.\n\nYour PC needs a processor with AVX2 and FMA and a graphics card with OpenGL 4.5. Linux also needs glibc 2.38 or newer and GTK 3.\n\nA save from the Switch works: copy its save.bin into the folder save. It replaces the saves in slots 1 to 3, so keep copies.\n\nThe programs are not signed, so Windows may show a warning. SHA256SUMS.txt in the release has the checksums.",
+  "art": "docs/cover.png"
+}

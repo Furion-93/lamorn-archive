@@ -93,8 +93,10 @@ console; what changes is up to you.
     of them
   - **Small crystals** can hold items too, the world map marks those with a single item; **crystal colors** show what is inside.
   - **Progressive shots:** each of the three elemental shots is there three times and gets stronger with each find
-- **Boss rush:** up to ten bosses of your choice one after another, with full equipment, against the clock and your best time. It has a
-  room to rest in between, a restart in the pause menu and saves of its own
+- **Boss rush:** up to ten bosses of your choice one after another, with full equipment, against the clock and your best time. Before
+  each fight there is a room to rest, with a hint for the boss. You can restart or give up a run; the mode has saves of its own
+  - **In Base Camp:** a drone there starts a run out of your own game, against the bosses you have already beaten, and brings you back
+    afterwards. Off by default
 - **Desert hordes:** up to 50 enemies at once in Sol Valley, together with any way to play
 - **Mods for the enemies of the desert:** how often they come, how strong they are, or enemies from other rooms
   ([docs/gegner-mods.md](docs/gegner-mods.md), German)
@@ -104,6 +106,7 @@ console; what changes is up to you.
 - Makes the Randomizer's list of places from your dump
 - Sets picture quality and renderer, restores earlier saves and writes error reports without game files
 - Updates itself if you want, and adds the game to Steam on Linux
+- Speaks all languages of the game
 
 The PC version is still a test version, and not every feature has been tried in every area. Details (German):
 [docs/spielen.md](docs/spielen.md) and [port/README.md](port/README.md#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh).

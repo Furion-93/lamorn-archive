@@ -1,4 +1,4 @@
-# lamorn-archive
+<h1 align="center"><img alt="lamorn-archive" src="docs/logo.png" width="400"></h1>
 
 ![Fortschritt der Dekompilierung](/../progress/progress.de.svg)
 

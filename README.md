@@ -21,10 +21,27 @@ for byte (matching). The same source also builds a **PC version for Windows and 
    `.nup` package of it on `Launcher.exe`.
 3. **Install**, then **Play**.
 
+What your PC needs: [System requirements](#system-requirements).
+
 The packages also carry what [RecompLauncher](https://recomplauncher.com) needs to set the game up. The project is not listed there yet.
 
 This is a test version. Look at the [known problems](#known-problems) first; common questions are in the [FAQ](#faq). To work on the code
 instead, see [Getting started](#getting-started).
+
+## System requirements
+
+| | Minimum | Recommended |
+|---|---|---|
+| System | Windows 10 (64-bit), or Linux with glibc 2.38 (such as Ubuntu 24.04) and GTK 3 | Windows 11 |
+| Processor | 4 cores with AVX2 and FMA, such as Intel Core i5-4590 or AMD Ryzen 3 1200 | 6 cores or more, such as Intel Core i5-10400 or AMD Ryzen 5 3600 |
+| Memory | 16 GB | 32 GB |
+| Graphics card | OpenGL 4.5 and 4 GB of video memory, such as GeForce GTX 1650 or Radeon RX 570 | 8 GB of video memory, such as GeForce RTX 2060 SUPER or Radeon RX 6600 |
+| Storage | about 27 GB if the launcher has to copy the game | the same on an SSD |
+
+AVX2, FMA, OpenGL 4.5 and glibc 2.38 are fixed: the game does not run without them. **The rest is an estimate**, and the processors and
+graphics cards named have not been tried. The game has mainly been tested on one PC with Windows 11, a Ryzen 7 9800X3D, 64 GB and a GeForce
+RTX 4080 SUPER. In Fury Green it used about 6 GB of memory and 4.5 GB of video memory there and ran at about 140 FPS in 4K. On a slower
+card a lower resolution, FSR 1 or a lower quality level helps. Does it run on yours? [Tell us](https://github.com/Furion-93/lamorn-archive/issues).
 
 ## State
 
@@ -118,7 +135,7 @@ The PC version is still a test version, and not every feature has been tried in 
 |---|---|
 | Dump | title ID `010019A01E2F2000`, extracted as `exefs` and `romfs`, game and update merged. Only one version fits: `main` with the build ID `8275fbe1ec5191c279f3a943ad8524f4bab087a3`. `setup.py` and the launcher check it |
 | Decompiling | Windows or Linux (x86-64) with Python 3; `tools/fetch_llvm.py` downloads the compiler |
-| Playing | a processor with AVX2 and FMA (x86-64-v3), OpenGL 4.5, about 27 GB of space if the launcher has to copy the dump |
+| Playing | see [System requirements](#system-requirements) |
 
 ## Getting started
 
@@ -188,8 +205,7 @@ for yourself. You can also build everything from the source.
 
 <details><summary><b>What does my PC need?</b></summary>
 
-A processor with AVX2 and FMA, a graphics card with OpenGL 4.5, and on Linux glibc 2.38 or newer (such as Ubuntu 24.04) with GTK 3. 16 GB of
-memory are a good idea: test runs without a graphics card used up to about 13 GB. If your dump lies on another drive, the launcher copies it, about 27 GB.
+See [System requirements](#system-requirements). If your dump lies on another drive, the launcher copies it, about 27 GB.
 </details>
 
 <details><summary><b>Where are my saves?</b></summary>

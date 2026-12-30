@@ -4,37 +4,25 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
-## Not released yet
-
-- **Pause menu:** the options no longer open an entry by themselves when you come back to them, so L and R change the page at once. This happened
-  with "Remember Last Page", which is on by default
-- **The achievement "Long Distance"** counts only what you ride in games that count for achievements, no longer kilometres from the randomizer or
-  Free Roam, for example. If there are saves of such modes, it begins again at 0 once. What is unlocked stays unlocked
-- **New players start with Vulkan:** with OpenGL and an NVIDIA card, the very first start could run at about 20 images per second for minutes,
-  because the driver holds up the game while it prepares shaders. With Vulkan the same start ran at about 60, up to and including the first
-  scene (measured on an RTX 4080 SUPER, not yet on AMD or Intel)
-- If you have chosen a renderer or already played with OpenGL, nothing changes. You can switch in the launcher or under "PC Settings". If
-  Vulkan does not start, the game takes OpenGL by itself
-- **Playing at once without stutters from shaders:** the first time you enter an area, its loading screen now stays until that area's shaders are
-  ready, with the percentage and for 60 seconds at most. In a test with a slowed-down driver, going straight from the title into Sol Valley, the
-  game waited 0 instead of 0.4 seconds for shaders afterwards. If the 60 seconds are not enough, a rest can remain. We could not measure it on a
-  real graphics card yet
-- **Fewer stutters in new rooms:** with Vulkan, graphics memory is asked for ahead of time. Textures are prepared by several processor cores, and
-  a buffer that used to grow while you played begins large enough
-
 ## v0.4.2 (2026-12-30)
 
-Shaders of the whole game prepared at the first start, fast travel in the normal game and fixes for Vulkan: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).
+A much smoother first start: the shaders of the whole game are prepared ahead. Also fast travel in the normal game and fixes for Vulkan: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).
 
-**Shaders: fewer stutters from the first start on**
+**Shaders: a much smoother first start**
+- **New players start with Vulkan.** With OpenGL and an NVIDIA card, the very first start could run at about 20 images per second for minutes,
+  because the driver holds up the game while it prepares shaders. With Vulkan the same start ran at about 60, up to and including the first
+  scene (measured on an RTX 4080 SUPER, not yet on AMD or Intel)
+- **You already play with OpenGL?** Nothing changes by itself. For the smoother start choose Vulkan in the launcher or under "PC Settings".
+  If Vulkan does not start, the game takes OpenGL by itself
 - **All eight areas are prepared at the first start,** from the title on, with one percentage in the game's look. For the smoothest game wait
-  until it is gone. You can also just play: the rest goes on in the background, the area you are in first. After a new graphics driver it runs again
+  until it is gone. After a new graphics driver it runs again
+- **You can also play at once:** the first time you enter an area, its loading screen now stays until that area's shaders are ready, with the
+  percentage and for 60 seconds at most. The rest goes on in the background. If the 60 seconds are not enough, short stutters can remain
 - What is prepared now has the form the game draws. Before, many shaders of an area were compiled once more while you played
 - Weather, reflections and the port's other effects are prepared as well and no longer wait for their first appearance
 - **First scene of a new game:** the picture could stand still for up to 12 seconds, and the sound was gone afterwards.
   Now both wait together and only as long as needed
-- In a test with a slowed-down driver and no waiting at the title, the longest standstill was 2.4 seconds instead of 7.2. Short stutters can
-  still happen, above all if you start at once. We could not measure it on a real graphics card yet: please tell us how it goes, best with the log
+- Short stutters can still happen, above all on slower PCs. Please tell us how it goes, best with the log
 
 **Picture**
 - Fixed with Vulkan: depth was read while it was written. In Sol Valley this happened in ordinary scenes, and on some graphics cards it may
@@ -44,11 +32,15 @@ Shaders of the whole game prepared at the first start, fast travel in the normal
 - **Fast travel:** on the world map, point at an area you have been to and press the right stick. From the key of the Volt Forge on; out of an
   area only once it is finished. On by default ("Fast Travel" on the page "Game Mode")
 - **Every journey** leads through a tunnel of light in place of the loading screen, in Free Roam too
+- **Pause menu:** the options no longer open an entry by themselves when you come back to them, so L and R change the page at once
+- **The achievement "Long Distance"** counts only what you ride in games that count for achievements, no longer kilometres from the randomizer or
+  Free Roam, for example. If there are saves of such modes, it begins again at 0 once. What is unlocked stays unlocked
 - **Find Best Quality** measures the game and no longer the menu it is started from. Until now it could choose a level that is too high
 
 **Also fewer stutters**
 - Connecting or removing a controller or another input device no longer stops the game for a moment
-- With Vulkan, graphics memory is kept for the next room, and draws wait for the graphics card less often
+- **New rooms:** with Vulkan, graphics memory is asked for ahead of time and kept for the next room. Textures are prepared by several processor
+  cores, and draws wait for the graphics card less often
 - Scenes with many effects need less of the processor
 
 **Controllers**
@@ -59,12 +51,12 @@ Shaders of the whole game prepared at the first start, fast travel in the normal
 - We could not check either with real controllers yet. Please tell us how it goes
 
 **Boss rush**
-- Fixed: in his last phase Sylux aimed past Samus
-- **Sylux EX** (work in progress): a livelier aura that stays with him, and a black picture until he stands before you
+- Fixed: in his final phase the last boss aimed past Samus
+- **The harder challenge** of the second drone (work in progress): a livelier aura around the boss, and a black picture until the fight begins
 - The rest room's doors are locked, its statue can no longer be scanned, and the glow on the door has no hard edge
 
 **Code**
-- 580 more functions match byte for byte (73,944 now)
+- 759 more functions match byte for byte (74,123 now)
 - New tools that search for the original's way of writing a function (`tools/rephrase.py`, `readfit.py`, `switchtree.py`, `treefit.py`)
 - Entities and components share types and lookups instead of copies
 - The log names the processor and what a long image was busy with

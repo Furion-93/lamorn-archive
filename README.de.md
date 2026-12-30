@@ -161,8 +161,9 @@ einer Funktion prüft es nur diese.
 
 Stand v0.4.2:
 
-- **Erster Start:** Ab dem Titelbild werden Shader vorbereitet. Warte, bis die Prozentanzeige verschwindet, sonst kann das Bild solange ruckeln.
-  Einige Shader sind nicht vorher bekannt und können in einem neuen Gebiet weiter kurz ruckeln
+- **Erster Start:** Ab dem Titelbild werden Shader vorbereitet. Am flüssigsten läuft es, wenn du wartest, bis die
+  Prozentanzeige verschwindet. Spielst du gleich los, kann der Ladebildschirm eines neuen Gebiets bis zu 60 Sekunden länger dauern. Einige
+  Shader sind nicht vorher bekannt und können weiter kurz ruckeln
 - **Nicht durchgespielt:** Ice Belt, Great Mines und mehrere Bosse sind ungetestet, du kannst dort also hängen bleiben. Heb Kopien deiner
   Spielstände auf
 - **Linux in WSL** (unter Windows): Das Spiel stürzt auf dem Weg ins erste Level ab, in Mesas Grafiktreiber für WSL. Nimm dort die

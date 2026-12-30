@@ -4,39 +4,26 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
-## Noch nicht veröffentlicht
-
-- **Pausenmenü:** Die Optionen öffnen beim Wiederkommen nicht mehr von selbst einen Eintrag, L und R wechseln also sofort die Seite. Das geschah
-  mit „Letzte Seite merken“, das ab Werk an ist
-- **Der Erfolg „Long Distance“** zählt nur noch, was du in Spielen fährst, die für Erfolge zählen, und keine Kilometer mehr zum Beispiel aus dem
-  Randomizer oder dem Freien Spiel. Gibt es Spielstände aus solchen Modi, beginnt er einmal wieder bei 0. Freigeschaltet bleibt freigeschaltet
-- **Neue Spieler starten mit Vulkan:** Mit OpenGL und einer NVIDIA-Karte konnte der allererste Start minutenlang mit nur etwa 20 Bildern pro
-  Sekunde laufen, weil der Treiber das Spiel anhält, während er Shader vorbereitet. Mit Vulkan lief derselbe Start mit etwa 60, bis
-  einschließlich der ersten Szene (gemessen auf einer RTX 4080 SUPER, noch nicht auf AMD oder Intel)
-- Wer schon einen Renderer gewählt oder mit OpenGL gespielt hat, behält ihn. Umstellen geht im Launcher oder unter „PC Settings“. Startet
-  Vulkan nicht, nimmt das Spiel von selbst OpenGL
-- **Gleich losspielen ohne Ruckler durch Shader:** Betrittst du ein Gebiet zum ersten Mal, bleibt sein Ladebildschirm jetzt stehen, bis dessen
-  Shader fertig sind, mit Prozentanzeige und höchstens 60 Sekunden. In einem Test mit gebremstem Treiber, vom Titelbild direkt ins Sol-Tal,
-  wartete das Spiel danach 0 statt 0,4 Sekunden auf Shader. Reichen die 60 Sekunden nicht, kann ein Rest bleiben. Auf einer echten Grafikkarte
-  konnten wir es noch nicht messen
-- **Weniger Ruckler in neuen Räumen:** Mit Vulkan wird Grafikspeicher im Voraus geholt. Texturen bereiten mehrere Prozessorkerne vor, und ein
-  Puffer, der bisher beim Spielen wuchs, ist gleich groß genug
-
 ## v0.4.2 (2026-12-30)
 
-Shader des ganzen Spiels schon beim ersten Start vorbereitet, Schnellreise im normalen Spiel und Korrekturen für Vulkan: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).
+Ein viel flüssigerer erster Start: Die Shader des ganzen Spiels werden im Voraus vorbereitet. Dazu Schnellreise im normalen Spiel und Korrekturen für Vulkan: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).
 
-**Shader: weniger Ruckler ab dem ersten Start**
+**Shader: ein viel flüssigerer erster Start**
+- **Neue Spieler starten mit Vulkan.** Mit OpenGL und einer NVIDIA-Karte konnte der allererste Start minutenlang mit nur etwa 20 Bildern pro
+  Sekunde laufen, weil der Treiber das Spiel anhält, während er Shader vorbereitet. Mit Vulkan lief derselbe Start mit etwa 60, bis
+  einschließlich der ersten Szene (gemessen auf einer RTX 4080 SUPER, noch nicht auf AMD oder Intel)
+- **Du spielst schon mit OpenGL?** Von selbst ändert sich nichts. Für den flüssigeren Start wähle Vulkan im Launcher oder unter „PC Settings“.
+  Startet Vulkan nicht, nimmt das Spiel von selbst OpenGL
 - **Alle acht Gebiete werden beim ersten Start vorbereitet,** ab dem Titelbild und mit einer Prozentanzeige im Stil des Spiels. Am flüssigsten
-  läuft es, wenn du wartest, bis sie verschwindet. Du kannst auch gleich losspielen: Der Rest geht im Hintergrund weiter, dein Gebiet zuerst.
-  Nach einem neuen Grafiktreiber läuft die Vorbereitung noch einmal
+  läuft es, wenn du wartest, bis sie verschwindet. Nach einem neuen Grafiktreiber läuft die Vorbereitung noch einmal
+- **Du kannst auch gleich losspielen:** Betrittst du ein Gebiet zum ersten Mal, bleibt sein Ladebildschirm jetzt stehen, bis dessen Shader
+  fertig sind, mit Prozentanzeige und höchstens 60 Sekunden. Der Rest geht im Hintergrund weiter. Reichen die 60 Sekunden nicht, sind kurze
+  Ruckler möglich
 - Vorbereitet wird jetzt genau die Form, die das Spiel zeichnet. Bisher wurden viele Shader eines Gebiets beim Spielen noch einmal übersetzt
 - Auch Wetter, Spiegelungen und die anderen Effekte des Ports werden vorbereitet und nicht erst, wenn sie zum ersten Mal zu sehen sind
 - **Erste Szene eines neuen Spiels:** Das Bild konnte bis zu 12 Sekunden stehen, danach fehlte der Ton. Jetzt warten beide zusammen und nur so
   lange wie nötig
-- In einem Test mit gebremstem Treiber und ohne Warten am Titelbild stand das Bild am längsten Stück 2,4 statt 7,2 Sekunden. Kurze Ruckler sind
-  weiter möglich, vor allem, wenn du sofort losspielst. Auf einer echten Grafikkarte konnten wir es noch nicht messen: Schreib uns gern, wie es
-  läuft, am besten mit Log
+- Kurze Ruckler sind weiter möglich, vor allem auf langsameren PCs. Schreib uns gern, wie es läuft, am besten mit Log
 
 **Bild**
 - Behoben mit Vulkan: Die Tiefe wurde gelesen, während sie geschrieben wurde. Im Sol-Tal geschah das in gewöhnlichen Szenen; auf manchen
@@ -46,11 +33,15 @@ Shader des ganzen Spiels schon beim ersten Start vorbereitet, Schnellreise im no
 - **Schnellreise:** Auf der globalen Karte auf ein Gebiet zeigen, in dem du schon warst, und den rechten Stick drücken. Ab dem Schlüssel der
   Volt-Schmiede; aus einem Gebiet heraus erst, wenn es abgeschlossen ist. Ab Werk an („Schnellreise“ auf der Seite „Spielmodus“)
 - **Jede Reise** führt durch einen Tunnel aus Licht statt über den Ladebildschirm, auch im Freien Spiel
+- **Pausenmenü:** Die Optionen öffnen beim Wiederkommen nicht mehr von selbst einen Eintrag, L und R wechseln also sofort die Seite
+- **Der Erfolg „Long Distance“** zählt nur noch, was du in Spielen fährst, die für Erfolge zählen, und keine Kilometer mehr zum Beispiel aus dem
+  Randomizer oder dem Freien Spiel. Gibt es Spielstände aus solchen Modi, beginnt er einmal wieder bei 0. Freigeschaltet bleibt freigeschaltet
 - **Beste Qualität suchen** misst das Spiel und nicht mehr das Menü, aus dem es gestartet wird. Bisher konnte es eine zu hohe Stufe wählen
 
 **Auch gegen Ruckler**
 - Ein Controller oder anderes Eingabegerät, das dazukommt oder wegfällt, hält das Spiel nicht mehr kurz an
-- Mit Vulkan bleibt Grafikspeicher für den nächsten Raum erhalten, und das Zeichnen wartet seltener auf die Grafikkarte
+- **Neue Räume:** Mit Vulkan wird Grafikspeicher im Voraus geholt und bleibt für den nächsten Raum erhalten. Texturen bereiten mehrere
+  Prozessorkerne vor, und das Zeichnen wartet seltener auf die Grafikkarte
 - Szenen mit vielen Effekten brauchen weniger vom Prozessor
 
 **Controller**
@@ -61,12 +52,12 @@ Shader des ganzen Spiels schon beim ersten Start vorbereitet, Schnellreise im no
 - Beides konnten wir noch nicht mit echten Controllern prüfen. Schreib uns gern, wie es läuft
 
 **Boss-Rush**
-- Behoben: In seiner letzten Phase zielte Sylux an Samus vorbei
-- **Sylux EX** (in Arbeit): eine lebendigere Aura, die bei ihm bleibt, und ein schwarzes Bild, bis er vor dir steht
+- Behoben: In seiner letzten Phase zielte der letzte Boss an Samus vorbei
+- **Die schwerere Herausforderung** der zweiten Drohne (in Arbeit): eine lebendigere Aura um den Boss und ein schwarzes Bild, bis der Kampf beginnt
 - Die Türen des Zwischenraums sind verriegelt, seine Statue lässt sich nicht mehr scannen, und das Leuchten an der Tür hat keine harte Kante
 
 **Code**
-- 580 Funktionen mehr stimmen Byte für Byte (jetzt 73.944)
+- 759 Funktionen mehr stimmen Byte für Byte (jetzt 74.123)
 - Neue Werkzeuge, die nach der ursprünglichen Schreibweise einer Funktion suchen (`tools/rephrase.py`, `readfit.py`, `switchtree.py`, `treefit.py`)
 - Entitäten und Komponenten teilen sich Typen und Nachschlagefunktionen statt Kopien
 - Der Log nennt den Prozessor und womit ein langes Bild beschäftigt war

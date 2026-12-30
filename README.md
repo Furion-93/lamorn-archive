@@ -160,8 +160,9 @@ function it checks only that one.
 
 State of v0.4.2:
 
-- **First start:** shaders are prepared from the title on. Wait until the percentage is gone, else the picture can stutter meanwhile. A few
-  shaders are not known ahead and can still cause a short stutter in a new area
+- **First start:** shaders are prepared from the title on. For the smoothest game wait until the percentage is gone. If
+  you play at once, the loading screen of a new area can take up to 60 seconds longer. A few shaders are not known ahead and can still cause a
+  short stutter
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
 - **Linux in WSL** (inside Windows): the game crashes on the way into the first level, in Mesa's graphics driver for WSL. Use the Windows
   version there

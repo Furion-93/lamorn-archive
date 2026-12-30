@@ -4,6 +4,11 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## Noch nicht veröffentlicht
+
+- **Linux:** Ist der Spielordner `MP4` ein Link auf ein anderes Laufwerk, entfernt der Launcher diesen Link beim Schließen nicht mehr. Die
+  Spieldateien selbst waren nie betroffen. Ist der Link weg, leg ihn neu an
+
 ## v0.4.2 (2026-12-30)
 
 Ein viel flüssigerer erster Start: Die Shader des ganzen Spiels werden im Voraus vorbereitet. Dazu Schnellreise im normalen Spiel und Korrekturen für Vulkan: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).

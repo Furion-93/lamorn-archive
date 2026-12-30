@@ -4,7 +4,7 @@
 
 English | [Deutsch](README.de.md)
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+<a href="https://recomplauncher.com/game/lamorn-archive"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 Decompilation of **Metroid Prime 4: Beyond** (Switch 1): C++ source that compiles to the code of the original, ideally byte
 for byte (matching). The same source also builds a **PC version for Windows and Linux** with its own launcher.

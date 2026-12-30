@@ -977,7 +977,8 @@ struct GameFolder {
     }
     ~GameFolder() {
         std::error_code ec;
-        if (gGame != gProgram && !setup::gHosted) setup::sfs::remove(gGame, ec);  // only an empty folder
+        // only an empty folder; of a link to one on another drive it would take the link, with the game in it
+        if (gGame != gProgram && !setup::gHosted && !setup::sfs::is_symlink(gGame, ec)) setup::sfs::remove(gGame, ec);
     }
 };
 

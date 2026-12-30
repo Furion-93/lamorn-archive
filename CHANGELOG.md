@@ -4,6 +4,11 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## Not released yet
+
+- **Linux:** if the game's folder `MP4` is a link to another drive, the launcher no longer removes that link when it closes. The game files
+  themselves were never touched. If the link is gone, create it again
+
 ## v0.4.2 (2026-12-30)
 
 A much smoother first start: the shaders of the whole game are prepared ahead. Also fast travel in the normal game and fixes for Vulkan: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).

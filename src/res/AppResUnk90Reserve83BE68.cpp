@@ -2,7 +2,8 @@
 // old ones destroyed and their buffer returned to its heap. Names are guesses.
 #include "res/AppResources.h"
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/AllocItems.h"
+#include "util/FreeToHeap.h"
 
 void ReserveAppResUnk90s(AppResUnk90Array* a, u64 count)
     __asm__("_Z25ReserveAppResUnk90s83BE68P16AppResUnk90Arraym");  // 0x710083BE68
@@ -13,9 +14,8 @@ void ReserveAppResUnk90s(AppResUnk90Array* a, u64 count)
 void ReserveAppResUnk90s(AppResUnk90Array* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
-    u64 bytes = count * sizeof(AppResUnk90);
-    AppResUnk90* data = bytes ? (AppResUnk90*)HeapAllocArray(bytes) : nullptr;  // hot
-    AppResUnk90* old = a->mItems;
+    AppResUnk90* data = HeapAllocItems<AppResUnk90>(count);  // hot
+    AppResUnk90* old = a->mData;
     if (a->mCount != 0) {
         AppResUnk90* dst = data;  // cold
 #pragma nounroll
@@ -27,20 +27,16 @@ void ReserveAppResUnk90s(AppResUnk90Array* a, u64 count) {  // hot 100000
             src->mLocked = 0;  // warm 2
             dst->mLocked = isLocked;  // warm 2
         }
-        old = a->mItems;  // cold
+        old = a->mData;  // cold
         if (a->mCount != 0) {  // cold
 #pragma nounroll
             for (AppResUnk90 *it = old, *end = old + a->mCount; it != end; ++it)  // warm 2
                 it->~AppResUnk90();  // warm 2
-            old = a->mItems;  // warm 2
+            old = a->mData;  // warm 2
         }
     }
-    if (old) {  // hot
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 50
-        owner = owner ? owner : gDefaultAllocator;  // warm 50
-        if (owner)  // warm 50
-            owner->Free(old);  // warm 50
-    }
-    a->mItems = data;
+    if (old)  // hot
+        FreeToHeapSel(old);  // warm 50
+    a->mData = data;
     a->mCapacity = count;
 }

@@ -7,10 +7,10 @@
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/NameHash.h"
 #include "util/NameTable.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 // Status M (hand-made states, see below): equiv 21 %/19 % (the stubbed type check stops generated inputs); hand-made
@@ -22,8 +22,7 @@ ResolvedTarget* FindCharacter(EntityWorld* world,
                               u32 handle) __asm__("_Z21ResolveTargetDF31EC16P11ObjectTablej");  // 0x71000D2F20
 Matrix34 GetJointToWorld(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");            // 0x71000A7714
 
-struct Entity;
-Vec3 GetVector(Entity* self, EntityWorld* world) __asm__("_Z9Get3CC28CP9Obj3CC28Cm");  // 0x71003CC28C
+Vec3 GetVector(EntityBase* self, EntityWorld* world) __asm__("_Z9Get3CC28CP9Obj3CC28Cm");  // 0x71003CC28C
 bool IsTaken(EntityWorld* world, u64 handle, void* shared, u64 arg, const f32* pos,
              const f32* vec) __asm__("Fn_71003CC0C0");
 TKeyedPtr<void> Combine(const TKeyedPtr<void>* a, TKeyedPtr<void> b) __asm__("Fn_71003CC470");
@@ -54,7 +53,7 @@ struct Self : ComponentWith<Config> {
     u32 mLasso;  // 0x120, handle
 };
 
-struct Entity {
+struct FollowedComponent {
     u8 _00[0x1E8];
     TKeyedPtr<void> mShared;  // 0x1E8
 };
@@ -85,7 +84,7 @@ bool IsPlaceFree(Self* self, EntityWorld* world) {
     EntityBase* e = FindTypedEntityOnce(world, self->mLasso, kTypeGrappleLasso);
     if (!e || !IsActiveState(e->mFlags))
         return false;
-    ParamSet* entity = self->mEntity;
+    Entity* entity = self->mEntity;
     f32 pos[3];
     __builtin_memcpy(pos, &entity->mPlace->mPosition, sizeof(pos));
     if (Model* model = (Model*)FindCharacter(world, entity->mHandle)) {
@@ -97,13 +96,13 @@ bool IsPlaceFree(Self* self, EntityWorld* world) {
             pos[2] = pose.m[2][3];
         }
     }
-    Vec3 v = GetVector((Entity*)e, world);
+    Vec3 v = GetVector(e, world);
     f32 vec[3] = {v.x, v.y, v.z};
     TKeyedPtr<void> shared(self->mShared);
-    Entity* ent = (Entity*)e;
-    TKeyedPtr<void> other(ent->mShared);
+    FollowedComponent* followed = (FollowedComponent*)e;
+    TKeyedPtr<void> other(followed->mShared);
     if (other.mPtr) {
-        TKeyedPtr<void> made = Combine(&shared, ent->mShared);
+        TKeyedPtr<void> made = Combine(&shared, followed->mShared);
         shared.MoveFrom((TKeyedPtr<void>&&)made);
     }
     return !IsTaken(world, self->mLasso, shared.mPtr, self->mArg, pos, vec);

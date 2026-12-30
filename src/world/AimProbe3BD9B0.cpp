@@ -8,15 +8,16 @@
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "game/RangedCurve.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/FastTrig.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 
 using namespace vec;
 
@@ -78,7 +79,7 @@ u32 MoveShape(phys::World* world, TestSphere* shape, const Matrix* from, u64 col
               const AudioVec3* dir, f32* distance) __asm__("Fn_71001E1B30");  // 0x71001E1B30
 u32 FindContacts(phys::World* world, TestSphere* shape, const Matrix* at, u64 collidesWith, u64 bodyGroups,
                  CastResult* result) __asm__("_Z10Init383750P9Obj383750Phmmmm");  // 0x7100383750
-bool IsIgnored(EntityWorld* world, const ParamSet* params, Contact* contact)
+bool IsIgnored(EntityWorld* world, const Entity* entity, Contact* contact)
     __asm__("_Z9Get28F250P9Obj28F250PhS1_");  // 0x710028F250
 Vec3 GetAim(WallHandling* self, EntityWorld* world, const AudioVec3* view, AudioVec3* wallNormal, u64 unk)
     __asm__("_Z10Init28F504P9Obj28F504PhS1_S1_j");  // 0x710028F504
@@ -94,13 +95,13 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
 [[gnu::always_inline]] inline f32 Blend(const WallHandling* self, f32 now, f32 target) {
     f32 duration = self->mBlendDuration;
     f32 t;
-    if (__builtin_fabsf(duration) < kBlendEpsilon)
+    if (IsSmall(duration, kBlendEpsilon))
         t = 0.0f;  // cold
     else
         t = self->mBlendTime / duration;
     if (t >= 1.0f)
         return target;
-    if (__builtin_fabsf(t) < kBlendEpsilon)
+    if (IsSmall(t, kBlendEpsilon))
         return now;
     return now + (target - now) * t;
 }
@@ -243,7 +244,7 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
     Vec3 a = GetAim(self, world, view, &normal, 0);
     AudioVec3 aim = a;
     f32 input = GetSideInput(self, world);
-    if (__builtin_fabsf(input) >= kMinInput) {
+    if (Abs(input) >= kMinInput) {
         // the player steers: only when that leads along the wall in the direction of the aim
         f32 sign = input >= 0.0f ? -1.0f : 1.0f;
         AudioVec3 along = SafeNormalized(

@@ -4,6 +4,8 @@
 // then deletes the queues. Names are guesses: the objects behave like Allocator (Update(dt) at +0x68,
 // Release at +0x20).
 #include "util/Heap.h"
+#include "util/InlineUnique.h"
+#include "util/LinkedList.h"
 #include "util/String.h"
 #include "util/VirtualSlots.h"
 
@@ -176,24 +178,15 @@ public:
 };
 
 // the list in a FreeChannel; iterators are {node, list} pairs
-struct FreeNodeChain {
-    struct Iterator {
-        FreeNode* mNode;
-        FreeNodeChain* mList;
-    };
-
+struct FreeNodeChain : LinkedList<FreeNode> {
     // unlinks the node, returns the next one
-    Iterator Erase(const Iterator& it);  // 0x71008EFCA4
+    Iterator Erase(const Iterator& it) __asm__("_ZN13FreeNodeChain5EraseERKNS_8IteratorE");  // 0x71008EFCA4
 
     ~FreeNodeChain() {
         Iterator it = {mHead, this};
         while (it.mNode)
             it = Erase(it);  // cold
     }
-
-    FreeNode* mHead;  // 0x00
-    FreeNode* mTail;  // 0x08
-    u64 mCount;       // 0x10
 };
 
 // one channel per heap: a list of queued objects
@@ -256,7 +249,7 @@ struct FreeChannelArray {
 SIZE_ASSERT(FreeChannelArray, 0x478);
 
 // list of FreeNodes, unlinked on destruction
-struct FreeNodeList {
+struct FreeNodeList : LinkedList<FreeNode> {
     ~FreeNodeList() {
         for (FreeNode* node = mHead; node;)
             node = Erase(node);
@@ -264,23 +257,10 @@ struct FreeNodeList {
 
     FreeNode* Erase(FreeNode* node) {
         FreeNode* next = node ? node->mNext : nullptr;
-        if (mHead == node)
-            mHead = node->mNext;
-        if (mTail == node)
-            mTail = node->mPrev;
-        mCount--;
-        if (node->mPrev)
-            node->mPrev->mNext = node->mNext;
-        if (node->mNext)
-            node->mNext->mPrev = node->mPrev;
-        node->mPrev = nullptr;
-        node->mNext = nullptr;
+        Unlink(node);
         return next;
     }
 
-    FreeNode* mHead;
-    FreeNode* mTail;
-    u64 mCount;
 };
 struct FreeQueuesUnk9D0 {
     ~FreeQueuesUnk9D0();  // 0x7100E760BC
@@ -340,18 +320,6 @@ struct FreeQueuesUnkD00 {
     void* unk00;
 };
 
-// owning pointer with an inline destructor
-template <typename T>
-struct TOwner {
-    ~TOwner() {
-        if (T* ptr = mPtr) {
-            mPtr = nullptr;
-            delete ptr;
-        }
-    }
-    T* mPtr;
-};
-
 struct HeapFreeQueues : public HeapObject {
     ~HeapFreeQueues();               // 0x7100905854
     void ClearChannel(u8 heap);      // 0x7100723A24, destroys the objects queued for the heap
@@ -365,7 +333,7 @@ struct HeapFreeQueues : public HeapObject {
     FreeQueuesUnk9D0 mUnkBE0;        // 0xBE0
     FreeQueuesUnkCE8 mUnkCE8;        // 0xCE8
     FreeQueuesUnkCF0Owner mUnkCF0;     // 0xCF0, starts with an ObjectFreeList
-    TOwner<FreeQueuesUnkCF8> mUnkCF8;  // 0xCF8
+    InlineUnique<FreeQueuesUnkCF8> mUnkCF8;  // 0xCF8
     FreeQueuesUnkD00 mUnkD00;        // 0xD00
 };
 OFFSET_ASSERT(HeapFreeQueues, mQueues, 0x558);

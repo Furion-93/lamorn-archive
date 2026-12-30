@@ -2,6 +2,7 @@
 // TaskGroup (AppResources +0x78): up to 32 tracked tasks plus one job that is handed to the job
 // scheduler on Wait. ReleaseAppResources (0x7100E44BB4) calls Wait(-1) until everything is done.
 // Layout from Wait (0x71007C8C2C) and the destructor (0x71009BE4AC); names are guesses.
+#include "math/MinMax.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
@@ -49,7 +50,7 @@ struct JobPtrSet {
         s32 capacity = mLarge ? mSet.mCapacity : 4;
         if ((size_t)(count + 1) > (size_t)capacity) {
             u32 grow = capacity * 2;
-            size_t n = grow > 1 ? grow : 1;
+            size_t n = LargerOf(grow, 1);
             while (n < (size_t)(count + 1))
                 n <<= 1;
             Reserve(n);

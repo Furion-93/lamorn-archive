@@ -3,7 +3,7 @@
 // ResHandle (same layout), which has no adopting constructor, so it is not included here. Names are
 // guesses.
 #include "memory/Alloc.h"
-#include "render/AdoptedHandle.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 
@@ -29,13 +29,13 @@ public:
     u32 mUnk20;            // 0x20
 };
 
-AdoptedHandle LoadDefaultResources();  // 0x71009394D0
+MadeShared<void> LoadDefaultResources();  // 0x71009394D0
 
 // 0x71009394D0
-AdoptedHandle LoadDefaultResources() {
+MadeShared<void> LoadDefaultResources() {
     DefaultResources* res =
         new (AllocArray(sizeof(DefaultResources))) DefaultResources();
-    return AdoptedHandle{&res->mListA, res};
+    return MadeShared<void>{&res->mListA, res};
 }
 
 // 0x7100939520

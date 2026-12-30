@@ -2,9 +2,9 @@
 // Names are guesses.
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
-EntityBase* FindEntity(const ParamSet& params, EntityWorld* world)
+EntityBase* FindEntity(const Entity& entity, EntityWorld* world)
     __asm__("_Z16FindEntity42418CRK8ParamSetP11EntityWorld");  // 0x710042418C
 
 struct TargetEntity {

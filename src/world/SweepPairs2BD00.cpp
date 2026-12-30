@@ -7,16 +7,13 @@
 // 22/24 caught (one not executed). Not covered: a heap block left in the pass, one rotation case.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/MinMax.h"
 #include "util/Bits.h"
 #include "util/Heap.h"
+#include "world/Entity.h"
 #include "world/SweepBroadphase.h"
 
-struct ColliderGroup {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-};
-
-extern const u32 kNoGroup __asm__("g_71013CE3C0");  // the id without a group
+extern const u32 kNoEntity __asm__("g_71013CE3C0");  // the handle without an entity
 
 struct Collider : EntityHead {
     virtual void Unk20();
@@ -42,11 +39,11 @@ struct Collider : EntityHead {
     virtual bool WantsContact(EntityWorld* world, Collider* other);  // 0xC0
     virtual bool AlwaysActive();  // 0xC8
 
-    ColliderGroup* mGroup;    // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[0x18];
     Collider* mNext;  // 0x40
 
-    [[gnu::always_inline]] u32 GroupId() const { return *(mGroup ? &mGroup->mId : &kNoGroup); }
+    [[gnu::always_inline]] u32 EntityHandle() const { return *(mEntity ? &mEntity->mHandle : &kNoEntity); }
 };
 
 struct ColliderChain {
@@ -314,14 +311,14 @@ void FindContacts(PairSet* self, EntityWorld* world) {
                     Box box = collider->GetBox(world);
                     self->Query(world, &hits, (const SweepQueryOwner*)collider, &box);
                     if (hits.mCount != 0) {
-                        u32 group = collider->GroupId();
+                        u32 group = collider->EntityHandle();
                         for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount;) {
                             Collider* other = FindAlive(world, *it);
                             if (!other || other->GetClassType() != kColliderClass) {
                                 ++it;
                                 continue;
                             }
-                            if (other->GroupId() == group || processed.Test(other->mHandle)) {
+                            if (other->EntityHandle() == group || processed.Test(other->mHandle)) {
                                 hits.Erase(it);
                                 continue;
                             }
@@ -334,8 +331,8 @@ void FindContacts(PairSet* self, EntityWorld* world) {
                         if (!other || other->GetClassType() != kColliderClass)
                             continue;
                         u32 oid = other->mHandle;
-                        u32 lo = oid < id ? oid : id;
-                        u32 hi = id > oid ? id : oid;
+                        u32 lo = SmallerOf(oid, id);
+                        u32 hi = LargerOf(id, oid);
                         if (self->HasPair(lo, hi))
                             continue;
                         bool tellOther = other->WantsContact(world, collider) && !processed.Test(other->mHandle);

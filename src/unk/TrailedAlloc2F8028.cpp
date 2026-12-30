@@ -1,5 +1,6 @@
 // Allocates a block with a 0x18-byte trailer object behind the (8-aligned) payload: the trailer knows
 // the owning heap, its offset from the heap base and the payload size. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 #include "util/VectorInsert.h"
 
@@ -42,7 +43,7 @@ struct TrailedAllocator {
 Trailer2F8028* TrailedAllocator::Alloc(u64 size, u64 align, void* arg, void* tag) {  // hot
     u64 offset = (size + 7) & ~(u64)7;
     u64 total = offset + sizeof(Trailer2F8028);
-    u8* mem = (u8*)mAllocator->Alloc(total, align > 8 ? align : 8, arg, 0xFF, tag);
+    u8* mem = (u8*)mAllocator->Alloc(total, LargerOf(align, 8), arg, 0xFF, tag);
     Trailer2F8028* t = nullptr;
     if (mem) {
         Trailer2F8028* end = (Trailer2F8028*)(mem + total);

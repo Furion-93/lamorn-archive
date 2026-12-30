@@ -57,5 +57,5 @@ void DeletingComponent(Component* self) {  // hot
     }
     HeapFree(data);
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
-    ComponentBufDtorSelf(self);
+    HeapFreeNonNull(self);
 }

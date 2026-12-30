@@ -7,6 +7,7 @@
 // an empty optional is the entry x24, as in the original (the callee ignores it then: csel x9, x4, xzr, ne).
 #include "game/EntityHandle.h"
 #include "types.h"
+#include "util/OptionalOf.h"
 
 struct SmallPairList;
 
@@ -20,11 +21,6 @@ struct Selection {
 
 struct Owner;
 void Select(Owner* owner, Selection* sel, u32 unk) __asm__("_Z10Init1EE804P9Obj1EE804Phm");
-
-struct OptPtr {
-    void* mValue;
-    u8 mHas;
-};
 
 // the optional pointer arrives split: value (undefined when empty) and flag
 void Notify(void* obj, u32 id, u32 unk, u32 param, void* value, u8 has) __asm__("Fn_7100EF1020");
@@ -41,10 +37,10 @@ struct Linked {
     u32 mParam;             // 0x7C
 };
 
-void NotifyLinked(Linked* self, u32 unk, const OptPtr* arg) __asm__("fn_710046297C");
+void NotifyLinked(Linked* self, u32 unk, const OptionalOf<void*, u8>* arg) __asm__("fn_710046297C");
 
 // 0x710046297C
-void NotifyLinked(Linked* self, u32 unk, const OptPtr* arg) {  // hot
+void NotifyLinked(Linked* self, u32 unk, const OptionalOf<void*, u8>* arg) {  // hot
     // the value of an empty optional is whatever x24 held on entry (the callee ignores it then)
     void* value;
     {

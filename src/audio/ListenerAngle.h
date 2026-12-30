@@ -1,8 +1,10 @@
 #pragma once
 // The angle and the times that the voices of a slot need for the listener. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Abs.h"
 #include "math/AngleMath.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "types.h"
 #include "util/FastMath.h"
@@ -16,7 +18,7 @@ static inline f32 AcosNormalized(f32 x) {
     if (x < -1.0f || x > 1.0f)
         return __builtin_nanf("");
     constexpr f32 kStart = 0.925f;
-    f32 a = __builtin_fabsf(x);
+    f32 a = Abs(x);
     f32 r;
     if (a <= kStart) {
         r = AcosPolynomial(x, a);
@@ -33,7 +35,7 @@ static inline f32 AcosNormalized(f32 x) {
 
 // the angle between two vectors given their dot product and the product of their squared lengths
 static inline f32 AngleOf(f32 dot, f32 lengths2) {
-    if (__builtin_fabsf(lengths2) < kEpsilon)
+    if (IsSmall(lengths2, kEpsilon))
         return 0.0f;
     f32 c = dot * FastRsqrt(lengths2);
     return AcosNormalized(ClampSigned(c));

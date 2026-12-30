@@ -1,6 +1,7 @@
 // Frees a counted array of counted arrays of entries holding two freed-on-last-release objects
 // (work3). Names are guesses.
 #include "util/Atomic.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
@@ -45,12 +46,8 @@ void FreeNested(Outer* o) __asm__("_Z16FreeNestedBB53CCP11OuterBB53CC");  // 0x7
                 if (DropCount(&b->mRefs) == 0)  // warm 20
                     Free(e->mB);  // cold
         }  // warm 200
-        if (void* p = l->mData) {  // warm 50
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // warm 50
-            owner = owner ? owner : gDefaultAllocator;  // warm 50
-            if (owner)  // warm 50
-                owner->Free(p);  // warm 50
-        }
+        if (void* p = l->mData)  // warm 50
+            FreeToHeapSel(p);  // warm 50
     }
     HeapFree(o->mData);
 }

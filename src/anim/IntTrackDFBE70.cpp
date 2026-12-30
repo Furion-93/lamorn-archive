@@ -42,7 +42,7 @@ bool SampleIntTrack(IntTrack* self, void* source, void* unk, s32* out)
     }
     f32 rel = time - start;
     s32 index = (s32)(rate * rel);
-    index = index < 0 ? 0 : (last < index ? last : index);
+    index = index < 0 ? 0 : SmallerOf(last, index);
     s32 value;
     if (index < 0 || last <= index) {
         value = self->mKeys[index];

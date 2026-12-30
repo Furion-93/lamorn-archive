@@ -1,5 +1,6 @@
 // Latches a block of eight values and scales the maxima of two curves over a list of inputs by the
 // current weight (all zero when the weight is ~0). Names are guesses.
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "types.h"
 #include "math/CurveValue.h"
@@ -51,7 +52,7 @@ void UpdateCurveMax(CurveMax* c) {  // hot
 #pragma nounroll
         for (; left != 0; left -= 4) {  // warm 300
             f32 v = EvaluateCurveAt(curve, *it++, nullptr);
-            max = v < max ? max : v;
+            max = LargerOf(max, v);
         }
         c->mOutA = max * c->mWeight;  // warm 300
     }
@@ -63,7 +64,7 @@ void UpdateCurveMax(CurveMax* c) {  // hot
 #pragma nounroll
         for (; left != 0; left -= 4) {  // warm 500
             f32 v = EvaluateCurveAt(curve, *it++, nullptr);  // warm 500
-            max = v < max ? max : v;  // warm 500
+            max = LargerOf(max, v);  // warm 500
         }
         f32 w = c->mWeight;  // warm 500
         c->mOutBX = w * (max * c->mScaleBX);  // warm 500

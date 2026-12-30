@@ -2,6 +2,7 @@
 // up ownership), the old items destroyed (owned objects through their deleting destructor), the old
 // buffer freed. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 
 struct OwnedPtr {
@@ -10,11 +11,7 @@ struct OwnedPtr {
     OwnedObject* mObject;  // 0x10
 };
 
-struct OwnedPtrArray {
-    s32 mCount;
-    s32 mCapacity;
-    OwnedPtr* mData;
-
+struct OwnedPtrArray : HeapArray<OwnedPtr> {
     void Reserve(u64 count) __asm__("_ZN19OwnedPtrArray40E19C7ReserveEm");  // 0x710040E19C
 };
 

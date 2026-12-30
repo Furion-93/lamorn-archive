@@ -97,7 +97,7 @@ struct Info {
     u8 _000[0x1A0];
     Scope* mScope;  // 0x1A0
 };
-struct Entity {
+struct ModelUser {
     u8 _00[8];
     Info* mInfo;  // 0x08
     u8 _10[0x48 - 0x10];
@@ -157,10 +157,10 @@ struct LocalRef {
     }
 };
 
-void AddModelBounds(Bounds* self, Entity* entity) __asm__("fn_7100B99290");
+void AddModelBounds(Bounds* self, ModelUser* entity) __asm__("fn_7100B99290");
 
 // 0x7100B99290
-void AddModelBounds(Bounds* self, Entity* entity) {
+void AddModelBounds(Bounds* self, ModelUser* entity) {
     u8* comp = entity->mComp;
     if (!comp)
         return;

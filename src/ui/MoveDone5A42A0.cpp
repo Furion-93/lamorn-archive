@@ -4,7 +4,7 @@
 #include "math/Abs.h"
 #include "math/Constants.h"
 #include "ui/Component.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct ArrivalListeners;
@@ -49,7 +49,7 @@ void CheckMove(Mover* self, StateContext* ctx) __asm__("fn_71005A42A0");
 // 0x71005A42A0
 void CheckMove(Mover* self, StateContext* ctx) {
     if (self->mMoving) {  // hot
-        ParamSet* entity = (ParamSet*)self->mEntity;
+        Entity* entity = self->mEntity;
         const Vec3* at = &entity->mPlace->mPosition;
         // clang-format off
         if (Abs(self->mTargetX - at->x) < kNearEpsilon &&

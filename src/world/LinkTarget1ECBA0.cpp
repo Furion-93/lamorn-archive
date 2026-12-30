@@ -3,7 +3,7 @@
 // nothing. Lookups as ParamTypedEntity (src/shapes/ParamTypedEntity.h). Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct State {
     u8 _000[0x654];
@@ -28,17 +28,17 @@ struct Target {
 };
 
 void Update(Controller* c, EntityWorld* world, u32 mode, f32 t) __asm__("Fn_71001ECDC4");
-void LinkTarget(EntityWorld* world, const ParamSet* params, u32 mode, f32 t) __asm__("fn_71001ECBA0");
+void LinkTarget(EntityWorld* world, const Entity* entity, u32 mode, f32 t) __asm__("fn_71001ECBA0");
 
 // 0x71001ECBA0
-void LinkTarget(EntityWorld* world, const ParamSet* params, u32 mode, f32 t) {  // hot
-    EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kTypePlayerAnimator),  // inline GetCounted
+void LinkTarget(EntityWorld* world, const Entity* entity, u32 mode, f32 t) {  // hot
+    EntityBase* e = FindTypedEntityOnce(world, entity->GetCounted(kTypePlayerAnimator),  // inline GetCounted
                                         kTypePlayerAnimator);
     if (!e || mode == 2)
         return;
     Controller* c = ((Owner*)e)->mController;
     EntityBase* target = FindTypedEntityTwiceOnce(
-        world, params->GetCounted(kTypePlayerLocomotion),  // inline GetCounted
+        world, entity->GetCounted(kTypePlayerLocomotion),  // inline GetCounted
         kTypePlayerLocomotion);
     s32 value = target ? ((Target*)target)->mValue : 0;
     State* s = c->mState;

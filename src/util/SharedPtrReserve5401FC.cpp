@@ -1,16 +1,13 @@
 // Reserve of an array of shared pointers (util/SharedPtr.h): moved into the new buffer, the old ones
 // destroyed, their buffer returned to its heap. Names are guesses.
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
-struct SharedPtrArray {
-    s32 mCount;
-    s32 mCapacity;
-    TSharedPtr<void>* mData;
-
+struct SharedPtrArray : HeapArray<TSharedPtr<void>> {
     void Reserve(u64 count) __asm__("_ZN20SharedPtrArray5401FC7ReserveEm");  // 0x71005401FC
 };
 
@@ -47,11 +44,7 @@ void SharedPtrArray::Reserve(u64 count) {  // hot 100
         }
     }
     if (old) {  // count 200
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;
-        if (owner)  // cold
-            owner->Free(old);
+        FreeToHeap(old);  // cold
     }  // count 200
     mData = data;
     mCapacity = count;

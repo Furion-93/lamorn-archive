@@ -5,6 +5,7 @@
 #include "math/Near.h"
 #include "ui/LoopTimerComponent.h"
 #include "ui/Receivers.h"
+#include "util/HeapArray.h"
 
 // a key that is due
 struct DueEvent {
@@ -17,11 +18,7 @@ static inline bool IsBefore(const DueEvent& a, const DueEvent& b) {
     return a.mTime < b.mTime || (a.mTime == b.mTime && a.mOrder < b.mOrder);
 }
 
-struct DueEventVector {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    DueEvent* mData;  // 0x08
-
+struct DueEventVector : HeapArray<DueEvent> {
     void ReserveOneMore() __asm__("Fn_710024D130");                // 0x710024D130
     void Reserve(u64 capacity) __asm__("Fn_710024D168");           // 0x710024D168
     void PushBack(const DueEvent* event) __asm__("Fn_710024D0B0");  // 0x710024D0B0
@@ -194,7 +191,7 @@ void CLoopTimerComponent::FireEvents(StateContext* ctx, f32 from, f32 to) {
         if (!(conn->flags & Connection::kDelivers))
             continue;
         ReceiverRange receivers((ReceiverWorld*)ctx, conn);
-        MessageDispatcher* dispatcher = (MessageDispatcher*)mEntity->calls;
+        Room* room = mEntity->mRoom;
         while (!receivers.IsEmpty()) {
             u32 target = receivers.Take();
             MessageRecord msg(conn->args);
@@ -206,7 +203,7 @@ void CLoopTimerComponent::FireEvents(StateContext* ctx, f32 from, f32 to) {
                 CopySender(msg.mSender, mStart.mSender);
             msg.mId = conn->message;
             msg.mState = conn->state;
-            dispatcher->Send(&msg);
+            room->Send(&msg);
         }
     }
 }

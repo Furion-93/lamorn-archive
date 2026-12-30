@@ -8,6 +8,7 @@
 #include "audio/Curve.h"
 #include "render/ModelEffect.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 
 // two rows: the new u and v from u, v, 0 and 1
 struct UvMatrix {
@@ -119,13 +120,6 @@ struct UvAsset {
 };
 OFFSET_ASSERT(UvAsset, mClips, 0x58);
 
-template <typename T>
-struct UvHeapList {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
-
 // four elements have room in the object
 template <typename T>
 struct UvList {
@@ -135,7 +129,7 @@ struct UvList {
     bool mOnHeap;       // 0x04
     s32 mCountInPlace;  // 0x08
     alignas(T) u8 mInPlace[kInPlace * sizeof(T)];
-    UvHeapList<T> mHeap;
+    HeapArray<T> mHeap;
     T* mData;  // one of the two
 };
 

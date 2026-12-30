@@ -3,6 +3,7 @@
 // constructor, so the header is not included here. Names are guesses.
 #include "memory/Alloc.h"
 #include "render/LightEvent.h"
+#include "util/MadePtrs.h"
 #include "util/RefCounted.h"
 
 // res/Fence.h
@@ -23,20 +24,12 @@ public:
     Fence mValue;  // 0x0C
 };
 
-// TSharedPtr<Fence> that takes over the first reference
-struct AdoptedFence {
-    ~AdoptedFence();
-
-    Fence* mPtr;
-    RefCounted* mOwner;
-};
-
-AdoptedFence MakeFence();  // 0x710027B020
+MadeShared<Fence> MakeFence();  // 0x710027B020
 
 // 0x710027B020
-AdoptedFence MakeFence() {
+MadeShared<Fence> MakeFence() {
     FenceBox* box = new ("NA(0)", nullptr) FenceBox();
-    return AdoptedFence{&box->mValue, box};
+    return MadeShared<Fence>{&box->mValue, box};
 }
 
 // 0x710027B080

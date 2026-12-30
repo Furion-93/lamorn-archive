@@ -1,128 +1,80 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// build-flags: -fno-builtin-memcpy
+// Names are guesses.
 #include "types.h"
-#include "world/SourceTransform.h"
-#include "util/RawMemory.h"
+#include "game/RangedCurve.h"
+#include "math/MinMax.h"
+#include "ui/Component.h"
 
-#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
-#define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-#define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-
-u64 Fn_71000C3ED4(void*, u64, void*, void*, f32) __asm__("Fn_71000C3ED4");
-u64 FillTargets(void*, u64, void*, u64) __asm__("Fn_710043FF54");
-u64 StartTargets(void*, u64, void*) __asm__("Fn_710044053C");
-void ActiveList43F518_SetActive(void*, u64, void*,
-                                u64) __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");
-f32 EvaluateCurveRaw(void*, u64, f32, f32, f32) __asm__("_Z16EvaluateCurveRawPKvfS0_");
-void GuidRefOwner_ResolveHandles(void*, u64) __asm__("_ZN12GuidRefOwner14ResolveHandlesEP11GuidIdWorld");
-void RawMemcpy(void*, u64, u64) __asm__("memcpy");
-
-struct ObjC1FDD4 {
-    u8 mPad00[0x18];
-    u32 mUnk18;  // 0x18
-    u8 mUnk1C;  // 0x1C
-    u8 mPad1D[0x3];
-    u64 mUnk20;  // 0x20
-    u8 mPad28[0x8];
-    u64 mUnk30;  // 0x30
-    u8 mPad38[0x50];
-    f32 mUnk88;  // 0x88
-    u8 mPad8C[0x2C];
-    u32 mUnkB8;  // 0xB8
-    u8 mPadBC[0x4];
-    u32 mUnkC0;  // 0xC0
-    u8 mPadC4[0xB4];
-    u32 mUnk178;  // 0x178
+struct Def {
+    u8 mPad00[8];
+    RangedCurve mCurve;  // 0x08
+    u8 mPad38[0x6A];
+    bool mBlends;        // 0xA2
 };
-
-u64 InitC1FDD4(ObjC1FDD4* self, u64 a1);
+struct Owner : CEntityComponent {
+    u8 mPad28[8];
+    Def* mSource;       // 0x30
+    u8 mPad38[0x50];
+    f32 mValue;         // 0x88
+    u8 mPad8C[0x2C];
+    s32 mCount;         // 0xB8
+    u8 mPadBC[4];
+    s32 mUnkC0;         // 0xC0
+    u8 mPadC4[0xB4];
+    s32 mUnk178;        // 0x178
+};
+void ResolveHandles(Owner* owner, StateContext* ctx) __asm__("_ZN12GuidRefOwner14ResolveHandlesEP11GuidIdWorld");
+void FillTargets(void* targets, StateContext* ctx, void* owner, u32 kind) __asm__("Fn_710043FF54");
+void SetActive(void* targets, StateContext* ctx, void* owner, bool on)
+    __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");
+void StartTargets(void* targets, StateContext* ctx, void* owner) __asm__("Fn_710044053C");
+void ApplyBlend(void* targets, StateContext* ctx, void* owner, SenderInfo* sender, f32 value)
+    __asm__("_Z25ApplyBlendToTargets0C3ED4P16TargetList0C3ED4P11World0C3ED4PvS3_f");
+void Start(Owner* owner, StateContext* ctx) __asm__("_Z10InitC1FDD4P9ObjC1FDD4m");
 
 // 0x7100C1FDD4
-u64 InitC1FDD4(ObjC1FDD4* self, u64 a1) {
-    alignas(4) u8 loc8[0x38];
-    GuidRefOwner_ResolveHandles(self, a1);
-    self->mUnkB8 = 0;
-    self->mUnkC0 = 0;
-    self->mUnk178 = 0;
-    u64 r1 = FillTargets((u8*)self + 0xB8, a1, self, 0x59FE2848);
-    u32 v0 = self->mUnk1C;
-    u32 m6;
-    u64 m4;
-    if ((v0 & 0xF8u) != 0xD8u) {
-        m6 = v0;
-        m4 = r1;
-    } else {
-        ActiveList43F518_SetActive((u8*)self + 0xB8, a1, self, 1);
-        u64 r3 = StartTargets((u8*)self + 0xB8, a1, self);
-        m6 = self->mUnk1C;
-        m4 = r3;
+void Start(Owner* owner, StateContext* ctx) {
+    ResolveHandles(owner, ctx);
+    void* targets = &owner->mCount;
+    owner->mCount = 0;
+    owner->mUnkC0 = 0;
+    owner->mUnk178 = 0;
+    FillTargets(targets, ctx, owner, 0x59FE2848);
+    if ((owner->mFlags & 0xF8) == 0xD8) {
+        SetActive(targets, ctx, owner, true);
+        StartTargets(targets, ctx, owner);
     }
-    u32 t1 = m6 & 0xF8u;
-    u64 m38;
-    if (t1 != 0xD8u) {
-        m38 = m4;
-    } else {
-        u8* v2 = (u8*)self->mUnk30;
-        u32 v3 = At<u8>(v2, 0xA2);
-        u64 m32;
-        if (v3 == 0) {
-            m32 = m4;
-        } else {
-            f32 r4 = EvaluateCurveRaw(v2 + 0x8, 0, self->mUnk88, JUNK_S(1), JUNK_S(2));
-            u32 v5 = (u32)(s8)At<u8>(v2, 0x32);
-            f32 m23;
-            if (v5 == 1) {
-                f32 v6 = At<f32>(v2, 0x28);
-                f32 v7 = At<f32>(v2, 0x2C);
-                f32 t3 = ((v6 - r4) >= 0.0f) ? v6 : r4;
-                m23 = ((t3 - v7) >= 0.0f) ? v7 : t3;
-            } else {
-                f32 m18;
-                if (v5 == 2) {
-                    f32 v8 = At<f32>(v2, 0x28);
-                    f32 v9 = At<f32>(v2, 0x2C);
-                    f32 t6 = v9 - v8;
-                    f32 m14;
-                    if (!(t6 > 0.0f)) {
-                        m14 = v8;
-                    } else {
-                        f32 t7 = v9 + 1.1920928955078125e-07f;
-                        f32 m10;
-                        if (r4 > t7) {
-                            f32 t9 = (r4 - v9) / t6;
-                            u32 t10 = t9 != t9 ? 0 : t9 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t9 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t9;
-                            f32 t12 = (f32)(s32)(t10 + 1);
-                            m10 = __builtin_elementwise_fma(-t6, t12, r4);
-                        } else {
-                            f32 t14 = v8 + -1.1920928955078125e-07f;
-                            f32 m7;
-                            if (!(r4 < t14)) {
-                                m7 = r4;
-                            } else {
-                                f32 t16 = (r4 - v8) / t6;
-                                u32 t17 = t16 != t16 ? 0 : t16 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t16 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t16;
-                                u32 t18 = (u32)(((s32)(t17 - 0) < 0) ? -t17 : t17);
-                                f32 t20 = (f32)(s32)(t18 + 1);
-                                m7 = __builtin_elementwise_fma(t6, t20, r4);
-                            }
-                            m10 = m7;
-                        }
-                        m14 = m10;
+    if ((owner->mFlags & 0xF8) == 0xD8) {
+        Def* def = owner->mSource;
+        if (def->mBlends) {
+            const RangedCurve* curve = &def->mCurve;
+            f32 v = EvaluateCurveRaw(curve, owner->mValue, nullptr);
+            s32 mode = curve->mMode;
+            asm("" : "+r"(mode));
+            if (mode == 1) {
+                f32 lo = curve->mMin, hi = curve->mMax;  // warm 5
+                v = Clamp(v, lo, hi);  // warm 5
+            } else if (mode == 2) {
+                f32 lo = curve->mMin, hi = curve->mMax;  // warm 4
+                f32 range = hi - lo;  // warm 4
+                if (range > 0.0f) {  // warm 4
+                    if (v > hi + RangedCurve::kEpsilon) {
+                        s32 rounds = (s32)((v - hi) / range) + 1;  // cold
+                        v = v - range * (f32)rounds;  // cold
+                    } else if (v < lo - RangedCurve::kEpsilon) {
+                        s32 rounds = (s32)((v - lo) / range);
+                        if (rounds < 0)
+                            rounds = -rounds;
+                        v = range * (f32)(rounds + 1) + v;
                     }
-                    m18 = m14;
                 } else {
-                    m18 = r4;
+                    v = lo;
                 }
-                m23 = m18;
             }
-            u32 v11 = self->mUnk18;
-            f32 t22 = 0.0f - m23;
-            f32 t23 = (t22 >= 0.0f) ? 0.0f : m23;
-            f32 t25 = ((t23 + -1.0f) >= 0.0f) ? 1.0f : t23;
-            new (loc8) SourceTransform(v11, At<u64>((u8*)self->mUnk20, 0x38));
-            u64 r6 = Fn_71000C3ED4((u8*)self + 0xB8, a1, self, loc8, t25);
-            m32 = r6;
+            f32 value = Clamp01(v);
+            SenderInfo sender;
+            FillSender(sender, owner->mId, owner->mEntity);
+            ApplyBlend(targets, ctx, owner, &sender, value);
         }
-        m38 = m32;
     }
-    return m38;
 }

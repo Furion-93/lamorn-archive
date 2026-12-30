@@ -51,7 +51,7 @@ ObjectBase::ObjectBase(const KeyedRef& ref) {
     mVtbl = gVtblMid;
     mUnk018 = 0;
     mUnk020 = 0;
-    RefCounted* null = Opaque(&gNullResourceDirect);
+    RefCounted* null = &gNullResource;
     mRef28 = null;
     null->AddRef();
     mUnk031 = 0;

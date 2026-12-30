@@ -1,29 +1,12 @@
-// Releases a handle on a spin-locked registry (the counterpart of MakeRef58448C): under the lock the
-// use count goes down and the last use clears the handle's second word and calls the registry's
-// release hook; then, under the lock again, the reference count goes down and the last reference
-// deletes the registry and clears the handle. Names are guesses.
-#include "types.h"
-#include "util/Atomic.h"
-#include "util/SpinLock.h"
+// Gives back both references of a shared handle (~SharedHandle, src/res/SharedHandleDtor.cpp, once more; the
+// counterpart of SpinRef58448C.cpp). The waits of the lock are the ones of util/SpinWait.h. Names are guesses.
+#include "util/SharedHandle.h"
 #include "util/SpinWait.h"
-
-struct Registry {
-    virtual ~Registry();
-    virtual void OnLastUse();  // 0x10
-    SpinLock mLock;            // 0x08
-    s32 mRefs;                 // 0x10
-    s32 mUses;                 // 0x14
-};
-
-struct Ref {
-    Registry* mOwner;  // 0x00
-    u64 mUnk08;        // 0x08
-};
 
 inline void Lock(SpinLock* lock) {
     for (s32 i = 0;; i++) {
         s32 expected = 0;
-        if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
+        if (__atomic_compare_exchange_n(&lock->mLocked, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
             break;
         s32 n = lock->mSpinCount;
         if (n == 0) {
@@ -40,27 +23,23 @@ inline void Lock(SpinLock* lock) {
     }
 }
 
-[[gnu::always_inline]] inline void Unlock(SpinLock* lock) {
-    StoreRelease(&lock->mLock, 0);
-}
-
-void ReleaseRef(Ref* ref) __asm__("fn_7100614BDC");
+void ReleaseHandle(SharedHandle* handle) __asm__("fn_7100614BDC");
 
 // 0x7100614BDC
-void ReleaseRef(Ref* ref) {  // hot
-    Lock(&ref->mOwner->mLock);  // inline Lock
-    if (--ref->mOwner->mUses != 0) {
-        Unlock(&ref->mOwner->mLock);
+void ReleaseHandle(SharedHandle* handle) {  // hot
+    Lock(&handle->mControl->mLock);  // inline Lock
+    if (--handle->mControl->mStrongCount != 0) {
+        handle->mControl->mLock.Unlock();
     } else {
-        ref->mUnk08 = 0;  // warm 500
-        Unlock(&ref->mOwner->mLock);
-        ref->mOwner->OnLastUse();  // warm 500
+        handle->mObject = nullptr;  // warm 500
+        handle->mControl->mLock.Unlock();
+        handle->mControl->DestroyObject();  // warm 500
     }
-    Lock(&ref->mOwner->mLock);  // inline Lock
-    if (--ref->mOwner->mRefs != 0) {
-        Unlock(&ref->mOwner->mLock);  // warm 300
+    Lock(&handle->mControl->mLock);  // inline Lock
+    if (--handle->mControl->mWeakCount != 0) {
+        handle->mControl->mLock.Unlock();  // warm 300
     } else {
-        delete ref->mOwner;  // warm 500
-        ref->mOwner = nullptr;  // warm 500
+        delete handle->mControl;  // warm 500
+        handle->mControl = nullptr;  // warm 500
     }
 }

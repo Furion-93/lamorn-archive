@@ -20,7 +20,7 @@ struct ChildEntry {
     u64 mUnk08;
 };
 
-struct EntityInfo {
+struct ChildInfo {
     u8 _00[0xD13];
     u8 mAlternate;  // 0xD13
 };
@@ -28,7 +28,7 @@ struct EntityInfo {
 // what UsesFlag knows of the entity
 struct EntityWithInfo {
     u8 _00[0xA8];
-    EntityInfo* mInfo;  // 0xA8
+    ChildInfo* mInfo;  // 0xA8
 };
 
 struct Owner {
@@ -50,7 +50,7 @@ struct Owner {
 // 0x710057C2D8
 bool Owner::UsesFlag(EntityWorld* world) {
     EntityBase* e = GetEntityAt(world, mEntityHandle);
-    EntityInfo* info = ((const EntityWithInfo*)e)->mInfo;
+    ChildInfo* info = ((const EntityWithInfo*)e)->mInfo;
     return info->mAlternate ? mFlagB : mFlagA;
 }
 

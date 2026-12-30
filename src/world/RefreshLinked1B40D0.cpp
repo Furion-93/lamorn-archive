@@ -14,25 +14,23 @@
 #include "util/CString.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/NameHash.h"
+#include "world/Entity.h"
 
 // where the hash of a descriptor comes from
 enum : u32 { kHashOfName = 0, kHashGiven = 1 };
 
-struct U32Vec {
-    s32 mSize;    // 0x00
-    s32 mCap;     // 0x04
-    u32* mData;   // 0x08
-
+struct U32Vec : HeapArray<u32> {
     [[gnu::always_inline]] void Reserve(s32 n) {
-        if (mCap < n) {
+        if (mCapacity < n) {
             u32* fresh = (u32*)HeapAllocArray(n * 4);
             u32* old = mData;
-            for (s32 i = 0; i < mSize; i++)
+            for (s32 i = 0; i < mCount; i++)
                 fresh[i] = old[i];
             HeapFree(old);
             mData = fresh;
-            mCap = n;
+            mCapacity = n;
         }
     }
 };
@@ -67,9 +65,9 @@ struct HandleSet {
         if (!mOnHeap && mCount + 1 >= 2)
             ToHeap(mCount + 1);
         if (mOnHeap) {
-            if (mHeap.mSize >= mHeap.mCap)
-                Grow(&mHeap, DoubledCapacity(mHeap.mCap));
-            mHeap.mData[mHeap.mSize++] = h;
+            if (mHeap.mCount >= mHeap.mCapacity)
+                Grow(&mHeap, DoubledCapacity(mHeap.mCapacity));
+            mHeap.mData[mHeap.mCount++] = h;
             mItems = mHeap.mData;
         } else {
             mInline[mInlineCount++] = h;
@@ -90,9 +88,7 @@ struct ResultSet {
 };
 static_assert(sizeof(ResultSet) == 0x68);
 
-struct Entity;
-
-// a filter object built in place (its vtable set by hand: called through it, slot 0x10 visits a child)
+// a filter object built in place (its vtable set by hand: called through it, slot 0x10 visits a renderer)
 struct Filter {
     const void* mVtbl;         // 0x00
     const u64* mKey;           // 0x08
@@ -102,13 +98,6 @@ struct Filter {
     u8 mUnk81;                 // 0x81
 };
 extern const u8 gFilterVtbl[] __asm__("g_71017CE750");  // 0x71017CE750
-
-struct Params {
-    u8 _00[0xF8];
-    s32 mChildCount;          // 0xF8
-    u8 _FC[0x120 - 0xFC];
-    Entity** mChildren;  // 0x120
-};
 
 struct Desc {
     u8 _00[8];
@@ -187,8 +176,8 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
         set.mCount = 0;
         set.mOnHeap = 0;
         set.mInlineCount = 0;
-        set.mHeap.mSize = 0;
-        set.mHeap.mCap = 0;
+        set.mHeap.mCount = 0;
+        set.mHeap.mCapacity = 0;
         set.mHeap.mData = nullptr;
         set.mItems = set.mInline;
         if (n != 1)
@@ -201,8 +190,8 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
             EntityBase* o = world->mEntries[SlotOf(h)].mEntity;
             if (!IsAliveAs(o, h))
                 continue;
-            Params* p = (Params*)o->mParams;
-            if (!p)
+            Entity* entity = o->mEntity;
+            if (!entity)
                 continue;
             Filter f;
             f.mVtbl = gFilterVtbl;
@@ -214,11 +203,11 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
             f.mResults.mItems = f.mResults.mInline;
             f.mFlag = self->mProps->mFilterFlag;
             f.mUnk81 = 0;
-            f.mResults.mHeap.mSize = 0;
-            f.mResults.mHeap.mCap = 0;
+            f.mResults.mHeap.mCount = 0;
+            f.mResults.mHeap.mCapacity = 0;
             f.mResults.mHeap.mData = nullptr;
-            for (s32 i = 0; i < p->mChildCount; i++)
-                ((void (*const*)(Filter*, EntityWorld*, Entity*))f.mVtbl)[2](&f, world, p->mChildren[i]);
+            for (s32 i = 0; i < entity->mRendererCount; i++)
+                ((void (*const*)(Filter*, EntityWorld*, ImageRenderer*))f.mVtbl)[2](&f, world, entity->mRenderers[i]);
             s32 zeros = 0;
             for (s32 i = 0; i < f.mResults.mCount; i++)
                 zeros += f.mResults.mItems[i] == 0;
@@ -244,8 +233,8 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
             if (k >= 1)
                 memcpy(self->mSet.mInline, set.mInline, k * 4);
             set.mInlineCount = 0;
-            self->mSet.mHeap.mSize = set.mHeap.mSize;
-            self->mSet.mHeap.mCap = set.mHeap.mCap;
+            self->mSet.mHeap.mCount = set.mHeap.mCount;
+            self->mSet.mHeap.mCapacity = set.mHeap.mCapacity;
             self->mSet.mHeap.mData = set.mHeap.mData;
             self->mSet.mItems = onHeap ? set.mHeap.mData : self->mSet.mInline;
         } else {

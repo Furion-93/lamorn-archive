@@ -10,7 +10,7 @@ bool IsPlayer(u64 handle, EntityWorld* world) {
     EntityBase* e = LiveAt(world, handle);
     if (!e)
         return false;
-    AiEntity* entity = EntityOf(e);
+    Entity* entity = e->mEntity;
     if (!entity)
         return false;
     return (entity->mEntityFlags & kEntityIsPlayer) != 0;
@@ -19,7 +19,7 @@ bool IsPlayer(u64 handle, EntityWorld* world) {
 // IceBeltBoss_UpdateIceCreate: the entity of an ice wall, in the form of the wall that counts now
 // M: clang sinks the two handle loads into one load of a selected address
 // 0x7100810680
-AiEntity* GetWallEntity(IceBeltBoss* self, EntityWorld* world, const IceWall* wall) {
+Entity* GetWallEntity(IceBeltBoss* self, EntityWorld* world, const IceWall* wall) {
     u32 handle;
     if (self->mUsesSecondWalls)
         handle = wall->mSecond;  // cold
@@ -30,5 +30,5 @@ AiEntity* GetWallEntity(IceBeltBoss* self, EntityWorld* world, const IceWall* wa
     EntityBase* e = FindAliveEntity(world, handle);
     if (!e)
         return nullptr;
-    return EntityOf(e);
+    return e->mEntity;
 }

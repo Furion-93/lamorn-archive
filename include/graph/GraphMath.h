@@ -4,6 +4,7 @@
 #include <arm_neon.h>
 
 #include "graph/FloatNode.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "math/LoadVec.h"
 #include "math/WrapTurn.h"
@@ -15,8 +16,8 @@ extern const f32 kParabolaRefine;   // 0x71013BE65C, 0.225
 
 // x in [-pi, pi]
 static inline f32 ParabolicSin(f32 x) {
-    f32 y = kParabolaLinear * x + kParabolaSquare * x * __builtin_fabsf(x);
-    return y + kParabolaRefine * (y * __builtin_fabsf(y) - y);
+    f32 y = kParabolaLinear * x + kParabolaSquare * x * Abs(x);
+    return y + kParabolaRefine * (y * Abs(y) - y);
 }
 
 static inline Vec3 NormalizedFast(const Vec3& v) {

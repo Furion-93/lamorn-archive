@@ -2,6 +2,7 @@
 // (the moved-from reference points at the shared empty object), then the old references are released.
 // Names are guesses.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/Atomic.h"
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
@@ -14,8 +15,7 @@ void ReserveRefPairsAEE4E0(HeapArray<KeyedRef>* a, u64 count)
 void ReserveRefPairsAEE4E0(HeapArray<KeyedRef>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(KeyedRef);
-    KeyedRef* data = bytes ? (KeyedRef*)HeapAllocArray(bytes) : nullptr;  // hot
+    KeyedRef* data = HeapAllocItems<KeyedRef>(count);  // hot
     KeyedRef* src = a->mData;
     if (a->mCount != 0) {
         KeyedRef* dst = data;
@@ -52,8 +52,7 @@ void ReserveRefPairsE7444C(HeapArray<KeyedRef>* a, u64 count)
 void ReserveRefPairsE7444C(HeapArray<KeyedRef>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(KeyedRef);
-    KeyedRef* data = bytes ? (KeyedRef*)HeapAllocArray(bytes) : nullptr;  // hot
+    KeyedRef* data = HeapAllocItems<KeyedRef>(count);  // hot
     KeyedRef* src = a->mData;
     if (a->mCount != 0) {
         KeyedRef* dst = data;
@@ -90,8 +89,7 @@ void ReserveRefPairsAF2C50(HeapArray<KeyedRef>* a, u64 count)
 void ReserveRefPairsAF2C50(HeapArray<KeyedRef>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(KeyedRef);
-    KeyedRef* data = bytes ? (KeyedRef*)HeapAllocArray(bytes) : nullptr;
+    KeyedRef* data = HeapAllocItems<KeyedRef>(count);
     KeyedRef* src = a->mData;
     if (a->mCount != 0) {
         KeyedRef* dst = data;  // cold

@@ -13,6 +13,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "graph/GraphMath.h"
+#include "math/Abs.h"
 #include "math/Functions.h"
 #include "math/LoadVec.h"
 #include "math/Numbers.h"
@@ -89,8 +90,8 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
     self->mEntry = nullptr;
     EntityBase* movement = GetEntityAt(table, self->mMovement);
     Navigator* navigator = ((MovementComponent*)movement)->mNavigator;
-    AiTransform* there = TransformOf(point);
-    AiTransform* mine = self->mEntity->mTransform;
+    EntityPlace* there = PlaceOf(point);
+    EntityPlace* mine = self->mEntity->mPlace;
     EntityBase* physics = FindTypedEntityOnceIn(table, self->mPhysics, kTypeCharacterPhysics);
     phys::World** worldPhysics = (phys::World**)&world->mRecords;
     phys::Body* body = nullptr;
@@ -106,12 +107,12 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
         if (!((((CoverPoint*)point)->mEntryKinds >> kind) & 1))
             continue;
         if (kind == kEnterFromBehind || kind == kEnterFromFront) {
-            f32 dx = there->mPos.x - mine->mPos.x;
-            f32 dz = there->mPos.z - mine->mPos.z;
+            f32 dx = there->mPosition.x - mine->mPosition.x;
+            f32 dz = there->mPosition.z - mine->mPosition.z;
             f32 reach = entry->mDistance + entry->mDistance;
             if (dx * dx + dz * dz < reach * reach)
                 continue;
-            AudioVec3 dir = FlatDirection((const AudioVec3&)mine->mPos, (const AudioVec3&)there->mPos);
+            AudioVec3 dir = FlatDirection((const AudioVec3&)mine->mPosition, (const AudioVec3&)there->mPosition);
             if (!IsInitialized(&sMaxAngleGuard)) {
                 if (__cxa_guard_acquire((u64*)&sMaxAngleGuard)) {
                     sMaxAngle = numbers::kQuarterPi;
@@ -119,15 +120,15 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
                 }
             }
             f32 sign = entry->mKind == kEnterFromFront ? 1.0f : -1.0f;
-            AiTransform* tp = TransformOf(point);
-            Vec2 fwd = {tp->m[0][2] * sign, tp->m[2][2] * sign};
+            EntityPlace* tp = PlaceOf(point);
+            Vec2 fwd = {tp->mToWorld.m[0][2] * sign, tp->mToWorld.m[2][2] * sign};
             Vec2 flat = {dir.x, dir.z};
             if (!IsWithinAngle(flat, fwd, sMaxAngle))
                 continue;
             f32 dist = entry->mDistance;
-            Vec3 p = {there->mPos.x + Product(dir.x, dist), Product(dir.y, dist) + there->mPos.y,
-                        Product(dir.z, dist) + there->mPos.z};
-            if (CheckWay(navigator, (const AudioVec3*)&mine->mPos, (const AudioVec3*)&p, navigator->mFlags, false))
+            Vec3 p = {there->mPosition.x + Product(dir.x, dist), Product(dir.y, dist) + there->mPosition.y,
+                        Product(dir.z, dist) + there->mPosition.z};
+            if (CheckWay(navigator, (const AudioVec3*)&mine->mPosition, (const AudioVec3*)&p, navigator->mFlags, false))
                 continue;
             AudioVec3 top = {p.x + 0.0f, p.y + 1.0f, p.z + 0.0f};
             AudioVec3 bottom = {p.x + 0.0f, p.y + -1.0f, p.z + 0.0f};
@@ -140,7 +141,7 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
                 SegmentHit::kHit)
                 continue;
             f32 y = seg.mStart.y + Product(hit.mDistance, seg.mDir.y);
-            if (!(__builtin_fabsf(y - TransformOf(point)->mPos.y) < 0.25f))
+            if (!(Abs(y - PlaceOf(point)->mPosition.y) < 0.25f))
                 continue;
             self->mEntry = entry;
             SetNavigationTarget(navigation, p);
@@ -149,11 +150,12 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             EntityBase* state = GetEntityAt(table, self->mUnkB8);
             if (((const StateComponent*)state)->mState != 8)
                 continue;
-            AiTransform* own = self->mEntity->mTransform;
+            EntityPlace* own = self->mEntity->mPlace;
             f32 dist = entry->mDistance;
-            Vec3 front = {own->mPos.x + Product(own->m[0][2], dist), Product(own->m[1][2], dist) + own->mPos.y,
-                           Product(own->m[2][2], dist) + own->mPos.z};
-            if (!NearlyEqual(front, *(const Vec3*)&there->mPos, 0.5f))
+            Vec3 front = {own->mPosition.x + Product(own->mToWorld.m[0][2], dist),
+                          Product(own->mToWorld.m[1][2], dist) + own->mPosition.y,
+                          Product(own->mToWorld.m[2][2], dist) + own->mPosition.z};
+            if (!NearlyEqual(front, there->mPosition, 0.5f))
                 continue;
             self->mEntry = entry;
             return;

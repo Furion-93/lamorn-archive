@@ -2,6 +2,7 @@
 // space of a 3x4 matrix: the axis end the direction points to plus the radius along the direction's
 // part that is perpendicular to the axis.
 #include "audio/AudioVec.h"
+#include "math/Abs.h"
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
@@ -60,7 +61,7 @@ Vec CylinderShape::Support(const Matrix34* mtx, const Vec* dirp) const {
     }
     for (int i = 0; i < 5; i++) {
         f32 e = Dot(axis, perp);
-        if (!(__builtin_fabsf(e) > kPerpEpsilon))
+        if (!(Abs(e) > kPerpEpsilon))
             break;
         perp = perp - axis * e;
     }

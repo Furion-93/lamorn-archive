@@ -132,7 +132,7 @@ struct ConnectionRange {
 }  // warm 20
 
 // the entity of the live component behind a handle, null when there is none
-[[gnu::always_inline]] static inline EntityInfo* EntityOf(ConnectionWorld* w, u32 handle) {
+[[gnu::always_inline]] static inline Entity* EntityOf(ConnectionWorld* w, u32 handle) {
     CEntityComponent* c = w->slots[SlotOf(handle)].component;  // cold
     if (!c || c->mId != handle || !IsAlive(c))  // cold
         return nullptr;  // cold
@@ -141,27 +141,27 @@ struct ConnectionRange {
 
 // whether the component behind handle may receive from an entity: walk up both parent chains to the
 // first ancestors in the same scope; they must have the same parent and layer
-[[gnu::always_inline]] static inline bool InReach(ConnectionWorld* w, EntityInfo* from, u32 handle) {
-    if (from->parent == kNone)  // warm 20
+[[gnu::always_inline]] static inline bool InReach(ConnectionWorld* w, Entity* from, u32 handle) {
+    if (from->mParent == kNone)  // warm 20
         return true;  // warm 20
     if (handle == kNone)  // cold
         return false;  // cold
-    EntityInfo* to = EntityOf(w, handle);  // cold
+    Entity* to = EntityOf(w, handle);  // cold
     if (!to)  // cold
         return false;  // cold
-    if (to->parent == kNone)  // cold
+    if (to->mParent == kNone)  // cold
         return true;  // cold
-    for (EntityInfo* a = from;;) {  // cold
-        u32 ap = a->parent;  // cold
+    for (Entity* a = from;;) {  // cold
+        u32 ap = a->mParent;  // cold
         if (ap == kNone)  // cold
             return true;  // cold
-        for (EntityInfo* b = to; b;) {  // cold
-            u32 bp = b->parent;  // cold
+        for (Entity* b = to; b;) {  // cold
+            u32 bp = b->mParent;  // cold
             if (bp == kNone)  // cold
                 break;  // cold
-            if (a->scope[0] == b->scope[0]) {  // warm 20
-                if (a->scope[1] == b->scope[1]) {  // cold
-                    if (ap == bp && a->layer == b->layer)  // warm 20
+            if (a->mScope[0] == b->mScope[0]) {  // warm 20
+                if (a->mScope[1] == b->mScope[1]) {  // cold
+                    if (ap == bp && a->mLayer == b->mLayer)  // warm 20
                         return true;  // warm 20
                     return false;  // cold
                 }  // cold

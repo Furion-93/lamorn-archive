@@ -30,9 +30,9 @@ void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) __asm__("fn_7100A29
 // M: register choice only (equiv EQUAL, 100 % covered)
 // 0x7100A297A8
 void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) {  // hot 1000
-    if (__builtin_fabsf(dt) < kEpsilon)
+    if (IsSmall(dt, kEpsilon))
         return;
-    if (__builtin_fabsf(self->mHeightOffset) < kEpsilon)
+    if (IsSmall(self->mHeightOffset, kEpsilon))
         return;
     u8* object = FindMovingObject(world, self->mEntity, kNoIndex);
     if (!object)

@@ -12,6 +12,7 @@
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
 #include "ui/ValueComponent.h"
+#include "util/Delegate.h"
 #include "util/NameHash.h"
 #include "util/SharedPtr.h"
 
@@ -168,8 +169,10 @@ struct DamageResponses {
         return mSets.mItems[mCurrent + 1].mItems[index];
     }
     // what they do with damage of that kind; source: that of one of the sets
-    DamageEffect GetEffect(StateContext* ctx, const EntityInfo* entity, const DamageKind& kind,
-                           const DamageResponseList::Source& source) const;  // 0x7100247D70
+    DamageEffect GetEffect(StateContext* ctx, const Entity* entity, const DamageKind& kind,
+                           const DamageResponseList::Source& source) const  // 0x7100247D70
+        __asm__("_ZNK15DamageResponses9GetEffectEP12StateContextPK10EntityInfoRK10DamageKindRKN18DamageResponseList6"
+                "SourceE");
     void SetDefault(const u32* id);                                          // 0x7100F171C8, -1 if there is no such set
     void SetAndUseDefault(const u32* id);                                    // 0x710057A6E0, the same
     [[gnu::always_inline]] void UseDefault() { mCurrent = mDefault; }
@@ -187,7 +190,7 @@ struct OptionalDamageResponses {
     union {
         DamageResponses mValue;
     };
-    bool mValid;  // 0x498
+    bool mHas;  // 0x498
 };
 
 // an argument of a script function
@@ -213,20 +216,7 @@ const ScriptValue* GetBoolArg(ScriptArgs args) __asm__("Fn_7100504B54");  // 0x7
 class CDamageComponent;
 struct RecentDamages;
 
-struct RecentDamageCallback {
-    struct Target;
-
-    template <class T>
-    [[gnu::always_inline]] RecentDamageCallback(T* self,
-                                                void (T::*function)(StateContext* ctx, const RecentDamages* recent))
-        : mSelf(reinterpret_cast<Target*>(self)),
-          mFunction(reinterpret_cast<void (Target::*)(StateContext*, const RecentDamages*)>(function)),
-          mUnk18(nullptr) {}
-
-    Target* mSelf;
-    void (Target::*mFunction)(StateContext* ctx, const RecentDamages* recent);
-    void* mUnk18;  // a function that is called in place of mFunction
-};
+using RecentDamageCallback = Delegate<void(StateContext* ctx, const RecentDamages* recent)>;
 bool operator==(const RecentDamageCallback& a,
                 const RecentDamageCallback& b) __asm__("_Z14DelegateEqualsPK9Delegate3S1_");  // 0x71006F799C
 struct RecentDamageCallbacks {
@@ -367,7 +357,7 @@ struct DamageFilter3 {
 
     // static for the filter of a response, which has the same two fields
     // The name is the one the generated sources call it by.
-    static bool Fits(StateContext* ctx, const EntityInfo* entity,
+    static bool Fits(StateContext* ctx, const Entity* entity,
                      const DamageValue* filter) __asm__("_Z10Init249430P9Obj249430PhS1_");  // 0x7100249430
 
     DamageValue mValue;  // for the ids that the entity is marked with

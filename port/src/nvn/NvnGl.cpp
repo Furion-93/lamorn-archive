@@ -1372,7 +1372,7 @@ bool UploadAstc(GlTexture& t) {
     bytes = 0;
     for (int lv = 0; lv < levels; lv++) {
         const LevelLayout l = LayoutOf(d, t.data, lv);
-        CopyLevel(l, gStaging.data() + bytes, false);
+        copies::Level(l, gStaging.data() + bytes);
         bytes += (size_t)l.widthBlocks * l.heightBlocks * l.layers * l.bytes;
     }
     glf.NamedBufferData(gAstcBlocks, (GLsizeiptr)bytes, gStaging.data(), GL_STREAM_DRAW);  // new storage each time
@@ -1702,7 +1702,7 @@ void Upload(GlTexture& t) {
         int w = LevelWidth(d, lv), h = LevelHeight(d, lv), layers = LayerCount(d, lv);
         size_t bytes = (size_t)l.widthBlocks * l.heightBlocks * l.layers * l.bytes;
         gStaging.resize(bytes);
-        CopyLevel(l, gStaging.data(), false);
+        copies::Level(l, gStaging.data());
         const uint8_t* src = gStaging.data();
         if (t.format.astcDecode) {
             int bw, bh;
@@ -3161,7 +3161,10 @@ void TellShaders() {
     const double now = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     progress.Next(now, (int)(queued + gLinking.size() + LinksOpen()), gLinksDone, gLinksMade, LoadingScreen());
     const ahead::Progress list = ahead::Now();
-    if ((list.active || list.plannedDone < list.planned) && !list.inPlay && list.plannedCompiled >= ShaderProgress::kFew) {  // how much of all; who does not want to wait just plays
+    if (list.waits && list.waitsCompiled >= ShaderProgress::kFew) {  // the loading screen stays for them
+        const int percent = std::min(100 * list.waitsDone / list.waits, 99);
+        port::message::Progress("R_MsgPrepare", std::to_string(percent) + " %", percent);
+    } else if ((list.active || list.plannedDone < list.planned) && !list.inPlay && list.plannedCompiled >= ShaderProgress::kFew) {  // how much of all; who does not want to wait just plays
         const int percent = std::min(100 * list.plannedDone / std::max(list.planned, 1), 99);
         port::message::Progress("R_MsgPrepare", std::to_string(percent) + " %", percent);
     } else if (!progress.visible) port::message::Progress(nullptr);
@@ -5630,7 +5633,9 @@ void Setup() {
     mallopt(M_TRIM_THRESHOLD, 128 << 20);
 #endif
     copies::Start();
-    CreateRing((size_t)std::max(256, EnvInt("MP4_GLRING_KB", 64 << 10)) << 10);
+    // Most levels end at 256 MiB, Sol Valley at 512 (MeasureRing), and growing took 0.2 s in the middle of a room (log of an RX 7600)
+    const int ram = gSoftwareRenderer ? 0 : SDL_GetSystemRAM();
+    CreateRing((size_t)std::max(256, EnvInt("MP4_GLRING_KB", (ram >= 15000 ? 512 : ram >= 12000 ? 256 : 64) << 10)) << 10);
     glf.CreateVertexArrays(1, &gVao);
     glf.GetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &gUniformAlign);
     gUniformAlign = std::max(gUniformAlign, 16);
@@ -7733,6 +7738,10 @@ void InPlay() {
     std::lock_guard<std::mutex> lock(gAheadList.mutex);
     gAheadList.now.inPlay = true;
 }
+void Wait(int programs) {
+    std::lock_guard<std::mutex> lock(gAheadList.mutex);
+    gAheadList.now.waits = programs, gAheadList.now.waitsDone = gAheadList.now.waitsCompiled = 0;
+}
 void Cancel() {
     std::lock_guard<std::mutex> lock(gAheadList.mutex);
     gAheadList.queue.clear();
@@ -7748,7 +7757,7 @@ bool Add(const Stage* stages, int count, uint64_t variant, uint64_t intTextures,
     }
     std::unique_lock<std::mutex> lock(gAheadList.mutex);
     if (!impl) {
-        gAheadList.now.wrong++, gAheadList.now.done++, gAheadList.now.plannedDone++;
+        gAheadList.now.wrong++, gAheadList.now.done++, gAheadList.now.plannedDone++, gAheadList.now.waitsDone++;
         return gAheadList.state > 0;
     }
     gAheadList.changed.wait(lock, [] { return gAheadList.state < 0 || gAheadList.queue.size() < nvn::kAheadQueue; });

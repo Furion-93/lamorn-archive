@@ -13,7 +13,6 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/MovableEntity.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
@@ -21,11 +20,10 @@
 #include "math/Transform.h"
 #include "math/VectorMath.h"
 #include "ui/LinkIterator.h"
-#include "unk/ParamSet.h"
 #include "util/Bytes.h"
-#include "util/OptF32.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "world/Entity.h"
 
 static constexpr u32 kLinkPlaced = 0xF0B8A4E8;
 static constexpr u32 kEventActivate = 'ACTV';
@@ -44,19 +42,18 @@ struct Attachment;
 struct World;
 struct Mtx;
 void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode,
-                        u32 addOffset, OptF32 param)
+                        u32 addOffset, OptionalOf<f32> param)
     // 0x7100216650
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 
-struct PlacedEntity;
-PlacedEntity* FindEntity(u32 handle, EntityWorld* world) __asm__("fn_71000895C0");  // 0x71000895C0
-void* FindBody(EntityWorld* world, PlacedEntity* entity, s32 index) __asm__("Fn_71000F4770");
+Entity* FindEntity(u32 handle, EntityWorld* world) __asm__("fn_71000895C0");  // 0x71000895C0
+void* FindBody(EntityWorld* world, Entity* entity, s32 index) __asm__("Fn_71000F4770");
 void ApplyTransform(void* body, const Matrix34* matrix, u32 mode) __asm__("Fn_7100092874");
-EntityBase* FindType664F43DF(const ParamSet& params, EntityWorld* world)
+EntityBase* FindType664F43DF(const Entity& params, EntityWorld* world)
     __asm__("_Z16FindEntity65B068RK8ParamSetP11EntityWorld");  // 0x710065B068
-EntityBase* FindPlayerLocomotion(const ParamSet& params, EntityWorld* world)
+EntityBase* FindPlayerLocomotion(const Entity& params, EntityWorld* world)
     __asm__("_Z16FindEntity4EA1F0RK8ParamSetP11EntityWorld");  // 0x71004EA1F0
-EntityBase* FindRestarter(const ParamSet& params, EntityWorld* world)
+EntityBase* FindRestarter(const Entity& params, EntityWorld* world)
     __asm__("_Z16FindEntity4758B0RK8ParamSetP11EntityWorld");  // 0x71004758B0
 struct Obj6E94C8;
 u64 Init(Obj6E94C8* self, u64 world) __asm__("_Z10Init6E94C8P9Obj6E94C8m");  // 0x71006E94C8
@@ -100,15 +97,13 @@ struct GroupPlacerProps {
     bool mSendsNote;        // 0x2B
 };
 
-struct PlacedEntity : MovableEntity {};
-
-struct GroupPlacer : ComponentWith<GroupPlacerProps, PlacedEntity> {
+struct GroupPlacer : ComponentWith<GroupPlacerProps> {
     void Place(EntityWorld* world, const Matrix34* given) __asm__("fn_71006E8970");  // 0x71006E8970
 
-    [[gnu::always_inline]] void PlaceOne(EntityWorld* world, const Matrix34* given, PlacedEntity* entity);
-    [[gnu::always_inline]] void Turn(Matrix34* matrix, const Matrix34* given, const PlacedEntity* entity) const;
+    [[gnu::always_inline]] void PlaceOne(EntityWorld* world, const Matrix34* given, Entity* entity);
+    [[gnu::always_inline]] void Turn(Matrix34* matrix, const Matrix34* given, const Entity* entity) const;
     [[gnu::always_inline]] AudioVec3 GetMove(const Matrix34& matrix, const Matrix34* given,
-                                             const PlacedEntity* entity) const;
+                                             const Entity* entity) const;
 
     Matrix34 mFromStart;       // 0x38, undoes how the component's entity was turned at the start (a guess)
 };
@@ -164,7 +159,7 @@ struct GroupPlacer : ComponentWith<GroupPlacerProps, PlacedEntity> {
             m.m[2][2] * v.z + (m.m[2][0] * v.x + v.y * m.m[2][1])};
 }
 
-[[gnu::always_inline]] static inline void Activate(PlacedEntity* entity) {
+[[gnu::always_inline]] static inline void Activate(Entity* entity) {
     SharedRef nothing;
     nothing.mPtr = nullptr;
     nothing.mOwner = &gNullResourceDirect;
@@ -173,7 +168,7 @@ struct GroupPlacer : ComponentWith<GroupPlacerProps, PlacedEntity> {
     nothing.mOwner->Release();
 }
 
-inline void GroupPlacer::Turn(Matrix34* matrix, const Matrix34* given, const PlacedEntity* entity) const {
+inline void GroupPlacer::Turn(Matrix34* matrix, const Matrix34* given, const Entity* entity) const {
     f32 x = mProps->mAngles.x * kDegToRad;
     f32 y = mProps->mAngles.y * kDegToRad;
     f32 z = mProps->mAngles.z * kDegToRad;
@@ -197,7 +192,7 @@ inline void GroupPlacer::Turn(Matrix34* matrix, const Matrix34* given, const Pla
 }
 
 inline AudioVec3 GroupPlacer::GetMove(const Matrix34& matrix, const Matrix34* given,
-                                      const PlacedEntity* entity) const {
+                                      const Entity* entity) const {
     const GroupPlacerProps* props = mProps;
     u8 mode = props->mMoveMode;
     if (mode == GroupPlacerProps::kMoveTurned)
@@ -215,7 +210,7 @@ inline AudioVec3 GroupPlacer::GetMove(const Matrix34& matrix, const Matrix34* gi
     return {0.0f, 0.0f, 0.0f};
 }
 
-inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, PlacedEntity* entity) {
+inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Entity* entity) {
     if (mProps->mActivates && !entity->IsActive())
         Activate(entity);
 
@@ -226,7 +221,7 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
     SetPositionOf(matrix, move + PositionOf(matrix));
 
     // an attachment or a part places the entity itself
-    const ParamSet* params = (const ParamSet*)entity;
+    const Entity* params = (const Entity*)entity;
     u32 handle = params->GetCounted(kTypeMoveState);
     EntityBase* attachment;
     if (handle != kNullHandle &&
@@ -262,7 +257,7 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
 void GroupPlacer::Place(EntityWorld* world, const Matrix34* given) {  // hot
     PlainLinkQuery query((CEntityComponent*)this, (StateContext*)world, kLinkPlaced);
     for (PlainLinkCursor it(&query); !it.IsAtEnd(); it.Next()) {
-        if (PlacedEntity* entity = FindEntity(it.mTargets.mHandle, world))
+        if (Entity* entity = FindEntity(it.mTargets.mHandle, world))
             PlaceOne(world, given, entity);
     }
 }

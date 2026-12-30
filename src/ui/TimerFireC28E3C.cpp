@@ -23,12 +23,8 @@ struct ValueListener {
 [[gnu::always_inline]] static inline void SendTimerState(CEntityComponent* self, u32 state, StateContext* ctx) {
     alignas(ConnectionArgs) u8 argsBuf[sizeof(ConnectionArgs)];
     SenderInfo sender;
-    const u8* src = self->mEntity->ref;
-    sender.sender = self->mId;
-    u8* dst = sender.ref;
-    sender.valid = true;
-    memcpy(dst, src, sizeof(sender.ref));
-    ConnectionArgs* args = new (argsBuf) ConnectionArgs(Opaque(&gNullResourceDirect));
+    FillSender(sender, self->mId, self->mEntity);
+    ConnectionArgs* args = new (argsBuf) ConnectionArgs(&gNullResource);
     ComponentDef* def = self->mDef;
     if (s64 n = def->numConnections) {
         Connection *conn = def->connections, *end = conn + n;

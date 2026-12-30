@@ -7,19 +7,12 @@
 // no x22). Executing the gather call itself only reaches 77 % of it, so it stays stubbed.
 #include "audio/AudioVec.h"
 #include "math/Box.h"
+#include "math/Near.h"
 #include "math/VectorMath.h"
 #include "util/Heap.h"
+#include "util/OwnedHeapArray.h"
 
 extern const f32 kFlatNormal __asm__("kFlatNormal2DB3E0");  // 0x71013BEEAC, 1e-5
-
-template <typename T>
-struct HeapArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-    HeapArray() : mCount(0), mCapacity(0), mData(nullptr) {}
-    ~HeapArray() { HeapFree(mData); }
-};
 
 struct Tri {
     s32 a, b, c;
@@ -49,8 +42,8 @@ bool SnapToGround(Ground* self, AudioVec3* p) {
     if (!self->mSource || !self->mSource->IsLoaded() || !self->mSource->IsReady())
         return false;
     Box box = {{p->x - 1.0f, p->y - 1.0f, p->z - 1.0f}, {p->x + 1.0f, p->y + 1.0f, p->z + 1.0f}};
-    HeapArray<AudioVec3> verts;
-    HeapArray<Tri> tris;
+    HeapFreedArray<AudioVec3> verts = {};
+    HeapFreedArray<Tri> tris = {};
     s32 n = GatherTriangles(self, &box, &verts, &tris);
     for (s32 i = 0; i < n; i++) {
         const Tri& t = tris.mData[i];
@@ -76,7 +69,7 @@ bool SnapToGround(Ground* self, AudioVec3* p) {
         } else {
             normal = {0.0f, 0.0f, 0.0f};
         }
-        if (__builtin_fabsf(normal.y) < kFlatNormal) {
+        if (IsSmall(normal.y, kFlatNormal)) {
             p->y = a.y;
         } else {
             f32 d = (px - a.x) * normal.x + (p->y - a.y) * normal.y + (pz - a.z) * normal.z;

@@ -1,9 +1,13 @@
 // Looks up what has happened to an entry of the map directory. See include/game/MapDirectory.h.
 #include "game/MapDirectory.h"
 
-// m: block order only (the original puts the empty-map block after the returns and branches back).
 // 0x710065DE2C
 [[gnu::cold]] s32* MapEntryStates::Find(const EnumRef& entry) {
-    EnumRef* key = LookUpSortedKey(mKeys, mCount, entry.mId);
-    return key ? &mValues[key - mKeys] : nullptr;
+    EnumRef* end = mKeys + mCount;
+    EnumRef* key = LowerBoundProfiled(mKeys, end, &EnumRef::mId, entry.mId);  // inline LowerBoundProfiled
+    if (end == key)
+        return nullptr;
+    if (entry.mId < key->mId)
+        return nullptr;
+    return &mValues[key - mKeys];  // cold
 }

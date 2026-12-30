@@ -11,28 +11,25 @@
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/LoadVec.h"
 #include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/Vectors.h"
-#include "unk/ParamSet.h"
 #include "util/Bytes.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 #include "world/AnimatedModel.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct Obj;
-struct OptPoint {
-    Vec3 mPoint;  // 0x00
-    bool mValid;  // 0x0C
-    u8 _0D[0xB];
-};
-
 struct ActorSelf;
 
-OptPoint FindPoint(Obj* self, u8* world) __asm__("_Z10Init2C6EE4P9Obj2C6EE4Ph");
+ReturnedOptional<Vec3> FindPoint(Obj* self, u8* world) __asm__("_Z10Init2C6EE4P9Obj2C6EE4Ph");
 Vec3 Target(ActorSelf* self, EntityWorld* world) __asm__("_Z12Target7267CCP15Actor7267CCSelfP11EntityWorld");
 
 // how far a clip turns and moves the character, null: not at all
@@ -83,7 +80,7 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, 
     Vec3 up = UpOf(m);
     Vec3 dir = Flatten(target - pos, up);
     f32 len = Normalize(dir);
-    if (__builtin_fabsf(len) < kEpsilon) {
+    if (IsSmall(len, kEpsilon)) {
         *scale = 0.0f;
         *turn = 0.0f;
         return;
@@ -104,7 +101,7 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, 
         found = GetClipMotion(character, clip, &motion, &angle);
         distance = Vec3Length(&found->mMovement);
     }
-    if (__builtin_fabsf(distance) < kEpsilon)
+    if (IsSmall(distance, kEpsilon))
         return;
     if (self->mNoScale) {
         *scale = 1.0f;
@@ -120,10 +117,10 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, 
     if (!found || self->mMode != 0)
         return;
     Vec3 fwd = ForwardOf(m);
-    OptPoint t = FindPoint((Obj*)self, (u8*)world);
-    if (!t.mValid)
+    ReturnedOptional<Vec3> t = FindPoint((Obj*)self, (u8*)world);
+    if (!t.mHas)
         return;
-    Vec3 flat = Flatten(t.mPoint, up);
+    Vec3 flat = Flatten(t.mValue, up);
     Vec3 toward = SafeNormalized(&flat);
     f32 quarter = numbers::kHalfPi;
     Matrix34 rot = AxisAngleMatrix(up, quarter);
@@ -137,7 +134,7 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, 
     Vec3 facing = QuatRotate(turned, kUnitZ);
     f32 cur = AngleBetween(fwd, facing);
     cur = (goal >= 0.0f ? cur : -cur) * kRadToDeg;
-    if (__builtin_fabsf(cur) < 1.0f) {
+    if (Abs(cur) < 1.0f) {
         *aligned = true;
         return;
     }

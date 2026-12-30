@@ -2,19 +2,19 @@
 // Fn_710090E92C). Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 EntityBase* CastCFC535BC(EntityBase* e) __asm__("Fn_710090E92C");  // 0x710090E92C
 
-EntityBase* LinkedCast(const ParamSet* params, EntityWorld* world)
+EntityBase* LinkedCast(const Entity* entity, EntityWorld* world)
     __asm__("_Z16LinkedCast90E870PK12Params90E870P11World90E870");  // 0x710090E870
 
 // M: block order only: the original puts the found / empty-table block (it != end) before the null
 // paths at the end and needs no extra branch after the found test; instructions match
 // 0x710090E870
-EntityBase* LinkedCast(const ParamSet* params, EntityWorld* world) {  // hot
-    const u32* begin = params->mClasses;
-    s32 n = params->mClassCount;
+EntityBase* LinkedCast(const Entity* entity, EntityWorld* world) {  // hot
+    const u32* begin = entity->mClasses;
+    s32 n = entity->mClassCount;
     const u32* end = begin + n;  // cold
     const u32* it = begin;
     if (n != 0) {
@@ -28,7 +28,7 @@ EntityBase* LinkedCast(const ParamSet* params, EntityWorld* world) {  // hot
     }
     const u32* value = &kParamDefault;
     if (it != end)  // cold
-        value = &params->mValues[it - begin];  // cold
+        value = &entity->mComponents[it - begin];  // cold
     u32 handle = *value;
     if (handle == kNullHandle)
         return nullptr;

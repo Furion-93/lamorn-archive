@@ -1,6 +1,7 @@
 // Updates the derived matrices of a view when its 3x4 matrix changes: the inverse, the product with
 // a local matrix, the inverse of that product's 3x3 part and the projection times the product.
 // Names are guesses.
+#include "math/Abs.h"
 #include "math/Transform.h"
 
 struct Matrix44 {
@@ -86,7 +87,7 @@ void ViewTransforms::SetView(const Matrix34& view) {
     f32 c02 = r2[1] * r1[0] + -r1[1] * r2[0];
     f32 det = c00 * r0[0] + c01 * r0[1] + c02 * r0[2];
     f32 i00, i01, i02, i10, i11, i12, i20, i21, i22;
-    if (__builtin_fabsf(det) <= 7.450581e-09f) {
+    if (Abs(det) <= 7.450581e-09f) {
         i00 = 1.0f, i01 = 0.0f, i02 = 0.0f;
         i10 = 0.0f, i11 = 1.0f, i12 = 0.0f;
         i20 = 0.0f, i21 = 0.0f, i22 = 1.0f;

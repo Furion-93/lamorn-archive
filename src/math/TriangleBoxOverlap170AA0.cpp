@@ -2,6 +2,7 @@
 // else the triangle is clipped (Sutherland-Hodgman, two ping-pong polygons of up to 10 points)
 // against the box's six planes, min x/y/z then max x/y/z; true when anything is left. Names are guesses.
 #include "math/Box.h"
+#include "math/Near.h"
 #include "types.h"
 
 struct Poly {
@@ -52,7 +53,7 @@ bool TriangleBoxOverlap(const Box* box, const Vec3* a, const Vec3* b,
             if (curIn != nextIn) {
                 f32 d = sign * ((&next->x)[axis] - (&cur->x)[axis]);
                 f32 t = 1.0f;
-                if (!(__builtin_fabsf(d) < 1e-20f)) {
+                if (!IsSmall(d, 1e-20f)) {
                     t = (plane - sign * (&cur->x)[axis]) / d;
                     if (0.0f - t >= 0.0f)
                         t = 0.0f;

@@ -4,7 +4,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityFlags.h"
 #include "ui/Component.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/FirstLinked.h"
 
@@ -14,7 +14,7 @@ extern u32 gHitState __asm__("g_7101A92B40");  // 0x7101A92B40
 
 struct ShieldedComponent : LinkEntityFL {
     u8 _1D[0x20 - 0x1D];
-    ParamSet* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[0x484 - 0x28];
     u32 mUnk484;            // 0x484
     u8 _488[0x497 - 0x488];
@@ -53,7 +53,7 @@ void OnShieldHit(ShieldedComponent* self, EntityWorld* world, u32 handle) {  // 
     ShieldedComponent* other = LiveAtNonNull<ShieldedComponent>(slots, handle);
     if (!other)
         return;
-    const ParamSet* entity = other->mEntity;
+    const Entity* entity = other->mEntity;
     if (!entity || !(entity->mEntityFlags & kEntityNotAWall))
         return;
     UsePosition(self, world, entity->mPlace->mPosition);

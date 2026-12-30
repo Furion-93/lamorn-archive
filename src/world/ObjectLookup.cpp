@@ -1,6 +1,6 @@
-// Look an object up by the handle stored under a name in the caller's ParamSet. Names are guesses.
+// Look an object up by the handle the caller's entity has under a type. Names are guesses.
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 EntityBase* FindParamObject6B091E44(EntityWorld* table, const ParamUser* user)
     __asm__("_Z23FindParamObject6B091E44P11ObjectTablePK9ParamUser");  // 0x710060CA90

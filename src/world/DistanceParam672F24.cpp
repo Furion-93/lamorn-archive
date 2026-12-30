@@ -37,12 +37,12 @@ f32 GetTargetDistance(NaniteArm* self, EntityWorld* world, const DistanceRange* 
         }
         EntityBase* target = handle != kNullHandle ? EntityAt(table, handle) : nullptr;
         if (target && target->mHandle == handle && IsAlive(target)) {
-            AiEntity* entity = EntityOf(target);
+            Entity* entity = target->mEntity;
             if (entity && IsActive(entity)) {
-                AiTransform* there = entity->mTransform;
-                AiTransform* here = self->mEntity->mTransform;
-                f32 dx = there->mPos.x - here->mPos.x;
-                f32 dz = there->mPos.z - here->mPos.z;
+                EntityPlace* there = entity->mPlace;
+                EntityPlace* here = self->mEntity->mPlace;
+                f32 dx = there->mPosition.x - here->mPosition.x;
+                f32 dz = there->mPosition.z - here->mPosition.z;
                 distance = FastSqrt(dz * dz + dx * dx);
             }
         }

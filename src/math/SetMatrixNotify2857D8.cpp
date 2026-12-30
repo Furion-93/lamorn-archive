@@ -1,6 +1,6 @@
 // Sets an entity's 3x4 matrix unless every element is already within FLT_EPSILON, keeps a copy of its
 // translation and tells the listeners (member function delegates). Names are guesses.
-#include "game/MovableEntity.h"
+#include "world/Entity.h"
 
 static inline bool IsNear(const Matrix34& m, const Matrix34& other) {
     const f32* a = &m.m[0][0];
@@ -13,7 +13,7 @@ static inline bool IsNear(const Matrix34& m, const Matrix34& other) {
 }
 
 // 0x71002857D8
-void MovableEntity::SetMatrix(const Matrix34* m) {
+void Entity::SetMatrix(const Matrix34* m) {
     if (IsNear(*m, mPlace->mToWorld))  // cold
         return;
     mPlace->mToWorld = *m;
@@ -24,9 +24,9 @@ void MovableEntity::SetMatrix(const Matrix34* m) {
     place->mPosition.x = x;
     place->mPosition.y = y;
     place->mPosition.z = z;
-    for (MoveListenerNode* n = mListeners; n;) {
-        MoveListenerNode* next = n->mNext;  // cold
-        (n->mObj->*n->mFn)(this);  // cold
-        n = next;  // cold
+    for (MoveListenerNode* node = mListeners; node;) {
+        MoveListenerNode* next = node->mNext;  // cold
+        node->mCall(this);  // cold
+        node = next;  // cold
     }
 }

@@ -23,6 +23,7 @@
 #include "util/Random.h"
 #include "util/StaticGuard.h"
 #include "util/VirtualSlots.h"
+#include "world/Room.h"
 
 extern u8 vt_CrowdSource[] __asm__("g_71017F9700");    // 0x71017F9700
 extern u8 vt_CrowdRenderer[] __asm__("g_71017F9740");  // 0x71017F9740
@@ -128,8 +129,7 @@ u32 CrowdRenderer::GetType() {
 void ConstructInstances(CharacterInstances* self, const InstancesDesc* desc) __asm__(
     "_ZN18CharacterInstancesC2ERK13InstancesDesc");  // 0x710049C5F4
 
-u32 GetUnkZero(const EntityInfo* entity) __asm__("Fn_710049BE74");              // 0x710049BE74, 0
-s32 RandomRange(u32* seed, s32 min, s32 max) __asm__("_Z12RandomRangeIPjii");   // 0x710049BE7C
+u32 GetUnkZero(const Entity* entity) __asm__("Fn_710049BE74");              // 0x710049BE74, 0
 
 u16 GetNodeFlags(
     const CEntityComponent* owner, const CharacterNodeOptions* options,
@@ -242,7 +242,7 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
     }
     calls->mTick.Set(this, &CrowdRenderer::Tick);
     Subscribe(ctx);
-    mRandom = RandomRange((u32*)owner->mEntity->calls, 0, mInstances->mPhases.mCount - 1);
+    mRandom = RandomRangeI(&owner->mEntity->mRoom->mSeed, 0, mInstances->mPhases.mCount - 1);
 }
 
 // --- the places
@@ -327,7 +327,6 @@ void CrowdRenderer::OnUnkB8(StateContext* ctx, const PlaceEvent* event) {
         OnPlaceUsed(ctx, event->mPlace);
 }
 
-// M: 100 %; the order of a few instructions
 // 0x71011531D8
 void CrowdRenderer::OnKeyChanged(StateContext* ctx, u16 place) {
     s32 phase = GetPhaseFor(ctx, place);
@@ -337,7 +336,7 @@ void CrowdRenderer::OnKeyChanged(StateContext* ctx, u16 place) {
 
 // another component that knows of the places (type b1409466)
 struct PlaceEventsComponent;
-PlaceEventsComponent* FindPlaceEvents(const EntityInfo* entity,
+PlaceEventsComponent* FindPlaceEvents(const Entity* entity,
                                       StateContext* ctx) __asm__("Fn_710049D70C");  // 0x710049D70C
 
 void AddOnUnkA8(PlaceEventsComponent* events, const PlaceEventCall* call) __asm__("Fn_71001A58F0");     // 0x71001A58F0
@@ -506,10 +505,11 @@ void CrowdRenderer::Tick(StateContext* ctx, f32 dt) {
     CharacterInstances* instances = mInstances;
     if (!instances)
         return;
-    u32* seed = (u32*)mOwner->mEntity->calls;
-    if (!seed)
+    Room* room = mOwner->mEntity->mRoom;
+    u32* seed = &room->mSeed;
+    if (!room)
         seed = &instances->mSeed;  // cold
-    *seed = StepRandom(*seed);
+    NextRandom(seed);
     instances->mSeed = *seed;
     for (const CharacterInstances::Phase& phase : instances->mPhases) {
         s32 index = phase.mCharacter;  // count 100000

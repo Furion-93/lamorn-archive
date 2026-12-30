@@ -13,7 +13,7 @@
 //     --real --no-step-in --max-insns 400000 --max-calls 1000 --native 0x71001098B8,0x71001098EC,0x71000BFA54
 #include "math/Transform.h"
 #include "math/Types.h"
-#include "util/SharedHandle.h"
+#include "util/HandleSteps.h"
 
 template <typename T, int N>
 struct FixedVec {
@@ -128,13 +128,11 @@ static_assert(__builtin_offsetof(Region, mFlag) == 0x438);
 
 void ReserveManager(Manager* m, u32 n) __asm__("_Z9Get86FB90P9Obj86FB90j");
 // {control, object} as the callees pass it (returned through x8, its destructor written out inline)
-struct Handle {
-    SharedControl* mControl;
-    void* mObject;
+struct Handle : HandleRef {
     ~Handle() {}
 };
 Handle MakeShared(const u8* kind) __asm__("Fn_710099B150");
-void ReleaseHandle(Handle* h) __asm__("Fn_710010A098");
+void DestroyHandle(Handle* h) __asm__("Fn_710010A098");
 void SetCallbackA(void* object, const Callback* cb) __asm__("Fn_71001098B8");
 void SetCallbackB(void* object, const Callback* cb) __asm__("Fn_71001098EC");
 void Register(Manager* m, const Handle* h) __asm__("Fn_7100109920");
@@ -143,27 +141,6 @@ void MakePart(Handle* out, Region* self, Manager* m, PartList* parts, s32 index)
 void AddPart(Manager* m, const Handle* owner, const Handle* part) __asm__("Fn_7100109BF4");
 void CallbackA() __asm__("Fn_71000A52A0");
 void CallbackB() __asm__("Fn_71001BBF68");
-
-// SharedHandle's destructor, inline: the strong reference, then the weak one
-[[gnu::always_inline]] inline void DropHandle(Handle* h) {
-    SharedControl* c = h->mControl;
-    c->mLock.LockWarm();  // inline LockWarm
-    c = h->mControl;
-    if (--c->mStrongCount == 0) {
-        h->mObject = nullptr;
-        c->mLock.Unlock();
-        c->DestroyObject();
-    } else {
-        c->mLock.Unlock();
-    }
-    c = h->mControl;
-    c->mLock.LockWarm();  // inline LockWarm
-    c = h->mControl;
-    if (--c->mWeakCount == 0)
-        delete c;
-    else
-        c->mLock.Unlock();
-}
 
 SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* world)
     __asm__("Fn_71003AF508");
@@ -196,8 +173,8 @@ SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* wo
         Handle h = MakeShared(&kind);
         {
             gNullSharedControl.AddRefWarm();  // inline AddRefWarm
-            Handle empty = {&gNullSharedControl, nullptr};
-            ReleaseHandle(&empty);
+            Handle empty = {{&gNullSharedControl, nullptr}};
+            DestroyHandle(&empty);
         }
         Callback a = {self, CallbackA, 0, 0};
         SetCallbackA(h.mObject, &a);
@@ -208,9 +185,9 @@ SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* wo
             Handle part;
             MakePart(&part, self, m, &self->mParts[i], i);
             AddPart(m, &h, &part);
-            DropHandle(&part);
+            ReleaseHandle(&part);
         }
-        DropHandle(&h);
+        ReleaseHandle(&h);
     }
     self->mKey0 = ((u64*)src)[0];
     self->mKey1 = ((u64*)src)[1];

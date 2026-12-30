@@ -1,7 +1,9 @@
 #pragma once
-// An entity with the handles of its components. mKeys has their types (ComponentTypeId in game/ComponentTypes.h) and
-// mClasses their classes (ComponentClassId), both in the order of the handles in mValues.
-// The names are from a time when this was taken for a set of parameters; tools/gen_params.py writes them too. The
+// The part of an entity (world/Entity.h) with its components. mTypes has their types (ComponentTypeId in
+// game/ComponentTypes.h) and mClasses their classes (ComponentClassId), both in the order of the handles in
+// mComponents.
+// ParamSet, mKeys, mValues and mCount are from a time when this was taken for a set of parameters: generated code
+// (tools/gen_params.py) and symbols still have these names. New code uses Entity and the first name of each union. The
 // layout is from the lookups in TunedValues::Load (0x71007F5C84); names are guesses.
 #include "game/ParamDefault.h"
 #include "types.h"
@@ -14,6 +16,7 @@
     return last;
 }
 
+struct Entity;
 struct EntityPlace;
 
 struct ParamSet {
@@ -22,47 +25,61 @@ struct ParamSet {
     u32 mHandle;                // 0x18
     u8 mFlags;                  // 0x1C, see game/ComponentState.h
     u8 unk1D[3];
-    ParamSet* mEntity;  // 0x20, itself, where a component has its entity
+    Entity* mEntity;  // 0x20, itself, where a component has its entity
     u8 unk28[0x38 - 0x28];
-    EntityPlace* mPlace;  // 0x38, see world/EntityPlace.h
-    u8 unk40[0x8C - 0x40];
+    union {
+        EntityPlace* mPlace;  // 0x38, see world/EntityPlace.h
+        EntityPlace* ref;     // the same, as src/ctor knows it
+    };
+    u8 mOwnPlace[0x4C];       // 0x40, a SharedPlacement; mPlace leads there or to a shared one
     u16 mEntityFlags;  // 0x8C, EntityFlag
     u8 unk8E[2];
-    struct AiRoom* mRoom;  // 0x90, see ai/AiEntity.h
-    u8 unk98[0xB0 - 0x98];
-    u32* mValues;     // 0xB0, handles
+    struct Room* mRoom;  // 0x90, see world/Room.h
+    u8 unk98[0xA8 - 0x98];
+    s32 mComponentCount;  // 0xA8
+    u8 unkAC[4];
+    union {
+        u32* mComponents;  // 0xB0, handles
+        u32* mValues;
+    };
     u8 unkB8[0xC8 - 0xB8];
     s32 mClassCount;  // 0xC8
     u32* mClasses;    // 0xD0
     u8 unkD8[0xE8 - 0xD8];
-    s32 mCount;       // 0xE8
-    u32* mKeys;       // 0xF0
+    union {
+        s32 mTypeCount;  // 0xE8
+        s32 mCount;
+    };
+    union {
+        u32* mTypes;  // 0xF0
+        u32* mKeys;
+    };
 
     // the handle of the component of that type, -1 when there is none
     const u32& Get(u32 key) const {
-        const u32* begin = mKeys;
-        const u32* end = begin + mCount;
+        const u32* begin = mTypes;
+        const u32* end = begin + mTypeCount;
         const u32* it = FindKey(begin, end, key);
         if (it == end)
             return kParamDefault;  // cold
-        return mValues[it - begin];
+        return mComponents[it - begin];
     }
 
     // the same with the default selected instead of returned (no cold path): the form the
     // loaders written by tools/gen_params.py have
     const u32& GetSel(u32 key) const {
         const u32* result = &kParamDefault;
-        const u32* begin = mKeys;
-        const u32* end = begin + mCount;
+        const u32* begin = mTypes;
+        const u32* end = begin + mTypeCount;
         const u32* it = FindKey(begin, end, key);
         if (it != end)
-            result = &mValues[it - begin];
+            result = &mComponents[it - begin];
         return *result;
     }
 
     // the same as one loop with a break, the form most other functions have; FindOfClass gives the first component of
     // a class
-    [[gnu::always_inline, gnu::nodebug]] const u32& Find(u32 type) const { return FindIn(mKeys, mCount, type); }
+    [[gnu::always_inline, gnu::nodebug]] const u32& Find(u32 type) const { return FindIn(mTypes, mTypeCount, type); }
     [[gnu::always_inline, gnu::nodebug]] const u32& FindOfClass(u32 cls) const {
         return FindIn(mClasses, mClassCount, cls);
     }
@@ -74,7 +91,7 @@ struct ParamSet {
             if (*it == key)
                 break;
         if (it != end)
-            result = &mValues[it - keys];
+            result = &mComponents[it - keys];
         return *result;
     }
 
@@ -83,8 +100,8 @@ struct ParamSet {
     // Get with one test for "found" shared by the empty set and the loop
     // (The goto stays: without it the code is not the original's.)
     const s32& Lookup(u32 key) const {
-        const u32* begin = mKeys;
-        s32 n = mCount;
+        const u32* begin = mTypes;
+        s32 n = mTypeCount;
         const u32* it = begin;
         const u32* end = begin + n;
         if (n != 0) {
@@ -96,12 +113,12 @@ struct ParamSet {
     found:
         if (it == end)
             return *(const s32*)&kParamDefault;  // cold
-        return *(const s32*)&mValues[it - begin];
+        return *(const s32*)&mComponents[it - begin];
     }
     // loop runs often, an empty set is rare (src/shapes/ParamTypedEntity.h)
     const u32& GetCounted(u32 key) const {
-        const u32* begin = mKeys;
-        s32 n = mCount;
+        const u32* begin = mTypes;
+        s32 n = mTypeCount;
         const u32* end = begin + n;
         const u32* it = begin;
         if (n != 0) {
@@ -113,12 +130,13 @@ struct ParamSet {
         }
         const u32* result = &kParamDefault;
         if (it != end)
-            result = &mValues[it - begin];
+            result = &mComponents[it - begin];
         return *result;
     }
 };
+static_assert(sizeof(ParamSet) == 0xF8);
 
-// objects that read their settings from a ParamSet keep it at +0x20
+// a component as generated code knows it: something with an entity
 struct ParamUser {
     u8 unk00[0x20];
     const ParamSet* mParams;  // 0x20

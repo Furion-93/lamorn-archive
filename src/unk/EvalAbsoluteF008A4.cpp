@@ -11,13 +11,6 @@ struct UnitValue {
     u8 mUnit;    // 0x04
 };
 
-struct OptUnitValue {
-    UnitValue mValue;  // 0x00
-    bool mHas;         // 0x08
-
-    ~OptUnitValue() {}
-};
-
 struct Curve {
     u8 unk00[0x30];
     u8 mUnit;  // 0x30
@@ -36,7 +29,7 @@ struct Owner {
     u8 _2928[4];
     Lookup mLookup;  // 0x292C
 
-    OptUnitValue ToAbsolute(const UnitValue& v) const
+    ReturnedOptional<UnitValue> ToAbsolute(const UnitValue& v) const
         __asm__("_ZNK11Owner664C8C10ToAbsoluteERK15UnitValue664C8C");  // 0x7100664C8C
 };
 
@@ -56,7 +49,7 @@ OptionalOf<f32> EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) {
             UnitValue uv;
             uv.mValue = self->mLookup.mValue;
             uv.mUnit = curve->mUnit;
-            OptUnitValue r = self->ToAbsolute(uv);
+            ReturnedOptional<UnitValue> r = self->ToAbsolute(uv);
             if (r.mHas)
                 return {r.mValue.mValue, true};  // cold
                 asm volatile("" : : : "memory");  // cold

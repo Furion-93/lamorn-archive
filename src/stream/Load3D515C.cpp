@@ -6,13 +6,7 @@
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
-
-template <class T>
-struct StreamArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
+#include "util/HeapArray.h"
 
 struct NavIndexTable {
     struct Entry {
@@ -20,17 +14,17 @@ struct NavIndexTable {
     };
 
     u32 mUnk00;
-    StreamArray<Entry> mEntries;        // 0x08
-    StreamArray<u16> mShortIndices;     // 0x18
-    StreamArray<u8> mByteIndices;       // 0x28
+    HeapArray<Entry> mEntries;        // 0x08
+    HeapArray<u16> mShortIndices;     // 0x18
+    HeapArray<u8> mByteIndices;       // 0x28
     bool mHasByteIndices;               // 0x38, else mShortIndices are filled
 };
 static_assert(sizeof(NavIndexTable) == 0x40);
 
-void ReserveEntries(StreamArray<NavIndexTable::Entry>* array,
+void ReserveEntries(HeapArray<NavIndexTable::Entry>* array,
                     u64 capacity) __asm__("_Z21ReservePodElems3D59F4P12PodElemArrayILm12EEm");  // 0x71003D59F4
-void ReadByteArray(StreamArray<u8>* array, CInputStream* in) __asm__("Fn_7100101D14");          // 0x7100101D14
-void ReadShortArray(StreamArray<u16>* array, CInputStream* in) __asm__("Fn_7100537770");        // 0x7100537770
+void ReadByteArray(HeapArray<u8>* array, CInputStream* in) __asm__("Fn_7100101D14");          // 0x7100101D14
+void ReadShortArray(HeapArray<u16>* array, CInputStream* in) __asm__("Fn_7100537770");        // 0x7100537770
 
 void ReadNavIndexTable(NavIndexTable* table, CInputStream* in) __asm__("fn_71003D515C");
 
@@ -51,7 +45,7 @@ void ReadNavIndexTable(NavIndexTable* table, CInputStream* in) {
     in->ReadLongInline();  // inline ReadLongInline
     table->mUnk00 = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
     s32 left = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
-    StreamArray<NavIndexTable::Entry>* entries = &table->mEntries;
+    HeapArray<NavIndexTable::Entry>* entries = &table->mEntries;
     s64 total = (s64)entries->mCount + left;
     if ((u32)entries->mCapacity < (u32)total) {
         NavIndexTable::Entry* data =

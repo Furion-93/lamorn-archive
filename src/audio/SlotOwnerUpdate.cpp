@@ -5,6 +5,7 @@
 #include "audio/AudioSlot.h"
 #include "audio/ListenerAngle.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "util/FastMath.h"
 #include "util/NameHash.h"
 
@@ -60,7 +61,7 @@ void ComputeListenerParams(ListenerParams* out, const f32* l, const f32* dir, co
         // a zero angle when too short, without the side's sign
         f32 lengths2 = (dx * dx + dz * dz) * (fx * fx + fz * fz);
         f32 angle = 0.0f;
-        if (!(__builtin_fabsf(lengths2) < kEpsilon)) {
+        if (!IsSmall(lengths2, kEpsilon)) {
             angle = AngleOf(dx * fx + dz * fz, lengths2);
             if (-(l[8] * dz) - l[0] * dx < 0.0f)
                 angle = -angle;

@@ -1,10 +1,11 @@
 // Fixed-size block pool with a free list (include/main/Startup.h). Names are guesses.
 #include "main/Startup.h"
+#include "math/MinMax.h"
 
 // 0x710097FD3C
 BlockPool::BlockPool(size_t count, size_t size, size_t align, int flags)
     : mBase(nullptr), mSize(0), mFree(nullptr), mCount(0) {
-    size_t stride = ((size > 8 ? size : 8) + (align - 1)) & -align;
+    size_t stride = (LargerOf(size, 8) + (align - 1)) & -align;
     size_t total = stride * count;
     void* memory = AllocBlocks(total, align, flags);
     if (memory) {  // hot

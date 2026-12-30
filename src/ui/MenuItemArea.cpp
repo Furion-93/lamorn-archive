@@ -27,8 +27,8 @@ struct TextComponent;
 bool GetTextBounds(TextComponent* text, Box* bounds) __asm__("Fn_71000F5874");  // 0x71000F5874
 
 // where the entity is on the screen
-[[gnu::always_inline]] static inline const CMenuItemArea::Point& GetPosition(const EntityInfo* entity) {
-    return *(const CMenuItemArea::Point*)&GetPlace(entity)->mPosition;
+[[gnu::always_inline]] static inline const CMenuItemArea::Point& GetPosition(const Entity* entity) {
+    return *(const CMenuItemArea::Point*)&entity->mPlace->mPosition;
 }
 
 // 0x71005BE3DC
@@ -128,7 +128,7 @@ void CMenuItemArea::OnLinksResolved(StateContext* ctx) {  // hot
         EntityBase* component = FindAliveEntity((EntityWorld*)ctx, *it);
         if (!component)
             continue;
-        const EntityInfo* entity = ((CEntityComponent*)component)->mEntity;
+        const Entity* entity = component->mEntity;
         if (!entity)
             continue;
         u32 content = FindSiblingOfClass(entity, kTextClass);

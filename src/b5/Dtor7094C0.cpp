@@ -1,6 +1,7 @@
 // Destructor of an object with five LocalArrays (one released through Free) and two heap buffers.
 // Names are guesses.
 #include "b5/OwnedMembers.h"
+#include "util/FreeToHeap.h"
 
 namespace b5 {
 
@@ -19,12 +20,8 @@ struct FreedArray {
 // b5::HeapPtr, but freed more often in the original's profile
 struct HeapBuffer {
     ~HeapBuffer() {
-        if (void* p = mData) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // warm 100
-            owner = owner ? owner : gDefaultAllocator;  // warm 100
-            if (owner)  // warm 100
-                owner->Free(p);  // warm 100
-        }
+        if (void* p = mData)
+            FreeToHeapSel(p);  // warm 100
     }
     void* mData;
 };

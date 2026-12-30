@@ -66,7 +66,7 @@ void ScaledComponent::Start(EntityWorld* world, f32 time) {
             e->mScale.mValue = scale;
             e->mScale.mSet = true;
             for (Listener *it = e->mListeners, *end = it + e->mListenerCount; it != end; ++it)
-                (it->mObj->*it->mFn)(world, v);
+                (*it)(world, v);
         }
     }
 }

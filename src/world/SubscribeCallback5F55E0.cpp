@@ -4,10 +4,12 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/CallbackGrow.h"
+#include "util/LinkedList.h"
 
 extern u8 kCallbackNodeVtable[] __asm__("g_71017C1878");
 
-struct ListenerList;
+struct ListenerNode;
+using ListenerList = LinkedList<ListenerNode>;
 
 struct Handle {
     u32 mId;
@@ -22,12 +24,6 @@ struct ListenerNode {
     ListenerNode* mNext;             // 0x10
     InlineCallback463130 mCallback;  // 0x18
     ListenerList* mList;             // 0x38
-};
-
-struct ListenerList {
-    ListenerNode* mHead;  // 0x00
-    ListenerNode* mTail;  // 0x08
-    u64 mCount;           // 0x10
 };
 
 struct Listened {

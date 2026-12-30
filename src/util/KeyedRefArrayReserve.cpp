@@ -3,6 +3,7 @@
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/RefPairs.h"
 
 struct KeyedObjRefArray : HeapArray<KeyedRef> {};
@@ -14,12 +15,7 @@ void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity) {  // hot 1000000
     using T = KeyedRef;
     if ((u64)capacity <= (u64)a->mCapacity)
         return;
-    u64 bytes = (u64)capacity * sizeof(T);
-    T* data;
-    if (!bytes)
-        data = nullptr;
-    else
-        data = (T*)HeapAllocArray(bytes);  // count 900000000
+    T* data = HeapAllocItems<T>(capacity);  // count 900000000
     T* old = a->mData;
     if (a->mCount != 0) {
         T* dst = data;  // cold

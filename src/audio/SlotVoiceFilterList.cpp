@@ -2,6 +2,7 @@
 #include "audio/SlotVoice.h"
 #include "audio/VoiceFilter.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/String.h"
@@ -25,12 +26,7 @@ void ReserveVoiceFilterHeap(void* heapArg, s64 capacity) {  // hot 100
     HeapArray<VoiceFilter>* heap = (HeapArray<VoiceFilter>*)heapArg;
     if ((u64)capacity <= (u64)heap->mCapacity)
         return;
-    u64 bytes = (u64)capacity * sizeof(T);
-    T* data;
-    if (!bytes)
-        data = nullptr;
-    else
-        data = (T*)HeapAllocArray(bytes);
+    T* data = HeapAllocItems<T>(capacity);
     T* old = heap->mData;
     if (heap->mCount != 0) {
         T* src = old;

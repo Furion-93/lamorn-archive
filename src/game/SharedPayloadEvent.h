@@ -1,5 +1,6 @@
 #pragma once
-// An event with a shared payload, and the member function that takes such events. Names are guesses.
+// An event with a shared payload (the MessageRecord of ui/MessageRecord.h), and the member function of the room that
+// takes such events (mOnMessage in world/Room.h). Names are guesses.
 #include "util/SharedPtr.h"
 
 class EventHandlerObject;

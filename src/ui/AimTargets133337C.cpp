@@ -10,7 +10,6 @@
 #include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "game/GameSession.h"
-#include "game/MovableEntity.h"
 #include "math/MatrixMath.h"
 #include "math/MatrixRows.h"
 #include "math/MinMax.h"
@@ -23,7 +22,10 @@
 #include "util/FastTrig.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/OptionalOf.h"
 #include "util/StaticGuard.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 static constexpr u32 kNoPart = 0xFFFFFFFF;
 
@@ -36,13 +38,8 @@ extern u32 gHoverOn __asm__("g_7101AA1FD8");
 extern u32 gHoverOff __asm__("g_7101AA1FDC");
 extern u32 gStateIds[9] __asm__("g_7101AA1FAC");
 
-using OptPoint = PlayerState::OptionalPoint;
-struct HitResult {
-    Vec3 mPos;
-    bool mValid;  // 0x0C
-    HitResult(const HitResult&);
-    HitResult() = default;
-};
+using OptPoint = OptionalOf<AudioVec3>;
+using HitResult = ReturnedOptional<Vec3>;
 
 struct PointList : PlayerState::PointList {
     PointList() : PlayerState::PointList{0, 0, nullptr} {}
@@ -50,7 +47,7 @@ struct PointList : PlayerState::PointList {
 };
 void ReservePoints(PointList* list, s64 n) __asm__("Fn_71008FBEA4");
 
-class EventHandler;
+// the same as MessageRecord of ui/MessageRecord.h
 struct EntityEvent {
     EntityEvent(u32 source, u32 owner, u32 kind, const TKeyedPtr<void>& payload)
         : mSourceId(source), mOwnerId(owner), mTargetId(source), mHandled(0), mValue(kind),
@@ -66,33 +63,6 @@ struct EntityEvent {
     u32 mExtra;      // 0x44
     TKeyedPtr<void> mPayload;  // 0x48
 };
-struct EventHandlerSlot {
-    u8 _0000[0x3FF0];
-    EventHandler* mObject;                               // 0x3FF0
-    void (EventHandler::*mHandler)(const EntityEvent&);  // 0x3FF8
-};
-
-struct BodyEntity {
-    u8 _000[0x18];
-    u32 mHandle;                   // 0x018
-    u8 mFlags;                     // 0x01C
-    u8 _01D[3];
-    BodyEntity* mOwner;            // 0x020
-    u8 _028[0x38 - 0x28];
-    EntityPlace* mPlace;           // 0x038
-    u8 _040[0x90 - 0x40];
-    EventHandlerSlot* mHandler;    // 0x090
-    u8 _098[0x138 - 0x98];
-    Matrix34 mWorld;               // 0x138
-    u8 _168[0x178 - 0x168];
-    MoveListenerNode* mListeners;  // 0x178
-};
-
-struct Marker {
-    u8 _00[0x20];
-    BodyEntity* mBody;  // 0x20
-};
-
 struct AimMarkerProps {
     enum Mode : s32 {
         kFollowAim = 0,     // where the player aims, else where the entity stands
@@ -165,23 +135,18 @@ static inline HitResult Probe(EntityWorld* ctx, const AimMarkerProps* set, f32 x
     return RayGroundHit(&targetId, &to);
 }
 
-static inline void Send(BodyEntity* o, u32 kind) {
+static inline void Send(Entity* o, u32 kind) {
     TKeyedPtr<void> empty;
-    EntityEvent e(o->mHandle, o->mOwner->mHandle, kind, empty);
-    EventHandlerSlot* hs = o->mOwner->mHandler;
-    (hs->mObject->*hs->mHandler)(e);
+    EntityEvent e(o->mHandle, o->mEntity->mHandle, kind, empty);
+    o->mEntity->mRoom->Send((MessageRecord*)&e);
 }
 
-static inline void Notify(BodyEntity* o) {
-    for (MoveListenerNode* n = o->mListeners; n;) {
-        MoveListenerNode* next = n->mNext;
-        (n->mObj->*n->mFn)((MovableEntity*)o);
-        n = next;
-    }
+static inline void Notify(Entity* o) {
+    o->NotifyListeners();
 }
 
 // moves the body (its matrix translation and position) unless it is already there
-static inline void MoveTo(BodyEntity* o, const Vec3& p) {
+static inline void MoveTo(Entity* o, const Vec3& p) {
     EntityPlace* t = o->mPlace;
     if (IsNear(p, t->mPosition, kFloatEpsilon))
         return;
@@ -194,9 +159,7 @@ static inline void MoveTo(BodyEntity* o, const Vec3& p) {
 
 static inline void SendState(AimMarker* self, StateContext* ctx, u32 state) {
     SenderInfo sender;
-    sender.sender = self->mId;
-    sender.valid = true;
-    memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
+    FillSender(sender, self->mId, self->mEntity);
     ConnectionArgs args(ConnectionArgs::Direct{});
     ComponentDef* def = self->mDef;
     for (Connection *c = def->connections, *end = c + def->numConnections; c != end; ++c)
@@ -257,26 +220,26 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             state = aim->mHovered != kNullHandle ? 2 : 1;
         }
         lock = locked;
-        if (aim->mAimAt.mValid) {
-            HitResult h = Probe(ctx, set, aim->mAimAt.mPos.x, aim->mAimAt.mPos.y, aim->mAimAt.mPos.z);
-            if (h.mValid) {
-                target = h.mPos;
+        if (aim->mAimAt.mHas) {
+            HitResult h = Probe(ctx, set, aim->mAimAt.mValue.x, aim->mAimAt.mValue.y, aim->mAimAt.mValue.z);
+            if (h.mHas) {
+                target = h.mValue;
                 move = true;
                 break;
             }
         }
-        BodyEntity* b = (BodyEntity*)self->mEntity;
-        target = PositionOf(b->mWorld);
+        Entity* b = self->mEntity;
+        target = PositionOf(b->mStart);
         move = true;
         break;
     }
     case AimMarkerProps::kFollowPick: {
-        if (aim->mPicked == kNullHandle || !aim->mPickedAt.mValid)
+        if (aim->mPicked == kNullHandle || !aim->mPickedAt.mHas)
             break;
-        HitResult h = Probe(ctx, set, aim->mPickedAt.mPos.x, aim->mPickedAt.mPos.y, aim->mPickedAt.mPos.z);
-        if (!h.mValid)
+        HitResult h = Probe(ctx, set, aim->mPickedAt.mValue.x, aim->mPickedAt.mValue.y, aim->mPickedAt.mValue.z);
+        if (!h.mHas)
             break;
-        target = h.mPos;
+        target = h.mValue;
         lock = false;
         state = 1;
         targetId = aim->mPicked;
@@ -290,11 +253,11 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
         f32 x = 0.0f, y = 0.0f, z = 0.0f;
         if (aim->mTarget != kNullHandle) {
             targetId = aim->mTarget;
-            bool has = aim->mTargetAt.mValid;
+            bool has = aim->mTargetAt.mHas;
             if (has) {
-                x = aim->mTargetAt.mPos.x;
-                y = aim->mTargetAt.mPos.y;
-                z = aim->mTargetAt.mPos.z;
+                x = aim->mTargetAt.mValue.x;
+                y = aim->mTargetAt.mValue.y;
+                z = aim->mTargetAt.mValue.z;
             }
             targetPart = aim->mTargetPart;
             if (&points != &aim->mPoints) {
@@ -303,9 +266,9 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
                     OptPoint* dst = points.mData;
                     OptPoint* src = aim->mPoints.mData;
                     for (s32 i = aim->mPoints.mCount; i != 0; i--, dst++, src++) {
-                        dst->mValid = src->mValid;
-                        if (src->mValid)
-                            dst->mPos = src->mPos;
+                        dst->mHas = src->mHas;
+                        if (src->mHas)
+                            dst->mValue = src->mValue;
                     }
                     points.mCount = aim->mPoints.mCount;
                 } else {
@@ -323,41 +286,41 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             targetId = aim->mHovered;
             targetPart = aim->mHoveredPart;
             lock = false;
-            if (aim->mHoveredAt.mValid) {
-                x = aim->mHoveredAt.mPos.x;
-                y = aim->mHoveredAt.mPos.y;
-                z = aim->mHoveredAt.mPos.z;
+            if (aim->mHoveredAt.mHas) {
+                x = aim->mHoveredAt.mValue.x;
+                y = aim->mHoveredAt.mValue.y;
+                z = aim->mHoveredAt.mValue.z;
                 state = 2;
                 ok = true;
             }
         }
         if (ok) {
             HitResult h = Probe(ctx, set, x, y, z);
-            if (h.mValid) {
-                target = h.mPos;
+            if (h.mHas) {
+                target = h.mValue;
                 move = true;
             }
         }
         if (move && points.mCount != 0) {
             for (s32 i = 0; i < self->mPointCount; i++) {
-                if (i < points.mCount && points.mData[i].mValid) {
-                    HitResult p = Probe(ctx, self->mSettings, points.mData[i].mPos.x, points.mData[i].mPos.y,
-                                               points.mData[i].mPos.z);
+                if (i < points.mCount && points.mData[i].mHas) {
+                    HitResult p = Probe(ctx, self->mSettings, points.mData[i].mValue.x, points.mData[i].mValue.y,
+                                               points.mData[i].mValue.z);
                     OptPoint* t = &self->mPoints[i];
-                    if (p.mValid) {
-                        t->mPos = p.mPos;
-                        if (!t->mValid)
-                            t->mValid = true;
+                    if (p.mHas) {
+                        t->mValue = p.mValue;
+                        if (!t->mHas)
+                            t->mHas = true;
                     } else {
-                        t->mValid = false;
+                        t->mHas = false;
                     }
                 } else {
-                    self->mPoints[i].mValid = false;
+                    self->mPoints[i].mHas = false;
                 }
             }
         } else {
             for (s32 i = 0; i < self->mPointCount; i++)
-                self->mPoints[i].mValid = false;
+                self->mPoints[i].mHas = false;
         }
         if (!move)
             state = 0;
@@ -396,56 +359,56 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             float32x4_t at = {eye.x + q.x, eye.y + q.y, eye.z + q.z, 0.0f};
             Vec3 to = MulPoint(prod, at);
             HitResult h = RayGroundHit(&eye, &to);
-            if (!h.mValid) {
-                self->mPoints[0].mValid = false;
-                self->mPoints[1].mValid = false;
+            if (!h.mHas) {
+                self->mPoints[0].mHas = false;
+                self->mPoints[1].mHas = false;
                 state = 0;
                 break;
             }
-            target = h.mPos;
+            target = h.mValue;
         } else {
             Vec3 q = MulPoint(RowsOf(game->mHudPlane), float32x4_t{x, y, 0.0f, 0.0f});
-            target = {q.x, q.y, ((BodyEntity*)self->mEntity)->mWorld.m[2][3]};
+            target = {q.x, q.y, self->mEntity->mStart.m[2][3]};
         }
         f32 len = FastSqrt(aim->mStickY * aim->mStickY + aim->mStickX * aim->mStickX);
         OptPoint* p = self->mPoints;
-        p[0].mPos = target;
-        if (!p[0].mValid)
-            p[0].mValid = true;
+        p[0].mValue = target;
+        if (!p[0].mHas)
+            p[0].mHas = true;
         p = self->mPoints;
-        p[1].mPos = target;
-        if (!p[1].mValid)
-            p[1].mValid = true;
+        p[1].mValue = target;
+        if (!p[1].mHas)
+            p[1].mHas = true;
         lock = false;
         targetId = kNullHandle;
         targetPart = kNoPart;
         f32 d = len * self->mStep;
         switch (dir) {
         case 0:
-            self->mPoints[0].mPos.y = self->mPoints[0].mPos.y - d;
-            self->mPoints[1].mPos.x = d + self->mPoints[1].mPos.x;
+            self->mPoints[0].mValue.y = self->mPoints[0].mValue.y - d;
+            self->mPoints[1].mValue.x = d + self->mPoints[1].mValue.x;
             break;
         case 1:
         case 7:
-            self->mPoints[0].mPos.x = self->mPoints[0].mPos.x - d;
-            self->mPoints[1].mPos.x = d + self->mPoints[1].mPos.x;
+            self->mPoints[0].mValue.x = self->mPoints[0].mValue.x - d;
+            self->mPoints[1].mValue.x = d + self->mPoints[1].mValue.x;
             break;
         case 2:
-            self->mPoints[0].mPos.x = self->mPoints[0].mPos.x - d;
-            self->mPoints[1].mPos.y = self->mPoints[1].mPos.y - d;
+            self->mPoints[0].mValue.x = self->mPoints[0].mValue.x - d;
+            self->mPoints[1].mValue.y = self->mPoints[1].mValue.y - d;
             break;
         case 3:
         case 5:
-            self->mPoints[0].mPos.y = d + self->mPoints[0].mPos.y;
-            self->mPoints[1].mPos.y = self->mPoints[1].mPos.y - d;
+            self->mPoints[0].mValue.y = d + self->mPoints[0].mValue.y;
+            self->mPoints[1].mValue.y = self->mPoints[1].mValue.y - d;
             break;
         case 6:
-            self->mPoints[0].mPos.y = d + self->mPoints[0].mPos.y;
-            self->mPoints[1].mPos.x = d + self->mPoints[1].mPos.x;
+            self->mPoints[0].mValue.y = d + self->mPoints[0].mValue.y;
+            self->mPoints[1].mValue.x = d + self->mPoints[1].mValue.x;
             break;
         case 8:
-            self->mPoints[0].mPos.x = self->mPoints[0].mPos.x - d;
-            self->mPoints[1].mPos.y = d + self->mPoints[1].mPos.y;
+            self->mPoints[0].mValue.x = self->mPoints[0].mValue.x - d;
+            self->mPoints[1].mValue.y = d + self->mPoints[1].mValue.y;
             break;
         }
         move = true;
@@ -460,10 +423,10 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
         if (!(held != 0 && (lockFlags & 4)) && aim->mTarget != kNullHandle) {
             targetId = aim->mTarget;
             targetPart = aim->mTargetPart;
-            if (aim->mTargetAt.mValid) {
-                x = aim->mTargetAt.mPos.x;
-                y = aim->mTargetAt.mPos.y;
-                z = aim->mTargetAt.mPos.z;
+            if (aim->mTargetAt.mHas) {
+                x = aim->mTargetAt.mValue.x;
+                y = aim->mTargetAt.mValue.y;
+                z = aim->mTargetAt.mValue.z;
                 has = true;
             }
             u32 c = (held != 0) | hoverFlags;
@@ -474,10 +437,10 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
                 break;
             targetId = aim->mHovered;
             targetPart = aim->mHoveredPart;
-            if (aim->mHoveredAt.mValid) {
-                x = aim->mHoveredAt.mPos.x;
-                y = aim->mHoveredAt.mPos.y;
-                z = aim->mHoveredAt.mPos.z;
+            if (aim->mHoveredAt.mHas) {
+                x = aim->mHoveredAt.mValue.x;
+                y = aim->mHoveredAt.mValue.y;
+                z = aim->mHoveredAt.mValue.z;
                 has = true;
             }
             u32 c = (held == 0) | ((lockFlags & 4) >> 2);
@@ -490,19 +453,19 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             break;
         }
         HitResult h = Probe(ctx, set, x, y, z);
-        if (!h.mValid) {
+        if (!h.mHas) {
             state = 0;
             break;
         }
         lock = false;
-        target = h.mPos;
+        target = h.mValue;
         move = true;
         break;
     }
     }
     if (move) {
         AimMarkerProps* s = self->mSettings;
-        BodyEntity* body = (BodyEntity*)self->mEntity;
+        Entity* body = self->mEntity;
         if (s->mSmooth && !jump) {
             Vec3 pos = body->mPlace->mPosition;
             f32 t;
@@ -544,11 +507,11 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
                 continue;
             bool active = IsActiveState(e->mFlags);
             OptPoint* p = &self->mPoints[i];
-            BodyEntity* o = ((Marker*)e)->mBody;
-            if (p->mValid) {
+            Entity* o = e->mEntity;
+            if (p->mHas) {
                 if (!active)
                     Send(o, gShowKind);
-                MoveTo(((Marker*)e)->mBody, self->mPoints[i].mPos);
+                MoveTo(e->mEntity, self->mPoints[i].mValue);
             } else if (active) {
                 Send(o, gHideKind);
             }
@@ -572,4 +535,3 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
 }
 
 static_assert(__builtin_offsetof(AimMarker, mStep) == 0xC8);
-static_assert(__builtin_offsetof(BodyEntity, mListeners) == 0x178);

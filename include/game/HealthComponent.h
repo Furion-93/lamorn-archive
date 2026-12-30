@@ -6,6 +6,8 @@
 #include "game/DamageComponent.h"
 #include "game/HealthResult.h"
 #include "ui/SendStateFrom.h"
+#include "util/Delegate.h"
+#include "util/OptionalOf.h"
 
 // the object that keeps the health
 class Health {
@@ -23,19 +25,6 @@ public:
     virtual s32 GetMax(EntityWorld* world);  // +0x48
 };
 
-struct OptionalDamageInfo {
-    [[gnu::always_inline]] OptionalDamageInfo() : mValid(false) {}
-    [[gnu::always_inline]] ~OptionalDamageInfo() {
-        if (mValid)
-            mValue.~DamageInfo();
-    }
-
-    union {
-        DamageInfo mValue;
-    };
-    bool mValid;  // 0x4A8
-};
-
 // a component that changes the damage before it reaches the health, e.g. some kind of armor (type 0x7328C8EB)
 class DamageModifier : public CEntityComponent {
 public:
@@ -45,10 +34,11 @@ public:
     };
 
     // *changed: the damage that is left, *by: who has changed it
-    Answer Modify(EntityWorld* world, const DamageSource& source, const DamageInfo& info, OptionalDamageInfo* changed,
-                  DamageModifier** by) {
+    Answer Modify(EntityWorld* world, const DamageSource& source, const DamageInfo& info,
+                  OwnedOptional<DamageInfo>* changed, DamageModifier** by) {
         return VCall<Answer (*)(DamageModifier*, EntityWorld*, const DamageSource&, const DamageInfo&,
-                                OptionalDamageInfo*, DamageModifier**)>(0x68)(this, world, source, info, changed, by);
+                                OwnedOptional<DamageInfo>*, DamageModifier**)>(0x68)(this, world, source, info, changed,
+                                                                                     by);
     }
     s32 GetHealth() { return VCall<s32 (*)(DamageModifier*)>(0x70)(this); }
     void OnDamage(EntityWorld* world, const DamageSource& source, const DamageInfo& info, HealthResult* result) {
@@ -73,13 +63,8 @@ struct DamageWatcher {
 };
 DamageWatcher* CastToDamageWatcher(EntityBase* entity) __asm__("Fn_7100269F8C");  // 0x7100269F8C, null: it is not one
 
-struct HealthListener {
-    struct Target;
-
-    Target* mSelf;
-    void (Target::*mFunction)(EntityWorld* world, EntityHandle source, const DamageInfo& info, HealthResult* result);
-    void* mUnk18;
-};
+using HealthListener =
+    Delegate<void(EntityWorld* world, EntityHandle source, const DamageInfo& info, HealthResult* result)>;
 
 // the value of kMsgSetHealth
 struct SetHealthValue {

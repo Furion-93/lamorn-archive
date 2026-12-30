@@ -6,20 +6,22 @@
 #include "res/AssetRequest.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 extern const f32 kIdentityMatrix[12] __asm__("g_71013C0168");  // 0x71013C0168
 
-AudioStreamId StartStream(Owner* owner, const AssetGuid* sound, f32 level, f32 value)
+AudioStreamId StartStream(Entity* entity, const AssetGuid* sound, f32 level, f32 value)
     __asm__("Fn_71000EB760");
 
 // 0x71000EB760
-AudioStreamId StartStream(Owner* owner, const AssetGuid* sound, f32 level, f32 value) {
+AudioStreamId StartStream(Entity* entity, const AssetGuid* sound, f32 level, f32 value) {
     if (sound->mData[0] == 0 && sound->mData[1] == 0) {
         AudioStreamId r;
         r.mId = AudioSlot::kNoSlot;
         return r;
     }
-    SceneFile* scene = owner->mScene;
+    Room* room = entity->mRoom;
     union SourceSlot {
         LoadedAsset s;
         SourceSlot() {}
@@ -31,7 +33,7 @@ AudioStreamId StartStream(Owner* owner, const AssetGuid* sound, f32 level, f32 v
         AssetRequest request;
         request.mKind = 'CAUD';
         request.mAsset = *sound;
-        request.mSceneKey = scene->mKey;
+        request.mSceneKey = (const AssetGuid&)room->mAsset;
         request.mUnk28 = 0;
         AssetRef ref = loader->Load(request);
         new (&source.mRef) AssetRef(ref);
@@ -67,8 +69,8 @@ AudioStreamId StartStream(Owner* owner, const AssetGuid* sound, f32 level, f32 v
     p.mBuffer = nullptr;
     p.mVolumeScale = level;
     p.mPan = value;
-    p.mEmitterKey = owner->mUnk18;
-    p.mKey = scene->mKey;
+    p.mEmitterKey = entity->mHandle;
+    p.mKey = (const AssetGuid&)room->mAsset;
     AudioStreamId r = StartAudioStream(&source, &p);
     // ~AudioStreamParams
     if (p.mBuffer)  // cold

@@ -1,9 +1,9 @@
-// Resolves three optional outputs of an object from its ParamSet (+0x20) (ResolveBindings in
+// Resolves three optional outputs of an object from its entity (ResolveBindings in
 // unk/ResolveBindings5C5690.cpp). Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "unk/KeyBinding.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct Owner : EntityComponent {
     u8 _28[0x178 - 0x28];
@@ -15,7 +15,7 @@ struct Owner : EntityComponent {
 
 void ResolveOwnerBindings(Owner* owner) __asm__("_Z26ResolveOwnerBindings5E43F4P11Owner5E43F4");  // 0x71005E43F4
 
-// m: scheduling only (the third key is stored after the ParamSet load in the original)
+// m: scheduling only (the third key is stored after the load of the entity in the original)
 // 0x71005E43F4
 void ResolveOwnerBindings(Owner* owner) {
     KeyBindingList list;

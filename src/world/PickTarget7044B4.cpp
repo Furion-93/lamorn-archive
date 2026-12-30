@@ -22,7 +22,7 @@ struct CandidateList {
     Candidate* mItems;  // 0x08
 };
 
-struct ContextInteraction : ComponentOf<AiEntity> {
+struct ContextInteraction : ComponentOf<Entity> {
     u8 _028[0x120 - 0x28];
     CandidateList mCandidates;  // 0x120
     u8 _130[4];
@@ -42,7 +42,7 @@ struct ContextInteraction : ComponentOf<AiEntity> {
 
 u32 GetLinkedSource(ContextInteraction* self, EntityWorld* world) __asm__("_Z10Init704750P9Obj704750Ph");
 EntityBase* FindInteraction(EntityWorld* world, u32 handle) __asm__("Fn_7100704660");
-void FindInteractionsOf(EntityBase* source, EntityWorld* world, AiEntity* user, u64 kind, const InteractionId* wantedId,
+void FindInteractionsOf(EntityBase* source, EntityWorld* world, Entity* user, u64 kind, const InteractionId* wantedId,
                         u32* seed, CandidateList* out, f32 limit) __asm__("Fn_71002911E8");
 
 void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) __asm__("Fn_71007044B4");
@@ -54,7 +54,7 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
     self->mKeepsPlace = false;
     if (!self->mIsLinkedOnly || self->mLinkedSource == kNullHandle)
         return;
-    AiEntity* user = self->mEntity;
+    Entity* user = self->mEntity;
     EntityBase* source = FindInteraction(world, GetLinkedSource(self, world));
     if (!source)
         return;
@@ -70,7 +70,7 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
         return;                                                                                               // cold
     u32 r = StepRandom(*seed);                                                                               // cold
     *seed = r;                                                                                                // cold
-    u32 index = (s32)(r >> 16) % count;                                                                       // cold
+    u32 index = RandomIndex(r, count);                                                                         // cold
     Candidate* items = self->mCandidates.mItems;                                                              // cold
     EntityBase* e = LiveOfType(world, items[index].mHandle, kTypeInteraction);
     if (!e)

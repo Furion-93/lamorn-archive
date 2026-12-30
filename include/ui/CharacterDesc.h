@@ -3,6 +3,7 @@
 #include "ui/CharacterRenderer.h"
 #include "util/Atomic.h"
 #include "util/NameHash.h"
+#include "util/OptionalOf.h"
 #include "util/String.h"
 
 struct CharacterInstances;
@@ -50,16 +51,13 @@ struct CharacterDesc {
 };
 SIZE_ASSERT(CharacterDesc, 0xE8);
 
-struct OptionalGuid {
-    AssetGuid mValue;
-    bool mIsSet;
-};
 // a reference to a character
 struct CharacterRef {
     ~CharacterRef() {}
     AnimatedCharacter* mPtr;
 };
-CharacterRef MakeCharacter(CharacterDesc* desc, const OptionalGuid* sceneKey) __asm__("Fn_71004C3BC8");  // 0x71004C3BC8
+CharacterRef MakeCharacter(CharacterDesc* desc, const OptionalOf<AssetGuid>* sceneKey)
+    __asm__("Fn_71004C3BC8");  // 0x71004C3BC8
 
 [[gnu::always_inline]] static inline void Release(AnimatedCharacter* character) {
     if (character && __atomic_fetch_sub(&character->mRefCount, 1, __ATOMIC_ACQ_REL) == 1)
@@ -73,15 +71,11 @@ CharacterRef MakeCharacter(CharacterDesc* desc, const OptionalGuid* sceneKey) __
 
 // --- clips
 
-struct OptionalIndex {
-    s32 mValue;
-    bool mIsSet;
-};
-OptionalIndex FindClipByHash(const CharacterAsset* asset,
-                             u32 hash) __asm__("_Z12FindIdInSlotPK12IdListCursorj");  // 0x710029CF90
+OptionalOf<s32> FindClipByHash(const CharacterAsset* asset, u32 hash)
+    __asm__("_Z12FindIdInSlotPK12IdListCursorj");  // 0x710029CF90
 
 // the asset's clip of that name; the name is kept while it is read
-[[gnu::always_inline]] static inline OptionalIndex FindClip(const AnimatedCharacter* character, const String& clip) {
+[[gnu::always_inline]] static inline OptionalOf<s32> FindClip(const AnimatedCharacter* character, const String& clip) {
     StringBuffer* buffer = clip.mBuffer;
     if (buffer)
         AddCountAcqRel(&buffer->refCount);  // cold
@@ -90,7 +84,7 @@ OptionalIndex FindClipByHash(const CharacterAsset* asset,
 #pragma nounroll
     for (s32 left = clip.mLength; left > 0; left--)
         hash = FnvStep(hash, (u8)*text++);
-    OptionalIndex index = FindClipByHash(character->mAsset, hash);
+    OptionalOf<s32> index = FindClipByHash(character->mAsset, hash);
     if (buffer && __atomic_fetch_sub(&buffer->refCount, 1, __ATOMIC_ACQ_REL) == 1)  // cold
         HeapFreeSel(buffer);                                                        // inline HeapFreeSel
     return index;

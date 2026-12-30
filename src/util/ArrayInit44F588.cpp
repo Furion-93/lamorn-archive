@@ -2,7 +2,7 @@
 // the inline Reserve allocates, moves the (no) old elements over (Fn_710044FBF0), destroys them and
 // frees the old buffer. Names are guesses.
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 
 namespace b5 {
@@ -46,12 +46,8 @@ void InitArray(HeapArray<Elem>* self, u32 capacity) {
             it->mObject.~Object2FD6F4();  // cold
         old = self->mData;  // cold
     }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old)
+        FreeToHeapSel(old);  // cold
     self->mData = data;
     self->mCapacity = capacity;
 }

@@ -6,6 +6,7 @@
 #include "math/Types.h"
 #include "ui/CharacterRenderer.h"
 #include "util/AtOffset.h"
+#include "util/DelegateList.h"
 #include "util/ExitHandler.h"
 #include "util/StaticGuard.h"
 
@@ -28,13 +29,7 @@ extern const Quat kNoRotation __asm__("g_71013CE3CC");  // 0x71013CE3CC, {1, 0, 
 
 const Vec3* GetRootScale(const AnimatedCharacter* character) __asm__("Fn_710028597C");  // 0x710028597C
 
-struct MotionListener;
-struct MotionListenerNode {
-    u8 _00[0x10];
-    MotionListenerNode* mNext;                         // 0x10
-    MotionListener* mObject;                           // 0x18
-    void (MotionListener::*mFunc)(void* arg, f32 dt);  // 0x20
-};
+using MotionListenerNode = DelegateNode<void(void* arg, f32 dt)>;
 
 struct RootMotionReader {
     struct Motion {
@@ -151,9 +146,5 @@ void RootMotionReader::Update(void* arg, const AnimatedCharacter* character, boo
             }
         }
     }
-    for (MotionListenerNode* node = mListeners; node;) {
-        MotionListenerNode* next = node->mNext;
-        (node->mObject->*node->mFunc)(arg, dt);
-        node = next;
-    }
+    CallAllHot(mListeners, arg, dt);
 }

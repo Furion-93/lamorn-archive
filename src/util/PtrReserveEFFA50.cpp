@@ -2,12 +2,9 @@
 // Names are guesses.
 #include "memory/GameMemory.h"
 #include "types.h"
+#include "util/HeapArray.h"
 
-struct PtrArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mData;     // 0x08
-
+struct PtrArray : HeapArray<u64> {
     void Reserve(u64 count) __asm__("_ZN14PtrArrayEFFA507ReserveEm");  // 0x7100EFFA50
 };
 

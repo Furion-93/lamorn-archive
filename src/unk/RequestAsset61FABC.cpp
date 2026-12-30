@@ -9,7 +9,7 @@ OptionalLoadedAsset LoadSound(AssetLoader* loader, const AssetGuid* sound, const
 OptionalLoadedAsset LoadSound(AssetLoader* loader, const AssetGuid* sound, const AssetGuid* sceneKey) {
     OptionalLoadedAsset result;
     if (sound->mData[0] == 0 && sound->mData[1] == 0) {
-        result.mIsSet = false;  // cold
+        result.mHas = false;  // cold
         return result;  // cold
     }
     // the loaded reference lives above the request in the frame
@@ -20,7 +20,7 @@ OptionalLoadedAsset LoadSound(AssetLoader* loader, const AssetGuid* sound, const
     request.mAsset = *sound;
     request.mSceneKey = *sceneKey;
     new (&loaded.mRef) AssetRef(loader->Load(request));
-    result.mIsSet = true;
+    result.mHas = true;
     new (&result.mValue.mRef) AssetRef(loaded.mRef);
     result.mValue.mData = GetAssetData(&result.mValue.mRef);
     loaded.mRef.~AssetRef();

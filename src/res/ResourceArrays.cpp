@@ -1,15 +1,14 @@
 // Out-of-line members of the two arrays of ResourceRegistry (see res/ResourceRegistry.h).
 #include "memory/Alloc.h"
 #include "res/ResourceRegistry.h"
+#include "util/AllocItems.h"
 #include "util/PlacementNew.h"
 
 // 0x7100855184
 void ResourceTypeArray::Reserve(u64 count) {
     if ((u64)mCapacity >= count)
         return;
-    u64 size = count * sizeof(ResourceType);
-    ResourceType* data = size ? (ResourceType*)AllocArray(size)
-                              : nullptr;  // cold
+    ResourceType* data = AllocItems<ResourceType>(count);  // cold
     ResourceType* out = data;
 #pragma nounroll
     for (ResourceType *it = mData, *end = it + mCount; it != end; it++)
@@ -29,8 +28,7 @@ void ResourceTypeArray::Reserve(u64 count) {
 void FactoryArray::Reserve(u64 count) {
     if ((u64)mCapacity >= count)
         return;
-    size_t size = count * sizeof(FactoryEntry);
-    FactoryEntry* data = size ? (FactoryEntry*)AllocArray(size) : nullptr;
+    FactoryEntry* data = AllocItems<FactoryEntry>(count);
     MoveFactoryEntries(mData, mData + mCount, data);
     Free(mData);
     mData = data;

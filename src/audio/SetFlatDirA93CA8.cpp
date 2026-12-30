@@ -4,7 +4,7 @@
 #include "audio/SoundShape.h"
 #include "game/EntityComponent.h"
 #include "math/Functions.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct TurningActor : EntityComponent {

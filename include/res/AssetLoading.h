@@ -6,6 +6,7 @@
 #include "game/AssetAcquire.h"
 #include "game/InputStream.h"
 #include "util/Allocator.h"
+#include "util/OptionalOf.h"
 #include "util/RefCounted.h"
 #include "util/VirtualSlots.h"
 
@@ -85,7 +86,3 @@ struct AssetLoad {
 };
 OFFSET_ASSERT(AssetLoad, mUnpackJob, 0x38);
 
-struct OptionalTime {
-    f32 mSeconds;
-    u8 mIsSet;  // the whole byte is tested
-};

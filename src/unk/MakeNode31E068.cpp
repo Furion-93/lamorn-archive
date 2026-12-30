@@ -2,6 +2,7 @@
 // type 3 in the top four bits) that keeps references to the source's parent and to extra. A source whose
 // parent chain starts with type-3 nodes first gets their scales set to 1.5^depth (at most 16); when that
 // chain is 8 or more deep the source's cached object (+0x50) is returned instead. Names are guesses.
+#include "math/MinMax.h"
 #include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "types.h"
@@ -74,7 +75,7 @@ void* MakeNode(void* self, u64 arg, Source* src, Counted* extra) {
                 if (s > 16.0f)  // cold
                     n->mScale = 16.0f;  // cold
             }
-            deepest = deepest > i ? deepest : i;  // cold
+            deepest = LargerOf(deepest, i);  // cold
             n = n->mNext;  // cold
             if ((n->mIdBits >> 28) != 3)  // cold
                 break;

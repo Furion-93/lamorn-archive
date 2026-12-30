@@ -2,12 +2,9 @@
 // copies in the binary). Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/OwnedHeapArray.h"
 
-struct FreeArray {
-    u32 mCount;     // 0x00
-    u32 mCapacity;  // 0x04
-    void* mData;    // 0x08
-
+struct FreeArray : HeapArray<void> {
     FreeArray& MoveFrom(FreeArray&& other);  // 0x710028ACD8
 };
 
@@ -27,26 +24,14 @@ FreeArray& FreeArray::MoveFrom(FreeArray&& other) {
 }
 
 // --- move constructor of five such arrays
-struct MovableArray {
-    u32 mCount;     // 0x00
-    u32 mCapacity;  // 0x04
-    void* mData;    // 0x08
-
-    MovableArray(MovableArray&& o) : mCount(o.mCount), mCapacity(o.mCapacity), mData(o.mData) {
-        o.mCount = 0;
-        o.mCapacity = 0;
-        o.mData = nullptr;
-    }
-};
-
 struct ArrayBundle21A0FC {
-    MovableArray mArrays[5];
+    MovedArray mArrays[5];
 
     ArrayBundle21A0FC(ArrayBundle21A0FC&& o);  // 0x710021A0FC
 };
 
 // 0x710021A0FC
 ArrayBundle21A0FC::ArrayBundle21A0FC(ArrayBundle21A0FC&& o)
-    : mArrays{static_cast<MovableArray&&>(o.mArrays[0]), static_cast<MovableArray&&>(o.mArrays[1]),
-              static_cast<MovableArray&&>(o.mArrays[2]), static_cast<MovableArray&&>(o.mArrays[3]),
-              static_cast<MovableArray&&>(o.mArrays[4])} {}
+    : mArrays{static_cast<MovedArray&&>(o.mArrays[0]), static_cast<MovedArray&&>(o.mArrays[1]),
+              static_cast<MovedArray&&>(o.mArrays[2]), static_cast<MovedArray&&>(o.mArrays[3]),
+              static_cast<MovedArray&&>(o.mArrays[4])} {}

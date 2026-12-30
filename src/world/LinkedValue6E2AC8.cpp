@@ -1,9 +1,9 @@
-// A float of the live component of type kTypeGrappleLatch that the owner's parameter set names,
+// A float of the live component of type kTypeGrappleLatch of the owner's entity,
 // else 0. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 static constexpr u32 kLatch = kTypeGrappleLatch;
 

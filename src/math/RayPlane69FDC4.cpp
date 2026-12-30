@@ -1,5 +1,6 @@
 // Distance along a ray to a plane (normal, offset); 0 when the ray runs parallel to it. Names are
 // guesses.
+#include "math/Near.h"
 #include "math/Types.h"
 
 struct Plane {
@@ -14,7 +15,7 @@ f32 RayPlaneDistance(const Plane* plane, const Vec3* origin, const Vec3* dir)
 // 0x710069FDC4
 [[gnu::cold]] f32 RayPlaneDistance(const Plane* plane, const Vec3* origin, const Vec3* dir) {  // hot
     f32 denom = dir->x * plane->x + dir->y * plane->y + dir->z * plane->z;
-    if (__builtin_fabsf(denom) < 1e-20f)
+    if (IsSmall(denom, 1e-20f))
         return 0.0f;  // cold
     f32 dist = plane->x * origin->x + plane->y * origin->y + plane->z * origin->z;
     return -(dist - plane->d) / denom;

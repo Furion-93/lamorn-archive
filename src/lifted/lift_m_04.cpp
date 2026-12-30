@@ -13174,33 +13174,6 @@ void F_710060FEBC(u8* p0, u8* p1, u8* p2) __asm__("Fn_710060FEBC");
     ((void (*)())C_710042FD18)(); return;  // cold
 }
 
-// 0x7100610CEC equal
-void F_7100610CEC(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100610CEC");
-void F_7100610CEC(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    f32 s0, s1, s2, t0, t1, t2, t3;
-    u64 x8, x19;
-    s0 = *(f32*)((u8*)x0 + 48);
-    s1 = 0.0f;
-    x8 = x1;
-    x1 = x0 + 0x38ULL;
-    x0 = x8;
-    s2 = s1 - s0;
-    t0 = s2;
-    t1 = 0;
-    s2 = *(f32*)(G_71013BEF98);
-    s0 = (t0 >= t1) ? s1 : s0;
-    s1 = -1.0f;
-    s1 = s0 + s1;
-    s0 = s0 * s2;
-    t2 = s1;
-    t3 = 0;
-    s0 = (t2 >= t3) ? s2 : s0;
-    x19 = (u32)((u32)(s32)s0);
-    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64, f32, f32, f32))C_7100610D4C)(x0, x1, x2, x3, x4, x5, x6, x7, s0, s1, s2);
-    *(u16*)((u8*)x0 + 2) = (u16)(u32)x19;
-    return;
-}
-
 // 0x71006119D0 equal
 void F_71006119D0(u8* p0, u8* p1) __asm__("Fn_71006119D0");
 [[gnu::cold]] void F_71006119D0(u8* p0, u8* p1) {  // hot 100000

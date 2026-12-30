@@ -1,49 +1,41 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Names are guesses.
 #include "types.h"
-#include <arm_neon.h>
-typedef float32x4_t v4f;
+#include "math/MatrixRows.h"
 
-struct Floats4f {
-    f32 f0, f1, f2, f3;
+struct Vec3f {
+    f32 x, y, z;
 };
-
-struct Obj2D74BC {
-    u64 mUnk00;  // 0x00
-    u64 mUnk08;  // 0x08
-    u64 mUnk10;  // 0x10
-    u64 mUnk18;  // 0x18
-    u64 mUnk20;  // 0x20
-    u64 mUnk28;  // 0x28
-    f64 mUnk30;  // 0x30
-    f32 mUnk38;  // 0x38
+struct Camera {
+    f32 mRows[3][4];  // 0x00
+    f32 mPoint[3];    // 0x30
 };
-
-Floats4f Get2D74BC(Obj2D74BC* self);
+Vec3f Get71002D74BC(const Camera* self) __asm__("_Z9Get2D74BCP9Obj2D74BC");
 
 // 0x71002D74BC
-Floats4f Get2D74BC(Obj2D74BC* self) {
-    u64 v0 = self->mUnk00;
-    u64 v1 = self->mUnk08;
-    u64 v2 = self->mUnk10;
-    u64 v3 = self->mUnk18;
-    u64 v4 = self->mUnk20;
-    u64 v5 = self->mUnk28;
-    f64 v6 = self->mUnk30;
-    v4f t0 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
-    v4f t1 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
-    f32 v7 = self->mUnk38;
-    v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v0), vcreate_u64(v1))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v4), vcreate_u64(v5))));
-    v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v0), vcreate_u64(v1))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v4), vcreate_u64(v5))));
-    f32 t4 = vgetq_lane_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v6, vdupq_n_f64(0), 0)), 1);
-    v4f t5 = vzip1q_f32(t2, t0);
-    v4f t6 = vzip2q_f32(t2, t0);
-    v4f t7 = vzip1q_f32(t3, t1);
-    v4f t8 = vzip2q_f32(t3, t1);
-    v4f t9 = vmulq_laneq_f32(t5, vreinterpretq_f32_f64(vsetq_lane_f64(v6, vdupq_n_f64(0), 0)), 0);
-    v4f t10 = vfmsq_laneq_f32(t9, t6, vsetq_lane_f32(t4, vdupq_n_f32(0), 0), 0);
-    v4f t11 = vfmsq_laneq_f32(t10, t7, vsetq_lane_f32(v7, vdupq_n_f32(0), 0), 0);
-    v4f t12 = vaddq_f32(t8, t11);
-    f32 t13 = vgetq_lane_f32(t12, 2);
-    f32 t14 = vgetq_lane_f32(t12, 1);
-    return {vgetq_lane_f32(t12, 0), t14, t13, vgetq_lane_f32(t1, 0)};
+Vec3f Get71002D74BC(const Camera* self) {
+    float32x2_t xy = vld1_f32(self->mPoint);
+    f32 px = vget_lane_f32(xy, 0);
+    f32 pz = -self->mPoint[2];
+    f32 py = -vget_lane_f32(xy, 1);
+    float32x4_t row3 = vdupq_n_f32(0.0f);
+    float32x4_t row0 = vld1q_f32(self->mRows[0]);
+    float32x4_t row1 = vld1q_f32(self->mRows[1]);
+    float32x4_t row2 = vld1q_f32(self->mRows[2]);
+    float32x4_t evenLow = vzip1q_f32(row0, row2);
+    float32x4_t evenHigh = vzip2q_f32(row0, row2);
+    float32x4_t oddLow = vzip1q_f32(row1, row3);
+    float32x4_t oddHigh = vzip2q_f32(row1, row3);
+    float32x4_t xs = vzip1q_f32(evenLow, oddLow);
+    float32x4_t ys = vzip2q_f32(evenLow, oddLow);
+    float32x4_t zs = vzip1q_f32(evenHigh, oddHigh);
+    float32x4_t position = vzip2q_f32(evenHigh, oddHigh);
+    float32x4_t sum = vmulq_n_f32(xs, px);
+    sum = vfmaq_n_f32(sum, ys, py);
+    sum = vfmaq_n_f32(sum, zs, pz);
+    float32x4_t v = vaddq_f32(position, sum);
+    Vec3f result;
+    result.z = vgetq_lane_f32(v, 2);
+    result.y = vgetq_lane_f32(v, 1);
+    result.x = vgetq_lane_f32(v, 0);
+    return result;
 }

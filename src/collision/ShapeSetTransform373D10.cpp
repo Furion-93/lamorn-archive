@@ -5,29 +5,24 @@
 #include <arm_neon.h>
 
 #include "game/EntityComponent.h"
-#include "game/MovableEntity.h"
 #include "math/MatrixRows.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Types.h"
+#include "util/DelegateList.h"
 #include "util/FastMath.h"
+#include "world/Entity.h"
 
 extern const f32 kFarAway __asm__("g_71013BEC44");  // 0x71013BEC44, 1e12
 extern const f32 kFarBelow __asm__("g_71013BE848");  // 0x71013BE848, -1e12
 extern const f32 kPoseEpsilon __asm__("g_71013BEF18");  // 0x71013BEF18, 0.001
 
-class Listener;
-struct ListenerNode {
-    u8 _00[0x10];
-    ListenerNode* mNext;  // 0x10
-    Listener* mTarget;    // 0x18
-    void (Listener::*mFunc)(void*);  // 0x20
-};
+using ListenerNode = DelegateNode<void(void*)>;
 
 static inline void Notify(ListenerNode* n, void* arg) {
     while (n) {
         ListenerNode* next = n->mNext;
-        (n->mTarget->*n->mFunc)(arg);
+        n->mCall(arg);
         n = next;
     }
 }
@@ -36,7 +31,7 @@ struct Matrix {
     float32x4_t r[3];
 };
 
-struct PointShape : ComponentOf<MovableEntity> {
+struct PointShape : ComponentOf<Entity> {
     u8 _028[0xC8 - 0x28];
     u8 mIsClosed;              // 0xC8, bit 0: point indices wrap
     u8 _0C9[0xD8 - 0xC9];
@@ -93,7 +88,7 @@ void SetTransform(PointShape* self, void* arg, const Matrix* m) __asm__("Fn_7100
 
 // 0x7100373D10
 void SetTransform(PointShape* self, void* arg, const Matrix* m) {
-    MovableEntity* entity = self->mEntity;
+    Entity* entity = self->mEntity;
     float32x4_t n[3];
     for (int i = 0; i < 3; i++)
         n[i] = MultiplyRow(entity->mStart.m[i], m->r[0], m->r[1], m->r[2]);

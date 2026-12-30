@@ -3,13 +3,14 @@
 // arrays in it need, to get it all at once: a first pass adds up what each property needs and skips the rest. The
 // result goes back in x0/x1. Names are guesses.
 #include "game/InputStream.h"
+#include "math/MinMax.h"
 #include "stream/ReadRare.h"
 
 // how much memory something needs
 struct AllocSize {
     // the next part has to start at a multiple of `align`
     [[gnu::always_inline]] void AlignTo(u64 align) {
-        mAlign = mAlign > align ? mAlign : align;
+        mAlign = LargerOf(mAlign, align);
         mSize = (align + mSize - 1) & -align;
     }
     [[gnu::always_inline]] void Append(AllocSize part) {
@@ -22,35 +23,35 @@ struct AllocSize {
     // the call (src/props, where that line is a rare one).
     [[gnu::always_inline, gnu::nodebug]] void Add(AllocSize part) {
         mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;
-        mAlign = mAlign > part.mAlign ? mAlign : part.mAlign;
+        mAlign = LargerOf(mAlign, part.mAlign);
     }
     // Append as a function of its own, inlined late: `this` has its address taken until then, which puts the counter of
     // the loop around it in front of the sums (tools/propcount.py). In AddPartRare (Rarer, Rarest) hardly
     // any part needs memory.
     void AddPart(AllocSize part) {  // hot 1000000000
         if (part.mSize != 0) {
-            u64 align = mAlign > part.mAlign ? mAlign : part.mAlign;  // count 300000000
+            u64 align = LargerOf(mAlign, part.mAlign);  // count 300000000
             mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // count 300000000
             mAlign = align;  // count 300000000
         }
     }
     void AddPartRare(AllocSize part) {  // hot 1000000000
         if (part.mSize != 0) {
-            u64 align = mAlign > part.mAlign ? mAlign : part.mAlign;  // count 10999
+            u64 align = LargerOf(mAlign, part.mAlign);  // count 10999
             mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // count 10999
             mAlign = align;  // count 10999
         }
     }
     void AddPartRarer(AllocSize part) {  // hot 1000000000
         if (part.mSize != 0) {
-            u64 align = mAlign > part.mAlign ? mAlign : part.mAlign;  // count 5999
+            u64 align = LargerOf(mAlign, part.mAlign);  // count 5999
             mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // count 5999
             mAlign = align;  // count 5999
         }
     }
     void AddPartRarest(AllocSize part) {  // hot 1000000000
         if (part.mSize != 0) {
-            u64 align = mAlign > part.mAlign ? mAlign : part.mAlign;  // count 3999
+            u64 align = LargerOf(mAlign, part.mAlign);  // count 3999
             mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // count 3999
             mAlign = align;  // count 3999
         }
@@ -128,7 +129,7 @@ template <AllocSize (*MeasureElement)(CInputStream&), u64 ElementSize, u64 Eleme
             u64 align = total->mAlign;  // count 10
             u64 size;  // count 10
             if (part.mSize != 0) {  // count 10
-                align = align > part.mAlign ? align : part.mAlign;  // cold
+                align = LargerOf(align, part.mAlign);  // cold
                 size = ((total->mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // cold
             } else {
                 size = total->mSize;  // count 10
@@ -162,7 +163,7 @@ template <u64 ElementSize, u64 ElementAlign>
     u64 align = total->mAlign;
     u64 sum;
     if (count != 0) {
-        align = align > ElementAlign ? align : ElementAlign;  // cold
+        align = LargerOf(align, ElementAlign);  // cold
         sum = ((total->mSize + ElementAlign - 1) & -ElementAlign) + (u64)count * ElementSize;  // cold
     } else {
         sum = total->mSize;

@@ -1,7 +1,7 @@
-// Reads one named value from a ParamSet (the default constant when it is missing); three getters
-// that differ only in the name hash. Names are guesses.
+// The handle of a component of an entity (the default constant when it is missing); three getters
+// that differ only in the type. Names are guesses.
 #include "game/ComponentTypes.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 u32 GetParamC0AF4F1D(const ParamSet* params);  // 0x710067E970
 u32 GetParamE860F513(const ParamSet* params);  // 0x7100714270

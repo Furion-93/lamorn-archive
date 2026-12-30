@@ -1,15 +1,8 @@
 // Sets a per-slot value and notifies the slot's listener chain when it changes: the first listener
 // gets the new value, the others get -1. Names are guesses.
-#include "types.h"
+#include "util/DelegateList.h"
 
-class Listener;
-
-struct ListenerNode {
-    u8 _0[0x10];
-    ListenerNode* mNext;                     // 0x10
-    Listener* mObj;                          // 0x18
-    void (Listener::*mFn)(const s32* value);  // 0x20
-};
+using ListenerNode = DelegateNode<void(const s32*)>;
 
 struct ListenerSlot {
     ListenerNode* mHead;
@@ -33,11 +26,11 @@ void SlotValues::SetValue(s32 slot, const s32* value) {
         if (ListenerNode* node = mSlots[slot].mHead) {
             ListenerNode* next = node->mNext;
             s32 arg = v;
-            (node->mObj->*node->mFn)(&arg);
+            node->mCall(&arg);
             for (node = next; node;) {
                 next = node->mNext;
                 arg = -1;
-                (node->mObj->*node->mFn)(&arg);
+                node->mCall(&arg);
                 node = next;
             }
             v = *value;

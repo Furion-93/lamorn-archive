@@ -1,13 +1,17 @@
 // The copies beside the drawing thread (CopyThreads.h): after Finish every byte is there and the source may change.
 #include "../src/nvn/CopyThreads.h"
+#include "../src/nvn/NvnInternal.h"
 
 #include "Check.h"
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 using namespace port::nvn;
@@ -58,6 +62,28 @@ int main() {
     CHECK(all);
     stop = true;
     other.join();
+    // the texels of a level on all the threads: the same as on one
+    {
+        TextureDesc d{};
+        for (const auto& [w, h, layers, target, format] : {std::tuple{2048, 2048, 1, kTarget2D, 0x25}, {1000, 777, 6, kTarget2DArray, 0x25}, {4096, 4096, 1, kTarget2D, 0x42},
+                                                           {300, 200, 40, kTarget3D, 0x25}, {5000, 3, 9, kTarget2DArray, 0x25}}) {
+            d = TextureDesc{}, d.width = w, d.height = h, d.depth = layers, d.levels = 1, d.target = target, d.format = format;
+            std::vector<uint8_t> memory(TextureStorageSize(d));
+            for (size_t i = 0; i < memory.size(); i++) memory[i] = (uint8_t)(i * 2654435761u >> 13);
+            const LevelLayout l = LayoutOf(d, memory.data(), 0);
+            const size_t bytes = (size_t)l.widthBlocks * l.heightBlocks * l.layers * l.bytes;
+            std::vector<uint8_t> one(bytes + 64, 7), all(bytes + 64, 7);
+            const auto now = std::chrono::steady_clock::now;
+            const auto a = now();
+            CopyLevel(l, one.data(), false);
+            const auto b = now();
+            copies::Level(l, all.data());
+            const auto c = now();
+            std::printf("%d x %d x %d: %.2f ms on one thread, %.2f ms on all\n", w, h, layers, std::chrono::duration<double, std::milli>(b - a).count(),
+                        std::chrono::duration<double, std::milli>(c - b).count());
+            CHECK(bytes > 0 && one == all);
+        }
+    }
     copies::Stop();
     copies::Add(to.data(), from.data(), 100000);  // without threads: at once
     CHECK(!std::memcmp(to.data(), from.data(), 100000));

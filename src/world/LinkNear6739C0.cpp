@@ -2,7 +2,7 @@
 // are guesses.
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct LinkHolder;

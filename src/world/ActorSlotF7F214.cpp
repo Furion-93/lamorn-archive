@@ -13,13 +13,13 @@
 #include "game/EntityWorld.h"
 #include "game/GameSession.h"
 #include "game/PlayerComponent.h"
+#include "math/Near.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
-#include "util/OptF32.h"
 #include "util/Product.h"
 #include "util/VirtualSlots.h"
 #include "world/ActorSlot.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 static constexpr u32 kNone = 0xFFFFFFFF;  // no key, no record
@@ -195,7 +195,7 @@ struct Attachment;
 struct World216650;
 struct Mtx;
 void SetAttachTransform(Attachment* self, World216650* world, const Mtx* src, u32 mode, u32 addOffset,
-                        OptF32 param)
+                        OptionalOf<f32> param)
     // 0x7100216650
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 void Restart(Actor* self, EntityWorld* world, u64 mode) __asm__("Fn_71002BF228");
@@ -367,7 +367,7 @@ static inline bool IsSteep(const phys::Contact* contact) {
                      Product(normal.z, kPushStep) + pos.z};
     phys::Matrix pose = phys::ToMatrix(motion.mRot, to);
     Attachment* attachment = GetEntityAt<Attachment>(world, self->mAttachHandle);
-    SetAttachTransform(attachment, (World216650*)world, (const Mtx*)&pose, 1, 1, OptF32{});
+    SetAttachTransform(attachment, (World216650*)world, (const Mtx*)&pose, 1, 1, OptionalOf<f32>{});
 }
 
 // an actor that is stuck at something steep for a while is pushed off it
@@ -380,7 +380,7 @@ static inline bool IsSteep(const phys::Contact* contact) {
     if (!body)
         return;
     AudioVec3 sum = {0.0f, 0.0f, 0.0f};
-    if (__builtin_fabsf(self->mSpeed) < kSpeedEps || !IsStuck(body->mNow, self->mSpeed, dt) ||
+    if (IsSmall(self->mSpeed, kSpeedEps) || !IsStuck(body->mNow, self->mSpeed, dt) ||
         !SumSteepNormals(body, &sum)) {
         self->mPushTime = 0.0f;
         return;

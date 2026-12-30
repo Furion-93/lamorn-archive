@@ -2,8 +2,8 @@
 // Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
 #include "util/RBTree.h"
+#include "world/Entity.h"
 
 // Not derived from RBNode: that is a POD, so the first field would land at 0x20.
 struct TimeKeyNode {

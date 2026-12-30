@@ -4,6 +4,7 @@
 // and from 0x710097E578, which copies the callbacks into the module; names are guesses.
 #include "types.h"
 #include "util/Bytes.h"
+#include "util/HeapArray.h"
 
 // 0x20 bytes: a callable that stores a function pointer. mSelf points at the callable object (here
 // the Callback itself, null when empty), mInvoke is the per-signature thunk (0x71011F1B54 ...) that
@@ -146,14 +147,7 @@ SIZE_ASSERT(Module, 0x1E0);
 
 // The registered modules: up to eight in place, then all of them on the heap. mData points at the
 // heap copies once they are there.
-struct ModuleHeapList {
-    Module* begin() { return mData; }
-    Module* end() { return mData + mCount; }
-
-    s32 mCount;      // 0x00
-    s32 mCapacity;   // 0x04
-    Module* mData;   // 0x08
-};
+struct ModuleHeapList : HeapArray<Module> {};
 
 struct ModuleInlineList {
     Module* begin() { return reinterpret_cast<Module*>(mItems); }
@@ -171,21 +165,6 @@ struct ModuleList {
     Module* mData;             // 0xF20
 };
 SIZE_ASSERT(ModuleList, 0xF28);
-
-// A callback of a Module as its callers see it: mInvoke and mUnk10 are a pointer to a member function of *mSelf.
-template <typename Sig>
-struct BoundCallback;
-
-template <typename R, typename... A>
-struct BoundCallback<R(A...)> {
-    struct Target {};
-
-    [[gnu::always_inline]] R operator()(A... args) const { return (mTarget->*mFunction)(args...); }
-
-    Target* mTarget;                  // 0x00
-    R (Target::*mFunction)(A...);     // 0x08
-    void* mUnk18;
-};
 
 extern s32 gModuleCount;     // 0x7101876210, gModules.mCount
 extern ModuleList gModules;  // 0x7101876210

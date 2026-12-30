@@ -41,7 +41,7 @@ void PostKeyedRefEvent(InputSystem* sys, const KeyedRef* src) {  // hot 100000
     RefCounted* owner = (RefCounted*)b;
     {
         // the moved-from pointer
-        RefCounted* null = Opaque(&gNullResourceDirect);
+        RefCounted* null = &gNullResource;
         null->AddRef();
         null = Opaque(null);
         if (DropCount(&null->mRefCount) <= 0)

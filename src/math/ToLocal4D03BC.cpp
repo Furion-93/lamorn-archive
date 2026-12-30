@@ -2,10 +2,10 @@
 // point - translation. Names are guesses.
 #include "math/Transform.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
-struct PlacedEntity : ParamSet {
+struct PlacedEntity : Entity {
     Vec3 ToLocal(const Vec3& p) const __asm__("_ZNK16FrameOwner4D03BC7ToLocalERK5Vec3f");  // 0x71004D03BC
 };
 

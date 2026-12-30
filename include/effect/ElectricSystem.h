@@ -3,6 +3,7 @@
 // Names are guesses.
 #include "effect/ParticleRenderState.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 
 struct BoltPoint {
     struct Place {
@@ -19,11 +20,7 @@ struct BoltPoint {
 };
 static_assert(sizeof(BoltPoint) == 0x44);
 
-struct BoltPoints {
-    s32 mCount;
-    s32 mCapacity;
-    BoltPoint* mData;
-};
+using BoltPoints = HeapArray<BoltPoint>;
 
 struct BoltBranch {
     void Destroy() __asm__("_ZN15FreeRecordArray7DestroyEv");  // 0x71001D5180
@@ -32,11 +29,7 @@ struct BoltBranch {
     s32 mCapacity;
     u8 (*mData)[0x10];  // for each point
 };
-struct BoltBranches {
-    s32 mCount;
-    s32 mCapacity;
-    BoltBranch* mData;
-};
+using BoltBranches = HeapArray<BoltBranch>;
 
 struct Bolt {
     BoltPoints mPoints;      // 0x00
@@ -63,11 +56,8 @@ struct ChildEffect {
     ParticleSystem* mSystem;  // 0x08
 };
 
-struct ChildEffectList {
-    s32 mCount;  // not read here, ElectricSystem::mNumChildEffects is
-    s32 mCapacity;
-    ChildEffect* mData;
-};
+// its count is not read here, ElectricSystem::mNumChildEffects is
+using ChildEffectList = HeapArray<ChildEffect>;
 
 struct ElectricDesc : SystemDesc {
     u8 _C0[0xF0 - 0xC0];
@@ -123,15 +113,9 @@ static_assert(__builtin_offsetof(ElectricSystem, mBolts) == 0x4A0);
 static_assert(__builtin_offsetof(ElectricSystem, mChildLists) == 0x4B8);
 static_assert(__builtin_offsetof(ElectricSystem, mFlags) == 0x558);
 
-// {count, capacity, data} in the game's own memory
-struct BoltIndexVector {
-    s32 mCount;
-    s32 mCapacity;
-    u32* mData;
-};
-void ReserveBoltIndices(BoltIndexVector* vec,
+void ReserveBoltIndices(HeapArray<u32>* vec,
                         u64 capacity) __asm__("_Z20ReserveGameU32Pool15P12PolicyVectorIj16GameMemoryPolicyILi15EEEm");
-void PushBoltIndex(BoltIndexVector* vec, const u32* value) __asm__("Fn_71001D5318");
+void PushBoltIndex(HeapArray<u32>* vec, const u32* value) __asm__("Fn_71001D5318");
 
 // Indices of bolts, up to 32 of them in place
 struct BoltIndices {
@@ -172,7 +156,7 @@ struct BoltIndices {
     bool mIsOnHeap;           // 0x04
     s32 mInlineCount;         // 0x08
     u32 mInline[kNumInline];  // 0x0C
-    BoltIndexVector mHeap;    // 0x90
+    HeapArray<u32> mHeap;     // 0x90
     u32* mData;               // 0xA0
 };
 static_assert(sizeof(BoltIndices) == 0xA8);
@@ -192,11 +176,7 @@ struct DrawnBoltSlot {
     DrawnBolt* mBolt;  // 0x08
 };
 
-struct DrawnBoltVector {
-    s32 mCount;
-    s32 mCapacity;
-    DrawnBoltSlot* mData;
-};
+using DrawnBoltVector = HeapArray<DrawnBoltSlot>;
 
 // Bolts, up to 32 of them in place
 struct DrawnBolts {

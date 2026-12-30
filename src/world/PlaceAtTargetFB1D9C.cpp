@@ -10,10 +10,10 @@
 #include "game/ComponentState.h"
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
-#include "game/MovableEntity.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
 #include "ui/Component.h"
+#include "world/Entity.h"
 #include "world/GroundCast.h"
 #include "world/PointVec2E0CA4.h"
 
@@ -145,7 +145,7 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
 }
 
 [[gnu::always_inline]] static inline AudioVec3 GetPlayerPos(EntityWorld* world) {
-    const ParamSet* player = world->mPlayer->mParams;
+    const Entity* player = world->mPlayer->mEntity;
     return player ? player->mPlace->mPosition : kZero;
 }
 
@@ -182,7 +182,7 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
     if (!body)
         return false;
     Matrix34 at;
-    memcpy(&at, &((MovableEntity*)((CEntityComponent*)place)->mEntity)->mPlace->mToWorld, sizeof(at));
+    memcpy(&at, &place->mEntity->mPlace->mToWorld, sizeof(at));
     AudioVec3 pos = PositionOf(at);
     const PlaceSearchProps* props = self->mProps;
     if (props->mPutsOnGround && !PutOnGround(&pos, props->mGroundReach, world, body))

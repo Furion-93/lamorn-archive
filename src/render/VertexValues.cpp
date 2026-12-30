@@ -4,8 +4,10 @@
 
 #include "memory/Alloc.h"
 #include "unk/NodePool.h"
+#include "util/Delegate.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
 
@@ -137,11 +139,7 @@ struct PlacesParam {
     VertexPlaces mPlaces;  // 0x10
 };
 
-struct ParamList {
-    s32 mCount;
-    s32 mCapacity;
-    ShaderParam** mData;
-};
+struct ParamList : HeapArray<ShaderParam*> {};
 extern const u8 vt_ParamBlock[] __asm__("g_7101776528");
 extern const u8 vt_ListedParams[] __asm__("g_71017767B0");
 extern const u8 vt_ChosenOptions[] __asm__("g_7101776890");
@@ -309,11 +307,7 @@ OwnedVertexValues MakeVertexValues() {
     return OwnedVertexValues(effect);
 }
 
-struct BeforeDrawCallback {
-    VertexValues* mObject;
-    void (VertexValues::*mFunction)(RenderDrawContext* context, const ModelInstance* model);
-    void* mUnk18;
-};
+using BeforeDrawCallback = Delegate<void(RenderDrawContext* context, const ModelInstance* model)>;
 NOCAPTURE Owner<BeforeDrawEntry> AddCallback(CallbackList* list, const BeforeDrawCallback* callback) __asm__(
     "Fn_71009FA674");  // 0x71009FA674
 
@@ -354,7 +348,7 @@ void VertexValues::SetAsset(EffectHost* host, const TSharedPtr<UvAsset>* asset, 
         mShaderParams.MoveFrom(BuildParamBlock(&pool, GetValuesBlockType(), 0, nullptr));
     }
     if (CallbackList* list = host->GetBeforeDraw()) {
-        BeforeDrawCallback callback = {this, &VertexValues::Compute, nullptr};
+        BeforeDrawCallback callback(this, &VertexValues::Compute);
         mBeforeDraw.MoveFrom(AddCallback(list, &callback));
     }
 }
@@ -475,7 +469,7 @@ void VertexValues::Compute(RenderDrawContext* context, const ModelInstance* mode
         params.Add((const ParamBlock*)&chosen);
         params.Add(&model->mParams);
 
-        const VertexBuffers::Stream* out = values->mFeedback.mBuffers.At(0);
+        const VertexBuffers::Stream* out = values->mFeedback.mValue.At(0);
         BoundProgram program(context, &params, DrawSetup(), 0xFFFFFFFF);
         if (program.mProgram) {
             context->mIsRasterizerOff = true;

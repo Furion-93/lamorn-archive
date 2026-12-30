@@ -1,4 +1,5 @@
 // Stores a flag and recomputes a clamped remaining amount. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 
 struct Config {
@@ -27,5 +28,5 @@ void SetFlagAndUpdate(State* s, bool flag) {
     s->mFlag = flag;
     s32 left = s->mTotal - (s->mUsedA + s->mUsedB);
     s32 max = s->mConfig->mMax;
-    s->mRemaining = left < max ? left : max;
+    s->mRemaining = SmallerOf(left, max);
 }

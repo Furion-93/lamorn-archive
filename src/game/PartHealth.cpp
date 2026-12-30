@@ -59,7 +59,7 @@ struct Mover {
     virtual void Unk78();
     virtual const State* GetState(StateContext* ctx);  // +0x80
 };
-Mover* FindMover(const EntityInfo* entity, StateContext* ctx) __asm__("Fn_71009DAC18");  // 0x71009DAC18
+Mover* FindMover(const Entity* entity, StateContext* ctx) __asm__("Fn_71009DAC18");  // 0x71009DAC18
 
 // a body of many parts (component type kTypeCrowdPlaces)
 struct PartBody {
@@ -92,9 +92,9 @@ HitParts PartHealth::FindHitParts(StateContext* ctx, const DamageSource& source,
         return hit;
 
     // from where the source is to where it was before its last step
-    const EntityInfo* entity = component->mEntity;
+    const Entity* entity = component->mEntity;
     f32 radius = info.mRadius;
-    const Vec3& from = GetPlace(entity)->mPosition;
+    const Vec3& from = entity->mPlace->mPosition;
     Vec3 to = from;
     f32 size = 0.0f;
     Mover* mover = FindMover(entity, ctx);

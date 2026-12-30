@@ -13,10 +13,10 @@
 #include "math/Directions.h"
 #include "math/MatrixMath.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "util/NameTable.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct ResolvedTarget;

@@ -1,47 +1,23 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include <arm_neon.h>
-
+// Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
-typedef float32x4_t v4f;
+#include "util/FastMath.h"
 
-struct Floats4f {
-    f32 f0, f1, f2, f3;
+struct Vec4f {
+    f32 x, y, z, w;
 };
-
-u64 Fn_7100D5BEA0(u64) __asm__("Fn_7100D5BEA0");
-u64 Fn_7100D5BEB0(u64) __asm__("Fn_7100D5BEB0");
-
-struct ObjE37BE0 {
-    u64 mUnk00;  // 0x00
+struct Texture;
+struct Owner {
+    Texture* mTexture;
 };
-
-Floats4f Fn_7100E37BE0(ObjE37BE0* self) __asm__("Fn_7100E37BE0");
+u32 GetWidth(Texture* self) __asm__("Fn_7100D5BEA0");
+u32 GetHeight(Texture* self) __asm__("Fn_7100D5BEB0");
+Vec4f GetSizes(const Owner* self) __asm__("Fn_7100E37BE0");
 
 // 0x7100E37BE0
-Floats4f Fn_7100E37BE0(ObjE37BE0* self) {
-    alignas(16) u8 frame[0x30];
-    u64 r0 = Fn_7100D5BEA0(self->mUnk00);
-    f32 t0 = (f32)(u32)r0;
-    u64 v1 = self->mUnk00;
-    At<u64>(frame, 0) = (u64)__builtin_bit_cast(u32, t0);
-    At<u64>(frame, 0x8) = 0;
-    u64 r1 = Fn_7100D5BEB0(v1);
-    v4f t1 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-    u64 v2 = At<u64>(frame, 0);
-    u64 v3 = At<u64>(frame, 0x8);
-    f32 t2 = (f32)(u32)r1;
-    v4f t3 = vsetq_lane_f32(vgetq_lane_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), 0), t1, 0);
-    v4f t4 = vcombine_f32(vrecpe_f32(vget_low_f32(t3)), vdup_n_f32(0));
-    v4f t5 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t2, vdupq_n_f32(0), 0), 0), t1, 0);
-    v4f t6 = vcombine_f32(vrecpe_f32(vget_low_f32(t5)), vdup_n_f32(0));
-    v4f t7 = vcombine_f32(vrecps_f32(vget_low_f32(t4), vget_low_f32(t3)), vdup_n_f32(0));
-    v4f t8 = vcombine_f32(vmul_f32(vget_low_f32(t4), vget_low_f32(t7)), vdup_n_f32(0));
-    v4f t9 = vcombine_f32(vrecps_f32(vget_low_f32(t8), vget_low_f32(t3)), vdup_n_f32(0));
-    v4f t10 = vcombine_f32(vmul_f32(vget_low_f32(t8), vget_low_f32(t9)), vdup_n_f32(0));
-    v4f t11 = vcombine_f32(vrecps_f32(vget_low_f32(t6), vget_low_f32(t5)), vdup_n_f32(0));
-    v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t6), vget_low_f32(t11)), vdup_n_f32(0));
-    v4f t13 = vcombine_f32(vrecps_f32(vget_low_f32(t12), vget_low_f32(t5)), vdup_n_f32(0));
-    v4f t14 = vcombine_f32(vmul_f32(vget_low_f32(t12), vget_low_f32(t13)), vdup_n_f32(0));
-    return {vgetq_lane_f32(t10, 0), vgetq_lane_f32(t14, 0), vgetq_lane_f32(t10, 0), vgetq_lane_f32(t14, 0)};
+Vec4f GetSizes(const Owner* self) {
+    f32 width = (f32)GetWidth(self->mTexture);
+    f32 height = (f32)GetHeight(self->mTexture);
+    f32 x = FastRecip(width);
+    f32 y = FastRecip(height);
+    return {x, y, x, y};
 }

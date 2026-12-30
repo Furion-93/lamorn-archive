@@ -3,8 +3,9 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "util/Delegate.h"
 #include "util/Opaque.h"
+#include "world/Entity.h"
 
 phys::Body* FindCharacterBody(const ParamUser* user, EntityWorld* world)
     __asm__("_Z16FindLinkedRecordPK9ParamUserP11EntityWorld");  // 0x71001A9FD0
@@ -34,13 +35,7 @@ phys::Body* FindBody(phys::World* const* physics, const u32* handle) {  // hot
     return nullptr;
 }
 
-class GroundCheckTarget;
-
-struct GroundCheckDelegate {
-    GroundCheckTarget* mObj;                              // 0x00
-    bool (GroundCheckTarget::*mFn)(EntityWorld* world);   // 0x08
-    u64 mUnk18;
-};
+using GroundCheckDelegate = Delegate<bool(EntityWorld* world)>;
 
 // the component whose body is asked for
 struct CharacterPhysics {
@@ -65,7 +60,7 @@ bool GroundChecker::IsOnGround(EntityWorld* world) {
     s32 last = mOverrideCount - 1;
     if (last >= 0) {
         GroundCheckDelegate& d = mOverrides[last];
-        return (d.mObj->*d.mFn)(world);
+        return d(world);
     }
     EntityBase* e = LiveOfType(world, mParams->Get(kTypeCharacterPhysics), kTypeCharacterPhysics);
     if (!e || e->GetTypeId() != kTypeCharacterPhysics)

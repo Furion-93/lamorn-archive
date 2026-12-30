@@ -1,14 +1,11 @@
 // Push (by move) of a shared pointer onto the array of SharedPtrReserve5401FC.cpp, doubling the
 // capacity (4 at first) when it is full. Names are guesses.
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
-struct SharedPtrArray {
-    s32 mCount;
-    s32 mCapacity;
-    TSharedPtr<void>* mData;
-
+struct SharedPtrArray : HeapArray<TSharedPtr<void>> {
     void Reserve(u64 count) __asm__("_ZN20SharedPtrArray5401FC7ReserveEm");  // 0x71005401FC
     void PushMove(TSharedPtr<void>* value)
         __asm__("_ZN20SharedPtrArray5401FC8PushMoveEP10TSharedPtrIvE");  // 0x7100540120

@@ -13,10 +13,11 @@
 #include "util/BaseVtable.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
+#include "util/MadePtrs.h"
 #include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 #include "util/RefCounted.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/VectorInsert.h"
 #include "util/VirtualSlots.h"
 
@@ -50,17 +51,11 @@ struct List {
     HeapArray<MaybeOwnedObject> mItems;  // 0x18
 };
 
-struct OwnedList {
-    u8 mOwned;   // 0x00
-    List* mPtr;  // 0x08
-    ~OwnedList();
-};
-
-OwnedList MakeList(void*, const SharedSource* source)
+MadeOwned<List> MakeList(void*, const SharedSource* source)
     __asm__("_Z14MakeListC71C44PvPK18SharedSourceC71C44");
 
 // 0x7100C71C44
-OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
+MadeOwned<List> MakeList(void*, const SharedSource* source) {  // hot 100000
     List* o = AllocFor<List>();
     Source* src = source->mPtr;
     RefCounted* owner = source->mOwner;
@@ -94,13 +89,8 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
                 old = items->mData;  // cold
             }
         }
-        if (old) {
-            Allocator* heap = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-            if (!heap)  // cold
-                heap = gDefaultAllocator;  // cold
-            if (heap)  // cold
-                heap->Free(old);  // cold
-        }
+        if (old)
+            FreeToHeap(old);  // cold
         items->mData = data;
         items->mCapacity = n;
         Source* s2 = o->mSource;
@@ -121,9 +111,9 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
             new (slot) MaybeOwnedObject(static_cast<MaybeOwnedObject&&>(item));
         }
     }
-    OwnedList r;
+    MadeOwned<List> r;
     r.mPtr = o;
-    r.mOwned = 1;
+    r.mIsOwned = true;
     if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
     return r;

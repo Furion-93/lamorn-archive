@@ -6,6 +6,7 @@
 // Returns the number of triangles. Names are guesses.
 // Status M: equiv.py no difference (95 % covered) apart from a stack word past the key handed to a callee (another
 // local); with the pointee compare cut to 16 bytes EQUAL, mutants 12/20 strongly and 7 weakly different.
+#include "math/Abs.h"
 #include "math/Box.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
@@ -112,7 +113,7 @@ s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
 // the shift of a row: half a cell on odd rows, by the fraction of the scaled coordinate
 [[gnu::always_inline]] static inline f32 RowShift(f32 t, f32 cell) {
     s32 fi = (s32)__builtin_floorf(t);
-    f32 frac = __builtin_fabsf(t - (f32)fi);
+    f32 frac = Abs(t - (f32)fi);
     if (fi & 1)
         frac = 1.0f - frac;
     return cell * frac * 0.5f;

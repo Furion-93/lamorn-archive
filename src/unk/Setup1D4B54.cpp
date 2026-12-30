@@ -7,6 +7,7 @@
 #include "effect/ElectricSystem.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void ReserveBolts(DrawnBoltVector* vec, s64 capacity) __asm__("Fn_71001D5254");       // 0x71001D5254
 void PushBolt(DrawnBoltVector* vec, DrawnBoltSlot* bolt) __asm__("Fn_71001D53E8");  // 0x71001D53E8
@@ -85,11 +86,11 @@ struct SmallVector {
     }
 };
 
-void ReserveIndices(BoltIndexVector* vec, s64 capacity) { ReserveBoltIndices(vec, capacity); }
-void PushIndex(BoltIndexVector* vec, u32* value) { PushBoltIndex(vec, value); }
+void ReserveIndices(HeapArray<u32>* vec, s64 capacity) { ReserveBoltIndices(vec, capacity); }
+void PushIndex(HeapArray<u32>* vec, u32* value) { PushBoltIndex(vec, value); }
 
 typedef SmallVector<DrawnBolts, DrawnBoltSlot, DrawnBoltVector, ReserveBolts, PushBolt> BoltVector;
-typedef SmallVector<BoltIndices, u32, BoltIndexVector, ReserveIndices, PushIndex> IndexVector;
+typedef SmallVector<BoltIndices, u32, HeapArray<u32>, ReserveIndices, PushIndex> IndexVector;
 
 }  // namespace
 

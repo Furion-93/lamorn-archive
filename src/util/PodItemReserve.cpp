@@ -1,7 +1,9 @@
 // Reserve of arrays of trivially copyable items (copied with memcpy), one instance per item size;
 // names are guesses.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/Bytes.h"
+#include "util/HeapArray.h"
 
 template <u64 Size>
 struct PodItem {
@@ -9,11 +11,7 @@ struct PodItem {
 };
 
 template <u64 Size>
-struct PodItemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodItem<Size>* mData;
-};
+struct PodItemArray : HeapArray<PodItem<Size>> {};
 
 template <u64 Size>
 [[gnu::always_inline]] inline void ReservePodItems(PodItemArray<Size>* a, u64 count) {
@@ -146,8 +144,7 @@ void ReservePodItems61C288(PodItemArray<0x28>* a, u64 count);  // 0x710061C288
 __attribute__((no_builtin("memcpy"))) void ReservePodItems61C288(PodItemArray<0x28>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x28;
-    PodItem<0x28>* data = bytes ? (PodItem<0x28>*)HeapAllocArray(bytes) : nullptr;  // hot (no ccmp)
+    PodItem<0x28>* data = HeapAllocItems<PodItem<0x28>>(count);  // hot (no ccmp)
     PodItem<0x28>* src = a->mData;
     if (a->mCount != 0) {
         PodItem<0x28>* dst = data;
@@ -171,8 +168,7 @@ void ReservePodItems4F0278(PodItemArray<0x28>* a, u64 count);  // 0x71004F0278
 __attribute__((no_builtin("memcpy"))) void ReservePodItems4F0278(PodItemArray<0x28>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x28;
-    PodItem<0x28>* data = bytes ? (PodItem<0x28>*)HeapAllocArray(bytes) : nullptr;  // hot (no ccmp)
+    PodItem<0x28>* data = HeapAllocItems<PodItem<0x28>>(count);  // hot (no ccmp)
     PodItem<0x28>* src = a->mData;
     if (a->mCount != 0) {
         PodItem<0x28>* dst = data;
@@ -197,8 +193,7 @@ void ReservePodItems(PodItemArray<0x24>* a, u64 count)
 __attribute__((no_builtin("memcpy"))) void ReservePodItems(PodItemArray<0x24>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x24;
-    PodItem<0x24>* data = bytes ? (PodItem<0x24>*)HeapAllocArray(bytes) : nullptr;  // hot (no ccmp)
+    PodItem<0x24>* data = HeapAllocItems<PodItem<0x24>>(count);  // hot (no ccmp)
     PodItem<0x24>* src = a->mData;
     if (a->mCount != 0) {
         PodItem<0x24>* dst = data;

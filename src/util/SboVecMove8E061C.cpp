@@ -2,6 +2,7 @@
 // +0xC) or, when the flag at +0x4 is set, the heap vector at +0x290 (moved by Fn_71008E06D8, data
 // +0x298); +0x2A0 points at whichever holds the items. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct Item {
     u64 mA;
@@ -9,11 +10,7 @@ struct Item {
     u32 mC;
 } __attribute__((packed, aligned(4)));
 
-struct HeapVec {
-    u32 mCount;     // 0x00
-    u32 mCapacity;  // 0x04
-    Item* mData;    // 0x08
-};
+using HeapVec = HeapArray<Item>;
 
 HeapVec* MoveHeapVec(HeapVec* self, HeapVec* other) __asm__("Fn_71008E06D8");  // 0x71008E06D8
 

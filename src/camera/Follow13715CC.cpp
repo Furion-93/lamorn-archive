@@ -7,6 +7,7 @@
 #include "audio/Curve.h"
 #include "camera/BikeCamera.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/CurveValue.h"
 #include "math/Directions.h"
@@ -53,7 +54,7 @@ static inline f32 YawOf(const AudioVec3& d) {
     AudioVec3 f = NormalizedInline(d);
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
     f32 a = 0.0f;
-    if (!IsNear(__builtin_fabsf(vec::Dot(f, up)), 1.0f, kEpsilon)) {
+    if (!IsNear(Abs(vec::Dot(f, up)), 1.0f, kEpsilon)) {
         AudioVec3 flat = {f.x, 0.0f, f.z};
         AudioVec3 h = NormalizedOrZero(flat);
         AudioVec3 fwd = {0.0f, 0.0f, 1.0f};

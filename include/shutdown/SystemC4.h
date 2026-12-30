@@ -1,6 +1,7 @@
 #pragma once
 // Parts of SystemC4 (src/shutdown/SystemC4.cpp), the object of the decompression workers. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 class JobBase;
 
@@ -10,10 +11,6 @@ struct SystemC4Item {
     JobBase* mJob;
 };
 
-struct SystemC4Items {
+struct SystemC4Items : HeapArray<SystemC4Item> {
     ~SystemC4Items();  // 0x7100D511D4
-
-    s32 mCount;            // 0x00
-    s32 mCapacity;         // 0x04
-    SystemC4Item* mItems;  // 0x08
 };

@@ -2,11 +2,6 @@
 // handle is left pointing at the shared empty control block. Names are guesses.
 #include "util/SharedHandle.h"
 
-struct HandlePair {
-    SharedControl* mControl;
-    void* mObject;
-};
-
 struct HandleRecordA43DC4 {
     HandleRecordA43DC4(HandleRecordA43DC4&& other);
 
@@ -14,7 +9,7 @@ struct HandleRecordA43DC4 {
     u64 mUnk08;
     u64 mUnk10;
     u8 mUnk18;
-    HandlePair mHandle;  // 0x20
+    HandleRef mHandle;  // 0x20
     u8 mUnk30;
 };
 

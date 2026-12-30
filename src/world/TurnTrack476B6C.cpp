@@ -9,8 +9,9 @@
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 extern const f32 kTiny __asm__("g_71013BEF18");  // 1e-3
@@ -80,8 +81,7 @@ void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
                 float32x4_t q = LoadVec4(&h);
                 n = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
             }
-            if (__builtin_fabsf(n.x - want.x) < kTiny && __builtin_fabsf(n.y - want.y) < kTiny &&
-                __builtin_fabsf(n.z - want.z) < kTiny) {
+            if (IsNear(n.x, want.x, kTiny) && IsNear(n.y, want.y, kTiny) && IsNear(n.z, want.z, kTiny)) {
                 self->mTurnTime = 0.0f;
             } else {
                 self->mTurnTime += dt;

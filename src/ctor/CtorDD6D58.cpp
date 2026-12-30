@@ -29,55 +29,59 @@ u64 InitDD6D58(ObjDD6D58* self, u8* a1, u32 a2, u32 a3);
 
 // 0x7100DD6D58
 u64 InitDD6D58(ObjDD6D58* self, u8* a1, u32 a2, u32 a3) {
-    alignas(8) u8 loc28[0x18];
-    alignas(4) u8 locC[0x1C];
-    alignas(8) u8 loc0[0xC];
-    u32 t0 = (u32)a3 & 0xFFu;
-    self->mUnk02 = (u8)(u32)a2;
-    if (t0 != 2) {
-        self->mUnk03 = 1;
-        u32 v0 = At<u32>(a1, 0x8);
-        u64 v1 = At<u64>(a1, 0x220);
-        u64 r0 = AllocTagged(0x48, kAllocTag, 0);
-        At<u8>(r0, 0xA) = 0;
-        At<void*>(r0, 0) = gBaseVtbl;
-        At<u16>(r0, 0x8) = 0xFF;
-        At<u32>(r0, 0xC) = 0xFFFFFFFF;
-        At<u32>(r0, 0x10) = v0;
-        At<u32>(r0, 0x14) = FloatBits(1.0f);
-        u64 v2 = self->mUnk118;
-        u64 v3 = self->mUnk120;
-        At<u8>(r0, 0x28) = 0;
-        At<u64>(r0, 0x40) = 0;
-        At<u64>(r0, 0x30) = v1;
-        At<u64>(r0, 0x38) = 0;
-        At<u64>(r0, 0x18) = v2;
-        At<u64>(r0, 0x20) = v3;
-        At<void*>(r0, 0) = Vtable_71017878A0;
-        u64 v4 = self->mUnk128;
-        if (v4 == r0) {
-            return r0;
+    alignas(8) u8 loc28[0x8];
+    alignas(4) u8 locC[0x4];
+    alignas(16) u8 loc0[0xC];
+    u64 result2;
+    u32 bits = a3 & 255;
+    self->mUnk02 = (u8)a2;
+    if (bits != 2) {
+        self->mUnk03 = (u8)0x1;
+        u32 second = At<u32>(a1, 0x8);
+        u64 value220 = At<u64>(a1, 0x220);
+        result2 = AllocTagged(0x48, (u8*)kAllocTag, 0);
+        At<u8>(result2, 0xA) = 0;
+        At<u64>(result2, 0) = (u64)((u8*)gBaseVtbl);
+        At<u16>(result2, 0x8) = (u16)0xFF;
+        At<u32>(result2, 0xC) = 0xFFFFFFFF;
+        At<u32>(result2, 0x10) = second;
+        At<u32>(result2, 0x14) = (u32)0x3F800000;
+        u64 field120 = self->mUnk120;
+        u64 field118 = self->mUnk118;
+        At<u8>(result2, 0x28) = 0;
+        At<u64>(result2, 0x40) = 0;
+        asm volatile("" : : : "memory");
+        At<u64>(result2, 0x30) = value220;
+        At<u64>(result2, 0x38) = 0;
+        At<u64>(result2, 0x18) = field118;
+        At<u64>(result2, 0x20) = field120;
+        At<u64>(result2, 0) = (u64)((u8*)Vtable_71017878A0);
+        u64 field128 = self->mUnk128;
+        if (field128 == result2) {
+            return result2;
         }
-        self->mUnk128 = r0;
-        if (v4 != 0) {
-            u64 v6 = At<u64>(At<u64>(v4, 0), 0x8);
-            return ((u64 (*)(u64, u64))v6)(v4, v6);
+        self->mUnk128 = result2;
+        if (field128 == 0) {
+            return result2;
         }
-        return r0;
+        u64 made = At<u64>(At<u64>(field128, 0), 0x8);  // warm 10
+        return ((u64 (*)(u64))made)(field128);  // warm 10
     }
-    self->mUnk03 = (u8)t0;
+    self->mUnk03 = (u8)bits;
+    u8* at118 = (u8*)self + 0x118;
     At<u32>(locC, 0) = At<u32>(a1, 0x8);
     At<u64>(loc0, 0) = At<u64>(a1, 0x220);
-    new (loc28) Result(Fn_7100699460(locC, (u8*)self + 0x118, loc0));
-    u64 v9 = At<u64>(loc28, 0);
+    new (loc28 + 0x0) Result(Fn_7100699460(locC + 0x0, at118, loc0 + 0x0));
+    u64 first = At<u64>(loc28, 0);
     At<u64>(loc28, 0) = 0;
-    u64 v10 = self->mUnk128;
-    if (v10 != v9) {
-        self->mUnk128 = v9;
-        if (v10 != 0) {
-            ((void (*)(u64))VtableEntry(v10, 0x8))(v10);
+    u64 field1282 = self->mUnk128;
+    if (field1282 != first) {
+        self->mUnk128 = first;  // count 700
+        if (field1282 != 0) {  // count 700
+            u64 made2 = At<u64>(At<u64>(field1282, 0), 0x8);
+            ((void (*)(u64))made2)(field1282);
         }
     }
-    u64 r4 = Fn_710069972C(loc28, 0);
-    return r4;
+    result2 = Fn_710069972C(loc28 + 0x0, 0);
+    return result2;
 }

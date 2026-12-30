@@ -2,6 +2,7 @@
 // Names are guesses.
 #include "types.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/HeapArray.h"
 
 void ReserveExtraU32(HeapArray<u32>* vec, u64 n)
@@ -14,8 +15,7 @@ void ReserveExtraU32(HeapArray<u32>* vec, u64 n) {
     u64 cap = n + vec->mCount;
     if (cap <= (u64)vec->mCapacity)
         return;
-    u64 bytes = cap * sizeof(u32);
-    u32* data = bytes ? (u32*)HeapAllocArray(bytes) : nullptr;  // hot
+    u32* data = HeapAllocItems<u32>(cap);  // hot
     s64 count = vec->mCount;
     u32* old = vec->mData;
     if ((s32)count != 0) {

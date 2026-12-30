@@ -2,6 +2,7 @@
 // The global tables that ShutdownUnk9D8230 (0x71009D8230) resets. What they hold is not known yet.
 #include "res/Fence.h"
 #include "shutdown/Shutdown.h"
+#include "util/HeapArray.h"
 
 // array whose move assignment checks for self-assignment
 template <typename T>
@@ -87,12 +88,9 @@ struct TableGItem {
     u64 unk10;
     void* mBuffer;  // 0x18
 };
-struct TableG {
-    TableG() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct TableG : HeapArray<TableGItem> {
+    TableG() : HeapArray{0, 0, nullptr} {}
     ~TableG();  // 0x71009D8590
-    s32 mCount;
-    s32 mCapacity;
-    TableGItem* mData;
 };
 extern TableG gTableG;  // 0x7101882C90
 void ClearTableGItems();        // 0x71009D8528
@@ -169,12 +167,9 @@ struct TableOwner {
 SIZE_ASSERT(TableOwner, 0x358);
 
 // array of TableOwner (0x358 bytes each), moved into gTableH by SetTableH
-struct TableH {
-    TableH() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct TableH : HeapArray<TableOwner> {
+    TableH() : HeapArray{0, 0, nullptr} {}
     ~TableH();  // 0x7100643B30
-    s32 mCount;
-    s32 mCapacity;
-    TableOwner* mData;
 };
 extern TableH gTableH;          // 0x7101882B60
 void SetTableH(TableH* value);  // 0x7100643B88

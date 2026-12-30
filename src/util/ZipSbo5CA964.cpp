@@ -21,16 +21,15 @@ bool ZipContainsCall(const ZipContainsPred* pred, const ZipSbo* entry) __asm__("
 
 ZipSbo RemoveIfZip5CC120(const ZipSbo* first, const ZipSbo* last, const ZipContainsPred* pred);  // 0x71005CC120
 
-// m: same code, early return placed after the loop instead of before it
 // 0x71005CBD40
 Sbo* EraseSbo(SboVec5CA964* v, Sbo* first, Sbo* last) {
     if (first == last)
         return first;
-    s64 i = first - v->mData;
-    Sbo* d = v->mData + i;
-    for (; last != v->mData + v->mCount; ++last, ++d, ++i)
-        SboConstruct(d, last);
-    v->mCount = i;
+    s64 i = first - v->mData;  // cold
+    Sbo* d = v->mData + i;  // cold
+    for (; last != v->mData + v->mCount; ++i, ++d, ++last)
+        SboConstruct(d, last);  // cold
+    v->mCount = i;  // warm 100
     return first;
 }
 

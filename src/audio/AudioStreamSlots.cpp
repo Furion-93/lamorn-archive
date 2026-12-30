@@ -6,8 +6,10 @@
 #include "audio/AudioSlot.h"
 #include "memory/Alloc.h"
 #include "game/AssetRef.h"
+#include "util/AllocItems.h"
 #include "util/CString.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/NameHash.h"
 
 // values with this id are not stored
@@ -21,12 +23,7 @@ void SlotValueArray::Reserve(s64 capacity) {  // hot 100
     using T = SlotValue;
     if ((u64)mCapacity >= (u64)capacity)
         return;
-    u64 bytes = (u64)capacity * sizeof(T);
-    T* data;
-    if (!bytes)
-        data = nullptr;
-    else
-        data = (T*)AllocArray(bytes);
+    T* data = AllocItems<T>(capacity);
     T* old = mData;
     if (mCount != 0) {
         T* src = old;  // cold
@@ -244,10 +241,7 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
 void DestroySlotNodeData(void* data) __asm__("Fn_7100B6E97C");  // 0x7100B6E97C
 
 // a {count, capacity, data} array that is moved by taking the other's buffer
-struct SlotBuffer {
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
+struct SlotBuffer : HeapArray<void> {
     void MoveFrom(SlotBuffer& o) {
         mCount = 0;
         HeapFree(mData);

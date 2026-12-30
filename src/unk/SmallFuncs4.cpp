@@ -7,27 +7,17 @@
 #include "math/VectorMath.h"
 #include "ui/CharacterPose.h"
 #include "util/DefaultId20.h"
+#include "util/LinkedNodes.h"
 #include "util/Opaque.h"
 #include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
-struct Node {
-    u64 unk00;
-    Node* mPrev;  // 0x08
-    Node* mNext;  // 0x10
-};
-
-struct TailList {
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    u64 mCount;   // 0x10
-};
-
-void PushBack(TailList* self, Node* node) __asm__("_Z14PushBackA0A370P10ListA0A370P10NodeA0A370");  // 0x7100A0A370
+void PushBack(LinkedNodes<8>* self, LinkedNode<8>* node)
+    __asm__("_Z14PushBackA0A370P10ListA0A370P10NodeA0A370");  // 0x7100A0A370
 
 // 0x7100A0A370
-void PushBack(TailList* self, Node* node) {  // hot
-    Node* tail = self->mTail;
+void PushBack(LinkedNodes<8>* self, LinkedNode<8>* node) {  // hot
+    LinkedNode<8>* tail = self->mTail;
     node->mPrev = tail;
     node->mNext = nullptr;
     if (tail)
@@ -39,32 +29,18 @@ void PushBack(TailList* self, Node* node) {  // hot
         self->mTail = node;
 }
 
-template <int Off>
-struct Link {
-    u8 unk00[Off];
-    Link* mPrev;  // Off
-    Link* mNext;  // Off + 8
-};
-
-template <int Off>
-struct OffsetList {
-    Link<Off>* mHead;  // 0x00
-    Link<Off>* mTail;  // 0x08
-    u64 mCount;        // 0x10
-};
-
-void PushFront(OffsetList<0x50>* self, Link<0x50>* node)
+void PushFront(LinkedNodes<0x50>* self, LinkedNode<0x50>* node)
     __asm__("_Z15PushFrontB53180P10ListB53180ILi80EEP10LinkB53180ILi80EE");  // 0x7100B53180
-void PushFront(OffsetList<0x98>* self, Link<0x98>* node)
+void PushFront(LinkedNodes<0x98>* self, LinkedNode<0x98>* node)
     __asm__("_Z15PushFrontB532DCP10ListB53180ILi152EEP10LinkB53180ILi152EE");  // 0x7100B532DC
-void PushFront(OffsetList<0x188>* self, Link<0x188>* node)
+void PushFront(LinkedNodes<0x188>* self, LinkedNode<0x188>* node)
     __asm__("_Z15PushFrontB53438P10ListB53180ILi392EEP10LinkB53180ILi392EE");  // 0x7100B53438
-void PushFrontB53594(OffsetList<0x38>* self, Link<0x38>* node)
+void PushFrontB53594(LinkedNodes<0x38>* self, LinkedNode<0x38>* node)
     __asm__("_Z15PushFrontB53594P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B53594
 
 // 0x7100B53180
-void PushFront(OffsetList<0x50>* self, Link<0x50>* node) {  // hot
-    Link<0x50>* head = self->mHead;
+void PushFront(LinkedNodes<0x50>* self, LinkedNode<0x50>* node) {  // hot
+    LinkedNode<0x50>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -77,8 +53,8 @@ void PushFront(OffsetList<0x50>* self, Link<0x50>* node) {  // hot
 }
 
 // 0x7100B532DC
-void PushFront(OffsetList<0x98>* self, Link<0x98>* node) {  // hot
-    Link<0x98>* head = self->mHead;
+void PushFront(LinkedNodes<0x98>* self, LinkedNode<0x98>* node) {  // hot
+    LinkedNode<0x98>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -91,8 +67,8 @@ void PushFront(OffsetList<0x98>* self, Link<0x98>* node) {  // hot
 }
 
 // 0x7100B53438
-void PushFront(OffsetList<0x188>* self, Link<0x188>* node) {  // hot
-    Link<0x188>* head = self->mHead;
+void PushFront(LinkedNodes<0x188>* self, LinkedNode<0x188>* node) {  // hot
+    LinkedNode<0x188>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -105,8 +81,8 @@ void PushFront(OffsetList<0x188>* self, Link<0x188>* node) {  // hot
 }
 
 // 0x7100B53594
-void PushFrontB53594(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
-    Link<0x38>* head = self->mHead;
+void PushFrontB53594(LinkedNodes<0x38>* self, LinkedNode<0x38>* node) {  // hot
+    LinkedNode<0x38>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -153,36 +129,36 @@ void RemoveTrackedPoint(EntityWorld* world, u32 id) {
     GetTrackedPoints(GetDirectorOf(MainViewOf(world)))->Remove(world, id);
 }
 
-void PushFront(OffsetList<0x128>* self, Link<0x128>* node)
+void PushFront(LinkedNodes<0x128>* self, LinkedNode<0x128>* node)
     __asm__("_Z15PushFrontB5435CP10ListB53180ILi296EEP10LinkB53180ILi296EE");  // 0x7100B5435C
-void PushFrontB544C0(OffsetList<0x38>* self, Link<0x38>* node)
+void PushFrontB544C0(LinkedNodes<0x38>* self, LinkedNode<0x38>* node)
     __asm__("_Z15PushFrontB544C0P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B544C0
-void PushFrontB54624(OffsetList<0xd8>* self, Link<0xd8>* node)
+void PushFrontB54624(LinkedNodes<0xd8>* self, LinkedNode<0xd8>* node)
     __asm__("_Z15PushFrontB54624P10ListB53180ILi216EEP10LinkB53180ILi216EE");  // 0x7100B54624
-void PushFront(OffsetList<0xa8>* self, Link<0xa8>* node)
+void PushFront(LinkedNodes<0xa8>* self, LinkedNode<0xa8>* node)
     __asm__("_Z15PushFrontB54788P10ListB53180ILi168EEP10LinkB53180ILi168EE");  // 0x7100B54788
-void PushFront(OffsetList<0xc8>* self, Link<0xc8>* node)
+void PushFront(LinkedNodes<0xc8>* self, LinkedNode<0xc8>* node)
     __asm__("_Z15PushFrontB548ECP10ListB53180ILi200EEP10LinkB53180ILi200EE");  // 0x7100B548EC
-void PushFrontB54A50(OffsetList<0x38>* self, Link<0x38>* node)
+void PushFrontB54A50(LinkedNodes<0x38>* self, LinkedNode<0x38>* node)
     __asm__("_Z15PushFrontB54A50P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B54A50
-void PushFront(OffsetList<0x1e8>* self, Link<0x1e8>* node)
+void PushFront(LinkedNodes<0x1e8>* self, LinkedNode<0x1e8>* node)
     __asm__("_Z15PushFrontB54BB4P10ListB53180ILi488EEP10LinkB53180ILi488EE");  // 0x7100B54BB4
-void PushFrontB54D18(OffsetList<0x38>* self, Link<0x38>* node)
+void PushFrontB54D18(LinkedNodes<0x38>* self, LinkedNode<0x38>* node)
     __asm__("_Z15PushFrontB54D18P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B54D18
-void PushFront(OffsetList<0x180>* self, Link<0x180>* node)
+void PushFront(LinkedNodes<0x180>* self, LinkedNode<0x180>* node)
     __asm__("_Z15PushFrontB54E7CP10ListB53180ILi384EEP10LinkB53180ILi384EE");  // 0x7100B54E7C
-void PushFrontB54FE0(OffsetList<0xd8>* self, Link<0xd8>* node)
+void PushFrontB54FE0(LinkedNodes<0xd8>* self, LinkedNode<0xd8>* node)
     __asm__("_Z15PushFrontB54FE0P10ListB53180ILi216EEP10LinkB53180ILi216EE");  // 0x7100B54FE0
-void PushFront(OffsetList<0x40>* self, Link<0x40>* node)
+void PushFront(LinkedNodes<0x40>* self, LinkedNode<0x40>* node)
     __asm__("_Z15PushFrontB55144P10ListB53180ILi64EEP10LinkB53180ILi64EE");  // 0x7100B55144
-void PushFront(OffsetList<0x48>* self, Link<0x48>* node)
+void PushFront(LinkedNodes<0x48>* self, LinkedNode<0x48>* node)
     __asm__("_Z15PushFrontB5540CP10ListB53180ILi72EEP10LinkB53180ILi72EE");  // 0x7100B5540C
-void PushFront(OffsetList<0x430>* self, Link<0x430>* node)
+void PushFront(LinkedNodes<0x430>* self, LinkedNode<0x430>* node)
     __asm__("_Z15PushFrontB552A8P10ListB53180ILi1072EEP10LinkB53180ILi1072EE");  // 0x7100B552A8
 
 // 0x7100B5435C
-void PushFront(OffsetList<0x128>* self, Link<0x128>* node) {  // hot
-    Link<0x128>* head = self->mHead;
+void PushFront(LinkedNodes<0x128>* self, LinkedNode<0x128>* node) {  // hot
+    LinkedNode<0x128>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -195,8 +171,8 @@ void PushFront(OffsetList<0x128>* self, Link<0x128>* node) {  // hot
 }
 
 // 0x7100B544C0
-void PushFrontB544C0(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
-    Link<0x38>* head = self->mHead;
+void PushFrontB544C0(LinkedNodes<0x38>* self, LinkedNode<0x38>* node) {  // hot
+    LinkedNode<0x38>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -209,8 +185,8 @@ void PushFrontB544C0(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
 }
 
 // 0x7100B54624
-void PushFrontB54624(OffsetList<0xd8>* self, Link<0xd8>* node) {  // hot
-    Link<0xd8>* head = self->mHead;
+void PushFrontB54624(LinkedNodes<0xd8>* self, LinkedNode<0xd8>* node) {  // hot
+    LinkedNode<0xd8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -223,8 +199,8 @@ void PushFrontB54624(OffsetList<0xd8>* self, Link<0xd8>* node) {  // hot
 }
 
 // 0x7100B54788
-void PushFront(OffsetList<0xa8>* self, Link<0xa8>* node) {  // hot
-    Link<0xa8>* head = self->mHead;
+void PushFront(LinkedNodes<0xa8>* self, LinkedNode<0xa8>* node) {  // hot
+    LinkedNode<0xa8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -237,8 +213,8 @@ void PushFront(OffsetList<0xa8>* self, Link<0xa8>* node) {  // hot
 }
 
 // 0x7100B548EC
-void PushFront(OffsetList<0xc8>* self, Link<0xc8>* node) {  // hot
-    Link<0xc8>* head = self->mHead;
+void PushFront(LinkedNodes<0xc8>* self, LinkedNode<0xc8>* node) {  // hot
+    LinkedNode<0xc8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -251,8 +227,8 @@ void PushFront(OffsetList<0xc8>* self, Link<0xc8>* node) {  // hot
 }
 
 // 0x7100B54A50
-void PushFrontB54A50(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
-    Link<0x38>* head = self->mHead;
+void PushFrontB54A50(LinkedNodes<0x38>* self, LinkedNode<0x38>* node) {  // hot
+    LinkedNode<0x38>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -265,8 +241,8 @@ void PushFrontB54A50(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
 }
 
 // 0x7100B54BB4
-void PushFront(OffsetList<0x1e8>* self, Link<0x1e8>* node) {  // hot
-    Link<0x1e8>* head = self->mHead;
+void PushFront(LinkedNodes<0x1e8>* self, LinkedNode<0x1e8>* node) {  // hot
+    LinkedNode<0x1e8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -279,8 +255,8 @@ void PushFront(OffsetList<0x1e8>* self, Link<0x1e8>* node) {  // hot
 }
 
 // 0x7100B54D18
-void PushFrontB54D18(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
-    Link<0x38>* head = self->mHead;
+void PushFrontB54D18(LinkedNodes<0x38>* self, LinkedNode<0x38>* node) {  // hot
+    LinkedNode<0x38>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -293,8 +269,8 @@ void PushFrontB54D18(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
 }
 
 // 0x7100B54E7C
-void PushFront(OffsetList<0x180>* self, Link<0x180>* node) {  // hot
-    Link<0x180>* head = self->mHead;
+void PushFront(LinkedNodes<0x180>* self, LinkedNode<0x180>* node) {  // hot
+    LinkedNode<0x180>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -307,8 +283,8 @@ void PushFront(OffsetList<0x180>* self, Link<0x180>* node) {  // hot
 }
 
 // 0x7100B54FE0
-void PushFrontB54FE0(OffsetList<0xd8>* self, Link<0xd8>* node) {  // hot
-    Link<0xd8>* head = self->mHead;
+void PushFrontB54FE0(LinkedNodes<0xd8>* self, LinkedNode<0xd8>* node) {  // hot
+    LinkedNode<0xd8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -321,8 +297,8 @@ void PushFrontB54FE0(OffsetList<0xd8>* self, Link<0xd8>* node) {  // hot
 }
 
 // 0x7100B55144
-void PushFront(OffsetList<0x40>* self, Link<0x40>* node) {  // hot
-    Link<0x40>* head = self->mHead;
+void PushFront(LinkedNodes<0x40>* self, LinkedNode<0x40>* node) {  // hot
+    LinkedNode<0x40>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -335,8 +311,8 @@ void PushFront(OffsetList<0x40>* self, Link<0x40>* node) {  // hot
 }
 
 // 0x7100B5540C
-void PushFront(OffsetList<0x48>* self, Link<0x48>* node) {  // hot
-    Link<0x48>* head = self->mHead;
+void PushFront(LinkedNodes<0x48>* self, LinkedNode<0x48>* node) {  // hot
+    LinkedNode<0x48>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -349,8 +325,8 @@ void PushFront(OffsetList<0x48>* self, Link<0x48>* node) {  // hot
 }
 
 // 0x7100B552A8
-void PushFront(OffsetList<0x430>* self, Link<0x430>* node) {  // hot
-    Link<0x430>* head = self->mHead;
+void PushFront(LinkedNodes<0x430>* self, LinkedNode<0x430>* node) {  // hot
+    LinkedNode<0x430>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -513,20 +489,20 @@ void Refresh(Cursor* self) {  // hot
     self->mValid = 1;  // warm 1
 }
 
-void PushFront(OffsetList<0x208>* self, Link<0x208>* node)
+void PushFront(LinkedNodes<0x208>* self, LinkedNode<0x208>* node)
     __asm__("_Z15PushFrontB56388P10ListB53180ILi520EEP10LinkB53180ILi520EE");  // 0x7100B56388
-void PushFront(OffsetList<0x3b0>* self, Link<0x3b0>* node)
+void PushFront(LinkedNodes<0x3b0>* self, LinkedNode<0x3b0>* node)
     __asm__("_Z15PushFrontB564F4P10ListB53180ILi944EEP10LinkB53180ILi944EE");  // 0x7100B564F4
-void PushFront(OffsetList<0x2a8>* self, Link<0x2a8>* node)
+void PushFront(LinkedNodes<0x2a8>* self, LinkedNode<0x2a8>* node)
     __asm__("_Z15PushFrontB56660P10ListB53180ILi680EEP10LinkB53180ILi680EE");  // 0x7100B56660
-void PushFront(OffsetList<0x9b0>* self, Link<0x9b0>* node)
+void PushFront(LinkedNodes<0x9b0>* self, LinkedNode<0x9b0>* node)
     __asm__("_Z15PushFrontB567CCP10ListB53180ILi2480EEP10LinkB53180ILi2480EE");  // 0x7100B567CC
-void PushFront(OffsetList<0x2e0>* self, Link<0x2e0>* node)
+void PushFront(LinkedNodes<0x2e0>* self, LinkedNode<0x2e0>* node)
     __asm__("_Z15PushFrontB56938P10ListB53180ILi736EEP10LinkB53180ILi736EE");  // 0x7100B56938
 
 // 0x7100B56388
-void PushFront(OffsetList<0x208>* self, Link<0x208>* node) {  // hot
-    Link<0x208>* head = self->mHead;
+void PushFront(LinkedNodes<0x208>* self, LinkedNode<0x208>* node) {  // hot
+    LinkedNode<0x208>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -539,8 +515,8 @@ void PushFront(OffsetList<0x208>* self, Link<0x208>* node) {  // hot
 }
 
 // 0x7100B564F4
-void PushFront(OffsetList<0x3b0>* self, Link<0x3b0>* node) {  // hot
-    Link<0x3b0>* head = self->mHead;
+void PushFront(LinkedNodes<0x3b0>* self, LinkedNode<0x3b0>* node) {  // hot
+    LinkedNode<0x3b0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -553,8 +529,8 @@ void PushFront(OffsetList<0x3b0>* self, Link<0x3b0>* node) {  // hot
 }
 
 // 0x7100B56660
-void PushFront(OffsetList<0x2a8>* self, Link<0x2a8>* node) {  // hot
-    Link<0x2a8>* head = self->mHead;
+void PushFront(LinkedNodes<0x2a8>* self, LinkedNode<0x2a8>* node) {  // hot
+    LinkedNode<0x2a8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -567,8 +543,8 @@ void PushFront(OffsetList<0x2a8>* self, Link<0x2a8>* node) {  // hot
 }
 
 // 0x7100B567CC
-void PushFront(OffsetList<0x9b0>* self, Link<0x9b0>* node) {  // hot
-    Link<0x9b0>* head = self->mHead;
+void PushFront(LinkedNodes<0x9b0>* self, LinkedNode<0x9b0>* node) {  // hot
+    LinkedNode<0x9b0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -581,8 +557,8 @@ void PushFront(OffsetList<0x9b0>* self, Link<0x9b0>* node) {  // hot
 }
 
 // 0x7100B56938
-void PushFront(OffsetList<0x2e0>* self, Link<0x2e0>* node) {  // hot
-    Link<0x2e0>* head = self->mHead;
+void PushFront(LinkedNodes<0x2e0>* self, LinkedNode<0x2e0>* node) {  // hot
+    LinkedNode<0x2e0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)

@@ -78,7 +78,7 @@ int MovieDecoderMain(void* arg) {  // hot
         while (!self->mInput.mHead)
             nn::os::WaitConditionVariable(&self->mInputCond, &self->mInputMutex);
         chunk = self->mInput.mHead;
-        self->mInput.Remove(chunk);
+        self->mInput.Unlink(chunk);
         nn::os::UnlockMutex(&self->mInputMutex);
         if (self->mDecoder.mPtr) {
             nn::os::LockMutex(&self->mDecoderMutex);
@@ -109,7 +109,7 @@ int MovieDecoderMain(void* arg) {  // hot
             break;
         nn::os::LockMutex(&self->mEmptyMutex);
         if (MovieChunk* c = self->mEmpty.mHead)
-            self->mEmpty.Remove(c);
+            self->mEmpty.Unlink(c);
         nn::os::UnlockMutex(&self->mEmptyMutex);
     }
     self->mDecoder.Reset(nullptr);

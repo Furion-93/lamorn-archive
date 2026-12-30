@@ -13,14 +13,15 @@ struct MarkedCharacter : ComponentWith<const PlayerCharacterProps> {
 };
 extern const u32 kNoCharacterMarks __asm__("g_71013D20F8");  // 0x71013D20F8, 0
 
-f32 GetExtraFactor(StateContext* ctx, const EntityInfo* entity, const DamageResponses* responses);
+f32 GetExtraFactor(StateContext* ctx, const Entity* entity, const DamageResponses* responses)
+    __asm__("_Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses");
 
 // M: equiv EQUAL (100 %)
 // 0x7100305A70
-f32 GetExtraFactor(StateContext* ctx, const EntityInfo* entity, const DamageResponses* responses) {
+f32 GetExtraFactor(StateContext* ctx, const Entity* entity, const DamageResponses* responses) {
     EntityWorld* world = (EntityWorld*)ctx;
     u32 handle = *PlayerOf(ctx)->mCharacters.GetCurrent();
-    bool isSpecial = entity->flags8C & (kEntityIsPlayer | kEntityUnk100);
+    bool isSpecial = entity->mEntityFlags & (kEntityIsPlayer | kEntityUnk100);
     auto* character = (const MarkedCharacter*)FindTypedEntityOnce(world, handle, MarkedCharacter::kType);
     const u32* wanted = character ? &character->mProps->mMarks : &kNoCharacterMarks;
     auto* marks = (const EntityMarks*)FindTypedEntityOnce(world, FindSiblingOfClass(entity, EntityMarks::kType),

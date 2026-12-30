@@ -3,6 +3,7 @@
 #include <arm_neon.h>
 
 #include "audio/SoundShape.h"
+#include "math/Abs.h"
 #include "math/Box.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
@@ -105,11 +106,11 @@ s32 FindBox(BoxTree* tree, const AudioVec3* p) {
                 if (p->x >= it.mMin.x && p->x <= it.mMax.x && p->y >= it.mMin.y &&
                     p->y <= it.mMax.y && p->z >= it.mMin.z && p->z <= it.mMax.z)
                     return (s32)i;
-                f32 dx = __builtin_fabsf(p->x - Product(it.mMin.x + it.mMax.x, 0.5f)) -
+                f32 dx = Abs(p->x - Product(it.mMin.x + it.mMax.x, 0.5f)) -
                          Product(it.mMax.x - it.mMin.x, 0.5f);
-                f32 dy = __builtin_fabsf(p->y - Product(it.mMin.y + it.mMax.y, 0.5f)) -
+                f32 dy = Abs(p->y - Product(it.mMin.y + it.mMax.y, 0.5f)) -
                          Product(it.mMax.y - it.mMin.y, 0.5f);
-                f32 dz = __builtin_fabsf(p->z - Product(it.mMin.z + it.mMax.z, 0.5f)) -
+                f32 dz = Abs(p->z - Product(it.mMin.z + it.mMax.z, 0.5f)) -
                          Product(it.mMax.z - it.mMin.z, 0.5f);
                 dx = FSel(0.0f - dx, 0.0f, dx);
                 dy = FSel(0.0f - dy, 0.0f, dy);

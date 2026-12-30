@@ -3,6 +3,7 @@
 // gives nothing. Names are guesses.
 #include "math/Near.h"
 #include "types.h"
+#include "util/OptionalOf.h"
 
 extern const f32 kPlaybackEps __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 
@@ -11,28 +12,21 @@ struct alignas(8) UnitValue {
     u8 mUnit;    // 0x04
 };
 
-struct OptUnitValue {
-    UnitValue mValue;  // 0x00
-    bool mHas;         // 0x08
-
-    ~OptUnitValue() {}  // not trivial: returned through memory like the original's optional
-};
-
 struct Owner {
     u8 _00[0x2920];
     f32 mScaleA;  // 0x2920
     f32 mScaleB;  // 0x2924
 
-    OptUnitValue ToAbsolute(const UnitValue& v) const
+    ReturnedOptional<UnitValue> ToAbsolute(const UnitValue& v) const
         __asm__("_ZNK11Owner664C8C10ToAbsoluteERK15UnitValue664C8C");  // 0x7100664C8C
 };
 
 // 0x7100664C8C
-OptUnitValue Owner::ToAbsolute(const UnitValue& v) const {  // hot 2
-    OptUnitValue r;
+ReturnedOptional<UnitValue> Owner::ToAbsolute(const UnitValue& v) const {  // hot 2
+    ReturnedOptional<UnitValue> r;
     r.mHas = false;
     f32 x = v.mValue;
-    if (__builtin_fabsf(x) < kPlaybackEps) {
+    if (IsSmall(x, kPlaybackEps)) {
         *(u64*)&r.mValue = 0;
         r.mHas = true;  // count 100000
         return r;

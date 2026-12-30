@@ -3,11 +3,11 @@
 #include "math/Constants.h"
 #include "math/Near.h"
 #include "memory/Alloc.h"
-#include "unk/ParamSet.h"
 #include "game/DamageComponent.h"
 #include "ui/ComponentLinks.h"
 #include "ui/FilteredConnections.h"
 #include "ui/LinkIterator.h"
+#include "world/Entity.h"
 
 // adds the script functions of the damage component to a table
 void AddScriptFunctions(CDamageComponent* self, void* table) __asm__("Fn_7100910BB8");        // 0x7100910BB8
@@ -22,7 +22,7 @@ struct ScriptCallback {
 // the script component of the entity, null: there is none (yet)
 struct ScriptOwner;
 ScriptOwner* FindScriptOwner(
-    const ParamSet& entity,
+    const Entity& entity,
     EntityWorld* world) __asm__("_Z16FindEntity4EA0D0RK8ParamSetP11EntityWorld");  // 0x71004EA0D0
 void AddScriptCallback(EntityBase* script, const ScriptCallback& callback,
                        u32 id) __asm__("_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
@@ -53,7 +53,7 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
 
 // 0x7100F414D8
 [[gnu::noinline]] void CDamageComponent::FindSiblings() {  // hot
-    const ParamSet& p = *(const ParamSet*)mEntity;  // the keys and components of the entity
+    const Entity& p = *(const Entity*)mEntity;  // the keys and components of the entity
     mDamageHandler = p.Lookup(kTypeDamageHandler);
     mDamageParts = p.Lookup(kTypeDamageParts);
 }
@@ -75,8 +75,8 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
         ScriptCallback callback = {this, (void*)AddScriptFunctions};
         if (EntityBase* e = FindTypedEntityOnce((EntityWorld*)ctx, script, kTypeScript))
             AddScriptCallback(e, callback, 1);
-    } else if (mEntity->flags8C & kEntityIsPlayer) {
-        if (ScriptOwner* owner = FindScriptOwner(*(const ParamSet*)mEntity, (EntityWorld*)ctx)) {
+    } else if (mEntity->mEntityFlags & kEntityIsPlayer) {
+        if (ScriptOwner* owner = FindScriptOwner(*(const Entity*)mEntity, (EntityWorld*)ctx)) {
             ScriptListenerPtr listener = ListenForScript(owner, {this, (void*)OnScriptAdded});
             mScriptListener.Set(listener.Release());
         }

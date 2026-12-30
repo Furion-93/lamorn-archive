@@ -37,7 +37,7 @@ bool CDamageComponent::AcceptsDamage(StateContext* ctx, const DamageSource& sour
     if (mDamageDisabled)
         return false;
     const CameraDirector* director = MainViewOf(ctx)->mDirector;
-    if (mEntity->flags8C & kEntityIsPlayer)
+    if (mEntity->mEntityFlags & kEntityIsPlayer)
         return CanDamagePlayer((EntityWorld*)ctx, director);
     if (director->mUnk134 || director->mCinematicCamera)
         return !mProps->mIgnoresDamageByState;

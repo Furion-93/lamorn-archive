@@ -1,5 +1,5 @@
 // Whether a fixed array of u32 values (count +0x40, values +0x44) contains a value. Names are guesses.
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct Values {
     u8 unk00[0x40];

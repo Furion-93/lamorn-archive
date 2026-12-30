@@ -1,6 +1,7 @@
 // Passes the record at +0x40 to the handler at +0x48 with a flag that is set for active entries whose
 // value at +0x124 is clearly positive. Same layout as Entry (0x71007B8538); names are guesses.
 #include "game/ComponentState.h"
+#include "math/Near.h"
 #include "types.h"
 #include "math/CMath.h"
 #include "unk/RecordHandler.h"
@@ -24,7 +25,7 @@ struct Entry {
     bool flag = false;
     if (IsActiveState(mFlags)) {
         f32 v = mValue;
-        flag = fabsf(0.0f - v) < 1e-05f ? false : !(v <= 0.0f);
+        flag = IsNear(0.0f, v, 1e-05f) ? false : !(v <= 0.0f);
     }
     if (Handler* h = mHandler)
         h->Handle(mRecord, flag);

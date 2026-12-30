@@ -2,6 +2,7 @@
 // room for all of them first. Called through Fn_7100110DB8. Names are guesses.
 #include "memory/GameMemory.h"
 #include "types.h"
+#include "util/DoubledCapacity.h"
 
 template <s32 Pool>
 struct GameMemoryPolicy;
@@ -63,7 +64,7 @@ void AppendNonNull(PtrOwner* self, PtrSpan* items) {
             continue;
         s32 count = vec->mCount;
         if (count >= vec->mCapacity) {
-            ReserveGameU64Pool21(vec, vec->mCapacity == 0 ? 4 : (s64)(vec->mCapacity * 2));  // cold
+            ReserveGameU64Pool21(vec, DoubledCapacity(vec->mCapacity));  // cold
             count = vec->mCount;  // cold
         }
         vec->mCount = count + 1;
@@ -107,7 +108,7 @@ void AppendPtr(PtrHolder* self, u64 p) {
     }  // warm 3
     s32 count = vec->mCount;  // warm 100
     if (count >= vec->mCapacity) {  // warm 100
-        ReserveGameU64Pool21(vec, vec->mCapacity == 0 ? 4 : (s64)(vec->mCapacity * 2));  // warm 1
+        ReserveGameU64Pool21(vec, DoubledCapacity(vec->mCapacity));  // warm 1
         count = vec->mCount;  // warm 1
     }
     vec->mCount = count + 1;  // warm 100

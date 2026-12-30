@@ -3,6 +3,7 @@
 // temporary {id, empty array} entry). Every callable is a member function pointer on its object.
 // Names are guesses.
 #include "util/FunctorSmallVec25EFE0.h"
+#include "util/SortedSearch.h"
 
 struct Message {
     u8 mUnk00[0xC];
@@ -33,20 +34,7 @@ struct HandlerTable {
 // lower_bound (as in GuidMap.h: the byte distance divided unsigned), then the equality test
 [[gnu::always_inline]] inline HandlerEntry* FindEntry(HandlerEntry* it, HandlerEntry* end,
                                                       const HandlerEntry& probe) {
-    long bytes = (char*)end - (char*)it;
-    if (bytes > 0) {
-        unsigned long n = (unsigned long)bytes / sizeof(HandlerEntry);
-        do {
-            unsigned long half = n >> 1;
-            HandlerEntry* mid = it + half;
-            if (mid->mId < probe.mId) {
-                it = mid + 1;
-                n = n + ~half;
-            } else {
-                n = half;
-            }
-        } while ((long)n > 0);
-    }
+    it = LowerBound(it, end, &HandlerEntry::mId, probe.mId);
     if (it == end || probe.mId < it->mId)
         return end;
     return it;

@@ -3,14 +3,11 @@
 // Names are guesses.
 #include "main/Module.h"
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/IdCallback.h"
 #include "util/PlacementNew.h"
 
-struct IdCallbackArray {
-    s32 mCount;
-    s32 mCapacity;
-    IdCallback* mData;
-
+struct IdCallbackArray : HeapArray<IdCallback> {
     void Grow(u64 n) __asm__("_ZN21IdCallbackArray3EC8804GrowEm");  // --- 0x71003EC880
     IdCallback* Insert(IdCallback* pos, const IdCallback& item)
         __asm__("_ZN21IdCallbackArray3EC8806InsertEP16IdCallback3EC880RKS0_");  // 0x71003EC514

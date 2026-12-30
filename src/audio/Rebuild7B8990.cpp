@@ -20,6 +20,8 @@
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
+#include "util/SortedSearch.h"
+#include "world/Room.h"
 
 struct Curve;
 void CopyCurve(void* dst, const void* src) __asm__("Fn_710013FF44");
@@ -158,12 +160,7 @@ struct RumbleBlock {
 };
 static_assert(sizeof(RumbleBlock) == 0x78);
 
-struct EntityView {
-    u8 _00[0x90];
-    u8* mAssetFile;  // 0x90
-};
-
-struct RumbleFilePlayer : ComponentWith<RumbleProps, EntityView> {
+struct RumbleFilePlayer : ComponentWith<RumbleProps> {
     TSharedPtr<RumbleData> mData;  // 0x38
     HeapArray<void*> mAssets;      // 0x48
 };
@@ -362,17 +359,8 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
             // the key, sorted, with the kind and index alongside
             RumbleData* kd = self->mData.mPtr;
             Key20* first = kd->mKeys.mData;
-            Key20* pos = first;
-            for (s64 c = kd->mKeys.mCount; c > 0;) {
-                s64 half = (u64)c >> 1;
-                Key20* mid = pos + half;
-                if (*(u32*)mid < e->mKey) {
-                    pos = mid + 1;
-                    c = c - half - 1;
-                } else {
-                    c = half;
-                }
-            }
+            Key20* pos = LowerBoundIf(first, kd->mKeys.mCount,
+                                      [&](const Key20& key) { return *(const u32*)&key < e->mKey; });
             u64* at = kd->mTracks.mData + (pos - first);
             InsertKey(&kd->mKeys, pos, e);
             {
@@ -404,14 +392,14 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
             }
             // an entry with a file gets a loaded asset
             void* loader = gAssetLoader;
-            u8* assetFile = self->mEntity->mAssetFile;
+            Room* room = self->mEntity->mRoom;
             void* asset = nullptr;
             u64 n0, n1;
             __builtin_memcpy(&n0, e->mFile, 8);
             __builtin_memcpy(&n1, e->mFile + 8, 8);
             if (n0 || n1) {
                 asset = HeapAlloc(0x20);
-                InitAsset(asset, loader, e->mFile, assetFile + 0x10);
+                InitAsset(asset, loader, e->mFile, &room->mAsset);
             }
             HeapArray<void*>& o = self->mAssets;
             if (o.mCount >= o.mCapacity)
@@ -424,17 +412,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
     f32 order = self->mProps->mOrder;
     PlayerList* list = (PlayerList*)((EntityWorld*)world)->mUnk6F02D8;
     f32* keys = list->mKeys;
-    f32* pos = keys;
-    for (s64 c = list->mCount; c > 0;) {
-        s64 half = (u64)c >> 1;
-        f32* mid = pos + half;
-        if (*mid < order) {
-            pos = mid + 1;
-            c = c - half - 1;
-        } else {
-            c = half;
-        }
-    }
+    f32* pos = LowerBoundOf(keys, list->mCount, order);
     u8* vat = list->mValueData + (pos - keys) * 0x10;
     InsertFloats(&list->mCount, pos, 1, &order, 0);
     InsertShared(list->mValues, vat, 1, &self->mData, 0);

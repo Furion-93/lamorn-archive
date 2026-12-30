@@ -12,6 +12,7 @@
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/Random.h"
+#include "world/Room.h"
 
 template <>
 TPropsComponent<HintSystemProps>::~TPropsComponent() __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
@@ -28,17 +29,12 @@ GameVariableTable* GetVariablesOf(GameState* state) __asm__("Fn_71004DB12C");  /
 
 void SendStateWithArgs(CEntityComponent* self, u32 state, StateContext* ctx, SenderInfo* sender, ConnectionArgs* args)
     __asm__("_Z17SendStateWithArgsP16CEntityComponent7StateIdP12StateContextP10SenderInfoP14ConnectionArgs");
-u32 NextRandom(SceneCalls* calls) __asm__("Fn_710066B31C");        // 0x710066B31C
 f64 GetPlayTime(GameState* state) __asm__("_Z13ElapsedEAD050Ph");  // 0x7100EAD050, seconds
 void SetStoredRoom(GameState* state, const u64* room) __asm__("Fn_710082AF84");            // 0x710082AF84
 void MarkFinished(GameState* state, GameVariableRef* difficulty) __asm__("Fn_7100B42844");  // 0x7100B42844
 
 // adds a listener to the list of a scene; the component that keeps it deletes it to unregister
-struct HudMessageCall {
-    CHintSystem* mTarget;                                                    // 0x00
-    void (CHintSystem::*mFunction)(StateContext* ctx, HudMessage* message);  // 0x08
-    void* mUnk18;
-};
+using HudMessageCall = Delegate<void(StateContext* ctx, HudMessage* message)>;
 OwnedPtr<HudMessageListener> AddHudMessageListener(HudMessageListener** list, HudMessageCall* call)
     __asm__("Fn_7100626C88");  // 0x7100626C88
 
@@ -46,7 +42,7 @@ u32 FindLinkOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 typ
     __asm__("Fn_7100321464");  // 0x7100321464
 void FindLinksOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 type, HandleArray* out)
     __asm__("Fn_71001C2C70");  // 0x71001C2C70
-u32 GetComponentOfType(EntityInfo* entity, u32 type)
+u32 GetComponentOfType(Entity* entity, u32 type)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 void CopyHandles(HandleArray* to, const HandleArray* from) __asm__("Fn_71006A9408");  // 0x71006A9408
 void ResizeHandles(HandleArray* handles, s32 count, const u32* fill) __asm__("Fn_71006A9858");  // 0x71006A9858
@@ -137,13 +133,13 @@ void CHintSystem::OnStateChange(StateContext* ctx, Message* msg) {
 void CHintSystem::RegisterTicker() {
     mTicker.Add(mEntity);
     DeferredCall call(this, &CHintSystem::FindLinks);
-    QueueCall(mEntity->calls, &call);
+    QueueCall(mEntity->mRoom, &call);
     UpdateTicker();
 }
 
 // 0x7100AA01DC
 void CHintSystem::FindLinks(StateContext* ctx) {
-    HudMessageCall call = {this, &CHintSystem::OnHudMessage, nullptr};
+    HudMessageCall call(this, &CHintSystem::OnHudMessage);
     {
         OwnedPtr<HudMessageListener> listener = AddHudMessageListener(&((HintContext*)ctx)->mScene->mListeners, &call);
         HudMessageListener* added = listener.mObject;
@@ -169,7 +165,7 @@ void CHintSystem::FindLinks(StateContext* ctx) {
                         continue;
                     if (EntityBase* entity = FindAliveEntity(world, item))
                         mEntrySwitches.mData[i] =
-                            GetComponentOfType(((CEntityComponent*)entity)->mEntity, kTypeTabSwitchActions);
+                            GetComponentOfType(entity->mEntity, kTypeTabSwitchActions);
                 }
             }
         }
@@ -238,14 +234,14 @@ void CHintSystem::OnHudMessage(StateContext* ctx, HudMessage* message) {
     ItemCounts* items = GetState(ctx)->mItemCounts;
     s32 limit = mRangeEnd < 0 ? mProps->mCountLimit : mRangeEnd;
     s32 available = items->GetInline(mProps->mAvailableItem);
-    limit = available < limit ? available : limit;
+    limit = SmallerOf(available, limit);
     s32 count = items->GetInline(mProps->mCountedItem);
 
     f32 max = mProps->mMaxCountSpeed;
     f32 speed = mCountSpeed + max * (dt / mProps->mCountAccelerationTime);
     mCountSpeed = Min(speed, max);
     s32 next = count + (s32)__builtin_floorf(mCountSpeed * dt + 0.5f);
-    count = next < limit ? next : limit;
+    count = SmallerOf(next, limit);
     items->SetInline(mProps->mCountedItem, count);
     ShowCount(ctx, count);
 
@@ -446,12 +442,12 @@ void CHintSystem::ReportRandomEntry(StateContext* ctx, Message* msg) {
     if (!directory)
         return;
     u32 random;
-    SeedRandom(&random, NextRandom(mEntity->calls));
+    SeedRandom(&random, NextRandomHigh(&mEntity->mRoom->mSeed));
     s32 entry = directory->DrawNumber(&random, mProps->mMaxEntries);
     if (HasConnection(gHintIds.mStateRandomEntry)) {
         s32 max = mProps->mMaxEntries;
-        entry = entry < max ? entry : max;
-        ValueArgs args(NewIntValue(entry < 0 ? 0 : entry));
+        entry = SmallerOf(entry, max);
+        ValueArgs args(NewIntValue(LargerOf(0, entry)));
         SendStateWithArgs(this, gHintIds.mStateRandomEntry, ctx, &msg->sender, &args.mArgs);
     }
 }

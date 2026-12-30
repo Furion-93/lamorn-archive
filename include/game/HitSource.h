@@ -8,43 +8,43 @@
 #include "math/Types.h"
 
 struct OptionalHitDamage {
-    [[gnu::always_inline]] OptionalHitDamage() : mValid(false) {}
-    [[gnu::always_inline]] OptionalHitDamage(const OptionalHitDamage& other) : mValid(other.mValid) {
-        if (other.mValid)
+    [[gnu::always_inline]] OptionalHitDamage() : mHas(false) {}
+    [[gnu::always_inline]] OptionalHitDamage(const OptionalHitDamage& other) : mHas(other.mHas) {
+        if (other.mHas)
             new (&mValue) HitDamage(other.mValue);  // cold
     }
-    [[gnu::always_inline]] OptionalHitDamage(const HitDamage& value) : mValue(value), mValid(true) {}
+    [[gnu::always_inline]] OptionalHitDamage(const HitDamage& value) : mValue(value), mHas(true) {}
     [[gnu::always_inline]] ~OptionalHitDamage() {  // hot
-        if (mValid)
+        if (mHas)
             mValue.~HitDamage();  // cold
     }
 
     union {
         HitDamage mValue;
     };
-    bool mValid;  // 0xBB8
+    bool mHas;  // 0xBB8
 };
 SIZE_ASSERT(OptionalHitDamage, 0xBC0);
 
 struct OptionalDamageSource {
-    [[gnu::always_inline]] OptionalDamageSource() : mValid(false) {}
-    [[gnu::always_inline]] OptionalDamageSource(const DamageSource& value) : mValue(value), mValid(true) {}
+    [[gnu::always_inline]] OptionalDamageSource() : mHas(false) {}
+    [[gnu::always_inline]] OptionalDamageSource(const DamageSource& value) : mValue(value), mHas(true) {}
     [[gnu::always_inline]] ~OptionalDamageSource() {  // hot
-        if (mValid)
+        if (mHas)
             mValue.~DamageSource();  // cold
     }
 
     union {
         DamageSource mValue;
     };
-    bool mValid;  // 0x98
+    bool mHas;  // 0x98
 };
 SIZE_ASSERT(OptionalDamageSource, 0xA0);
 
 // The first entity is the one that hits: its half of the HitPair does something to the entity of the DamageHandler.
 struct HitSource {
     [[gnu::always_inline]] HitSource(const OptionalHitDamage& damage, const OptionalHitDamage& otherDamage,
-                                     const EntityInfo* entity, const EntityInfo* otherEntity, HitSide side,
+                                     const Entity* entity, const Entity* otherEntity, HitSide side,
                                      HitSide otherSide, HitSide otherSideAround, HitSide otherFrontOrBack, HitKind kind,
                                      u32 component, u32 otherComponent, f32 ignoreTime, bool takesDamage)
         : mDamage(damage),
@@ -65,8 +65,8 @@ struct HitSource {
           mIgnoreTime(ignoreTime),
           mTakesDamage(takesDamage) {}
     // a damage that is not from a collision
-    [[gnu::always_inline]] HitSource(const HitDamage& damage, const DamageSource& source, const EntityInfo* entity,
-                                     const EntityInfo* otherEntity, HitSide side, HitSide otherSide,
+    [[gnu::always_inline]] HitSource(const HitDamage& damage, const DamageSource& source, const Entity* entity,
+                                     const Entity* otherEntity, HitSide side, HitSide otherSide,
                                      HitSide otherSideAround, HitSide otherFrontOrBack)
         : mDamage(damage),
           mSource(source),
@@ -93,8 +93,8 @@ struct HitSource {
     OptionalHitDamage mDamage;       // 0x0000, of the first entity's component
     OptionalHitDamage mOtherDamage;  // 0x0BC0, of the second one's
     OptionalDamageSource mSource;    // 0x1780
-    const EntityInfo* mEntity;       // 0x1820, EntityInfo + 0x20 of the first entity
-    const EntityInfo* mOtherEntity;  // 0x1828
+    const Entity* mEntity;       // 0x1820, the first entity
+    const Entity* mOtherEntity;  // 0x1828
     EntityBase* mHealth = nullptr;   // 0x1830, components of the entities
     EntityBase* mDamageComponent = nullptr;
     EntityBase* mOtherHealth = nullptr;
@@ -131,7 +131,7 @@ struct Collider : CEntityComponent {
         f32 mUnk3C[3];
     };
     // null: the entity has none
-    static Collider* FindOf(const EntityInfo* entity, StateContext* ctx) __asm__("Fn_7100305FC0");  // 0x7100305FC0
+    static Collider* FindOf(const Entity* entity, StateContext* ctx) __asm__("Fn_7100305FC0");  // 0x7100305FC0
     // do they touch each other?
     static bool Overlap(const Shapes& shapes, const Placement& placement, const Shapes& otherShapes,
                         const Placement& otherPlacement) __asm__("Fn_7100481480");  // 0x7100481480
@@ -168,14 +168,14 @@ private:
     }
 };
 
-[[gnu::always_inline]] static inline const EntityInfo* FindEntity(StateContext* ctx, u32 handle) {
+[[gnu::always_inline]] static inline const Entity* FindEntity(StateContext* ctx, u32 handle) {
     const EntityBase* entity = FindLiveEntity((EntityWorld*)ctx, handle);
     return entity ? ((const CEntityComponent*)entity)->mEntity : nullptr;
 }
 
 // where the other entity is, seen from this one. sides: those that may be the result, bit n: HitSide n; place: instead
 // of that of the entity; useMiddle: 1: from the middle of one collider to that of the other
-HitSide GetHitSide(StateContext* ctx, const EntityInfo* entity, const EntityInfo* other, u32 useMiddle,
+HitSide GetHitSide(StateContext* ctx, const Entity* entity, const Entity* other, u32 useMiddle,
                    const u16& sides, OptionalPlace place, u32 unk2) __asm__("Fn_71002FE760");  // 0x71002FE760
 
 // a half with a damage that only has HitHalf::mFlags

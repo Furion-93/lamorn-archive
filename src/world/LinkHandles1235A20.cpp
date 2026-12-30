@@ -1,5 +1,5 @@
-// Goes over a list of record handles: for each live record whose entity has a parameter set (and whose id
-// is not in the owner's exclusion list) the linked entity of type kTypeDamage is asked
+// Goes over a list of record handles: for each live record whose component has an entity (and whose handle
+// is not in the owner's exclusion list) the entity's component of type kTypeDamage is asked
 // (CDamageComponent::PredictDamage); a hit of kind 1 records the id, copies two values from the configuration, updates
 // the exclusion list and ends the search. Without a hit every record is set up through Fn_7100572CA0 (bit 4 of the
 // flags is cleared again when it was clear before). A recorded id finally runs the two finishers and is reset. Names
@@ -9,8 +9,8 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/Heap.h"
+#include "world/Entity.h"
 
 struct SmallBuf {
     u32 mUnk00;        // 0x00
@@ -75,26 +75,16 @@ struct Config {
     f32 mB;  // 0x10E0
 };
 
-struct ParamsHolder {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-};
-
-// the entity: the types and handles of its components, and the component that is the entity itself at +0x20
-struct Params : ParamSet {
-    ParamsHolder* GetHolder() const { return (ParamsHolder*)mEntity; }
-};
-
-static inline const u32* IdOf(const Params* p) {
-    ParamsHolder* h = p->GetHolder();
-    return h ? &h->mId : &kParamDefault;
+static inline const u32* IdOf(const Entity* entity) {
+    const Entity* self = entity->mEntity;
+    return self ? &self->mHandle : &kParamDefault;
 }
 
 struct HandleLinker {
     u8 _00[0x18];
     u32 mId;                 // 0x18
     u8 _1C[4];
-    ParamsHolder* mHolder;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[8];
     Config* mConfig;  // 0x30
     u8 _38[0x80 - 0x38];
@@ -156,11 +146,11 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
             EntityBase* e = FindAliveEntity(world, eh);
             if (!e)
                 continue;
-            Params* params = (Params*)e->mParams;
-            if (!params)
+            Entity* entity = e->mEntity;
+            if (!entity)
                 continue;
             if (self->mExcluded.mCount != 0) {
-                u32 id = *IdOf(params);
+                u32 id = *IdOf(entity);
                 u32* b = self->mExcluded.mData;
                 u32* x = b + self->mExcluded.mCount;
                 u32* p = b;
@@ -170,7 +160,7 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
                 if (p != x)
                     continue;
             }
-            EntityBase* target = FindTypedEntityTwiceOnce(world, params->Lookup(kTypeDamage), kTypeDamage);
+            EntityBase* target = FindTypedEntityTwiceOnce(world, entity->Lookup(kTypeDamage), kTypeDamage);
             if (!target)
                 continue;
             Query q;
@@ -182,7 +172,7 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
                 continue;
             u32 kind = r.mKind;
             if (kind == 1) {
-                const u32* id = IdOf(params);
+                const u32* id = IdOf(entity);
                 self->mFound = *id;
                 self->mA = self->mConfig->mA;
                 self->mB = self->mConfig->mB;
@@ -200,7 +190,7 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
                 if (!body || body->mHandle != h)
                     continue;
                 u32 handle = body->mEntity;
-                const u32* id = self->mHolder ? &self->mHolder->mId : &kParamDefault;
+                const u32* id = self->mEntity ? &self->mEntity->mHandle : &kParamDefault;
                 u32 flags = self->mFlags;
                 Opt b;
                 b.mHas = false;

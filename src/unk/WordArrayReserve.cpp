@@ -2,28 +2,25 @@
 // buffer, the words copied over, the old one freed. 24 identical copies. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/HeapArray.h"
 
-struct WordArray {
-    s32 count;
-    s32 capacity;
-    u64* data;
-};
+struct WordArray : HeapArray<u64> {};
 
 void ReserveWordArray(WordArray* array, u64 capacity);  // 0x710025DDE0
 
 // 0x710025DDE0
 void ReserveWordArray(WordArray* array, u64 capacity) {
-    if ((u64)array->capacity >= capacity)
+    if ((u64)array->mCapacity >= capacity)
         return;
     u64* data = (u64*)HeapAllocArray(capacity * 8);
-    u64* old = array->data;
-    if (array->count != 0) {
+    u64* old = array->mData;
+    if (array->mCount != 0) {
 #pragma clang loop vectorize(disable) unroll(disable)
-        for (u64 *src = old, *dst = data, *end = old + array->count; src != end; ++src, ++dst)  // cold
+        for (u64 *src = old, *dst = data, *end = old + array->mCount; src != end; ++src, ++dst)  // cold
             *dst = *src;  // cold
-        old = array->data;  // cold
+        old = array->mData;  // cold
     }
     Free(old);
-    array->data = data;
-    array->capacity = capacity;
+    array->mData = data;
+    array->mCapacity = capacity;
 }

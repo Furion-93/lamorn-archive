@@ -1,5 +1,6 @@
 // Bounds and stored pair of a cell of a level of a multi-level grid (levels base .. base + count - 1,
 // at most 12): false when the level or the cell is out of range. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 
 extern const f32 kCellSize[] __asm__("g_71013C35A8");
@@ -52,7 +53,7 @@ bool Grid::CellBounds(s32 level, const s32* cell, f32* out) const {
     u32 idx = LevelIndex(level);
     s32 x = cell[0];
     s32 y = cell[1];
-    if ((x < y ? x : y) < 0)
+    if (SmallerOf(x, y) < 0)
         return false;
     if (x >= mSizes[idx].mWidth || y >= mSizes[idx].mHeight)
         return false;

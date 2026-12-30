@@ -1,89 +1,88 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Inserting into a red-black tree map at a place found before. Names are guesses.
+#include "memory/HeapAlloc.h"
 #include "types.h"
-#include "util/RawMemory.h"
+#include "util/RBTree.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-void RBTreeInsertFixup(void*, u64) __asm__("_Z17RBTreeInsertFixupP12RBTreeAnchorP6RBNode");
-u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
+// key and value, four bytes each
+struct Entry {
+    u32 mKey;
+    u32 mValue;
+} __attribute__((packed, aligned(4)));
 
-struct Obj76AE60 {
-    u8 mPad00[0x4];
-    u32 mUnk04;  // 0x04
-    u64 mUnk08;  // 0x08
-    u64 mUnk10;  // 0x10
-    u64 mUnk18;  // 0x18
+// an RBNode whose entry starts in the node's padding
+struct EntryNode {
+    EntryNode* mLeft;    // 0x00
+    EntryNode* mRight;   // 0x08
+    EntryNode* mParent;  // 0x10
+    s32 mColor;          // 0x18
+    Entry mEntry;        // 0x1C
 };
 
-u64 Init76AE60(Obj76AE60* self, u8* a1, u8* a2);
+// where a key belongs: under which node and on which side
+struct Place {
+    enum Kind : u32 { kRoot, kFound, kLeft, kRight };
+
+    EntryNode* mNode;  // 0x00
+    u64 mUnk08;        // 0x08
+    Kind mKind;        // 0x10
+};
+
+struct EntryTree {
+    u32 mUnk00;            // 0x00
+    u32 mCount;            // 0x04
+    EntryNode* mLeftmost;  // 0x08
+    EntryNode* mRightmost; // 0x10
+    EntryNode* mRoot;      // 0x18
+
+    [[gnu::always_inline, gnu::nodebug]] void Rebalance(RBTreeAnchor* anchor, EntryNode* node) {
+        mCount++;
+        RBTreeInsertFixup(anchor, (RBNode*)node);
+    }
+};
+
+[[gnu::always_inline, gnu::nodebug]] inline EntryNode* NewNode(EntryNode* parent, s32 color, const Entry& entry) {
+    EntryNode* node = (EntryNode*)HeapAllocArray(sizeof(EntryNode));
+    node->mLeft = nullptr;
+    node->mRight = nullptr;
+    node->mParent = parent;
+    node->mColor = color;
+    node->mEntry = entry;
+    return node;
+}
+
+EntryNode* Insert76AE60(EntryTree* self, const Place& place, const Entry& entry)
+    __asm__("_Z10Init76AE60P9Obj76AE60PhS1_");
 
 // 0x710076AE60
-u64 Init76AE60(Obj76AE60* self, u8* a1, u8* a2) {
-    u32 v0 = At<u32>(a1, 0x10);
-    u64 m17;
-    if (v0 != 0) {
-        u64 m12;
-        if (v0 == 2) {
-            u64 v1 = At<u64>(a1, 0);
-            u64 r0 = AllocArrayTagged(0x28, kAllocTag, 0);
-            At<u64>(r0, 0) = 0;
-            At<u64>(r0, 0x8) = 0;
-            At<u64>(r0, 0x10) = v1;
-            At<u32>(r0, 0x18) = 1;
-            At<u64>(r0, 0x1C) = At<u64>(a2, 0);
-            At<u64>(v1, 0) = r0;
-            if (!((u8*)v1 != ((u8*)self->mUnk08))) {
-                self->mUnk08 = r0;
-            }
-            u32 v4 = self->mUnk04;
-            self->mUnk04 = v4 + 1;
-            RBTreeInsertFixup((u8*)self + 0x8, r0);
-            m12 = r0;
-        } else {
-            u64 m7;
-            if (v0 != 3) {
-                u64 m1;
-                if (v0 != 1) {
-                    m1 = 0;
-                } else {
-                    u64 v5 = At<u64>(a1, 0);
-                    At<u64>(v5, 0x1C) = At<u64>(a2, 0);
-                    m1 = At<u64>(a1, 0);
-                }
-                m7 = m1;
-            } else {
-                u64 v8 = At<u64>(a1, 0);
-                u64 r2 = AllocArrayTagged(0x28, kAllocTag, 0);
-                At<u64>(r2, 0) = 0;
-                At<u64>(r2, 0x8) = 0;
-                At<u64>(r2, 0x10) = v8;
-                At<u32>(r2, 0x18) = 1;
-                u64 v9 = At<u64>(a2, 0);
-                At<u64>(r2, 0x1C) = v9;
-                At<u64>(v8, 0x8) = r2;
-                if (!((u8*)v8 != ((u8*)self->mUnk10))) {
-                    self->mUnk10 = r2;
-                }
-                u32 v11 = self->mUnk04;
-                self->mUnk04 = v11 + 1;
-                RBTreeInsertFixup((u8*)self + 0x8, r2);
-                m7 = r2;
-            }
-            m12 = m7;
-        }
-        m17 = m12;
+EntryNode* Insert76AE60(EntryTree* self, const Place& place, const Entry& entry) {
+    EntryNode* node;
+    if (place.mKind == Place::kRoot) {
+        node = NewNode(nullptr, kRBBlack, entry);
+        self->mRoot = node;
+        self->mRightmost = node;
+        self->mLeftmost = node;
+        self->mCount++;
+    } else if (place.mKind == Place::kLeft) {
+        EntryNode* parent = place.mNode;
+        node = NewNode(parent, kRBRed, entry);
+        parent->mLeft = node;
+        RBTreeAnchor* anchor = (RBTreeAnchor*)&self->mLeftmost;
+        if (parent == self->mLeftmost)
+            self->mLeftmost = node;  // count 20000
+        self->Rebalance(anchor, node);  // count 20000
+    } else if (place.mKind == Place::kRight) {
+        EntryNode* parent = place.mNode;
+        node = NewNode(parent, kRBRed, entry);
+        parent->mRight = node;  // count 32000
+        RBTreeAnchor* anchor = (RBTreeAnchor*)&self->mLeftmost;
+        if (parent == self->mRightmost)
+            self->mRightmost = node;
+        self->Rebalance(anchor, node);
+    } else if (place.mKind == Place::kFound) {
+        place.mNode->mEntry = entry;
+        node = place.mNode;  // count 20000
     } else {
-        u64 r4 = AllocArrayTagged(0x28, kAllocTag, 0);
-        At<u64>(r4, 0) = 0;
-        At<u64>(r4, 0x8) = 0;
-        At<u64>(r4, 0x10) = 0;
-        At<u32>(r4, 0x18) = 0;
-        At<u64>(r4, 0x1C) = At<u64>(a2, 0);
-        self->mUnk10 = r4;
-        self->mUnk18 = r4;
-        u32 v13 = self->mUnk04;
-        self->mUnk08 = r4;
-        self->mUnk04 = v13 + 1;
-        m17 = r4;
+        node = nullptr;
     }
-    return m17;
+    return node;
 }

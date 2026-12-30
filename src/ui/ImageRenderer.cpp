@@ -1,7 +1,9 @@
 // ImageRenderer and QuadRenderer: see include/ui/ImageRenderer.h.
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/MatrixRows.h"
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "memory/Alloc.h"
@@ -10,11 +12,11 @@
 #include "ui/ImageRenderer.h"
 
 #include "ui/QuadNodeDesc.h"
-#include "ui/SceneCalls.h"
 #include "ui/SetNodeDrawn.h"
 #include "util/Atomic.h"
 #include "util/CString.h"
 #include "util/VectorInsert.h"
+#include "world/Room.h"
 
 extern u8 vt_QuadRenderer[] __asm__("g_71017F9990");       // 0x71017F9990
 
@@ -34,7 +36,7 @@ struct RendererList {
     ImageRenderer** mHeap;  // 0x20
     ImageRenderer** mData;  // 0x28, one of the two
 };
-void AddRenderer(EntityInfo* entity, CEntityComponent* owner, ImageRenderer* renderer)
+void AddRenderer(Entity* entity, CEntityComponent* owner, ImageRenderer* renderer)
     __asm__("_Z10Init2F9134P9Obj2F9134mm");  // 0x71002F9134
 
 void RemoveNode(ImageScene* scene, ImageNode* node) __asm__("Fn_71001558A4");      // 0x71001558A4
@@ -133,7 +135,7 @@ void ImageRenderer::Unload(StateContext* ctx, CEntityComponent* owner) {
         }
         Drop(&mNode);
     }
-    RemoveRenderer((RendererList*)(owner->mEntity->renderers), this);
+    RemoveRenderer((RendererList*)&owner->mEntity->mRendererCount, this);
 }
 
 // 0x7101156128
@@ -184,8 +186,8 @@ void ImageRenderer::UpdatePlacement(StateContext* ctx) {
         const f32* row = placement->mToWorld.m[i];
         rows[i] = (float32x4_t){scale[0] * row[0], scale[1] * row[1], scale[2] * row[2], row[3]};
     }
-    const OptionalMtx34* extra = GetExtraTransformConst();
-    if (extra && extra->mIsSet) {
+    const OptionalOf<Mtx34>* extra = GetExtraTransformConst();
+    if (extra && extra->mHas) {
         float32x4_t e0 = vld1q_f32(extra->mValue.m[0]);  // cold
         float32x4_t e1 = vld1q_f32(extra->mValue.m[1]);  // cold
         float32x4_t e2 = vld1q_f32(extra->mValue.m[2]);  // cold
@@ -194,7 +196,7 @@ void ImageRenderer::UpdatePlacement(StateContext* ctx) {
         }
     }
     // nothing to see of what is flat
-    f32 size = __builtin_fabsf(Determinant(rows));
+    f32 size = Abs(Determinant(rows));
     bool solid = size > 0x1p-27f;
     SetNodeDrawn(node, IsDrawn() & solid);
     if (size > 0x1p-27f) {
@@ -217,7 +219,7 @@ void ImageRenderer::SetParam(u32 param, const ImageColor* value) {
     switch (param) {
     case kParamColor:
         mColor = *value;  // count 100000
-        if (__builtin_fabsf(mColor.a) < kEpsilon)  // count 100000
+        if (IsSmall(mColor.a, kEpsilon))  // count 100000
             mColor.a = 0.0f;  // cold
         else if (IsNear(mColor.a, 1.0f, kEpsilon))
             mColor.a = 1.0f;
@@ -381,12 +383,12 @@ void* ImageRenderer::AsCrowdConst() {
 }
 
 // 0x710114E5AC
-OptionalMtx34* ImageRenderer::GetExtraTransform() {
+OptionalOf<Mtx34>* ImageRenderer::GetExtraTransform() {
     return &mExtraTransform;
 }
 
 // 0x710114E5B4
-const OptionalMtx34* ImageRenderer::GetExtraTransformConst() {
+const OptionalOf<Mtx34>* ImageRenderer::GetExtraTransformConst() {
     return &mExtraTransform;
 }
 
@@ -568,10 +570,10 @@ struct QuadNodeCount {
 // the smallest rectangle around the points added to it
 struct Bounds2 {
     [[gnu::always_inline]] void Add(f32 x, f32 y) {
-        mMin[0] = x < mMin[0] ? x : mMin[0];
-        mMin[1] = y < mMin[1] ? y : mMin[1];
-        mMax[0] = x > mMax[0] ? x : mMax[0];
-        mMax[1] = y > mMax[1] ? y : mMax[1];
+        mMin[0] = SmallerOf(x, mMin[0]);
+        mMin[1] = SmallerOf(y, mMin[1]);
+        mMax[0] = LargerOf(x, mMax[0]);
+        mMax[1] = LargerOf(y, mMax[1]);
     }
 
     f32 mMin[2] = {kMaxFloat, kMaxFloat};
@@ -585,7 +587,7 @@ void QuadRenderer::MakeNode(AssetGuid texture, StateContext* ctx, CEntityCompone
         return;                                                  // cold
     }
     const QuadSource* source = GetSource();
-    EntityInfo* entity = owner->mEntity;
+    Entity* entity = owner->mEntity;
     Bounds2 clip;
     bool clipped = false;
     if (source->mHasClip) {
@@ -600,9 +602,9 @@ void QuadRenderer::MakeNode(AssetGuid texture, StateContext* ctx, CEntityCompone
     desc.mLoader = gAssetLoader;
     desc.mTexture = texture;
     desc.mMaterial = *material;
-    memcpy(desc.mSceneKey, entity->calls->mSceneKey, sizeof(desc.mSceneKey));
+    memcpy(desc.mSceneKey, &entity->mRoom->mAsset, sizeof(desc.mSceneKey));
     desc.mUnk5C = source->mUnk38;
-    desc.mUnk60 = !(__builtin_fabsf(source->mUnk38) < kEpsilon);
+    desc.mUnk60 = !IsSmall(source->mUnk38, kEpsilon);
     memcpy(desc.mScale, &GetPlacement(owner)->mScale, sizeof(desc.mScale));
     desc.mColor = mQuadColor;
     desc.mFlags = source->mUnk3D | source->mUnk3E << 1 | source->mUnk3F << 2 | !source->mUnk40 << 3 |

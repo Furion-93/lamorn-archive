@@ -45,23 +45,23 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing,
 
 // 0x7100B21D18
 void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {  // hot
-    Matrix34 m = WithTranslation(*(const Matrix34*)self->mEntity->mTransform, &pos.x);
+    Matrix34 m = WithTranslation(self->mEntity->mPlace->mToWorld, &pos.x);
     Matrix34 r;
     Vec3 t;
     switch (facing) {
     case kFacePlayer: {
-        AiEntity* player = (AiEntity*)world->mPlayer->mParams;
+        Entity* player = (Entity*)world->mPlayer->mEntity;
         if (!player)
             break;
-        r = LookAt(&pos, (const Vec3*)&player->mTransform->mPos, &kUnitY);
+        r = LookAt(&pos, (const Vec3*)&player->mPlace->mPosition, &kUnitY);
         CopyBytes(&m, &r, 0x30);
         break;
     }
     case kFaceAwayFromPlayer: {
-        AiEntity* player = (AiEntity*)world->mPlayer->mParams;  // cold
+        Entity* player = (Entity*)world->mPlayer->mEntity;  // cold
         if (!player)
             break;
-        const Vec3& p = player->mTransform->mPos;             // cold
+        const Vec3& p = player->mPlace->mPosition;             // cold
         Vec3 d = pos - p;  // cold
         t = pos + d;            // cold
         r = LookAt(&pos, &t, &kUnitY);           // cold
@@ -69,16 +69,16 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
         break;
     }
     case kFaceAcrossPlayer: {
-        AiEntity* player = (AiEntity*)world->mPlayer->mParams;  // cold
+        Entity* player = (Entity*)world->mPlayer->mEntity;  // cold
         if (!player)
             break;
-        AiTransform* x = player->mTransform;  // cold
+        EntityPlace* x = player->mPlace;  // cold
         f32 px = pos.x, pz = pos.z;           // cold
         Vec3 s;
         {
-            Vec3 v = {px - x->m[0][3], 0, pz - x->m[2][3]};  // cold
+            Vec3 v = {px - x->mToWorld.m[0][3], 0, pz - x->mToWorld.m[2][3]};  // cold
             Vec3 n = SafeNormalized(&v);                     // cold
-            v = {x->m[0][2], 0, x->m[2][2]};                      // cold
+            v = {x->mToWorld.m[0][2], 0, x->mToWorld.m[2][2]};                      // cold
             Vec3 f = SafeNormalized(&v);                     // cold
             f32 dot = Dot(n, f);          // cold
             f32 ax = f.x * dot, ay = f.y * dot, az = f.z * dot;   // cold

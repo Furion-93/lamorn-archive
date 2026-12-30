@@ -4,13 +4,13 @@
 // no notes; broken stores / listener calls only give weak notes, a changed epsilon is not caught.
 #include "audio/AudioVec.h"
 #include "game/EntityLookup.h"
-#include "game/MovableEntity.h"
 #include "math/Near.h"
 #include "ui/LinkIterator.h"
+#include "world/Entity.h"
 
 extern const u32 kLinkKind __asm__("g_7101A33E50");  // 0x7101A33E50, 0xE9AA26C7
 
-[[gnu::always_inline]] static inline void MoveTo(MovableEntity* entity, const Vec3& pos) {
+[[gnu::always_inline]] static inline void MoveTo(Entity* entity, const Vec3& pos) {
     EntityPlace* place = entity->mPlace;
     if (IsNear(pos.x, place->mPosition.x, kFloatEpsilon) &&
         IsNear(pos.y, place->mPosition.y, kFloatEpsilon) &&
@@ -28,10 +28,10 @@ void MoveLinkedHere(CEntityComponent* self, EntityWorld* world) __asm__("Fn_7100
 // 0x7100CDBF18
 void MoveLinkedHere(CEntityComponent* self, EntityWorld* world) {
     PlainLinkQuery query(self, (StateContext*)world, kLinkKind);
-    const Vec3& pos = ((MovableEntity*)self->mEntity)->mPlace->mPosition;
+    const Vec3& pos = self->mEntity->mPlace->mPosition;
     for (PlainLinkCursor it(&query); !it.IsAtEnd(); it.Next()) {
         CEntityComponent* linked = (CEntityComponent*)FindLiveEntity(world, it.mTargets.mHandle);
         if (linked && linked->mEntity)
-            MoveTo((MovableEntity*)linked->mEntity, pos);
+            MoveTo(linked->mEntity, pos);
     }
 }

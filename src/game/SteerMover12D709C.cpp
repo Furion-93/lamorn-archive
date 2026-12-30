@@ -20,9 +20,9 @@
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/OptionalOf.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 using namespace vec;
@@ -40,14 +40,6 @@ static inline f32 AngleBetween(const Vec3& a, const Vec3& b) {
     }
     return 0.0f;
 }
-
-struct Entity : EntityBase {};
-
-struct OptVec2 {
-    f32 x, y;   // 0x00
-    bool mHas;  // 0x08
-    u8 _09[0x18 - 0x09];
-};
 
 struct Settings {
     u8 _00[0x88];
@@ -153,19 +145,19 @@ struct Steer {
     f32 mTurn;         // 0x58
 };
 
-u32 SameSide(EntityWorld* world, const ParamSet* body, const OptionalOf<Vec3>* at) __asm__("Fn_71005EFB34");
-OptVec2 Correct(EntityBase* corrector, EntityWorld* world, const f32* xz, f32 speed)
+u32 SameSide(EntityWorld* world, const Entity* body, const OptionalOf<Vec3>* at) __asm__("Fn_71005EFB34");
+ReturnedOptional<Vec2> Correct(EntityBase* corrector, EntityWorld* world, const f32* xz, f32 speed)
     __asm__("Fn_7100359FEC");
 
-// the body of the entity linked to the kTypeTargeting entity of a parameter set when it is active
-static inline ParamSet* LinkedBody(EntityWorld* world, const ParamSet* params) {
-    EntityBase* e = FindTypedEntity(world, params->GetCounted(kTypeTargeting), kTypeTargeting);
+// the body of the entity linked to the kTypeTargeting component of an entity when it is active
+static inline Entity* LinkedBody(EntityWorld* world, const Entity* entity) {
+    EntityBase* e = FindTypedEntity(world, entity->GetCounted(kTypeTargeting), kTypeTargeting);
     if (!e)
         return nullptr;
     EntityBase* l = FindLiveEntity(world, ((Linked*)e)->mLink);
     if (!l)
         return nullptr;
-    ParamSet* b = ((Mover*)l)->mEntity;
+    Entity* b = ((Mover*)l)->mEntity;
     if (!b || !IsActiveState(b->mFlags))
         return nullptr;
     return b;
@@ -225,8 +217,8 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
             target = set->mSpeed;
             State* st = Get<State>(world, self->mStateEntity);
             if (st->mState != 1 && !st->mFixed) {
-                ParamSet* body = Get<Mover>(world, self->mMover)->mEntity;
-                ParamSet* other = LinkedBody(world, body);
+                Entity* body = Get<Mover>(world, self->mMover)->mEntity;
+                Entity* other = LinkedBody(world, body);
                 if (other) {
                     OptionalOf<Vec3> at;
                     at.mValue = other->mPlace->mPosition;
@@ -244,7 +236,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                             for (GroupNode* n = s->mBucket->mFirst; n; n = n->mNext) {
                                 if (!IsActiveState(n->mFlags))
                                     continue;
-                                ParamSet* nb = n->mEntity;
+                                Entity* nb = n->mEntity;
                                 if (nb->mHandle == body->mHandle)
                                     continue;
                                 EntityBase* ne = FindTypedEntity(world, nb->GetSel(kAeronaut), kAeronaut);
@@ -333,14 +325,14 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
     }
     if (EntityBase* c = FindTypedEntityEven(world, self->mCorrector, kTypeAvoider)) {
         f32 xz[2] = {self->mVel.x, self->mVel.z};
-        OptVec2 r = Correct(c, world, xz, self->mSettings->mSpeed);
-        if (r.mHas && (!IsNear(xz[0], r.x, 1e-04f) || !IsNear(xz[1], r.y, 1e-04f))) {
+        ReturnedOptional<Vec2> r = Correct(c, world, xz, self->mSettings->mSpeed);
+        if (r.mHas && (!IsNear(xz[0], r.mValue.x, 1e-04f) || !IsNear(xz[1], r.mValue.y, 1e-04f))) {
             f32 vy = self->mVel.y;
-            if (!(__builtin_fabsf(r.x) < 1e-04f) || !(__builtin_fabsf(vy) < 1e-04f) ||
-                !(__builtin_fabsf(r.y) < 1e-04f)) {
-                self->mVel.x = r.x;
-                self->mVel.z = r.y;
-                self->mSpeed = Length({r.x, vy, r.y});
+            if (!IsSmall(r.mValue.x, 1e-04f) || !IsSmall(vy, 1e-04f) ||
+                !IsSmall(r.mValue.y, 1e-04f)) {
+                self->mVel.x = r.mValue.x;
+                self->mVel.z = r.mValue.y;
+                self->mSpeed = Length({r.mValue.x, vy, r.mValue.y});
             }
         }
     }
@@ -349,7 +341,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
     s32 s = Get<State>(world, self->mStateEntity)->mState;
     if ((u32)s <= 6) {
         Vec3 dir;
-        bool moving = !(__builtin_fabsf(self->mSpeed) < 1e-05f);
+        bool moving = !IsSmall(self->mSpeed, 1e-05f);
         if ((1 << s) & 0x69) {
             if (moving)
                 dir = NormalizedInline(out->mVel);
@@ -360,7 +352,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                 dir = NormalizedInline(out->mVel);
             else
                 dir = ForwardOf(Get<Mover>(world, self->mMover)->mEntity->mPlace->mToWorld);
-            if (ParamSet* b = LinkedBody(world, out->mEntity)) {
+            if (Entity* b = LinkedBody(world, out->mEntity)) {
                 const EntityPlace* t = b->mPlace;
                 const EntityPlace* o = out->mEntity->mPlace;
                 Vec3 n = SafeNormalized({t->mPosition.x - o->mPosition.x, 0.0f, t->mPosition.z - o->mPosition.z});

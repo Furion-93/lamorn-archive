@@ -2,6 +2,7 @@
 // A 0xD8-byte record made of optional vectors and values, kept in a tagged-heap vector, and the
 // builder that collects them. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 namespace optrec {
 
@@ -86,10 +87,6 @@ inline void CopyRecord(OptionalRecordD8* dst, const OptionalRecordD8* src) {
         dst->mValues[i] = src->mValues[i];
 }
 
-struct OptionalRecordVector {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    OptionalRecordD8* mData;  // 0x08
-
+struct OptionalRecordVector : HeapArray<OptionalRecordD8> {
     void Reserve(u64 capacity);  // 0x710029ABB0
 };

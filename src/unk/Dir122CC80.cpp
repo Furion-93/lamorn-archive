@@ -9,7 +9,7 @@
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 [[gnu::always_inline]] inline phys::World* PhysicsOf(EntityWorld* world) {

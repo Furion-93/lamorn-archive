@@ -4784,6 +4784,26 @@ static void Run() {
                     open[1] = port::ahead::Open(0x54657377), open[2] = port::ahead::Open(0x54657378);
                     const port::ahead::Progress all = port::ahead::Now();
                     CHECK(open[0] && open[1] && !open[2] && all.planned == 12 && all.plannedDone >= 2 && all.plannedDone <= 3 && all.done == 2);
+                    // the loading screen of a level stays for its list: several per picture again though somebody plays, counted on their own
+                    added = false;
+                    std::thread fourth([&] {
+                        port::ahead::Wait(12);
+                        if (port::ahead::Begin(0x54657379, 12)) {
+                            for (int i = 0; i < 11; i++) port::ahead::Add(good, 2, 0, 0, 2 << 2);
+                            port::ahead::Add(bad, 2, 0, 0, 2 << 2), port::ahead::End();
+                        }
+                        added = true;
+                    });
+                    int waited = 0;
+                    for (; waited < 2000 && (!added || port::ahead::Now().active); waited++) {
+                        frame();
+                        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                    }
+                    fourth.join();
+                    const port::ahead::Progress stays = port::ahead::Now();
+                    CHECK(stays.waits == 12 && stays.waitsDone == 12 && stays.done == 12 && waited < 11);
+                    port::ahead::Wait(0);
+                    CHECK(!port::ahead::Now().waits);
                     const uint64_t left = DrawsLeftOut(), hits = SharedPrograms();
                     ShaderData both[2] = {{base + 0x1000, nullptr}, {base + 0x3F100 + 5 * 0x100, nullptr}};
                     HoldLinks(true), SetAsyncDraws(0);  // Vulkan without parts of pipelines makes the rest now
@@ -4853,6 +4873,21 @@ static void Run() {
                         CHECK(begins == 0 && filled == 1);
                         CHECK(kept[1] >= kept[0] + (63 << 20) && kept[2] == kept[0] && asked[2] == asked[1]);
                         glDeleteTextures(1, &second);
+                        // a thread keeps memory ready: with it a room's large images ask the driver for none on the drawing thread
+                        port::vk::ReserveMemory(200 << 20);
+                        const unsigned third = target(64, 64, &begins, &filled);  // asks for it
+                        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+                        while (port::vk::MemoryAhead() < (256u << 20) && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                        const uint64_t ahead = port::vk::MemoryAhead();
+                        port::vk::MemoryTaken(&kept[0], &asked[0]);
+                        unsigned room[2];
+                        bool right = true;
+                        for (unsigned& t : room) t = target(4096, 3000, &begins, &filled), right &= begins == 0 && filled == 1;  // 94 MiB each
+                        port::vk::MemoryTaken(&kept[1], &asked[1]);
+                        std::printf("%d MiB of video memory ready, two large targets: the driver was asked %d times\n", (int)(ahead >> 20), (int)(asked[1] - asked[0]));
+                        CHECK(right && ahead >= (256u << 20) && asked[1] == asked[0]);
+                        port::vk::ReserveMemory(0);
+                        glDeleteTextures(1, &third), glDeleteTextures(2, room);
                     }
                     // the card's own work while the pictures are nearly empty, as in a menu
                     SetEnv("MP4_VK_AWAKE", "3");

@@ -35,7 +35,7 @@ const Value20* GetBoundValue(const BindingSet* self, const u32* key);  // 0x7100
 const Value20* GetBoundValue(const BindingSet* self, const u32* key) {
     Key20* keys = self->mBindingKeys;
     Key20* end = keys + self->mBindingCount;
-    Key20* it = LowerBound20(keys, end, *key);
+    Key20* it = LowerBoundSelect(keys, end, &Key20::mKey, *key);
     const Binding* b = &self->mDefault;
     if (it != end && !(*key < it->mKey) && self->mBindings)
         b = &self->mBindings[it - keys];
@@ -44,7 +44,7 @@ const Value20* GetBoundValue(const BindingSet* self, const u32* key) {
         return &b->mInline;
     Key20* vkeys = self->mValueKeys;
     Key20* vend = vkeys + self->mValueCount;
-    Key20* vit = LowerBound20(vkeys, vend, id);
+    Key20* vit = LowerBoundSelect(vkeys, vend, &Key20::mKey, id);
     const Value20* v = nullptr;
     if (vit != vend && !(id < vit->mKey))
         v = &self->mValues[vit - vkeys];

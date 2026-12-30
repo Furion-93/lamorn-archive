@@ -47,8 +47,8 @@ using Targets = LinkCursor::Targets;
 // 0x710006221C
 void FindLink(const LinkKindQuery* query, LinkCursor* cursor, LinkValue* end, Targets* targets) {
     while (NextAccepted(query, cursor, end, targets)) {
-        if (EntityInfo* entity = FindEntityBehind(targets->mHandle, (EntityWorld*)query->mObjects)) {
-            targets->mHandle = entity->id;
+        if (Entity* entity = FindEntityBehind(targets->mHandle, (EntityWorld*)query->mObjects)) {
+            targets->mHandle = entity->mHandle;
             return;
         }
     }

@@ -3,6 +3,7 @@
 // build-flags: -fno-builtin-memcpy
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "types.h"
@@ -80,7 +81,7 @@ static inline f32 FadeDb(f32 t, f32 db) {
     if (t >= 1.0f)
         return db;
     f32 gain = 0.0f;
-    if (__builtin_fabsf(db) >= kDbScale)
+    if (Abs(db) >= kDbScale)
         gain = powf(10.0f, db * kDbScale) - 1.0f;
     gain = t * gain + 1.0f;
     static const f32 kMinGain = powf(10.0f, -96.0f * 0.05f);

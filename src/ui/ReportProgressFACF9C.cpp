@@ -2,6 +2,7 @@
 // always while it is running; when idle, if some time has passed already. Names are guesses.
 #include "game/ComponentState.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "ui/ElapsedTimeComponent.h"
 
 // built for size in the original ([[gnu::cold]] = -Os): the notify calls share their tail
@@ -16,7 +17,7 @@
         f32 fraction = mElapsed / props->mDuration;
         f32 left = 0.0f - fraction >= 0.0f ? -1.0f : fraction + -1.0f;
         left = left >= 0.0f ? 0.0f : left;
-        if (__builtin_fabsf(left) < kEpsilon) {
+        if (IsSmall(left, kEpsilon)) {
             Notify(false);
             return;
         }

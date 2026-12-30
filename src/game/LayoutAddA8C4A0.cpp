@@ -1,6 +1,7 @@
 // Accumulates the layout (alignment, size) of a counted array read from a stream (work3). Names are
 // guesses.
 #include "game/InputStream.h"
+#include "math/MinMax.h"
 
 struct Layout {
     u64 mAlign;  // 0x00
@@ -16,7 +17,7 @@ Layout AddArrayLayout(Layout* layout, CInputStream* s, u16 skip) {
     u64 align = layout->mAlign;
     u64 size;
     if (count) {
-        align = align > 4 ? align : 4;  // cold
+        align = LargerOf(align, 4);  // cold
         size = ((layout->mSize + 3) & ~(u64)3) + (u64)count * 16;  // cold
         __asm__ volatile("");  // cold
     } else {

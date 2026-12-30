@@ -2,6 +2,7 @@
 // slot 1): moved into the new buffer, the old slots released and cleared. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 
 struct Counted {
@@ -11,17 +12,11 @@ struct Counted {
     s32 mRefCount;  // 0x10
 };
 
-struct RefPtrArray {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    Counted** mData;  // 0x08
-};
-
-void ReserveRefPtrs(RefPtrArray* a, u64 count)
+void ReserveRefPtrs(HeapArray<Counted*>* a, u64 count)
     __asm__("_Z20ReserveRefPtrs49CDC8P17RefPtrArray49CDC8m");  // 0x710049CDC8
 
 // 0x710049CDC8
-[[gnu::cold]] void ReserveRefPtrs(RefPtrArray* a, u64 count) {
+[[gnu::cold]] void ReserveRefPtrs(HeapArray<Counted*>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(Counted*);

@@ -62,10 +62,10 @@ u32 GetTarget(EntityWorld* world, ComponentHandle component)
 // 0x71005A18D0
 u32 GetTarget(EntityWorld* world, ComponentHandle component) {
     u32 handle = component.mValue;
-    const EntityInfo* entity = FindEntityOf(world, handle);
+    const Entity* entity = FindEntityOf(world, handle);
     if (!entity)
         return handle;
-    u32 result = entity->id;
+    u32 result = entity->mHandle;
     if (EntityBase* e = FindLiveEntity(world, FindSiblingOfClass(entity, kProjectileClass))) {
         auto* answers = (AnsweringComponent*)e;
         if (answers->GetClassId() == kProjectileClass && answers->GetClassId() == kProjectileClass)

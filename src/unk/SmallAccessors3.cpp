@@ -1,14 +1,16 @@
 // Small accessors and setters (work3, round 3). Names are guesses.
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "physics/Physics.h"
 #include "unk/ShapeParams.h"
 
 // 0x7100A4FB44
 [[gnu::cold]] void phys::MotionState::SetFriction(f32 friction) {
-    if (fabsf(mFriction - friction) < 1e-5f)
+    if (IsNear(mFriction, friction, 1e-5f))
         return;  // hot
     mFriction = friction;  // warm 10
     mChanged |= kFriction;  // warm 10
@@ -283,9 +285,9 @@ bool AnyBelow(const f32* v, f32 limit) __asm__("_Z14AnyBelowDBB7BCPKff");  // 0x
 
 // 0x7100DBB7BC
 [[gnu::cold]] bool AnyBelow(const f32* v, f32 limit) {
-    if (fabsf(v[0]) < limit || fabsf(v[1]) < limit)
+    if (Abs(v[0]) < limit || Abs(v[1]) < limit)
         return true;
-    return fabsf(v[2]) < limit;
+    return Abs(v[2]) < limit;
 }
 
 struct StateEntry {

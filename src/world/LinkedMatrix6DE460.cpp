@@ -28,7 +28,7 @@ struct EyeComponent : CEntityComponent {
 };
 
 template <typename T>
-[[gnu::always_inline]] static inline T* FindPart(EntityWorld* world, const EntityInfo* entity, u32 type) {
+[[gnu::always_inline]] static inline T* FindPart(EntityWorld* world, const Entity* entity, u32 type) {
     return (T*)FindTypedEntity(world, FindSibling(entity, type), type);
 }
 
@@ -53,18 +53,18 @@ Mtx34 GetEyeMatrix(EntityWorld* world, u32 handle) __asm__("_Z18LinkedMatrix6DE4
 // two link lookups
 // 0x71006DE460
 Mtx34 GetEyeMatrix(EntityWorld* world, u32 handle) {
-    if (const EntityInfo* self = FindEntityOf(world, handle)) {
+    if (const Entity* self = FindEntityOf(world, handle)) {
         if (auto* eye = FindPart<EyeComponent>(world, self, kTypeEye)) {
-            const EntityInfo* entity = eye->mEntity;
+            const Entity* entity = eye->mEntity;
             Mtx34 matrix;
             if (eye->mProps->mJoint.mLength != 0) {
-                AnimatedCharacter* character = FindCharacter(world, entity->id);
+                AnimatedCharacter* character = FindCharacter(world, entity->mHandle);
                 if (!character)
                     return kIdentityMatrix34;
                 u32 joint = LookupName((Owner*)character, &eye->mProps->mJoint, 3);
                 matrix = GetJointToWorld(character, joint);
             } else {
-                matrix = *(const Mtx34*)&GetPlace(entity)->mToWorld;
+                matrix = *(const Mtx34*)&entity->mPlace->mToWorld;
                 if (auto* points = FindPart<TargetPointComponent>(world, entity, kTypeTargetPoints)) {
                     Vec3 pos = GetTargetPoint(world, points);
                     SetPositionOf(matrix, pos);
@@ -73,9 +73,9 @@ Mtx34 GetEyeMatrix(EntityWorld* world, u32 handle) {
             return MakeUpright(matrix);
         }
     }
-    if (const EntityInfo* self = FindEntityOf(world, handle)) {
+    if (const Entity* self = FindEntityOf(world, handle)) {
         if (auto* placed = FindPart<CEntityComponent>(world, self, kTypePlaced))
-            return MakeUpright(*(const Mtx34*)&GetPlace(placed->mEntity)->mToWorld);
+            return MakeUpright(*(const Mtx34*)&placed->mEntity->mPlace->mToWorld);
     }
     return kIdentityMatrix34;
 }

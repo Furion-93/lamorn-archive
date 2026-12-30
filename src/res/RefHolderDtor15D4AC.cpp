@@ -1,7 +1,7 @@
 // Destructor of an object holding two shared references, an optional polymorphic object, an optional
 // small array of polymorphic 0x28-byte items and a heap buffer. Names are guesses.
 #include "util/Atomic.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/RefCounted.h"
 
 struct VObj {
@@ -37,12 +37,8 @@ static_assert(__builtin_offsetof(RefHolder15D4AC, mBuffer) == 0x250);
 
 // 0x710015D4AC
 RefHolder15D4AC::~RefHolder15D4AC() {  // hot
-    if (void* b = mBuffer) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)b - gHeapRegions.base) >> 20];  // warm 3
-        owner = owner ? owner : gDefaultAllocator;  // warm 3
-        if (owner)  // warm 3
-            owner->Free(b);  // warm 3
-    }
+    if (void* b = mBuffer)
+        FreeToHeapSel(b);  // warm 3
     if (DropCount(&mRefF0->mRefCount) <= 0)
         mRefF0->Destroy();  // warm 2
     if (mHasObj)

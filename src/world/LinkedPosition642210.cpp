@@ -16,9 +16,9 @@ Vec3 GetPositionToAimAt(EntityWorld* world, u32 handle) {
     EntityBase* component = FindTypedEntityEven(world, handle, kTypeTarget);
     if (!component)
         return {0.0f, 0.0f, 0.0f};
-    const EntityInfo* entity = ((CEntityComponent*)component)->mEntity;
+    const Entity* entity = component->mEntity;
     u32 points = FindSibling(entity, kTypeTargetPoints);
     if (EntityBase* e = FindTypedEntity(world, points, kTypeTargetPoints))
         return GetTargetPoint(world, (const TargetPointComponent*)e);
-    return GetPlace(entity)->mPosition;
+    return entity->mPlace->mPosition;
 }

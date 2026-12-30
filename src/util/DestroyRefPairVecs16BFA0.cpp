@@ -1,7 +1,7 @@
 // Destroys a range of 24-byte vectors of {key, reference} pairs: releases every reference, then frees
 // the block. Names are guesses.
 #include "util/Atomic.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -26,11 +26,7 @@ void DestroyRefPairVecs(RefPairVec* first, RefPairVec* last)
                     it->mRef->Destroy();  // cold
             data = first->mData;
         }
-        if (data) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // count 30000
-            owner = owner ? owner : gDefaultAllocator;  // count 30000
-            if (owner)  // count 30000
-                owner->Free(data);
-        }
+        if (data)
+            FreeToHeapSel(data);  // count 30000
     }
 }

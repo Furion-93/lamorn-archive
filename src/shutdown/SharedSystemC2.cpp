@@ -1,12 +1,9 @@
 // The singleton that ShutdownStepC2 deletes; its destructor only destroys the members.
+#include "util/FreedPtr.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/String.h"
 
-// heap buffer that is freed with its owner
-struct OwnedBuffer {
-    ~OwnedBuffer() { Free(mData); }
-    void* mData;
-};
 struct SharedSystemC2Unk10 {
     [[gnu::noinline]] ~SharedSystemC2Unk10();  // 0x7100E29E08
     u8 unk00[0x20];
@@ -22,25 +19,19 @@ struct SharedSystemC2 : public HeapObject {
     ~SharedSystemC2();
 
     u64 unk00;
-    OwnedBuffer mUnk08;          // 0x08
+    FreedPtr<> mUnk08;          // 0x08
     SharedSystemC2Unk10 mUnk10;  // 0x10
-    OwnedBuffer mUnk30;          // 0x30
+    FreedPtr<> mUnk30;          // 0x30
     SharedSystemC2Unk38 mUnk38;  // 0x38
 };
 // 0x7100E294A4
 SharedSystemC2::~SharedSystemC2() {}
 
-// an array of 0x28 byte items: count, capacity, items
-struct SharedSystemC2Array {
-    s32 mCount;
-    s32 mCapacity;
-    u8* mItems;
-};
 void DestroySharedSystemC2Items(u8* begin, u8* end) __asm__("Fn_7100E29E40");  // --- 0x7100E29E40 (DestroyRefItems)
 
 // 0x7100E29E08
 SharedSystemC2Unk10::~SharedSystemC2Unk10() {
-    SharedSystemC2Array* self = reinterpret_cast<SharedSystemC2Array*>(this);
-    DestroySharedSystemC2Items(self->mItems, self->mItems + (s64)self->mCount * 0x28);
-    Free(self->mItems);
+    HeapArray<u8>* self = reinterpret_cast<HeapArray<u8>*>(this);
+    DestroySharedSystemC2Items(self->mData, self->mData + (s64)self->mCount * 0x28);
+    Free(self->mData);
 }

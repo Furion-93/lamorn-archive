@@ -6,9 +6,11 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
+#include "util/OptionalOf.h"
 
 static constexpr u32 kLinkResult = 0x3308E76E;
 static constexpr u32 kLinkOperand = 0xF2833AA4;
@@ -25,12 +27,8 @@ struct NumberProps {
     f32 mScale;            // 0x14
 };
 
-struct OptionalFloat {
-    f32 mValue;
-    bool mHasValue;
-};
 // the value of a component that has one: a float, an int counter ...
-OptionalFloat GetNumber(EntityWorld* world, u32 handle) __asm__("_Z9Get53ED20P9Obj53ED20mf");  // 0x710053ED20
+OptionalOf<f32> GetNumber(EntityWorld* world, u32 handle) __asm__("_Z9Get53ED20P9Obj53ED20mf");  // 0x710053ED20
 
 PlainLinkCursor FirstLink(const PlainLinkQuery* query) __asm__("Fn_7100734984");  // 0x7100734984
 
@@ -50,8 +48,8 @@ OFFSET_ASSERT(NumberComponent, mFirst, 0x48);
 static inline f32 GetNumberOrZero(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return 0.0f;
-    OptionalFloat number = GetNumber(world, handle);
-    return number.mHasValue ? number.mValue : 0.0f;
+    OptionalOf<f32> number = GetNumber(world, handle);
+    return number.mHas ? number.mValue : 0.0f;
 }
 
 [[gnu::always_inline]] inline f32 NumberComponent::Combine(EntityWorld* world) const {
@@ -65,7 +63,7 @@ static inline f32 GetNumberOrZero(EntityWorld* world, u32 handle) {
     case NumberProps::kMultiply:
         return a * b;
     case NumberProps::kDivide:
-        return __builtin_fabsf(b) < 1e-5f ? 1.0f : a / b;
+        return IsSmall(b, 1e-5f) ? 1.0f : a / b;
     case NumberProps::kMin:
         return Min(a, b);
     case NumberProps::kMax:
@@ -80,8 +78,8 @@ template <typename Take>
     f32 result = start;
     bool found = false;
     for (; !it.IsAtEnd(); it.Next()) {
-        OptionalFloat number = GetNumber(world, it.mTargets.mHandle);
-        if (number.mHasValue) {
+        OptionalOf<f32> number = GetNumber(world, it.mTargets.mHandle);
+        if (number.mHas) {
             result = take(result, number.mValue);
             found = true;
         }

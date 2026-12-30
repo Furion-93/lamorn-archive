@@ -3,6 +3,7 @@
 #include "game/GameLoader.h"
 #include "res/TypeRegistry.h"
 #include "save/SaveFileTask.h"
+#include "util/HandleSteps.h"
 #include "util/VirtualSlots.h"
 
 static inline Event MakeMessage(GameMessage id) {
@@ -23,30 +24,14 @@ struct LoadingScreen {
 extern LoadingScreen* gLoadingScreen __asm__("g_7101882648");  // 0x7101882648
 
 // a second owner of a world for as long as a call lasts (SharedHandle with its destructor inline)
-struct WorldOwner {
-    explicit WorldOwner(const SharedHandle& world) : mControl(world.mControl) {
+struct WorldOwner : HandleRef {
+    explicit WorldOwner(const SharedHandle& world) {
+        mControl = world.mControl;
         mControl->AddRef();
         mObject = world.mObject;
     }
-    ~WorldOwner() {
-        mControl->mLock.Lock();
-        if (--mControl->mStrongCount == 0) {
-            mObject = nullptr;
-            mControl->mLock.Unlock();
-            mControl->DestroyObject();
-        } else {
-            mControl->mLock.Unlock();
-        }
-        mControl->mLock.Lock();
-        if (--mControl->mWeakCount == 0)
-            delete mControl;
-        else
-            mControl->mLock.Unlock();
-    }
+    ~WorldOwner() { ReleaseHandle<LockPlain>(this); }
     operator const SharedHandle&() const { return *reinterpret_cast<const SharedHandle*>(this); }
-
-    SharedControl* mControl;
-    void* mObject;
 };
 
 // the level that is saved in the slot, null when the game does not start from a save

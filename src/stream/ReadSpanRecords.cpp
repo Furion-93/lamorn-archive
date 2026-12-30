@@ -4,13 +4,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
-
-template <class T>
-struct RecordArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
+#include "util/HeapArray.h"
 
 struct SpanRecord {
     u32 mWords[6];  // 0x00
@@ -24,18 +18,18 @@ struct WordRecord {
     u32 mWords[5];
 };
 
-void ReserveSpanRecords(RecordArray<SpanRecord>* array,
+void ReserveSpanRecords(HeapArray<SpanRecord>* array,
                         u64 capacity) __asm__("_Z21ReservePodElems70D360P12PodElemArrayILm32EEm");  // 0x710070D360
-void ReserveWordRecords(RecordArray<WordRecord>* array,
+void ReserveWordRecords(HeapArray<WordRecord>* array,
                         u64 capacity) __asm__("_Z21ReservePodElems2E73B8P12PodElemArrayILm20EEm");  // 0x71002E73B8
 
-void ReadSpanRecords(RecordArray<SpanRecord>* array, CInputStream& in)
+void ReadSpanRecords(HeapArray<SpanRecord>* array, CInputStream& in)
     __asm__("_Z15ReadSpanRecordsP12PodElemArrayILm32EER12CInputStream");  // 0x710046B5AC
-void ReadWordRecords(RecordArray<WordRecord>* array, CInputStream& in)
+void ReadWordRecords(HeapArray<WordRecord>* array, CInputStream& in)
     __asm__("_Z16ReadWordRecords5P12PodElemArrayILm20EER12CInputStream");  // 0x71002E6AB4
 
 template <class T>
-[[gnu::always_inline]] static inline void ReserveInline(RecordArray<T>* array, s32 capacity) {
+[[gnu::always_inline]] static inline void ReserveInline(HeapArray<T>* array, s32 capacity) {
     if ((u32)array->mCapacity >= (u32)capacity)
         return;
     T* data = (T*)HeapAllocArray((s64)capacity * sizeof(T));
@@ -53,7 +47,7 @@ template <class T>
 }
 
 // 0x710046B5AC
-void ReadSpanRecords(RecordArray<SpanRecord>* array, CInputStream& in) {
+void ReadSpanRecords(HeapArray<SpanRecord>* array, CInputStream& in) {
     s32 count = in.ReadLongInline();  // inline ReadLongInline
     ReserveInline(array, array->mCount + count);
     for (s32 i = 0; i < count; i++) {
@@ -78,7 +72,7 @@ void ReadSpanRecords(RecordArray<SpanRecord>* array, CInputStream& in) {
 }
 
 // 0x71002E6AB4
-void ReadWordRecords(RecordArray<WordRecord>* array, CInputStream& in) {
+void ReadWordRecords(HeapArray<WordRecord>* array, CInputStream& in) {
     s32 count = in.ReadLongInline();  // inline ReadLongInline
     ReserveInline(array, array->mCount + count);
     for (s32 i = 0; i < count; i++) {

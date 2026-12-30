@@ -2,18 +2,16 @@
 // the heap. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 #include "util/String.h"
 #include "util/TaggedAlloc.h"
 
 // the heap part of a SlotVoiceVector
-struct VoiceHeap {
+struct VoiceHeap : HeapArray<SlotVoice*> {
     // take the voice, growing the storage when it is full
     [[gnu::always_inline]] void Push(SlotVoice** voice);
-
-    s32 mCount;
-    s32 mCapacity;
-    SlotVoice** mData;
 };
 
 [[gnu::noinline]] void DestroyVoices(SlotVoice** it, SlotVoice** end);  // 0x71000BA7F0
@@ -54,9 +52,7 @@ void ReserveVoiceHeap(void* heapArg, s64 capacity) {
     VoiceHeap* heap = (VoiceHeap*)heapArg;
     if ((u64)heap->mCapacity >= (u64)capacity)
         return;
-    u64 size = (u64)capacity * sizeof(SlotVoice*);
-    SlotVoice** data = size ? (SlotVoice**)AllocArray(size)
-                            : nullptr;
+    SlotVoice** data = AllocItems<SlotVoice*>(capacity);
     SlotVoice** dst = data;
     for (SlotVoice **it = heap->mData, **end = it + heap->mCount; it != end; it++, dst++) {
         SlotVoice* v = *it;  // cold

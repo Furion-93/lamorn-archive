@@ -4,6 +4,7 @@
 // The property meanings are documented in tools/assets/known/props_s*.tsv; names are guesses.
 #include "game/GameVariables.h"
 #include "ui/ValueComponent.h"
+#include "util/OptionalOf.h"
 
 // the id of a scene counter, a GUID
 struct SceneCounterId {
@@ -42,10 +43,7 @@ enum OperandSource : u32 {
 };
 
 // a value as a number; without a value (mValid false) every comparison is false
-struct OperandValue {
-    f64 mValue;
-    u8 mValid;  // 0 or 1, tested as a byte
-};
+using OperandValue = OptionalOf<f64, u8>;
 
 // a term as the properties hold it
 struct ConditionTerm {

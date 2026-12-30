@@ -2,8 +2,8 @@
 // first one that a filter accepts. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
 #include "util/Opaque.h"
+#include "world/Entity.h"
 
 
 // stack filter object: one vtable pointer (0x71017BDB50), test at slot +0x10
@@ -31,18 +31,18 @@ EntityBase* FindScannable(EntityWorld* world, const u32* entity)
     EntityBase* e = FindAliveEntity(world, h);
     if (!e)
         return nullptr;
-    const ParamSet* params = e->mParams;
+    const Entity* params = e->mEntity;
     if (!params)
         return nullptr;
     HandleFilter filter;  // warm 100
     filter.mFunctions = &gActiveFilter;  // warm 100
     const u32* value = &kParamDefault;  // warm 100
     EntityTable* table = Opaque(world->GetTable());  // warm 100
-    for (s64 i = 0; i < params->mCount; i++) {  // warm 400
-        if (params->mKeys[i] == kTypeScannable) {  // warm 400
-            u32 v = params->mValues[i];  // warm 100
+    for (s64 i = 0; i < params->mTypeCount; i++) {  // warm 400
+        if (params->mTypes[i] == kTypeScannable) {  // warm 400
+            u32 v = params->mComponents[i];  // warm 100
             if (filter.mFunctions->mAccepts(&filter, table, v)) {  // warm 100
-                value = &params->mValues[i];  // warm 100
+                value = &params->mComponents[i];  // warm 100
                 break;  // warm 100
             }  // warm 100
         }  // warm 400

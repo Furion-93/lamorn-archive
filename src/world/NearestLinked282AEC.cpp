@@ -6,6 +6,7 @@
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
+#include "math/Near.h"
 #include "math/VectorMath.h"
 #include "ui/LinkIterator.h"
 #include "util/Product.h"
@@ -24,26 +25,26 @@ struct PointPayload {
 struct OptionalPoint {
     // returned through x8 in the original, so not trivial
     OptionalPoint() {}
-    OptionalPoint(const OptionalPoint& other) : mValue(other.mValue), mHasValue(other.mHasValue) {}
+    OptionalPoint(const OptionalPoint& other) : mValue(other.mValue), mHas(other.mHas) {}
     ~OptionalPoint() {}
     OptionalPoint& operator=(const OptionalPoint& other) {
         if (this != &other) {
-            if (other.mHasValue)
+            if (other.mHas)
                 Set(other.mValue);
             else
-                mHasValue = false;
+                mHas = false;
         }
         return *this;
     }
 
     void Set(const Vec3& value) {
         mValue = value;
-        if (!mHasValue)
-            mHasValue = true;
+        if (!mHas)
+            mHas = true;
     }
 
     Vec3 mValue;
-    bool mHasValue;  // 0x0C
+    bool mHas;  // 0x0C
 };
 
 struct LineComponent : CEntityComponent {
@@ -55,12 +56,12 @@ struct PointsComponent : CEntityComponent {
         __asm__("_Z10Init2833E4P9Obj2833E4ffff");  // 0x71002833E4
 };
 
-[[gnu::always_inline]] static inline const EntityInfo* GetPlayer(EntityWorld* world) {
-    return (const EntityInfo*)world->mPlayer->mParams;
+[[gnu::always_inline]] static inline const Entity* GetPlayer(EntityWorld* world) {
+    return (const Entity*)world->mPlayer->mEntity;
 }
 
 template <typename T>
-[[gnu::always_inline]] static inline T* FindPart(EntityWorld* world, const EntityInfo* entity, u32 type) {
+[[gnu::always_inline]] static inline T* FindPart(EntityWorld* world, const Entity* entity, u32 type) {
     EntityBase* e = FindLiveEntity(world, FindSibling(entity, type));
     if (!e || e->GetTypeId() != type || e->GetTypeId() != type)
         return nullptr;
@@ -68,7 +69,7 @@ template <typename T>
 }
 
 [[gnu::always_inline]] static inline Vec3 GetNearestOnLine(const LineComponent* line, Vec3 to) {
-    const EntityPlace* place = GetPlace(line->mEntity);
+    const EntityPlace* place = line->mEntity->mPlace;
     f32 length = line->mLength;
     Vec3 a = place->mPosition;
     Vec3 b = {a.x + Product(length, place->mToWorld.m[0][2]), a.y + Product(length, place->mToWorld.m[1][2]),
@@ -88,21 +89,21 @@ OptionalPoint FindLinkedPoint(CEntityComponent* self, EntityWorld* world) __asm_
 // 0x7100282AEC
 OptionalPoint FindLinkedPoint(CEntityComponent* self, EntityWorld* world) {
     OptionalPoint point;
-    point.mHasValue = false;
+    point.mHas = false;
     ActiveFilter filter;
     LinkKindQuery query(self, (StateContext*)world, kLinkPoint, filter);
     for (LinkIterator it(LinkCursor::First(&query), LinkCursor::End(&query)); !it.IsAtEnd(); it.NextOfKind()) {
         if (CEntityComponent* component = FindComponent(world, it.mHandle)) {
-            const EntityInfo* entity = component->mEntity;
-            point.Set(GetPlace(entity)->mPosition);
+            const Entity* entity = component->mEntity;
+            point.Set(entity->mPlace->mPosition);
             if (((const PointPayload*)it.GetPayload())->mMode != PointPayload::kNearestToPlayer)
                 break;
-            const EntityInfo* player = GetPlayer(world);
+            const Entity* player = GetPlayer(world);
             if (!player)
                 break;
-            Vec3 to = GetPlace(player)->mPosition;
+            Vec3 to = player->mPlace->mPosition;
             if (auto* line = FindPart<LineComponent>(world, entity, kTypeLine)) {
-                if (!(__builtin_fabsf(line->mLength) < kEpsilon)) {
+                if (!IsSmall(line->mLength, kEpsilon)) {
                     point.Set(GetNearestOnLine(line, to));
                     break;
                 }
@@ -110,7 +111,7 @@ OptionalPoint FindLinkedPoint(CEntityComponent* self, EntityWorld* world) {
                 point = points->FindNearest(world, to.x, to.y, to.z);
             }
         }
-        if (point.mHasValue)
+        if (point.mHas)
             break;
     }
     return point;

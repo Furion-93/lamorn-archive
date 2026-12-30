@@ -14,8 +14,8 @@
 #include "graph/GraphMath.h"
 #include "math/Near.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 extern const f32 kTurnEps __asm__("g_71013BEEAC");    // 1e-5
@@ -76,8 +76,8 @@ static inline void Rotate(const phys::Quat& q, f32 vx, f32 vy, f32 vz, f32* out)
     out[2] = tz * qw + qz * tw - tx * qy + qx * ty;
 }
 
-static inline Linked* FindLinked(EntityWorld* world, const ParamSet* params, u32 type) {
-    return (Linked*)FindTypedEntityTwiceOnce(world, params->GetCounted(type), type);
+static inline Linked* FindLinked(EntityWorld* world, const Entity* entity, u32 type) {
+    return (Linked*)FindTypedEntityTwiceOnce(world, entity->GetCounted(type), type);
 }
 
 [[gnu::always_inline]] static inline bool CanTurn(Self* self, EntityWorld* world, const phys::Body* obj) {
@@ -94,11 +94,11 @@ static inline Linked* FindLinked(EntityWorld* world, const ParamSet* params, u32
     Linked* carrier = FindLinked(world, self->mEntity, kTypeBike);
     if (!carrier)
         return false;
-    const ParamSet* params = self->mEntity;
-    Linked* driver = FindLinked(world, params, kTypePlayerLocomotion);
+    const Entity* entity = self->mEntity;
+    Linked* driver = FindLinked(world, entity, kTypePlayerLocomotion);
     bool isFacing = false;
     if (driver) {
-        const auto& m = params->mPlace->mToWorld.m;
+        const auto& m = entity->mPlace->mToWorld.m;
         isFacing = driver->mDir[0] * m[0][2] + driver->mDir[1] * m[1][2] + driver->mDir[2] * m[2][2] > 0.0f;
     }
     if (isReverse == isFacing || !(self->mTime > 0.0f) || !(self->mTime < kStartTime))
@@ -120,7 +120,7 @@ static inline Linked* FindLinked(EntityWorld* world, const ParamSet* params, u32
     Rotate(obj->mNow.mRot, rate, zero, zero, r);
     f32 scale = obj->mNow.mMass;
     f32 x = scale * r[0], y = scale * r[1], z = scale * r[2];
-    if (__builtin_fabsf(x) < kSpinEps && __builtin_fabsf(y) < kSpinEps && __builtin_fabsf(z) < kSpinEps)
+    if (IsSmall(x, kSpinEps) && IsSmall(y, kSpinEps) && IsSmall(z, kSpinEps))
         return;
     phys::Vec3& turn = obj->mNow.mTurn;
     obj->mNow.mChanged |= phys::MotionState::kTurn;
@@ -147,7 +147,7 @@ void TurnRate(Self* self, EntityWorld* world, phys::Body* obj, bool keep, const 
             self->mRate = 0.0f;
             self->mTime = 0.0f;
         }
-    } else if (!(__builtin_fabsf(stick->y) < kTurnEps)) {
+    } else if (!IsSmall(stick->y, kTurnEps)) {
         self->mRate = sign * (self->mProps->mInput.Evaluate(-stick->y, nullptr) * kDegToRad);
     }
     self->mTime = self->mTime + dt;
@@ -158,6 +158,6 @@ void TurnRate(Self* self, EntityWorld* world, phys::Body* obj, bool keep, const 
     f32 max = self->mProps->mMaxTurn * kInv360 * kTwoPi;
     f32 rate = self->mRate - max >= 0.0f ? max : self->mRate;
     self->mRate = rate;
-    if (!(__builtin_fabsf(rate) < kTurnEps))
+    if (!IsSmall(rate, kTurnEps))
         AddSpin(obj, rate);
 }

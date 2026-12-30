@@ -12,7 +12,7 @@ struct KeyedProps {
     u32 mKey;  // 0x08
 };
 
-struct KeyedComponent : ComponentWith<KeyedProps, EntityInfo> {
+struct KeyedComponent : ComponentWith<KeyedProps, Entity> {
     u8 _38[8];
     KeyedComponent* mNext;  // 0x40
 };
@@ -87,9 +87,7 @@ template <u32 State>
     ComponentDef* def;
     if (!found) {
         SenderInfo sender;
-        sender.sender = self->mId;
-        memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
-        sender.valid = true;
+        FillSender(sender, self->mId, self->mEntity);
         ConnectionArgs args{ConnectionArgs::Direct{}};
         def = self->mDef;
         for (Connection *c = def->connections, *ce = c + def->numConnections; c != ce; ++c)
@@ -97,10 +95,10 @@ template <u32 State>
                 FireConnection(self, ctx, c, &args, &sender);
     } else {
         ConnectionArgs args{ConnectionArgs::Direct{}};
-        EntityInfo* e = found->mEntity;
+        Entity* e = found->mEntity;
         SenderInfo sender;
-        sender.sender = e->id;
-        memcpy(sender.ref, e->ref, sizeof(sender.ref));
+        sender.sender = e->mHandle;
+        memcpy(sender.ref, e->mPlace, sizeof(sender.ref));
         sender.valid = true;
         def = self->mDef;
         for (Connection *c = def->connections, *ce = c + def->numConnections; c != ce; ++c)

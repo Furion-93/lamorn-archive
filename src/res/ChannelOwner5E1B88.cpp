@@ -2,17 +2,10 @@
 // second channel are passed to a delegate and freed, those of the first one are passed through
 // Fn_71005E1E70 and released into gAppResources+0x68. Names are guesses.
 #include "res/HeapSet.h"
+#include "util/Delegate.h"
 #include "util/Heap.h"
 
-struct DelegateTarget;
-using DelegateFn = void (DelegateTarget::*)(void*, void*);
-
-// a bound member function; a copy with mUnk18 set points its object at itself
-struct Delegate {
-    DelegateTarget* mObj;  // 0x00
-    DelegateFn mFn;        // 0x08
-    void* mUnk18;          // 0x18
-};
+using ItemCall = Delegate<void(void*, void*)>;
 
 class QueuedItem {
 public:
@@ -47,7 +40,7 @@ struct ChannelOwner {
     FreeChannel mPending;  // 0x40
     FreeChannel mQueue;    // 0xA8
     u8 _110[0x148 - 0x110];
-    Delegate mDelegate;    // 0x148
+    ItemCall mDelegate;    // 0x148
 };
 
 struct AppResources {
@@ -58,7 +51,7 @@ struct AppResources {
 extern u8 gVtable[] __asm__("g_71017B6008");
 extern u8 gFreeChannelVtable[] __asm__("g_7101773CE0");
 extern AppResources* gAppResources __asm__("gAppResources");  // 0x7101874DD8
-QueuedItem* TakeQueued(FreeChannel* channel, Delegate* d) __asm__("Fn_71005E1E70");
+QueuedItem* TakeQueued(FreeChannel* channel, ItemCall* d) __asm__("Fn_71005E1E70");
 u64 ReleaseItem(void* pool, QueuedItem* item) __asm__("Fn_71005E1F24");
 void DestroyChannelOwner(ChannelOwner* self) __asm__("fn_71005E1B88");
 
@@ -71,13 +64,9 @@ void DestroyChannelOwner(ChannelOwner* self) {  // hot 100000
     self->mVtables[5] = gVtable + 0x1C8;
     self->mVtables[6] = gVtable + 0x208;
     self->mVtables[7] = gVtable + 0x238;
-    Delegate d;
+    ItemCall d;
     for (;;) {
-        d.mObj = self->mDelegate.mObj;
-        d.mFn = self->mDelegate.mFn;
-        d.mUnk18 = self->mDelegate.mUnk18;
-        if (d.mUnk18)
-            d.mObj = (DelegateTarget*)&d;  // cold
+        d.Copy(self->mDelegate);
         FreeNodeChain& list = self->mQueue.mList;
         FreeNode* node = list.mHead;
         if (!node)
@@ -93,26 +82,22 @@ void DestroyChannelOwner(ChannelOwner* self) {  // hot 100000
         node->mPrev = nullptr;
         node->mNext = nullptr;
         QueuedItem* item = (QueuedItem*)((u8*)node - 8);
-        DelegateFn none = nullptr;
-        if (d.mObj ||
-            !(d.mFn == none) ||  // count 1000
-            d.mUnk18) {  // count 10
+        ItemCall none;
+        if (d.mSelf ||
+            !(d.mFunction == none.mFunction) ||  // count 1000
+            d.mPlain) {  // count 10
             void* a = item->Unk88();
             void* b = item->Unk80();
-            (d.mObj->*d.mFn)(a, b);
+            d(a, b);
         }
         item->Unk20();
         void* block = item->GetBlock(nullptr);
         delete item;
         HeapFree(block);
     }
-    Delegate e;
+    ItemCall e;
     for (;;) {
-        e.mObj = self->mDelegate.mObj;
-        e.mFn = self->mDelegate.mFn;
-        e.mUnk18 = self->mDelegate.mUnk18;
-        if (e.mUnk18)
-            e.mObj = (DelegateTarget*)&e;  // cold
+        e.Copy(self->mDelegate);
         QueuedItem* item = TakeQueued(&self->mPending, &e);
         if (!item)
             break;

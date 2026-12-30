@@ -2,29 +2,24 @@
 // old buffer freed. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct Elem3 {
     u8 b[3];
 };
 
-struct Vec3B {
-    s32 mSize;      // 0x00
-    s32 mCapacity;  // 0x04
-    Elem3* mData;   // 0x08
-};
-
-void Reserve(Vec3B* vec, u64 cap) __asm__("_Z13Reserve6FD2C0P12Vec3B_6FD2C0m");  // 0x71006FD2C0
+void Reserve(HeapArray<Elem3>* vec, u64 cap) __asm__("_Z13Reserve6FD2C0P12Vec3B_6FD2C0m");  // 0x71006FD2C0
 
 // 0x71006FD2C0
-void Reserve(Vec3B* vec, u64 cap) {
+void Reserve(HeapArray<Elem3>* vec, u64 cap) {
     if (cap <= (u64)vec->mCapacity)
         return;
     Elem3* data = (Elem3*)HeapAllocArray(cap * sizeof(Elem3));
     Elem3* old = vec->mData;
-    if (vec->mSize != 0) {
+    if (vec->mCount != 0) {
         Elem3* dst = data;  // cold
 #pragma nounroll
-        for (Elem3 *p = old, *e = old + vec->mSize; p != e; ++p, ++dst)  // cold
+        for (Elem3 *p = old, *e = old + vec->mCount; p != e; ++p, ++dst)  // cold
             *dst = *p;  // cold
         old = vec->mData;  // cold
     }

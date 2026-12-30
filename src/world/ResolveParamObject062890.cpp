@@ -4,7 +4,7 @@
 #include "world/StandIn.h"
 
 // 0x7100062890
-EntityInfo* FindEntityBehind(u32 handle, EntityWorld* world) {
-    EntityInfo* entity = FindEntityOf(world, handle);
+Entity* FindEntityBehind(u32 handle, EntityWorld* world) {
+    Entity* entity = FindEntityOf(world, handle);
     return entity ? ResolveStandIn(world, entity) : nullptr;
 }

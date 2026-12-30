@@ -7,6 +7,7 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "math/Abs.h"
 #include "math/Box.h"
 #include "math/LoadVec.h"
 #include "physics/Raycast.h"
@@ -107,7 +108,7 @@ static inline void Cast(PathChecker* self, void* world, Frame& f, Segment& segme
 
 static inline bool Apart(const Vec3& a, const Vec3& b, bool* stop) {
     f32 dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
-    if (__builtin_fabsf(dx * dx + dy * dy + dz * dz) < kMinLen) {
+    if (Abs(dx * dx + dy * dy + dz * dz) < kMinLen) {
         *stop = true;
         return true;
     }

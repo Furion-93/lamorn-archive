@@ -2,16 +2,10 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
-#define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-#define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-
 struct Floats3f {
     f32 f0, f1, f2;
 };
 
-extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 f32 RandomRangeF(u64, f32, f32) __asm__("_Z12RandomRangeFPjff");
 
 struct Obj7BDCC0 {
@@ -38,75 +32,53 @@ struct Arg2_7BDCC0 {
 Floats3f Fn_71007BDCC0(Obj7BDCC0* self, Arg1_7BDCC0* a1, Arg2_7BDCC0* a2, u64 a3) __asm__("Fn_71007BDCC0");
 
 // 0x71007BDCC0
-Floats3f Fn_71007BDCC0(Obj7BDCC0* self, Arg1_7BDCC0* a1, Arg2_7BDCC0* a2, u64 a3) {
-    u64 v0 = self->mUnk08;
-    f32 v1 = At<f32>(v0, 0xC);
-    f32 m15;
-    f32 m16;
-    f32 m9;
-    u64 m17;
-    if (v1 <= 0.0f) {
-        goto tail0;  // cold
-    }
-    {
-        f32 v2 = At<f32>(kEpsilon, 0);
-        f32 t0 = __builtin_fabsf(0.0f - v1);
-        if (t0 < v2) {
-            goto tail0;  // cold
+[[gnu::cold]] Floats3f Fn_71007BDCC0(Obj7BDCC0* self, Arg1_7BDCC0* a1, Arg2_7BDCC0* a2, u64 a3) {
+    f32 value3;
+    f32 value2;
+    f32 value;
+    f32 made = At<f32>(self->mUnk08, 0xC);
+    if (made <= 0.0) {
+        value = At<f32>(a2, 0);  // warm 10
+        value2 = At<f32>(a2, 0x4);  // warm 10
+        value3 = At<f32>(a2, 0x8);  // warm 10
+    } else {
+        f32 made2 = 9.99999975e-06f;
+        f32 made3 = 0.0f;
+        f32 made4 = __builtin_fabsf(made3 - made);
+        if (!(made4 < made2)) {
+            f32 made5 = -made;
+            f32 valueEC = At<f32>(a1, 0xEC);
+            f32 valueF0 = At<f32>(a1, 0xF0);
+            f32 value4 = At<f32>(a2, 0x4);
+            f32 first = At<f32>(a2, 0);
+            f32 second = At<f32>(a2, 0x8);
+            f32 valueF4 = At<f32>(a1, 0xF4);
+            f32 made6 = valueEC - first;
+            f32 made7 = valueF4 - second;
+            f32 made8 = (made5 - made6) >= 0.0 ? made5 : made6;
+            f32 made9 = valueF0 - value4;
+            f32 made10 = (made5 - made9) >= 0.0 ? made5 : made9;
+            f32 made11 = (made5 - made7) >= 0.0 ? made5 : made7;
+            f32 valueFC = At<f32>(a1, 0xFC);
+            f32 made12 = valueFC - value4;
+            f32 made13 = At<f32>(a1, 0x100) - second;
+            f32 made14 = At<f32>(a1, 0xF8) - first;
+            f32 made15 = (made - made14) >= 0.0 ? made14 : made;
+            f32 made16 = (made - made12) >= 0.0 ? made12 : made;
+            f32 made17 = (made - made13) >= 0.0 ? made13 : made;
+            f32 made18 = RandomRangeF(a3, made8, made15);
+            f32 value42 = At<f32>(a2, 0x4);
+            value = made18 + first;
+            f32 made19 = RandomRangeF(a3, made10, made16);
+            f32 second2 = At<f32>(a2, 0x8);
+            value2 = value42 + made19;
+            f32 made20 = RandomRangeF(a3, made11, made17);
+            value3 = made20 + second2;
+        } else {
+            value2 = At<f32>(a2, 0x4);  // count 50
+            value = At<f32>(a2, 0);  // count 50
+            value3 = At<f32>(a2, 0x8);  // count 50
         }
-        f32 v3 = a1->mUnkEC;
-        f32 v4 = a1->mUnkF0;
-        f32 t1 = -v1;
-        f32 v5 = a2->mUnk00;
-        f32 v6 = a2->mUnk04;
-        f32 v7 = a2->mUnk08;
-        f32 t2 = v4 - v6;
-        f32 v8 = a1->mUnkF4;
-        f32 v9 = a1->mUnkF8;
-        f32 t3 = v3 - v5;
-        f32 t4 = v8 - v7;
-        f32 t5 = t1 - t3;
-        f32 t6 = t1 - t2;
-        f32 t7 = (t5 >= 0.0f) ? t1 : t3;
-        f32 t8 = (t6 >= 0.0f) ? t1 : t2;
-        f32 t9 = t1 - t4;
-        f32 t10 = (t9 >= 0.0f) ? t1 : t4;
-        f32 v10 = a1->mUnkFC;
-        f32 v11 = a1->mUnk100;
-        f32 t11 = v11 - v7;
-        f32 t12 = v10 - v6;
-        f32 t13 = v9 - v5;
-        f32 t14 = v1 - t13;
-        f32 t15 = v1 - t12;
-        f32 t16 = (t14 >= 0.0f) ? t13 : v1;
-        f32 t17 = (t15 >= 0.0f) ? t12 : v1;
-        f32 t18 = v1 - t11;
-        f32 t19 = (t18 >= 0.0f) ? t11 : v1;
-        f32 r0 = RandomRangeF(a3, t7, t16);
-        f32 v12 = a2->mUnk04;
-        f32 t20 = v5 + r0;
-        f32 r1 = RandomRangeF(a3, t8, t17);
-        f32 v13 = a2->mUnk08;
-        f32 t21 = v12 + r1;
-        f32 r2 = RandomRangeF(a3, t10, t19);
-        u64 xj2_0 = JUNK_X(0);
-        f32 t22 = v13 + r2;
-        m15 = t20;
-        m16 = t21;
-        m9 = t22;
-        m17 = xj2_0;
-        goto tail1;
     }
-    tail0:;
-    {
-        f32 v14 = a2->mUnk00;
-        f32 v15 = a2->mUnk04;
-        f32 v16 = a2->mUnk08;
-        m15 = v14;
-        m16 = v15;
-        m9 = v16;
-        m17 = (u64)self;
-    }
-    tail1:;
-    return {m15, m16, m9};
+    return Floats3f{value, value2, value3};
 }

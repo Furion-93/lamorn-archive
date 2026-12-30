@@ -1,18 +1,10 @@
 // Combines ten enabled masks (the first two default to 7, the others to all bits) and tells the
 // listeners (member function delegates) when the result changes. Names are guesses.
-#include "types.h"
+#include "util/DelegateList.h"
 
 static constexpr u32 kAll = 0xFFFFFFFF;  // the mask of a listener that is off
 
-struct MaskListener;
-typedef void (MaskListener::*MaskFn)(void* arg, u32 mask);
-
-struct MaskListenerNode {
-    u8 unk00[0x10];
-    MaskListenerNode* mNext;  // 0x10
-    MaskListener* mObj;       // 0x18
-    MaskFn mFn;               // 0x20
-};
+using MaskListenerNode = DelegateNode<void(void* arg, u32 mask)>;
 
 struct MaskOwner {
     u8 unk000[0x438];
@@ -65,7 +57,7 @@ void UpdateMask(MaskOwner* o, void* arg) __asm__("_Z16UpdateMask54C2B8P15MaskOwn
         return;
     do {
         MaskListenerNode* next = n->mNext;
-        (n->mObj->*n->mFn)(arg, mask);
+        n->mCall(arg, mask);
         n = next;
     } while (n);
 }

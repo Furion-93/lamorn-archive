@@ -6,11 +6,11 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
-#include "unk/ParamSet.h"
 #include "util/OptionalOf.h"
+#include "world/Entity.h"
 
 struct FollowedPlayer : EntityHead {
-    ParamSet* mParams;  // 0x20
+    Entity* mParams;  // 0x20
     u8 _28[0x140 - 0x28];
     f32 mSpeed;  // 0x140, from 25 on the camera starts at its wide end
     f32 mUnk144;

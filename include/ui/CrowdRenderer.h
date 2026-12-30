@@ -94,12 +94,14 @@ struct Frustum {
     bool mUnkC8;               // 0xC8
 };
 struct OptionalFrustum {
-    [[gnu::always_inline]] OptionalFrustum(const Frustum& frustum) : mValue(frustum), mIsSet(true) {}
+    [[gnu::always_inline]] OptionalFrustum(const Frustum& frustum) : mHas(true) { new (&mValue) Frustum(frustum); }
 
-    Frustum mValue;
-    bool mIsSet;  // 0xCC
+    union {
+        Frustum mValue;
+    };
+    bool mHas;  // 0xCC
 };
-OFFSET_ASSERT(OptionalFrustum, mIsSet, 0xCC);
+OFFSET_ASSERT(OptionalFrustum, mHas, 0xCC);
 
 struct CrowdSounds;  // ui/CrowdSounds.h
 

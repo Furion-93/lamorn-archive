@@ -1,5 +1,6 @@
 // A value of the source (+0x88, vtable +0x78) divided by its scale (vtable +0x48); 0 when the scale
 // is about zero. Names are guesses.
+#include "math/Near.h"
 #include "util/FastMath.h"
 #include "util/VirtualSlots.h"
 
@@ -25,7 +26,7 @@ struct Object {
 // 0x710058F28C
 f32 Object::Ratio(void* key) {
     f32 scale = mSource->Scale();
-    if (__builtin_fabsf(scale) < kRatioEps)
+    if (IsSmall(scale, kRatioEps))
         return 0.0f;  // cold
     return mSource->Value(key) * FastRecip(scale);
 }

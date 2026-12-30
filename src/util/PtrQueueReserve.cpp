@@ -1,6 +1,7 @@
 // Ring buffer of 8-byte items {data, head, tail, capacity, count}: Reserve copies the items in order
 // into a new block (head 0) and frees the old one through its heap. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/Opaque.h"
@@ -126,8 +127,7 @@ struct Queue28 {
 void Queue28::Reserve(u64 capacity) {
     if (mCapacity >= capacity)
         return;
-    u64 bytes = capacity * sizeof(QueueItem28);
-    QueueItem28* data = bytes ? (QueueItem28*)HeapAllocArray(bytes) : nullptr;  // hot
+    QueueItem28* data = HeapAllocItems<QueueItem28>(capacity);  // hot
     if (mCount != 0) {
         u64 size = Opaque<u64>(sizeof(QueueItem28));  // warm 300
         QueueItem28* it = mHead;  // warm 300

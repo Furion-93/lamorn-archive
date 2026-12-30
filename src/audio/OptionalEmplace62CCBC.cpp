@@ -14,16 +14,16 @@ void ConstructValue(CurveValue* self, const void* source) __asm__("Fn_71011F0E7C
 
 struct Optional {
     CurveValue mValue;  // 0x00
-    bool mHasValue;     // 0x38
+    bool mHas;          // 0x38
 
     Optional& Emplace(const void* source) __asm__("_ZN14Optional62CCBC7EmplaceEPKv");  // 0x710062CCBC
 };
 
 // 0x710062CCBC
 Optional& Optional::Emplace(const void* source) {
-    if (mHasValue)
+    if (mHas)
         DestroyCurve((Curve*)mValue.mCurve);
-    mHasValue = true;
+    mHas = true;
     ConstructValue(&mValue, source);
     return *this;
 }

@@ -1,6 +1,7 @@
 // Hands an owned object to the handler at +0x40, or deletes it when there is none. Names are guesses.
 #include "types.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 
 struct Owned : VirtualSlots<6> {
     virtual void Release();  // +0x30
@@ -10,13 +11,8 @@ struct OwnedRef {
     Owned* mPtr;
 };
 
-struct Ctx {
-    u8 mUnk00[0x38];
-    u8* mData;  // 0x38
-};
-
 struct Handler : VirtualSlots<3> {
-    virtual void Begin(u8* data, u8* extra);  // +0x18
+    virtual void Begin(const Matrix34* matrix, const Vec3* scale);  // +0x18
     virtual void UnkF20();
     virtual void UnkF28();
     virtual void UnkF30();
@@ -26,7 +22,7 @@ struct Handler : VirtualSlots<3> {
 
 struct Host {
     u8 mUnk00[0x20];
-    Ctx* mCtx;          // 0x20
+    Entity* mEntity;    // 0x20
     u8 mUnk28[0x18];
     Handler* mHandler;  // 0x40
 
@@ -36,8 +32,8 @@ struct Host {
 // 0x7101019780
 [[gnu::cold]] void Host::HandOver(OwnedRef* obj) {
     if (mHandler) {
-        u8* data = mCtx->mData;
-        mHandler->Begin(data, data + 0x30);
+        EntityPlace* place = mEntity->mPlace;
+        mHandler->Begin(&place->mToWorld, &place->mScale);
         mHandler->Take(obj);
         return;
     }

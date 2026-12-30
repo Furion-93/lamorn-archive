@@ -7,6 +7,8 @@
 #include "game/HitPair.h"
 #include "game/PlayerComponent.h"
 #include "math/Near.h"
+#include "util/DelegateList.h"
+#include "util/SortedSearch.h"
 
 struct OptionalHitPair {
     [[gnu::always_inline]] OptionalHitPair() : mValid(false) {}
@@ -330,19 +332,7 @@ struct DamageHandler : CEntityComponent {
 
         [[gnu::always_inline]] u32 Find(const EnumRef& type) const {
             const EnumRef* last = mTypes.mItems + mTypes.mCount;
-            const EnumRef* found = mTypes.mItems;
-            s64 count = last - found;
-#pragma nounroll
-            while (count > 0) {
-                s64 half = (u64)count >> 1;
-                const EnumRef* mid = found + half;
-                if (mid->mId < type.mId) {
-                    found = mid + 1;
-                    count = count - half - 1;
-                } else {
-                    count = half;
-                }
-            }
+            const EnumRef* found = LowerBoundOf(mTypes.mItems, mTypes.mCount, &EnumRef::mId, type.mId);
             if (found == last || type.mId < found->mId || !mNames.mItems)
                 return 'INVL';
             return mNames.mItems[found - mTypes.mItems].mName;
@@ -384,9 +374,11 @@ struct DamageHandler : CEntityComponent {
                 s32 unk);  // 0x71002FF5EC
     // component, otherComponent: null or a Collider of the entity; otherDamage: when there is no otherComponent;
     // unk: 1 finds out more about the sides
-    HitSource MakeSource(StateContext* ctx, const EntityInfo* entity, const EntityInfo* otherEntity,
+    HitSource MakeSource(StateContext* ctx, const Entity* entity, const Entity* otherEntity,
                          CEntityComponent* component, CEntityComponent* otherComponent, HitKind kind,
-                         OptionalHitDamage otherDamage, u32 unk);  // 0x71002FE208
+                         OptionalHitDamage otherDamage, u32 unk)  // 0x71002FE208
+        __asm__("_ZN13DamageHandler10MakeSourceEP12StateContextPK10EntityInfoS4_P16CEntityComponentS6_7HitKind17"
+                "OptionalHitDamagej");
     // what the rules make of the source, both halves are HitHalf::kNone when none applies
     HitPair Evaluate(StateContext* ctx, const HitRules* rules, const HitSource* source);  // 0x71003000F4
     [[gnu::always_inline]] void ApplyRule(StateContext* ctx, const HitRules* rules, const HitSource* source,
@@ -405,15 +397,15 @@ struct DamageHandler : CEntityComponent {
     // sets the variables that the rules ask for
     void CollectConditions(StateContext* ctx, const HitSource* source, HitVariableSet* variables);  // 0x7100303130
     // those that only need one entity. side: 0: that of the handler, 1: the one that hits, it also chooses the names
-    void CollectOwnConditions(StateContext* ctx, const EntityInfo* entity, HitVariableSet* variables,
+    void CollectOwnConditions(StateContext* ctx, const Entity* entity, HitVariableSet* variables,
                               s32 side) __asm__("Fn_71004BF95C");  // 0x71004BF95C
 
     // those of a component of type kTypeLife; side: 0: that of the handler, 1: that of the entity, it also chooses the
     // names
-    void CollectUnkC0AF4F1DConditions(StateContext* ctx, const EntityInfo* entity, HitVariableSet* variables,
+    void CollectUnkC0AF4F1DConditions(StateContext* ctx, const Entity* entity, HitVariableSet* variables,
                                       u32 side) __asm__("_Z10Init3047B0P9Obj3047B0mPhS1_m");  // 0x71003047B0
     // those of a damage; entity: the one that takes it; type: the condition for DamageKind::mType
-    void CollectDamageConditions(StateContext* ctx, HitVariableSet* variables, const EntityInfo* entity,
+    void CollectDamageConditions(StateContext* ctx, HitVariableSet* variables, const Entity* entity,
                                  const DamageInfo& info, u32 side,
                                  u32 type) __asm__("_Z10Init304CD4P9Obj304CD4mPhmS1_jj");  // 0x7100304CD4
 
@@ -460,7 +452,7 @@ struct DamageHandler : CEntityComponent {
     // OtherHasDamage (0x7100F88C00) ask for its mDamageProperties
     HitHalf mLastOther;  // 0xF80
     HitSide mLastSide;   // HitSource::mOtherSideAround of the last hit
-    Delegate<HitSide(StateContext* ctx, const EntityInfo* entity, const EntityInfo* otherEntity)> mGetSide;  // 0x1DE0
+    Delegate<HitSide(StateContext* ctx, const Entity* entity, const Entity* otherEntity)> mGetSide;  // 0x1DE0
     u8 _1E00[0x1E20 - 0x1E00];
     HeapItems<Delegate<bool(StateContext* ctx)>> mUnk1E20;  // does one of them say yes? OCBP
     HeapItems<Delegate<bool(StateContext* ctx)>> mUnk1E30;  // does one of them say yes? IATK
@@ -515,7 +507,7 @@ struct DamageShield {
     u8 _000[0x1C];
     u8 mFlags;  // 0x01C, as CEntityComponent::mFlags
     u8 _01D[0x20 - 0x1D];
-    const EntityInfo* mEntity;  // 0x020
+    const Entity* mEntity;  // 0x020
     u8 _028[0x3F8 - 0x28];
     DamageResponses mResponses;  // 0x3F8
     u8 _890[0xED4 - 0x890];
@@ -558,7 +550,7 @@ struct EntityFilter {
 };
 extern const u8 vt_ActiveFilter[] __asm__("g_71017BDB50");  // 0x71017BDB50
 DamageShield* FindDamageShield(
-    const EntityInfo* entity, StateContext* ctx,
+    const Entity* entity, StateContext* ctx,
     const EntityFilter* filter) __asm__("Fn_710073758C");  // 0x710073758C, null: there is none
 
 // a component of type kTypePartHealth whose parts have a health of their own
@@ -586,8 +578,8 @@ struct PartHealth {
 };
 
 // the handle of an entity, that of none for null
-[[gnu::always_inline]] static inline u32 GetIdOf(const EntityInfo* entity) {
-    return *(entity ? &entity->id : &kNoEntityId);
+[[gnu::always_inline]] static inline u32 GetIdOf(const Entity* entity) {
+    return *(entity ? &entity->mHandle : &kNoEntityId);
 }
 
 // a component (type kTypeHealthHolder) with a health as a number; its name is a guess
@@ -633,15 +625,7 @@ struct HealthHolder : CEntityComponent {
         f32 mHealth;           // 0x10
         bool mIsPercent;       // 0x14, mHealth is one of the largest health
     };
-    struct ChangeListener {
-        struct Target;
-
-        void* vtable;
-        ChangeListener* mPrev;                                                          // 0x08
-        ChangeListener* mNext;                                                          // 0x10
-        Target* mTarget;                                                                // 0x18
-        void (Target::*mFunction)(StateContext* ctx, bool unk, f32 before, f32 after);  // 0x20
-    };
+    using ChangeListener = DelegateNode<void(StateContext* ctx, bool unk, f32 before, f32 after)>;
 
     // around a question about the health of another entity, only for a health of type kPhasedHealthClass
     void BeginForeign() __asm__("Fn_71004785B0");                 // 0x71004785B0
@@ -659,7 +643,7 @@ struct HealthHolder : CEntityComponent {
     ChangeListener* mListeners;  // 0x98, told about each change
 };
 OFFSET_ASSERT(HealthHolder, mHealth, 0x88);
-HealthHolder* FindHealthHolderOf(const EntityInfo* entity, StateContext* ctx) __asm__(
+HealthHolder* FindHealthHolderOf(const Entity* entity, StateContext* ctx) __asm__(
     "_Z16FindEntity65A4A0RK8ParamSetP11EntityWorld");  // 0x710065A4A0
 // the one of the part that `entity` belongs to if that part has its own, else that of the damage component
 HealthHolder* FindHealthHolder(CDamageComponent* self, StateContext* ctx,
@@ -721,23 +705,23 @@ struct EntityMarks {
 extern const u32 kNoMarks __asm__("g_71013D20FC");  // 0x71013D20FC, 0
 
 // where the damage comes from, where the hit is (else as the first) and where the target is
-[[gnu::always_inline]] static inline void FillDamagePlaces(const EntityInfo* from, const DamageInfo& info,
-                                                           const EntityInfo* target, OptionalDamagePlaces* places) {
-    const Matrix34* place = (const Matrix34*)from->ref;
+[[gnu::always_inline]] static inline void FillDamagePlaces(const Entity* from, const DamageInfo& info,
+                                                           const Entity* target, OptionalDamagePlaces* places) {
+    const Matrix34* place = &from->mPlace->mToWorld;
     if (info.mHitPlace.mValid)
         place = &info.mHitPlace.mMatrix;
     DamagePlaces& to = places->mValue;
     to.mCount = 3;
-    to.mPlaces[0].mEntity = from->id;
+    to.mPlaces[0].mEntity = from->mHandle;
     to.mPlaces[0].mPlace.mValid = true;
-    CopyBytes(&to.mPlaces[0].mPlace, from->ref, sizeof(Matrix34));
-    to.mPlaces[1].mEntity = from->id;
+    CopyBytes(&to.mPlaces[0].mPlace, from->mPlace, sizeof(Matrix34));
+    to.mPlaces[1].mEntity = from->mHandle;
     to.mPlaces[1].mPlace.mValid = true;
     CopyBytes(&to.mPlaces[1].mPlace, place, sizeof(Matrix34));
-    to.mPlaces[2].mEntity = target->id;
+    to.mPlaces[2].mEntity = target->mHandle;
     to.mPlaces[2].mPlace.mValid = true;
-    CopyBytes(&to.mPlaces[2].mPlace, target->ref, sizeof(Matrix34));
-    places->mValid = true;
+    CopyBytes(&to.mPlaces[2].mPlace, target->mPlace, sizeof(Matrix34));
+    places->mHas = true;
 }
 
 // fires the connections for `state` whose filter lets the damage through; `filters` holds one filter for each of them.

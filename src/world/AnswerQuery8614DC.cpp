@@ -11,10 +11,11 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/Atomic.h"
+#include "util/SortedSearch.h"
 #include "util/StaticGuard.h"
 
 struct EntityWorld;
-struct ParamSet;
+struct Entity;
 
 struct TaggedValue861 {
     u32 mValue;  // 0x0
@@ -65,7 +66,7 @@ struct Linked861 : EntityHead {
     u32 mNext;   // 0x5C
 };
 struct Linked2_861 : EntityHead {
-    const ParamSet* mParams;  // 0x20
+    const Entity* mParams;  // 0x20
 };
 
 struct Owner861 {
@@ -149,7 +150,7 @@ struct Owner861 {
     Entry861* mEntries;  // 0x80
 };
 
-void* FindParamLinked(const ParamSet* params, EntityWorld* world)
+void* FindParamLinked(const Entity* entity, EntityWorld* world)
     __asm__("_Z21FindParamLinked862684PK8ParamSetP11ObjectTable");  // 0x7100862684
 void SortHandlers861(Entry861* first, Entry861* last) __asm__("_Z10Init862780P9Obj862780Ph");  // 0x7100862780
 
@@ -251,21 +252,6 @@ extern bool gHandlersSorted861 __asm__("g_71018AE9C0");
     return gHandlers861;
 }
 
-// std::lower_bound by key
-[[gnu::always_inline]] inline Entry861* LowerBound861(Entry861* first, s64 n, s32 key) {
-    while (n > 0) {
-        s64 half = (u64)n >> 1;
-        Entry861* mid = first + half;
-        if (mid->mKey < key) {
-            first = mid + 1;
-            n = n - half - 1;
-        } else {
-            n = half;
-        }
-    }
-    return first;
-}
-
 struct ParamLinked861 {
     u8 _000[0x280];
     Owner861 mOwner;  // 0x280
@@ -302,7 +288,7 @@ KeyedTaggedList861 Answer861(Owner861* self, EntityWorld* world, const KeyedTagg
     for (;;) {
         Entry861* table = Handlers861();
         s32 key = src->mKey;
-        Entry861* e = LowerBound861(table, 72, key);
+        Entry861* e = LowerBoundOf(table, 72, &Entry861::mKey, key);
         bool missing = e == table + 72 || key < e->mKey;
         if (missing || !e->mFinal) {
             if (Owner861* next = Next861(cur, (EntityWorld*)world)) {
@@ -320,7 +306,7 @@ KeyedTaggedList861 Answer861(Owner861* self, EntityWorld* world, const KeyedTagg
     Entry861* own = cur->mEntries;
     Entry861* end = own + cur->mCount;
     Delegate861 d;
-    Entry861* it = cur->mCount ? LowerBound861(own, end - own, key) : end;
+    Entry861* it = cur->mCount ? LowerBoundOf(own, cur->mCount, &Entry861::mKey, key) : end;
     if (it != end && !(key < it->mKey)) {
         d = it->mDelegate;
         if (d.mInline) {

@@ -73,7 +73,7 @@ void CIntCounterComponent::SetValue(StateContext* ctx, s32 value, SenderInfo* se
     s32 max = mMax;
     FirePlain(ctx, current == 0 ? kStateChangedToZero : kStateChangedToNonzero, sender);
     FirePlain(ctx, current == max ? kStateChangedToMax : kStateChangedBelowMax, sender);
-    mListeners.Notify(ctx);
+    mListeners.Notify(ctx);  // inline Notify
 }
 
 // 0x71004061D4

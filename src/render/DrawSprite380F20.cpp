@@ -9,6 +9,7 @@
 #include "math/Transform.h"
 #include "render/RenderStateBlock.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
@@ -33,19 +34,6 @@ struct TextureAsset {
 struct TextureRef {
     AssetRef mAsset;    // 0x00
     Texture* mTexture;  // 0x10, once it is loaded
-};
-
-struct OptionalTextureRef {
-    OptionalTextureRef() : mHasValue(false) {}
-    ~OptionalTextureRef() {
-        if (mHasValue)
-            mValue.~TextureRef();
-    }
-
-    union {
-        TextureRef mValue;
-    };
-    bool mHasValue;  // 0x18
 };
 
 struct NamedTexture {
@@ -177,14 +165,14 @@ void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textu
 
 // 0x7100380F20
 void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textures) {  // hot
-    OptionalTextureRef ref;
+    OwnedOptional<TextureRef> ref;
     const GuidPairKey* key = &self->mTexture;
     NamedTexture* end = textures->mData + textures->mCount;
     NamedTexture* found = textures->LowerBound(key);
     if (found == end || GuidPairKeyLess(key, &found->mKey))
         return;
     new (&ref.mValue) TextureRef(found->mRef);
-    ref.mHasValue = true;
+    ref.mHas = true;
     AssetRef* asset = &ref.mValue.mAsset;
     Texture* texture = ref.mValue.mTexture;
     if (!texture) {

@@ -8,12 +8,14 @@
 // Fn_71003B45D0): REAL-EQUAL, 100 %/100 % in 10 states; broken lines (hit test, tilt sign, valid flag,
 // done flag, end point) show up as differences.
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/Directions.h"
 #include "math/MatrixMath.h"
 #include "math/MinMax.h"
 #include "math/Transform.h"
 #include "physics/Raycast.h"
 #include "util/CString.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 struct Euler {
@@ -26,10 +28,7 @@ struct FanResult {
     SegmentHit mHit;      // 0x34
 };
 
-struct FanLine {
-    FanResult mRecord;  // 0x00
-    bool mValid;           // 0x64
-};
+using FanLine = OptionalOf<FanResult>;
 static_assert(sizeof(FanLine) == 0x68);
 
 struct FlatPoint {
@@ -93,7 +92,7 @@ void UpdateFan(ProbeFan* self, EntityWorld* world, u64 unused, const FanSource* 
     f32 d[3] = {src->mPoint[0] - src->mMtx.m[0][3], src->mPoint[1] - src->mMtx.m[1][3],
                 src->mPoint[2] - src->mMtx.m[2][3]};
     f32 len = Vec3Length((const AudioVec3*)d);
-    f32 tilt = ClampedAsin(__builtin_fabsf(d[1]) / len);
+    f32 tilt = ClampedAsin(Abs(d[1]) / len);
     tilt = d[1] >= 0.0f ? tilt : -tilt;
     f32 reach = len + self->mParams->mExtraReach;
     reach = Max(reach, minReach);
@@ -120,10 +119,10 @@ void UpdateFan(ProbeFan* self, EntityWorld* world, u64 unused, const FanSource* 
         memcpy(&rec.mSeg, &seg, sizeof(seg));  // count 10000
         memcpy(&rec.mHit, &hit, sizeof(hit));  // count 10000
         FanLine& e = self->mLines[i];  // count 10000
-        bool valid = e.mValid;  // count 10000
-        memcpy(&e.mRecord, &rec, sizeof(rec));  // count 10000
+        bool valid = e.mHas;  // count 10000
+        memcpy(&e.mValue, &rec, sizeof(rec));  // count 10000
         if (!valid)  // count 10000
-            e.mValid = true;  // count 10000
+            e.mHas = true;  // count 10000
         angle = stepAngle + angle;  // count 10000
         f32 dist = seg.mLength;  // count 10000
         if (!(hit.mDistance <= 0.0f))  // cold

@@ -2,6 +2,7 @@
 // another one. There are none for an unknown module. Names are guesses.
 #include "../game/GameStateParts.h"
 #include "main/Module.h"
+#include "util/Delegate.h"
 #include "util/Opaque.h"
 
 template <auto Callback>
@@ -11,7 +12,7 @@ template <auto Callback>
         if (s64 count = modules->mCount) {
             for (Module *module = modules->mData, *end = module + count; module != end; ++module) {
                 if (module->mTag == tag)
-                    return ((const BoundCallback<MaybePart()>&)(module->*Callback))();
+                    return ((const Delegate<MaybePart()>&)(module->*Callback))();
             }
         }
     }

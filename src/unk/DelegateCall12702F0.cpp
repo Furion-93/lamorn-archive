@@ -1,30 +1,16 @@
 // Calls the owner's member-function delegate at +0xCF0 unless it is empty (the emptiness test compares
 // against a default-constructed delegate, which keeps the general member-pointer equality).
 // Names are guesses.
-#include "types.h"
+#include "util/Delegate.h"
+#include "world/Entity.h"
 
-class DelegateTarget;
-
-struct Delegate {
-    DelegateTarget* mObj;                            // 0x00
-    void (DelegateTarget::*mFn)(void*, u32, void*);  // 0x08
-    void* mExtra;                                    // 0x18
-
-    bool operator==(const Delegate& o) const {
-        return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
-    }
-};
-
-struct Info {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-};
+using ValueDelegate = Delegate<void(void*, u32, void*)>;
 
 struct Owner {
     u8 _00[0x20];
-    Info* mInfo;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[0xCF0 - 0x28];
-    Delegate mDelegate;  // 0xCF0
+    ValueDelegate mDelegate;  // 0xCF0
 };
 
 void CallDelegate(Owner* o, void* a, void* b)
@@ -34,21 +20,11 @@ void CallDelegate(Owner* o, void* a, void* b)
 // arguments before resolving the virtual member pointer.
 // 0x71012702F0
 void CallDelegate(Owner* o, void* a, void* b) {
-    if (!(o->mDelegate == Delegate()))
-        (o->mDelegate.mObj->*o->mDelegate.mFn)(a, o->mInfo->mId, b);  // cold
+    if (!o->mDelegate.IsEmpty())
+        o->mDelegate(a, o->mEntity->mHandle, b);  // cold
 }
 
-class PointerTarget;
-
-struct PointerDelegate {
-    PointerTarget* mObj;                  // 0x00
-    const void* (PointerTarget::*mFn)();  // 0x08
-    void* mExtra;                         // 0x18
-
-    bool operator==(const PointerDelegate& o) const {
-        return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
-    }
-};
+using PointerDelegate = Delegate<const void*()>;
 
 struct Source {
     u8 _00[0x88];
@@ -68,22 +44,12 @@ struct PointerDelegateOwner {
 // 0x71005C5F70
 const void* PointerDelegateOwner::Get() {
     Source* s = mSource;
-    if (!s || s->mGetter == PointerDelegate())
+    if (!s || s->mGetter.IsEmpty())
         return kDefault;
-    return (s->mGetter.mObj->*s->mGetter.mFn)();
+    return s->mGetter();
 }
 
-class WordTarget;
-
-struct WordDelegate {
-    WordTarget* mObj;          // 0x00
-    u32 (WordTarget::*mFn)();  // 0x08
-    void* mExtra;              // 0x18
-
-    bool operator==(const WordDelegate& o) const {
-        return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
-    }
-};
+using WordDelegate = Delegate<u32()>;
 
 struct WordDelegateOwner {
     u8 _00[0x88];
@@ -110,10 +76,10 @@ Result GetValue(WordDelegateOwner* o, void* unused, const InfoB32FF4* info)
 [[gnu::cold]] Result GetValue(WordDelegateOwner* o, void* unused, const InfoB32FF4* info) {
     u32 v = info->mValue;
     if (v == 0) {
-        if (o->mDelegate == WordDelegate())
+        if (o->mDelegate.IsEmpty())
             v = 1;
         else
-            v = (o->mDelegate.mObj->*o->mDelegate.mFn)();
+            v = o->mDelegate();
     }
     return Result(v, 4);
 }

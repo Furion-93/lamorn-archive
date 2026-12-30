@@ -15,6 +15,12 @@ What changed for players and for people who work on the code. The newest changes
   scene (measured on an RTX 4080 SUPER, not yet on AMD or Intel)
 - If you have chosen a renderer or already played with OpenGL, nothing changes. You can switch in the launcher or under "PC Settings". If
   Vulkan does not start, the game takes OpenGL by itself
+- **Playing at once without stutters from shaders:** the first time you enter an area, its loading screen now stays until that area's shaders are
+  ready, with the percentage and for 60 seconds at most. In a test with a slowed-down driver, going straight from the title into Sol Valley, the
+  game waited 0 instead of 0.4 seconds for shaders afterwards. If the 60 seconds are not enough, a rest can remain. We could not measure it on a
+  real graphics card yet
+- **Fewer stutters in new rooms:** with Vulkan, graphics memory is asked for ahead of time. Textures are prepared by several processor cores, and
+  a buffer that used to grow while you played begins large enough
 
 ## v0.4.2 (2026-12-30)
 

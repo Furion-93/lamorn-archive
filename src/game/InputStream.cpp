@@ -1,6 +1,7 @@
 // CInputStream: destructor and the small read helpers. All names are guesses.
 #include "game/InputStream.h"
 #include "math/FloatBits.h"
+#include "math/MinMax.h"
 #include "util/Heap.h"
 #include "util/SwapBytes.h"
 
@@ -64,7 +65,7 @@ bool CInputStream::Skip(u64 count) {
     u64 pos = mPos;
     for (u64 left = count; left != 0;) {
         u64 avail = mSize - pos;
-        u64 step = left < avail ? left : avail;
+        u64 step = SmallerOf(left, avail);
         if (step == 0) {
             if (!SkipUnbuffered(left))  // cold
                 return false;  // cold

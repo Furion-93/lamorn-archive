@@ -7,7 +7,6 @@ void SetModelColors(const ImageRenderer* self, ModelColors* colors) {
     FillColors(self, colors);  // inline FillColors
 }
 
-// M: the original keeps the model in a register; equiv EQUAL (100 %)
 // 0x7100A11F80
 const Box* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const AssetGuid* sceneKey) {
     return FindModelBounds(loader, model, sceneKey);

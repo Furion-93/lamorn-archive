@@ -4,9 +4,11 @@
 // what is left. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/FloatBits.h"
 #include "math/IsFinite.h"
 #include "math/LoadVec.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/MatrixRows.h"
 #include "math/Types.h"
@@ -86,7 +88,7 @@ namespace {
 }
 
 [[gnu::always_inline]] inline bool IsSame(const Vec2& a, const Vec2& b, f32 distance) {
-    return __builtin_fabsf(a.x - b.x) < distance && __builtin_fabsf(a.y - b.y) < distance;
+    return Abs(a.x - b.x) < distance && Abs(a.y - b.y) < distance;
 }
 
 // where a point is beyond the screen
@@ -108,15 +110,15 @@ enum Side : u32 { kInside = 0, kAbove = 1 << 0, kLeft = 1 << 1, kRight = 1 << 2,
 // moves the end of an edge to the border of the screen; dx, dy: the way of the edge
 [[gnu::always_inline]] inline void MoveToBorder(Vec2& p, u32 sides, f32 dx, f32 dy) {
     f32 epsilon = kEpsilon;
-    if ((sides & kLeft) && __builtin_fabsf(dx) >= epsilon) {
+    if ((sides & kLeft) && Abs(dx) >= epsilon) {
         f32 slope = dy / dx;
         p.y = p.y + (-1.0f - p.x) * slope;
         p.x = -1.0f;
-    } else if ((sides & kRight) && __builtin_fabsf(dx) >= epsilon) {
+    } else if ((sides & kRight) && Abs(dx) >= epsilon) {
         f32 slope = dy / dx;
         p.y = p.y + (1.0f - p.x) * slope;
         p.x = 1.0f;
-    } else if (__builtin_fabsf(dy) >= epsilon) {
+    } else if (Abs(dy) >= epsilon) {
         f32 slope = dx / dy;
         f32 border = (sides & kAbove) ? 1.0f : -1.0f;
         p.x = p.x + (border - p.y) * slope;
@@ -174,7 +176,7 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
 
 [[gnu::always_inline]] inline Turn GetTurn(const Vec2& a, const Vec2& b, const Vec2& c) {
     f32 cross = (b.y - a.y) * (c.x - b.x) - (b.x - a.x) * (c.y - b.y);
-    if (__builtin_fabsf(cross) < kEpsilon)
+    if (IsSmall(cross, kEpsilon))
         return kStraight;
     return cross > 0.0f ? kClockwise : kCounterClockwise;
 }

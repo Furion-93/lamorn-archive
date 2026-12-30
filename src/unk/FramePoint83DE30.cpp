@@ -14,6 +14,5 @@ struct NavMeshRef {
 // 0x710083DE30
 AudioVec3 NavMeshRef::ToWorld(const AudioVec3& pos) const {
     NavMesh* mesh = mMeshId != kNoNavMesh ? mMeshes->FindInline(mMeshId) : nullptr;
-    AudioVec3 local = {pos.x, pos.y, pos.z};
-    return TransformPoint(mesh->mFrame, local);
+    return TransformPoint(mesh->mFrame, {pos.x, pos.y, pos.z});
 }

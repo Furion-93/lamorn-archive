@@ -1,5 +1,6 @@
 // CreateRenderTarget (called by InitRenderTarget, src/render/RenderTarget.cpp) and the RenderTarget
 // constructor. Names are guesses.
+#include "util/MadePtrs.h"
 #include "util/Opaque.h"
 #include "render/RenderTarget.h"
 
@@ -8,14 +9,6 @@ void ShutdownDevice([[clang::noescape]] IDevice** device);  // 0x710067BDB8
 
 // like ResHandle, but it takes over a new object (src/render/RenderTarget.cpp)
 struct RenderSetupHandle {
-    void* mData;
-    RefCounted* mObj;
-};
-
-// a ResHandle as CreateRenderTarget returns it (src/render/RenderTarget.cpp)
-struct TargetHandle {
-    ~TargetHandle();
-
     void* mData;
     RefCounted* mObj;
 };
@@ -34,12 +27,12 @@ enum {
     kRenderCmd_TargetCreate = 0x12,
 };
 
-TargetHandle CreateRenderTarget(const RenderSetupHandle& setup);  // 0x710099FA40
+MadeShared<void> CreateRenderTarget(const RenderSetupHandle& setup);  // 0x710099FA40
 
 // 0x710099FA40
-TargetHandle CreateRenderTarget(const RenderSetupHandle& setup) {
+MadeShared<void> CreateRenderTarget(const RenderSetupHandle& setup) {
     RenderTargetBox* box = new ("NA(0)", nullptr) RenderTargetBox(setup);
-    return TargetHandle{&box->mValue, box};
+    return MadeShared<void>{&box->mValue, box};
 }
 
 // 0x710099FAA8

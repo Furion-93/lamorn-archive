@@ -1,5 +1,6 @@
 // The signed angle from b to a of two 2D vectors (-atan2 of cross and dot), wrapped into [-pi, pi]
 // like WrapHalfTurn (math/WrapTurn.h), with the scale written as r * (-1/2pi). Names are guesses.
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "types.h"
@@ -15,7 +16,7 @@ f32 AngleBetween(f32 ax, f32 ay, f32 bx, f32 by) {
     f32 dot = ax * bx + ay * by;
     f32 angle = atan2f(cross, dot);
     f32 a = -angle;
-    if (!(__builtin_fabsf(angle) <= kPi)) {
+    if (!(Abs(angle) <= kPi)) {
         f32 r = a + (f32)(s32)(angle * kNegInvTwoPi) * kNegTwoPi;
         f32 down = kNegTwoPi + r;
         f32 up = kTwoPi + r;

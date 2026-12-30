@@ -172,11 +172,6 @@ struct PassPool {
 struct RenderDrawContext;
 
 struct PassDrawable;
-struct DrawableVector {
-    s32 mCount;
-    s32 mCapacity;
-    PassDrawable** mData;
-};
 
 struct PassArgs {
     enum Flags : u32 { kIsFirst = 1 << 0, kIsLast = 1 << 1 };
@@ -198,7 +193,7 @@ struct PassArgs {
     u8 _123;
     u64 mUnk124;                // 0x124 (4-aligned)
     u32 mUnk12C;                // 0x12C
-    DrawableVector mDrawables;  // 0x130
+    HeapArray<PassDrawable*> mDrawables;  // 0x130
 } __attribute__((packed, aligned(8)));
 static_assert(sizeof(PassArgs) == 0x140);
 
@@ -300,7 +295,7 @@ static_assert(__builtin_offsetof(PassStage, mPool) == 0x210);
 static_assert(__builtin_offsetof(PassStage, mDrawableIds) == 0x298);
 
 void ReservePool(PassPool* pool, u64 count) __asm__("_Z10Init2D5E58P9Obj2D5E58m");  // 0x71002D5E58
-void AddDrawables(DrawScene* scene, u64 id, PassArgs* args, DrawableVector* out)
+void AddDrawables(DrawScene* scene, u64 id, PassArgs* args, HeapArray<PassDrawable*>* out)
     __asm__("_Z10Init2D5FBCP9Obj2D5FBCmmPh");  // 0x71002D5FBC
 void EraseFromQueue(IndexQueue* queue, IndexQueue* queueOfPlace, u64 place, u64 count)
     __asm__("Fn_71002D610C");                                                                       // 0x71002D610C
@@ -399,7 +394,7 @@ Buffer* MakeBuffer(s32* shallRun) __asm__("Fn_71008CC468");                     
     return self->mNumPasses != 0;
 }
 
-[[gnu::always_inline]] static inline void DrawAll(const DrawableVector& drawables, DrawScene* scene,
+[[gnu::always_inline]] static inline void DrawAll(const HeapArray<PassDrawable*>& drawables, DrawScene* scene,
                                                   RenderDrawContext* ctx, void* user, void* args) {
     for (PassDrawable **it = drawables.mData, **end = it + drawables.mCount; it != end; ++it)
         (*it)->DrawAll(scene, ctx, user, args);

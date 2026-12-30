@@ -5,19 +5,13 @@
 #include "physics/Physics.h"
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
+#include "util/DelegateList.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
 struct Object;
 
-struct Listener {};
-
-struct ListenerNode {
-    u8 _00[0x10];
-    ListenerNode* mNext;  // 0x10
-    Listener* mTarget;    // 0x18
-    void (Listener::*mFunc)(void* arg, Object* obj, s32 value);  // 0x20
-};
+using ListenerNode = DelegateNode<void(void* arg, Object* obj, s32 value)>;
 
 struct Object {
     u8 _000[0x140];
@@ -67,10 +61,5 @@ void SetSlot(Object* self, phys::World** physics, void* arg, s32 slot, s32 value
     }
     if (!arg)  // count 100
         return;  // count 100
-#pragma nounroll
-    for (ListenerNode* n = self->mListeners; n;) {  // count 100
-        ListenerNode* next = n->mNext;  // count 10
-        (n->mTarget->*n->mFunc)(arg, self, value);  // count 10
-        n = next;  // count 10
-    }
+    CallAllHot(self->mListeners, arg, self, value);  // count 10
 }

@@ -11,7 +11,7 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/DoubledCapacity.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
@@ -101,12 +101,8 @@ MaybeOwnedObject MakeObj(void* self, const SharedSource* src) {
             }
             old = o->mItems.mData;  // cold
         }
-        if (old) {  // warm 100
-            Allocator* a = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 1
-            a = a ? a : gDefaultAllocator;  // warm 1
-            if (a)  // warm 1
-                a->Free(old);  // warm 1
-        }
+        if (old)  // warm 100
+            FreeToHeapSel(old);  // warm 1
         o->mItems.mData = data;  // warm 100
         o->mItems.mCapacity = n;  // warm 100
         if (n >= 1) {  // warm 100

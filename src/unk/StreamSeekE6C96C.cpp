@@ -1,4 +1,5 @@
 // Seeks a stream source to a clamped position and accounts the skipped amount. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 
 struct StreamSource {
@@ -55,8 +56,8 @@ void SeekStream(Stream* self, s64 from, s64 to) {
         s64 start = length > from ? from : 0;
         s64 last = length - 1;
         s64 end = to < 0 ? length : to;
-        start = start < 0 ? 0 : (last < start ? last : start);
-        end = start < end ? (length < end ? length : end) : start + 1;
+        start = start < 0 ? 0 : SmallerOf(last, start);
+        end = start < end ? SmallerOf(length, end) : start + 1;
         if (cur >= end) {
             self->mSource->Seek(start);
             Refresh(self);

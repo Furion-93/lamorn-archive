@@ -5,6 +5,7 @@
 #include <arm_neon.h>
 
 #include "audio/VoiceSettings.h"
+#include "math/MinMax.h"
 #include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "types.h"
@@ -95,12 +96,12 @@ void CountGrid::Update(SettingsOwner* owner) {
             mRows = rows;
         }
     } else if (mByRows) {
-        columns = mColumns > 1 ? mColumns : 1;  // cold
+        columns = LargerOf(mColumns, 1);  // cold
         rows = (u8)total / columns;  // cold
         mColumns = columns;  // cold
         mRows = rows;  // cold
     } else {
-        rows = mRows > 1 ? mRows : 1;  // cold
+        rows = LargerOf(mRows, 1);  // cold
         columns = (u8)total / rows;  // cold
         mRows = rows;  // cold
         mColumns = columns;  // cold

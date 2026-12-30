@@ -1,8 +1,8 @@
 // Horizontal (x/z) distance from the own entity to a point, minus 8. Names are guesses.
 #include "game/EntityComponent.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 f32 HorizDist(const EntityComponent* self, const Vec3* p)

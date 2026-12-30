@@ -7,6 +7,7 @@
 #include "math/Near.h"
 #include "math/Vectors.h"
 #include "util/CString.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 struct Matrix {
@@ -49,12 +50,6 @@ struct AimWeight {
     AimWeightSettings* mSettings;  // 0x08
 };
 
-struct OptionalPoint {
-    AudioVec3 mPos;  // 0x00
-    bool mHas;       // 0x0C
-    OptionalPoint(const OptionalPoint&);
-};
-
 extern const f32 kShortLength __asm__("g_71013BEE0C");      // 0x71013BEE0C, 1e-4
 
 void* GetLooker(AimPair* pair) __asm__("Fn_7100763F90");                                  // 0x7100763F90
@@ -63,7 +58,7 @@ void Orthonormalize(Matrix* m, u32 keptAxis) __asm__("Fn_7100D4D450");          
 bool GetLinked(AimPair* pair, u64* handle, u64* point) __asm__("Fn_7100B77CB0");          // 0x7100B77CB0
 void* FindObject(u64 handle, void* world) __asm__("Fn_7101162D14");                       // 0x7101162D14
 Matrix GetFrame(void* object, void* world) __asm__("Fn_710055147C");                      // 0x710055147C
-OptionalPoint GetPoint(void* object, void* world, u64 point) __asm__("Fn_710063A490");    // 0x710063A490
+ReturnedOptional<AudioVec3> GetPoint(void* object, void* world, u64 point) __asm__("Fn_710063A490");    // 0x710063A490
 
 f32 GetAimWeight(AimWeight* self, void* world, AimPair* pair)
     __asm__("_Z15AimWeightB77648P9ObjB77648PvP12SourceB77648");  // 0x7100B77648
@@ -132,7 +127,7 @@ f32 GetAimWeight(AimWeight* self, void* world, AimPair* pair) {
         void* looker = GetLooker(pair);  // cold
         if (looker) {  // cold
             AudioVec3 look = GetLookDirection(world, looker);  // cold
-            if (__builtin_fabsf(vec::Dot(look, look) + -1.0f) < kEpsilon) {  // cold
+            if (IsNear(vec::Dot(look, look), 1.0f, kEpsilon)) {  // cold
                 frame.m[0][2] = look.x;  // cold
                 frame.m[1][2] = look.y;  // cold
                 frame.m[2][2] = look.z;  // cold
@@ -147,11 +142,11 @@ f32 GetAimWeight(AimWeight* self, void* world, AimPair* pair) {
             if (object) {  // cold
                 frame = GetFrame(object, world);  // cold
                 if (point) {  // cold
-                    OptionalPoint p = GetPoint(object, world, point);  // cold
+                    ReturnedOptional<AudioVec3> p = GetPoint(object, world, point);  // cold
                     if (p.mHas) {  // cold
-                        targetPos.x = p.mPos.x;  // cold
-                        targetPos.y = p.mPos.y;  // cold
-                        targetPos.z = p.mPos.z;  // cold
+                        targetPos.x = p.mValue.x;  // cold
+                        targetPos.y = p.mValue.y;  // cold
+                        targetPos.z = p.mValue.z;  // cold
                     }
                 }
             }

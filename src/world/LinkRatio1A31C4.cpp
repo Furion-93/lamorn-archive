@@ -3,15 +3,16 @@
 #include "audio/AudioVec.h"
 #include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct EntityWorld;
 struct KindedPart;
 struct ObjB53010;
-KindedPart* FindLinkedPart(EntityWorld* world, const ParamSet* params)
+KindedPart* FindLinkedPart(EntityWorld* world, const Entity* entity)
     __asm__("_Z20FindLinkedPart2DBCD0P11ObjectTablePK8ParamSet");  // 0x71002DBCD0
 
 struct ProgressProps {
@@ -28,16 +29,16 @@ struct ProgressSource {
 };
 
 OptionalMatrix34 GetMatrix(ObjB53010* object) __asm__("_Z10InitB53010P9ObjB53010");  // 0x7100B53010
-ParamSet* GetEndPart(ObjB53010* object) __asm__("Fn_7100763F90");                    // 0x7100763F90
+Entity* GetEndPart(ObjB53010* object) __asm__("Fn_7100763F90");                    // 0x7100763F90
 
 // 0x71011A31C4
 f32 ProgressSource::GetProgress(EntityWorld* world, ObjB53010* object) const {
     f32 value = 0.0f;
-    if (ParamSet* endPart = GetEndPart(object)) {
+    if (Entity* endPart = GetEndPart(object)) {
         OptionalMatrix34 matrix = GetMatrix(object);
         AudioVec3 way;
         if (matrix.mValid) {
-            if (ParamSet* startPart = (ParamSet*)FindLinkedPart(world, endPart)) {
+            if (Entity* startPart = (Entity*)FindLinkedPart(world, endPart)) {
                 AudioVec3 start = startPart->mPlace->mPosition;
                 AudioVec3 end = endPart->mPlace->mPosition;
                 const f32(&m)[3][4] = matrix.mMatrix.m;
@@ -45,7 +46,7 @@ f32 ProgressSource::GetProgress(EntityWorld* world, ObjB53010* object) const {
                 f32 done = Vec3Length(&way);
                 way = start - end;
                 f32 total = Vec3Length(&way);
-                if (!(__builtin_fabsf(total) < kEpsilon))
+                if (!IsSmall(total, kEpsilon))
                     value = EvaluateCurveAt(mProps->mCurve, done / total, nullptr);
             }
         }

@@ -37,10 +37,10 @@ bool CreateRenderDevice(RenderDeviceSetupPtr& setup) {
 
 // 0x7100910FD8
 void PrepareRenderDevice() {
-    OptionalRenderDeviceState& state = gRenderDeviceState;
-    if (state.mSet)
+    OptionalOf<RenderDeviceState, u8>& state = gRenderDeviceState;
+    if (state.mHas)
         state.mValue.~RenderDeviceState();  // cold
-    state.mSet = true;
+    state.mHas = true;
     ConstructRenderDeviceState(&state.mValue);
 }
 

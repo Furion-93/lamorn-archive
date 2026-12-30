@@ -1,5 +1,5 @@
 // Frees two heap buffers (+0x40, then +0x30) through their owning heaps. Names are guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct TwoBuffers {
     u8 _0[0x30];
@@ -12,16 +12,8 @@ struct TwoBuffers {
 
 // 0x7100174160
 void TwoBuffers::FreeBuffers() {
-    if (void* p = mSecond) {  // hot
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // warm 450
-        owner = owner ? owner : gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(p);  // warm 450
-    }
-    if (void* p = mFirst) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // warm 450
-        owner = owner ? owner : gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(p);  // warm 450
-    }
+    if (void* p = mSecond)  // hot
+        FreeToHeapSel(p);  // warm 450
+    if (void* p = mFirst)
+        FreeToHeapSel(p);  // warm 450
 }

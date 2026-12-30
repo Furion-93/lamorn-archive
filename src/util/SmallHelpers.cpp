@@ -6,6 +6,7 @@
 #include "util/Opaque.h"
 #include "util/VirtualSlots.h"
 #include "world/Navigator.h"
+#include "world/Room.h"
 
 extern "C" void* memset(void* dst, int c, size_t n);
 
@@ -204,19 +205,11 @@ struct ObjInner {
     u8 unk00[8];
     s32 mKind;  // 0x08
 };
-struct ObjSrc {
-    u8 unk00[0x20];
-    struct {
-        u8 unk00[0x90];
-        u8* mBase;  // 0x90
-    }* mHolder;     // 0x20
-};
-
-void* SelectBase(ObjInner** self, ObjSrc* src, s32 which) __asm__("fn_710093D890");
+void* SelectBase(ObjInner** self, EntityComponent* src, s32 which) __asm__("fn_710093D890");
 // 0x710093D890
-void* SelectBase(ObjInner** self, ObjSrc* src, s32 which) {
+void* SelectBase(ObjInner** self, EntityComponent* src, s32 which) {
     if (which != 1 || (*self)->mKind == 1)
-        return src->mHolder->mBase + 0x90;
+        return &src->mEntity->mRoom->mScene;
     struct Table {
         u8 unk00[0x50];
         u8 mData[1];  // 0x50

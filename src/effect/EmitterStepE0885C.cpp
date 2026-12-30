@@ -262,7 +262,7 @@ INLINE void CountPoints(Swoosh* self, GraphContext* ctx, const DuePoints& due, f
                 continue;
             }
             s32 behind = byDistance ? (i - 1 < newHead ? 0 : size) + (newHead - i) : age;
-            lowestAge = lowestAge < behind ? lowestAge : behind;
+            lowestAge = SmallerOf(lowestAge, behind);
         }
     }
     if (IsEmittingNow(self)) {
@@ -581,7 +581,7 @@ void StepSwoosh(Swoosh* self, GraphContext* ctx, f64 dt) {
 
     f64 frames = steps * (1.0 / 256.0);
     do {
-        f64 step = frames > 1.0 ? 1.0 : frames;
+        f64 step = SmallerOf(1.0, frames);
         step = StepFrame(self, ctx, isFirst, self->mTime - wholeFrames, step, &wholeFrames);
         frames -= step;
         self->mTime = self->mTime + step;

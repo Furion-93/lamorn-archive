@@ -6,6 +6,7 @@
 #include "math/MinMax.h"
 #include "util/CString.h"
 #include "util/Heap.h"
+#include "util/OwnedHeapArray.h"
 
 // 0x58 bytes
 struct SoundStateTrack {
@@ -16,14 +17,6 @@ struct SoundStateTrack {
 static_assert(sizeof(SoundStateTrack) == 0x58);
 
 // a heap array of trivially destructible elements
-template <typename T>
-struct SoundStateArray {
-    ~SoundStateArray() { HeapFree(mData); }
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-};
-
 // the parameters a state blends between (0x3C bytes)
 struct SoundStateParams {
     u8 unk00[0x3C];
@@ -53,10 +46,10 @@ struct SoundState {
     u8 unk0A[0x1E];
     SoundSmallBuffer mBuffer;  // 0x28
     u8 unk48[0x10];
-    SoundStateArray<u8> mShapes;  // 0x58
+    HeapFreedArray<u8> mShapes;  // 0x58
     u8 unk68[8];
     void* mUnk70;           // 0x70
-    SoundStateArray<SoundStateTrack> mTracks;  // 0x78
+    HeapFreedArray<SoundStateTrack> mTracks;  // 0x78
     u8 unk88[8];
     SoundStateParams mParams;      // 0x90, in use
     u8 unkCC[0x3C];

@@ -3,6 +3,7 @@
 // copies every text of the right table whose key is not known yet. 0x710057EE30 reads a file and adds it. Names are
 // guesses.
 // M: equiv (generated inputs) INCONCLUSIVE without notes, 85 % / 82 % covered; breaks are caught.
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
@@ -12,6 +13,7 @@
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/Mutex.h"
+#include "util/SortedSearch.h"
 #include "util/VectorInsert.h"  // placement new
 
 extern const u32 gRegion __asm__("g_7101825004");    // 0x7101825004, see GetLanguageRegion
@@ -75,7 +77,7 @@ struct Text16 {
                 return;
             u64 old = mBuf->mCapacity;
             if (old < need) {
-                u64 next = old < 8 ? 8 : old;
+                u64 next = LargerOf(8, old);
 #pragma nounroll
                 do {
                     capacity = next;
@@ -124,11 +126,7 @@ struct TextRecord {
 };
 static_assert(sizeof(TextRecord) == 0x28);
 
-struct HashVector {
-    s32 mCount;
-    s32 mCapacity;
-    u32* mData;  // 0x08
-
+struct HashVector : HeapArray<u32> {
     void Grow2(u64 n) __asm__("_ZN13U32GrowVector5Grow2Em");  // 0x7100059E90
 };
 
@@ -241,17 +239,7 @@ struct TextRegistry {
         u32* first = mHashes.mData;
         u32* end = first + mHashes.mCount;
         s64 len = end - first;
-        u32* it = first;
-        while (len > 0) {
-            s64 half = (u64)len >> 1;
-            u32* mid = it + half;
-            if (*mid < hash) {
-                it = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        }
+        u32* it = LowerBoundOf(first, len, hash);
         if (it != end && !(hash < *it))
             return mRecords.mData + (it - first);
         return nullptr;
@@ -261,7 +249,7 @@ struct TextRegistry {
         if (need <= capacity)
             return;
         u64 doubled = capacity * 2;
-        u64 next = doubled > 1 ? doubled : 1;
+        u64 next = LargerOf(doubled, 1);
 #pragma nounroll
         do {
             capacity = next;
@@ -273,18 +261,7 @@ struct TextRegistry {
     void Insert(u32 hash, TextRecord&& record) {
         u32* first = mHashes.mData;
         s64 n = mHashes.mCount;
-        u32* it = first;
-        s64 len = n;
-        while (len > 0) {
-            s64 half = (u64)len >> 1;
-            u32* mid = it + half;
-            if (*mid < hash) {
-                it = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        }
+        u32* it = LowerBoundOf(first, n, hash);
         s64 idx = it - first;
         TextRecord* slot = mRecords.mData + idx;
         if ((u32)(n + 1) > (u32)mHashes.mCapacity)
@@ -327,7 +304,7 @@ void TextRegistry::Add(TextFile* file) {
             u64 capacity = (u64)mFiles.mCapacity;
             if (need > capacity) {
                 u64 doubled = capacity * 2;
-                u64 next = doubled > 1 ? doubled : 1;
+                u64 next = LargerOf(doubled, 1);
 #pragma nounroll
                 do {
                     capacity = next;

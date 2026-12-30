@@ -2,8 +2,6 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern const f32 G_71013BEE0C __asm__("g_71013BEE0C");
-
 struct ObjF5EA58 {
     u8 mPad00[0x90];
     f32 mUnk90;  // 0x90
@@ -15,32 +13,34 @@ struct ObjF5EA58 {
 
 u32 Fn_7100F5EA58(ObjF5EA58* self, u64 a1) __asm__("Fn_7100F5EA58");
 
+// `moved` is only set when the target has a position; the original reads it either way.
 // 0x7100F5EA58
-u32 Fn_7100F5EA58(ObjF5EA58* self, u64 a1) {
-    u8* t1 = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnk188 & 0x1FFFFu));
-    u64 t2 = (u64)(t1) + 0x570160ull;
-    u64 v1 = At<u64>(t2, 0);
-    ((void (*)(u64))VtableEntry(v1, 0x10))(v1);
-    u32 v4 = At<u8>(v1, 0x3BC);
-    u64 m9;
-    if (v4 != 0) {
-        f32 t3 = __builtin_fabsf(At<f32>(v1, 0x3B0) - self->mUnk90);
-        f32 v7 = G_71013BEE0C;
-        u32 m5;
-        if (t3 < v7) {
-            f32 t4 = __builtin_fabsf(At<f32>(v1, 0x3B4) - self->mUnk94);  // cold
-            u32 m2;  // cold
-            if (!(t4 < v7)) {  // cold
-                m2 = 1;
-            } else {  // cold
-                u32 t6 = (u32)((!(__builtin_fabsf(At<f32>(v1, 0x3B8) - self->mUnk98) < v7)) ? 1 : 0);
-                m2 = t6;
+[[gnu::cold]] u32 Fn_7100F5EA58(ObjF5EA58* self, u64 a1) {
+    u8* entry = (u8*)((Stride<16>*)(u64)a1 + ((u32)self->mUnk188 & 0x1FFFFu));
+    u64 slot = (u64)(entry) + 0x570160ull;
+    u64 target = At<u64>(slot, 0);
+    ((void (*)(u64))VtableEntry(target, 0x10))(target);
+    u32 has = At<u8>(target, 0x3BC);
+    u64 moved;
+    if (has != 0) {
+        f32 distanceX = __builtin_fabsf(At<f32>(target, 0x3B0) - self->mUnk90);  // count 600
+        f32 epsilon = 9.99999975e-05f;
+        u32 apart;
+        if (distanceX < epsilon) {  // count 600
+            f32 distanceY = __builtin_fabsf(At<f32>(target, 0x3B4) - self->mUnk94);  // count 250
+            u32 apartYZ;
+            if (!(distanceY < epsilon)) {  // count 1
+                apartYZ = 1;
+            } else {
+                u32 apartZ =
+                    (u32)((!(__builtin_fabsf(At<f32>(target, 0x3B8) - self->mUnk98) < epsilon)) ? 1 : 0);
+                apartYZ = apartZ;
             }
-            m5 = m2;  // cold
+            apart = apartYZ;
         } else {
-            m5 = 1;
+            apart = 1;
         }
-        m9 = (u64)m5;
+        moved = (u64)apart;  // count 375
     }
-    return ((v4 == 0) | (u32)m9) & 1;
+    return ((has == 0) | (u32)moved) & 1;
 }

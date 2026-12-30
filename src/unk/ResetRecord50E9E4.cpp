@@ -2,6 +2,8 @@
 // 1000.0, two flags cleared. Names are guesses. Status M: the same loop shape as MapEnumValue
 // (src/util/MapEnumValue.cpp).
 #include "types.h"
+#include "util/SortedMap.h"
+#include "util/SortedSearch.h"
 
 struct Record {
     f32 mValue;    // 0x00
@@ -11,40 +13,24 @@ struct Record {
     u8 mUnk07;     // 0x07
 };
 
-struct KeyedRecords {
-    s32 mCount;        // 0x00
-    const u32* mKeys;  // 0x08
-    u8 mUnk10[8];      // 0x10
-    Record* mRecords;  // 0x18
-};
-
-void ResetRecord(KeyedRecords* list, const u32* key)
+void ResetRecord(SortedMap<Record>* list, const u32* key)
     __asm__("_Z17ResetRecord50E9E4P18KeyedRecords50E9E4PKj");  // 0x710050E9E4
 
 // 0x710050E9E4
-void ResetRecord(KeyedRecords* list, const u32* key) {
+[[gnu::cold]] void ResetRecord(SortedMap<Record>* list, const u32* key) {
     const u32* first = list->mKeys;
     const u32* last = first + list->mCount;
     u32 k = *key;
-    if (list->mCount > 0) {
-        u64 len = (u64)list->mCount & 0x3FFFFFFFFFFFFFFF;
-        do {
-            u64 half = len >> 1;
-            const u32* mid = first + half;
-            if (*mid < k) {
-                first = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while ((s64)len > 0);
-    }
-    if (first == last || k < *first)
+    first = LowerBoundProfiled(first, last, k);  // inline LowerBoundProfiled
+    if (last == first)
         return;
-    if (Record* records = list->mRecords) {
-        Record* r = &records[first - list->mKeys];
-        r->mValue = 1000.0f;
-        r->mFlagA = 0;
-        r->mFlagB = 0;
-    }
+    if (*first > k)
+        return;
+    Record* records = list->mValues;  // cold
+    if (!records)  // cold
+        return;  // cold
+    Record* r = &records[first - list->mKeys];  // cold
+    r->mValue = 1000.0f;  // cold
+    r->mFlagA = 0;  // cold
+    r->mFlagB = 0;  // cold
 }

@@ -64,18 +64,18 @@ void FillIndices(s32 count, s32 group, u8* out) {
         out[i] = group * 6 + i;
 }
 
-struct ParamSet;
+struct Entity;
 struct EntityWorld;
 struct EntityBase;
-EntityBase* FindParamEntity(const ParamSet* p, EntityWorld* world)
+EntityBase* FindParamEntity(const Entity* p, EntityWorld* world)
     __asm__("_Z21FindParamEntity7BE030PK8ParamSetP11EntityWorld");  // 0x71007BE030
 Vec3 EntityPosition(EntityBase* e) __asm__("Fn_71001D5DB0");
 
-Vec3 ParamEntityPos(const ParamSet* p, EntityWorld* world)
+Vec3 ParamEntityPos(const Entity* p, EntityWorld* world)
     __asm__("_Z20ParamEntityPos2AD430PK8ParamSetP11EntityWorld");  // 0x71002AD430
 
-// 0x71002AD430: the position of the entity a parameter names, zero without one
-[[gnu::cold]] Vec3 ParamEntityPos(const ParamSet* p, EntityWorld* world) {
+// 0x71002AD430: the position of a component of the entity, zero without one
+[[gnu::cold]] Vec3 ParamEntityPos(const Entity* p, EntityWorld* world) {
     EntityBase* e = FindParamEntity(p, world);  // hot
     Vec3 r;
     if (e)
@@ -111,11 +111,9 @@ struct Holder582B70 {
     u64 mUnk50;            // 0x50
     bool mFlag;            // 0x58
 
-    void Reset();  // m: the original adds the count offset to the null object's address in a register
-// 0x7100582B70
+    void Reset();  // 0x7100582B70
 };
 
-// m: the original adds the count offset to the null object's address in a register
 // 0x7100582B70
 void Holder582B70::Reset() {
     new (&mArgs) ConnectionArgs(ConnectionArgs::Direct{});

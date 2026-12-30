@@ -1,27 +1,20 @@
 // The time an owner reports to its listeners: a fixed time once it is locked (+0x208), else one of two
-// times (+0x210 short, +0x218 long) depending on whether a gate entity (parameter kTypeJump) lets it
+// times (+0x210 short, +0x218 long) depending on whether a gate (the kTypeJump component) lets it
 // through, scaled; every listener is told until one answers 1. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
-
-struct Target {};
+#include "util/Delegate.h"
+#include "world/Entity.h"
 
 // a check that may block the gate
-struct Check {
-    Target* mObj;
-    u32 (Target::*mFn)();
-    u64 _18;
-};
+using Check = Delegate<u32()>;
 
 struct Listener {
     u64 _00;
-    Target* mObj;                                                          // 0x08
-    u32 (Target::*mFn)(f32 dt, EntityWorld* world, bool open, f32* time);  // 0x10
-    u64 _20;
+    Delegate<u32(f32 dt, EntityWorld* world, bool open, f32* time)> mCall;  // 0x08
 };
 
 struct GateState {
@@ -78,7 +71,7 @@ static inline bool GateOpen(EntityWorld* world, const Gate* gate) {
     if (kind >= 0 && kind != 0xD && kind != 7)
         return false;
     for (Check *it = gate->mChecks, *end = it + gate->mNumChecks; it != end; ++it)
-        if ((it->mObj->*it->mFn)() & 1)
+        if ((*it)() & 1)
             return false;
     return true;
 }
@@ -109,7 +102,7 @@ f32 ListenerTime(Owner* self, EntityWorld* world, ParamUser* user, const Vec3* p
     }
     f32 time = t * kTimeScale;
     for (Listener *it = self->mListeners, *end = it + self->mNumListeners; it != end; ++it)
-        if ((it->mObj->*it->mFn)(dt, world, open, &time) == 1)
+        if (it->mCall(dt, world, open, &time) == 1)
             break;
     return time;
 }

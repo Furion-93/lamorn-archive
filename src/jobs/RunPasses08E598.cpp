@@ -7,7 +7,7 @@
 #include "jobs/HandleListJob.h"
 #include "render/DrawCall.h"
 #include "util/Atomic.h"
-#include "util/SharedHandle.h"
+#include "util/HandleSteps.h"
 #include "util/VirtualSlots.h"
 
 struct JobQueueSystem;
@@ -89,30 +89,13 @@ struct PassJob {
 };
 
 // an empty handle on the static control block, released inline
-struct LocalHandle {
+struct LocalHandle : HandleRef {
     [[gnu::always_inline]] LocalHandle() {
         gNullSharedControl.AddRefWarm();  // inline AddRefWarm
         mControl = &gNullSharedControl;
         mObject = nullptr;
     }
-    [[gnu::always_inline]] ~LocalHandle() {
-        mControl->mLock.LockWarm();  // inline LockWarm
-        if (--mControl->mStrongCount == 0) {
-            mObject = nullptr;
-            mControl->mLock.Unlock();
-            mControl->DestroyObject();
-        } else {
-            mControl->mLock.Unlock();
-        }
-        mControl->mLock.LockWarm();  // inline LockWarm
-        if (--mControl->mWeakCount == 0)
-            delete mControl;
-        else
-            mControl->mLock.Unlock();
-    }
-
-    SharedControl* mControl;
-    void* mObject;
+    [[gnu::always_inline]] ~LocalHandle() { ReleaseHandle(this); }  // inline ReleaseHandle
 };
 
 // an empty job handle, released out of line

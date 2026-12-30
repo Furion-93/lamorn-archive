@@ -2,6 +2,7 @@
 // out-of-line member constructors are called as in the original: it reads the heap configuration
 // (count and MiB per block for each of the 11 heaps), sizes the blocks to the page size and creates the
 // block tracker and the pools for them. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 #include "util/CString.h"
 
@@ -144,7 +145,7 @@ void InitHeapFreeQueues(HeapFreeQueues* self) {  // hot
     self->mPairs.mC = {count[9], mib[9]};
     self->mPairs.mD = {count[7], mib[7]};
 
-    u64 align = gPageSize > gMinAlign ? gPageSize : gMinAlign;
+    u64 align = LargerOf(gPageSize, gMinAlign);
     u64 total = 0;
     u32 slotCount = 0;
     for (s32 i = 0; i < 11; i++) {
@@ -154,8 +155,8 @@ void InitHeapFreeQueues(HeapFreeQueues* self) {  // hot
         total += size * count[i];
         slotCount += count[i];
     }
-    u64 heapSize = total > kMinHeapSize ? total : kMinHeapSize;
-    u32 slots = slotCount > 0x20 ? slotCount : 0x20;
+    u64 heapSize = LargerOf(total, kMinHeapSize);
+    u32 slots = LargerOf(slotCount, 0x20);
 
     self->mTracker = MakeTracker(heapSize, slots);
     PoolOwner pool = MakePool(slots);

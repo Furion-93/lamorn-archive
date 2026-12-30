@@ -8,7 +8,10 @@
 #include "memory/Alloc.h"
 #include "nn/os.h"
 #include "util/DoubledCapacity.h"
+#include "util/FreedPtr.h"
 #include "util/Heap.h"
+#include "util/HeapPtr.h"
+#include "util/OwnedHeapArray.h"
 #include "util/SharedBuf.h"
 #include "util/UniquePtr.h"
 #include "shutdown/Shutdown.h"
@@ -191,12 +194,6 @@ public:
     virtual void OnKilled();     // +0xB8
 };
 
-// heap part of a small array inside Sound (freed, not cleared)
-struct SoundHeapPtr {
-    ~SoundHeapPtr() { HeapFree(mPtr); }
-    void* mPtr;
-};
-
 // a biquad filter
 struct MixerFilter {
     enum Type : u32 {
@@ -287,7 +284,7 @@ struct Sound {
     s32 mVoiceBuf[7];                    // 0x14
     s32 mVoiceHeapCount = 0;             // 0x30
     u32 mVoiceHeapCapacity = 0;          // 0x34
-    SoundHeapPtr mHeapData = {nullptr};  // 0x38
+    HeapPtr mHeapData = {nullptr};       // 0x38
     s32* mVoices = mVoiceBuf;            // 0x40, indices into AudioEngine::mVoiceSlots
     TSharedPtr<SoundSource> mSource;     // 0x48
     s32 mVoicesUsed = 0;                 // 0x58, hardware voices this sound needs
@@ -297,7 +294,7 @@ struct Sound {
     u8 unk68[0x30];
     s32 unk98 = 0;
     u32 unk9C = 0;
-    SoundHeapPtr mHeapData2 = {nullptr};  // 0xA0
+    HeapPtr mHeapData2 = {nullptr};  // 0xA0
     void* unkA8 = unk68;
     u32 unkB0 = 0;
     s32 mPriority = 0;       // 0xB4, 0..100
@@ -486,13 +483,6 @@ struct EngineLightEvent {
     nn::os::LightEventType* get() { return (nn::os::LightEventType*)mStorage; }
     u8 mStorage[0x10];
 };
-// a pointer to an array that is freed with the global Free
-template <typename T>
-struct TFreePtr {
-    ~TFreePtr() { Free(mPtr); }
-    operator T*() const { return mPtr; }
-    T* mPtr;
-};
 // {count, capacity, data} whose elements have out-of-line destructors
 template <typename T>
 struct TArray {
@@ -505,14 +495,6 @@ struct TArray {
         }
         Free(data);
     }
-    T& operator[](s64 i) { return mData[i]; }
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-};
-template <typename T>
-struct TFreeArray {
-    ~TFreeArray() { Free(mData); }
     T& operator[](s64 i) { return mData[i]; }
     s32 mCount;
     s32 mCapacity;
@@ -629,13 +611,13 @@ struct AudioEngine : HeapObject {
     EngineLightEvent mEvent180;               // 0x180
     nn::audio::SubMixType mMasterMix;         // 0x190
     nn::audio::SubMixType mMix198;            // 0x198
-    TFreeArray<SubMixSlot> mSubMixSlots;      // 0x1A0
+    FreedArray<SubMixSlot> mSubMixSlots;      // 0x1A0
     u8 unk1B0[8];
-    TFreePtr<nn::audio::SubMixType> mSubMixes;  // 0x1B8
+    FreedPtr<nn::audio::SubMixType> mSubMixes;  // 0x1B8
     TArray<Sound> mSounds;                    // 0x1C0, ~ 0x7100DC9738
     TArray<VoiceSlot> mVoiceSlots;            // 0x1D0, ~ 0x7100DC96E4
     u8 unk1E0[8];
-    TFreePtr<nn::audio::VoiceType> mVoiceTypes;  // 0x1E8
+    FreedPtr<nn::audio::VoiceType> mVoiceTypes;  // 0x1E8
     u8 mCaptureSink[0x10];                    // 0x1F0, nn::audio::CircularBufferSinkType
     TUniquePtr<AudioDevice> mCapture;         // 0x200, Clear 0x7100DCABAC, ~ 0x71008B85BC
     OptionalHeapBuffer mBuffer208;            // 0x208
@@ -692,7 +674,7 @@ struct AudioEngine : HeapObject {
         MemoryPool** erase(MemoryPool** it) {
             MemoryPool** data = mData;
             s64 i = it - data;
-            for (MemoryPool** src = it + 1; src != mData + mCount; ++src)
+            for (MemoryPool** src = it + 1; mData + mCount != src; ++src)
                 data[i++] = *src;
             mCount = i;
             return it;

@@ -17,16 +17,11 @@ void HealthHolder::SetHealth(StateContext* ctx, const DamagePlaces& places, bool
     if (before == after)
         return;
     FirePasses(ctx, places, before, after);
-#pragma nounroll
-    for (ChangeListener* listener = mListeners; listener;) {
-        ChangeListener* next = listener->mNext;  // the listener may remove itself
-        (listener->mTarget->*listener->mFunction)(ctx, unk, before, after);
-        listener = next;
-    }
+    CallAll(mListeners, ctx, unk, before, after);
     if (auto* targets = (FollowerList*)mRatioTargets) {
         DamagePlace place;
         place.mEntity = mId;
-        CopyBytes(&place.mPlace, mEntity->ref, sizeof(Matrix34));
+        CopyBytes(&place.mPlace, mEntity->mPlace, sizeof(Matrix34));
         place.mPlace.mValid = true;
         ApplyBlend(targets, ctx, this, &place, GetRatio(ctx));
     }

@@ -70,7 +70,7 @@ for case in range(240):
         return e
 
     def info(h, kind='ok'):
-        """an entity: its EntityInfo, h: the handle"""
+        """an entity: its Entity, h: the handle"""
         e = new(0x40)
         put(e + 0x18, i(h))
         return e

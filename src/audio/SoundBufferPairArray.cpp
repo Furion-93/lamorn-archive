@@ -1,11 +1,11 @@
 // A heap array of 0xA8-byte entries holding two optional small buffers (engaged flags behind them);
 // destroying it releases the engaged buffers, last member first, then the array. Names are guesses.
 #include "audio/SoundSmallBuffer.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct OptionalSoundBuffer {
     u8 mBuffer[0x38];  // 0x00, a SoundSmallBuffer first
-    u8 mEngaged;       // 0x38
+    u8 mHas;           // 0x38
 };
 
 struct SoundBufferPair {
@@ -30,17 +30,14 @@ void DestroySoundBufferPairs(SoundBufferPairArray* a) {  // hot
     if (a->mCount != 0) {
 #pragma nounroll
         for (SoundBufferPair *it = data, *end = data + a->mCount; it != end; ++it) {  // warm 100
-            if (it->mB.mEngaged)  // warm 100
+            if (it->mB.mHas)  // warm 100
                 DestroySoundSmallBuffer((SoundSmallBuffer*)it->mB.mBuffer);  // warm 999
-            if (it->mA.mEngaged)  // warm 100
+            if (it->mA.mHas)  // warm 100
                 DestroySoundSmallBuffer((SoundSmallBuffer*)it->mA.mBuffer);  // warm 999
         }
         data = a->mData;  // warm 100
     }
     if (!data)
         return;
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 100
-    owner = owner ? owner : gDefaultAllocator;  // warm 100
-    if (owner)  // warm 100
-        owner->Free(data);  // warm 100
+    FreeToHeapSel(data);  // warm 100
 }

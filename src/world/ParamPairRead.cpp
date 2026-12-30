@@ -1,7 +1,7 @@
-// Small readers of named values from an object's parameter set (unk/ParamSet.h). Names are guesses.
+// Small readers of the handles of components of an object's entity (world/Entity.h). Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct ParamPairUser : EntityComponent {
     u8 unk28[0x10];
@@ -13,11 +13,11 @@ struct ParamPairUser : EntityComponent {
 
 // 0x71001A4808
 bool ParamPairUser::ReadPair() {
-    const ParamSet* params = mEntity;
-    s32 first = params->Lookup(kTypeCrowdPlaces);
+    const Entity* entity = mEntity;
+    s32 first = entity->Lookup(kTypeCrowdPlaces);
     mFirst = first;
     bool valid = first != -1;
-    s32 second = params->Lookup(kTypeTargetPoints);
+    s32 second = entity->Lookup(kTypeTargetPoints);
     mSecond = second;
     if (second == -1) {
         asm("");  // warm 1

@@ -14,6 +14,7 @@
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
 #include "math/MatrixRows.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 
 extern const AudioVec3 kRollAxis __asm__("g_71013BFD50");
@@ -96,7 +97,7 @@ AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Pat
     }
     AudioVec3 fwd = GetPathDirection(path, t);
     AudioVec3 u = *up;
-    if (!(__builtin_fabsf(Dot(u, u) - 1.0f) < kEpsilon)) {
+    if (!IsNear(Dot(u, u), 1.0f, kEpsilon)) {
         if (CanNormalize(u))  // cold
             NormalizeInPlace(&u);  // cold
         else

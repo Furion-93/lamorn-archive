@@ -9,6 +9,7 @@
 // overlaps where it is are collected. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/LoadVec.h"
 #include "math/MatrixMath.h"
@@ -26,12 +27,7 @@ struct IgnoredHits {
     CastHits mHits;    // 0x208
 };
 static_assert(sizeof(IgnoredHits) == 0xDE8);
-struct OptionalIgnoredHits {
-    IgnoredHits mValue;
-    bool mHas;  // 0xDE8
-    u8 _DE9[7];
-};
-static_assert(sizeof(OptionalIgnoredHits) == 0xDF0);
+static_assert(sizeof(OptionalOf<IgnoredHits>) == 0xDF0);
 
 // the way of the middle of the shape
 struct ShapeWay {
@@ -78,7 +74,7 @@ struct StepEnd {
     f32 mTimePart;     // 0x28, the same as a part of 1
     u8 _2C[4];
     CastHits mHits;                // 0x30
-    OptionalIgnoredHits mIgnored;  // 0xC10
+    OptionalOf<IgnoredHits> mIgnored;  // 0xC10
 };
 static_assert(__builtin_offsetof(StepEnd, mIgnored) == 0xC10);
 static_assert(sizeof(StepEnd) == 0x1A00);
@@ -95,7 +91,7 @@ struct ShapeStep {
     f32 mTime;  // 0x0000
     u8 _04[4];
     CastHits mHits;                // 0x0008
-    OptionalIgnoredHits mIgnored;  // 0x0BE8
+    OptionalOf<IgnoredHits> mIgnored;  // 0x0BE8
     Vec3 mPoint;                   // 0x19D8, see Deflection
     Vec3 mNormal;                  // 0x19E4
     bool mWasDeflected;            // 0x19F0
@@ -105,13 +101,13 @@ struct ShapeStep {
 static_assert(__builtin_offsetof(ShapeStep, mPoint) == 0x19D8);
 static_assert(__builtin_offsetof(ShapeStep, mHasMoved) == 0x19F4);
 
-void FreeIgnoredHits(OptionalIgnoredHits* ignored) __asm__("Fn_7100F71520");  // 0x7100F71520
-void CopyIgnoredHits(OptionalIgnoredHits* to,
-                     const OptionalIgnoredHits* from) __asm__("_Z10Init33F8D0P9Obj33F8D0Ph");  // 0x710033F8D0
+void FreeIgnoredHits(OptionalOf<IgnoredHits>* ignored) __asm__("Fn_7100F71520");  // 0x7100F71520
+void CopyIgnoredHits(OptionalOf<IgnoredHits>* to,
+                     const OptionalOf<IgnoredHits>* from) __asm__("_Z10Init33F8D0P9Obj33F8D0Ph");  // 0x710033F8D0
 
 ShapeWay GetShapeWay(Body* body, Pose* wanted) __asm__("_Z9GetF6E48CP9ObjF6E48CPh");  // 0x7100F6E48C
 // what of the hits lets the body through
-OptionalIgnoredHits FindIgnored(
+OptionalOf<IgnoredHits> FindIgnored(
     ShapeDriver* driver, World* world, Body* body, OptionalOf<Vec3>* dir,
     CastHits* hits) __asm__("_Z10Init33F9D4P9Obj33F9D4PhS1_S1_S1_mmmffffffff");  // 0x710033F9D4
 // the normal of what stops the body, against its way
@@ -153,8 +149,6 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
 
 namespace {
 
-[[gnu::always_inline]] inline bool IsAboutZero(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
-
 struct Direction {
     Vec3 mDir;
     f32 mLength;
@@ -169,7 +163,7 @@ struct Direction {
     AddHits((CastResult*)from, (CastResult*)to);
 }
 
-[[gnu::always_inline]] inline void MoveIgnoredHits(OptionalIgnoredHits* to, OptionalIgnoredHits* from) {
+[[gnu::always_inline]] inline void MoveIgnoredHits(OptionalOf<IgnoredHits>* to, OptionalOf<IgnoredHits>* from) {
     if (from->mHas) {
         BodyList& bodies = to->mValue.mBodies;
         BodyList& fromBodies = from->mValue.mBodies;
@@ -194,7 +188,7 @@ struct Direction {
         to->mHas = false;
     }
 }
-[[gnu::always_inline]] inline void Free(OptionalIgnoredHits* ignored) {
+[[gnu::always_inline]] inline void Free(OptionalOf<IgnoredHits>* ignored) {
     if (ignored->mHas)
         ignored->mValue.mHits.Free();
 }
@@ -226,7 +220,7 @@ struct Direction {
             angle = acosf(vec::ClampSigned(c));
         }
     }
-    if (__builtin_fabsf(angle) > kPi) {
+    if (Abs(angle) > kPi) {
         f32 turns = (f32)(s32)(angle * kInvTwoPi);
         angle = turns * kNegTwoPi + angle;
         f32 below = angle + kNegTwoPi;
@@ -264,7 +258,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
     sweep.mHits.Init();
     sweep.mDistance = 0.0f;
     sweep.mState = kFree;
-    OptionalIgnoredHits ignored;
+    OptionalOf<IgnoredHits> ignored;
     ignored.mHas = false;
     const Vec3 way = isBesideBody ? shapeWay.mWay : bodyWay;
     f32 wayLength;
@@ -283,7 +277,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             for (s64 i = 0; i < n; ++i) {
                 ContactPair* pair = &sweep.mHits.mContacts.mData[i];
                 Contact* own = pair->mSides[0].mBody == sweep.mSelf ? &pair->mSides[0] : &pair->mSides[1];
-                if (!IsAboutZero(own->mDepth)) {
+                if (!IsSmall(own->mDepth, kEpsilon)) {
                     endState = kOverlaps;
                     sweep.mState = kOverlaps;
                     break;
@@ -291,7 +285,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             }
             OptionalOf<Vec3> none;
             none.mHas = false;
-            OptionalIgnoredHits found = FindIgnored(driver, world, body, &none, &sweep.mHits);
+            OptionalOf<IgnoredHits> found = FindIgnored(driver, world, body, &none, &sweep.mHits);
             MoveIgnoredHits(&ignored, &found);
             Free(&found);
         }
@@ -315,7 +309,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
                 OptionalOf<Vec3> along;
                 along.mValue = dir;
                 along.mHas = true;
-                OptionalIgnoredHits found = FindIgnored(driver, world, body, &along, &sweep.mHits);
+                OptionalOf<IgnoredHits> found = FindIgnored(driver, world, body, &along, &sweep.mHits);
                 MoveIgnoredHits(&ignored, &found);
                 Free(&found);
             }
@@ -365,8 +359,8 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             FixedPose fixed = FixPose(world, body, body->mNow.mShape, &sweep.mTo);
             if ((motion->mSurface.mUnk10 & gSteppingLayers) && motion->mShape) {
                 Shape::Kind kind = motion->mShape->GetKind();
-                if (!IsAboutZero(wayLength) && kind == Shape::kSphere && fixed.mKind == FixedPose::kFits &&
-                    (hasNormal & 1) && IsAboutZero(sweep.mDistance)) {
+                if (!IsSmall(wayLength, kEpsilon) && kind == Shape::kSphere && fixed.mKind == FixedPose::kFits &&
+                    (hasNormal & 1) && IsSmall(sweep.mDistance, kEpsilon)) {
                     // it did not get anywhere: again with a gap
                     TSharedPtr<Shape> wider((TSharedPtr<Shape>&&)MakeWiderShape(body, kRoomGap));
                     if (wider.mPtr) {
@@ -424,7 +418,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
         time = 0.0f;
     } else {
         *wanted = end.mPose;
-        if (end.mState != kFree && !IsAboutZero(end.mWayLength)) {
+        if (end.mState != kFree && !IsSmall(end.mWayLength, kEpsilon)) {
             time = end.mTimePart * dt;
             if (hits->mHits.mCount) {
                 Deflection deflection = Deflect(body, wanted, hits, last, time);
@@ -440,7 +434,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             if (motion->mIsGrounded != 1) {
                 if (hits->mHits.mCount)
                     UpdateGrounded(world, body, hits);
-            } else if (!IsAboutZero(time)) {
+            } else if (!IsSmall(time, kEpsilon)) {
                 GroundStep ground = FindGround(driver, world, body);
                 UpdateGrounded(world, body, &ground.mEnd.mHits);
                 if ((motion->mSurface.mUnk10 & gSteppingLayers) && ground.mEnd.mHits.mHits.mCount)

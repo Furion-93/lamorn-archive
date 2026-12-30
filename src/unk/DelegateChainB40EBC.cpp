@@ -1,16 +1,10 @@
 // Invokes a chain of member-function delegates in order and returns the last one's result.
 // Names are guesses.
+#include "util/DelegateList.h"
 #include "util/Opaque.h"
 #include "types.h"
 
-class Target;
-
-struct Node {
-    u8 mUnk00[0x10];
-    Node* mNext;                      // 0x10
-    Target* mObj;                     // 0x18
-    void* (Target::*mFn)(void* arg);  // 0x20
-};
+using Node = DelegateNode<void*(void* arg)>;
 
 struct Chain {
     Node* mHead;
@@ -26,10 +20,10 @@ struct Chain {
         for (;;) {  // count 1
             Node* next = n->mNext;  // count 1000
             if (!next) {  // count 5
-                result = Opaque((n->mObj->*n->mFn)(arg));
+                result = Opaque(n->mCall(arg));
                 break;  // count 1000
             }
-            (n->mObj->*n->mFn)(arg);  // count 1
+            n->mCall(arg);  // count 1
             n = next;  // count 1
         }
     }

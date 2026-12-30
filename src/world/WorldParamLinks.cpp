@@ -1,4 +1,4 @@
-// World lookups through parameter sets (unk/ParamSet.h) and the world (game/EntityWorld.h).
+// World lookups through entities (world/Entity.h) and the world (game/EntityWorld.h).
 // Names are guesses.
 #include "camera/View.h"
 #include "game/ComponentState.h"
@@ -57,7 +57,7 @@ void BlendResetOwner::ResetTargetWeight(EntityWorld* world) {
     EntityBase* obj = LiveObject(world, source);
     if (!obj || obj->GetClassType() != 0x079E2181 || obj->GetTypeId() != 0xA36CD908)
         return;
-    EntityBase* linked = world->Find(obj->mParams->Get(0x6B091E44), 0x6B091E44);
+    EntityBase* linked = world->Find(obj->mEntity->Get(0x6B091E44), 0x6B091E44);
     if (linked && ((BlendTargetObject*)linked)->mTarget)
         ((BlendTargetObject*)linked)->mTarget->mWeight = 1.0f;
 }
@@ -158,22 +158,12 @@ class ParamSource {
 public:
     virtual void Unk00();
     virtual void Unk08();
-    virtual const ParamSet* GetParams();  // +0x10
+    virtual const Entity* GetParams();  // +0x10
 };
 
 struct ResolveLinkObject {
     u8 unk000[0x120];
     u32 mLink;  // 0x120
-};
-
-struct ResolvedEntity {
-    u8 unk00[0x1C];
-    u8 mFlags;  // 0x1C
-};
-
-struct ResolveSlotTarget {
-    u8 unk00[0x20];
-    ResolvedEntity* mEntity;  // 0x20
 };
 
 const void* ResolveTarget(EntityWorld* world, ParamSource* source, const ParamUser* explicitTarget, s32 mode)
@@ -193,20 +183,20 @@ const void* ResolveTarget(EntityWorld* world, ParamSource* source, const ParamUs
     case 1:
         return explicitTarget ? ((const ExplicitTarget*)explicitTarget)->mParams : nullptr;
     case 3: {
-        const ParamSet* params = source->GetParams();
+        const Entity* params = source->GetParams();
         EntityBase* obj = world->Find(params->Get(kTypeTargeting), kTypeTargeting);
         if (!obj)
             return nullptr;
         EntityBase* linked = LiveObject(world, ((ResolveLinkObject*)obj)->mLink);
         if (!linked)
             return nullptr;
-        ResolvedEntity* entity = ((ResolveSlotTarget*)linked)->mEntity;
+        Entity* entity = linked->mEntity;
         if (entity && IsActiveState(entity->mFlags))
             return entity;
         return nullptr;
     }
     case 2:
-        return world->mPlayer->mParams;
+        return world->mPlayer->mEntity;
     }
     return nullptr;
 }
@@ -217,9 +207,9 @@ EntityBase* FindEntityC5CE49CA(EntityWorld* world, u32 handle)
 // 0x71001B3C10
 EntityBase* FindEntityC5CE49CA(EntityWorld* world, u32 handle) {
     EntityBase* obj = LiveObject(world, handle);
-    if (!obj || !obj->mParams)
+    if (!obj || !obj->mEntity)
         return nullptr;
-    return world->Find(obj->mParams->Get(kTypeEye), kTypeEye);
+    return world->Find(obj->mEntity->Get(kTypeEye), kTypeEye);
 }
 
 struct NameRef20 {
@@ -290,11 +280,11 @@ struct CallStackObject {
     BoundCall* mCalls;   // 0x2A0
 };
 
-f32 CallTopHandler(const ParamSet* params, EntityWorld* world)
+f32 CallTopHandler(const Entity* params, EntityWorld* world)
     __asm__("_Z14CallTopHandlerPK8ParamSetP11ObjectTable");  // 0x71001D32B0
 
 // 0x71001D32B0
-f32 CallTopHandler(const ParamSet* params, EntityWorld* world) {
+f32 CallTopHandler(const Entity* params, EntityWorld* world) {
     EntityBase* obj = world->Find(params->Get(kTypePlayerLocomotion), kTypePlayerLocomotion);
     if (!obj || ((CallStackObject*)obj)->mCount < 1)
         return 0.0f;
@@ -311,40 +301,29 @@ EntityBase* FindKind7AA90231(EntityWorld* world, u64 handle) {
     return FindTypedEntityOnce18(world, handle, kPlayerBaseClass);  // hot
 }
 
-// what the linked object's +0x120 handle leads to: its part at +0x20
-struct KindedPart {
-    u8 unk00[0x1C];
-    u8 mFlags;  // 0x1C
-};
-
-struct PartHolder {
-    u8 unk00[0x20];
-    KindedPart* mPart;  // 0x20
-};
-
 struct LinkedHolderRef {
     u8 unk000[0x120];
     u32 mHolder;  // 0x120, handle
 };
 
-KindedPart* FindLinkedPart(EntityWorld* world, const ParamSet* params)
+Entity* FindLinkedPart(EntityWorld* world, const Entity* params)
     __asm__("_Z20FindLinkedPart2DBCD0P11ObjectTablePK8ParamSet");  // 0x71002DBCD0
 
 // Status M: the last test of the state becomes a csel and the not-found key search is laid out differently.
 // 0x71002DBCD0: the part, when it is active, of the holder that the kTypeTargeting link points at
-KindedPart* FindLinkedPart(EntityWorld* world, const ParamSet* params) {
+Entity* FindLinkedPart(EntityWorld* world, const Entity* params) {
     EntityBase* linked = world->Find(params->Get(kTypeTargeting), kTypeTargeting);  // inline Find
     if (!linked)
         return nullptr;  // cold
     EntityBase* holder = LiveObject(world, ((LinkedHolderRef*)linked)->mHolder);  // inline LiveObject
     if (!holder)
         return nullptr;  // cold
-    KindedPart* part = ((PartHolder*)holder)->mPart;
-    if (!part)
+    Entity* entity = holder->mEntity;
+    if (!entity)
         return nullptr;  // cold
-    if (!IsActiveState(part->mFlags))
+    if (!IsActiveState(entity->mFlags))
         return nullptr;  // cold
-    return part;
+    return entity;
 }
 
 // Status M: clang shares the ret after the `mov x0, xzr` block (see docs/compiler.md).
@@ -375,24 +354,24 @@ EntityBase* FindUsableArm(EntityWorld* world, u32 handle)
 // M: as FindLinked77E8FA5C
 EntityBase* FindUsableArm(EntityWorld* world, u32 handle) {
     EntityBase* obj = LiveObject(world, handle);
-    if (!obj || !obj->mParams)
+    if (!obj || !obj->mEntity)
         return nullptr;
-    EntityBase* linked = LiveObject(world, obj->mParams->Get(kTypeNaniteArm));
+    EntityBase* linked = LiveObject(world, obj->mEntity->Get(kTypeNaniteArm));
     if (!linked || !IsActiveState(linked->mFlags) ||
         (((FlaggedObject*)linked)->mStateFlags & FlaggedObject::kIsDisabled))
         return nullptr;
     return linked;
 }
 
-EntityBase* FindParamLinkDD144F63(const ParamSet* params, EntityWorld* world)
+EntityBase* FindParamLinkDD144F63(const Entity* params, EntityWorld* world)
     __asm__("_Z21FindParamLinkDD144F63PK8ParamSetP11ObjectTable");  // 0x7100AE2D04
 
 // the type hash is checked once here (src/shapes/ParamTypedEntity.h)
 // 0x7100AE2D04
-EntityBase* FindParamLinkDD144F63(const ParamSet* params, EntityWorld* world) {  // hot
+EntityBase* FindParamLinkDD144F63(const Entity* params, EntityWorld* world) {  // hot
     return ParamTypedEntity<0xDD144F63>(params, world);  // inline ParamTypedEntity
 }
 
-EntityBase* FindParamLinkB692D28B(const ParamSet* params, EntityWorld* world)
+EntityBase* FindParamLinkB692D28B(const Entity* params, EntityWorld* world)
     __asm__("_Z21FindParamLinkB692D28BPK8ParamSetP11ObjectTable");  // 0x7100B5D988
 

@@ -10,7 +10,7 @@
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "math/Numbers.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct Config {
     u8 _00[0xB6];
@@ -57,7 +57,7 @@ void Activate(AttackPathComponent* self, EntityWorld* world) __asm__("fn_7100BF8
 // 0x7100BF8824
 void Activate(AttackPathComponent* self, EntityWorld* world) {  // hot
     DropUnkeptLinks(self->mDef);
-    const ParamSet* entity = self->mEntity;
+    const Entity* entity = self->mEntity;
     if ((self->mNavigation = entity->Lookup(kTypeNavigation)) == kNullHandle ||
         (self->mTargeting = entity->Lookup(kTypeTargeting)) == kNullHandle ||
         (self->mMoveState = entity->Lookup(kTypeMoveState)) == kNullHandle) {
@@ -92,7 +92,7 @@ void Activate(AttackPathComponent* self, EntityWorld* world) {  // hot
         AddAvoiderCallback(e, cb);
     }
     u8 mode = self->mProps->mMode;
-    const ParamSet* p = self->mEntity;
+    const Entity* p = self->mEntity;
     const u32* id = p ? &p->mHandle : &kParamDefault;
     Setup(self->mSetup, world, *id, -1, mode, 0.0f, kMaxFloat);
     EntityBase* e = GetEntityAt(world, self->mNavigation);

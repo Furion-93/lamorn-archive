@@ -6,6 +6,7 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/MinMax.h"
 #include "ui/HintSystemComponent.h"
 #include "ui/ListControllerComponent.h"
 #include "ui/MessageRecord.h"
@@ -135,7 +136,7 @@ extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101A
     msg.mSender.valid = false;
     msg.mId = numHiddenRows > 0 ? kActivate : kDeactivate;
     msg.mState = kNoState;
-    ((MessageDispatcher*)entity->mEntity->calls)->Send(&msg);
+    entity->mEntity->mRoom->Send(&msg);
 }
 
 // Shows a tab from the start, with `force` also when it is the current one. With an `item` it goes to its row and puts
@@ -160,9 +161,9 @@ void CHintSystem::SelectTab(StateContext* ctx, u32 tab, bool force, s32 item) {
     const MapTab& places = directory->mTabs[(s32)tab];
     s32 columns = mNumColumns;
     s32 numRows = places.mNumItems / columns + (places.mNumItems % columns > 0);
-    numRows = numRows > 1 ? numRows : 1;
+    numRows = LargerOf(numRows, 1);
     s32 numHiddenRows = numRows - mNumVisibleRows;
-    s32 maxTopRow = numHiddenRows < 0 ? 0 : numHiddenRows;
+    s32 maxTopRow = LargerOf(0, numHiddenRows);
     // the row that the first entity stands for
     auto firstRow = [&](s32 topRow) {
         if (numRows <= mNumRows || topRow == 0)
@@ -176,7 +177,7 @@ void CHintSystem::SelectTab(StateContext* ctx, u32 tab, bool force, s32 item) {
     bool refresh = true;
     if (item != -1) {
         s32 row = item / columns;
-        topRow = row < maxTopRow ? row : maxTopRow;
+        topRow = SmallerOf(row, maxTopRow);
         firstItem = firstRow(topRow) * columns;
         focus = item - firstItem;
         if (topRow == 0)
@@ -190,7 +191,7 @@ void CHintSystem::SelectTab(StateContext* ctx, u32 tab, bool force, s32 item) {
         listRow = 0;
     } else {
         topRow = listRow - mListRow + mTopRow;
-        topRow = topRow < maxTopRow ? topRow : maxTopRow;
+        topRow = SmallerOf(topRow, maxTopRow);
         refresh = false;
         if (places.mNumItems > mNumEntryItems) {
             firstItem = firstRow(topRow) * columns;

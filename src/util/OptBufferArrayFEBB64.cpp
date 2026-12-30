@@ -1,6 +1,6 @@
 // Destroys an array of 0xA8-byte records holding two optional inline-storage buffers, then frees the
 // array. Names are guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct OptBuffer {
     u64 unk00;
@@ -36,11 +36,7 @@ OptBufferRecordArrayFEBB64::~OptBufferRecordArrayFEBB64() {
                 if (it->mSecond.mPtr == buf)  // warm 10
                     it->mSecond.mPtr = &it->mSecond;  // warm 10
                 else if (buf) {  // warm 1
-                    Allocator* owner = gHeapRegions.owners[((uintptr_t)buf - gHeapRegions.base) >> 20];  // warm 1
-                    if (!owner)  // warm 1
-                        owner = gDefaultAllocator;  // warm 1
-                    if (owner)  // warm 1
-                        owner->Free(buf);  // warm 1
+                    FreeToHeap(buf);  // warm 1
                 }
             }
             if (it->mFirst.mEngaged) {  // warm 10
@@ -48,21 +44,12 @@ OptBufferRecordArrayFEBB64::~OptBufferRecordArrayFEBB64() {
                 if (it->mFirst.mPtr == buf)  // warm 10
                     it->mFirst.mPtr = &it->mFirst;
                 else if (buf) {  // warm 1
-                    Allocator* owner = gHeapRegions.owners[((uintptr_t)buf - gHeapRegions.base) >> 20];  // warm 1
-                    if (!owner)  // warm 1
-                        owner = gDefaultAllocator;  // warm 1
-                    if (owner)  // warm 1
-                        owner->Free(buf);  // warm 1
+                    FreeToHeap(buf);  // warm 1
                 }
             }
         }
         data = mData;  // warm 10
     }
-    if (data) {  // hot
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(data);  // cold
-    }
+    if (data)  // hot
+        FreeToHeap(data);  // cold
 }

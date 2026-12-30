@@ -30,8 +30,8 @@ struct ComponentHandle {
 };
 
 [[gnu::always_inline]] inline void PostEmptyEvent(StateEventTarget* target, u32 sender, u32 handle, u32 value) {
-    gNullResourceDirect.AddRef();
-    TSharedPtr<void> empty(nullptr, &gNullResourceDirect, TSharedPtr<void>::AdoptTag{});
+    gNullResource.AddRef();
+    TSharedPtr<void> empty(nullptr, &gNullResource, TSharedPtr<void>::AdoptTag{});
     SharedPayloadEvent e(sender, handle, sender, value, empty);
     EventHandlerSlot* h = target->mOwner->mHandler;
     (h->mObject->*h->mHandler)(e);

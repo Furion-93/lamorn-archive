@@ -316,22 +316,23 @@ void CopyRow(const LevelLayout& l, int layer, int x, int y, int count, uint8_t* 
 // The part of a level that consists of whole GOBs goes GOB by GOB (512 bytes in a row on the texture side), which
 // needs far fewer cache lines at a time than row by row; the rest are rows.
 void CopyLevel(const LevelLayout& l, uint8_t* mem, bool toTexture) {
+    for (int layer = 0; layer < l.layers; layer++) CopyLevelRows(l, layer, 0, l.heightBlocks, mem + (size_t)layer * l.widthBlocks * l.bytes * l.heightBlocks, toTexture);
+}
+
+void CopyLevelRows(const LevelLayout& l, int layer, int y, int end, uint8_t* mem, bool toTexture) {
     const size_t row = (size_t)l.widthBlocks * l.bytes;
     const size_t columns = l.gobsHigh && l.base ? row / 64 : 0;
     const size_t blockBytes = 512 * (size_t)l.gobsHigh * l.gobsDeep;
-    for (int layer = 0; layer < l.layers; layer++) {
-        int y = 0;
-        for (; columns && y + 8 <= l.heightBlocks; y += 8, mem += 8 * row) {
-            uint8_t* gob = l.base + BlockOffset(l, layer, 0, y);
-            for (size_t c = 0; c < columns; c++, gob += blockBytes)
-                for (uint32_t i = 0; i < 8; i++) CopyGobLine(gob + tegra::GobOffset(0, i), mem + i * row + c * 64, toTexture);
-            size_t rest = columns * 64 / l.bytes;  // blocks of the whole columns (12-byte ones may straddle the last)
-            if (rest * l.bytes < row)
-                for (int i = 0; i < 8; i++)
-                    CopyRow(l, layer, (int)rest, y + i, l.widthBlocks - (int)rest, mem + i * row + rest * l.bytes, toTexture);
-        }
-        for (; y < l.heightBlocks; y++, mem += row) CopyRow(l, layer, 0, y, l.widthBlocks, mem, toTexture);
+    for (; columns && y + 8 <= end; y += 8, mem += 8 * row) {
+        uint8_t* gob = l.base + BlockOffset(l, layer, 0, y);
+        for (size_t c = 0; c < columns; c++, gob += blockBytes)
+            for (uint32_t i = 0; i < 8; i++) CopyGobLine(gob + tegra::GobOffset(0, i), mem + i * row + c * 64, toTexture);
+        size_t rest = columns * 64 / l.bytes;  // blocks of the whole columns (12-byte ones may straddle the last)
+        if (rest * l.bytes < row)
+            for (int i = 0; i < 8; i++)
+                CopyRow(l, layer, (int)rest, y + i, l.widthBlocks - (int)rest, mem + i * row + rest * l.bytes, toTexture);
     }
+    for (; y < end; y++, mem += row) CopyRow(l, layer, 0, y, l.widthBlocks, mem, toTexture);
 }
 
 }  // namespace port::nvn

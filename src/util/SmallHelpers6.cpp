@@ -4,10 +4,10 @@
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "nn/os.h"
-#include "unk/ParamSet.h"
 #include "util/HandleListParts.h"
 #include "util/PodElemReserve.h"
 #include "util/Random.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 #pragma clang diagnostic ignored "-Wuninitialized"  // Fn_7100F0BEB8 gets an unset x3 like in the original
@@ -77,7 +77,7 @@ Vec3 GetPos(HandlePosition* self, EntityWorld* world) {
     if (handle != kNullHandle) {
         EntityBase* e = EntityAt(world, handle);
         if (IsAliveAs(e, handle)) {
-            ParamSet* entity = e->mParams;
+            Entity* entity = e->mEntity;
             if (!entity)
                 return Vec3{0.0f, 0.0f, 0.0f};
             const EntityPlace* place = entity->mPlace;

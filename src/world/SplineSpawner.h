@@ -53,7 +53,7 @@ struct SplineSpawner : LinkEntityFL {
         return FindFirstLinked(this, world, kLinkSpline, kTypeSplinePath, kTypeSplinePath, &filter);
     }
 
-    SpawnerEntity* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[8];
     SplineSpawnerProps* mProps;  // 0x30
     u8 _38[8];

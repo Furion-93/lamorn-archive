@@ -41,22 +41,3 @@ struct AudioStreamParams {
 static_assert(sizeof(AudioStreamParams) == 0xB0);
 AudioStreamId StartAudioStream(LoadedAsset* source, AudioStreamParams* params)
     __asm__("_Z16StartAudioStreamP12StreamSourceP17AudioStreamParams");  // 0x710005D700
-
-struct SceneFile {
-    u8 _00[0x10];
-    AssetGuid mKey;  // 0x10
-};
-
-struct Body {
-    u8 _00[0x30];
-    f32 mVelocity[3];  // 0x30
-};
-
-struct Owner {
-    u8 _00[0x18];
-    u32 mUnk18;         // 0x18
-    u8 _1C[0x38 - 0x1C];
-    Body* mBody;        // 0x38
-    u8 _40[0x90 - 0x40];
-    SceneFile* mScene;  // 0x90
-};

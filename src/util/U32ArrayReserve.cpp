@@ -1,14 +1,12 @@
 // Growing a {count, capacity, data} array of u32 (7 exact copies). Names are guesses.
 #include "util/Heap.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 
-struct U32Array {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-
+struct U32Array : HeapArray<u32> {
     void Reserve(size_t capacity);  // 0x71000CE348
 };
 
@@ -16,8 +14,7 @@ struct U32Array {
 void U32Array::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(u32);
-    u32* data = bytes ? static_cast<u32*>(AllocArray(bytes)) : nullptr;
+    u32* data = AllocItems<u32>(capacity);
     u32* old = mData;
     if (mCount != 0) {
         u32* dst = data;  // cold
@@ -64,11 +61,7 @@ void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity) {  // hot 100
         old = a->mData;  // cold
     }  // count 10
     if (old) {  // count 10
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 1
-        if (!owner)  // count 1
-            owner = gDefaultAllocator;
-        if (owner)  // count 1
-            owner->Free(old);
+        FreeToHeap(old);  // count 1
     }  // count 10
     a->mData = data;  // count 10
     a->mCapacity = (s32)capacity;  // count 10
@@ -97,11 +90,7 @@ void ReservePacked12HeapArray(HeapArray<Packed12>* a, size_t capacity) {
         old = a->mData;  // cold
     }  // count 2
     if (old) {  // count 2
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;
-        if (owner)  // cold
-            owner->Free(old);
+        FreeToHeap(old);  // cold
     }  // count 2
     a->mData = data;  // count 2
     a->mCapacity = (s32)capacity;  // count 2
@@ -131,21 +120,13 @@ void ReserveU32HeapArrayNew(HeapArray<u32>* a, size_t capacity);  // 0x710061967
         src = a->mData;
     }  // count 50
     if (src) {  // count 50
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;
-        if (owner)  // cold
-            owner->Free(src);
+        FreeToHeap(src);  // cold
     }  // count 50
     a->mData = data;  // count 50
     a->mCapacity = (s32)capacity;  // count 50
 }
 
-struct U16Array {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u16* mData;     // 0x08
-
+struct U16Array : HeapArray<u16> {
     void Reserve(size_t capacity);  // 0x7100B64D7C
 };
 
@@ -153,8 +134,7 @@ struct U16Array {
 void U16Array::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(u16);
-    u16* data = bytes ? static_cast<u16*>(AllocArray(bytes)) : nullptr;
+    u16* data = AllocItems<u16>(capacity);
     u16* old = mData;
     if (mCount != 0) {
         u16* dst = data;  // cold
@@ -192,11 +172,7 @@ void ReserveU64HeapArray(HeapArray<u64>* a, size_t capacity);  // 0x7100876B3C
         src = a->mData;
     }  // count 50
     if (src) {  // count 50
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;
-        if (owner)  // cold
-            owner->Free(src);
+        FreeToHeap(src);  // cold
     }  // count 50
     a->mData = data;  // count 50
     a->mCapacity = (s32)capacity;  // count 50
@@ -230,11 +206,7 @@ void ReservePacked16HeapArrayNew(HeapArray<Packed16>* a, size_t capacity) {  // 
         src = a->mData;  // cold
     }  // count 50
     if (src) {  // count 50
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // count 1
-        if (!owner)  // count 1
-            owner = gDefaultAllocator;
-        if (owner)  // count 1
-            owner->Free(src);
+        FreeToHeap(src);  // count 1
     }  // count 50
     a->mData = data;  // count 50
     a->mCapacity = (s32)capacity;  // count 50
@@ -265,10 +237,7 @@ void ReservePacked16HeapArray(HeapArray<Packed16>* a, size_t capacity) {  // hot
         old = a->mData;  // cold
     }  // count 50
     if (old) {  // count 50
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 10
-            owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // count 10
-            owner->Free(old);
+        FreeToHeapSel(old);  // count 10
     }  // count 50
     a->mData = data;  // count 50
     a->mCapacity = (s32)capacity;  // count 50
@@ -298,13 +267,8 @@ void ReserveU16HeapArray(HeapArray<u16>* a, size_t capacity) {  // hot 100
 
         old = a->mData;
     }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;
-        if (owner)  // cold
-            owner->Free(old);
-    }
+    if (old)
+        FreeToHeap(old);  // cold
     a->mData = data;
     a->mCapacity = (s32)capacity;
 }
@@ -326,13 +290,8 @@ void ReserveU8HeapArray(HeapArray<u8>* a, size_t capacity)
             *dst++ = *src++;  // warm 1
         src = a->mData;  // warm 1
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 450
-        if (!owner)  // warm 450
-            owner = gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(src);  // warm 450
-    }
+    if (src)
+        FreeToHeap(src);  // warm 450
     a->mData = data;
     a->mCapacity = (s32)capacity;
 }
@@ -362,11 +321,7 @@ void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity) {  
         old = a->mData;  // cold
     }  // count 10
     if (old) {  // count 10
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 1
-        if (!owner)  // count 1
-            owner = gDefaultAllocator;
-        if (owner)  // count 1
-            owner->Free(old);
+        FreeToHeap(old);  // count 1
     }  // count 10
     a->mData = data;  // count 10
     a->mCapacity = (s32)capacity;  // count 10
@@ -374,11 +329,7 @@ void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity) {  
 
 // owning pointers (deleted through the vtable) moved into the new buffer, the emptied old ones
 // destroyed one by one
-struct OwnedArray {
-    s32 mCount;           // 0x00
-    s32 mCapacity;        // 0x04
-    OwnedObject** mData;  // 0x08
-
+struct OwnedArray : HeapArray<OwnedObject*> {
     void Reserve(size_t capacity) __asm__("_ZN16OwnedArray639DA47ReserveEm");  // 0x7100639DA4
 };
 
@@ -387,12 +338,7 @@ struct OwnedArray {
 void OwnedArray::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(OwnedObject*);
-    OwnedObject** data;
-    if (bytes)
-        data = static_cast<OwnedObject**>(HeapAllocArray(bytes));
-    else
-        data = nullptr;  // cold
+    OwnedObject** data = HeapAllocItems<OwnedObject*>(capacity);  // cold
     OwnedObject** old = mData;
     if (mCount != 0) {
         OwnedObject** dst = data;
@@ -434,8 +380,7 @@ void ReserveSelfLinked32HeapArray(HeapArray<SelfLinked32>* a, size_t capacity) {
     using T = SelfLinked32;
     if ((size_t)a->mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(T);
-    T* data = bytes ? static_cast<T*>(AllocArray(bytes)) : nullptr;  // hot
+    T* data = AllocItems<T>(capacity);  // hot
     T* src = a->mData;
     if (a->mCount != 0) {
         T* dst = data;  // warm 2
@@ -455,13 +400,8 @@ void ReserveSelfLinked32HeapArray(HeapArray<SelfLinked32>* a, size_t capacity) {
         }
         src = a->mData;  // warm 2
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 3
-        if (!owner)  // warm 3
-            owner = gDefaultAllocator;  // warm 3
-        if (owner)  // warm 3
-            owner->Free(src);  // warm 3
-    }
+    if (src)
+        FreeToHeap(src);  // warm 3
     a->mData = data;
     a->mCapacity = (s32)capacity;
 }

@@ -22,7 +22,7 @@ SceneCommandPtr<AddNodeCommand> MakeAddNodeCommand(const TSharedPtr<void>* scene
     new (&command->mScene) TSharedPtr<void>(*scene);
     new (&command->mState) TSharedPtr<void>(*state);
     command->mPart.mIsOwned = part->mIsOwned;
-    command->mPart.mPart = part->mPart;
+    command->mPart.mPtr = part->mPtr;
     part->mIsOwned = false;
     return command;
 }

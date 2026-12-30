@@ -16,14 +16,17 @@
 #include "math/Numbers.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "util/Delegate.h"
 #include "util/FastMath.h"
 #include "util/FastTrig.h"
+#include "util/OptionalOf.h"
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
 #include "world/ActorSlot.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/Navigator.h"
+#include "world/Room.h"
 
 using phys::Body;
 using phys::Vec3;
@@ -68,12 +71,6 @@ struct NavHit {
     u8 _1D[3];
 };
 
-struct OptVec3 {
-    Vec3 mValue;
-    bool mHas;  // 0x0C
-    u8 _0D[0x18 - 0x0D];
-};
-
 struct Settings {
     u8 _00[0x98];
     SoundCurve mPathCurve;  // 0x98
@@ -94,12 +91,7 @@ struct Action : VirtualSlots<17> {
     virtual bool Allows(EntityWorld* world);  // +0x88
 };
 
-struct CondObj;
-struct Condition {
-    CondObj* mObj;
-    bool (CondObj::*mFn)(EntityWorld* world);
-    u64 mUnk18;
-};
+using Condition = Delegate<bool(EntityWorld* world)>;
 
 struct Driver {
     u8 _00[0x140];
@@ -130,7 +122,7 @@ u32 AxisPush(Actor* self, EntityWorld* world, Body* body, void** out, const Vec3
 NavHit Cast(Navigator* nav, void** out, const Vec3* from, const Vec3* dir, s32 mode, u8* flags,
             const u32* accessIds, f32 length, f32 radius) __asm__("Fn_710022B66C");
 void* SurfaceOf(Navigator* nav) __asm__("Fn_71002BFAB0");
-OptVec3 NormalAt(const NavHit* hit, void* surface) __asm__("Fn_710022D414");
+ReturnedOptional<Vec3> NormalAt(const NavHit* hit, void* surface) __asm__("Fn_710022D414");
 u32 Nearest(Navigator* nav, const Vec3* from, Vec3* to, s32 mode, u8* flags, const u32* accessIds,
             f32 range) __asm__("Fn_71004466A0");
 
@@ -156,7 +148,7 @@ static inline bool IsTiny(const Vec3& v) {
     if (!self->mEnabled || !self->mActions[self->mCurAction].mAction->Allows(world))
         return false;
     for (Condition *it = self->mConditions, *end = it + self->mConditionCount; it != end; ++it) {
-        if (!(it->mObj->*it->mFn)(world))
+        if (!(*it)(world))
             return false;
     }
     return !self->mSlotUser.IsItemUsable((SlotWorld11F7A8*)world,
@@ -183,7 +175,7 @@ static inline bool IsTiny(const Vec3& v) {
 // the sum of the ways from the other members within reach; their number
 [[gnu::always_inline]] static inline s32 SumWaysFromOthers(const Actor* self, const Groups* groups,
                                                            const MovementComponent* movement, Vec3* sum) {
-    const ParamSet* own = self->mEntity;
+    const Entity* own = self->mEntity;
     f32 range = self->mProps->mAwayRange;
     f32 rangeSq = range * range;
     s32 count = 0;
@@ -191,7 +183,7 @@ static inline bool IsTiny(const Vec3& v) {
         if (!slot->mBucket)
             continue;
         for (GroupNode* node = slot->mBucket->mFirst; node; node = node->mNext) {
-            const ParamSet* other = node->mEntity;
+            const Entity* other = node->mEntity;
             if (other->mHandle == own->mHandle)
                 continue;
             Vec3 d = other->mPlace->mPosition - own->mPlace->mPosition;
@@ -228,7 +220,7 @@ static inline bool IsTiny(const Vec3& v) {
     Vec3 away = {inv * sum.x, inv * sum.y, sum.z * inv};
     f32 length = NormalizeInPlace(&away);
     if (IsZeroVector(away))
-        away = RandomDirection((u32*)self->mEntity->mRoom);
+        away = RandomDirection(&self->mEntity->mRoom->mSeed);
     if (IsZeroVector(away))
         return;
     f32 strength = self->mProps->mAwayCurve.Evaluate(length, nullptr);
@@ -240,7 +232,7 @@ static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] |
 // from `at`, where the way to the goal is blocked, along the surface that was hit
 [[gnu::always_inline]] static inline Vec3 SlideAlong(Navigator* nav, const NavHit* hit, const Vec3& at,
                                                      const Vec3& goal, f32 stopDistance) {
-    OptVec3 normal = NormalAt(hit, SurfaceOf(nav));
+    ReturnedOptional<Vec3> normal = NormalAt(hit, SurfaceOf(nav));
     Vec3 slide = {0.0f, 0.0f, 0.0f};
     if (normal.mHas) {
         Vec3 rest = goal - at;

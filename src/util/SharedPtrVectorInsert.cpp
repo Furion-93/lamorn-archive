@@ -1,19 +1,17 @@
 // Inserts n elements in front of pos into vectors of shared pointers (grows by doubling, at least 4):
 // one in game memory, one of {shared pointer, value} records on the tagged heap. Names are guesses.
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "game/InputStream.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
 
 #include "util/VectorInsert.h"
 
-struct SharedPtrVector {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    TSharedPtr<void>* mData;  // 0x08
-
+struct SharedPtrVector : HeapArray<TSharedPtr<void>> {
     static TSharedPtr<void>* Allocate(u64 cap) {
         return (TSharedPtr<void>*)AllocGameMemory((s32)(cap << 4), kZeroed, 6, nullptr);
     }
@@ -32,11 +30,7 @@ struct SharedValueRecord {
     u64 mValue;             // 0x10
 };
 
-struct SharedValueVector {
-    s32 mCount;                // 0x00
-    s32 mCapacity;             // 0x04
-    SharedValueRecord* mData;  // 0x08
-
+struct SharedValueVector : HeapArray<SharedValueRecord> {
     static SharedValueRecord* Allocate(u64 cap) {
         u64 size = cap * sizeof(SharedValueRecord);
         return size ? (SharedValueRecord*)AllocArray(size) : nullptr;
@@ -51,11 +45,7 @@ void SharedValueVector::Insert(SharedValueRecord* pos, s64 n, const SharedValueR
     InsertElements(this, pos, n, values);
 }
 
-struct TaggedSharedPtrVector {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    TSharedPtr<void>* mData;  // 0x08
-
+struct TaggedSharedPtrVector : HeapArray<TSharedPtr<void>> {
     static TSharedPtr<void>* Allocate(u64 cap) {
         u64 size = cap << 4;
         return size ? (TSharedPtr<void>*)AllocArray(size) : nullptr;
@@ -70,11 +60,7 @@ void TaggedSharedPtrVector::Insert(TSharedPtr<void>* pos, s64 n, const TSharedPt
     InsertElements(this, pos, n, values);
 }
 
-struct HeapSharedPtrVector {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    TSharedPtr<void>* mData;  // 0x08
-
+struct HeapSharedPtrVector : HeapArray<TSharedPtr<void>> {
     static TSharedPtr<void>* Allocate(u64 cap) {
         u64 size = cap << 4;
         return size ? (TSharedPtr<void>*)HeapAllocArray(size) : nullptr;
@@ -464,7 +450,7 @@ void InsertU32Copies(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* val
         u64 out = 0;  // cold
         if (at > 0) {  // cold
 #pragma nounroll
-            for (s64 end = at > 1 ? at : 1; (s64)out != end; out++)  // cold
+            for (s64 end = LargerOf(at, 1); (s64)out != end; out++)  // cold
                 data[out] = vec->mData[out];  // cold
         }  // cold
         if (n != 0) {  // cold
@@ -652,11 +638,7 @@ void InsertTaggedU32Copies(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u3
     vec->mCount += (s32)n;
 }
 
-struct HeapU64Vector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mData;     // 0x08
-
+struct HeapU64Vector : HeapArray<u64> {
     static u64* Allocate(u64 cap) { return cap * 8 ? (u64*)HeapAllocArray(cap * 8) : nullptr; }
     static void Release(u64* data) { Free(data); }
 };

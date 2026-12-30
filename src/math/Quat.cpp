@@ -1,6 +1,7 @@
 // Quaternions (w first): product, interpolation, from angles, turning a vector. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/RowSum.h"
@@ -21,8 +22,8 @@ Quat QuatSlerp(f32 t, const Quat* a, const Quat* b) {  // hot
     f32 dot = b->w * a->w + b->x * a->x + b->y * a->y + b->z * a->z;
     f32 t0 = 1.0f - t;
     f32 t1 = t;
-    if (!(__builtin_fabsf(dot) >= 0.9921875f)) {
-        f64 d = __builtin_fabsf(dot);
+    if (!(Abs(dot) >= 0.9921875f)) {
+        f64 d = Abs(dot);
         f64 c = -1.0 - d < 0.0 ? d : -1.0;
         f64 clamped = c - 1.0 < 0.0 ? c : 1.0;
         f64 omega = acos(clamped);

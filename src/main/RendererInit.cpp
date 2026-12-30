@@ -5,6 +5,7 @@
 #include "render/RenderDevice.h"
 #include "res/Fence.h"
 #include "util/Mutex.h"
+#include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
 #include "util/String.h"
 
@@ -16,11 +17,7 @@ void PrepareRenderDevice();  // 0x7100910FD8
 bool CreateRenderDevice(RenderDeviceSetupPtr& setup);  // 0x7100910F98
 void OnRenderDeviceFailed();  // 0x71009132A0
 
-struct OptionalShutdownGuard {
-    ShutdownGuard mValue;  // 0x00
-    u8 mSet;               // 0x01
-};
-extern OptionalShutdownGuard gShutdownGuard;  // 0x710182C9CA
+extern OptionalOf<ShutdownGuard, u8> gShutdownGuard;  // 0x710182C9CA
 void ConstructShutdownGuard(ShutdownGuard* guard) __asm__("Fn_7100910D90");  // jump thunk, src/auto
 
 // 0x58 bytes: zeroed state plus a mutex
@@ -58,10 +55,10 @@ bool InitRendererDevice() {
 
 // 0x7100910D48
 void InitRendererQueues() {
-    OptionalShutdownGuard& guard = gShutdownGuard;
-    if (guard.mSet)
+    OptionalOf<ShutdownGuard, u8>& guard = gShutdownGuard;
+    if (guard.mHas)
         guard.mValue.~ShutdownGuard();  // cold
-    guard.mSet = true;
+    guard.mHas = true;
     ConstructShutdownGuard(&guard.mValue);
 }
 

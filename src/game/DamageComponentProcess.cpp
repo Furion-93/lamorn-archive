@@ -4,6 +4,7 @@
 #include "game/EntityFlags.h"
 #include "game/ProcessedDamage.h"
 #include "game/SpreadDamage.h"
+#include "math/Near.h"
 #include "ui/LinkIterator.h"
 
 extern const u32 kLinkDiesWithThis __asm__("g_71013CFDC4");  // 0x71013CFDC4, 0x28BE9E4D
@@ -20,10 +21,6 @@ u32 FindLinkedEntity(CEntityComponent* self, void* table, u32 kind,
                      const EntityFilter* filter) __asm__("Fn_710008307C");                       // 0x710008307C
 void SetDamageAmounts(DamageInfo* info, const DamageAmounts& amounts) __asm__("Fn_710071AD28");  // 0x710071AD28
 // is it as good as 0?
-[[gnu::always_inline]] static inline bool IsZero(f32 value) {
-    return __builtin_fabsf(value) < 0.00001f;
-}
-
 // a DamageOverTime whose destructor is another copy of the same code
 struct OverTimeCopy {
     [[gnu::always_inline]] explicit OverTimeCopy(const DamageOverTime& other) : mValue(other) {}
@@ -72,7 +69,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
 [[gnu::always_inline]] inline void CDamageComponent::FillPlaces(StateContext* ctx, const DamageSource& source,
                                                                 const DamageInfo& info,
                                                                 OptionalDamagePlaces* places) const {
-    const EntityInfo* from = mEntity;
+    const Entity* from = mEntity;
     if (source.mComponent != kNullHandle) {
         CEntityComponent* component = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, source.mComponent);
         if (component && component->mEntity)
@@ -96,7 +93,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     HealthHolder* holder = FindHealthHolder(this, ctx, {source.mEntity});
     if (!holder)
         return;
-    if (mTookDeathFall && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->flags8C & kEntityIsPlayer)) {
+    if (mTookDeathFall && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->mEntityFlags & kEntityIsPlayer)) {
         PlayerComponent* player = PlayerOf(ctx);
         player->mHealthLoss = amount;
         *player->GetDamagePlaces() = places;
@@ -235,12 +232,12 @@ DamageResult CDamageComponent::ProcessDamage(StateContext* ctx, const DamageSour
         TellHandler(ctx, damage.mHit.mValue);
     if (outcome.mMode != DamageEffect::kBlocked && damage.mInfo.mKind.mDealer == DamageKind::kDeathFall)
         mTookDeathFall = true;
-    if (!places.mValid)
+    if (!places.mHas)
         FillPlaces(ctx, source, damage.mInfo, &places);
 
     bool isRestarted = false;
     if (outcome.mMode != DamageEffect::kBlocked) {
-        if (!IsZero(outcome.mShieldLoss)) {
+        if (!IsSmall(outcome.mShieldLoss, 0.00001f)) {
             EntityFilter filter = {vt_ActiveFilter};
             if (DamageShield* shield = FindDamageShield(mEntity, ctx, &filter)) {
                 DamageEffect effect = mResponses.GetEffect(ctx, mEntity, damage.mInfo.mKind, mResponses.GetSource());
@@ -248,7 +245,7 @@ DamageResult CDamageComponent::ProcessDamage(StateContext* ctx, const DamageSour
                                  damage.mInfo.mTotalAmount * effect.mFactor, outcome.mShieldLoss, outcome.mHealthLoss);
             }
         }
-        if (!IsZero(outcome.mHealthLoss))
+        if (!IsSmall(outcome.mHealthLoss, 0.00001f))
             LowerHealth(ctx, source, info, damage, places.mValue);
         isRestarted = StartOverTimeOf(ctx, source, damage);
         if (mProps->mDiesWithLinked && outcome.mFate == DamageOutcome::kDies)
@@ -257,7 +254,7 @@ DamageResult CDamageComponent::ProcessDamage(StateContext* ctx, const DamageSour
 
     const DamageEffect& effect = damage.mEffect;
     s32 unk = effect.mUnk146 ? 0x7FFFFFFE : 0x7FFFFFFF;
-    if (!IsZero(outcome.mAmountUsed)) {
+    if (!IsSmall(outcome.mAmountUsed, 0.00001f)) {
         if (effect.mHasEffect)
             StartEffect(ctx, effect.mEffect, outcome.mAmountUsed, unk);
     } else if (effect.mHasEffectWithoutAmount) {

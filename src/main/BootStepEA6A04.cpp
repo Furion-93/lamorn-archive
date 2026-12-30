@@ -4,6 +4,7 @@
 // the material shader hints, and posts the boot events to the queue. Names are guesses.
 #include "game/AssetRef.h"
 #include "main/GameSystem.h"
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
@@ -424,7 +425,7 @@ void BootStep(Boot* self, EventQueue* queue) {
                     }
                     size_t size = gBuildStampSize;
                     memset(gBuildStamp, 0, size);
-                    if (size && (len < size ? len : size)) {
+                    if (size && SmallerOf(len, size)) {
                         char* dst = gBuildStamp;
                         const char* src = buf;
                         for (u64 k = (u32)len < size ? (u32)len : size; k != 0; k--)

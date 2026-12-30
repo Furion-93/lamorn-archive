@@ -3,11 +3,7 @@
 // except that of the script function.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
-
-struct OptionalF32 {
-    f32 mValue;
-    u8 mHas;  // tested as a whole byte
-};
+#include "util/OptionalOf.h"
 
 struct PathProps {
     u8 _00[0x40];
@@ -30,13 +26,13 @@ struct PathFollower {
     f32 mPosition;  // 0x114
 };
 
-OptionalF32 GetPositionOnPath(PathComponent* path, u32 target) __asm__("Fn_71006A0A50");
+OptionalOf<f32, u8> GetPositionOnPath(PathComponent* path, u32 target) __asm__("Fn_71006A0A50");
 
-OptionalF32 GetDistanceToTarget(const PathFollower* self, EntityWorld* world) __asm__("fn_71006A0968");
+OptionalOf<f32, u8> GetDistanceToTarget(const PathFollower* self, EntityWorld* world) __asm__("fn_71006A0968");
 
 // 0x71006A0968
-OptionalF32 GetDistanceToTarget(const PathFollower* self, EntityWorld* world) {
-    OptionalF32 r;
+OptionalOf<f32, u8> GetDistanceToTarget(const PathFollower* self, EntityWorld* world) {
+    OptionalOf<f32, u8> r;
     r.mHas = false;
     u32 handle = self->mPath;  // hot
     if (handle == kNullHandle)
@@ -47,7 +43,7 @@ OptionalF32 GetDistanceToTarget(const PathFollower* self, EntityWorld* world) {
     if (e->GetTypeId() != kTypeSplinePath)
         return r;  // cold
     PathComponent* path = (PathComponent*)e;
-    OptionalF32 there = GetPositionOnPath(path, self->mTarget);
+    OptionalOf<f32, u8> there = GetPositionOnPath(path, self->mTarget);
     if (!there.mHas)
         return r;  // cold
     f32 distance = there.mValue - self->mPosition;

@@ -8,7 +8,7 @@
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 static constexpr u32 kNoIndex = 0xFFFFFFFF;
@@ -28,8 +28,8 @@ Vec3 GetFollowedPoint(FollowComponent* self, EntityWorld* world, u32 index, f32 
 Vec3 GetFollowedPoint(FollowComponent* self, EntityWorld* world, u32 index, f32 t) {
     Vec3 pos = self->mEntity->mPlace->mPosition;
     if (EntityBase* e = FindLiveEntity(world, self->mBodyEntity)) {
-        if (e->mParams) {
-            if (phys::Body* body = FindBodyOf(world, e->mParams, kNoIndex)) {  // cold
+        if (e->mEntity) {
+            if (phys::Body* body = FindBodyOf(world, e->mEntity, kNoIndex)) {  // cold
                 if (!(t > 0.0f)) {                                         // cold
                     f64 dx = body->mNow.mPos[0] - body->mNow.mOrigin[0];
                     f64 dy = body->mNow.mPos[1] - body->mNow.mOrigin[1];

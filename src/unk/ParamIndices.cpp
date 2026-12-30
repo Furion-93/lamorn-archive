@@ -1,7 +1,7 @@
-// Objects that read indices and values from their ParamSet by name hash. A missing name gives -1
-// (kParamDefault); the bool loaders report whether every name was found. Names are guesses.
+// Objects that read the handles of components of their entity by type. A missing one gives -1
+// (kParamDefault); the bool loaders report whether every one was found. Names are guesses.
 #include "game/ComponentTypes.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct ParamIndices : ParamUser {
     u8 unk28[0x90 - 0x28];

@@ -4,7 +4,7 @@
 #include "math/CloserPred.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 void Median3(EntityComponent** a, EntityComponent** b, EntityComponent** c, CloserPred* pred) __asm__("Fn_71002D9EB0");

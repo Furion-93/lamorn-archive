@@ -22,7 +22,7 @@ bool CFloatValueComponent::SetValue(StateContext* ctx, f32 value) {
     mChanging = true;
     mHasValue = true;
     mValue = value;
-    mListeners.Notify(ctx);
+    mListeners.Notify(ctx);  // inline Notify
     {
         SenderInfo sender;
         FillSender(sender);
@@ -48,16 +48,16 @@ void CFloatValueComponent::SendValue(StateContext* ctx, SenderInfo* sender) {
 }
 
 // 0x7100BE68B4
-void CFloatValueComponent::SendStartValue(StateContext* ctx) {
-    if (!IsActive())
+void CFloatValueComponent::SendStartValue(CFloatValueComponent* self, StateContext* ctx) {
+    if (!self->IsActive())
         return;  // warm 500
-    if (mStartPending)
-        SendStartValueInline(ctx);
+    if (self->mStartPending)
+        self->SendStartValueInline(ctx);
 }
 
 [[gnu::always_inline]] inline void CFloatValueComponent::QueueStart() {
     DeferredCall call(this, &CFloatValueComponent::SendStartValue);
-    QueueCall(mEntity->calls, &call);
+    QueueCall(mEntity->mRoom, &call);
 }
 
 // 0x7100BE6850
@@ -70,12 +70,12 @@ void CFloatValueComponent::OnLinksResolved(StateContext* ctx) {
 }
 
 // 0x7100BE6930
-void CFloatValueComponent::OnStateChange(StateContext* ctx, Message*) {
-    if (IsActive()) {
-        if (mStartPending)
-            SendStartValueInline(ctx);  // cold
+void CFloatValueComponent::OnStateChange(CFloatValueComponent* self, StateContext* ctx, Message*) {
+    if (self->IsActive()) {
+        if (self->mStartPending)
+            self->SendStartValueInline(ctx);  // cold
     }
-    mListeners.Notify(ctx);
+    self->mListeners.Notify(ctx);  // inline Notify
 }
 
 // 0x710048BD30

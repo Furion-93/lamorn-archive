@@ -1,6 +1,8 @@
 // Small functions with several identical copies (D) each. Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 struct BitMaskOwner;
 bool HasBit(const BitMaskOwner* owner, s32 bit) __asm__("_Z12HasBitD87780PK18BitMaskOwnerD87780i");  // 0x7100D87780
@@ -49,46 +51,36 @@ struct KeyRefSet {
 };
 
 bool IsActive(void* state) __asm__("Fn_71006AD4B0");
-void Apply(void* state, void* target, void* params, KeyRefSet* keys) __asm__("Fn_710033B5A0");
-
-struct Target {
-    u8 unk00[0x38];
-    u8* mParams;  // 0x38, used from +0x30
-};
+void Apply(void* state, Entity* entity, const Vec3* scale, KeyRefSet* keys) __asm__("Fn_710033B5A0");
 
 struct Self {
     u8 unk00[0x20];
-    Target* mTarget;        // 0x20
+    Entity* mEntity;        // 0x20
     u8 unk28[8];
     u8* mState;             // 0x30, used from +8
     u8 unk38[8];
     KeyRefSet mKeys;  // 0x40
 };
 
-// applies the keys to the target while the state is active, drops them otherwise
-// m: the original loads mState and adds 8 before it loads mTarget (argument scheduling)
+// applies the keys to the entity while the state is active, drops them otherwise
+// m: the original loads mState and adds 8 before it loads mEntity (argument scheduling)
 void Update(Self* self) __asm__("Fn_71006AD454");
 // 0x71006AD454
 void Update(Self* self) {
     if (IsActive(self->mState + 8))
-        Apply(self->mState + 8, self->mTarget, self->mTarget->mParams + 0x30, &self->mKeys);
+        Apply(self->mState + 8, self->mEntity, &self->mEntity->mPlace->mScale, &self->mKeys);
     else
         self->mKeys.Clear();
 }
 
 void Register(void* registry, void* entry) __asm__("Fn_71001C2404");
 
-struct World3 {
-    u8 unk00[0x90];
-    u8* mSystem;  // 0x90
-};
-
 struct WorldSource {
     u8 unk00[0x1C];
     u8 mKindLow : 3;  // 0x1C
     u8 mKind : 5;
     u8 unk1D[0x20 - 0x1D];
-    World3* mWorld;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 unk28[0x18];
     u8 mPayload[8];  // 0x40
     Listener* mListener;  // 0x48
@@ -99,7 +91,7 @@ void RegisterCCBE70(WorldSource* self) __asm__("Fn_7100CCBE70");
 // 0x7100CCBE70
 void RegisterCCBE70(WorldSource* self) {
     u8* payload = self->mPayload;
-    Register(self->mWorld->mSystem + 0x6C0, payload);
+    Register(self->mEntity->mRoom->mUnk06C0, payload);
     if (Listener* l = self->mListener)
         l->Notify(payload, self->mKind == 0x1B);
 }
@@ -109,7 +101,7 @@ void RegisterC03CE4(WorldSource* self) __asm__("Fn_7100C03CE4");
 // 0x7100C03CE4
 void RegisterC03CE4(WorldSource* self) {
     u8* payload = self->mPayload;
-    Register(self->mWorld->mSystem + 0x1C0, payload);
+    Register(self->mEntity->mRoom->mInputTickSignal, payload);
     if (Listener* l = self->mListener)
         l->Notify(payload, self->mKind == 0x1B);
 }
@@ -119,7 +111,7 @@ void RegisterBD8268(WorldSource* self) __asm__("Fn_7100BD8268");
 // 0x7100BD8268
 void RegisterBD8268(WorldSource* self) {
     u8* payload = self->mPayload;
-    Register(self->mWorld->mSystem + 0x3C0, payload);
+    Register(self->mEntity->mRoom->mSyncTickSignal, payload);
     if (Listener* l = self->mListener)
         l->Notify(payload, self->mKind == 0x1B);
 }

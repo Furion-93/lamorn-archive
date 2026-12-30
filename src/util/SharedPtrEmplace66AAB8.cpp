@@ -2,14 +2,11 @@
 // (util/VectorReserve.cpp) that returns the new last element, as SharedPtrPush7BCA98.cpp. Names are
 // guesses.
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
-struct SharedPtrArray {
-    s32 mCount;
-    s32 mCapacity;
-    TSharedPtr<void>* mData;
-
+struct SharedPtrArray : HeapArray<TSharedPtr<void>> {
     TSharedPtr<void>& EmplaceBack(TSharedPtr<void>* value)
         __asm__("_ZN20SharedPtrArray66AAB811EmplaceBackEP10TSharedPtrIvE");  // 0x710066AAB8
 };

@@ -26,7 +26,7 @@ struct Source : VirtualSlots<7> {
 };
 
 struct SourceRef {
-    SourceRef() : mPtr(nullptr), mRef(&gNullResourceDirect) {}
+    SourceRef() : mPtr(nullptr), mRef(&gNullResource) {}
     Source* mPtr;
     TRef<RefCounted> mRef;
 };

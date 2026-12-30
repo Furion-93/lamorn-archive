@@ -1,5 +1,6 @@
 // CMenuItem: see include/ui/MenuItem.h.
 #include "game/ComponentTypes.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "memory/Alloc.h"
 #include "ui/MenuItem.h"
@@ -41,7 +42,7 @@ struct TextComponent;
 CMenuItemArea* CastToArea(EntityBase* component) __asm__("Fn_710102904C");                     // 0x710102904C
 TextComponent* CastToText(EntityBase* component) __asm__("Fn_71001DE5D8");                     // 0x71001DE5D8
 void SetTextKey(TextComponent* text, StateContext* ctx, const String* key) __asm__("Fn_710018AD98");  // 0x710018AD98
-u32 GetComponentOfType(EntityInfo* entity, u32 type)
+u32 GetComponentOfType(Entity* entity, u32 type)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
 // 0x710058DC5C
@@ -150,7 +151,7 @@ void CMenuItem::Init(StateContext* ctx) {
 void CMenuItem::RegisterTickers() {  // hot
     bool active = IsActive();
     Ticker* ticker = &mTicker;
-    AddTicker((TickSignal*)mEntity->calls->mInputTickSignal, ticker);
+    AddTicker(mEntity->mRoom->mInputTickSignal, ticker);
     bool readsInput = false;
     if (active)
         readsInput = mProps->mReadsInput;  // count 1
@@ -361,7 +362,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
         f32 left = mMoveDelay - dt;
         left = left >= 0.0f ? left : 0.0f;
         mMoveDelay = pressed ? 0.0f : left;
-        if (__builtin_fabsf(mMoveDelay) >= kEpsilon)
+        if (Abs(mMoveDelay) >= kEpsilon)
             return 0;
         mFocusTarget = FindFocusable(ctx, action, mId);
         if (mFocusTarget == kNullHandle)
@@ -485,11 +486,11 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
         mInactiveState = state;
     }
 
-    SceneCalls* calls = mEntity->calls;
+    Room* room = mEntity->mRoom;
     if (mState != kNoState && mStateComponents.mItems[mState].mCount != 0) {
         u32* it = mStateComponents.mItems[mState].mData;
         do {
-            PostMessage(calls, mId, *it, 'ICTV', ConnectionArgs());
+            PostMessage(room, mId, *it, 'ICTV', ConnectionArgs());
             it++;
         } while (it != mStateComponents.mItems[mState].mData + mStateComponents.mItems[mState].mCount);
     }
@@ -498,7 +499,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
         if (components.mCount != 0) {
             u32* it = components.mData;
             do {
-                PostMessage(calls, mId, *it, 'ACTV', ConnectionArgs());
+                PostMessage(room, mId, *it, 'ACTV', ConnectionArgs());
                 it++;
             } while (it != components.mData + components.mCount);
         }
@@ -556,7 +557,7 @@ void SetItemState(StateContext* ctx, ItemHandle item, ItemHandle sender, s32 sta
     {
         ConnectionArgs args(&block->mObj, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
         if (CMenuItem* target = GetMenuItem(ctx, item))
-            PostMessage(target->mEntity->calls, sender.mValue, item.mValue, CMenuItem::kMsgSetState, args);
+            PostMessage(target->mEntity->mRoom, sender.mValue, item.mValue, CMenuItem::kMsgSetState, args);
     }
     DestroyItemStateValue(&value);
 }
@@ -568,19 +569,19 @@ void ShowItem(StateContext* ctx, ItemHandle handle, ItemHandle sender, u32 trans
         return;
     if ((transition > kShowNow) ^ (item->mShown == 1))
         return;
-    SceneCalls* calls = item->mEntity->calls;
+    Room* room = item->mEntity->mRoom;
     switch (transition) {  // warm 530
     case kShowAnimated:
-        PostMessage(calls, sender.mValue, handle.mValue, CMenuItem::kMsgShow, ConnectionArgs());  // warm 10
+        PostMessage(room, sender.mValue, handle.mValue, CMenuItem::kMsgShow, ConnectionArgs());  // warm 10
         break;  // warm 10
     case kShowNow:
-        PostMessage(calls, sender.mValue, handle.mValue, CMenuItem::kMsgShowNow, ConnectionArgs());  // warm 10
+        PostMessage(room, sender.mValue, handle.mValue, CMenuItem::kMsgShowNow, ConnectionArgs());  // warm 10
         break;  // warm 10
     case kHideAnimated:
-        PostMessage(calls, sender.mValue, handle.mValue, CMenuItem::kMsgHide, ConnectionArgs());  // warm 500
+        PostMessage(room, sender.mValue, handle.mValue, CMenuItem::kMsgHide, ConnectionArgs());  // warm 500
         break;  // warm 500
     case kHideNow:
-        PostMessage(calls, sender.mValue, handle.mValue, CMenuItem::kMsgHideNow, ConnectionArgs());  // warm 10
+        PostMessage(room, sender.mValue, handle.mValue, CMenuItem::kMsgHideNow, ConnectionArgs());  // warm 10
         break;  // warm 10
     }
 }

@@ -13,7 +13,9 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "math/WrapTurn.h"
 
@@ -65,7 +67,7 @@ AudioVec3 Compute(Obj* obj, const AudioVec3* alt, const AudioVec3* from, const A
 // the heading of `n` (normalized) around +y from +z, in [0, 2pi); 0 when it points straight up or down
 [[gnu::always_inline]] inline f32 YawOf(const AudioVec3& n) {
     const AudioVec3 up = {0.0f, 1.0f, 0.0f};
-    if (__builtin_fabsf(__builtin_fabsf(Dot(n, up)) + -1.0f) < kEpsilon)
+    if (IsNear(Abs(Dot(n, up)), 1.0f, kEpsilon))
         return 0.0f;
     AudioVec3 flat = {n.x, 0.0f, n.z};
     AudioVec3 h = SafeNormalized(flat);
@@ -89,13 +91,13 @@ AudioVec3 Compute(Obj* obj, const AudioVec3* alt, const AudioVec3* from, const A
 }
 // the heading difference from `ref`, folded into [0, pi]
 [[gnu::always_inline]] inline f32 YawDiff(f32 yaw, f32 ref) {
-    f32 d = __builtin_fabsf(yaw - ref);
+    f32 d = Abs(yaw - ref);
     f32 sign = yaw < ref ? -1.0f : 1.0f;
     if (d > kYawMax) {
         sign = -sign;
         d = kTwoPi - d;
     }
-    return __builtin_fabsf(sign * d);
+    return Abs(sign * d);
 }
 
 AudioVec3 PickPoint(Obj* obj, const AudioVec3* from, const AudioVec3* alt, const AudioVec3* target,

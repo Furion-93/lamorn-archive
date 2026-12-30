@@ -3,12 +3,14 @@
 
 #include "memory/Alloc.h"
 #include "ui/JointPose.h"
+#include "util/AllocItems.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
 
-typedef MaterialParams::List ParamList;
+using ParamList = MaterialParams::List;
 
 void Insert(GivenObjects* list, TSharedPtr<void>* at, u64 count,
             const TSharedPtr<void>* from) __asm__("Fn_71008A6724");                   // 0x71008A6724
@@ -32,8 +34,7 @@ void Reserve(AnimationStates* states,
 #pragma nounroll
     while (capacity < wanted)                                                             // cold
         capacity *= 2;                                                                    // cold
-    u64 size = capacity * sizeof(StatePtr);                                               // cold
-    StatePtr* data = size ? (StatePtr*)HeapAllocArray(size) : nullptr;  // cold
+    StatePtr* data = HeapAllocItems<StatePtr>(capacity);  // cold
     if (states->mCount) {                                                                 // cold
         StatePtr* to = data;                                                              // cold
         StatePtr* end = states->mData + states->mCount;                                   // cold
@@ -67,7 +68,7 @@ void Reserve(AnimationStates* states,
     for (u64 i = have; i != count; i++) {
         StatePtr state = animations->mData[i].mAnimation->Clone();
         if (states->mCount >= states->mCapacity)
-            Reserve(states, (s64)(s32)(states->mCapacity ? (u32)states->mCapacity * 2 : 4));  // cold
+            Reserve(states, DoubledCapacity(states->mCapacity));  // cold
         new (&states->mData[states->mCount++]) StatePtr((StatePtr&&)state);
     }
 }
@@ -84,8 +85,7 @@ void Reserve(AnimationStates* states,
 #pragma nounroll
         while (capacity < wanted)                                                                       // cold
             capacity *= 2;                                                                              // cold
-        u64 size = capacity * sizeof(MaterialParam);                                                    // cold
-        MaterialParam* data = size ? (MaterialParam*)HeapAllocArray(size) : nullptr;  // cold
+        MaterialParam* data = HeapAllocItems<MaterialParam>(capacity);  // cold
         // what stood before, the new ones, what stood behind
         s64 before = at - list->mData;  // cold
         s64 to = 0;                     // cold

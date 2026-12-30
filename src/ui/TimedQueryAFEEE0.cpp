@@ -68,7 +68,7 @@ bool IsResultStale(SearchResult* result, StateContext* ctx) __asm__("Fn_7100AFF1
 }
 
 [[gnu::always_inline]] static inline u32 IdOf(TimedWatcher* self) {
-    return *(self->mEntity ? &self->mEntity->id : &kNoEntity);
+    return *(self->mEntity ? &self->mEntity->mHandle : &kNoEntity);
 }
 
 void UpdateWatcher(TimedWatcher* self, f32 dt, StateContext* ctx) __asm__("fn_7100AFEEE0");
@@ -113,7 +113,7 @@ void UpdateWatcher(TimedWatcher* self, f32 dt, StateContext* ctx) {
     }
     SenderInfo sender;
     sender.sender = self->mId;
-    memcpy(sender.ref, self->mEntity->ref, 0x30);
+    memcpy(sender.ref, self->mEntity->mPlace, 0x30);
     sender.valid = true;
     ConnectionArgs args(ConnectionArgs::Direct{});
     ComponentDef* def = self->mDef;

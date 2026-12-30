@@ -18,11 +18,11 @@ void SendStateTo(CEntityComponent* self, CEntityComponent* target, StateContext*
         return;  // hot
     if (!alive->mEntity)
         return;                                   // hot
-    EntityInfo* entity = alive->mEntity;          // warm 10
+    Entity* entity = alive->mEntity;          // warm 10
     SenderInfo sender;                            // warm 10
     sender.sender = self->mId;                    // warm 10
     u8* dst = sender.ref;                         // warm 10
-    const u8* src = Opaque(entity->ref);  // warm 10
+    const EntityPlace* src = Opaque(entity->mPlace);  // warm 10
     sender.valid = true;                          // warm 10
     memcpy(dst, src, sizeof(sender.ref));         // warm 10
     SendStateFrom(target, gState, ctx, &sender);  // warm 10

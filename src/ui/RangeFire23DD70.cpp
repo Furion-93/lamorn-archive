@@ -8,6 +8,8 @@
 // state is looked up through a switch on addresses (a relative lookup table in both), and the limit
 // state's SendState is shared through a pointer to the constant.
 // Status M: block layout (the original puts the direction change and the threshold loop out of line).
+#include "math/Abs.h"
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "ui/Component.h"
 #include "ui/FireConnection.h"
@@ -84,32 +86,32 @@ void UpdateValue(RangeComponent* self, StateContext* ctx,
         f32 wanted = comparison->value;
         if (!force) {
             f32 b = self->mTarget;
-            f32 low = b < a ? b : a;
-            if (wanted < low && !(__builtin_fabsf(low - wanted) < 1.0f))
+            f32 low = SmallerOf(b, a);
+            if (wanted < low && !(Abs(low - wanted) < 1.0f))
                 continue;
-            f32 high = b < a ? a : b;
-            if (wanted > high && !(__builtin_fabsf(high - wanted) < 1.0f))
+            f32 high = LargerOf(a, b);
+            if (wanted > high && !(Abs(high - wanted) < 1.0f))
                 continue;
         }
         bool fire;
         switch (comparison->kind) {
         case kEqual:
-            fire = __builtin_fabsf(a - wanted) < 1.0f;
+            fire = Abs(a - wanted) < 1.0f;
             break;
         case kNotEqual:
-            fire = !(__builtin_fabsf(a - wanted) < 1.0f);
+            fire = !(Abs(a - wanted) < 1.0f);
             break;
         case kGreater:
-            fire = a > wanted && !(__builtin_fabsf(a - wanted) < 1.0f);
+            fire = a > wanted && !(Abs(a - wanted) < 1.0f);
             break;
         case kGreaterEqual:
-            fire = !(a < wanted) || __builtin_fabsf(wanted - a) < 1.0f;
+            fire = !(a < wanted) || Abs(wanted - a) < 1.0f;
             break;
         case kLess:
-            fire = a < wanted && !(__builtin_fabsf(a - wanted) < 1.0f);
+            fire = a < wanted && !(Abs(a - wanted) < 1.0f);
             break;
         case kLessEqual:
-            fire = !(a > wanted) || __builtin_fabsf(wanted - a) < 1.0f;
+            fire = !(a > wanted) || Abs(wanted - a) < 1.0f;
             break;
         default:
             continue;
@@ -118,7 +120,7 @@ void UpdateValue(RangeComponent* self, StateContext* ctx,
             continue;
         SenderInfo sender;
         sender.valid = false;
-        sender.sender = self->mEntity->id;
+        sender.sender = self->mEntity->mHandle;
         ConnectionArgs args;
         FireConnection(self, ctx, conn, &args, &sender);
     }

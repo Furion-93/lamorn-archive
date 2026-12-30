@@ -3,12 +3,12 @@
 
 // 0x7100376460
 AppResUnk90Array::~AppResUnk90Array() {  // hot
-    AppResUnk90* item = *(AppResUnk90* volatile*)&mItems;  // read before the count
+    AppResUnk90* item = *(AppResUnk90* volatile*)&mData;  // read before the count
     if (s64 n = mCount) {
 #pragma nounroll
         for (AppResUnk90* end = item + n; item != end; ++item)
             item->~AppResUnk90();
-        item = mItems;
+        item = mData;
     }
     if (item)
         HeapFree(item);  // cold

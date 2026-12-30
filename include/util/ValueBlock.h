@@ -2,6 +2,7 @@
 // Small shared objects: the control block and the object in one allocation. Names are guesses.
 #include "types.h"
 #include "util/Heap.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 
 template <typename T>
@@ -11,13 +12,9 @@ struct ValueBlock {
     T mObj;               // 0x10
 };
 
-// what MakeValue returns: a TSharedPtr whose destructor nobody calls here
+// what MakeValue returns
 template <typename T>
-struct MadeValue {
-    T* mObject;
-    ValueBlock<T>* mControl;
-    ~MadeValue();  // not trivial: returned through x8
-};
+using MadeValue = MadeShared<T, ValueBlock<T>>;
 
 // an object with the default values of its class
 template <typename T>

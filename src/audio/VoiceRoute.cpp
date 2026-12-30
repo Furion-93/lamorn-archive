@@ -3,14 +3,14 @@
 #include "audio/GainDb.h"
 #include "audio/SlotVoice.h"
 #include "audio/SoundShape.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
+#include "math/Near.h"
+#include "util/OptionalOf.h"
 #include "util/Product.h"
 
 // where a voice is heard from, for the bus routing
-struct VoicePosition {
-    AudioVec3 mValue;
-    u8 mValid;
-};
+struct VoicePosition : OptionalOf<AudioVec3, u8> {};
 // the voice mix of SlotVoiceData::Update (only the send volumes are read here)
 struct VoiceMix {
     f32 mSendVolumes[3];  // 0x00, dB
@@ -69,9 +69,9 @@ f32 GainToDb(f32 gain);                                       // 0x710019F210
         f32 dx = p->x - m[0][3];
         f32 dy = p->y - m[1][3];
         f32 dz = p->z - m[2][3];
-        return __builtin_fabsf(shape->Local(dx, dy, dz, 0)) - (shape->mExtent[0] + kMargin) <= 0.0f &&
-               __builtin_fabsf(shape->Local(dx, dy, dz, 1)) - (shape->mExtent[1] + kMargin) <= 0.0f &&
-               __builtin_fabsf(shape->Local(dx, dy, dz, 2)) - (shape->mExtent[2] + kMargin) <= 0.0f;
+        return Abs(shape->Local(dx, dy, dz, 0)) - (shape->mExtent[0] + kMargin) <= 0.0f &&
+               Abs(shape->Local(dx, dy, dz, 1)) - (shape->mExtent[1] + kMargin) <= 0.0f &&
+               Abs(shape->Local(dx, dy, dz, 2)) - (shape->mExtent[2] + kMargin) <= 0.0f;
     }
     case SoundShape::Aabb:
         return AabbContains(&shape->mAabb, p);
@@ -85,7 +85,7 @@ f32 GainToDb(f32 gain);                                       // 0x710019F210
     case SoundShape::Capsule: {
         const auto& c = shape->mCapsule;
         f32 t = c.mDir[0] * (p->x - c.mStart[0]) + c.mDir[1] * (p->y - c.mStart[1]) + c.mDir[2] * (p->z - c.mStart[2]);
-        if (!(__builtin_fabsf(t) <= c.mHalfLength))
+        if (!(Abs(t) <= c.mHalfLength))
             return false;
         f32 dx = p->x - (c.mStart[0] + Product(c.mDir[0], t));
         f32 dy = p->y - (c.mStart[1] + Product(c.mDir[1], t));
@@ -108,7 +108,7 @@ static inline f32 BlendDb(f32 t, f32 db) {
     if (t >= 1.0f)
         return db;
     f32 g = 0.0f;
-    if (!(__builtin_fabsf(db) < 0.05f))
+    if (!IsSmall(db, 0.05f))
         g = __builtin_powf(10.0f, db * 0.05f) - 1.0f;
     f32 x = t * g + 1.0f;
     f32 silence = SilenceGain();
@@ -151,7 +151,7 @@ void RouteVoice(void* routerPtr, u8 channel, const VoicePosition* position, Voic
             continue;
         f32 dbA = send + mix->mSendVolumes[kind != 0 ? 2 : 1];
         f32 dbB = level + mix->mSendVolumes[0];
-        if (position->mValid && r->mShapeMode == AudioSoundState::kInsideShapes) {
+        if (position->mHas && r->mShapeMode == AudioSoundState::kInsideShapes) {
             f32 f;
             if (ShapeHas(&r->mArea, &position->mValue)) {
                 f = ShapeLevel(&r->mArea, &position->mValue);

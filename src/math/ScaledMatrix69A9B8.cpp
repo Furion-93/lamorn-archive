@@ -1,13 +1,13 @@
 // An entity's matrix with its scale. Names are guesses.
 #include "math/Transform.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
-Matrix34 ScaledMatrix(const ParamSet* n) __asm__("_Z18ScaledMatrix69A9B8PK10Node69A9B8");  // 0x710069A9B8
+Matrix34 ScaledMatrix(const Entity* n) __asm__("_Z18ScaledMatrix69A9B8PK10Node69A9B8");  // 0x710069A9B8
 
 // m: load and store scheduling differs
 // 0x710069A9B8
-Matrix34 ScaledMatrix(const ParamSet* n) {
+Matrix34 ScaledMatrix(const Entity* n) {
     const EntityPlace* place = n->mPlace;
     const Matrix34& m = place->mToWorld;
     f32 sx = place->mScale.x, sy = place->mScale.y, sz = place->mScale.z;

@@ -1,6 +1,7 @@
 // clear() of a {count, capacity, data} vector of 0x18-byte entries holding a reference at +8.
 // Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
 struct Entry {
@@ -9,11 +10,7 @@ struct Entry {
     u64 mUnk10;
 };
 
-struct VecD68AE0 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Entry* mData;   // 0x08
-
+struct VecD68AE0 : HeapArray<Entry> {
     void Clear();  // 0x7100D68AE0
 };
 
@@ -36,11 +33,7 @@ struct LargeEntry {
     u8 mUnk10[0x80];
 };
 
-struct Vec {
-    s32 mCount;            // 0x00
-    s32 mCapacity;         // 0x04
-    LargeEntry* mData;    // 0x08
-
+struct Vec : HeapArray<LargeEntry> {
     void Clear() __asm__("Fn_7101000464");  // 0x7101000464
 };
 

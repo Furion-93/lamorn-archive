@@ -3,30 +3,14 @@
 // lock: pause, yield, then WaitForLock). Names are guesses.
 #include "nn/os.h"
 #include "types.h"
-#include "util/Atomic.h"
-#include "util/SpinLock.h"
+#include "util/SharedHandle.h"
 #include "util/SpinWait.h"
-
-struct NullControl {
-    u8 unk00[8];
-    SpinLock mLock;  // 0x08
-    s32 mWeak;       // 0x10
-    s32 mStrong;     // 0x14
-};
-extern NullControl gNullControl __asm__("g_710182C840");
-
-struct Handle {
-    ~Handle();  // 0x710001A5B0 (SharedHandle's destructor)
-
-    NullControl* mControl;
-    void* mObject;
-};
 
 class Source {
 public:
     virtual void Unk00();
     virtual void Unk08();
-    virtual Handle Get(void* key);  // +0x10
+    virtual SharedHandle Get(void* key);  // +0x10
     virtual void Unk18();
     virtual void Unk20();
     virtual void Unk28();
@@ -34,15 +18,15 @@ public:
     virtual bool CanGet();  // +0x38
 };
 
-Handle GetHandle(void* self, Source* source, void* key) __asm__("Fn_7100B88130");
+SharedHandle GetHandle(void* self, Source* source, void* key) __asm__("Fn_7100B88130");
 // 0x7100B88130
-Handle GetHandle(void* self, Source* source, void* key) {  // hot
+SharedHandle GetHandle(void* self, Source* source, void* key) {  // hot
     if (source->CanGet())
         return source->Get(key);  // cold
-    SpinLock* lock = &gNullControl.mLock;
+    SpinLock* lock = &gNullSharedControl.mLock;
     for (s32 i = 0;; i++) {
         s32 expected = 0;
-        if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
+        if (__atomic_compare_exchange_n(&lock->mLocked, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
             break;
         s32 n = lock->mSpinCount;
         if (n == 0) {
@@ -57,11 +41,8 @@ Handle GetHandle(void* self, Source* source, void* key) {  // hot
             WaitForLock((FrameTiming*)lock);  // cold
         }
     }
-    gNullControl.mStrong++;
-    gNullControl.mWeak++;
-    StoreRelease(&lock->mLock, 0);
-    Handle h;
-    h.mControl = &gNullControl;
-    h.mObject = nullptr;
-    return h;
+    gNullSharedControl.mStrongCount++;
+    gNullSharedControl.mWeakCount++;
+    lock->Unlock();
+    return SharedHandle(&gNullSharedControl, nullptr);
 }

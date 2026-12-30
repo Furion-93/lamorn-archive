@@ -8,6 +8,8 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
+#include "util/Delegate.h"
 #include "util/VirtualSlots.h"
 
 struct Factor {
@@ -36,13 +38,7 @@ struct Main {
     f32 mValue444;      // 0x444
 };
 
-struct ListenerTarget;
-typedef void (ListenerTarget::*ScaleFn)(EntityWorld* world, const f32* scale);
-struct Listener {
-    ListenerTarget* mTarget;  // 0x00
-    ScaleFn mFn;              // 0x08
-    u64 _18;
-};
+using Listener = Delegate<void(EntityWorld* world, const f32* scale)>;
 
 // the entity of type kTypePhysics
 struct Scaled {
@@ -148,14 +144,14 @@ void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* context, f32 f)
             opt->mValue = scale;  // cold
             opt->mHas = true;  // cold
             for (Listener *l = scaled->mListeners, *e = l + scaled->mListenerCount; l != e; ++l)  // cold
-                (l->mTarget->*l->mFn)(world, &opt->mValue);  // cold
+                (*l)(world, &opt->mValue);  // cold
         }
     } else if (mode == 0) {
         self->mValue94 = main->mValue444;  // cold
         self->mPair = main->mPair;  // cold
         self->mValue90 = main->mValue428;  // cold
         f32 v = main->mValue444;  // cold
-        ctrl->mState->mValue = __builtin_fabsf(v);  // cold
+        ctrl->mState->mValue = Abs(v);  // cold
     } else if (mode == 2) {
         Finish(ctrl, world, mode, context, f);  // cold
         return;  // cold

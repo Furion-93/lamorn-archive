@@ -1,5 +1,6 @@
 // Finds a name in a table of FNV-1a name hashes and returns its index, if present. Names are guesses.
 #include "util/NameHash.h"
+#include "util/OptionalOf.h"
 #include "util/String.h"
 
 struct HashTable {
@@ -19,17 +20,12 @@ struct Owner {
     Inner* mInner;  // 0x08
 };
 
-struct OptIndex {
-    u32 mIndex;
-    bool mValid;
-};
-
-OptIndex FindNameIndex(Owner* o, const String* name)
+OptionalOf<u32> FindNameIndex(Owner* o, const String* name)
     __asm__("_Z19FindNameIndex67D738P11Owner67D738PK6String");  // 0x710067D738
 
 // M: clang threads the not-found jump past the index == -1 test that the original keeps
 // 0x710067D738
-OptIndex FindNameIndex(Owner* o, const String* name) {
+OptionalOf<u32> FindNameIndex(Owner* o, const String* name) {
     HashTable* table = o->mInner->mTable;
     if (!table)
         return {0, false};

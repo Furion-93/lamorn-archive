@@ -44,7 +44,7 @@ bool SampleVec3Track(Vec3Track* self, void* source, void* unk,
     }
     f32 rel = time - start;
     s32 index = (s32)(rate * rel);
-    index = index < 0 ? 0 : (last < index ? last : index);
+    index = index < 0 ? 0 : SmallerOf(last, index);
     if (index < 0 || last <= index) {
         *out = self->mKeys[index];
     } else {

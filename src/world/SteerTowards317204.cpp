@@ -33,9 +33,9 @@ extern u64 sMaxConeGuard __asm__("g_7101AA9508");
     return *value;
 }
 
-[[gnu::always_inline]] static inline u32 GetComponent(AiEntity* c, u32 key) {
-    u32* keys = c->mClasses;
-    u32* end = keys + c->mClassCount;
+[[gnu::always_inline]] static inline u32 GetComponent(Entity* c, u32 key) {
+    u32* keys = c->mTypes;
+    u32* end = keys + c->mTypeCount;
     u32* k = keys;
     for (; k != end; k++)
         if (*k == key)
@@ -61,7 +61,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     EntityBase* coreEntity = FindLiveEntityIn(table, self->mCoreEntity);
     if (!coreEntity)
         return;
-    AiEntity* coreInfo = EntityOf(coreEntity);
+    Entity* coreInfo = coreEntity->mEntity;
     if (!coreInfo)
         return;
     u32 coreHandle = GetComponent(coreInfo, kTypeCarvexCore);
@@ -72,15 +72,15 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     EntityBase* target = FindLiveEntityIn(table, ((Targeting*)targeting)->mTarget);
     if (!target)
         return;
-    AiEntity* targetInfo = EntityOf(target);
+    Entity* targetInfo = target->mEntity;
     if (!targetInfo || !IsActive(targetInfo))
         return;
 
-    const AiTransform* own = self->mEntity->mTransform;
+    const EntityPlace* own = self->mEntity->mPlace;
     AudioVec3 d;
-    d.x = targetInfo->mTransform->mPos.x - own->mPos.x;
+    d.x = targetInfo->mPlace->mPosition.x - own->mPosition.x;
     d.y = 0.0f;
-    d.z = targetInfo->mTransform->mPos.z - own->mPos.z;
+    d.z = targetInfo->mPlace->mPosition.z - own->mPosition.z;
     AudioVec3 toTarget;
     if (CanNormalize(d)) {
         toTarget = NormalizedInline(d);
@@ -89,10 +89,10 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
         toTarget.y = 0.0f;
         toTarget.z = 0.0f;
     }
-    f32 fwdX = own->m[0][2], fwdY = own->m[1][2], fwdZ = own->m[2][2];
-    f32 rightX = own->m[0][0], rightY = own->m[1][0], rightZ = own->m[2][0];
-    const AiTransform* coreTransform = EntityOf(core)->mTransform;
-    f32 coreRightX = coreTransform->m[0][0], coreRightY = coreTransform->m[1][0], coreRightZ = coreTransform->m[2][0];
+    f32 fwdX = own->mToWorld.m[0][2], fwdY = own->mToWorld.m[1][2], fwdZ = own->mToWorld.m[2][2];
+    f32 rightX = own->mToWorld.m[0][0], rightY = own->mToWorld.m[1][0], rightZ = own->mToWorld.m[2][0];
+    const Matrix34& coreMatrix = core->mEntity->mPlace->mToWorld;
+    f32 coreRightX = coreMatrix.m[0][0], coreRightY = coreMatrix.m[1][0], coreRightZ = coreMatrix.m[2][0];
 
     EntityBase* holder = FindLiveEntityIn(table, ((CarvexCore*)core)->mHealthHolder);
     if (holder && holder->GetTypeId() != kTypeHealthHolder)
@@ -120,14 +120,14 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
             EntityBase* vine = FindLiveEntityIn(table, h);
             if (!vine)
                 continue;
-            AiEntity* vineInfo = EntityOf(vine);
+            Entity* vineInfo = vine->mEntity;
             if (!vineInfo || !IsActive(vineInfo))
                 continue;
             const u32* selfHandle = self->mEntity ? &self->mEntity->mHandle : &kNoComponent;
             if (h == *selfHandle)
                 continue;
-            const AiTransform* vineTransform = vineInfo->mTransform;
-            f32 vineX = vineTransform->m[0][2], vineY = vineTransform->m[1][2], vineZ = vineTransform->m[2][2];
+            const Matrix34& vineMatrix = vineInfo->mPlace->mToWorld;
+            f32 vineX = vineMatrix.m[0][2], vineY = vineMatrix.m[1][2], vineZ = vineMatrix.m[2][2];
             f32 a = GroundAngle(fwdX, fwdZ, vineX, vineZ);
             if (a < nearest) {
                 nearest = a;

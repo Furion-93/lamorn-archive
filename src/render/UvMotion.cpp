@@ -9,6 +9,7 @@
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/CString.h"
+#include "util/HeapArray.h"
 #include "util/HeapFreeSel.h"
 #include "util/PlacementNew.h"
 #include "util/TaggedAlloc.h"
@@ -55,12 +56,12 @@ extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times
                                                        u32 skipMask) {
     u32 n;
     if (clip->mNumFixed != 0) {
-        n = clip->mNumFixed < count ? clip->mNumFixed : count;
+        n = SmallerOf(clip->mNumFixed, count);
         for (u32 i = 0; i < n; ++i)
             if (!((skipMask >> i) & 1))
                 out[i] = clip->mFixed[i];
     } else {
-        n = clip->mNumMoving < count ? clip->mNumMoving : count;
+        n = SmallerOf(clip->mNumMoving, count);
         for (u32 i = 0; i < n; ++i) {
             if ((skipMask >> i) & 1)
                 continue;
@@ -108,7 +109,7 @@ extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times
     if (curve == kNoCurve)
         return length;
     f32 other = mCurves[curve].GetLength();  // warm 200
-    return length < other ? other : length;  // warm 200
+    return LargerOf(other, length);  // warm 200
 }
 
 // 0x710035CA50
@@ -132,8 +133,8 @@ extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times
 
 // give the list on the heap room for `count` and move the elements there, if they are too many for the object
 void MoveToHeap(UvList<UvParams>* list, u64 count) __asm__("_Z10Init401510P9Obj401510m");            // 0x7100401510
-void Resize(UvHeapList<UvParams>* list, u64 count, const UvParams* value) __asm__("Fn_7100401694");  // 0x7100401694
-void Add(UvHeapList<UvTimes>* list, const UvTimes* value) __asm__("Fn_7100419B40");                  // 0x7100419B40
+void Resize(HeapArray<UvParams>* list, u64 count, const UvParams* value) __asm__("Fn_7100401694");  // 0x7100401694
+void Add(HeapArray<UvTimes>* list, const UvTimes* value) __asm__("Fn_7100419B40");                  // 0x7100419B40
 
 // what each list of parameters gets after the UvParams
 extern u8 kAfterUvParams[] __asm__("g_71018269E0");  // 0x71018269E0
@@ -186,7 +187,7 @@ SIZE_ASSERT(RawUvParams, 0x78);
     list->mCount = count;
 }
 
-[[gnu::always_inline]] static inline void Reserve(UvHeapList<UvTimes>* list, u32 capacity) {
+[[gnu::always_inline]] static inline void Reserve(HeapArray<UvTimes>* list, u32 capacity) {
     if ((u32)list->mCapacity >= capacity)
         return;
     UvTimes* data = (UvTimes*)AllocArray((s64)(s32)capacity * sizeof(UvTimes));

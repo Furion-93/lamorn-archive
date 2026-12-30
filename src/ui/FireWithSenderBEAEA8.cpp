@@ -10,15 +10,13 @@ struct ConnectionFirer {
 };
 
 void FireForEntity(ConnectionFirer* self, Connection* conn) __asm__("Fn_7100BEAEA8");
-// M: the original stores the valid flag after it takes the address of gNullResource, keeps that
-// address in x8 (+8 in x9) and branches back from the cold Destroy block to the epilogue
 // 0x7100BEAEA8
 void FireForEntity(ConnectionFirer* self, Connection* conn) {  // hot
     CEntityComponent* comp = self->mComponent;
     StateContext* ctx = self->mCtx;
     SenderInfo sender;
-    sender.sender = comp->mEntity->id;
-    RefCounted* empty = Opaque(&gNullResourceDirect);  // address computed once
+    sender.sender = comp->mEntity->mHandle;
+    RefCounted* empty = &gNullResource;  // address computed once
     sender.valid = false;
     ConnectionArgs args(empty);
     FireConnection(comp, ctx, conn, &args, &sender);

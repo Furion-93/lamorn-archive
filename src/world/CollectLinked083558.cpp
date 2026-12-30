@@ -4,9 +4,10 @@
 #include "memory/Alloc.h"
 #include "ui/LinkIterator.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 #include "world/ComponentTable.h"
 
-struct HandleVector {
+struct HandleVector : HeapArray<u32> {
     void Reserve(u64 capacity) {
         if ((u64)mCapacity < capacity) {
             u32* data = (u32*)AllocArray(capacity * 4);
@@ -23,10 +24,6 @@ struct HandleVector {
         }
     }
     void Push(u32 handle);
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
 };
 void ReserveHandles(HandleVector* list, size_t capacity)
     __asm__("_Z19ReserveU32HeapArrayP9HeapArrayIjEm");  // 0x71005659DC
@@ -50,7 +47,7 @@ static inline u32 CountWithinReach(CEntityComponent* self, ComponentTable* table
         ComponentTable::Range range = table->FindRange(link);
         if (target == kNoTarget && range.mFirst == range.mEnd)
             continue;
-        EntityInfo* entity = self->mEntity;
+        Entity* entity = self->mEntity;
         do {
             u32 handle;
             if (range.mFirst != range.mEnd) {

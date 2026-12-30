@@ -2,6 +2,7 @@
 // Status M: equiv EQUAL (100 %); registers and block order differ (the original does not hoist the
 // batch size, and places the zero-count path before the loop).
 #include "fs/Directory.h"
+#include "math/MinMax.h"
 #include "util/CString.h"
 
 namespace nn::fs {
@@ -29,7 +30,7 @@ u32 ReadDirectoryItems(s64* outCount, const nn::fs::DirectoryHandle* dir, Direct
         nn::fs::DirectoryHandle handle = *dir;
         alignas(16) nn::fs::DirectoryEntry entries[kBatch];
         do {
-            u64 n = maxCount < kBatch ? maxCount : kBatch;
+            u64 n = SmallerOf(maxCount, kBatch);
             nn::Result result = nn::fs::ReadDirectory(&count, entries, handle, n);
             if (result.IsFailure())
                 return ResultCategoryOf(result);

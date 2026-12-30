@@ -9,6 +9,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
 #include "ui/Component.h"
@@ -86,10 +87,10 @@ void CurveDriver::Update(EntityWorld* world, f32 dt) {  // hot
     }
     f32 length = DefOf(t)->mLength;
     f32 x;
-    if (__builtin_fabsf(length) < kMinLength) {
+    if (Abs(length) < kMinLength) {
         x = 1.0f;
     } else {
-        x = mTime / __builtin_fabsf(length);
+        x = mTime / Abs(length);
         x = Min(x, 1.0f);
     }
     f32 value = mProps->mCurve.Evaluate(x, nullptr);
@@ -98,8 +99,8 @@ void CurveDriver::Update(EntityWorld* world, f32 dt) {  // hot
     SenderInfo sender;
     sender.sender = t->mHandle;
     sender.valid = false;
-    ApplyBlend((TargetList*)((DrivenTarget*)t)->mListA, world, t, &sender, __builtin_fabsf(mBlendA));
-    ApplyBlend((TargetList*)((DrivenTarget*)t)->mListB, world, t, &sender, __builtin_fabsf(mBlendB));
+    ApplyBlend((TargetList*)((DrivenTarget*)t)->mListA, world, t, &sender, Abs(mBlendA));
+    ApplyBlend((TargetList*)((DrivenTarget*)t)->mListB, world, t, &sender, Abs(mBlendB));
     if (DefOf(t)->mKind != kAnyDirection) {
         u8 dir;
         if (mBlendA > kHigh)

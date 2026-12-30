@@ -3,7 +3,7 @@
 
 struct OptRef {
     alignas(8) u8 mStorage[0x18];  // AssetRef + u64
-    u8 mEngaged;                    // 0x18
+    u8 mHas;                    // 0x18
 
     AssetRef& Ref() { return *(AssetRef*)mStorage; }
 };
@@ -17,8 +17,8 @@ struct OptRefPairA90608 {
 
 // 0x7100A90608
 OptRefPairA90608::~OptRefPairA90608() {
-    if (mSecond.mEngaged)
+    if (mSecond.mHas)
         mSecond.Ref().~AssetRef();
-    if (mFirst.mEngaged)
+    if (mFirst.mHas)
         mFirst.Ref().~AssetRef();
 }

@@ -23,5 +23,8 @@ void Swap(int) {}
 bool KeepAwake(bool, uint64_t) { return false; }
 void LogClocks(const char*) {}
 void MemoryTaken(uint64_t* kept, uint64_t* asked) { *kept = *asked = 0; }
+int CompilesOpen() { return 0; }
+void ReserveMemory(uint64_t) {}
+uint64_t MemoryAhead() { return 0; }
 void Stop() {}
 }  // namespace port::vk

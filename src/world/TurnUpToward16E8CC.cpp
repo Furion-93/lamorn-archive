@@ -1,7 +1,7 @@
 // Turns an entity's body so that its up axis (the rotation's Y column) moves toward a direction, by at
 // most rate * dt per call. Nothing happens when the up axis is already within ~2.5 degrees of the
 // direction or nearly opposite to it. The new rotation goes to the entity's matrix owner (3x4 matrix with
-// listeners, MovableEntity::SetMatrix inlined) and to the body. Names are guesses.
+// listeners, Entity::SetMatrix inlined) and to the body. Names are guesses.
 // Status M: equiv.py no difference (87 % / 99 % covered) apart from stack words past the buffers handed to callees
 // (other locals, a different frame layout); with the pointee compare cut to 16 bytes the baseline is clean and
 // every executed mutant differs (11 strongly, 8 weakly).
@@ -10,15 +10,16 @@
 #include "audio/AudioVec.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
-#include "game/MovableEntity.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 #include "util/FastMath.h"
 #include "util/StaticGuard.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 
 extern const f32 kDotEps __asm__("g_71013BEEAC");    // 0x71013BEEAC, 1e-5
 
@@ -103,9 +104,9 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
     Rot33 r = RotationOf(body->mNow.mRot);
     Vec3 up = {r.m01, r.m11, r.m21};
     f32 dot = Dot(up, *dir);
-    if (dot >= kMaxDot || __builtin_fabsf(kMaxDot - dot) < kDotEps)
+    if (dot >= kMaxDot || IsNear(kMaxDot, dot, kDotEps))
         return;
-    if (dot <= kMinDot || __builtin_fabsf(kMinDot - dot) < kDotEps)
+    if (dot <= kMinDot || IsNear(kMinDot, dot, kDotEps))
         return;
     f32 angle = *rate * kRadToDeg * dt * kDegToRad;
     Quat turn = RotationLimited(&up, dir, angle);
@@ -130,7 +131,7 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
     rot = {nw * inv, nx * inv, ny * inv, nz * inv};
 
     EntityBase* e = FindLiveEntityRare(world, self->mHandle);
-    MovableEntity* owner = e ? (MovableEntity*)e->mParams : nullptr;
+    Entity* owner = e ? e->mEntity : nullptr;
     Rot33 n = RotationOf(rot);
     const f32* t = &owner->mPlace->mPosition.x;
     Matrix34 mtx = {{{n.m00, n.m01, n.m02, t[0]}, {n.m10, n.m11, n.m12, t[1]}, {n.m20, n.m21, n.m22, t[2]}}};

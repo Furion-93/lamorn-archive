@@ -9,13 +9,14 @@ struct LinkedComponent {
     s32 mCount;  // 0x18
 };
 
-struct Entity {
+struct ResolvedComponent {
     u8 _00[0xA8];
     LinkedComponent* mComponent;  // 0xA8
 };
 
 struct HandleOwner {
-    Entity* Resolve(EntityWorld* world) __asm__("_ZN17HandleOwner172AB07ResolveEP11EntityWorld");  // 0x7100172AB0
+    ResolvedComponent* Resolve(EntityWorld* world)
+        __asm__("_ZN17HandleOwner172AB07ResolveEP11EntityWorld");  // 0x7100172AB0
 };
 
 // 0x710022B640

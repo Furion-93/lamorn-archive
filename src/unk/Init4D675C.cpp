@@ -2,12 +2,13 @@
 // plain values from the arguments, two small vectors left empty, an optional 0x18-byte block, and (with bit 7 of the
 // flags) the path over nodes, built as a temporary and moved into a heap copy that the navigator owns. Names are
 // guesses; what a number names is the offset of the field that the value goes to.
+#include "math/MinMax.h"
 #include "unk/Init4D675C.h"
 #include "util/PlacementNew.h"
 
 struct Opt {
     u64 mValue[3];  // 0x00
-    bool mEngaged;  // 0x18
+    bool mHas;      // 0x18
 };
 
 struct OptValue {
@@ -123,7 +124,7 @@ void ConstructNavigator(Navigator* self, u64 meshes, u32 accessId, u32 flags, co
     self->mCost = cost;
     self->mLayers = layers;
     f32 half = height * 0.5f;
-    self->mHalfHeight = half > maxHalfHeight ? maxHalfHeight : half;
+    self->mHalfHeight = SmallerOf(maxHalfHeight, half);
     self->mUnkC10 = unkC10;
     self->mFailedCount = 0;
     self->mSelf = self;
@@ -131,8 +132,8 @@ void ConstructNavigator(Navigator* self, u64 meshes, u32 accessId, u32 flags, co
     self->mUnkCE4 = 0;
     self->mUnkCC8 = 0;
     self->mUnkCD0 = 0;
-    self->mOptEngaged = opt->mEngaged;
-    if (opt->mEngaged) {
+    self->mOptEngaged = opt->mHas;
+    if (opt->mHas) {
         self->mOpt = *(const OptValue*)opt;
     }
     __builtin_memset(self->mUnkD08, 0, sizeof(self->mUnkD08));

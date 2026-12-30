@@ -4,11 +4,11 @@
 
 // 0x7100D511D4
 SystemC4Items::~SystemC4Items() {
-    SystemC4Item* item = mItems;
+    SystemC4Item* item = mData;
     if (mCount != 0) {
         for (SystemC4Item* end = item + mCount; item != end; ++item)
             item->~SystemC4Item();
-        item = mItems;
+        item = mData;
     }
     Free(item);
 }

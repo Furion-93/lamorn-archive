@@ -1,14 +1,11 @@
 // Destructor of a {count, capacity, data} array of maybe-owned objects: the owned ones are deleted
 // (virtual +0x08), then the block goes back to its heap. Names are guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
+#include "util/HeapArray.h"
 #include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 
-struct MaybeOwnedArray6F5388 {
-    s32 mCount;
-    s32 mCapacity;
-    MaybeOwnedObject* mData;
-
+struct MaybeOwnedArray6F5388 : HeapArray<MaybeOwnedObject> {
     ~MaybeOwnedArray6F5388();  // 0x71006F5388
 };
 
@@ -24,10 +21,6 @@ struct MaybeOwnedArray6F5388 {
         ++it;  // warm 2000
     } while (left != 0);  // warm 2000
     }
-    if (void* data = mData) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 100
-        owner = owner ? owner : gDefaultAllocator;  // warm 100
-        if (owner)  // warm 100
-            owner->Free(data);  // warm 100
-    }
+    if (void* data = mData)
+        FreeToHeapSel(data);  // warm 100
 }

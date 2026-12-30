@@ -20,9 +20,9 @@ void FireForReferenceOrAny(CEntityComponent* self, StateContext* ctx, const u32*
         return;
     SenderInfo sender;                                                                              // cold
     u32 id = self->mId;                                                                             // cold
-    EntityInfo* entity = self->mEntity;                                                             // cold
+    Entity* entity = self->mEntity;                                                             // cold
     sender.sender = id;                                                                             // cold
-    const u8* src = entity->ref;                                                                    // cold
+    const EntityPlace* src = entity->mPlace;                                                                    // cold
     u8* dst = sender.ref;                                                                           // cold
     sender.valid = true;                                                                            // cold
     memcpy(dst, src, sizeof(sender.ref));                                                           // cold

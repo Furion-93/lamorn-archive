@@ -4,6 +4,7 @@
 #include "math/MinMax.h"
 #include "math/Numbers.h"
 #include "ui/CharacterPose.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 enum PartType : u32 { kTimer = 0, kAnimation = 4, kTimeLimit = 8, kProgressA = 0x17, kProgressB = 0x28 };
@@ -40,11 +41,6 @@ struct ProgressPart : Part {
     u8 _0C[Off - 0xC];
     f32 mDone;      // Off
     f32 mDuration;  // Off + 4
-};
-
-struct OptTime {
-    f32 mValue;
-    u8 mHas;
 };
 
 struct AnimationProps {
@@ -85,11 +81,11 @@ static inline void TakeSmaller(f32* out, f32 v) {
 
 // PlayingAnimation with its function GetTimeLeft
 struct AnimationView : VirtualSlots<22> {
-    virtual OptTime GetTimeLeft(AnimatedCharacter* character, u32 unk);  // +0xB0
+    virtual OptionalOf<f32, u8> GetTimeLeft(AnimatedCharacter* character, u32 unk);  // +0xB0
 };
 
 // in seconds
-static inline OptTime GetTimeLeft(AnimatedCharacter* character) {
+static inline OptionalOf<f32, u8> GetTimeLeft(AnimatedCharacter* character) {
     AnimationLayers* layers = character->GetAnimations();
     if (layers->mNumMain < 1)
         return {0.0f, 0};
@@ -99,7 +95,7 @@ static inline OptTime GetTimeLeft(AnimatedCharacter* character) {
     PlayingAnimation* animation = gAnimationTypesPtr[AnimationTypeIndex(node->mType)]->FindMain(node, true);
     if (!animation)
         return {0.0f, 0};
-    OptTime r = ((AnimationView*)animation)->GetTimeLeft(character, 1);
+    OptionalOf<f32, u8> r = ((AnimationView*)animation)->GetTimeLeft(character, 1);
     if (r.mHas)
         r.mValue = r.mValue / layers->mRate * kSecondsPerFrame;
     return r;

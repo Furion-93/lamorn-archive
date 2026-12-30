@@ -2,8 +2,6 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern u8 kEpsilon[] __asm__("g_71013BEEAC") __attribute__((aligned(4)));
 u64 Fn_7100659E20(void*, u64, f32) __asm__("Fn_7100659E20");
 u64 SetMode88D78C(void*, u64, s32) __asm__("_Z13SetMode88D78CP19ModeComponent88D78CP12StateContexti");
 
@@ -20,48 +18,37 @@ struct Obj659D58 {
 void Get659D58(Obj659D58* self, u64 a1, f32 f0, f32 f1);
 
 // 0x7100659D58
-void Get659D58(Obj659D58* self, u64 a1, f32 f0, f32 f1) {
-    u32 v0 = self->mUnk90;
-    u32 m7;
-    u64 m17;
-    if (v0 != 1) {
-        if (v0 != 3) {  // cold
-            m17 = (u64)self;  // cold
-            goto tail1;  // cold
-        } else {
-            u64 r0 = Fn_7100659E20(self, a1, self->mUnk8C - f0);  // cold
-            f32 t1 = __builtin_fabsf(self->mUnk8C);  // cold
-            f32 v3 = At<f32>(kEpsilon, 0);  // cold
-            if (!(t1 < v3)) {  // cold
-                m17 = r0;  // cold
-                goto tail1;  // cold
-            } else {
-                m7 = 0;  // cold
-                goto tail0;  // cold
-            }
+[[gnu::cold]] void Get659D58(Obj659D58* self, u64 a1, f32 f0, f32 f1) {
+    u32 value;
+    u32 field90 = self->mUnk90;
+    if (field90 != 1) {
+        if (field90 != 3) {  // count 50
+            return;
         }
-    } else {
-        u64 r1 = Fn_7100659E20(self, a1, self->mUnk8C + f0);
-        u64 v5 = self->mUnk30;
-        f32 v7 = self->mUnk8C;
-        u64 t3 = (u64)((self->mUnk88 == 0) ? (u64)((u64)v5 + 0x8) : (u64)((u64)self + 0x84));
-        f32 t4 = __builtin_fabsf(v7 - At<f32>(t3, 0));
-        f32 v9 = At<f32>(kEpsilon, 0);
-        if (t4 < v9) {
-            m7 = 2;  // cold
-            goto tail0;  // cold
-        } else {
-            m17 = r1;
-            goto tail1;
+        f32 made = self->mUnk8C - f0;
+        Fn_7100659E20((u8*)self, a1, made);
+        f32 made2 = __builtin_fabsf(self->mUnk8C);
+        f32 made3 = 9.99999975e-06f;
+        if (!(made2 < made3)) {
+            return;
         }
-    }
-    tail0:;
-    {
-        SetMode88D78C(self, a1, (u64)m7);
+        value = 0;
+        SetMode88D78C((u8*)self, a1, value);  // cold
         return;
     }
-    tail1:;
-    {
+    f32 field8C_2 = self->mUnk8C;
+    f32 copy = f0;
+    f32 delta = copy;
+    Fn_7100659E20((u8*)self, a1, field8C_2 + delta);
+    u8* at84 = (u8*)self + 0x84;
+    u64 inner = 8 + self->mUnk30;
+    f32 field8C = self->mUnk8C;
+    u64 picked = self->mUnk88 == 0 ? inner : (u64)at84;
+    f32 made4 = 9.99999975e-06f;
+    f32 made5 = __builtin_fabsf(field8C - At<f32>(picked, 0));
+    if (made5 < made4) {
+        value = 0x2;
+        SetMode88D78C((u8*)self, a1, value);  // warm 1
         return;
     }
 }

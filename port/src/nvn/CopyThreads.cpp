@@ -1,5 +1,7 @@
 #include "CopyThreads.h"
 
+#include "NvnInternal.h"
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -125,6 +127,26 @@ int Threads() { return (int)gThreads.size(); }
 void Later(int times, void (*work)(int, void*), void* with) {
     for (int i = 0; i < times; i++) Put({static_cast<uint8_t*>(with), nullptr, (size_t)i, work});
     Wake(true);
+}
+
+void Level(const LevelLayout& l, uint8_t* to) {
+    struct Work {
+        const LevelLayout& l;
+        uint8_t* to;
+        int rows, bands;  // of a part; parts of a layer
+    };
+    const size_t row = (size_t)l.widthBlocks * l.bytes, bytes = row * (size_t)l.heightBlocks * (size_t)l.layers;
+    if (gThreads.empty() || bytes < kMost) return CopyLevel(l, to, false);
+    const size_t part = std::max<size_t>(kMost, bytes / 256);  // never more than gCopies holds beside the rest
+    Work w{l, to, (int)std::min<size_t>((part + 8 * row - 1) / (8 * row) * 8, (size_t)(l.heightBlocks + 7) / 8 * 8), 0};
+    w.bands = (l.heightBlocks + w.rows - 1) / w.rows;
+    Later(w.bands * l.layers, [](int n, void* with) {
+        const Work& w = *static_cast<const Work*>(with);
+        const int layer = n / w.bands, y = n % w.bands * w.rows;
+        CopyLevelRows(w.l, layer, y, std::min(y + w.rows, w.l.heightBlocks),
+                      w.to + ((size_t)layer * w.l.heightBlocks + (size_t)y) * w.l.widthBlocks * w.l.bytes, false);
+    }, &w);
+    Finish();
 }
 
 void Finish() {

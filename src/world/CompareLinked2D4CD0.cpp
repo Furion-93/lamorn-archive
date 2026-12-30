@@ -5,6 +5,7 @@
 // the merged `result = false` paths differs.
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
+#include "math/Abs.h"
 #include "ui/BoolSwitchComponent.h"
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
@@ -33,7 +34,7 @@ struct FloatCompareProps {
         }
         return false;
     }
-    bool IsNear(f32 difference) const { return __builtin_fabsf(difference) < mTolerance; }
+    bool IsNear(f32 difference) const { return Abs(difference) < mTolerance; }
 
     void* mVtable;
     Operator mOperator;  // 0x08

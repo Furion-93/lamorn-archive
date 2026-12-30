@@ -2,6 +2,7 @@
 // elements are moved over (the old ones lose ownership) and the old ones released. Names are guesses.
 #include "memory/Alloc.h"
 #include "shapes/ArenaNew.h"
+#include "util/FreeToHeap.h"
 #include "util/Opaque.h"
 
 struct SharedArrays;
@@ -158,10 +159,7 @@ void ReserveArenaPod32_205214(ArenaPodArray32* a, u64 count)
     if (a->mArenaBuf == src) {
         a->mArenaBuf = a;
     } else if (src) {  // warm 3
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 3
-        owner = owner ? owner : gDefaultAllocator;  // warm 3
-        if (owner)  // warm 3
-            owner->Free(src);  // warm 3
+        FreeToHeapSel(src);  // warm 3
     }
     a->mData = data;
     a->mCapacity = count;
@@ -213,10 +211,7 @@ void ReserveArenaPairs(ArenaPairArray* a, u64 count)
     if (a->mArenaBuf == src) {
         a->mArenaBuf = a;
     } else if (src) {  // warm 300
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(src);  // warm 300
+        FreeToHeapSel(src);  // warm 300
     }
     a->mData = data;
     a->mCapacity = count;

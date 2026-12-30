@@ -3,12 +3,12 @@
 // game/ComponentTypes.h. Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/Types.h"
+#include "util/OptionalOf.h"
 
 namespace phys {
 struct Body;
 }
-struct OptionalPoint;
-struct OptionalBox;
+struct Box;
 
 // class kMoverClass: what moves an entity
 struct MoverComponent : EntityHead {
@@ -45,9 +45,9 @@ struct PlayerBaseComponent : EntityHead {
     virtual Vec3 GetPosition(EntityWorld* world, void* context);  // +0x88
     virtual Vec3 GetPoint(EntityWorld* world, s32 which);         // +0x90
     virtual void Unk98();
-    virtual OptionalPoint GetTarget(EntityWorld* world);       // +0xA0
+    virtual ReturnedOptional<Vec3> GetTarget(EntityWorld* world);  // +0xA0
     virtual const Matrix34* GetTransform(EntityWorld* world);  // +0xA8
-    virtual OptionalBox GetBounds(EntityWorld* world);         // +0xB0
+    virtual ReturnedOptional<Box> GetBounds(EntityWorld* world);   // +0xB0
     virtual void UnkB8();
     virtual u32 GetState(EntityWorld* world);  // +0xC0
 };

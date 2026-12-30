@@ -5,6 +5,7 @@
 #include "main/FrameRate.h"
 #include "main/GameSystem.h"
 #include "main/MainLoop.h"
+#include "math/MinMax.h"
 #include "nn/PerformanceMode.h"
 #include "nn/os.h"
 #include "res/Fence.h"
@@ -272,8 +273,8 @@ static void UpdateRenderSize(App* app) {
     int maxWidth = (int)(u32)max;
     int maxHeight = (int)(u32)(max >> 32);
     cfg->mViewport.unk00 = 0;
-    cfg->mViewport.width = width < maxWidth ? width : maxWidth;
-    cfg->mViewport.height = height < maxHeight ? height : maxHeight;
+    cfg->mViewport.width = SmallerOf(width, maxWidth);
+    cfg->mViewport.height = SmallerOf(height, maxHeight);
 }
 
 // --- Run -------------------------------------------------------------------------------------------

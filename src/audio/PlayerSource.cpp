@@ -370,11 +370,7 @@ TSharedPtr<SoundSource> GetPlayerSource(AudioPlayerList* players, SlotVoice::Own
         TSharedArray<AudioPlayer>& list = players->mPlayers;
         s64 need = (s64)list.mCount + 1;
         if ((u64)need > (u64)list.mCapacity) {
-            u32 c = list.mCapacity * 2;
-            s64 capacity = c > 1 ? (s32)c : 1;
-            while (capacity < need)
-                capacity *= 2;
-            list.Reserve(capacity);
+            list.Reserve(GrownCapacity(list.mCapacity, need));
         }
         s32 count = list.mCount;
         if (count >= list.mCapacity) {

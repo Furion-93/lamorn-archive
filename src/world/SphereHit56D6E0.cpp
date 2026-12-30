@@ -4,7 +4,7 @@
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 using namespace phys;

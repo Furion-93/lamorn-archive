@@ -8,26 +8,18 @@
 // done (3) and notifies its waiters (NotifyWaiters inline). In state 2 it counts the finished
 // dependencies and notifies the waiters after the last one. Names are guesses.
 #include "jobs/Job.h"
-#include "jobs/ReleaseStrong.h"
 #include "nn/os.h"
 #include "render/RenderDevice.h"
 #include "util/Atomic.h"
+#include "util/Delegate.h"
+#include "util/HandleSteps.h"
 #include "util/VirtualSlots.h"
 
 struct JobGroupListener : VirtualSlots<6> {
     virtual void Notify(JobQueue* queue);  // +0x30
 };
 
-struct JobGroupCallbackTarget;
-
-// object + member function, plus a word that only counts for the emptiness check
-struct JobGroupCallback {
-    bool Empty() const { return mObj == nullptr && mFn == nullptr && mExtra == nullptr; }
-
-    JobGroupCallbackTarget* mObj;           // 0x00
-    void (JobGroupCallbackTarget::*mFn)();  // 0x08
-    void* mExtra;                           // 0x18
-};
+using JobGroupCallback = Delegate<void()>;
 
 class JobGroupB7B3A0 : public JobBase {
 public:
@@ -66,8 +58,8 @@ void JobGroupB7B3A0::Notify(JobQueue* queue) { // hot
             }
             return;
         }
-        if (!mDone.Empty())
-            (mDone.mObj->*mDone.mFn)();
+        if (mDone)
+            mDone();
         if (mDeps.mCount != 0) {
             StoreRelease(&mState, kWaitsForDeps);
             DeferJobGroup(this, queue);
@@ -76,21 +68,10 @@ void JobGroupB7B3A0::Notify(JobQueue* queue) { // hot
         StoreRelease(&mState, kDone);
         if (s64 n = mWaiters.mCount) {
             for (JobWeakHandle *it = mWaiters.mItems, *end = it + n; it != end; ++it) {
-                SharedControl* c = it->mControl;
-                JobBase* obj = it->mJob;
-                c->mLock.LockWarm();  // inline LockWarm
-                if (c->mStrongCount >= 1) {
-                    c->mStrongCount++;
-                    c->mWeakCount++;
-                    c->mLock.Unlock();
-                } else {
-                    c->mLock.Unlock();
-                    c = gNullSharedControl.Ref();  // cold
-                    obj = nullptr;
-                }
-                if (obj)
-                    ((JobGroupListener*)obj)->Notify(queue);
-                ReleaseStrong(c);
+                HandleRef target = LockWeakRef((const WeakHandle&)*it);  // inline LockWeakRef
+                if (target.mObject)
+                    ((JobGroupListener*)target.mObject)->Notify(queue);
+                ReleaseHandle(&target);
             }
         }
     } else if (state == kWaitsForDeps) {

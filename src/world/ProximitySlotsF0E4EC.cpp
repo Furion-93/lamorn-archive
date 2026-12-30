@@ -8,9 +8,9 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
-#include "game/MovableEntity.h"
 #include "ui/ComponentLinks.h"
 #include "ui/MessageRecord.h"
+#include "world/Entity.h"
 #include "world/RoomManager.h"
 
 static constexpr s32 kActivateComponent = 'ACMP';
@@ -41,8 +41,8 @@ struct ImageWidgetFlags {
 void TickPlacement(EntityBase* widget, EntityWorld* world)
     __asm__("_ZN12CImageWidget13TickPlacementEP12StateContextf");  // 0x7100082DF8, the time is not used for images
 
-[[gnu::always_inline]] static inline bool IsRoomRunning(const EntityInfo* entity) {
-    return ((const Room*)entity->calls)->mState == Room::kRunning;
+[[gnu::always_inline]] static inline bool IsRoomRunning(const Entity* entity) {
+    return entity->mRoom->mState == Room::kRunning;
 }
 
 [[gnu::always_inline]] static inline bool WasActive(const EntityBase* entity) {
@@ -52,21 +52,20 @@ void TickPlacement(EntityBase* widget, EntityWorld* world)
 // the position of the camera that is used now
 [[gnu::always_inline]] static inline const Matrix34& GetCameraMatrix(EntityWorld* world) {
     u32 camera = *GetCameraHandle(MainViewOf(world)->mDirector);
-    return EntityAt<MovableEntity>(world, camera)->mPlace->mToWorld;
+    return EntityAt<Entity>(world, camera)->mPlace->mToWorld;
 }
 
-[[gnu::always_inline]] static inline void SendToComponents(EntityWorld* world, const EntityInfo* entity, s32 message) {
-    const EntityComponents* components = (const EntityComponents*)entity;
-    for (const u32 *it = components->mHandles, *end = it + components->mNumHandles; it != end; ++it) {
+[[gnu::always_inline]] static inline void SendToComponents(EntityWorld* world, const Entity* entity, s32 message) {
+    for (const u32 *it = entity->mComponents, *end = it + entity->mComponentCount; it != end; ++it) {
         EntityBase* component = FindLiveEntity(world, *it);
         if (!component || component->GetTypeId() == kTypeViewDistance)
             continue;
         u32 id = component->mHandle;
-        PostMessage(((CEntityComponent*)component)->mEntity->calls, id, id, message, ConnectionArgs());
+        PostMessage(component->mEntity->mRoom, id, id, message, ConnectionArgs());
     }
 }
 
-[[gnu::always_inline]] static inline void PlaceImageWidget(EntityWorld* world, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline void PlaceImageWidget(EntityWorld* world, const Entity* entity) {
     EntityBase* widget = FindTypedEntityEven(world, FindSibling(entity, kTypeImageWidget), kTypeImageWidget);
     if (widget && !(((const ImageWidgetFlags*)widget)->mFlags & ImageWidgetFlags::kIsNotPlaced))
         TickPlacement(widget, world);
@@ -90,7 +89,7 @@ void UpdateNearPlaces(NearPlaces* self, EntityWorld* world) {
         EntityBase* object = FindTypedEntityEven(world, place->mEntity, kTypeEntity);
         if (!object)
             continue;
-        const EntityInfo* entity = (const EntityInfo*)object;
+        const Entity* entity = (const Entity*)object;
         if (isNear && place->mIsNear) {
             PlaceImageWidget(world, entity);
             continue;

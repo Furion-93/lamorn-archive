@@ -1,7 +1,8 @@
 #pragma once
-// A component's entry in the scene's tick signal: while it is on, the signal calls a function of the component
+// A component's entry in the tick signal of its room: while it is on, the signal calls a function of the component
 // every tick with the time step. The signal itself is in util/DeferredSignal.h. Names are guesses.
 #include "ui/ValueComponent.h"
+#include "world/Room.h"
 
 struct Ticker;
 
@@ -12,6 +13,9 @@ struct TickSignal {
 };
 
 void AddTicker(TickSignal* signal, Ticker* ticker) __asm__("Fn_71001C2404");  // 0x71001C2404
+[[gnu::always_inline, gnu::nodebug]] inline void AddTicker(Room::Signal& signal, Ticker* ticker) {
+    AddTicker((TickSignal*)signal, ticker);
+}
 
 struct Ticker {
     struct Target;
@@ -27,7 +31,7 @@ struct Ticker {
           mFunction(reinterpret_cast<void (Target::*)(StateContext*, f32)>(function)) {}
     [[gnu::always_inline]] ~Ticker() { Remove(); }
 
-    void Add(EntityInfo* entity) { AddTicker((TickSignal*)entity->calls->mTickSignal, this); }
+    void Add(Entity* entity) { AddTicker(entity->mRoom->mTickSignal, this); }
     [[gnu::always_inline]] void Remove() {
         if (mSignal)
             mSignal->Remove(this);

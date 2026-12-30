@@ -379,6 +379,7 @@ size_t BlockOffset(const LevelLayout& l, int layer, int x, int y);
 void CopyRow(const LevelLayout& l, int layer, int x, int y, int count, uint8_t* mem, bool toTexture);
 // Whole level <-> tightly packed linear (width x height x layers blocks).
 void CopyLevel(const LevelLayout& l, uint8_t* mem, bool toTexture);
+void CopyLevelRows(const LevelLayout& l, int layer, int y, int end, uint8_t* mem, bool toTexture);  // rows y (of a multiple of 8) to end; mem: row y
 
 // Tegra block linear helpers (exposed for tests)
 namespace tegra {

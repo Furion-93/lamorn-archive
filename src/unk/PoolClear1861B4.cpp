@@ -1,5 +1,6 @@
 // NodePool::Clear: destroys every node of the chain, then frees the heap storage. Names are guesses.
 #include "unk/NodePool.h"
+#include "util/FreeToHeap.h"
 
 // 0x71001861B4
 void NodePool::Clear() {
@@ -16,11 +17,6 @@ void NodePool::Clear() {
         } while (next != kNoNextNode && nodes);
     }
     void* storage = mBuffer.mHeap.mData;
-    if (storage) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)storage - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(storage);  // cold
-    }
+    if (storage)
+        FreeToHeap(storage);  // cold
 }

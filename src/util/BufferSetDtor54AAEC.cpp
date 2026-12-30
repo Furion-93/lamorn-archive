@@ -5,7 +5,7 @@
 #include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct BufferSet54AAEC {
     u64 mUnk00;
@@ -27,18 +27,10 @@ struct BufferSet54AAEC {
 // registers swapped
 // 0x710054AAEC
 BufferSet54AAEC::~BufferSet54AAEC() {  // hot
-    if (void* p = mBufB.mData) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(p);  // cold
-    }
-    if (void* p = mBufA.mData) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(p);  // cold
-    }
+    if (void* p = mBufB.mData)
+        FreeToHeapSel(p);  // cold
+    if (void* p = mBufA.mData)
+        FreeToHeapSel(p);  // cold
     MaybeOwnedObject* slots = mSlots;
     if (mSlotCount != 0) {
 #pragma nounroll
@@ -49,12 +41,8 @@ BufferSet54AAEC::~BufferSet54AAEC() {  // hot
             }
         slots = mSlots;
     }
-    if (slots) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)slots - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(slots);  // cold
-    }
+    if (slots)
+        FreeToHeapSel(slots);  // cold
     TSharedPtr<void>* shared = mShared;
     if (mSharedCount != 0) {
 #pragma nounroll
@@ -66,10 +54,7 @@ BufferSet54AAEC::~BufferSet54AAEC() {  // hot
     if (mArenaData == shared) {
         mArenaData = &mArena;
     } else if (shared) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)shared - gHeapRegions.base) >> 20];
-        owner = owner ? owner : gDefaultAllocator;
-        if (owner)
-            owner->Free(shared);
+        FreeToHeapSel(shared);
     }
 }
 
@@ -95,12 +80,8 @@ struct BufferArray9363E8 {
 // 0x71009363E8
 BufferArray9363E8::~BufferArray9363E8() {  // hot
     for (int i = 4; i >= 0; i--) {
-        if (void* p = mEntries[i].mBuf.mData) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // cold
-            owner = owner ? owner : gDefaultAllocator;  // cold
-            if (owner)  // cold
-                owner->Free(p);  // cold
-        }
+        if (void* p = mEntries[i].mBuf.mData)
+            FreeToHeapSel(p);  // cold
     }
     MaybeOwnedObject* slots = mSlots;
     if (mSlotCount != 0) {
@@ -112,10 +93,6 @@ BufferArray9363E8::~BufferArray9363E8() {  // hot
             }
         slots = mSlots;  // warm 300
     }
-    if (slots) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)slots - gHeapRegions.base) >> 20];  // warm 250
-        owner = owner ? owner : gDefaultAllocator;  // warm 250
-        if (owner)  // warm 250
-            owner->Free(slots);  // warm 250
-    }
+    if (slots)
+        FreeToHeapSel(slots);  // warm 250
 }

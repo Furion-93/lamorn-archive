@@ -2,6 +2,7 @@
 // are copied with CopyRange and not destroyed). Names are guesses.
 #include "types.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/HeapArray.h"
 
 struct Elem {
@@ -17,8 +18,7 @@ void Reserve(HeapArray<Elem>* vec, u64 cap) __asm__("_Z20ReserveEFA290_368504P9V
 void Reserve(HeapArray<Elem>* vec, u64 cap) {
     if ((u64)vec->mCapacity >= cap)
         return;
-    u64 bytes = cap * sizeof(Elem);
-    Elem* data = bytes ? (Elem*)HeapAllocArray(bytes) : nullptr;  // hot
+    Elem* data = HeapAllocItems<Elem>(cap);  // hot
     CopyRange(vec->mData, vec->mData + vec->mCount, data);
     Free(vec->mData);
     vec->mData = data;

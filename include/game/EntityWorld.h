@@ -26,7 +26,10 @@ struct EntityHead {
 // those are structs of their own that begin with EntityHead.
 struct EntityBase : EntityHead {
     u8 mUnk1D[3];
-    struct ParamSet* mParams;  // 0x20, of the entity that the component belongs to
+    union {
+        struct Entity* mEntity;     // 0x20, that the component belongs to
+        struct ParamSet* mParams;  // the same, as generated code knows it
+    };
     u8 mUnk28[8];
     void* mProps;             // 0x30, the properties from the game's data
     u8 mUnk38[0x140 - 0x38];

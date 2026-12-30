@@ -2,6 +2,7 @@
 // Inline readers for property blocks (a u16 count, then per property a u32 id, a u16 size and the
 // value). The loaders that have CInputStream's readers inline use these. Names are guesses.
 #include "game/InputStream.h"
+#include "math/MinMax.h"
 #include "util/SwapBytes.h"
 
 [[gnu::always_inline]] inline u16 ReadShortInline(CInputStream& in) {
@@ -79,7 +80,7 @@ read:
     u64 pos = in.mPos;
     for (u64 left = count; left != 0;) {
         u64 avail = in.mSize - pos;
-        u64 step = left < avail ? left : avail;
+        u64 step = SmallerOf(left, avail);
         if (step == 0) {
             if (!in.SkipUnbuffered(left))  // cold
                 return false;               // cold

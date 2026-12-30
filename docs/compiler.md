@@ -3053,6 +3053,100 @@ Weitere 86 Funktionen aus `src/ctor/`, die meisten davon Nachrichten-Handler:
 Offen bleiben Handler, bei denen am Ende nur `default` und ein seltener Fall vertauscht liegen (etwa `0x7100BD2E1C`,
 `0x71009163A4`), und solche mit fünfzehn und mehr Fällen.
 
+### Achtundzwanzigste Runde
+
+Weitere 48 Funktionen aus `src/ctor/`, diesmal überwiegend kleine und mittlere Funktionen mit wenigen Abweichungen:
+
+- **Lesbarer Code trifft oft früher als ein Entwurf mit Sperren.** Bei kleinen Funktionen lohnt es, den Entwurf wegzuwerfen und
+  zu schreiben, was der Code tut (`0x7100E00CD4`, `0x7100D33D40`, `0x7100B97B44`, `0x7100D654B0`). Hat ein Text einmal
+  getroffen, trägt er auch die Verwandten: `0x7100F2E68C`, `0x71012CEB70`, `0x71012F5688` und `0x71012FD9D8` unterscheiden sich
+  von `0x7100E95188` nur im Versatz eines Feldes.
+- **Selten laufende Funktionen brauchen `[[gnu::cold]]`.** Zeichen dafür im Original: doppelt berechnetes `lsl #2`, `memcpy` für
+  kleine Strukturen, Schleifen ohne Drehung und ohne Ausrollen.
+- **Geladene Gleitkommazahl in einer kalten Funktion ist ein Literal.** `adrp; ldr s` auf `g_71013Bxxxx` steht dort für eine
+  Zahl im Quelltext, in heißen Funktionen entsteht dafür `mov`, `movk`, `fmov`. Mit dem Literal stimmt auch die Reihenfolge der
+  Operanden von `fmul` und `fcmp` (`0x7100DD6FD4`, `0x7100DBAAE0`, `0x7100359F50`, `0x7100659D58`, `0x7100216AEC`).
+- **GOT-Einträge:** Ein `ldr x` aus `0x7101822DA8` bis `0x7101823F58` ist die Adresse eines sichtbaren Symbols (`ENGINE_API`),
+  auch bei Funktionszeigern. Als Symbol geschrieben nimmt der Ladebefehl gleich das Zielregister (`0x71009B182C`,
+  `0x7100BC3940`, `0x7100D33D40`).
+- **Breite des Rückgabewerts:** `mov w0, wzr` statt `mov x0, xzr` heißt 32 Bit (`0x7100216AEC`). Manche scheinbare Rückgabe ist
+  keine, die Funktion ist `void` (`0x710065C4C4`, `0x710127B158`). Auch die Aufgerufene kann einen anderen Typ haben: `fcvt`
+  hinter dem Aufruf zeigt `f64` (`0x710011399C`).
+- **`b.eq` zum Ende, dann `b` zurück:** LLVM setzt den wahrscheinlicheren Sprung nach vorn. Eine echte Schleife statt `for (;;)`
+  mit `break` ergibt die andere Reihenfolge (`0x71002982B0`, `0x71004D9CCC`, `0x71010DA194`, `0x71010DDE84`).
+- **Register folgen der Reihenfolge der Ladebefehle im Quelltext** (`0x7100503698`).
+- **Undefinierter Wert in einem Zweig:** Wird der Wert eines leeren `optional` mitgelesen, muss er 64 Bit breit sein, sonst setzt
+  clang ihn auf null (`0x7100F5EA58`, `0x7100F849CC`, `0x7100F8BAC0`).
+- **`&` statt `&&`** zwischen zwei Vergleichen ergibt `ccmp` ohne eigenen Block (`0x7100669BC8`).
+- **Messläufe als `if`-Kette:** Statt `switch` die Vergleiche in der Reihenfolge des Originals schreiben und die Kennung mit
+  `Held(id)` festhalten (`0x71007174E4`, `0x71005A8820`).
+- **Schneller suchen:** Das Projektprofil hat 19 MB. Auf die Einträge gekürzt, die eine Datei kennt, liefert es dieselben Bytes
+  in 0,03 statt 0,4 Sekunden je Versuch.
+
+Offen bleiben vor allem Funktionen, in denen nur zwei benachbarte Befehle vertauscht sind (`0x7100BA2B70`, `0x71011A01A0`,
+`0x7101012024`), und solche, bei denen das Original `str x8, [x0], #n` nicht faltet (`0x710001637C`, `0x7100A5DBD4`).
+
+### Neunundzwanzigste Runde
+
+Weitere 49 Funktionen aus `src/ctor/`, viele davon kleine Funktionen mit Vektorrechnung:
+
+- **Erst nach fertigen Verwandten suchen.** Vergleicht man offene Funktionen als Folge ihrer Befehlsnamen mit den fertigen, liegt
+  der passende Quelltext oft schon im Projekt. `InitRecipParams` (`include/shapes/InitRecipParams.h`) trägt auch die Funktionen,
+  die danach noch weitere Felder setzen (`0x7100E11830`, `0x7100F00710`, `0x7100E202D0`, `0x7100E07C10`, `0x7100DE4740`,
+  `0x7100E1BEE0`, `0x7100E23640`).
+- **Hüllquader mit einer 3x4-Matrix drehen** steht jetzt in `include/math/BoxRows.h` (`0x710101B69C`, `0x7100DB9364`,
+  `0x7100F03890`, `0x7100E01970`, `0x7101153CA0`). x und y werden mit `vzip1_f32` gepaart und als 64 Bit gespeichert; schreibt man
+  drei einzelne `f32`, paart LLVM y und z.
+- **Reihenfolge der Operanden von `fmul`:** LLVM stellt den Wert nach vorn, dessen letzte Ladung früher im Quelltext steht. Also
+  zuerst die Reihenfolge der Ladebefehle ändern. Reicht das nicht, hält `asm("" : "+w"(row))` direkt vor der Multiplikation
+  die geschriebene Folge.
+- **Reihenfolge der Anweisungen durchsuchen:** Bei Funktionen ohne Sprünge (Vektorrechnung, Konstruktoren) findet das Verschieben
+  einzelner Anweisungen Treffer, die eine Suche über die Zähler nicht findet. Ergebnisse schreibt das Original oft als `z`, `y`,
+  `x` (`0x7100057950`, `0x71002D7510`, `0x71002D7468`, `0x71002D74BC`, `0x7100A5C148`, `0x71008A8F74`).
+- **Endaufruf trotz lokaler Variablen, deren Adresse weitergegeben wird:** Die Parameter der Aufgerufenen brauchen
+  `[[clang::noescape]]`, und die Variablen müssen in einer eingesetzten Hilfsfunktion liegen (`0x71012F9610`, `0x71012F9740`,
+  `0x71012F99C4`).
+- **`br x3`:** Die Funktion reicht einen dritten Parameter durch, den sie selbst nicht benutzt (`0x7100E5E2B0`).
+- **`switch` mit einem häufigen Fall:** Diesen als `if` davor schreiben (`0x71006CF688`).
+- **`b.lo #8; ret`** am Anfang: Nicht die Funktion ist kalt, sondern der Rumpf hinter der frühen Rückkehr selten.
+- **Schleife ohne Auffüllung trotz `-falign-loops=16`:** LLVM richtet Schleifen nicht aus, die seltener als etwa ein Fünftel der
+  Funktion laufen, und keine in kalten Funktionen.
+- **Umgebrochene Bedingungen zählt das Profil je Zeile,** der Umbruch ändert also die Bytes. Passt eine Bedingung nicht in eine
+  Zeile, hilft eine kleine Hilfsfunktion (`0x7100E16658`).
+
+Offen bleiben unter anderem `0x710101E90C` (Reihenfolge der sechs Summen), `0x7100E25DE0` (die Adresse des letzten Feldes wird im
+Original früher berechnet) und weiter `0x710001637C`, wo das Original `str x8, [x0]; add x0, x0, #0x10` nicht zusammenzieht.
+
+### Dreißigste Runde
+
+Weitere 32 Funktionen aus `src/ctor/`, die meisten schicken einen Zustand mit `SenderInfo` oder füllen eine Werteliste:
+
+- **`SendState` als eingesetzte Hilfsfunktion:** Zeilenangaben in einer `static inline`-Funktion wirken nur mit der Zeile
+  `// profile: <verzerrter Name>` davor. Damit lässt sich die Schleife über die Verbindungen einmal schreiben (`FireFrom` in
+  `0x7100751CD0`, `0x71001F8CB4`, `0x7100AE3628`). Die Zeilen der Schleife brauchen einen höheren Zähler als die davor, sonst
+  entsteht `b.eq Ende; b Schleife` statt `b.ne Schleife`. Steht der Aufruf im Original in der Schleife, bekommt auch seine Zeile
+  den hohen Zähler; steht er dahinter, einen niedrigeren.
+- **Frühe Rückkehr direkt hinter dem Test:** Der hohe Zähler gehört an die Bedingung (`// count 3000`), der Rest bleibt ohne Angabe
+  (`0x7100863F38`).
+- **Mehrere seltene Blöcke am Ende** ordnen sich nach ihrem Gewicht. `// warm n` mit verschiedenen Stufen legt die Folge fest,
+  `// cold` für alle nicht. So passt auch `RangedCurve::Evaluate`, wenn es ausgeschrieben wird (`0x7100C1FDD4`, `0x7100C20080`).
+- **Wertelisten:** `TaggedList` und `KeyedTaggedList` (`world/TaggedValue.h`). Die Suche nach der Entität steht ausgeschrieben in
+  der Bedingung; der Ersatzwert rückt ans Ende, sobald die Funktion überhaupt ein Profil hat. Dafür genügt eine einzige Zeile mit
+  `// count 100` (`0x7100BD51E0`, `0x7100BD59A4`, `0x710065ED74`).
+- **Tabelle der Entitäten in einem Register:** Bei mehreren Suchen zuerst das Handle lesen, dann `world->mEntries`
+  (`0x7101252830`). In einer Schleife hält `asm("" : "+r"(id), "+r"(entries), "+r"(count))` vor der Endadresse die Folge der
+  Register (`0x71001F8CB4`).
+- **`if (x) y = 1 - y;` als Sprung statt `fcsel`:** `asm("" : "+w"(y));` als erste Anweisung im seltenen Block (`0x710023D950`).
+- **Referenz am Ende freigeben:** `// inline ~TRef` steht an der schließenden Klammer des Blocks, in dem das Objekt lebt. Bei zwei
+  verschachtelten Destruktoren müssen beide genannt werden (`// inline ~EventArgs ~TRef`, `0x71005E78A8`).
+- **Unbenutztes `movi d0, #0` vor einem Aufruf** ist ein weiterer Parameter mit dem Wert 0.0 (`0x7100C20080`).
+- **Drehmatrizen:** Der verschachtelte Aufruf `MulRotation(matrix, RotationZ(&half))` bestimmt die Plätze der Zwischenwerte auf dem
+  Stack (`0x7100AB4644`).
+
+Offen bleiben unter anderem `0x7100F16398` (Register zweier Multiplikationen), `0x710136C554` (Lage der Rückkehr hinter dem
+Endaufruf), `0x7100C27CDC` (Ende der Schleife) und die Funktionen mit eingesetztem `FilteredIterator::Next` (`0x710086E180`,
+`0x71008D0808`), wo das Original das Listenende im seltenen Zweig auf den Stack auslagert.
+
 ## Form und Zähler gemeinsam suchen (`tools/formfit.py`, 28.12.2026)
 
 Kleine allgemeine Funktionen (`Reserve`, `InsertElements`, `MeasureList`) blieben lange bei 2 bis 40 Abweichungen, weil
@@ -3158,3 +3252,41 @@ dahinter. `include/stream/ReadRare.h` hat dafür `ReadLongRareLast`, `ReadLongRa
   nicht und haben dort keine Richtung. Zwei gleich gebaute Fälle in vertauschter Reihenfolge löste nicht ihre eigene Häufigkeit und
   auch keine andere Reihenfolge im Quelltext, sondern in zwei von zwölf Funktionen ein anderer Leser davor.
 - `readfit.py` nach jedem Lauf von `treefit.py` über dessen `--keep`-Datei laufen lassen: Es dauert Sekunden je Funktion.
+
+## Zustände senden, kalte Funktionen, Vergleiche in `erase` (30.12.2026)
+
+- **Den Absender füllen (`FillSender`, `include/ui/Component.h`):** Das Original liest zuerst Kennung und Entität und schreibt dann.
+  Das Ziel der Kopie steht in einer eigenen Variablen (`u8* to = sender.ref;`), zu erkennen an `add x8, sp, #8; add x0, x8, #4`.
+- **`SendState` (`0x71000C3DB0`):** Der Puffer der Argumente liegt über dem Absender, das leere Objekt kommt über die GOT
+  (`&gNullResource`; der Linker macht daraus `adrp` und `add`), die Schleife über die Verbindungen ist ein `do … while` mit den Zählern
+  3000 und 500. Unter dem Fünffachen richtet clang die innere Schleife nicht aus.
+- **Kein `ccmp`, obwohl zwei Felder nacheinander geprüft werden:** Die Funktion ist kein Mitglied. Bei `this` darf clang das zweite Feld
+  vorab lesen, bei einem gewöhnlichen Zeiger nicht. Schreibweise: `static void OnStateChange(CFloatValueComponent* self, …)`.
+- **Benachrichtigungen (`ValueListenerListBase::Notify`):** Der Rumpf der Schleife ist im Original kalt und liegt hinter dem `ret`.
+- **Viele kleine Funktionen sind `[[gnu::cold]]`**, also mit `-Os` übersetzt. Zeichen: `csel` statt Sprung in einer binären Suche,
+  `smaddl` statt Schieben und Addieren, keine Kopie des Schleifenkopfs. Zuerst ohne weitere Marken versuchen, dann erst mit.
+- **`[[clang::minsize]]` statt `[[gnu::cold]]`,** wenn auch die Aufrufer stimmen müssen: Ein Aufruf einer kalten Funktion macht den
+  Zweig des Aufrufers selten und verschiebt dort Blöcke. `minsize` ändert nur die Funktion selbst (`0x7100EC28F4` und `0x7100EC28A0`).
+- **`cmp ende, zeiger` statt `cmp zeiger, ende`** mit einem scheinbar überflüssigen `asr` davor: Der Vergleich steht in der Quelle
+  andersherum (`mData + mCount != src`). So stimmen beide Funktionen, die Speicherbereiche aus einer Liste nehmen (`0x71008B5070`).
+- **`ldr; str -1; str` in einem Verschiebekonstruktor:** Der alte Wert wird erst gemerkt, dann die Quelle geleert, dann geschrieben.
+- **Tabellen von Funktionen:** Nummer und Argument als eigene Variablen legen die Register des Aufrufs fest.
+
+## Binäre Suchen, vertauschte Helfer, seltene Zweige (30.12.2026)
+
+- **Binäre Suche mit anschließender Prüfung:** Die ganze Funktion ist `[[gnu::cold]]`, die Suche ist `LowerBoundProfiled`
+  (`include/util/SortedSearch.h`, aufgerufen mit `// inline LowerBoundProfiled`). Danach stehen zwei einzelne `if` statt eines `||`:
+  `if (last == first) return nullptr; if (key < first->mKey) return nullptr;`. Der gefundene Fall ist `// cold`. Neun Funktionen
+  stimmen so, zum Beispiel `0x71007C2080`, `0x710096B57C` und `0x7100082D3C`. Ob im Original `last == first` oder `first == last` steht,
+  zeigt die Reihenfolge der Register im `cmp`.
+- **Ein `u32` mit einem „vorhanden“ dahinter:** Beide Ergebnisse gehen in eine gemeinsame Variable
+  (`if (gefunden) r = {wert, true};  // cold` und `else r = {0, false};`). Das gibt `mov x8, xzr; mov x9, xzr; orr` (`0x71002788CC`).
+- **`cond ? Alloc(n) : nullptr`** als `if`/`else` schreiben, wenn das `mov x0, xzr` ganz hinten steht: `data = nullptr;  // cold`.
+- **`if (!n) return; do … while (n);`** ist meist `while (n)` mit kaltem Rumpf (`CallAllRare`, `include/util/DelegateList.h`).
+- **Kopierschleifen:** Zwei Zeiger im Schleifenkopf (`++it, ++to`) statt `to++` im Rumpf. Rückwärts: `for (i = n; i != 0;) { --i; … }`.
+- **`csel x1, x9, x8` mit 64 Bit für eine Kennung:** Der Zustand ist ein Struct mit einem Wort (`StateId`, `include/ui/SendStateFrom.h`).
+- **`mul; add` mit Zwischensummen:** Alle Werte zuerst in Variablen, am Ende schreiben (`0x710059AEE4`).
+- **`tbz w8, #0` nach einem Aufruf, der ein `bool` füllt:** Die Variable ist ein `u8`, geprüft wird `& 1` (`0x71003AEAEC`).
+- **Verwandte Helfer tauschen:** Für jeden aufgerufenen Helfer die mit gleichem Wortstamm einsetzen (`FindTypedEntityOnce` gegen
+  `FindTypedEntityEven`, `HeapFreeSel` gegen `HeapFree`). Das kostet je Funktion Sekunden und zeigt oft den richtigen.
+- **`[[clang::minsize]]` allein** brachte bei 2885 offenen Funktionen keinen direkten Treffer.

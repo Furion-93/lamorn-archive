@@ -1,7 +1,7 @@
 // Destructor of an array of owned polymorphic objects: each object is detached and deleted, then the
 // array goes back to its heap. Names are guesses.
 #include "unk/OwnedObjectBase.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct OwnedArray660040 {
     s32 mCount;
@@ -27,10 +27,6 @@ OwnedArray660040::~OwnedArray660040() {  // hot
         }
         data = mData;  // warm 450
     }
-    if (data) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 400
-        owner = owner ? owner : gDefaultAllocator;  // warm 400
-        if (owner)  // warm 400
-            owner->Free(data);  // warm 400
-    }
+    if (data)
+        FreeToHeapSel(data);  // warm 400
 }

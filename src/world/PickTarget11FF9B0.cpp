@@ -6,6 +6,7 @@
 // player's lock-on or where they aim. Names and the meaning of the ranks are guesses.
 // Status M: equiv finds no difference with tools/synth/PickTarget11FF9B0.py (99 % / 99 %).
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "game/MapDirectory.h"
 #include "game/PlayerAim.h"
@@ -13,8 +14,9 @@
 #include "math/Numbers.h"
 #include "math/Transform.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "util/OptionalOf.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 
 extern u8 gHasPicked __asm__("g_71019DCF48");                   // 0x71019DCF48, bit 0: something was picked last time
 extern u32 gNodeKind __asm__("g_71019DEC7C");                   // 0x71019DEC7C
@@ -41,13 +43,6 @@ struct Scannable {
 };
 OFFSET_ASSERT(Scannable, mEntry, 0x2C4);
 OFFSET_ASSERT(Scannable, mFlags, 0x2D8);
-
-// the entity itself, as far as it is needed here
-struct SeenEntity : ParamSet {
-    static constexpr u16 kKnown = 0x100;  // of the flags at 0x8C
-
-    u16 GetFlags() const { return mEntityFlags; }
-};
 
 // lets only components through that are enabled and active; an object with nothing but a vtable
 struct HandleFilter {
@@ -138,46 +133,37 @@ struct ScanResult {
     return ScanResult{kNullHandle, 0, 0, 0, kNullHandle};
 }
 
-struct OptMatrix {
-    Matrix34 mMatrix;
-    bool mHas;  // 0x30
-    u8 _31[7];
-};
-struct OptScreenPoint {
-    f32 mX, mY;
-    bool mHas;  // 0x08
-    u8 _09[0xF];
-};
-
-OptMatrix GetAimMatrix(EntityBase* lockOn, EntityWorld* world) __asm__("_Z10Init220FB4P9Obj220FB4Phffffffff");
+OptionalOf<Matrix34> GetAimMatrix(EntityBase* lockOn, EntityWorld* world)
+    __asm__("_Z10Init220FB4P9Obj220FB4Phffffffff");
 void* FindNode(EntityBase* lockOn, void* objects, u32 kind) __asm__("Fn_7100CAB2EC");       // 0x7100CAB2EC
 Matrix34 GetNodeMatrix(void* node, EntityWorld* world) __asm__("_Z9Get2211ACP9Obj2211ACm");  // 0x71002211AC
 // 0x71001B2110, x and y from -1 to 1, z is the depth
 Vec3 ProjectPoint(void* view, EntityWorld* world, const Vec3* point,
                   s32 unk) __asm__("_Z18ProjectPoint1B2110P10View1B2110PvPK11Vec3f1B2110i");
 u32 GetCurrentView(EntityWorld* world) __asm__("Fn_71000591E0");  // 0x71000591E0
-OptScreenPoint GetAimPoint(EntityWorld* world, const ParamSet* player, u32 view, u32 unk) __asm__("Fn_710096A710");
+ReturnedOptional<Vec2> GetAimPoint(EntityWorld* world, const Entity* player, u32 view, u32 unk)
+    __asm__("Fn_710096A710");
 // 0x71009A47C0, in the world
 Vec3 GetCellPosition(u32 cell, s32 x, s32 y, void* view) __asm__("Fn_71009A47C0");
 void SortTargets(ScanTarget* begin, ScanTarget* end) __asm__("Fn_7100B5A8F0");            // by rank, then by distance
 
-ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamSet* player) __asm__("fn_71011FF9B0");
+ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const Entity* player) __asm__("fn_71011FF9B0");
 
-[[gnu::always_inline]] static inline const SeenEntity* FindEntity(EntityWorld* world, u32 handle) {
+[[gnu::always_inline]] static inline const Entity* FindEntity(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* found = FindAliveEntity(world, handle);
-    return found ? (const SeenEntity*)found->mParams : nullptr;
+    return found ? found->mEntity : nullptr;
 }
 
 // the first scannable component of an entity that the filter accepts
-[[gnu::always_inline]] static inline Scannable* FindScannable(EntityWorld* world, const SeenEntity* entity) {
+[[gnu::always_inline]] static inline Scannable* FindScannable(EntityWorld* world, const Entity* entity) {
     HandleFilter filter{&gActiveFilter};
     const u32* handle = &kParamDefault;
-    for (s64 i = 0; i < entity->mCount; i++) {
-        if (entity->mKeys[i] == Scannable::kClass &&
-            filter.mFunctions->mAccepts(&filter, world->mObjectTable, entity->mValues[i])) {
-            handle = &entity->mValues[i];
+    for (s64 i = 0; i < entity->mTypeCount; i++) {
+        if (entity->mTypes[i] == Scannable::kClass &&
+            filter.mFunctions->mAccepts(&filter, world->mObjectTable, entity->mComponents[i])) {
+            handle = &entity->mComponents[i];
             break;
         }
     }
@@ -193,12 +179,12 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
     return items && items[position->mItem].mIsListed;
 }
 
-[[gnu::always_inline]] static inline ScanTarget::Rank GetRank(EntityWorld* world, const SeenEntity* entity,
+[[gnu::always_inline]] static inline ScanTarget::Rank GetRank(EntityWorld* world, const Entity* entity,
                                                               const Scannable* scannable) {
     const MapDirectory* directory = GetState((StateContext*)world)->mMapDirectory;
     f32 scanned = directory ? directory->GetKnowledge(scannable->mEntry, -1.0f) : -1.0f;
     bool isKnown = scannable->mProps->mKnownFromStart || (directory && IsListed(directory, scannable->mEntry)) ||
-                   entity->GetFlags() & SeenEntity::kKnown;
+                   entity->mEntityFlags & kEntityUnk100;
     if (!(scanned < 1.0f))
         return isKnown ? ScanTarget::kComplete : ScanTarget::kUnranked;
     return isKnown ? ScanTarget::kKnown : ScanTarget::kNew;
@@ -238,7 +224,7 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
             f32 before = (f32)target->mNumInnerCells / numCells;
             f32 now = (f32)++target->mNumInnerCells / numCells;
             if (before < kRankedPart && now >= kRankedPart) {
-                const SeenEntity* entity = FindEntity(world, target->mEntity);
+                const Entity* entity = FindEntity(world, target->mEntity);
                 const Scannable* scannable = entity ? FindScannable(world, entity) : nullptr;
                 if (scannable && !(scannable->mFlags & Scannable::kNoRank)) {
                     ScanTarget::Rank rank = GetRank(world, entity, scannable);
@@ -267,7 +253,7 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
     for (ScanTarget *t = targets->mTargets, *end = t + targets->mCount; t != end; ++t) {
         if ((f32)t->mNumCells / (f32)grid->GetNumCells() < kSmallestPart)
             continue;
-        const SeenEntity* entity = FindEntity(world, t->mEntity);
+        const Entity* entity = FindEntity(world, t->mEntity);
         const Scannable* scannable = entity ? FindScannable(world, entity) : nullptr;
         if (!scannable || scannable->mFlags & Scannable::kNotPickable)
             continue;
@@ -278,13 +264,13 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
 }
 
 // moves the middle of the grid to where the player aims
-[[gnu::always_inline]] static inline void UpdateCenter(EntityWorld* world, ScanGrid* grid, const ParamSet* player) {
+[[gnu::always_inline]] static inline void UpdateCenter(EntityWorld* world, ScanGrid* grid, const Entity* player) {
     f32 x, y;
     if (EntityBase* lockOn = FindTypedEntity(world, player->GetSel(kTypeLockOn), kTypeLockOn)) {
-        OptMatrix aim = GetAimMatrix(lockOn, world);
+        OptionalOf<Matrix34> aim = GetAimMatrix(lockOn, world);
         Matrix34 matrix;
         if (aim.mHas)
-            matrix = aim.mMatrix;
+            matrix = aim.mValue;
         else if (void* node = FindNode(lockOn, world->mObjectTable, gNodeKind))
             matrix = GetNodeMatrix(node, world);
         else
@@ -298,18 +284,18 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
         x = onScreen.x;
         y = onScreen.y;
     } else {
-        OptScreenPoint aim = GetAimPoint(world, player, GetCurrentView(world), 1);
+        ReturnedOptional<Vec2> aim = GetAimPoint(world, player, GetCurrentView(world), 1);
         if (!aim.mHas)
             return;
-        x = aim.mX;
-        y = aim.mY;
+        x = aim.mValue.x;
+        y = aim.mValue.y;
     }
     grid->mCenterX = Product(x, 0.5f) + 0.5f;
     grid->mCenterY = Product(y, 0.5f) + 0.5f;
 }
 
 // 0x71011FF9B0
-ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamSet* player) {
+ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const Entity* player) {
     ScanGrid* grid = owner->mGrid;
     if (!grid)
         return NothingPicked();

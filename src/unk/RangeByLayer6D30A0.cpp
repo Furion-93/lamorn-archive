@@ -1,6 +1,7 @@
 // Index range of the entry with a given layer (byte at +0x1598 of each entry) in a list sorted by
 // layer: 0xFF selects the whole list, a missing layer gives an empty range. Names are guesses.
 #include "types.h"
+#include "util/SortedSearch.h"
 
 struct Item {
     u8 _0000[0x1598];
@@ -28,17 +29,7 @@ Range List::RangeOf(u8 layer) {
         return {0, mCount};  // cold
     Item** begin = mItems;
     Item** end = begin + mCount;
-    Item** it = begin;
-    if (mCount > 0) {
-        s64 len = (u64)((u8*)end - (u8*)begin) / sizeof(Item*);
-        do {
-            s64 half = (u64)len >> 1;
-            Item** mid = it + half;
-            bool lt = (*mid)->mLayer < layer;
-            len = lt ? len + ~half : half;
-            it = lt ? mid + 1 : it;
-        } while (len > 0);
-    }
+    Item** it = LowerBoundIf(begin, end, [&](const Item* item) { return item->mLayer < layer; });
     if (it != end && !(layer < (*it)->mLayer)) {
         s64 i = it - begin;
         return {i, i + 1};

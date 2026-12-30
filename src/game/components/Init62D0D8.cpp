@@ -11,9 +11,9 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
-#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
 #include "world/AnimatedModel.h"
+#include "world/Entity.h"
 
 extern const u8 gNodeVtbl[] __asm__("g_71017B7610");
 
@@ -88,7 +88,7 @@ struct HandleRead {
 };
 
 // the handles of the table; false when a required one is missing
-[[gnu::always_inline]] inline bool ReadHandles(const ParamSet* entity, HandleRead (&reads)[5]) {
+[[gnu::always_inline]] inline bool ReadHandles(const Entity* entity, HandleRead (&reads)[5]) {
 #pragma clang loop unroll(disable)
     for (HandleRead& r : reads) {
         if (r.mKey)
@@ -165,7 +165,7 @@ void Activate(NavigateToTargetComponent* self, EntityWorld* world) __asm__("fn_7
         ReadHandles(self->mEntity, optional);
     }
     {
-        const ParamSet* entity = self->mEntity;
+        const Entity* entity = self->mEntity;
         self->mAttackPath = entity->GetCounted(kTypeAttackPath);
         self->mPatrol = entity->GetCounted(kTypePatrol);
         self->mApproach = entity->GetCounted(kTypeApproach);
@@ -175,7 +175,7 @@ void Activate(NavigateToTargetComponent* self, EntityWorld* world) __asm__("fn_7
         if (part && !part->IsReady(world, self->mHandle))
             return false;
     }
-    const ParamSet* entity = self->mEntity;
+    const Entity* entity = self->mEntity;
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
         CB cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
         AddScriptCallback(t, cb, 1);
@@ -227,7 +227,7 @@ void Activate(NavigateToTargetComponent* self, EntityWorld* world) __asm__("fn_7
         slot->mSelf = self;
         slot->mFn = (void*)&UpdateTurn;
         slot->mUnk10 = 0;
-        slot->mUnk18 = 0;
+        slot->mPlain = 0;
     }
     {
         CB cb = {self, (void*)&OnOwnPart2, 0, 0};

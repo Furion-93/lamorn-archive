@@ -3,19 +3,7 @@
 // make (MakeOptional58BB90), keeping only the non-empty ones. Names are guesses.
 #include "types.h"
 #include "util/HeapArray.h"
-#include "util/OwnedObject.h"
-
-// the optional owning pointer MakeOptional58BB90 returns (16 bytes, through x8)
-struct OptOwned {
-    bool has;
-    OwnedObject* obj;
-    ~OptOwned() {
-        if (has) {
-            if (obj)  // cold
-                obj->Delete();  // cold
-        }
-    }
-};
+#include "util/MaybeOwnedObject.h"
 
 struct Entry {
     u8 _00[0x10];
@@ -34,11 +22,11 @@ struct Source8C2948 {
     u8 mFlagC1;       // 0x1C1
 };
 
-OptOwned MakeOptional(Entry* src)
+MaybeOwnedObject MakeOptional(Entry* src)
     __asm__("_Z18MakeOptional58BB90P12Source58BB90");  // 0x710058BB90
-void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)
+void ReserveOpt(HeapArray<MaybeOwnedObject>* vec, u64 cap)
     __asm__("_Z23ReserveMaybeOwned58BDE8P12PolicyVectorI13MaybeOwnedPtr16HeapInlinePolicyEm");
-void PushOpt(HeapArray<OptOwned>* vec, OptOwned* item) __asm__("Fn_71008C6DAC");
+void PushOpt(HeapArray<MaybeOwnedObject>* vec, MaybeOwnedObject* item) __asm__("Fn_71008C6DAC");
 
 // a list with inline storage: 0x60 bytes, 4-byte aligned
 #pragma pack(push, 4)
@@ -65,7 +53,7 @@ public:
     BuildSet8C2948(Source8C2948* src);  // 0x71008C2948
 
     Source8C2948* mSource;       // 0x000
-    HeapArray<OptOwned> mItems;  // 0x008
+    HeapArray<MaybeOwnedObject> mItems;  // 0x008
     u32 mUnk18;                  // 0x018
     u8 mUnk1C;                   // 0x01C
     u32 mUnk20;                  // 0x020
@@ -94,8 +82,8 @@ BuildSet8C2948::BuildSet8C2948(Source8C2948* src)
     ReserveOpt(&mItems, src->mEntryCount);
 #pragma clang loop unroll(disable)
     for (s64 i = 0; i < src->mEntryCount; i++) {
-        OptOwned item = MakeOptional(&src->mEntries[i]);  // count 100
-        if (item.obj)  // count 100
+        MaybeOwnedObject item = MakeOptional(&src->mEntries[i]);  // count 100
+        if (item.mPtr)  // count 100
             PushOpt(&mItems, &item);  // count 100
     }
 }

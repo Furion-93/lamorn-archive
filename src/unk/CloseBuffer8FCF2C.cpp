@@ -1,6 +1,6 @@
 // Closes an object that owns a heap buffer: an open one is first passed to a global hook. Names are
 // guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 // a global function pointer, read through the GOT
 extern ENGINE_API void (*gCloseHook)(void* self) __asm__("g_710182EA90");
@@ -21,20 +21,14 @@ void ClosableBuffer::Close() {  // hot
         gCloseHook(this);
         if (void* ptr = mBuffer) {
             mBuffer = nullptr;  // warm 300
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];  // warm 300
-            owner = owner ? owner : gDefaultAllocator;  // warm 300
-            if (owner)  // warm 300
-                owner->Free(ptr);  // warm 300
+            FreeToHeapSel(ptr);  // warm 300
         }
         mUnk118 = 0;
         mOpen = 0;
     }
     if (void* ptr = mBuffer) {
         mBuffer = nullptr;  // warm 250
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];  // warm 250
-        owner = owner ? owner : gDefaultAllocator;  // warm 250
-        if (owner)  // warm 250
-            owner->Free(ptr);  // warm 250
+        FreeToHeapSel(ptr);  // warm 250
     }
 }
 
@@ -55,10 +49,7 @@ struct ClosableBufferUser : ClosableBuffer {
             mBuffer = nullptr;  // cold
         } else if (ptr) {
             mBuffer = nullptr;  // warm 300
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];  // warm 300
-            owner = owner ? owner : gDefaultAllocator;  // warm 300
-            if (owner)  // warm 300
-                owner->Free(ptr);  // warm 300
+            FreeToHeapSel(ptr);  // warm 300
             ptr = nullptr;  // warm 300
         }
         mUnk118 = 0;

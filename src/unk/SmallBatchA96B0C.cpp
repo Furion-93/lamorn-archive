@@ -4,8 +4,8 @@
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "unk/Entry07EE30.h"
-#include "unk/MaybeOwned.h"
 #include "util/DefaultId20.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/Opaque.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
@@ -82,20 +82,20 @@ TSharedPtr<void> Holder::Get() const {
 struct Source;
 
 struct Maker : VirtualSlots<6> {
-    virtual MaybeOwned Make(Source* src);  // 0x30
+    virtual MaybeOwnedObject Make(Source* src);  // 0x30
 };
 
 struct Source {
     Maker* mMaker;
 };
 
-MaybeOwned MakeOptional(Source* src) __asm__("_Z18MakeOptional67D684P12Source67D684");  // 0x710067D684
+MaybeOwnedObject MakeOptional(Source* src) __asm__("_Z18MakeOptional67D684P12Source67D684");  // 0x710067D684
 
 // 0x710067D684 (as OptionalForward58BB90.cpp with slot 0x30)
-MaybeOwned MakeOptional(Source* src) {
+MaybeOwnedObject MakeOptional(Source* src) {
     if (Maker* m = src->mMaker)
         return m->Make(src);
-    return MaybeOwned();
+    return MaybeOwnedObject();
 }
 
 struct Src7432D0 {

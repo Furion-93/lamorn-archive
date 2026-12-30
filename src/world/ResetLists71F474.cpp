@@ -3,7 +3,7 @@
 #include "types.h"
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct ActorEntry {
     u32 mEntity;  // 0x00
@@ -43,12 +43,8 @@ void ResetActorLists(ActorLists* self) __asm__("Fn_710071F474");
                     *dst++ = *src++;  // count 20
                 old = list->mItems;  // count 20
             }
-            if (old) {  // cold
-                Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 20
-                if (!owner) owner = gDefaultAllocator;  // count 10000
-                if (owner)  // count 10000
-                    owner->Free(old);  // count 100
-            }
+            if (old)  // cold
+                FreeToHeap(old);  // count 10000
             list->mItems = fresh;
             list->mCapacity = 32;
         }

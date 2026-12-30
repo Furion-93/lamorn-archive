@@ -26,10 +26,7 @@ static inline u32 NextSeed(u32* seed) {
 static inline void PushListenerRef(AudioSlot* slot, const ListenerId& id) {
     s32 count = slot->mRefCount;
     if ((u64)slot->mRefCapacity < (u64)((s64)count + 1)) {
-        u32 c = slot->mRefCapacity * 2;
-        u64 capacity = c < 2 ? 1 : (s32)c;
-        while (capacity < (u64)((s64)count + 1))
-            capacity <<= 1;
+        u64 capacity = GrownCapacity(slot->mRefCapacity, (s64)count + 1);
         ListenerId* data = nullptr;
         if (capacity * sizeof(ListenerId) != 0) {
             data = (ListenerId*)AllocArray(capacity * sizeof(ListenerId));

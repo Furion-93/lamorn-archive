@@ -1,11 +1,11 @@
-// Resolves three outputs of an object from the ParamSet of its entity (ResolveBindings in
+// Resolves three outputs of an object from its entity (ResolveBindings in
 // unk/ResolveBindings5C5690.cpp). Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "unk/KeyBinding.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct BoundOwner {
     u8 _00[0x74];
@@ -22,7 +22,7 @@ bool ResolveOwnerBindings(BoundOwner* owner, EntityWorld* world)
 // 0x7100A11CCC
 bool ResolveOwnerBindings(BoundOwner* owner, EntityWorld* world) {
     EntityBase* e = GetEntityAt(world, owner->mHandle);
-    const ParamSet* set = ((EntityComponent*)e)->mEntity;
+    const Entity* set = ((EntityComponent*)e)->mEntity;
     KeyBindingList list;
     KeyBinding b[3] = {
         {kTypeMovement, &owner->mA, 1},

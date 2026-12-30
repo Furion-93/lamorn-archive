@@ -1,7 +1,8 @@
 // Destructor of a fixed array of 0x40 shared pointers followed by a heap array of them. Names are
 // guesses.
 #include "util/Atomic.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 
 struct FixedSharedArray {
@@ -19,7 +20,7 @@ struct FixedSharedArray {
     alignas(8) u8 mStorage[0x40 * sizeof(TSharedPtr<void>)];  // 0x08, constructed up to mCount
 };
 
-struct HeapSharedArray {
+struct HeapSharedArray : HeapArray<TSharedPtr<void>> {
     ~HeapSharedArray() {
         TSharedPtr<void>* data = mData;
         if (mCount != 0) {
@@ -30,16 +31,9 @@ struct HeapSharedArray {
             }
             data = mData;  // warm 200
         }
-        if (data) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 100
-            owner = owner ? owner : gDefaultAllocator;  // warm 100
-            if (owner)  // warm 100
-                owner->Free(data);  // warm 100
-        }
+        if (data)
+            FreeToHeapSel(data);  // warm 100
     }
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    TSharedPtr<void>* mData;  // 0x08
 };
 
 struct SharedArrays545428 {

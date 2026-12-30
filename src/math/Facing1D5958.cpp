@@ -8,7 +8,7 @@
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 extern const f32 kCos30 __asm__("g_71013BE8E8");  // 0x71013BE8E8, 0.866028

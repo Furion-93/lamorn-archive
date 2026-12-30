@@ -6,10 +6,12 @@
 #include "game/EntityComponent.h"
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "res/AssetRequest.h"
 #include "util/PlacementNew.h"
+#include "world/Room.h"
 
 // the optional asset handle InitFog moves in (OptTexture there)
 struct TextureHandle {
@@ -92,20 +94,10 @@ struct FogProps {
     u8 mC0;               // 0xC0
 };
 
-struct AssetFile {
-    u8 unk00[0x10];
-    AssetGuid mKey;  // 0x10
-};
-
 struct Node;
 Matrix34 ScaledMatrix(const Node* n) __asm__("_Z18ScaledMatrix69A9B8PK10Node69A9B8");  // 0x710069A9B8
 
-struct EntityView {
-    u8 unk00[0x90];
-    AssetFile* mFile;  // 0x90
-};
-
-struct FogComponent : ComponentWith<const FogProps, EntityView> {};
+struct FogComponent : ComponentWith<const FogProps> {};
 
 struct Quad;
 void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* direction,
@@ -155,7 +147,7 @@ Fog MakeFog(FogComponent* self) {
     fog.m168 = 1.0f;
 
     const FogProps* props = self->mProps;
-    const AssetGuid& key = self->mEntity->mFile->mKey;
+    const AssetGuid& key = (const AssetGuid&)self->mEntity->mRoom->mAsset;
     OptTexture textureA;
     LoadTexture(&textureA, props->mTextureA, key);
     OptTexture textureB;
@@ -167,7 +159,7 @@ Fog MakeFog(FogComponent* self) {
         dir = ForwardOf(m);
     }
     f32 rate = props->mRate;
-    f32 inv = __builtin_fabsf(rate) < kEpsilon ? 1.0f : CurveRecip(rate);
+    f32 inv = IsSmall(rate, kEpsilon) ? 1.0f : CurveRecip(rate);
     f32 k = props->mIntensity;
     Colour colour = {k * props->mColour.r, k * props->mColour.g, k * props->mColour.b, props->mColour.a};
     InitFog(&fog, props->mB0, props->mB4, props->mB8, &textureA, &dir, (const Quad*)&props->m038, (const Quad*)&colour,

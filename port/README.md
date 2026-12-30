@@ -830,7 +830,7 @@ Start mit Vulkan vor dem 300. Bild abbrach (`pc_settings.ini.vulkan` blieb liege
 in `pc_settings.ini` die Zeile `Renderer = 0` (OpenGL) einzutragen. Zum Bauen einmal `tools/fetch_vulkan.py` ausführen (holt die
 Vulkan-Header und baut glslang nach `toolchains/vulkan/`), ohne das entsteht das Programm wie bisher nur mit OpenGL.
 Schalter: `MP4_VKDEVICE=<Teil des Namens>` (Grafikkarte wählen), `MP4_VKVALIDATE=1` (Validierungsschicht, wenn installiert, zum Testen),
-`MP4_VKSHADERS=<Ordner>` (die umgeformten Shader ablegen), `MP4_GPUMEM=<s>` (alle s Sekunden ins Log, was den Grafikspeicher belegt,
+`MP4_VKSHADERS=<Ordner>` (die umgeformten Shader ablegen), `MP4_VK_RESERVE=<MiB>` (so viel Grafikspeicher hält ein Thread auf Vorrat, 0: aus), `MP4_GPUMEM=<s>` (alle s Sekunden ins Log, was den Grafikspeicher belegt,
 mit den zwölf größten Texturen), `MP4_VKNOSPARSE=1` (Lichtvolumen ganz statt nur seitenweise belegen: etwa 3 GB mehr). Geprüft bisher nur mit Mesas Software-Treiber lavapipe.
 
 Standard ist `MP4_GPU=gl`: Das SDL-Fenster bekommt einen OpenGL-4.5-Core-Kontext, und die
@@ -852,9 +852,10 @@ Command Buffer werden damit ausgeführt.
   sind und an welcher Stelle der eigenen Spieldateien ihre Shader liegen (nur Stellen und Prüfsummen, erzeugt von `tools/shaderlist.py`).
   `launcher/ShadersAhead.cpp` holt sie ab dem Start aus dem RomFS, der Port übersetzt sie im Hintergrund, hinter allem, was das Spiel selbst gerade
   braucht. Jedes weitere Gebiet hat eine eigene Liste mit dem, was noch fehlt. Alle Listen laufen
-  nacheinander, während Logos, Titel und Vorspann zu sehen sind; die Meldung „Flüssiges Spielen wird vorbereitet“ zeigt den Anteil an allem. Wer nicht warten
-  will, spielt einfach los: Dann geht es nur für das eigene Gebiet und seine Nachbarn weiter, mit wenigen Programmen auf einmal und ohne Meldung, der Rest
-  folgt beim nächsten Start. Das letzte Gebiet merkt sich `last_level.txt`, es ist dann früh dran. Auch die eigenen Effekte des Ports (Wetter, Lichtstrahlen,
+  nacheinander, während Logos, Titel und Vorspann zu sehen sind; die Meldung „Flüssiges Spielen wird vorbereitet“ zeigt den Anteil an allem. Wer gleich
+  losspielt, bevor das eigene Gebiet fertig ist, sieht dessen Ladebildschirm einmalig länger (höchstens 60 Sekunden, mit derselben Meldung), damit das Spiel danach
+  nicht stockt. Im Spiel geht es nur für die Nachbarn weiter, mit wenigen Programmen auf einmal und ohne Meldung, der Rest folgt beim nächsten
+  Start. Das letzte Gebiet merkt sich `last_level.txt`, es ist dann früh dran. Auch die eigenen Effekte des Ports (Wetter, Lichtstrahlen,
   Spiegelungen …) entstehen gleich nach dem Start im Hintergrund (`MP4_OWN_AHEAD=0`: erst beim ersten Gebrauch). Je Treiber
   geschieht es je Liste einmal (`prepared_<Schlüssel>.txt` im Ordner `MP4_SHADERCACHE`). `MP4_SHADERS_AHEAD=0` schaltet es ab.
 - **Linken im Hintergrund:** Mit `GL_KHR_parallel_shader_compile` (NVIDIA, AMD, Mesa) startet der nächste

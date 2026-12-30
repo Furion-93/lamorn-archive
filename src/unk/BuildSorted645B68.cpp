@@ -3,9 +3,11 @@
 // arrays kept sorted by key: its 20-byte header (inserted inline, the buffer doubling from 4 as needed),
 // the key itself and its value (+0x18) at the same position. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PlacementNew.h"
+#include "util/SortedSearch.h"
 
 struct Header {
     u32 mKey;  // 0x00
@@ -56,32 +58,6 @@ void InsertKey(HeapArray<u32>* a, u32* pos, s64 n, const u32* value)
 void InsertValue(s32* a, u8* pos, const u8* value, u64 unk)
     __asm__("_Z10Init647C48P9Obj647C48mPhmmmmmffffffff");  // 0x7100647C48
 
-static inline u32* LowerBound(u32* p, s64 n, u32 key) {
-    while (n > 0) {
-        s64 half = n >> 1;
-        if (p[half] < key) {
-            p += half + 1;
-            n -= half + 1;
-        } else {
-            n = half;
-        }
-    }
-    return p;
-}
-
-static inline Header* LowerBound(Header* p, s64 n, u32 key) {
-    while (n > 0) {
-        s64 half = n >> 1;
-        if (p[half].mKey < key) {
-            p += half + 1;
-            n -= half + 1;
-        } else {
-            n = half;
-        }
-    }
-    return p;
-}
-
 static inline void InsertHeader(HeapArray<Header>* a, Header* pos, const Header& h) {
     s64 count = a->mCount;
     s64 cap = a->mCapacity;
@@ -90,8 +66,7 @@ static inline void InsertHeader(HeapArray<Header>* a, Header* pos, const Header&
         s64 newCap = grown;
         while ((u64)newCap < (u64)(count + 1))
             newCap *= 2;
-        u64 bytes = newCap * sizeof(Header);
-        Header* fresh = bytes ? (Header*)HeapAllocArray(bytes) : nullptr;
+        Header* fresh = HeapAllocItems<Header>(newCap);
         s64 idx = pos - a->mData;
         for (s64 i = 0; i < idx; i++)
             fresh[i] = a->mData[i];
@@ -132,14 +107,14 @@ void BuildSorted(Object* self, Source* src) {
         Entry* e = &src->mEntries[i];
         u32 key = e->mHeader.mKey;
         u32* keys = self->mKeys.mData;
-        u32* it = LowerBound(keys, self->mKeys.mCount, key);
+        u32* it = LowerBoundOf(keys, self->mKeys.mCount, key);
         if (it != keys + self->mKeys.mCount && *it <= key)
             continue;
-        Header* hpos = LowerBound(self->mHeaders.mData, self->mHeaders.mCount, key);
+        Header* hpos = LowerBoundOf(self->mHeaders.mData, self->mHeaders.mCount, &Header::mKey, key);
         InsertHeader(&self->mHeaders, hpos, e->mHeader);
         u32 k = e->mHeader.mKey;
         keys = self->mKeys.mData;
-        u32* kpos = LowerBound(keys, self->mKeys.mCount, k);
+        u32* kpos = LowerBoundOf(keys, self->mKeys.mCount, k);
         u8* slot = self->mValues + (kpos - keys) * 16;
         InsertKey(&self->mKeys, kpos, 1, &k);
         InsertValue(&self->mValueCount, slot, e->mValue, 0);

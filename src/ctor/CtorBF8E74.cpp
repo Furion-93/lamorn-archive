@@ -8,7 +8,7 @@ struct Result {
     u8 mData[0x18];
 };
 
-Result FetchKeyRefs(u64, u64, void*, void*) __asm__("Fn_71003B8780");
+Result FetchKeyRefs(u64) __asm__("Fn_71003B8780");
 void Fn_7100689750(void*, u32, void*, u32) __asm__("Fn_7100689750");
 void Fn_710068978C(void*, void*) __asm__("Fn_710068978C");
 u64 Fn_71006897D0(void*) __asm__("Fn_71006897D0");
@@ -30,57 +30,58 @@ u64 InitBF8E74(ObjBF8E74* self, u8* a1);
 
 // 0x7100BF8E74
 u64 InitBF8E74(ObjBF8E74* self, u8* a1) {
-    alignas(16) u8 frame[0xA0];
-    u64 r0 = GuidRefOwner_ResolveHandles(self, a1);
-    u8* v0 = (u8*)self->mUnk30;
-    u32 v1 = (u32)At<u8>(v0, 0xBC);
-    u64 m19;
-    if (v1 != 0) {
-        u32 v2 = At<u32>(v0, 0xA4);
-        At<u8>(frame, 0x98) = 0;
-        u32 m11;
-        if (v2 != 2) {
-            At<u8>(frame, 0x30) = 0;
-            m11 = v2;
+    alignas(8) u8 loc68[0x38];
+    alignas(8) u8 loc38[0x30];
+    alignas(16) u8 loc0[0x38];
+    u64 result2 = GuidRefOwner_ResolveHandles(self, a1);
+    u64 field30 = self->mUnk30;
+    if (At<u8>(field30, 0xBC) != 0) {
+        u32 value = At<u32>(field30, 0xA4);  // count 50
+        At<u8>(loc68, 0x30) = 0;  // count 50
+        if (2 == value) {  // count 50
+            Fn_7100689C00(loc38 + 0x0, value);
+            u8* inner = ((u8*)a1 + 0x6F0000) + 0x288;
+            Fn_710068978C(0x0 + loc68, loc38 + 0x0);
+            TwoRefs689B78_Release(loc38 + 0x0);
+            u64 found = FindEntity1B7B20(self->mUnk20, (u8*)a1);
+            if (found != 0) {
+                At<u32>(loc68, 0) = At<u32>(found, 0x140);
+            }
+            u64 first = At<u64>(inner, 0);
+            u64 inner2 = 24 + self->mUnk30;
+            u64 second = At<u64>(inner, 0x8);
+            asm("" : "+r"(inner2));
+            new (loc38 + 0x0) Result(((Result (*)(u64, u64, u64, void*))FetchKeyRefs)(first, second, inner2, self));
+            u8* inner3 = (loc68 + 0x0) + 0x8;
+            MoveKeyedRefPair6899F4(inner3, 0x0 + loc38);
+            TwoRefs5AD400_Release(loc38 + 0x0);
+            u32 value30 = At<u8>(loc68, 0x30);
+            asm("" : "+r"(value30));
+            At<u8>(loc0, 0x30) = (u8)value30;
+            value = At<u32>(self->mUnk30, 0xA4);
+            if (value30 != 0) {
+                asm("" : : "r"(value30));
+                At<u32>(loc0, 0) = At<u32>(loc68, 0);
+                u64 second2 = At<u64>(loc68, 0x8);
+                u64 third = At<u64>(loc68, 0x10);
+                At<u64>(loc0, 0x10) = third;
+                At<u64>(loc0, 0x8) = second2;
+                __atomic_fetch_add((u32*)(8 + third), 1, __ATOMIC_ACQ_REL);
+                u64 value18 = At<u64>(loc68, 0x18);
+                At<u64>(loc0, 0x18) = value18;
+                asm volatile("" : "+r"(value18));
+                u64 value20 = At<u64>(loc68, 0x20);
+                u64 inner4 = 8 + value20;
+                At<u64>(loc0, 0x20) = value20;
+                __atomic_fetch_add((u32*)(inner4), 1, __ATOMIC_ACQ_REL);
+                At<u8>(loc0, 0x28) = (u8)At<u8>(loc68, 0x28);
+            }
         } else {
-            Fn_7100689C00((frame + 0x38), (u64)v2);
-            Fn_710068978C((frame + 0x68), (frame + 0x38));
-            TwoRefs689B78_Release((frame + 0x38));
-            u8* r4 = (u8*)FindEntity1B7B20(self->mUnk20, a1);
-            if (r4 != 0) {
-                At<u32>(frame, 0x68) = At<u32>(r4, 0x140);
-            }
-            u8* v5 = (u8*)self->mUnk30;
-            u64 v6 = At<u64>(a1, 0x6F0288);
-            new ((frame + 0x38)) Result(FetchKeyRefs(v6, At<u64>(a1, 0x6F0290), v5 + 0x18, self));
-            MoveKeyedRefPair6899F4((frame + 0x70), (frame + 0x38));
-            TwoRefs5AD400_Release((frame + 0x38));
-            u8* v8 = (u8*)self->mUnk30;
-            u32 v9 = (u32)At<u8>(frame, 0x98);
-            At<u8>(frame, 0x30) = (u8)v9;
-            u32 v10 = At<u32>(v8, 0xA4);
-            if (v9 != 0) {
-                At<u32>(frame, 0) = At<u32>(frame, 0x68);
-                u64 v12 = At<u64>(frame, 0x70);
-                u64 v13 = At<u64>(frame, 0x78);
-                At<u64>(frame, 0x8) = v12;
-                At<u64>(frame, 0x10) = v13;
-                ADD_REF_COUNT(v13);
-                u64 v14 = At<u64>(frame, 0x80);
-                u64 v15 = At<u64>(frame, 0x88);
-                At<u64>(frame, 0x18) = v14;
-                At<u64>(frame, 0x20) = v15;
-                ADD_REF_COUNT(v15);
-                At<u8>(frame, 0x28) = At<u8>(frame, 0x90);
-            }
-            m11 = v10;
+            At<u8>(loc0, 0x30) = 0;  // count 100
         }
-        Fn_7100689750((u8*)self + 0x58, (u64)m11, (frame + 0), 0xFFFFFFFF);
-        Fn_71006897D0((frame + 0));
-        u64 r10 = Fn_71006897D0((frame + 0x68));
-        m19 = r10;
-    } else {
-        m19 = r0;
+        Fn_7100689750((u8*)self + 0x58, value, 0x0 + loc0, 0xFFFFFFFF);  // count 200
+        Fn_71006897D0(loc0 + 0x0);  // cold
+        result2 = Fn_71006897D0(loc68 + 0x0);  // count 100
     }
-    return m19;
+    return result2;
 }

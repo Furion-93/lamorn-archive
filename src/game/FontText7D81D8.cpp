@@ -6,6 +6,7 @@
 #include "game/AssetRef.h"
 #include "game/ArrayBundle.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "memory/Alloc.h"
 #include "render/RenderStateBlock.h"
 #include "res/ResourceRegistry.h"
@@ -342,7 +343,7 @@ void ConstructFontText(FontText* self, s32 id, FontTextDesc* desc, const TShared
     f32 a = desc->mUnkF0;
     f32 b = desc->mUnkF4;
     self->mUnk0118 = a;
-    bool flat = __builtin_fabsf(b) < kEpsilon;
+    bool flat = IsSmall(b, kEpsilon);
     self->mInverse0118 = flat ? 0.0f : 1.0f / a;
     self->mUnk0120 = b;
     self->mInverse0120 = flat ? 0.0f : 1.0f / b;

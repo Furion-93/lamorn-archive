@@ -6,6 +6,7 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/BaseVtable.h"
+#include "util/MadePtrs.h"
 #include "util/RefCounted.h"
 #include "util/ValueBlock.h"
 
@@ -24,16 +25,11 @@ struct Holder {
     Value mValue;           // 0x18
 };
 
-struct Shared {
-    Holder* ptr;
-    ValueBlock<Holder>* owner;
-    ~Shared();
-};
-
-Shared MakeSharedHolder(const Value* value) __asm__("_Z22MakeSharedHolder929A10PK11Value929A10");  // 0x7100929A10
+MadeShared<Holder, ValueBlock<Holder>> MakeSharedHolder(const Value* value)
+    __asm__("_Z22MakeSharedHolder929A10PK11Value929A10");  // 0x7100929A10
 
 // 0x7100929A10
-Shared MakeSharedHolder(const Value* value) {  // hot
+MadeShared<Holder, ValueBlock<Holder>> MakeSharedHolder(const Value* value) {  // hot
     ValueBlock<Holder>* block =
         AllocFor<ValueBlock<Holder>>();
     block->mRefCount = 1;

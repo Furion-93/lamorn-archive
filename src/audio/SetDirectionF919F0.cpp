@@ -3,7 +3,7 @@
 #include "audio/SoundShape.h"
 #include "game/EntityComponent.h"
 #include "math/Functions.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct TurningActor : EntityComponent {
@@ -20,6 +20,6 @@ void TurningActor::SetTurnDirTo(const AudioVec3* point) {  // hot
     if (d.x == 0.0f && d.y == 0.0f && d.z == 0.0f)
         return;
     mTurnDir.mValue = d;
-    if (!mTurnDir.mValid)
-        mTurnDir.mValid = 1;
+    if (!mTurnDir.mHas)
+        mTurnDir.mHas = 1;
 }

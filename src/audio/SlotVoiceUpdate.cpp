@@ -8,9 +8,11 @@
 #include "audio/SlotVoice.h"
 #include "audio/VoiceFilter.h"
 #include "audio/VoicePan.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "math/EqualPower.h"
 #include "math/IsFinite.h"
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "memory/Alloc.h"
@@ -18,6 +20,7 @@
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/NameHash.h"
+#include "util/OptionalOf.h"
 
 namespace nn::audio {
 void SetVoiceVolume(VoiceType* voice, f32 volume);
@@ -109,10 +112,7 @@ static_assert(__builtin_offsetof(VoiceMix, mFilters) == 0x38);
 static_assert(__builtin_offsetof(VoiceMix, mGains) == 0x1A0);
 
 // where a voice is heard from, for the bus routing
-struct VoicePosition {
-    f32 x, y, z;
-    u8 mValid;
-};
+struct VoicePosition : OptionalOf<Vec3, u8> {};
 // the buses a voice is routed to
 struct VoiceRoutes {
     s32 mCount;
@@ -153,10 +153,10 @@ static inline f32 MinRange(f32 a, f32 b) {
     return b;
 }
 static inline f32 DbToGain(f32 db) {
-    return __builtin_fabsf(db) < 0.05f ? 1.0f : __builtin_powf(10.0f, db * 0.05f);
+    return IsSmall(db, 0.05f) ? 1.0f : __builtin_powf(10.0f, db * 0.05f);
 }
 static inline f32 CentsToRatio(f32 cents) {
-    return __builtin_fabsf(cents) < 0.01f ? 1.0f : __builtin_exp2f(cents * 0.00083333335f);
+    return IsSmall(cents, 0.01f) ? 1.0f : __builtin_exp2f(cents * 0.00083333335f);
 }
 // a state's send volume at strength t
 static inline f32 BlendDb(f32 t, f32 db) {
@@ -165,7 +165,7 @@ static inline f32 BlendDb(f32 t, f32 db) {
     if (t >= 1.0f)
         return db;
     f32 g = 0.0f;
-    if (!(__builtin_fabsf(db) < 0.05f))
+    if (!IsSmall(db, 0.05f))
         g = __builtin_powf(10.0f, db * 0.05f) - 1.0f;
     f32 x = t * g + 1.0f;
     f32 scale = GainToDbScale();
@@ -255,10 +255,10 @@ static inline void AddFilter(VoiceFilters& filters, const MixerFilter* f, const 
 // add a filter of a sound state (merged inline; filters of the same kind combine)
 [[gnu::always_inline]] static inline void AddStateFilter(VoiceFilters& filters, const MixerFilter& f) {
     for (VoiceFilter *it = filters.begin(), *end = filters.end(); it != end; it++) {
-        if (NeedsGain(f.mType) && __builtin_fabsf(f.mGain) < kEpsilon)
+        if (NeedsGain(f.mType) && IsSmall(f.mGain, kEpsilon))
             return;
         MixerFilter& e = it->mFilter;
-        if (e.mType >= MixerFilter::kNumTypes || (NeedsGain(e.mType) && __builtin_fabsf(e.mGain) < kEpsilon)) {
+        if (e.mType >= MixerFilter::kNumTypes || (NeedsGain(e.mType) && IsSmall(e.mGain, kEpsilon))) {
             e = f;
             it->mSource = 0;
             return;
@@ -287,7 +287,7 @@ static inline void AddFilter(VoiceFilters& filters, const MixerFilter* f, const 
         case MixerFilter::kLowShelf:
         case MixerFilter::kHighShelf:
             if (e.mFrequency == f.mFrequency && f.mGain * e.mGain >= 0.0f) {
-                if (__builtin_fabsf(e.mGain) < __builtin_fabsf(f.mGain)) {
+                if (Abs(e.mGain) < Abs(f.mGain)) {
                     e = f;
                     it->mSource = 0;
                 }
@@ -484,7 +484,7 @@ static inline void ApplySoundStates(SlotVoiceData* voice, AudioSlot* slot, Voice
             mix.mSpreadAmount = p[11];
         mix.mSpreadScale = mix.mSpreadScale * (p[4] * (state->mSpread - 1.0f) + 1.0f);
         minGain = gain;
-        if (!(__builtin_fabsf(p[5] * state->mPitch) < kEpsilon))
+        if (!IsSmall(p[5] * state->mPitch, kEpsilon))
             mix.mPitch = CentsToRatio(p[5] * state->mPitch * item->mUnk8C) * mix.mPitch;
     }
     volume = minGain * volume;
@@ -540,7 +540,7 @@ static inline void AddSoundFilters(SlotVoiceData* voice, AudioSlot* slot, VoiceM
 static inline void SetSends(Sound* sound, const VoiceRoutes& routes) {
     // sound->mSends, by its address: through the field the compiler lays this code out differently
     SoundSend* sends = (SoundSend*)((u8*)sound + 0xDC);
-    s32 n = routes.mCount < 4 ? routes.mCount : 4;
+    s32 n = SmallerOf(routes.mCount, 4);
     s32 i = 0;
     if (routes.mCount >= 1) {
         for (; i < n; i++) {
@@ -548,8 +548,8 @@ static inline void SetSends(Sound* sound, const VoiceRoutes& routes) {
             f32 a = DbToGain(r.mVolumes[0]);
             f32 b = DbToGain(r.mVolumes[1]);
             SoundSend& s = sends[i];
-            if (s.mBus != r.mBus || !(__builtin_fabsf(a - s.mGains[0]) < 3.0517578e-05f) ||
-                !(__builtin_fabsf(b - s.mGains[1]) < 3.0517578e-05f) || r.mFlag != s.mFixed) {
+            if (s.mBus != r.mBus || !IsNear(a, s.mGains[0], 3.0517578e-05f) ||
+                !IsNear(b, s.mGains[1], 3.0517578e-05f) || r.mFlag != s.mFixed) {
                 s.mBus = r.mBus;
                 s.mGains[0] = a;
                 s.mGains[1] = b;
@@ -599,7 +599,7 @@ static inline void PanSimple(SlotVoiceData* voice, AudioSlot* slot, VoiceMix& mi
         front = 1.0f;
     g[0] = l * rear;
     g[1] = r * rear;
-    f32 range = mix.mRange < 0.0f ? 0.0f : mix.mRange;
+    f32 range = LargerOf(0.0f, mix.mRange);
     g[2] = l * front;
     g[3] = r * front;
     g[4] = range;
@@ -796,7 +796,7 @@ static inline void PanPositioned(SlotVoiceData* voice, AudioSlot* slot, VoiceMix
             g[3] = 0.0f;
             g[5] = 0.0f;
             g[4] = center;
-        } else if (!(__builtin_fabsf(mix.mSpreadScale) < kEpsilon)) {
+        } else if (!IsSmall(mix.mSpreadScale, kEpsilon)) {
             // the speaker of this output kind sits off the sound's position
             const f32* o = kind < kCenter ? kSpeakerDirections[kind] : kZero3;
             f32 s0 = o[0] * mix.mSpreadScale, s1 = o[1] * mix.mSpreadScale, s2 = o[2] * mix.mSpreadScale;
@@ -991,7 +991,7 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
             } else {
                 f32 approach = ClampLess(slot->mOutApproach, -gMaxDopplerSpeed, gMaxDopplerSpeed);
                 f32 k;
-                if (__builtin_fabsf(gSpeedOfSound - approach) < kEpsilon) {
+                if (IsNear(gSpeedOfSound, approach, kEpsilon)) {
                     k = 15.0f;
                 } else {
                     f32 listener = ClampLess(slot->mOutListener, -gMaxDopplerSpeed, gMaxDopplerSpeed);
@@ -1027,23 +1027,23 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
             ApplyMixerRules(&channels->mRuleCount, channel, &mix);
             slot = mSlot;
             VoicePosition position;
-            position.mValid = 0;
+            position.mHas = 0;
             if (!(slot->mPlayFlags & AudioSlot::kPositioned)) {
                 if (!hidden) {
                     const f32* m = gVoiceListener.mTransform;
                     if (gAudioListenerReady != 1 || (listenerId != kAnyListener && gVoiceListener.mId.mId != listenerId) ||
                         !IsFiniteMatrix(m))
                         m = kIdentity34;
-                    position.x = m[3];
-                    position.y = m[7];
-                    position.z = m[11];
-                    position.mValid = 1;
+                    position.mValue.x = m[3];
+                    position.mValue.y = m[7];
+                    position.mValue.z = m[11];
+                    position.mHas = 1;
                 }
             } else {
-                position.x = slot->mTransform[0][3];
-                position.y = slot->mTransform[1][3];
-                position.z = slot->mTransform[2][3];
-                position.mValid = 1;
+                position.mValue.x = slot->mTransform[0][3];
+                position.mValue.y = slot->mTransform[1][3];
+                position.mValue.z = slot->mTransform[2][3];
+                position.mHas = 1;
             }
             VoiceRoutes routes;
             routes.mCount = 0;
@@ -1073,7 +1073,7 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
                     rangeGain = mOwner->mCurves[4].Evaluate((range - x0) / width, &mCaches[4]);
             }
             f32 old = mRangeGain;
-            if (old >= 0.0f && 0.25f < __builtin_fabsf(rangeGain - old)) {
+            if (old >= 0.0f && 0.25f < Abs(rangeGain - old)) {
                 f32 k = __builtin_powf(0.01f, dt * 4.0f);
                 mFlags |= kRangeFading;
                 rangeGain = mRangeGain + (1.0f - k) * (rangeGain - old);

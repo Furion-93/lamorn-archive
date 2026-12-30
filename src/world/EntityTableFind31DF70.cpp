@@ -16,8 +16,8 @@ EntityBase* FindAliveEntity(EntityTable* table, u64 handle) {  // hot 100000
     return e;
 }
 
-#include "unk/ParamSet.h"
 #include "util/Opaque.h"
+#include "world/Entity.h"
 
 static constexpr u32 kNoParamId = 0xFFFFFFFF;
 
@@ -29,10 +29,10 @@ u32 GetEntityParamId(u64 handle, EntityTable* table)
     EntityBase* e = LiveAt(table, handle);
     if (!e)
         return kNoParamId;
-    const ParamSet* params = e->mParams;
+    const Entity* entity = e->mEntity;
     const u32* id = &kParamDefault;
-    if (params)
-        id = &params->mHandle;  // cold
+    if (entity)
+        id = &entity->mHandle;  // cold
     return *id;
 }
 
@@ -117,7 +117,7 @@ TaggedValueList WithLinkedValue(const LinkedOwner* self, EntityWorld* world, u32
 
 EntityBase* FindParamEntity7469D0(const ParamSet* p, EntityWorld* world);  // 0x71007469D0
 
-// the entity whose handle a parameter set stores under its own type id (the form of ParamEntity936FA8)
+// an entity's component of a type (the form of ParamEntity936FA8)
 // 0x71007469D0
 EntityBase* FindParamEntity7469D0(const ParamSet* p, EntityWorld* world) {  // hot
     u32 handle = p->GetCounted(kTypeMoveState);  // inline GetCounted
@@ -136,7 +136,7 @@ struct HandleOwner {
 EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world)
     __asm__("_Z22FindLinkedEntity7BEFA4PK17HandleOwner7BEFA4P11EntityWorld");  // 0x71007BEFA4
 
-// the alive entity whose handle the parameter set of the owner's alive entity stores under 0x2871BE2A
+// the alive component of type 0x2871BE2A of the entity of the owner's alive component
 // (M: the key lookup selects the default with csel; the original keeps the GetSel branches, as in the
 // gen_params loaders)
 // 0x71007BEFA4
@@ -146,15 +146,15 @@ EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world) {
     if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
         !IsAlive(e))
         return nullptr;
-    const ParamSet* params = e->mParams;
-    if (!params)
+    const Entity* entity = e->mEntity;
+    if (!entity)
         return nullptr;
-    handle = params->GetSel(0x2871BE2A);
+    handle = entity->GetSel(0x2871BE2A);
     if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
         !IsAlive(e))
         return nullptr;
     return e;
 }
 
-EntityBase* FindParamEntity7BE030(const ParamSet* p, EntityWorld* world);  // 0x71007BE030
+EntityBase* FindParamEntity7BE030(const Entity* p, EntityWorld* world);  // 0x71007BE030
 

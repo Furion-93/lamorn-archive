@@ -1,15 +1,12 @@
 // Resizing the heap part of a sound's voice indices. Names are guesses.
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "types.h"
 
 // the heap part of the voice indices (Sound +0x30, see SoundVoiceAlloc.cpp)
-struct SoundVoiceHeap {
+struct SoundVoiceHeap : HeapArray<s32> {
     void Reserve(s64 capacity);        // 0x710058583C
     void Resize(s64 count, s32 fill);  // 0x71008D7884
-
-    s32 mCount;
-    s32 mCapacity;
-    s32* mData;
 };
 
 // 0x71008D7884: new entries get `fill`

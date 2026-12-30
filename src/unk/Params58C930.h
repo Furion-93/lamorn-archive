@@ -1,9 +1,9 @@
 #pragma once
-// ParamSet::GetCounted for a class that most entities have no component of. A struct of its own: the profile finds the
+// Entity::GetCounted for a class that most entities have no component of. A struct of its own: the profile finds the
 // search by its name. Names are guesses.
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
-struct Params58C930 : ParamSet {
+struct Params58C930 : Entity {
     const u32& GetCounted(u32 cls) const {
         const u32* begin = mClasses;
         s32 n = mClassCount;
@@ -18,7 +18,7 @@ struct Params58C930 : ParamSet {
         }
         const u32* result = &kParamDefault;
         if (it != end)  // cold
-            result = &mValues[it - begin];  // cold
+            result = &mComponents[it - begin];  // cold
         return *result;
     }
 };

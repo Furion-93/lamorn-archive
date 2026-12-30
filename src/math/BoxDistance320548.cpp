@@ -1,5 +1,6 @@
 // Distance between two axis-aligned boxes: per axis the nearest pair of faces, the axes on which the
 // boxes overlap left out (0 when they overlap on all three). Names are guesses.
+#include "math/Abs.h"
 #include "math/Box.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
@@ -39,15 +40,15 @@ f32 BoxDistance(const Box* a, const Box* b) {
         return FastSqrt(dz * dz + dx * dx);
     }
     case 3:
-        return __builtin_fabsf(az - bz);
+        return Abs(az - bz);
     case 4: {
         f32 dx = ax - bx, dy = ay - by;
         return FastSqrt(dy * dy + dx * dx);
     }
     case 5:
-        return __builtin_fabsf(ay - by);
+        return Abs(ay - by);
     case 6:
-        return __builtin_fabsf(ax - bx);
+        return Abs(ax - bx);
     case 7:
         return 0.0f;
     }

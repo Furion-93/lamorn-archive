@@ -63,6 +63,8 @@ struct Device {
     VkDevice device = VK_NULL_HANDLE;
     VkQueue queue = VK_NULL_HANDLE;
     uint32_t family = 0;
+    VkQueue sideQueue = VK_NULL_HANDLE;  // for the first use of new memory; may be null
+    uint32_t sideFamily = 0;
     VkSurfaceKHR surface = VK_NULL_HANDLE;
     VkPhysicalDeviceProperties props{};
     VkPhysicalDeviceFeatures features{};  // those that are on
@@ -106,6 +108,7 @@ struct MemoryUse {
     uint64_t kept = 0;    // free, neither in `own` nor in `blocks`: for what comes next
 };
 MemoryUse MemoryInUse();
+void StopReserve();
 void MemoryBudget(uint64_t* total, uint64_t* available);  // of the device's own memory, in bytes
 
 // ---- what the GPU did last with a resource. All work goes through one queue, and one kind of barrier (everything

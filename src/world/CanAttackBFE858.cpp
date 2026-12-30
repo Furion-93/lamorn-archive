@@ -9,6 +9,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "memory/Alloc.h"
+#include "util/OptionalOf.h"
 
 // has a state at +0x88, which is 8 when the enemy may hurry
 struct StateHolder : AiComponent {
@@ -20,13 +21,7 @@ struct NavigationState : AiComponent {
     bool mIsActive;  // 0x54F
 };
 
-// an optional id (0x7100198C50, through x8)
-struct OptionalRoom {
-    u32 mValue;
-    bool mHas;
-    u8 _05[0x18 - 5];
-};
-OptionalRoom GetRoomOf(EntityWorld* world, AiEntity* entity) __asm__("Fn_7100198C50");
+ReturnedOptional<u32> GetRoomOf(EntityWorld* world, Entity* entity) __asm__("Fn_7100198C50");
 
 // the state Fn_7100600E90 builds (two buffers)
 struct CheckData {
@@ -70,12 +65,12 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
     EntityBase* point = LiveAt(table, GetEntityAt<PointUser>(table, self->mPointUser)->mPoint);
     if (!point || point->GetTypeId() != kTypeCoverPoint)
         return true;  // cold
-    AiEntity* entity = self->mEntity;
+    Entity* entity = self->mEntity;
     {
-        OptionalRoom room = GetRoomOf(world, entity);
+        ReturnedOptional<u32> room = GetRoomOf(world, entity);
         const u32* def = &entity->mRoom->mId;
         const u32* p = room.mHas ? &room.mValue : def;
-        if (EntityOf(point)->mRoom->mId != *p)
+        if (point->mEntity->mRoom->mId != *p)
             return true;  // cold
     }
     if (!IsActive(point))
@@ -117,8 +112,8 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
     if (!(range > 0.0f))
         return false;
     SightQuery query;
-    query.mFrom = self->mEntity->mTransform->mPos;
-    query.mTo = EntityOf(point)->mTransform->mPos;
+    query.mFrom = self->mEntity->mPlace->mPosition;
+    query.mTo = point->mEntity->mPlace->mPosition;
     query.mRange = range;
     query.mFlag = false;
     query.mExtra = 0;

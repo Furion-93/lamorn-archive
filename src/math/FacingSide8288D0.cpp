@@ -3,15 +3,15 @@
 #include "audio/SoundShape.h"
 #include "math/Functions.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
-void FacingSide(const ParamSet* e, const Matrix34* xf, f32* angle, s32* side)
+void FacingSide(const Entity* e, const Matrix34* xf, f32* angle, s32* side)
     __asm__("_Z16FacingSide8288D0PK12Entity8288D0PK5Mtx34PfPi");  // 0x71008288D0
 
 // m: load scheduling and float register numbering differ
 // 0x71008288D0
-void FacingSide(const ParamSet* e, const Matrix34* xf, f32* angle, s32* side) {
+void FacingSide(const Entity* e, const Matrix34* xf, f32* angle, s32* side) {
     if (!e)
         return;
     const Vec3& p = e->mPlace->mPosition;

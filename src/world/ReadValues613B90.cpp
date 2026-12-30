@@ -20,7 +20,7 @@ bool ReadValues(Reader* self, EntityWorld* world)
 // 0x7100613B90
 bool ReadValues(Reader* self, EntityWorld* world) {
     EntityBase* e = GetEntityAt(world, self->mHandle);
-    const ParamSet* entity = e->mParams;
+    const Entity* entity = e->mEntity;
     bool ok = (self->mValueA = GetComponentOfType(entity, kTypeSight)) != kNullHandle;
     if ((self->mValueB = GetComponentOfType(entity, kTypeMovement)) == kNullHandle)
         return false;
@@ -43,7 +43,7 @@ bool ReadValues(SwappedReader* self, EntityWorld* world)
 // 0x71007A73C4
 bool ReadValues(SwappedReader* self, EntityWorld* world) {  // hot
     EntityBase* e = GetEntityAt(world, self->mHandle);
-    const ParamSet* entity = e->mParams;
+    const Entity* entity = e->mEntity;
     bool ok = (self->mValueA = GetComponentOfType(entity, kTypeSight)) != kNullHandle;
     if ((self->mValueB = GetComponentOfType(entity, kTypeMovement)) == kNullHandle)
     {

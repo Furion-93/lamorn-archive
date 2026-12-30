@@ -11,7 +11,7 @@
 #include "game/PlayerAim.h"
 #include "math/Constants.h"
 #include "math/Near.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct EntityList {
@@ -21,7 +21,7 @@ struct EntityList {
     u32* mIds;  // 0x7F8
 };
 
-bool CanBeTarget(EntityWorld* world, const ParamSet* candidate) __asm__("Fn_71001CBC40");
+bool CanBeTarget(EntityWorld* world, const Entity* candidate) __asm__("Fn_71001CBC40");
 
 static inline bool Lists(const EntityList* l, u32 id) {
     const u32* begin = l->mIds;
@@ -36,13 +36,13 @@ static inline bool Lists(const EntityList* l, u32 id) {
     return it != end;
 }
 
-bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet* candidate) __asm__(
+bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const Entity* candidate) __asm__(
     "_Z18CloserTarget2192C0P11Owner2192C0P11EntityWorldPK8ParamSet");
 
 // M: equiv.py --real --no-step-in on tools/synth/CloserTarget2192C0.py: REAL-EQUAL, 93 % / 90 %; a flipped
 // distance compare, a dropped "already listed" return and the vehicle tested first are caught (DIFFERENT).
 // 0x71002192C0
-bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet* candidate) {
+bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const Entity* candidate) {
     if (!candidate)
         return false;
     EntityBase* e = FindTypedEntity(world, candidate->GetCounted(kTypeTargetable), kTypeTargetable);
@@ -51,15 +51,15 @@ bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet
     if (!CanBeTarget(world, candidate))
         return false;
     if (EntityBase* t = FindLiveEntity(world, self->mTarget)) {
-        if (const ParamSet* params = t->mParams) {
-            EntityBase* l = FindTypedEntity(world, params->GetCounted(kTypeProjectile), kTypeProjectile);
+        if (const Entity* entity = t->mEntity) {
+            EntityBase* l = FindTypedEntity(world, entity->GetCounted(kTypeProjectile), kTypeProjectile);
             if (l && Lists((EntityList*)l, candidate->mHandle))
                 return false;
         }
     }
     CameraDirector* director = MainViewOf(world)->mDirector;
     const u32* handle = GetCameraHandle(director);
-    const EntityPlace* camera = EntityAt<ParamSet>(world, *handle)->mPlace;
+    const EntityPlace* camera = EntityAt<Entity>(world, *handle)->mPlace;
     const EntityPlace* c = candidate->mPlace;
     const EntityPlace* o = self->mEntity->mPlace;
     f32 targetX = c->mPosition.x - camera->mPosition.x;

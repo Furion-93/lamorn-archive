@@ -6,9 +6,11 @@
 #include "game/EntityWorld.h"
 #include "math/Box.h"
 #include "math/MinMax.h"
-#include "unk/ParamSet.h"
+#include "math/Near.h"
 #include "util/Atomic.h"
+#include "util/Delegate.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 
 extern const f32 kSizeEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC
 
@@ -45,12 +47,7 @@ struct Collider : EntityHead {
     virtual Box GetBox(EntityWorld* world);            // +0x70
 };
 
-struct CallbackTarget;
-struct SizeCallback {
-    CallbackTarget* mObj;
-    f32 (CallbackTarget::*mFn)(EntityWorld* world);
-    u64 _18;
-};
+using SizeCallback = Delegate<f32(EntityWorld* world)>;
 
 struct SizeData {
     u8 _00[0x4C];
@@ -95,46 +92,46 @@ static inline f32 HalfExtent(const Box& b) {
     f32 dx = b.mMax.x - b.mMin.x;
     f32 d = Max(dx, dz);
     d = d * 0.5f;
-    return __builtin_fabsf(d) < kSizeEpsilon ? 0.5f : d;
+    return IsSmall(d, kSizeEpsilon) ? 0.5f : d;
 }
 
-f32 GetTargetSize(EntityWorld* world, const ParamSet* params, s32 mode)
+f32 GetTargetSize(EntityWorld* world, const Entity* entity, s32 mode)
     __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");  // 0x71002A1930
 
 // M: 0x8D4 vs 0x940 bytes; the original repeats the name lookup per path and keeps the default-value
 // address in its own blocks
 // 0x71002A1930
-f32 GetTargetSize(EntityWorld* world, const ParamSet* params, s32 mode) {
-    if (params->mEntityFlags & kEntityIsPlayer) {
-        if (SizeEntity* e = FindSized(world, params->Find(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
+f32 GetTargetSize(EntityWorld* world, const Entity* entity, s32 mode) {
+    if (entity->mEntityFlags & kEntityIsPlayer) {
+        if (SizeEntity* e = FindSized(world, entity->Find(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
             s32 n = e->mCallbackCount - 1;
             if (n < 0)
                 return 0.0f;
             SizeCallback& cb = e->mCallbacks[n];
-            return (cb.mObj->*cb.mFn)(world);
+            return cb(world);
         }
     }
-    if (params->mEntityFlags & kEntityUnk100) {
-        if (SizeEntity* e = FindSized(world, params->Find(kTypePositioning), kTypePositioning)) {
+    if (entity->mEntityFlags & kEntityUnk100) {
+        if (SizeEntity* e = FindSized(world, entity->Find(kTypePositioning), kTypePositioning)) {
             if (mode == 1)
                 return e->m230;
             return e->mUse208 ? e->m208 : e->GetData()->m54;
         }
         if (mode == 1) {
-            if (SizeEntity* e = FindSized(world, params->Find(kTypeEntitySize), kTypeEntitySize)) {
+            if (SizeEntity* e = FindSized(world, entity->Find(kTypeEntitySize), kTypeEntitySize)) {
                 const SizeData* d = e->GetData();
                 if (d->mHas12C)
                     return d->m12C;
             }
         }
     }
-    if (SizeEntity* e = FindSized(world, params->Find(kTypeTargetable), kTypeTargetable))
+    if (SizeEntity* e = FindSized(world, entity->Find(kTypeTargetable), kTypeTargetable))
         return e->GetData()->m4C;
-    if (Collider* v = FindCollider(world, params->FindOfClass(kColliderClass), kColliderClass))
+    if (Collider* v = FindCollider(world, entity->FindOfClass(kColliderClass), kColliderClass))
         return HalfExtent(v->GetBox(world));
-    u32 handle = params->Find(kTypeCharacterPhysics);
+    u32 handle = entity->Find(kTypeCharacterPhysics);
     if (handle == kNullHandle)
-        handle = params->FindOfClass(kMoverClass);
+        handle = entity->FindOfClass(kMoverClass);
     if (MoverComponent* mover = LiveOfClass<MoverComponent>(world, handle, kMoverClass)) {
         if (BodyShape* owner = (BodyShape*)mover->GetBody(world)) {
             Shape* shape = owner->mShape;
@@ -149,11 +146,11 @@ f32 GetTargetSize(EntityWorld* world, const ParamSet* params, s32 mode) {
                 return size;
         }
     }
-    if (params->Find(kTypeInteraction) != kNullHandle)
+    if (entity->Find(kTypeInteraction) != kNullHandle)
         return 0.0f;
-    if (params->Find(kTypeCoverPoint) != kNullHandle)
+    if (entity->Find(kTypeCoverPoint) != kNullHandle)
         return 0.0f;
-    if (params->Find(kTypeEntitySize) != kNullHandle)
+    if (entity->Find(kTypeEntitySize) != kNullHandle)
         return 0.0f;
-    return params->Find(kTypeFollowerValueForwarder) == kNullHandle ? 0.5f : 0.0f;
+    return entity->Find(kTypeFollowerValueForwarder) == kNullHandle ? 0.5f : 0.0f;
 }

@@ -3,7 +3,7 @@
 #include "ui/Message.h"
 
 // 0x7100948080
-[[gnu::noinline]] DamagePlaces MakeDamagePlaces(const SenderInfo& sender, const EntityInfo* entity) {
+[[gnu::noinline]] DamagePlaces MakeDamagePlaces(const SenderInfo& sender, const Entity* entity) {
     DamagePlaces places;
     u32 id = sender.sender;
     bool valid = sender.valid;
@@ -20,9 +20,9 @@
     places.mPlaces[0].mEntity = id;
     places.mPlaces[0].mPlace.mValid = valid;
     places.mPlaces[1].mEntity = id;
-    places.mPlaces[2].mEntity = entity->id;
+    places.mPlaces[2].mEntity = entity->mHandle;
     places.mPlaces[2].mPlace.mValid = true;
-    CopyBytes(&places.mPlaces[2].mPlace, entity->ref, sizeof(Matrix34));
+    CopyBytes(&places.mPlaces[2].mPlace, entity->mPlace, sizeof(Matrix34));
     return places;
 }
 

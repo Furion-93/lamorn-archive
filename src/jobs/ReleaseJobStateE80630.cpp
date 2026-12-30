@@ -1,11 +1,11 @@
 // GetState (vtable +0x18) of the ScheduledJob (res/TaskGroup.h; its destructor is HeapBufferJobE80508::Destroy):
 // under its spin lock it takes the collected objects one by one and destroys them (outside the lock) until none is
 // left or 1 ms has passed. State 2 asks to run again, 1 is done. Names are guesses.
-#include "SpinLockWarm.h"
 #include "main/TickInfo.h"
 #include "nn/os.h"
 #include "res/TaskGroup.h"
 #include "util/Atomic.h"
+#include "util/HandleSteps.h"
 #include "util/OwnedObject.h"
 
 extern const f32 kTimeBudget __asm__("g_71013BEF18");  // 0x71013BEF18, 1e-3

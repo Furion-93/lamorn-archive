@@ -3,7 +3,11 @@
 // (vk::Submit); an OpenGL driver may start with a draw at once.
 #pragma once
 #include <cstddef>
+#include <cstdint>
 
+namespace port::nvn {
+struct LevelLayout;
+}
 namespace port::nvn::copies {
 
 void Start();  // MP4_COPYTHREADS=<n>, 0: none
@@ -16,5 +20,7 @@ int Threads();
 // work(0, with) to work(times - 1, with) on the threads (there have to be some), a little later; `with` has to live until Finish.
 // The thread that calls Add
 void Later(int times, void (*work)(int part, void* with), void* with);
+// The texels of a level out of the game's memory, on all the threads; done when it returns. The thread that calls Add
+void Level(const LevelLayout& l, uint8_t* to);
 
 }  // namespace port::nvn::copies

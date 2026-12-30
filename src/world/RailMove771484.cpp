@@ -19,11 +19,11 @@
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
 #include "util/Bytes.h"
-#include "util/OptF32.h"
+#include "util/Delegate.h"
 #include "util/Product.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/Navigator.h"
 
@@ -33,7 +33,7 @@ struct Attachment;
 struct World;
 struct Mtx;
 void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode, u32 addOffset,
-                        OptF32 param)
+                        OptionalOf<f32> param)
     __asm__(
         "_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");  // 0x7100216650
 
@@ -74,12 +74,7 @@ struct TrackSlot {
     Track* mTrack;  // 0x08
 };
 
-class Cond;
-struct Condition {
-    Cond* mObj;
-    bool (Cond::*mFn)();
-    u64 mUnk18;
-};
+using Condition = Delegate<bool()>;
 
 struct Mover : ComponentWith<Config> {
     u8 _38[0x88 - 0x38];
@@ -138,7 +133,7 @@ struct Owner {
         return false;
     for (s32 i = 0; i < self->mConditionCount; i++) {
         Condition& condition = self->mConditions[i];
-        if (!(condition.mObj->*condition.mFn)())
+        if (!condition())
             return false;
     }
     return true;

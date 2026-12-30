@@ -14,12 +14,7 @@ static constexpr u32 kStateMovieEvent7 = 0xFCF4B587;
 
 [[gnu::always_inline]] static inline void SendMovieState(CEntityComponent* self, StateContext* ctx, u32 state) {
     SenderInfo sender;
-    EntityInfo* entity = self->mEntity;
-    sender.sender = self->mId;
-    u8* dst = sender.ref;
-    const u8* src = entity->ref;
-    sender.valid = true;
-    memcpy(dst, src, sizeof(sender.ref));
+    FillSender(sender, self->mId, self->mEntity);
     ConnectionArgs args{ConnectionArgs::Direct{}};
     ComponentDef* def = self->mDef;
     if (s64 n = def->numConnections) {

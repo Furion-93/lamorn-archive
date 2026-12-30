@@ -1,64 +1,27 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include <arm_neon.h>
-
+// Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
-typedef float32x4_t v4f;
+#include "math/MatrixRows.h"
 
-struct ObjDD733C {
-    f64 mUnk00;  // 0x00
-    u32 mUnk08;  // 0x08
-    u8 mPad0C[0x8];
-    u32 mUnk14;  // 0x14
-    f32 mUnk18;  // 0x18
+struct Vec3f {
+    f32 x, y, z;
 };
 
-struct RetDD733C {
-    f64 mUnk00;  // 0x00
-    f64 mUnk08;  // 0x08
-    f64 mUnk10;  // 0x10
-    f32 mUnk18;  // 0x18
-    u8 mPad1C[0x4];
+struct Placement {
+    f32 mPosition[3];  // 0x00
+    f32 mTarget[3];    // 0x0C
+    f32 mUnk18;        // 0x18
 };
-
-RetDD733C InitDD733C(ObjDD733C* self, u8* a1);
+struct Segment {
+    Vec3f mPosition, mTarget;
+    f32 mUnk18;
+};
+Segment Transform(const Placement* self, const f32 (*rows)[4]) __asm__("_Z10InitDD733CP9ObjDD733CPh");
 
 // 0x7100DD733C
-RetDD733C InitDD733C(ObjDD733C* self, u8* a1) {
-    RetDD733C ret;
-    u64 v0 = At<u64>(a1, 0);
-    u64 v1 = At<u64>(a1, 0x8);
-    u64 v2 = At<u64>(a1, 0x10);
-    u64 v3 = At<u64>(a1, 0x18);
-    u64 v4 = At<u64>(a1, 0x20);
-    u64 v5 = At<u64>(a1, 0x28);
-    u32 v6 = self->mUnk08;
-    v4f t0 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
-    v4f t1 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
-    v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v0), vcreate_u64(v1))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v4), vcreate_u64(v5))));
-    v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v0), vcreate_u64(v1))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v4), vcreate_u64(v5))));
-    v4f t4 = vzip1q_f32(t2, t0);
-    v4f t5 = vzip2q_f32(t2, t0);
-    v4f t6 = vzip1q_f32(t3, t1);
-    v4f t7 = vzip2q_f32(t3, t1);
-    f64 v7 = self->mUnk00;
-    v4f t8 = vmulq_laneq_f32(t4, vreinterpretq_f32_f64(vsetq_lane_f64(v7, vdupq_n_f64(0), 0)), 0);
-    v4f t9 = vfmaq_laneq_f32(t8, t5, vreinterpretq_f32_f64(vsetq_lane_f64(v7, vdupq_n_f64(0), 0)), 1);
-    f64 v8 = At<f64>(self, 0xC);
-    v4f t10 = vmulq_laneq_f32(t4, vreinterpretq_f32_f64(vsetq_lane_f64(v8, vdupq_n_f64(0), 0)), 0);
-    v4f t11 = vfmaq_laneq_f32(t10, t5, vreinterpretq_f32_f64(vsetq_lane_f64(v8, vdupq_n_f64(0), 0)), 1);
-    f64 t12 = __builtin_bit_cast(f64, (u64)v6);
-    f64 t13 = __builtin_bit_cast(f64, (u64)self->mUnk14);
-    v4f t14 = vfmaq_laneq_f32(t9, t6, vreinterpretq_f32_f64(vsetq_lane_f64(t12, vdupq_n_f64(0), 0)), 0);
-    v4f t15 = vfmaq_laneq_f32(t11, t6, vreinterpretq_f32_f64(vsetq_lane_f64(t13, vdupq_n_f64(0), 0)), 0);
-    v4f t16 = vaddq_f32(t7, t14);
-    v4f t17 = vaddq_f32(t7, t15);
-    v4f t18 = vuzp1q_f32(t16, t17);
-    ret.mUnk10 = vgetq_lane_f64(vreinterpretq_f64_f32(vextq_f32(t17, t17, 1)), 0);
-    f32 v10 = self->mUnk18;
-    v4f t20 = vzip2q_f32(t16, t18);
-    ret.mUnk18 = v10;
-    ret.mUnk00 = vgetq_lane_f64(vreinterpretq_f64_f32(t16), 0);
-    ret.mUnk08 = vgetq_lane_f64(vreinterpretq_f64_f32(t20), 0);
-    return ret;
+Segment Transform(const Placement* self, const f32 (*rows)[4]) {
+    MatrixColumns columns = LoadColumns(rows);
+    float32x4_t a = MovePoint(columns, self->mPosition);
+    float32x4_t b = MovePoint(columns, self->mTarget);
+    return {{vgetq_lane_f32(a, 0), vgetq_lane_f32(a, 1), vgetq_lane_f32(a, 2)},
+            {vgetq_lane_f32(b, 0), vgetq_lane_f32(b, 1), vgetq_lane_f32(b, 2)}, self->mUnk18};
 }

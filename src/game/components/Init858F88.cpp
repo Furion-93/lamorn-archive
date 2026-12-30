@@ -11,9 +11,9 @@
 #include "game/ComponentCallbacks.h"
 #include "game/ComponentState.h"
 #include "game/EntityComponent.h"
-#include "unk/ParamSet.h"
 #include "util/Bytes.h"
 #include "world/AnimatedModel.h"
+#include "world/Entity.h"
 
 // the character physics component as it is used here
 struct PhysicsCallbacks {
@@ -76,7 +76,7 @@ void Activate(MoveStateComponent* self, EntityWorld* world) __asm__("fn_7100858F
 // 0x7100858F88
 void Activate(MoveStateComponent* self, EntityWorld* world) {
     DropUnkeptLinks(self->mDef);
-    const ParamSet* entity = self->mEntity;
+    const Entity* entity = self->mEntity;
     u32 a = self->mCharacterPhysics = entity->GetCounted(kTypeCharacterPhysics);
     if ((self->mModel = entity->GetCounted(kTypeAnimatedModel)) == kNullHandle || a == kNullHandle) {
         ActivateLater(world->mObjectTable, self, nullptr);

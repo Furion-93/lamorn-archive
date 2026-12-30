@@ -2,6 +2,7 @@
 // needed size fits (8 inline items, or the heap capacity); otherwise start from twice the heap
 // capacity (16 for the inline buffer), at least the hint, and double until the size fits, then
 // reserve (Fn_7100776F6C). Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 
 struct SmallVec {
@@ -30,7 +31,7 @@ void Grow(SmallVec* v, u64 need, u64 hint) {
             return;
         base = cap * 2;
     }
-    u64 n = hint > base ? hint : base;
+    u64 n = LargerOf(hint, base);
     while (n < need)
         n *= 2;
     Reserve(v, n);

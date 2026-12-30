@@ -5,9 +5,11 @@
 #include "main/MainLoop.h"
 #include "main/Thread.h"
 #include "nn/os.h"
+#include "util/HeapArray.h"
 #include "util/Mutex.h"
 #include "util/SharedPtr.h"
 #include "jobs/LockFreeQueue.h"
+#include "util/OptionalOf.h"
 
 // --- worker threads (RenderBase, JobSystem) ---
 
@@ -160,14 +162,10 @@ struct RenderConfigLimits {
 SIZE_ASSERT(RenderConfigLimits, 0xE0);
 
 // {count, capacity, data} of ResHandles
-struct ResHandleArray {
-    ResHandleArray() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct ResHandleArray : HeapArray<ResHandle> {
+    ResHandleArray() : HeapArray{0, 0, nullptr} {}
     ~ResHandleArray();              // 0x7100D544F0
     void Reserve(size_t capacity);  // 0x71002AA528
-
-    s32 mCount;
-    s32 mCapacity;
-    ResHandle* mData;
 };
 
 [[gnu::noinline]] void InitRenderScratch();  // 0x71009112A0
@@ -226,11 +224,7 @@ struct RenderDeviceState {
     ~RenderDeviceState();  // 0x71009132D4
     u8 unk;
 };
-struct OptionalRenderDeviceState {
-    RenderDeviceState mValue;  // 0x00
-    u8 mSet;                   // 0x01
-};
-extern OptionalRenderDeviceState gRenderDeviceState;        // 0x710182C9C8
+extern OptionalOf<RenderDeviceState, u8> gRenderDeviceState;  // 0x710182C9C8
 void ConstructRenderDeviceState(RenderDeviceState* state);  // 0x7100911EC0
 
 // --- CreateRenderDevice ---

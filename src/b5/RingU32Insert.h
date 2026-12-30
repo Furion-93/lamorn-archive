@@ -1,5 +1,6 @@
 #pragma once
 // Ring buffer insert shared by RingU32InsertB/C (src/b5/RingU32Insert.cpp). Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 
 // same layout as in util/RingU32Reserve.cpp
@@ -36,7 +37,7 @@ inline void RingInsert(RingU32* ring, s64 pos, u64 n, const u32* value) {
             need = 4;  // warm
         if (need > (u64)ring->mCapacity) {  // warm
             s32 doubled = ring->mCapacity * 2;  // warm
-            u64 cap = (u32)(doubled > 4 ? doubled : 4);  // warm
+            u64 cap = (u32)LargerOf(doubled, 4);  // warm
             while (cap < need)  // warm
                 cap <<= 1;  // warm
             Reserve(ring, cap);  // warm

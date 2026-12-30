@@ -3,6 +3,7 @@
 // 4 wrapped forward, 5 wrapped backward. Times are rounded to 1/60000. Names are guesses.
 // Status M: equiv with hand-made states (tools/synth/StepClockCE8A0.py, --real): REAL-EQUAL 98 %/100 %;
 // --mutate 24: 23 different.
+#include "math/Abs.h"
 #include "math/Near.h"
 #include "types.h"
 
@@ -72,7 +73,7 @@ u32 StepClock(Clock* c, f32 dt) __asm__("_Z14StepClockCE8A0P10ClockCE8A0f");  //
     if (c->mDirection == 1) {
         t = t + dt;
         if (c->mHasTarget) {
-            if (__builtin_fabsf(c->mTarget - t) < dt * 0.5f) {  // cold
+            if (Abs(c->mTarget - t) < dt * 0.5f) {  // cold
                 c->mActive = false;  // cold
                 c->mHasTarget = false;  // cold
                 c->mTime = Quantize(c->mTarget);  // cold
@@ -85,7 +86,7 @@ u32 StepClock(Clock* c, f32 dt) __asm__("_Z14StepClockCE8A0P10ClockCE8A0f");  //
         }
     } else {
         t = t - dt;  // cold
-        if (c->mHasTarget && __builtin_fabsf(c->mTarget - t) < dt * 0.5f) {  // cold
+        if (c->mHasTarget && Abs(c->mTarget - t) < dt * 0.5f) {  // cold
             c->mActive = false;  // cold
             c->mHasTarget = false;  // cold
             c->mTime = Quantize(c->mTarget);  // cold

@@ -10,6 +10,7 @@
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
 #include "math/IsFinite.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/FastMath.h"
@@ -82,7 +83,7 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
             f32 dist2 = Dot(d, d);
             if (!(dist2 <= radius2))
                 continue;
-            if (__builtin_fabsf(dist2) < kEpsilon)
+            if (IsSmall(dist2, kEpsilon))
                 continue;
             Accum& ai = acc[i];
             ai.mSum = Vec3{ai.mSum.x + d.x, ai.mSum.y + d.y, ai.mSum.z + d.z};

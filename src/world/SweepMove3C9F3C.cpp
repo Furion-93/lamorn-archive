@@ -101,7 +101,7 @@ bool TouchesAnything(World* world, IgnoreList* ignored, Body* body, Shape* shape
         }
     }
     f32 way = distance + kCastMarginBack;
-    if (way < 0.0f && __builtin_fabsf(above) < kEpsilon)
+    if (way < 0.0f && IsSmall(above, kEpsilon))
         way = 0.0f;
     if (way < 0.0f)
         return false;

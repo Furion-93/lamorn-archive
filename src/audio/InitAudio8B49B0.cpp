@@ -4,6 +4,7 @@
 #include "audio/OutputModeGain.h"
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/HeapArray.h"
 
 // a new object on its way into its global, returned through x8 and destroyed (empty) after the move
 #define HOLDER(Name, dtor)                                        \
@@ -52,11 +53,8 @@ void InitFade(u8* fade, u32 sampleRate, void* device) __asm__("_Z10Init8B6C3CP9O
 struct AudioSlot;
 void ConstructAudioSlot(AudioSlot* slot) __asm__("_Z10Init8B4B90P9Obj8B4B90");  // 0x71008B4B90
 
-struct AudioCommandArray {
+struct AudioCommandArray : HeapArray<void> {
     void Reserve(s64 capacity) __asm__("_ZN17AudioCommandArray7ReserveEl");  // 0x71008B51EC
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
 };
 extern AudioCommandArray gAudioCommands;      // 0x7101850C60
 extern AudioCommandArray gAudioCommandsBack;  // 0x7101850C70

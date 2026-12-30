@@ -1,69 +1,37 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include <arm_neon.h>
-
+// Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
-typedef float32x4_t v4f;
+#include "shapes/InitRecipParams.h"
 
-extern u8 kIdentityRow0[] __asm__("g_71013BE1F0") __attribute__((aligned(8)));
-extern u8 kIdentityRow2[] __asm__("g_71013BE250") __attribute__((aligned(8)));
-extern u8 G_71013BE258[] __asm__("g_71013BE258");
-extern u8 G_71013BF308[] __asm__("g_71013BF308") __attribute__((aligned(8)));
-extern u8 G_71013BF3C8[] __asm__("g_71013BF3C8") __attribute__((aligned(8)));
-extern u8 G_71013BF4D0[] __asm__("g_71013BF4D0") __attribute__((aligned(8)));
-extern u8 G_7101874740[] __asm__("g_7101874740") __attribute__((aligned(8)));
-extern u8 G_7101874744[] __asm__("g_7101874744") __attribute__((aligned(4)));
-extern u8 G_7101874748[] __asm__("g_7101874748") __attribute__((aligned(8)));
-extern u8 G_710187474C[] __asm__("g_710187474C") __attribute__((aligned(4)));
-extern u8 G_7101874750[] __asm__("g_7101874750") __attribute__((aligned(8)));
-extern u8 G_7101874758[] __asm__("g_7101874758");
-extern u8 G_7101874760[] __asm__("g_7101874760");
-extern u8 G_7101874764[] __asm__("g_7101874764") __attribute__((aligned(4)));
-extern u8 G_710187476C[] __asm__("g_710187476C");
-
-struct ObjE1BEE0;
-
-f32 InitE1BEE0(ObjE1BEE0* self);
+struct Vec3f {
+    f32 x, y, z;
+};
+extern u8 gA[] __asm__("g_7101874740") __attribute__((aligned(4)));
+extern u8 gB[] __asm__("g_7101874744") __attribute__((aligned(4)));
+extern u8 gC[] __asm__("g_7101874748") __attribute__((aligned(4)));
+extern u8 gD[] __asm__("g_710187474C") __attribute__((aligned(4)));
+extern u8 gE[] __asm__("g_7101874750") __attribute__((aligned(4)));
+extern u8 gF[] __asm__("g_7101874754") __attribute__((aligned(4)));
+extern const float32x2_t kLengthPart __asm__("g_71013BF308");
+extern const float32x4_t kAxisX __asm__("g_71013BE1F0");
+extern const float32x4_t kAxisZ __asm__("g_71013BE250");
+[[gnu::always_inline]] static inline float32x4_t Normalize(float32x4_t v) {
+    float32x2_t square = vpadd_f32(kLengthPart, kLengthPart);
+    float32x2_t e = vrsqrte_f32(square);
+    e = vmul_f32(e, vrsqrts_f32(square, vmul_f32(e, e)));
+    e = vmul_f32(e, vrsqrts_f32(square, vmul_f32(e, e)));
+    return vmulxq_lane_f32(v, e, 0);
+}
+extern Vec3f gFirst __asm__("g_7101874758");
+extern Vec3f gSecond __asm__("g_7101874764");
+void Init7100E1BEE0() __asm__("_Z10InitE1BEE0P9ObjE1BEE0");
 
 // 0x7100E1BEE0
-f32 InitE1BEE0(ObjE1BEE0* self) {
-    f64 v0 = At<f64>(G_71013BF308, 0);
-    f64 v1 = At<f64>(G_71013BF4D0, 0);
-    f64 v2 = At<f64>(G_71013BF3C8, 0);
-    v4f t0 = vcombine_f32(vpadd_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v0, vdupq_n_f64(0), 0))), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v0, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-    v4f t1 = vcombine_f32(vrecpe_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v2, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-    v4f t2 = vcombine_f32(vrsqrte_f32(vget_low_f32(t0)), vdup_n_f32(0));
-    v4f t3 = vcombine_f32(vrecps_f32(vget_low_f32(t1), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v2, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-    v4f t4 = vcombine_f32(vmul_f32(vget_low_f32(t2), vget_low_f32(t2)), vdup_n_f32(0));
-    v4f t5 = vcombine_f32(vrsqrts_f32(vget_low_f32(t0), vget_low_f32(t4)), vdup_n_f32(0));
-    v4f t6 = vcombine_f32(vmul_f32(vget_low_f32(t1), vget_low_f32(t3)), vdup_n_f32(0));
-    v4f t7 = vcombine_f32(vrecpe_f32(vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v1, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-    v4f t8 = vcombine_f32(vrecps_f32(vget_low_f32(t6), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v2, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-    v4f t9 = vcombine_f32(vmul_f32(vget_low_f32(t2), vget_low_f32(t5)), vdup_n_f32(0));
-    v4f t10 = vcombine_f32(vrecps_f32(vget_low_f32(t7), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v1, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-    v4f t11 = vcombine_f32(vmul_f32(vget_low_f32(t6), vget_low_f32(t8)), vdup_n_f32(0));
-    v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t9)), vdup_n_f32(0));
-    v4f t13 = vcombine_f32(vmul_f32(vget_low_f32(t7), vget_low_f32(t10)), vdup_n_f32(0));
-    v4f t14 = vcombine_f32(vrsqrts_f32(vget_low_f32(t0), vget_low_f32(t12)), vdup_n_f32(0));
-    At<f32>(G_7101874750, 0) = vgetq_lane_f32(t11, 0);
-    v4f t15 = vcombine_f32(vrecps_f32(vget_low_f32(t13), vget_low_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v1, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-    v4f t16 = vcombine_f32(vmul_f32(vget_low_f32(t9), vget_low_f32(t14)), vdup_n_f32(0));
-    u64 v3 = At<u64>(kIdentityRow0, 0);
-    u64 v4 = At<u64>(kIdentityRow0, 0x8);
-    v4f t17 = vcombine_f32(vmul_f32(vget_low_f32(t13), vget_low_f32(t15)), vdup_n_f32(0));
-    v4f t18 = vcombine_f32(vget_low_f32(vsubq_f32(t17, t11)), vdup_n_f32(0));
-    u64 v5 = At<u64>(kIdentityRow2, 0);
-    u64 v6 = At<u64>(G_71013BE258, 0);
-    At<u32>(G_7101874740, 0) = 0x3F910B02;
-    At<u32>(G_7101874744, 0) = 0x43B1721D;
-    At<u32>(G_7101874748, 0) = 0x3F61EB51;
-    At<u32>(G_710187474C, 0) = 0xBF61333D;
-    At<f32>(G_7101874750, 0x4) = vgetq_lane_f32(t18, 0);
-    v4f t19 = vmulxq_laneq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v5), vcreate_u64(v6))), t16, 0);
-    v4f t20 = vmulxq_laneq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v3), vcreate_u64(v4))), t16, 0);
-    At<f32>(G_7101874760, 0) = vgetq_lane_f32(t19, 2);
-    At<f64>(G_7101874758, 0) = vgetq_lane_f64(vreinterpretq_f64_f32(t19), 0);
-    At<f64>(G_7101874764, 0) = vgetq_lane_f64(vreinterpretq_f64_f32(t20), 0);
-    At<f32>(G_710187476C, 0) = vgetq_lane_f32(t20, 2);
-    return vgetq_lane_f32(t20, 0);
+void Init7100E1BEE0() {
+    InitRecipParams<gA, gB, gC, gD, gE, gF>();
+    float32x4_t z = Normalize(kAxisZ);
+    vst1_f32(&gFirst.x, vget_low_f32(z));
+    vst1q_lane_f32(&gFirst.z, z, 2);
+    float32x4_t x = Normalize(kAxisX);
+    vst1_f32(&gSecond.x, vget_low_f32(x));
+    vst1q_lane_f32(&gSecond.z, x, 2);
 }

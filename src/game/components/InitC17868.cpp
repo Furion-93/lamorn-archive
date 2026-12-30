@@ -12,10 +12,13 @@
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "memory/Alloc.h"
-#include "unk/ParamSet.h"
+#include "util/AllocItems.h"
 #include "util/AtOffset.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/SortedSearch.h"
+#include "world/Entity.h"
 
 // what the component has called; the parameters are not written down here
 void RegisterScriptFunctions() __asm__("Fn_7100C17360");  // ShouldPlaySpawnAnimation, Spawn_...
@@ -152,19 +155,7 @@ static inline bool Flagged(Config* cfg, u32 key) {
     s32 count = cfg->mKeyCount;
     u32* end = it + count;
     u32* first = it;
-    if (count > 0) {
-        s64 len = ((u64)end - (u64)it) / sizeof(u32);
-        do {
-            s64 half = (u64)len >> 1;
-            u32* mid = it + half;
-            if (*mid < key) {
-                it = ++mid;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while (len > 0);
-    }
+    it = LowerBound(it, end, key);
     if (it == end || key < *it)
         return false;
     return cfg->mKeyFlags && cfg->mKeyFlags[it - first];
@@ -173,7 +164,7 @@ static inline bool Flagged(Config* cfg, u32 key) {
 // 0x7100C17868
 void SpawnComponent::Init(EntityWorld* world) {
     DropUnkeptLinks(mDef);
-    const ParamSet* entity = mEntity;
+    const Entity* entity = mEntity;
     u32 a = mModel = entity->GetSel(kTypeAnimatedModel);
     u32 b = mCharacterPhysics = entity->GetSel(kTypeCharacterPhysics);
     u32 c = mScript = entity->GetSel(kTypeScript);
@@ -248,26 +239,21 @@ void SpawnComponent::Init(EntityWorld* world) {
         u64 need = (s64)v->mCount + 1;
         s32 cap = v->mCapacity;
         if (need > (u64)cap) {
-            u32 grown = (u32)cap << 1;
-            grown = grown > 1 ? grown : 1;
-            s64 n = (s32)grown;
-            while ((u64)n < need)
-                n <<= 1;
-            size_t size = n * sizeof(BoundCallback);
-            BoundCallback* data = size ? (BoundCallback*)HeapAllocArray(size) : nullptr;
+            s64 n = GrownCapacity(cap, need);
+            BoundCallback* data = HeapAllocItems<BoundCallback>(n);
             BoundCallback* old = v->mData;
             if (s64 count = v->mCount) {
                 BoundCallback* d = data;
                 for (BoundCallback *s = old, *e = old + count; s != e; ++s, ++d) {
                     d->mUnk10 = 0;
-                    d->mUnk18 = 0;
+                    d->mPlain = 0;
                     d->mSelf = nullptr;
                     d->mFn = nullptr;
                     d->mSelf = s->mSelf;
                     d->mFn = s->mFn;
                     d->mUnk10 = s->mUnk10;
-                    d->mUnk18 = s->mUnk18;
-                    if (s->mUnk18)
+                    d->mPlain = s->mPlain;
+                    if (s->mPlain)
                         d->mSelf = d;
                 }
                 old = v->mData;

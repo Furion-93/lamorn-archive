@@ -31,8 +31,8 @@ struct Cylinder {
 
 // SolveQuadratic, inlined where the original has it inline; the roots of the side, false: no root
 [[gnu::always_inline]] static inline bool FindSideRoots(f32 a, f32 b, f32 c, f32& lo, f32& hi) {
-    if (__builtin_fabsf(a) < kFloatEpsilon) {
-        if (__builtin_fabsf(b) < kFloatEpsilon)
+    if (IsSmall(a, kFloatEpsilon)) {
+        if (IsSmall(b, kFloatEpsilon))
             return false;
         lo = hi = -c / b;
         return true;
@@ -73,7 +73,7 @@ s32 CastAgainstCylinder(const Segment* ray, const Cylinder* cyl, f32* distance) 
     f32 atStart = Dot(axis, p);
     f32 eps = kParallel;
 
-    if (__builtin_fabsf(along) < eps) {
+    if (IsSmall(along, eps)) {
         if (atStart - atBottom <= 0.0f || atStart - atTop >= 0.0f)
             return SegmentHit::kNone;
         f32 w[3] = {p[0] - bottom[0], p[1] - bottom[1], p[2] - bottom[2]};
@@ -84,7 +84,7 @@ s32 CastAgainstCylinder(const Segment* ray, const Cylinder* cyl, f32* distance) 
         f32 a = Dot(cd, cd);
         f32 c = Dot(cw, cw) - Product(r, r);
         f32 lo, hi;
-        if (__builtin_fabsf(a) < eps) {
+        if (IsSmall(a, eps)) {
             if (c >= 0.0f)
                 return SegmentHit::kNone;
             lo = 0.0f;
@@ -134,7 +134,7 @@ s32 CastAgainstCylinder(const Segment* ray, const Cylinder* cyl, f32* distance) 
     f32 a = Dot(cd, cd);
     f32 c = Dot(cw, cw) - Product(r, r);
     f32 lo, hi;
-    if (__builtin_fabsf(a) < eps) {
+    if (IsSmall(a, eps)) {
         if (c >= 0.0f)
             return SegmentHit::kNone;
         lo = 0.0f;
@@ -148,7 +148,7 @@ s32 CastAgainstCylinder(const Segment* ray, const Cylinder* cyl, f32* distance) 
     if (!(hi > enter && lo < leave))
         return SegmentHit::kNone;
     f32 hit = Clamp(lo, enter, leave);
-    if (__builtin_fabsf(hit) < eps)
+    if (IsSmall(hit, eps))
         return SegmentHit::kStartsInside;
     if (!(hit < length))
         return SegmentHit::kNone;

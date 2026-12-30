@@ -2,7 +2,7 @@
 // the old buffer freed to its heap. Names are guesses.
 #include "game/AssetRef.h"
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/VectorInsert.h"
@@ -44,12 +44,8 @@ void ReserveAssetRefs(HeapArray<AssetRef>* v, u64 count)
             old = v->mData;  // cold
         }  // cold
     }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 2
-        owner = owner ? owner : gDefaultAllocator;  // warm 2
-        if (owner)  // warm 2
-            owner->Free(old);  // warm 2
-    }
+    if (old)
+        FreeToHeapSel(old);  // warm 2
     v->mData = data;
     v->mCapacity = count;
 }

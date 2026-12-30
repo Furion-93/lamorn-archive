@@ -10,8 +10,8 @@
 #include "game/ComponentCallbacks.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
-#include "unk/ParamSet.h"
 #include "world/AnimatedModel.h"
+#include "world/Entity.h"
 
 extern const u8 gNodeVtbl[] __asm__("g_71017BD800");
 
@@ -57,7 +57,7 @@ struct DeployActionComponent : EntityComponent {
 void Activate(DeployActionComponent* self, EntityWorld* world) __asm__("fn_7100749774");
 void Activate(DeployActionComponent* self, EntityWorld* world) {  // hot
     DropUnkeptLinks(self->mDef);
-    const ParamSet* entity = self->mEntity;
+    const Entity* entity = self->mEntity;
     if ((self->mTargeting = entity->GetCounted(kTypeTargeting)) == kNullHandle) {
         ActivateLater(world->mObjectTable, self, nullptr);  // cold
         return;

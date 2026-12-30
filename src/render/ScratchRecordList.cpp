@@ -49,11 +49,7 @@ void AddScratchRecord(ScratchRecordList* list, const ScratchRecord30* rec) {
     }
     u64 need = (s64)vec->mCount + 1;
     if (need > (u64)vec->mCapacity) {
-        u32 grown = (u32)vec->mCapacity * 2;  // warm 100
-        u64 cap = (s64)(s32)(grown > 1 ? grown : 1);  // warm 100
-        while (cap < need)  // warm 100
-            cap *= 2;  // warm 100
-        ReserveScratchRecords(vec, cap);  // warm 100
+        ReserveScratchRecords(vec, GrownCapacity(vec->mCapacity, need));  // warm 100
     }
     if (vec->mCount >= vec->mCapacity)
         ReserveScratchRecords(vec, DoubledCapacity(vec->mCapacity));  // warm 100

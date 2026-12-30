@@ -1,6 +1,8 @@
 // Filters of the slot voices: blending a filter from flat. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 
 // 0x71001811A8: the filter at strength t (0: flat, 1: the filter itself)
@@ -34,7 +36,7 @@ MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate) {
 bool IsFlatFilter(const MixerFilter* f) {
     u32 type = f->mType;
     if (type < MixerFilter::kNumTypes && ((1u << type) & MixerFilter::kGainTypes))
-        return __builtin_fabsf(f->mGain) < kEpsilon;
+        return IsSmall(f->mGain, kEpsilon);
         asm volatile("" : "+r"(f));  // count 300
     return false;
 }
@@ -50,11 +52,11 @@ s32 MergeFilter(MixerFilter* into, const MixerFilter* f) {
     u32 type = f->mType;
     if (type >= MixerFilter::kNumTypes)
         return kDropped;
-    if (((1u << type) & MixerFilter::kGainTypes) && __builtin_fabsf(f->mGain) < kEpsilon)
+    if (((1u << type) & MixerFilter::kGainTypes) && IsSmall(f->mGain, kEpsilon))
         return kDropped;
     u32 own = into->mType;
     if (!(own >= MixerFilter::kNumTypes ||
-          (((1u << own) & MixerFilter::kGainTypes) && __builtin_fabsf(into->mGain) < kEpsilon))) {
+          (((1u << own) & MixerFilter::kGainTypes) && IsSmall(into->mGain, kEpsilon)))) {
         if (type != own)
             return kNotMerged;
         switch (type) {
@@ -78,7 +80,7 @@ s32 MergeFilter(MixerFilter* into, const MixerFilter* f) {
         case MixerFilter::kHighShelf:
             if (into->mFrequency != f->mFrequency || into->mGain * f->mGain < 0.0f)
                 return kNotMerged;
-            if (__builtin_fabsf(f->mGain) <= __builtin_fabsf(into->mGain))
+            if (Abs(f->mGain) <= Abs(into->mGain))
                 return kDropped;
             break;
         case MixerFilter::kDcBlocker:

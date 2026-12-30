@@ -2,6 +2,7 @@
 // std::lower_bound over sorted u32 keys followed by an equality test (a sorted-set find): returns the
 // key's position or last. Names are guesses.
 #include "types.h"
+#include "util/SortedMap.h"
 
 const u32* FindSortedU32(const u32* first, const u32* last, const u32* key);  // 0x71012A0240
 const u32* FindSortedU32_600E30(const u32* first, const u32* last, const u32* key);  // 0x7100600E30
@@ -57,12 +58,7 @@ struct FlagValue {
     u8 unk07;
 };
 
-struct SortedFlagMap {
-    s32 mCount;               // 0x00
-    u32* mKeys;               // 0x08
-    u8 unk10[8];
-    FlagValue* mValues;  // 0x18
-
+struct SortedFlagMap : SortedMap<FlagValue> {
     bool GetFlag(const u32* key) const __asm__("_ZNK19SortedFlagMap4A6B107GetFlagEPKj");  // 0x71004A6B10
 };
 

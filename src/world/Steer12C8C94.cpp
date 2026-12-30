@@ -12,15 +12,18 @@
 
 #include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/CurveValue.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Normalize.h"
 #include "math/Numbers.h"
 #include "math/Vectors.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 extern const f32 kStillEps __asm__("g_71013BEE0C");  // 1e-4
@@ -50,11 +53,7 @@ Body* CastBody(EntityBase* e) __asm__("Fn_71007C0AA8");  // kind kTypeNavigation
 
 struct Avoider;
 Avoider* CastAvoider(EntityBase* e) __asm__("Fn_7100F60484");  // kind kTypeAvoider
-struct Avoid {
-    Vec3 mVelocity;  // 0x00
-    bool mHas;       // 0x0C
-    u8 _0D[0x18 - 0x0D];
-};
+using Avoid = ReturnedOptional<Vec3>;
 Avoid AskAvoider(Avoider* a, EntityWorld* world, const Vec3* wanted, f32 maxSpeed) __asm__("Fn_7100359F50");
 
 struct State {
@@ -102,7 +101,7 @@ void Wanted(Self* self, EntityWorld* world, Vec3* dir, f32* speed, Vec3* facing)
 f32 MaxSpeed(Self* self, EntityWorld* world) __asm__("Fn_71012C7E10");
 State* GetState(Self* self, EntityWorld* world) __asm__("fn_71012C8934");
 Limits* GetLimits(Self* self, EntityWorld* world) __asm__("fn_71012C84B4");
-ParamSet* GetTarget(Self* self, EntityWorld* world) __asm__("Fn_71012C6B38");
+Entity* GetTarget(Self* self, EntityWorld* world) __asm__("Fn_71012C6B38");
 MinSpeed* GetMinSpeed(Self* self, EntityWorld* world) __asm__("fn_71012C6B60");
 
 // degrees per second the direction turns at the given speed
@@ -130,13 +129,13 @@ struct Wish {
     Avoid other = AskAvoider(avoider, world, &wanted, maxSpeed);
     if (!other.mHas)
         return;
-    if (NearlyEqual(other.mVelocity, kZero, kStillEps)) {
+    if (NearlyEqual(other.mValue, kZero, kStillEps)) {
         wish->mSpeed = 0.0f;
         wish->mDir = {0.0f, 0.0f, 0.0f};
         return;
     }
-    wish->mSpeed = Vec3Length(&other.mVelocity);
-    wish->mDir = other.mVelocity * FastRecip(wish->mSpeed);
+    wish->mSpeed = Vec3Length(&other.mValue);
+    wish->mDir = other.mValue * FastRecip(wish->mSpeed);
     if (body->mMode == kEase)
         wish->mFacing = wish->mDir;
 }
@@ -153,7 +152,7 @@ struct Wish {
         dir = RotateToward(&now, &dir, &rate);
     }
     f32 next = self->mConfig->mAccel1 * dt + speed;
-    next = next > maxSpeed ? maxSpeed : next;
+    next = SmallerOf(maxSpeed, next);
     *outSpeed = next;
     *outVel = dir * next;
 }
@@ -163,14 +162,14 @@ struct Wish {
     f32 accel = self->mConfig->mAccel * dt;
     f32 left = wish.mSpeed - speed;
     f32 sign = left >= 0.0f ? 1.0f : -1.0f;
-    *outSpeed = accel < __builtin_fabsf(left) - kFloatEpsilon ? accel * sign + speed : wish.mSpeed;
+    *outSpeed = accel < Abs(left) - kFloatEpsilon ? accel * sign + speed : wish.mSpeed;
     Vec3 dir;
     if (CanNormalizeVec(&velocity) && CanNormalizeVec(&wish.mDir)) {
         Vec3 now = Normalized(&velocity);
         f32 rate = TurnRate(*outSpeed, dt);
         dir = RotateToward(&now, &wish.mDir, &rate);
     } else {
-        f32 a = __builtin_fabsf(wish.mSpeed);
+        f32 a = Abs(wish.mSpeed);
         dir = a < kSpeedEps ? Vec3{a, a, a} : wish.mDir;
     }
     *outVel = dir * *outSpeed;

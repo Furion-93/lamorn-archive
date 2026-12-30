@@ -3,19 +3,18 @@
 // at a position. GetSoundLevel (0x7100283E54) is the out-of-line copy; UpdateSlotSounds inlines it.
 // Names are guesses.
 #include "audio/AudioSlot.h"
+#include "math/Abs.h"
 #include "math/AudioVec3.h"
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "util/Bits.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 #include "util/Product.h"
 
 // an optional position (engaged when mValid)
-struct OptionalPos {
-    AudioVec3 mValue;
-    u8 mValid;
-};
+struct OptionalPos : OptionalOf<AudioVec3, u8> {};
 
 // 0x60 bytes
 struct SoundShape {
@@ -114,9 +113,9 @@ static inline f32 ShapeFade(const AudioSoundState* sound, const SoundShape* shap
         f32 dx = p.x - m[0][3];
         f32 dy = p.y - m[1][3];
         f32 dz = p.z - m[2][3];
-        if (__builtin_fabsf(shape->Local(dx, dy, dz, 0)) - (shape->mExtent[0] + kMargin) > 0.0f ||
-            __builtin_fabsf(shape->Local(dx, dy, dz, 1)) - (shape->mExtent[1] + kMargin) > 0.0f ||
-            __builtin_fabsf(shape->Local(dx, dy, dz, 2)) - (shape->mExtent[2] + kMargin) > 0.0f)
+        if (Abs(shape->Local(dx, dy, dz, 0)) - (shape->mExtent[0] + kMargin) > 0.0f ||
+            Abs(shape->Local(dx, dy, dz, 1)) - (shape->mExtent[1] + kMargin) > 0.0f ||
+            Abs(shape->Local(dx, dy, dz, 2)) - (shape->mExtent[2] + kMargin) > 0.0f)
             return 0.0f;
         break;
     }
@@ -136,7 +135,7 @@ static inline f32 ShapeFade(const AudioSoundState* sound, const SoundShape* shap
     case SoundShape::Capsule: {
         const auto& c = shape->mCapsule;
         f32 t = c.mDir[0] * (p.x - c.mStart[0]) + c.mDir[1] * (p.y - c.mStart[1]) + c.mDir[2] * (p.z - c.mStart[2]);
-        if (!(__builtin_fabsf(t) <= c.mHalfLength))
+        if (!(Abs(t) <= c.mHalfLength))
             return 0.0f;
         f32 dx = p.x - (c.mStart[0] + Product(c.mDir[0], t));
         f32 dy = p.y - (c.mStart[1] + Product(c.mDir[1], t));
@@ -154,7 +153,7 @@ static inline f32 ShapeFade(const AudioSoundState* sound, const SoundShape* shap
     }
 
     const f32* w = sound->mFade;
-    if (!(__builtin_fabsf(w[0]) >= 0.0001f || __builtin_fabsf(w[1]) >= 0.0001f || __builtin_fabsf(w[2]) >= 0.0001f))
+    if (!(Abs(w[0]) >= 0.0001f || Abs(w[1]) >= 0.0001f || Abs(w[2]) >= 0.0001f))
         return 1.0f;
     s32 type = shape->mType;
     if (type == SoundShape::Box || (u32)(type - SoundShape::Capsule) < 2) {
@@ -189,7 +188,7 @@ static inline f32 ShapeFade(const AudioSoundState* sound, const SoundShape* shap
 template <bool kInline>
 static inline f32 ShapeFactor(const AudioSoundState* sound, const OptionalPos* pos) {
     u8 mode = sound->mShapeMode;
-    if (!pos->mValid)
+    if (!pos->mHas)
         return mode != AudioSoundState::kInsideShapes ? 1.0f : 0.0f;
     if (mode == AudioSoundState::kEverywhere)
         return 1.0f;
@@ -272,10 +271,10 @@ static inline void GetSlotPos(AudioSlot* slot, const AudioVec3* listener, Option
     u16 flags = slot->mPlayFlags;
     if (flags & AudioSlot::kPositioned) {
         pos.mValue = PositionOf(slot->mTransform);
-        pos.mValid = 1;
+        pos.mHas = 1;
     } else if (slot->mFlags57 & AudioSlot::kSpatial) {
         pos.mValue = *listener;
-        pos.mValid = 1;
+        pos.mHas = 1;
     }
 }
 

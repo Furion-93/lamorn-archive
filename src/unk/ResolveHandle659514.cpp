@@ -2,14 +2,9 @@
 // field mResolved of the entity behind the own handle. Names are guesses.
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "util/Delegate.h"
 
-class ResolveTarget;
-
-struct ResolveDelegate {
-    ResolveTarget* mObj;                          // 0x00
-    s32 (ResolveTarget::*mFn)(EntityWorld* world);  // 0x08
-    u64 mUnk18;
-};
+using ResolveDelegate = Delegate<s32(EntityWorld* world)>;
 
 // what Resolve knows of the entity
 struct ResolvedEntity {
@@ -38,7 +33,7 @@ s32 HandleResolver::Resolve(EntityWorld* world) {  // hot 10000
     if (mCount != 0) {
         for (ResolveDelegate* it = mData + mCount; it != mData;) {  // warm 500
             --it;  // warm 500
-            r = (it->mObj->*it->mFn)(world);  // warm 500
+            r = (*it)(world);  // warm 500
             if (r != -1)  // warm 500
                 return r;
         }

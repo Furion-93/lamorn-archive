@@ -19,7 +19,7 @@ struct NamePayload : LinkPayload {
 LinkIterator GetFirst(const PlainLinkQuery* query) __asm__("Fn_71003DD130");  // 0x71003DD130
 void Advance(LinkIterator* it) __asm__("Fn_7100230F70");                     // 0x7100230F70
 
-EntityBase* FindReceiver(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_71003DDAA8");  // 0x71003DDAA8
+EntityBase* FindReceiver(const Entity* entity, EntityWorld* world) __asm__("Fn_71003DDAA8");  // 0x71003DDAA8
 EntityBase* CastToReceiver(EntityBase* e) __asm__("_Z16CastEntity3DDE78P10EntityBase");           // 0x71003DDE78
 // counts the receivers that take it
 void Give(EntityBase* receiver, EntityWorld* world, CEntityComponent* sender, TSharedPtr<void> thing, s32* numTaken)
@@ -34,7 +34,7 @@ bool GiveToLinked(CEntityComponent* self, EntityWorld* world, const TSharedPtr<v
     ActiveFilter filter;
     PlainLinkQuery query(self, (StateContext*)world, kLinkReceiver, filter);
     for (LinkIterator it = GetFirst(&query); !it.IsAtEnd(); Advance(&it)) {
-        const EntityInfo* entity = FindEntityOf(world, it.mHandle);
+        const Entity* entity = FindEntityOf(world, it.mHandle);
         if (!entity)
             continue;
         EntityBase* receiver = CastToReceiver(FindReceiver(entity, world));

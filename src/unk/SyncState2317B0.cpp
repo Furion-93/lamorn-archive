@@ -5,14 +5,11 @@
 #include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "util/Bytes.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
 
-struct SharedPtrVector {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    TSharedPtr<void>* mData;  // 0x08
-
+struct SharedPtrVector : HeapArray<TSharedPtr<void>> {
     static TSharedPtr<void>* Allocate(u64 cap) {
         return (TSharedPtr<void>*)AllocGameMemory((s32)(cap << 4), kZeroed, 6, nullptr);
     }

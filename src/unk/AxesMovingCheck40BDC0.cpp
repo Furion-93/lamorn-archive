@@ -1,6 +1,7 @@
 // Whether an active object still moves: any of its six axes has a value (+0x58) or a rate
 // (+0x50) beyond a small threshold, or a pending count (+0x90). Names are guesses.
 #include "game/ComponentState.h"
+#include "math/Abs.h"
 #include "types.h"
 #include "util/VirtualSlots.h"
 
@@ -19,7 +20,7 @@ struct MotionObject {
 };
 
 static inline bool Beyond(f32 v, f32 limit) {
-    return !(__builtin_fabsf(v) < limit);
+    return !(Abs(v) < limit);
 }
 
 bool IsAxisMotionActive(MotionObject* obj);  // 0x710040BDC0

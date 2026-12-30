@@ -1,45 +1,39 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
 
-template <int N>
-struct Copy4 {
-    u32 mData[N / 4];
+struct Shape {
+    f32 mValues[5];
 };
-
-extern u8 Vtable_7101813050[] __asm__("g_7101813050");
-u64 GetNoRef() __asm__("Fn_71001CFE90");
-void ResetValueRange(void*) __asm__("Fn_7100226710");
-
+struct Base {
+    u8 mPad00[0x30];
+};
 struct ObjA5C148 {
-    void* mVtable;  // 0x00
-    u8 mPad08[0x30];
-    u64 mUnk38;  // 0x38
-    u64 mUnk40;  // 0x40
-    u32 mUnk48;  // 0x48
-    u32 mUnk4C;  // 0x4C
-    u64 mUnk50;  // 0x50
-    u64 mUnk58;  // 0x58
-    u64 mUnk60;  // 0x60
-    u32 mUnk68;  // 0x68
-    u16 mUnk6C;  // 0x6C
+    const void* mVtable;  // 0x00
+    u8 mBase[0x30];       // 0x08
+    Shape mShape;         // 0x38
+    u32 mUnk4C;           // 0x4C
+    f32 mUnk50[6];        // 0x50
+    u32 mUnk68;           // 0x68
+    bool mUnk6C, mUnk6D;  // 0x6C
 };
-
-void Fn_7100A5C148(ObjA5C148* self) __asm__("Fn_7100A5C148");
+extern const u8 kVtable[] __asm__("g_7101813050");
+void ConstructBase(void* self) __asm__("Fn_7100226710");
+const Shape& DefaultShape() __asm__("Fn_71001CFE90");
+void Construct(ObjA5C148* self) __asm__("Fn_7100A5C148");
 
 // 0x7100A5C148
-void Fn_7100A5C148(ObjA5C148* self) {
-    self->mVtable = Vtable_7101813050;
-    ResetValueRange((u8*)self + 0x8);
-    u64 r1 = GetNoRef();
-    At<f32>(self, 0x50) = 5.0f;
-    At<f32>(self, 0x54) = 25.0f;
-    At<f32>(self, 0x58) = 4.0f;
-    At<f32>(self, 0x5C) = 25.0f;
-    self->mUnk68 = 0;
-    At<f32>(self, 0x60) = 0.25f;
-    At<f32>(self, 0x64) = -1.0f;
-    At<Copy4<20>>(self, 0x38) = At<Copy4<20>>(r1, 0);
+void Construct(ObjA5C148* self) {
+    self->mVtable = kVtable;
+    ConstructBase(self->mBase);
+    self->mShape = DefaultShape();
+    self->mUnk6D = true;
     self->mUnk4C = 0;
-    self->mUnk6C = 0x101;
+    self->mUnk50[0] = 5.0f;
+    self->mUnk50[1] = 25.0f;
+    self->mUnk50[3] = 25.0f;
+    self->mUnk50[2] = 4.0f;
+    self->mUnk50[5] = -1.0f;
+    self->mUnk50[4] = 0.25f;
+    self->mUnk6C = true;
+    self->mUnk68 = 0;
 }

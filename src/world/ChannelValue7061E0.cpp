@@ -75,7 +75,7 @@ Value20 ChannelValue(ChannelOwner* self, EntityWorld* world) {
             u32 id = o->mValueId;
             Key20* vkeys = set->mValueKeys;
             Key20* vend = vkeys + set->mValueCount;
-            Key20* vit = LowerBound20(vkeys, vend, id);
+            Key20* vit = LowerBoundSelect(vkeys, vend, &Key20::mKey, id);
             v = nullptr;
             if (vit != vend && !(id < vit->mKey))
                 v = &set->mValues[vit - vkeys];

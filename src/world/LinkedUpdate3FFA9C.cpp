@@ -81,7 +81,7 @@ struct Scannable : CEntityComponent {
     static Scannable* FindTwiceOf(EntityWorld* world, const u32* entity) __asm__("fn_710073E410");
 
     void Tell(EntityWorld* world, const ScanMessage* message) __asm__("Fn_71006C1FB0");  // 0x71006C1FB0
-    void Show(EntityWorld* world, EntityInfo* viewer, u32 unk2, u32 unk) __asm__("Fn_71003FF060");
+    void Show(EntityWorld* world, Entity* viewer, u32 unk2, u32 unk) __asm__("Fn_71003FF060");
 
     u8 _28[0x2D8 - 0x28];
     u16 mScanFlags;  // 0x2D8
@@ -134,7 +134,7 @@ void ScanView::Update(EntityWorld* world) {
         return;
 
     u32 camera = MainViewOf(world)->mDirector->mHandle;
-    const EntityPlace* place = GetPlace((const EntityInfo*)EntityAt(world, camera));
+    const EntityPlace* place = EntityAt<Entity>(world, camera)->mPlace;
     memcpy(mPlace, &place->mToWorld, sizeof(mPlace));
     bool hadPlace = finder->mHasPlace;
     memmove(finder->mPlace, &place->mToWorld, sizeof(finder->mPlace));

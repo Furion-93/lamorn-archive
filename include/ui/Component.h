@@ -4,6 +4,7 @@
 #include "game/EntityFlags.h"
 #include "util/CString.h"
 #include "util/RefCounted.h"
+#include "world/Entity.h"
 
 struct StateContext;
 
@@ -20,7 +21,7 @@ struct ConnectionArgs {
     TRef<RefCounted> owner;  // 0x08
     ConnectionArgs() : target(nullptr), owner(&gNullResource) {}
     struct Direct {};
-    ConnectionArgs(Direct) : target(nullptr), owner(&gNullResourceDirect) {}
+    ConnectionArgs(Direct) : target(nullptr), owner(&gNullResource) {}
     explicit ConnectionArgs(RefCounted* empty) : target(nullptr), owner(empty) {}
     ConnectionArgs(void* value, TRef<RefCounted>&& block)
         : target(value), owner(static_cast<TRef<RefCounted>&&>(block)) {}
@@ -58,36 +59,18 @@ struct ComponentDef {
     Connection* connections;  // 0x38
 };
 
-struct SceneCalls;
 
 // the table of all entities, 0x38 bytes into the world that a StateContext stands for
 struct EntityTable;
 [[gnu::always_inline]] inline EntityTable* EntitiesOf(void* world) { return (EntityTable*)((u8*)world + 0x38); }
 
-struct EntityInfo {
-    u8 _00[0x18];
-    u32 id;              // 0x18, handle
-    u8 flags;            // 0x1C, as CEntityComponent::mFlags
-    u8 _1D[3];
-    EntityInfo* self;    // 0x20, where a component has its entity
-    u8 _28[0x38 - 0x28];
-    const u8* ref;       // 0x38, an EntityPlace; often only its matrix is copied
-    u8 _40[0x8C - 0x40];
-    u16 flags8C;         // 0x8C, EntityFlag
-    u8 _8E[2];
-    SceneCalls* calls;   // 0x90, the scene's queue of deferred calls
-    u8 _98[0xF8 - 0x98];
-    u8 renderers[0x10];  // 0xF8, a RendererList
-    u8 _108[0x1A8 - 0x108];
-    u64 scope[2];        // 0x1A8, entities with the same scope see each other
-    u32 parent;          // 0x1B8, handle of the parent's component, -1 for none
-    u16 layer;           // 0x1BC
-};
-
-struct EntityPlace;  // world/EntityPlace.h
-
-[[gnu::always_inline]] inline const EntityPlace* GetPlace(const EntityInfo* entity) {
-    return (const EntityPlace*)entity->ref;
+// the sender of what a component fires by itself
+[[gnu::always_inline]] static inline void FillSender(SenderInfo& sender, u32 id, const Entity* entity) {
+    sender.sender = id;
+    u8* to = sender.ref;
+    const EntityPlace* place = entity->mPlace;
+    sender.valid = true;
+    memcpy(to, place, sizeof(sender.ref));
 }
 
 class CEntityComponent {
@@ -101,7 +84,7 @@ public:
     u32 mId;             // 0x18
     u8 mFlags;           // 0x1C, 0xd8 in the top five bits: enabled and active
     u8 _1D[3];
-    EntityInfo* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
 };
 
 // 0x71000E9EE0 (src/ui/FireConnection.cpp)

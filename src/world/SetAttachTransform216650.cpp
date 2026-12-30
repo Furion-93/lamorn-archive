@@ -8,12 +8,12 @@
 #include "game/EntityHandle.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
-#include "game/MovableEntity.h"
 #include "math/Near.h"
 #include "physics/Physics.h"
 #include "ui/CharacterRenderer.h"
 #include "util/Bytes.h"
-#include "util/OptF32.h"
+#include "util/OptionalOf.h"
+#include "world/Entity.h"
 
 struct Mtx {
     f32 m[12];  // rows of 4, the translation in m[3], m[7], m[11]
@@ -29,17 +29,13 @@ struct Attached : ComponentWith<AttachProps> {
     u32 mBody;            // 0x140, handle
 };
 
-struct Offset {
-    f32 x, y, z;
-    bool valid;
-    u8 _0D[0x18 - 0x0D];  // returned in memory
-};
+using Offset = ReturnedOptional<Vec3>;
 
 void ApplyTransform(phys::Body* body, Mtx* m, u32 mode) __asm__("Fn_7100092874");
 Offset QueryOffset(phys::World* physics, u32* handle, void* shape, Mtx* m, u64 bodyGroups, u64 collidesWith,
                    f32 param) __asm__("Fn_7100463970");
 
-struct Attachment : ComponentOf<MovableEntity> {
+struct Attachment : ComponentOf<Entity> {
     u8 _028[0xC8 - 0x028];
     u32 mAttached;  // 0x0C8, handle
     u8 _0CC[0x188 - 0x0CC];
@@ -47,13 +43,13 @@ struct Attachment : ComponentOf<MovableEntity> {
 };
 
 void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u32 mode,
-                        u32 addOffset, OptF32 param)
+                        u32 addOffset, OptionalOf<f32> param)
     // 0x7100216650
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 
 // 0x7100216650
 void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u32 mode,
-                        u32 addOffset, OptF32 param) {
+                        u32 addOffset, OptionalOf<f32> param) {
     Attached* a = LiveAt<Attached>(world, self->mAttached);
     if (a && a->GetTypeId() != kTypeCharacterPhysics)
         a = nullptr;
@@ -68,8 +64,8 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
     CopyBytes(&m, src, sizeof(m));
     if (addOffset == 1) {
         f32 p;
-        if (param.has) {
-            p = param.value;
+        if (param.mHas) {
+            p = param.mValue;
         } else {
             Attached* b = GetEntityAt<Attached>(world, self->mAttached);
             p = b->mProps->mOffsetParam;
@@ -83,16 +79,16 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
             u32 handle = body->mHandle;
             Offset o = QueryOffset(physics, &handle, body->mNow.mShape, (Mtx*)src, body->mNow.mBodyGroups,
                                    body->mNow.mCollidesWith, p);
-            if (o.valid) {
-                m.m[3] = o.x + m.m[3];
-                m.m[7] = o.y + m.m[7];
-                m.m[11] = o.z + m.m[11];
+            if (o.mHas) {
+                m.m[3] = o.mValue.x + m.m[3];
+                m.m[7] = o.mValue.y + m.m[7];
+                m.m[11] = o.mValue.z + m.m[11];
             }
         }
     }
     ApplyTransform(body, &m, mode);
 
-    MovableEntity* entity = self->mEntity;
+    Entity* entity = self->mEntity;
     if (entity->mRendererCount) {
         if (ImageRenderer* renderer = entity->mRenderers[0]) {
             if (CharacterRenderer* instance = renderer->AsCharacter()) {

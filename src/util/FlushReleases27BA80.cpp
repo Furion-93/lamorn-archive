@@ -7,6 +7,7 @@
 // the first budget check, `&&` in the second one) are DIFFERENT. ~262 lines differ (block order).
 #include "main/TickInfo.h"
 #include "nn/os.h"
+#include "util/HeapArray.h"
 #include "util/SharedHandle.h"
 
 extern const f32 kTotalBudget __asm__("g_71013BE7F0");   // 0x71013BE7F0, 5e-4
@@ -17,18 +18,12 @@ struct Released {
     virtual void Release();  // +0x08
 };
 
-struct HeapPtrs {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Released** mData;  // 0x08
-};
-
 struct PtrList {
     s32 mCount;                // 0x00
     bool mOnHeap;              // 0x04
     s32 mInlineCount;          // 0x08
     Released* mInline[0x400];  // 0x10
-    HeapPtrs mHeap;            // 0x2010
+    HeapArray<Released*> mHeap;  // 0x2010
     Released** mData;          // 0x2020
 
     Released* Pop() {

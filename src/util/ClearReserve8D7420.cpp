@@ -1,6 +1,6 @@
 // Empties a {count, capacity, data} vector of floats and makes room for n elements. Names are guesses.
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 
 void ClearReserve(HeapArray<f32>* v, u64 n) __asm__("_Z18ClearReserve8D7420P14FloatVec8D7420m");
@@ -19,13 +19,8 @@ void ClearReserve(HeapArray<f32>* v, u64 n) __asm__("_Z18ClearReserve8D7420P14Fl
             *dst++ = *p++;  // cold
         old = v->mData;  // cold
     }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old)
+        FreeToHeap(old);  // cold
     v->mData = data;
     v->mCapacity = (s32)n;
 }

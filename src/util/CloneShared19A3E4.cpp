@@ -5,6 +5,8 @@
 // Returns {owned, record}. Names are guesses.
 #include "memory/HeapAlloc.h"
 #include "util/CopyShared38A440.h"
+#include "util/FreeToHeap.h"
+#include "util/MadePtrs.h"
 
 struct Arena {
     u64 _00;
@@ -14,11 +16,7 @@ struct Arena {
 };
 
 [[gnu::always_inline]] inline void FreeBlock(void* ptr) {
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];
-    if (!owner)
-        owner = gDefaultAllocator;
-    if (owner)
-        owner->Free(ptr);
+    FreeToHeap(ptr);
 }
 
 // {arena, owner, count, capacity, data}: the owner is the data block when the arena holds it
@@ -103,24 +101,18 @@ struct Record {
 };
 static_assert(sizeof(Record) == 0x60);
 
-struct Ref {
-    ~Ref();  // never runs here: makes the result be returned in memory
-    bool mOwned;             // 0x00
-    Record* mRecord;   // 0x08
-};
-
-Ref CloneShared(const Record* src, const TKeyedPtr<void>* key) __asm__("fn_710019A3E4");  // 0x710019A3E4
+MadeOwned<Record> CloneShared(const Record* src, const TKeyedPtr<void>* key) __asm__("fn_710019A3E4");  // 0x710019A3E4
 
 // 0x710019A3E4
-Ref CloneShared(const Record* src, const TKeyedPtr<void>* key) {
-    Ref ref;
+MadeOwned<Record> CloneShared(const Record* src, const TKeyedPtr<void>* key) {
+    MadeOwned<Record> ref;
         __asm__("" ::"r"(&ref));
-    ref.mRecord = new ("NA(0)", nullptr) Record;
-    ref.mOwned = true;
-    ref.mRecord->mKey = *key;
-    Record* r = ref.mRecord;
+    ref.mPtr = new ("NA(0)", nullptr) Record;
+    ref.mIsOwned = true;
+    ref.mPtr->mKey = *key;
+    Record* r = ref.mPtr;
     r->mId = src->mId;
     r->mFirst = List<TwoRefElem>((Arena*)key->mPtr, src->mFirst);
-    ref.mRecord->mSecond = List<OneRefElem>((Arena*)key->mPtr, src->mSecond);
+    ref.mPtr->mSecond = List<OneRefElem>((Arena*)key->mPtr, src->mSecond);
     return ref;
 }

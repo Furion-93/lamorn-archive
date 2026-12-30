@@ -29,8 +29,8 @@ void MotionOwner::ResetTargetMotion(EntityWorld* world) {
         return;
     body->mNow.ClearForces();
     const phys::Vec3& velocity = body->mNow.mVelocity;
-    if (!(__builtin_fabsf(velocity.x) < kEps) || !(__builtin_fabsf(velocity.y) < kEps) ||  // warm 50
-        !(__builtin_fabsf(velocity.z) < kEps)) {  // warm 50
+    if (!IsSmall(velocity.x, kEps) || !IsSmall(velocity.y, kEps) ||  // warm 50
+        !IsSmall(velocity.z, kEps)) {  // warm 50
         __builtin_memset(&body->mNow.mVelocity, 0, sizeof(Vec3));  // warm 955
         body->mNow.mChanged |= phys::MotionState::kVelocity;  // warm 955
     }

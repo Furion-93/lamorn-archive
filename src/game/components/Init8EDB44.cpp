@@ -9,9 +9,9 @@
 #include "game/ComponentCallbacks.h"
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
-#include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "world/AnimatedModel.h"
+#include "world/Entity.h"
 
 static constexpr u32 kNoSlot = 0xFFFFFFFF;
 
@@ -95,7 +95,7 @@ void Activate(TurnComponent* self, EntityWorld* world) __asm__("fn_71008EDB44");
 // 0x71008EDB44
 void Activate(TurnComponent* self, EntityWorld* world) {
     DropUnkeptLinks(self->mDef);
-    const ParamSet* entity = self->mEntity;
+    const Entity* entity = self->mEntity;
     u32 a = self->mModel = entity->GetCounted(kTypeAnimatedModel);
     if ((self->mMoveState = entity->GetCounted(kTypeMoveState)) == kNullHandle || a == kNullHandle) {
         ActivateLater(world->mObjectTable, self, nullptr);

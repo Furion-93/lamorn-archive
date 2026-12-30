@@ -88,7 +88,7 @@ public:
     void SetOwnMaximum(StateContext* ctx, s32 value);             // 0x7100C35AE0
 
     u8 _38[8];
-    // entries like those for the tick, in the scene's signals for the variables
+    // entries like those for the tick, in the room's signals for the variables
     Ticker mValueListener;    // 0x40, calls OnVariableChanged
     Ticker mMaximumListener;  // 0x80, calls OnMaximumChanged
 };

@@ -27,7 +27,7 @@ constexpr int kAheadInPlay = 2;  // open jobs then: the driver's work must not t
 void AheadFinished(bool compiled) {  // GL thread
     std::lock_guard<std::mutex> lock(gAheadList.mutex);
     ahead::Progress& p = gAheadList.now;
-    p.done++, p.compiled += compiled, p.plannedDone++, p.plannedCompiled += compiled;
+    p.done++, p.compiled += compiled, p.plannedDone++, p.plannedCompiled += compiled, p.waitsDone++, p.waitsCompiled += compiled;
 }
 
 // gInputsOf from one start to the next: without it Prewarm links a program that a list has made before with other inputs, which no draw uses
@@ -65,12 +65,13 @@ void TakeAhead() {  // GL thread, once per present
     }
     if (a.state < 0) return;
     const auto start = std::chrono::steady_clock::now();
-    const bool loading = LoadingScreen(), limit = PrewarmMs() > 0 && !loading;
-    bool little;
+    bool loading = LoadingScreen(), little;
     {
         std::lock_guard<std::mutex> lock(a.mutex);
+        loading |= a.now.waits > 0;
         little = a.now.inPlay && !loading;
     }
+    const bool limit = PrewarmMs() > 0 && !loading;
     for (;;) {
         AheadProgram p;
         {

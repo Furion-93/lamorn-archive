@@ -84,7 +84,9 @@ void ReadUvMoveU(u32 argument, const UvGraph* graph, void* out) {
 // --- the time
 
 [[gnu::always_inline]] inline void UvNode::Step(UvGraph* graph, f64 time) const {
-    kUvSteps[GetFunction()](GetArgument(), graph, time);
+    u32 function = GetFunction();
+    u32 argument = GetArgument();
+    kUvSteps[function](argument, graph, time);
 }
 
 [[gnu::always_inline]] static inline f64 Round(f64 value, f64 steps) {

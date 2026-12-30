@@ -6,9 +6,9 @@
 #include "game/ComponentState.h"
 #include "memory/Alloc.h"
 #include "ui/Message.h"
-#include "ui/SceneCalls.h"
 #include "util/TList.h"
 #include "util/VirtualSlots.h"
+#include "world/Room.h"
 
 struct ComponentDesc;
 struct GuidIdWorld;
@@ -39,18 +39,12 @@ public:
     [[gnu::always_inline]] const u32& GetEntityId() const {
         const u32* id = &kNoEntityId;
         if (mEntity)
-            id = &mEntity->id;
+            id = &mEntity->mHandle;
         return *id;
     }
 
     // the sender of what this component fires by itself
-    [[gnu::always_inline]] void FillSender(SenderInfo& sender) const {
-        EntityInfo* entity = mEntity;
-        sender.sender = mId;
-        const u8* ref = entity->ref;
-        sender.valid = true;
-        memcpy(sender.ref, ref, sizeof(sender.ref));
-    }
+    [[gnu::always_inline]] void FillSender(SenderInfo& sender) const { ::FillSender(sender, mId, mEntity); }
 
     // fires every connection that reacts to `state`
     [[gnu::always_inline]] void Fire(StateContext* ctx, u32 state, ConnectionArgs* args, SenderInfo* sender) {
@@ -128,9 +122,10 @@ void DetachAllNodes(TListBase<OwnedNode>* list)
 struct ValueListenerListBase : TListBase<ValueListener> {
     [[gnu::always_inline]] void Notify(StateContext* ctx) {
         for (ValueListener* l = mHead; l;) {
-            ValueListener* next = l->mNext;  // the listener may remove itself
-            (l->mTarget->*l->mFunction)(ctx);
-            l = next;
+            // the listener may remove itself
+            ValueListener* next = l->mNext;    // inline-cold
+            (l->mTarget->*l->mFunction)(ctx);  // inline-cold
+            l = next;                          // inline-cold
         }
     }
 
@@ -171,7 +166,7 @@ struct ValueListenerList : ValueListenerListBase {
     ~ValueListenerList() { DetachAllNodes(reinterpret_cast<TListBase<OwnedNode>*>(this)); }
 };
 
-// a call that waits in the scene's queue until the scene runs it
+// a call that waits in the queue of the room until that runs it
 struct DeferredCall {
     struct Target;
 
@@ -184,10 +179,20 @@ struct DeferredCall {
         : mTarget(reinterpret_cast<Target*>(target)),
           mFunction(reinterpret_cast<void (Target::*)(StateContext*)>(function)),
           mUnk18(nullptr) {}
+    // the same for a function that takes the component as an argument
+    template <class T>
+    DeferredCall(T* target, void (*function)(T*, StateContext*))
+        : mTarget(reinterpret_cast<Target*>(target)), mUnk18(nullptr) {
+        struct {
+            void (*mAddress)(T*, StateContext*);
+            s64 mAdjustment;
+        } plain = {function, 0};
+        __builtin_memcpy(&mFunction, &plain, sizeof(plain));
+    }
 };
 SIZE_ASSERT(DeferredCall, 0x20);
 
-void QueueCall(SceneCalls* calls, DeferredCall* call) __asm__("Fn_71003514C8");  // 0x71003514C8
+void QueueCall(Room* room, DeferredCall* call) __asm__("Fn_71003514C8");  // 0x71003514C8
 
 // QueueCall as the compiler inlined it: the queue takes the block functions of its nodes by address
 typedef void (*BlockFn)();
@@ -198,10 +203,10 @@ void CallBlockValid() __asm__("Fn_7100E88688");
 void CallBlockGrow() __asm__("Fn_710074AD04");
 void CallBlockNext() __asm__("Fn_7100E88658");
 
-[[gnu::always_inline]] inline void QueueCallInline(SceneCalls* calls, DeferredCall* call) {
+[[gnu::always_inline]] inline void QueueCallInline(Room* room, DeferredCall* call) {
     BlockFn first = CallBlockFirst;
     BlockFn valid = CallBlockValid;
     BlockFn grow = CallBlockGrow;
     BlockFn next = CallBlockNext;
-    PushCall(calls->mQueue, call, calls->mCursor, 0, &first, &valid, &grow, &next);
+    PushCall(room->mQueue, call, room->mCursor, 0, &first, &valid, &grow, &next);
 }

@@ -1,5 +1,6 @@
 // The memory debug option names of -preserveMemoryDebugOptions / -excludeMemoryDebugOptions /
 // -includeMemoryDebugOptions ("Asset|Bounds|..."). Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 #include "util/CString.h"
 
@@ -37,7 +38,7 @@ const MemoryDebugOption kMemoryDebugOptions[] = {
 [[gnu::noinline]] size_t ReadMemoryDebugOption(char* token, const char* str, size_t pos) {
     const char* start = str + pos;
     size_t length = strcspn(start, "|") + 1;
-    size_t count = length < 64 ? length : 64;
+    size_t count = SmallerOf(length, 64);
     strncpy(token, start, count);
     token[count - 1] = '\0';
     return count;

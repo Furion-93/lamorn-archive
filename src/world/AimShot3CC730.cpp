@@ -3,7 +3,9 @@
 // SolveShotAtAngle, first in steps through the allowed range until one has an allowed speed, then closer and closer to
 // the one whose speed is nearest to the preferred one. Names are guesses.
 // Status M: REAL-EQUAL on tools/synth/AimShot3CC730.py (96 states, 98 % of the original covered).
+#include "math/Abs.h"
 #include "math/CMath.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/VectorMath.h"
 #include "util/FastTrig.h"
@@ -123,7 +125,7 @@ struct ElevationSearch {
 bool AimShot(const AudioVec3* to, const AudioVec3* velocity, const AudioVec3* acceleration, const AudioVec3* from,
              const WeaponFrame* frame, const ShotLimits* limits, AudioVec3* outVelocity, AudioVec3* outImpact,
              f32 gravity) {
-    if (__builtin_fabsf(gravity) < kNoGravity)
+    if (IsSmall(gravity, kNoGravity))
         return AimStraight(to, velocity, from, frame, limits, outVelocity, outImpact);
 
     static constexpr s32 kTries = 20;
@@ -151,7 +153,7 @@ bool AimShot(const AudioVec3* to, const AudioVec3* velocity, const AudioVec3* ac
             bool isAllowed = speedSq >= minSpeedSq && speedSq <= maxSpeedSq &&
                              !(frame->mIsLimited && limits->HasCone() &&
                                !IsInCone(frame->mMatrix, vec::SafeNormalized(shot), coneCosSq));
-            f32 error = __builtin_fabsf(preferredSq - speedSq);
+            f32 error = Abs(preferredSq - speedSq);
             if (isAllowed && !(search.mHasShot && error >= bestError)) {
                 *outVelocity = shot;
                 *outImpact = impact;

@@ -2,6 +2,7 @@
 // what the GPU has already; what differs is translated for NVN into its state objects or into values for the
 // command buffer, and at the end the command buffer gets those that have changed. The NVN entry points come from
 // nvnLoadCProcs (src/nvn/NvnLoadCProcs.cpp), reached here by their addresses. Names are guesses.
+#include "math/Near.h"
 #include "render/RenderStateBlock.h"
 
 typedef void (*NvnProc)();
@@ -348,8 +349,8 @@ void FlushStates(GpuStateCache* self, GpuDevice* device) {
             self->polygonOffset[2] = clamp;
             self->changed |= kPolygonOffset;
             f32 eps = kPolygonOffsetEpsilon;
-            bool enable = !(__builtin_fabsf(factor) < eps) || !(__builtin_fabsf(units) < eps) ||
-                          !(__builtin_fabsf(clamp) < eps);
+            bool enable = !IsSmall(factor, eps) || !IsSmall(units, eps) ||
+                          !IsSmall(clamp, eps);
             if (enable == ((self->bits & GpuStateCache::kHasPolygonOffset) != 0))
                 break;
             self->bits = (self->bits & ~GpuStateCache::kHasPolygonOffset) | enable << 2;

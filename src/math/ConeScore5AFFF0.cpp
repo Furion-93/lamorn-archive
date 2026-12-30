@@ -4,19 +4,19 @@
 #include "math/AngleMath.h"
 #include "math/Numbers.h"
 #include "types.h"
-#include "unk/ParamSet.h"
 #include "util/Atomic.h"
 #include "util/StaticGuard.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 // the function-local static (30 degrees in radians) and its guard
 extern f32 gHalfAngle __asm__("g_71018EAFF8");
 extern u8 gHalfAngleGuard __asm__("g_71018EB000");
 
-f32 ConeScore(EntityComponent* self, ParamSet* target) __asm__("Fn_71005AFFF0");
+f32 ConeScore(EntityComponent* self, Entity* target) __asm__("Fn_71005AFFF0");
 
 // 0x71005AFFF0
-[[gnu::cold]] f32 ConeScore(EntityComponent* self, ParamSet* target) {  // hot 100000
+[[gnu::cold]] f32 ConeScore(EntityComponent* self, Entity* target) {  // hot 100000
     if (!IsInitialized(&gHalfAngleGuard)) {
         if (__cxa_guard_acquire((u64*)&gHalfAngleGuard)) {  // cold
             gHalfAngle = 30.0f * kRadiansPerDegree;  // cold

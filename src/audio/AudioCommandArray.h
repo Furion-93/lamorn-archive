@@ -1,6 +1,7 @@
 #pragma once
 // The commands that wait for the audio thread. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 // a command for an audio slot (0x38 bytes); moving one leaves the source without a slot
 struct AudioCommand {
@@ -29,8 +30,9 @@ struct AudioCommand {
     };
 
     AudioCommand(AudioCommand&& other) : mType(other.mType) {
-        mSlot = other.mSlot;
+        u32 slot = other.mSlot;
         other.mSlot = 0xFFFFFFFF;
+        mSlot = slot;
         __builtin_memcpy(mArgs, other.mArgs, sizeof(mArgs));
     }
     void Execute();  // 0x7100043584
@@ -40,9 +42,6 @@ struct AudioCommand {
     f32 mArgs[12];  // 0x08
 };
 
-struct AudioCommandArray {
+struct AudioCommandArray : HeapArray<AudioCommand> {
     void Reserve(s64 capacity);  // 0x71008B51EC
-    s32 mCount;
-    s32 mCapacity;
-    AudioCommand* mData;
 };

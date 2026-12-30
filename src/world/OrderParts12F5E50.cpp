@@ -23,6 +23,8 @@
 #include "util/Heap.h"
 
 #include "b5/RingU32Insert.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 extern const StateId kOrdered __asm__("g_7101A27320");  // 0x7101A27320
 
@@ -175,15 +177,6 @@ struct PartObject {
     Id mSecond;  // 0xDC
 };
 
-struct OwnerSettings {
-    u8 _0000[0x3E78];
-    bool mHasMode2;  // 0x3E78
-};
-struct OwnerEntity {
-    u8 _00[0x90];
-    const OwnerSettings* mSettings;  // 0x90
-};
-
 void ResetState(void* state) __asm__("Fn_71012613B4");  // 0x71012613B4
 void Prepare(Self* self, EntityWorld* world, const u32* start, Out* out)
     __asm__("_Z10Init9E7728P9Obj9E7728PhS1_m");                                 // 0x71009E7728
@@ -212,7 +205,7 @@ void OrderParts(Self* self, EntityWorld* world, const u32* start, Out* out) {
     out->m50 = 0;
     ResetState(&self->mId);
     EntityBase* owner = Owner(world, self);
-    self->mMode = ((OwnerEntity*)owner->mParams)->mSettings->mHasMode2 ? 2 : 8;
+    self->mMode = owner->mEntity->mRoom->mHasPositionSet ? 2 : 8;
     Prepare(self, world, start, out);
     RingU32ReserveB(&self->mOrder, (s64)self->mPartCount);
     if (s64 n = self->mPartCount) {

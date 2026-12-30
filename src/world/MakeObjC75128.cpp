@@ -10,21 +10,20 @@
 #include "game/SharedSource.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 #include "util/KeyedSharedPtr.h"
 #include "main/Module.h"
 #include "util/Heap.h"
+#include "util/MadePtrs.h"
 #include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 #include "util/ValueBlock.h"
 #include "util/VirtualSlots.h"
 
-struct Vec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    void* mData;    // 0x08
-    Vec() : mCount(0), mCapacity(0), mData(nullptr) {}
-    Vec(Vec&& o) : mCount(o.mCount), mCapacity(o.mCapacity), mData(o.mData) {
+struct Vec : HeapArray<void> {
+    Vec() : HeapArray{0, 0, nullptr} {}
+    Vec(Vec&& o) : HeapArray{o.mCount, o.mCapacity, o.mData} {
         o.mCount = 0;
         o.mCapacity = 0;
         o.mData = nullptr;
@@ -99,17 +98,11 @@ struct ValueObject {
 };
 static_assert(sizeof(ValueObject) == 0x148);
 
-struct OwnedObj {
-    u8 mOwned;          // 0x00
-    ValueObject* mPtr;  // 0x08
-    ~OwnedObj();
-};
-
-OwnedObj MakeObj(void* self, const SharedSource* src)
+MadeOwned<ValueObject> MakeObj(void* self, const SharedSource* src)
     __asm__("_Z13MakeObjC75128PvPK18SharedSourceC75128");
 
 // 0x7100C75128
-OwnedObj MakeObj(void* self, const SharedSource* src) {
+MadeOwned<ValueObject> MakeObj(void* self, const SharedSource* src) {
     ValueObject* o = AllocFor<ValueObject>();
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
@@ -170,9 +163,9 @@ OwnedObj MakeObj(void* self, const SharedSource* src) {
         if (DropCount(&nb->mRefCount) <= 0)  // warm 1
             nb->Destroy();  // warm 1
     }  // warm 10
-    OwnedObj r;
+    MadeOwned<ValueObject> r;
     r.mPtr = o;
-    r.mOwned = 1;
+    r.mIsOwned = true;
     if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
     return r;

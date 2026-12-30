@@ -1,12 +1,14 @@
 #pragma once
 // The renderer of an ImageWidget that shows a character: a model with a skeleton that plays animations and may consist
 // of several models (type f8771358, vtable 0x71017F8918). Names are guesses.
+#include "math/MinMax.h"
 #include "ui/JointPose.h"
 #include "ui/ModelNode.h"
 #include "ui/ModelNodeDesc.h"
 #include "ui/PoseValue.h"
 #include "ui/SpriteRenderer.h"
 #include "util/HeapFreeSel.h"
+#include "util/OptionalOf.h"
 #include "util/String.h"
 #include "util/VirtualSlots.h"
 
@@ -106,10 +108,7 @@ struct NameTable {
 
 struct AnimatedCharacter;
 struct AssetRequests;
-struct OptionalAssetGuid {
-    AssetGuid mGuid;  // 0x00
-    bool mHasValue;   // 0x10
-};
+struct OptionalAssetGuid : OptionalOf<AssetGuid> {};
 
 // an event of an animation that has happened
 struct FiredEvent {
@@ -340,7 +339,7 @@ struct CharacterAsset {
     const Unk18* mUnk18;  // 0x18
     // 0x7100E54C30, the model that the set has for a slot, -1: none
     s32 FindModel(s32 set, s32 slot) const;
-    struct FoundModel FindModelByName(u32 name) const __asm__("Fn_710095EA04");  // 0x710095EA04
+    OptionalOf<u32> FindModelByName(u32 name) const __asm__("Fn_710095EA04");  // 0x710095EA04
 
     Matrices* mMatrices;  // 0x20, needed for the poses of a crowd
     // more names, for those that mUnk18 does not have
@@ -393,7 +392,7 @@ struct LoadedCharacter {
             break;
         }
     }
-    return found < 0 ? 0 : found;
+    return LargerOf(0, found);
 }
 
 // a character with its animations; the offsets are from the object itself
@@ -690,13 +689,6 @@ struct SharedPlacement : EntityPlace {
     s32 mRefCount;  // 0x48
 };
 SIZE_ASSERT(SharedPlacement, 0x4C);
-
-struct PlacedEntity {
-    u8 _00[0x38];
-    SharedPlacement* mPlacement;    // 0x38, mOwnPlacement or one from the heap
-    SharedPlacement mOwnPlacement;  // 0x40
-};
-OFFSET_ASSERT(PlacedEntity, mOwnPlacement, 0x40);
 
 // how the nodes of a character are made; the same in both sources that have one
 struct CharacterNodeOptions {

@@ -23,10 +23,7 @@ bool SetLoaderSlot(void* slot, const SharedHandle* value) {
     u32 key = static_cast<AssetSource*>(value->mObject)->Unk80();
     PushSlotKey(slot, &key);
     }
-    struct {
-        SharedControl* mControl;
-        void* mObject;
-    } weak = {value->mControl->WeakRef(), value->mObject};
+    HandleRef weak = {value->mControl->WeakRef(), value->mObject};
     PushSlotItem(items, reinterpret_cast<WeakHandle*>(&weak));
     DestroyWeakHandle(reinterpret_cast<WeakHandle*>(&weak));
     return true;

@@ -5,10 +5,11 @@
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Functions.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct ValueSource : VirtualSlots<10> {
@@ -73,8 +74,8 @@ Matrix34 GetMatrix(PlacementComponent* self) {  // hot
     Vec3 local = angle;
     if (!props->mAreAnglesLocal)
         angle = MultiplyTransposed(self->mEntity->mPlace->mToWorld, local);  // cold
-    if (!(__builtin_fabsf(props->mPivot.x) < kNoPivot) || !(__builtin_fabsf(props->mPivot.y) < kNoPivot) ||
-        !(__builtin_fabsf(props->mPivot.z) < kNoPivot)) {
+    if (!IsSmall(props->mPivot.x, kNoPivot) || !IsSmall(props->mPivot.y, kNoPivot) ||
+        !IsSmall(props->mPivot.z, kNoPivot)) {
         Vec3 pos = {self->mPos[0]->Get(), self->mPos[1]->Get(), self->mPos[2]->Get()};  // count 5000
         const Vec3& pivot = self->mProps->mPivot;                                       // count 5000
         Vec3 rel = pos - pivot;                 // count 5000

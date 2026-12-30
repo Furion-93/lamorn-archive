@@ -1,4 +1,5 @@
 // Small functions (work3, round 12). Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/ValueRange.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
@@ -12,6 +13,7 @@
 #include "util/Opaque.h"
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
+#include "world/Room.h"
 
 static constexpr u32 kStateTargetSet = 0xFA007F94;
 
@@ -62,18 +64,12 @@ Vec3 LocalPos(const Matrix34* m, const Matrix34* space) {
 }
 
 // --- 0x7100A6C078: restarts a slot list with a random delay
-struct RandomSrc {
-    u8 _00[0x90];
-    u32* mSeed;  // 0x90
-};
-
-struct SlotSource {
-    u8 _00[0x20];
-    RandomSrc* mRandom;  // 0x20
+struct SlotSource : EntityComponent {
     u8 _28[0xD8];
     f32 mDelayMin;  // 0x100
     f32 mDelayMax;  // 0x104
 };
+OFFSET_ASSERT(SlotSource, mDelayMax, 0x104);
 
 struct SlotList {
     SlotSource* mSource;  // 0x000
@@ -97,7 +93,7 @@ void RestartSlotList(SlotList* l) {
     l->m10 = 0;
     l->m18 = 0;
     l->m260 = 0;
-    u32* seed = src->mRandom->mSeed;
+    u32* seed = &src->mEntity->mRoom->mSeed;
     f32 lo = src->mDelayMin;
     f32 hi = src->mDelayMax;
     u32 v = StepRandom(*seed);

@@ -2,6 +2,7 @@
 // the direction with the level forward axis, dropped when it disagrees with the axis's pitch, scaled by
 // a factor from the limit angle and by the pitch (full above 25 degrees). 0 when the axis is (nearly)
 // vertical. Names are guesses.
+#include "math/Abs.h"
 #include "math/Functions.h"
 #include "math/Vectors.h"
 
@@ -16,7 +17,7 @@ f32 ClimbFactor(void* unused, const Matrix34* mtx, const Vec3* dir, const f32* l
     f32 fx = mtx->m[0][2];
     f32 fy = mtx->m[1][2];
     f32 fz = mtx->m[2][2];
-    if (!(__builtin_fabsf(fy) < kVerticalLimit))
+    if (!(Abs(fy) < kVerticalLimit))
         return 0.0f;
     Vec3 level = vec::SafeNormalized({fx, 0.0f, fz});
     f32 d = Dot(*dir, level);
@@ -29,8 +30,8 @@ f32 ClimbFactor(void* unused, const Matrix34* mtx, const Vec3* dir, const f32* l
     a = Max(-15.0f, a);  // the limit clamped into [-15, 0] degrees
     a = Min(a, 0.0f);
     f32 scale = (a + 15.0f) / -15.0f + 1.0f;
-    p = __builtin_fabsf(p);
+    p = Abs(p);
     p = Max(0.0f, p);
     f32 t = p - 25.0f >= 0.0f ? 1.0f : p / 25.0f;
-    return t * (__builtin_fabsf(d) * scale);
+    return t * (Abs(d) * scale);
 }

@@ -6,12 +6,14 @@
 // Callers: 4. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
-#include "unk/ParamSet.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 // Tracker::mState
@@ -39,7 +41,7 @@ static inline EntityBase* Live(EntityWorld* w, u32 id, u32 type) {
 }
 
 struct Target : EntityHead {
-    ParamSet* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[0x54 - 0x28];
     u32 mParent;    // 0x54
     u8 _58[0x74 - 0x58];
@@ -78,13 +80,9 @@ struct PosParam {
     PosParam(const Vec3& p, bool set) : mPos(p), mSet(set) {}
 };
 
-struct HeapIds {
-    s32 mCount;  // 0x00
-    s32 mCap;    // 0x04
-    u32* mData;  // 0x08
-
+struct HeapIds : HeapArray<u32> {
     void Reserve(s32 n) {
-        if ((u32)mCap < (u32)n) {
+        if ((u32)mCapacity < (u32)n) {
             u32* fresh = (u32*)HeapAllocArray((s64)n * 4);
             u32* old = mData;
             if (mCount != 0) {
@@ -94,14 +92,14 @@ struct HeapIds {
                 old = mData;
             }
             HeapFree(old);  // cold
-            mCap = n;
+            mCapacity = n;
             mData = fresh;
         }
     }
     void Push(u32 v) {
         s32 count = mCount;
-        if (count >= mCap) {
-            s32 cap = DoubledCapacity(mCap);
+        if (count >= mCapacity) {
+            s32 cap = DoubledCapacity(mCapacity);
             Reserve(cap);
             count = mCount;
         }
@@ -273,7 +271,7 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
             }
             if (!hold && !(t > 0.0f)) {
                 s32 left = mBudgetTotal - (mOther.mTotal + mTracked.mTotal);
-                mBudgetLeft = left < owner->mLimit ? left : owner->mLimit;
+                mBudgetLeft = SmallerOf(left, owner->mLimit);
             }
         }
         for (u32* it = mTracked.mBegin; it != mTracked.mBegin + mTracked.mTotal;) {

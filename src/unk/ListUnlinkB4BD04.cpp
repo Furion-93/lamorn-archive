@@ -8,17 +8,7 @@ void UnlinkNode(LinkedNodes<0x120>* list, LinkedNode<0x120>* node)
 // m: the original loads node->mNext only after the prev test and reloads it after the store (forwarding)
 // 0x7100B4BD04
 void UnlinkNode(LinkedNodes<0x120>* list, LinkedNode<0x120>* node) { // hot
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    list->Unlink(node);  // inline Unlink
 }
 
 void UnlinkNode(LinkedNodes<0x40>* list, LinkedNode<0x40>* node)
@@ -27,17 +17,7 @@ void UnlinkNode(LinkedNodes<0x40>* list, LinkedNode<0x40>* node)
 // m: as UnlinkNode (0x7100B4BD04)
 // 0x7100B4BE2C
 void UnlinkNode(LinkedNodes<0x40>* list, LinkedNode<0x40>* node) { // hot
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    list->Unlink(node);  // inline Unlink
 }
 
 void UnlinkNode(LinkedNodes<0x50>* list, LinkedNode<0x50>* node)
@@ -46,17 +26,7 @@ void UnlinkNode(LinkedNodes<0x50>* list, LinkedNode<0x50>* node)
 // m: as UnlinkNode (0x7100B4BD04)
 // 0x7100B4C07C
 void UnlinkNode(LinkedNodes<0x50>* list, LinkedNode<0x50>* node) { // hot
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    list->Unlink(node);  // inline Unlink
 }
 
 void UnlinkNode(LinkedNodes<0x48>* list, LinkedNode<0x48>* node)
@@ -65,17 +35,7 @@ void UnlinkNode(LinkedNodes<0x48>* list, LinkedNode<0x48>* node)
 // m: as UnlinkNode (0x7100B4BD04)
 // 0x7100B4C2CC
 void UnlinkNode(LinkedNodes<0x48>* list, LinkedNode<0x48>* node) { // hot
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    list->Unlink(node);  // inline Unlink
 }
 
 void UnlinkNode(LinkedNodes<0x38>* list, LinkedNode<0x38>* node)
@@ -84,17 +44,7 @@ void UnlinkNode(LinkedNodes<0x38>* list, LinkedNode<0x38>* node)
 // m: as UnlinkNode (0x7100B4BD04)
 // 0x7100B4C3F4
 void UnlinkNode(LinkedNodes<0x38>* list, LinkedNode<0x38>* node) { // hot
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    list->Unlink(node);  // inline Unlink
 }
 
 void UnlinkNode(LinkedNodes<0x88>* list, LinkedNode<0x88>* node)
@@ -103,17 +53,7 @@ void UnlinkNode(LinkedNodes<0x88>* list, LinkedNode<0x88>* node)
 // m: as UnlinkNode (0x7100B4BD04)
 // 0x7100B4C51C
 void UnlinkNode(LinkedNodes<0x88>* list, LinkedNode<0x88>* node) { // hot
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    list->Unlink(node);  // inline Unlink
 }
 
 void UnlinkNode(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node)
@@ -122,15 +62,5 @@ void UnlinkNode(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node)
 // m: as UnlinkNode (0x7100B4BD04)
 // 0x7100B4C76C
 void UnlinkNode(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node) { // hot
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    list->Unlink(node);  // inline Unlink
 }

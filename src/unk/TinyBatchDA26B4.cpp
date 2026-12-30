@@ -2,6 +2,8 @@
 // More small leaf functions found by next.py. Names are guesses.
 #include "types.h"
 #include "util/CString.h"
+#include "util/OptionalOf.h"
+#include "world/Entity.h"
 
 // --- 0x7100DA26B4: the item when its id matches
 struct Item {
@@ -97,10 +99,6 @@ void Flags::Set(void* unused, u16 index) {
 }
 
 // --- 0x710117F8F8: an optional bool, set to whether the byte at +0x18 is clear
-struct OptBool {
-    bool value;
-    bool has;  // 0x04
-};
 
 struct Opt {
     bool value;
@@ -157,19 +155,14 @@ bool Flags26F478::IsActive() const {
     return (f & 1) && (f & 6);
 }
 
-// --- 0x71013413E8: a copy of the entity's 0x30-byte reference
+// --- 0x71013413E8: a copy of the entity's matrix
 struct Ref1341 {
     u8 data[0x30];
 };
 
-struct Entity1341 {
-    u8 _00[0x38];
-    const u8* mRef;  // 0x38
-};
-
 struct Holder1341 {
     u8 _00[0x20];
-    Entity1341* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
 
     Ref1341 Ref() const;  // 0x71013413E8
 };
@@ -177,6 +170,6 @@ struct Holder1341 {
 // 0x71013413E8
 Ref1341 Holder1341::Ref() const {
     Ref1341 r;
-    memcpy(&r, mEntity->mRef, sizeof(r));
+    memcpy(&r, mEntity->mPlace, sizeof(r));
     return r;
 }

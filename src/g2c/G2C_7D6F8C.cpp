@@ -15,7 +15,7 @@ struct WorldPart {
         u32 mHandle;     // 0x20
     };
     struct HandleEntry {
-        EntityInfo* mEntity;
+        Entity* mEntity;
         u64 _08;
     };
 
@@ -33,26 +33,26 @@ struct WorldPart {
     }
 
     // null when it is not alive
-    [[gnu::always_inline]] EntityInfo* FindEntity(u32 handle) const {
-        EntityInfo* component = mHandles[SlotOf(handle)].mEntity;
-        if (!component || component->id != handle || (component->flags & 6) != 2)
+    [[gnu::always_inline]] Entity* FindEntity(u32 handle) const {
+        Entity* component = mHandles[SlotOf(handle)].mEntity;
+        if (!component || component->mHandle != handle || (component->mFlags & 6) != 2)
             return nullptr;
-        return component->self;
+        return component->mEntity;
     }
 
     // whether both are the same in the first scope they share; without one they see each other
-    [[gnu::always_inline]] bool CanSee(const EntityInfo* from, u32 handle) const {
-        if (from->parent == kNullHandle)
+    [[gnu::always_inline]] bool CanSee(const Entity* from, u32 handle) const {
+        if (from->mParent == kNullHandle)
             return true;
-        const EntityInfo* to = handle != kNullHandle ? FindEntity(handle) : nullptr;
+        const Entity* to = handle != kNullHandle ? FindEntity(handle) : nullptr;
         if (!to)
             return false;
-        if (to->parent == kNullHandle)
+        if (to->mParent == kNullHandle)
             return true;
-        for (const EntityInfo* a = from; a && a->parent != kNullHandle; a = FindEntity(a->parent)) {
-            for (const EntityInfo* b = to; b && b->parent != kNullHandle; b = FindEntity(b->parent)) {
-                if (a->scope[0] == b->scope[0] && a->scope[1] == b->scope[1])
-                    return a->parent == b->parent && a->layer == b->layer;
+        for (const Entity* a = from; a && a->mParent != kNullHandle; a = FindEntity(a->mParent)) {
+            for (const Entity* b = to; b && b->mParent != kNullHandle; b = FindEntity(b->mParent)) {
+                if (a->mScope[0] == b->mScope[0] && a->mScope[1] == b->mScope[1])
+                    return a->mParent == b->mParent && a->mLayer == b->mLayer;
             }
         }
         return true;
@@ -89,7 +89,7 @@ struct ConnectedComponent {
     u8 _00[0x10];
     const PartDef* mDef;  // 0x10
     u8 _18[8];
-    EntityInfo* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
 };
 
 s32 CountVisibleReceivers(const ConnectedComponent* self, const WorldPart* world, s32 state)

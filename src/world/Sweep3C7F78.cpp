@@ -19,7 +19,7 @@ bool IsWheelCutOff(World* world, TwoWheeler* vehicle, Matrix* chassis, Wheel* wh
 
 // the wheel that is placed first
 [[gnu::always_inline]] inline bool IsFrontFirst(Body* chassis, Wheel* front, bool isFrontActive, bool isRearActive,
-                                                OptionalPivot* pivot, const Vec3& wanted) {
+                                                OptionalOf<Pivot>* pivot, const Vec3& wanted) {
     if (!isFrontActive)
         return false;
     if (!isRearActive)
@@ -53,7 +53,7 @@ struct ChassisCast {
         return false;
     if (*isOnFloor) {
         f32 lift = Max(front.mHas ? front.mValue.mLift : 0.0f, rear.mHas ? rear.mValue.mLift : 0.0f);
-        if (!IsAboutZero(lift)) {
+        if (!IsSmall(lift, kEpsilon)) {
             f32 x = lift * pose.m[0][1];
             f32 y = lift * pose.m[1][1];
             f32 z = lift * pose.m[2][1];
@@ -73,7 +73,7 @@ struct ChassisCast {
     if (state == kOverlaps) {
         u32 self = chassis->mHandle;
         for (ContactPair *it = result.mContacts.begin(), *end = result.mContacts.end(); it != end; ++it) {
-            if (!IsAboutZero(it->Other(self)->mDepth))
+            if (!IsSmall(it->Other(self)->mDepth, kEpsilon))
                 return false;
         }
         state = kHits;  // it only just touches
@@ -93,7 +93,7 @@ struct ChassisCast {
 }
 
 [[gnu::always_inline]] inline Plan MakePlan(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle,
-                                            OptionalPivot* pivot, bool isForced, const NextPose& wanted) {
+                                            OptionalOf<Pivot>* pivot, bool isForced, const NextPose& wanted) {
     ChassisCast cast;
     CastResult& result = cast.result;
     Matrix& pose = cast.pose;
@@ -136,7 +136,7 @@ struct ChassisCast {
 }
 
 // 0x71003C7F78
-PosedPlan TryPose(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalPivot* pivot, bool moves,
+PosedPlan TryPose(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalOf<Pivot>* pivot, bool moves,
                   bool isForced, f32 time) {
     NextPose pose = GetWantedPose(driver, world, vehicle, pivot, moves, time);
     Plan plan = MakePlan(driver, world, vehicle, pivot, isForced, pose);

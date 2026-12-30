@@ -1,6 +1,7 @@
 // The key of a curve that comes last before time t. Of several keys at (almost) the same time it is the last one. After
 // the end it is the last key, or the one before it for a looping curve (mode 3) without kEndsWithLastKey. Names are
 // guesses.
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "types.h"
 
@@ -41,7 +42,7 @@ s32 FindKey(const Curve* c, f32 t) __asm__("_Z14KeyIndex492D58PK11Curve492D58f")
     if (c->mEnd <= t) {
         if (c->mMode == Curve::kLoops) {
             s32 i = c->mCount + ((c->mFlags & Curve::kEndsWithLastKey) ? -1 : -2);  // warm 1
-            return i < 0 ? 0 : i;                             // warm 1
+            return LargerOf(0, i);                             // warm 1
         }
         return c->mCount - 1;
     }

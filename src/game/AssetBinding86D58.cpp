@@ -7,6 +7,7 @@
 #include "res/AssetRequest.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/OptionalOf.h"
 #include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
@@ -44,14 +45,9 @@ struct TextureValue {
 };
 SIZE_ASSERT(TextureValue, 0x60);
 
-struct OptionalTextureValue {
-    TextureValue mValue;  // 0x00
-    bool mIsSet;          // 0x60
-};
-
 struct TextureView {
     u8 _000[0x38];
-    OptionalTextureValue mTexture;  // 0x038
+    OptionalOf<TextureValue> mTexture;  // 0x038
     TextureValue* mShown;           // 0x0A0
     s32 mParamCount;                // 0x0A8
     KeyedRef mParams[0x12];      // 0x0B0, how many there can be is not known
@@ -97,8 +93,8 @@ void UpdateTextureView(TextureView* self) {
         if (!desc)
             return;
     }
-    OptionalTextureValue texture;
-    texture.mIsSet = false;
+    OptionalOf<TextureValue> texture;
+    texture.mHas = false;
     s64 notGiven[3] = {-1, -1, -1};
     {
         SharedHandle source = FindAssetSource(self->mScene).Lock();
@@ -111,13 +107,13 @@ void UpdateTextureView(TextureView* self) {
                 } loaded = {static_cast<const AssetRef&>(loader->Load(request)), 0};
                 TextureValue* value = &texture.mValue;
                 value->mUnk10 = 0;
-                texture.mIsSet = true;
+                texture.mHas = true;
                 value->mVtable = kTextureValueVtable + 0x10;
                 value->mKind = 0x10000000Aull;
                 new (&value->Asset()) AssetRef(loaded.mRef);
                 value->mUnk28 = 0;
                 value->mUnk30 = 0;
-                value->mOwner = &gNullResourceDirect;
+                value->mOwner = &gNullResource;
                 value->mOwner->AddRef();
                 value->mUnk40 = 0;
                 value->mUnk5C = 0;
@@ -129,7 +125,7 @@ void UpdateTextureView(TextureView* self) {
             }
         }
     }
-    if (!texture.mIsSet) {
+    if (!texture.mHas) {
         self->mIsDone = true;
         return;
     }
@@ -143,9 +139,9 @@ void UpdateTextureView(TextureView* self) {
     }
     self->mParamCount = 0;
     TextureValue* shown = &self->mTexture.mValue;
-    if (self->mTexture.mIsSet)
+    if (self->mTexture.mHas)
         shown->Destroy();
-    self->mTexture.mIsSet = true;
+    self->mTexture.mHas = true;
     shown->mVtable = kTextureValueVtable + 0x10;
     shown->mKind = texture.mValue.mKind;
     shown->mUnk10 = texture.mValue.mUnk10;
@@ -157,6 +153,6 @@ void UpdateTextureView(TextureView* self) {
     self->mShown = shown;
     __builtin_memcpy(&shown->mUnk40, &texture.mValue.mUnk40, 0x20);
     self->mIsDone = true;
-    if (texture.mIsSet)
+    if (texture.mHas)
         texture.mValue.Destroy();
 }

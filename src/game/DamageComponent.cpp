@@ -58,7 +58,7 @@ void CDamageComponent::ProcessDamage_EnableDamageProcessing(StateContext* ctx, S
 // --- damage
 
 [[gnu::always_inline]] inline void CDamageComponent::DamageSelf(StateContext* ctx, f32 amount, s32 flags, s32 dealer) {
-    OptionalDamagePlaces places(MakeDamagePlaces(mEntity, (const Matrix34*)mEntity->ref, mEntity));
+    OptionalDamagePlaces places(MakeDamagePlaces(mEntity, &mEntity->mPlace->mToWorld, mEntity));
     ProcessDamage(ctx, DamageSource({mId}, {GetEntityId()}, &kNoHandle, 0),
                   DamageInfo(amount, dealer, flags, GetDefaultDamageType(), kNoRef, DamageLists()),
                   static_cast<OptionalDamagePlaces&&>(places));

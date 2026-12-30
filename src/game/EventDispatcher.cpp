@@ -2,6 +2,7 @@
 // the storage of the EventQueue ring buffer. All names are guesses.
 #include "main/GameSystem.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
 
@@ -63,12 +64,7 @@ struct EventIter {
 void EventQueue::Grow(u64 capacity) {
     if ((u64)mCapacity >= capacity)
         return;
-    size_t size = capacity * sizeof(Event);
-    Event* data;
-    if (size)
-        data = (Event*)HeapAllocArray(size);  // warm 600
-    else
-        data = nullptr;
+    Event* data = HeapAllocItems<Event>(capacity);  // warm 600
     MoveEvents(EventIter{this, 0}, EventIter{this, (u64)mCount}, data);
     DestroyEvents(EventIter{this, 0}, EventIter{this, (u64)mCount});
     HeapFree(mData);

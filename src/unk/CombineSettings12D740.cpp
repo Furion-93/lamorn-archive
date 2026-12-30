@@ -2,6 +2,7 @@
 // combined (when asked) with every other node of the list that has the kind's bit in its mask and the
 // base's id: kind 0 through Modifier::Combine (same mode byte only), the other kinds fold one
 // field group each (and of flags, product of scales, max of levels). Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 #include "unk/ModifierSettings.h"
 
@@ -38,8 +39,6 @@ struct Key {
     Node* mBase;  // 0x08
     u8 mCombine;  // 0x10
 };
-
-static inline f32 Max(f32 cur, f32 v) { return v < cur ? cur : v; }
 
 void CombineSettings(Settings* out, Node** list, const Key* key) __asm__("fn_710012D740");
 
@@ -94,16 +93,16 @@ void CombineSettings(Settings* out, Node** list, const Key* key) {
             out->mFlag29 &= s.mFlag29;
             break;
         case 4:
-            out->mLevel2C = out->mLevel2C > s.mLevel2C ? out->mLevel2C : s.mLevel2C;
+            out->mLevel2C = LargerOf(out->mLevel2C, s.mLevel2C);
             break;
         case 5:
-            out->mLevel2D = out->mLevel2D > s.mLevel2D ? out->mLevel2D : s.mLevel2D;
+            out->mLevel2D = LargerOf(out->mLevel2D, s.mLevel2D);
             break;
         case 6:
             out->mFlag3C &= s.mFlag3C;
-            out->mMax30 = Max(out->mMax30, s.mMax30);
-            out->mMax34 = Max(out->mMax34, s.mMax34);
-            out->mMax38 = Max(out->mMax38, s.mMax38);
+            out->mMax30 = LargerOf(out->mMax30, s.mMax30);
+            out->mMax34 = LargerOf(out->mMax34, s.mMax34);
+            out->mMax38 = LargerOf(out->mMax38, s.mMax38);
             break;
         }
     }

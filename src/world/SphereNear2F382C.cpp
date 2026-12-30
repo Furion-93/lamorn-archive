@@ -4,6 +4,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
+#include "util/Delegate.h"
 #include "util/RefCounted.h"
 
 // 12 bytes of value + presence flag at +0x0C (as in CurrentValue2F3A74.cpp; the copy constructor makes
@@ -29,8 +30,6 @@ struct SphereResult {
     f32 x, y, z;
 };
 
-struct Target;
-
 struct FixedSphere {
     u32 mId;        // 0x00
     f32 mPos[3];    // 0x04
@@ -39,10 +38,8 @@ struct FixedSphere {
 };
 
 struct SphereSource {
-    Target* mTarget;                             // 0x00
-    SphereResult (Target::*mGet)(EntityWorld* world);  // 0x08
-    u8 _18[8];
-    u32 mId;                                     // 0x20
+    Delegate<SphereResult(EntityWorld* world)> mGet;  // 0x00
+    u32 mId;                                          // 0x20
     u8 _24[4];
 };
 
@@ -51,7 +48,7 @@ struct EntityType {
     f32 mRadius;  // 0x54
 };
 
-struct Entity : EntityHead {
+struct PositioningComponent : EntityHead {
     u8 _1D[0x30 - 0x1D];
     EntityType* mType;  // 0x30
     u8 _38[0x208 - 0x38];
@@ -91,7 +88,7 @@ bool InReach(Self* self, EntityWorld* world, const Vec3* pos, u32 id, f32 margin
     for (SphereSource *s = self->mSources, *e = s + self->mSourceCount; s != e; ++s) {
         if (s->mId != id)  // cold
             continue;  // cold
-        SphereResult sp = (s->mTarget->*s->mGet)(world);  // cold
+        SphereResult sp = s->mGet(world);  // cold
         f32 dx = pos->x - sp.x;  // cold
         f32 dy = pos->y - sp.y;  // cold
         f32 dz = pos->z - sp.z;  // cold
@@ -105,7 +102,7 @@ bool InReach(Self* self, EntityWorld* world, const Vec3* pos, u32 id, f32 margin
             continue;
         if (handle == kNullHandle)
             continue;
-        Entity* ent = EntityAt<Entity>(world, handle);
+        PositioningComponent* ent = EntityAt<PositioningComponent>(world, handle);
         if (!IsAliveAs(ent, handle))
             continue;
         if (ent->GetTypeId() != kTypePositioning)

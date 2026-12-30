@@ -3,6 +3,10 @@
 // mBuffer is the heap buffer otherwise (the same idea as TableGItem / TableOwnerItem in
 // shutdown/Tables.h). Names are guesses.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/HeapPtr.h"
+#include "util/InlineUnique.h"
+#include "util/MaybeOwned.h"
 
 // 0x20 bytes
 struct InlineBuffer20 {
@@ -72,16 +76,6 @@ struct InlinePoly {
     T* mObject;  // 0x10
 };
 
-// a heap pointer that is only freed when owned
-struct OwnedBuffer {
-    ~OwnedBuffer() {
-        if (mOwned)
-            HeapFree(mData);
-    }
-    bool mOwned;
-    void* mData;  // 0x08
-};
-
 // count, capacity, data: the elements are destroyed, then the data is freed
 template <typename T>
 struct DestroyArray {
@@ -95,31 +89,11 @@ struct DestroyArray {
     T* mData;
 };
 
-// a heap buffer that is always freed
-struct HeapBuffer {
-    ~HeapBuffer() { HeapFree(mData); }
-    void* mData;
-};
-
 // count, capacity, data of trivially destructible elements; the free is the rare path
-struct PodArray {
+struct PodArray : HeapArray<void> {
     ~PodArray() {
         if (mData)
             HeapFree(mData);  // warm 10, inline-cold
     }
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
 };
 
-// owning pointer with an inline destructor (cleared, then deleted through the virtual destructor)
-template <typename T>
-struct InlineUnique {
-    ~InlineUnique() {
-        if (T* ptr = mPtr) {
-            mPtr = nullptr;
-            delete ptr;
-        }
-    }
-    T* mPtr;
-};

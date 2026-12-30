@@ -33,7 +33,7 @@ static inline s64 ToFixed(f64 value) {
     OperandValue a = GetOperand(ctx, self, mSourceA, mLinkedA);
     OperandValue b = GetOperand(ctx, self, mSourceB, mLinkedB);
     bool result = false;
-    if (a.mValid && b.mValid) {
+    if (a.mHas && b.mHas) {
         s64 left = ToFixed(a.mValue);
         s64 right = ToFixed(b.mValue);
         switch (mOperator) {

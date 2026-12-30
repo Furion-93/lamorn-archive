@@ -9,7 +9,7 @@ public:
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
-    virtual void Update(void* arg, bool* changed);  // +0x38
+    virtual void Update(void* arg, u8* changed);  // +0x38
 };
 
 struct ChildUpdateGroup {
@@ -22,20 +22,19 @@ struct ChildUpdateGroup {
     void Update(void* arg);  // 0x71003AEAEC
 };
 
-// m: loop blocks and the x19/x20 roles differ after the first loop
 // 0x71003AEAEC
 void ChildUpdateGroup::Update(void* arg) {
-    bool changed = false;
+    u8 changed = 0;
     if (mCount == 0)
         return;  // hot
 #pragma nounroll
     for (GroupChild **it = mChildren, **end = mChildren + mCount; it != end; ++it)  // cold
         (*it)->Update(arg, &changed);  // cold
-    if (changed) {  // cold
+    if (changed & 1) {  // cold
         u8 active = 0;
 #pragma nounroll
         for (GroupChild **it = mChildren, **end = mChildren + mCount; it != end; ++it)
-            active |= (*it)->IsActive();
+            active |= (*it)->IsActive();  // cold
         mActive = active;
     }
 }

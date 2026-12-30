@@ -2,7 +2,7 @@
 // Helpers of KeyedDesc38A00C.cpp: a {key, ref} pair on the shared empty object and an element list that
 // moves its data. Names are guesses.
 #include "util/Atomic.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 
@@ -57,11 +57,7 @@ static_assert(sizeof(DescOneRefElem) == 0x30);
 
 // HeapFree, inlined
 [[gnu::always_inline]] inline void FreeDescData(void* data) {
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // cold
-    if (!owner)  // cold
-        owner = gDefaultAllocator;  // cold
-    if (owner)  // cold
-        owner->Free(data);  // cold
+    FreeToHeap(data);  // cold
 }
 
 template <class T>

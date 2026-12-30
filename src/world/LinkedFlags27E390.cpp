@@ -5,8 +5,8 @@
 #include "game/BikeProjectile.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
 #include "game/PlayerAim.h"
+#include "world/Entity.h"
 
 struct Enabled {
     u8 _000[0x1B4];
@@ -24,7 +24,7 @@ bool IsBikeShooting(BikeProjectile* self, EntityWorld* world) {
     EntityBase* switchable = world->Find(self->mEntity->GetSel(kTypeBikeMount), kTypeBikeMount);
     if (!switchable || !((Enabled*)switchable)->mEnabled)
         return false;
-    if (const ParamSet* globals = world->mPlayer->mParams) {
+    if (const Entity* globals = world->mPlayer->mEntity) {
         EntityBase* blocker = world->Find(globals->GetSel(kTypeFireBlocker), kTypeFireBlocker);
         if (blocker && ((Blocker*)blocker)->mBlocking)
             return false;

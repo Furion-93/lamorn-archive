@@ -2,7 +2,10 @@
 // The mixer channels: volume, pitch and filters of a channel from the mixer rules and sound states.
 // Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "util/Bits.h"
 
@@ -12,7 +15,7 @@ MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate);  // 0
 static inline bool IsActive(const MixerFilter& f) {
     if (f.mType >= MixerFilter::kNumTypes)
         return false;
-    return !NeedsGain(f.mType) || !(__builtin_fabsf(f.mGain) < kEpsilon);
+    return !NeedsGain(f.mType) || !IsSmall(f.mGain, kEpsilon);
 }
 
 // combine the value of every rule for the channel: a rule of lower priority than one that applied ends
@@ -36,10 +39,10 @@ static inline bool CombineRules(AudioMixerChannels* m, u32 word, u32 bit, u8 fla
         if (found) {
             switch (rule->mCombine) {
             case MixerRule::kMin:
-                v = result < v ? result : v;
+                v = SmallerOf(result, v);
                 break;
             case MixerRule::kMax:
-                v = v < result ? result : v;
+                v = LargerOf(result, v);
                 break;
             case MixerRule::kAverage:
                 v = (result + v) * 0.5f;
@@ -68,7 +71,7 @@ static inline f32 BlendVolume(const MixerRule* rule, f32 volume) {
 // merge a rule's filter into the list: filters of the same kind are combined, others added (4 at most)
 [[gnu::always_inline]] static inline void AddFilter(MixerFilters& filters, const MixerFilter& f) {
     for (MixerFilter *it = &filters.mItems[0], *end = it + filters.mCount; it != end; it++) {
-        if (NeedsGain(f.mType) && __builtin_fabsf(f.mGain) < kEpsilon)
+        if (NeedsGain(f.mType) && IsSmall(f.mGain, kEpsilon))
             return;
         if (!IsActive(*it)) {
             *it = f;
@@ -94,7 +97,7 @@ static inline f32 BlendVolume(const MixerRule* rule, f32 volume) {
         case MixerFilter::kLowShelf:
         case MixerFilter::kHighShelf:  // shelves at the same frequency: the stronger gain wins
             if (it->mFrequency == f.mFrequency && it->mGain * f.mGain >= 0.0f) {
-                if (__builtin_fabsf(it->mGain) < __builtin_fabsf(f.mGain))
+                if (Abs(it->mGain) < Abs(f.mGain))
                     *it = f;
                 return;
             }
@@ -206,12 +209,12 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
     u8 valid = item->mValid;
     for (MixerState *s = m->mStates.mItems, *end = s + m->mStates.mCount; s != end; s++) {
         if (s->mActive && (s->mChannels[word] & bit) && (s->mFlags & MixerState::kDucks)) {
-            m->mItems[index].mVolume = __builtin_fabsf(total) < kEpsilon ? 0.0f : total;
+            m->mItems[index].mVolume = IsSmall(total, kEpsilon) ? 0.0f : total;
             item->mValid = valid | 0x11;
             return;
         }
     }
-    m->mItems[index].mVolume = __builtin_fabsf(total) < kEpsilon ? 0.0f : total;
+    m->mItems[index].mVolume = IsSmall(total, kEpsilon) ? 0.0f : total;
     item->mValid = (valid & ~0x10) | 1;
 }
 

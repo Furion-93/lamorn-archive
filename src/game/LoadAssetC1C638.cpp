@@ -2,10 +2,12 @@
 // copies a flag from the setup and stores the engine objects and one of the world the object
 // uses. Names are guesses.
 #include "audio/PositionalStream.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "res/AssetRequest.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
+#include "world/Room.h"
 
 // knows of every asset what it is
 struct AssetKinds : VirtualSlots<8> {
@@ -30,21 +32,12 @@ struct AssetDesc {
     AssetGuid mAsset;  // 0x08
 };
 
-struct SceneEntity {
-    u8 _00[0x90];
-    SceneFile* mScene;  // 0x90
-};
-
 struct LoadSetup {
     u8 _00[0x30];
     bool mFlag;  // 0x30
 };
 
-struct AssetUser {
-    u8 _00[0x20];
-    SceneEntity* mOwner;  // 0x20
-    u8 _28[8];
-    AssetDesc* mDesc;     // 0x30
+struct AssetUser : ComponentWith<AssetDesc> {
     u8 _38[0x48];
     union {
         LoadedAsset mAsset;  // 0x80
@@ -62,7 +55,7 @@ void LoadAssetOf(AssetUser* self, u8* world, u8* setup) __asm__("_Z10InitC1C638P
 
 // 0x7100C1C638
 void LoadAssetOf(AssetUser* self, u8* world, u8* setup) {
-    AssetDesc* desc = self->mDesc;
+    AssetDesc* desc = self->mProps;
     if (desc->mAsset.mData[0] == 0 && desc->mAsset.mData[1] == 0) {  // cold
         if (self->mHasAsset)  // cold
             self->mAsset.mRef.~AssetRef();  // cold
@@ -70,9 +63,9 @@ void LoadAssetOf(AssetUser* self, u8* world, u8* setup) {
     } else {
         AssetRequest request;
         request.mKind = gAssetKinds->KindOf(&desc->mAsset);
-        SceneFile* scene = self->mOwner->mScene;
+        Room* room = self->mEntity->mRoom;
         request.mAsset = desc->mAsset;
-        request.mSceneKey = scene->mKey;
+        request.mSceneKey = (const AssetGuid&)room->mAsset;
         request.mUnk28 = 0;
         union Slot {
             LoadedAsset a;

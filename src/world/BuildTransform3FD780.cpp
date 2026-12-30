@@ -8,6 +8,7 @@
 // Status M: equiv no difference (100 % / 100 % covered; only weak padding notes from the basis table
 // init). ~260 lines differ (stack frame, callee-saved float registers, case block order).
 #include "math/AngleMath.h"
+#include "math/MinMax.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "world/Basis3FDFA8.h"
@@ -78,8 +79,8 @@ Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot
     case 3: {
         Vec4 q = *rot;
         s32 basis = desc->mBasis;
-        f32 lo = desc->mLo * (limits[0] < 0.0f ? 0.0f : limits[0]);
-        f32 hi = desc->mHi * (limits[1] < 0.0f ? 0.0f : limits[1]);
+        f32 lo = desc->mLo * LargerOf(0.0f, limits[0]);
+        f32 hi = desc->mHi * LargerOf(0.0f, limits[1]);
         const BasisEntry* table = BasisTable();  // inline BasisTable
         Range range;
         MakeRange(&range, lo, hi, basis, table);
@@ -98,8 +99,8 @@ Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot
     case 2: {
         Vec4 q = *rot;
         s32 basis = desc->mBasis;
-        f32 lo = desc->mLo * (limits[0] < 0.0f ? 0.0f : limits[0]);
-        f32 hi = desc->mHi * (limits[1] < 0.0f ? 0.0f : limits[1]);
+        f32 lo = desc->mLo * LargerOf(0.0f, limits[0]);
+        f32 hi = desc->mHi * LargerOf(0.0f, limits[1]);
         const BasisEntry* table = BasisTable();  // inline BasisTable
         Range range;
         MakeRange(&range, lo, hi, basis, table);

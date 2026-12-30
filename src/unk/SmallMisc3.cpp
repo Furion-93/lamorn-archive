@@ -1,11 +1,13 @@
 // Small unrelated functions (batch 3). Names are guesses.
 #include "game/ComponentTypes.h"
+#include "math/MinMax.h"
 #include "math/Numbers.h"
 #include "types.h"
 #include "game/ValueRange.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/DefaultId20.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/OwnedObject.h"
 #include "util/VirtualSlots.h"
@@ -211,7 +213,7 @@ struct Buckets {
     do {
         for (Block* b = mBuckets[i]; b; b = b->mNext) {
             u64 size = b->mEnd ? (u64)(b->mEnd - (u8*)b) - 0x10 : 0;
-            best = size > best ? size : best;
+            best = LargerOf(size, best);
         }
         if (best)
             break;
@@ -598,13 +600,8 @@ void EnableMatching(Key* key, s32 count, Slot* slots, bool on) {
     }
 }
 
-struct ShapeVec8 {
-    s32 size;      // 0x00
-    s32 capacity;  // 0x04
-    u64* data;     // 0x08
-};
-void ReserveVec8(ShapeVec8* vec, u64 count) __asm__("Fn_7100685438");  // 0x7100685438
-void PushBackVec8(ShapeVec8* vec, const u64* value) __asm__("Fn_710125DEF0");  // 0x710125DEF0
+void ReserveVec8(HeapArray<u64>* vec, u64 count) __asm__("Fn_7100685438");  // 0x7100685438
+void PushBackVec8(HeapArray<u64>* vec, const u64* value) __asm__("Fn_710125DEF0");  // 0x710125DEF0
 
 // a small inline list of 8-byte entries that moves to a heap vector once it gets large
 struct SpillList {
@@ -613,7 +610,7 @@ struct SpillList {
     u8 unk05[0x3];
     s32 mCount;          // 0x08
     u8 mInline[0x54];    // 0x0C, mCount 8-byte entries
-    ShapeVec8 mVec;      // 0x60
+    HeapArray<u64> mVec;  // 0x60
     u64* mData;          // 0x70
 
     void Spill(u64 needed) __asm__("_ZN16SpillList125DE785SpillEm");  // 0x710125DE78
@@ -627,7 +624,7 @@ void SpillList::Spill(u64 needed) {
         return;
     if (mSpilled)
         return;
-    ShapeVec8* vec = &mVec;
+    HeapArray<u64>* vec = &mVec;
     mSpilled = 1;
     ReserveVec8(vec, needed);
     const u64* begin = (const u64*)mInline;
@@ -638,7 +635,7 @@ void SpillList::Spill(u64 needed) {
         for (const u64* p = begin; p != end; p++)
             PushBackVec8(vec, p);
     }
-    mData = mVec.data;
+    mData = mVec.mData;
 }
 
 #include "util/FastMath.h"

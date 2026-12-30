@@ -5,14 +5,12 @@
 // m: one instruction short: the original computes the index after the inserted items before the copy
 // loop and moves it into place after it (add x10 / mov x9, x10); here it is added after the loop.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 #include "util/String.h"
 
-struct PtrVec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    void** mData;   // 0x08
-
+struct PtrVec : HeapArray<void*> {
     void InsertRange(void** pos, u64 n, void* const* src)
         __asm__("_ZN12PtrVec5E9F3811InsertRangeEPPvmPKS0_");  // 0x71005E9F38
 };
@@ -25,8 +23,7 @@ struct PtrVec {
         s64 cap = DoubledCapacity(mCapacity);
         while ((u64)cap < need)
             cap *= 2;
-        u64 bytes = (u64)cap * 8;
-        void** buf = bytes != 0 ? (void**)HeapAllocArray(bytes) : nullptr;
+        void** buf = HeapAllocItems<void*>(cap);
         s64 idx = pos - mData;
         u64 j = 0;
 #pragma nounroll

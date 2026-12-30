@@ -5,7 +5,7 @@
 // tracked entity's translation less +0xAB4 when +0xAB0 is alive) to its position, kept off the vertical.
 // The Euler turn z, y, x by rate * dt (+0x9C0) is put after or, with +0x160, before it; the result goes to
 // the body's pose directly or, with a pivot offset (+0xE0), as a matrix about that pivot. The body's new
-// pose finally goes to the matrix owner (+0x20, MovableEntity::SetMatrix inlined). Names are guesses.
+// pose finally goes to the matrix owner (+0x20, Entity::SetMatrix inlined). Names are guesses.
 // Status M: equiv.py (generated inputs, callees stepped into): EQUAL, 0 different in 350 inputs, 91 % of the
 // original / 92 % of the compiled code covered (the matrix owner's unchanged-matrix exit and one zero branch stay
 // unseen). Mutants: 14 different, 5 inconclusive, 1 rounding, 4 equal (the infinity / tiny-length checks and the
@@ -16,15 +16,16 @@
 #include "game/EntityComponent.h"
 #include "game/EntityHandle.h"
 #include "game/EntityWorld.h"
-#include "game/MovableEntity.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/QuatMath.h"
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
+#include "world/Entity.h"
 
 extern const f32 kMinRate __asm__("g_71013BEE0C");      // 0x71013BEE0C, 1e-4
 extern const f32 kFlat __asm__("g_71013BEAA0");         // 0x71013BEAA0, 0.00011
@@ -45,7 +46,7 @@ struct BodyRef {
     u32 mBody;  // 0x140
 };
 
-struct Self : ComponentWith<Params, MovableEntity> {
+struct Self : ComponentWith<Params, Entity> {
     u8 unk38[0x5F8 - 0x38];
     BodyRef* mBodyRef;  // 0x5F8
     u8 unk600[0x9C0 - 0x600];
@@ -87,11 +88,11 @@ inline Matrix33 RotationOf(const Quat& q) {
              {xz - wy, wx + yz, (1.0f - xx) - yy}}};
 }
 
-inline MovableEntity* FindEntityOf(EntityWorld* world, u32 handle) {
+inline Entity* FindEntityOf(EntityWorld* world, u32 handle) {
     EntityBase* e = LiveAt(world, handle);
     if (!e)
         return nullptr;
-    return (MovableEntity*)e->mParams;
+    return e->mEntity;
 }
 
 inline phys::Body* FindBody(EntityWorld* world, const Self* self) {
@@ -109,8 +110,8 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
         return;
     if (!force) {
         f32 eps = kMinRate;
-        if (__builtin_fabsf(self->mRate[0]) < eps && __builtin_fabsf(self->mRate[1]) < eps &&
-            __builtin_fabsf(self->mRate[2]) < eps)
+        if (IsSmall(self->mRate[0], eps) && IsSmall(self->mRate[1], eps) &&
+            IsSmall(self->mRate[2], eps))
             return;
     }
     phys::Body* body = FindBody(world, self);
@@ -121,7 +122,7 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
         const phys::MotionState& now = body->mNow;
         AudioVec3 look = {(f32)(now.mLastPos[0] - now.mOrigin[0]), (f32)(now.mLastPos[1] - now.mOrigin[1]),
                           (f32)(now.mLastPos[2] - now.mOrigin[2])};
-        if (MovableEntity* target = FindEntityOf(world, self->mTarget)) {
+        if (Entity* target = FindEntityOf(world, self->mTarget)) {
             const f32* t = &target->mPlace->mPosition.x;
             look.x = (t[0] - self->mTargetOffset.x) + look.x;
             look.y = (t[1] - self->mTargetOffset.y) + look.y;
@@ -179,7 +180,7 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
         ApplyTransform(body, &m, 1);
     }
 
-    MovableEntity* owner = self->mEntity;
+    Entity* owner = self->mEntity;
     Matrix33 n = RotationOf(body->mNow.mRot);
     AudioVec3 t = body->mNow.LocalPos();
     Matrix34 mtx = {{{n.m[0][0], n.m[0][1], n.m[0][2], t.x},

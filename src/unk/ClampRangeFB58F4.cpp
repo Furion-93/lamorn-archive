@@ -1,4 +1,5 @@
 // Remaining span of a range object clamped to a limit (work3). Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 
 struct Range {
@@ -29,9 +30,9 @@ s32 ClampRange(const Range* r, s32 limit) {
         s32 endB = mode == -1 ? endB0 : end;
         s32 b = endB - r->mPosB;
         s32 a = endA - r->mPosA;
-        left = b < a ? b : a;
+        left = SmallerOf(b, a);
     } else {
         left = endA - r->mPosA;  // cold
     }
-    return left < limit ? left : limit;
+    return SmallerOf(left, limit);
 }

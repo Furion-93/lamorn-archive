@@ -11,7 +11,7 @@
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/GameSession.h"
-#include "game/MovableEntity.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
@@ -20,6 +20,8 @@
 #include "ui/ComponentLinks.h"
 #include "ui/MessageRecord.h"
 #include "util/FastTrig.h"
+#include "util/OptionalOf.h"
+#include "world/Entity.h"
 
 extern u32 gDeactivate __asm__("g_7101AB6078");                // 0x7101AB6078, 'ICTV'
 extern u32 gActivate __asm__("g_7101AB6074");                  // 0x7101AB6074, 'ACTV'
@@ -64,19 +66,19 @@ struct HudMarksProps {
     f32 mFarScale;   // 0xE8
     f32 mNearScale;  // 0xEC, for what is as near as the plane or nearer
 };
-struct HudMarksComponent : ComponentWith<HudMarksProps, EntityInfo> {
+struct HudMarksComponent : ComponentWith<HudMarksProps, Entity> {
     u8 _038[0x1D0 - 0x38];
     u32 mHiddenWhenTargeted;  // 0x1D0, types of marks
 };
 
-struct HudSprite : ComponentOf<EntityInfo> {
+struct HudSprite : ComponentOf<Entity> {
     static constexpr u32 kClass = kTypeSpriteComponent;  // CSpriteComponent
     static constexpr s32 kNoFrame = -1;
 
-    MovableEntity* GetEntity() const { return (MovableEntity*)mEntity; }
+    Entity* GetEntity() const { return (Entity*)mEntity; }
     bool IsShown() const { return IsActiveState(((const EntityBase*)mEntity)->mFlags); }
     void Send(u32 message) const {
-        PostMessage(mEntity->self->calls, mEntity->id, mEntity->self->id, message, ConnectionArgs());
+        PostMessage(mEntity->mEntity->mRoom, mEntity->mHandle, mEntity->mEntity->mHandle, message, ConnectionArgs());
     }
 
     u8 _28[0x90 - 0x28];
@@ -89,13 +91,7 @@ enum HudMarkFlags : u32 {
     kKeepInView = 4,
 };
 
-struct HudPos {
-    HudPos(const HudPos&);
-    HudPos() = default;
-
-    AudioVec3 mPos;
-    bool mIsValid;  // 0x0C
-};
+using HudPos = ReturnedOptional<AudioVec3>;
 
 Matrix34 PlaceInHudSpace(EntityWorld* world, const Matrix34* at, bool usesEyeOffset)
     __asm__("_Z10Init1B8368P9Obj1B8368Phj");  // 0x71001B8368
@@ -191,11 +187,11 @@ struct VisibleArea {
         AudioVec3 dir = NormalizedInline(*pos);
         f32 angle = acosf(vec::ClampSigned(dir.x));
         f32 length;
-        if (__builtin_fabsf(dir.x) >= kSmallCosine && __builtin_fabsf(dir.y / dir.x) < height / width)
+        if (Abs(dir.x) >= kSmallCosine && Abs(dir.y / dir.x) < height / width)
             length = width * 0.5f / FastCos(angle);  // at the left or right
         else
             length = height * 0.5f / FastSin(angle);  // at the top or bottom
-        length = __builtin_fabsf(length);
+        length = Abs(length);
         pos->x = dir.x * length;
         pos->y = dir.y * length;
     }
@@ -208,7 +204,7 @@ struct VisibleArea {
            IsNear(z, values.z, kFloatEpsilon);
 }
 
-[[gnu::always_inline]] static inline void MoveTo(MovableEntity* entity, const AudioVec3& pos) {
+[[gnu::always_inline]] static inline void MoveTo(Entity* entity, const AudioVec3& pos) {
     EntityPlace* place = entity->mPlace;
     if (IsAlmost(place->mPosition, pos.x, pos.y, pos.z))
         return;
@@ -220,7 +216,7 @@ struct VisibleArea {
     entity->NotifyListeners();
 }
 
-[[gnu::always_inline]] static inline void SetScale(MovableEntity* entity, f32 scale) {
+[[gnu::always_inline]] static inline void SetScale(Entity* entity, f32 scale) {
     EntityPlace* place = entity->mPlace;
     if (IsAlmost(place->mScale, scale, scale, 1.0f))
         return;
@@ -242,7 +238,7 @@ struct VisibleArea {
 [[gnu::always_inline]] static inline bool PlaceSprite(const HudMarksComponent* self, HudSprite* sprite,
                                                       const HudMark* mark, const VisibleArea& area, s32 numFrames,
                                                       u32 flags, EntityWorld* world, s32* frame) {
-    MovableEntity* entity = sprite->GetEntity();
+    Entity* entity = sprite->GetEntity();
     const Matrix34& start = entity->mStart;
     f32 depth = start.m[2][3];
     Matrix34 at = {{{1.0f, 0.0f, 0.0f, start.m[0][3] + mark->mPos.x},
@@ -253,14 +249,14 @@ struct VisibleArea {
     const GameSession* game = GetState(world)->mSession;
     AudioVec3 eye = GetEye(game, (flags & kUseEyeOffset) != 0);
     HudPos seen = CrossHudPlane(&eye, &pos);
-    if (!seen.mIsValid)
+    if (!seen.mHas)
         return false;
-    if ((flags & kKeepInView) && !area.Contains(seen.mPos)) {
-        area.MoveToEdge(&seen.mPos);
+    if ((flags & kKeepInView) && !area.Contains(seen.mValue)) {
+        area.MoveToEdge(&seen.mValue);
         *frame += numFrames;
     }
-    seen.mPos.z = depth;
-    MoveTo(entity, seen.mPos);
+    seen.mValue.z = depth;
+    MoveTo(entity, seen.mValue);
     if (flags & kScaleByDistance)
         SetScale(sprite->GetEntity(), GetScale(self->mProps, pos, PositionOf(game->mHudEye)));
     return true;
@@ -290,7 +286,7 @@ bool ShowMarks(HudMarksComponent* self, EntityWorld* world, HudMarks* marks, Spr
         if (frame != HudSprite::kNoFrame &&
             PlaceSprite(self, sprite, &mark, area, types->mCount, flags, world, &frame)) {
             if (sprite->mFrame != frame || !sprite->IsShown()) {
-                SetFrame(sprite, self->mEntity ? self->mEntity->id : kNoComponent, frame);
+                SetFrame(sprite, self->mEntity ? self->mEntity->mHandle : kNoComponent, frame);
                 sprite->Send(gActivate);
                 hasNew = hasNew || isNew;
             }

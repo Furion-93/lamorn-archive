@@ -12,9 +12,11 @@
 
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/Box.h"
 #include "math/LoadVec.h"
 #include "math/MatrixMath.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "physics/Raycast.h"
@@ -164,7 +166,7 @@ bool FindGround(GroundDecals* self, phys::World* physics, const BodyCandidates* 
     if (BodyWithRef* body = FindBody(physics, &hit->mBody)) {
         TRef<RefCounted> keep(body->mRef);
     }
-    if (__builtin_fabsf(hit->mNormal.y) < kMinNormalY)
+    if (Abs(hit->mNormal.y) < kMinNormalY)
         return false;
     f32 t = hit->mDistance;
     Vec3 way = t * segment->mDir;
@@ -202,7 +204,7 @@ INLINE void AddPatchOfEverySurface(GroundDecals* self, CastHits* hits, const Vec
         s32 numPoints = surface->mLastPoint - surface->mFirstPoint + 1;
         if (numPoints < 1)
             continue;
-        if (__builtin_fabsf(surface->mNormal.y) < kMinNormalY)
+        if (Abs(surface->mNormal.y) < kMinNormalY)
             continue;
         Box box = kEmptyBox;
         for (s32 i = 0; i < numPoints; i++)
@@ -246,7 +248,7 @@ INLINE void AddOnePatch(GroundDecals* self, const CastHits& hits, const Vec3& po
         float32x4_t max4 = vcombine_f32(maxXY, vset_lane_f32(kLowest, vdup_n_f32(0.0f), 0));
         for (s32 i = count; i != 0; i--) {
             const Vec3* point = (const Vec3*)&hits.mPoints.mData[count - i];
-            if (__builtin_fabsf(Dot(up, *point) - d) <= thickness) {
+            if (Abs(Dot(up, *point) - d) <= thickness) {
                 float32x2_t xy = vld1_f32(&point->x);
                 maxXY = vmax_f32(maxXY, xy);
                 float32x4_t p = vcombine_f32(xy, LoadOne(point->z));
@@ -286,7 +288,7 @@ INLINE void ScaleDecalBounds(GroundDecals* self, f32 scale) {
 }
 
 INLINE void PlaceDecals(GroundDecals* self, f32 alpha) {
-    s32 count = self->mPatches.mCount < self->mDecalCount ? self->mPatches.mCount : self->mDecalCount;
+    s32 count = SmallerOf(self->mPatches.mCount, self->mDecalCount);
     for (s32 i = 0; i < count; i++) {
         GroundPatch* patch = &self->mPatches.mData[i];
         DecalSlot* decals = self->mDecals;

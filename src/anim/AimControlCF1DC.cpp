@@ -12,16 +12,18 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "main/FrameRate.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "ui/CharacterRenderer.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/OptionalOf.h"
 #include "util/SharedHandle.h"
 #include "game/EntityWorld.h"
+#include "util/SortedSearch.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 
 static constexpr u32 kNameOwner = 0x640E91F1;
 
@@ -34,11 +36,6 @@ struct ArmPlace {
     f32 m[12];  // three rows
 };
 extern const ArmPlace kIdentity __asm__("g_71013C0168");
-
-struct WeakView {
-    void* mControl;
-    void* mObject;
-};
 
 // goes smoothly to a target
 class Smoother : public VirtualSlots<4> {
@@ -100,7 +97,7 @@ struct ArmWorld {
 
 struct ArmPullBack : ComponentWith<ArmProps> {
     u8 _038[0x60 - 0x38];
-    WeakView mWorld;      // 0x60
+    HandleRef mWorld;     // 0x60
     Smoother* mSmoother;  // 0x70, can be missing
     u8 _078[0x90 - 0x78];
     ArmPlace mLastFrom;  // 0x90, the places of the last cast
@@ -158,7 +155,6 @@ struct CastSetup {
     u32* mIgnoredBody;
 };
 
-void LockWeakView(SharedHandle* out, u32 unused, WeakView view) __asm__("_Z12LockWeakViewP12SharedHandlePv8WeakView");
 s32 FindByName(ArmPullBack* self, u8* names, u32 nameHash, u32 typeHash) __asm__("Fn_7100065570");
 const u32* GetNoKind() __asm__("Fn_71001CFE90");
 // true when it has done the skeleton itself
@@ -187,22 +183,9 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_710
 // whether the properties say that nothing is done for this kind
 [[gnu::always_inline]] static inline bool IsExcluded(ArmProps* props, const u32* kind) {
     u32* kinds = props->mKinds;
-    s64 n = props->mKindCount;
-    u32* end = kinds + n;
+    u32* end = kinds + props->mKindCount;
     u32 k = *kind;
-    u32* it = kinds;
-    if (n >= 1) {
-        s64 len = n & 0x3FFFFFFFFFFFFFFF;
-        do {
-            s64 half = (u64)len >> 1;
-            if (it[half] < k) {
-                it += half + 1;
-                len = len + ~half;
-            } else {
-                len = half;
-            }
-        } while (len > 0);
-    }
+    u32* it = LowerBound(kinds, end, k);
     if (it == end || *it > k)
         return false;
     bool* excluded = props->mIsKindExcluded;
@@ -233,7 +216,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_710
     const ArmPlace& last = self->mLastFrom;
     f32 eps = kEpsilon;
     f32 maxDistance = props->mSameDistance;
-    if (__builtin_fabsf(maxDistance) < eps)
+    if (IsSmall(maxDistance, eps))
         return false;
     f32 dx = last.m[3] - from.m[3];
     f32 dy = last.m[7] - from.m[7];
@@ -241,10 +224,10 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_710
     if (!(dx * dx + dy * dy + dz * dz <= maxDistance * maxDistance))
         return false;
     f32 maxAngle = props->mSameAngle;
-    if (__builtin_fabsf(maxAngle) < eps)
+    if (IsSmall(maxAngle, eps))
         return false;
     f32 limit = maxAngle * kShareToTurn * kTwoPi;
-    return __builtin_fabsf(0.0f - AngleBetween(from, last)) < limit;
+    return Abs(0.0f - AngleBetween(from, last)) < limit;
 }
 
 [[gnu::always_inline]] static inline OptionalOf<f32> CastArm(ArmPullBack* self, CastSetup* setup, const ArmPlace& from,
@@ -282,7 +265,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
     {
         alignas(8) u8 buffer[sizeof(SharedHandle)];
         SharedHandle* handle = (SharedHandle*)buffer;
-        LockWeakView(handle, 0, self->mWorld);
+        LockWeakView((HandleRef*)buffer, 0, self->mWorld);
         world = (ArmWorld*)handle->mObject;
         handle->~SharedHandle();
     }
@@ -310,7 +293,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
         return true;
     }
 
-    ParamSet* entity = self->mEntity;
+    Entity* entity = self->mEntity;
     AnimatedCharacter* character = skeleton->mCharacter;
     OptionalOf<f32> distance;
     distance.mHas = false;
@@ -340,7 +323,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
             f32 pitch = 0.0f;
             u32 handle = self->mEntity->Find(kTypeFirstPersonView);
             if (EntityBase* view = objects->Find(handle, kTypeFirstPersonView))
-                pitch = ClampSigned(__builtin_fabsf(((FirstPersonView*)view)->mPitch->GetValue()));
+                pitch = ClampSigned(Abs(((FirstPersonView*)view)->mPitch->GetValue()));
             f32 y = self->mProps->mPitchCurve.Evaluate(pitch, nullptr);
             f32 rest = powf(1.0f - y, gFrameRateMode == k30Fps ? 2.0f : 1.0f);
             distance.mHas = true;

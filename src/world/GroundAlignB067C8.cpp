@@ -8,10 +8,12 @@
 #include "game/ComponentClasses.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/Box.h"
 #include "math/BoxSimd.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "physics/Raycast.h"
 #include "util/CString.h"
@@ -140,7 +142,7 @@ void Finish(const Vec* pos, Params* params) __asm__("Fn_710080C06C");
 static inline f32 Smoothing(f32 cur, f32 target, f32 dt) {
     f32 sCur = cur >= 0.0f ? 1.0f : -1.0f;
     f32 sNew = target >= 0.0f ? 1.0f : -1.0f;
-    f32 rate = sCur == sNew && !(__builtin_fabsf(cur) > __builtin_fabsf(target)) ? 15.0f : 45.0f;
+    f32 rate = sCur == sNew && !(Abs(cur) > Abs(target)) ? 15.0f : 45.0f;
     f32 e = exp2f(-(rate * dt));
     f32 d = e - 1.0f;
     return d >= 0.0f ? d : 1.0f - e;
@@ -172,7 +174,7 @@ static inline bool IsStanding(const Params* params) {
     f32 delay = self->mDelay - slow * dt;
     delay = delay >= 0.0f ? delay : 0.0f;
     self->mDelay = delay;
-    if (__builtin_fabsf(total) < kEpsilon)
+    if (IsSmall(total, kEpsilon))
         return 1.0f;
     f32 left = delay / total;
     left = Max(0.0f, left);
@@ -220,7 +222,7 @@ static inline bool IsStanding(const Params* params) {
     travel.y = 0.0f;
     f32 length = NormalizeInline(&travel);
     const Vec& first = path->At(0);
-    if (__builtin_fabsf(self->mDelay) < kEpsilon)
+    if (IsSmall(self->mDelay, kEpsilon))
         return true;
     if (self->mMoving < kStuckTime)
         return false;
@@ -255,7 +257,7 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
     Vec pos = GetPathPosition(path, at);
     Vec dir = GetPathDirection(path, at);
     Vec flat;
-    if (__builtin_fabsf(dir.y) > kSteep) {
+    if (Abs(dir.y) > kSteep) {
         const Vec& last = path->At(path->mCount - 1);
         const Vec& first = path->At(0);
         flat = {last.x - first.x, 0.0f, last.z - first.z};

@@ -1,11 +1,13 @@
 // make_shared of RecordA64F78 (control block with the record inline at +0x10). Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/MadePtrs.h"
 
 extern u8 kBlockVtable[] __asm__("gVtblBlockA64F00");  // 0x71017B7188, vtable (+0x10)
 
 // RecordA64F78::RecordA64F78(u32, const SourceA64F78*), complete-object constructor
-void ConstructRecord(void* self, u32 kind, const void* src) __asm__("_ZN12RecordA64F78C1EjPK12SourceA64F78");
+void ConstructRecord(void* self, u32 kind, const void* src)
+    __asm__("_ZN12RecordA64F78C1EjPK12SourceA64F78");
 
 struct Block {
     void* mVtbl;     // 0x00
@@ -13,16 +15,11 @@ struct Block {
     alignas(8) u8 mObj[0x38];  // 0x10, RecordA64F78
 };
 
-struct Shared {
-    void* mObj;
-    Block* mBlock;
-    ~Shared();
-};
-
-Shared MakeRecord(const u32* kind, const void* src) __asm__("_Z16MakeRecordA64F00PKjPKv");  // 0x7100A64F00
+MadeShared<void, Block> MakeRecord(const u32* kind, const void* src)
+    __asm__("_Z16MakeRecordA64F00PKjPKv");  // 0x7100A64F00
 
 // 0x7100A64F00
-Shared MakeRecord(const u32* kind, const void* src) {
+MadeShared<void, Block> MakeRecord(const u32* kind, const void* src) {
     Block* block = AllocFor<Block>();
     block->mRefCount = 1;
     block->mVtbl = kBlockVtable;

@@ -1,12 +1,13 @@
 // The end of a straight walk over a navigation mesh (WalkRegions22B978.cpp): the place it came to, but not further away
 // than the range, put onto the plane of the region there and turned into the world. When the range ends it nothing was
 // in the way. Names are guesses.
+#include "math/Near.h"
 #include "world/NavMesh.h"
 
 // the height of the region's plane below or above a place
 [[gnu::always_inline]] static inline f32 PutOnPlane(const NavRegion* region, f32 x, f32 y, f32 z) {
     f32 ny = region->mNormal.y;
-    if (__builtin_fabsf(ny) < kEpsilon)
+    if (IsSmall(ny, kEpsilon))
         return region->mPoint.y;
     f32 d = (x - region->mPoint.x) * region->mNormal.x + ny * (y - region->mPoint.y) +
             (z - region->mPoint.z) * region->mNormal.z;

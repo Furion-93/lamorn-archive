@@ -1,5 +1,6 @@
 // Moves a value (+0xF64) towards a target by at most 4 * rate (or takes the target), clears its velocity (+0xF68) and
 // gives the value to the pose of a character. Names are guesses.
+#include "math/Abs.h"
 #include "ui/CharacterPose.h"
 
 struct Value {
@@ -23,7 +24,7 @@ void Obj::Approach(AnimatedCharacter* character, f32 rate, const Value* target) 
     f32 cur = mValue.mValue;
     f32 step = rate * 4.0f;
     f32 v;
-    if (!(step >= __builtin_fabsf(t - cur))) {
+    if (!(step >= Abs(t - cur))) {
         v = cur + step * (t - cur >= 0.0f ? 1.0f : -1.0f);  // cold
         mValue.mValue = v;                                  // cold
     } else {

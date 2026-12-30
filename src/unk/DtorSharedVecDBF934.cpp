@@ -2,7 +2,7 @@
 // of shared pointers (+0x70) and a reference (+0xA0). Names are guesses.
 #include "game/AssetRef.h"
 #include "util/Atomic.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/SharedPtr.h"
 
 
@@ -40,23 +40,11 @@ void Object::Destroy() {  // hot
         }
         data = mData;  // warm 2
     }
-    if (data) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 1
-        owner = owner ? owner : gDefaultAllocator;  // warm 1
-        if (owner)  // warm 1
-            owner->Free(data);  // warm 1
-    }
-    if (void* buf = mBufB) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)buf - gHeapRegions.base) >> 20];  // warm 5
-        owner = owner ? owner : gDefaultAllocator;  // warm 5
-        if (owner)  // warm 5
-            owner->Free(buf);  // warm 5
-    }
-    if (void* buf = mBufA) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)buf - gHeapRegions.base) >> 20];  // warm 4
-        owner = owner ? owner : gDefaultAllocator;  // warm 4
-        if (owner)  // warm 4
-            owner->Free(buf);  // warm 4
-    }
+    if (data)
+        FreeToHeapSel(data);  // warm 1
+    if (void* buf = mBufB)
+        FreeToHeapSel(buf);  // warm 5
+    if (void* buf = mBufA)
+        FreeToHeapSel(buf);  // warm 4
     mAsset.~AssetRef();
 }

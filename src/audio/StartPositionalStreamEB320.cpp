@@ -1,24 +1,27 @@
 // Starts an audio stream for an asset of type 'CAUD' at a position: the asset is requested from the
-// loader (0x7101874E00) for the id and the owner's key, the stream gets a translation transform and
-// the length of the owner's velocity. Names are guesses.
+// loader (0x7101874E00) for the id and the entity's room, the stream gets a translation transform and
+// the length of the entity's scale. Names are guesses.
 #include "audio/AudioSlot.h"
 #include "audio/PositionalStream.h"
 #include "res/AssetRequest.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
+#include "world/Entity.h"
+#include "world/EntityPlace.h"
+#include "world/Room.h"
 
-AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const AssetGuid* sound, f32 level)
+AudioStreamId StartPositionalStream(Entity* entity, const f32* pos, const AssetGuid* sound, f32 level)
     __asm__("Fn_71000EB320");
 
 // 0x71000EB320
-AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const AssetGuid* sound, f32 level) {
+AudioStreamId StartPositionalStream(Entity* entity, const f32* pos, const AssetGuid* sound, f32 level) {
     if (sound->mData[0] == 0 && sound->mData[1] == 0) {
         AudioStreamId r;  // cold
         r.mId = AudioSlot::kNoSlot;  // cold
         return r;  // cold
     }
-    SceneFile* scene = owner->mScene;
+    Room* room = entity->mRoom;
     union SourceSlot {
         LoadedAsset s;
         SourceSlot() {}
@@ -30,7 +33,7 @@ AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const AssetGui
         AssetRequest request;
         request.mKind = 'CAUD';
         request.mAsset = *sound;
-        request.mSceneKey = scene->mKey;
+        request.mSceneKey = (const AssetGuid&)room->mAsset;
         request.mUnk28 = 0;
         AssetRef ref = loader->Load(request);
         new (&source.mRef) AssetRef(ref);
@@ -77,10 +80,10 @@ AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const AssetGui
     p.mSpeakerGains[3] = 1.0f;
     p.mUnkA0 = 0;
     p.mBuffer = nullptr;
-    p.mKey = scene->mKey;
-    p.mEmitterKey = owner->mUnk18;
-    const f32* v = owner->mBody->mVelocity;
-    p.mRadius = FastSqrt(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
+    p.mKey = (const AssetGuid&)room->mAsset;
+    p.mEmitterKey = entity->mHandle;
+    const Vec3& scale = entity->mPlace->mScale;
+    p.mRadius = FastSqrt(scale.y * scale.y + scale.x * scale.x + scale.z * scale.z);
     AudioStreamId r = StartAudioStream(&source, &p);
     // ~AudioStreamParams
     if (p.mBuffer)  // cold

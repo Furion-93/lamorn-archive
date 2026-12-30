@@ -4,8 +4,9 @@
 // M: equiv EQUAL (95 %); the visited search keeps a separate it != end check, the frame has a spill.
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 
@@ -148,13 +149,8 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
                     *dst++ = *src++;  // cold
                 src = visited->mData;  // cold
             }
-            if (src) {  // cold
-                Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
-                if (!owner)  // cold
-                    owner = gDefaultAllocator;  // cold
-                if (owner)  // cold
-                    owner->Free(src);  // cold
-            }
+            if (src)  // cold
+                FreeToHeap(src);  // cold
             visited->mData = data;  // cold
             visited->mCapacity = (s32)c;  // cold
         }
@@ -170,16 +166,8 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
         {
             u64 need = (u64)((s64)visited->mCount + 1);
             if (need > (u64)visited->mCapacity) {
-                u32 twice = (u32)visited->mCapacity * 2;  // cold
-                s64 c = (s32)((u32)(1) > twice ? (u32)(1) : twice);  // cold
-                while ((u64)c < need)  // cold
-                    c *= 2;  // cold
-                size_t bytes = c * sizeof(Packed16);  // cold
-                Packed16* data;
-                if (bytes)  // cold
-                    data = static_cast<Packed16*>(HeapAllocArray(bytes));  // cold
-                else  // cold
-                    data = nullptr;  // cold
+                s64 c = GrownCapacity(visited->mCapacity, need);  // cold
+                Packed16* data = HeapAllocItems<Packed16>(c);  // cold
                 Packed16* src = visited->mData;  // cold
                 if (visited->mCount != 0) {  // cold
                     Packed16* dst = data;  // cold
@@ -188,13 +176,8 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
                         *dst++ = *src++;  // cold
                     src = visited->mData;  // cold
                 }
-                if (src) {  // cold
-                    Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // cold
-                    if (!owner)  // cold
-                        owner = gDefaultAllocator;  // cold
-                    if (owner)  // cold
-                        owner->Free(src);  // cold
-                }
+                if (src)  // cold
+                    FreeToHeap(src);  // cold
                 visited->mData = data;  // cold
                 visited->mCapacity = (s32)c;  // cold
             }

@@ -4,17 +4,14 @@
 #include "memory/GameMemory.h"
 #include "types.h"
 #include "util/Bytes.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 
 struct Item28 {
     u8 mBytes[0x28];
 };
 
-struct Array28 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Item28* mData;  // 0x08
-
+struct Array28 : HeapArray<Item28> {
     void GrowForOne() __asm__("_ZN14Array28_5BBD1010GrowForOneEv");  // 0x71005BBD10
 };
 

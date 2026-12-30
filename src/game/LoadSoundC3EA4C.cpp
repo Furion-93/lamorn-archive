@@ -3,6 +3,7 @@
 #include "res/AssetRequest.h"
 #include "ui/ComponentLinks.h"
 #include "util/PlacementNew.h"
+#include "world/Room.h"
 
 // AssetRef's copy constructor, Get and copy assignment, declared so that the temporary does not escape
 // (the original sees them like in one translation unit)
@@ -14,29 +15,19 @@ NOCAPTURE AssetRef* AssignAssetRef(AssetRef* self, const AssetRef* other) __asm_
 struct OptionalSound {
     OptionalSound() {}
     ~OptionalSound() {
-        if (mIsSet)
+        if (mHas)
             mValue.mRef.~AssetRef();
     }
 
     union {
         LoadedAsset mValue;  // 0x00
     };
-    bool mIsSet;             // 0x18
+    bool mHas;             // 0x18
 };
 
 struct SoundProps {
     u8 _00[0x130];
     AssetGuid mSound;  // 0x130
-};
-
-struct SceneInfo {
-    u8 _00[0x10];
-    AssetGuid mAssetKey;  // 0x10, AssetRequest::mSceneKey
-};
-
-struct SoundEntity {
-    u8 _00[0x90];
-    SceneInfo* mScene;  // 0x90
 };
 
 struct SoundComponent : CEntityComponent {
@@ -56,33 +47,33 @@ void LoadSound(SoundComponent* self) {
     AssetRefSlot loaded;
     AssetRequest request;
     OptionalSound sound;
-    SoundEntity* entity = (SoundEntity*)self->mEntity;
+    Entity* entity = self->mEntity;
     AssetLoader* loader = gAssetLoader;
     SoundProps* props = self->mProps;
-    SceneInfo* scene = entity->mScene;
+    Room* room = entity->mRoom;
     if (props->mSound.mData[0] == 0 && props->mSound.mData[1] == 0) {
-        sound.mIsSet = false;  // cold
+        sound.mHas = false;  // cold
     } else {
         request.mKind = 'CAUD';
         request.mAsset = props->mSound;
-        request.mSceneKey = scene->mAssetKey;
+        request.mSceneKey = (const AssetGuid&)room->mAsset;
         request.mUnk28 = 0;
         new (&loaded.mRef) AssetRef(loader->Load(request));
-        sound.mIsSet = true;
+        sound.mHas = true;
         CopyAssetRef(&sound.mValue.mRef, &loaded.mRef);
         sound.mValue.mData = ((AssetDataHolder*)GetAsset(&sound.mValue.mRef))->mData;
         loaded.mRef.~AssetRef();
     }
     OptionalSound& own = self->mSound;
     if (&own != &sound) {
-        if (sound.mIsSet) {
-            if (!own.mIsSet) {
+        if (sound.mHas) {
+            if (!own.mHas) {
                 own.mValue.mRef.mObj = sound.mValue.mRef.mObj;
                 sound.mValue.mRef.mObj = nullptr;
                 u8 locked = sound.mValue.mRef.mLocked;
                 sound.mValue.mRef.mLocked = 0;
                 own.mValue.mRef.mLocked = locked;
-                own.mIsSet = true;
+                own.mHas = true;
             } else {
                 AssignAssetRef(&own.mValue.mRef, &sound.mValue.mRef);  // warm 1
             }
@@ -90,9 +81,9 @@ void LoadSound(SoundComponent* self) {
             sound.mValue.mData = nullptr;
             own.mValue.mData = moved;
         } else {
-            if (own.mIsSet)  // cold
+            if (own.mHas)  // cold
                 own.mValue.mRef.~AssetRef();  // cold
-            own.mIsSet = false;  // count 1
+            own.mHas = false;  // count 1
         }
     }
 }

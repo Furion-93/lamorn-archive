@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 
 struct Entry {
@@ -38,12 +38,8 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
                 *dst++ = *it;
             old = out->mData;
         }
-        if (old) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-            owner = owner ? owner : gDefaultAllocator;  // cold
-            if (owner)  // cold
-                owner->Free(old);  // cold
-        }
+        if (old)
+            FreeToHeapSel(old);  // cold
         out->mData = data;
         out->mCapacity = n;
     }
@@ -63,12 +59,8 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
                             *dst++ = *p;
                         old = out->mData;
                     }
-                    if (old) {
-                        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 500
-                        owner = owner ? owner : gDefaultAllocator;  // warm 500
-                        if (owner)  // warm 500
-                            owner->Free(old);  // warm 500
-                    }
+                    if (old)
+                        FreeToHeapSel(old);  // warm 500
                     out->mData = data;
                     out->mCapacity = cap;
                 }

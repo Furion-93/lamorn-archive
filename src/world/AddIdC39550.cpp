@@ -6,11 +6,9 @@
 // breaks caught (limit 33, count += 2, wrong begin).
 #include "types.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 
-struct IdArray {
-    s32 mCount;
-    s32 mCapacity;
-    u32* mData;
+struct IdArray : HeapArray<u32> {
     void Reserve(s64 capacity) __asm__("_ZN14SoundVoiceHeap7ReserveEl");  // 0x710058583C
 };
 

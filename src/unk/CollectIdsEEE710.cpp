@@ -5,6 +5,7 @@
 // computed as zext(n) * 8 instead of (sext(n) << 3) & 0x7FFFFFFF8, equal for n >= 1.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/HeapArray.h"
 #include "util/VirtualSlots.h"
 
 struct IdList6 {
@@ -17,16 +18,10 @@ public:
     virtual void Collect(void* context, IdList6* out);  // +0x18
 };
 
-struct IdArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mIds;      // 0x08
-};
-
-void CollectIds(void* context, Source* source, IdArray* out) __asm__("fn_7100EEE710");
+void CollectIds(void* context, Source* source, HeapArray<u64>* out) __asm__("fn_7100EEE710");
 
 // 0x7100EEE710
-void CollectIds(void* context, Source* source, IdArray* out) {
+void CollectIds(void* context, Source* source, HeapArray<u64>* out) {
     IdList6 list;
     list.mCount = 0;
     s32 count = 0;
@@ -42,8 +37,8 @@ void CollectIds(void* context, Source* source, IdArray* out) {
         }
     }
     out->mCount = 0;
-    Free(out->mIds);
+    Free(out->mData);
     out->mCount = count;
     out->mCapacity = count;
-    out->mIds = ids;
+    out->mData = ids;
 }

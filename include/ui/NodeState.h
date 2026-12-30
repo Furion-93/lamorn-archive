@@ -4,6 +4,7 @@
 // for each node, from which that thread makes its own object. Names are guesses.
 #include "memory/Alloc.h"
 #include "ui/ImageRenderer.h"
+#include "util/MaybeOwned.h"
 #include "util/PlacementNew.h"
 
 extern const Mtx34 kIdentityMatrix __asm__("g_71013C0168");  // 0x71013C0168
@@ -82,15 +83,9 @@ struct NodePart {
     virtual u32 V10();      // +0x10, 0
     virtual void V18();     // +0x18, makes the drawing thread's object
 };
-struct OwnedNodePart {
-    [[gnu::always_inline]] OwnedNodePart(NodePart* part) : mIsOwned(true), mPart(part) {}
-    [[gnu::always_inline]] ~OwnedNodePart() {
-        if (mIsOwned && mPart)
-            mPart->Delete();
-    }
-
-    bool mIsOwned;    // 0x00, no more when the scene has taken it
-    NodePart* mPart;  // 0x08
+// the scene takes the part over: then it is not owned any more
+struct OwnedNodePart : MaybeOwned<NodePart> {
+    [[gnu::always_inline]] OwnedNodePart(NodePart* part) : MaybeOwned{true, part} {}
 };
 
 // what all nodes have in common: adds the node to the scene. ImageNode is not the only class that is made from it.

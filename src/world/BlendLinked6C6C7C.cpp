@@ -5,6 +5,7 @@
 #include "game/EntityLookup.h"
 #include "game/RangedCurve.h"
 #include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
 #include "ui/LinkIterator.h"
@@ -102,7 +103,7 @@ void LinkedDriver::Update(EntityWorld* world) {
         EntityBase* object = FindLiveEntity(world, it.mTargets.mHandle);
         if (!object)
             continue;
-        if (__builtin_fabsf(strength) < kEpsilon) {
+        if (IsSmall(strength, kEpsilon)) {
             PutAtRest(object);
         } else {
             DriveArgs args(strength, origin, hasOrigin ? props->m58 : 0.0f, hasOrigin ? props->m5C : 0.0f, props);

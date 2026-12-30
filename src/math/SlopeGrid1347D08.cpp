@@ -9,14 +9,15 @@
 #include <arm_neon.h>
 
 #include "game/EntityComponent.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "math/CurveValue.h"
 #include "math/Functions.h"
 #include "math/MinMax.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct Config {
@@ -61,8 +62,8 @@ void SlopeGrid(Self* self, const Vec3* target, const Vec3* heading) {
         return;
     const EntityPlace* place = self->mEntity->mPlace;
     f32 inv = FastRecip(2.0f);
-    f32 sizeX = __builtin_fabsf(place->mScale.x);
-    f32 sizeZ = __builtin_fabsf(place->mScale.z);
+    f32 sizeX = Abs(place->mScale.x);
+    f32 sizeZ = Abs(place->mScale.z);
     f32 cellX = sizeX * 0.0625f;
     f32 cellZ = sizeZ * 0.0625f;
     f32 x0 = place->mPosition.x - Product(sizeX, inv);
@@ -107,27 +108,27 @@ void SlopeGrid(Self* self, const Vec3* target, const Vec3* heading) {
                 cornerL = Weight(self, target, heading, xLeft, zBottom);
             if (rightBottom)
                 cornerR = Weight(self, target, heading, xRight, zBottom);
-            s32 count = (__builtin_fabsf(center) >= kEpsilon) + (__builtin_fabsf(left) >= kEpsilon) +
-                        (__builtin_fabsf(right) >= kEpsilon) + (__builtin_fabsf(top) >= kEpsilon) +
-                        (__builtin_fabsf(bottom) >= kEpsilon) + (__builtin_fabsf(cornerL) >= kEpsilon) +
-                        (__builtin_fabsf(cornerR) >= kEpsilon);
+            s32 count = (Abs(center) >= kEpsilon) + (Abs(left) >= kEpsilon) +
+                        (Abs(right) >= kEpsilon) + (Abs(top) >= kEpsilon) +
+                        (Abs(bottom) >= kEpsilon) + (Abs(cornerL) >= kEpsilon) +
+                        (Abs(cornerR) >= kEpsilon);
             if (count == 0)
                 continue;
             self->mChanged = true;
             f32 sum = 0.0f;
-            sum += __builtin_fabsf(center) >= kEpsilon ? cell - center : 0.0f;
-            sum += __builtin_fabsf(left) >= kEpsilon ? cell - left : 0.0f;
-            sum += __builtin_fabsf(right) >= kEpsilon ? cell - right : 0.0f;
-            sum += __builtin_fabsf(top) >= kEpsilon ? cell - top : 0.0f;
-            sum += __builtin_fabsf(bottom) >= kEpsilon ? cell - bottom : 0.0f;
-            sum += __builtin_fabsf(cornerL) >= kEpsilon ? cell - cornerL : 0.0f;
-            sum += __builtin_fabsf(cornerR) >= kEpsilon ? cell - cornerR : 0.0f;
+            sum += Abs(center) >= kEpsilon ? cell - center : 0.0f;
+            sum += Abs(left) >= kEpsilon ? cell - left : 0.0f;
+            sum += Abs(right) >= kEpsilon ? cell - right : 0.0f;
+            sum += Abs(top) >= kEpsilon ? cell - top : 0.0f;
+            sum += Abs(bottom) >= kEpsilon ? cell - bottom : 0.0f;
+            sum += Abs(cornerL) >= kEpsilon ? cell - cornerL : 0.0f;
+            sum += Abs(cornerR) >= kEpsilon ? cell - cornerR : 0.0f;
             f32 v = sum / (f32)count;
             v = Clamp(v, -1.0f, 3.0f);
             self->mCells[i][j] = v;
             s32 level = (s32)v;
-            level = level < 3 ? level : 3;
-            level = level < 0 ? 0 : level;
+            level = SmallerOf(level, 3);
+            level = LargerOf(0, level);
             u32 word = self->mLevels[15 - i];
             u32 mask = 3u << shift;
             if (!(word & mask) && self->mProps->mKeepEmpty)

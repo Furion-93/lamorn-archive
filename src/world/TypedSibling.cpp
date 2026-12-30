@@ -6,18 +6,18 @@
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
 
-EntityBase* FindMoverSibling(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_710051C7F4");
+EntityBase* FindMoverSibling(const Entity* entity, EntityWorld* world) __asm__("Fn_710051C7F4");
 // 0x710051C7F4
-EntityBase* FindMoverSibling(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindMoverSibling(const Entity* entity, EntityWorld* world) {  // hot
     EntityBase* e = LiveAt(world, FindRareSiblingOfClass(entity, kMoverClass));  // inline FindRareSiblingOfClass
     if (e && e->GetClassType() == kMoverClass)
         return e;
     return nullptr;
 }
 
-EntityBase* FindIndexedEntitySwitchSibling(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_7100F10A4C");
+EntityBase* FindIndexedEntitySwitchSibling(const Entity* entity, EntityWorld* world) __asm__("Fn_7100F10A4C");
 // 0x7100F10A4C
-EntityBase* FindIndexedEntitySwitchSibling(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindIndexedEntitySwitchSibling(const Entity* entity, EntityWorld* world) {  // hot
     u32 id = FindRareSiblingOfClass(entity, kTypeIndexedEntitySwitch);  // inline FindRareSiblingOfClass
     EntityBase* e = LiveAt(world, id);
     if (e && e->GetTypeId() == kTypeIndexedEntitySwitch)
@@ -25,9 +25,9 @@ EntityBase* FindIndexedEntitySwitchSibling(const EntityInfo* entity, EntityWorld
     return nullptr;
 }
 
-EntityBase* FindProjectileSibling(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_71008EF6F0");
+EntityBase* FindProjectileSibling(const Entity* entity, EntityWorld* world) __asm__("Fn_71008EF6F0");
 // 0x71008EF6F0
-EntityBase* FindProjectileSibling(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindProjectileSibling(const Entity* entity, EntityWorld* world) {  // hot
     u32 id = FindRareSiblingOfClass(entity, kProjectileClass);  // inline FindRareSiblingOfClass
     EntityBase* e;
     if (id == kNullHandle || !(e = world->mEntries[SlotOf(id)].mEntity) || e->mHandle != id || !IsAlive(e) ||  // cold
@@ -36,9 +36,9 @@ EntityBase* FindProjectileSibling(const EntityInfo* entity, EntityWorld* world) 
     return e;
 }
 
-EntityBase* FindColliderSibling2(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_71009DA484");
+EntityBase* FindColliderSibling2(const Entity* entity, EntityWorld* world) __asm__("Fn_71009DA484");
 // 0x71009DA484
-EntityBase* FindColliderSibling2(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindColliderSibling2(const Entity* entity, EntityWorld* world) {  // hot
     u32 id = FindRareSiblingOfClass(entity, kColliderClass);  // inline FindRareSiblingOfClass
     EntityBase* e;
     if (id == kNullHandle || !(e = world->mEntries[SlotOf(id)].mEntity) || e->mHandle != id || !IsAlive(e) ||
@@ -47,27 +47,27 @@ EntityBase* FindColliderSibling2(const EntityInfo* entity, EntityWorld* world) {
     return e;
 }
 
-EntityBase* FindHealthSibling(EntityWorld* world, const EntityInfo* entity) __asm__("Fn_7100F046E0");
+EntityBase* FindHealthSibling(EntityWorld* world, const Entity* entity) __asm__("Fn_7100F046E0");
 // 0x7100F046E0
-EntityBase* FindHealthSibling(EntityWorld* world, const EntityInfo* entity) {  // hot
+EntityBase* FindHealthSibling(EntityWorld* world, const Entity* entity) {  // hot
     EntityBase* e = LiveAt(world, FindRareSiblingOfClass(entity, kTypeHealth));  // inline FindRareSiblingOfClass
     if (e && e->GetTypeId() == kTypeHealth && IsActiveState(e->mFlags))
         return e;
     return nullptr;
 }
 
-EntityBase* FindMoverSibling2(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_71009DAC18");
+EntityBase* FindMoverSibling2(const Entity* entity, EntityWorld* world) __asm__("Fn_71009DAC18");
 // 0x71009DAC18
-EntityBase* FindMoverSibling2(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindMoverSibling2(const Entity* entity, EntityWorld* world) {  // hot
     EntityBase* e = LiveAt(world, FindRareSiblingOfClass(entity, kMoverClass));  // inline FindRareSiblingOfClass
     if (e && e->GetClassType() == kMoverClass && e->GetClassType() == kMoverClass)
         return e;
     return nullptr;
 }
 
-EntityBase* FindColliderSibling(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_7100305FC0");
+EntityBase* FindColliderSibling(const Entity* entity, EntityWorld* world) __asm__("Fn_7100305FC0");
 // 0x7100305FC0
-EntityBase* FindColliderSibling(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindColliderSibling(const Entity* entity, EntityWorld* world) {  // hot
     constexpr u32 kType = kColliderClass;
     u32 id = FindRareSiblingOfClass(entity, kType);  // inline FindRareSiblingOfClass
     EntityBase* e;
@@ -77,9 +77,9 @@ EntityBase* FindColliderSibling(const EntityInfo* entity, EntityWorld* world) { 
     return e;
 }
 
-EntityBase* FindEmptyGroupSibling(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_71002E3940");
+EntityBase* FindEmptyGroupSibling(const Entity* entity, EntityWorld* world) __asm__("Fn_71002E3940");
 // 0x71002E3940
-EntityBase* FindEmptyGroupSibling(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindEmptyGroupSibling(const Entity* entity, EntityWorld* world) {  // hot
     u32 id = FindMissingSiblingOfClass(entity, kTypeEmptyGroup);  // inline FindMissingSiblingOfClass
     if (id != kNullHandle) {  // cold
         EntityBase* e = world->mEntries[SlotOf(id)].mEntity;  // count 1
@@ -89,9 +89,9 @@ EntityBase* FindEmptyGroupSibling(const EntityInfo* entity, EntityWorld* world) 
     return nullptr;  // count 600
 }
 
-EntityBase* FindAnimationPlayerSibling(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_7101017FDC");
+EntityBase* FindAnimationPlayerSibling(const Entity* entity, EntityWorld* world) __asm__("Fn_7101017FDC");
 // 0x7101017FDC
-EntityBase* FindAnimationPlayerSibling(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindAnimationPlayerSibling(const Entity* entity, EntityWorld* world) {  // hot
     u32 id = FindMissingSiblingOfClass(entity, kTypeAnimationPlayer);  // inline FindMissingSiblingOfClass
     EntityBase* e;
     if (id == kNullHandle || !(e = world->mEntries[SlotOf(id)].mEntity) || e->mHandle != id || !IsAlive(e) ||  // cold
@@ -101,9 +101,9 @@ EntityBase* FindAnimationPlayerSibling(const EntityInfo* entity, EntityWorld* wo
 }
 
 EntityBase* Cast735008(EntityBase* e) __asm__("Fn_7100735008");  // 0x7100735008
-EntityBase* CastSibling734F4C(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_7100734F4C");
+EntityBase* CastSibling734F4C(const Entity* entity, EntityWorld* world) __asm__("Fn_7100734F4C");
 // 0x7100734F4C
-EntityBase* CastSibling734F4C(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* CastSibling734F4C(const Entity* entity, EntityWorld* world) {  // hot
     u32 id = FindMissingSiblingOfClass(entity, kTypeRoomVariable);  // inline FindMissingSiblingOfClass
     if (id == kNullHandle)  // count 10
         return nullptr;  // cold
@@ -114,9 +114,9 @@ EntityBase* CastSibling734F4C(const EntityInfo* entity, EntityWorld* world) {  /
 }
 
 EntityBase* CastEF9E3C(EntityBase* e) __asm__("Fn_7100EF9E3C");  // 0x7100EF9E3C
-EntityBase* CastSibling017C34(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_7101017C34");
+EntityBase* CastSibling017C34(const Entity* entity, EntityWorld* world) __asm__("Fn_7101017C34");
 // 0x7101017C34
-EntityBase* CastSibling017C34(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* CastSibling017C34(const Entity* entity, EntityWorld* world) {  // hot
     u32 id = FindMissingSiblingOfClass(entity, kTypeLinkedValueDriver);  // inline FindMissingSiblingOfClass
     if (id == kNullHandle)  // count 10
         return nullptr;  // cold
@@ -126,10 +126,10 @@ EntityBase* CastSibling017C34(const EntityInfo* entity, EntityWorld* world) {  /
     return CastEF9E3C(e);
 }
 
-EntityBase* FindLiquidContactSibling(EntityWorld* world, const EntityInfo* entity)
+EntityBase* FindLiquidContactSibling(EntityWorld* world, const Entity* entity)
     __asm__("_Z21FindParamEntity2EC940P11EntityWorldPK12Params2EC940");
 // 0x71002EC940
-EntityBase* FindLiquidContactSibling(EntityWorld* world, const EntityInfo* entity) {  // hot
+EntityBase* FindLiquidContactSibling(EntityWorld* world, const Entity* entity) {  // hot
     u32 id = FindRareSiblingOfClass(entity, kTypeLiquidContact);  // inline FindRareSiblingOfClass
     EntityBase* e;
     if (id == kNullHandle || !(e = world->mEntries[SlotOf(id)].mEntity) || e->mHandle != id || !IsAlive(e) ||
@@ -138,10 +138,10 @@ EntityBase* FindLiquidContactSibling(EntityWorld* world, const EntityInfo* entit
     return e;
 }
 
-EntityBase* FindProjectileSibling2(const EntityInfo* entity, EntityWorld* world)
+EntityBase* FindProjectileSibling2(const Entity* entity, EntityWorld* world)
     __asm__("_Z17ParamEntity9AD358PK12Params9AD358P11EntityWorld");
 // 0x71009AD358
-EntityBase* FindProjectileSibling2(const EntityInfo* entity, EntityWorld* world) {  // hot
+EntityBase* FindProjectileSibling2(const Entity* entity, EntityWorld* world) {  // hot
     constexpr u32 kType = kProjectileClass;
     u32 id = FindRareSiblingOfClass(entity, kType);  // inline FindRareSiblingOfClass
     EntityBase* e;

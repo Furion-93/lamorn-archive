@@ -2,6 +2,7 @@
 // Containers of ComponentBECB70 (src/game/components/ComponentBECB70.cpp). Names are guesses.
 #include "game/Component.h"
 #include "util/Atomic.h"
+#include "util/CallbackList.h"
 #include "util/InlineBuffer.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
@@ -44,17 +45,9 @@ struct SharedPtrs {
     SharedRef* mHeap;  // 0x20
 };
 
-struct ListenerNode {
-    u8 _00[8];
-    ListenerNode* mPrev;  // 0x08
-    ListenerNode* mNext;  // 0x10
-    u8 _18[0x38 - 0x18];
-    void* mList;  // 0x38
-};
-
 // intrusive list of nodes: the destructor unlinks every node
-struct NodeList {
-    [[gnu::always_inline]] void Remove(ListenerNode* n) {
+struct NodeList : CallbackList {
+    [[gnu::always_inline]] void Remove(CallbackNode* n) {
         if (mHead == n)
             mHead = n->mNext;
         if (mTail == n)
@@ -68,21 +61,18 @@ struct NodeList {
         n->mNext = nullptr;
     }
     [[gnu::always_inline]] void RemoveAll() {
-        for (ListenerNode *n = mHead, *next; n; n = next) {  // cold
+        for (CallbackNode *n = mHead, *next; n; n = next) {  // cold
             next = n->mNext;  // cold
             Remove(n);
         }
     }
     [[gnu::always_inline]] ~NodeList() { RemoveAll(); }
-    ListenerNode* mHead;  // 0x00
-    ListenerNode* mTail;  // 0x08
-    s64 mCount;           // 0x10
 };
 
 // list of listeners: they are detached (their list pointer cleared) before the list is emptied
 struct ListenerList : NodeList {
     [[gnu::always_inline]] ~ListenerList() {
-        for (ListenerNode* n = mHead; n; n = n->mNext)  // cold
+        for (CallbackNode* n = mHead; n; n = n->mNext)  // cold
             n->mList = nullptr;  // cold
         RemoveAll();
     }

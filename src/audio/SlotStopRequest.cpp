@@ -25,13 +25,7 @@ void FinishAudioSlot(const u32* handle) {
     nn::os::LockMutex((nn::os::MutexType*)gAudioCommandMutex);
     AudioCommandArray& cmds = gAudioCommands;
     if ((u64)((s64)cmds.mCount + 1) > (u64)cmds.mCapacity) {
-        u32 grown = cmds.mCapacity * 2;
-        if (grown <= 1)
-            grown = 1;
-        s64 capacity = (s32)grown;
-        while ((u64)capacity < (u64)((s64)cmds.mCount + 1))
-            capacity *= 2;
-        cmds.Reserve(capacity);
+        cmds.Reserve(GrownCapacity(cmds.mCapacity, (s64)cmds.mCount + 1));
     }
     if (cmds.mCount >= cmds.mCapacity)
         cmds.Reserve(DoubledCapacity(cmds.mCapacity));

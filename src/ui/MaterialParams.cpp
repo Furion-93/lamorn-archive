@@ -7,12 +7,13 @@
 #include "ui/ModelListRenderer.h"
 #include "ui/ModelRenderer.h"
 #include "ui/NodeCalls.h"
+#include "util/AllocItems.h"
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/DoubledCapacity.h"
 
-typedef MaterialParams::List ParamList;
+using ParamList = MaterialParams::List;
 typedef AnimatedCharacter::Nodes Nodes;
 
 void Reserve(ParamList* list,
@@ -60,13 +61,8 @@ static constexpr u32 kTex2 = 0x32584554;
     u64 wanted = (s64)list->mCount + 1;
     if (wanted <= (u64)list->mCapacity)
         return;
-    u32 twice = (u32)list->mCapacity * 2;  // cold
-    u64 capacity = (s64)(s32)(twice > 1 ? twice : 1);
-#pragma nounroll
-    while (capacity < wanted)  // cold
-        capacity *= 2;         // cold
-    u64 size = capacity * sizeof(MaterialParam);
-    MaterialParam* data = size ? (MaterialParam*)HeapAllocArray(size) : nullptr;
+    u64 capacity = GrownCapacity(list->mCapacity, wanted);  // cold
+    MaterialParam* data = HeapAllocItems<MaterialParam>(capacity);
     MaterialParam* old = list->mData;
     if (list->mCount) {
         MaterialParam* src = old;

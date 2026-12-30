@@ -1,81 +1,22 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// build-flags: -fno-builtin-memcpy
+// Names are guesses.
 #include "types.h"
-#include "world/SourceTransform.h"
-#include "util/RawMemory.h"
+#include "ui/Component.h"
 
-extern u64 G_7101822E08 __asm__("g_7101822E08");
-extern u32 G_7101A39970 __asm__("g_7101A39970");
-u64 Fn_7100A61D9C(void*, u64, u64, void*, void*, void*) __asm__("Fn_7100A61D9C");
-void RawMemcpy(void*, u64, u64) __asm__("memcpy");
+extern u32 gState __asm__("g_7101A39970");
+void SendNamed(CEntityComponent* self, StateContext* ctx, u32 state, const u32* name, ConnectionArgs* args,
+               SenderInfo* sender) __asm__("Fn_7100A61D9C");
 
-struct ObjA61C74 {
-    u8 mPad00[0x18];
-    u32 mUnk18;  // 0x18
-    u8 mPad1C[0x4];
-    u64 mUnk20;  // 0x20
-};
-
-void InitA61C74(ObjA61C74* self, u64 a1, u8* a2);
+void SendName(CEntityComponent* self, StateContext* ctx, const u32* name) __asm__("_Z10InitA61C74P9ObjA61C74mPh");
 
 // 0x7100A61C74
-void InitA61C74(ObjA61C74* self, u64 a1, u8* a2) {
-    alignas(8) u8 loc8[0x48];
-    u32 v0 = At<u32>(a2, 0);
-    u64 m12;
-    if (v0 == 0x1344B4AAu) {
-        m12 = (u64)self;
-    } else {
-        u64 v1 = self->mUnk20;
-        u32 v2 = self->mUnk18;
-        new (loc8 + 0x10) SourceTransform(v2, At<u64>(v1, 0x38));
-        u32 v4 = G_7101A39970;
-        u64 v5 = G_7101822E08;
-        ADD_REF_COUNT(v5);
-        At<u64>(loc8, 0) = 0;
-        At<u64>(loc8, 0x8) = v5;
-        ADD_REF_COUNT(v5);
-        u64 r1 = Fn_7100A61D9C(self, a1, (u64)v4, a2, loc8, loc8 + 0x10);
-        u64 v6 = At<u64>(loc8, 0x8);
-        u32 m5;
-        for (;;) {
-            u32 t8 = __atomic_load_n(&At<u32>(v6, 0x8), __ATOMIC_ACQUIRE);
-            u32 t9 = t8 - 1;
-            u32 t10 = t8;
-            u32 t11 = (u32)!__atomic_compare_exchange_n(&At<u32>(v6, 0x8), &t10, t9, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t11 != 0) {
-                continue;
-            }
-            m5 = t9;
-            break;
-        }
-        u64 m6;
-        if ((s32)m5 <= 0) {
-            u64 v7 = At<u64>(loc8, 0x8);
-            u64 r2 = ((u64 (*)(u64))VtableEntry(v7, 0x8))(v7);
-            m6 = r2;
-        } else {
-            m6 = r1;
-        }
-        u32 m9;
-        for (;;) {
-            u32 t12 = __atomic_load_n(&At<u32>(v5, 0x8), __ATOMIC_ACQUIRE);
-            u32 t13 = t12 - 1;
-            u32 t14 = t12;
-            u32 t15 = (u32)!__atomic_compare_exchange_n(&At<u32>(v5, 0x8), &t14, t13, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t15 != 0) {
-                continue;
-            }
-            m9 = t13;
-            break;
-        }
-        u64 m10;
-        if ((s32)m9 <= 0) {
-            u64 r3 = ((u64 (*)(u64))VtableEntry(v5, 0x8))(v5);
-            m10 = r3;
-        } else {
-            m10 = m6;
-        }
-        m12 = m10;
-    }
-
-}
+void SendName(CEntityComponent* self, StateContext* ctx, const u32* name) {
+    if (*name == 0x1344B4AA)
+        return;
+    SenderInfo sender;
+    FillSender(sender, self->mId, self->mEntity);
+    u32 state = gState;
+    TRef<RefCounted> none(&gEmptyKeyedObject);
+    ConnectionArgs args(none.mPtr);
+    SendNamed(self, ctx, state, name, &args, &sender);
+}  // inline ~TRef

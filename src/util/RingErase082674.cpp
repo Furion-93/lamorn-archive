@@ -1,5 +1,6 @@
 // Takes messages out of a ring of messages for the player, see ui/HudMessage.h. The shorter side is moved over the gap.
 // Names are guesses.
+#include "math/MinMax.h"
 #include "ui/HudMessage.h"
 
 void DestroyBody(const void** body) __asm__("Fn_71000C4DC4");                      // 0x71000C4DC4
@@ -32,7 +33,7 @@ HudMessageRing::Iterator HudMessageRing::Erase(Iterator at, u64 count) {
     if (after <= first) {
         // the messages behind the gap move forward
         if (size != first + count) {
-            u64 left = after > 1 ? after : 1;
+            u64 left = LargerOf(after, 1);
             for (u64 i = first; left != 0; ++i, --left) {
                 HudMessage* src = At(this, i + count);
                 MoveMessage(At(this, i), src);

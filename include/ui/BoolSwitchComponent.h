@@ -37,12 +37,13 @@ public:
     u32 GetClassType() const;                             // 0x7100FBD49C
     void OnLinksResolved(StateContext* ctx);              // 0x7100C2A7E4, vtable slot 5
     void HandleMessage(StateContext* ctx, Message* msg);  // 0x71003C7010, vtable slot 6
-    void OnStateChange(StateContext* ctx, Message* msg);  // 0x7100C2A914, vtable slot 7
+    static void OnStateChange(CBoolSwitchComponent* self, StateContext* ctx, Message* msg);  // 0x7100C2A914, vtable slot 7
     bool InitState();                                     // 0x7100FBD45C, vtable slot 10
 
     bool SetValue(StateContext* ctx, bool value);            // 0x71008F3A7C, returns whether it changed
     void FireValue(StateContext* ctx, SenderInfo* sender);   // 0x71003C747C
-    void FireStartValue(StateContext* ctx);                  // 0x7100C2A898
+    // not a member function: the original does not read ahead through `self`
+    static void FireStartValue(CBoolSwitchComponent* self, StateContext* ctx);  // 0x7100C2A898
 
     bool mValue;                   // 0x38
     bool mChanging;                // 0x39, set while a change is reported: no nested changes
@@ -76,7 +77,7 @@ SIZE_ASSERT(CBoolSwitchComponent, 0x58);
         return false;
     mValue = value;
     mChanging = true;
-    mListeners.Notify(ctx);
+    mListeners.Notify(ctx);  // inline Notify
     if (mProps->mFireOnSet)
         FireOwnValue(ctx);  // cold
     mChanging = false;

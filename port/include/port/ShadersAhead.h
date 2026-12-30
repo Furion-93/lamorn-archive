@@ -22,6 +22,8 @@ void Plan(int programs);
 bool Begin(uint64_t list, int programs);
 // From now on somebody plays: only a little at a time and no message, but in loading screens as much as before
 void InPlay();
+// The loading screen of a level stays for these lists, of so many programs (0: no longer): at full speed, with a message that counts to them
+void Wait(int programs);
 bool Runs();  // the renderer takes lists: false before the first Begin has returned, too
 // Any thread; translates the stages in the caller and queues the program, waits while many are queued. variant, intTextures, raster: what
 // MP4_SHADER_LIST wrote. False: the renderer has ended, stop
@@ -37,6 +39,7 @@ struct Progress {
     int wrong = 0;                    // did not fit the hash or cannot be translated
     bool active = false;
     bool inPlay = false;
+    int waits = 0, waitsDone = 0, waitsCompiled = 0;        // of those Wait told of
     int planned = 0, plannedDone = 0, plannedCompiled = 0;  // of all lists since Plan
 };
 Progress Now();

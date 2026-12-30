@@ -2,16 +2,6 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-template <int N>
-struct Copy8 {
-    u64 mData[N / 8];
-};
-template <int N>
-struct Copy4 {
-    u32 mData[N / 4];
-};
-
-extern const f32 G_71013BE4D4 __asm__("g_71013BE4D4");
 void FloatArrays6ADB90_Fill(void*, f32) __asm__("_ZN17FloatArrays6ADB904FillEf");
 
 struct Obj8111DC {
@@ -59,26 +49,71 @@ struct Arg1_8111DC {
 void Fn_71008111DC(Obj8111DC* self, Arg1_8111DC* a1) __asm__("Fn_71008111DC");
 
 // 0x71008111DC
-void Fn_71008111DC(Obj8111DC* self, Arg1_8111DC* a1) {
-    f32 v1 = G_71013BE4D4;
-    self->mUnk04 = a1->mUnk04;
-    self->mUnk08 = a1->mUnk08;
-    self->mUnk0C = a1->mUnk0C;
-    self->mUnk10 = a1->mUnk10;
-    FloatArrays6ADB90_Fill((u8*)self + 0x18, a1->mUnkD8 * v1);
-    f32 t1 = self->mUnk10 * v1;
+[[gnu::cold]] void Fn_71008111DC(Obj8111DC* self, Arg1_8111DC* a1) {
+    f32 made = 57.2957764f;
+    self->mUnk04 = At<f32>(a1, 0x4);
+    self->mUnk08 = At<f32>(a1, 0x8);
+    self->mUnk0C = At<f32>(a1, 0xC);
+    self->mUnk10 = At<f32>(a1, 0x10);
+    f32 valueD8 = At<f32>(a1, 0xD8);
+    f32 made2 = valueD8 * made;
+    FloatArrays6ADB90_Fill((u8*)self + 0x18, made2);
+    f32 field10 = self->mUnk10;
+    f32 part = made;
+    f32 made3 = part * field10;
     self->mUnkD8 = At<u32>(a1, 0xD8);
-    FloatArrays6ADB90_Fill((u8*)self + 0xE0, t1);
-    At<Copy8<16>>(self, 0x1A0) = At<Copy8<16>>(a1, 0x1A0);
-    At<Copy8<16>>(self, 0x1B0) = At<Copy8<16>>(a1, 0x1B0);
-    self->mUnk1C0 = (u8)a1->mUnk1C0;
-    self->mUnk1C4 = a1->mUnk1C4;
-    self->mUnk1C8 = a1->mUnk1C8;
-    At<Copy8<16>>(self, 0x1CC) = At<Copy8<16>>(a1, 0x1CC);
-    At<Copy8<16>>(self, 0x1DC) = At<Copy8<16>>(a1, 0x1DC);
-    At<Copy4<12>>(self, 0x1EC) = At<Copy4<12>>(a1, 0x1EC);
-    At<Copy4<12>>(self, 0x1F8) = At<Copy4<12>>(a1, 0x1F8);
-    self->mUnk204 = a1->mUnk204;
-    At<Copy8<16>>(self, 0x20C) = At<Copy8<16>>(a1, 0x20C);
-    At<Copy8<16>>(self, 0x21C) = At<Copy8<16>>(a1, 0x21C);
+    FloatArrays6ADB90_Fill((u8*)self + 0xE0, made3);
+    u64 value1A0 = At<u64>(a1, 0x1A0);
+    u64 value1A8 = At<u64>(a1, 0x1A8);
+    self->mUnk1A0 = value1A0;
+    self->mUnk1A8 = value1A8;
+    u64 value1B0 = At<u64>(a1, 0x1B0);
+    u64 value1B8 = At<u64>(a1, 0x1B8);
+    self->mUnk1B0 = value1B0;
+    self->mUnk1B8 = value1B8;
+    u32 value1C0 = At<u8>(a1, 0x1C0);
+    u8* at1CC = (u8*)self + 0x1CC;
+    asm("" : "+r"(at1CC));
+    self->mUnk1C0 = (u8)value1C0;
+    u8* inner = (u8*)a1 + 0x1CC;
+    asm("" : "+r"(inner));
+    self->mUnk1C4 = At<f32>(a1, 0x1C4);
+    self->mUnk1C8 = At<f32>(a1, 0x1C8);
+    u64 first = At<u64>(inner, 0);
+    u64 second = At<u64>(inner, 0x8);
+    u64 third = At<u64>(inner, 0x10);
+    At<u64>(at1CC, 0x8) = second;
+    At<u64>(at1CC, 0x10) = third;
+    At<u64>(at1CC, 0) = first;
+    u8* inner2 = (u8*)a1 + 0x1E4;
+    u8* at1E4 = (u8*)self + 0x1E4;
+    asm("" : "+r"(at1E4));
+    u64 first2 = At<u64>(inner2, 0);
+    self->mUnk1EC = At<u32>(a1, 0x1EC);
+    At<u64>(at1E4, 0) = first2;
+    u64 value1F0 = At<u64>(a1, 0x1F0);
+    self->mUnk1F8 = At<u32>(a1, 0x1F8);
+    u8* at1FC = (u8*)self + 0x1FC;
+    self->mUnk1F0 = value1F0;
+    u8* inner3 = (u8*)a1 + 0x1FC;
+    asm("" : "+r"(inner3));
+    u64 first3 = At<u64>(inner3, 0);
+    self->mUnk204 = At<u32>(a1, 0x204);
+    At<u64>(at1FC, 0) = first3;
+    u8* inner4 = (u8*)a1 + 0x20C;
+    asm("" : "+r"(inner4));
+    u8* at20C = (u8*)self + 0x20C;
+    asm("" : "+r"(at20C));
+    u64 first4 = At<u64>(inner4, 0);
+    u64 second2 = At<u64>(inner4, 0x8);
+    At<u64>(at20C, 0) = first4;
+    At<u64>(at20C, 0x8) = second2;
+    u8* inner5 = (u8*)a1 + 0x21C;
+    asm("" : "+r"(inner5));
+    u64 first5 = At<u64>(inner5, 0);
+    u8* at21C = (u8*)self + 0x21C;
+    asm("" : "+r"(at21C));
+    u64 second3 = At<u64>(inner5, 0x8);
+    At<u64>(at21C, 0) = first5;
+    At<u64>(at21C, 0x8) = second3;
 }

@@ -3,30 +3,16 @@
 // (at most 5) and one is chosen at random; without such a slot the first taken one, else the host's own
 // choice (Fn_710127A398) or a random one of the last pick. The chosen slot is remembered and, when it is
 // free, gets the target's handle and the host's notify delegate (+0x148) is called. Names are guesses.
-#include "unk/ParamSet.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "util/Delegate.h"
 #include "util/Random.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
-class Host;
-struct FilterDelegate {
-    Host* mObj;                                        // 0x00
-    bool (Host::*mFn)(EntityWorld*, u32, void*, f32);  // 0x08
-    void* mExtra;                                      // 0x18
-
-    bool operator==(const FilterDelegate& o) const {
-        return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
-    }
-};
-struct NotifyDelegate {
-    Host* mObj;                                 // 0x00
-    void (Host::*mFn)(EntityWorld*, u32, u32);  // 0x08
-    void* mExtra;                               // 0x18
-
-    bool operator==(const NotifyDelegate& o) const {
-        return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
-    }
-};
+using FilterDelegate = Delegate<bool(EntityWorld*, u32, void*, f32)>;
+using NotifyDelegate = Delegate<void(EntityWorld*, u32, u32)>;
 struct Hooks {
     u8 _00[0x148];
     NotifyDelegate mNotify;  // 0x148
@@ -57,17 +43,7 @@ struct TakenList {
     s32 mIds[1];
 };
 
-struct Random {
-    u32 mSeed;
-};
-struct Config {
-    u8 _00[0x90];
-    Random* mRandom;  // 0x90
-};
-
-struct Picker {
-    u8 _00[0x20];
-    Config* mConfig;  // 0x20
+struct Picker : EntityComponent {
     u8 _28[0x734 - 0x28];
     Slot mSlots[8];  // 0x734
     u8 _994[0x9D0 - 0x994];
@@ -82,15 +58,10 @@ struct Picker {
     u32 mOwner;  // 0xC54
 };
 
-Ref FindTarget(EntityBase* owner, EntityWorld* world, Random* rng, u32 kind, u32 a,
+Ref FindTarget(EntityBase* owner, EntityWorld* world, Room* room, u32 kind, u32 a,
                u32 b) __asm__("Fn_71008ED2A4");  // 0x71008ED2A4
 s32 ChooseSlot(Picker* self, EntityWorld* world, void* target, const bool* flaggedOnly)
     __asm__("Fn_710127A398");  // 0x710127A398
-
-[[gnu::always_inline]] inline u32 NextRandom(Random* rng) {
-    rng->mSeed = StepRandom(rng->mSeed);
-    return rng->mSeed >> 16;
-}
 
 static_assert(sizeof(Slot) == 0x4C);
 static_assert(__builtin_offsetof(Picker, mLastCount) == 0x9D0);
@@ -123,22 +94,22 @@ static constexpr u32 kMaxPicks = 5;
         if ((*(const u8*)flaggedOnly & 1) && !s->mFlagged)
             continue;
         FilterDelegate& f = self->mHooks->mFilter;
-        if (f == FilterDelegate())
+        if (f.IsEmpty())
             continue;
-        if ((f.mObj->*f.mFn)(world, s->mHandle, target, reach) && n < kMaxPicks)
+        if (f(world, s->mHandle, target, reach) && n < kMaxPicks)
             picks[n++] = slot;
     }
     if ((s32)n < 1)
         return nullptr;
-    return &picks[NextRandom(self->mConfig->mRandom) % n];
+    return &picks[(NextRandom(&self->mEntity->mRoom->mSeed) >> 16) % n];
 }
 
 // 0x710127A990
 s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
          const bool* flaggedOnly, f32 reach) {
     EntityBase* owner = GetEntityAt(world, self->mOwner);
-    Random* rng = self->mConfig->mRandom;
-    Ref ref = FindTarget(owner, world, rng, kind, 0, 1);
+    Room* room = self->mEntity->mRoom;
+    Ref ref = FindTarget(owner, world, room, kind, 0, 1);
     if (ref.mId == kNullHandle) {
         self->mLastCount = 0;
         return -1;
@@ -146,7 +117,7 @@ s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
     EntityBase* obj = world->mEntries[SlotOf(ref.mId)].mEntity;
     if (!IsAliveAs(obj, ref.mId))
         return -1;
-    void* target = obj->mParams;
+    void* target = obj->mEntity;
     if (!target)
         return -1;
     s32* picks = (s32*)__builtin_alloca(kMaxPicks * sizeof(s32));
@@ -163,7 +134,7 @@ s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
         if (id == -1) {
             if (!self->mLastCount)
                 return -1;
-            id = (s32)NextRandom(rng) % self->mLastCount;
+            id = RandomIndex(NextRandom(&room->mSeed), self->mLastCount);
         }
     }
     self->mLastCount = 0;
@@ -184,8 +155,8 @@ s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
     s->mTarget = ref;
     s->mNotified = (self->mFlags >> 4) & 1;
     NotifyDelegate& d = hooks->mNotify;
-    if (d == NotifyDelegate())
+    if (d.IsEmpty())
         return id;
-    (d.mObj->*d.mFn)(world, s->mHandle, ref.mId);
+    d(world, s->mHandle, ref.mId);
     return id;
 }

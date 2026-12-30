@@ -14,6 +14,7 @@
 #include "util/Atomic.h"
 #include "util/HeapFreeSel.h"
 #include "util/Mutex.h"
+#include "util/OptionalOf.h"
 #include "util/SharedPtr.h"
 #include "world/EntityPlace.h"
 
@@ -36,11 +37,6 @@ SIZE_ASSERT(ImageDrawStyle, 0x3C);
 struct Mtx34 {
     f32 m[3][4];
 };
-struct OptionalMtx34 {
-    Mtx34 mValue;
-    bool mIsSet;  // 0x30
-};
-
 struct ImageRenderer;
 struct ImageNode;
 struct AnimatedCharacter;
@@ -74,7 +70,7 @@ struct ImageSource {
     virtual OwnedRenderer MakeRenderer(const TSharedPtr<ImageSource>* self);  // +0x28
 };
 
-// a member function of a renderer that the component calls
+// a member function of a renderer that the component calls: a Delegate (util/Delegate.h), but without its constructors
 template <typename Fn>
 struct RendererCall;
 template <typename Result, typename... Args>
@@ -290,8 +286,8 @@ struct ImageRenderer : ImageRendererBase {
     virtual void* AsModelConst();
     virtual CrowdRenderer* AsCrowd();  // +0x140
     virtual void* AsCrowdConst();
-    virtual OptionalMtx34* GetExtraTransform();  // +0x150, applied after the entity's
-    virtual const OptionalMtx34* GetExtraTransformConst();
+    virtual OptionalOf<Mtx34>* GetExtraTransform();  // +0x150, applied after the entity's
+    virtual const OptionalOf<Mtx34>* GetExtraTransformConst();
     virtual void SetVolume(u32 volume);  // +0x160, see CImageWidget::UpdateVolume
     virtual void SetUnk168(bool value);  // +0x168, to the node
     virtual void UpdateUnk170();         // +0x170, four values of the entity to a model's node
@@ -317,7 +313,7 @@ struct ImageRenderer : ImageRendererBase {
     ImageColor mParam1;             // 0x54
     ImageColor mParam2;             // 0x64
     ImageColor mColor;              // 0x74
-    OptionalMtx34 mExtraTransform;  // 0x84
+    OptionalOf<Mtx34> mExtraTransform;  // 0x84
     Box mBounds;                   // 0xB8, scaled with the entity's scale by Load
     TSharedPtr<ImageScene> mScene;  // 0xD0, where the node is
 };
@@ -423,7 +419,7 @@ extern u8 vt_ImageRenderer[] __asm__("g_71017F8DD0");      // 0x71017F8DD0, abst
 }
 
 [[gnu::always_inline]] static inline const EntityPlace* GetPlacement(const CEntityComponent* component) {
-    return (const EntityPlace*)component->mEntity->ref;
+    return (const EntityPlace*)component->mEntity->mPlace;
 }
 
 [[gnu::always_inline]] inline OwnedRenderer::~OwnedRenderer() {

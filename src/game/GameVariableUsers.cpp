@@ -59,7 +59,7 @@ void AddToVariable(GameVariableTable* variables, u8* world, const GameVariableRe
     } else if (show != ShowChange::kAlways) {
         return;
     }
-    const ParamSet* links = ((EntityWorld*)world)->mPlayer->mParams;  // cold
+    const Entity* links = ((EntityWorld*)world)->mPlayer->mEntity;  // cold
     if (!links)                                                                             // cold
         return;                                                                             // cold
     void* table = world + 0x38;                                                             // cold

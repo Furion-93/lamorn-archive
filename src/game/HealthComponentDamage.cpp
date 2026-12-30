@@ -70,10 +70,10 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
             DamageModifier* modifier = FindModifier(world, handle);
             if (!modifier)
                 continue;
-            OptionalDamageInfo changed;
+            OwnedOptional<DamageInfo> changed;
             DamageModifier* changedBy = nullptr;
             answer = modifier->Modify(world, source, info, &changed, &changedBy);
-            if (answer != DamageModifier::kIgnores && changed.mValid) {
+            if (answer != DamageModifier::kIgnores && changed.mHas) {
                 left = changed.mValue;
                 left.mIsUnchanged = false;
                 *result = MakeResult(GetEntityId(), kModifierOutcomes[answer], left.mAmounts.GetTotal(),
@@ -183,5 +183,5 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
         return;
 #pragma nounroll
     for (HealthListener& listener : mListeners)                              // warm 1
-        (listener.mSelf->*listener.mFunction)(world, source, info, result);  // warm 1
+        listener(world, source, info, result);  // warm 1
 }

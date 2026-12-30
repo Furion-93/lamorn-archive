@@ -18,7 +18,7 @@ struct KeyRefRecord {
 
 struct OptKeyRefRecord {
     KeyRefRecord mValue;
-    u8 mHasValue;  // 0x28
+    u8 mHas;  // 0x28
 
     OptKeyRefRecord& operator=(const OptKeyRefRecord& o)
         __asm__("_ZN21OptKeyRefRecord28AB80aSERKS_");  // 0x710028AB80
@@ -28,8 +28,8 @@ struct OptKeyRefRecord {
 OptKeyRefRecord& OptKeyRefRecord::operator=(const OptKeyRefRecord& o) {
     if (this == &o)
         return *this;
-    if (o.mHasValue) {  // hot 100000
-        if (mHasValue) {
+    if (o.mHas) {  // hot 100000
+        if (mHas) {
             mValue = o.mValue;  // warm 3
         } else {
             mValue.mVtbl = gKeyRefBaseVtbl;
@@ -40,12 +40,12 @@ OptKeyRefRecord& OptKeyRefRecord::operator=(const OptKeyRefRecord& o) {
             mValue.mVtbl = gKeyRefRecordVtbl;
             mValue.mUnk18 = unk18;
             mValue.mUnk20 = o.mValue.mUnk20;
-            mHasValue = 1;
+            mHas = 1;
         }
     } else {
-        if (mHasValue)  // warm 2
+        if (mHas)  // warm 2
             (*(void (**)(KeyRefRecord*))mValue.mVtbl)(&mValue);  // cold
-        mHasValue = 0;  // warm 2
+        mHas = 0;  // warm 2
     }
     return *this;
 }

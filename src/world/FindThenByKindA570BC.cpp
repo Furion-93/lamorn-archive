@@ -1,11 +1,11 @@
-// Finds the entity of the owner's parameter set (+0x20) and applies one of two actions to it,
+// Finds a component of the owner's entity and applies one of two actions to it,
 // depending on a kind id. Names are guesses.
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
 #include "util/NameHash.h"
+#include "world/Entity.h"
 
-EntityBase* FindEntity(const ParamSet& params, EntityWorld* world)
+EntityBase* FindEntity(const Entity& entity, EntityWorld* world)
     __asm__("_Z16FindEntity67D918RK8ParamSetP11EntityWorld");  // 0x710067D918
 void ApplyDefault(EntityBase* e) __asm__("Fn_71004CB070");             // 0x71004CB070
 void ApplyKind(EntityBase* e, const u32* kind) __asm__("_ZN16CDamageComponent14UseResponseSetEPKj");  // 0x71007389C4

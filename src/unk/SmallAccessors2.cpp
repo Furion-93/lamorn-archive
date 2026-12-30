@@ -2,8 +2,8 @@
 // Names are guesses.
 #include "game/EntityComponent.h"
 #include "types.h"
-#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 extern u8 gIsAnyFlagged __asm__("g_7101874CE8");  // 0x7101874CE8

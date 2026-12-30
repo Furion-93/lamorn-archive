@@ -15,6 +15,7 @@
 #include "game/EntityLookup.h"
 #include "game/GameSession.h"
 #include "game/PlayerAim.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/CurveValue.h"
@@ -27,7 +28,9 @@
 #include "util/Atomic.h"
 #include "util/ExitHandler.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 #include "util/Product.h"
+#include "util/SortedSearch.h"
 #include "util/StaticGuard.h"
 #include "world/LinkCursor38BB24.h"
 
@@ -66,16 +69,11 @@ Vec2 GetStickTurn(FreeAim* self, EntityWorld* world) __asm__("_Z9Get1870B0P9Obj1
 
 void UpdateMask(FreeAim* self, EntityWorld* world) __asm__("_Z10Init1B5724P9Obj1B5724m");  // 0x71001B5724
 Vec2 GetPointerPosition(EntityBase* e) __asm__("Fn_7100059F88");                        // 0x7100059F88
-struct OptLinkedPoint {
-    Vec3 mValue;
-    bool mHas;  // 0x0C
-    u8 _0D[0x14 - 0xD];
-};
-OptLinkedPoint FindPointerTarget(EntityWorld* world, AimEntity* player,
+ReturnedOptional<Vec3> FindPointerTarget(EntityWorld* world, Entity* player,
                                  u32 unk) __asm__("Fn_7100058FC0");                            // 0x7100058FC0
 void CastAim(FreeAim* self, EntityWorld* world, const Vec3* aim) __asm__("fn_7100192E50");  // 0x7100192E50
 Targetable* FindTargetable(FreeAim* self, EntityWorld* world,
-                           AimEntity* target) __asm__("Fn_7100CAEC30");                              // 0x7100CAEC30
+                           Entity* target) __asm__("Fn_7100CAEC30");                              // 0x7100CAEC30
 Vec3 GetTargetPoint(Targetable* target, EntityWorld* world, u32 point) __asm__("Fn_7100194108");  // 0x7100194108
 
 [[gnu::always_inline]] inline void ClearTargetSpeeds(FreeAim* self) {
@@ -100,7 +98,7 @@ Vec3 CastFromCursor(FreeAim* self, EntityWorld* world, const Vec2* screen,
                        u32 mover) __asm__("_Z10Init1D26DCP9Obj1D26DCPhmm");       // 0x71001D26DC
 Matrix34 GetCameraMatrix(EntityWorld* world) __asm__("Fn_7100193D20");           // 0x7100193D20
 Vec3 ToScreen(EntityWorld* world, const Vec3* p) __asm__("Fn_7100193EB0");  // 0x7100193EB0
-TargetPosition FindTargetPosition(EntityWorld* world, AimEntity* target, u32 point, u32 unk1, f32 unk2,
+TargetPosition FindTargetPosition(EntityWorld* world, Entity* target, u32 point, u32 unk1, f32 unk2,
                                   f32 unk3) __asm__("Fn_710020E140");
 Vec2 GetSurfacePush(FreeAim* self, EntityWorld* world,
                        f32 dt) __asm__("_Z11Push120DC0CP13Slider120DC0CP12World120DC0Cf");
@@ -143,18 +141,7 @@ extern const f32 kSin40 __asm__("g_71013BE5D8");
 [[gnu::always_inline]] inline bool CommandFlag(PlayerInput* input, u32 id, bool PlayerCommand::*flag) {
     u32* ids = input->mCommandIds;
     u32* end = ids + input->mCommandCount;
-    u32* first = ids;
-    s64 len = end - ids;
-    while (len > 0) {
-        s64 half = len >> 1;
-        u32* mid = first + half;
-        if (*mid < id) {
-            first = mid + 1;
-            len = len - half - 1;
-        } else {
-            len = half;
-        }
-    }
+    u32* first = LowerBoundOf(ids, input->mCommandCount, id);
     bool has = false, value = false;
     if (first != end && !(id < *first)) {
         PlayerCommand* commands = input->mCommands;
@@ -275,14 +262,14 @@ template <class T>
     self->mStickTurn.x = speed * dx;
     self->mStickTurn.y = speed * dy;
     Vec2 m = GetStickTurn(self, world);
-    if (!(__builtin_fabsf(m.x) < kStill && __builtin_fabsf(m.y) < kStill))
+    if (!(IsSmall(m.x, kStill) && IsSmall(m.y, kStill)))
         self->mSinceStick = 0.0f;
 }
 
 // Aiming with a pointer: the shot goes where it points.
 [[gnu::always_inline]] inline void AimWithPointer(FreeAim* self, EntityWorld* world) {
     UpdateMask(self, world);
-    AimEntity* entity = self->mEntity;
+    Entity* entity = self->mEntity;
     OptionalOf<Vec2> aim;
     aim.mHas = false;
     Vec2 a = {0.0f, 0.0f};
@@ -295,7 +282,7 @@ template <class T>
     }
     Vec2 p = a;
     ScoreTargets(self, world, &p, &aim, &self->mMask, &self->mTargets, &self->mTargetDirections);
-    OptLinkedPoint r = FindPointerTarget(world, entity, 0);
+    ReturnedOptional<Vec3> r = FindPointerTarget(world, entity, 0);
     Vec3 t = {r.mHas ? r.mValue.x : 0.0f, r.mHas ? r.mValue.y : 0.0f, r.mHas ? r.mValue.z : 0.0f};
     CastAim(self, world, &t);
 }
@@ -326,7 +313,7 @@ template <class T>
 // Follows the selected target: where it is and how fast it was in the last steps.
 [[gnu::always_inline]] inline void UpdateTargetSpeed(FreeAim* self, EntityWorld* world, f32 dt) {
     EntityBase* targetEntity = FindLiveEntity(world, self->mTarget);
-    AimEntity* target = targetEntity ? EntityOf(targetEntity) : nullptr;
+    Entity* target = targetEntity ? targetEntity->mEntity : nullptr;
     Targetable* targetable = target ? FindTargetable(self, world, target) : nullptr;
     if (!targetable) {
         self->mLastTarget = kNone;
@@ -365,11 +352,11 @@ template <class T>
 [[gnu::always_inline]] inline bool TryOverride(FreeAim* self, EntityWorld* world) {
     if (!(IsFreeAimAllowed(self, world) & 1)) {
         AimOverride& d = self->mOverride;
-        if (d.IsSet()) {
+        if (d) {
             OptionalOf<Vec3> out;
             out.mHas = false;
             u32 id = kNone;
-            (d.mObj->*d.mFn)(world, &out, &id);
+            d(world, &out, &id);
             if (out.mHas) {
                 self->mTarget = id;
                 self->mAimPoint = out.mValue;
@@ -426,7 +413,7 @@ template <class T>
     self->mTarget = kNone;
     self->mTargetPoint = kNone;
     if (EntityBase* targetEntity = lockedTarget != kNone ? FindAliveEntity(world, lockedTarget) : nullptr) {
-        if (AimEntity* target = EntityOf(targetEntity)) {
+        if (Entity* target = targetEntity->mEntity) {
             TargetPosition r = FindTargetPosition(world, target, kNone, 0, 0.0f, -1.0f);
             if (r.mValid) {
                 self->mAimPoint = r.mPos;
@@ -448,7 +435,7 @@ template <class T>
         Vec3 pos = GetTargetPoint(target, world, kNone);
         Vec3 offset = {pos.x - camera.m[0][3], pos.y - camera.m[1][3], pos.z - camera.m[2][3]};
         f32 distance = vec::Length(offset);
-        if (!(__builtin_fabsf(distance) < kEpsilon)) {
+        if (!IsSmall(distance, kEpsilon)) {
             f32 radius = target->mProps->mRadius;
             f32 size = (radius + radius) / distance;
             if (size < 100.0f)
@@ -463,11 +450,11 @@ template <class T>
 [[gnu::always_inline]] inline const u32* GetMoverId(EntityWorld* world, u32 h) {
     const u32* id = &kNoPoint;
     if (EntityBase* component = FindAliveEntity(world, h)) {
-        if (AimEntity* entity = EntityOf(component)) {
+        if (Entity* entity = component->mEntity) {
             u32 moverHandle = GetComponent(entity, kTypeCharacterPhysics);
             if (moverHandle == kNone) {
-                u32* keys = entity->mBaseClasses;
-                s32 n = entity->mBaseClassCount;
+                u32* keys = entity->mClasses;
+                s32 n = entity->mClassCount;
                 u32* end = keys + n;
                 u32* k = keys;
                 if (n != 0) {
@@ -611,7 +598,7 @@ template <class T>
 // The cursor goes to the selected target, without one far out in the direction of the stick.
 [[gnu::always_inline]] inline void MoveCursorToTarget(FreeAim* self, EntityWorld* world) {
     EntityBase* targetEntity = FindLiveEntity(world, self->mTarget);
-    AimEntity* target = targetEntity ? EntityOf(targetEntity) : nullptr;
+    Entity* target = targetEntity ? targetEntity->mEntity : nullptr;
     if (!target || !target->IsActive()) {
         self->mTarget = kNone;
         self->mTargetPoint = kNone;
@@ -711,15 +698,15 @@ template <class T>
 // What the player asks for this step. The direction stays the last one while the turns differ by less than a degree.
 [[gnu::always_inline]] inline void UpdateCursorTurn(FreeAim* self, Vec2* aim) {
     Vec2 cur = *aim;
-    if (!(__builtin_fabsf(cur.x) < kStill && __builtin_fabsf(cur.y) < kStill))
+    if (!(IsSmall(cur.x, kStill) && IsSmall(cur.y, kStill)))
         self->mLastTurn = cur;
-    if (__builtin_fabsf(cur.x) < kStill && __builtin_fabsf(cur.y) < kStill) {
+    if (IsSmall(cur.x, kStill) && IsSmall(cur.y, kStill)) {
         self->mCursorTurn = Vec2{0.0f, 0.0f};
     } else {
         Vec2 d = cur;
         Vec2& last = self->mCursorTurn;
         if (!(self->mTurnAngle * kRadToDeg > 1.0f) &&
-            !(__builtin_fabsf(last.x) < kStill && __builtin_fabsf(last.y) < kStill))
+            !(IsSmall(last.x, kStill) && IsSmall(last.y, kStill)))
             d = last;
         Vec2 n = Normalized2(d.x, d.y);
         f32 len = Length2(cur.x, cur.y);
@@ -745,7 +732,7 @@ template <class T>
         self->mPush = p;
         self->mCursor.x = p.x + self->mCursor.x;
         self->mCursor.y = p.y + self->mCursor.y;
-        reset = __builtin_fabsf(p.x) < kStill && __builtin_fabsf(p.y) < kStill;
+        reset = IsSmall(p.x, kStill) && IsSmall(p.y, kStill);
     } else {
         self->mHitSpeedIndex = 0;
         s32 n = self->mHitSpeedCount;
@@ -767,9 +754,9 @@ template <class T>
         inx = view->mTurn.x;
         iny = view->mTurn.y;
     }
-    if (!(__builtin_fabsf(self->mCursor.x) < kNearMiddle && __builtin_fabsf(self->mCursor.y) < kNearMiddle) &&
+    if (!(IsSmall(self->mCursor.x, kNearMiddle) && IsSmall(self->mCursor.y, kNearMiddle)) &&
         (self->mBlockedTime > 0.0f || IsLockOnJustReleased(self, world)) &&
-        (near || (__builtin_fabsf(inx) < 0.5f && __builtin_fabsf(iny) < 0.5f))) {
+        (near || (Abs(inx) < 0.5f && Abs(iny) < 0.5f))) {
         Vec3 ps = ToScreen(world, &self->mAimPoint);
         self->mCursor.x = ps.x;
         self->mCursor.y = ps.y;
@@ -820,7 +807,7 @@ template <class T>
     }
     f32 lim = props->mMaxX;
     f32 x = self->mCursor.x;
-    if (__builtin_fabsf(x) > lim) {
+    if (Abs(x) > lim) {
         self->mCursorSpeed.x = 0.0f;
         lim = props->mMaxX;
     }
@@ -882,7 +869,7 @@ template <class T>
     Vec2* ring = self->mTurns;
     ring[self->mTurnIndex] = GetStickTurn(self, world);
     Vec2& turnNow = ring[self->mTurnIndex];
-    if (__builtin_fabsf(turnNow.x) < kStill && __builtin_fabsf(turnNow.y) < kStill) {
+    if (IsSmall(turnNow.x, kStill) && IsSmall(turnNow.y, kStill)) {
         self->mTurnDelay = 0.0f;
     } else if (self->mTurnDelay > 0.0f) {
         self->mTurnDelay -= dt;
@@ -921,8 +908,8 @@ template <class T>
     LimitCursor(self, world);
     Vec2 now = *aim;
     f32 turn;
-    if (__builtin_fabsf(old.x) < kStill && __builtin_fabsf(old.y) < kStill &&
-        !(__builtin_fabsf(now.x) < kStill && __builtin_fabsf(now.y) < kStill))
+    if (IsSmall(old.x, kStill) && IsSmall(old.y, kStill) &&
+        !(IsSmall(now.x, kStill) && IsSmall(now.y, kStill)))
         turn = kFirstTurnAngle;
     else
         turn = Angle2(old, now);

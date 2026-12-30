@@ -1,6 +1,7 @@
 // Creates a shared DefaultBlocksHolder12ECF5C (constructor out of line). Names are guesses.
 #include "types.h"
 #include "util/Heap.h"
+#include "util/MadePtrs.h"
 
 struct DefaultBlocksHolder12ECF5C {
     const void* mVtable;     // 0x00
@@ -14,16 +15,11 @@ struct DefaultBlocksHolder12ECF5C {
 // The constructor (0x71012ECF5C) under its C2 symbol, as the original calls it.
 void ConstructHolder(DefaultBlocksHolder12ECF5C* self) __asm__("_ZN26DefaultBlocksHolder12ECF5CC2Ev");
 
-struct SharedHolder {
-    void* mObj;  // the object at +0x10 of the holder
-    DefaultBlocksHolder12ECF5C* mHolder;
-    ~SharedHolder();
-};
-
-SharedHolder MakeSharedHolder() __asm__("_Z23MakeSharedHolder12ECB30v");  // 0x71012ECB30
+MadeShared<const void*, DefaultBlocksHolder12ECF5C> MakeSharedHolder()
+    __asm__("_Z23MakeSharedHolder12ECB30v");  // 0x71012ECB30
 
 // 0x71012ECB30
-SharedHolder MakeSharedHolder() {
+MadeShared<const void*, DefaultBlocksHolder12ECF5C> MakeSharedHolder() {
     DefaultBlocksHolder12ECF5C* holder = AllocFor<DefaultBlocksHolder12ECF5C>();
     ConstructHolder(holder);
     return {&holder->mObjVtable, holder};

@@ -1,5 +1,6 @@
 // Pushes a sample into a float history and returns its distance from the old average over ten
 // samples (work3). Names are guesses.
+#include "math/Abs.h"
 #include "types.h"
 
 struct History {
@@ -28,5 +29,5 @@ f32 HistoryPush(History* h, f32 v) {  // hot 1
     if ((s32)n >= 2)  // count 10000
         __builtin_memmove(samples, samples + 1, last * 4);  // count 20
     samples[last] = v;  // count 20
-    return __builtin_fabsf(avg - v);  // count 500
+    return Abs(avg - v);  // count 500
 }

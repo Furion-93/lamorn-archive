@@ -2,6 +2,7 @@
 #include "audio/AudioSlot.h"
 #include "audio/SlotCommands.h"
 #include "audio/VoiceList.h"
+#include "util/HeapArray.h"
 
 void UpdateAudioSlots();  // 0x71002388A0
 
@@ -27,24 +28,24 @@ void StopSlotVoice(SlotVoice* voice) {
 }
 
 // 0x71002382A0
-void AudioSlot::Stop() {
+[[gnu::cold]] void AudioSlot::Stop() {
     u16 flags = mFlags;
     if (flags & (kPaused | kHeld)) {
         [[clang::noinline]] StopNow();  // cold
-        return;  // cold
+        return;
     }
     if (!(flags & kFinishing)) {
         u16 f = flags | kFinishing;  // cold
-        mFlags = f;  // cold
+        mFlags = f;  // warm 100
         if (flags & kCounted) {  // cold
-            if (mActive) {  // cold
-                s32* counter = mOwner->mCounter;  // cold
-                if (counter && counter[1] > 0) {  // cold
-                    counter[1]--;  // cold
+            if (mActive) {
+                s32* counter = mOwner->mCounter;
+                if (counter && counter[1] > 0) {
+                    counter[1]--;  // warm 100
                     f = mFlags;  // cold
                 }
             }
-            mFlags = f & ~kCounted;  // cold
+            mFlags = f & ~kCounted;
         }
     }
     for (SlotVoice **v = mVoices, **end = mVoices + mVoiceCount; v != end; v++)
@@ -166,13 +167,10 @@ void Unk33078_InnerC(void* device) {
 }
 
 // 0x10-byte arrays at 0x71018513B8 / 0x71018513C8, reset with a move assignment from an empty one
-struct AudioList {
-    AudioList() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct AudioList : HeapArray<void> {
+    AudioList() : HeapArray{0, 0, nullptr} {}
     ~AudioList();                           // 0x7100DD0994
     AudioList& operator=(AudioList&& other);  // 0x7100DD0B24
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
 };
 extern AudioList gAudioListA;  // 0x71018513B8
 extern AudioList gAudioListB;  // 0x71018513C8

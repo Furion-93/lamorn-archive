@@ -9,8 +9,8 @@
 #include "math/CMath.h"
 #include "math/Types.h"
 #include "ui/CharacterPose.h"
-#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 
 struct Source : VirtualSlots<5> {
     virtual Vec2 Get(EntityWorld* world, void* a, void* b);  // 0x28

@@ -59,7 +59,7 @@ __attribute__((no_builtin("memset"))) AppResUnk18::AppResUnk18() {
     // the handle was set up by its constructor; the memset above cleared it
     mUnk90.mHandle.mObj.mPtr = &gNullResource;
     mUnk90.unk18 = 0;
-    mUnk90.mBuffer.mData = nullptr;
+    mUnk90.mBuffer.mPtr = nullptr;
     InitAppResUnk18A(this, 0x32);
     InitAppResUnk18B(reinterpret_cast<u8*>(this) + 0x68, 0x32);
     InitAppResUnk18C(reinterpret_cast<u8*>(this) + 0x78, 0x32);

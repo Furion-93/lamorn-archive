@@ -7,33 +7,17 @@
 #include "game/EntityWorld.h"
 #include "ui/LinkIterator.h"
 #include "ui/Message.h"
+#include "util/VirtualSlots.h"
 
 static constexpr u32 kLinkKind = 'COMP';
+// bit 7 of the flags, the same in an entity and in a component
+static constexpr u8 kLinkIsActive = 0x80;
 static constexpr s32 kMsgLinkActivate = 'LACT';
 static constexpr s32 kMsgTargetActivate = 'TACT';
 
-struct LinkedEntity {
-    // bit 7 of the flags, the same in an entity and in a component
-    static constexpr u8 kLinkIsActive = 0x80;
-
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
+// the part of an entity's vtable that is used here
+struct MessageReceiver : VirtualSlots<7> {
     virtual void HandleMessage(EntityWorld* world, Message* msg);  // +0x38
-
-    u8 _08[0x1C - 0x08];
-    u8 mFlags;  // 0x1C
-    u8 _1D[0xA8 - 0x1D];
-    s32 mNumComponents;  // 0xA8
-    u8 _AC[4];
-    u32* mComponents;  // 0xB0, handles
-
-    const u32* begin() const { return mComponents; }
-    const u32* end() const { return mComponents + mNumComponents; }
 };
 
 // a message without a value
@@ -53,13 +37,13 @@ struct EmptyMessage {
 };
 
 // the entity of the component that a link leads to
-[[gnu::always_inline]] static inline LinkedEntity* GetEntity(EntityWorld* world, u32 handle) {
+[[gnu::always_inline]] static inline Entity* GetEntity(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
     CEntityComponent* component = (CEntityComponent*)world->mEntries[SlotOf(handle)].mEntity;
     if (!component || component->mId != handle || !IsAlive(component))
         return nullptr;
-    return (LinkedEntity*)component->mEntity;
+    return component->mEntity;
 }
 
 // it may be about to go away
@@ -76,19 +60,19 @@ void NoteInLinked(CEntityComponent* self, EntityWorld* world)
 // 0x710048823C
 [[gnu::cold]] [[gnu::noinline]] void NoteInLinked(CEntityComponent* self, EntityWorld* world) {
     LinkQuery query(self, (StateContext*)world, kLinkKind, kTypeEntity);
-    u8 note = IsActiveState(self->mFlags) ? LinkedEntity::kLinkIsActive : 0;
+    u8 note = IsActiveState(self->mFlags) ? kLinkIsActive : 0;
     for (LinkCursor it = LinkCursor::First(&query); !it.IsAtEnd();
          FindLink((const LinkQuery*)it.mQuery, &it, it.mEnd, &it.mTargets)) {
-        LinkedEntity* entity = GetEntity(world, it.mTargets.mHandle);
+        Entity* entity = GetEntity(world, it.mTargets.mHandle);
         if (!entity)
             continue;
-        entity->mFlags = (entity->mFlags & ~LinkedEntity::kLinkIsActive) | note;
-        for (const u32* handle = entity->begin(); handle != entity->end(); ++handle) {
-            if (EntityBase* component = GetComponent(world, *handle))
-                component->mFlags = (component->mFlags & ~LinkedEntity::kLinkIsActive) | note;
+        entity->mFlags = (entity->mFlags & ~kLinkIsActive) | note;
+        for (const u32* h = entity->mComponents; h != entity->mComponents + entity->mComponentCount; ++h) {
+            if (EntityBase* component = GetComponent(world, *h))
+                component->mFlags = (component->mFlags & ~kLinkIsActive) | note;
         }
-        for (u32 handle : *entity) {
-            EntityBase* component = GetComponent(world, handle);
+        for (const u32 *h = entity->mComponents, *end = h + entity->mComponentCount; h != end; ++h) {
+            EntityBase* component = GetComponent(world, *h);
             if (component && component->GetTypeId() == kTypeEmptyGroup)
                 NoteInLinked((CEntityComponent*)component, world);
         }
@@ -108,10 +92,10 @@ void HandleActivateLinked(CEntityComponent* self, EntityWorld* world, Message* m
     for (LinkCursor it = LinkCursor::First(&query); !it.IsAtEnd();
          FindLink((const LinkQuery*)it.mQuery, &it, it.mEnd, &it.mTargets)) {
         u32 handle = it.mTargets.mHandle;
-        LinkedEntity* entity = GetEntity(world, handle);
+        Entity* entity = GetEntity(world, handle);
         if (!entity)
             continue;
         EmptyMessage out(self->mId, handle, kMsgTargetActivate);  // warm 100
-        entity->HandleMessage(world, &out.mMessage);
+        ((MessageReceiver*)entity)->HandleMessage(world, &out.mMessage);
     }
 }

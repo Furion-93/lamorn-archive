@@ -5,8 +5,8 @@
 #include "game/EntityComponent.h"
 #include "ui/CharacterRenderer.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
 #include "util/Opaque.h"
+#include "world/Entity.h"
 
 struct ModelObject {
     u8 _000[0x208];

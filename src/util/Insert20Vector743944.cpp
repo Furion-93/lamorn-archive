@@ -5,6 +5,8 @@
 // registers at the entry (tried: reversed condition, profile weights on the grow path).
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/AllocItems.h"
+#include "util/HeapArray.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Record743944 {
     u64 mUnk00;
@@ -13,14 +15,9 @@ struct [[gnu::packed, gnu::aligned(4)]] Record743944 {
 };
 static_assert(sizeof(Record743944) == 0x14);
 
-struct RecordVector {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    Record743944* mData;      // 0x08
-
+struct RecordVector : HeapArray<Record743944> {
     static Record743944* Allocate(u64 cap) {
-        size_t size = cap * sizeof(Record743944);
-        return size ? (Record743944*)HeapAllocArray(size) : nullptr;
+        return HeapAllocItems<Record743944>(cap);
     }
     static void Release(Record743944* data) { Free(data); }
 

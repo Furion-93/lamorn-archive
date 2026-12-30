@@ -47,5 +47,5 @@ OFFSET_ASSERT(IceBeltBoss, mRollTarget, 0x558);
 OFFSET_ASSERT(IceBeltBoss, mUsesSecondWalls, 0x69C);
 
 // the entity of a wall in the form that counts now
-AiEntity* GetWallEntity(IceBeltBoss* self, EntityWorld* world, const IceWall* wall) __asm__(
+Entity* GetWallEntity(IceBeltBoss* self, EntityWorld* world, const IceWall* wall) __asm__(
     "_Z23SelectedComponent810680P18PairSelector810680P11EntityWorldPK16HandlePair810680");  // 0x7100810680

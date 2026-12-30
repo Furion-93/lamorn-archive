@@ -9,6 +9,7 @@
 // --max-calls 800 with MP4_EQUIV_POINTEE_AT as given there): REAL-EQUAL at 100 % / 100 % in 64 states,
 // 20/24 mutations noticed. Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2 as in the original.
 #include "audio/AudioVec.h"
+#include "math/Abs.h"
 #include "math/Box.h"
 #include "math/Functions.h"
 #include "math/LoadVec.h"
@@ -18,59 +19,23 @@
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
-
-struct Mover {
-    u8 _00[0xA8];
-    f32 mLength;  // 0xA8
-};
-AudioVec3 GetPathPosition(Mover* mover, f32 t) __asm__("Fn_710009BEF8");
-AudioVec3 GetPathDirection(Mover* mover, f32 t) __asm__("fn_710020AA48");
-
-void ReserveVertices(void* array, s64 count) __asm__("_Z24ReservePacked12HeapArrayP9HeapArrayI8Packed12Em");
-void ReserveQuads(void* array, s64 count) __asm__("_Z30ReservePacked16HeapArray70D3FCP9HeapArrayI8Packed16Em");
-void ReserveParts(void* array, u64 count) __asm__("_Z21ReservePodElems70D360P12PodElemArrayILm32EEm");
-void ReserveMaterials(void* array, u64 count) __asm__("_Z25ReserveHeapPodElems70C604P11Array70C604m");
-void PushMaterial(void* array, void* material) __asm__("Fn_710070C474");
-struct Quad {
-    u32 a, b, c, d;
-};
-void PushQuad(void* array, const Quad* q) __asm__("Fn_710070C40C");
-void BuildParts(void* verts, void* quads, void* out, void* parts) __asm__("Fn_710070C780");
-void CtorMesh(void* self, void* verts, void* out, void* parts, void* materials) __asm__("Fn_710070C6F0");
+#include "world/PathMesh.h"
 
 extern const f32 kSweepEps __asm__("g_71013BEEAC");  // 1e-5
 
-
-template <class T, void (*Grow)(void*, s64)>
-struct Array {
-    ~Array() { Free(mData); }
+// MeshArray (world/PathMesh.h) without its marker on the growing: with it the code is further from the original
+template <class T, void (*Reserve)(void*, s64)>
+struct PlainMeshArray {
+    ~PlainMeshArray() { Free(mData); }
     [[gnu::always_inline]] void Push(const T& v) {
         if (mCount >= mCapacity)
-            Grow(this, DoubledCapacity(mCapacity));  // cold
+            Reserve(this, DoubledCapacity(mCapacity));
         mData[mCount++] = v;
     }
+
     s32 mCount = 0;
     s32 mCapacity = 0;
     T* mData = nullptr;
-};
-
-struct Plain {
-    ~Plain() { Free(mData); }
-    s32 mCount = 0;
-    s32 mCapacity = 0;
-    void* mData = nullptr;
-};
-struct RawArray {
-    ~RawArray() { Free(mData); }
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
-};
-
-// what the parts builder gets: an array it fills and the bounds (only max x / y are kept)
-struct Out {
-    RawArray mArray;
-    BoxWithoutMaxZ mBounds;
 };
 
 static inline bool Finite(const AudioVec3& v) {
@@ -80,18 +45,18 @@ static inline f32 LengthSq(const AudioVec3& v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f32 radius, f32 arcStep,
+void* BuildTube(PathMover* mover, const AudioVec3* upIn, void* material, f32 step, f32 radius, f32 arcStep,
                 f32 thickness, f32 start, f32 sweep) __asm__("Fn_7100E03350");
-void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f32 radius, f32 arcStep,
+void* BuildTube(PathMover* mover, const AudioVec3* upIn, void* material, f32 step, f32 radius, f32 arcStep,
                 f32 thickness, f32 start, f32 sweep) {
-    if (step <= 0.0f || radius <= 0.0f || arcStep <= 0.0f || mover->mLength <= 0.0f)
+    if (step <= 0.0f || radius <= 0.0f || arcStep <= 0.0f || mover->mPathLength <= 0.0f)
         return nullptr;
-    f32 length = mover->mLength;
-    Array<AudioVec3, ReserveVertices> verts;
-    Array<Quad, ReserveQuads> quads;
-    Plain parts;
-    Plain materials;
-    f32 absSweep = __builtin_fabsf(sweep);
+    f32 length = mover->mPathLength;
+    PlainMeshArray<AudioVec3, ReserveVertices> vertices;
+    PlainMeshArray<MeshTriangle, ReserveTriangles> triangles;
+    MeshPointerArray parts;
+    MeshPointerArray materials;
+    f32 absSweep = Abs(sweep);
     bool closed = absSweep < kSweepEps;
     f32 arc = closed ? kTwoPi : sweep;
     f32 cuts = length * FastRecip(step);
@@ -100,27 +65,27 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
     s32 ring = arcCuts + closed;
     s32 sides = ring - !closed;
     s32 layerVerts = ring * n + ring;
-    s32 vertCount;
-    s32 quadCount = sides * n;
+    s32 vertexCount;
+    s32 triangleCount = sides * n;
     s32 layers;
     if (thickness > kFloatEpsilon) {
-        quadCount += sides;
-        vertCount = layerVerts * 2;
+        triangleCount += sides;
+        vertexCount = layerVerts * 2;
         if (closed) {
-            quadCount = quadCount * 2;
+            triangleCount = triangleCount * 2;
             layers = 2;
         } else {
-            quadCount = (quadCount + n) * 2;
+            triangleCount = (triangleCount + n) * 2;
             layers = 2;
         }
     } else {
         layers = 1;
-        vertCount = layerVerts;
+        vertexCount = layerVerts;
     }
     f32 seg = length * FastRecip(__builtin_ceilf(cuts));
     f32 angleStep = arc * FastRecip((f32)sides);
-    ReserveVertices(&verts, vertCount);
-    ReserveQuads(&quads, 2 * quadCount);
+    ReserveVertices(&vertices, vertexCount);
+    ReserveTriangles(&triangles, 2 * triangleCount);
     ReserveParts(&parts, 1);
     materials.mCount = 0;
     ReserveMaterials(&materials, 1);
@@ -146,7 +111,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
             f32 a = start;
             for (s32 k = 0; k < ring; k++) {
                 AudioVec3 local = {-(FastCos(a) * r), r * FastSin(a), 0.0f};
-                verts.Push(TransformPoint(m, local));
+                vertices.Push(TransformPoint(m, local));
                 a = angleStep + a;
             }
             f32 next = seg + t;
@@ -154,7 +119,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
         }
     }
 
-    // the quads between the rings, the inner layer turned the other way
+    // the triangles between the rings, the inner layer turned the other way
     for (s32 layer = 0, base = 0; layer < layers; layer++, base += layerVerts) {
         for (s32 i = 0; i < n; i++) {
             for (s32 j = 0; j < sides; j++) {
@@ -164,77 +129,77 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
                 u32 a1 = base + i * ring + j1;
                 u32 b1 = base + (i + 1) * ring + j1;
                 if (layer == 1) {
-                    quads.Push({a0, b0, a1, 0});
-                    quads.Push({a1, b0, b1, 0});
+                    triangles.Push({a0, b0, a1, 0});
+                    triangles.Push({a1, b0, b1, 0});
                 } else {
-                    quads.Push({a0, a1, b0, 0});
-                    quads.Push({a1, b1, b0, 0});
+                    triangles.Push({a0, a1, b0, 0});
+                    triangles.Push({a1, b1, b0, 0});
                 }
             }
         }
     }
     // with a thickness: the two ends, and the open arc's edges
     if (thickness > kFloatEpsilon) {
-        Quad q;
+        MeshTriangle triangle;
         for (s32 j = 0; j < sides; j++) {
             u32 j1 = (j + 1) % ring;
-            q = {(u32)(layerVerts + j), j1, (u32)j, 0};
-            PushQuad(&quads, &q);
-            q = {j1 + layerVerts, j1, (u32)(layerVerts + j), 0};
-            PushQuad(&quads, &q);
+            triangle = {(u32)(layerVerts + j), j1, (u32)j, 0};
+            PushTriangle(&triangles, &triangle);
+            triangle = {j1 + layerVerts, j1, (u32)(layerVerts + j), 0};
+            PushTriangle(&triangles, &triangle);
         }
-        u32 inner = vertCount - ring;
+        u32 inner = vertexCount - ring;
         u32 outer = ring * n;
         for (s32 j = 0; j < sides; j++) {
             u32 j1 = (j + 1) % ring;
-            q = {inner + j, outer + j, j1 + outer, 0};
-            PushQuad(&quads, &q);
-            q = {j1 + inner, inner + j, j1 + outer, 0};
-            PushQuad(&quads, &q);
+            triangle = {inner + j, outer + j, j1 + outer, 0};
+            PushTriangle(&triangles, &triangle);
+            triangle = {j1 + inner, inner + j, j1 + outer, 0};
+            PushTriangle(&triangles, &triangle);
         }
         if (!closed) {
             for (s32 i = 0; i < n; i++) {
                 u32 b = i * ring;
-                q = {layerVerts + b, b, ring + b, 0};
-                PushQuad(&quads, &q);
-                q = {ring + layerVerts + b, layerVerts + b, ring + b, 0};
-                PushQuad(&quads, &q);
-                q = {ring + layerVerts - 1 + b, 2 * ring - 1 + b, ring - 1 + b, 0};
-                PushQuad(&quads, &q);
-                q = {2 * ring - 1 + layerVerts + b, 2 * ring - 1 + b, ring + layerVerts - 1 + b, 0};
-                PushQuad(&quads, &q);
+                triangle = {layerVerts + b, b, ring + b, 0};
+                PushTriangle(&triangles, &triangle);
+                triangle = {ring + layerVerts + b, layerVerts + b, ring + b, 0};
+                PushTriangle(&triangles, &triangle);
+                triangle = {ring + layerVerts - 1 + b, 2 * ring - 1 + b, ring - 1 + b, 0};
+                PushTriangle(&triangles, &triangle);
+                triangle = {2 * ring - 1 + layerVerts + b, 2 * ring - 1 + b, ring + layerVerts - 1 + b, 0};
+                PushTriangle(&triangles, &triangle);
             }
         }
     }
 
-    Out out;
-    out.mBounds = kEmptyBoxWithoutMaxZ;
-    if (verts.mCount != 0) {
-        // max x / y in two lanes, the max with z in four (only x / y are kept), the min in four
+    MeshBuffers buffers;
+    buffers.mBounds = kEmptyBoxWithoutMaxZ;
+    if (vertices.mCount != 0) {
+        // BoundsBuilder (world/PathMesh.h) written out: with it the code is further from the original
         float32x2_t maxXY = vdup_n_f32(-1e12f);
         float32x4_t max4 = vcombine_f32(maxXY, vset_lane_f32(-1e12f, vdup_n_f32(0.0f), 0));
         f32 maxZ;
-        for (AudioVec3 *v = verts.mData, *end = verts.mData + verts.mCount; v != end; v++) {
+        for (AudioVec3 *v = vertices.mData, *end = vertices.mData + vertices.mCount; v != end; v++) {
             float32x2_t xy = vld1_f32(&v->x);
             maxXY = vmax_f32(maxXY, xy);
             float32x4_t p = vcombine_f32(xy, LoadOne(v->z));
-            float32x4_t min4 = vld1q_f32(&out.mBounds.mMin.x);
-            vst1_f32(out.mBounds.mMax, maxXY);
+            float32x4_t min4 = vld1q_f32(&buffers.mBounds.mMin.x);
+            vst1_f32(buffers.mBounds.mMax, maxXY);
             max4 = vmaxq_f32(max4, p);
             min4 = vminq_f32(min4, p);
-            vst1_f32(&out.mBounds.mMin.x, vget_low_f32(min4));
-            out.mBounds.mMin.z = vgetq_lane_f32(min4, 2);
+            vst1_f32(&buffers.mBounds.mMin.x, vget_low_f32(min4));
+            buffers.mBounds.mMin.z = vgetq_lane_f32(min4, 2);
             maxZ = vgetq_lane_f32(max4, 2);
         }
         // the original still has the max z in s2 here (Fn_710070C780 counts s0-s7 as read)
         register f32 z __asm__("s2") = maxZ;
         __asm__ volatile("" : : "w"(z));
     }
-    out.mArray.mCount = 0;
-    out.mArray.mCapacity = 0;
-    out.mArray.mData = nullptr;
-    BuildParts(&verts, &quads, &out, &parts);
-    void* mesh = HeapAlloc(0x50);
-    CtorMesh(mesh, &verts, &out, &parts, &materials);
+    buffers.mArray.mCount = 0;
+    buffers.mArray.mCapacity = 0;
+    buffers.mArray.mData = nullptr;
+    BuildMeshBuffers(&vertices, &triangles, &buffers, &parts);
+    void* mesh = HeapAlloc(kPathMeshSize);
+    ConstructPathMesh(mesh, &vertices, &buffers, &parts, &materials);
     return mesh;
 }

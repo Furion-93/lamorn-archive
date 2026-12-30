@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "game/EntityComponent.h"
 #include "types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct Checker : EntityComponent {

@@ -1,6 +1,7 @@
 // build-flags: -fno-builtin-memcpy
 // CEnumSelectorComponent: see include/ui/EnumSelectorComponent.h.
 #include "game/ComponentTypes.h"
+#include "math/MinMax.h"
 #include "ui/EnumSelectorComponent.h"
 #include "ui/FilteredConnections.h"
 #include "util/Atomic.h"
@@ -195,7 +196,7 @@ void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
     s32 lowest = 0x7FFFFFFF;
     for (RBNode* node = mValues.mTree.leftmost; node; node = RBTreeNext(&mValues.mTree, node)) {
         s32 index = EnumValueMap::ValueOf(node).mIndex;
-        lowest = index < lowest ? index : lowest;
+        lowest = SmallerOf(index, lowest);
     }
     if (mValues.Contains(lowest))
         SetIndex(ctx, lowest, true);

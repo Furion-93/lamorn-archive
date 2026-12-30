@@ -27,9 +27,9 @@ phys::Matrix GetLinkedMatrix(MatrixOwner* self, EntityWorld* world, f32 t) __asm
     EntityBase* e = EntityAt(world, handle);
     if (!IsAliveAs(e, handle))
         return r;  // warm 300
-    if (!e->mParams)
+    if (!e->mEntity)
         return r;
-    phys::Body* body = FindBodyOf(world, e->mParams, kNoIndex);  // warm 300
+    phys::Body* body = FindBodyOf(world, e->mEntity, kNoIndex);  // warm 300
     if (!body)                                                     // warm 300
         return r;
     if (!(t > 0.0f)) {        // warm 300

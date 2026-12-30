@@ -1,7 +1,7 @@
 // Destroys a {count, capacity, data} vector of {key, reference} pairs: releases every reference, then
 // frees the buffer through its heap. Names are guesses.
 #include "util/Atomic.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
@@ -26,11 +26,6 @@ void DestroyKeyRefVec(KeyRefVec* v) {  // hot
         } while (p != end);
     }
     void* data = v->mData;
-    if (data) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // cold
-        if (!owner)
-            owner = gDefaultAllocator;
-        if (owner)
-            owner->Free(data);  // cold
-    }
+    if (data)
+        FreeToHeap(data);  // cold
 }

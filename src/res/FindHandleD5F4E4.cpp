@@ -3,7 +3,7 @@
 #include "util/RefCounted.h"
 
 struct SharedResource {
-    SharedResource() : mData(nullptr), mOwner(&gNullResourceDirect) { mOwner->AddRef(); }
+    SharedResource() : mData(nullptr), mOwner(&gNullResource) { mOwner->AddRef(); }
     SharedResource(const SharedResource& other) : mData(other.mData), mOwner(other.mOwner) { mOwner->AddRef(); }
 
     void* mData;         // 0x00

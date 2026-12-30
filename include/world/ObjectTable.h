@@ -4,7 +4,7 @@
 // Names are guesses.
 #include "game/EntityHandle.h"
 #include "types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct WorldObject {
     virtual void Unk00();

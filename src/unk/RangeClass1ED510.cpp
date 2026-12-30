@@ -29,7 +29,7 @@ struct Classifier {
 // 0x71001ED510
 [[gnu::cold]] s32 Classifier::Classify(f32 v, const Range* r) const {
     const f32 eps = 1e-5f;
-    if (__builtin_fabsf(v) < eps)
+    if (IsSmall(v, eps))
         return 0;
     if (!(r->mLower <= v) && !IsNear(r->mLower, v, eps))
         return 0;

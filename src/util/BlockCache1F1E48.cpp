@@ -1,8 +1,10 @@
 // Reads from a file through a cache of a few blocks, the one used last in front. When no block has the start of what is
 // wanted, the block that was not used for the longest time is filled anew from the file. What a block has may be less
 // than what is wanted. Returns 0, or 4 when the file has nothing there, or the error of reading. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 #include "util/Bytes.h"
+#include "util/LinkedList.h"
 
 enum : u8 { kReadOk = 0, kNothingThere = 4, kEndOfFile = 5 };  // kEndOfFile is no error (a guess at its meaning)
 enum : u64 { kNoFile = ~0ull };
@@ -23,37 +25,9 @@ struct CachedBlock {
     }
 };
 
-struct CachedBlockList {
-    CachedBlock* mHead;  // 0x00
-    CachedBlock* mTail;  // 0x08
-    u64 mCount;          // 0x10
-
-    void Remove(CachedBlock* block) {
-        if (mHead == block)
-            mHead = block->mNext;
-        if (mTail == block)
-            mTail = block->mPrev;
-        --mCount;
-        if (block->mPrev)
-            block->mPrev->mNext = block->mNext;
-        if (block->mNext)
-            block->mNext->mPrev = block->mPrev;
-        block->mPrev = nullptr;
-        block->mNext = nullptr;
-    }
-
-    void PushFront(CachedBlock* block) {
-        CachedBlock* head = mHead;
-        block->mPrev = nullptr;
-        block->mNext = head;
-        if (head)
-            head->mPrev = block;
-        ++mCount;
-        if (mHead == head)
-            mHead = block;
-        if (!mTail)
-            mTail = block;
-    }
+struct CachedBlockList : LinkedList<CachedBlock> {
+    void Remove(CachedBlock* block) { Unlink(block); }
+    void PushFront(CachedBlock* block) { Prepend(block); }
 };
 
 void PushBack(CachedBlockList* list, CachedBlock* block) __asm__(
@@ -77,9 +51,9 @@ u8 ReadThroughCache(BlockCache* self, u64* outSize, u64 file, u64 offset, u8* ds
     for (CachedBlock* block = self->mBlocks.mHead; block; block = block->mNext) {  // cold
         if (block->mFile != file)  // cold
             continue;
-        u64 from = block->mOffset > offset ? block->mOffset : offset;
+        u64 from = LargerOf(block->mOffset, offset);
         u64 blockEnd = block->mOffset + block->mSize;
-        u64 to = end < blockEnd ? end : blockEnd;
+        u64 to = SmallerOf(end, blockEnd);
         if (to > from) {
             u64 count = to - from;  // cold
             CopyMemory(dst + (from - offset), block->mData + (from - block->mOffset), count);  // cold
@@ -109,9 +83,9 @@ u8 ReadThroughCache(BlockCache* self, u64* outSize, u64 file, u64 offset, u8* ds
     for (CachedBlock* block = self->mBlocks.mHead; block; block = block->mNext) {  // cold
         if (block->mFile != file)  // cold
             continue;
-        u64 from = block->mOffset > offset ? block->mOffset : offset;
+        u64 from = LargerOf(block->mOffset, offset);
         u64 blockEnd = block->mOffset + block->mSize;
-        u64 to = end < blockEnd ? end : blockEnd;
+        u64 to = SmallerOf(end, blockEnd);
         if (to > from) {
             u64 count = to - from;
             CopyMemory(dst + (from - offset), block->mData + (from - block->mOffset), count);

@@ -7,7 +7,7 @@
 // 0x7100DFF630
 EngineServices::~EngineServices() {
     TimeLeft left;
-    left.mValid = false;
+    left.mHas = false;
     if (gEngineServices)
         ReleaseDeferred(gEngineServices->mReleases.mPtr, left);
     // wait for the step's job batch

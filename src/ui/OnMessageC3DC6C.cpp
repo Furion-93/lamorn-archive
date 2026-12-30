@@ -53,9 +53,7 @@ void HandleValueMessage(FlagComponent* self, StateContext* ctx,
             // CEntityComponent::SendState, inlined
             alignas(ConnectionArgs) u8 argsBuf[sizeof(ConnectionArgs)];  // above the sender in the frame
             SenderInfo sender;
-            sender.sender = self->mId;                                                             // warm 80
-            sender.valid = true;                                                                   // warm 80
-            memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));                            // warm 80
+            FillSender(sender, self->mId, self->mEntity);  // warm 80
             ConnectionArgs& args = *new (argsBuf) ConnectionArgs(ConnectionArgs::Direct{});        // warm 80
             ComponentDef* def = self->mDef;                                                        // warm 80
             if (s64 n = def->numConnections) {                                                     // warm 80
@@ -72,9 +70,7 @@ void HandleValueMessage(FlagComponent* self, StateContext* ctx,
             // CEntityComponent::SendState, inlined
             alignas(ConnectionArgs) u8 argsBuf[sizeof(ConnectionArgs)];  // above the sender in the frame
             SenderInfo sender;
-            sender.sender = self->mId;                                                             // warm 60
-            sender.valid = true;                                                                   // warm 60
-            memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));                            // warm 60
+            FillSender(sender, self->mId, self->mEntity);  // warm 60
             ConnectionArgs& args = *new (argsBuf) ConnectionArgs(ConnectionArgs::Direct{});        // warm 60
             ComponentDef* def = self->mDef;                                                        // warm 60
             if (s64 n = def->numConnections) {                                                     // warm 60

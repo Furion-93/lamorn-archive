@@ -8,6 +8,7 @@
 // original (otherwise equiv notes leftover bytes).
 #include "game/MemoryStream.h"
 #include "jobs/UnpackJobs.h"
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "memory/ThreadAlloc.h"
 #include "nn/os.h"
@@ -67,11 +68,12 @@ static inline void SetBuffer(AssetLoad* self, u8* data) {
 }
 
 // AssetLoad::Step, +0x10 of its vtable
-LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, void* source, OptionalTime time)
+LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, void* source, OptionalOf<f32, u8> time)
     __asm__("fn_7100B7B9AC");
 
 // 0x7100B7B9AC
-LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, void* source, OptionalTime time) {
+LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, void* source,
+                           OptionalOf<f32, u8> time) {
     u64 start = nn::os::GetSystemTick().value;
     // the locals in the original's frame order: the emptied buffer, the unpack job's description sharing
     // its slot with the allocator scope, the stream the create function reads
@@ -92,9 +94,9 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
     } f;
     auto& slot = f.slot;
     for (;;) {
-        if (time.mIsSet) {
+        if (time.mHas) {
             f32 spent = kTickToSeconds * (f32)(s64)(nn::os::GetSystemTick().value - start);
-            if (!(spent < time.mSeconds))
+            if (!(spent < time.mValue))
                 return {};
         }
         switch (self->mState) {
@@ -113,7 +115,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
                 SetRead(self, *op);
                 self->mState = AssetLoad::kReading;
             } else {
-                u64 total = padding + (stored > size ? stored : size);
+                u64 total = padding + LargerOf(stored, size);
                 u8* buf = (u8*)AllocTagged(total, kAllocAligned, 1, file->GetAlignment(), "NA(0)", "uint8");
                 SetBuffer(self, buf);
                 u8* dst = buf + (total - stored);

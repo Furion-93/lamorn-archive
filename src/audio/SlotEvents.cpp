@@ -1,7 +1,9 @@
 // The event containers of the audio slots: the pending events of a slot update (inline storage for
 // 64 events, moved to the heap past that) and the timed event queue. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/TaggedAlloc.h"
@@ -98,8 +100,7 @@ static inline u64 DecrementIndex(const SlotEventQueue* q, u64 at) {
 [[gnu::noinline]] void ReserveEventQueue(SlotEventQueue* queue, s64 capacity) {  // hot 10000
     if ((u64)queue->mCapacity >= (u64)capacity)
         return;
-    u64 bytes = capacity * sizeof(SlotEvent);
-    SlotEvent* data = bytes ? (SlotEvent*)AllocArray(bytes) : nullptr;
+    SlotEvent* data = AllocItems<SlotEvent>(capacity);
 #pragma nounroll
     for (s64 i = 0, n = queue->mCount; i != n; i++)
         data[i] = queue->mData[WrapIndex(queue, i + queue->mHead)];  // warm
@@ -116,10 +117,10 @@ static inline u64 DecrementIndex(const SlotEventQueue* q, u64 at) {
 void InsertEvent(SlotEventQueue* queue, s64 index, const SlotEvent* event, s32 unk) {
     u64 needed = (s64)queue->mCount + 1;
     if (needed >= (u64)queue->mCapacity) {
-        u64 want = needed > 4 ? needed : 4;  // cold
+        u64 want = LargerOf(needed, 4);  // cold
         if (want > (u64)queue->mCapacity) {  // cold
             s32 grow = queue->mCapacity * 2;  // cold
-            u64 capacity = grow > 4 ? grow : 4;  // cold
+            u64 capacity = LargerOf(grow, 4);  // cold
             while (capacity < want)  // cold
                 capacity <<= 1;  // cold
             ReserveEventQueue(queue, capacity);  // cold

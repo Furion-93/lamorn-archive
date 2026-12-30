@@ -36,12 +36,12 @@ struct UnkC7B43DA6 : CEntityComponent {
 };
 OFFSET_ASSERT(UnkC7B43DA6, mGetVelocity, 0xC0);
 
-[[gnu::always_inline]] static inline Collider* FindColliderOf(StateContext* ctx, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline Collider* FindColliderOf(StateContext* ctx, const Entity* entity) {
     return (Collider*)FindTypedEntityEven18((EntityWorld*)ctx, FindSiblingOfClass(entity, Collider::kClass),
                                             Collider::kClass);
 }
 
-[[gnu::always_inline]] static inline OptionalValue<Vec> FindVelocity(StateContext* ctx, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline OptionalValue<Vec> FindVelocity(StateContext* ctx, const Entity* entity) {
     OptionalValue<Vec> velocity;
     if (EntityBase* e = FindTypedEntityEven((EntityWorld*)ctx, FindSiblingOfClass(entity, ProjectilePart::kClass),
                                             ProjectilePart::kType)) {
@@ -58,9 +58,9 @@ OFFSET_ASSERT(UnkC7B43DA6, mGetVelocity, 0xC0);
 // Does the entity move so fast that it may get past the other one's middle within a frame? Then its position says
 // little about the side.
 // 0x71002FEAC0
-bool GetFastVelocity(StateContext* ctx, const EntityInfo* entity, Vec* velocity, const EntityInfo* other)
+bool GetFastVelocity(StateContext* ctx, const Entity* entity, Vec* velocity, const Entity* other)
     __asm__("_Z15GetFastVelocityP12StateContextPK10EntityInfoPN8Collider3VecES3_");
-bool GetFastVelocity(StateContext* ctx, const EntityInfo* entity, Vec* velocity, const EntityInfo* other) {
+bool GetFastVelocity(StateContext* ctx, const Entity* entity, Vec* velocity, const Entity* other) {
     OptionalValue<Vec> found = FindVelocity(ctx, entity);
     *velocity = {0.0f, 0.0f, 0.0f};
     if (!found.mValid)
@@ -119,15 +119,15 @@ HitSide GetSideOf(const Vec& direction, const Matrix34& place, const u16& sides)
     test(HitSide::kFrontRight, Dot(direction, frontRight));
     test(HitSide::kBackLeft, -Dot(direction, frontRight));
     test(HitSide::kBackRight, -Dot(direction, frontLeft));
-    return __builtin_fabsf(most) < kAsGoodAsZero ? HitSide::kFront : side;
+    return IsSmall(most, kAsGoodAsZero) ? HitSide::kFront : side;
 }
 
-[[gnu::always_inline]] static inline Vec GetPosition(const EntityInfo* entity) {
-    return *(const Vec*)&GetPlace(entity)->mPosition;
+[[gnu::always_inline]] static inline Vec GetPosition(const Entity* entity) {
+    return *(const Vec*)&entity->mPlace->mPosition;
 }
 
 // the middle of the entity's collider, if it has one
-[[gnu::always_inline]] static inline void ToMiddle(StateContext* ctx, const EntityInfo* entity, Vec* position) {
+[[gnu::always_inline]] static inline void ToMiddle(StateContext* ctx, const Entity* entity, Vec* position) {
     OptionalValue<Collider::Bounds> bounds;
     if (Collider* collider = FindColliderOf(ctx, entity))
         bounds = collider->GetBounds(ctx);
@@ -138,10 +138,10 @@ HitSide GetSideOf(const Vec& direction, const Matrix34& place, const u16& sides)
 }
 
 // 0x71002FE760
-HitSide GetHitSide(StateContext* ctx, const EntityInfo* entity, const EntityInfo* other, u32 useMiddle,
+HitSide GetHitSide(StateContext* ctx, const Entity* entity, const Entity* other, u32 useMiddle,
                    const u16& sides, OptionalPlace place, u32 unk2) {
     Matrix34 from;
-    CopyBytes(&from, place.mValid ? &place.mMatrix : (const Matrix34*)entity->ref, sizeof(Matrix34));
+    CopyBytes(&from, place.mValid ? &place.mMatrix : &entity->mPlace->mToWorld, sizeof(Matrix34));
     Vec direction;
     if (GetFastVelocity(ctx, entity, &direction, other)) {
         // the other one is where this one goes

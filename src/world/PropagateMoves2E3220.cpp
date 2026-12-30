@@ -9,6 +9,7 @@
 #include "math/MatrixRows.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
+#include "util/OwnedHeapArray.h"
 #include "world/Spawner.h"
 
 // a handle list that lives inline up to 32 entries and moves to the heap past that
@@ -29,19 +30,7 @@ struct HandleSet {
 };
 static_assert(sizeof(HandleSet) == 0xA8);
 
-struct GrowingHandles {
-    ~GrowingHandles() { Free(mData); }
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04, for GetChildren
-    u32* mData;     // 0x08
-};
-
-// an entity in the list, or one that hangs on such
-struct SpawnedEntity : MovableEntity {
-    const u32& GetId() const { return ((const EntityInfo*)this)->id; }
-    u32 GetComponent(u32 type) const { return FindSibling((const EntityInfo*)this, type); }
-};
+using GrowingHandles = FreedArray<u32>;
 
 struct World;
 
@@ -52,22 +41,18 @@ u32 FindLinkedTarget(CEntityComponent* self, World* objects, u32 kind)
 void MakeRoomForOne(HandleSet* set) __asm__("Fn_71001F43E4");
 void AddHandle(HandleSet* set, const u32* handle) __asm__("Fn_710026DFF8");
 void InsertSet(HandleSet* set, u32* pos, const u32* end, const u32* begin) __asm__("Fn_71002E3B98");
-EntityBase* FindChildrenComponent(SpawnedEntity* entity, EntityWorld* world) __asm__("Fn_71002E3940");
+EntityBase* FindChildrenComponent(Entity* entity, EntityWorld* world) __asm__("Fn_71002E3940");
 EntityBase* CastEntity(EntityBase* component) __asm__("_Z16CastEntity2E38F8P10EntityBase");
 void GetChildren(EntityBase* component, EntityWorld* world, u64 unk, GrowingHandles* out)
     __asm__("_Z10Init2E3A2CP9Obj2E3A2CPhmS1_");
 
 void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __asm__("fn_71002E3220");  // 0x71002E3220
 
-[[gnu::always_inline]] static inline SpawnedEntity* EntityOf(EntityBase* component) {
-    return (SpawnedEntity*)((CEntityComponent*)component)->mEntity;
-}
-
-[[gnu::always_inline]] static inline SpawnedEntity* FindEntity(const EntityEntry* table, u32 handle) {
+[[gnu::always_inline]] static inline Entity* FindEntity(const EntityEntry* table, u32 handle) {
     EntityBase* component = LiveAt(table, handle);
     if (!component)
         return nullptr;
-    return EntityOf(component);
+    return component->mEntity;
 }
 
 [[gnu::always_inline]] static inline bool Contains(const u32* begin, const u32* end, u32 handle) {
@@ -93,15 +78,15 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
 
 // follows the links to the parents up to the last one in the list; that is a root when it has children
 [[gnu::always_inline]] static inline void AddRoot(HandleSet* roots, const GrowingHandles* spawned, EntityWorld* world,
-                                                  SpawnedEntity* entity) {
+                                                  Entity* entity) {
     while (entity) {
         u32 parent = FindLinkedTarget((CEntityComponent*)entity, (World*)world->mObjectTable, kLinkParent);
         if (Contains(roots->mData, roots->mData + roots->mCount, parent))
             return;
         if (!Contains(spawned->mData, spawned->mData + spawned->mCount, parent)) {
-            if (entity->GetComponent(kTypeEmptyGroup) != kNullHandle &&
-                !Contains(roots->mData, roots->mData + roots->mCount, entity->GetId()))
-                Push(roots, entity->GetId());
+            if (FindSibling(entity, kTypeEmptyGroup) != kNullHandle &&
+                !Contains(roots->mData, roots->mData + roots->mCount, entity->mHandle))
+                Push(roots, entity->mHandle);
             return;
         }
         if (parent == kNullHandle)
@@ -109,13 +94,13 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
         EntityBase* component = world->mEntries[SlotOf(parent)].mEntity;
         if (!component || component->mHandle != parent || IsGone(component))
             return;
-        entity = EntityOf(component);
+        entity = component->mEntity;
     }
 }
 
 // The child's matrix = the parent's * the inverse of the parent's at the start * the child's at the start. The products
 // are done in registers here.
-[[gnu::always_inline]] static inline void MoveWithParent(SpawnedEntity* child, const SpawnedEntity* parent) {
+[[gnu::always_inline]] static inline void MoveWithParent(Entity* child, const Entity* parent) {
     Matrix34 inverse = InvertMatrix34(parent->mStart);
     float32x4_t o0 = vld1q_f32(child->mStart.m[0]);
     float32x4_t o1 = vld1q_f32(child->mStart.m[1]);
@@ -144,24 +129,24 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) {
     HandleSet work;
     InsertSet(&work, work.mData, roots.mData + roots.mCount, roots.mData);
     while (work.mCount) {
-        SpawnedEntity* parent = FindEntity(table, Pop(&work));
+        Entity* parent = FindEntity(table, Pop(&work));
         EntityBase* component = parent ? CastEntity(FindChildrenComponent(parent, world)) : nullptr;
         if (!component)
             continue;
         children.mCount = 0;
         GetChildren(component, world, 0, &children);
         for (u32 *it = children.mData, *end = it + children.mCount; it != end; it++) {
-            SpawnedEntity* child = FindEntity(table, *it);
+            Entity* child = FindEntity(table, *it);
             if (!child)
                 continue;
             MoveWithParent(child, parent);
-            if (child->GetComponent(kTypeEmptyGroup) != kNullHandle)
-                Push(&work, child->GetId());
+            if (FindSibling(child, kTypeEmptyGroup) != kNullHandle)
+                Push(&work, child->mHandle);
         }
     }
     if (self->mProps->mKeepsAsStart) {
         for (u32 *it = spawned->mData, *end = it + spawned->mCount; it != end; it++) {
-            if (SpawnedEntity* entity = FindEntity(table, *it))
+            if (Entity* entity = FindEntity(table, *it))
                 memcpy(&entity->mStart, &entity->mPlace->mToWorld, sizeof(entity->mStart));
         }
     }

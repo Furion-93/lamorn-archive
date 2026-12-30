@@ -1,6 +1,7 @@
 #pragma once
 // Starting, pausing and timing the sound of an audio slot. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "types.h"
 
@@ -73,7 +74,7 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
     if (Sound* s = FindSoundOf(voice->mSound)) {
         if (priority > 99)
             priority = 100;
-        s->mPriority = priority < 0 ? 0 : priority;
+        s->mPriority = LargerOf(0, priority);
     }
     f32 minDistance, maxDistance, falloff;
     if (!(slot->mPlayFlags & AudioSlot::kFixedDistances)) {

@@ -103,7 +103,7 @@ EntityBase* ResolveDoor(const HandleOwner<0x184>* self, EntityWorld* world)
 
 // 0x71006B6590
 EntityBase* ResolveDoor(const HandleOwner<0x184>* self, EntityWorld* world) {
-    return FindTypedEntityOnce(world, self->mHandle, kTypeDoor);
+    return FindTypedEntityEven(world, self->mHandle, kTypeDoor);
 }
 
 EntityBase* FindMovement(const HandleOwner<0xDC>* self, EntityWorld* world)

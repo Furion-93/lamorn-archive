@@ -7,7 +7,9 @@
 #include "ui/JointPose.h"
 #include "ui/ModelNodeState.h"
 #include "ui/UvAnimations.h"
+#include "util/AllocItems.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 
 extern ENGINE_API u8 kImageNodeVtable[] __asm__("g_7101784F08");  // the vtable of ImageNode, from 16 bytes before it
 extern ENGINE_API u8 kThreeRefsBaseVtable[] __asm__("g_7101784060");  // the same for the class it is made from
@@ -22,9 +24,9 @@ void ReserveAnimations(NodeAnimations* animations, s64 capacity) __asm__("Fn_710
 // profile: _ZL10FreeParamsP14MaterialParams
 [[gnu::always_inline]] static inline void FreeParams(MaterialParams* params) {
     if (params->mTextures.mData)
-        HeapFreeNonNull(params->mTextures.mData);  // warm 10
+        HeapFreeNonNull(params->mTextures.mData);  // warm 100
     if (params->mValues.mData)
-        HeapFreeNonNull(params->mValues.mData);  // warm 10
+        HeapFreeNonNull(params->mValues.mData);  // warm 100
 }
 
 // a list of TSharedPtrs
@@ -35,14 +37,14 @@ template <typename List>
     auto* data = list->mData;
     if (s64 count = list->mCount) {
 #pragma nounroll
-        for (auto *it = data, *end = data + count; it != end; ++it) {                  // warm 10
-            if (DropCount(&it->mOwner->mRefCount) <= 0)  // warm 10
-                it->mOwner->Destroy();                                                 // warm 10
+        for (auto *it = data, *end = data + count; it != end; ++it) {  // warm 50
+            if (DropCount(&it->mOwner->mRefCount) <= 0)  // warm 50
+                it->mOwner->Destroy();  // warm 50
         }
-        data = list->mData;  // warm 10
+        data = list->mData;  // warm 50
     }
     if (data)
-        HeapFreeNonNull(data);  // warm 10
+        HeapFreeNonNull(data);  // warm 100
 }
 
 [[gnu::always_inline]] static inline void Release(LockedAnimation* it) {
@@ -61,19 +63,21 @@ template <typename List>
 [[gnu::always_inline]] static inline void DestroyList(NodeAnimations* list) {
     LockedAnimation* data = list->mData;
     if (s64 count = list->mCount) {
-        for (LockedAnimation *it = data, *end = data + count; it != end; ++it)  // warm 10
-            Release(it);                                                        // warm 10
-        data = list->mData;                                                     // warm 10
+        LockedAnimation *it = data, *end = data + count;  // warm 80
+        do {
+            Release(it);  // warm 80
+        } while (++it != end);  // warm 80
+        data = list->mData;  // warm 80
     }
     if (data)
-        HeapFreeNonNull(data);  // warm 10
+        HeapFreeNonNull(data);  // warm 100
 }
 
 // profile: _ZL12ReleaseOwnerI17PlacementMaterialEvP10TSharedPtrIT_E
 template <typename T>
 [[gnu::always_inline]] static inline void ReleaseOwner(TSharedPtr<T>* pointer) {
     if (DropCount(&pointer->mOwner->mRefCount) <= 0)
-        pointer->mOwner->Destroy();  // cold
+        pointer->mOwner->Destroy();  // warm 1
 }
 
 // --- the nodes
@@ -83,7 +87,6 @@ void Destroy(SkinnedNode* node) __asm__("Fn_71004964A4");
 void Destroy(ModelNodeState* state) __asm__("Fn_7100324A98");
 void Destroy(SkinnedNodeState* state) __asm__("Fn_710043E9B8");
 
-// M: the loops that wait for the lock
 // 0x7100376F10
 void Destroy(ModelNode* node) {
     node->mVtable = vt_ModelNode;    // hot
@@ -95,7 +98,6 @@ void Destroy(ModelNode* node) {
     ThreeRefsDtor<kImageNodeVtable, kThreeRefsBaseVtable>((u8*)node);  // inline ThreeRefsDtor
 }
 
-// M: the loops that wait for the lock
 // 0x71004964A4
 void Destroy(SkinnedNode* node) {
     node->mVtable = vt_SkinnedNode;  // hot
@@ -122,27 +124,23 @@ void Destroy(ModelNodeState* state) {
     DestroyList(&state->mAnimations);    // inline DestroyList
 }
 
-// M: block order
 // 0x710043E9B8
 void Destroy(SkinnedNodeState* state) {
-    state->mVtable = vt_SkinnedNodeState;  // hot
+    state->mVtable = vt_SkinnedNodeState;  // hot 10000
     ReleaseOwner(&state->mMaterial);       // inline ReleaseOwner
     FreeParams(&state->mParams);           // inline FreeParams
     DestroyList(&state->mGiven);           // inline DestroyList
     DestroyList(&state->mAnimations);      // inline DestroyList
     if (JointPose* pose = state->mPose)
         if (DropCountAcqRel(&pose->mRefCount) == 0)
-            DestroyPose(pose);  // warm 100
+            DestroyPose(pose);  // warm 500
 }
 
 // --- animations
 
 [[gnu::always_inline]] static inline void SetEmpty(LockedAnimation* animation) {
     SharedControl* null = &gNullSharedControl;
-    null->mLock.LockWarm();  // inline LockWarm
-    null->mStrongCount++;
-    null->mWeakCount++;
-    null->mLock.Unlock();
+    null->AddRefWarm();  // inline AddRefWarm
     animation->mControl = null;
     animation->mAnimation = nullptr;
 }
@@ -153,12 +151,8 @@ void Destroy(SkinnedNodeState* state) {
     u64 capacity = (s64)list->mCapacity;
     if (wanted <= capacity)
         return capacity;
-    u32 twice = (u32)capacity * 2;
-    capacity = (s64)(s32)(twice > 1 ? twice : 1);
-    while (capacity < wanted)
-        capacity *= 2;
-    u64 size = capacity * sizeof(LockedAnimation);
-    LockedAnimation* data = size ? (LockedAnimation*)HeapAllocArray(size) : nullptr;
+    capacity = GrownCapacity((s32)capacity, wanted);
+    LockedAnimation* data = HeapAllocItems<LockedAnimation>(capacity);
     LockedAnimation* old = list->mData;
     if (list->mCount != 0) {
         LockedAnimation* to = data;

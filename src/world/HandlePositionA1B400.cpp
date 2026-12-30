@@ -9,9 +9,9 @@ Vec3 GetPosition(EntityWorld* world, u32 handle) __asm__("_Z20HandlePositionA1B4
 Vec3 GetPosition(EntityWorld* world, u32 handle) {  // hot
     EntityBase* e = LiveAt(world, handle);
     if (e) {
-        AiEntity* entity = EntityOf(e);
+        Entity* entity = e->mEntity;
         if (entity)
-            return entity->mTransform->mPos;
+            return entity->mPlace->mPosition;
     }
     return kZero;
 }

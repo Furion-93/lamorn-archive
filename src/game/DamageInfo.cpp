@@ -125,7 +125,7 @@ struct TemporaryOverTime {
       mUnk464() {
     if (props.mHasUnk354) {
         mUnk434.mValue = props.mUnk354;
-        mUnk434.mValid = true;
+        mUnk434.mHas = true;
     }
     if (props.mHasAmounts) {
         mAmounts = props.mAmounts;
@@ -204,13 +204,13 @@ DamageResult::~DamageResult() {
 }
 
 // 0x71007713A0
-DamagePlaces MakeDamagePlaces(const EntityInfo* target, const Matrix34* place, const EntityInfo* source) {
+DamagePlaces MakeDamagePlaces(const Entity* target, const Matrix34* place, const Entity* source) {
     DamagePlaces places;
-    u32 targetId = target->id;
-    CopyBytes(&places.mPlaces[0].mPlace, target->ref, sizeof(Matrix34));
+    u32 targetId = target->mHandle;
+    CopyBytes(&places.mPlaces[0].mPlace, target->mPlace, sizeof(Matrix34));
     CopyBytes(&places.mPlaces[1].mPlace, place, sizeof(Matrix34));
-    u32 sourceId = source->id;
-    CopyBytes(&places.mPlaces[2].mPlace, source->ref, sizeof(Matrix34));
+    u32 sourceId = source->mHandle;
+    CopyBytes(&places.mPlaces[2].mPlace, source->mPlace, sizeof(Matrix34));
     places.mCount = 3;
     places.mPlaces[0].mEntity = targetId;
     places.mPlaces[0].mPlace.mValid = true;

@@ -4,7 +4,7 @@
 #include "nn/os.h"
 
 static inline bool TimeUp(s64 start, const TimeLeft& left) {
-    return left.mValid && gTickInfo.secondsPerTick * (f32)(nn::os::GetSystemTick().value - start) >= left.mSeconds;
+    return left.mHas && gTickInfo.secondsPerTick * (f32)(nn::os::GetSystemTick().value - start) >= left.mValue;
 }
 
 // 0x710018FD70

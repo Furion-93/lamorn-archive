@@ -22,6 +22,7 @@
 #include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
+#include "world/Room.h"
 
 static constexpr u32 kStateIdle = 0x8A1BEC43;
 
@@ -143,9 +144,7 @@ static_assert(sizeof(NameBlock) == 0x38);
 
 [[gnu::always_inline]] inline void SendOneState(UsableComponent* self, EntityWorld* ctx, u32 state) {
     SenderInfo sender;
-    sender.sender = self->mId;
-    sender.valid = true;
-    memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
+    FillSender(sender, self->mId, self->mEntity);
     ConnectionArgs args(ConnectionArgs::Direct{});
     ComponentDef* def = self->mDef;
     if (s64 n = def->numConnections) {
@@ -163,8 +162,7 @@ static_assert(sizeof(NameBlock) == 0x38);
 }
 
 [[gnu::always_inline]] inline void PostEvent(UsableComponent* self, const SharedPayloadEvent& e) {
-    EventHandlerSlot* h = ((EventPostOwner*)self->mEntity)->mHandler;
-    (h->mObject->*h->mHandler)(e);
+    self->mEntity->mRoom->Send((MessageRecord*)&e);
 }
 
 // a shared pointer to the new block's value (moved out: the temporary ends on the null owner at once)

@@ -12,6 +12,7 @@
 #include "nn/os.h"
 #include "util/Bytes.h"
 #include "util/ResizeArray.h"
+#include "world/Entity.h"
 
 // StepLoader::mState
 enum : u32 { kBuilds = 0, kSpawns = 1, kDone = 2 };
@@ -30,13 +31,6 @@ struct Source {
     u8 mA6;      // 0xA6
     u8 _A7[4];
     u8 mAB;      // 0xAB
-};
-
-struct DescSource {
-    u8 _00[0x18];
-    u32 m18;     // 0x18
-    u8 _1C[0x1C];
-    u8* m38;     // 0x38
 };
 
 struct Desc {
@@ -86,9 +80,9 @@ struct OutList {
 
 struct StepLoader {
     u8 _00[0x18];
-    u32 m18;          // 0x18
+    u32 mHandle;      // 0x18
     u8 _1C[4];
-    DescSource* m20;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[8];
     Source* mSource;  // 0x30
     u8 _38[8];
@@ -119,8 +113,8 @@ bool LoadStep(StepLoader* self, void* world, f32 budget) {
             if (src->m9D && src->mAB) {
                 ReserveHandles(self->m50, src->mCount);
                 Desc desc;
-                desc.m00 = self->m18;
-                CopyBytes(desc.m04, self->m20->m38, 0x30);
+                desc.m00 = self->mHandle;
+                CopyBytes(desc.m04, self->mEntity->mPlace, 0x30);
                 desc.m34 = 1;
                 Scratch scratch;
                 Indices indices;
@@ -146,8 +140,8 @@ bool LoadStep(StepLoader* self, void* world, f32 budget) {
         case kSpawns:  // warm 10
             if (self->mSource->mA6) {  // warm 10
                 Desc desc;  // cold
-                desc.m00 = self->m20->m18;  // cold
-                CopyBytes(desc.m04, self->m20->m38, 0x30);  // cold
+                desc.m00 = self->mEntity->mHandle;  // cold
+                CopyBytes(desc.m04, self->mEntity->mPlace, 0x30);  // cold
                 desc.m34 = 1;  // cold
                 OutList out;  // cold
                 Spawn(self, world, &desc, &out, -1);  // cold

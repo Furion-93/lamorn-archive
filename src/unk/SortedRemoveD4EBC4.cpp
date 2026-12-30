@@ -3,6 +3,7 @@
 #include "types.h"
 #include "res/ResourceRegistry.h"
 #include "util/Opaque.h"
+#include "util/SortedSearch.h"
 
 struct SortedItem {
     u64 mUnk00;
@@ -29,21 +30,7 @@ void RemoveSorted(SortedSet* set, const SortedItem* item) {
     SortedItem* data = set->mData;
     SortedItem* end = data + set->mCount;
     u32 key = item->mKey;
-    SortedItem* first = data;
-    s64 bytes = (u8*)end - (u8*)data;
-    if (bytes > 0) {
-        u64 len = (u64)bytes / sizeof(SortedItem);
-        do {
-            u64 half = len >> 1;
-            SortedItem* mid = first + half;
-            if (mid->mKey < key) {
-                first = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while ((s64)len > 0);
-    }
+    SortedItem* first = LowerBound(data, end, &SortedItem::mKey, key);
     if (first != end && !(key < first->mKey)) {
         s64 index = ((s64)first - (s64)data) >> 4;
         SortedItem* src = first + 1;

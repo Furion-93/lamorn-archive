@@ -1,7 +1,7 @@
 // Base destructor of an object that stops and drops a shared handle, deletes an owned object and
 // frees two heap buffers. Names are guesses.
 #include "util/Atomic.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/RefCounted.h"
 
 class HandleTarget {
@@ -62,18 +62,8 @@ HandleOwnerE3C530::~HandleOwnerE3C530() {
         mOwned = nullptr;
         owned->Delete();
     }
-    if (void* buf = mBufferF8) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)buf - gHeapRegions.base) >> 20];  // warm 3
-        if (!owner)  // warm 3
-            owner = gDefaultAllocator;  // warm 3
-        if (owner)  // warm 3
-            owner->Free(buf);  // warm 3
-    }
-    if (void* buf = mBufferA0) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)buf - gHeapRegions.base) >> 20];  // warm 3
-        if (!owner)  // warm 3
-            owner = gDefaultAllocator;  // warm 3
-        if (owner)  // warm 3
-            owner->Free(buf);  // warm 3
-    }
+    if (void* buf = mBufferF8)
+        FreeToHeap(buf);  // warm 3
+    if (void* buf = mBufferA0)
+        FreeToHeap(buf);  // warm 3
 }

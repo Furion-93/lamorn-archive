@@ -10,10 +10,10 @@
 // hash and a wrong handle count are caught (DIFFERENT). The delete message only reaches a stubbed call.
 #include "game/ComponentCallbacks.h"
 #include "game/EntityLookup.h"
-#include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "util/RefCounted.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 
 // the CRC32 (without the final inversion) of the part's name, "Body"
 static constexpr u32 kPartBody = 0x84655B73;
@@ -142,7 +142,7 @@ void PostMessage(void* queue, ComponentMessage* ev) __asm__("Fn_71000C4740");
 void AddCallback(EntityBase* owner, const BoundCallback& cb) __asm__(
     "_ZN20CallbackHolder72DE3C11AddCallbackERK14InlineCallback");  // 0x710072DE3C
 void BindBody(Body* body, EntityWorld* world, u32 on) __asm__("Fn_710074F368");
-Holder* Holder1361968Fn(const ParamSet* entity, EntityWorld* world) __asm__("Fn_7100B47FC0");
+Holder* Holder1361968Fn(const Entity* entity, EntityWorld* world) __asm__("Fn_7100B47FC0");
 
 class VarmisComponent {
 public:
@@ -154,7 +154,7 @@ public:
     ComponentDef* mDef;       // 0x10
     u32 mId;                  // 0x18
     u8 _1C[0x20 - 0x1C];
-    const ParamSet* mEntity;  // 0x20
+    const Entity* mEntity;  // 0x20
     u8 _28[0x30 - 0x28];
     Config* mConfig;          // 0x30
     u8 _38[0x80 - 0x38];

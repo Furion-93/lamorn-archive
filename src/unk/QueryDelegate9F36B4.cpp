@@ -1,16 +1,11 @@
 // Clears a result slot and asks a member function delegate of a linked object to fill it; the
 // delegate is skipped when its object, its function and its extra word are all empty. Names are
 // guesses.
-#include "types.h"
-
-struct DelegateTarget;
-typedef void (DelegateTarget::*DelegateFn)(void* arg, s32* out);
+#include "util/Delegate.h"
 
 struct DelegateHolder {
     u8 unk000[0x1C0];
-    DelegateTarget* mObj;  // 0x1C0
-    DelegateFn mFn;        // 0x1C8
-    void* mExtra;          // 0x1D8
+    Delegate<void(void* arg, s32* out)> mCall;  // 0x1C0
 };
 
 struct Query {
@@ -28,6 +23,6 @@ struct Query {
 void Query::Run(void* arg) {  // hot
     DelegateHolder* h = mHolder;
     mResult = 0;
-    if (h && !((h->mObj == nullptr) & ((h->mFn == nullptr) & (h->mExtra == nullptr))))
-        (h->mObj->*h->mFn)(arg, &mResult);
+    if (h && !((h->mCall.mSelf == nullptr) & ((h->mCall.mFunction == nullptr) & (h->mCall.mPlain == nullptr))))
+        h->mCall(arg, &mResult);
 }

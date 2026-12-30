@@ -9,6 +9,7 @@
 #include "ui/ImageRenderer.h"
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 
 
@@ -46,15 +47,11 @@ struct RendererTickList {
 };
 
 // the entities of kLinkMaterial
-struct MaterialEntities {
+struct MaterialEntities : HeapArray<u32> {
     [[gnu::always_inline]] ~MaterialEntities() {
         if (mData)
             HeapFree(mData);  // cold
     }
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
 };
 
 class CImageWidget : public TPropsComponent<ImageWidgetProps> {

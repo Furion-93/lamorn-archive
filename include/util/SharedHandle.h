@@ -45,15 +45,15 @@ struct SpinLock {
                 break;
             s32 n = mSpinCount;
             if (n == 0) {
-                if ((u32)i >= 10000)  // cold
-                    nn::os::YieldThread();  // cold
+                if ((u32)i >= 10000)  // cold // inline-cold
+                    nn::os::YieldThread();  // cold // inline-cold
             } else if (i < (n >> 2)) {
             } else if (i < (n >> 1)) {  // warm 100
                 asm volatile("yield");  // warm 100 (an intrinsic would get no count)
             } else if (n > i) {  // warm 30
                 nn::os::YieldThread();  // warm 30
             } else {
-                nn::os::SleepThread({1000000});  // cold
+                nn::os::SleepThread({1000000});  // cold // inline-cold
             }
         }
     }
@@ -119,6 +119,14 @@ public:
 };
 SIZE_ASSERT(SharedHandle, 0x10);
 
+// The two words of a handle without its counting: how a weak handle is passed in registers, and what a handle is where
+// its references are taken and given back by hand.
+struct HandleRef {
+    SharedControl* mControl;  // 0x00
+    void* mObject;            // 0x08
+};
+SIZE_ASSERT(HandleRef, 0x10);
+
 // both references of a handle dropped, inline: calls need `// inline DropHandle`
 [[gnu::always_inline]] inline void DropHandle(SharedHandle* h) {
     h->mControl->mLock.LockWarm();  // inline LockWarm
@@ -181,6 +189,9 @@ public:
 SIZE_ASSERT(WeakHandle, 0x10);
 
 // the same steps where the game calls them
+// a strong handle in out, an empty one when the object is gone
+void LockWeakView(HandleRef* out, u32 unused, HandleRef weak)
+    __asm__("_Z12LockWeakViewP12SharedHandlePv8WeakView");                                  // 0x71001CFD70
 SharedHandle LockWeak(const WeakHandle* weak) __asm__("_Z14LockWeak879DD0PK10WeakHandle");  // 0x7100879DD0
 void DestroyWeakHandle(WeakHandle* weak) __asm__("Fn_710014D814");                          // 0x710014D814
 void ReleaseWeak(WeakHandle* weak) __asm__("Fn_71000E99E0");                                // 0x71000E99E0

@@ -26,16 +26,16 @@ using DamagedParts = SmallArray<DamagedPart, 32>;
 using DamagedEntities = SmallArray<u32, 32>;
 
 // to the entity's parts; false: it has none, or they leave the damage to the rest of the entity
-bool DamagePartsOf(StateContext* ctx, const EntityInfo* entity, DamagedParts* parts, const DamageSource& source,
+bool DamagePartsOf(StateContext* ctx, const Entity* entity, DamagedParts* parts, const DamageSource& source,
                    const DamageInfo& info, const OnHealthResult& onHealthResult,
                    HealthResult* result) __asm__("Fn_7100265B40");
 // to its health component
-void DamageHealthOf(StateContext* ctx, const DamageSource& source, const DamageInfo& info, const EntityInfo* entity,
+void DamageHealthOf(StateContext* ctx, const DamageSource& source, const DamageInfo& info, const Entity* entity,
                     const OnHealthResult& onHealthResult,
                     HealthResult* result) __asm__("_Z9Get265800P9Obj265800mmPhS1_m");
 // to its damage component; result: empty when it has none that is alive
 void ProcessDamageOf(DamageResult* result, StateContext* ctx, const DamageSource& source, const DamageInfo& info,
-                     const EntityInfo* entity, const OnDamageOutcome& onOutcome) __asm__("fn_7100265990");
+                     const Entity* entity, const OnDamageOutcome& onOutcome) __asm__("fn_7100265990");
 
 // to the part that the source's entity has hit, if it is not in `damaged` yet; false: the damage is left to the rest of
 // the entity
@@ -43,7 +43,7 @@ bool DamageHitPart(DamagePartsComponent* parts, StateContext* ctx, const DamageS
                    HealthResult* result,
                    DamagedParts* damaged) __asm__("_Z10Init26D140P9Obj26D140PhS1_mmS1_");  // 0x710026D140
 // the entity's component of type kTypeDamageWatcher, or null
-DamageWatcher* FindDamageWatcher(const EntityInfo* entity, StateContext* ctx) __asm__(
+DamageWatcher* FindDamageWatcher(const Entity* entity, StateContext* ctx) __asm__(
     "_Z21ParamCastEntity2701ECPK8ParamSetP11EntityWorld");  // 0x71002701EC
 
 // the entity's component of that type if it is alive, or null
@@ -102,7 +102,7 @@ struct OwnDamageResult {
 
 // true: it counts as damaged
 [[gnu::always_inline]] static inline bool DamageEntity(StateContext* ctx, const DamageSource& source,
-                                                       const DamageInfo& info, const EntityInfo* entity,
+                                                       const DamageInfo& info, const Entity* entity,
                                                        const OnHealthResult& onHealthResult,
                                                        const OnDamageOutcome& onOutcome) {
     if (FindSibling(entity, kTypeDamage) != kNullHandle) {
@@ -130,12 +130,12 @@ void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInf
 
     CEntityComponent* component =
         source.mEntity != kNullHandle ? (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, source.mEntity) : nullptr;
-    const EntityInfo* entity = component ? component->mEntity : nullptr;
-    if (entity && !Contains(ignored, entity->id) &&
+    const Entity* entity = component ? component->mEntity : nullptr;
+    if (entity && !Contains(ignored, entity->mHandle) &&
         DamageEntity(ctx, source, info, entity, onHealthResult, onOutcome) &&
         FindSibling(entity, kTypeCrowdPlaces) == kNullHandle) {
         MakeRoomForOne(&done);
-        AddHandle(&done, &entity->id);
+        AddHandle(&done, &entity->mHandle);
     }
     if (areaInfo.mRadius > 0.0f)
         DamageArea(ctx, source.mComponent, areaInfo, HandleSpan(done), onHealthResult, onOutcome, HandleSpan(others));
@@ -145,7 +145,7 @@ void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInf
 
 // 0x7100265800
 [[gnu::noinline]] void DamageHealthOf(StateContext* ctx, const DamageSource& source, const DamageInfo& info,  // hot
-                                      const EntityInfo* entity, const OnHealthResult& onHealthResult,
+                                      const Entity* entity, const OnHealthResult& onHealthResult,
                                       HealthResult* result) {
     constexpr u32 kType = kTypeHealth;
     u32 handle = FindRareSiblingOfClass(entity, kType);  // inline FindRareSiblingOfClass
@@ -158,7 +158,7 @@ void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInf
 
 // 0x7100265990 (M, tools/synth/SpreadDamage265990.py: REAL-EQUAL): block layout
 [[gnu::noinline]] void ProcessDamageOf(DamageResult* result, StateContext* ctx, const DamageSource& source,
-                                       const DamageInfo& info, const EntityInfo* entity,
+                                       const DamageInfo& info, const Entity* entity,
                                        const OnDamageOutcome& onOutcome) {
     constexpr u32 kType = kTypeDamage;
     auto* component = FindLiving<CDamageComponent>(ctx, FindSiblingOfClass(entity, kType), kType);
@@ -172,7 +172,7 @@ void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInf
 }
 
 // 0x7100265B40 (M, tools/synth/SpreadDamage265B40.py: REAL-EQUAL): block layout
-[[gnu::noinline]] bool DamagePartsOf(StateContext* ctx, const EntityInfo* entity, DamagedParts* damaged,
+[[gnu::noinline]] bool DamagePartsOf(StateContext* ctx, const Entity* entity, DamagedParts* damaged,
                                      const DamageSource& source, const DamageInfo& info,
                                      const OnHealthResult& onHealthResult, HealthResult* result) {
     constexpr u32 kType = kTypeDamageParts;
@@ -190,7 +190,7 @@ using ColliderHandles = FixedArray<u32, 128>;
 
 // finds what is in the box and damages the entities whose place alone counts (a guess); touched: the colliders that
 // DamageTouched has to look at, passed: those that don't stop the damage on its way (a guess)
-void FindTouched(StateContext* ctx, const EntityInfo* entity, const DamageInfo& info, const HandleSpan& ignored,
+void FindTouched(StateContext* ctx, const Entity* entity, const DamageInfo& info, const HandleSpan& ignored,
                  const Box& box, ColliderHandles* touched, ColliderHandles* passed, const HandleSpan& others,
                  Vec3 center) __asm__("Fn_710026A370");  // 0x710026A370
 // damages the entities of `touched`, each of them once; damaged: gets their handles
@@ -206,12 +206,12 @@ void DamageTouched(StateContext* ctx, u32 component, const DamageInfo& info, con
     if (component == kNullHandle)
         return;
     auto* self = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, component);
-    const EntityInfo* entity = self ? self->mEntity : nullptr;
+    const Entity* entity = self ? self->mEntity : nullptr;
     if (!entity)
         return;
 
     f32 radius = vec::Max(info.mRadius, info.mAreaRadius);
-    Vec3 center = GetPlace(entity)->mPosition;
+    Vec3 center = entity->mPlace->mPosition;
     Box box = {{center.x - radius, center.y - radius, center.z - radius},
                    {center.x + radius, center.y + radius, center.z + radius}};
     ColliderHandles touched;

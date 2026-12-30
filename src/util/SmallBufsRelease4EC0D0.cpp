@@ -1,7 +1,7 @@
 // Releases a set of small-buffer arrays (the data pointer starts at the object itself; a heap buffer
 // differs from it and goes back to its heap): the counted items first, then the main one. Names are
 // guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct SmallBuf {
     u64 unk00;
@@ -29,19 +29,13 @@ void SmallBufs::Release() {  // hot
         asm("" : "+r"(heap));  // count 10000
             b->mData = b;  // cold
         } else if (heap) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)heap - gHeapRegions.base) >> 20];  // warm 500
-            owner = owner ? owner : gDefaultAllocator;  // warm 500
-            if (owner)  // warm 500
-                owner->Free(heap);  // warm 500
+            FreeToHeapSel(heap);  // warm 500
         }
     }
     void* heap = mMain.mHeap;
     if (mMain.mData == heap) {
         mMain.mData = &mMain;
     } else if (heap) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)heap - gHeapRegions.base) >> 20];  // warm 10
-        owner = owner ? owner : gDefaultAllocator;  // warm 10
-        if (owner)  // warm 10
-            owner->Free(heap);  // warm 10
+        FreeToHeapSel(heap);  // warm 10
     }
 }

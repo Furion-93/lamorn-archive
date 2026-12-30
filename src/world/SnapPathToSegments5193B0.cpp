@@ -4,6 +4,7 @@
 // for a portal without a length to its start. Names are guesses.
 // Status M: equiv REAL-EQUAL (tools/synth/SnapPathToSegments5193B0.py); other schedule.
 #include "math/MinMax.h"
+#include "math/Near.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 #include "world/Navigator.h"
@@ -42,7 +43,7 @@ void PutPointsOnPortals(NavPortals* portals, NavPath* path)
 
     f32 lineX = b.x - a.x, lineZ = b.z - a.z;
     f32 cross = portalZ * lineX - portalX * lineZ;
-    if (__builtin_fabsf(cross) < kEpsilon) {
+    if (IsSmall(cross, kEpsilon)) {
         AudioVec3 p0 = portal.mStart.GetWorldPos();
         AudioVec3 p1 = portal.mEnd.GetWorldPos();
         f32 y = (p0.y + p1.y) * 0.5f;

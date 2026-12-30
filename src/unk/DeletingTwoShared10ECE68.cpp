@@ -5,6 +5,7 @@
 #include "util/Atomic.h"
 #include "util/BaseVtable.h"
 #include "util/SharedPtr.h"
+#include "shapes/HeapFreeCold.h"
 #include "util/Heap.h"
 
 // the owners of the shared pointers at +0x08, +0x18 and +0x28
@@ -28,11 +29,7 @@ void DeletingTwoShared(TwoSharedObject* self) { // hot
     self->mVtable = vt_ImageRendererBase;
     if (DropCount(&self->mBaseRef->mRefCount) <= 0)
         self->mBaseRef->Destroy();  // warm 2
-    Allocator* heap = gHeapRegions.owners[((uintptr_t)self - gHeapRegions.base) >> 20];
-    heap = heap ? heap : gDefaultAllocator;
-    if (!heap)
-        return;  // cold
-    heap->Free(self);
+    HeapFreeNonNull(self);
 }
 
 // --- the complete destructor of the same object (no free); 4 identical copies (D)

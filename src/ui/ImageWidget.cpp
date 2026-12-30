@@ -5,6 +5,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "memory/HeapAlloc.h"
 #include "ui/ImageWidget.h"
 #include "ui/CharacterRenderer.h"
@@ -17,6 +18,7 @@
 #include "ui/SendStateFrom.h"
 #include "util/CString.h"
 #include "world/EntityPlace.h"
+#include "world/Room.h"
 
 extern u8 vt_CImageWidget[] __asm__("g_71017DA1B0");  // 0x71017DA1B0
 
@@ -239,9 +241,9 @@ u32 CImageWidget::GetClassType() const {
     mImage.mRenderer->SetParam(ImageRenderer::kParamColor, &color);
 }
 
-// the scene of the component's entity
+// what the room of the component's entity draws
 [[gnu::always_inline]] static inline const TSharedPtr<ImageScene>* GetScene(const CEntityComponent* self) {
-    return &self->mEntity->calls->mScene;
+    return &self->mEntity->mRoom->mScene;
 }
 
 // EntityWorld::mDrawContext as it is used here
@@ -302,7 +304,7 @@ void CImageWidget::Activate(StateContext* ctx) {
     } box;
     f32 x = bounds->mMax.x - bounds->mMin.x, y = bounds->mMax.y - bounds->mMin.y,
         z = bounds->mMax.z - bounds->mMin.z;
-    memcpy(box.mToWorld, mEntity->ref, sizeof(box.mToWorld));
+    memcpy(box.mToWorld, mEntity->mPlace, sizeof(box.mToWorld));
     box.mSize[0] = x;
     box.mSize[1] = y;
     box.mSize[2] = z;
@@ -324,12 +326,12 @@ void CImageWidget::OnLinksResolved(StateContext* ctx) {
         slot = kNoProximitySlot;  // cold
     } else {
         const f32& own = mProps->mMaxDistance;
-        const f32& radius = __builtin_fabsf(own) < kEpsilon ? group->mProps->mRadius : own;
+        const f32& radius = IsSmall(own, kEpsilon) ? group->mProps->mRadius : own;
         ProximitySlot& entry = group->mSlots[slot];
         bool active = IsActive();
         f32 distance = radius;
-        entry.mEntity = mEntity->id;
-        entry.mPosition = GetPlace(mEntity)->mPosition;
+        entry.mEntity = mEntity->mHandle;
+        entry.mPosition = mEntity->mPlace->mPosition;
         entry.mRadiusSquared = distance * distance;
         entry.mActive = active;
         entry.mNear = active;
@@ -409,14 +411,14 @@ void CImageWidget::OnStateChange(StateContext* ctx, Message* msg) {
 
 [[gnu::always_inline]] inline void CImageWidget::StartAnimationTicker(bool active) {
     mAnimationTicker.mFunction = (void (Ticker::Target::*)(StateContext*, f32))&CImageWidget::TickAnimation;
-    AddTickerTo(mEntity->calls->mAnimationTickSignal, &mAnimationTicker, QueueAnimationTicker);
+    AddTickerTo(mEntity->mRoom->mAnimationTickSignal, &mAnimationTicker, QueueAnimationTicker);
     mAnimationTicker.SetActive(active);
 }
 
 // 0x71010077D4
 void CImageWidget::RegisterTickers() {
     bool active = IsActive();
-    AddTickerTo(mEntity->calls->mPlacementTickSignal, &mPlacementTicker, QueuePlacementTicker);
+    AddTickerTo(mEntity->mRoom->mPlacementTickSignal, &mPlacementTicker, QueuePlacementTicker);
     mPlacementTicker.SetActive(active && !mProps->mOnlyNearPlayer);
     mInputTicker.Remove();
     mTicker.Remove();
@@ -424,11 +426,11 @@ void CImageWidget::RegisterTickers() {
     Reset(mModelEvents);
     Reset(mSpriteEvents);
     if (mCalls.mInputTick.IsSet()) {
-        AddTicker((TickSignal*)mEntity->calls->mInputTickSignal, &mInputTicker);
+        AddTicker(mEntity->mRoom->mInputTickSignal, &mInputTicker);
         mInputTicker.SetActive(active);
     }
     if (mCalls.mTick.IsSet()) {
-        AddTicker((TickSignal*)mEntity->calls->mTickSignal, &mTicker);
+        AddTicker(mEntity->mRoom->mTickSignal, &mTicker);
         mTicker.SetActive(active);
     }
     ImageRenderer* renderer = mImage.mRenderer;
@@ -487,8 +489,8 @@ void CImageWidget::TickAnimation(StateContext* ctx, f32 dt) {
         f32 step = dt;
         if (!mProps->mUseOwnTimeStep)
             step = (*clock)->mStep;  // cold
-        const SceneCalls* calls = mEntity->calls;
-        bool frozen = (calls->mFreezesAnimations != 0) & (calls->mKeepsAnimations == 0);
+        const Room* room = mEntity->mRoom;
+        bool frozen = (room->mFreezesAnimations != 0) & (room->mKeepsAnimations == 0);
         if (!character->IsMoving() || character->mPaused || !character->mCharacter)
             return;
         if (!(character->mFlags & ImageRenderer::kUseOwnTimeStep))
@@ -541,11 +543,11 @@ void CImageWidget::TickPlacement(StateContext* ctx, f32 dt) {
     mImage.mRenderer->UpdatePlacement(ctx);
     f32 maxDistance = mProps->mMaxDistance;
     if (maxDistance > 0.0f) {
-        const f32(*at)[4] = GetPlace(mEntity)->mToWorld.m;  // warm
+        const f32(*at)[4] = mEntity->mPlace->mToWorld.m;  // warm
         f32 x = at[0][3], y = at[1][3], z = at[2][3];  // warm
         const u32* handle = GetCameraHandleRare(MainViewOf(ctx)->mDirector);  // warm
-        const EntityInfo* entity = (const EntityInfo*)((EntityWorld*)ctx)->mEntries[SlotOf(*handle)].mEntity;  // warm
-        const f32(*to)[4] = GetPlace(entity)->mToWorld.m;  // warm
+        const Entity* entity = (const Entity*)((EntityWorld*)ctx)->mEntries[SlotOf(*handle)].mEntity;  // warm
+        const f32(*to)[4] = entity->mPlace->mToWorld.m;  // warm
         x -= to[0][3];  // warm
         y -= to[1][3];  // warm
         z -= to[2][3];  // warm
@@ -559,7 +561,7 @@ void CImageWidget::TickPlacement(StateContext* ctx, f32 dt) {
             component = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, handle);  // warm
         const Vec3* position;
         if (component && component->mEntity)  // warm
-            position = &GetPlace(component->mEntity)->mPosition;  // warm
+            position = &component->mEntity->mPlace->mPosition;  // warm
         else
             position = &kNoPosition;  // cold
         mImage.mRenderer->SetPosition(&position->x);  // warm
@@ -573,8 +575,8 @@ void CImageWidget::TickPlacement(StateContext* ctx, f32 dt) {
             TSharedPtr<PlacementMaterial> material = component->GetMaterial();  // warm
             renderer->SetMaterial(&material);  // warm
         } else {
-            gNullResourceDirect.AddRef();  // cold
-            TSharedPtr<PlacementMaterial> none(nullptr, &gNullResourceDirect,  // cold
+            gNullResource.AddRef();  // cold
+            TSharedPtr<PlacementMaterial> none(nullptr, &gNullResource,  // cold
                                                TSharedPtr<PlacementMaterial>::AdoptTag());  // cold
             renderer->SetMaterial(&none);  // cold
         }

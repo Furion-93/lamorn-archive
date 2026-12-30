@@ -1,6 +1,7 @@
 #pragma once
 // Intrusive doubly linked list over nodes with mPrev / mNext members (the file system requests and
-// their waiters). Iterators are {node, list} pairs; Erase returns the next one. Names are guesses.
+// their waiters); LinkedList.h has it without constructor.
+// Iterators are {node, list} pairs; Erase returns the next one. Names are guesses.
 #include "types.h"
 
 // without a destructor: for lists that are empty when they go away

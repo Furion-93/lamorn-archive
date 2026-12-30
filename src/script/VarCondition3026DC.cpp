@@ -3,6 +3,7 @@
 // mismatch only passes `!=`). Bools and references only know == and !=; a reference
 // is true when it names the condition's variable or that variable is true. Names are guesses.
 #include "types.h"
+#include "util/SortedSearch.h"
 
 enum VarType : u32 {
     kVarBool = 0,
@@ -47,20 +48,7 @@ struct VarMap {
     const u32* FindKey(u32 key) const {
         const u32* keys = mKeys.mData;
         const u32* sortedEnd = keys + mSorted;
-        const u32* it = keys;
-        if (mSorted > 0) {
-            u64 len = (u64)mSorted & 0x3FFFFFFFFFFFFFFF;
-            do {
-                u64 half = len >> 1;
-                const u32* mid = it + half;
-                if (*mid < key) {
-                    it = mid + 1;
-                    len -= half + 1;
-                } else {
-                    len = half;
-                }
-            } while ((s64)len > 0);
-        }
+        const u32* it = LowerBound(keys, sortedEnd, key);
         if (it == sortedEnd || key < *it) {
             const u32* end = keys + mKeys.mCount;
             it = sortedEnd;

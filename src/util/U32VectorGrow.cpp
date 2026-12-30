@@ -1,13 +1,12 @@
 // Heap vectors of 32-bit values: make room for n more (capacity doubles until it fits). Two copies of
 // the same code (different users). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
-struct U32GrowVector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-
+struct U32GrowVector : HeapArray<u32> {
     void Grow(u64 n);   // 0x7100004820
     void Grow2(u64 n);  // 0x7100059E90
     void GrowTagged(u64 n) __asm__("_ZN13U32GrowVector16GrowTagged382260Em");  // 0x7100382260
@@ -24,8 +23,7 @@ void U32GrowVector::Grow(u64 n) {
         cap = next;                        // warm
         next <<= 1;                        // warm
     } while (cap < need);
-    u64 size = cap * sizeof(u32);                                                 // warm
-    u32* data = size ? (u32*)HeapAllocArray(size) : nullptr;  // warm
+    u32* data = HeapAllocItems<u32>(cap);  // warm
     u32* old = mData;                                                             // warm
     if (mCount != 0) {                                                            // warm
         u32* dst = data;                                                          // warm
@@ -50,8 +48,7 @@ void U32GrowVector::Grow2(u64 n) {
         cap = next;                        // warm
         next <<= 1;                        // warm
     } while (cap < need);
-    u64 size = cap * sizeof(u32);                                                 // warm
-    u32* data = size ? (u32*)HeapAllocArray(size) : nullptr;  // warm
+    u32* data = HeapAllocItems<u32>(cap);  // warm
     u32* old = mData;                                                             // warm
     if (mCount != 0) {                                                            // warm
         u32* dst = data;                                                          // warm
@@ -94,12 +91,8 @@ void U32GrowVector::Grow2(u64 n) {
             *dst++ = *old++;  // warm 3
         old = mData;  // warm 3
     }
-    if (old) {  // warm 999
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(old);  // warm 300
-    }
+    if (old)  // warm 999
+        FreeToHeapSel(old);  // warm 300
     mData = data;  // warm 999
     mCapacity = (s32)cap;  // warm 999
 }

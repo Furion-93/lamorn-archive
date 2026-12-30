@@ -2,6 +2,7 @@
 #include "math/Box.h"
 #include "math/Constants.h"
 #include "math/Directions.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
@@ -22,7 +23,7 @@ bool IsIdle(const State* s) __asm__("_Z12IsIdle2E794CPK11State2E794C");  // 0x71
 // 0x71002E794C: standing still and not busy
 bool IsIdle(const State* s) {
     u8 busy = s->mBusy;
-    bool still = __builtin_fabsf(s->mSpeed) < kEpsilon;
+    bool still = IsSmall(s->mSpeed, kEpsilon);
     return busy == 0 && still;
 }
 

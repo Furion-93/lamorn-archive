@@ -6,6 +6,7 @@
 #include "audio/SlotVoice.h"
 #include "game/AssetRef.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "memory/Alloc.h"
 #include "util/Bits.h"
 #include "util/FastMath.h"
@@ -146,7 +147,7 @@ static inline f32 GetSlotRate(AudioSlot* slot, AudioMixerChannels* channels) {
     f32 rate = 1.0f;
     if (slot->mActive && (slot->mOwner->mFlags19 & AudioSlot::Owner::kPitched)) {
         f32 cents = slot->mPitch * (slot->mOwner->mPitchRange * 1200.0f);
-        if (__builtin_fabsf(cents) < kPitchEpsilon)
+        if (IsSmall(cents, kPitchEpsilon))
             rate = 1.0f;
         else
             rate = __builtin_exp2f(cents * kCentsToOctaves);

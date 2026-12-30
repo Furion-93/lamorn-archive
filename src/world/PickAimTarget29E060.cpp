@@ -15,25 +15,17 @@
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
-struct LookPoint {
-    Vec3 mPos;    // 0x00
-    bool mValid;  // 0x0C
-    u8 _0D[0xB];
-};
+using LookPoint = ReturnedOptional<Vec3>;
 
 struct SearchProps {
     u8 _00[0x124];
     s32 mMode;  // 0x124
-};
-
-struct InteractionEntity {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
 };
 
 struct InteractionProps {
@@ -53,7 +45,7 @@ struct InteractionProps {
     bool mIsHidden;  // 0x11C
 };
 
-struct Interaction : ComponentWith<InteractionProps, InteractionEntity> {
+struct Interaction : ComponentWith<InteractionProps> {
     u8 _38[0x180 - 0x38];
     bool mIsOff;  // 0x180
     u8 _181[0x1C8 - 0x181];
@@ -76,11 +68,11 @@ struct InteractionTable {
     Bucket* mBuckets;  // 0x1B8
 };
 
-Matrix34 GetPlace(Interaction* node, EntityWorld* world, ParamSet* player) __asm__("Fn_710029E548");
+Matrix34 GetPlace(Interaction* node, EntityWorld* world, Entity* player) __asm__("Fn_710029E548");
 LookPoint GetLookPoint(Interaction* node, EntityWorld* world) __asm__("Fn_710029E778");
-bool CanInteract(Interaction* node, EntityWorld* world, ParamSet* player) __asm__("_Z10Init29E8D8P9Obj29E8D8PhS1_");
+bool CanInteract(Interaction* node, EntityWorld* world, Entity* player) __asm__("_Z10Init29E8D8P9Obj29E8D8PhS1_");
 
-s32 FindBestInteraction(EntityWorld* world, ParamSet* player, const SearchProps* props,
+s32 FindBestInteraction(EntityWorld* world, Entity* player, const SearchProps* props,
                         const u32* current) __asm__("fn_710029E060");
 
 static inline f32 Clamp(f32 x, f32 lo, f32 hi) {
@@ -92,7 +84,7 @@ static inline f32 Clamp(f32 x, f32 lo, f32 hi) {
 }
 
 // 0x710029E060
-s32 FindBestInteraction(EntityWorld* world, ParamSet* player, const SearchProps* props, const u32* current) {
+s32 FindBestInteraction(EntityWorld* world, Entity* player, const SearchProps* props, const u32* current) {
     CameraDirector* director = MainViewOf(world)->mDirector;
     const u32* handle = GetCameraHandle(director);
     InteractionTable* table = (InteractionTable*)world->mComponentTables;
@@ -132,7 +124,7 @@ s32 FindBestInteraction(EntityWorld* world, ParamSet* player, const SearchProps*
                 }
             }
         }
-        if (IsActive(cur) && cur->mEntity->mId != player->mHandle && !cur->mIsOff) {
+        if (IsActive(cur) && cur->mEntity->mHandle != player->mHandle && !cur->mIsOff) {
             InteractionProps* interaction = cur->mProps;
             if (!interaction->mIsHidden && (mode < 1 || interaction->mCountsInMode1)) {
                 f32 range = interaction->mRange;
@@ -149,10 +141,10 @@ s32 FindBestInteraction(EntityWorld* world, ParamSet* player, const SearchProps*
                     LookPoint look = GetLookPoint(cur, world);
                     f32 facing = 1.0f;
                     bool isInAngle = true;
-                    if (look.mValid) {
-                        f32 vx = look.mPos.x - view->m[0][3];
-                        f32 vy = look.mPos.y - view->m[1][3];
-                        f32 vz = look.mPos.z - view->m[2][3];
+                    if (look.mHas) {
+                        f32 vx = look.mValue.x - view->m[0][3];
+                        f32 vy = look.mValue.y - view->m[1][3];
+                        f32 vz = look.mValue.z - view->m[2][3];
                         if (cur->mProps->mIgnoresHeight) {
                             f32 d = vx * view->m[0][1] + vy * view->m[1][1] + vz * view->m[2][1];
                             vx -= Product(view->m[0][1], d);

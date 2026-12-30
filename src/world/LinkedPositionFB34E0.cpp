@@ -13,7 +13,7 @@ Vec3 GetFollowedPosition(FollowingComponent* self, EntityWorld* world)
 
 // 0x7100FB34E0
 Vec3 GetFollowedPosition(FollowingComponent* self, EntityWorld* world) {  // hot
-    EntityInfo* entity = nullptr;
+    Entity* entity = nullptr;
     if (self->mFollowed != kNullHandle) {
         auto* followed = (CEntityComponent*)FindAliveEntity(world->GetTable(), self->mFollowed);
         if (followed)
@@ -21,7 +21,7 @@ Vec3 GetFollowedPosition(FollowingComponent* self, EntityWorld* world) {  // hot
     }
     if (!entity)
         entity = self->mEntity;
-    const Vec3& pos = GetPlace(entity)->mPosition;
+    const Vec3& pos = entity->mPlace->mPosition;
     f32 x = pos.x;
     f32 z = pos.z;
     f32 y = pos.y;

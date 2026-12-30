@@ -11,10 +11,11 @@
 #include "game/GameSession.h"
 #include "math/Constants.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/Heap.h"
 #include "util/NameHash.h"
 #include "util/SharedPtr.h"
+#include "util/SortedSearch.h"
+#include "world/Entity.h"
 
 using phys::BoxShape;
 using phys::CastResult;
@@ -101,17 +102,7 @@ static inline phys::World* PhysicsOf(EntityWorld* world) { return world->GetPhys
 [[gnu::always_inline]] static inline bool IsVariableSet(const GameVariableTable* table, u32 id) {
     const GameVariableRef* begin = table->mKeys;
     const GameVariableRef* end = begin + table->mCount;
-    const GameVariableRef* it = begin;
-    if (table->mCount > 0) {
-        s64 len = (u64)((char*)end - (char*)begin) / sizeof(GameVariableRef);
-        do {
-            s64 half = (u64)len >> 1;
-            const GameVariableRef* mid = it + half;
-            bool less = mid->mId < id;
-            len = less ? len - half - 1 : half;
-            it = less ? mid + 1 : it;
-        } while (len > 0);
-    }
+    const GameVariableRef* it = LowerBoundSelect(begin, end, &GameVariableRef::mId, id);
     return !(it == end || id < it->mId || !table->mValues || !(table->mValues[it - begin].mValue > 0.0f));
 }
 
@@ -145,7 +136,7 @@ enum class Ground { kUnknown, kCounts, kFree };
             continue;
         bool isFloor = self->mUsesBodyTest ? phys::IsFloor(&body->mNow, contact) : IsWalkable(contact);
         EntityBase* other = contact->mEntity != kNullHandle ? FindAliveEntity(world, contact->mEntity) : nullptr;
-        const ParamSet* params = other ? other->mParams : nullptr;
+        const Entity* params = other ? other->mEntity : nullptr;
         if (params && params->Find(0x70156B52) != kNullHandle)
             return Ground::kUnknown;
         if (!isFloor)
@@ -221,7 +212,7 @@ bool IsWayFree(Self* self, EntityWorld* world) {
     TSharedPtr<Shape> shape(shapeEntity->mShape);
     if (shape.mPtr && shape.mPtr->GetKind() == Shape::kBox)
         Shorten(&shape);
-    ParamSet* params = self->mEntity;
+    Entity* params = self->mEntity;
     f32 distance = 20.0f;
     CastResult result;
     Matrix from;

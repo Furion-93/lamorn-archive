@@ -1,28 +1,25 @@
 // Copy constructor of a heap array of floats {size, capacity, data}. Names are guesses.
 #include "math/Types.h"
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
-struct FloatArray1608F4 {
-    s32 mSize;      // 0x00
-    s32 mCapacity;  // 0x04
-    f32* mData;     // 0x08
-
+struct FloatArray1608F4 : HeapArray<f32> {
     FloatArray1608F4(const FloatArray1608F4& o);  // 0x71001608F4
 };
 
 // m: the two orr operands are swapped.
 // 0x71001608F4
 FloatArray1608F4::FloatArray1608F4(const FloatArray1608F4& o) {
-    mSize = o.mSize;
+    mCount = o.mCount;
     s64 cap = o.mCapacity;
     mData = nullptr;
     mCapacity = cap;
-    if (o.mSize == 0)  // count 1000
+    if (o.mCount == 0)  // count 1000
         if (o.mCapacity == 0)  // count 1000
             return;
     f32* data = cap ? static_cast<f32*>(HeapAllocArray(cap * sizeof(f32))) : nullptr;  // hot
     mData = data;
-    s32 size = mSize;
+    s32 size = mCount;
     if (size) {
         const f32* src = o.mData;
         s64 n = size;
@@ -35,28 +32,24 @@ FloatArray1608F4::FloatArray1608F4(const FloatArray1608F4& o) {
 
 // --- the same for 12-byte elements
 
-struct Vec3Array41D078 {
-    s32 mSize;          // 0x00
-    s32 mCapacity;      // 0x04
-    Vec3* mData;  // 0x08
-
+struct Vec3Array41D078 : HeapArray<Vec3> {
     Vec3Array41D078(const Vec3Array41D078& o);  // 0x710041D078
 };
 
 // m: the two orr operands are swapped.
 // 0x710041D078
 Vec3Array41D078::Vec3Array41D078(const Vec3Array41D078& o) {
-    mSize = o.mSize;
+    mCount = o.mCount;
     s64 cap = o.mCapacity;
     mData = nullptr;
     mCapacity = cap;
-    if (o.mSize == 0)  // count 1000
+    if (o.mCount == 0)  // count 1000
         if (o.mCapacity == 0)  // count 1000
             return;
     Vec3* data =
         cap ? static_cast<Vec3*>(HeapAllocArray(cap * sizeof(Vec3))) : nullptr;  // hot
     mData = data;
-    s32 size = mSize;
+    s32 size = mCount;
     if (size) {
         const Vec3* src = o.mData;
         s64 n = size;

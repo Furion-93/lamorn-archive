@@ -8,6 +8,7 @@
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "util/Delegate.h"
 #include "util/FastMath.h"
 
 struct Ctx;
@@ -21,12 +22,9 @@ struct Props {
     f32 mRefDistance;           // 0xDBC
 };
 
-struct Filter;
 struct FilterEntry {
     u64 _00;
-    Filter* mObject;                               // 0x08
-    bool (Filter::*mFilter)(Ctx*, f32*);    // 0x10
-    u64 _20;
+    Delegate<bool(Ctx*, f32*)> mFilter;  // 0x08
 };
 static_assert(sizeof(FilterEntry) == 0x28);
 
@@ -105,7 +103,7 @@ f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec3* offset) {
     self->mFiltering = 1;
     __asm__ volatile("" ::: "memory");  // the original reads the list again for the first test
     for (; it != self->mFilters + self->mFilterCount; ++it) {
-        if ((it->mObject->*it->mFilter)(ctx, &value))
+        if (it->mFilter(ctx, &value))
             break;
     }
     self->mFiltering = 0;

@@ -4,6 +4,7 @@
 #include "memory/Alloc.h"
 #include "shapes/CountedBuffer.h"
 #include "util/Atomic.h"
+#include "util/FreeToHeap.h"
 #include "util/PlacementNew.h"
 
 struct CountedBufferTypeStats {
@@ -80,12 +81,8 @@ void InitOwnedVec(OwnedVec* self, u32 low, u32 type, const u64* key, s32 capacit
             old = self->mData;  // cold
         }
     }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old)
+        FreeToHeapSel(old);  // cold
     self->mData = data;
     self->mCapacity = capacity;
 }

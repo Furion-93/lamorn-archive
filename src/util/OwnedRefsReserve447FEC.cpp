@@ -1,6 +1,7 @@
 // Reserve of a {count, capacity, data} vector of owning pointers released through
 // TwoRefs::Release (src/util/RefMembers.cpp). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 
@@ -20,8 +21,7 @@ void ReserveOwnedRefs(HeapArray<OwnedRefs>* vec, u64 cap)
     typedef OwnedRefs T;
     if (cap <= (u64)vec->mCapacity)
         return;  // hot
-    u64 bytes = cap * sizeof(T);
-    T* data = bytes ? (T*)AllocArray(bytes) : nullptr;  // hot
+    T* data = AllocItems<T>(cap);  // hot
     T* old = vec->mData;
     if (vec->mCount != 0) {
         s64 left = vec->mCount * (s32)sizeof(T);

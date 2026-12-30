@@ -1,5 +1,6 @@
 // Resizes the three float arrays of an object for a grid of a given width and height. Names are
 // guesses.
+#include "math/MinMax.h"
 #include "unk/PodArrayReserve547A6C.h"
 
 struct Grid {
@@ -13,7 +14,7 @@ struct Grid {
 
 // 0x7100547A6C
 [[gnu::cold]] void Grid::Resize(s32 width, s32 height) {  // hot 10000
-    u64 inner = (u64)(u32)((width > 2 ? width : 2) - 2);
+    u64 inner = (u64)(u32)(LargerOf(width, 2) - 2);
     if ((u64)mInner.mCapacity < inner)
         GrowRareReserveArray(&mInner, inner);  // cold
     mInner.mCount = (s32)inner;

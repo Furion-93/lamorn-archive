@@ -2,7 +2,7 @@
 // array goes back to its heap. Names are guesses.
 #include "util/Atomic.h"
 #include "util/String.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 // two engine strings (util/String.h) and a word; the destructor below writes ~String out
 struct RawString {
@@ -40,10 +40,6 @@ StringPairArray3FC270::~StringPairArray3FC270() {  // hot
         }
         data = mData;  // warm 450
     }
-    if (data) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 400
-        owner = owner ? owner : gDefaultAllocator;  // warm 400
-        if (owner)  // warm 400
-            owner->Free(data);  // warm 400
-    }
+    if (data)
+        FreeToHeapSel(data);  // warm 400
 }

@@ -10,6 +10,7 @@
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "util/CString.h"
+#include "util/Delegate.h"
 #include "util/DefaultId20.h"
 #include "util/Random.h"
 
@@ -27,15 +28,10 @@ struct Candidate {
     s32 mPlace;
 };
 
-class CallbackObject;
-struct SearchCallback {
-    CallbackObject* mObj;
-    bool (CallbackObject::*mFn)(EntityWorld* world, AiEntity* user);
-    u64 _18;
-};
+using SearchCallback = Delegate<bool(EntityWorld* world, Entity* user)>;
 static_assert(sizeof(SearchCallback) == 0x20);
 
-struct ContextInteraction : ComponentWith<SearchProps, AiEntity> {
+struct ContextInteraction : ComponentWith<SearchProps, Entity> {
     u8 _38[0x110 - 0x38];
     s32 mCallbackCount;          // 0x110
     SearchCallback* mCallbacks;  // 0x118
@@ -60,16 +56,16 @@ struct ContextInteraction : ComponentWith<SearchProps, AiEntity> {
 static_assert(offsetof(ContextInteraction, mWantedId) == 0x2D0);
 static_assert(offsetof(ContextInteraction, mKeepsPlace) == 0x2EB);
 
-void FindInteractions(EntityWorld* world, AiEntity* user, u32 arg, DefaultId20* id, u32* seed,
+void FindInteractions(EntityWorld* world, Entity* user, u32 arg, DefaultId20* id, u32* seed,
                       s32* list) __asm__("_Z10Init290BD0P9Obj290BD0PhmmmS1_ffffffff");  // 0x7100290BD0
-bool AcceptsUser(EntityBase* e, EntityWorld* world, AiEntity* user) __asm__("Fn_7100291700");
+bool AcceptsUser(EntityBase* e, EntityWorld* world, Entity* user) __asm__("Fn_7100291700");
 
 // always inlined, in the cold loop as well
 [[gnu::always_inline]] static inline EntityBase* FindInteraction(EntityWorld* world, u32 handle) {
     return FindTypedEntityEven(world, handle, kTypeInteraction);
 }
 
-static inline Matrix34* MatrixOf(EntityBase* e) { return (Matrix34*)EntityOf(e)->mTransform; }
+static inline Matrix34* MatrixOf(EntityBase* e) { return (Matrix34*)e->mEntity->mPlace; }
 
 // 0x710029084C
 void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  // hot
@@ -78,7 +74,7 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
     if (!self->mIsOn || self->mIsLinkedOnly)
         return;
     s32 index = self->mCandidate;
-    AiEntity* user = self->mEntity;
+    Entity* user = self->mEntity;
     if (index == -1 && self->mWantedId.w[0] == kDefaultId20.w[0]) {
         if (self->mLinkedSource != -1)
             return;
@@ -89,7 +85,7 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
         SearchCallback* callback = self->mCallbacks;            // cold
         SearchCallback* end = callback + self->mCallbackCount;  // cold
         do {
-            if (!(callback->mObj->*callback->mFn)(world, user))  // cold
+            if (!(*callback)(world, user))  // cold
                 return;                                          // cold
         } while (++callback != end);  // cold
         index = self->mCandidate;  // cold
@@ -106,7 +102,7 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
         if (count == 0)
             return;
         if (self->mProps->mPicksNearest) {
-            const f32* pos = &self->mEntity->mTransform->mPos.x;           // cold
+            const f32* pos = &self->mEntity->mPlace->mPosition.x;           // cold
             f32 x = pos[0], y = pos[1], z = pos[2];                        // cold
             f32 nearest = kMaxFloat;                                 // cold
             for (s64 i = 0; i < self->mCount; ++i) {                       // cold
@@ -129,8 +125,7 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
             count = self->mCount;  // cold
         }
         if (index == -1) {
-            *seed = StepRandom(*seed);
-            index = (s32)(*seed >> 16) % count;
+            index = RandomIndex(NextRandom(seed), count);
         }
     }
     Candidate* list = self->mCandidates;

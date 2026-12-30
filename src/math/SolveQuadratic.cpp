@@ -8,8 +8,8 @@ s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c);  // 0x710047AB20
 // 0x710047AB20
 [[gnu::cold]] s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c) {  // hot 100
     s32 count;
-    if (__builtin_fabsf(a) < kFloatEpsilon) {
-        if (__builtin_fabsf(b) < kFloatEpsilon) {  // count 1
+    if (IsSmall(a, kFloatEpsilon)) {
+        if (IsSmall(b, kFloatEpsilon)) {  // count 1
             count = 0;
         } else {  // count 1
             roots[0] = -c / b;  // cold

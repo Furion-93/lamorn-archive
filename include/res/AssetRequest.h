@@ -69,7 +69,7 @@ struct OptionalLoadedAsset {
     union {
         LoadedAsset mValue;  // 0x00
     };
-    bool mIsSet;             // 0x18
+    bool mHas;             // 0x18
 };
 SIZE_ASSERT(OptionalLoadedAsset, 0x20);
 

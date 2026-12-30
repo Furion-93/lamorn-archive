@@ -2,18 +2,14 @@
 // are guesses.
 #include "unk/OptionalRecord.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/Heap.h"
 
 // 0x710029ABB0
 void OptionalRecordVector::Reserve(u64 capacity) {
     if (capacity <= (u64)mCapacity)
         return;
-    u64 size = capacity * sizeof(OptionalRecordD8);
-    OptionalRecordD8* data;
-    if (size)
-        data = (OptionalRecordD8*)AllocArray(size);
-    else
-        data = nullptr;
+    OptionalRecordD8* data = AllocItems<OptionalRecordD8>(capacity);
     OptionalRecordD8* old = mData;
     if (s32 n = mCount) {
         OptionalRecordD8* dst = data;

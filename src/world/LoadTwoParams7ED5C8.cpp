@@ -1,9 +1,9 @@
-// Reads two parameters (kTypeNavigation, 0x46085B39) of the owner object's parameter set; true when both
-// are present. Names are guesses.
+// Reads the handles of two components (kTypeNavigation, 0x46085B39) of the owner's entity; true when it has
+// both. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct TwoParams {
     u8 unk00[0x18];
@@ -19,10 +19,10 @@ bool LoadTwoParams(TwoParams* p, EntityWorld* world)
 // 0x71007ED5C8
 bool LoadTwoParams(TwoParams* p, EntityWorld* world) {
     EntityBase* owner = GetEntityAt(world, p->mOwner);
-    const ParamSet* params = owner->mParams;
-    p->mFirst = params->GetSel(kTypeNavigation);
+    const Entity* entity = owner->mEntity;
+    p->mFirst = entity->GetSel(kTypeNavigation);
     bool ok = p->mFirst != kNullHandle;
-    p->mSecond = params->GetSel(0x46085B39);
+    p->mSecond = entity->GetSel(0x46085B39);
     if (p->mSecond == kNullHandle)
         ok = false;
     return ok;

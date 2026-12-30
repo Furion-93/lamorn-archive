@@ -11,12 +11,13 @@
 #include "memory/Alloc.h"
 #include "ui/Component.h"
 #include "ui/FilteredConnections.h"
-#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PlacementNew.h"
+#include "util/SortedSearch.h"
+#include "world/Entity.h"
 
 extern const u32 kNextEntryLink __asm__("g_71013CFDEC");  // 0x71013CFDEC
 
@@ -98,7 +99,7 @@ static inline Settings* GetSettings(EntityWorld* world) {
 
 static inline void SendOneState(SelectionPair* self, EntityWorld* world, u32 state, SenderInfo* sender, void* argsMem) {
     sender->sender = self->mId;
-    memcpy(sender->ref, self->mEntity->ref, sizeof(sender->ref));
+    memcpy(sender->ref, self->mEntity->mPlace, sizeof(sender->ref));
     sender->valid = true;
     ConnectionArgs* args = new (argsMem) ConnectionArgs(ConnectionArgs::Direct{});
     ComponentDef* def = self->mDef;
@@ -135,7 +136,7 @@ struct Locals {
     };
 };
 
-static inline ParamSet* GetComponents(EntityBase* e) { return e->mParams; }
+static inline Entity* GetComponents(EntityBase* e) { return e->mEntity; }
 
 void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, bool isLocked) __asm__("fn_7100F0FB18");
 
@@ -146,17 +147,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
     u32 key = self->mProps->mUnlockItem;
     Settings::Key* keys = settings->mKeys;
     Settings::Key* end = keys + settings->mCount;
-    Settings::Key* it = keys;
-    if (settings->mCount > 0) {
-        s64 len = (u64)((char*)end - (char*)keys) / sizeof(Settings::Key);
-        do {
-            s64 half = (u64)len >> 1;
-            Settings::Key* mid = it + half;
-            bool less = mid->mId < key;
-            len = less ? len - half - 1 : half;
-            it = less ? mid + 1 : it;
-        } while (len > 0);
-    }
+    Settings::Key* it = LowerBoundSelect(keys, end, &Settings::Key::mId, key);
     bool isUnlocked = false;
     if (it != end && !(self->mProps->mUnlockItem < it->mId) && settings->mValues)
         isUnlocked = settings->mValues[it - keys].mIsSet != 0;
@@ -179,7 +170,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                 for (u64 *l = self->mLinks, *le = l + self->mLinkCount; l != le; ++l) {
                     f.link = *l;
                     EntityBase* e = FindLiveEntity(world, (u32)f.link);
-                    ParamSet* p;
+                    Entity* p;
                     if (!e || !(p = GetComponents(e)) || !IsActiveState(p->mFlags))
                         continue;
                     if (self->mIndex != (u32)(f.link >> 32)) {
@@ -209,7 +200,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                         Assignment* cur = &data[i];
                         for (u64* l = keptBegin; l != keptEnd; ++l) {
                             EntityBase* e = FindLiveEntity(world, (u32)*l);
-                            ParamSet* p;
+                            Entity* p;
                             if (!e || !(p = GetComponents(e)))
                                 continue;
                             EntityBase* n = FindLiveEntity(world, p->FindOfClass(kTypeIndexedEntitySwitch));

@@ -1,7 +1,7 @@
 // Allocates a 0x210-byte node and links it in at the front of an intrusive {head, tail, count} list.
 // Names are guesses.
-#include "types.h"
 #include "memory/Alloc.h"
+#include "util/LinkedList.h"
 
 struct Node {
     Node* mPrev;  // 0x00
@@ -9,11 +9,7 @@ struct Node {
     u8 _10[0x200];
 };
 
-struct List {
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    u64 mCount;   // 0x10
-};
+using List = LinkedList<Node>;
 
 void PushFront(void* owner, List* list) __asm__("_Z15PushFrontBAE718PvP10ListBAE718");  // 0x7100BAE718
 

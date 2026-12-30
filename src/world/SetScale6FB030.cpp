@@ -21,5 +21,5 @@ void Target::SetScale(f32 scale, EntityWorld* world) {  // hot 100000
     mScale.mValue = scale;  // cold
     mScale.mSet = true;  // cold
     for (Listener *it = mListeners, *end = it + mListenerCount; it != end; ++it)  // warm 1
-        (it->mObj->*it->mFn)(world, v);  // cold
+        (*it)(world, v);  // cold
 }

@@ -15,6 +15,12 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   einschließlich der ersten Szene (gemessen auf einer RTX 4080 SUPER, noch nicht auf AMD oder Intel)
 - Wer schon einen Renderer gewählt oder mit OpenGL gespielt hat, behält ihn. Umstellen geht im Launcher oder unter „PC Settings“. Startet
   Vulkan nicht, nimmt das Spiel von selbst OpenGL
+- **Gleich losspielen ohne Ruckler durch Shader:** Betrittst du ein Gebiet zum ersten Mal, bleibt sein Ladebildschirm jetzt stehen, bis dessen
+  Shader fertig sind, mit Prozentanzeige und höchstens 60 Sekunden. In einem Test mit gebremstem Treiber, vom Titelbild direkt ins Sol-Tal,
+  wartete das Spiel danach 0 statt 0,4 Sekunden auf Shader. Reichen die 60 Sekunden nicht, kann ein Rest bleiben. Auf einer echten Grafikkarte
+  konnten wir es noch nicht messen
+- **Weniger Ruckler in neuen Räumen:** Mit Vulkan wird Grafikspeicher im Voraus geholt. Texturen bereiten mehrere Prozessorkerne vor, und ein
+  Puffer, der bisher beim Spielen wuchs, ist gleich groß genug
 
 ## v0.4.2 (2026-12-30)
 

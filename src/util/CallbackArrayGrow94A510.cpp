@@ -2,8 +2,10 @@
 // and twice the old one, doubled until everything fits; the old buffer goes back to its heap. Names
 // are guesses.
 #include "main/Module.h"
-#include "util/Heap.h"
+#include "math/MinMax.h"
+#include "util/FreeToHeap.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/PlacementNew.h"
 
 struct CallbackArray {
@@ -22,15 +24,14 @@ void CallbackArray::Grow(u64 n) {  // hot
     u64 doubled = (u64)mCapacity * 2;
     if (need <= (u64)mCapacity)
         return;
-    u64 next = n > doubled ? n : doubled;
+    u64 next = LargerOf(n, doubled);
     u64 cap;
 #pragma nounroll
     do {
         cap = next;
         next *= 2;
     } while (cap < need);
-    u64 bytes = cap * sizeof(StoredCallback<void()>);
-    StoredCallback<void()>* data = bytes ? (StoredCallback<void()>*)HeapAllocArray(bytes) : nullptr;  // hot
+    StoredCallback<void()>* data = HeapAllocItems<StoredCallback<void()>>(cap);  // hot
     StoredCallback<void()>* old = mData;
     if (mCount != 0) {
         StoredCallback<void()>* dst = data;  // warm 2
@@ -39,12 +40,8 @@ void CallbackArray::Grow(u64 n) {  // hot
             new (dst) StoredCallback<void()>(*src);  // warm 2
         old = mData;  // warm 2
     }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old)
+        FreeToHeapSel(old);  // cold
     mData = data;
     mCapacity = cap;
 }

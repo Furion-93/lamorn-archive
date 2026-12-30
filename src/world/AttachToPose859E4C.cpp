@@ -6,16 +6,16 @@
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/Bytes.h"
-#include "util/OptF32.h"
+#include "util/OptionalOf.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct Attachment216650;
 struct World;
 struct Mtx;
 void SetAttachTransform(Attachment216650* self, World* world, const Mtx* src, u32 mode,
-                        u32 addOffset, OptF32 param)
+                        u32 addOffset, OptionalOf<f32> param)
     // 0x7100216650
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 
@@ -31,12 +31,7 @@ struct Attachment : ComponentWith<AttachmentProps> {
     u32 mCharacter;  // 0xC8
 };
 
-struct BodyMove {
-    BodyMove(const BodyMove&);  // it is returned in memory
-
-    AudioVec3 mMove;  // 0x00
-    bool mIsValid;    // 0x0C
-};
+using BodyMove = ReturnedOptional<AudioVec3>;
 
 BodyMove FindMove(phys::World* physics, phys::Body* body, const phys::Matrix& matrix, f32 param)
     __asm__("_Z10Init463920P9Obj463920Phmf");  // 0x7100463920
@@ -51,13 +46,13 @@ void Attachment::FollowBody(EntityWorld* world) {
     if (!body)
         return;
     BodyMove found = FindMove(physics, body, GetMatrix(body), mProps->mMoveParam);
-    if (!found.mIsValid)
+    if (!found.mHas)
         return;
     Matrix34 matrix;
     CopyBytes(&matrix, &mEntity->mPlace->mToWorld, sizeof(matrix));
-    matrix.m[0][3] = found.mMove.x + matrix.m[0][3];
-    matrix.m[1][3] = found.mMove.y + matrix.m[1][3];
-    matrix.m[2][3] = found.mMove.z + matrix.m[2][3];
+    matrix.m[0][3] = found.mValue.x + matrix.m[0][3];
+    matrix.m[1][3] = found.mValue.y + matrix.m[1][3];
+    matrix.m[2][3] = found.mValue.z + matrix.m[2][3];
     SetAttachTransform((Attachment216650*)this, (World*)world, (const Mtx*)&matrix, 1, 0,
-                       OptF32{});
+                       OptionalOf<f32>{});
 }

@@ -29,8 +29,8 @@ u32 GetLinkedComponent(CEntityComponent* self, EntityWorld* world, s32 which) { 
     EntityBase* e = LiveAtNonNull(world, target);
     if (!e)
         return target;
-    const ParamSet* params = e->mParams;
-    if (params == nullptr)
+    const Entity* entity = e->mEntity;
+    if (entity == nullptr)
         return target;
-    return GetComponentOfClass(params, objects, kPlayerBaseClass);  // count 100
+    return GetComponentOfClass(entity, objects, kPlayerBaseClass);  // count 100
 }

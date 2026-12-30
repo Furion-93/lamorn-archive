@@ -4,20 +4,17 @@
 // guesses.
 // Status M: hand-made states (tools/synth/DestroyGraph8F2290.py, equiv --real --no-step-in): REAL-EQUAL at
 // 85 % / 97 % in 48 states; every executed one of 24 mutations differs.
+#include "util/CallbackList.h"
 #include "util/Heap.h"
-
-struct Array {
-    ~Array() { HeapFree(mData); }
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
-};
+#include "util/HeapArray.h"
+#include "util/InlineUnique.h"
+#include "util/OwnedHeapArray.h"
 
 // made for the number of nodes (InitNodeSearch in Build8754DC.cpp), 0x28 bytes; what it is for is a guess
 struct NodeSearch : HeapObject {
     u64 mUnk00;
-    Array a;  // 0x08
-    Array b;  // 0x18
+    HeapFreedArray<void> a;  // 0x08
+    HeapFreedArray<void> b;  // 0x18
 };
 
 // a table of which regions can be reached from which, NavReach in world/NavMesh.h
@@ -32,58 +29,22 @@ struct Reach : HeapObject {
             d->Delete();
         }
     }
-    Array mArray;        // 0x00
+    HeapFreedArray<void> mArray;        // 0x00
     ReachTable* mOwned;   // 0x10
 };
 struct RegionPart : HeapObject {
     u64 mUnk00;
-    Array a;  // 0x08
-    Array b;  // 0x18
-    Array c;  // 0x28
-};
-
-template <class T>
-struct Owned {
-    ~Owned() {
-        if (T* p = mPtr) {
-            mPtr = nullptr;
-            delete p;
-        }
-    }
-    T* mPtr;
+    HeapFreedArray<void> a;  // 0x08
+    HeapFreedArray<void> b;  // 0x18
+    HeapFreedArray<void> c;  // 0x28
 };
 
 // a callback list: on destruction its nodes forget it and are unlinked
-struct ListenerNode {
-    void* mVtable;
-    ListenerNode* mPrev;   // 0x08
-    ListenerNode* mNext;   // 0x10
-    u8 mCallback[0x20];  // 0x18
-    void* mList;         // 0x38
-};
-struct ListenerList {
+struct ListenerList : CallbackList {
     ~ListenerList() {
-        for (ListenerNode* n = mHead; n; n = n->mNext)
-            n->mList = nullptr;
-        for (ListenerNode* n = mHead; n;) {
-            ListenerNode* next = n->mNext;
-            if (mHead == n)
-                mHead = n->mNext;
-            if (mTail == n)
-                mTail = n->mPrev;
-            mCount--;
-            if (n->mPrev)
-                n->mPrev->mNext = n->mNext;
-            if (n->mNext)
-                n->mNext->mPrev = n->mPrev;
-            n->mPrev = nullptr;
-            n->mNext = nullptr;
-            n = next;
-        }
+        ForgetList(this);
+        UnlinkAll();
     }
-    ListenerNode* mHead;
-    ListenerNode* mTail;
-    u64 mCount;
 };
 
 struct TreeNode;
@@ -119,15 +80,12 @@ struct Region {
     u8 mData[0x158];
 };
 
-struct Regions {
+struct Regions : HeapArray<Region> {
     ~Regions() {
         for (s32 i = 0; i < mCount; i++)
             DestroyRegion(&mData[i]);
         HeapFree(mData);
     }
-    s32 mCount;
-    s32 mCapacity;
-    Region* mData;
 };
 
 struct RegionMember {
@@ -146,20 +104,20 @@ struct NavMeshParts {
     u8 _0A890[0x14890 - 0xA890];
     RegionMember mFirstRegion;  // 0x14890
     u8 _149E8[0x14A40 - 0x149E8];
-    Array mArray14A40;  // 0x14A40
-    Array mArray14A50;  // 0x14A50
-    Array mArray14A60;  // 0x14A60
+    HeapFreedArray<void> mArray14A40;  // 0x14A40
+    HeapFreedArray<void> mArray14A50;  // 0x14A50
+    HeapFreedArray<void> mArray14A60;  // 0x14A60
     Regions mRegions;  // 0x14A70
-    Array mArray14A80;  // 0x14A80
-    Array mArray14A90;  // 0x14A90
+    HeapFreedArray<void> mArray14A80;  // 0x14A80
+    HeapFreedArray<void> mArray14A90;  // 0x14A90
     u8 _14AA0[0x14B00 - 0x14AA0];
-    Owned<Reach> mReachA;  // 0x14B00, see NavReach
-    Owned<Reach> mReachB;  // 0x14B08
-    Owned<Reach> mReachC;  // 0x14B10
-    Owned<RegionPart> mRegionPart;  // 0x14B18
-    Array mArray14B20;  // 0x14B20
+    InlineUnique<Reach> mReachA;  // 0x14B00, see NavReach
+    InlineUnique<Reach> mReachB;  // 0x14B08
+    InlineUnique<Reach> mReachC;  // 0x14B10
+    InlineUnique<RegionPart> mRegionPart;  // 0x14B18
+    HeapFreedArray<void> mArray14B20;  // 0x14B20
     u8 _14B30[0x14B38 - 0x14B30];
-    Array mArray14B38;  // 0x14B38
+    HeapFreedArray<void> mArray14B38;  // 0x14B38
     Pool<2> mPool14B48;  // 0x14B48
     u8 _14B78[0x15578 - 0x14B78];
     Pool<1> mPool15578;  // 0x15578
@@ -168,14 +126,14 @@ struct NavMeshParts {
     ListenerList mListenersB;  // 0x235C0
     ListenerList mListenersC;  // 0x235D8
     u8 _235F0[0x23630 - 0x235F0];
-    Array mNodeArray1;  // 0x23630, the nodes, their links and the positions
+    HeapFreedArray<void> mNodeArray1;  // 0x23630, the nodes, their links and the positions
     u8 _23640[0x23648 - 0x23640];
-    Array mNodeArray2;  // 0x23648
-    Array mNodeArray3;  // 0x23658
-    Array mNodeArray4;  // 0x23668
-    Array mNodeArray5;  // 0x23678
+    HeapFreedArray<void> mNodeArray2;  // 0x23648
+    HeapFreedArray<void> mNodeArray3;  // 0x23658
+    HeapFreedArray<void> mNodeArray4;  // 0x23668
+    HeapFreedArray<void> mNodeArray5;  // 0x23678
     u8 _23688[0x236C8 - 0x23688];
-    Owned<NodeSearch> mSearch;  // 0x236C8
+    InlineUnique<NodeSearch> mSearch;  // 0x236C8
 };
 static_assert(__builtin_offsetof(NavMeshParts, mSearch) == 0x236C8);
 

@@ -7,12 +7,13 @@
 #include "math/Numbers.h"
 #include "ui/ComponentLinks.h"
 #include "ui/IdentityMatrix.h"
-#include "ui/RendererEntity.h"
 #include "util/AtOffset.h"
 #include "util/FastMath.h"
 #include "util/HeapFreeSel.h"
 #include "util/Opaque.h"
 #include "util/Random.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 extern u8 vt_CCrowdSoundComponent[] __asm__("g_71017D08C8");   // 0x71017D08C8
 extern PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x71018745F0, set at the start
@@ -22,7 +23,7 @@ TPropsComponent<CrowdSoundProps>::~TPropsComponent() __asm__("Fn_71002ED5C4");  
 
 // a copy of the name with its hash
 void ConstructSoundName(CrowdSoundName* self, const String* name) __asm__("_ZN18HashedString597B00C2ERK6String");
-u32 GetComponentOfType(EntityInfo* entity, u32 type) __asm__(
+u32 GetComponentOfType(Entity* entity, u32 type) __asm__(
     "_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");                                 // 0x71003ADE40, -1: there is none
 void SetSize(CrowdList<bool>* list, u64 count, bool value) __asm__("Fn_7100636738");  // 0x7100636738
 
@@ -73,9 +74,9 @@ u32 CCrowdSoundComponent::GetClassType() const {
 
 // profile: _ZNK20CCrowdSoundComponent13FindInstancesEv
 [[gnu::always_inline]] inline CharacterInstances* CCrowdSoundComponent::FindInstances() const {  // hot 100
-    const RendererEntity* entity = (const RendererEntity*)mEntity;
+    const Entity* entity = mEntity;
 #pragma nounroll
-    for (ImageRenderer **it = entity->mRenderers, **end = it + entity->mNumRenderers; it != end; it++) {
+    for (ImageRenderer **it = entity->mRenderers, **end = it + entity->mRendererCount; it != end; it++) {
         ImageRenderer* renderer = *it;                      // count 200
         if (renderer->GetType() == kTypeCrowd)              // count 200
             return ((CrowdRenderer*)renderer)->mInstances;  // count 60
@@ -117,13 +118,13 @@ u32 CCrowdSoundComponent::GetClassType() const {
 
 // the camera that is used now
 // profile: _ZL15GetCameraEntityP12StateContext
-[[gnu::always_inline]] static inline const EntityInfo* GetCameraEntity(StateContext* ctx) {
+[[gnu::always_inline]] static inline const Entity* GetCameraEntity(StateContext* ctx) {
     const u32* handle = GetCameraHandleRare(MainViewOf(ctx)->mDirector);
-    return (const EntityInfo*)((EntityWorld*)ctx)->mEntries[SlotOf(*handle)].mEntity;
+    return (const Entity*)((EntityWorld*)ctx)->mEntries[SlotOf(*handle)].mEntity;
 }
 
 [[gnu::always_inline]] inline u16 CCrowdSoundComponent::FindNearestPlace(StateContext* ctx) const {
-    const Mtx34& camera = *(const Mtx34*)GetCameraEntity(ctx)->ref;
+    const Mtx34& camera = *(const Mtx34*)GetCameraEntity(ctx)->mPlace;
     f32 x = camera.m[0][3];
     f32 y = camera.m[1][3];
     f32 z = camera.m[2][3];
@@ -185,7 +186,7 @@ u32 CCrowdSoundComponent::GetClassType() const {
 }
 
 [[gnu::always_inline]] inline void CCrowdSoundComponent::RestartInterval() {
-    u32* seed = (u32*)mEntity->calls;
+    u32* seed = &mEntity->mRoom->mSeed;
     const CrowdSoundProps::Range& interval = mProps->mInterval;
     f32 min = interval.mMin;
     f32 max = interval.mMax;

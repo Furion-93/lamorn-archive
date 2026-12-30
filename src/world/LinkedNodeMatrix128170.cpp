@@ -19,8 +19,8 @@ struct JointNamePayload {
 };
 
 // false: there is no model or no joint of that name
-[[gnu::always_inline]] static inline bool GetNamedJoint(OptionalMtx34* place, EntityWorld* world,
-                                                        const EntityInfo* entity, JointNamePayload* name) {
+[[gnu::always_inline]] static inline bool GetNamedJoint(OptionalOf<Mtx34>* place, EntityWorld* world,
+                                                        const Entity* entity, JointNamePayload* name) {
     if (!name || name->GetTypeId() != JointNamePayload::kType || name->mLength == 0)
         return false;
     ImageRenderer* renderer = FindRenderer(world, entity);
@@ -33,30 +33,30 @@ struct JointNamePayload {
     if (joint == kNoJoint)
         return false;
     place->mValue = GetJointToWorld(character, joint);
-    place->mIsSet = true;
+    place->mHas = true;
     return true;
 }
 
-OptionalMtx34 GetLinkedPlace(EntityWorld* world, CEntityComponent* self, u32 kind, const LinkFilter* filter)
+OptionalOf<Mtx34> GetLinkedPlace(EntityWorld* world, CEntityComponent* self, u32 kind, const LinkFilter* filter)
     __asm__("fn_7100128170");  // 0x7100128170
 
 // 0x7100128170
-OptionalMtx34 GetLinkedPlace(EntityWorld* world, CEntityComponent* self, u32 kind, const LinkFilter* filter) {
-    OptionalMtx34 place;
+OptionalOf<Mtx34> GetLinkedPlace(EntityWorld* world, CEntityComponent* self, u32 kind, const LinkFilter* filter) {
+    OptionalOf<Mtx34> place;
     PlainLinkQuery query(self, (StateContext*)world, kind, filter);
     PlainLinkCursor it(&query);
     if (it.IsAtEnd()) {
-        place.mIsSet = false;
+        place.mHas = false;
         return place;
     }
     TSharedPtr<LinkPayload> payload(it.mLink->mPayload);
     { TSharedPtr<LinkPayload> unused; }  // as in the original
-    const EntityInfo* entity = FindEntityOf(world, it.mTargets.mHandle);
+    const Entity* entity = FindEntityOf(world, it.mTargets.mHandle);
     if (!entity) {
-        place.mIsSet = false;
+        place.mHas = false;
     } else if (!GetNamedJoint(&place, world, entity, (JointNamePayload*)payload.mPtr)) {
-        place.mIsSet = true;
-        __builtin_memcpy(&place.mValue, entity->ref, sizeof(Mtx34));
+        place.mHas = true;
+        __builtin_memcpy(&place.mValue, entity->mPlace, sizeof(Mtx34));
     }
     return place;
 }

@@ -5,12 +5,12 @@
 
 // the target's entity, when it is active; used by all kinds of enemies
 // 0x71005ADAFC
-AiEntity* FindTarget(Targeting* targeting, EntityWorld* world) {
+Entity* FindTarget(Targeting* targeting, EntityWorld* world) {
     u32 handle = targeting->mTarget;
     EntityBase* e;
-    AiEntity* entity;
+    Entity* entity;
     if (handle == kNullHandle || !(e = EntityAt(world, handle)) || e->mHandle != handle ||
-        !IsAlive(e) || !(entity = EntityOf(e)) || !IsActive(entity))
+        !IsAlive(e) || !(entity = e->mEntity) || !IsActive(entity))
         entity = nullptr;  // warm
     return entity;
 }

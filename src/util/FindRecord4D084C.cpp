@@ -1,5 +1,6 @@
 // Binary search for a key in a sorted array of 0x40-byte records (s32 key first). Names are guesses.
 #include "types.h"
+#include "util/SortedSearch.h"
 
 struct Record {
     s32 mKey;  // 0x00
@@ -18,19 +19,7 @@ struct Table {
     Record* it = mRecords;
     s32 count = mCount;
     Record* end = it + count;
-    if (count > 0) {
-        s64 len = ((u64)end - (u64)it) / sizeof(Record);
-        do {
-            s64 half = (u64)len >> 1;
-            Record* mid = it + half;
-            if (mid->mKey < key) {
-                it = ++mid;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while (len > 0);
-    }
+    it = LowerBound(it, end, &Record::mKey, key);
     if (it != end && !(key < it->mKey))
         return it;
     return end;

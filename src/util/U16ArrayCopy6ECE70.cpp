@@ -1,18 +1,15 @@
 // Copy constructor of an array of u16 (count, capacity, data): the copy gets a buffer of the same
 // capacity. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
-struct U16Array6ECE70 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u16* mData;     // 0x08
-
+struct U16Array6ECE70 : HeapArray<u16> {
     U16Array6ECE70(const U16Array6ECE70& o);  // 0x71006ECE70
 };
 
 // m: the original ors count with capacity in the other operand order
 // 0x71006ECE70
-U16Array6ECE70::U16Array6ECE70(const U16Array6ECE70& o) : mCount(o.mCount), mCapacity(o.mCapacity), mData(nullptr) {
+U16Array6ECE70::U16Array6ECE70(const U16Array6ECE70& o) : HeapArray{o.mCount, o.mCapacity, nullptr} {
     if (o.mCount == 0)  // count 100
         if (o.mCapacity == 0)  // count 100
         return;

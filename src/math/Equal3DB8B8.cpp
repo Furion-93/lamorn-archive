@@ -27,10 +27,6 @@ static inline bool SameRef(const u64* a, const u64* b, const u64* begin, const u
     return (a != nullptr) == (b != nullptr);
 }
 
-static inline bool Near(f32 a, f32 b) {
-    return IsNear(a, b, 1e-3f);
-}
-
 bool Equal(const Value* a, const Value* b) __asm__("fn_71003DB8B8");
 
 // 0x71003DB8B8
@@ -43,7 +39,7 @@ bool Equal(const Value* a, const Value* b) {
         return false;
     if (a->mHasValues) {
         for (int i = 0; i < 12; i++)
-            if (!Near(a->mValues[i], b->mValues[i]))
+            if (!IsNear(a->mValues[i], b->mValues[i], 1e-3f))
                 return false;
     }
     const u64* begin = a->mInline;

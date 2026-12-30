@@ -8,6 +8,7 @@
 // All names are guesses.
 #include "effect/ValuePlace.h"
 #include "math/Vectors.h"
+#include "util/HeapArray.h"
 #include "util/OptionalOf.h"
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
@@ -17,23 +18,11 @@ struct FloatSpan {
     s64 mCount;
 };
 
-struct PointArray {
-    s32 mCount;        // 0x00
-    s32 mCap;          // 0x04
-    AudioVec3* mData;  // 0x08
-};
+using PointArray = HeapArray<AudioVec3>;
 
 // the branches that grow off those of the level before
-struct BranchLevel {
-    s32 mCount;         // 0x00
-    s32 mCap;           // 0x04
-    PointArray* mData;  // 0x08
-};
-struct BranchLevels {
-    s32 mCount;          // 0x00
-    s32 mCap;            // 0x04
-    BranchLevel* mData;  // 0x08
-};
+using BranchLevel = HeapArray<PointArray>;
+using BranchLevels = HeapArray<BranchLevel>;
 
 struct EffectContext;
 

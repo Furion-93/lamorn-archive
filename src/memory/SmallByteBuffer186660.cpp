@@ -1,6 +1,7 @@
 // A byte buffer with 0x400 bytes of inline storage that moves to a TaggedByteBuffer once it needs
 // more. Names are guesses.
 #include "memory/SmallByteBuffer.h"
+#include "util/DoubledCapacity.h"
 
 // M: register allocation and the heap/switch blocks' spills differ (the original keeps this, the heap
 // buffer and the constant 4 in callee-saved registers)
@@ -17,7 +18,7 @@ void SmallByteBuffer186660::Resize(u64 size) {
             do {  // warm 30
                 s32 count = mHeap.mSize;  // warm 30
                 if (count >= mHeap.mCapacity)  // warm 30
-                    mHeap.Reserve(mHeap.mCapacity == 0 ? 4 : (s64)(mHeap.mCapacity * 2));  // cold
+                    mHeap.Reserve(DoubledCapacity(mHeap.mCapacity));  // cold
                 mHeap.mSize = count + 1;  // warm 30
                 mHeap.mData[count] = *src++;  // warm 30
             } while (--n);  // warm 30

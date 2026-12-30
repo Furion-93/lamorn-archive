@@ -3,7 +3,10 @@
 // heap. Names are guesses.
 #include "game/AssetRef.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/VectorInsert.h"
 
 struct AssetSlot {
@@ -22,14 +25,9 @@ struct AssetSlot {
 };
 static_assert(sizeof(AssetSlot) == 0x10);
 
-struct AssetSlotVector {
-    s32 mCount;        // 0x00
-    s32 mCapacity;     // 0x04
-    AssetSlot* mData;  // 0x08
-
+struct AssetSlotVector : HeapArray<AssetSlot> {
     static AssetSlot* Allocate(u64 cap) {
-        u64 size = cap * sizeof(AssetSlot);
-        return (AssetSlot*)(size ? AllocArray(size) : nullptr);
+        return AllocItems<AssetSlot>(cap);
     }
     static void Release(AssetSlot* data) { HeapFree(data); }
 };
@@ -62,12 +60,8 @@ void ResetAssetSlots(AssetSlotVector* vec, u64 cap) {
             old = vec->mData;  // cold
         }
     }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old)
+        FreeToHeapSel(old);  // cold
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }

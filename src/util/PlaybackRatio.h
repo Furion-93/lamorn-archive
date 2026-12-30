@@ -4,6 +4,7 @@
 // The original computes the ratio before the branch on the length (fdiv, then fcsel); the asm
 // statements keep LLVM from sinking it. Updates a member at +Sub, then asks an interface at +Iface (two flags, two values) for a ratio and a
 // scale and stores {ratio, 0, scale, flag} at +Out. Names are guesses.
+#include "math/Near.h"
 #include "types.h"
 #include "util/VirtualSlots.h"
 
@@ -47,7 +48,7 @@ template <int Sub, int Iface, int Out>
         ratio = len > 0.0f ? r : 1.0f;
         float l = src->GetLength();
         flag = 0;
-        scale = __builtin_fabsf(l) < gPlaybackRatioEps ? 1.0f : l;
+        scale = IsSmall(l, gPlaybackRatioEps) ? 1.0f : l;
     }
     PlaybackRatioOut* out = (PlaybackRatioOut*)(self + Out);
     out->ratio = ratio;

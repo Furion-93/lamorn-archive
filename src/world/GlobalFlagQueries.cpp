@@ -2,8 +2,8 @@
 // script function AllowShooting reads, or the 0xFB450C40 component blocks it. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
 #include "game/PlayerAim.h"
+#include "world/Entity.h"
 
 namespace {
 
@@ -12,14 +12,14 @@ struct Blocker {
     u8 mBlocks;  // 0x2309
 };
 
-// ParamSet::Get without the cold hint
-inline const u32& GetParam(const ParamSet* set, u32 key) {
-    const u32* begin = set->mKeys;
-    const u32* end = begin + set->mCount;
+// Entity::Get without the cold hint
+inline const u32& GetParam(const Entity* set, u32 key) {
+    const u32* begin = set->mTypes;
+    const u32* end = begin + set->mTypeCount;
     const u32* it = FindKey(begin, end, key);
     if (it == end)
         return kParamDefault;
-    return set->mValues[it - begin];
+    return set->mComponents[it - begin];
 }
 
 }  // namespace
@@ -31,7 +31,7 @@ bool IsAnyGlobalFlagSet(EntityWorld* world)
 
 // 0x7100068BB0
 bool IsGlobalFlagBSet(EntityWorld* world) {
-    const ParamSet* globals = world->mPlayer->mParams;
+    const Entity* globals = world->mPlayer->mEntity;
     if (!globals)
         return false;
     EntityBase* gun = world->Find(GetParam(globals, kTypePlayerGun), kTypePlayerGun);
@@ -45,7 +45,7 @@ bool IsGlobalFlagBSet(EntityWorld* world) {
 
 // 0x7100068DC0
 bool IsAnyGlobalFlagSet(EntityWorld* world) {
-    const ParamSet* globals = world->mPlayer->mParams;
+    const Entity* globals = world->mPlayer->mEntity;
     if (!globals)
         return false;
     EntityBase* gun = world->Find(GetParam(globals, kTypePlayerGun), kTypePlayerGun);

@@ -316,7 +316,7 @@ if(MP4PORT_TESTS)
             endforeach()
             add_test(NAME mp4port_vk_gl_test_link_thread COMMAND mp4port_gl_test)
             set_tests_properties(mp4port_vk_gl_test_link_thread PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_TEST_LINK_THREAD=1;MP4_VK_KEEP=256")
+                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_TEST_LINK_THREAD=1;MP4_VK_KEEP=256;MP4_VK_RESERVE=0;MP4_VKSIDEQUEUE=1")
             if(gl_test_egl AND NOT MP4PORT_SANITIZE STREQUAL "address")
                 add_test(NAME mp4port_vk_capture_replay
                          COMMAND ${CMAKE_COMMAND} -DCAPTURE_TEST=$<TARGET_FILE:mp4port_capture_test>

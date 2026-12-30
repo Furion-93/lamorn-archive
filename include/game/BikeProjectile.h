@@ -5,8 +5,8 @@
 // All other names are guesses.
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
 #include "util/Heap.h"
+#include "world/Entity.h"
 
 struct EntityWorld;
 

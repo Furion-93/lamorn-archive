@@ -392,7 +392,9 @@ Read this before changing anything under port/.
   the percentage of all (ahead::Plan). Once mp4x_shaders_room (FreeGame.cpp, every frame) has seen a room, ahead::InPlay: two open jobs, one program per
   picture, no message (but full speed in loading screens), and only the lists of the room and of levels that lead there (BEFORE in shaderlist.py) and
   the first, her own level before all. A list that runs and is not the most wanted one ends with ahead::Cancel: no mark, so it goes on where it is wanted
-  or at the next start. With Vulkan TakeAhead hands out no more than the driver keeps up with (vk::CompilesOpen), and a list is done when that is 0.
+  or at the next start. GameLoader::HandleEvent (wrapped, WaitsFor) keeps the loading screen of a level until her own list and the first are done,
+  60 s at most: ahead::Wait, full speed, the message counts these alone; done lists have a mark, so it happens once per driver. With
+  Vulkan TakeAhead hands out no more than the driver keeps up with (vk::CompilesOpen), and a list is done when that is 0.
   A program may stand in a list twice, with two raster states (64 do): LinkJob::rasters, both vertex shaders are compiled.
   The port's own passes (*Pass.inc: PassShader) come the same way, one per picture from the start on (OwnPrograms; MP4_OWN_AHEAD=0 off, 1 also with a
   software renderer). Before, the first thunderstorm waited 0.3 s for them. A new pass only has to declare its text as a PassShader.
@@ -1384,6 +1386,14 @@ Read this before changing anything under port/.
   - Video memory given back is kept for the next room (VkDevice.cpp, gKept and empty blocks; 1/8 of the card's memory, at most 1.5 GiB, discrete cards only;
     MP4_VK_KEEP=<MiB>, 0: off): first use of new memory is what costs on Windows, 0.6 s for 576 MiB on an RTX 4080 SUPER, wherever the driver then
     waits (uploads, draws, read-backs), not in vkAllocateMemory. All of it goes back when less than a tenth of the card is free or an allocation fails.
+  - Video memory ahead (VkDevice.cpp, AheadThread; discrete cards only): in logs of players a new 64 MiB took the driver 2 to 200 ms in the middle of an
+    image. A thread asks for blocks of 256 MiB as long as less than 1/16 of the card (at most 1 GiB; a quarter of it for buffers) is free in such blocks,
+    and fills each once on the queue that only copies (UseOnce; no such queue: left out), so that no draw is its first user. Nothing is asked for when less
+    than a quarter of the card would stay free. MP4_VK_RESERVE=<MiB>, 0: off; MP4_VKSLOWMEMORY=<ms per 64 MiB> plays a slow driver, MP4_VKSIDEQUEUE=1 fills on
+    the usual queue (lavapipe has one only). Staging buffers over 8 MiB are kept, too (gLargeChunks, 256 MiB).
+  - Texels of an upload are put in order by the copy threads (copies::Level) and copied to the staging buffer by them (VkGl.cpp, CopyNow).
+  - The ring for vertices and uniforms begins with 512 MiB (Sol Valley's end) on PCs with 16 GB of memory, 256 with 12, else 64: growing took 0.2 s in the middle
+    of a room.
   - Depth and stencil are stored only by passes that write them (gPass.stores, per aspect): a store of what a draw of the same pass sampled is a
     write without a barrier. Found by the layer's barrier check, VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT beside
     MP4_VKVALIDATE=1; the Vulkan tests run with it.

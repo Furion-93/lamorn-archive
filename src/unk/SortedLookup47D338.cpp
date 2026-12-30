@@ -1,10 +1,17 @@
 // What has happened to an entry of the map directory. See include/game/MapDirectory.h.
 #include "game/MapDirectory.h"
 
-// M: the search of the original is written without branches
 // 0x710047D338
-s32 MapDirectory::GetState(const EnumRef& entry) {
+[[gnu::cold]] s32 MapDirectory::GetState(const EnumRef& entry) {
     const MapEntryStates& states = mStates;
-    EnumRef* key = LookUpSortedKey(states.mKeys, states.mCount, entry.mId);
-    return key && states.mValues ? states.mValues[key - states.mKeys] : MapEntryStates::kReset;
+    EnumRef* keys = states.mKeys;
+    EnumRef* end = keys + states.mCount;
+    EnumRef* key = LowerBoundProfiled(keys, end, &EnumRef::mId, entry.mId);  // inline LowerBoundProfiled
+    if (end == key)
+        return MapEntryStates::kReset;
+    if (entry.mId < key->mId)
+        return MapEntryStates::kReset;
+    if (!states.mValues)  // cold
+        return MapEntryStates::kReset;
+    return states.mValues[key - keys];
 }

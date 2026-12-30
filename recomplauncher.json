@@ -67,9 +67,9 @@
     {
       "id": "renderer",
       "label": "Renderer",
-      "help": "Vulkan is new and may be faster. If something looks wrong, go back to OpenGL.",
+      "help": "Vulkan is the default. If something looks wrong, switch to OpenGL.",
       "choices": [{"label": "OpenGL", "set": {"Renderer": "0"}}, {"label": "Vulkan", "set": {"Renderer": "1"}}],
-      "defaults": { "Renderer": "0" },
+      "defaults": { "Renderer": "1" },
       "group": "Picture"
     },
     {

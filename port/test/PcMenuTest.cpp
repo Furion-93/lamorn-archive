@@ -132,6 +132,11 @@ int main(int, char**) {
     CHECK(Value(Renderer) == 0 && !Pending(Renderer));
     Flush();
     CHECK(File(path).find("Renderer = 0") != std::string::npos);
+    Decided(Renderer, 1);  // the program's choice for a new player is kept as well
+    CHECK(Value(Renderer) == 1 && Stored(Renderer) && !Pending(Renderer) && !Differs(Renderer));
+    Flush();
+    CHECK(File(path).find("Renderer = 1") != std::string::npos);
+    Decided(Renderer, 0);
     Flush();
     CHECK(File(path).find("Volume = 40") != std::string::npos && File(path).find("Gamma") == std::string::npos);
     Load();

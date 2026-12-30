@@ -87,7 +87,7 @@ port::Initialize(config);
 port::Shutdown();
 ```
 
-Umgebungsvariablen: `MP4_GPU` (`gl` Standard, `vulkan`, `cpu`), `MP4_ROMFS`, `MP4_SAVE`, `MP4_CACHE`, `MP4_MODS`, `MP4_SHADERCACHE`
+Umgebungsvariablen: `MP4_GPU` (`gl`, `vulkan`, `cpu`; ohne: siehe „Vulkan“ unten), `MP4_ROMFS`, `MP4_SAVE`, `MP4_CACHE`, `MP4_MODS`, `MP4_SHADERCACHE`
 (Shader-Caches des Ports, getrennt vom Cache-Speicher des Spiels; Standard `<MP4_CACHE>/../shadercache`,
 ohne `MP4_CACHE` `shadercache` neben dem Save-Ordner), `MP4_WIDTH`, `MP4_HEIGHT` (Fenstergröße beim Start;
 ungültige Werte werden ignoriert und geloggt), `MP4_RESOLUTION` (Auflösung, in der das Spiel zeichnet: `0` Standard, wie das
@@ -822,9 +822,12 @@ und 3D-ASTC.
 
 **Vulkan:** Mit der PC-Einstellung „Renderer“ (Seite Grafik, gilt nach einem Neustart) oder `MP4_GPU=vulkan` zeichnet
 derselbe Renderer über Vulkan 1.3 statt über OpenGL (`src/vk`). Wer im Menü gewählt hat, bekommt das; `MP4_GPU` gilt sonst.
+Ohne beides startet ein neuer Spieler mit Vulkan, und wer schon mit OpenGL gespielt hat (`shadercache/glprogram` ist nicht leer), bleibt
+dabei; `pc_settings.ini` hält das fest. Der Grund: NVIDIAs OpenGL-Treiber hält bei leerem Shader-Speicher das ganze Programm an, solange er
+übersetzt, beim ersten Start minutenlang. Vulkan, das nur mit dem Prozessor zeichnet, gilt für neue Spieler als „geht nicht“.
 Geht Vulkan auf dem PC nicht, nimmt das Programm OpenGL und stellt die Einstellung zurück. Das gilt auch, wenn der letzte
 Start mit Vulkan vor dem 300. Bild abbrach (`pc_settings.ini.vulkan` blieb liegen). Ist nur das Bild falsch, hilft es,
-die Zeile `Renderer` in `pc_settings.ini` zu löschen. Zum Bauen einmal `tools/fetch_vulkan.py` ausführen (holt die
+in `pc_settings.ini` die Zeile `Renderer = 0` (OpenGL) einzutragen. Zum Bauen einmal `tools/fetch_vulkan.py` ausführen (holt die
 Vulkan-Header und baut glslang nach `toolchains/vulkan/`), ohne das entsteht das Programm wie bisher nur mit OpenGL.
 Schalter: `MP4_VKDEVICE=<Teil des Namens>` (Grafikkarte wählen), `MP4_VKVALIDATE=1` (Validierungsschicht, wenn installiert, zum Testen),
 `MP4_VKSHADERS=<Ordner>` (die umgeformten Shader ablegen), `MP4_GPUMEM=<s>` (alle s Sekunden ins Log, was den Grafikspeicher belegt,

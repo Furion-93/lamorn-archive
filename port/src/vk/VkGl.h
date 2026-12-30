@@ -7,8 +7,9 @@
 namespace port::vk {
 
 // window: created with SDL_WINDOW_VULKAN, or null for rendering without one (tests). False: no usable Vulkan 1.3 device,
-// or built without glslang / the Vulkan headers; the log says why.
-bool Start(SDL_Window* window);
+// or built without glslang / the Vulkan headers; the log says why. noSoftware: nor one that draws with the processor
+// (unless MP4_VKDEVICE names it).
+bool Start(SDL_Window* window, bool noSoftware = false);
 bool Running();
 void* GetProc(const char* name);  // "glDrawArrays..."; null: not implemented
 // Is the pipeline for a draw with the state as it is there? If not, a thread makes it: the caller may leave the draw out

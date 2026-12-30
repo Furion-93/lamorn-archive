@@ -76,7 +76,7 @@ struct Shown {
     bool fullscreen = false;
     int window = 2;     // place in kSizes
     int picture = 0;    // 0: like the window, else place in kSizes + 1
-    int renderer = 0;   // place in kRenderers
+    int renderer = 0;   // place in kRenderers; not chosen yet: what the game will start with
 };
 Shown ReadShown(const sfs::path& file);
 const char* RendererTip();

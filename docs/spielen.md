@@ -131,7 +131,7 @@ Launcher und Spiel gibt es in allen zehn Sprachen des Spiels: Die Liste oben rec
 Sprache des Systems.
 
 Im Launcher lässt sich die Bildqualität in Stufen wählen (Niedrig, Original, Hoch, Ultra), unter „Erweitert“ auch einzeln, dazu Bildrate
-und V-Sync. Der Renderer (OpenGL oder Vulkan) steht auf der Startseite. Es sind dieselben Einstellungen wie unter „PC Settings“ im Spiel. Unter „Erweitert“
+und V-Sync. Der Renderer (Vulkan, der Standard, oder OpenGL) steht auf der Startseite. Es sind dieselben Einstellungen wie unter „PC Settings“ im Spiel. Unter „Erweitert“
 stehen auch „Dateien prüfen“ und „Neu installieren“. „Spielstände“ holt einen früheren Stand zurück: Das Spiel kopiert ihn vor der ersten
 Änderung jedes Starts nach `save_backup`, die letzten zehn und der älteste bleiben. „Bildschirmfotos“ öffnet den Ordner der F12-Bilder. „Fehlerbericht“ speichert Log, Einstellungen und
 Systemdaten als `MP4-report-<Zeit>.zip` im Spielordner: ohne Spieldateien, Benutzername und Benutzerordner sind ersetzt.

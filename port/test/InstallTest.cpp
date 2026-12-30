@@ -282,11 +282,21 @@ int main() {
     Write(ini, "# comment\nFullscreen = 0\r\nKey3 = 4 5\nVolume = 80\n");
     CHECK(ReadSettings(ini).at("Fullscreen") == "0" && ReadSettings(ini).at("Key3") == "4 5");
     CHECK(WriteSettings(ini, {{"Fullscreen", "1"}, {"Resolution", "1440"}, {"Volume", ""}}));
-    CHECK(ReadShown(ini).fullscreen && ReadShown(ini).window == 2 && ReadShown(ini).picture == 4 && ReadShown(ini).renderer == 0);
+    CHECK(ReadShown(ini).fullscreen && ReadShown(ini).window == 2 && ReadShown(ini).picture == 4);
     std::string written = Read(ini);
     written.erase(std::remove(written.begin(), written.end(), '\r'), written.end());  // a text file on Windows
     CHECK(written == "# comment\nKey3 = 4 5\nFullscreen = 1\nResolution = 1440\n");
+    // the renderer nobody chose: Vulkan, but OpenGL where its shaders lie
+    CHECK(ReadShown(ini).renderer == 1);
+    sfs::create_directories(base / "shadercache/glprogram");
+    CHECK(ReadShown(ini).renderer == 1);
+    Write(base / "shadercache/glprogram/1.bin", "x");
+    CHECK(ReadShown(ini).renderer == 0);
+    Write(base / "shadercache/vkpipelines.bin", "x");
+    CHECK(ReadShown(ini).renderer == 1);
+    sfs::remove(base / "shadercache/vkpipelines.bin");
     CHECK(WriteSettings(ini, {{"Renderer", "1"}}) && ReadShown(ini).renderer == 1);
+    CHECK(WriteSettings(ini, {{"Renderer", "0"}}) && ReadShown(ini).renderer == 0);
 
     // quality and the page "Advanced"
     CHECK(QualityOf({}) == 1);

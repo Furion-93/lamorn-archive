@@ -1325,6 +1325,12 @@ Read this before changing anything under port/.
   `crash signal 6`; the first address of the stack that lies in src/ is the function whose buffer was overrun, not the
   one that crashes later. Found by hand before: Get724090, 0x660 bytes for a polytope of 0x6EC. `framefit.py --check`
   does not see such a case: it knows the offsets of the function itself, not how far a callee writes.
+- Start renderer (include/port/FirstRenderer.h, Port.cpp, the launchers' ReadShown): no `Renderer` in pc_settings.ini and no MP4_GPU
+  means Vulkan, or OpenGL if shadercache/glprogram holds programs; Decided() keeps it. Runs without a settings file (MP4_SETTINGS=-) stay
+  with OpenGL. Do not try to cure OpenGL's first start on NVIDIA again: the driver has one lock per process while it makes machine code
+  (50-190 ms a program, unshared contexts too), that last step is not in glGetProgramBinary's result, and each running process has a
+  GLCache file of its own. Tried 2026-12-30 with an empty driver cache (RTX 4080 SUPER): fewer links at once 46 images/s and stutter after 5 min;
+  helper processes 59 images/s, but one image of 5.8 s at the first scene.
 - Vulkan renderer (`port/src/vk`, `MP4_GPU=vulkan`): the functions of NvnGl.cpp's table `glr` (OpenGL names and rules) on
   Vulkan 1.3, so NvnGl.cpp stays one copy: a new GL function used there needs an entry in VkGl.cpp's table too (Load names it).
   VkGl.cpp entry points and getters; VkDraw.cpp order of accesses, passes, pipelines, descriptors, queries; VkObjects.cpp images,

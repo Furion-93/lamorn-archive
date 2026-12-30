@@ -3,7 +3,7 @@
 #include "port/Port.h"
 
 namespace port::vk {
-bool Start(SDL_Window*) {
+bool Start(SDL_Window*, bool) {
     port::Log("vk: this program was built without the Vulkan renderer");
     return false;
 }
@@ -14,6 +14,8 @@ bool MissingReady() { return true; }
 void ForgetMissing() {}
 void AllAtOnce(bool) {}
 void SetSlowCompile(int) {}
+int CompilesOpen() { return 0; }
+bool DriverFresh() { return false; }
 void HurryProgram(unsigned, bool) {}
 void PrepareProgram(unsigned, unsigned) {}
 void DrawableSize(int* w, int* h) { *w = *h = 0; }

@@ -1,7 +1,8 @@
 #pragma once
 // "Boss Rush in Base Camp" (settings::RushCamp): a guardian of the Chrono Tower hovers in Base Camp, and Samus can "interact" with it as with
 // the devices there; launcher/RushCamp.inc does the rest. The guardian is a figure of the tower's arrival scene, and what makes one use it (the
-// range, the text with the button, the gesture, the sound) a copy of what a device in the camp has. Both come from the player's own packages when the game opens the patch package, as in ChipScenes.cpp.
+// range, the text with the button, the gesture) a copy of what a device in the camp has. When Samus uses it, the tone of
+// that device for this is heard, from the drone, and the guardian stirs, with the sound it has in the tower for that. Both come from the player's own packages when the game opens the patch package, as in ChipScenes.cpp.
 #include <map>
 
 #include "ChipScenes.h"
@@ -23,6 +24,9 @@ struct Drone {
     float front, floor;     // she stands so far in front of it
     uint8_t own = 7;        // for OwnGuid: another one for each
     Bytes ownFigure = {};   // what the figure is called in it, empty: nobody asks
+    // heard from the drone when it is used; -1: nothing is
+    int used = -1, plays = -1;  // the relay in `place` for her hand on it, and the one of the device that plays its tone then
+    int tone = -1, stirs = -1;    // the entities with that tone and, in the tower, with the sound of the guardian
 };
 const Drone& TheDrone();
 const Drone& TheOtherDrone();

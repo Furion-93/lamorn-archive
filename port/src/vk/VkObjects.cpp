@@ -444,6 +444,7 @@ void Destroy(std::vector<VkPipeline> all) {
 Program::~Program() {
     std::vector<VkPipeline> all;
     for (const auto& [key, l] : pipelines) End(l->state), End(l->wholeState), all.push_back(l->line), all.push_back(l->whole);
+    for (const auto& [key, l] : ahead) End(l->state), all.push_back(l->line);
     if (compute) End(compute->state), all.push_back(compute->line);
     if (!parts)
         for (VkShaderModule m : modules) vk.DestroyShaderModule(gDev.device, m, nullptr);

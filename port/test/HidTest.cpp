@@ -21,13 +21,46 @@
 #include "nn/oe.h"
 #include "nn/os.h"
 #include "nvn/nvn_port.h"
+#include "port/MouseMotion.h"
 #include "port/Pause.h"
 #include "port/Settings.h"
 #include "port/Port.h"
 
 using namespace nn::hid;
 
+// The mouse as the motion sensor: nothing is lost between uneven images, and strokes beyond the edge do not move the middle.
+static void TestMouseMotion() {
+    port::MouseSmoother smoother;
+    double turned = 0;
+    int given = 0;
+    for (int i = 0; i < 400; i++) {
+        const float seconds = i % 7 == 0 ? 0.09f : i % 3 ? 0.0021f : 0.0083f;
+        const int counts[2] = {i < 300 ? i % 11 : 0, 0};
+        float rate[2];
+        smoother.Take(counts, seconds, rate);
+        turned += (double)(rate[0] * seconds), given += counts[0];
+    }
+    CHECK(std::fabs(turned - given) < 0.5);
+
+    constexpr float kEdge = port::MouseCursor::kEdge;
+    port::MouseCursor cursor;
+    const auto step = [&](float right, float up, bool centred = false, float hand = 0) {
+        const float way[2] = {right, up};
+        float at[2] = {hand, 0}, speed[2] = {};
+        cursor.Step(centred, way, at, speed);
+        CHECK(std::fabs(speed[0] - right * 64) < 1e-4f && std::fabs(speed[1] - up * 64) < 1e-4f);  // free aim gets every turn
+        return std::vector<float>{at[0], at[1]};
+    };
+    CHECK(std::fabs(step(0.01f, 0)[0] - 0.04f) < 1e-5f);
+    for (int i = 0; i < 50; i++) step(0.05f, 0.05f);  // two and a half turns, past the pole
+    CHECK(std::fabs(step(0, 0)[0] - kEdge) < 1e-5f && std::fabs(step(0, 0)[1] - kEdge) < 1e-5f);
+    CHECK(std::fabs(step(-0.01f, -0.01f)[0] - (kEdge - 0.04f)) < 1e-5f);  // and back at once
+    CHECK(step(0.02f, 0, true)[0] == 0);                                  // the game takes this for the middle
+    CHECK(std::fabs(step(0.02f, 0, false, 0.25f)[0] - kEdge) < 1e-5f);    // with a controller that points to the right
+}
+
 int main(int, char**) {
+    TestMouseMotion();
     port::Config config;
     config.video = config.audio = false;
     CHECK(port::Initialize(config));

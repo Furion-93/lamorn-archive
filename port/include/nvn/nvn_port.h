@@ -221,6 +221,7 @@ void SceneRuns();             // the game, in every image of a cutscene
 void HidePicture(int ms, bool softly = false);
 uint64_t PicturesHeld();      // so far
 void SetSlowCompile(int ms);  // tests: the driver takes that long for each shader (Vulkan)
+void ForgetGlState();         // tests: they called the driver themselves
 void SetHitchLog(double ms);  // tests: 0 off; the next present starts the clock
 void PlayHitchLog();          // the game: images per second and hitches, briefly, unless MP4_HITCHLOG says otherwise
 HitchFrame LastHitchFrame();

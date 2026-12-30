@@ -14,6 +14,8 @@ bool MissingReady() { return true; }
 void ForgetMissing() {}
 void AllAtOnce(bool) {}
 void SetSlowCompile(int) {}
+void PrepareStates(unsigned, uint64_t) {}
+uint64_t StatesTaken() { return 0; }
 int CompilesOpen() { return 0; }
 bool DriverFresh() { return false; }
 void HurryProgram(unsigned, bool) {}

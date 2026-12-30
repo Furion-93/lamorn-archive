@@ -16,6 +16,7 @@ namespace {
 constexpr uint32_t kFigure = 0xDF31EC16;  // a component that shows a character
 constexpr uint32_t kShows = 0x948D7F67, kCharacter = 0xF8771358, kFirstClip = 0x0ED62B08;  // its properties: what it shows, of this kind, with the animation it starts with
 constexpr uint32_t kRuns = 0xD432447E;     // message to a relay
+constexpr uint32_t kSound = 0xFDD83489, kPlays = 0x73263FA4;  // a component with a sound, and the message to it
 
 // A list of properties: a number of them, then each with its name and its size
 size_t Property(const Bytes& d, size_t at, uint32_t name) {  // the place of its value in the list that begins there
@@ -47,7 +48,7 @@ Bytes Figure(const Bytes& data, const Bytes& clip) {
 
 const Drone& TheDrone() {
     static const Drone drone{Hex("c5623a5931097b4c95859399cd031957"), 21796, Hex("f26553b37e23a947bc437502ff165e87"), 6567,
-                             4708, 4208, 3960, 1520, 1521, 1522, 1526, Hex(kDroneAsks), Hex(kDroneArms), "idle_guardian", {-15, 3.9f, 44}, 200, 2.2f, 1.93f};
+                             4708, 4208, 3960, 1520, 1521, 1522, 1526, Hex(kDroneAsks), Hex(kDroneArms), "idle_guardian", {-15, 3.9f, 44}, 200, 2.2f, 1.93f, 7, {}, 1525, 1532, 3991, 4714};
     return drone;
 }
 const Drone& TheOtherDrone() {  // for Sylux EX
@@ -87,8 +88,33 @@ static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* lib
     e->data = body->data.substr(0, 7) + Bytes(16, '\0') + body->data.substr(23, 40) + Pack((uint32_t)1) + f->guid;  // of no prefab
     e->data[4] = 1;  // awake
     for (size_t i = 0; i < 3; i++) Set(e->data, 23 + 4 * i, drone.at[i]), Set(e->data, 35 + 4 * i, i == 1 ? drone.turn : 0.0f);
-    const std::vector<Bytes> named = library->Named(f->data);
+    std::vector<Bytes> named = library->Named(f->data);
+    const Bytes here = e->data.substr(0, 63);
     into.parts.push_back(keep(std::move(f))), into.parts.push_back(keep(std::move(e)));
+
+    // ---- what is heard when it is used, each from an entity where the drone is, with what the device's own has beside its sound
+    std::vector<Bytes> heard;
+    const auto sounds = [&](const Part* sound, uint8_t own) {
+        const Part* const like = to.At(drone.tone);
+        auto at = std::make_unique<Part>(*like);
+        at->guid = OwnGuid(like->guid, own), at->conns.clear(), at->links.clear();
+        at->data = here;
+        std::vector<Bytes> members;
+        for (const Bytes& member : like->Members()) {
+            const Part* const p = to.Of(member);
+            const Part* const what = p->type == kSound ? sound : p;
+            auto n = std::make_unique<Part>(*what);
+            n->guid = OwnGuid(what->guid, own), n->conns.clear(), n->links.clear();
+            members.push_back(n->guid);
+            if (what == sound) heard.push_back(n->guid);
+            for (const Bytes& g : library->Named(n->data)) named.push_back(g);
+            into.parts.push_back(keep(std::move(n)));
+        }
+        at->data += Pack((uint32_t)members.size());
+        for (const Bytes& g : members) at->data += g;
+        into.parts.push_back(keep(std::move(at)));
+    };
+    if (drone.used >= 0) sounds(to.Member(drone.tone, kSound), kOwn), sounds(from.Member(drone.stirs, kSound), (uint8_t)(kOwn + 16));
 
     // ---- a copy of what makes one use a device, in front of it: who stands there looks at the drone
     constexpr float kDegree = 3.14159265f / 180;
@@ -122,6 +148,17 @@ static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* lib
         }
         for (Bytes& l : n->links)
             if (const auto it = own.find(Target(l)); it != own.end()) l.replace(4, 16, it->second);
+        if (!heard.empty() && p == to.At(drone.used)) {  // as the device's own relay plays the first one
+            const Bytes& tone = to.Member(drone.tone, kSound)->guid;
+            const std::vector<Bytes>& plays = to.At(drone.plays)->conns;
+            const auto one = std::find_if(plays.begin(), plays.end(), [&](const Bytes& c) { return To(c) == tone && MessageOf(c) == kPlays; });
+            Require(one != plays.end() && !(*one)[26] && !(*one)[31], "what plays the device's sound");
+            for (const Bytes& is : heard) {
+                Bytes c = *one;
+                c.replace(8, 16, is).replace(39, 4, OwnGuid(is, kOwn).substr(0, 4)), Set(c, 24, (uint16_t)n->conns.size());
+                n->conns.push_back(c);
+            }
+        }
         copy[p] = keep(std::move(n));
     }
     size_t placed = 0;

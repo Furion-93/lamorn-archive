@@ -333,6 +333,27 @@ PORT = {
          'extern "C" f32 mp4x_view_aspect(const void* world, const void* object, f32 aspect);\n'),
         ('    fov = fov + entity->mFov;\n',
          '    fov = mp4x_view_angle(self, world, entity, fov + entity->mFov); aspect = mp4x_view_aspect(world, entity, aspect);\n')],
+    # the mouse as the motion sensor moves the cursor itself (View.cpp, port/MouseMotion.h)
+    'src/game/InputDevicesBeginStep.cpp': [
+        ('void ReadMotion(PadMotion* motion, MotionSensorState* left, MotionSensorState* right,\n',
+         'extern "C" void mp4x_mouse_pointer(f32* pointers, s32 i, bool centred); '
+         'void ReadMotion(PadMotion* motion, MotionSensorState* left, MotionSensorState* right,\n'),
+        ('        ReadMotion(motion, left, right, step);\n',
+         '        const bool centred = ((u8*)motion)[0xE8] != 0; ReadMotion(motion, left, right, step); '
+         'mp4x_mouse_pointer(motion->mPointer[0], i, centred);\n')],
+    # what is seen through the openings between the rooms, and what may appear only in view: the game adds up the camera's angle again there
+    'src/ctor/Ctor35AF0.cpp': [
+        ('f32 Fn_SumPhase22F684(u64, u64) __asm__("_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684");\n',
+         'f32 Fn_SumPhase22F684(u64, u64) __asm__("_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684"); '
+         'extern "C" f32 mp4x_sight_angle(const void* rig, const void* world, const void* object, f32 angle);\n'),
+        ('    f32 r0 = Fn_SumPhase22F684(m7, v1);\n',
+         '    f32 r0 = mp4x_sight_angle((void*)v0, a1, (void*)m7, Fn_SumPhase22F684(m7, v1));\n')],
+    'src/world/SpawnVisible0EBD10.cpp': [
+        ('bool CanSpawn(Spawner* self, EntityWorld* world, const Entity* target) __asm__(\n',
+         'extern "C" f32 mp4x_sight_angle(const void* rig, const void* world, const void* object, f32 angle); '
+         'bool CanSpawn(Spawner* self, EntityWorld* world, const Entity* target) __asm__(\n'),
+        ('        f32 fov = GetTotalFov(camera, director);     // cold\n',
+         '        f32 fov = mp4x_sight_angle(view, world, camera, GetTotalFov(camera, director));\n')],
     # what lies over the picture (the red of a hit) is drawn from a camera of its own, but with the projection of the main one
     'src/ctor/Ctor3323E4.cpp': [
         ('void Fn_71003323E4(Obj3323E4* self, u8* a1, u8* a2, u64 a3, u64 a4, u64 a5) __asm__("Fn_71003323E4");\n',

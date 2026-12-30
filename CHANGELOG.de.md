@@ -8,6 +8,15 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 - **Linux:** Ist der Spielordner `MP4` ein Link auf ein anderes Laufwerk, entfernt der Launcher diesen Link beim Schließen nicht mehr. Die
   Spieldateien selbst waren nie betroffen. Ist der Link weg, leg ihn neu an
+- **Nach dem Finale bleibt die Welt, wie sie war:** Ein abgeschlossenes Spiel behält Welt, Karte und alle Scans wie vor dem Chrono-Turm, auch die
+  aus dem Turm. Bisher wurde die Welt zurückgesetzt und die Karte war weg. Schon zurückgesetzte Spielstände werden nicht repariert
+- **Weniger Ruckler an Türen (Vulkan):** Der Port merkt sich, was ein Raum zum Zeichnen brauchte, und bereitet es im Hintergrund vor, während
+  der Raum lädt. Das hilft ab dem zweiten Besuch; beim ersten verteilt sich die Arbeit auf mehrere Bilder. Auf einer echten Grafikkarte konnten
+  wir es noch nicht messen
+- **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes
+- **Maus als Bewegungssensor:** Der Zeiger hält am Bildrand an und kommt sofort zurück, und keine Bewegung geht verloren. Bisher verschob sich das
+  Zielen mit der Zeit
+- Die zwei Drohnen im Basislager geben beim Benutzen einen Ton von sich
 
 ## v0.4.2 (2026-12-30)
 

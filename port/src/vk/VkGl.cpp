@@ -1293,6 +1293,7 @@ bool Start(SDL_Window* window, bool noSoftware) {
     gState.drawFbo = gState.readFbo = gScreen;
     port::Log("vk: %s, %s, Vulkan %u.%u.%u", gDev.props.deviceName, gDev.driver, VK_API_VERSION_MAJOR(gDev.props.apiVersion),
               VK_API_VERSION_MINOR(gDev.props.apiVersion), VK_API_VERSION_PATCH(gDev.props.apiVersion));
+    LoadStates();
     return gRunning = true;
 }
 
@@ -1317,6 +1318,7 @@ void Swap(int interval) {
     EndPass();
     if (!Show(gScreenTexture->image->image, (int)gScreenTexture->image->w, (int)gScreenTexture->image->h, interval)) Flush();
     LogMemory();
+    StatesNextPicture();
 }
 
 bool PipelineReady(unsigned mode) { return Prepared(mode); }
@@ -1339,12 +1341,18 @@ void PrepareProgram(unsigned program, unsigned raster) {
     if (parts) HurryParts(parts, gDev.clampState ? raster & ~2u : raster);
 }
 
+void PrepareStates(unsigned program, uint64_t name) {
+    std::lock_guard<std::recursive_mutex> lock(gLock);
+    if (const auto p = ProgramOf(program, false); p && (!p->job || p->job->Done()) && name) MakeAhead(p, name);
+}
+
 void Stop() {
     if (!gRunning) return;
     WaitForGpu();
     StopReserve();
     StopLinks();
     StorePipelineCache();
+    StoreStates();
 }
 
 }  // namespace port::vk

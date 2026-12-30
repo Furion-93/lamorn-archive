@@ -76,7 +76,8 @@ void mp4x_story_back();                         // and it is that game again
 bool mp4x_story_ended();                        // for RushCamp.inc: the running game goes on after the finale
 GAME bool mp4x_story_been(u8* world, const u8* room);  // in this game, ever
 GAME void mp4x_story_move(u8* world, const double* at);  // puts her there, in the room she is in
-GAME bool mp4x_story_finish(u8* table);            // these four for AfterFinish.cpp: the finale is over. false: this is not the table of a whole game
+GAME bool mp4x_story_whole(const u8* table);       // these five for AfterFinish.cpp: a game with its rooms, and the way into the tower was open
+GAME bool mp4x_story_finish(u8* table);            // the finale is over. false: not a whole game
 GAME int mp4x_story_finished(const u8* table);     // 0 no, 1 yes, 2 and she has not gone on since
 GAME void mp4x_story_goes_on(u8* table);           // now she does
 GAME void mp4x_story_changes(u8* world, const u8* room);  // for BossRush.cpp: a change to this room begins
@@ -693,10 +694,14 @@ void mp4x_story_anew(u8* world) {
     gOn = gLoaded = true, gFinished = false, FillStory(table, NewMark()), mp4x_bossrush_loaded(true, table);
 }
 
+bool mp4x_story_whole(const u8* table) {
+    const int* stage = VariableIn(table, kStageVariable, kJungle);
+    return stage && *stage > kStageBefore && RoomIn(table, kEverywhere);  // nobody gets into the tower like that
+}
 bool mp4x_story_finish(u8* table) {
+    if (!mp4x_story_whole(table)) return false;
     int* stage = VariableIn(table, kStageVariable, kJungle);
     u8* everywhere = RoomIn(table, kEverywhere);
-    if (!stage || *stage <= kStageBefore || !everywhere) return false;  // nobody gets into the tower like that
     const int* mark = VariableIn(table, kMark, kEverywhere);
     Put(everywhere, kMark, (mark ? *mark : 0) | kFinished | kJustFinished);
     *stage = kStageBefore;  // see OfferAgain

@@ -77,6 +77,7 @@ struct Device {
     bool nullDescriptor = false, customBorder = false, clipControl = false, clampState = false /*depth clamp is set by the draw*/, indexUint8 = false, listRestart = false;
     bool feedback = false, primitivesGenerated = false, memoryBudget = false, pointSizeInTessGeom = false;
     bool cacheControl = false, provokingLast = false, preserveNan = false, library = false, depthClampZeroOne = false, lavapipe = false;
+    bool allCached = false;  // MP4_VKALLCACHED=1: as if the driver had every pipeline in its cache (lavapipe always says no)
     int slowCompile = 0;  // ms per shader (MP4_VKSLOWCOMPILE)
     bool sparse3D = false;  // volumes with memory only where it is bound, the rest reads 0
 };

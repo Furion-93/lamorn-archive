@@ -177,7 +177,7 @@ Der Modus hat einen eigenen Ordner `save_bossrush` neben den Spielständen: Er i
 `launcher/BossRush.cpp`, geprüft von `test/BossRushTest.cpp`. Zum Testen: `MP4X_BOSSRUSH=volt,ice` nimmt nur diese Bosse in dieser Reihenfolge, mit `MP4X_BOSSRUSH_FORCE=<n>` zählen
 Samus' Treffer n-fach (dann ohne Bestzeit).
 
-**Boss-Rush im Basislager:** Ein Wächter des Chrono-Turms schwebt im Basislager und bietet mit „Interagieren“ einen Lauf aus dem eigenen Spiel heraus an, ohne Neustart des Programms (`RushCamp`, „Boss-Rush-Einstellungen“, anfangs aus, nach einem Neustart; nur im
+**Boss-Rush im Basislager:** Ein Wächter des Chrono-Turms schwebt im Basislager und bietet mit „Interagieren“ einen Lauf aus dem eigenen Spiel heraus an, ohne Neustart des Programms, mit dem Ton eines Geräts im Lager und dem Geräusch, das der Wächter im Turm macht (`RushCamp`, „Boss-Rush-Einstellungen“, anfangs aus, nach einem Neustart; nur im
 gewöhnlichen Spiel, nicht mit Freiem Spiel, Randomizer oder dem Schalter Boss-Rush). Zur Wahl stehen nur Bosse, die in diesem Spielstand schon besiegt sind, davon die eingeschalteten; ohne einen besiegten sagt das nur eine Meldung. Der letzte Kampf der Geschichte,
 Sylux (Finale), kommt dazu, sobald der Spielstand abgeschlossen ist und nach dem Finale weitergeht (siehe [Nach dem Finale](#nach-dem-finale-launcherafterfinishcpp)); dann ist auch Aberax immer dabei, selbst wenn der Stand „Nach der Story“ begann. Das eigene Spiel wartet so lange im Speicher: Nach dem Lauf, mit „Lauf aufgeben“ im Zwischenraum oder mit „Zum Basislager“ auf der Karte im Pausenmenü, steht Samus wieder vor der Drohne, mit allem, was sie vorher hatte. Auf die
 Platte schreibt ein solcher Lauf keinen Spielstand; nur seine Bestzeiten kommen zu den anderen in `save_bossrush/best.txt`. Wer zum Titelbild geht oder das Spiel beendet, macht beim letzten Speichern weiter. `launcher/RushCamp.inc` und `src/pcmenu/CampDrone.cpp`, geprüft von `test/BossRushTest.cpp`, `test/CampDroneTest.cpp` und `test/StoryStartTest.cpp`.
@@ -401,7 +401,9 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
 - Beim Spielen ist die Maus ab Werk gefangen (`MouseLook`), **F1** gibt sie frei und fängt sie wieder: Sie steuert den rechten Stick (mit
   `Mouse=gyro` den Bewegungssensor), die linke Taste ist ZR, die rechte ZL. Ohne Fang ist die Maus der Touchscreen (1280×720).
 - Bewegungssensor: `GetSixAxisSensorState` liefert Beschleunigung, Drehrate, Winkel und Lage aus dem Sensor des
-  Controllers (sofern SDL ihn kennt) oder aus der Maus.
+  Controllers (sofern SDL ihn kennt) oder aus der Maus. Ist die Maus der Bewegungssensor, führt der Port den Zeiger der Hände selbst
+  (`port/MouseMotion.h`): Er hält am Rand des Bildes an und kommt beim Zurückziehen sofort wieder, statt sich wie ein echter Controller immer
+  weiter wegzudrehen, und keine Mausbewegung geht verloren.
 - Eigene Belegung: Datei in `MP4_KEYS` / `Config::keysPath`, eine Zeile pro Taste, SDL-Tastennamen, mehrere mit
   Komma. Genannte Tasten ersetzen die Vorgabe der Konsole, die dann auch gilt.
 - `MP4_HIDLOG=1` protokolliert jeden Wechsel der gedrückten Tasten.
@@ -609,8 +611,8 @@ Plätze, deshalb rollt die Liste nach der Wahl der Quelle zum nächsten leeren.
 
 ### Nach dem Finale (`launcher/AfterFinish.cpp`)
 
-Im Original schreibt das Spiel nach dem Finale ein neues Spiel: Inventar, Logbuch, Zeit und der Abschluss bleiben, der Zustand aller Räume fällt
-weg. Weiterspielen kann man damit nicht, die Wahl führt zur Schwierigkeit und an den Anfang. Hier bleibt der Stand vollständig.
+Im Original schreibt das Spiel nach dem Finale ein neues Spiel: Inventar, Zeit und der Abschluss bleiben, der Zustand aller Räume, die Karte und die
+Scan-Einträge im Logbuch fallen weg (davon bleibt nur der Anteil in Prozent). Weiterspielen kann man damit nicht, die Wahl führt zur Schwierigkeit und an den Anfang. Hier bleibt der Stand vollständig.
 
 - **Einstellung** „Nach dem Finale“ (`AfterFinish`, Seite „Spielmodus“), sie gilt beim Laden:
   - „Weiterspielen“ (ab Werk): Samus steht an der Speicherstation im Sol-Tal, mit Ausrüstung, Karte und Fortschritt.
@@ -621,9 +623,13 @@ weg. Weiterspielen kann man damit nicht, die Wahl führt zur Schwierigkeit und a
   Ist keiner frei, bietet Duke den Weg nicht an, und eine Meldung im Lager sagt es. Nach dem Abschluss geht es wieder im Sol-Tal weiter.
 - **Kopie:** Treffen in einem Platz ein Stand von vor und einer von nach dem Finale aufeinander, wird der Platz vor dem Überschreiben auf einen leeren
   kopiert, mit einer Meldung. Ist keiner frei, sagt eine Meldung auch das, und es wird wie sonst gespeichert.
-- **Stände von früher**, die noch das Spiel selbst abgeschlossen hat, enthalten den Zustand der Räume nicht mehr. Mit „Weiterspielen“
-  bekommen sie die Welt aus „Nach der Story“ und behalten Ausrüstung, Logbuch und Zeit: Die Bosse sind besiegt, die Gebiete offen, eingesammelte
-  Gegenstände liegen aber wieder da.
+- **Stände, die das Spiel selbst abgeschlossen hat** (auf der Konsole oder mit einem älteren Bau), enthalten den Zustand der Räume nicht mehr. Der automatische
+  Stand desselben Platzes kennt ihn noch: Er stammt vom Betreten des Turms. „Weiterspielen“ nimmt die Welt, die Karte und die Scan-Einträge von dort,
+  Ausrüstung und Zeit aus dem abgeschlossenen Stand. Zwei Einträge gibt es nur am Ende des Turms: Sie sind dabei, wenn der abgeschlossene Stand 100 %
+  hatte, sonst lassen sie sich mit „Finale wiederholen“ scannen. Das geschieht nur, wenn beide zum selben Durchlauf gehören (gleiche Ausrüstung, nicht später
+  gespeichert, vor dem Finale). Gibt es keinen solchen Stand, ist es die Welt aus „Nach der Story“: Die Bosse sind besiegt, die Gebiete offen,
+  eingesammelte Gegenstände liegen aber wieder da, Karte und Logbuch sind leer.
+- Wer mit einem älteren Bau schon in einer solchen Welt weitergespielt hat, lädt die Kopie des Platzes, die dabei auf einen leeren kam: Sie hat noch beide Stände.
 - Für das Spiel ohne diesen Bau ist es ein gewöhnlicher Stand. Der Vermerk steht in einer Variablen der Raumtabelle, die das Spiel nicht auswertet.
 - Im Boss-Rush gilt nichts davon. Geprüft mit `mp4port_afterfinish_test`.
 

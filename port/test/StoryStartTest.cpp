@@ -234,9 +234,9 @@ int main() {
     {  // the finale is over: Base Camp is as before the way into the tower, every other room as after it
         int* const stage = VariableIn(table.bytes, kStageVariable, kJungle);
         *stage = kStageBefore;
-        CHECK(!mp4x_story_finish(table.bytes) && mp4x_story_finished(table.bytes) == 0);
+        CHECK(!mp4x_story_whole(table.bytes) && !mp4x_story_finish(table.bytes) && mp4x_story_finished(table.bytes) == 0);
         *stage = kStageEnd;
-        CHECK(told(kCamp, kStageVariable) == kStageEnd);
+        CHECK(told(kCamp, kStageVariable) == kStageEnd && mp4x_story_whole(table.bytes));
         const int was = *VariableIn(table.bytes, kMark, kEverywhere);
         CHECK(mp4x_story_finish(table.bytes) && *stage == kStageBefore && mp4x_story_finished(table.bytes) == 2);
         mp4x_story_goes_on(table.bytes);

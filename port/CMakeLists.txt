@@ -349,7 +349,7 @@ if(MP4PORT_TESTS)
         if(MP4PORT_GLSLANG_LIBS)
             add_test(NAME mp4port_vk_gl_test_small_arena COMMAND mp4port_gl_test)
             set_tests_properties(mp4port_vk_gl_test_small_arena PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_GL_ARENA_MB=10;MP4_VKCLAMPPIPELINE=1")  # the last one: drivers without the dynamic state
+                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_GL_ARENA_MB=10;MP4_VKCLAMPPIPELINE=1;MP4_VKALLCACHED=1;MP4_VKQUICKMS=0")  # drivers without the dynamic state; cached pipelines from threads (States.inc)
         endif()
         # shader caches across starts: reused by the next process, not after a change of the translator
         # (cold fills the folder, the others start from copies of it, so ctest -j runs them side by side)

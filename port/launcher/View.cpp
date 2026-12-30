@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <cstring>
 
+#include "port/MouseMotion.h"
 #include "port/Port.h"
 #include "port/Settings.h"
 
@@ -59,6 +60,24 @@ GAME float mp4x_view_angle(const u8* rig, const u8* world, const u8* object, flo
     // whom the camera belongs to: the player; nobody in the world of the visor (helmet, displays), which has a camera of its own
     if (At<uint32_t>(object, 0x28C) == ~0u) return angle;
     return Widened(angle, wanted);
+}
+
+// The same where the game works out by itself what can be seen: the rooms and things behind the openings of this one (Fn_7100035AF0, each image), and
+// what is only to appear in view (0x71000EBD10). With the game's own angle, things at the sides of a wider picture came and went
+GAME float mp4x_sight_angle(const u8* rig, const u8* world, const u8* object, float angle) { return mp4x_view_angle(rig, world, object, angle); }
+
+// The game has read the motion of controller `i` (0: handheld, 1: player 1): two pointers of {x, y}, then their speeds
+GAME void mp4x_mouse_pointer(float* pointers, int i, bool centred) {
+    static port::MouseCursor cursor;
+    if (i > 1) return;
+    float turned[2];
+    if (!port::MouseTurn(turned)) {
+        cursor = {};
+        return;
+    }
+    port::MouseCursor other = cursor;  // both hands of a pair of controllers
+    cursor.Step(centred, turned, pointers, pointers + 4);
+    other.Step(centred, turned, pointers + 2, pointers + 6);
 }
 
 // projection: a copy of the main camera's {mode, angle, aspect, right, left, bottom, top, near, far}; the views are 3x4 matrices

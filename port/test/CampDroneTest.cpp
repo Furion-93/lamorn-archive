@@ -120,6 +120,35 @@ void Rooms() {
         CHECK(stopped);
     }
 
+    // with what is heard when it is used: from where the drone is, with what the device's sound has beside it, and sent by the relay for her hand on it
+    {
+        constexpr uint32_t kSound = 0xFDD83489, kPlays = 0x73263FA4;
+        const Bytes tone = G('A', 6), stir = G('A', 7), sample = G('A', 8);
+        Put(dir / "sounds.pak", Pack_({{"CAUD", tone, "tone"}, {"CAUD", stir, "of " + sample}, {"CSMP", sample, "sample"}}));
+        library.Add(dir / "sounds.pak", true);
+        const int near1 = camp.Add(kPlain, G('n', 1), "how near"), sound = camp.Add(kSound, G('n', 2), tone), device = camp.Entity(G('n', 3), {near1, sound}), plays = camp.Add(kRelay, G('n', 6)), begins = camp.Add(kRelay, G('n', 7)), starts = camp.Entity(G('n', 8), {begins}, place);
+        const int moves = tower.Add(kSound, G('n', 4), stir), mover = tower.Entity(G('n', 5), {moves}, root);
+        camp.Send(plays, kPlays, camp.parts[(size_t)sound].guid), camp.Send(begins, kRun, camp.parts[(size_t)asks].guid), camp.Send(begins, kRun, camp.parts[(size_t)plays].guid);
+        Drone with{what.camp, (int)camp.parts.size(), what.tower, (int)tower.parts.size(), tower.Number(body), camp.Number(place), camp.Number(asks), camp.Number(arms), camp.Number(rests), camp.Number(done), camp.Number(broken),
+                   own(asks), own(arms), "hover", {10, 20, 30}, 90, 4, 18, 7, {}, camp.Number(begins), camp.Number(plays), camp.Number(device), tower.Number(mover)};
+        std::map<Bytes, Bytes> more;
+        const Seen heard(AddDrone(camp.Make(), tower.Make(), {with}, &library, &more));
+        const auto& sends = heard.parts.at(own(begins)).conns;
+        CHECK(sends.size() == 3 && sends[0].substr(8, 16) == own(asks) && Get<uint32_t>(sends[0], 4) == kRun);
+        for (int i = 0; i < 2 && sends.size() == 3; i++) {
+            const uint8_t mine = i ? 23 : 7;
+            const Bytes at = OwnGuid(G('n', 3), mine), beside = OwnGuid(G('n', 1), mine), heardOne = OwnGuid(i ? G('n', 4) : G('n', 2), mine);
+            const auto& c = sends[(size_t)i + 1];
+            CHECK(Get<uint32_t>(c, 4) == kPlays && c.substr(8, 16) == heardOne && Get<uint16_t>(c, 24) == i + 1);
+            const auto& entity = heard.parts.at(at);
+            CHECK(entity.data[4] == 1 && entity.data.substr(67) == beside + heardOne && entity.links.empty() && entity.data.substr(7, 16) == Bytes(16, '\0'));
+            CHECK(Get<float>(entity.data, 23) == 10 && Get<float>(entity.data, 27) == 20 && Get<float>(entity.data, 31) == 30);
+            CHECK(heard.parts.at(heardOne).type == kSound && heard.parts.at(heardOne).data.substr(4) == (i ? stir : tone) && heard.parts.at(heardOne).conns.empty() && heard.parts.at(beside).data.substr(4) == "how near");
+        }
+        CHECK(!heard.parts.count(own(plays)) && heard.parts.count(own(starts)) && heard.parts.at(own(done)).conns.size() == 1);
+        CHECK(more.count(tone) && more.count(stir) && more.count(sample));
+    }
+
     // another version of the game: as it is
     for (int i = 0; i < 3; i++) {
         Drone wrong = what;

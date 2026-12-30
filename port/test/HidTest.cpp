@@ -3,6 +3,7 @@
 
 #define SDL_MAIN_HANDLED  // the test has its own main
 #include <algorithm>
+#include <atomic>
 #include <SDL.h>
 
 #include <chrono>
@@ -11,6 +12,8 @@
 #include <thread>
 #include <vector>
 
+#include "../src/hid/Devices.h"
+#include "../src/hid/HidDevices.h"
 #include "Check.h"
 #include "../src/pcmenu/Font.h"
 #include "nn/oe.h"
@@ -163,9 +166,19 @@ int main(int, char**) {
         desc.vendor_id = test == kNintendoLabels ? 0x057E : 0x054C;
         desc.product_id = test == kNintendoLabels ? 0x2009 : 0x0CE6;
         desc.name = test == kNintendoLabels ? "Switch Pro test" : "DualSense test";
+        static std::atomic<int> slow;  // ms the next read of the controllers takes, as when Windows looks for devices
+        slow = 0;
+        desc.Update = [](void*) {
+            if (const int ms = slow.exchange(0)) std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+        };
+        const auto readAgain = [] {  // the thread that reads the controllers has seen what was set before
+            const uint64_t from = port::devices::Rounds();
+            for (int i = 0; i < 5000 && port::devices::Rounds() < from + 2; i++) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        };
         int index = SDL_JoystickAttachVirtualEx(&desc);
         CHECK(index >= 0);
         SDL_Joystick* js = SDL_JoystickOpen(index);
+        readAgain();
         port::PumpEvents();
         SDL_GameController* gc = SDL_GameControllerFromInstanceID(SDL_JoystickInstanceID(js));
         CHECK(gc && SDL_GameControllerGetVendor(gc) == desc.vendor_id);  // the type: SDL 3 has none for virtual ones
@@ -199,6 +212,7 @@ int main(int, char**) {
             for (int down = 1; down >= 0; down--) {
                 if (m.button >= 0) SDL_JoystickSetVirtualButton(js, m.button, (Uint8)down);
                 else SDL_JoystickSetVirtualAxis(js, m.axis, down ? 32767 : -32768);
+                readAgain();
                 port::PumpEvents();
                 std::this_thread::sleep_for(std::chrono::milliseconds(3));  // Poll reads at most every 2 ms
                 NpadFullKeyState v;
@@ -211,8 +225,35 @@ int main(int, char**) {
                 CHECK(v.buttons.bits == want);
             }
         }
+        // while the devices are looked for the game goes on with what was held before
+        SDL_JoystickSetVirtualButton(js, SDL_CONTROLLER_BUTTON_LEFTSHOULDER, 1);
+        readAgain();
+        std::this_thread::sleep_for(std::chrono::milliseconds(3));
+        NpadFullKeyState held;
+        GetNpadState(&held, (uint32_t)std::min(index, 7));
+        slow = 400;
+        while (slow) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        const uint64_t round = port::devices::Rounds();
+        double longest = 0;
+        for (int i = 0; i < 20; i++) {
+            const auto start = std::chrono::steady_clock::now();
+            port::PumpEvents();
+            NpadFullKeyState v;
+            GetNpadState(&v, (uint32_t)std::min(index, 7));
+            port::RumblePad(std::min(index, 3), (float)(i % 2), 0);
+            CHECK(v.buttons.bits == 1ull << NpadButton_L);
+            longest = std::max(longest, std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+            std::this_thread::sleep_for(std::chrono::milliseconds(3));
+        }
+        CHECK(port::devices::Rounds() == round);  // it was still at it
+        if (longest > 0.1) printf("an image waited %.0f ms for the controllers\n", longest * 1000);
+        CHECK(longest < 0.1);
+        readAgain();
+        SDL_JoystickSetVirtualButton(js, SDL_CONTROLLER_BUTTON_LEFTSHOULDER, 0);
+        readAgain();
         SDL_JoystickClose(js);
         SDL_JoystickDetachVirtual(index);
+        readAgain();
         // the controller the player used is gone: the game stands still, its clock too, until a key is pressed (or it is back)
         if (index == 0) {
             const auto present = reinterpret_cast<void (*)(void*, void*, int)>(nvnDeviceGetProcAddress(nullptr, "nvnQueuePresentTexture"));

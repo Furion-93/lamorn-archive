@@ -48,11 +48,7 @@ struct AiEntity {
 OFFSET_ASSERT(AiEntity, mClasses, 0xF0);
 
 // what all components begin with
-struct AiComponent {
-    u8 _00[0x18];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C
-    u8 _1D[3];
+struct AiComponent : EntityHead {
     AiEntity* mEntity;  // 0x20
     u8 _28[8];
 };

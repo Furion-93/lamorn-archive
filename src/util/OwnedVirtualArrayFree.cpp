@@ -2,16 +2,12 @@
 // deleted (vtable slot 1), then the buffer goes to the global Free. Names are guesses.
 #include "types.h"
 #include "memory/Alloc.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
-
-struct MaybeOwnedVirtual {
-    u8 mOwned;
-    OwnedObject* mPtr;
-};
 
 struct MaybeOwnedVirtualArray {
     s32 mCount;               // 0x00
-    MaybeOwnedVirtual* mData;  // 0x08
+    MaybeOwnedObject* mData;  // 0x08
 };
 
 void FreeMaybeOwnedVirtuals(MaybeOwnedVirtualArray* a);  // 0x71007A8C38
@@ -19,9 +15,9 @@ void FreeMaybeOwnedVirtuals(MaybeOwnedVirtualArray* a);  // 0x71007A8C38
 // 0x71007A8C38
 [[gnu::cold]] // M: the original walks the array with a byte count and a pointer to mPtr
 void FreeMaybeOwnedVirtuals(MaybeOwnedVirtualArray* a) {  // hot 1
-    MaybeOwnedVirtual* data = a->mData;
+    MaybeOwnedObject* data = a->mData;
     if (a->mCount != 0) {
-        for (MaybeOwnedVirtual *it = data, *end = data + a->mCount; it != end; ++it) {  // warm 1
+        for (MaybeOwnedObject *it = data, *end = data + a->mCount; it != end; ++it) {  // warm 1
             if (it->mOwned && it->mPtr)  // warm 1
                 it->mPtr->Delete();  // warm 1
         }
@@ -35,10 +31,10 @@ void FreeMaybeOwnedVirtuals728488(MaybeOwnedVirtualArray* a);  // 0x7100728488
 // M: as FreeMaybeOwnedVirtuals
 // 0x7100728488
 void FreeMaybeOwnedVirtuals728488(MaybeOwnedVirtualArray* a) {
-    MaybeOwnedVirtual* data = a->mData;
+    MaybeOwnedObject* data = a->mData;
     if (a->mCount != 0) {
 #pragma nounroll
-        for (MaybeOwnedVirtual *it = data, *end = data + a->mCount; it != end; ++it) {
+        for (MaybeOwnedObject *it = data, *end = data + a->mCount; it != end; ++it) {
             if (it->mOwned) {
                 if (it->mPtr)  // warm 300
                     it->mPtr->Delete();  // warm 300

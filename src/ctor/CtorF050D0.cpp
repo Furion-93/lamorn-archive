@@ -15,19 +15,16 @@ u64 InitF050D0(ObjF050D0* self, u32 a1);
 // 0x7100F050D0
 u64 InitF050D0(ObjF050D0* self, u32 a1) {
     alignas(16) u8 frame[0x10];
-    u64 v0 = self->mUnk08;
-    u64 v1 = self->mUnk10;
-    At<u64>(frame, 0) = v0;
-    At<u64>(frame, 0x8) = v1;
-    u64 t0 = (u64)(s32)(u32)a1;
-    u32 v2 = (u32)self->mUnk98;
-    u64 t1 = (u64)(t0 >> 3);
-    u64 t2 = (u64)(t1 & 0x1FFFFFFFFFFFFFF8ull);
-    u8* t3 = (u8*)((u64)((frame + 0)) + t2);
-    u64 t4 = (u64)(At<u64>(t3, 0) >> (t0 & 63));
+    u64 field08 = self->mUnk08;
+    At<u64>(frame, 0) = field08;
+    At<u64>(frame, 8) = self->mUnk10;
+    u64 part = (u64)(s32)a1;
+    u64 bits = (u64)((part >> 3) & 0x1FFFFFFFFFFFFFF8ull);
+    u8* part2 = (u8*)(((u64)((u8*)((u64)((frame + 0))) + (u64)(bits))));
+    u64 bits2 = At<u64>(part2, 0) >> (part & 63);
+    asm("" : "+r"(bits2));
+    bool isKind = a1 == 0x18u;
     u64 rt0 = (u64)((u8*)self + 0x60);
-    u32 t5 = (u32)(((u32)a1 == 0x18u) ? 1 : 0);
-    u64 t6 = (u64)((v2 == 0) ? 0 : rt0);
-    u64 t7 = (u64)(((u32)(t5 & (u32)t4) != 0) ? t6 : 0);
-    return t7;
+    u64 picked = self->mUnk98 == 0 ? 0 : rt0;
+    return (unsigned _BitInt(1))((unsigned _BitInt(1))isKind & (unsigned _BitInt(1))bits2) ? picked : 0;
 }

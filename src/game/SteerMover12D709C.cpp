@@ -9,17 +9,21 @@
 #include "audio/Curve.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/SteerGroups.h"
 #include "math/CMath.h"
+#include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/OptionalOf.h"
+#include "world/EntityPlace.h"
 
 using namespace vec;
 
@@ -36,30 +40,6 @@ static inline f32 AngleBetween(const Vec3& a, const Vec3& b) {
     }
     return 0.0f;
 }
-
-struct Transform {
-    u8 _00[8];
-    f32 mUnk08;  // 0x08, the forward axis in mUnk08 / mUnk18 / mUnk28
-    u8 _0C[0x18 - 0x0C];
-    f32 mUnk18;  // 0x18
-    u8 _1C[0x28 - 0x1C];
-    f32 mUnk28;  // 0x28
-    u8 _2C[0x3C - 0x2C];
-    Vec3 mPos;  // 0x3C
-
-    Vec3 Forward() const { return {mUnk08, mUnk18, mUnk28}; }
-};
-
-// an entity's parameter object (ParamSet layout) with its transform
-struct Body {
-    u8 _00[0x18];
-    u32 mId;    // 0x18
-    u8 mFlags;  // 0x1C
-    u8 _1D[0x38 - 0x1D];
-    Transform* mTransform;  // 0x38
-
-    const ParamSet* Params() const { return (const ParamSet*)this; }
-};
 
 struct Entity : EntityBase {};
 
@@ -103,9 +83,7 @@ struct Accumulator {
     bool mUsed;  // 0x114
 };
 
-struct Mover {
-    u8 _00[0x20];
-    Body* mBody;  // 0x20
+struct Mover : EntityComponent {
     u8 _28[0xC8 - 0x28];
     u32 mTurnSource;  // 0xC8
     u8 _CC[0xD8 - 0xCC];
@@ -136,23 +114,13 @@ struct Driver {
     u32 mUnk1C0;  // 0x1C0
 };
 
-struct Record {
-    u32 mHandle;  // 0x00
-    u8 _04[0x84 - 0x04];
-    Vec3 mVel;  // 0x84
-    u8 _90[0x14C - 0x90];
-    s32 mState;  // 0x14C
-};
-
 struct Linked {
     u8 _00[0x120];
     u32 mLink;  // 0x120
 };
 
 struct CallbackObj;
-struct Output {
-    u8 _00[0x20];
-    Body* mBody;  // 0x20
+struct Output : EntityComponent {
     u8 _28[0x420 - 0x28];
     Vec3 mVel;  // 0x420
     Vec3 mDir;  // 0x42C
@@ -164,11 +132,7 @@ struct Output {
     void* mCbExtra;                // 0x588
 };
 
-struct GroupNode {
-    u8 _00[0x1C];
-    u8 mFlags;  // 0x1C
-    u8 _1D[0x20 - 0x1D];
-    Body* mBody;  // 0x20
+struct GroupNode : EntityComponent {
     u8 _28[0x40 - 0x28];
     GroupNode* mNext;  // 0x40
 };
@@ -189,19 +153,19 @@ struct Steer {
     f32 mTurn;         // 0x58
 };
 
-u32 SameSide(EntityWorld* world, const Body* body, const OptionalOf<Vec3>* at) __asm__("Fn_71005EFB34");
+u32 SameSide(EntityWorld* world, const ParamSet* body, const OptionalOf<Vec3>* at) __asm__("Fn_71005EFB34");
 OptVec2 Correct(EntityBase* corrector, EntityWorld* world, const f32* xz, f32 speed)
     __asm__("Fn_7100359FEC");
 
 // the body of the entity linked to the kTypeTargeting entity of a parameter set when it is active
-static inline Body* LinkedBody(EntityWorld* world, const ParamSet* params) {
+static inline ParamSet* LinkedBody(EntityWorld* world, const ParamSet* params) {
     EntityBase* e = FindTypedEntity(world, params->GetCounted(kTypeTargeting), kTypeTargeting);
     if (!e)
         return nullptr;
     EntityBase* l = FindLiveEntity(world, ((Linked*)e)->mLink);
     if (!l)
         return nullptr;
-    Body* b = ((Mover*)l)->mBody;
+    ParamSet* b = ((Mover*)l)->mEntity;
     if (!b || !IsActiveState(b->mFlags))
         return nullptr;
     return b;
@@ -232,30 +196,26 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
         if (world->mFrame == 0 && d->mUnk1C0 == 0) {
             self->mVel = {0.0f, 0.0f, 0.0f};
             self->mSpeed = 0.0f;
-        } else if (RecordTable* table = world->mRecords) {
-            u32 h = d->mRecord;
-            if (h != kNullHandle) {
-                Record* r = (Record*)table->mRecords[RecordSlotOf(h)];
-                if (r) {
-                    if (r->mHandle == h && r->mState == 1) {
-                        self->mVel = {0.0f, 0.0f, 0.0f};
-                        self->mSpeed = 0.0f;
-                    } else if (r->mHandle == h) {
-                        f32 x = r->mVel.x;
-                        f32 y = r->mVel.y;
-                        f32 z = r->mVel.z;
-                        self->mVel.x = x;
-                        self->mVel.z = z;
-                        self->mSpeed = FastSqrt(z * z + x * x);
-                        self->mVel.y = y;
-                    }
+        } else if (phys::World* physics = world->GetPhysics()) {
+            if (phys::Body* r = physics->Find(d->mRecord)) {
+                if (r->mNow.mIsGrounded == 1) {
+                    self->mVel = {0.0f, 0.0f, 0.0f};
+                    self->mSpeed = 0.0f;
+                } else {
+                    f32 x = r->mNow.mVelocity.x;
+                    f32 y = r->mNow.mVelocity.y;
+                    f32 z = r->mNow.mVelocity.z;
+                    self->mVel.x = x;
+                    self->mVel.z = z;
+                    self->mSpeed = FastSqrt(z * z + x * x);
+                    self->mVel.y = y;
                 }
             }
         }
     } else if (state < 2 || (u32)(state - 3) < 4) {
         Settings* set = self->mSettings;
         Mover* mover = Get<Mover>(world, self->mMover);
-        Vec3 fwd = mover->mBody->mTransform->Forward();
+        Vec3 fwd = ForwardOf(mover->mEntity->mPlace->mToWorld);
         f32 speed = mover->mSpeed;
         f32 target;
         Mover* m1 = Get<Mover>(world, self->mMover);
@@ -265,17 +225,17 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
             target = set->mSpeed;
             State* st = Get<State>(world, self->mStateEntity);
             if (st->mState != 1 && !st->mFixed) {
-                Body* body = Get<Mover>(world, self->mMover)->mBody;
-                Body* other = LinkedBody(world, body->Params());
+                ParamSet* body = Get<Mover>(world, self->mMover)->mEntity;
+                ParamSet* other = LinkedBody(world, body);
                 if (other) {
                     OptionalOf<Vec3> at;
-                    at.mValue = other->mTransform->mPos;
+                    at.mValue = other->mPlace->mPosition;
                     at.mHas = true;
                     u32 side = SameSide(world, body, &at);
                     Groups* groups = (Groups*)world->mComponentTables;
                     if (groups->mCount != 0) {
-                        Vec3 to = {body->mTransform->mPos.x - at.mValue.x, 0.0f,
-                                           body->mTransform->mPos.z - at.mValue.z};
+                        Vec3 to = {body->mPlace->mPosition.x - at.mValue.x, 0.0f,
+                                           body->mPlace->mPosition.z - at.mValue.z};
                         f32 best = numbers::kTwoPi;
                         f32 count = 1.0f;
                         for (GroupSlot *s = groups->mSlots, *sEnd = s + groups->mCount; s != sEnd; ++s) {
@@ -284,16 +244,16 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                             for (GroupNode* n = s->mBucket->mFirst; n; n = n->mNext) {
                                 if (!IsActiveState(n->mFlags))
                                     continue;
-                                Body* nb = n->mBody;
-                                if (nb->mId == body->mId)
+                                ParamSet* nb = n->mEntity;
+                                if (nb->mHandle == body->mHandle)
                                     continue;
-                                EntityBase* ne = FindTypedEntity(world, nb->Params()->GetSel(kAeronaut), kAeronaut);
+                                EntityBase* ne = FindTypedEntity(world, nb->GetSel(kAeronaut), kAeronaut);
                                 if (!ne)
                                     continue;
-                                if ((SameSide(world, ((Mover*)ne)->mBody, &at) ^ side) & 1)
+                                if ((SameSide(world, ((Mover*)ne)->mEntity, &at) ^ side) & 1)
                                     continue;
-                                Transform* t = ((Mover*)ne)->mBody->mTransform;
-                                Vec3 p = {t->mPos.x - at.mValue.x, 0.0f, t->mPos.z - at.mValue.z};
+                                const EntityPlace* t = ((Mover*)ne)->mEntity->mPlace;
+                                Vec3 p = {t->mPosition.x - at.mValue.x, 0.0f, t->mPosition.z - at.mValue.z};
                                 count += 1.0f;
                                 f32 c = p.z * to.x + p.x * -to.z;
                                 if (side & 1 ? !(c > 0.0f) : !(c < 0.0f))
@@ -337,8 +297,8 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
         }
         State* st = (State*)FindTypedEntityEven(world, self->mStateEntity, kAeronaut);
         self->mVel = fwd * self->mSpeed;
-        Transform* tr = mover->mBody->mTransform;
-        Vec3 pos = tr->mPos;
+        const EntityPlace* tr = mover->mEntity->mPlace;
+        Vec3 pos = tr->mPosition;
         Vec3 goal = mover->mHasTarget ? mover->mTarget : pos;
         Vec3 d = goal - pos;
         if (CanNormalize(d)) {
@@ -394,21 +354,21 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
             if (moving)
                 dir = NormalizedInline(out->mVel);
             else
-                dir = Get<Mover>(world, self->mMover)->mBody->mTransform->Forward();
+                dir = ForwardOf(Get<Mover>(world, self->mMover)->mEntity->mPlace->mToWorld);
         } else if ((1 << s) & 0x12) {
             if (moving)
                 dir = NormalizedInline(out->mVel);
             else
-                dir = Get<Mover>(world, self->mMover)->mBody->mTransform->Forward();
-            if (Body* b = LinkedBody(world, out->mBody->Params())) {
-                Transform* t = b->mTransform;
-                Transform* o = out->mBody->mTransform;
-                Vec3 n = SafeNormalized({t->mPos.x - o->mPos.x, 0.0f, t->mPos.z - o->mPos.z});
+                dir = ForwardOf(Get<Mover>(world, self->mMover)->mEntity->mPlace->mToWorld);
+            if (ParamSet* b = LinkedBody(world, out->mEntity)) {
+                const EntityPlace* t = b->mPlace;
+                const EntityPlace* o = out->mEntity->mPlace;
+                Vec3 n = SafeNormalized({t->mPosition.x - o->mPosition.x, 0.0f, t->mPosition.z - o->mPosition.z});
                 if (n.z != 0.0f || n.x != 0.0f || n.y != 0.0f)
                     dir = n;
             }
         } else if (self->mSpeed <= 8.0f) {
-            dir = Get<Mover>(world, self->mMover)->mBody->mTransform->Forward();
+            dir = ForwardOf(Get<Mover>(world, self->mMover)->mEntity->mPlace->mToWorld);
         } else {
             dir = NormalizedInline(out->mVel);
         }

@@ -3,6 +3,7 @@
 // own when there is none. Names are guesses. Status M: equiv 0 different at 100 % (only weak notes); the block layout
 // of the search differs.
 #include "game/ComponentState.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
 
@@ -11,11 +12,7 @@ struct KeyedProps {
     u32 mKey;  // 0x08
 };
 
-struct KeyedComponent {
-    u8 _00[0x20];
-    EntityInfo* mEntity;  // 0x20
-    u8 _28[8];
-    KeyedProps* mProps;  // 0x30
+struct KeyedComponent : ComponentWith<KeyedProps, EntityInfo> {
     u8 _38[8];
     KeyedComponent* mNext;  // 0x40
 };

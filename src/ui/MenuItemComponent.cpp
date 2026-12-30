@@ -11,6 +11,7 @@
 #include "ui/SliderComponent.h"
 #include "util/Heap.h"
 #include "util/StaticGuard.h"
+#include "util/ValueBlock.h"
 
 extern u8 vt_CMenuItem[] __asm__("g_71017DDAC8");             // 0x71017DDAC8
 extern u8 vt_ItemStateValue[] __asm__("g_71017E1848");        // 0x71017E1848
@@ -297,7 +298,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 
 // 0x71002600E8
 [[gnu::noinline]] u8 CMenuItem::UpdatePointer(StateContext* ctx, InputDevice* device, f32 dt) {
-    PointerPosition position = GetPointerPosition(device, ::GetState(ctx)->mSession->mPointerPlane);
+    PointerPosition position = GetPointerPosition(device, &::GetState(ctx)->mSession->mHudPlane);
     u8 result = 0;
     if (IsPointerOver(ctx, &position.x)) {
         switch (mProps->mPointerMode) {
@@ -535,14 +536,6 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
     SetTexts(ctx, mStateComponents.mItems[kState5], key);
 }
 
-// what std::make_shared makes for the payload
-struct ItemStateValueBlock {
-    void* vtable;
-    s32 refCount;          // 0x08
-    ItemStateValue value;  // 0x10
-};
-SIZE_ASSERT(ItemStateValueBlock, 0x28);
-
 void DestroyItemStateValue(ItemStateValue* value) __asm__("Fn_710014D92C");  // 0x710014D92C
 
 // 0x710025FE40
@@ -552,16 +545,16 @@ void SetItemState(StateContext* ctx, ItemHandle item, ItemHandle sender, s32 sta
     value.vtable = vt_ItemStateValue;
     value.mState = state;
     value.mMoveDelay = moveDelay;
-    ItemStateValueBlock* block =
-        AllocFor<ItemStateValueBlock>();
-    block->vtable = vt_ItemStateValueBlock;
-    block->refCount = 1;
-    block->value.vtable = vt_ItemStateValue;
-    block->value.mState = value.mState;
-    block->value.mMoveDelay = value.mMoveDelay;
-    block->value.mForce = value.mForce;
+    ValueBlock<ItemStateValue>* block =
+        AllocFor<ValueBlock<ItemStateValue>>();
+    block->mVtable = vt_ItemStateValueBlock;
+    block->mRefCount = 1;
+    block->mObj.vtable = vt_ItemStateValue;
+    block->mObj.mState = value.mState;
+    block->mObj.mMoveDelay = value.mMoveDelay;
+    block->mObj.mForce = value.mForce;
     {
-        ConnectionArgs args(&block->value, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
+        ConnectionArgs args(&block->mObj, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
         if (CMenuItem* target = GetMenuItem(ctx, item))
             PostMessage(target->mEntity->calls, sender.mValue, item.mValue, CMenuItem::kMsgSetState, args);
     }

@@ -204,10 +204,10 @@ void FireDamageState(StateContext* ctx, CEntityComponent* self, const u32* state
         FiredValue value((SharedValue()));
         if (filter.mSendsAmount) {
             MessageValueBlock* block = NewFloatValue(filter.GetAmount(outcome));
-            value.mValue.MoveFromCold(SharedValue(&block->value, (RefCounted*)block, SharedValue::AdoptTag()));
+            value.mValue.MoveFromCold(SharedValue(&block->mObj, (RefCounted*)block, SharedValue::AdoptTag()));
         }
         SenderInfo sender;
-        FillSender(&sender, filter, places->mValue, GetDamageState(ctx)->mEntity);
+        FillSender(&sender, filter, places->mValue, (const EntityInfo*)PlayerOf(ctx)->mEntity);
         FireConnection(self, ctx, it, (ConnectionArgs*)&value, &sender);
     }
 }

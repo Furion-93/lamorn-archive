@@ -134,7 +134,7 @@ void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* context, f32 f)
             settings = &self->mConfig->mMode2;  // cold
         else
             settings = &self->mConfig->mDefault;
-        Owner* o2 = (Owner*)GetEntityAt(table, self->mHandle);
+        Owner* o2 = GetEntityAt<Owner>(table, self->mHandle);
         bool over = o2->mHasScale;
         f32 value = 0.0f;
         if (over)

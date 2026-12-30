@@ -1,9 +1,13 @@
-// The direction from an entity to the world's tracked entity in the horizontal plane, normalized;
-// zero when the offset is not finite or too short, nothing without a tracked entity. Names are guesses.
+// The direction from an entity to the player in the horizontal plane, normalized;
+// zero when the offset is not finite or too short, nothing without a player. Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "graph/GraphMath.h"
+#include "math/LoadVec.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/EntityPlace.h"
 
 // not trivially copyable (returned through memory)
 struct OptVec3 {
@@ -14,42 +18,17 @@ struct OptVec3 {
     OptVec3(const OptVec3& o) : mValue(o.mValue), mHas(o.mHas) {}
 };
 
-struct Placement {
-    u8 unk00[0x3C];
-    f32 mX;  // 0x3C
-    f32 mY;  // 0x40
-    f32 mZ;  // 0x44
-};
-
-struct Entity {
-    u8 unk00[0x38];
-    Placement* mPlacement;  // 0x38
-};
-
-struct Tracker {
-    u8 unk00[0x20];
-    Entity* mEntity;  // 0x20
-};
-
 // NormalizedFast (graph/GraphMath.h) with the vector built as a whole
 static inline Vec3 Normalized(const Vec3& v) {
     float32x4_t q = {v.x, v.y, v.z, 0.0f};
-    float32x2_t lo = vget_low_f32(q);
-    float32x2_t hi = vget_high_f32(q);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    s = vpadd_f32(s, s);
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    q = vmulxq_lane_f32(q, e, 0);
-    return {vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)};
+    return StoreXyz<Vec3>(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
 }
 
-static inline Vec3 FlatDirection(const Placement* a, const Placement* b) {
-    f32 dx = a->mX - b->mX;
+static inline Vec3 FlatDirection(const EntityPlace* a, const EntityPlace* b) {
+    f32 dx = a->mPosition.x - b->mPosition.x;
     if (!IsFinite(dx))
         return {0.0f, 0.0f, 0.0f};
-    f32 dz = a->mZ - b->mZ;
+    f32 dz = a->mPosition.z - b->mPosition.z;
     if (!IsFinite(dz))
         return {0.0f, 0.0f, 0.0f};
     Vec3 d = {dx, 0.0f, dz};
@@ -58,25 +37,23 @@ static inline Vec3 FlatDirection(const Placement* a, const Placement* b) {
     return Normalized(d);
 }
 
-struct TrackedDirection {
-    OptVec3 FlatDirectionToTracked(const EntityWorld* world)
+struct TrackedDirection : EntityComponent {
+    OptVec3 FlatDirectionToPlayer(const EntityWorld* world)
         __asm__("_ZN11Self125127422FlatDirectionToTrackedEPK12World1251274");  // 0x7101251274
 
-    u8 unk00[0x20];
-    Entity* mEntity;  // 0x20
 };
 
 // M: LLVM folds the zero lane of the squared low half and lays out the zero results inline (equiv: EQUAL)
 // 0x7101251274
-OptVec3 TrackedDirection::FlatDirectionToTracked(const EntityWorld* world) {
+OptVec3 TrackedDirection::FlatDirectionToPlayer(const EntityWorld* world) {
     OptVec3 r;
-    Entity* target = ((Tracker*)world->mPlayer)->mEntity;
-    if (target == nullptr) {
+    ParamSet* player = world->mPlayer->mParams;
+    if (player == nullptr) {
         r.mHas = false;
         return r;
     }
-    const Placement* a = target->mPlacement;
-    const Placement* b = mEntity->mPlacement;
+    const EntityPlace* a = player->mPlace;
+    const EntityPlace* b = mEntity->mPlace;
     r.mValue = FlatDirection(a, b);
     r.mHas = true;
     return r;

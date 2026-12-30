@@ -104,9 +104,9 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
 }
 
 // 0x7100A8A83C
-[[gnu::cold, gnu::noinline]] void CHealthComponent::Reset(StateContext* ctx) {
+[[gnu::cold, gnu::noinline]] void CHealthComponent::Reset(StateContext* ctx) {  // hot
     if (mRecent.mPtr)
-        mRecent->Clear();
+        mRecent->Clear();  // cold
     mOverTime.Clear();
     mListeners.mCount = 0;
 }

@@ -147,22 +147,28 @@ void CVariableReaderComponent::OnMaximumChanged(StateContext* ctx, const GameVar
 
 // 0x7100370818
 [[gnu::noinline]] void CVariableReaderComponent::SetVariable(StateContext* ctx, MessageValue* payload) {
+    if (!IsActive())
+        return;
     const GameVariableNumber* to = (const GameVariableNumber*)&payload->i;
-    if (IsActive() && !to->mVariable.IsNone())
+    if (!to->mVariable.IsNone())
         GetGameVariables(ctx)->SetValue(to->mVariable, to->mNumber);  // hot
 }
 
 // 0x7100370CE4
 [[gnu::noinline]] void CVariableReaderComponent::SetMaximum(StateContext* ctx, MessageValue* payload) {
+    if (!IsActive())
+        return;
     const GameVariableNumber* to = (const GameVariableNumber*)&payload->i;
-    if (IsActive() && !to->mVariable.IsNone())
+    if (!to->mVariable.IsNone())
         GetGameVariables(ctx)->SetMaximum(to->mVariable, to->mNumber);  // hot
 }
 
 // 0x7100370E78
 [[gnu::noinline]] void CVariableReaderComponent::AddToMaximum(StateContext* ctx, MessageValue* payload) {
+    if (!IsActive())
+        return;
     const GameVariableNumber* by = (const GameVariableNumber*)&payload->i;
-    if (!IsActive() || by->mVariable.IsNone())
+    if (by->mVariable.IsNone())
         return;
     GameVariableTable* variables = GetGameVariables(ctx);  // hot
     s32 maximum = variables->GetMaximum(by->mVariable);

@@ -5,7 +5,7 @@
 struct LooseDataScope;
 void Fn_7100564C40(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100564C40");
 void LoadProps737B18(void* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props737B184LoadER12CInputStream");
+    __asm__("_ZN11Props737B184LoadER12CInputStreamRK14LooseDataScope");
 
 struct Props737960 {
     u8 _00[0x8];

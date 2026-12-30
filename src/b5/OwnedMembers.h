@@ -5,6 +5,8 @@
 #include "util/Heap.h"
 #include "util/LocalArrayRelease.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
+#include "util/SharedBuf.h"
 #include "util/String.h"
 
 namespace b5 {
@@ -64,11 +66,6 @@ struct OftenReleasedRef {
             mObject->Destroy();  // warm 300
     }
     RefCounted* mObject;
-};
-
-struct KeyedRef {
-    u64 mKey;
-    RefCounted* mRef;
 };
 
 [[gnu::always_inline]] inline void ReleaseRefs(KeyedRef* refs, s32 count) {
@@ -134,19 +131,14 @@ struct RareLocalRefArray {
     LocalArray<KeyedRef> mArray;
 };
 
-// a block that is freed when its count drops to zero
-struct SharedBlock {
-    u64 mUnk00;
-    s32 mCount;  // 0x08
-};
 struct SharedBlockRef {
     ~SharedBlockRef() {
         if (mBlock) {                                                            // cold
-            if (DropCount(&mBlock->mCount) == 0)  // cold
+            if (DropCount(&mBlock->mRefCount) == 0)  // cold
                 Free(mBlock);                                                    // cold
         }
     }
-    SharedBlock* mBlock;
+    SharedBuf* mBlock;
 };
 
 }  // namespace b5

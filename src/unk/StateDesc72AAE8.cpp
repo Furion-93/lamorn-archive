@@ -9,6 +9,8 @@ struct Values {
 };
 
 struct StateDesc72AAE8 {
+    enum State : u16 { kOff = 0, kAlwaysOn = 2, kOn = 3 };  // guesses
+
     u32 mKind;            // 0x00
     u32 mId;              // 0x04
     u16 mState;           // 0x08
@@ -23,8 +25,8 @@ struct StateDesc72AAE8 {
 // M: block layout only (the original tests kind 7 in a block at the end)
 // 0x710072AAE8
 StateDesc72AAE8::StateDesc72AAE8(const StateDesc72AAE8& desc, u32 id)  // hot
-    : mKind(desc.mKind), mId(id), mState(0), mValues(desc.mValues), m1C(desc.m1C), m1D(desc.m1D) {
-    mState = 2;
+    : mKind(desc.mKind), mId(id), mState(kOff), mValues(desc.mValues), m1C(desc.m1C), m1D(desc.m1D) {
+    mState = kAlwaysOn;
     bool active;
     if (mKind == 4)
         active = mValues.v[3] > 0.0f;
@@ -35,7 +37,7 @@ StateDesc72AAE8::StateDesc72AAE8(const StateDesc72AAE8& desc, u32 id)  // hot
     else
         return;  // warm 1
     if (active)
-        mState = 3;
+        mState = kOn;
     else
-        mState = 0;  // warm 10
+        mState = kOff;  // warm 10
 }

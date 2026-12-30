@@ -1,5 +1,6 @@
 // A check on two linked world objects (0xA10BAA67 and 0x400BC147) and the owner's state. Names are
 // guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 
 namespace {
@@ -9,9 +10,7 @@ struct ActiveInfo {
     u8 mActive;  // 0x8
 };
 
-struct ForcedObject {
-    u8 unk00[0x30];
-    ActiveInfo* mInfo;  // 0x30
+struct ForcedObject : ComponentWith<ActiveInfo> {
     u8 unk38[0x92 - 0x38];
     u8 mForced;  // 0x92
 };
@@ -41,14 +40,11 @@ struct LinkedStateOwner {
 bool LinkedStateOwner::IsLinkedActive(EntityWorld* world) const {  // hot
     u32 first = mFirst;
     EntityBase* a;
-    if (first != kNullHandle && (a = world->mEntries[SlotOf(first)].mEntity) && a->mHandle == first &&
-        IsAlive(a) && a->GetTypeId() == 0xA10BAA67 &&
-        (((ForcedObject*)a)->mInfo->mActive | ((ForcedObject*)a)->mForced))
+    if ((a = LiveAt(world, first)) && a->GetTypeId() == 0xA10BAA67 &&
+        (((ForcedObject*)a)->mProps->mActive | ((ForcedObject*)a)->mForced))
         return true;
-    u32 second = mSecond;
-    EntityBase* b;
-    if (second == kNullHandle || !(b = world->mEntries[SlotOf(second)].mEntity) || b->mHandle != second ||
-        !IsAlive(b) || b->GetTypeId() != 0x400BC147)
+    EntityBase* b = LiveOfType(world, mSecond, 0x400BC147);
+    if (!b)
         return false;
     u32 state = mState;
     if (state == 7 || state == 9) {

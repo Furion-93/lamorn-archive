@@ -4,11 +4,7 @@
 #include "util/BaseVtable.h"
 #include "util/RefCounted.h"
 #include "util/Heap.h"
-
-struct KeyedRefPair {
-    u64 key;
-    TRef<RefCounted> ref;
-};
+#include "util/RefPairs.h"
 
 struct KeyedRefSetObject {
     void* mVtbl;                 // 0x00
@@ -17,10 +13,10 @@ struct KeyedRefSetObject {
     u8 unk18[8];
     s32 mInlineCount;            // 0x20
     u8 unk24[4];
-    KeyedRefPair mInline[1];     // 0x28
+    OwnedKeyedRef mInline[1];     // 0x28
     s32 mCount;                  // 0x38
     u8 unk3C[4];
-    KeyedRefPair* mData;         // 0x40
+    OwnedKeyedRef* mData;         // 0x40
     u8 unk48[0x10];
     TRef<RefCounted> mRef;       // 0x58
 };
@@ -36,19 +32,19 @@ void DestroyKeyedRefSet(KeyedRefSetObject* self);  // 0x7100461700
 // 0x7100461700
 void DestroyKeyedRefSet(KeyedRefSetObject* self) {  // hot
     ReleaseRef(&self->mRef);  // inline ReleaseRef
-    KeyedRefPair* it = self->mData;
+    OwnedKeyedRef* it = self->mData;
     if (self->mCount != 0) {
-        KeyedRefPair* end = it + self->mCount;
+        OwnedKeyedRef* end = it + self->mCount;
 #pragma nounroll
         for (; it != end; ++it)
-            ReleaseRef(&it->ref);  // inline ReleaseRef
+            ReleaseRef(&it->mRef);  // inline ReleaseRef
         it = self->mData;
     }
     if (it)
         HeapFree(it);  // warm 10
 #pragma nounroll
     for (s64 i = 0; i < self->mInlineCount; i++)
-        ReleaseRef(&self->mInline[i].ref);  // cold
+        ReleaseRef(&self->mInline[i].mRef);  // cold
     self->mVtbl = vt_ImageRendererBase;
     ReleaseRef(&self->mBaseRef);  // inline ReleaseRef
 }

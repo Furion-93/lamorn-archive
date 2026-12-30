@@ -19,43 +19,44 @@ struct PropsA07A78 {
 };
 
 // 0x7100A07A78
-void PropsA07A78::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+[[gnu::cold]] void PropsA07A78::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 1
+#pragma nounroll
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 3
         switch (id) {
-        case 0x150898DD:
-            ReadFloat(&mUnk24, in, scope);
-            break;
-        case 0x0F6917A2:
-            ReadFloat(&mUnk14, in, scope);
-            break;
-        case 0x831A2B45:
-            ReadFloat(&mUnk08, in, scope);
-            break;
-        case 0x998AF539:
-            ReadFloat(&mUnk1C, in, scope);
+        case 0x510665DB:
+            ReadFloat(&mUnk0C, in, scope);  // count 19600000
             break;
         case 0x9EB80930:
-            ReadFloat(&mUnk10, in, scope);
+            ReadFloat(&mUnk10, in, scope);  // count 5000000
             break;
         case 0x0432082E:
-            ReadBool(&mUnk30, &in);
+            ReadBool(&mUnk30, in, scope);  // count 44000000
             break;
         case 0xCEB83BDF:
-            ReadFloat(&mUnk2C, in, scope);
-            break;
-        case 0x1EEE04DF:
-            ReadFloat(&mUnk20, in, scope);
-            break;
-        case 0x1EB7DE27:
-            ReadFloat(&mUnk18, in, scope);
-            break;
-        case 0x510665DB:
-            ReadFloat(&mUnk0C, in, scope);
+            ReadFloat(&mUnk2C, in, scope);  // count 25000
             break;
         case 0x62949475:
-            ReadFloat(&mUnk28, in, scope);
+            ReadFloat(&mUnk28, in, scope);  // count 5000000
+            break;
+        case 0x1EB7DE27:
+            ReadFloat(&mUnk18, in, scope);  // count 19600000
+            break;
+        case 0x1EEE04DF:
+            ReadFloat(&mUnk20, in, scope);  // count 92150000
+            break;
+        case 0x150898DD:
+            ReadFloat(&mUnk24, in, scope);  // count 100000000
+            break;
+        case 0x998AF539:
+            ReadFloat(&mUnk1C, in, scope);  // count 5000000
+            break;
+        case 0x0F6917A2:
+            ReadFloat(&mUnk14, in, scope);  // count 5000000
+            break;
+        case 0x831A2B45:
+            ReadFloat(&mUnk08, in, scope);  // count 5500000
             break;
         default:
             in.Skip(size);

@@ -8,6 +8,7 @@
 // Status M: hand-made states (tools/synth/PartnerRequestsEF7D20.py, equiv --real --no-step-in with the options
 // given there): REAL-EQUAL apart from weak notes on stale frame bytes (the clip's out buffer, planes past the
 // count) at 93 % / 89 % in 128 states, 17/24 mutations noticed (the others only behind that out-buffer note).
+#include "math/Box.h"
 #include "types.h"
 #include "util/CString.h"
 
@@ -31,10 +32,6 @@ struct OptionalFrustum {
     bool mValid;  // 0xCC
 };
 
-struct Box {
-    f32 mMin[3];
-    f32 mMax[3];
-};
 struct OrientedBox {
     f32 mTransform[12];
     f32 mHalfSize[3];
@@ -69,7 +66,8 @@ SIZE_ASSERT(Volume, 0x1B8);
 struct Request {
     u8 _00[4];
     u32 mAsked;  // 0x04, the volumes it asked for
-    u8 mFlags;   // 0x08, 0x20: asks again
+    static constexpr u8 kAsksAgain = 0x20;
+    u8 mFlags;   // 0x08
     u8 _09[3];
 };
 struct VolumeList {
@@ -155,7 +153,6 @@ void ClipFrustum(OptionalFrustum* out, Frustum* frustum, const Box* box, u64 cam
                  OptionalOrientedBox* oriented, u8 volumeFlag) __asm__("Fn_71001FD820");      // 0x71001FD820
 void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480");             // 0x71001FD480
 
-extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
 
 // whether the volume's box lies in the frustum of a volume in the list
 [[gnu::always_inline]] static inline bool IsInAnyFrustum(VolumeGroup* self, const Volume* volume) {
@@ -360,7 +357,7 @@ void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, Cu
         if (*shown >> other->mIndex & 1)
             continue;
         Request* request = &self->mRequests[neighbour];
-        bool again = hasFrustum && (request->mFlags & 0x20) && object->mOwner != neighbour;
+        bool again = hasFrustum && (request->mFlags & Request::kAsksAgain) && object->mOwner != neighbour;
         if (!again && (request->mAsked & bit))
             continue;
         const Neighbour* back = FindNeighbour(other, index);

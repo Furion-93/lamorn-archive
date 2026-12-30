@@ -27,6 +27,7 @@
 #include "port/BikeRadio.h"
 #include "port/Challenges.h"
 #include "port/FreeGame.h"
+#include "port/Journey.h"
 #include "port/Message.h"
 #include "nvn/nvn_port.h"
 #include "port/Mods.h"
@@ -803,11 +804,41 @@ int StationOf(const u8* world) {  // -1: she is in none
             if (kStations[i].Is(room + kRoomGuid)) return i;
     return -1;
 }
-bool CanTravel(const u8* world) { return Has(world, kBoost) == 1 && Has(world, kLasso) == 1; }
+// In the normal game (settings::FastTravel) nothing of the story may be left behind: from the key of the Volt Forge on, which comes with the bike, to
+// zones she has been to; out of a zone only once its key is hers and she has walked out into Sol Valley since, so that its scenes are over.
+constexpr Guid kMark("613d53e00482994bb6d5979bb059f06c");  // the port's own variable, see StoryStart.cpp
+constexpr int kLeftShift = 18, kToldTravel = 1 << 24, kAfterFinale = 1 << 26;  // of it: bit kLeftShift + zone, 19 to 23; the word about journeys was said
+constexpr Guid kForge("7093f512efe1f646b3949b6eeb0de68d");
+constexpr struct { Guid room, beaten; } kFights[] = {  // of the Volt Forge, long after its key
+    {"bc2bb759201dc84098fd30a5e4dc2b49", "265210c8f144ac4eb5244d1eb36584b8"}, {"6ce87f175e1e364484cd953fbc755bb9", "f8b7b03d7931f045971bead3a8117342"}};
+bool NormalTravel() {
+    return port::settings::Value(port::settings::FastTravel) && !freegame::Active() && !port::settings::AtStart(port::settings::FreeGame) &&
+           !port::settings::AtStart(port::settings::Randomizer) && !port::settings::AtStart(port::settings::BossRush) && !mp4x_bossrush_on();
+}
+bool Travels() { return freegame::Active() || NormalTravel(); }
+void NoteLeft(u8* world) {
+    int* mark = Read(world, kZoneNow) == 7 ? Variable(world, kMark) : nullptr;
+    for (int zone = freegame::kFury; mark && zone < freegame::kZones; zone++)
+        if (Read(world, *kZones[zone].key) == 1) *mark |= 1 << (kLeftShift + zone);
+}
+bool MayLeave(const u8* world) {
+    const int now = Read(world, kZoneNow), *mark = Variable(world, kMark);
+    if (now == 7) return true;
+    if (now - 1 <= freegame::kTower || now - 1 >= freegame::kZones || !mark) return false;
+    if (!(*mark & kAfterFinale) && !(*mark >> (kLeftShift + now - 1) & 1)) return false;  // after the finale all of it is over
+    for (const auto& f : kFights)
+        if (const int* beaten = In(world, f.room) ? Variable(world, f.beaten, kForge) : nullptr; beaten && !*beaten) return false;
+    return true;
+}
+bool CanTravel(const u8* world) {
+    if (!freegame::Active()) return Read(world, kVoltKey) == 1;
+    return Has(world, kBoost) == 1 && Has(world, kLasso) == 1;
+}
 // why a journey is not possible, null: it is
 const char* Refusal(const u8* world, int zone) {
     if (!CanTravel(world)) return "R_TravelItems";
     if (!RoomRecord(world, kZones[zone].zone)) return "R_TravelNew";
+    if (!freegame::Active() && !MayLeave(world)) return "R_TravelLeave";
     return nullptr;
 }
 // She is in a zone without its key yet: on her way she may have come through places that do not let her in from the entrance again
@@ -873,45 +904,69 @@ bool GAME StartChange(u8* world, const Guid& room, u32 door) {
     return started;
 }
 
-// From another zone the picture comes back only in front of Fury Green (the others wait for a scene or for rooms that are not there):
-// the journey goes there first and on from there. Inside of Sol Valley every place works
-int gVia = -1;
-i64 gViaSince = 0;
-
+// The journey, ten times a second. The picture closes over her first (port/Journey.h) and opens at the end, all changes of rooms lie in between.
+// From another zone the game's picture comes back only in front of Fury Green (the others wait for a scene or for rooms that are not there):
+// the way goes there first and on from there. Inside of Sol Valley every place works
+enum { kStays, kLeaves, kOnTheWay };
+struct {
+    int stage = kStays, to = -1, next = -1;  // zones: the end of the journey, and where the running change leads
+    i64 since = 0;
+    bool ever = false;
+} gRide;
+bool CannotNow(const u8* world) {  // saving, or a change that runs already
+    const u8* room = Room(world);
+    return !room || std::any_of(std::begin(kPassages), std::end(kPassages), [&](const Guid& p) { return p.Is(room + kRoomGuid); });
+}
 void GAME Travel(u8* world) {
     static int closed = 0, settled = 0, tries = 0;
-    if (gVia >= 0) {
-        if (Ms() - gViaSince > 120000) return gVia = -1, settled = 0, (void)0;  // another save was loaded, say
-        if (PauseOpen(world)) return;
-        if (!In(world, kZones[freegame::kFury].front)) return settled = 0, (void)0;
-        if (++settled < 6) return;
-        const int zone = gVia;
-        gVia = -1, settled = 0;
-        StartChange(world, kZones[zone].front, kToZone);
+    const auto ends = [&](const char* why) {
+        gRide.stage = kStays, closed = settled = tries = 0;
+        port::journey::Arrive();
+        if (why) Say(why);
+    };
+    if (gRide.stage == kOnTheWay) {
+        if (Ms() - gRide.since > 120000) return ends(nullptr);  // another save was loaded, say
+        if (PauseOpen(world) || !In(world, kZones[gRide.next].front)) return settled = 0, (void)0;
+        if (gRide.next == gRide.to) return ++settled < 5 ? (void)0 : ends(nullptr);
+        if (++settled < 30) return;
+        gRide.next = gRide.to, gRide.since = Ms(), settled = 0;
+        if (!StartChange(world, kZones[gRide.to].front, kToZone)) ends("R_TravelNow");
+        return;
+    }
+    if (gRide.stage == kLeaves) {
+        if (!port::journey::Dark() && Ms() - gRide.since < 8000) return;
+        if (CannotNow(world)) return ++tries > 100 ? ends("R_TravelNow") : (void)0;
+        KeepSaves();
+        gRide.next = Used(world, kValley) ? gRide.to : freegame::kFury, gRide.since = Ms(), gRide.ever = true;
+        if (!StartChange(world, kZones[gRide.next].front, kToZone)) return ends("R_TravelNow");
+        gRide.stage = kOnTheWay, settled = 0;
         return;
     }
     const int zone = freegame::Waiting();
     if (zone < 0) return;
     if (PauseOpen(world)) return closed = tries = 0, (void)0;
     if (++closed < 3) return;
-    const u8* room = Room(world);
-    bool wait = !room;
-    for (const Guid& p : kPassages) wait = wait || p.Is(room + kRoomGuid);
-    if (wait) {  // saving, or a change that runs already
-        if (++tries > 60) freegame::SetWaiting(-1), Say("R_TravelNow");
+    if (CannotNow(world)) {
+        if (++tries > 300) freegame::SetWaiting(-1), Say("R_TravelNow");
         return;
     }
     freegame::SetWaiting(-1);
     closed = tries = 0;
     if (const char* why = Refusal(world, zone)) return Say(why);
-    KeepSaves();
-    const int first = Used(world, kValley) ? zone : freegame::kFury;
-    const bool started = StartChange(world, kZones[first].front, kToZone);
-    if (started && first != zone) gVia = zone, gViaSince = Ms(), settled = 0;
-    if (!started) Say("R_TravelNow");
+    gRide.stage = kLeaves, gRide.to = zone, gRide.since = Ms();
+    if (int* mark = freegame::Active() ? nullptr : Variable(world, kMark)) *mark |= kToldTravel;  // she knows
+    port::journey::Begin();
 }
 
 [[gnu::noinline]] void TellTravel() { Tell(InGameLanguage("R_TravelHere")); }
+void GAME TellNormal(u8* world) {  // once per game, in Sol Valley
+    static int quiet = 0;
+    int* mark = Read(world, kZoneNow) == 7 && CanTravel(world) ? Variable(world, kMark) : nullptr;
+    if (!mark || *mark & kToldTravel || PauseOpen(world) || mp4x_scene_runs() || !Quiet()) return quiet = 0, (void)0;
+    if (++quiet < 80) return;
+    *mark |= kToldTravel;
+    TellTravel();
+}
 void GAME SaveStation(u8* world) {
     static int settled = 0;
     static bool told = false;  // about the journeys, once per start
@@ -1011,7 +1066,7 @@ void GAME OnMap(const u8* map, u8* world) {
     if (freegame::Waiting() >= 0) return;
     u8* place = ButtonPlace(world);
     if (!place) return;  // the window for a mark is open
-    if (At<int>(map, kMapGlobal) != 1 || Read(world, kVoltKey) < 0 || !CanTravel(world)) return ShowButton(place, world, kButtonNone);
+    if (!Travels() || At<int>(map, kMapGlobal) != 1 || Read(world, kVoltKey) < 0 || !CanTravel(world)) return ShowButton(place, world, kButtonNone);
     port::pcmenu::OfferPress();
     const int zone = ZoneAt(map);
     const char* why = zone < 0 ? nullptr : Refusal(world, zone);
@@ -1486,8 +1541,16 @@ void GAME Run(u8* world) {
     Hunts(world);
     SaveStation(world);
     ShowGoals(world, freegame::TakeGoals() || (sticks && !offer && gOffer == -2));
-    Travel(world);
     if (In(world, kValley) || Used(world, kValley)) FasterBike(world);
+}
+
+void GAME RunTravel(u8* world) {
+    static i64 last = 0;
+    if (Ms() - last < 100 || !Shared(world) || !Position(world) || (gRide.stage == kStays && !Travels())) return;
+    last = Ms();
+    if (Read(world, kVoltKey) < 0) return;
+    if (NormalTravel()) NoteLeft(world), TellNormal(world);
+    Travel(world);
 }
 
 u32 TileIndex(const u8* window, const u8* tile) {
@@ -1543,6 +1606,8 @@ bool mp4x_paused(const u8* world) { return PauseOpen(world); }
 u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
     gHadFire = Has(world, kFire) == 1;
     port::nvn::gl::MenuOpen(PauseOpen(world));
+    if (const bool hidden = PauseOpen(world) || mp4x_scene_runs() || port::journey::Runs(); hidden || (Shared(world) && Room(world)))
+        port::nvn::gl::WorldShows(!hidden);  // more than one world comes here in an image, and the others have no rooms
     if (Shared(world) && Position(world)) {
         mp4x_bike_radio(world, Ms());
         const u8* room = Room(world);
@@ -1556,6 +1621,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         if (room && !paused) mp4x_weather_cover(world, Position(world));
     }
     if (freegame::Active()) Run(world);
+    RunTravel(world);
     if (Shared(world) && Position(world)) {
         static i64 last = 0;
         if (!freegame::Active() && Ms() - last >= 500) last = Ms(), ShowNews(world), mp4x_rando_frame(world);  // the randomizer's finds
@@ -1596,8 +1662,9 @@ void __wrap_Fn_7100B393BC(u8* varmis, u8* world) {
 
 void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
     __real_fn_7101328E8C(map, world, seconds);
-    if (freegame::Active() && Shared(world)) OnMap(map, world);
-    else if (mp4x_bossrush_on() && Shared(world)) OnRushMap(world);
+    if (!Shared(world)) return;
+    if (mp4x_bossrush_on() && !freegame::Active()) OnRushMap(world);
+    else OnMap(map, world);
 }
 
 void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds) {
@@ -1700,7 +1767,7 @@ u64 __wrap_Fn_7100DB3280(u8* w, u8* tile, u32* a, u32* b) {
 
 #define ARRIVAL(name)                                                       \
     u64 __wrap_##name(u8* door, u8* world, u64 c, u64 d, float e) {         \
-        if (freegame::Active() && Gone(door, world, &#name[3])) return 0;   \
+        if ((freegame::Active() || gRide.ever) && Gone(door, world, &#name[3])) return 0;   \
         return __real_##name(door, world, c, d, e);                         \
     }
 ARRIVAL(Fn_7100698A74)

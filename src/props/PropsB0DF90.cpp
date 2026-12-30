@@ -17,27 +17,27 @@ void ReadPropsB0DF90(PropsB0DF90* p, CInputStream& in, const LooseDataScope& sco
 // 0x7100B0DF90
 void ReadPropsB0DF90(PropsB0DF90* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 4000
         switch (id) {
-        case 0x3E2D0344:
-            ReadFloat(&p->mUnk0C, in, scope);
-            break;
-        case 0x5CE846E8:
-            ReadBool(&p->mUnk16, in, scope);
+        case 0x47088E9C:
+            ReadBool(&p->mUnk15, in, scope);  // count 180000
             break;
         case 0x3C64C142:
-            ReadFloat(&p->mUnk08, in, scope);
+            ReadFloat(&p->mUnk08, in, scope);  // count 1000000
+            break;
+        case 0x3E2D0344:
+            ReadFloat(&p->mUnk0C, in, scope);  // count 1000000
             break;
         case 0x450319F5:
-            ReadLongValue(&p->mUnk10, in, scope);
+            ReadLongValue(&p->mUnk10, in, scope);  // count 1000000
             break;
         case 0xBEE73437:
-            ReadBool(&p->mUnk14, in, scope);
+            ReadBool(&p->mUnk14, in, scope);  // count 180000
             break;
-        case 0x47088E9C:
-            ReadBool(&p->mUnk15, in, scope);
+        case 0x5CE846E8:
+            ReadBool(&p->mUnk16, in, scope);  // count 1000000
             break;
         default:
             in.Skip(size);

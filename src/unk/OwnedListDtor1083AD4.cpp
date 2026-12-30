@@ -4,20 +4,16 @@
 #include "util/Atomic.h"
 #include "util/BaseVtable.h"
 #include "util/Heap.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 #include "util/RefCounted.h"
-
-struct OwnedEntry {
-    bool mOwned;        // 0x00
-    OwnedObject* mObj;  // 0x08
-};
 
 struct OwnedList {
     void* mVtbl;           // 0x00
     u8 unk08[0x08];
     RefCounted* mRef;      // 0x10
     s32 mCount;            // 0x18
-    OwnedEntry* mEntries;  // 0x20
+    MaybeOwnedObject* mEntries;  // 0x20
 };
 
 extern u8 kVtableDA097CA1[] __asm__("g_71017E6328");  // 0x71017E6328, vtables (+0x10)
@@ -26,12 +22,12 @@ extern u8 kVtable9C71BB96[] __asm__("g_71017E80E8");  // 0x71017E80E8
 
 template <u8* Vtbl>
 [[gnu::always_inline]] inline void DestroyOwnedList(OwnedList* self) {
-    OwnedEntry* entries = self->mEntries;
+    MaybeOwnedObject* entries = self->mEntries;
     self->mVtbl = Vtbl;
-    OwnedEntry* end = entries + self->mCount;
-    for (OwnedEntry* e = entries; e != end; ++e) {  // count 10000
-        if (e->mOwned && e->mObj)  // count 10000
-            e->mObj->Delete();  // count 1000
+    MaybeOwnedObject* end = entries + self->mCount;
+    for (MaybeOwnedObject* e = entries; e != end; ++e) {  // count 10000
+        if (e->mOwned && e->mPtr)  // count 10000
+            e->mPtr->Delete();  // count 1000
     }
     if (self->mEntries)
         HeapFree(self->mEntries);  // cold

@@ -19,13 +19,9 @@ void UpdateMainView(MainView* self, EntityWorld* world) {
     CameraDirector* director = self->mDirector;
     Camera* camera = self->mCamera;
     f32 fov = director->mAddedFov;
-    const u32* handle;
-    if (director->mOverride)
-        handle = &director->mOverride->mHandle;
-    else
-        handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
+    const u32* handle = GetCameraHandle(director);
     f32 aspect = camera->mAspect;
-    CameraEntity* entity = (CameraEntity*)world->mEntries[SlotOf(*handle)].mEntity;
+    CameraEntity* entity = EntityAt<CameraEntity>(world, *handle);
     f32 near = entity->mNear;
     fov = fov + entity->mFov;
     f32 turns = (f32)(s32)(fov * kInvTwoPi);
@@ -35,7 +31,7 @@ void UpdateMainView(MainView* self, EntityWorld* world) {
     f32 far = entity->mFar;
     f32 half = fov * 0.5f;
     f32 t = tanf(half);
-    const Matrix34* place = &entity->mTransform->mMatrix;
+    const Matrix34* place = &entity->mPlace->mToWorld;
     f32 top = near * t;
     Matrix34 transform;
     for (int i = 0; i < 3; ++i) {

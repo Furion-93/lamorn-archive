@@ -10,7 +10,7 @@ bool HasNextPhase(NaniteArms* self, EntityWorld* world) __asm__("_Z16CountAboveA
         return false;  // warm 2
     u32 handle = self->mHealthHolder;
     EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+    if (handle == kNullHandle || !(e = EntityAt(world, handle)) || e->mHandle != handle ||
         !IsAlive(e)) {
         __asm__ volatile("");  // count 1000
         asm volatile("" : "+r"(e));  // count 1000

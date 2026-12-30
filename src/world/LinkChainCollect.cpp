@@ -25,7 +25,7 @@ struct LinkChainNode {
         if (handle == kNullHandle)
             continue;  // count 2
         EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;  // count 1
-        if (!obj || obj->mHandle != handle || !IsAlive(obj) || obj->GetTypeId() != kTypeAttachment)  // count 2
+        if (!IsAliveAs(obj, handle) || obj->GetTypeId() != kTypeAttachment)  // count 2
             continue;  // count 1000
         const LinkChainNode* node = (const LinkChainNode*)obj;  // count 10000
         if (!node->mState || !node->mState->mEnabled)

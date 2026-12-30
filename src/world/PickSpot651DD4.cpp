@@ -11,11 +11,15 @@
 #include "ai/CoverCombat.h"
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "graph/GraphMath.h"
 #include "math/Functions.h"
+#include "math/LoadVec.h"
 #include "math/Numbers.h"
+#include "physics/Physics.h"
 #include "physics/Raycast.h"
 #include "util/Atomic.h"
+#include "util/FastMath.h"
 #include "util/Product.h"
 #include "util/StaticGuard.h"
 #include "world/Navigator.h"
@@ -29,7 +33,7 @@ extern const f32 kCos4 __asm__("g_71013BEF78");
 extern f32 sMaxAngle __asm__("g_71018F0BD8");
 extern u8 sMaxAngleGuard __asm__("g_71018F0BE0");
 
-s32 CastSegmentFor(RecordTable* table, const Segment* seg, u64 collidesWith, u32 body,
+s32 CastSegmentFor(phys::World* physics, const Segment* seg, u64 collidesWith, u32 body,
                    SegmentHit* hit) __asm__("Fn_7100763C90");
 
 // WithinAngle2D (src/math/ConeTest.cpp) inline, with the constants from memory
@@ -52,12 +56,6 @@ static inline bool IsWithinAngle(const Vec2& a, const Vec2& b, const f32& angle)
     return d2 > (b.x * b.x + b.y * b.y) * ((a.x * a.x + a.y * a.y) * c2);
 }
 
-// what is read of the record of the own body
-struct PhysicsRecord {
-    u8 _000[0x198];
-    u64 mFilter;  // 0x198, for CastSegmentFor
-};
-
 // what is read of the component behind Self::mUnkB8
 struct StateComponent {
     u8 _00[0x88];
@@ -75,16 +73,7 @@ static inline AudioVec3 FlatDirection(const AudioVec3& a, const AudioVec3& b) {
     AudioVec3 d = {dx, 0.0f, dz};
     if (d.x * d.x + d.y * d.y + d.z * d.z < kMinLengthSq)
         return {0.0f, 0.0f, 0.0f};
-    float32x2_t lo = {d.x, d.y};
-    float32x2_t hi = vcreate_f32((u64) __builtin_bit_cast(u32, d.z));
-    float32x4_t q = vcombine_f32(lo, hi);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    s = vpadd_f32(s, s);
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    q = vmulxq_lane_f32(q, e, 0);
-    return {vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)};
+    return StoreXyz<AudioVec3>(FastNormalize(d.x, d.y, d.z));
 }
 
 void DetermineEntry(CoverCombat* self, EntityWorld* world) __asm__("fn_7100651DD4");
@@ -93,27 +82,21 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) __asm__("fn_7100651DD
 void DetermineEntry(CoverCombat* self, EntityWorld* world) {
     Navigation* navigation = (Navigation*)FindTypedEntityOnce(world, self->mNavigation, kTypeNavigation);
     EntityEntry* table = world->mEntries;
-    EntityBase* user = table[SlotOf(self->mPointUser)].mEntity;
-    user->GetTypeId();
+    EntityBase* user = GetEntityAt(table, self->mPointUser);
     EntityBase* point = FindTypedEntityOnceIn(table, ((PointUser*)user)->mPoint, kTypeCoverPoint);
     if (!point)
         return;
     self->mEntry = nullptr;
-    EntityBase* movement = table[SlotOf(self->mMovement)].mEntity;
-    movement->GetTypeId();
+    EntityBase* movement = GetEntityAt(table, self->mMovement);
     Navigator* navigator = ((MovementComponent*)movement)->mNavigator;
     AiTransform* there = TransformOf(point);
     AiTransform* mine = self->mEntity->mTransform;
     EntityBase* physics = FindTypedEntityOnceIn(table, self->mPhysics, kTypeCharacterPhysics);
-    RecordTable** records = &world->mRecords;
-    u32* record = nullptr;
-    if (RecordTable* t = *records) {
-        u32 h = physics->mLinkHandle;
-        if (h != kNullHandle) {
-            u32* r = t->mRecords[RecordSlotOf(h)];
-            if (r && *r == h)
-                record = r;
-        }
+    phys::World** worldPhysics = (phys::World**)&world->mRecords;
+    phys::Body* body = nullptr;
+    if (phys::World* t = *worldPhysics) {
+        if (phys::Body* b = t->Find(physics->mLinkHandle))
+            body = b;
     }
     s32 n = self->mEntryCount;
     if (n == 0)
@@ -151,9 +134,10 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             Segment seg;
             seg.SetEnds(&top, &bottom);
             SegmentHit hit;
-            if (!*records)
+            if (!*worldPhysics)
                 CreatePhysics(world);
-            if (CastSegmentFor(*records, &seg, ((PhysicsRecord*)record)->mFilter, *record, &hit) != SegmentHit::kHit)
+            if (CastSegmentFor(*worldPhysics, &seg, body->mNow.mCollidesWith, body->mHandle, &hit) !=
+                SegmentHit::kHit)
                 continue;
             f32 y = seg.mStart.y + Product(hit.mDistance, seg.mDir.y);
             if (!(__builtin_fabsf(y - TransformOf(point)->mPos.y) < 0.25f))
@@ -162,8 +146,7 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             SetNavigationTarget(navigation, p);
             return;
         } else if (kind == kEnterInPlace) {
-            EntityBase* state = table[SlotOf(self->mUnkB8)].mEntity;
-            state->GetTypeId();
+            EntityBase* state = GetEntityAt(table, self->mUnkB8);
             if (((const StateComponent*)state)->mState != 8)
                 continue;
             AiTransform* own = self->mEntity->mTransform;

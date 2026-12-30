@@ -37,7 +37,7 @@ EntityBase* FindEffectOf(const KeyedEffects* effects, EntityWorld* world, const 
     return component;
 found:
     u32 handle = it->mComponent;
-    if (handle == kNullHandle || !(component = world->mEntries[SlotOf(handle)].mEntity) ||
+    if (handle == kNullHandle || !(component = EntityAt(world, handle)) ||
         component->mHandle != handle || !IsAlive(component) || component->GetTypeId() != kTypeEffect)
         component = Opaque(nullptr);  // cold
     return component;  // hot

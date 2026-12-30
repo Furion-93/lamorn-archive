@@ -6,6 +6,7 @@
 // Returns the number of triangles. Names are guesses.
 // Status M: equiv.py no difference (95 % covered) apart from a stack word past the key handed to a callee (another
 // local); with the pointee compare cut to 16 bytes EQUAL, mutants 12/20 strongly and 7 weakly different.
+#include "math/Box.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
@@ -39,10 +40,6 @@ struct Array {
     }
 };
 
-struct Box {
-    f32 mMin[3];
-    f32 mMax[3];
-};
 struct GridKey {
     s32 x, y;
 };
@@ -125,7 +122,7 @@ s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
 s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris) {
     (void)unused;
     Box box = self->mShape->GetBounds();
-    f32 x0 = box.mMin[0], y0 = box.mMin[1], x1 = box.mMax[0], y1 = box.mMax[1];
+    f32 x0 = box.mMin.x, y0 = box.mMin.y, x1 = box.mMax.x, y1 = box.mMax.y;
     s32 level = self->mShape->GetLevel(&box);
     if (level == -1)
         return 0;

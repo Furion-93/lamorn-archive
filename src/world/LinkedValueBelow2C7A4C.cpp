@@ -1,6 +1,7 @@
 // Compares a value of the linked kTypeHealthHolder object against a limit, optionally scaled by another of
 // its values. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "util/Opaque.h"
 #include "util/VirtualSlots.h"
@@ -27,25 +28,12 @@ struct LimitDesc {
     u8 mScaled;    // 0x1C
 };
 
-struct LimitChecker {
-    u8 unk00[0x30];
-    LimitDesc* mDesc;  // 0x30
+struct LimitChecker : ComponentWith<LimitDesc> {
     u8 unk38[0x5C];
     u32 mSource;       // 0x94
     u8 unk98[0x2A];
     u8 mDisabled;      // 0xC2
 };
-
-static inline ValueSourceObject* FindSource(EntityWorld* world, u32 handle, u32 typeHash) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
-    if (!obj || obj->mHandle != handle || !IsAlive(obj))
-        return nullptr;
-    if (obj->GetTypeId() != typeHash)
-        return nullptr;
-    return (ValueSourceObject*)obj;
-}
 
 bool IsLinkedValueBelowLimit(LimitChecker* self, EntityWorld* world)
     __asm__("_Z23IsLinkedValueBelowLimitP12LimitCheckerP11ObjectTable");  // 0x71002C7A4C
@@ -57,16 +45,16 @@ bool IsLinkedValueBelowLimit(LimitChecker* self, EntityWorld* world) {
         return true;  // cold
     u32 hash = Opaque(kTypeHealthHolder);
     f32 limit;
-    if (self->mDesc->mScaled) {
+    if (self->mProps->mScaled) {
         f32 scale = 0.0f;
-        if (ValueSourceObject* obj = FindSource(world, self->mSource, hash))
+        if (ValueSourceObject* obj = LiveOfType<ValueSourceObject>(world, self->mSource, hash))
             scale = obj->mSource->GetScale(world);
-        limit = scale * self->mDesc->mLimit;
+        limit = scale * self->mProps->mLimit;
     } else {
-        limit = self->mDesc->mLimit;  // cold
+        limit = self->mProps->mLimit;  // cold
     }
     f32 value = 0.0f;
-    if (ValueSourceObject* obj = FindSource(world, self->mSource, hash))
+    if (ValueSourceObject* obj = LiveOfType<ValueSourceObject>(world, self->mSource, hash))
         value = obj->mSource->GetValue(world);
     return value <= limit;
 }

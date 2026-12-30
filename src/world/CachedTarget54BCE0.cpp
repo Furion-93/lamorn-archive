@@ -1,5 +1,6 @@
 // The cached target of an object, else the target (+0xB8) of the entity its parameters name.
 // Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -11,9 +12,7 @@ struct TargetEntity {
     void* mTarget;  // 0xB8
 };
 
-struct TargetUser {
-    u8 unk00[0x20];
-    const ParamSet* mParams;  // 0x20
+struct TargetUser : EntityComponent {
     u8 unk28[0x58];
     void* mCached;            // 0x80
 };
@@ -25,6 +24,6 @@ void* GetTarget(TargetUser* u, EntityWorld* world)
 void* GetTarget(TargetUser* u, EntityWorld* world) {  // hot 1
     if (void* t = u->mCached)
         return t;
-    TargetEntity* e = (TargetEntity*)FindEntity(*u->mParams, world);
+    TargetEntity* e = (TargetEntity*)FindEntity(*u->mEntity, world);
     return e ? e->mTarget : nullptr;
 }

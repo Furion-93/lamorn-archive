@@ -5,12 +5,14 @@
 #include "unk/InlineVec.h"
 
 struct DirtyByte {
+    static constexpr u32 kChanged = 2;
+
     u32 mFlags;  // 0x00
     u8 mValue;   // 0x04
 
     void Set(u8 value) {
         mValue = value;
-        mFlags |= 2;
+        mFlags |= kChanged;
     }
 };
 

@@ -55,8 +55,8 @@ void SimpleModelRenderer::Load(LoadRequest* request, CEntityComponent* owner, co
         if (!model->mData[1])  // warm 10
             return;            // cold
     const EntityInfo* entity = owner->mEntity;
-    const Aabb* bounds = FindModelBounds(gAssetLoader, model, GetSceneKey(entity));
-    mBounds = Scaled(*bounds, ((const EntityPlacement*)entity->ref)->mScale);
+    const Box* bounds = FindModelBounds(gAssetLoader, model, GetSceneKey(entity));
+    mBounds = Scaled(*bounds, &GetPlace(entity)->mScale.x);
 }
 
 // --- Attach: makes the node

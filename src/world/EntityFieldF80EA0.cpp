@@ -11,7 +11,7 @@ PosedModel** GetModel(const HandleOwner* owner, EntityWorld* world)
 
 // 0x7100F80EA0
 PosedModel** GetModel(const HandleOwner* owner, EntityWorld* world) {
-    EntityBase* e = world->mEntries[SlotOf(owner->mHandle)].mEntity;
+    EntityBase* e = EntityAt(world, owner->mHandle);
     // a type cast whose null result is dereferenced: only the GetTypeId call is left of it
     (void)e->GetTypeId();
     return AnimatedModelComponent::Of(e)->mModel;

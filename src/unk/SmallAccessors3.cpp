@@ -3,23 +3,15 @@
 #include "math/Directions.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
+#include "physics/Physics.h"
 #include "unk/ShapeParams.h"
 
-struct DirtyValue {
-    u8 unk00[8];
-    u64 mDirty;     // 0x08
-    u8 unk10[0xFC];
-    f32 mValue;     // 0x10C
-};
-
-void SetValue(DirtyValue* self, f32 value) __asm__("_Z14SetValueA4FB44P16DirtyValueA4FB44f");  // 0x7100A4FB44
-
 // 0x7100A4FB44
-[[gnu::cold]] void SetValue(DirtyValue* self, f32 value) {
-    if (fabsf(self->mValue - value) < 1e-5f)
+[[gnu::cold]] void phys::MotionState::SetFriction(f32 friction) {
+    if (fabsf(mFriction - friction) < 1e-5f)
         return;  // hot
-    self->mValue = value;  // warm 10
-    self->mDirty |= 0x100000;  // warm 10
+    mFriction = friction;  // warm 10
+    mChanged |= kFriction;  // warm 10
 }
 
 struct IdHolder {

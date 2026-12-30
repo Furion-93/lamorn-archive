@@ -4,6 +4,7 @@
 #include "util/Atomic.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
+#include "util/SharedBuf.h"
 #include "util/VirtualSlots.h"
 
 struct Component;
@@ -40,10 +41,6 @@ void* MatchKeys(Keyed* e, u32 a, u32 b) {
 }
 
 // --- 0x71005B5E00 (12 exact copies): drop a shared buffer (count at +8), freeing it with the last one
-struct SharedBuf {
-    u64 mUnk00;
-    s32 mRefCount;  // 0x08
-};
 struct BufHolder {
     u64 mUnk00;
     SharedBuf* mBuf;  // 0x08

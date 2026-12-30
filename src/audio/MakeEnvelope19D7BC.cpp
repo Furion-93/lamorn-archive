@@ -3,6 +3,7 @@
 // colour times the intensity and the inverse of a rate (1 below 1e-5). BlendPose38D6A0.cpp calls it for the two fogs
 // it blends. That it is fog and all names are guesses.
 #include "audio/Curve.h"
+#include "game/EntityComponent.h"
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
 #include "math/Transform.h"
@@ -104,12 +105,7 @@ struct EntityView {
     AssetFile* mFile;  // 0x90
 };
 
-struct FogComponent {
-    u8 unk00[0x20];
-    EntityView* mEntity;     // 0x20
-    u8 unk28[8];
-    const FogProps* mProps;  // 0x30
-};
+struct FogComponent : ComponentWith<const FogProps, EntityView> {};
 
 struct Quad;
 void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* direction,

@@ -9,9 +9,9 @@
 #include "graph/FloatNode.h"
 #include "main/Module.h"
 #include "ui/NodeValues.h"
+#include "unk/ParamSet.h"
 
 extern const Quat kDefault __asm__("g_71013D0BA0");  // {0, 0, 0, 1}
-extern const u32 kNoHandle __asm__("g_71013CE3C0");  // 0xFFFFFFFF
 
 static_assert(sizeof(NodeValues) == 0x38);
 
@@ -27,13 +27,7 @@ struct ModelNodes {
     NodeRef* mEntries;  // 0xE0
 };
 
-struct ModelEntity {
-    u8 _00[0xB0];
-    u32* mComponents;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mClassCount;  // 0xE8
-    u8 _EC[4];
-    u32* mClasses;    // 0xF0
+struct ModelEntity : ParamSet {
     s32 mModelCount;  // 0xF8
     u8 _FC[0x120 - 0xFC];
     void** mModels;  // 0x120
@@ -64,17 +58,6 @@ struct ModelComponentC {
     void* mModel;  // 0x2C0
 };
 
-[[gnu::always_inline]] static inline u32 FindComponent(ModelEntity* entity, u32 key) {
-    u32* keys = entity->mClasses;
-    u32* end = keys + entity->mClassCount;
-    u32* k = keys;
-    for (; k != end; k++)
-        if (*k == key)
-            break;
-    const u32* v = k != end ? &entity->mComponents[k - keys] : &kNoHandle;
-    return *v;
-}
-
 [[gnu::always_inline]] static inline void ResetValues(ModelNodeWithValues* node) {
     NodeValues values;
     values.m00 = 0;
@@ -99,7 +82,7 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
         ModelEntity* entity = *it;
         if (!entity)
             continue;
-        if (auto* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypeModelGroup), kTypeModelGroup)) {
+        if (auto* component = FindTypedEntityOnceIn(table, entity->Find(kTypeModelGroup), kTypeModelGroup)) {
             ModelNodes* nodes = FindNodes(component, arg);
             if (!nodes)
                 continue;
@@ -114,18 +97,18 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
             }
             continue;
         }
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypeAnimatedModel),
+        if (EntityBase* component = FindTypedEntityOnceIn(table, entity->Find(kTypeAnimatedModel),
                                                               kTypeAnimatedModel)) {
             if (void* model = ((ModelComponentA*)component)->mModel)
                 GiveToModel(values, model);
             continue;
         }
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypePickup), kTypePickup)) {
+        if (EntityBase* component = FindTypedEntityOnceIn(table, entity->Find(kTypePickup), kTypePickup)) {
             if (void* model = ((ModelComponentB*)component)->mModel)
                 GiveToOtherModel(values, model);
             continue;
         }
-        if (auto* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypeRoomEffect), kTypeRoomEffect)) {
+        if (auto* component = FindTypedEntityOnceIn(table, entity->Find(kTypeRoomEffect), kTypeRoomEffect)) {
             if (void* model = ((ModelComponentC*)component)->mModel)
                 GiveToOtherModel(values, model);
             continue;

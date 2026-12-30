@@ -10,24 +10,10 @@
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/AtOffset.h"
+#include "util/FastMath.h"
 
 Vec3 GetWallPosition(IceBeltBoss* self, EntityWorld* world,
                          IceWall* wall) __asm__("_Z9GetA72194P9ObjA72194mPh");  // 0x7100A72194
-
-extern const float32x2_t kRsqrtMin __asm__("g_71013BF2E0");  // 0x71013BF2E0
-
-static inline f32 LengthFromSquare(f32 sq) {
-    f32 len = 0.0f;
-    if (sq > 0.0f) {
-        float32x2_t v = vset_lane_f32(sq, vdup_n_f32(1.0f), 0);
-        v = vmax_f32(v, kRsqrtMin);
-        float32x2_t e = vrsqrte_f32(v);
-        e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-        e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-        len = sq * vget_lane_f32(e, 0);
-    }
-    return len;
-}
 
 static inline Vec3 Scaled(const Vec3& v, f32 s) {
     Vec3 r = v * s;
@@ -39,7 +25,7 @@ static inline Vec3 Scaled(const Vec3& v, f32 s) {
 // function in the original: its clamps stay fcsel.
 // 0x7100A71E60
 [[gnu::cold]] void IceBeltBoss::SetRollTarget(EntityWorld* world) {
-    AiEntity* player = ((AiComponent*)world->mPlayer)->mEntity;
+    AiEntity* player = (AiEntity*)world->mPlayer->mParams;
     if (!player)
         return;
     f32 radius = mArenaRadius;
@@ -71,7 +57,7 @@ static inline Vec3 Scaled(const Vec3& v, f32 s) {
         f32 dx = p.x - ax;
         f32 dy = p.y - ay;
         f32 dz = p.z - az;
-        f32 nearPlayer = Clamp01(1.0f - LengthFromSquare(dy * dy + dx * dx + dz * dz) / farAway);
+        f32 nearPlayer = Clamp01(1.0f - FastSqrt(dy * dy + dx * dx + dz * dz) / farAway);
         Vec3 step = Scaled(dir, distance);
         f32 qx = centerX + step.x;
         f32 qy = centerY + step.y;
@@ -80,7 +66,7 @@ static inline Vec3 Scaled(const Vec3& v, f32 s) {
         f32 ey = qy - by;
         f32 ez = qz - bz;
         f32 score = 0.0f + nearPlayer * 100.0f;
-        f32 nearBoss = Clamp01(1.0f - LengthFromSquare(ey * ey + ex * ex + ez * ez) / farAway);
+        f32 nearBoss = Clamp01(1.0f - FastSqrt(ey * ey + ex * ex + ez * ez) / farAway);
         score = score + nearBoss * 50.0f;
         if (score > bestScore) {
             bestX = qx;

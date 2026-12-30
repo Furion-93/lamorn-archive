@@ -10,11 +10,12 @@ struct Result {
 
 extern u8 G_71013667EC[] __asm__("g_71013667EC");
 extern u8 G_71013D705C[] __asm__("g_71013D705C");
-Result Fn_71001A574C(u64, void*, u64, u64, void*, u64, void*) __asm__("Fn_71001A574C");
+Result Fn_71001A574C(u64, void*, u64, u32, void*, u64, void*) __asm__("Fn_71001A574C");
 u32 GetWorldId(u64) __asm__("Fn_710057828C");
 void Fn_71006AD6B0(void*, void*) __asm__("Fn_71006AD6B0");
-Result CallbackOwner5943D0_AddCallback(u64, void*) __asm__("_ZN19CallbackOwner5943D011AddCallbackERK14InlineCallback");
-void ReleaseSlotEntryRef(void*) __asm__("_Z19ReleaseSlotEntryRefP12SlotEntryRef");
+Result Fn_CallbackOwner5943D0_AddCallback(u64,
+                                          void*) __asm__("_ZN19CallbackOwner5943D011AddCallbackERK14InlineCallback");
+void Fn_ReleaseSlotEntryRef(void*) __asm__("_Z19ReleaseSlotEntryRefP12SlotEntryRef");
 
 struct Obj6AD5A4 {
     u8 mPad00[0x18];
@@ -28,66 +29,46 @@ struct Obj6AD5A4 {
     u8 mUnk90;  // 0x90
 };
 
-u64 Fn_71006AD5A4(Obj6AD5A4* self, u8* a1) __asm__("Fn_71006AD5A4");
+void Fn_71006AD5A4(Obj6AD5A4* self, u8* a1) __asm__("Fn_71006AD5A4");
 
 // 0x71006AD5A4
-u64 Fn_71006AD5A4(Obj6AD5A4* self, u8* a1) {
-    alignas(8) u8 loc38[0x28];
-    alignas(16) u8 loc0[0x38];
-    u32 v0 = self->mUnk90;
-    u64 m9;
-    if (v0 != 0) {
-        m9 = (u64)self;
-    } else {
-        u32 v1 = self->mUnk40;
-        u64 m8;
-        if (v1 == 0) {
-            m8 = (u64)self;
-        } else {
-            u64 v2 = self->mUnk20;
-            u64 t0 = (u64)(a1) + 0x6F0268ull;
-            u32 v4 = self->mUnk18;
-            u64 v5 = At<u64>(At<u64>(t0, 0), 0x7B0);
-            u32 r0 = GetWorldId(v2);
-            u64 v7 = At<u64>(self->mUnk20, 0x38);
-            new (loc0) Result(Fn_71001A574C(v5, G_71013D705C, (u64)v4, (u64)r0, (u8*)self + 0x40, v7, (u8*)v7 + 0x30));
-            Fn_71006AD6B0((u8*)self + 0x78, loc0);
-            ReleaseSlotEntryRef(loc0);
-            u64 v8 = self->mUnk20;
-            At<void*>(loc0, 0) = self;
-            At<void*>(loc0, 0x8) = G_71013667EC;
-            At<u64>(loc0, 0x10) = 0;
-            At<u64>(loc0, 0x18) = 0;
-            new (loc38) Result(CallbackOwner5943D0_AddCallback(v8, loc0));
-            u64 v9 = At<u64>(loc38, 0);
-            At<u64>(loc38, 0) = 0;
-            u64 v10 = self->mUnk38;
-            u64 m7;
-            if ((u8*)v10 != (u8*)v9) {
-                self->mUnk38 = v9;  // cold
-                u64 m6;  // cold
-                if (v10 == 0) {  // cold
-                    m6 = v10;  // cold
-                } else {
-                    ((void (*)(u64))VtableEntry(v10, 0x8))(v10);  // cold
-                    u64 v13 = At<u64>(loc38, 0);  // cold
-                    u64 m4;  // cold
-                    if (v13 == 0) {  // cold
-                        m4 = v13;  // cold
-                    } else {
-                        At<u64>(loc38, 0) = 0;  // cold
-                        u64 r6 = ((u64 (*)(u64))VtableEntry(v13, 0x8))(v13);  // cold
-                        m4 = r6;  // cold
+void Fn_71006AD5A4(Obj6AD5A4* self, u8* a1) {
+    alignas(8) u8 slot38[0x8];
+    alignas(16) u8 frame[0x20];
+    if (self->mUnk90 == 0) {
+        u8* inner = (u8*)self + 64;
+        if (At<u32>(inner, 0) != 0) {
+            u64 inner2 = At<u64>((a1 + 0x6F0268), 0);
+            u8* at78 = (u8*)self + 0x78;
+            u64 value7B0 = At<u64>(inner2, 0x7B0);
+            u32 field18 = self->mUnk18;
+            u32 found = GetWorldId(self->mUnk20);
+            u64 made = At<u64>(self->mUnk20, 0x38);
+            new (frame) Result(
+                Fn_71001A574C(value7B0, G_71013D705C, field18, found, inner, made, (void*)(made + 48)));
+            Fn_71006AD6B0(at78, frame);
+            Fn_ReleaseSlotEntryRef(frame);
+            At<u64>(frame, 0) = (u64)self;
+            At<u64>(frame, 8) = (u64)((u8*)G_71013667EC);
+            At<u64>(frame, 0x10) = 0;
+            At<u64>(frame, 0x18) = 0;
+            new (slot38) Result(Fn_CallbackOwner5943D0_AddCallback(self->mUnk20, frame));
+            u64 first = At<u64>(slot38, 0);
+            At<u64>(slot38, 0) = 0;
+            u64 field38 = self->mUnk38;
+            if (field38 != first) {
+                self->mUnk38 = first;  // warm 1
+                if (field38 != 0) {  // warm 1
+                    u64 method = At<u64>(At<u64>(field38, 0), 8);
+                    ((void (*)(u64))method)(field38);
+                    u64 table = At<u64>(slot38, 0);
+                    if (table != 0) {
+                        At<u64>(slot38, 0) = 0;
+                        u64 method2 = At<u64>(At<u64>(table, 0), 8);
+                        ((void (*)(u64))method2)(table);
                     }
-                    m6 = m4;  // cold
                 }
-                m7 = m6;  // cold
-            } else {
-                m7 = v10;
             }
-            m8 = m7;
         }
-        m9 = m8;
     }
-    return m9;
 }

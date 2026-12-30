@@ -74,15 +74,7 @@ struct Entry {
     };
 };
 
-class Tracked {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetType();  // +0x10
-
-    u8 _08[0x10];
-    u32 mId;     // 0x18
-    u8 mFlags;   // 0x1C, bits 1..2: 2 = alive
+struct Tracked : EntityHead {
     u8 _1D[0xF8 - 0x1D];
     s32 mF8;     // 0xF8
 };
@@ -105,13 +97,10 @@ void TrackLink(Tracker* self, EntityWorld* world, const u32* handle, u32 effect,
                s32 kind, bool force) {
     if ((u32)self->mCount >= 32)
         return;
-    u32 h = *handle;
-    if (h == kNullHandle)
+    Tracked* o = LiveAt<Tracked>(world, *handle);
+    if (!o)
         return;
-    Tracked* o = (Tracked*)world->mEntries[SlotOf(h)].mEntity;
-    if (!o || o->mId != h || !IsAlive(o))
-        return;
-    if (o->GetType() != kTypeEntity || o->mF8 == 0)
+    if (o->GetTypeId() != kTypeEntity || o->mF8 == 0)
         return;
     s32 n = self->mCount;
     for (s32 i = 0; i < n; i++) {

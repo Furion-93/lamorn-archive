@@ -14,6 +14,7 @@
 #include "ui/ComponentLinks.h"
 #include "util/TaggedAlloc.h"
 #include "util/DelegateCall.h"
+#include "world/EntityPlace.h"
 
 
 // a part of an entity that was damaged
@@ -185,12 +186,6 @@ void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInf
     return true;
 }
 
-// what EntityInfo::ref points to, as far as it is needed here
-struct EntityPlace {
-    u8 _00[0x3C];
-    Vec3 mPosition;  // 0x3C, a guess
-};
-OFFSET_ASSERT(EntityPlace, mPosition, 0x3C);
 using ColliderHandles = FixedArray<u32, 128>;
 
 // finds what is in the box and damages the entities whose place alone counts (a guess); touched: the colliders that
@@ -216,7 +211,7 @@ void DamageTouched(StateContext* ctx, u32 component, const DamageInfo& info, con
         return;
 
     f32 radius = vec::Max(info.mRadius, info.mAreaRadius);
-    Vec3 center = ((const EntityPlace*)entity->ref)->mPosition;
+    Vec3 center = GetPlace(entity)->mPosition;
     Box box = {{center.x - radius, center.y - radius, center.z - radius},
                    {center.x + radius, center.y + radius, center.z + radius}};
     ColliderHandles touched;

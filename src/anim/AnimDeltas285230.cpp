@@ -143,10 +143,10 @@ void RootMotionReader::Update(void* arg, const AnimatedCharacter* character, boo
                 mMotion.mMovement.z = (1.0f / scale->z) * mMotion.mMovement.z;
             }
             if (mScalesByPlacement) {
-                if (const EntityPlacement* placement = GetPose(character)->GetPlacement()) {
-                    mMotion.mMovement.x *= placement->mScale[0];
-                    mMotion.mMovement.y *= placement->mScale[1];
-                    mMotion.mMovement.z *= placement->mScale[2];
+                if (const EntityPlace* placement = GetPose(character)->GetPlacement()) {
+                    mMotion.mMovement.x *= placement->mScale.x;
+                    mMotion.mMovement.y *= placement->mScale.y;
+                    mMotion.mMovement.z *= placement->mScale.z;
                 }
             }
         }

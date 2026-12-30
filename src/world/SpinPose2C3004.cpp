@@ -1,11 +1,11 @@
 // Turns a body by its spin rate each frame: nothing while off (+0x9C5) or, unless forced, while all three rates
 // (+0x9FC x, +0xA00 y, +0xA04 z, degrees per second) are below 1e-4. The body comes from the world's body
 // table by the handle at +0x5F8 -> +0x140. Its base rotation is +0x9EC, or with `force` the turn of the
-// parameters' axis (+0x150: 0 x, 1 y, else z) toward the direction from its look point (+0x50, moved by a
+// parameters' axis (+0x150: 0 x, 1 y, else z) toward the direction from its place at the start of the step (moved by a
 // tracked entity's translation less +0xAB4 when +0xAB0 is alive) to its position, kept off the vertical.
 // The Euler turn z, y, x by rate * dt (+0x9C0) is put after or, with +0x160, before it; the result goes to
 // the body's pose directly or, with a pivot offset (+0xE0), as a matrix about that pivot. The body's new
-// pose finally goes to the matrix owner (+0x20, MatrixOwner::SetMatrix inlined). Names are guesses.
+// pose finally goes to the matrix owner (+0x20, MovableEntity::SetMatrix inlined). Names are guesses.
 // Status M: equiv.py (generated inputs, callees stepped into): EQUAL, 0 different in 350 inputs, 91 % of the
 // original / 92 % of the compiled code covered (the matrix owner's unchanged-matrix exit and one zero branch stay
 // unseen). Mutants: 14 different, 5 inconclusive, 1 rounding, 4 equal (the infinity / tiny-length checks and the
@@ -13,38 +13,23 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/EntityComponent.h"
 #include "game/EntityHandle.h"
 #include "game/EntityWorld.h"
-#include "game/MatrixOwner.h"
+#include "game/MovableEntity.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Numbers.h"
 #include "math/QuatMath.h"
 #include "math/Transform.h"
 #include "math/Types.h"
-#include "math/Vec3d.h"
 #include "math/Vectors.h"
+#include "physics/Physics.h"
 
 extern const f32 kMinRate __asm__("g_71013BEE0C");      // 0x71013BEE0C, 1e-4
 extern const f32 kFlat __asm__("g_71013BEAA0");         // 0x71013BEAA0, 0.00011
 extern const f32 kFlatX[2] __asm__("g_71013BF358");     // 0x71013BF358, -0.010488 / 0.010488
 extern const AudioVec3 kAxisX __asm__("g_71013BFAA0");  // 0x71013BFAA0
-
-// the body (SetPose17487C's PoseOwner)
-struct Body {
-    u32 mHandle;  // 0x00
-    u8 unk04[0x28 - 4];
-    Vec3d mPosition;  // 0x28
-    Quat mRotation;   // 0x40
-    Vec3d mLook;      // 0x50
-    u8 unk68[0x120 - 0x68];
-    Vec3d mOrigin;  // 0x120
-};
-
-struct BodyTable {
-    u8 unk00[0x10];
-    Body* mBodies[0x800];  // 0x10
-};
 
 struct Params {
     u8 unk00[0xE0];
@@ -60,11 +45,7 @@ struct BodyRef {
     u32 mBody;  // 0x140
 };
 
-struct Self {
-    u8 unk00[0x20];
-    MatrixOwner* mOwner;  // 0x20
-    u8 unk28[8];
-    Params* mParams;  // 0x30
+struct Self : ComponentWith<Params, MovableEntity> {
     u8 unk38[0x5F8 - 0x38];
     BodyRef* mBodyRef;  // 0x5F8
     u8 unk600[0x9C0 - 0x600];
@@ -79,9 +60,7 @@ struct Self {
     AudioVec3 mTargetOffset;  // 0xAB4
 };
 
-void ApplyTransform(Body* body, const Matrix34* m, u32 mode) __asm__("Fn_7100092874");
-void SetPose(Body* body, const AudioVec3* pos, const Quat* rot,
-             u32 ownOnly) __asm__("_Z13SetPose17487CP15PoseOwner17487CPK12Vec3f_17487CPK10Quat174A50j");
+void ApplyTransform(phys::Body* body, const Matrix34* m, u32 mode) __asm__("Fn_7100092874");
 Quat TurnFlat(const AudioVec3* from, const AudioVec3* to, const f32* maxAngle) __asm__("Fn_7100152420");
 
 void SpinPose(Self* self, EntityWorld* world, bool force) __asm__("fn_71002C3004");
@@ -108,30 +87,18 @@ inline Matrix33 RotationOf(const Quat& q) {
              {xz - wy, wx + yz, (1.0f - xx) - yy}}};
 }
 
-inline AudioVec3 Relative(const Vec3d& p, const Vec3d& o) {
-    return {(f32)(p.x - o.x), (f32)(p.y - o.y), (f32)(p.z - o.z)};
+inline MovableEntity* FindEntityOf(EntityWorld* world, u32 handle) {
+    EntityBase* e = LiveAt(world, handle);
+    if (!e)
+        return nullptr;
+    return (MovableEntity*)e->mParams;
 }
 
-inline MatrixOwner* FindMatrixOwner(EntityWorld* world, u32 handle) {
-    if (handle == kNullHandle)
+inline phys::Body* FindBody(EntityWorld* world, const Self* self) {
+    phys::World* physics = world->GetPhysics();
+    if (!physics)
         return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e))
-        return nullptr;
-    return (MatrixOwner*)e->mParams;
-}
-
-inline Body* FindBody(EntityWorld* world, const Self* self) {
-    BodyTable* table = (BodyTable*)world->mRecords;
-    if (!table)
-        return nullptr;
-    u32 h = self->mBodyRef->mBody;
-    if (h == kNullHandle)
-        return nullptr;
-    Body* b = table->mBodies[BodySlotOf(h)];
-    if (!b || b->mHandle != h)
-        return nullptr;
-    return b;
+    return physics->Find(self->mBodyRef->mBody);
 }
 
 }  // namespace
@@ -146,26 +113,28 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
             __builtin_fabsf(self->mRate[2]) < eps)
             return;
     }
-    Body* body = FindBody(world, self);
+    phys::Body* body = FindBody(world, self);
     if (!body)
         return;
     Quat q = self->mRotation;
     if (force) {
-        AudioVec3 look = Relative(body->mLook, body->mOrigin);
-        if (MatrixOwner* target = FindMatrixOwner(world, self->mTarget)) {
-            const f32* t = target->mState->mTranslation;
+        const phys::MotionState& now = body->mNow;
+        AudioVec3 look = {(f32)(now.mLastPos[0] - now.mOrigin[0]), (f32)(now.mLastPos[1] - now.mOrigin[1]),
+                          (f32)(now.mLastPos[2] - now.mOrigin[2])};
+        if (MovableEntity* target = FindEntityOf(world, self->mTarget)) {
+            const f32* t = &target->mPlace->mPosition.x;
             look.x = (t[0] - self->mTargetOffset.x) + look.x;
             look.y = (t[1] - self->mTargetOffset.y) + look.y;
             look.z = (t[2] - self->mTargetOffset.z) + look.z;
         }
-        AudioVec3 rel = Relative(body->mPosition, body->mOrigin);
+        AudioVec3 rel = body->mNow.LocalPos();
         AudioVec3 d = rel - look;
         AudioVec3 n = vec::SafeNormalized(d);
         if (n.x != 0.0f || n.y != 0.0f || n.z != 0.0f) {
             AudioVec3 to = n;
             if (kFlat >= n.x * n.x + 0.0f * 0.0f + n.z * n.z)
                 to.x = kFlatX[n.x >= 0.0f];
-            s32 mode = self->mParams->mAxis;
+            s32 mode = self->mProps->mAxis;
             AudioVec3 axis = mode == 0 ? kAxisX : mode == 1 ? kUnitY : kUnitZ;
             AudioVec3 dir = vec::SafeNormalized(to);
             f32 maxAngle = numbers::kTwoPi;
@@ -182,12 +151,12 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
     Quat p = Multiply(qz, qy);
     Quat qx = FromAxisAngle(xAngle, 1.0f, 0.0f, 0.0f);
     Quat turn = Multiply(p, qx);
-    Params* params = self->mParams;
+    Params* params = self->mProps;
     Quat rot = params->mBefore ? Multiply(q, turn) : Multiply(turn, q);
 
     AudioVec3 pivot = params->mPivot;
     if (pivot.x == 0.0f && pivot.y == 0.0f && pivot.z == 0.0f) {
-        AudioVec3 rel = Relative(body->mPosition, body->mOrigin);
+        AudioVec3 rel = body->mNow.LocalPos();
         SetPose(body, &rel, &rot, 1);
     } else {
         // the rotation about the pivot: rotation * translation(-pivot), then moved by the pivot and the position
@@ -203,16 +172,16 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
             v = vfmaq_n_f32(v, t2, r.m[i][2]);
             vst1q_f32(m.m[i], vaddq_f32(v, zero));
         }
-        AudioVec3 rel = Relative(body->mPosition, body->mOrigin);
+        AudioVec3 rel = body->mNow.LocalPos();
         m.m[0][3] = pivot.x + (m.m[0][3] + rel.x);
         m.m[1][3] = pivot.y + (m.m[1][3] + rel.y);
         m.m[2][3] = pivot.z + (m.m[2][3] + rel.z);
         ApplyTransform(body, &m, 1);
     }
 
-    MatrixOwner* owner = self->mOwner;
-    Matrix33 n = RotationOf(body->mRotation);
-    AudioVec3 t = Relative(body->mPosition, body->mOrigin);
+    MovableEntity* owner = self->mEntity;
+    Matrix33 n = RotationOf(body->mNow.mRot);
+    AudioVec3 t = body->mNow.LocalPos();
     Matrix34 mtx = {{{n.m[0][0], n.m[0][1], n.m[0][2], t.x},
                      {n.m[1][0], n.m[1][1], n.m[1][2], t.y},
                      {n.m[2][0], n.m[2][1], n.m[2][2], t.z}}};

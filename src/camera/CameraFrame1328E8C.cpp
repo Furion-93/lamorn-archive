@@ -518,7 +518,7 @@ namespace {
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = ((EntityWorld*)ctx)->mEntries[(s64)(SlotOf(handle))].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e))
+    if (!IsAliveAs(e, handle))
         return nullptr;
     return e;
 }
@@ -945,19 +945,12 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
         f32 half = 0.0f;
         if (IsFinite(dx) && IsFinite(dy) && IsFinite(dz) &&
             !(dy * dy + dx * dx + dz * dz < kMinLengthSq)) {
-            float32x4_t q = vcombine_f32(vset_lane_f32(dy, vdup_n_f32(dx), 1), vset_lane_f32(dz, vdup_n_f32(0.0f), 0));
-            float32x2_t lo = vget_low_f32(q);
-            float32x2_t hi = vget_high_f32(q);
-            float32x2_t sq = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-            sq = vpadd_f32(sq, sq);
-            float32x2_t r = vrsqrte_f32(sq);
-            r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
-            r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
-            float32x4_t n = vmulxq_lane_f32(q, r, 0);
+            f32 length;
+            float32x4_t n = FastNormalize(dx, dy, dz, &length);
             dirxy[0] = vgetq_lane_f32(n, 0);
             dirxy[1] = vgetq_lane_f32(n, 1);
             dirz = vgetq_lane_f32(n, 2);
-            half = 0.5f * vget_lane_f32(vmul_f32(sq, r), 0);
+            half = 0.5f * length;
         }
         self->mCursorAreaAxis.x = dirxy[0];
         self->mCursorAreaAxis.y = dirxy[1];
@@ -1029,9 +1022,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
     }
     if (anyPickable) {
         float32x2_t one = vpadd_f32(vld1_f32(kUnitYXY), vld1_f32(kUnitYXY));
-        float32x2_t r = vrsqrte_f32(one);
-        r = vmul_f32(r, vrsqrts_f32(one, vmul_f32(r, r)));
-        r = vmul_f32(r, vrsqrts_f32(one, vmul_f32(r, r)));
+        float32x2_t r = Rsqrt2(one);
         float32x4_t n = vmulxq_lane_f32(vld1q_f32(kUnitY), r, 0);
         f32 nearestDistance = kMaxFloat;
         // kept together like in the original (the box test and the selection get them as one block)

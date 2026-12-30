@@ -3,55 +3,29 @@
 // three times when flagged, near (20 units) and linked to `other` through its kTypeTargeting link. Returns
 // the balance scaled to [-300, 300]. Names are guesses. M: harness, every instruction covered.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
-#include "game/ParamDefault.h"
 #include "math/MinMax.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 extern const f32 kBehind __asm__("g_71013BE6EC");  // 0.6
 
 bool Visible(void* scene, void* node, EntityBase* other, u32 mode) __asm__("Fn_71002D5350");
-
-struct Params {
-    u8 _00[0x38];
-    f32* mXf;  // 0x38, 3x4 rows
-    u8 _40[0xB0 - 0x40];
-    u32* mValues;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mCount;  // 0xE8
-    u32* mKeys;  // 0xF0
-
-    const u32& Get(u32 key) const {
-        const u32* result = &kParamDefault;
-        const u32* end = mKeys + mCount;
-        const u32* it = mKeys;
-        for (; it != end; ++it)
-            if (*it == key)
-                break;
-        if (it != end)
-            result = &mValues[it - mKeys];
-        return *result;
-    }
-};
 
 struct VoteEntry {
     u32 mHandle;
     u8 mFlag;
 };
 
-struct VoterEntity {
-    u8 _00[0x38];
-    const f32* mXf;  // 0x38
-};
 // type kTypeTargeting
 struct TargetPart {
     u8 _00[0x120];
     u32 mTarget;  // 0x120
 };
 
-struct Voter {
-    u8 _00[0x20];
-    VoterEntity* mEntity;  // 0x20
+struct Voter : EntityComponent {
     u8 _28[0xA0 - 0x28];
     s32 mCount;  // 0xA0
     u8 _A4[0x1C0 - 0xA4];
@@ -73,16 +47,16 @@ f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) {
         EntityBase* e = FindLiveEntity(world, h);
         if (!e)
             continue;
-        Params* p = (Params*)e->mParams;
+        ParamSet* p = e->mParams;
         if (!p || !Visible(world->mObjectTable, p, other, 0))
             continue;
-        u32 link = p->Get(kTypeTargeting);
+        u32 link = p->Find(kTypeTargeting);
         u32 linked = kNullHandle;
         EntityBase* t;
         if ((t = FindLiveEntity(world, link)) && t->GetTypeId() == kTypeTargeting && t->GetTypeId() == kTypeTargeting)
             linked = ((TargetPart*)t)->mTarget;
-        const f32* a = p->mXf;
-        const f32* b = self->mEntity->mXf;
+        const f32* a = (const f32*)p->mPlace;
+        const f32* b = (const f32*)self->mEntity->mPlace;
         f32 dx = a[15] - b[15];
         f32 dy = a[16] - b[16];
         f32 dz = a[17] - b[17];

@@ -21,6 +21,22 @@ inline u32 ReadLongRare(CInputStream& in) {  // hot 1000000000
     return result;
 }
 
+// the swap is the last of the rare blocks, behind the slow Read of the count
+inline u32 ReadLongRareLast(CInputStream& in) {  // hot 1000000000
+    u32 value = 0;
+    if (in.mInMemory) {
+        value = *(const u32*)(in.mData + in.mPos);
+        in.mPos += 4;
+        in.mTotalRead += 4;
+    } else {
+        in.Read(&value, 4, 0);  // count 20999
+    }
+    u32 result = value;
+    if (in.mNativeOrder == 0)
+        result = (result >> 24) | ((result >> 8) & 0xFF00) | ((result << 8) & 0xFF0000) | (result << 24);  // count 1
+    return result;
+}
+
 // Further numbers of the same block (those of a case). Every inlined copy takes its count off the function's own, and with
 // nothing left a call counts as cold and is not inlined any more: so each read has its own copy.
 inline u32 ReadLongRare2(CInputStream& in) {  // hot 1000000000
@@ -35,6 +51,21 @@ inline u32 ReadLongRare2(CInputStream& in) {  // hot 1000000000
     u32 result = value;
     if (in.mNativeOrder == 0)
         result = (result >> 24) | ((result >> 8) & 0xFF00) | ((result << 8) & 0xFF0000) | (result << 24);  // count 999
+    return result;
+}
+
+inline u32 ReadLongRare2Last(CInputStream& in) {  // hot 1000000000
+    u32 value = 0;
+    if (in.mInMemory) {
+        value = *(const u32*)(in.mData + in.mPos);
+        in.mPos += 4;
+        in.mTotalRead += 4;
+    } else {
+        in.Read(&value, 4, 0);  // count 20999
+    }
+    u32 result = value;
+    if (in.mNativeOrder == 0)
+        result = (result >> 24) | ((result >> 8) & 0xFF00) | ((result << 8) & 0xFF0000) | (result << 24);  // count 1
     return result;
 }
 
@@ -84,6 +115,23 @@ inline u16 ReadShortRare(CInputStream& in) {  // hot 1000000000
 }
 
 // the swap is a `csel`
+inline u16 ReadShortRareLast(CInputStream& in) {  // hot 1000000000
+    u16 value = 0;
+    if (in.mInMemory) {
+        value = *(const u16*)(in.mData + in.mPos);
+        in.mPos += 2;
+        in.mTotalRead += 2;
+    } else {
+        in.Read(&value, 2, 0);  // count 4999
+    }
+    u16 result = value;
+    if (in.mNativeOrder == 0)
+        result = (result >> 8) | (result << 8);  // count 1
+    return result;
+}
+
+// the swap is a `csel`
+
 inline u16 ReadShortRareSelect(CInputStream& in) {  // hot 1000000000
     u16 value = 0;
     if (in.mInMemory) {
@@ -111,6 +159,21 @@ inline u16 ReadCountRare(CInputStream& in) {  // hot 1000000000
     u16 result = value;
     if (in.mNativeOrder == 0)
         result = (result >> 8) | (result << 8);  // count 999
+    return result;
+}
+
+inline u16 ReadCountRareLast(CInputStream& in) {  // hot 1000000000
+    u16 value = 0;
+    if (in.mInMemory) {
+        value = *(const u16*)(in.mData + in.mPos);
+        in.mPos += 2;
+        in.mTotalRead += 2;
+    } else {
+        in.Read(&value, 2, 0);  // count 12999
+    }
+    u16 result = value;
+    if (in.mNativeOrder == 0)
+        result = (result >> 8) | (result << 8);  // count 1
     return result;
 }
 

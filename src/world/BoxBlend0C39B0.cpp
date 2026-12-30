@@ -3,10 +3,13 @@
 // reaches one of its ends. Without a player the place of the audio listener counts. Names are guesses.
 // Status M: block layout and registers
 #include "audio/Curve.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/MatrixMath.h"
 #include "math/Vectors.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/EntityPlace.h"
 #include "world/TargetList.h"
 
 static constexpr u32 kEntered = 0x03E42003;
@@ -22,20 +25,7 @@ struct BoxSettings {
     s32 mShape;         // 0x38, else the value is taken as it is
 };
 
-struct Pose {
-    Matrix34 mMatrix;  // 0x00
-    u8 _30[0xC];
-    AudioVec3 mPos;  // 0x3C
-};
-struct PosedEntity {
-    u8 _00[0x38];
-    Pose* mPose;  // 0x38
-};
-struct Player {
-    u8 _00[0x20];
-    PosedEntity* mEntity;  // 0x20
-};
-struct BlendBox {
+struct BlendBox : ComponentWith<BoxSettings> {
     // is the point in the box?
     bool Contains(const AudioVec3& point) const;
     // where it is along z, 0 and 1 are the ends of the box
@@ -43,12 +33,6 @@ struct BlendBox {
 
     void Update(EntityWorld* world) __asm__("fn_71000C39B0");  // 0x71000C39B0
 
-    u8 _000[0x18];
-    u32 mId;  // 0x018
-    u8 _01C[0x20 - 0x1C];
-    PosedEntity* mEntity;  // 0x020
-    u8 _028[0x30 - 0x28];
-    BoxSettings* mSettings;  // 0x030
     u8 _038[0x8A - 0x38];
     bool mIsPlayerInside;  // 0x08A
     bool mNeedsRefresh;    // 0x08B
@@ -87,8 +71,8 @@ void Refresh(BlendBox* self, EntityWorld* world) __asm__("Fn_7100819470");  // 0
 }
 
 [[gnu::always_inline]] static inline AudioVec3 GetPlayerPos(EntityWorld* world) {
-    if (PosedEntity* player = ((Player*)world->mPlayer)->mEntity)
-        return player->mPose->mPos;
+    if (ParamSet* player = world->mPlayer->mParams)
+        return player->mPlace->mPosition;
     const Matrix34* m = GetMatrix(GetAudioListener());  // cold
     return PositionOf(*m);     // cold
 }
@@ -108,7 +92,7 @@ void BlendBox::Update(EntityWorld* world) {
         mIsPlayerInside = true;
     }
     f32 place = GetPlaceAlong(player);
-    BoxSettings* settings = mSettings;
+    BoxSettings* settings = mProps;
     f32 old = mValue;
     f32 high, value;
     [[gnu::nodebug]] f32 low;
@@ -137,9 +121,9 @@ void BlendBox::Update(EntityWorld* world) {
         mValue = value;
     }
     if (mTargets) {
-        EntityPlace source;
-        source.mId = mId;
-        __builtin_memcpy(&source.mMatrix, &mEntity->mPose->mMatrix, sizeof(Matrix34));
+        ActionSource source;
+        source.mId = mHandle;
+        __builtin_memcpy(&source.mMatrix, &mEntity->mPlace->mToWorld, sizeof(Matrix34));
         source.mHasMatrix = true;
         ApplyBlend(mTargets, world, this, &source, value);
     }

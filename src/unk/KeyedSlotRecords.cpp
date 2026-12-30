@@ -13,7 +13,8 @@ struct SlotRecordKey {
 struct SlotRecord {
     s32 mId;              // 0x00
     u8 unk04[0x11];
-    u8 mFlags;            // 0x15: bit per filled slot, 0x40 = has data
+    static constexpr u8 kHasData = 0x40;
+    u8 mFlags;            // 0x15, kHasData and a bit for each filled slot
     u8 unk16;
     u8 mKind;             // 0x17
     SlotRecordKey mKey;   // 0x18
@@ -64,7 +65,7 @@ void SetRecordData(SlotRecordList* list, s32 id, u8 kind, const SlotRecordKey* k
         if (r->Matches(id, kind, *key)) {
             r->mData[0] = data[0];
             r->mData[1] = data[1];
-            r->mFlags |= 0x40;
+            r->mFlags |= SlotRecord::kHasData;
         }
     }
 }

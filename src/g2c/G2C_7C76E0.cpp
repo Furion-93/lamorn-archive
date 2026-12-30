@@ -1,6 +1,7 @@
 // Sets up the effects of the morph ball's death (MorphBallDeath3B4C94.cpp) from the settings. There are five versions of
 // every setting: the plain one and one for each of four game variables. The last variable that is above 0 decides.
 // Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/GameVariables.h"
 #include "math/Types.h"
 
@@ -64,9 +65,7 @@ struct DeathEffectState {
 };
 SIZE_ASSERT(DeathEffectState, 0x3C);
 
-struct MorphBallDeath {
-    u8 _0000[0x30];
-    const DeathSettings* mSettings;  // 0x0030
+struct MorphBallDeath : ComponentWith<const DeathSettings> {
     u8 _0038[0x1354 - 0x38];
     DeathEffectState mFirstEffect;   // 0x1354
     u8 _1390[0x13A4 - 0x1390];
@@ -88,7 +87,7 @@ void StartMorphBallDeathEffects(MorphBallDeath* self, StateContext* ctx, const V
 
 // 0x71007C76E0
 void StartMorphBallDeathEffects(MorphBallDeath* self, StateContext* ctx, const Vec3* position) {
-    const DeathSettings* settings = self->mSettings;
+    const DeathSettings* settings = self->mProps;
 
     // every value looks at the variables again
     const DeathLight& light = settings->mLight[settings->GetVersion(ctx)];

@@ -10,6 +10,7 @@
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/MatrixRows.h"
 #include "math/MinMax.h"
 #include "math/Normalize.h"
 #include "math/Transform.h"
@@ -113,12 +114,8 @@ static inline FrameAxes GetFrameAxes(BranchEffect* self, EffectContext* ctx) {
         Matrix34 toLocal = InvertMatrix34(GetPlacementMatrix(self, scale));
         const Matrix34& frame = gFrames[GetFrameIndex(ctx)].mMatrix;
         float32x4_t f0 = vld1q_f32(frame.m[0]), f1 = vld1q_f32(frame.m[1]), f2 = vld1q_f32(frame.m[2]);
-        for (s32 i = 0; i < 3; i++) {
-            float32x4_t r = vld1q_f32(toLocal.m[i]);
-            float32x4_t pos = vsetq_lane_f32(vgetq_lane_f32(r, 3), vdupq_n_f32(0.0f), 3);
-            rows[i] = vaddq_f32(
-                pos, vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(f0, r, 0), f1, r, 1), f2, r, 2));
-        }
+        for (s32 i = 0; i < 3; i++)
+            rows[i] = MultiplyRow(vld1q_f32(toLocal.m[i]), f0, f1, f2);
     }
     axes.mZ = {vgetq_lane_f32(rows[0], 2), vgetq_lane_f32(rows[1], 2), vgetq_lane_f32(rows[2], 2)};
     if (!axes.mIsXUnitLong)

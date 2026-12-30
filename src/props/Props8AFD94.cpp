@@ -10,21 +10,21 @@ NOCAPTURE AllocSize MeasureArray8B0010(AllocSize* acc, CInputStream& in) __asm__
 AllocSize MeasureProps8AFD94(CInputStream& in) __asm__("Fn_71008AFD94");
 
 // 0x71008AFD94
-AllocSize MeasureProps8AFD94(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps8AFD94(CInputStream& in) {
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
-        switch (id) {
+        switch (id) {  // count 10000
         case 0x670BD24B:
-            acc = MeasureArray8AFF50(&acc, in);
+            acc = MeasureArray8AFF50(&acc, in);  // count 78125
             break;
         case 0x60261C3D:
-            acc = MeasureArray8AFE90(&acc, in);
+            acc = MeasureArray8AFE90(&acc, in);  // count 100000
             break;
         case 0xEB913EF1:
-            acc = MeasureArray8B0010(&acc, in);
+            acc = MeasureArray8B0010(&acc, in);  // count 78125
             break;
         default:
             in.Skip(size);

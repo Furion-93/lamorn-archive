@@ -8,14 +8,19 @@
 // attachment (+0xD0). Names are guesses.
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "game/GameSession.h"
+#include "game/PlayerComponent.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
+#include "unk/ParamSet.h"
 #include "util/OptF32.h"
 #include "util/Product.h"
 #include "util/VirtualSlots.h"
 #include "world/ActorSlot.h"
+#include "world/EntityPlace.h"
 
 static constexpr u32 kNone = 0xFFFFFFFF;  // no key, no record
 
@@ -51,14 +56,6 @@ struct Action : VirtualSlots<6> {
 
 using phys::Vec3;
 
-struct Pose {
-    u8 mUnk00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
-struct Owner {
-    u8 mUnk00[0x38];
-    Pose* mPose;  // 0x38
-};
 struct Config {
     u8 mUnk00[0x12E];
     u8 mPushOut;  // 0x12E
@@ -68,11 +65,7 @@ struct Actor11F8E0;
 bool AtLimit(Actor11F8E0* actor, EntityWorld* world)
     __asm__("_Z13AtLimit11F8E0P11Actor11F8E0P11EntityWorld");
 
-struct Actor {
-    u8 mUnk00[0x20];
-    Owner* mOwner;  // 0x20
-    u8 mUnk28[0x8];
-    Config* mConfig;  // 0x30
+struct Actor : ComponentWith<Config> {
     u8 mUnk38[0xC8 - 0x38];
     u32 mCooldownHandle;  // 0xC8
     u8 mUnkCC[0x4];
@@ -175,11 +168,6 @@ struct Registry {
     u8 mUnk106C[0x4];
     u8** mOwners;  // 0x1070
 };
-struct Clock {
-    u8 mUnk00[0xA4];
-    f32 mTime;  // 0xA4
-};
-
 // the world list the id is removed from
 struct ListEntry {
     u32 mId;
@@ -190,11 +178,6 @@ struct IdList {
     u8 mUnk04[0x4];
     ListEntry* mData;
 };
-struct Lists {
-    u8 mUnk00[0x338];
-    IdList mLists[1];  // 0x338
-};
-
 struct Mover {
     u8 mUnk00[0x1C0];
     u32 mBlocked;  // 0x1C0
@@ -224,15 +207,6 @@ struct EntriesTarget {
     u8 _00[0xA8];
     EntryList* mEntries;  // 0xA8
 };
-struct GameTables {
-    u8 _00[0x7F5D0];
-    Lists* mLists;  // 0x7F5D0
-};
-struct SharedTables {
-    u8 _00[0x8];
-    GameTables* mTables;  // 0x08
-};
-
 static inline f32 DistanceSq(const Vec3& a, const Vec3& b) {
     f32 dx = a.x - b.x;
     f32 dy = a.y - b.y;
@@ -302,18 +276,18 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
     if (!self->mCheckReach)
         return true;
     if (!IsAtLimit(self, world) && self->mHasAnchor &&
-        DistanceSq(self->mAnchor, self->mOwner->mPose->mPos) > kAnchorRange2)
+        DistanceSq(self->mAnchor, self->mEntity->mPlace->mPosition) > kAnchorRange2)
         return true;
     if (IsAtLimit(self, world) || !(self->mEngagedTime >= 1.0f))
         return false;
-    Vec3 pos = self->mOwner->mPose->mPos;
+    Vec3 pos = self->mEntity->mPlace->mPosition;
     f32 distanceSq = DistanceSq(self->mListenPos, pos);
     f32 range = ListenerRange(&self->mSlotUser, world, target, &pos, dt);
     return distanceSq > range * range;
 }
 
 [[gnu::always_inline]] static inline void UpdateEngaged(Actor* self, EntityWorld* world, f32 dt) {
-    self->mNow = ((Clock*)world->mPlayer)->mTime;
+    self->mNow = PlayerOf(world)->mTime;
     self->mEngagedTime += dt;
     EntityBase* target = FindTypedEntityOnce(world, self->mTargetHandle, kTypeMovement);
     if (!CanLeave(self, world))
@@ -341,10 +315,10 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
 }
 
 [[gnu::always_inline]] static inline void UpdateRemoval(Actor* self, EntityWorld* world) {
-    if (!(self->mRemoveStart + kRemoveDelay < ((Clock*)world->mPlayer)->mTime))
+    if (!(self->mRemoveStart + kRemoveDelay < PlayerOf(world)->mTime))
         return;
-    Lists* lists = ((SharedTables*)world->mShared)->mTables->mLists;
-    RemoveId(&lists->mLists[self->mList], self->mId);
+    IdList* lists = (IdList*)GetState(world)->mSession->mSearches;
+    RemoveId(&lists[self->mList], self->mId);
     self->mRemovePending = 0;
 }
 
@@ -392,7 +366,7 @@ static inline bool IsSteep(const phys::Contact* contact) {
     phys::Vec3 to = {Product(normal.x, kPushStep) + pos.x, Product(normal.y, kPushStep) + pos.y,
                      Product(normal.z, kPushStep) + pos.z};
     phys::Matrix pose = phys::ToMatrix(motion.mRot, to);
-    Attachment* attachment = (Attachment*)GetEntityAt(world, self->mAttachHandle);
+    Attachment* attachment = GetEntityAt<Attachment>(world, self->mAttachHandle);
     SetAttachTransform(attachment, (World216650*)world, (const Mtx*)&pose, 1, 1, OptF32{});
 }
 
@@ -434,11 +408,11 @@ void UpdateSlot(Actor* self, EntityWorld* world, f32 dt) {
         UpdateRemoval(self, world);
 
     if (!(self->mHoldCooldown && self->mState == 1) && self->mActionTime < kCooldownCap) {
-        CooldownSrc* source = (CooldownSrc*)GetEntityAt(world, self->mCooldownHandle);
+        CooldownSrc* source = GetEntityAt<CooldownSrc>(world, self->mCooldownHandle);
         self->mCooldown += (*source->mRate)->mRate * dt;
     }
     self->mActionTime += dt;
     self->Cur()->Tick(world, dt);
-    if (self->mEngaged && self->mConfig->mPushOut)
+    if (self->mEngaged && self->mProps->mPushOut)
         UpdatePushOut(self, world, dt);
 }

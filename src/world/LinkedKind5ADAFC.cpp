@@ -1,6 +1,7 @@
 // Entities found through a handle in a component: the target of an enemy, and a value two components away. Names are
 // guesses.
 #include "ai/AiEntity.h"
+#include "game/EntityLookup.h"
 
 // the target's entity, when it is active; used by all kinds of enemies
 // 0x71005ADAFC
@@ -8,7 +9,7 @@ AiEntity* FindTarget(Targeting* targeting, EntityWorld* world) {
     u32 handle = targeting->mTarget;
     EntityBase* e;
     AiEntity* entity;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+    if (handle == kNullHandle || !(e = EntityAt(world, handle)) || e->mHandle != handle ||
         !IsAlive(e) || !(entity = EntityOf(e)) || !IsActive(entity))
         entity = nullptr;  // warm
     return entity;
@@ -16,11 +17,8 @@ AiEntity* FindTarget(Targeting* targeting, EntityWorld* world) {
 
 // The value at +0x2E8 of the entity that the entity behind the handle at +0x18 links to (handle at
 // +0xC8); both are looked up without checks, and each one's type id is asked (and dropped).
-struct ChainedComponent {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-    u8 mUnk08[0xC8 - 8];
+struct ChainedComponent : EntityHead {
+    u8 _1D[0xC8 - 0x1D];
     u32 mLinkHandle;  // 0xC8
     u8 mUnkCC[0x2E8 - 0xCC];
     u64 mValue;  // 0x2E8
@@ -37,10 +35,8 @@ u64 GetChainedValue(ChainStart18* owner, EntityWorld* world) __asm__(
 u64 GetChainedValue(ChainStart18* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
-    ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    e = (ChainedComponent*)entries[SlotOf(e->mLinkHandle)].mEntity;
-    e->GetTypeId();
+    ChainedComponent* e = GetEntityAt<ChainedComponent>(entries, handle);
+    e = GetEntityAt<ChainedComponent>(entries, e->mLinkHandle);
     return e->mValue;
 }
 
@@ -55,10 +51,8 @@ u64 GetChainedValue(ChainStart34* owner, EntityWorld* world) __asm__("Fn_71005D1
 u64 GetChainedValue(ChainStart34* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
-    ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    e = (ChainedComponent*)entries[SlotOf(e->mLinkHandle)].mEntity;
-    e->GetTypeId();
+    ChainedComponent* e = GetEntityAt<ChainedComponent>(entries, handle);
+    e = GetEntityAt<ChainedComponent>(entries, e->mLinkHandle);
     return e->mValue;
 }
 
@@ -73,9 +67,7 @@ u64 GetChainedValue(ChainStart24* owner, EntityWorld* world) __asm__("Fn_71012D8
 u64 GetChainedValue(ChainStart24* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityEntry* entries = world->mEntries;
-    ChainedComponent* e = (ChainedComponent*)entries[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    e = (ChainedComponent*)entries[SlotOf(e->mLinkHandle)].mEntity;
-    e->GetTypeId();
+    ChainedComponent* e = GetEntityAt<ChainedComponent>(entries, handle);
+    e = GetEntityAt<ChainedComponent>(entries, e->mLinkHandle);
     return e->mValue;
 }

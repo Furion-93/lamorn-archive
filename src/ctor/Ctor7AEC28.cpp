@@ -4,16 +4,18 @@
 #include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
-struct Elem10 {
-    u8 mData[0x10];
-};
+// keeps the mask apart from the shift behind it
+[[gnu::always_inline]] inline u64 Masked(u64 index) {
+    asm volatile("" : "+r"(index));
+    return index;
+}
 
 struct Result {
     u8 mData[0x18];
 };
 
 extern u8 Vtable_71017BF900[] __asm__("g_71017BF900");
-u64 Fn_71007AEE1C(u64, void*, void*, u64, void*) __asm__("Fn_71007AEE1C");
+u64 Fn_71007AEE1C(u64, void*) __asm__("Fn_71007AEE1C");
 u64 Fn_71007AEF7C(u64, void*) __asm__("Fn_71007AEF7C");
 Result SelectedShared7AEDC8(u64) __asm__("_Z20SelectedShared7AEDC8P11Owner7AEDC8");
 
@@ -24,131 +26,95 @@ struct Obj7AEC28 {
     u32 mUnk134;  // 0x134
 };
 
-u64 Fn_71007AEC28(Obj7AEC28* self, u8* a1) __asm__("Fn_71007AEC28");
+void Fn_71007AEC28(Obj7AEC28* self, u8* a1) __asm__("Fn_71007AEC28");
 
 // 0x71007AEC28
-u64 Fn_71007AEC28(Obj7AEC28* self, u8* a1) {
-    alignas(16) u8 frame[0x60];
-    u32 v0 = self->mUnk134;
-    u64 m25;
-    if ((u32)(v0 + 1) == 0) {
-        m25 = (u64)self;
-    } else {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
-        u64 v1 = At<u64>(t2, 0);
-        u64 m24;
-        if (v1 == 0) {
-            m24 = (u64)self;
-        } else {
-            u32 v2 = At<u32>(v1, 0x18);
-            u64 m23;
-            if (v2 != v0) {
-                m23 = (u64)self;
-            } else {
-                u32 t3 = At<u8>(v1, 0x1C) & 6;
-                u64 m22;
-                if (t3 != 2) {
-                    m22 = (u64)self;
-                } else {
-                    u8* v4 = At<u8*>(v1, 0);
-                    u64 r0 = ((u64 (*)(u64))At<u64>(v4, 0x10))(v1);
-                    u64 m21;
-                    if ((u32)r0 != 0x931B692Fu) {
-                        m21 = r0;
-                    } else {
-                        new (frame + 0x50) Result(SelectedShared7AEDC8(v1));
-                        u64 v6 = At<u64>(frame, 0x50);
-                        u64 m17;
-                        if (v6 == 0) {
-                            m17 = v6;
-                        } else {
-                            u8* v7 = At<u8*>(v6, 0);
-                            u64 v8 = self->mUnk20;
-                            u64 r2 = ((u64 (*)(u64, void*, u64, u64))At<u64>(v7, 0x18))(v6, a1, v8, 0);
-                            u64 m15;
-                            if ((((u32)r2 >> 0) & 1) == 0) {
-                                m15 = r2;
+void Fn_71007AEC28(Obj7AEC28* self, u8* a1) {
+    alignas(16) u8 loc50[0x10];
+    alignas(16) u8 loc0[0x50];
+    u64 value;
+    u64 item;
+    u64 found;
+    u32 field134 = self->mUnk134;
+    if (field134 != -1) {
+        u8* inner = a1 + 0x570000;
+        u8* inner2 = inner + 0x160;
+        u64 bits = (u64)field134 & 0x1FFFF;
+        asm("" : "+r"(bits));
+        u64 made = bits << 4;
+        u64 inner3 = At<u64>((inner2 + made), 0);
+        if ((inner3 != 0 && At<u32>(inner3, 0x18) == field134) && (At<u8>(inner3, 0x1C) & 6) == 2) {
+            u64 table = At<u64>(inner3, 0);
+            u64 method = At<u64>(table, 0x10);
+            u64 copy = inner3;
+            u64 made2 = ((u64 (*)(u64))method)(copy);
+            u32 constant = 0x931B692F;
+            if ((u32)made2 == constant) {
+                u8* inner4 = loc50;
+                u64 copy2 = inner3;
+                new (inner4) Result(SelectedShared7AEDC8(copy2));
+                u64 table2 = At<u64>(loc50, 0);
+                if (table2 != 0) {
+                    u64 nothing = 0;
+                    u64 table3 = At<u64>(table2, 0);
+                    u8* copy3 = a1;
+                    u64 field20 = self->mUnk20;
+                    u64 method2 = At<u64>(table3, 0x18);
+                    u64 made3 = ((u64 (*)(u64, void*, u64, u64))method2)(table2, copy3, field20, nothing);
+                    if (((u32)made3 & 1) != 0) {
+                        u64 field202 = self->mUnk20;
+                        u8* copy4 = a1;
+                        u64 made4 = Fn_71007AEF7C(field202, copy4);
+                        if (made4 != 0) {
+                            u32 value27C = At<u32>(inner3, 0x27C);
+                            if (value27C == -1 ||
+                                (found = At<u64>(inner2 + (Masked((u64)value27C & 0x1FFFF) << 4), 0)) == 0 ||
+                                At<u32>(found, 0x18) != value27C || (At<u8>(found, 0x1C) & 6) != 2) {
+                                value = (u64)(loc0);  // warm 10
+                                item = 72 + value;  // warm 10
+                                asm volatile("" : : : "memory");  // warm 10
                             } else {
-                                u64 r3 = Fn_71007AEF7C(self->mUnk20, a1);
-                                u64 m13;
-                                if (r3 == 0) {
-                                    m13 = r3;
+                                value = (u64)(loc0);
+                                u64 value20 = At<u64>(found, 0x20);
+                                asm volatile("" : : : "memory");
+                                if (value20 == 0) {
+                                    item = value + 72;  // count 5000
                                 } else {
-                                    u32 v11 = At<u32>(v1, 0x27C);
-                                    void* m10;
-                                    if ((u32)(v11 + 1) == 0) {
-                                        m10 = frame + 0x48;  // cold
-                                    } else {
-                                        u64 t4 = (u32)v11 & 0x1FFFFu;
-                                        u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
-                                        u8* v12 = At<u8*>(t6, 0);
-                                        void* m8;
-                                        if (v12 == 0) {
-                                            m8 = frame + 0x48;  // cold
-                                        } else {
-                                            u32 v13 = At<u32>(v12, 0x18);
-                                            void* m6;
-                                            if (v13 != v11) {
-                                                m6 = frame + 0x48;  // cold
-                                            } else {
-                                                u32 t7 = At<u8>(v12, 0x1C) & 6;
-                                                void* m3;
-                                                if (t7 != 2) {
-                                                    m3 = frame + 0x48;  // cold
-                                                } else {
-                                                    u64 v15 = At<u64>(v12, 0x20);
-                                                    void* m1;
-                                                    if (v15 != 0) {
-                                                        At<u8>(frame, 0x48) = 1;  // cold
-                                                        At<void*>(frame, 0) = Vtable_71017BF900;  // cold
-                                                        At<u64>(frame, 0x8) = v15;  // cold
-                                                        m1 = frame + 0x40;  // cold
-                                                    } else {
-                                                        m1 = frame + 0x48;
-                                                    }
-                                                    m3 = m1;
-                                                }
-                                                m6 = m3;
-                                            }
-                                            m8 = m6;
-                                        }
-                                        m10 = m8;
-                                    }
-                                    At<u8>(m10, 0) = 0;
-                                    u64 r4 = Fn_71007AEE1C(r3, a1, frame + 0x50, 1, frame);
-                                    u32 v16 = At<u8>(frame, 0x48);
-                                    u64 m11;
-                                    if (v16 == 0) {
-                                        m11 = r4;
-                                    } else {
-                                        u64 r5 = ((u64 (*)(void*))VtableEntry(frame, 0))(frame);
-                                        m11 = r5;
-                                    }
-                                    m13 = m11;
+                                    item = value + 64;  // warm 1
+                                    u32 constant2 = 1;  // warm 1
+                                    At<u8>(loc0, 0x48) = (u8)constant2;  // warm 1
+                                    u8* copy5 = (u8*)Vtable_71017BF900;  // warm 1
+                                    At<u64>(loc0, 0) = (u64)copy5;  // warm 1
+                                    At<u64>(loc0, 8) = value20;  // warm 1
                                 }
-                                m15 = m13;
                             }
-                            m17 = m15;
+                            u8* inner5 = loc50;
+                            At<u8>(item, 0) = 0;
+                            u8* copy6 = a1;
+                            u8* inner6 = loc0;
+                            u32 constant3 = 1;
+                            ((u64 (*)(u64, void*, void*, u32, void*))Fn_71007AEE1C)(
+                                made4, copy6, inner5, constant3, inner6);
+                            u32 value48 = At<u8>(loc0, 0x48);
+                            if (value48 != 0) {
+                                u64 table4 = At<u64>(loc0, 0);
+                                u64 method3 = At<u64>(table4, 0);
+                                u8* inner7 = loc0;
+                                ((void (*)(void*))method3)(inner7);
+                            }
                         }
-                        u32 m19 = DROP_REF_COUNT(At<u64>(frame, 0x58));
-                        u64 m20;
-                        if ((s32)m19 <= 0) {
-                            u64 v20 = At<u64>(frame, 0x58);  // warm 1
-                            u64 r6 = ((u64 (*)(u64))VtableEntry(v20, 0x8))(v20);  // warm 1
-                            m20 = r6;  // warm 1
-                        } else {
-                            m20 = m17;
-                        }
-                        m21 = m20;
                     }
-                    m22 = m21;
                 }
-                m23 = m22;
+                u64 second = At<u64>(loc50, 8);
+                u64 inner8 = second + 8;
+                u32 made5 = __atomic_sub_fetch((u32*)(inner8), 1, __ATOMIC_ACQ_REL);
+                if ((s32)made5 <= 0) {
+                    u64 second2 = At<u64>(loc50, 8);  // cold
+                    u64 table5 = At<u64>(second2, 0);  // cold
+                    u64 method4 = At<u64>(table5, 8);  // cold
+                    ((void (*)(u64))method4)(second2);  // cold
+                }
             }
-            m24 = m23;
         }
-        m25 = m24;
     }
-    return m25;
 }

@@ -2,11 +2,6 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-template <int N>
-struct Copy4 {
-    u32 mData[N / 4];
-};
-
 extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 u64 Free(u64) __asm__("_Z4FreePv");
 u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
@@ -20,67 +15,60 @@ struct ObjAF2FE4 {
     u64 mUnk20;  // 0x20
 };
 
-u64 Fn_7100AF2FE4(ObjAF2FE4* self, u64 a1) __asm__("Fn_7100AF2FE4");
+void Fn_7100AF2FE4(ObjAF2FE4* self, u64 a1) __asm__("Fn_7100AF2FE4");
 
 // 0x7100AF2FE4
-u64 Fn_7100AF2FE4(ObjAF2FE4* self, u64 a1) {
-    u64 v0 = self->mUnk08;
-    u64 m16;
-    if (v0 >= (u64)a1) {
-        m16 = (u64)self;
-    } else {
-        u64 t0 = (u64)((u64)a1 + ((u64)a1 << 1));
-        u64 t1 = t0 << 2;
-        u64 m2;
-        u64 m0;
-        if (t1 == 0) {
-            m2 = 0;  // cold
-            m0 = t1;  // cold
+void Fn_7100AF2FE4(ObjAF2FE4* self, u64 a1) {
+    u64 value;
+    u64 value2;
+    if (self->mUnk08 < (u64)a1) {
+        u64 inner = a1 + (a1 << 1);
+        u64 made = inner << 2;
+        if (made != 0) {
+            u64 made2 = AllocArrayTagged(made, (u8*)kAllocTag, 0);
+            value = made2;
         } else {
-            u64 r0 = AllocArrayTagged(t1, kAllocTag, 0);
-            m2 = r0;
-            m0 = r0;
+            value = 0;  // warm 1
+            asm volatile("" : "+r"(value));  // warm 1
         }
-        u32 v1 = self->mUnk00;
-        u64 m10;
-        if (v1 == 0) {
-            m10 = self->mUnk10;
-        } else {
-            u64 v3 = self->mUnk18;
-            u64 m7;
-            if (v3 != 0) {
-                u64 m3;  // cold
-                u64 l0 = m0;  // cold
-                u64 l1 = v3;  // cold
-                u64 l2 = m2;  // cold
-                for (;;) {  // cold
-                    At<Copy4<12>>(l2, 0) = At<Copy4<12>>(l1, 0);
-                    u64 v6 = self->mUnk08;  // cold
-                    u64 v7 = self->mUnk10;  // cold
-                    u64 t2 = v7 + v6 * 0xCull;  // cold
-                    u64 v8 = self->mUnk20;  // cold
-                    u64 t3 = (u64)(((u64)((u64)l1 + 0xC) == t2) ? v7 : (u64)((u64)l1 + 0xC));  // cold
-                    if (t3 == v8 || t3 == 0) {  // cold
-                        m3 = v7;  // cold
-                        break;
-                    }
-                    l0 = v7;  // cold
-                    l1 = t3;  // cold
-                    l2 = (u64)l2 + 0xC;  // cold
-                }
-                m7 = m3;  // cold
+        if (self->mUnk00 != 0) {
+            u64 item = self->mUnk18;
+            if (item == 0) {
+                value2 = self->mUnk10;
             } else {
-                m7 = self->mUnk10;
+                u64 at = value;
+                for (;;) {
+                    u64 first = At<u64>(item, 0);
+                    u32 second = At<u32>(item, 8);
+                    u64 inner2 = item + 12;
+                    At<u32>(at, 8) = second;
+                    At<u64>(at, 0) = first;
+                    value2 = self->mUnk10;
+                    u64 inner3 = value2 + self->mUnk08 * (u64)0xC;
+                    asm volatile("" : "+r"(inner3));
+                    item = inner2 == inner3 ? value2 : inner2;
+                    at = at + 12;
+                    asm volatile("" : "+r"(at));
+                    if (item == self->mUnk20 || item == 0) {
+                        break;
+                    } else {
+                        asm volatile("" : : : "memory");
+                    }
+                }
             }
-            m10 = m7;
+        } else {
+            value2 = self->mUnk10;
         }
-        u64 r1 = Free(m10);
-        u64 v10 = (u64)(s32)self->mUnk00;
+        Free(value2);
+        u64 field00 = (s64)(s32)self->mUnk00;
         self->mUnk08 = a1;
-        self->mUnk10 = m2;
-        self->mUnk18 = m2;
-        self->mUnk20 = m2 + (v10 - ((u64)a1 == 0 ? 0 : v10 / (u64)a1) * (u64)a1) * 0xCull;
-        m16 = r1;
+        u64 made3 = field00 / a1;
+        asm volatile("" : "+r"(made3));
+        self->mUnk10 = value;
+        u64 made4 = field00 - made3 * a1;
+        u64 inner4 = value + made4 * 0xC;
+        self->mUnk18 = value;
+        self->mUnk20 = inner4;
+        asm volatile("" : : : "memory");
     }
-    return m16;
 }

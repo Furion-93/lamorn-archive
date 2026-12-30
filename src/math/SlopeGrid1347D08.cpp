@@ -8,13 +8,16 @@
 // a wrong clamp and a wrong weight are caught (DIFFERENT).
 #include <arm_neon.h>
 
+#include "game/EntityComponent.h"
 #include "math/Constants.h"
 #include "math/CurveValue.h"
 #include "math/Functions.h"
 #include "math/MinMax.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
+#include "world/EntityPlace.h"
 
 struct Config {
     u8 _00[8];
@@ -23,24 +26,7 @@ struct Config {
     u8 mHeight[0x30];    // 0x68
     bool mKeepEmpty;     // 0x98
 };
-struct Xform {
-    u8 _00[0x30];
-    f32 mSizeX;    // 0x30
-    u8 _34[4];
-    f32 mSizeZ;    // 0x38
-    f32 mCenterX;  // 0x3C
-    u8 _40[4];
-    f32 mCenterZ;  // 0x44
-};
-struct Entity {
-    u8 _00[0x38];
-    Xform* mXform;  // 0x38
-};
-struct Self {
-    u8 _00[0x20];
-    Entity* mEntity;     // 0x20
-    u8 _28[0x30 - 0x28];
-    Config* mConfig;     // 0x30
+struct Self : ComponentWith<Config> {
     u8 _38[0x81 - 0x38];
     bool mChanged;       // 0x81
     u8 _82[2];
@@ -60,9 +46,9 @@ static inline f32 Weight(Self* self, const Vec3* target, const Vec3* heading, f3
     Vec3 h = SafeNormalized(heading);
     f32 facing = Dot(n, h);
     f32 height = heading->y + Vec3Length(heading);
-    f32 a = EvaluateCurveAt(self->mConfig->mDistance, dist, nullptr);
-    f32 b = EvaluateCurveAt(self->mConfig->mFacing, facing, nullptr);
-    f32 c = EvaluateCurveAt(self->mConfig->mHeight, height, nullptr);
+    f32 a = EvaluateCurveAt(self->mProps->mDistance, dist, nullptr);
+    f32 b = EvaluateCurveAt(self->mProps->mFacing, facing, nullptr);
+    f32 c = EvaluateCurveAt(self->mProps->mHeight, height, nullptr);
     return b * (a * c);
 }
 
@@ -73,14 +59,14 @@ void SlopeGrid(Self* self, const Vec3* target, const Vec3* heading)
 void SlopeGrid(Self* self, const Vec3* target, const Vec3* heading) {
     if (!Due(self, target, heading))
         return;
-    Xform* xf = self->mEntity->mXform;
+    const EntityPlace* place = self->mEntity->mPlace;
     f32 inv = FastRecip(2.0f);
-    f32 sizeX = __builtin_fabsf(xf->mSizeX);
-    f32 sizeZ = __builtin_fabsf(xf->mSizeZ);
+    f32 sizeX = __builtin_fabsf(place->mScale.x);
+    f32 sizeZ = __builtin_fabsf(place->mScale.z);
     f32 cellX = sizeX * 0.0625f;
     f32 cellZ = sizeZ * 0.0625f;
-    f32 x0 = xf->mCenterX - Product(sizeX, inv);
-    f32 z0 = xf->mCenterZ - Product(sizeZ, inv);
+    f32 x0 = place->mPosition.x - Product(sizeX, inv);
+    f32 z0 = place->mPosition.z - Product(sizeZ, inv);
     f32 spanX = cellX * 16.0f;  // separate products: the original does not fuse them
     f32 xRight = spanX + x0;
     f32 xLeft = x0 - cellX;
@@ -144,7 +130,7 @@ void SlopeGrid(Self* self, const Vec3* target, const Vec3* heading) {
             level = level < 0 ? 0 : level;
             u32 word = self->mLevels[15 - i];
             u32 mask = 3u << shift;
-            if (!(word & mask) && self->mConfig->mKeepEmpty)
+            if (!(word & mask) && self->mProps->mKeepEmpty)
                 level = 0;
             self->mLevels[15 - i] = (word & ~mask) | ((u32)level << shift);
         }

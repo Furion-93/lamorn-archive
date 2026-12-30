@@ -3,6 +3,8 @@
 #include "memory/Alloc.h"
 #include "ui/SendStateFrom.h"
 #include "util/Atomic.h"
+#include "util/RefPairs.h"
+#include "util/ValueBlock.h"
 
 void SendStateWithArgs(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender,
                        ConnectionArgs* args);  // 0x71004066E8
@@ -25,18 +27,6 @@ struct ColorValue {
 };
 void DestroyValue(ColorValue* self) __asm__("Fn_710014D92C");  // 0x710014D92C
 
-struct ColorBlock {
-    void* mVtable;      // 0x00
-    s32 mRefCount;      // 0x08
-    ColorValue mValue;  // 0x10
-};
-
-// ConnectionArgs as plain slots: the empty reference it starts with is dropped at once
-struct ArgsSlots {
-    void* target;       // 0x00
-    RefCounted* owner;  // 0x08
-};
-
 void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state,
                         const u8* bytes) __asm__("_Z16SendColor1030BD0P12StateContextP16CEntityComponent7StateIdPKh");
 
@@ -52,21 +42,21 @@ void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state
     value.mFields.mC = bytes[0];
     value.mFields.mD = bytes[1];
     value.mFields.mE = 0;
-    ColorBlock* block = AllocFor<ColorBlock>();
+    ValueBlock<ColorValue>* block = AllocFor<ValueBlock<ColorValue>>();
     block->mRefCount = 1;
-    block->mValue.mVtable = gColorValueVtbl;
+    block->mObj.mVtable = gColorValueVtbl;
     block->mVtable = gColorBlockVtbl;
-    block->mValue.mFields = value.mFields;
-    ArgsSlots args;
-    args.target = &block->mValue;
-    args.owner = (RefCounted*)block;
+    block->mObj.mFields = value.mFields;
+    SharedRef args;  // ConnectionArgs; the empty reference that it starts with is dropped at once
+    args.mPtr = &block->mObj;
+    args.mOwner = (RefCounted*)block;
     RefCounted* empty = &gNullResourceDirect;
     asm("" : "+r"(empty));
     empty->AddRef();
     if (DropCount(&empty->mRefCount) <= 0)
         empty->Destroy();
     SendStateWithArgs(self, state, ctx, &sender, (ConnectionArgs*)&args);
-    if (DropCount(&args.owner->mRefCount) <= 0)
-        args.owner->Destroy();  // cold
+    if (DropCount(&args.mOwner->mRefCount) <= 0)
+        args.mOwner->Destroy();  // cold
     DestroyValue(&value);
 }

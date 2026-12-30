@@ -1,105 +1,74 @@
-// Storing a world position in an entity's record as a scaled offset from the record's origin; the
-// record is marked dirty (flag 0x40) only when the value changes. Names are guesses.
+// Gives the body of an entity the velocity that brings it to a position in one step of the physics. Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/Near.h"
 #include "math/Types.h"
+#include "physics/Physics.h"
 
-struct EntityRecord {
-    u32 mHandle;        // 0x00
-    u8 mUnk04[0x14];
-    u64 mFlags;         // 0x18
-    u8 mUnk20[8];
-    f64 mPos[3];        // 0x28
-    u8 mUnk40[0x84 - 0x40];
-    Vec3 mLocal;     // 0x84
-    u8 mUnk90[0x120 - 0x90];
-    f64 mOrigin[3];     // 0x120
-};
-
-void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p)
+void MoveBodyTo(EntityBase* e, EntityWorld* world, const Vec3* p)
     __asm__("_Z17SetRecordLocalPosP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x71003A3E88
 
 // 0x71003A3E88
-[[gnu::cold]] void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p) {  // hot 100
-    RecordTable* table = world->mRecords;
-    if (!table)
+[[gnu::cold]] void MoveBodyTo(EntityBase* e, EntityWorld* world, const Vec3* p) {  // hot 100
+    phys::World* physics = world->GetPhysics();
+    if (!physics)
         return;
-    u32 link = e->mLinkHandle;
-    if (link == kNullHandle)
+    phys::Body* body = physics->Find(e->mLinkHandle);
+    if (!body)
         return;
-    EntityRecord* rec = (EntityRecord*)table->mRecords[RecordSlotOf(link)];
-    if (!rec || rec->mHandle != link)
-        return;
-    f32 ox = (f32)(rec->mPos[0] - rec->mOrigin[0]);
+    f32 ox = (f32)(body->mNow.mPos[0] - body->mNow.mOrigin[0]);
     asm("" : "+w"(ox));  // count 110
-    f32 oy = (f32)(rec->mPos[1] - rec->mOrigin[1]);
-    f32 oz = (f32)(rec->mPos[2] - rec->mOrigin[2]);
+    f32 oy = (f32)(body->mNow.mPos[1] - body->mNow.mOrigin[1]);
+    f32 oz = (f32)(body->mNow.mPos[2] - body->mNow.mOrigin[2]);
     f32 dx = p->x - ox;
     f32 dz = p->z - oz;
     f32 dy = p->y - oy;
-    f32 inv = 1.0f / *(const f32*)table;
+    f32 inv = 1.0f / physics->mStepTime;
     f32 x = dx * inv;
     f32 y = dy * inv;
     f32 z = dz * inv;
-    if (IsNear(rec->mLocal.x, x, kFloatEpsilon)) {
-        if (IsNear(rec->mLocal.y, y, kFloatEpsilon)) {  // cold
-            if (IsNear(rec->mLocal.z, z, kFloatEpsilon))  // cold
+    if (IsNear(body->mNow.mVelocity.x, x, kFloatEpsilon)) {
+        if (IsNear(body->mNow.mVelocity.y, y, kFloatEpsilon)) {  // cold
+            if (IsNear(body->mNow.mVelocity.z, z, kFloatEpsilon))  // cold
                 return;  // warm 1
         }
     }
-    rec->mLocal.x = x;
-    rec->mLocal.y = y;
-    rec->mLocal.z = z;
-    rec->mFlags |= 0x40;
+    body->mNow.mVelocity.x = x;
+    body->mNow.mVelocity.y = y;
+    body->mNow.mVelocity.z = z;
+    body->mNow.mChanged |= phys::MotionState::kVelocity;
 }
 
-// --- adding a scaled world offset to a record's accumulated motion (dirty flag 0x400)
-struct PositionRecord {
-    u32 mHandle;        // 0x00
-    u8 mUnk04[0x14];
-    u64 mFlags;         // 0x18
-    u8 mUnk20[4];
-    f32 mScale;         // 0x24
-    f64 mPos[3];        // 0x28
-    u8 mUnk40[0xB4 - 0x40];
-    Vec3 mMotion;    // 0xB4
-    u8 mUnkC0[0x120 - 0xC0];
-    f64 mOrigin[3];     // 0x120
-};
-static_assert(offsetof(PositionRecord, mOrigin) == 0x120);
-
-void AddRecordMotion(EntityBase* e, EntityWorld* world, const Vec3* p)
+// --- the same by a push, which goes by the mass of the body
+void PushBodyTo(EntityBase* e, EntityWorld* world, const Vec3* p)
     __asm__("_Z21AddRecordMotion22DA8CP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x710022DA8C
 
 // 0x710022DA8C
-void AddRecordMotion(EntityBase* e, EntityWorld* world, const Vec3* p) {
-    RecordTable* table = world->mRecords;
-    if (!table)
+void PushBodyTo(EntityBase* e, EntityWorld* world, const Vec3* p) {
+    phys::World* physics = world->GetPhysics();
+    if (!physics)
         return;
-    u32 link = e->mLinkHandle;
-    if (link == kNullHandle)
+    phys::Body* body = physics->Find(e->mLinkHandle);
+    if (!body)
         return;
-    PositionRecord* rec = (PositionRecord*)table->mRecords[RecordSlotOf(link)];
-    if (!rec || rec->mHandle != link)
-        return;
-    f64 qx = rec->mPos[0] - rec->mOrigin[0], qy = rec->mPos[1] - rec->mOrigin[1], qz = rec->mPos[2] - rec->mOrigin[2];
+    const f64 *at = body->mNow.mPos, *origin = body->mNow.mOrigin;
+    f64 qx = at[0] - origin[0], qy = at[1] - origin[1], qz = at[2] - origin[2];
     f32 ox = (f32)qx, oy = (f32)qy, oz = (f32)qz;
     f32 dx = p->x - ox;
     f32 dy = p->y - oy;
     f32 dz = p->z - oz;
-    f32 scale = rec->mScale;
+    f32 scale = body->mNow.mMass;
     dx = dx * scale;
     dy = dy * scale;
     dz = dz * scale;
-    f32 inv = 1.0f / *(const f32*)table;
+    f32 inv = 1.0f / physics->mStepTime;
     f32 x = dx * inv;
     f32 y = dy * inv;
     f32 z = dz * inv;
     if (__builtin_fabsf(x) < kFloatEpsilon && __builtin_fabsf(y) < kFloatEpsilon &&
         __builtin_fabsf(z) < kFloatEpsilon)
         return;
-    rec->mMotion.x += x;
-    rec->mMotion.y += y;
-    rec->mMotion.z += z;
-    rec->mFlags |= 0x400;
+    body->mNow.mPush.x += x;
+    body->mNow.mPush.y += y;
+    body->mNow.mPush.z += z;
+    body->mNow.mChanged |= phys::MotionState::kPush;
 }

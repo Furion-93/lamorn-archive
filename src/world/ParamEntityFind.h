@@ -23,3 +23,13 @@ none:
 done:
     return e;
 }
+
+// the type asked once, where the parameter is nearly always missing (ParamTypedEntity in shapes/: also often there)
+[[gnu::always_inline]] inline EntityBase* FindRareParamEntity(const ParamSet* params, EntityWorld* world, u32 type) {
+    u32 handle = params->GetCounted(type);  // inline GetCounted
+    EntityBase* e;
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
+        !IsAlive(e) || e->GetTypeId() != type)                                                              // count 10
+        e = nullptr;
+    return e;
+}

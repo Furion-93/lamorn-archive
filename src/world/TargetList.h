@@ -23,14 +23,14 @@ struct BlendTargetList {
 };
 
 // who does something, and where they are; a spawner gets it too
-struct EntityPlace {
+struct ActionSource {
     u32 mId;           // 0x00
     Matrix34 mMatrix;  // 0x04
     bool mHasMatrix;   // 0x34
 };
 
 // gives all of them the value, kept from 0 to 1
-void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const EntityPlace* source, f32 value)
+void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const ActionSource* source, f32 value)
     __asm__("_Z25ApplyBlendToTargets0C3ED4P16TargetList0C3ED4P11World0C3ED4PvS3_f");  // 0x71000C3ED4
 
 struct HandleList {

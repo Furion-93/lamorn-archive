@@ -1,14 +1,10 @@
 #pragma once
 // Helpers of GridBoxDC4560.cpp (in a header so that their PGO markers apply). Names are guesses.
+#include "math/Box.h"
 #include "util/FastMath.h"
 
 struct Rect {
     f32 v[4];
-};
-
-struct Box {
-    f32 mMin[3];
-    f32 mMax[3];
 };
 
 struct Result {
@@ -20,17 +16,17 @@ Box BoundsOfRect(const Rect* rect, void* space) __asm__("Fn_7100D5BD8C");
 Result MakeFromBox(const Box* box) __asm__("Fn_7100D5AAD4");
 
 static inline Box SnapBox(const Box& b, u32 nx, u32 ny) {
-    f32 cw = (b.mMax[0] - b.mMin[0]) / (f32)nx;
-    f32 ch = (b.mMax[1] - b.mMin[1]) / (f32)ny;
+    f32 cw = (b.mMax.x - b.mMin.x) / (f32)nx;
+    f32 ch = (b.mMax.y - b.mMin.y) / (f32)ny;
     f32 iw = FastRecip(cw);
     f32 ih = FastRecip(ch);
     Box s;
-    s.mMin[0] = cw * __builtin_floorf(b.mMin[0] * iw);
-    s.mMin[1] = ch * __builtin_floorf(b.mMin[1] * ih);
-    s.mMin[2] = b.mMin[2];
-    s.mMax[0] = cw * __builtin_ceilf(b.mMax[0] * iw);
-    s.mMax[1] = ch * __builtin_ceilf(b.mMax[1] * ih);
-    s.mMax[2] = b.mMax[2];
+    s.mMin.x = cw * __builtin_floorf(b.mMin.x * iw);
+    s.mMin.y = ch * __builtin_floorf(b.mMin.y * ih);
+    s.mMin.z = b.mMin.z;
+    s.mMax.x = cw * __builtin_ceilf(b.mMax.x * iw);
+    s.mMax.y = ch * __builtin_ceilf(b.mMax.y * ih);
+    s.mMax.z = b.mMax.z;
     return s;
 }
 

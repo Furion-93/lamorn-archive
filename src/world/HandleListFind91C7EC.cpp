@@ -12,7 +12,7 @@ WeakPoint* FindWeakPoint(const Aberax* self, EntityWorld* world, const u32* id) 
         if (handle == kNullHandle)
             continue;
         EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-        if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kTypeAberaxWeakPoint)
+        if (!IsAliveAs(e, handle) || e->GetTypeId() != kTypeAberaxWeakPoint)
             continue;
         if (((WeakPoint*)e)->mProps->mId == *id)
             return (WeakPoint*)e;

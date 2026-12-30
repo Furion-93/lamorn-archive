@@ -26,14 +26,13 @@ u32 GetEntityParamId(u64 handle, EntityTable* table)
 
 // 0x71008217B0
 [[gnu::cold]] u32 GetEntityParamId(u64 handle, EntityTable* table) {
-    EntityBase* e;
-    if ((u32)handle == kNullHandle || !(e = table->mEntries[SlotOf(handle)].mEntity) ||
-        e->mHandle != (u32)handle || !IsAlive(e))
+    EntityBase* e = LiveAt(table, handle);
+    if (!e)
         return kNoParamId;
     const ParamSet* params = e->mParams;
     const u32* id = &kParamDefault;
     if (params)
-        id = &params->mUnk18;  // cold
+        id = &params->mHandle;  // cold
     return *id;
 }
 

@@ -2,16 +2,13 @@
 // Collects the ids of the items of a 32-cell grid whose boxes overlap a query box: only cells in state 2
 // whose own box overlaps are looked at; an item with a shape must also pass Fn_71002C6280 for one of
 // the shape's parts (parts without an object are skipped, an empty shape never passes). Names are guesses.
+#include "math/Box.h"
 #include "math/Types.h"
 #include "util/CString.h"
+#include "world/EntityPlace.h"
 
 typedef f32 F4_2C6010 __attribute__((ext_vector_type(4), aligned(4)));
 typedef s32 I4_2C6010 __attribute__((ext_vector_type(4)));
-
-struct Box {
-    f32 mMin[3];
-    f32 mMax[3];
-};
 
 static inline F4_2C6010 Load4(const f32* p) {
     F4_2C6010 r;
@@ -25,7 +22,7 @@ static inline F4_2C6010 Load3(const f32* p) {
 
 // true when the boxes are apart on an axis
 static inline bool Apart(const Box& a, const Box& b) {
-    I4_2C6010 m = (Load4(b.mMin) > Load3(a.mMax)) | (Load4(a.mMin) > Load3(b.mMax));
+    I4_2C6010 m = (Load4(&b.mMin.x) > Load3(&a.mMax.x)) | (Load4(&a.mMin.x) > Load3(&b.mMax.x));
     m.w = 0;
     return __builtin_reduce_add(m) != 0;
 }
@@ -41,13 +38,6 @@ struct Shape {
     Part* mParts;  // 0x30
 };
 
-// what Fn_71002C6280 tests a part with: the item's placement and an offset
-struct Placement {
-    u8 mTransform[0x30];
-    Vec3 mScale;   // 0x30
-    Vec3 mOffset;  // 0x3C
-};
-
 struct Entry {
     Shape* mShape;        // 0x00
     u8 mTransform[0x30];  // 0x08
@@ -56,6 +46,7 @@ struct Entry {
 };
 
 struct Cell {
+    static constexpr s32 kReady = 2;  // a guess
     u32 mState;          // 0x00
     Box mBox;      // 0x04
     u8 _1C[0x28 - 0x1C];
@@ -72,7 +63,7 @@ struct Grid {
 
 struct IdList;
 
-u32 TestPart(const Box* box, void* obj, Placement* p) __asm__("Fn_71002C6280");
+u32 TestPart(const Box* box, void* obj, EntityPlace* p) __asm__("Fn_71002C6280");
 void Grow(IdList* list) __asm__("Fn_7100195E98");
 u64 Push(IdList* list, const u32* id) __asm__("Fn_7100195C98");
 
@@ -80,10 +71,10 @@ void GridQuery(Grid* self, const Box* box, IdList* out) __asm__("fn_71002C6010")
 
 static inline bool ShapeHit(const Box* box, const Entry* e) {
     Shape* shape = e->mShape;
-    Placement p;
-    memcpy(p.mTransform, e->mTransform, sizeof(p.mTransform));
+    EntityPlace p;
+    memcpy(&p.mToWorld, e->mTransform, sizeof(p.mToWorld));
     p.mScale = e->mScale;
-    p.mOffset = {0.0f, 0.0f, 0.0f};
+    p.mPosition = {0.0f, 0.0f, 0.0f};
     for (Part* it = shape->mParts; it != shape->mParts + shape->mNumParts; ++it) {
         if (!it->mObj)
             continue;
@@ -100,7 +91,7 @@ static inline bool ShapeHit(const Box* box, const Entry* e) {
 void GridQuery(Grid* self, const Box* box, IdList* out) {
     for (s64 i = 0; i < 32; i++) {
         Cell* cell = &self->mCells[i];
-        if (cell->mState != 2)
+        if (cell->mState != Cell::kReady)
             continue;
         if (Apart(cell->mBox, *box))
             continue;

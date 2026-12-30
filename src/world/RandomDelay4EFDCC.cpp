@@ -1,5 +1,6 @@
 // Picks a random delay (base + random [0, range)) from an object's tuning with the random state of
 // its entity. Names are guesses.
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "util/Random.h"
 
@@ -34,7 +35,6 @@ void RandomDelay(Owner* self, EntityWorld* world)
 // 0x71004EFDCC
 void RandomDelay(Owner* self, EntityWorld* world) {
     f32 base = self->mTuning->mBase;
-    EntityBase* e = world->mEntries[SlotOf(self->mHandle)].mEntity;
-    e->GetTypeId();
+    EntityBase* e = GetEntityAt(world, self->mHandle);
     self->mDelay = base + RandomRangeF(DataOf(e)->mSeed, 0.0f, self->mTuning->mRange);
 }

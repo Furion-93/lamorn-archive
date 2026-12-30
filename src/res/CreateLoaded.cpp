@@ -17,7 +17,7 @@ struct ParticleResource : ResourceHeader {
     void* mEntries;          // 0x18, owned
     u64 mUnk20;              // 0x20
     OptionalOwned mBuffer28; // 0x28
-    SharedMember mUnk38;     // 0x38
+    SharedRef mUnk38;     // 0x38
     u64 mUnk48;              // 0x48
     LoaderCallback mLoader;  // 0x50
 };

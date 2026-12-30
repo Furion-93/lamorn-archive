@@ -1,13 +1,7 @@
 // One of the eight corners of an axis-aligned box (min at +0x0, max at +0xC): bit 0 of the index picks
 // x from min or max, bit 1 y, bit 2 z. Names are guesses.
+#include "math/Box.h"
 #include "math/Types.h"
-
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-
-    Vec3 Corner(u32 index) const __asm__("_ZNK9BoxD5B7846CornerEj");  // 0x7100D5B784
-};
 
 // 0x7100D5B784
 Vec3 Box::Corner(u32 index) const {

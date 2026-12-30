@@ -12,31 +12,34 @@ struct PropsCD8EF4 {
 void ReadPropsCD8EF4(PropsCD8EF4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CD8EF4");
 
 // 0x7100CD8EF4
-void ReadPropsCD8EF4(PropsCD8EF4* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsCD8EF4(PropsCD8EF4* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0xDA2F53D5:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mIdGuid00 = tmp;
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x807EB52B:
+                ReadLongValue(&p->mUnk18, in, scope);  // count 18750000
+                break;
+            case 0xDA2F53D5:
+                {
+                    IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);  // count 300000000
+                    p->mIdGuid00 = tmp;
+                }
+                break;
+            case 0x3195AAE5:
+                ReadBool(&p->mUnk1C, in, scope);  // count 2343750
+                break;
+            case 0x51C23259:
+                ReadLongValue(&p->mUnk14, in, scope);  // count 300000000
+                break;
+            default:
+                in.Skip(size);  // count 1000000
+                break;
             }
-            break;
-        case 0x51C23259:
-            ReadLongValue(&p->mUnk14, in, scope);
-            break;
-        case 0x807EB52B:
-            ReadLongValue(&p->mUnk18, in, scope);
-            break;
-        case 0x3195AAE5:
-            ReadBool(&p->mUnk1C, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

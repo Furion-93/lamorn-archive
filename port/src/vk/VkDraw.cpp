@@ -26,12 +26,23 @@ bool Conflict(const Track& t, Use use) {
     default: return wrote || t.read == gEpoch || t.attached == gEpoch;
     }
 }
+// A draw may sample the depth it tests and writes (soft edges in the desert before the Ice Belt). Vulkan says nothing about what it then reads, so
+// it reads a copy. Draws of that kind in a row share it: the game puts no barrier between them, and their own depth is not meant for one another.
+struct DepthCopy {
+    std::shared_ptr<Texture> copy;
+    Track* of = nullptr;  // null: what it was made from has changed since
+    VkImage image = VK_NULL_HANDLE;  // not used anew within a batch, unlike the address
+    uint64_t batch = 0;
+    bool reads = false;   // the draw being prepared samples it
+} gDepthCopy;
+
 void Mark(Track& t, Use use) {
     t.batch = t.used = BatchNumber();
     if (use == Use::Read || use == Use::ShaderRead) {
         t.read = gEpoch;
         return;
     }
+    if (&t == gDepthCopy.of && !gDepthCopy.reads) gDepthCopy.of = nullptr;
     t.wrote = gEpoch, t.stored = use == Use::Store ? gStores : 0, t.writeBatch = t.mainWrite = t.batch;
 }
 void Sync() {
@@ -135,6 +146,7 @@ int ClassOf(GLenum target, int* part) {
 // become the load operations of the attachments, so the driver does not load what they overwrite
 struct Pass {
     bool active = false, begun = false;
+    VkImageAspectFlags stores = 0;  // of depth and stencil what is written: storing the rest would count as a write too
     Targets t;
     uint32_t clearColor = 0;  // bit per attachment
     VkImageAspectFlags clearDepth = 0;
@@ -192,7 +204,7 @@ void Begin(bool apart = false) {
         for (int i = 0; i < 2; i++) {
             depth[i] = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
             depth[i].imageView = t.depthView, depth[i].imageLayout = VK_IMAGE_LAYOUT_GENERAL;
-            depth[i].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, depth[i].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+            depth[i].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, depth[i].storeOp = gPass.stores & aspects[i] ? VK_ATTACHMENT_STORE_OP_STORE : VK_ATTACHMENT_STORE_OP_NONE;
             if (clearDepth & aspects[i]) depth[i].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, depth[i].clearValue = gPass.depth;
         }
         if (t.depth->aspects & VK_IMAGE_ASPECT_DEPTH_BIT) ri.pDepthAttachment = &depth[0];
@@ -208,8 +220,9 @@ void Begin(bool apart = false) {
     if (!clears.empty()) vk.CmdClearAttachments(Main(), (uint32_t)clears.size(), clears.data(), 1, &all);
 }
 
-// Makes the pass draw to `t` once everything in gUses may be used. colors: attachments that are written
-void Prepare(const Targets& t, bool depthWrite) {
+// Makes the pass draw to `t` once everything in gUses may be used. colors: attachments that are written; writes: aspects of the depth attachment
+void Prepare(const Targets& t, VkImageAspectFlags writes) {
+    const bool depthWrite = writes != 0;
     const bool same = gPass.active && SameTargets(gPass.t, t);
     bool sync = false;
     if (!same) {
@@ -228,11 +241,12 @@ void Prepare(const Targets& t, bool depthWrite) {
         sync |= same ? depthWrite && k.read == gEpoch : Conflict(k, depthWrite ? Use::Write : Use::Read);
     }
     if (sync) Sync();
-    else if (!same) EndPass();
+    else if (!same || (gPass.begun && (writes & ~gPass.stores))) EndPass();
     if (!gPass.active) {
         gPass = Pass();
         gPass.active = true, gPass.t = t;
     }
+    gPass.stores |= writes;
     for (auto& [track, use] : gUses) Mark(*track, use);
     for (int i = 0; i < 8; i++)
         if (t.color[i]) Mark(t.color[i]->track, Use::Write);
@@ -315,9 +329,42 @@ std::vector<VkDescriptorBufferInfo> gBufferInfos;
 std::vector<VkDescriptorImageInfo> gImageInfos;
 std::vector<VkWriteDescriptorSet> gWrites;
 
-// Collects what the program reads and writes into gUses and gWrites
-void Collect(const Linked& p) {
+// The view of `t` that shows the copy of its image, made now if need be; null: there is none
+VkImageView ViewOfCopy(const Texture& t, bool plain) {
+    Image& from = *t.image;
+    DepthCopy& c = gDepthCopy;
+    if (from.type != VK_IMAGE_TYPE_2D) return VK_NULL_HANDLE;
+    const Image* had = c.copy ? c.copy->image.get() : nullptr;
+    if (!had || had->format != from.format || had->w != from.w || had->h != from.h || had->layers != from.layers || had->levels != from.levels ||
+        had->samples != from.samples) {
+        c.of = nullptr;
+        c.copy = MakeTexture(from.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE_ARRAY : GL_TEXTURE_2D_ARRAY, (GLsizei)from.levels, from.format->gl, (GLsizei)from.w,
+                             (GLsizei)from.h, (GLsizei)from.layers, (GLsizei)from.samples);
+        if (!c.copy) return VK_NULL_HANDLE;
+    }
+    Image& to = *c.copy->image;
+    if (c.of != &from.track || c.image != from.image || c.batch != BatchNumber()) {
+        VkImageCopy parts[16];
+        uint32_t n = 0;
+        for (; n < from.levels && n < 16; n++) {
+            const VkImageSubresourceLayers all{from.aspects, n, 0, from.layers};
+            parts[n] = {all, {}, all, {}, {std::max(1u, from.w >> n), std::max(1u, from.h >> n), 1}};
+        }
+        Transfer({{&from.track, Use::Read}, {&to.track, Use::Write}});
+        vk.CmdCopyImage(Main(), from.image, VK_IMAGE_LAYOUT_GENERAL, to.image, VK_IMAGE_LAYOUT_GENERAL, n, parts);
+        to.fresh = false, c.of = &from.track, c.image = from.image, c.batch = BatchNumber();
+    }
+    Texture view;  // the same part of the other image, the same way
+    view.target = t.target, view.format = t.format, view.image = c.copy->image, view.stencil = t.stencil;
+    view.level = t.level, view.levels = t.levels, view.layer = t.layer, view.layers = t.layers;
+    std::copy(std::begin(t.swizzle), std::end(t.swizzle), view.swizzle);
+    return view.Sampled(plain);
+}
+
+// Collects what the program reads and writes into gUses and gWrites. written: the draw's depth attachment and the aspects of it that it writes
+void Collect(const Linked& p, const Image* target = nullptr, VkImageAspectFlags written = 0) {
     gUses.clear(), gWrites.clear();
+    gDepthCopy.reads = false;
     gBufferInfos.resize(p.slots.size()), gImageInfos.resize(p.slots.size());  // stay in place below
     size_t n = 0;
     for (const Slot& s : p.slots) {
@@ -361,7 +408,13 @@ void Collect(const Linked& p) {
             info.sampler = sampler->Get(s.shadow, whole || !t || !t->format->linear);
             info.imageView = t ? t->Sampled(sampler->s.skipDecode) : VK_NULL_HANDLE;
             info.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
-            if (t) Wipe(*t->image), gUses.push_back({&t->image->track, Use::ShaderRead});
+            if (t) {
+                Wipe(*t->image);
+                Track* read = &t->image->track;
+                if (t->image.get() == target && (written & (t->stencil ? VK_IMAGE_ASPECT_STENCIL_BIT : VK_IMAGE_ASPECT_DEPTH_BIT)))
+                    if (const VkImageView v = ViewOfCopy(*t, sampler->s.skipDecode)) info.imageView = v, read = &gDepthCopy.copy->image->track, gDepthCopy.reads = true;
+                gUses.push_back({read, Use::ShaderRead});
+            }
             w.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, w.pImageInfo = &info;
         } else {
             VkDescriptorImageInfo& info = gImageInfos[n];
@@ -1191,7 +1244,11 @@ void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint base
     }
 
     // what it reads and writes; then the pass
-    Collect(p);
+    VkImageAspectFlags writes = 0;
+    if (g.depthTest && g.depthMask) writes |= VK_IMAGE_ASPECT_DEPTH_BIT;
+    if (g.stencilTest && (g.face[0].writeMask | g.face[1].writeMask)) writes |= VK_IMAGE_ASPECT_STENCIL_BIT;
+    writes &= t.depth ? t.depth->aspects : 0;
+    Collect(p, t.depth.get(), writes);
     if (elements && ix.buffer == elements->buffer) gUses.push_back({&elements->track, Use::Read});
     for (uint32_t i = 0; i < 16; i++)
         if ((p.inputs & va.enabled) >> i & 1)
@@ -1202,10 +1259,10 @@ void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint base
         gUses.push_back({&g.feedback.buffer->store->track, Use::Write});
         gUses.push_back({&gCounterStore->track, Use::Write});
     }
-    const bool depthWrite = t.depth && ((g.depthTest && g.depthMask) || (g.stencilTest && (g.face[0].writeMask | g.face[1].writeMask)));
     const VkPipeline line = PipelineFor(prog, t, topology);
-    if (!line) return;
-    Prepare(t, depthWrite);
+    if (!line) return void(gDepthCopy.reads = false);
+    Prepare(t, writes);
+    gDepthCopy.reads = false;
     // lavapipe 25.2 draws leftover memory (or crashes) for a geometry shader that emits nothing, unless its own draw for
     // a clear command comes right before
     Begin(gDev.lavapipe && std::any_of(p.stages.begin(), p.stages.end(), [](const auto& s) { return s.stage == VK_SHADER_STAGE_GEOMETRY_BIT; }));
@@ -1411,7 +1468,7 @@ void Clear(Framebuffer& f, VkImageAspectFlags aspects, int buffer, const VkClear
         if (!aspects) return;
     }
     gUses.clear();
-    Prepare(t, aspects != VK_IMAGE_ASPECT_COLOR_BIT);
+    Prepare(t, aspects & ~(VkImageAspectFlags)VK_IMAGE_ASPECT_COLOR_BIT);
     if (!gPass.begun && rect.extent.width == t.w && rect.extent.height == t.h) {
         if (aspects == VK_IMAGE_ASPECT_COLOR_BIT) {
             gPass.clearColor |= 1u << buffer, gPass.color[buffer] = v;
@@ -1514,7 +1571,7 @@ void Blit(Framebuffer& from, Framebuffer& to, const int s[4], const int d[4], GL
         VkRenderingAttachmentInfo at{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
         at.imageView = a.texture->Target(a.level, std::max(0, a.layer), x.format->vk, &layers), at.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
         at.resolveMode = VK_RESOLVE_MODE_SAMPLE_ZERO_BIT, at.resolveImageView = b.texture->Target(b.level, std::max(0, b.layer), y.format->vk, &layers);
-        at.resolveImageLayout = VK_IMAGE_LAYOUT_GENERAL, at.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, at.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        at.resolveImageLayout = VK_IMAGE_LAYOUT_GENERAL, at.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, at.storeOp = VK_ATTACHMENT_STORE_OP_NONE;
         VkRenderingInfo ri{VK_STRUCTURE_TYPE_RENDERING_INFO};
         ri.renderArea = r, ri.layerCount = 1;
         if (x.aspects & VK_IMAGE_ASPECT_DEPTH_BIT) ri.pDepthAttachment = &at;

@@ -1,28 +1,24 @@
 // Overlap test of two axis-aligned boxes (min, max) done on 4-lane vectors. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Box.h"
 #include "math/LoadVec.h"
 #include "types.h"
 
 typedef f32 V4_915098 __attribute__((ext_vector_type(4), aligned(4)));
 typedef s32 I4_915098 __attribute__((ext_vector_type(4)));
 
-struct Box {
-    f32 mMin[3];  // 0x00
-    f32 mMax[3];  // 0x0C
-};
-
 bool BoxesOverlap(const Box* a, const Box* b) __asm__("_Z18BoxesOverlap915098PK9Box915098S1_");  // 0x7100915098
 
 // the max corner as a 4-lane vector with a zero fourth lane
 static inline float32x4_t LoadMax(const Box* b) {
-    return LoadXyz(b->mMax);
+    return LoadXyz(&b->mMax.x);
 }
 
 // 0x7100915098
 [[gnu::cold]] bool BoxesOverlap(const Box* a, const Box* b) {
-    float32x4_t bmin = vld1q_f32(b->mMin);
-    float32x4_t amin = vld1q_f32(a->mMin);
+    float32x4_t bmin = vld1q_f32(&b->mMin.x);
+    float32x4_t amin = vld1q_f32(&a->mMin.x);
     float32x4_t amax = LoadMax(a);
     float32x4_t bmax = LoadMax(b);
     uint32x4_t m = vorrq_u32(vcgtq_f32(amin, bmax), vcgtq_f32(bmin, amax));

@@ -66,7 +66,8 @@ Read this before touching src/auto/, src/lifted/, src/shapes/ or a property load
   passes `AllocSize f(CInputStream&)`: `// fold` lines become cold in propfit, accumulator helpers are NOCAPTURE), then
   `tools/propfit.py <names> --write` finds the loop spelling and the count of every case (they decide the
   compare and block order). It costs CPU time only: run it in the background, never fit counts by hand.
-  Loaders propfit leaves open: `tools/propcount.py --write` (random profiles, case order, inline reads with
+  Loaders propfit leaves open: first `tools/treefit.py --keep FILE` (counts read from the compare tree), then `readfit.py FILE`,
+  `tools/propcount.py --write` (random profiles, case order, inline reads with
   include/stream/ReadRare.h; docs/compiler.md, "Eigenschaftsleser").
   tools/propstyle.py is the readable spelling of both (field types, readers from include/stream/PropertyReaders.h,
   names from tools/assets/known/, else after the reader: mAsset08, mEnum64); gen_props

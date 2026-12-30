@@ -11,7 +11,7 @@ the same distance:
     blocks of lifted code in another place of the source, which decides between `cmp x, #2; b.le` and `cmp x, #3; b.lt`
     a condition turned round (`c ? a : b`, `if (c) goto A; goto B;`), operands of a nested expression swapped
     the integer types a call through a cast passes and returns, arguments the callee never reads
-    another integer type for a variable, a variable of its own for one value of a reused one
+    another integer type for a variable, a variable of its own for one value of a reused one, one without debug information
 
 About 30 variants a second (quickscore.py). A variant that reads a value before it is set is no match, even when the
 bytes are equal. A match then loses every change it does not need, and is checked once more the way the other tools do it.
@@ -50,7 +50,7 @@ from common import BASE, ROOT, load_functions, open_orig  # noqa: E402
 
 BARRIER = re.compile(r'^\s*asm(?: volatile)?\(')
 JUMP = re.compile(r'\bgoto\b|^\s*L_\w+:|\breturn\b|[{}]\s*$')
-DECLARATION = re.compile(r'\s*(?:bool|[usf]\d+) \w+(?:, \w+)*;$')
+DECLARATION = re.compile(r'\s*(?:\[\[gnu::nodebug\]\] )?(?:bool|[usf]\d+) \w+(?:, \w+)*;$')
 FIXED = re.compile(r'\s*(?:L_\w+:|(?:goto|return|if|else|case|default|break|continue)\b)')
 OPERANDS = re.compile(r'(\([^()]*\)\w*|\b\w+\b|\([us]\d+\)\w+) (\+|\*|&|\||\^|==|!=|<|>|<=|>=) (\([^()]*\)\w*|\w+\b)')
 MIRROR = {'<': '>', '>': '<', '<=': '>=', '>=': '<='}
@@ -217,6 +217,11 @@ def code_of(lines):
     return [split(x)[0] for x in lines]
 
 
+def length(body):
+    """of the code: among equal variants the plainer one is the better start"""
+    return sum(len(x.strip()) for x in body)
+
+
 def arguments(code, a):
     """([argument], place of the closing bracket) of the call whose '(' is code[a]"""
     e, out, now, depth = closing(code, a), [], '', 0
@@ -266,8 +271,8 @@ def signatures(code):
     for i, x in enumerate(kinds):
         r = sum(y in WHOLE or y.endswith('*') for y in kinds[:i])
         for new in OTHER.get(x, ()):
-            if x in ('u64', 's64', 'u8*') and new in ('u32', 's32') and m[3] and wide(int(m[3], 16), r):
-                continue
+            if x in ('u64', 's64', 'u8*') and new in ('u32', 's32') and (not m[3] or wide(int(m[3], 16), r)):
+                continue  # a pointer would be cut short on x86; nobody knows what an indirect call reads
             plain = re.sub(r'^(?:\((?:u8\*|u32|s32|u64|s64)\))+(?=\(*\w+\)*$)', '', args[i])
             yield line(m[1], kinds[:i] + [new] + kinds[i + 1:], args[:i] + [plain] + args[i + 1:])
     if m[1] in WHOLE:
@@ -337,8 +342,8 @@ class Walk:
         k = min(max(k, self.head + 1), len(body) - 2)
         kind = self.rng.choices((self.barrier, self.unbarrier, self.move, self.swap, self.cast, self.halve, self.count,
                                  self.entry, self.commute, self.flip, self.branch, self.retype, self.fresh,
-                                 self.turn, self.widen, self.place, self.sign),
-                                (24, 10, 24, 5, 8, 4, 6, 2, 8, 6, 6, 5, 8, 6, 4, 6, 8))[0]
+                                 self.turn, self.widen, self.place, self.sign, self.quiet),
+                                (24, 10, 24, 5, 8, 4, 6, 2, 8, 6, 6, 5, 8, 6, 4, 6, 8, 3))[0]
         t = list(body)
         return tuple(t) if kind(t, k) and tuple(t) != body else None
 
@@ -515,6 +520,23 @@ class Walk:
                 return True
         return False
 
+    def quiet(self, t, k):
+        """a variable without debug information, as when the original had none there"""
+        names = [v for v in self.used(split(t[k])[0]) if self.names.kind(v) == 'w' or self.rng.random() < .1]
+        if not names:
+            return False
+        v = self.rng.choice(names)
+        for i in range(self.head + 1, len(t)):
+            code, mark = split(t[i])
+            m = re.match(r'(\s*)(\[\[gnu::nodebug\]\] )?(\w+) (.*);$', code) if DECLARATION.match(code) else None
+            if m and v in m[4].split(', '):
+                rest = [x for x in m[4].split(', ') if x != v]
+                other = '' if m[2] else '[[gnu::nodebug]] '
+                t[i:i + 1] = (['%s%s%s %s;%s' % (m[1], m[2] or '', m[3], ', '.join(rest), mark)] if rest else []) + [
+                    '%s%s%s %s;' % (m[1], other, m[3], v)]
+                return True
+        return False
+
     def fresh(self, t, k):
         """a variable of its own for the value set in the line, up to the next one in the same block"""
         code, mark = split(t[k])
@@ -522,7 +544,7 @@ class Walk:
         if not m or not self.names.any.fullmatch(m[2]):
             return False
         v, name = m[2], 'x%d' % self.rng.randrange(100, 1000)
-        found = [re.match(r'\s*(\w+) (.*);$', y) for y in code_of(t[self.head + 1:]) if DECLARATION.match(y)]
+        found = [re.match(r'\s*(?:\[\[gnu::nodebug\]\] )?(\w+) (.*);$', y) for y in code_of(t[self.head + 1:]) if DECLARATION.match(y)]
         kind = next((x for x in found if v in x[2].split(', ')), None)
         if not kind or any(re.search(r'\b%s\b' % name, y) for y in t):
             return False
@@ -548,7 +570,10 @@ class Walk:
             m = list(re.finditer(r'(?<![\w.])%s\b' % v, code))[-1]
             if re.match(r'\s*=[^=]', code[m.end():]):
                 return False
-            new = self.rng.choice(('Opaque(%s)', '(u32)%s', '(u64)(u32)%s', '(u64)(s64)(s32)%s', '(s64)%s')) % v
+            new = self.rng.choice(('%s', 'Opaque(%s)', '(u32)%s', '(u64)(u32)%s', '(u64)(s64)(s32)%s', '(s64)%s')) % v
+            before = re.sub(r'(?:\((?:u32|s32|s64|u64)\))+$', '', code[:m.start()])  # instead of its casts, not on top
+            t[k] = before + new + code[m.end():] + mark
+            return True
         else:
             found = list(re.finditer(r'\((?:u32|s32|s64|u64)\)(?!\()', code))
             if not found:
@@ -643,7 +668,7 @@ class Walk:
             if t is None:
                 continue
             x = self.cost(t)
-            if x < c or x == c and len(t) <= len(now) or x[0] <= c[0] + 1 and self.rng.random() < .04:
+            if x < c or x == c and (length(t) <= length(now) or self.rng.random() < .3) or x[0] <= c[0] + 1 and self.rng.random() < .04:
                 still = 0 if x < c else still
                 now, c = t, x
                 best = min(best, (x, t))

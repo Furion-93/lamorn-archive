@@ -1,15 +1,28 @@
 #pragma once
-// Pairs with a counted reference in them, for code that counts it by hand. Names are guesses.
+// Pairs with a counted reference in them, most of them for code that counts it by hand. Names are guesses.
 #include "util/RefCounted.h"
 
 // an object with the owner that is counted for it, as TSharedPtr in util/SharedPtr.h
 struct SharedRef {
     void* mPtr;          // 0x00
     RefCounted* mOwner;  // 0x08
+
+    // points at nothing: `empty` is the object that all empty references share
+    [[gnu::always_inline]] void SetEmpty(RefCounted* empty) {
+        mPtr = nullptr;
+        mOwner = empty;
+        empty->AddRef();
+    }
 };
 
 // a counted object under a key
 struct KeyedRef {
     u64 mKey;          // 0x00
     RefCounted* mRef;  // 0x08
+};
+
+// a KeyedRef that gives its reference back on its own
+struct OwnedKeyedRef {
+    u64 mKey;               // 0x00
+    TRef<RefCounted> mRef;  // 0x08
 };

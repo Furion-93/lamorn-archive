@@ -17,60 +17,65 @@ void Init69AA1C(Obj69AA1C* self, u8* a1);
 
 // 0x710069AA1C
 void Init69AA1C(Obj69AA1C* self, u8* a1) {
-    u64 v0 = self->mUnk08;
-    u32 v1 = At<u8>(v0, 0x3C);
-    void* m6;
-    if (v1 != 0) {
-        At<u16>(At<u64>(a1, 0), 0x94) = (u16)(At<u8>(v0, 0x41) == 0 ? 4 : 5);  // cold
-        m6 = a1;  // cold
-    } else {
-        u32 v4 = At<u8>(v0, 0x3D);
-        void* m2;
-        if (v4 != 0) {
-            At<u16>(At<u64>(a1, 0), 0x94) = 2;  // warm 3
-            m2 = a1;  // warm 3
+    u64 item;
+    u32 value;
+    u32 last;
+    u64 field08 = self->mUnk08;
+    if (At<u8>(field08, 0x3C) != 0) {
+        u32 value41 = At<u8>(field08, 0x41);  // warm 1
+        item = At<u64>(a1, 0);  // warm 1
+        if (value41 != 0) {  // warm 1
+            value = 5;
+            asm volatile("" : "+r"(value));
         } else {
-            m2 = a1;
+            value = 4;
         }
-        m6 = m2;
-    }
-    u64 v6 = self->mUnkE0;
-    u64 v7 = At<u64>(m6, 0);
-    u64 m25;
-    u64 m23;
-    if (v6 == v7) {
-        m25 = v6;
-        m23 = (u64)self;
+        At<u16>(item, 0x94) = (u16)value;  // warm 1
     } else {
-        u32 m10 = DROP_REF_COUNT(self->mUnkE8);
-        u64 m15;
-        if ((s32)m10 <= 0) {
-            u64 v9 = self->mUnkE8;  // warm 300
-            u64 r0 = ((u64 (*)(u64))VtableEntry(v9, 0x8))(v9);  // warm 300
-            m15 = r0;  // warm 300
+        if (At<u8>(field08, 0x3D) != 0) {  // count 100000
+            item = At<u64>(a1, 0);  // warm 1
+            value = 2;  // warm 1
+            At<u16>(item, 0x94) = (u16)value;  // warm 1
         } else {
-            m15 = (u64)self;
+            asm volatile("" : : : "memory");  // count 5000
         }
-        self->mUnkE0 = At<u64>(m6, 0);
-        u64 v13 = At<u64>(m6, 0x8);
-        self->mUnkE8 = v13;
-        ADD_REF_COUNT(v13);
-        m25 = At<u64>(m6, 0);
-        m23 = m15;
     }
-    u64 v15 = At<u64>(m6, 0x8);
-    ADD_REF_COUNT(v15);
-    if (self->mUnk20 != m25) {
-        if ((s32)DROP_REF_COUNT(self->mUnk28) <= 0) {
-            u64 v18 = self->mUnk28;  // warm 5
-            u64 r1 = ((u64 (*)(u64))VtableEntry(v18, 0x8))(v18);  // warm 5
+    u64 value2 = self->mUnkE0;
+    if (value2 != At<u64>(a1, 0)) {
+        u64 inner = self->mUnkE8 + 8;  // count 200
+        u32 made = __atomic_sub_fetch((u32*)(inner), 1, __ATOMIC_ACQ_REL);  // count 200
+        if ((s32)made <= 0) {  // count 200
+            u64 fieldE8 = self->mUnkE8;  // warm 1
+            u64 method = At<u64>(At<u64>(fieldE8, 0), 8);  // warm 1
+            ((void (*)(u64))method)(fieldE8);  // warm 1
         }
-        self->mUnk20 = m25;
-        self->mUnk28 = v15;
-        ADD_REF_COUNT(v15);
+        self->mUnkE0 = At<u64>(a1, 0);  // count 700
+        u64 second = At<u64>(a1, 8);  // count 700
+        self->mUnkE8 = second;  // count 700
+        __atomic_fetch_add((u32*)(second + 8), 1, __ATOMIC_ACQ_REL);  // count 700
+        value2 = At<u64>(a1, 0);  // count 700
+    } else {
+        last = (u32)(u64)self;  // count 50
     }
-    if ((s32)DROP_REF_COUNT(v15) <= 0) {
-        ((void (*)(u64))VtableEntry(v15, 0x8))(v15);  // warm 6
-        return;  // warm 6
+    u64 second2 = At<u64>(a1, 8);
+    u64 inner2 = second2 + 8;
+    __atomic_fetch_add((u32*)(inner2), 1, __ATOMIC_ACQ_REL);
+    if (self->mUnk20 != value2) {
+        u64 inner3 = self->mUnk28 + 8;
+        u32 made3 = __atomic_sub_fetch((u32*)(inner3), 1, __ATOMIC_ACQ_REL);
+        if ((s32)made3 <= 0) {
+            u64 field28 = self->mUnk28;  // cold
+            u64 method2 = At<u64>(At<u64>(field28, 0), 8);  // cold
+            ((void (*)(u64))method2)(field28);  // cold
+        }
+        self->mUnk20 = value2;
+        self->mUnk28 = second2;
+        __atomic_fetch_add((u32*)(inner2), 1, __ATOMIC_ACQ_REL);
+    }
+    u32 made5 = __atomic_sub_fetch((u32*)(inner2), 1, __ATOMIC_ACQ_REL);
+    if ((s32)made5 <= 0) {
+        u64 method3 = At<u64>(At<u64>(second2, 0), 8);  // warm 1
+        ((void (*)(u64))method3)(second2);  // warm 1
+        return;  // warm 1
     }
 }

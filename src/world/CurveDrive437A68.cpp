@@ -4,42 +4,16 @@
 #include "audio/Curve.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/ParamDefault.h"
-
-struct Params {
-    u8 _00[0xB0];
-    u32* mValues;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mCount;    // 0xE8
-    u32* mKeys;    // 0xF0
-
-    const u32& Get(u32 key) const {
-        const u32* result = &kParamDefault;
-        const u32* begin = mKeys;
-        const u32* end = begin + mCount;
-        const u32* it = begin;
-        for (; it != end; ++it)
-            if (*it == key)
-                break;
-        if (it != end)
-            result = &mValues[it - begin];
-        return *result;
-    }
-};
+#include "unk/ParamSet.h"
 
 struct CurveOwner {
     u8 unk00[8];
     SoundCurve mCurve;  // 0x08
 };
 
-struct CurveDriver {
-    u8 unk00[0x1C];
-    u8 mFlags;           // 0x1C
-    u8 unk1D[3];
-    Params* mParams;     // 0x20
-    u8 unk28[8];
-    CurveOwner* mOwner;  // 0x30
+struct CurveDriver : ComponentWith<CurveOwner> {
     f32 mInput;          // 0x38
 };
 
@@ -53,9 +27,9 @@ void SetInput(CurveDriver* self, EntityWorld* world, f32 input) {
     self->mInput = input;
     if (!IsActiveState(self->mFlags))
         return;
-    EntityBase* e = FindTypedEntityOnce(world, self->mParams->Get(kTypeLinkedValueDriver), kTypeLinkedValueDriver);
+    EntityBase* e = FindTypedEntityOnce(world, self->mEntity->Find(kTypeLinkedValueDriver), kTypeLinkedValueDriver);
     if (!e)
         return;
-    f32 value = self->mOwner->mCurve.Evaluate(self->mInput, nullptr);
+    f32 value = self->mProps->mCurve.Evaluate(self->mInput, nullptr);
     ApplyCurveValue(e, world, value);
 }

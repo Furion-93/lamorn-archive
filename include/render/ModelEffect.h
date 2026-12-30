@@ -96,9 +96,11 @@ struct ModelEffect {
 
 // a parameter of the shaders with one number
 struct FloatParam {
+    static constexpr u32 kKind = 3;
+
     const void* mVtable;  // 0x00, 0x7101782C08
     u32 mId;              // 0x08
-    u32 mKind;            // 0x0C, 3
+    u32 mKind;            // 0x0C, kKind
     f32 mValue;           // 0x10
 };
 OFFSET_ASSERT(FloatParam, mValue, 0x10);

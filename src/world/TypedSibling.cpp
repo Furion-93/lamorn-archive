@@ -2,23 +2,16 @@
 // none). Names are guesses.
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
-
-struct ComponentOwner {
-    u8 _00[0x20];
-    const EntityInfo* mEntity;  // 0x20
-};
 
 EntityBase* FindMoverSibling(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_710051C7F4");
 // 0x710051C7F4
 EntityBase* FindMoverSibling(const EntityInfo* entity, EntityWorld* world) {  // hot
-    u32 id = FindRareSiblingOfClass(entity, kMoverClass);  // inline FindRareSiblingOfClass
-    if (id != kNullHandle) {
-        EntityBase* e = world->mEntries[SlotOf(id)].mEntity;
-        if (e && e->mHandle == id && IsAlive(e) && ((EntityWithClass*)e)->GetClassType() == kMoverClass)
-            return e;
-    }
+    EntityBase* e = LiveAt(world, FindRareSiblingOfClass(entity, kMoverClass));  // inline FindRareSiblingOfClass
+    if (e && e->GetClassType() == kMoverClass)
+        return e;
     return nullptr;
 }
 
@@ -26,11 +19,9 @@ EntityBase* FindIndexedEntitySwitchSibling(const EntityInfo* entity, EntityWorld
 // 0x7100F10A4C
 EntityBase* FindIndexedEntitySwitchSibling(const EntityInfo* entity, EntityWorld* world) {  // hot
     u32 id = FindRareSiblingOfClass(entity, kTypeIndexedEntitySwitch);  // inline FindRareSiblingOfClass
-    if (id != kNullHandle) {
-        EntityBase* e = world->mEntries[SlotOf(id)].mEntity;
-        if (e && e->mHandle == id && IsAlive(e) && e->GetTypeId() == kTypeIndexedEntitySwitch)
-            return e;
-    }
+    EntityBase* e = LiveAt(world, id);
+    if (e && e->GetTypeId() == kTypeIndexedEntitySwitch)
+        return e;
     return nullptr;
 }
 
@@ -40,7 +31,7 @@ EntityBase* FindProjectileSibling(const EntityInfo* entity, EntityWorld* world) 
     u32 id = FindRareSiblingOfClass(entity, kProjectileClass);  // inline FindRareSiblingOfClass
     EntityBase* e;
     if (id == kNullHandle || !(e = world->mEntries[SlotOf(id)].mEntity) || e->mHandle != id || !IsAlive(e) ||  // cold
-        ((EntityWithClass*)e)->GetClassType() != kProjectileClass)  // count 100
+        e->GetClassType() != kProjectileClass)  // count 100
         e = nullptr;  // count 10
     return e;
 }
@@ -51,7 +42,7 @@ EntityBase* FindColliderSibling2(const EntityInfo* entity, EntityWorld* world) {
     u32 id = FindRareSiblingOfClass(entity, kColliderClass);  // inline FindRareSiblingOfClass
     EntityBase* e;
     if (id == kNullHandle || !(e = world->mEntries[SlotOf(id)].mEntity) || e->mHandle != id || !IsAlive(e) ||
-        ((EntityWithClass*)e)->GetClassType() != kColliderClass)
+        e->GetClassType() != kColliderClass)
         e = nullptr;
     return e;
 }
@@ -59,26 +50,18 @@ EntityBase* FindColliderSibling2(const EntityInfo* entity, EntityWorld* world) {
 EntityBase* FindHealthSibling(EntityWorld* world, const EntityInfo* entity) __asm__("Fn_7100F046E0");
 // 0x7100F046E0
 EntityBase* FindHealthSibling(EntityWorld* world, const EntityInfo* entity) {  // hot
-    u32 id = FindRareSiblingOfClass(entity, kTypeHealth);  // inline FindRareSiblingOfClass
-    if (id != kNullHandle) {
-        EntityBase* e = world->mEntries[SlotOf(id)].mEntity;
-        if (e && e->mHandle == id && IsAlive(e) && e->GetTypeId() == kTypeHealth &&
-            IsActiveState(e->mFlags))
-            return e;
-    }
+    EntityBase* e = LiveAt(world, FindRareSiblingOfClass(entity, kTypeHealth));  // inline FindRareSiblingOfClass
+    if (e && e->GetTypeId() == kTypeHealth && IsActiveState(e->mFlags))
+        return e;
     return nullptr;
 }
 
 EntityBase* FindMoverSibling2(const EntityInfo* entity, EntityWorld* world) __asm__("Fn_71009DAC18");
 // 0x71009DAC18
 EntityBase* FindMoverSibling2(const EntityInfo* entity, EntityWorld* world) {  // hot
-    u32 id = FindRareSiblingOfClass(entity, kMoverClass);  // inline FindRareSiblingOfClass
-    if (id != kNullHandle) {
-        EntityBase* e = world->mEntries[SlotOf(id)].mEntity;
-        if (e && e->mHandle == id && IsAlive(e) && ((EntityWithClass*)e)->GetClassType() == kMoverClass &&
-            ((EntityWithClass*)e)->GetClassType() == kMoverClass)
-            return e;
-    }
+    EntityBase* e = LiveAt(world, FindRareSiblingOfClass(entity, kMoverClass));  // inline FindRareSiblingOfClass
+    if (e && e->GetClassType() == kMoverClass && e->GetClassType() == kMoverClass)
+        return e;
     return nullptr;
 }
 
@@ -89,7 +72,7 @@ EntityBase* FindColliderSibling(const EntityInfo* entity, EntityWorld* world) { 
     u32 id = FindRareSiblingOfClass(entity, kType);  // inline FindRareSiblingOfClass
     EntityBase* e;
     if (id == kNullHandle || !(e = world->mEntries[SlotOf(id)].mEntity) || e->mHandle != id || !IsAlive(e) ||
-        ((EntityWithClass*)e)->GetClassType() != kType || ((EntityWithClass*)e)->GetClassType() != kType)
+        e->GetClassType() != kType || e->GetClassType() != kType)
         e = nullptr;
     return e;
 }
@@ -100,7 +83,7 @@ EntityBase* FindEmptyGroupSibling(const EntityInfo* entity, EntityWorld* world) 
     u32 id = FindMissingSiblingOfClass(entity, kTypeEmptyGroup);  // inline FindMissingSiblingOfClass
     if (id != kNullHandle) {  // cold
         EntityBase* e = world->mEntries[SlotOf(id)].mEntity;  // count 1
-        if (e && e->mHandle == id && IsAlive(e) && e->GetTypeId() == kTypeEmptyGroup)  // cold
+        if (IsAliveAs(e, id) && e->GetTypeId() == kTypeEmptyGroup)  // cold
             return e;
     }
     return nullptr;  // count 600
@@ -125,7 +108,7 @@ EntityBase* CastSibling734F4C(const EntityInfo* entity, EntityWorld* world) {  /
     if (id == kNullHandle)  // count 10
         return nullptr;  // cold
     EntityBase* e = world->mEntries[SlotOf(id)].mEntity;  // cold
-    if (!e || e->mHandle != id || !IsAlive(e))  // count 600
+    if (!IsAliveAs(e, id))  // count 600
         return Cast735008(nullptr);  // cold
     return Cast735008(e);
 }
@@ -138,7 +121,7 @@ EntityBase* CastSibling017C34(const EntityInfo* entity, EntityWorld* world) {  /
     if (id == kNullHandle)  // count 10
         return nullptr;  // cold
     EntityBase* e = world->mEntries[SlotOf(id)].mEntity;  // cold
-    if (!e || e->mHandle != id || !IsAlive(e))  // count 600
+    if (!IsAliveAs(e, id))  // count 600
         return CastEF9E3C(nullptr);  // cold
     return CastEF9E3C(e);
 }
@@ -163,7 +146,7 @@ EntityBase* FindProjectileSibling2(const EntityInfo* entity, EntityWorld* world)
     u32 id = FindRareSiblingOfClass(entity, kType);  // inline FindRareSiblingOfClass
     EntityBase* e;
     if (id == kNullHandle || !(e = world->mEntries[SlotOf(id)].mEntity) || e->mHandle != id || !IsAlive(e) ||
-        ((EntityWithClass*)e)->GetClassType() != kType || ((EntityWithClass*)e)->GetClassType() != kType)  // count 50
+        e->GetClassType() != kType || e->GetClassType() != kType)  // count 50
         e = nullptr;  // count 50
     return e;
 }

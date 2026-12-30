@@ -2987,6 +2987,36 @@ Weitere 53 Funktionen aus `src/ctor/`. Diesmal lag es öfter an falsch geratenen
 Offen bleiben Funktionen mit `csel …, ne`, bei denen der seltene Block nur eine Kopie enthielte (`0x7100F050D0`), und
 Schleifenenden mit umgedrehter Bedingung (`cbz` hinaus, `b` zurück, `0x71004D9CCC`).
 
+### Sechsundzwanzigste Runde
+
+Weitere 72 Funktionen aus `src/ctor/`:
+
+- **`csel …, ne` (bisher offen) hat zwei Lösungen.** clang dreht `ne` sonst zu `eq` um. Mit einem Bit als Bedingung:
+  `(unsigned _BitInt(1))((unsigned _BitInt(1))a & (unsigned _BitInt(1))b) ? x : y` (`0x7100F050D0`, `0x7100F76440`).
+  Beim Vergleich zweier Werte bekommt die Bedingung eine zweite Verwendung: `bool notEq = a != b;`, die Auswahl damit,
+  dann `__builtin_assume(notEq | (ptr != 0));` (`0x7100E4E348`, `0x71012C7E10`, auch bei `if`: `0x7100BAD2DC`). `ptr` muss
+  ein Zeiger sein, den die Funktion ohnehin liest, sonst wäre die Annahme falsch.
+- **Eine leere Speicherbarriere hält einen kleinen Block eigenständig**, etwa vor `break`, `return` oder einer Zuweisung im
+  `else`. So entsteht `tbnz` statt `and` (`0x71002D5218`), und zwei Schleifenenden `b.eq` hinaus / `b` zurück passen
+  (`0x71007FF790`, `0x7100FEA80C`).
+- **Suche einer Entität über ihre Nummer:** Index, `0x570160` und Adresse stehen im Original je in einem eigenen Register.
+  `EntityAt` in `Ctor1BB030.cpp` schreibt das mit `Held()` (Wert durch eine Register-Barriere) lesbar auf. `0x71000E2EB0`,
+  `0x7100F734CC` und `0x7100CF4178` haben dieselbe Form.
+- **`b.hi` mit `sxtw` danach:** vorzeichenloser Vergleich, danach eine Register-Barriere auf den Wert. Ohne sie weiß clang,
+  dass der Wert klein ist, und nimmt eine andere Erweiterung (`0x71000824A8`).
+- **Sprung statt Aufruf am Ende:** `NOCAPTURE` an allen Gerufenen, die einen Puffer des Rahmens bekommen (`0x7100E6D680`).
+- **GOT-Einträge sind keine Variablen:** `At<u64>(g_7101822E08, 0)` ist die Adresse von `g_7101825338`. Als
+  `extern ENGINE_API u8 …[]` deklariert, beginnt auch die Wiederholung des Zählers an der richtigen Stelle
+  (`0x7100A077E0`, `0x71003EC330`, `0x7100643C6C`).
+- **Ein Paar aus `ldp`/`stp` über 20 Bytes** ist eine Struktur-Kopie. Der Typ braucht `alignas(4)` (`0x71012BDC30`).
+- **Geschwister:** `0x7100B00FF0`, `0x71006AD5A4`, `0x7100F50004` und `0x7100B4B7C0` haben denselben Text. War eine gelöst,
+  fehlten den anderen nur noch die Marken der ersten Zeilen.
+- **Suchzeit:** Bei Entwürfen mit 2 bis 6 Punkten Abstand fand die Suche nach Barrieren und Marken in 90 s je Funktion
+  deutlich mehr als in 25 s. Eine Bewertung, die Adressen globaler Variablen mitzählt, verdeckt fast fertige Entwürfe.
+
+Offen bleiben acht Schleifenenden mit umgedrehter Bedingung (etwa `0x71002982B0`, `0x71004D9CCC`, `0x710085F568`) und
+fünf Funktionen, deren Sprungziele am Ende in anderer Reihenfolge liegen (etwa `0x7100ABB254`, `0x71005902C0`).
+
 ## Form und Zähler gemeinsam suchen (`tools/formfit.py`, 28.12.2026)
 
 Kleine allgemeine Funktionen (`Reserve`, `InsertElements`, `MeasureList`) blieben lange bei 2 bis 40 Abweichungen, weil
@@ -3057,3 +3087,38 @@ Die Freigabe der Mitglieder war als nie ausgeführt (`// cold`) markiert. Im Ori
 der Funktion. Ohne eigenes Profil des Destruktors verdoppelt clang außerdem die Prüfung des nächsten Mitglieds in beide Zweige.
 Deshalb tragen die Destruktoren Marker für ihre eingebauten Aufrufe, zum Beispiel
 `~X() {}  // inline ~Callback ~Component hot ~ComponentOwnedRef warm 10 ~ComponentUnique`. Damit passen 36 Destruktoren.
+
+## Der Vergleichsbaum eines `switch` verrät das Profil (`tools/switchtree.py`, `tools/treefit.py`, 29.12.2026)
+
+Über 700 Eigenschaftsleser waren offen, weil niemand weiß, wie oft im Original welcher Fall vorkam. Ihr Code verrät es aber zum Teil:
+LLVM baut aus einem `switch` über verstreute Kennungen einen Baum aus Vergleichen und teilt ihn dort, wo beide Seiten gleich
+wahrscheinlich sind. In einem Blatt mit bis zu drei Fällen fragt es den häufigsten zuerst. `switchtree.py` liest diesen Baum aus dem
+Original, bildet die Regeln nach (`splitWorkItem`, `lowerWorkItem`, das Vorziehen eines Falls ab 66 %) und sucht Häufigkeiten, die
+denselben Baum ergeben. `treefit.py` ändert dann nur noch, was diesen Baum erhält.
+
+- *Verschachtelung zählt:* Dieselben Knoten in anderer Reihenfolge sind ein anderer Baum. Solange der Vergleich das übersah, passte bei
+  14 Fällen nur jedes dritte berechnete Profil, danach neun von zehn.
+- *Startwerte abschauen:* Am besten beginnt die Suche mit den Zählern passender Leser, deren Schleife gleich verlassen und geschlossen
+  wird. Eine Schleife, die kaum wiederholt (`// hot 1`, innen `// count 2`), hat den frühen Ausstieg direkt hinter dem Lesen der Anzahl.
+- *Selten ist nur die Rechnung:* Beim Messen (`if (r.mSize != 0)`) ist allein der Zweig mit der Summe selten, der Rest des Falls hat
+  dessen Zähler.
+- *Fehlender Parameter:* 29 Leser reichen im Original `scope` an `ReadBool` weiter, die Quelle kannte ihn nicht. Zu erkennen am
+  `mov x19, x2` am Anfang.
+- *Dateien mit `NOCAPTURE`:* `quickscore.py` übersetzte sie ohne den Umweg über den IR-Text und damit anders als der Bau. 4.631 der
+  14.841 offenen Funktionen waren betroffen. Der IR-Text bleibt nun im Speicher, solange sich nur Zähler ändern; der Umweg
+  kostet dann nicht mehr als der direkte Weg.
+- *Gekürzte Zeiger:* Bei indirekten Aufrufen verkürzt `permute.py` keine 64-Bit-Werte mehr. Auf der Switch ist der Code gleich, auf
+  x86 ginge der halbe Zeiger verloren.
+
+## Seltene Blöcke ganz hinten: welcher ist der seltenste? (`tools/readfit.py`, 30.12.2026)
+
+Die langsamen Lesewege und das Umdrehen der Bytes (`rev`, `rev16`) stehen in Funktionen mit `// hot 1000000000` hinter dem `ret`, der
+häufigste zuerst. Bei vielen fast passenden Eigenschaftslesern war genau ein solcher Block verrutscht: drei Unterschiede, `rev w8, w8`
+und `b` ein Stück zu früh. Im Original ist das Umdrehen der Kennung seltener als das langsame Lesen der Anzahl und steht deshalb
+dahinter. `include/stream/ReadRare.h` hat dafür `ReadLongRareLast`, `ReadLongRare2Last`, `ReadShortRareLast` und `ReadCountRareLast`;
+`readfit.py` probiert alle Verbindungen davon, dann die Leser der Anzahl und der Größe.
+
+- Ein Unterschied von genau 1 heißt oft: Alle Befehle stimmen, nur Sprungziele nicht. `permute.py` und `treefit.py` sehen diese Ziele
+  nicht und haben dort keine Richtung. Zwei gleich gebaute Fälle in vertauschter Reihenfolge löste nicht ihre eigene Häufigkeit und
+  auch keine andere Reihenfolge im Quelltext, sondern in zwei von zwölf Funktionen ein anderer Leser davor.
+- `readfit.py` nach jedem Lauf von `treefit.py` über dessen `--keep`-Datei laufen lassen: Es dauert Sekunden je Funktion.

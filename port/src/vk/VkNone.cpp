@@ -20,5 +20,6 @@ void DrawableSize(int* w, int* h) { *w = *h = 0; }
 void Swap(int) {}
 bool KeepAwake(bool, uint64_t) { return false; }
 void LogClocks(const char*) {}
+void MemoryTaken(uint64_t* kept, uint64_t* asked) { *kept = *asked = 0; }
 void Stop() {}
 }  // namespace port::vk

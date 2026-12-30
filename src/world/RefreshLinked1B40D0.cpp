@@ -8,6 +8,7 @@
 // --real --no-step-in): REAL-EQUAL 68 %/67 % (the rest is the set's moves to the heap with old contents, which
 // a set that starts empty never takes, and a free of the cache cleared at the start); --mutate 24: 19 different,
 // 2 inconclusive, 3 never executed.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
@@ -109,14 +110,6 @@ struct Params {
     Entity** mChildren;  // 0x120
 };
 
-struct Object {
-    u8 _00[0x18];
-    u32 mId;          // 0x18
-    u8 mFlags;        // 0x1C
-    u8 _1D[3];
-    Params* mParams;  // 0x20
-};
-
 struct Desc {
     u8 _00[8];
     u8 mHashSource[0x18];  // 0x08
@@ -138,9 +131,7 @@ struct Query {
     u8 mFlag;      // 0x18
 };
 
-struct Linked {
-    u8 _00[0x30];
-    Desc* mDesc;     // 0x30
+struct Linked : ComponentWith<Desc> {
     u64 mKey;        // 0x38
     u8 mLast;        // 0x40
     u8 _41[7];
@@ -158,7 +149,7 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
     if (self->mHas)
         HeapFree(self->mSet.mHeap.mData);
     self->mHas = false;
-    Desc* d = self->mDesc;
+    Desc* d = self->mProps;
     u64 len = d->mNameLength;
     if (len > 4)
         return;
@@ -207,10 +198,10 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
             u32 h = *it;
             if (h == kNullHandle)
                 continue;
-            Object* o = (Object*)world->mEntries[SlotOf(h)].mEntity;
-            if (!o || o->mId != h || !IsAlive(o))
+            EntityBase* o = world->mEntries[SlotOf(h)].mEntity;
+            if (!IsAliveAs(o, h))
                 continue;
-            Params* p = o->mParams;
+            Params* p = (Params*)o->mParams;
             if (!p)
                 continue;
             Filter f;
@@ -221,7 +212,7 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
             f.mResults.mOnHeap = 0;
             f.mResults.mInlineCount = 0;
             f.mResults.mItems = f.mResults.mInline;
-            f.mFlag = self->mDesc->mFilterFlag;
+            f.mFlag = self->mProps->mFilterFlag;
             f.mUnk81 = 0;
             f.mResults.mHeap.mSize = 0;
             f.mResults.mHeap.mCap = 0;

@@ -1,6 +1,7 @@
 // ImageRenderer and QuadRenderer: see include/ui/ImageRenderer.h.
 #include <arm_neon.h>
 
+#include "math/MatrixRows.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "memory/Alloc.h"
@@ -19,7 +20,8 @@ extern u8 vt_QuadRenderer[] __asm__("g_71017F9990");       // 0x71017F9990
 
 static constexpr u32 kTypeQuad = 0x6FC13B67;
 
-Aabb TransformAabb(const Aabb& box, const Mtx34& transform);    // 0x7100049018
+Box TransformAabb(const Box& box, const Mtx34& transform)
+    __asm__("_Z13TransformAabbRK4AabbRK5Mtx34");  // 0x7100049018
 
 // the renderers of an entity: one in place, more on the heap
 struct RendererList {
@@ -55,15 +57,15 @@ void ImageRenderer::Load(LoadRequest* request, CEntityComponent* owner, const Im
                          const TSharedPtr<ImageScene>* scene) {  // hot 100000
     mOwner = owner;
     mScene = *scene;
-    const f32* scale = GetPlacement(owner)->mScale;
+    const f32* scale = &GetPlacement(owner)->mScale.x;
     f32 center[3], half[3];
     for (int i = 0; i < 3; i++) {
-        half[i] = (mBounds.mMax[i] - mBounds.mMin[i]) * scale[i] * 0.5f;
-        center[i] = (mBounds.mMax[i] + mBounds.mMin[i]) * 0.5f;
+        half[i] = ((&mBounds.mMax.x)[i] - (&mBounds.mMin.x)[i]) * scale[i] * 0.5f;
+        center[i] = ((&mBounds.mMax.x)[i] + (&mBounds.mMin.x)[i]) * 0.5f;
     }
     for (int i = 0; i < 3; i++) {
-        mBounds.mMin[i] = center[i] - half[i];
-        mBounds.mMax[i] = center[i] + half[i];
+        (&mBounds.mMin.x)[i] = center[i] - half[i];
+        (&mBounds.mMax.x)[i] = center[i] + half[i];
     }
     AddRenderer(owner->mEntity, owner, this);
 }
@@ -175,11 +177,11 @@ void ImageRenderer::UpdatePlacement(StateContext* ctx) {
     ImageNode* node = mNode.mPtr;
     if (!node)
         return;
-    const EntityPlacement* placement = GetPlacement(mOwner);
-    const f32* scale = placement->mScale;
+    const EntityPlace* placement = GetPlacement(mOwner);
+    const f32* scale = &placement->mScale.x;
     float32x4_t rows[3];
     for (int i = 0; i < 3; i++) {
-        const f32* row = placement->mToWorld[i];
+        const f32* row = placement->mToWorld.m[i];
         rows[i] = (float32x4_t){scale[0] * row[0], scale[1] * row[1], scale[2] * row[2], row[3]};
     }
     const OptionalMtx34* extra = GetExtraTransformConst();
@@ -188,11 +190,7 @@ void ImageRenderer::UpdatePlacement(StateContext* ctx) {
         float32x4_t e1 = vld1q_f32(extra->mValue.m[1]);  // cold
         float32x4_t e2 = vld1q_f32(extra->mValue.m[2]);  // cold
         for (int i = 0; i < 3; i++) {  // cold
-            float32x4_t row = rows[i];  // cold
-            float32x4_t sum = vmulq_n_f32(e0, row[0]);  // cold
-            sum = vfmaq_n_f32(sum, e1, row[1]);  // cold
-            sum = vfmaq_n_f32(sum, e2, row[2]);  // cold
-            rows[i] = (float32x4_t){0.0f, 0.0f, 0.0f, row[3]} + sum;  // cold
+            rows[i] = MultiplyRow(rows[i], e0, e1, e2);  // cold
         }
     }
     // nothing to see of what is flat
@@ -271,12 +269,12 @@ u8 ImageRenderer::GetUnkFlag() {
 }
 
 // 0x710114DEDC
-const Aabb* ImageRenderer::GetLocalBounds() {
+const Box* ImageRenderer::GetLocalBounds() {
     return &mBounds;
 }
 
 // 0x7101156140
-Aabb ImageRenderer::GetBounds(const Mtx34& transform) {
+Box ImageRenderer::GetBounds(const Mtx34& transform) {
     return TransformAabb(*GetLocalBounds(), transform);
 }
 
@@ -605,7 +603,7 @@ void QuadRenderer::MakeNode(AssetGuid texture, StateContext* ctx, CEntityCompone
     memcpy(desc.mSceneKey, entity->calls->mSceneKey, sizeof(desc.mSceneKey));
     desc.mUnk5C = source->mUnk38;
     desc.mUnk60 = !(__builtin_fabsf(source->mUnk38) < kEpsilon);
-    memcpy(desc.mScale, GetPlacement(owner)->mScale, sizeof(desc.mScale));
+    memcpy(desc.mScale, &GetPlacement(owner)->mScale, sizeof(desc.mScale));
     desc.mColor = mQuadColor;
     desc.mFlags = source->mUnk3D | source->mUnk3E << 1 | source->mUnk3F << 2 | !source->mUnk40 << 3 |
                   source->mUnk42 << 4 | source->mUnk43 << 5 | clipped << 6 | source->mUnk45 << 7 | source->mUnk46 << 9;
@@ -614,11 +612,11 @@ void QuadRenderer::MakeNode(AssetGuid texture, StateContext* ctx, CEntityCompone
     desc.mUnk88 = source->mUnk5C;
     memcpy(desc.mClipMin, &clip, sizeof(clip));
     Mtx34 transform;
-    const EntityPlacement* placement = GetPlacement(owner);
+    const EntityPlace* placement = GetPlacement(owner);
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++)
-            transform.m[i][j] = placement->mScale[j] * placement->mToWorld[i][j];
-        transform.m[i][3] = placement->mToWorld[i][3];
+            transform.m[i][j] = (&placement->mScale.x)[j] * placement->mToWorld.m[i][j];
+        transform.m[i][3] = placement->mToWorld.m[i][3];
     }
     TSharedPtr<QuadNode> quad = MakeShared(MakeQuadNode(&mScene, &desc, &transform, 0));
     source = GetSource();

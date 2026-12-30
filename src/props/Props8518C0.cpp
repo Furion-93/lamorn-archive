@@ -20,50 +20,53 @@ struct Props8518C0 {
 void ReadProps8518C0(Props8518C0* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71008518C0
-void ReadProps8518C0(Props8518C0* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps8518C0(Props8518C0* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x6FC7506A:
-            ReadCurveInto(&p->mCurve28, in, scope);
-            break;
-        case 0x91EECC7B:
-            ReadCurveInto(&p->mCurve58, in, scope);
-            break;
-        case 0x426B3893:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mIdGuid00 = tmp;
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x6FC7506A:
+                ReadCurveInto(&p->mCurve28, in, scope);  // count 1000000000
+                break;
+            case 0x66C60BFC:
+                ReadLongValue(&p->mUnk94, in, scope);
+                break;
+            case 0x426B3893:
+                {
+                    IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);  // count 1000000000
+                    p->mIdGuid00 = tmp;
+                }
+                break;
+            case 0x91EECC7B:
+                ReadCurveInto(&p->mCurve58, in, scope);  // count 900000000
+                break;
+            case 0xC3B2381C:
+                p->mEnum90 = ReadEnum851B10(in);  // count 30750000
+                break;
+            case 0x8CE101F7:
+                {
+                    IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);
+                    p->mIdGuid14 = tmp;  // count 4000000
+                }
+                break;
+            case 0xC6FAC88E:
+                p->mEnum88 = ReadEnum851AD0(in);  // count 356250000
+                break;
+            case 0xED7419F3:
+                ReadFloat(&p->mUnk8C, in, scope);  // count 3000000
+                break;
+            case 0xF7BC76A3:
+                ReadBool(&p->mUnk98, in, scope);
+                break;
+            default:
+                in.Skip(size);  // cold
+                break;
             }
-            break;
-        case 0xC6FAC88E:
-            p->mEnum88 = ReadEnum851AD0(in);
-            break;
-        case 0xC3B2381C:
-            p->mEnum90 = ReadEnum851B10(in);
-            break;
-        case 0x8CE101F7:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mIdGuid14 = tmp;
-            }
-            break;
-        case 0xED7419F3:
-            ReadFloat(&p->mUnk8C, in, scope);
-            break;
-        case 0xF7BC76A3:
-            ReadBool(&p->mUnk98, in, scope);
-            break;
-        case 0x66C60BFC:
-            ReadLongValue(&p->mUnk94, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

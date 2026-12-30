@@ -17,6 +17,7 @@
 #include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/MatrixRows.h"
 #include "math/Normalize.h"
 #include "math/Vectors.h"
 #include "util/Atomic.h"
@@ -61,13 +62,9 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
     float32x4_t a0 = vld1q_f32(m->m[0]);
     float32x4_t a1 = vld1q_f32(m->m[1]);
     float32x4_t a2 = vld1q_f32(m->m[2]);
-    float32x4_t zero = vdupq_n_f32(0.0f);
-    float32x4_t b0 = vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(r0, a0, 0), r1, a0, 1), r2, a0, 2);
-    float32x4_t b1 = vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(r0, a1, 0), r1, a1, 1), r2, a1, 2);
-    float32x4_t b2 = vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(r0, a2, 0), r1, a2, 1), r2, a2, 2);
-    vst1q_f32(m->m[0], vaddq_f32(vsetq_lane_f32(vgetq_lane_f32(a0, 3), zero, 3), b0));
-    vst1q_f32(m->m[1], vaddq_f32(vsetq_lane_f32(vgetq_lane_f32(a1, 3), zero, 3), b1));
-    vst1q_f32(m->m[2], vaddq_f32(vsetq_lane_f32(vgetq_lane_f32(a2, 3), zero, 3), b2));
+    vst1q_f32(m->m[0], MultiplyRow(a0, r0, r1, r2));
+    vst1q_f32(m->m[1], MultiplyRow(a1, r0, r1, r2));
+    vst1q_f32(m->m[2], MultiplyRow(a2, r0, r1, r2));
 }
 
 [[gnu::always_inline]] static inline float32x4_t MakeRow(f32 x, f32 y, f32 z) {
@@ -158,8 +155,8 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
                                             Spawner::kClass);
     if (!spawner)
         return;
-    EntityPlace place;
-    place.mId = self->mId;
+    ActionSource place;
+    place.mId = self->mHandle;
     CopyBytes(&place.mMatrix, &m, sizeof(place.mMatrix));
     place.mHasMatrix = true;
     SpawnedHandles spawned;

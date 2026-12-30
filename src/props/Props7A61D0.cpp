@@ -26,49 +26,52 @@ struct Props7A61D0 {
 void ReadProps7A61D0(Props7A61D0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A61D0");
 
 // 0x71007A61D0
-void ReadProps7A61D0(Props7A61D0* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps7A61D0(Props7A61D0* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0x711247DB:
-            ReadProperties450F94(&p->mProps40, in, scope);
-            break;
-        case 0xC75C3014:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mIdGuid08 = tmp;
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0xC75C3014:
+                {
+                    IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);
+                    p->mIdGuid08 = tmp;  // count 500000000
+                }
+                break;
+            case 0xA6D8C818:
+                ReadFloat(&p->mUnk5C, in, scope);  // count 500000
+                break;
+            case 0x39A583B1:
+                p->mUnk4C = Fn_71007A64A0(in);  // count 500000000
+                break;
+            case 0x959097CE:
+                ReadArray7A6520(&p->mArray20, in, scope);  // count 500000000
+                break;
+            case 0x63D2EFE0:
+                p->mEnum48 = ReadEnum7A64E0(in);  // count 27500000
+                break;
+            case 0x045E7F4A:
+                ReadLongValue(&p->mUnk58, in, scope);  // count 1000000
+                break;
+            case 0x4C0F72CB:
+                ReadFloat(&p->mUnk50, in, scope);  // count 1500000
+                break;
+            case 0xFD4F8BB8:
+                ReadFloat(&p->mUnk54, in, scope);  // count 2500000
+                break;
+            case 0x711247DB:
+                ReadProperties450F94(&p->mProps40, in, scope);  // count 500000000
+                break;
+            case 0xF3659699:
+                ReadBool(&p->mUnk60, in, scope);  // count 500000
+                break;
+            default:
+                in.Skip(size);  // count 1000000
+                break;
             }
-            break;
-        case 0x39A583B1:
-            p->mUnk4C = Fn_71007A64A0(in);
-            break;
-        case 0x959097CE:
-            ReadArray7A6520(&p->mArray20, in, scope);
-            break;
-        case 0x63D2EFE0:
-            p->mEnum48 = ReadEnum7A64E0(in);
-            break;
-        case 0xFD4F8BB8:
-            ReadFloat(&p->mUnk54, in, scope);
-            break;
-        case 0x4C0F72CB:
-            ReadFloat(&p->mUnk50, in, scope);
-            break;
-        case 0x045E7F4A:
-            ReadLongValue(&p->mUnk58, in, scope);
-            break;
-        case 0xA6D8C818:
-            ReadFloat(&p->mUnk5C, in, scope);
-            break;
-        case 0xF3659699:
-            ReadBool(&p->mUnk60, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

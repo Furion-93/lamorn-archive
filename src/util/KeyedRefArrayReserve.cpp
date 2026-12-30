@@ -3,19 +3,15 @@
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "memory/Alloc.h"
+#include "util/RefPairs.h"
 
-struct KeyedObjRef {
-    u64 key;          // 0x00
-    RefCounted* obj;  // 0x08
-};
-
-struct KeyedObjRefArray : HeapArray<KeyedObjRef> {};
+struct KeyedObjRefArray : HeapArray<KeyedRef> {};
 
 void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity);  // 0x71002F2DD8
 
 // 0x71002F2DD8
 void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity) {  // hot 1000000000
-    using T = KeyedObjRef;
+    using T = KeyedRef;
     if ((u64)capacity <= (u64)a->mCapacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);
@@ -31,11 +27,11 @@ void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity) {  // hot 1000000
         T* end = src + a->mCount;  // cold
 #pragma clang loop unroll(disable)
         for (; src != end; ++src, ++dst) {  // cold
-            dst->key = src->key;  // cold
-            dst->obj = src->obj;  // cold
-            src->key = 0;  // cold
-            src->obj = &gEmptyKeyedObject;  // cold
-            src->obj->AddRef();  // cold
+            dst->mKey = src->mKey;  // cold
+            dst->mRef = src->mRef;  // cold
+            src->mKey = 0;  // cold
+            src->mRef = &gEmptyKeyedObject;  // cold
+            src->mRef->AddRef();  // cold
         }  // cold
         old = a->mData;  // cold
         if (a->mCount != 0) {  // cold
@@ -43,8 +39,8 @@ void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity) {  // hot 1000000
             T* last = it + a->mCount;
 #pragma clang loop unroll(disable)
             for (; it != last; ++it) {
-                if (__atomic_sub_fetch(&it->obj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-                    it->obj->Destroy();
+                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                    it->mRef->Destroy();
             }
             old = a->mData;
         }  // cold

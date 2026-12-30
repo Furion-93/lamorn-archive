@@ -33,11 +33,14 @@ struct MarkTable {
 };
 OFFSET_ASSERT(MarkTable, mUnk2D0, 0x2D0);
 
+const MarkTable& GetMarkTable(const PlayerComponent* player)
+    __asm__("_Z12GetMarkTablePK16DamageWorldState");  // 0x7100249850
+
 // M: no difference (100 %); the empty table is a new object of this file, so its address cannot be compared
 // 0x7100249850
-[[gnu::noinline]] const MarkTable& GetMarkTable(const DamageWorldState* state) {
+[[gnu::noinline]] const MarkTable& GetMarkTable(const PlayerComponent* player) {
     static MarkTable none;
-    return state->mMarkTable ? *state->mMarkTable : none;
+    return player->mMarkTable ? *player->mMarkTable : none;
 }
 
 // 0x710068F850
@@ -99,7 +102,7 @@ DamageLists::DamageLists(const SmallArray<EnumRef, 32>& ids, u64 table, u64 tabl
                                                    DamageValueObject* filter) {
     if (!filter || filter->GetType() == DamageFilter3::kTypeAnyMarks)
         return true;
-    const MarkTable& table = GetMarkTable(GetDamageState(ctx));
+    const MarkTable& table = GetMarkTable(PlayerOf(ctx));
     if (!table.mIsThere)
         return true;
     u32 marks = *GetMarks((const EntityTable*)(EntitiesOf(ctx)), entity);

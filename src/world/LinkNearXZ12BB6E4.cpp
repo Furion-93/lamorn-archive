@@ -1,21 +1,13 @@
 // A place that waits for an entity, by its link: whether the entity is near it, seen from above, and which three other
 // objects belong to the entity. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "audio/AudioVec.h"
-#include "math/Placement.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
-
-// also what LookupValue looks in
-struct PosedEntity {
-    u8 _00[0x38];
-    Placement* mPose;  // 0x38
-};
-struct LinkedEntity {
-    u8 _00[0x20];
-    PosedEntity* mEntity;  // 0x20
-};
 
 struct WaitingPlace {
     u8 _00[0x18];
@@ -26,12 +18,12 @@ struct WaitingPlace {
     u32 mObjects[3];  // 0x40
 };
 
-u32 GetComponentOfType(const PosedEntity* entity, u32 key)
+u32 GetComponentOfType(const ParamSet* entity, u32 key)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
-static inline LinkedEntity* GetLinked(WaitingPlace* place, EntityWorld* world) {
+static inline EntityComponent* GetLinked(WaitingPlace* place, EntityWorld* world) {
     EntityTable* table = world->GetTable();
-    return (LinkedEntity*)CastEntity(FindAliveEntity(table, place->mLink));
+    return (EntityComponent*)CastEntity(FindAliveEntity(table, place->mLink));
 }
 
 bool IsLinkedNear(WaitingPlace* place, EntityWorld* world, f32 radius)
@@ -43,7 +35,7 @@ bool IsLinkedNear(WaitingPlace* place, EntityWorld* world, f32 radius) {
     if (!place->mIsEnabled)
         return false;
     f32 radiusSq = radius * radius;
-    const AudioVec3& pos = GetLinked(place, world)->mEntity->mPose->mPos;
+    const AudioVec3& pos = GetLinked(place, world)->mEntity->mPlace->mPosition;
     f32 x = pos.x;
     f32 z = pos.z;
     f32 dx = place->mPos.x - x;
@@ -58,7 +50,7 @@ bool FindObjects(WaitingPlace* place, EntityWorld* world)
 // Status m: as in IsLinkedNear, clang loads the handle before setting up the table argument.
 // 0x71012BB4B0
 bool FindObjects(WaitingPlace* place, EntityWorld* world) {
-    const PosedEntity* entity = GetLinked(place, world)->mEntity;
+    const ParamSet* entity = GetLinked(place, world)->mEntity;
     u32 a = place->mObjects[0] = GetComponentOfType(entity, kTypeTargeting);
     u32 b = place->mObjects[1] = GetComponentOfType(entity, kTypeDeployAction);
     u32 c = place->mObjects[2] = GetComponentOfType(entity, kTypeNavigation);

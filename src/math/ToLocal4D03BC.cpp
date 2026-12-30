@@ -2,17 +2,16 @@
 // point - translation. Names are guesses.
 #include "math/Transform.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct FrameOwner {
-    u8 unk00[0x38];
-    const Matrix34* mFrame;  // 0x38
-
+struct PlacedEntity : ParamSet {
     Vec3 ToLocal(const Vec3& p) const __asm__("_ZNK16FrameOwner4D03BC7ToLocalERK5Vec3f");  // 0x71004D03BC
 };
 
 // 0x71004D03BC
-Vec3 FrameOwner::ToLocal(const Vec3& p) const {
-    const f32(*m)[4] = mFrame->m;
+Vec3 PlacedEntity::ToLocal(const Vec3& p) const {
+    const f32(*m)[4] = mPlace->mToWorld.m;
     f32 dx = p.x - m[0][3];
     f32 dy = p.y - m[1][3];
     f32 dz = p.z - m[2][3];

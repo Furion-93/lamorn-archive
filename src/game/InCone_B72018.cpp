@@ -10,9 +10,10 @@
 #include "audio/AudioVec.h"
 #include "graph/GraphMath.h"
 #include "math/Near.h"
-#include "math/Placement.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 extern const f32 kCos1 __asm__("g_71013BE5A4");     // 0x71013BE5A4
 extern const f32 kCos2 __asm__("g_71013BE69C");     // 0x71013BE69C
@@ -25,18 +26,13 @@ struct Cone {
     f32 mAngle;   // 0x0C, degrees
 };
 
-struct Node {
-    u8 _00[0x38];
-    Placement* mXform;  // 0x38
-};
-
 struct Target {
     u8 _00[8];
-    Node* mNode;  // 0x08
+    ParamSet* mEntity;  // 0x08
 };
 
 struct Viewer : VirtualSlots<2> {
-    virtual Node* GetNode();  // +0x10
+    virtual ParamSet* GetEntity();  // +0x10
 };
 
 struct Self {
@@ -46,7 +42,7 @@ struct Self {
 
 struct Ctx;
 
-AudioVec3 GetVelocity(Ctx* ctx, Node* node) __asm__("Fn_71001B9490");
+AudioVec3 GetVelocity(Ctx* ctx, ParamSet* entity) __asm__("Fn_71001B9490");
 bool InConeModeZero(Self* self, Ctx* ctx, Viewer* viewer, Target* target)
     __asm__("Fn_7100B723A4");
 
@@ -73,10 +69,10 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     }
     if (!target)
         return false;
-    Placement* to = target->mNode->mXform;
-    Placement* from = viewer->GetNode()->mXform;
-    AudioVec3 v = to->mPos - from->mPos;
-    AudioVec3 dir = GetVelocity(ctx, target->mNode);
+    const EntityPlace* to = target->mEntity->mPlace;
+    const EntityPlace* from = viewer->GetEntity()->mPlace;
+    AudioVec3 v = to->mPosition - from->mPosition;
+    AudioVec3 dir = GetVelocity(ctx, target->mEntity);
     AudioVec3 nv = {0.0f, 0.0f, 0.0f};
     if (Normalizable(v))
         nv = NormalizedInline(v);

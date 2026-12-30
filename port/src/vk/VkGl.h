@@ -30,6 +30,7 @@ void DrawableSize(int* w, int* h);  // of the window; the picture framebuffer 0 
 void Swap(int interval);            // shows framebuffer 0; interval as SDL_GL_SetSwapInterval
 bool KeepAwake(bool menu, uint64_t draws);  // after each picture shown, draws: since the start; did the card get work? (Awake.h)
 void LogClocks(const char* why);  // the card's clocks go to the log in a moment (NVIDIA only); `why` must stay
+void MemoryTaken(uint64_t* kept, uint64_t* asked);  // tests: bytes free and kept, how often the driver was asked for memory
 void Stop();                        // waits for the GPU and stores the pipeline cache
 
 }  // namespace port::vk

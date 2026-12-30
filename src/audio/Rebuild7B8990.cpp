@@ -11,6 +11,7 @@
 // stubbed Destroy of the shared empty object that fills the arrays.
 //   tools/synthsnap.py 0x71007B8990 tools/synth/Rebuild7B8990.py
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x71007B8990 --real --no-step-in
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Numbers.h"
 #include "memory/Alloc.h"
@@ -162,11 +163,7 @@ struct EntityView {
     u8* mAssetFile;  // 0x90
 };
 
-struct RumbleFilePlayer {
-    u8 _00[0x20];
-    EntityView* mEntity;           // 0x20
-    u8 _28[8];
-    RumbleProps* mProps;           // 0x30
+struct RumbleFilePlayer : ComponentWith<RumbleProps, EntityView> {
     TSharedPtr<RumbleData> mData;  // 0x38
     HeapArray<void*> mAssets;      // 0x48
 };

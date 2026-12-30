@@ -4,20 +4,16 @@
 #include "util/Atomic.h"
 #include "util/InlineBuffer.h"
 #include "util/RefCounted.h"
+#include "util/SharedBuf.h"
 
-// a block whose count at +8 frees it through Free when it drops to zero
-struct SharedBlock {
-    u64 unk00;
-    s32 mCount;  // 0x08
-};
 struct SharedBlockRef {
     ~SharedBlockRef() {
         if (mBlock) {  // cold
-            if (DropCount(&mBlock->mCount) == 0)  // cold
+            if (DropCount(&mBlock->mRefCount) == 0)  // cold
                 Free(mBlock);  // cold
         }
     }
-    SharedBlock* mBlock;
+    SharedBuf* mBlock;
 };
 
 // a heap buffer freed through its owning heap

@@ -2,6 +2,7 @@
 // the one of handle +0xA4 (cleared with a zeroed 32-byte block, then Fn_71004F0698(0)), then its own
 // state (Fn_7100A4C120); without a positive timer (+0xF0) the value at +0xF4 is reloaded from its
 // parameters (+0x30 -> +0xB0). Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 
 EntityBase* AsType71A1C997_2(EntityBase* e)
@@ -20,9 +21,7 @@ struct Block {
     u64 mWords[4];
 };
 
-struct Linked {
-    u8 unk00[0x30];
-    Params* mParams;  // 0x30
+struct Linked : ComponentWith<Params> {
     u8 unk38[0xA4 - 0x38];
     u32 mHandleB;  // 0xA4
     u8 unkA8[0xB4 - 0xA8];
@@ -46,5 +45,5 @@ void Linked::Reset(EntityWorld* world) {  // hot
     SetMode(b, 0);
     ResetSelf(this, world);
     if (mTimer <= 0.0f)
-        mValue = mParams->mDefault;  // cold
+        mValue = mProps->mDefault;  // cold
 }

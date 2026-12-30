@@ -5,30 +5,20 @@
 #include "audio/AudioVec.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 extern const f32 kCos30 __asm__("g_71013BE8E8");  // 0x71013BE8E8, 0.866028
 
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-    u8 _08[0x18 - 0x08];
-    u32 mId;      // 0x18
-    u8 mFlags;    // 0x1C, bits 1..2: 2 = alive
+struct Target : EntityHead {
     u8 _1D[0xD4 - 0x1D];
     bool mActive;  // 0xD4
 };
 
-struct Frame {
-    u8 _00[0x38];
-    const f32* mMatrix;  // 0x38, 3 x 4 rows
-};
-
-struct Owner {
-    u8 _00[0x20];
-    Frame* mFrame;  // 0x20
+struct Owner : EntityComponent {
     u8 _28[0x74 - 0x28];
     u32 mTarget;  // 0x74
 };
@@ -39,7 +29,7 @@ static inline Target* Lookup(u32 handle, EntityWorld* world) {
     if (handle == kNullHandle)
         return nullptr;
     Target* o = (Target*)world->mEntries[SlotOf(handle)].mEntity;
-    if (o && o->mId == handle && IsAlive(o) && o->GetTypeId() == kTypeBlizzard)
+    if (IsAliveAs(o, handle) && o->GetTypeId() == kTypeBlizzard)
         return o;
     return nullptr;
 }
@@ -62,6 +52,6 @@ bool Facing(Owner* self, EntityWorld* world) {
         if (CanNormalize(flat))
             dir = NormalizedInline(flat);
     }
-    const f32* m = self->mFrame->mMatrix;
+    const f32* m = &self->mEntity->mPlace->mToWorld.m[0][0];
     return dir.x * -m[2] + dir.y * -m[6] + dir.z * -m[10] > kCos30;
 }

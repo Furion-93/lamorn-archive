@@ -233,7 +233,8 @@ const U32Pair* LowerBoundPair(const U32Pair* first, const U32Pair* last, const U
 
 struct U64List16Owner {
     u8 unk000[0xCB8];
-    u16 mFlags;       // 0xCB8, 0x100: items changed
+    static constexpr u16 kItemsChanged = 0x100;
+    u16 mFlags;       // 0xCB8
     u8 unkCBA[0x1A];
     u32 mCount;       // 0xCD4
     u64 mItems[16];   // 0xCD8
@@ -249,7 +250,7 @@ void U64List16Owner::SetItems(const u64* items, u32 count) {
         memcpy(mItems, tmp, (s64)(s32)count * sizeof(u64));
     }
     mCount = count;
-    mFlags |= 0x100;
+    mFlags |= kItemsChanged;
 }
 
 extern u8 gFocusPending;     // 0x71018761C0

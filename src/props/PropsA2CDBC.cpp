@@ -12,26 +12,27 @@ struct PropsA2CDBC {
 };
 
 // 0x7100A2CDBC
-void PropsA2CDBC::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+[[gnu::cold]] void PropsA2CDBC::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 1
+#pragma nounroll
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 3
         switch (id) {
         case 0x9A2A9213:
-            ReadFloat(&mUnk18, in, scope);
+            ReadFloat(&mUnk18, in, scope);  // count 5000
             break;
         case 0x9A560D24:
             {
                 StreamVec3 value;
                 ReadVec3(&value, in);
-                mUnk08 = value;
+                mUnk08.CopyFrom(value);  // count 2083
             }
             break;
         case 0xA949537D:
-            ReadFloat(&mUnk1C, in, scope);
+            ReadFloat(&mUnk1C, in, scope);  // count 5000
             break;
         case 0xB4982B55:
-            ReadFloat(&mUnk14, in, scope);
+            ReadFloat(&mUnk14, in, scope);  // count 5000
             break;
         default:
             in.Skip(size);

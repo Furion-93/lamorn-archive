@@ -3,6 +3,7 @@
 // fallbacks), and finally the two squared ranges of its parameters, ordered when the parameters ask for
 // it. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "world/FirstLinked.h"
@@ -86,9 +87,7 @@ struct Params {
     bool mOrdered;  // 0x6A
 };
 
-struct Comp {
-    u8 _00[0x30];
-    Params* mParams;  // 0x30
+struct Comp : ComponentWith<Params> {
     u8 _38[0xC0 - 0x38];
     u8 mFallback[0x40];     // 0xC0
     Handle mListener;  // 0x100
@@ -134,7 +133,7 @@ void LinkTargets(Comp* self, EntityWorld* world) {
         }
     }
     if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, kLinkTarget, kTypeDamage, kTypeDamage)) {
-        self->mTargetId = e->mId;
+        self->mTargetId = e->mHandle;
         ListenerList* list = &((Target*)e)->mListeners;
         ListenerNode* node = AllocFor<ListenerNode>();
         node->mVtable = kCallbackNodeVtable;
@@ -162,13 +161,13 @@ void LinkTargets(Comp* self, EntityWorld* world) {
                 old->Release();  // cold
         }
     } else if (LinkEntityFL* a = FindFallbackA(self, world->mObjectTable, kLinkTarget)) {  // cold
-        self->mTargetId = a->mId;  // cold
+        self->mTargetId = a->mHandle;  // cold
         AttachFallbackA(a, self->mFallback);  // cold
     } else if (LinkEntityFL* b = FindFallbackB(self, world->mObjectTable, kLinkTarget)) {  // cold
-        self->mTargetId = b->mId;  // cold
+        self->mTargetId = b->mHandle;  // cold
         AttachFallbackB(b, self->mFallback);  // cold
     }
-    Params* p = self->mParams;
+    Params* p = self->mProps;
     f32 a = p->mRangeA * p->mRangeA;
     self->mRangeASq = a;
     f32 b = p->mRangeB * p->mRangeB;

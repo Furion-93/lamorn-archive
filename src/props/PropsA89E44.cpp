@@ -10,36 +10,39 @@ AllocSize MeasurePropsA89E44(CInputStream& in) __asm__("Fn_7100A89E44");
 // 0x7100A89E44
 AllocSize MeasurePropsA89E44(CInputStream& in) {
     AllocSize acc = {1, 0};
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0xC8346826:
-            Fn_7100832AD0(&acc, in, size);
-            break;
-        case 0x5739F017:
-            Fn_7100832AD0(&acc, in, size);
-            break;
-        case 0xF7E2D54B:
-            Fn_7100832AD0(&acc, in, size);
-            break;
-        case 0x09EB2B46:
-            Fn_7100832AD0(&acc, in, size);
-            break;
-        case 0xB5A1B392:
-            Fn_7100832AD0(&acc, in, size);
-            break;
-        case 0xDF50EAA4:
-            Fn_7100832AD0(&acc, in, size);
-            break;
-        case 0xF32AFFEF:
-            Fn_7100832AD0(&acc, in, size);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0xB5A1B392:
+                Fn_7100832AD0(&acc, in, size);  // count 148
+                break;
+            case 0x09EB2B46:
+                Fn_7100832AD0(&acc, in, size);  // count 148
+                break;
+            case 0x5739F017:
+                Fn_7100832AD0(&acc, in, size);
+                break;
+            case 0xC8346826:
+                Fn_7100832AD0(&acc, in, size);  // count 148
+                break;
+            case 0xDF50EAA4:
+                Fn_7100832AD0(&acc, in, size);  // count 133
+                break;
+            case 0xF32AFFEF:
+                Fn_7100832AD0(&acc, in, size);  // count 28
+                break;
+            case 0xF7E2D54B:
+                Fn_7100832AD0(&acc, in, size);  // count 148
+                break;
+            default:
+                in.Skip(size);  // count 100000000
+                break;
+            }
+        } while (--n != 0);
     }
     return acc;
 }

@@ -19,8 +19,8 @@ SIZE_ASSERT(ModelNodeState, 0xF0);
 struct SkinnedNodeState : NodeState {
     ModelColors mColors;                      // 0x44
     JointPose* mPose;                         // 0x90
-    Aabb* mValidBounds;                       // 0x98
-    Aabb mBounds;                             // 0xA0
+    Box* mValidBounds;                       // 0x98
+    Box mBounds;                             // 0xA0
     u32 mChangedAnimations;                   // 0xB8
     AnimationStates mAnimations;              // 0xC0
     GivenObjects mGiven;                      // 0xD0

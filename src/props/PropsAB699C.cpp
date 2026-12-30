@@ -1,6 +1,7 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
+#include "stream/ReadRare.h"
 
 struct PropsAB699C {
     u8 _00[0x8];
@@ -14,11 +15,12 @@ struct PropsAB699C {
 void ReadPropsAB699C(PropsAB699C* p, CInputStream& in) __asm__("Fn_7100AB699C");
 
 // 0x7100AB699C
-void ReadPropsAB699C(PropsAB699C* p, CInputStream& in) {
+[[gnu::cold]] void ReadPropsAB699C(PropsAB699C* p, CInputStream& in) {
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRareLast(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x70D76E5B:
             {
@@ -56,7 +58,7 @@ void ReadPropsAB699C(PropsAB699C* p, CInputStream& in) {
             }
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

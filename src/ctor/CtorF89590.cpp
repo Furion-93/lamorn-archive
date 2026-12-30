@@ -7,73 +7,46 @@ struct ObjF89590;
 void Fn_7100F89590(ObjF89590* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) __asm__("Fn_7100F89590");
 
 // 0x7100F89590
-void Fn_7100F89590(ObjF89590* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) {
-    if (!((u64)self == (u64)a2)) {
-        if (!((u64)a1 == (u64)a3)) {
-            if (!((u64)a2 == (u64)a4)) {
-                if (!((u64)a3 == (u64)a5)) {
-                    u64 l0 = (u64)self;
-                    u64 l1 = a1;
-                    u64 l2 = a2;
-                    u64 l3 = a3;
-                    u64 l4 = a3;
-                    u64 l5 = a2;
-                    for (;;) {
-                        u32 v1 = At<u32>(l0, 0);
-                        At<u32>(l0, 0) = At<u32>(l5, 0);
-                        At<u32>(l5, 0) = v1;
-                        u64 v2 = At<u64>(l1, 0);
-                        At<u64>(l1, 0) = At<u64>(l4, 0);
-                        At<u64>(l4, 0) = v2;
-                        u32 t0 = (u32)((((u64)((u8*)l5 + 0x4) != (u64)a4) ? (u64)((u8*)l4 + 0x8) == (u64)a5 : 1) ? 1 : 0);
-                        if ((u64)((u8*)l0 + 0x4) == l2) {
-                            if (((t0 >> 0) & 1) == 0) {
-                                u64 nl0 = (u64)l0 + 0x4;
-                                u64 nl1 = (u64)l1 + 0x8;
-                                u64 nl2 = (u64)l5 + 0x4;
-                                u64 nl3 = (u64)l4 + 0x8;
-                                u64 nl4 = (u64)l4 + 0x8;
-                                u64 nl5 = (u64)l5 + 0x4;
-                                l0 = nl0;
-                                l1 = nl1;
-                                l2 = nl2;
-                                l3 = nl3;
-                                l4 = nl4;
-                                l5 = nl5;
-                                continue;
-                            }
-                            break;  // cold
-                        }
-                        if ((u64)((u8*)l1 + 0x8) == l3) {
-                            if (((t0 >> 0) & 1) == 0) {
-                                u64 nl0 = (u64)l0 + 0x4;
-                                u64 nl1 = (u64)l1 + 0x8;
-                                u64 nl2 = (u64)l5 + 0x4;
-                                u64 nl3 = (u64)l4 + 0x8;
-                                u64 nl4 = (u64)l4 + 0x8;
-                                u64 nl5 = (u64)l5 + 0x4;
-                                l0 = nl0;
-                                l1 = nl1;
-                                l2 = nl2;
-                                l3 = nl3;
-                                l4 = nl4;
-                                l5 = nl5;
-                                continue;
-                            }
-                            break;
-                        }
-                        u64 t1 = (u64)((t0 != 0) ? l3 : (u64)((u8*)l4 + 0x8));
-                        u64 t2 = (u64)((t0 != 0) ? l2 : (u64)((u8*)l5 + 0x4));
-                        u64 nl0 = (u64)l0 + 0x4;
-                        u64 nl1 = (u64)l1 + 0x8;
-                        u64 nl4 = t1;
-                        u64 nl5 = t2;
-                        l0 = nl0;
-                        l1 = nl1;
-                        l4 = nl4;
-                        l5 = nl5;
-                    }
-                }
+[[gnu::cold]] void Fn_7100F89590(ObjF89590* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5) {
+    u64 value;
+    u64 at3;
+    u64 at = (u64)self;
+    u64 at2 = a1;
+    value = a2;
+    u64 value2 = a3;
+    if (((at != value && at2 != value2) && value != a4) && value2 != a5) {
+        u64 item = value2;
+        at3 = value;
+        for (;;) {
+            at = at + 4;
+            asm("" : "+r"(at));
+            at2 = at2 + 8;
+            asm("" : "+r"(at2));
+            asm volatile("" : : : "memory");
+            u32 value4 = At<u32>(at, -4);
+            asm("" : "+r"(value4));
+            At<u32>(at, -4) = At<u32>(at3, 0);
+            At<u32>(at3, 0) = value4;
+            at3 = at3 + 4;
+            asm volatile("" : "+r"(at3));
+            u64 second = At<u64>(at2, -8);
+            u64 first = At<u64>(item, 0);
+            asm volatile("" : : : "memory");
+            At<u64>(at2, -8) = first;
+            At<u64>(item, 0) = second;
+            item = 8 + item;
+            u32 made = ((at3 == a4) || (item == a5));
+            if (!((at == value) || (at2 == value2))) {
+                item = made != 0 ? value2 : item;
+                at3 = made != 0 ? value : at3;
+                continue;
+            }
+            value2 = item;
+            value = at3;
+            bool notEq = (made & 1) != 0;
+            __builtin_assume(notEq | (self != 0));
+            if (notEq) {
+                break;
             }
         }
     }

@@ -709,7 +709,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             }
             gl::FinishReads(reinterpret_cast<const void*>((uintptr_t)c.src), (size_t)c.size);
             gl::FinishReads(reinterpret_cast<const void*>((uintptr_t)c.dst), (size_t)c.size);
-            copies::Finish(reinterpret_cast<const void*>((uintptr_t)c.dst), (size_t)c.size);
+            gl::CommandWrites(reinterpret_cast<const void*>((uintptr_t)c.dst), (size_t)c.size);
             if (c.src && c.dst)
                 std::memmove(reinterpret_cast<void*>((uintptr_t)c.dst), reinterpret_cast<const void*>((uintptr_t)c.src),
                              (size_t)c.size);
@@ -741,6 +741,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             gl::FinishReads(reinterpret_cast<const void*>((uintptr_t)c.buffer), BufferBytes(c));
             if (tex) gl::FinishReads(tex, TextureOf(c.texture.texture)->storageSize);
             copies::Finish();
+            if (h.op == OpCopyTextureToBuffer) gl::CommandWrites(reinterpret_cast<const void*>((uintptr_t)c.buffer), BufferBytes(c));
             CopyBufferTexture(c, h.op == OpCopyBufferToTexture);
             if (h.op == OpCopyBufferToTexture) GlCpuWrote(tex, tex ? TextureOf(c.texture.texture)->storageSize : 0, "buffer to texture");
             if (gl::Tracing() && c.texture.texture && c.buffer) {
@@ -784,7 +785,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             std::memcpy(&c, payload, sizeof(c));
             uint32_t* dst = reinterpret_cast<uint32_t*>((uintptr_t)c.address);
             gl::FinishReads(dst, (size_t)c.size);
-            copies::Finish(dst, (size_t)c.size);
+            gl::CommandWrites(dst, (size_t)c.size);
             for (uint64_t i = 0; dst && i < c.size / 4; i++) dst[i] = c.value;
             gClears++;
             break;
@@ -807,7 +808,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             UniformCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (c.buffer) gl::FinishReads(reinterpret_cast<uint8_t*>((uintptr_t)c.buffer) + c.offset, (size_t)c.size);
-            if (c.buffer) copies::Finish(reinterpret_cast<uint8_t*>((uintptr_t)c.buffer) + c.offset, (size_t)c.size);
+            if (c.buffer) gl::CommandWrites(reinterpret_cast<uint8_t*>((uintptr_t)c.buffer) + c.offset, (size_t)c.size);
             if (c.buffer) std::memcpy(reinterpret_cast<uint8_t*>((uintptr_t)c.buffer) + c.offset, payload + sizeof(c), (size_t)c.size);
             break;
         }

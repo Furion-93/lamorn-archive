@@ -4,6 +4,7 @@
 #include <arm_neon.h>
 
 #include "game/ComponentState.h"
+#include "util/FastMath.h"
 #include "world/TargetList.h"
 
 struct SwitchedArea;
@@ -16,7 +17,7 @@ struct SwitchHandler {
 
 struct SwitchEvent {
     u8 _00[8];
-    EntityPlace mSource;  // 0x08
+    ActionSource mSource;  // 0x08
 };
 
 struct SwitchedArea {
@@ -35,19 +36,9 @@ struct SwitchedArea {
 void ActivateTargets(BlendTargetList* list, EntityWorld* world, SwitchedArea* sender, bool isActive)
     __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");
 f32 GetValue(SwitchedArea* self, EntityWorld* world) __asm__("_Z10Init1A6554P9Obj1A6554m");  // 0x71001A6554
-void SetValues(HandleList* list, EntityWorld* world, const EntityPlace* source, f32 value)
+void SetValues(HandleList* list, EntityWorld* world, const ActionSource* source, f32 value)
     __asm__("Fn_71001D5F80");  // 0x71001D5F80, CFloatValueComponent::SetValue for each of them
 void FinishSwitchOn(SwitchedArea* self, EntityWorld* world) __asm__("Fn_71001A601C");  // 0x71001A601C
-
-// with one Newton step; 0 for x <= 0
-static inline f32 RoughSqrt(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    uint32x2_t le = vclez_f32(v);
-    float32x2_t e = vrsqrte_f32(v);
-    e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-    e = vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), le));
-    return x * vget_lane_f32(e, 0);
-}
 
 void OnSwitched(SwitchedArea* self, EntityWorld* world, SwitchEvent* event)
     __asm__("_Z15SetActiveBDBF78P9ObjBDBF78P11WorldBDBF78P12ParamsBDBF78");  // 0x7100BDBF78

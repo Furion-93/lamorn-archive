@@ -56,6 +56,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `switchfit.py` | Turn trees of `if (id > C)` / `if (id == C)` in hand-written files into the readable `switch` they were (FourCC comments, cases in the original's order), and try which cases are rare (CPU only; `--write` keeps matches, `--closer` also improvements) |
 | `formfit.py` | Small generic functions (`Reserve`, `InsertElements`): searches source form, block counts, entry count and `[[gnu::cold]]` together from a template with choices (`tools/forms/*.t`) |
 | `permute.py` | Random walk for functions a few instructions away: barriers, statement order, operands, casts, counts and the types of calls near the differing lines; about 30 variants a second, then takes back every change the match does not need |
+| `rephrase.py` | The same search for hand-written code: names a value or drops the name, swaps the two tests of a condition, turns `?:` into branches and back, loops up to an end pointer, declaration order, no old asm tricks; `--list FILE --keep OUT`, then `permute.py --apply OUT --write` |
 | `quickscore.py` | The quick compile behind `permute.py` (binary sample profile, `clang -cc1`); not a tool of its own |
 | `rarefit.py` | Lifted functions with a `ret` before their last block (`Reserve` and the like): marks everything behind it as rare and writes loops with real pointers; `--closer`, then `rewrite.py` |
 | `liftfix.py` | Lifted functions: surplus call arguments, `operator new`, binary searches, loops over element pointers, bitfield loads, rare `?:`, blocks behind the function, blocks that only set constants, searches in a ParamSet, counts for the blocks behind the `ret`, rare blocks in loops, the inlined HeapFree, the order of stores, functions without a value and stack buffers aligned to 4 rewritten the way the source had them; `--closer`, then `rarefit.py` / `rewrite.py` |
@@ -75,6 +76,9 @@ Run them from the root of the repository with the Python of the virtual environm
 | `lifttype.py` | Module of `liftfix.py`: `typed`, `turned` (registers that hold pointers as pointers, addresses formed once) |
 | `propfit.py` | Find the loop spelling and the case counts that make a property block loader match (CPU only) |
 | `propcount.py` | Match property loaders with counts from random starts, the order of the cases and the spelling of the loop (CPU only, after `propfit.py`) |
+| `treefit.py` | Match property loaders with counts whose tree of compares is the original's, starting from the profiles of matching loaders with the same loop (CPU only, better than `propcount.py`); `--keep FILE`, then `permute.py --apply FILE --write` |
+| `readfit.py` | Last step for property loaders that nearly match: tries which byte swap of the inline reads (include/stream/ReadRare.h) is the rarest, then the readers of count and size; takes and writes `--keep` files like `treefit.py` |
+| `switchtree.py` | Read the tree of compares of a `switch` from the original and find counts of the cases that make LLVM build the same one; module of `treefit.py` |
 | `sigfit.py` | Fit the argument widths of src/ctor functions (CPU only) |
 | `framefit.py` | Give a generated function's `frame[]` array (tools/gen_ctor.py) the original's place on the stack |
 | `tailsplit.py` | Copy the short join blocks of a src/lifted function into the places that jump to them |

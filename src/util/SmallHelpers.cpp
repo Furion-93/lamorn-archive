@@ -1,4 +1,5 @@
 // Small leaf helpers that the generators could not express. Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/MinMax.h"
 #include "math/VectorMath.h"
@@ -79,9 +80,7 @@ struct PosSourceConfig {
     u8 unk00[0x4A];
     bool mFlag;  // 0x4A
 };
-struct PosSource {
-    u8 unk00[0x30];
-    PosSourceConfig* mCfg;  // 0x30
+struct PosSource : ComponentWith<PosSourceConfig> {
     u8 unk38[0x28];
     PosVec mPos;     // 0x60
 };
@@ -91,7 +90,7 @@ struct PosVec ComputePos(struct PosSource* self) __asm__("Fn_7100FC153C");
 PosVec UpdateAndGetPos(PosSource* self) __asm__("fn_7100FC1804");
 // 0x7100FC1804
 [[gnu::cold]] PosVec UpdateAndGetPos(PosSource* self) {
-    if (self->mCfg->mFlag)
+    if (self->mProps->mFlag)
         return Update(self)->mPos;
     return ComputePos(self);  // cold
 }
@@ -473,7 +472,8 @@ DirVec GetDefault(VecProviderUser* self) __asm__("fn_71012B766C");
 DirVec GetDefault(VecProviderUser* self) {
     if (self->mMode == 1 && self->mProvider)
         return self->mProvider->GetDefault();
-    return DirVec{0.0f, 0.0f, 0.0f};
+    const f32 zero = 0.0f;
+    return DirVec{zero, zero, zero};
 }
 
 struct Slot {

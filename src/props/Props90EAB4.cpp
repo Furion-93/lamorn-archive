@@ -8,44 +8,27 @@ AllocSize Fn_71006E3CE4(CInputStream& in) __asm__("Fn_71006E3CE4");
 AllocSize MeasureProps90EAB4(CInputStream& in) __asm__("Fn_710090EAB4");
 
 // 0x710090EAB4
-AllocSize MeasureProps90EAB4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps90EAB4(CInputStream& in) {  // hot 100000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 1000000
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x032F3886:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
         case 0x60680602:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureCurve(in));  // count 300000000
             break;
         case 0xDD71C012:
-            r = Fn_71006E3CE4(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(Fn_71006E3CE4(in));  // count 300000000
             break;
         case 0x232C7F2E:
-            r = MeasureNothing66E204(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarest(MeasureNothing66E204(in));  // count 150000000
+            break;
+        case 0x032F3886:
+            acc.AddPartRarest(MeasureCurve(in));  // count 300000000
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);  // count 3750000000
             break;
         }
     }

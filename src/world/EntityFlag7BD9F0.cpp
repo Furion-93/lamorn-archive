@@ -7,10 +7,8 @@ bool IsPlayer(u64 handle, EntityWorld* world) __asm__("_Z16EntityFlag7BD9F0mP11E
 // ..._TargetIsPlayer: whether it is the player
 // 0x71007BD9F0
 bool IsPlayer(u64 handle, EntityWorld* world) {
-    if ((u32)handle == kNullHandle)
-        return false;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != (u32)handle || !IsAlive(e))
+    EntityBase* e = LiveAt(world, handle);
+    if (!e)
         return false;
     AiEntity* entity = EntityOf(e);
     if (!entity)

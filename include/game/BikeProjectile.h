@@ -3,6 +3,7 @@
 // BikeProjectile_UpdateAcquiredTargetsQueue (0x71003B94D0, fills mAcquired), BikeProjectile_UpdateTargetSelection
 // (0x7100448158, fills mTargets and mUnk17D8) and BikeProjectile_CancelHeldFiring (0x7100CD6EB4, clears mIsHeld).
 // All other names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "util/Heap.h"
@@ -54,15 +55,12 @@ struct BikeProjectileProps {
     u32 mFireCommand;  // 0x08, id of a PlayerCommand
 };
 
-struct BikeProjectile {
-    u8 _0000[0x20];
-    ParamSet* mParams;  // 0x0020
-    u8 _0028[8];
-    BikeProjectileProps* mProps;  // 0x0030
+struct BikeProjectile : ComponentWith<BikeProjectileProps> {
     u8 _0038[0xBC - 0x38];
     u32 mTarget;  // 0x00BC, handle
     u8 _00C0[0xE8 - 0xC0];
-    s32 mState;  // 0x00E8, 1: never shoots
+    static constexpr s32 kNeverShoots = 1;
+    s32 mState;  // 0x00E8
     u8 _00EC[0x138 - 0xEC];
     TargetList mAcquired;  // 0x0138, the last one is the next to be shot at
     u8 _06E0[0x1230 - 0x6E0];

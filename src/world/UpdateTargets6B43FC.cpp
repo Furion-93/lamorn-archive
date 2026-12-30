@@ -8,9 +8,11 @@
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
+#include "unk/ParamSet.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 // Tracker::mState
 enum : s32 {
@@ -25,39 +27,19 @@ enum : s32 {
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 
-struct Object {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 TypeId();  // 0x10
-    u8 _08[0x10];
-    u32 mId;     // 0x18
-    u8 mFlags;   // 0x1C, bits 1-2 = state (2 = alive)
-};
-
-static inline Object* Live(EntityWorld* w, u32 id, u32 type) {
+static inline EntityBase* Live(EntityWorld* w, u32 id, u32 type) {
     if (id == kNullHandle)
         return nullptr;
-    Object* o = (Object*)w->mEntries[SlotOf(id)].mEntity;
-    if (!o || o->mId != id || !IsAlive(o))
+    EntityBase* o = w->mEntries[SlotOf(id)].mEntity;
+    if (!IsAliveAs(o, id))
         return nullptr;
-    if (o->TypeId() != type)
+    if (o->GetTypeId() != type)
         return nullptr;
     return o;
 }
 
-struct PosHolder {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
-
-struct Model {
-    u8 _00[0x38];
-    PosHolder* mHolder;  // 0x38
-};
-
-struct Target : Object {
-    u8 _1D[0x20 - 0x1D];
-    Model* mModel;  // 0x20
+struct Target : EntityHead {
+    ParamSet* mEntity;  // 0x20
     u8 _28[0x54 - 0x28];
     u32 mParent;    // 0x54
     u8 _58[0x74 - 0x58];
@@ -76,7 +58,7 @@ struct GoalSlot {
 };
 static_assert(sizeof(GoalSlot) == 0x28);
 
-struct Parent : Object {
+struct Parent : EntityHead {
     u8 _1D[0x180 - 0x1D];
     void* m180;          // 0x180
     u8 _188[0x1B0 - 0x188];
@@ -211,9 +193,9 @@ struct Tracker {
 void Goto(Tracker* self, EntityWorld* world, void* ctx, u32 state,
           const IdList* ids) __asm__("Fn_71006B5A90");  // 0x71006B5A90
 void Untrack(Tracker* self, u64, u64, u32 id) __asm__("Fn_7100887368");  // 0x7100887368
-void SetPos(Object* receiver, EntityWorld* world,
+void SetPos(EntityBase* receiver, EntityWorld* world,
             PosParam* param) __asm__("Fn_71006B419C");  // 0x71006B419C
-void* Notify(Object* target, EntityWorld* world) __asm__("Fn_7100887138");  // 0x7100887138
+void* Notify(EntityBase* target, EntityWorld* world) __asm__("Fn_7100887138");  // 0x7100887138
 void NotifyA(void* n, EntityWorld* world) __asm__("Fn_7100F13D38");  // 0x7100F13D38
 void NotifyB(void* n, EntityWorld* world) __asm__("Fn_7100F13C98");  // 0x7100F13C98
 
@@ -236,9 +218,9 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
             if (!t)
                 continue;
             if ((t->mState & ~1u) == 2) {
-                Vec3 pos = t->mModel->mHolder->mPos;
-                Object* r = (Object*)world->mEntries[SlotOf(t->mReceiver)].mEntity;
-                r->TypeId();
+                Vec3 pos = t->mEntity->mPlace->mPosition;
+                EntityBase* r = world->mEntries[SlotOf(t->mReceiver)].mEntity;
+                r->GetTypeId();
                 PosParam param(pos, true);
                 SetPos(r, world, &param);
             } else {
@@ -252,7 +234,7 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
     }
     case kNotifies:
         for (u32 id : *ids) {
-            Object* t = Live(world, id, kTarget);
+            EntityBase* t = Live(world, id, kTarget);
             if (!t || mOwner->mSilent)
                 continue;
             void* n = Notify(t, world);

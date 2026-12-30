@@ -14,30 +14,30 @@ struct Props72E63C {
 void ReadProps72E63C(Props72E63C* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x710072E63C
-void ReadProps72E63C(Props72E63C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps72E63C(Props72E63C* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
+        case 0x5A8D4BD6:
+            ReadBool(&p->mUnk18, in, scope);  // count 200000
+            break;
+        case 0xA89E13E6:
+            p->mEnum14 = ReadEnum72E810(in);  // count 17900000
+            break;
+        case 0x094C9715:
+            ReadBool(&p->mUnk19, in, scope);  // count 100000000
+            break;
         case 0xA2E9AE73:
             {
                 IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
+                ReadIdAndGuid(&tmp, in);  // count 90000000
                 p->mIdGuid00 = tmp;
             }
             break;
-        case 0x094C9715:
-            ReadBool(&p->mUnk19, in, scope);
-            break;
-        case 0xA89E13E6:
-            p->mEnum14 = ReadEnum72E810(in);
-            break;
-        case 0x5A8D4BD6:
-            ReadBool(&p->mUnk18, in, scope);
-            break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10999
             break;
         }
     }

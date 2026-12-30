@@ -1,5 +1,6 @@
 // Sets a 2-bit mode on an object behind a handle, unless the controller's current
 // item reports a busy state. Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "util/VirtualSlots.h"
 
@@ -17,11 +18,8 @@ struct ItemSlot {
     u8 _08[0x08];
 };
 
-struct Thing {
-    virtual void _v00();
-    virtual void _v08();
-    virtual void Refresh();  // 0x10
-    u8 _08[0x33C];
+struct Thing : EntityHead {
+    u8 _1D[0x344 - 0x1D];
     u8 mMode : 2;  // 0x344
 };
 
@@ -30,9 +28,7 @@ struct Config {
     bool mIgnoreItems;  // 0x12A
 };
 
-struct Ctrl {
-    u8 _00[0x30];
-    Config* mConfig;  // 0x30
+struct Ctrl : ComponentWith<Config> {
     u8 _38[0x90];
     u32 mHandle;  // 0xC8
     u8 _cc[0x2C];
@@ -45,9 +41,9 @@ struct Ctrl {
 // index[base] keeps the original operand order of the address add
 // 0x71007367A0
 void Ctrl::SetMode(EntityWorld* world, u32 mode) {
-    if (!mConfig->mIgnoreItems && mItemIndex[mItems].mItem->GetState()->mBusy)
+    if (!mProps->mIgnoreItems && mItemIndex[mItems].mItem->GetState()->mBusy)
         return;  // hot
-    Thing* t = (Thing*)world->mEntries[SlotOf(mHandle)].mEntity;  // warm 10
-    t->Refresh();  // warm 10
+    Thing* t = EntityAt<Thing>(world, mHandle);  // warm 10
+    t->GetTypeId();  // warm 10
     t->mMode = mode;  // warm 10
 }

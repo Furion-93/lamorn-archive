@@ -15,12 +15,12 @@
 //   tools/synthsnap.py 0x71012F5E50 tools/synth/OrderParts12F5E50.py
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x71012F5E50 --real --no-step-in --native 0x71012F676C --max-calls 3000
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "memory/Alloc.h"
 #include "ui/SendStateFrom.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
-#include "world/NodeAlive.h"
 
 #include "b5/RingU32Insert.h"
 
@@ -218,7 +218,7 @@ void OrderParts(Self* self, EntityWorld* world, const u32* start, Out* out) {
     if (s64 n = self->mPartCount) {
         u32 index = 0;
         for (Part *p = self->mParts, *end = p + n; p != end; ++p) {
-            EntityBase* e = Alive(world, p->mObject);
+            EntityBase* e = FindLiveEntity(world, p->mObject);
             if (e && e->GetTypeId() == kTypePsybot) {
                 __builtin_memcpy(&((PartObject*)e)->mGroup, self->mId, sizeof(Id));
                 Def* def = self->mDef;

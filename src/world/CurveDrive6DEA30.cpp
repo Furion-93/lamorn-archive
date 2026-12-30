@@ -7,6 +7,7 @@
 #include "audio/Curve.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
@@ -46,9 +47,7 @@ extern const f32 kMinLength __asm__("g_71013BEEAC");  // 0x71013BEEAC
 extern const f32 kHigh __asm__("g_71013BE6EC");       // 0x71013BE6EC, 0.6
 extern const f32 kLow __asm__("g_71013BE830");        // 0x71013BE830
 
-struct CurveDriver {
-    u8 _00[0x30];
-    Config* mConfig;  // 0x30
+struct CurveDriver : ComponentWith<Config> {
     u8 _38[0x120 - 0x38];
     u32 mTarget;  // 0x120
     u8 _124[0x10];
@@ -93,9 +92,9 @@ void CurveDriver::Update(EntityWorld* world, f32 dt) {  // hot
         x = mTime / __builtin_fabsf(length);
         x = Min(x, 1.0f);
     }
-    f32 value = mConfig->mCurve.Evaluate(x, nullptr);
+    f32 value = mProps->mCurve.Evaluate(x, nullptr);
     Vec2 pos = GetPos(this, world, t);
-    Drive(this, world, &pos, value, mConfig->mScaleA, mConfig->mScaleB);
+    Drive(this, world, &pos, value, mProps->mScaleA, mProps->mScaleB);
     SenderInfo sender;
     sender.sender = t->mHandle;
     sender.valid = false;

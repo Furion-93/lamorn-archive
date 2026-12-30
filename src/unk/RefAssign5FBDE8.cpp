@@ -3,15 +3,11 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/Atomic.h"
-
-struct Counted {
-    u64 unk00;
-    s32 mCount;  // 0x08
-};
+#include "util/SharedBuf.h"
 
 struct Triple {
     u64 mA;         // 0x00
-    Counted* mRef;  // 0x08
+    SharedBuf* mRef;  // 0x08
     u64 mC;         // 0x10
 };
 
@@ -24,15 +20,15 @@ struct Holder {
 
 // 0x71005FBDE8
 void Holder::Assign(const Triple& o) {
-    Counted* old = mValue.mRef;
-    Counted* ref = o.mRef;
+    SharedBuf* old = mValue.mRef;
+    SharedBuf* ref = o.mRef;
     if (old && old == ref) {
         mValue.mA = o.mA;  // count 10
         mValue.mC = o.mC;  // count 10
         return;  // count 10
     }
     if (old) {
-        if (DropCount(&old->mCount) == 0)  // count 10
+        if (DropCount(&old->mRefCount) == 0)  // count 10
             Free(mValue.mRef);  // count 1
         ref = o.mRef;  // count 1
     }
@@ -40,5 +36,5 @@ void Holder::Assign(const Triple& o) {
     mValue.mA = o.mA;
     mValue.mC = o.mC;
     if (ref)
-        AddCount(&ref->mCount);  // count 100
+        AddCount(&ref->mRefCount);  // count 100
 }

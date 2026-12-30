@@ -1,5 +1,6 @@
 // The map of the world that an entity shows or changes: the one in its properties or, when that is empty, the one the
 // player is in. A map that is not in the directory yet is added. Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/GameSession.h"
 #include "game/MapDirectory.h"
 
@@ -20,12 +21,9 @@ struct WorldMapUserProps {
     u64 mWorld[2];  // 0x08
 };
 
-class WorldMapUser {
+class WorldMapUser : public ComponentWith<WorldMapUserProps> {
 public:
     WorldMap* GetMap(void* ctx) __asm__("_ZN9Obj7EC9B06LookupEPv");  // 0x71007EC9B0
-
-    u8 _00[0x30];
-    WorldMapUserProps* mProps;  // 0x30
 };
 
 // 0x71007EC9B0

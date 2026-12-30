@@ -1,22 +1,24 @@
 // Status M (tools/synth/SlideDir382558.py: REAL-EQUAL 98 %, 19/24 breaks caught and 4 more only as INCONCLUSIVE
 // (stub argument buffers)). Block layout and register choice differ; what is left in s0 and s2 when
 // FindFlattestWall is called, which has no such arguments, shows up as weak notes.
-// Updates the direction the owner moves in, along what it touches. A registered callback can tell it. Else it is the
-// velocity of the body that parameter kTypeCharacterPhysics names, or the push from the input while that is slower than
-// the tuned speed, without its parts into the floor and into the flattest wall that the actor of parameter
-// kTypeMorphBall touches. What the owner would break does not turn it. Without a velocity the direction stays; when
-// there is none it is set from the facing. Names are guesses.
+// Updates the direction the owner moves in, along what it touches. A registered callback can tell it. Else it is
+// the velocity of the body of the component of type kTypeCharacterPhysics, or the push from the input while that is
+// slower than the tuned speed, without its parts into the floor and into the flattest wall that the component of
+// type kTypeMorphBall touches. What the owner would break does not turn it. Without a velocity the direction stays;
+// when there is none it is set from the facing. Names are guesses.
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/ParamDefault.h"
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 using phys::Body;
 using phys::CastHits;
@@ -30,61 +32,22 @@ struct Ball {
     f32 mRadius;
 };
 
-struct Entity {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetKind();  // +0x10
-    u8 _08[0x10];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
-};
-
-struct Transform {
-    Matrix mMtx;  // 0x00
-    u8 _30[0xC];
-    AudioVec3 mPos;  // 0x3C
-};
-
-// a ParamSet (unk/ParamSet.h) of an entity, with its transform
-struct Params {
-    const u32& Get(u32 key) const {
-        const u32* it = mKeys;
-        const u32* end = mKeys + mCount;
-        while (it != end && *it != key)
-            ++it;
-        if (it == end)
-            return kParamDefault;  // cold
-        return mValues[it - mKeys];
-    }
-
-    u8 unk00[0x38];
-    const Transform* mTransform;  // 0x38
-    u8 unk40[0xB0 - 0x40];
-    u32* mValues;  // 0xB0
-    u8 unkB8[0xE8 - 0xB8];
-    s32 mCount;  // 0xE8
-    u32* mKeys;  // 0xF0
-};
-
 struct ActorTuning {
     u8 _000[0xDA8];
     f32 mHeight;  // 0xDA8
 };
 
-// the entity of parameter kTypeMorphBall
-struct Actor : Entity {
-    const Params* mParams;  // 0x20
-    u8 _28[8];
-    const ActorTuning* mTuning;  // 0x30
+// the entity's component of type kTypeMorphBall
+struct Actor : ComponentWith<const ActorTuning> {
     u8 _38[0x14A0 - 0x38];
     u64 mBodyGroups;  // 0x14A0
     u8 _14A8[8];
     u64 mCollidesWith;  // 0x14B0
 };
 
-// the entity of parameter kTypeCharacterPhysics
-struct Mover : Entity {
-    u8 _20[0x140 - 0x20];
+// the entity's component of type kTypeCharacterPhysics
+struct Mover : EntityHead {
+    u8 _1D[0x140 - 0x1D];
     u32 mBody;  // 0x140, handle of its body in the world's table
 };
 
@@ -102,11 +65,7 @@ struct Callback {
 };
 static_assert(sizeof(Callback) == 0x20);
 
-struct Self {
-    u8 _000[0x20];
-    const Params* mParams;  // 0x20
-    u8 _028[8];
-    const Tuning* mTuning;  // 0x30
+struct Self : ComponentWith<const Tuning> {
     u8 _038[0xC98 - 0x38];
     s32 mCallbackCount;    // 0xC98
     Callback* mCallbacks;  // 0xCA0
@@ -143,12 +102,12 @@ Vec3 GetRestingDir(AudioVec3* forward, bool alongGround, AudioVec3* ground, u32 
                        AudioVec3* wall) __asm__("Fn_7100385A30");  // 0x7100385A30
 
 template <typename T>
-[[gnu::always_inline]] inline T* FindEntity(const Params* params, EntityWorld* world, u32 key) {
-    u32 handle = params->Get(key);
+[[gnu::always_inline]] inline T* FindEntity(const ParamSet* params, EntityWorld* world, u32 key) {
+    u32 handle = params->Find(key);
     if (handle == kNullHandle)
         return nullptr;
-    Entity* e = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && e->GetKind() == key && e->GetKind() == key)
+    EntityBase* e = LiveAtNonNull(world, handle);
+    if (e && e->GetTypeId() == key && e->GetTypeId() == key)
         return (T*)e;
     return nullptr;
 }
@@ -194,14 +153,14 @@ void UpdateSlideDir(Self* self, EntityWorld* world) __asm__("fn_7100382558");
 
 // 0x7100382558
 void UpdateSlideDir(Self* self, EntityWorld* world) {
-    const Params* params = self->mParams;
+    const ParamSet* params = self->mEntity;
     Actor* actor = FindEntity<Actor>(params, world, kTypeMorphBall);
     Frame frame;
     AudioVec3& ground = frame.ground;
     AudioVec3& wall = frame.wall;
     ground = {0.0f, 0.0f, 0.0f};
     wall = {0.0f, 0.0f, 0.0f};
-    frame.point = params->mTransform->mPos;
+    frame.point = params->mPlace->mPosition;
     frame.groundEntity = kNullHandle;
     for (Callback *cb = self->mCallbacks, *end = cb + self->mCallbackCount; cb != end; ++cb) {
         if ((cb->mObj->*cb->mFn)(world, &frame.dir)) {
@@ -223,16 +182,16 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
                 CastHits& result = frame.result;
                 result.Init();
                 TestSphere& sphere = frame.sphere;
-                sphere.Init(body->mEntity, {0.0f, 0.0f, 0.0f}, actor->mTuning->mHeight * kTouchRadius);
-                f32 height = actor->mTuning->mHeight;
-                const AudioVec3& pos = actor->mParams->mTransform->mPos;
+                sphere.Init(body->mEntity, {0.0f, 0.0f, 0.0f}, actor->mProps->mHeight * kTouchRadius);
+                f32 height = actor->mProps->mHeight;
+                const AudioVec3& pos = actor->mEntity->mPlace->mPosition;
                 f32 side = height * 0.0f;
                 frame.at = {{{1.0f, 0.0f, 0.0f, side + pos.x},
                              {0.0f, 1.0f, 0.0f, height + pos.y},
                              {0.0f, 0.0f, 1.0f, side + pos.z}}};
                 FindTouched(physics, &sphere, &frame.at, body->mNow.mCollidesWith, body->mNow.mBodyGroups, &result);
-                f32 height2 = actor->mTuning->mHeight;
-                const AudioVec3& pos2 = actor->mParams->mTransform->mPos;
+                f32 height2 = actor->mProps->mHeight;
+                const AudioVec3& pos2 = actor->mEntity->mPlace->mPosition;
                 f32 side2 = height2 * 0.0f;
                 Ball& ball = frame.ball;
                 ball.mCenter.x = side2 + pos2.x;
@@ -311,7 +270,7 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
     }
     const AudioVec3& push = self->mPush;
     if (!(Dot(push, push) < kMinMoveSq)) {
-        f32 speed = self->mTuning->mSpeed;
+        f32 speed = self->mProps->mSpeed;
         if (Dot(velocity, velocity) < speed * speed)
             velocity = self->mPush;
     }
@@ -326,9 +285,8 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
     }
     if (CanNormalize(self->mDir))
         return;
-    const Matrix& m = params->mTransform->mMtx;
     AudioVec3& forward = frame.forward;
-    forward = ForwardOf(m);
+    forward = ForwardOf(params->mPlace->mToWorld);
     Vec3 resting = GetRestingDir(&forward, alongGround, &ground, alongWall, &wall);
     AudioVec3& v = frame.dir;
     v = {resting.x, resting.y, resting.z};

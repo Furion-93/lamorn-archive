@@ -1,6 +1,7 @@
 // Component 0x98694074: gives it an on/off value. Its state is the value or the opposite, depending on its mode; a
 // change is applied unless it is locked. Names are guesses.
 #include "game/ComponentState.h"
+#include "game/EntityComponent.h"
 #include "types.h"
 
 struct StateContext;
@@ -13,11 +14,7 @@ struct SwitchProps {
     s32 mMode;  // 0x20, SwitchMode
 };
 
-struct SwitchComponent {
-    u8 _00[0x1C];
-    u8 mFlags;  // 0x1C, 0xd8 in the top five bits: enabled and active
-    u8 _1D[0x30 - 0x1D];
-    SwitchProps* mProps;  // 0x30
+struct SwitchComponent : ComponentWith<SwitchProps> {
     u8 _38[8];
     bool mValue;   // 0x40
     u8 mState;     // 0x41

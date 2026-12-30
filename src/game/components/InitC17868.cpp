@@ -9,6 +9,8 @@
 // flag, a wrong list callback and a wrong parameter key are caught (DIFFERENT).
 #include "game/ComponentCallbacks.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "memory/Alloc.h"
 #include "unk/ParamSet.h"
 #include "util/AtOffset.h"
@@ -119,13 +121,7 @@ void ReserveCallbacks(HeapArray<BoundCallback>* v, s64 capacity) __asm__("fn_710
 void AddCallback(EntityBase* owner, const BoundCallback& cb) __asm__(
     "_ZN20CallbackHolder5F570C11AddCallbackERK14InlineCallback");  // 0x71005F570C
 
-struct SpawnComponent {
-    u8 _000[0x10];
-    ComponentDef* mDef;                   // 0x010
-    u8 _018[0x20 - 0x18];
-    const ParamSet* mEntity;              // 0x020
-    u8 _028[0x30 - 0x28];
-    Config* mConfig;                      // 0x030
+struct SpawnComponent : ComponentWith<Config> {
     u8 _038[0x48 - 0x38];
     HeapArray<BoundCallback> mCallbacks;  // 0x048
     s32 mRecordCount;                     // 0x058 (SmallVec)
@@ -188,25 +184,22 @@ void SpawnComponent::Init(EntityWorld* world) {
     mMoveState = entity->GetSel(kTypeMoveState);
     mJump = entity->GetSel(kTypeJump);
     mTargeting = entity->GetSel(kTypeTargeting);
-    Config* cfg = mConfig;
+    Config* cfg = mProps;
     if (cfg->mUseNameA && cfg->mHasNameA) {
-        EntityBase* e = world->mEntries[SlotOf(mModel)].mEntity;
-        e->GetTypeId();
+        EntityBase* e = GetEntityAt(world, mModel);
         KindOwner* kinds = KindOwnerC17868Fn(e);
-        Hashed name = MakeHashedName(mConfig->mNameA);
+        Hashed name = MakeHashedName(mProps->mNameA);
         mNameA = LookupKind(kinds, &name, 3);
-        cfg = mConfig;
+        cfg = mProps;
     }
     if (cfg->mUseNameB && cfg->mHasNameB) {
-        EntityBase* e = world->mEntries[SlotOf(mModel)].mEntity;
-        e->GetTypeId();
+        EntityBase* e = GetEntityAt(world, mModel);
         KindOwner* kinds = KindOwnerC17868Fn(e);
-        Hashed name = MakeHashedName(mConfig->mNameB);
+        Hashed name = MakeHashedName(mProps->mNameB);
         mNameB = LookupKind(kinds, &name, 3);
     }
     if (mClearNodes && mClearNodes2) {
-        Skel* skel = (Skel*)world->mEntries[SlotOf(mModel)].mEntity;
-        skel->GetTypeId();
+        Skel* skel = GetEntityAt<Skel>(world, mModel);
         Model* model = skel->mAnim->mModel;
         if (u64 first = model->mFirst) {
             ModelNode* n = AtOffset<ModelNode>(model, first);
@@ -217,7 +210,7 @@ void SpawnComponent::Init(EntityWorld* world) {
         }
     }
     mRecordCount = 0;
-    cfg = mConfig;
+    cfg = mProps;
     mUnk60 = 0;
     mUnk108 = 0;
     if (cfg->mCollect) {
@@ -232,7 +225,7 @@ void SpawnComponent::Init(EntityWorld* world) {
             recs.mData = recs.mInline;
             ListRecords(assets.mList, &recs, 0);
             for (Record *r = recs.mData, *end = r + recs.mCount; r != end; ++r) {
-                if (Flagged(mConfig, r->mKey)) {
+                if (Flagged(mProps, r->mKey)) {
                     SmallVec* v = (SmallVec*)&mRecordCount;
                     Grow(v, mRecordCount + 1, 1);
                     PushRecord(v, r);
@@ -241,8 +234,7 @@ void SpawnComponent::Init(EntityWorld* world) {
             Free(recs.mHeap);
         }
     }
-    EntityBase* idOwner = world->mEntries[SlotOf(mScript)].mEntity;
-    idOwner->GetTypeId();
+    EntityBase* idOwner = GetEntityAt(world, mScript);
     {
         BoundCallback cb = {this, (void*)RegisterScriptFunctions, 0, 0};
         AddScriptCallback(idOwner, cb, 1);

@@ -7,6 +7,7 @@
 #include "util/Atomic.h"
 #include "util/BaseVtable.h"
 #include "util/RefCounted.h"
+#include "util/ValueBlock.h"
 
 extern u8 kHolderBlockVtable[] __asm__("g_71017C7030");  // control block vtable
 extern u8 kHolderMiddleVtable[] __asm__("g_71017F77B8");  // middle vtable
@@ -23,16 +24,9 @@ struct Holder {
     Value mValue;           // 0x18
 };
 
-struct ControlBlock {
-    void* mVtbl;     // 0x00
-    s32 mRefCount;   // 0x08
-    u8 _0C[4];
-    Holder mObject;  // 0x10
-};
-
 struct Shared {
     Holder* ptr;
-    ControlBlock* owner;
+    ValueBlock<Holder>* owner;
     ~Shared();
 };
 
@@ -40,11 +34,11 @@ Shared MakeSharedHolder(const Value* value) __asm__("_Z22MakeSharedHolder929A10P
 
 // 0x7100929A10
 Shared MakeSharedHolder(const Value* value) {  // hot
-    ControlBlock* block =
-        AllocFor<ControlBlock>();
+    ValueBlock<Holder>* block =
+        AllocFor<ValueBlock<Holder>>();
     block->mRefCount = 1;
-    block->mVtbl = kHolderBlockVtable;
-    Holder* o = &block->mObject;
+    block->mVtable = kHolderBlockVtable;
+    Holder* o = &block->mObj;
     RefCounted* null = &gNullResource;
     null->AddRef();
     o->mVtbl = vt_ImageRendererBase;

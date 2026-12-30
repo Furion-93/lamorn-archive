@@ -2,13 +2,7 @@
 // slot table; the object must carry the same id and be alive). Names are guesses.
 #include "game/EntityWorld.h"
 
-struct Object {
-    u8 _00[0x18];
-    u32 mId;    // 0x18
-    u8 mFlags;  // 0x1C, bits 1-2 = state (2 = alive)
-};
-
-void Visit(EntityWorld* world, Object* obj) __asm__("Fn_71007EF720");  // 0x71007EF720
+void Visit(EntityWorld* world, EntityBase* obj) __asm__("Fn_71007EF720");  // 0x71007EF720
 
 struct HandleList {
     s32 mCount;     // 0x00
@@ -24,8 +18,8 @@ struct HandleList {
         u32 handle = mHandles[i];
         if (handle == kNullHandle)
             continue;
-        Object* obj = (Object*)world->mEntries[SlotOf(handle)].mEntity;
-        if (!obj || obj->mId != handle || !IsAlive(obj))
+        EntityBase* obj = EntityAt(world, handle);
+        if (!IsAliveAs(obj, handle))
             continue;
         Visit(world, obj);
     }

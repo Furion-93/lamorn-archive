@@ -15,6 +15,8 @@
 #include <string>
 #include <thread>
 
+#include <SDL.h>
+
 #include "../vk/VkGl.h"
 #include "port/Pause.h"
 #include "port/Port.h"
@@ -71,6 +73,7 @@ uint64_t gLastSlow = 0;  // ns of the draws of the image before
 int gSplitLeft = 0;  // images still to measure
 double gSplitAt = -kSplitEvery;
 double gPaused = 0;  // port::pause::Seconds() at the last frame
+uint64_t gPresentingId = 0;
 AheadStats gAheadLast;
 ReadBackStats gReadsLast;
 uint64_t gLeftOutLast = 0;
@@ -121,9 +124,16 @@ void Summary(Clock::time_point now) {
         if (m.idleFreed)
             std::snprintf(memory + std::strlen(memory), sizeof(memory) - std::strlen(memory), ", %llu textures given back (%.1f GiB)",
                           (unsigned long long)m.idleFreed, (double)m.idleBytes / (1 << 30));
-        port::Log("fps: at %.0f s: %.1f images per second, %llu over %.0f ms, longest %.1f ms; average: %s%s", Seconds(gLogStart, now),
+        const ReadBackStats r = ReadWaits();
+        char waits[200] = "";
+        if ((r.waits - gReadsLast.waits) * 4 > gSum.frame)  // it costs the frame rate: why
+            std::snprintf(waits, sizeof(waits), "; waits before read-backs: %llu memory changed by the game, %llu not all on the GPU, %llu read by the game, %llu ring full",
+                          (unsigned long long)(r.waitsFor[0] - gReadsLast.waitsFor[0]), (unsigned long long)(r.waitsFor[1] - gReadsLast.waitsFor[1]),
+                          (unsigned long long)(r.waitsFor[2] - gReadsLast.waitsFor[2]), (unsigned long long)(r.waitsFor[3] - gReadsLast.waitsFor[3]));
+        gReadsLast = r;
+        port::Log("fps: at %.0f s: %.1f images per second, %llu over %.0f ms, longest %.1f ms; average: %s%s%s", Seconds(gLogStart, now),
                   (double)gSum.frame / gPlayed, (unsigned long long)gSlow, gLimitMs, gWorstMs,
-                  Parts(gSum.own, (double)gSum.frame).c_str(), memory);
+                  Parts(gSum.own, (double)gSum.frame).c_str(), memory, waits);
         return NextSummary(now);
     }
     const double seconds = Seconds(gSummaryStart, now);
@@ -151,11 +161,14 @@ void Summary(Clock::time_point now) {
     if (r.copies != gReadsLast.copies || r.counters != gReadsLast.counters || r.captures != gReadsLast.captures ||
         r.storage != gReadsLast.storage)
         port::Log("hitch:   read-backs behind the GPU: %llu copies, %llu counters, %llu captured draws, %llu storage writes; "
-                  "%llu times a later draw got the data on the GPU, %llu times a later command had to wait; %llu large buffers kept on the GPU, %llu KiB from the CPU",
+                  "%llu times a later draw got the data on the GPU, %llu times a later command had to wait (%llu memory changed by the game, %llu not all on the GPU, "
+                  "%llu read by the game, %llu ring full); %llu large buffers kept on the GPU, %llu KiB from the CPU",
                   (unsigned long long)(r.copies - gReadsLast.copies), (unsigned long long)(r.counters - gReadsLast.counters),
                   (unsigned long long)(r.captures - gReadsLast.captures), (unsigned long long)(r.storage - gReadsLast.storage),
                   (unsigned long long)(r.handedOn - gReadsLast.handedOn),
-                  (unsigned long long)(r.waits - gReadsLast.waits), (unsigned long long)(r.homes - gReadsLast.homes),
+                  (unsigned long long)(r.waits - gReadsLast.waits), (unsigned long long)(r.waitsFor[0] - gReadsLast.waitsFor[0]),
+                  (unsigned long long)(r.waitsFor[1] - gReadsLast.waitsFor[1]), (unsigned long long)(r.waitsFor[2] - gReadsLast.waitsFor[2]),
+                  (unsigned long long)(r.waitsFor[3] - gReadsLast.waitsFor[3]), (unsigned long long)(r.homes - gReadsLast.homes),
                   (unsigned long long)((r.homeBytes - gReadsLast.homeBytes) >> 10));
     gReadsLast = r;
     const uint64_t leftOut = DrawsLeftOut();
@@ -201,6 +214,7 @@ static void EndFrame(bool* begin, bool* end) {
     std::lock_guard<std::mutex> lock(gMutex);
     const auto now = Clock::now();
     gPresenting.store(std::this_thread::get_id(), std::memory_order_relaxed);
+    gPresentingId = SDL_ThreadID();
     HitchFrame f;
     f.frame = gLast.frame + 1;
     uint64_t known = 0;
@@ -287,6 +301,15 @@ void SetHitchLog(double ms) { Restart(ms, true); }
 void PlayHitchLog() {
     const char* v = std::getenv("MP4_HITCHLOG");
     if (!v || !*v) Restart(kPlayLimitMs, false);
+}
+
+RunningFrame HitchRunning() {
+    RunningFrame r;
+    if (!gHitchOn.load(std::memory_order_relaxed) || port::pause::Held() || LoadingScreen()) return r;
+    std::lock_guard<std::mutex> lock(gMutex);
+    if (!gStarted || gPaused != port::pause::Seconds()) return r;
+    r.frame = gLast.frame + 1, r.ms = Seconds(gFrameStart, Clock::now()) * 1000, r.thread = gPresentingId;
+    return r;
 }
 
 HitchFrame LastHitchFrame() {

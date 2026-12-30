@@ -177,8 +177,8 @@ void SpriteRenderer::Load(LoadRequest* request, CEntityComponent* owner, const I
         if (!model->mData[1])  // warm 10
             return;            // cold
     const EntityInfo* entity = owner->mEntity;
-    Aabb bounds = *LoadModelBounds(gAssetLoader, model, SceneKeyOf(entity));
-    mBounds = ScaleBounds(bounds, ((const EntityPlacement*)entity->ref)->mScale);
+    Box bounds = *LoadModelBounds(gAssetLoader, model, SceneKeyOf(entity));
+    mBounds = ScaleBounds(bounds, &GetPlace(entity)->mScale.x);
 }
 
 // M: the spin loop's blocks differ. No difference on 12 hand-made states (92 %, tools/synth/

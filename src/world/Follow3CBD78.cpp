@@ -4,11 +4,14 @@
 // the entity's one when that is set (Fn_71003CC470) before the query Fn_71003CC0C0. Names are guesses.
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/NameHash.h"
 #include "util/NameTable.h"
+#include "world/EntityPlace.h"
 
 // Status M (hand-made states, see below): equiv 21 %/19 % (the stubbed type check stops generated inputs); hand-made
 // states (tools/synth/Follow3CBD78.py, equiv --real --no-step-in): REAL-EQUAL 87 %/87 % in 12 states, broken lines
@@ -36,18 +39,6 @@ struct Model {
     }* mTables;                 // 0x08
 };
 
-struct Xform {
-    u8 _00[0x3C];
-    f32 mPos[3];  // 0x3C
-};
-
-struct Object {
-    u8 _00[0x18];
-    u32 mModelHandle;  // 0x18
-    u8 _1C[0x38 - 0x1C];
-    Xform* mXform;  // 0x38
-};
-
 struct Config {
     u8 _00[0x100];
     const u8* mName;  // 0x100
@@ -55,16 +46,12 @@ struct Config {
     s32 mNameLength;  // 0x110
 };
 
-struct Self {
-    u8 _00[0x20];
-    Object* mObj;  // 0x20
-    u8 _28[8];
-    Config* mConfig;  // 0x30
+struct Self : ComponentWith<Config> {
     u8 _38[0x100 - 0x38];
     TKeyedPtr<void> mShared;  // 0x100
     u64 mArg;                 // 0x110
     u8 _118[8];
-    u32 mHandle;  // 0x120
+    u32 mLasso;  // 0x120, handle
 };
 
 struct Entity {
@@ -95,14 +82,14 @@ bool IsPlaceFree(Self* self, EntityWorld* world) __asm__("_Z12Follow3CBD78P10Sel
 
 // 0x71003CBD78
 bool IsPlaceFree(Self* self, EntityWorld* world) {
-    EntityBase* e = FindTypedEntityOnce(world, self->mHandle, kTypeGrappleLasso);
+    EntityBase* e = FindTypedEntityOnce(world, self->mLasso, kTypeGrappleLasso);
     if (!e || !IsActiveState(e->mFlags))
         return false;
-    Object* obj = self->mObj;
+    ParamSet* entity = self->mEntity;
     f32 pos[3];
-    __builtin_memcpy(pos, obj->mXform->mPos, sizeof(pos));
-    if (Model* model = (Model*)FindCharacter(world, obj->mModelHandle)) {
-        u32 node = FindNode(model->mTables->mSkeleton->mNodes, HashName(self->mConfig));
+    __builtin_memcpy(pos, &entity->mPlace->mPosition, sizeof(pos));
+    if (Model* model = (Model*)FindCharacter(world, entity->mHandle)) {
+        u32 node = FindNode(model->mTables->mSkeleton->mNodes, HashName(self->mProps));
         if (node != kNoNode) {
             Matrix34 pose = GetJointToWorld((const u8*)model, node);
             pos[0] = pose.m[0][3];
@@ -119,5 +106,5 @@ bool IsPlaceFree(Self* self, EntityWorld* world) {
         TKeyedPtr<void> made = Combine(&shared, ent->mShared);
         shared.MoveFrom((TKeyedPtr<void>&&)made);
     }
-    return !IsTaken(world, self->mHandle, shared.mPtr, self->mArg, pos, vec);
+    return !IsTaken(world, self->mLasso, shared.mPtr, self->mArg, pos, vec);
 }

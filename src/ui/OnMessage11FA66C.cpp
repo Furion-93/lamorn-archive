@@ -10,6 +10,7 @@
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
 #include "ui/ComponentLinks.h"
+#include "unk/ParamSet.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
 
@@ -46,19 +47,6 @@ struct CountHolder {
     s32 mCountB;  // 0x5F8
 };
 
-struct PlayerComponents {
-    u8 _00[0xB0];
-    u32* mHandles;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mCount;  // 0xE8
-    u8 _EC[4];
-    u32* mTypes;  // 0xF0
-};
-struct PlayerEntity {
-    u8 _00[0x20];
-    PlayerComponents* mComponents;  // 0x20
-};
-static inline PlayerEntity* GetPlayer(EntityWorld* world) { return (PlayerEntity*)world->mPlayer; }
 
 struct ModelOwner : VirtualSlots<7> {
     virtual void Notify(void* comp);  // 0x38
@@ -211,28 +199,17 @@ void HandleMessage(ClaimingComponent* self, StateContext* ctx, const EntityMessa
         HandlePartF(self, ctx, msg->mParam);
         break;
     case kMsgDelete: {
-        if (PlayerComponents* p = GetPlayer(world)->mComponents) {
-            u32* keys = p->mTypes;
-            u32* end = keys + p->mCount;
-            u32* k = keys;
-            for (; k != end; k++)
-                if (*k == kTypePlayer)
-                    break;
-            const u32* v = k != end ? &p->mHandles[k - keys] : &kNoComponent;
-            u32 h = *v;
-            if (h != kNullHandle) {
-                EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-                if (e && e->mHandle == h && IsAlive(e) && e->GetTypeId() == kTypePlayer) {
-                    CountHolder* holder = (CountHolder*)e;
-                    if (self->mHolding) {
-                        self->mHolding = false;
-                        holder->mHeld = false;
-                    }
-                    for (s32 i = 0; i < self->mTakenA; i++)
-                        holder->mCountA--;
-                    for (s32 i = 0; i < self->mTakenB; i++)
-                        holder->mCountB--;
+        if (ParamSet* p = world->mPlayer->mParams) {
+            if (EntityBase* e = LiveOfType(world, p->Find(kTypePlayer), kTypePlayer)) {
+                CountHolder* holder = (CountHolder*)e;
+                if (self->mHolding) {
+                    self->mHolding = false;
+                    holder->mHeld = false;
                 }
+                for (s32 i = 0; i < self->mTakenA; i++)
+                    holder->mCountA--;
+                for (s32 i = 0; i < self->mTakenB; i++)
+                    holder->mCountB--;
             }
         }
         HandlePartJ(self, ctx);

@@ -8,10 +8,10 @@
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
-#include "game/ParamDefault.h"
 #include "memory/Alloc.h"
 #include "ui/Component.h"
 #include "ui/FilteredConnections.h"
+#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
@@ -55,29 +55,6 @@ struct SelectionPair : CEntityComponent {
     u64* mLinks;  // 0x50, {handle, tag}
     u32 mIndex;   // 0x58
     u32 mHeld;    // 0x5C
-};
-
-struct EntityComponentList {
-    u8 _00[0x1C];
-    u8 mFlags;  // 0x1C
-    u8 _1D[0xB0 - 0x1D];
-    u32* mValues;  // 0xB0
-    u8 _B8[0xC8 - 0xB8];
-    s32 mCount;  // 0xC8
-    u8 _CC[4];
-    u32* mKeys;  // 0xD0
-
-    const u32& Get(u32 key) const {
-        const u32* nowHeld = &kParamDefault;
-        const u32* end = mKeys + mCount;
-        const u32* it = mKeys;
-        for (; it != end; ++it)
-            if (*it == key)
-                break;
-        if (it != end)
-            nowHeld = &mValues[it - mKeys];
-        return *nowHeld;
-    }
 };
 
 void ReserveAssignments(HeapArray<Assignment>* v, u64 n) __asm__("_Z21ReservePodElemsF105BCP12PodElemArrayILm40EEm");
@@ -158,7 +135,7 @@ struct Locals {
     };
 };
 
-static inline EntityComponentList* GetComponents(EntityBase* e) { return (EntityComponentList*)e->mParams; }
+static inline ParamSet* GetComponents(EntityBase* e) { return e->mParams; }
 
 void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, bool isLocked) __asm__("fn_7100F0FB18");
 
@@ -202,7 +179,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                 for (u64 *l = self->mLinks, *le = l + self->mLinkCount; l != le; ++l) {
                     f.link = *l;
                     EntityBase* e = FindLiveEntity(world, (u32)f.link);
-                    EntityComponentList* p;
+                    ParamSet* p;
                     if (!e || !(p = GetComponents(e)) || !IsActiveState(p->mFlags))
                         continue;
                     if (self->mIndex != (u32)(f.link >> 32)) {
@@ -232,10 +209,10 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                         Assignment* cur = &data[i];
                         for (u64* l = keptBegin; l != keptEnd; ++l) {
                             EntityBase* e = FindLiveEntity(world, (u32)*l);
-                            EntityComponentList* p;
+                            ParamSet* p;
                             if (!e || !(p = GetComponents(e)))
                                 continue;
-                            EntityBase* n = FindLiveEntity(world, p->Get(kTypeIndexedEntitySwitch));
+                            EntityBase* n = FindLiveEntity(world, p->FindOfClass(kTypeIndexedEntitySwitch));
                             if (!n || n->GetTypeId() != kTypeIndexedEntitySwitch ||
                                 n->GetTypeId() != kTypeIndexedEntitySwitch)
                                 continue;

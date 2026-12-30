@@ -14,110 +14,82 @@ struct ObjE2EB0 {
 
 u32 Fn_71000E2EB0(ObjE2EB0* self) __asm__("Fn_71000E2EB0");
 
+// the value as one register holds it: what is known about its bits is forgotten
+template <class T>
+static inline T Held(T value) {
+    asm("" : "+r"(value));
+    return value;
+}
+
+// where the world keeps the entity of an id; index, offset and slot each stay in a register of their own
+static inline u64 EntityAt(u64 world, u32 id) {
+    u64 index = Held(u64(id & 0x1FFFF));
+    u64 offset = Held(u64(0x570160));
+    return At<u64>(Held(world + (index << 4)) + offset, 0);
+}
+
 // 0x71000E2EB0
 u32 Fn_71000E2EB0(ObjE2EB0* self) {
-    u8* v0 = (u8*)self->mUnk6F0298;
-    u8* v1 = At<u8*>(v0, 0x8);
-    u32 v2 = At<u8>(v1, 0x134);
-    u8* v3 = At<u8*>(v1, 0x190);
-    u32 m82;
-    if (v2 == 0 && v3 == 0) {
-        goto tail0;
-    }
-    {
-        u32 v4 = At<u32>(v1, 0x70);  // cold
-        u32 v5 = At<u8>(v1, 0x74);  // cold
-        if (((u32)(v4 + 1) == 0) ? v5 != 0 : 1) {  // cold
-            goto tail0;
-        }
-        u32 m58;  // cold
-        if (v3 == 0) {  // cold
-            goto tail1;
-        } else {  // cold
-            u32 v6 = At<u8>(v3, 0x3A0);
-            if (((v6 >> 3) & 1) != 0) {
-                goto tail0;
+    u64 item2;
+    u32 result;
+    u64 item;
+    u32 id;
+    u32 kind;
+    u64 entity;
+    u64 value1902;
+    u8* at6F0000 = (u8*)self + 0x6F0000;
+    u8* inner = at6F0000 + 0x268;
+    u64 value30 = At<u64>(inner, 0x30);
+    u64 second = At<u64>(value30, 8);
+    u32 value134 = At<u8>(second, 0x134);
+    u64 value190 = At<u64>(second, 0x190);
+    if (!((value134 != 0 || value190 != 0) &&  // cold
+          (id = At<u32>(second, 0x70), kind = At<u8>(second, 0x74), id == -1 && kind == 0))) {  // cold
+        result = 0;
+    } else {
+        if (!((value190 == 0) || ((At<u8>(value190, 0x3A0) & 8) == 0))) {  // warm 1
+            result = 0;
+        } else {
+            u64 table = At<u64>(inner, 0);
+            u32 value94 = At<u32>(table, 0x94);
+            if (value94 != 0) {
+                u64 value78 = At<u64>(table, 0x78);
+                u64 value80 = At<u64>(table, 0x80);
+                u64 value90 = (s64)(s32)At<u32>(table, 0x90);
+                u64 made = value80 - value90;
+                asm volatile("" : "+r"(made));
+                u64 picked = value80 < (u64)value90 ? value80 : made;
+                item = value78 + (picked << 2);
             } else {
-                goto tail1;
+                item = (u64)(u8*)kNoParam;
             }
-        }
-        tail1:;  // cold
-        {
-            u8* v7 = (u8*)self->mUnk6F0268;
-            u32 v8 = At<u32>(v7, 0x94);
-            u64 m2;
-            if (v8 == 0) {
-                m2 = (u64)kNoParam;
+            u64 first = At<u32>(item, 0);
+            if ((u32)first != -1 && (entity = EntityAt((u64)self, (u32)first)) != 0 &&
+                At<u32>(entity, 0x18) == (u32)first && (At<u8>(entity, 0x1C) & 6) == 2) {
+                u64 table2 = At<u64>(entity, 0);
+                u64 copy = entity;
+                u64 method = At<u64>(table2, 0x10);
+                u64 made2 = ((u64 (*)(u64))method)(copy);
+                u32 constant = 0x3BBBE401;
+                if ((u32)made2 == constant) {
+                    u64 value302 = At<u64>(entity, 0x30);
+                    item2 = value302 + 24;
+                } else {
+                    item2 = (u64)(u8*)kNoFlagsB;
+                }
             } else {
-                u64 v9 = At<u64>(v7, 0x78);
-                u64 v10 = At<u64>(v7, 0x80);
-                u64 v11 = (u64)(s32)At<u32>(v7, 0x90);
-                m2 = v9 + (((v10 < v11) ? v10 : (v10 - v11)) << 2);
+                item2 = (u64)(u8*)kNoFlagsB;
             }
-            u32 v12 = At<u32>(m2, 0);
-            void* m44;
-            if ((u32)(v12 + 1) == 0) {
-                goto tail3;
+            u64 value1D0 = At<u64>(second, 0x1D0);
+            u32 value1342 = At<u8>(value1D0, 0x134);
+            if (value1342 == 0 && (value1902 = At<u64>(value1D0, 0x190)) != 0) {
+                u32 first2 = At<u32>(item2, 0);
+                u32 value710 = At<u32>(value1902, 0x710);
+                result = (u32)((((value710) & first2) == 0));
+            } else {
+                result = 1;
             }
-            {
-                u8* t4 = (u8*)((u64)((u64)self + (((u32)v12 & 0x1FFFFu) << 4)));
-                u8* t5 = (u8*)((u64)(t4) + 0x570160ull);
-                u64 v13 = At<u64>(t5, 0);
-                if (v13 == 0) {
-                    goto tail3;
-                }
-                u32 v14 = At<u32>(v13, 0x18);
-                if (v14 != v12) {
-                    goto tail3;
-                }
-                if ((At<u8>(v13, 0x1C) & 6) != 2) {
-                    goto tail3;
-                }
-                u8* v16 = At<u8*>(v13, 0);
-                u64 v17 = At<u64>(v16, 0x10);
-                u64 r0 = ((u64 (*)(u64))v17)(v13);
-                if ((u32)r0 != 0x3BBBE401u) {
-                    goto tail3;
-                }
-                u8* v18 = At<u8*>(v13, 0x30);
-                m44 = v18 + 0x18;
-                goto tail6;
-            }
-            tail3:;
-            {
-                m44 = kNoFlagsB;
-            }
-            tail6:;
-            u8* v19 = At<u8*>(v1, 0x1D0);
-            u32 v20 = At<u8>(v19, 0x134);
-            u32 m47;
-            if (v20 != 0) {
-                goto tail7;
-            }
-            {
-                u8* v21 = At<u8*>(v19, 0x190);
-                if (v21 == 0) {
-                    goto tail7;
-                }
-                u32 v22 = At<u32>(m44, 0);
-                u32 t7 = (u32)(((u32)(At<u32>(v21, 0x710) & v22) == 0) ? 1 : 0);
-                m47 = t7;
-                goto tail8;
-            }
-            tail7:;
-            {
-                m47 = 1;
-            }
-            tail8:;
-            m58 = m47;
         }
-        m82 = m58;  // cold
-        goto tail9;  // cold
     }
-    tail0:;
-    {
-        m82 = 0;
-    }
-    tail9:;
-    return m82;
+    return result;
 }

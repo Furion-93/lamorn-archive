@@ -9,44 +9,27 @@ AllocSize MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArra
 AllocSize MeasureProps6E07A4(CInputStream& in) __asm__("Fn_71006E07A4");
 
 // 0x71006E07A4
-AllocSize MeasureProps6E07A4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps6E07A4(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
+        u32 id = in.ReadLong();  // count 3000000000
         u16 size = in.ReadShort();
         switch (id) {
-        case 0xFAA7EDC3:
-            r = MeasureProps6E08C0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
         case 0xF300B308:
-            r = MeasureSkipArrays3A6A28(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRare(MeasureSkipArrays3A6A28(in));  // count 56666666
             break;
         case 0x3FA41FD4:
-            r = MeasureNothing41DBE0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRare(MeasureNothing41DBE0(in));  // count 27777777
+            break;
+        case 0xFAA7EDC3:
+            acc.AddPartRare(MeasureProps6E08C0(in));  // count 499999999
             break;
         case 0x6CD390C3:
-            r = MeasureNothing41DBE0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRare(MeasureNothing41DBE0(in));  // count 5555555
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 555555555
             break;
         }
     }

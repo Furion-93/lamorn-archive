@@ -10,18 +10,17 @@ struct PropsAC32F8 {
 void ReadPropsAC32F8(PropsAC32F8* p, CInputStream& in) __asm__("Fn_7100AC32F8");
 
 // 0x7100AC32F8
-void ReadPropsAC32F8(PropsAC32F8* p, CInputStream& in) {
-    u32 count = in.ReadShort();
+void ReadPropsAC32F8(PropsAC32F8* p, CInputStream& in) {  // hot 1
 #pragma nounroll
-    for (u32 i = 0; i < count; i++) {
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 2
         switch (id) {
         case 0xF2FAC34A:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mAsset08 = tmp;
+                CopyByWord(&p->mAsset08, tmp);  // count 2
             }
             break;
         default:

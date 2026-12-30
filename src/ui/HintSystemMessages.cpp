@@ -150,10 +150,10 @@ inline void TextComponent::SetPage(u32 page) {
         bool known = directory->IsTabKnown(tab);
         u32 state = gHintIds.mStateTabKnown;
         MessageValueBlock* block = AllocFor<MessageValueBlock>();
-        block->value.b = known;
-        block->refCount = 1;
-        block->vtable = vt_BoolValueBlock;
-        block->value.vtable = vt_BoolValue;
+        block->mObj.b = known;
+        block->mRefCount = 1;
+        block->mVtable = vt_BoolValueBlock;
+        block->mObj.vtable = vt_BoolValue;
         ValueArgs args(block);
         SendStateForIndex(this, ctx, state, tab, &args.mArgs, &sender);
     }

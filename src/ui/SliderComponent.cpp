@@ -11,6 +11,7 @@
 #include "ui/SendStateFrom.h"
 #include "ui/SliderBar.h"
 #include "util/Heap.h"
+#include "util/ValueBlock.h"
 
 extern u8 vt_CSliderComponent[] __asm__("g_71017DD9F8");  // 0x71017DD9F8
 extern u8 vt_SettingValue[] __asm__("g_71017DF498");      // 0x71017DF498
@@ -36,18 +37,10 @@ struct SettingValue {
 };
 SIZE_ASSERT(SettingValue, 0x20);
 
-// what std::make_shared makes for it
-struct SettingValueBlock {
-    void* vtable;
-    s32 refCount;        // 0x08
-    SettingValue value;  // 0x10
-};
-SIZE_ASSERT(SettingValueBlock, 0x30);
-
 // the arguments of a fired connection with the value of `block`; they take over its reference
 template <typename Block>
 [[gnu::always_inline]] static inline ConnectionArgs TakeValue(Block* block) {
-    return ConnectionArgs(&block->value, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
+    return ConnectionArgs(&block->mObj, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
 }
 
 [[gnu::always_inline]] static inline f32 RoundPosition(f32 position) {
@@ -163,9 +156,9 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
 [[gnu::noinline]] f32 CSliderComponent::GetValue() const {
     if (mRoundedPosition < 0.0f || mProps->mPositionRange <= 0.0f)
         return 0.0f;
-    f32 fraction = Clamp01(mRoundedPosition / mProps->mPositionRange);
     f32 min = mProps->mMinValue;
-    return (mProps->mMaxValue - min) * fraction + min;
+    f32 range = mProps->mMaxValue - min;
+    return range * Clamp01(mRoundedPosition / mProps->mPositionRange) + min;
 }
 
 // 0x71008B1B78
@@ -178,11 +171,11 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
         SettingValue value;
         value.mData.mSetting = mProps->mSetting;
         value.mData.mValue = GetValue();
-        SettingValueBlock* block = AllocFor<SettingValueBlock>();
-        block->vtable = vt_SettingValueBlock;
-        block->refCount = 1;
-        block->value.vtable = vt_SettingValue;
-        block->value.mData = value.mData;
+        ValueBlock<SettingValue>* block = AllocFor<ValueBlock<SettingValue>>();
+        block->mVtable = vt_SettingValueBlock;
+        block->mRefCount = 1;
+        block->mObj.vtable = vt_SettingValue;
+        block->mObj.mData = value.mData;
         ConnectionArgs args = TakeValue(block);
         SendStateArgs(this, StateId{kStateSettingValue}, ctx, &args);
     }

@@ -12,72 +12,63 @@ struct Obj588600 {
     u64 mUnk08;  // 0x08
 };
 
-u64 Fn_7100588600(Obj588600* self, u64 a1) __asm__("Fn_7100588600");
+void Fn_7100588600(Obj588600* self, u64 a1) __asm__("Fn_7100588600");
 
 // 0x7100588600
-u64 Fn_7100588600(Obj588600* self, u64 a1) {
+[[gnu::cold]] void Fn_7100588600(Obj588600* self, u64 a1) {  // hot 100000
     alignas(16) u8 frame[0x40];
-    u64 v0 = (u64)(s32)self->mUnk04;
-    u64 m14;
-    if (v0 >= (u64)a1) {
-        m14 = (u64)self;
+    u64 field04 = (u64)(s32)self->mUnk04;
+    if (field04 >= (u64)a1) {
+        return;
     } else {
-        u64 r0 = AllocArrayTagged((u64)a1 << 3, kAllocTag, 0);
-        u64 v1 = self->mUnk08;
-        u64 v2 = (u64)(s32)self->mUnk00;
-        u64 m8;
-        if ((u32)v2 != 0) {
-            u64 l0 = v1;
-            u64 l1 = v2 << 3;
-            u64 l2 = r0;
-            for (;;) {
-                u64 v3 = At<u64>(l0, 0);
-                u64 t2 = l1 - 8;
-                At<u64>(l0, 0) = 0;
-                At<u64>(l2, 0) = v3;
-                if (l1 == 8) {
+        u64 answer = AllocArrayTagged((u64)a1 << 3, kAllocTag, 0);
+        u64 field08 = self->mUnk08;
+        u64 field00 = (u64)(s32)self->mUnk00;
+        u64 chosen;
+        if ((u32)field00 != 0) {
+            u64 cursor = field08;  // cold
+            u64 cursor2 = answer;  // cold
+            u64 end13 = cursor2 + (field00 << 3);  // cold
+            for (;;) {  // cold
+                u64 first = At<u64>(cursor, 0);
+                At<u64>(cursor, 0) = 0;
+                At<u64>(cursor2, 0) = first;
+                cursor2 = cursor2 + 8;
+                if (cursor2 == end13) {
                     break;
+                } else {
+                    cursor = (u64)cursor + 8;
                 }
-                l0 = (u64)l0 + 0x8;
-                l1 = t2;
-                l2 = (u64)l2 + 0x8;
             }
-            At<u64>(frame, 0x8) = self->mUnk08;
-            u64 v5 = (u64)(s32)self->mUnk00;
-            u64 m6;
-            if ((u32)v5 == 0) {
-                m6 = At<u64>(frame, 0x8);
+            At<u64>(frame, 8) = self->mUnk08;
+            u64 field002 = (u64)(s32)self->mUnk00;
+            if ((u32)field002 == 0) {
+                chosen = At<u64>(frame, 8);  // count 400
             } else {
-                u64 l3 = (u64)l0 + 0x8;
-                u64 l4 = v5 << 3;
+                u64 cursor3 = field002 << 3;
+                asm volatile("" : "+r"(cursor3));
                 for (;;) {
-                    u64 v8 = At<u64>(At<u64>(frame, 0x8), 0);
-                    u64 m2;
-                    if (v8 == 0) {
-                        m2 = v8;
-                    } else {
-                        At<u64>(At<u64>(frame, 0x8), 0) = 0;
-                        u64 r1 = ((u64 (*)(u64))VtableEntry(v8, 0x8))(v8);
-                        m2 = r1;
+                    u64 made = At<u64>(At<u64>(frame, 8), 0);
+                    if (made != 0) {
+                        At<u64>(At<u64>(frame, 8), 0) = 0;
+                        ((u64 (*)(u64))VtableEntry(made, 8))(made);
                     }
-                    u64 t4 = l4 - 8;
-                    At<void*>(frame, 0x8) = At<u8*>(frame, 0x8) + 0x8;
-                    if (l4 == 8) {
+                    u64 part = cursor3 - 8;
+                    At<void*>(frame, 8) = At<u8*>(frame, 8) + 8;
+                    if (cursor3 == 8) {
                         break;
+                    } else {
+                        cursor3 = part;
                     }
-                    l3 = m2;
-                    l4 = t4;
                 }
-                m6 = self->mUnk08;
+                chosen = self->mUnk08;
             }
-            m8 = m6;
         } else {
-            m8 = v1;
+            chosen = field08;
         }
-        u64 r2 = Free(m8);
-        self->mUnk08 = r0;
+        Free(chosen);
+        self->mUnk08 = answer;
         self->mUnk04 = (u32)a1;
-        m14 = r2;
+        return;
     }
-    return m14;
 }

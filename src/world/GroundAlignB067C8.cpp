@@ -5,15 +5,18 @@
 // result is looked at the target (or the prediction) into the output matrix, unless Fn_7100D takes over;
 // the mover's "stuck" timer is reset when it stands still or leaves the stretch it is moving on. Names are
 // guesses.
+#include "game/ComponentClasses.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Box.h"
+#include "math/BoxSimd.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/Vectors.h"
 #include "physics/Raycast.h"
 #include "util/CString.h"
 #include "util/FastMath.h"
-#include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 using namespace vec;
 
@@ -50,22 +53,6 @@ static inline f32 NormalizeInline(Vec* v) {
     return 0.0f;
 }
 
-struct Box {
-    Vec mMin;  // 0x0
-    Vec mMax;  // 0xC
-
-    void Extend(const Vec* p) {
-        float32x4_t max = vcombine_f32(vld1_f32(&mMax.x), vcreate_f32(*(const u32*)&mMax.z));
-        float32x4_t pt = vcombine_f32(vld1_f32(&p->x), vcreate_f32(*(const u32*)&p->z));
-        float32x4_t lo = vminq_f32(vld1q_f32(&mMin.x), pt);
-        float32x4_t hi = vmaxq_f32(max, pt);
-        vst1_f32(&mMin.x, vget_low_f32(lo));
-        vst1q_lane_f32(&mMin.z, lo, 2);
-        vst1_f32(&mMax.x, vget_low_f32(hi));
-        vst1q_lane_f32(&mMax.z, hi, 2);
-    }
-};
-
 struct Probes {
     Box mBox;         // 0x00
     Vec mPoints[10];  // 0x18
@@ -99,14 +86,9 @@ struct KindSlot {
     u64 mUnk08;
 };
 
-struct Transform {
-    u8 _00[0x3C];
-    Vec mPos;  // 0x3C
-};
-
 struct Params {
     u8 _00[0x38];
-    Transform* mTransform;  // 0x38
+    EntityPlace* mPlace;  // 0x38
     u8 _40[0x1D0 - 0x40];
     s32 mKindCount;    // 0x1D0
     KindSlot* mKinds;  // 0x1D8
@@ -148,27 +130,6 @@ struct Align {
     f32 mUp;      // 0x220
 };
 
-struct Guide : VirtualSlots<3> {
-    virtual u32 GetKindId();  // +0x18
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual Vec Predict(EntityWorld* world, Params* params);  // +0x88
-    u8 _08[0x10];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C
-};
-
 f32 SlowDown(const Vec* pos, const Vec* next) __asm__("_Z10Get136F040P10Obj136F040Ph");
 Vec GetPathPosition(Path* path, f32 t) __asm__("Fn_710009BEF8");
 Vec GetPathDirection(Path* path, f32 t) __asm__("Fn_710020AA48");
@@ -200,12 +161,8 @@ static inline bool IsStanding(const Params* params) {
 [[gnu::always_inline]] static inline Vec PredictNext(const Path* path, EntityWorld* world, Params* params,
                                                      const Out* out) {
     Vec next = path->At(path->mCount - 1) + path->At(path->mCount - 1) - path->At(path->mCount - 2);
-    u32 handle = out->mGuide;
-    if (handle != kNullHandle) {
-        Guide* guide = (Guide*)world->mEntries[SlotOf(handle)].mEntity;
-        if (guide && guide->mHandle == handle && IsAlive(guide) && guide->GetKindId() == kPlayerBaseClass)
-            next = guide->Predict(world, params);
-    }
+    if (PlayerBaseComponent* guide = LiveOfClass<PlayerBaseComponent>(world, out->mGuide, kPlayerBaseClass))
+        next = guide->GetPosition(world, params);
     return next;
 }
 
@@ -239,7 +196,7 @@ static inline bool IsStanding(const Params* params) {
     pr->mPoints[8] = ahead - left * kAheadSideA - Vec{0.0f, -kAheadDownA, 0.0f};
     pr->mPoints[9] = ahead - left * kAheadSideB - Vec{0.0f, -kAheadDownB, 0.0f};
     for (s32 i = 0; i < kProbeCount; i++)
-        pr->mBox.Extend(&pr->mPoints[i]);
+        ExtendInline(&pr->mBox, &pr->mPoints[i]);
 }
 
 // moves the end of a probe to what it hits on the way from pos
@@ -292,7 +249,7 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
         self->mMoving = self->mMoving + dt;
     Path* path = &self->mPath;
     Vec next = PredictNext(path, world, params, out);
-    f32 slow = SlowDown(&params->mTransform->mPos, &next);
+    f32 slow = SlowDown(&params->mPlace->mPosition, &next);
     f32 pathTime = self->mPathTime;
     f32 at = pathTime * AdvanceAlongPath(self, slow, dt);
     Vec pos = GetPathPosition(path, at);

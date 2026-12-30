@@ -9,19 +9,20 @@ AllocSize MeasureBlock554340(CInputStream& in) __asm__("_Z10Init554340P9Obj55434
 AllocSize MeasureProps554128(CInputStream& in);  // 0x7100554128
 
 // 0x7100554128
-AllocSize MeasureProps554128(CInputStream& in) {  // hot 100000
+[[gnu::cold]] AllocSize MeasureProps554128(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    for (s32 i = 0, n = in.ReadShortInline(); i != n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        if (id == 0x1ECDFC2C) {
-            AllocSize r = MeasureBlock554340(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
-            }
-        } else {
-            in.SkipInline(size);  // inline SkipInline
+    u16 n = ReadCountRare(in);
+#pragma nounroll
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
+        switch (id) {
+        case 0x1ECDFC2C:
+            acc.AddPartRarest(MeasureBlock554340(in));
+            break;
+        default:
+            SkipRare(in, size);
+            break;
         }
     }
     return acc;

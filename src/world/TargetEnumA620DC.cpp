@@ -1,6 +1,7 @@
 // SNAC_SetArmElementalType and others: the number of a named variable in the model of the nanite arms, from the table
 // of its animation. Names are guesses, except that of the script function.
 #include "ai/NaniteArms.h"
+#include "game/EntityLookup.h"
 #include "util/OptionalOf.h"
 
 struct EnumMapTable;
@@ -19,12 +20,9 @@ OptionalOf<u32> FindArmVariable(NaniteArms* self, EntityWorld* world,
                               u32 name) __asm__("_Z16TargetEnumA620DCP11OwnerA620DCP11EntityWorldj");
 
 // 0x7100A620DC
-OptionalOf<u32> FindArmVariable(NaniteArms* self, EntityWorld* world, u32 name) {
+OptionalOf<u32> FindArmVariable(NaniteArms* self, EntityWorld* world, u32 name) {  // hot
     u32 handle = self->mModel;
-    EntityBase* model;
-    if (handle == kNullHandle || !(model = world->mEntries[SlotOf(handle)].mEntity) || model->mHandle != handle ||
-        !IsAlive(model))
-        model = nullptr;  // cold
+    EntityBase* model = FindLiveEntityRare(world, handle);
     auto* animation = (ArmAnimation*)GetAnimation(CastModel(model), world);
     if (!animation)
         return {0, false};

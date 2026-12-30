@@ -210,7 +210,8 @@ constexpr struct {
     double at[3], near;  // so near, and the window opens
 } kSpots[] = {{{0, 1.8, 27}, 6.5}, {{0, 0.2, 1}, 3}};  // in it: the statue, and the door of light behind her, who starts at 0 / 0.1 / 6
 // The light in there gets red and dark with the bosses beaten, and the door has the colour of the next one: drawn over the picture (Weather.cpp). In the world:
-constexpr float kDoor[3] = {0, -207.3f, -54.4f}, kDoorHalf[3] = {3.0f, 4.8f, 1.3f}, kDoorShines = 3, kDanger[3] = {1.0f, 0.34f, 0.26f}, kGold[3] = {1, 0.72f, 0.28f};  // gold: all are beaten
+constexpr float kDoor[3] = {0, -207.3f, -54.4f}, kDoorHalf[3] = {4.8f, 3.5f, 1.1f}, kDoorShines = 3, kDanger[3] = {1.0f, 0.34f, 0.26f}, kGold[3] = {1, 0.72f, 0.28f};  // gold: all are beaten
+constexpr float kDoorFade[3] = {0.6f, 9, 0.4f};  // the door is 10 m wide at the height of the eyes and far higher than 15 m: the glow ends at the frame, and slowly upward
 constexpr float kNight = 1, kPool = 14;  // and all but the door lies in the dark; so far (meters) its light falls
 constexpr float kLamp[2] = {0, -32}, kLampWide = 7.5f;  // and the statue has a light of its own, as seen from the door
 // Its music: this component of the room chooses a piece of the zone by a number in its data. One player there has a number that no room chooses. It gets
@@ -359,6 +360,7 @@ struct Run {
     float since = 0;         // seconds of that, as they pass for the player
     bool again = false, againRun = false;  // asked for in the pause menu: this fight, or the whole run
     bool retry = false;      // the defeat is one of these
+    int scans = 0;  // scan points put to sleep the last time
     bool rests = false, rested = false;  // the way leads to the room between two fights, or she is in it; she is
     bool plays = false;                  // its music was chosen, since she came
     bool quiet = false;                  // her companions there say nothing
@@ -521,9 +523,10 @@ bool GAME Darkens(u8* world) {  // before she is taken away: true once it is dar
     port::nvn::gl::HidePicture(1500);  // until the loading screen is there
     return true;
 }
+bool ExWaits();  // SyluxEx.inc: black already
 void GAME Covers(u8* world, float seconds) {  // a scene in the midst of the finale: a fade, and black until it is over
     const bool finale = gRun.there && !gRun.won && gRun.now < (int)Order().size() && kBosses[Order()[(size_t)gRun.now]].chosen == port::settings::RushFinale;
-    if (!finale || (!mp4x_scene_runs() && mp4x_story_room(world))) return gRun.covered = 0, (void)0;  // mp4x_scene_runs holds on a little: not in between two of them
+    if (!finale || ExWaits() || (!mp4x_scene_runs() && mp4x_story_room(world))) return gRun.covered = 0, (void)0;  // mp4x_scene_runs holds on a little: not in between two of them
     if (mp4x_paused(world) || (!gRun.covered && !mp4x_scene_runs()) || (gRun.covered += seconds) >= kCovers) return;
     port::nvn::gl::HidePicture(400, gRun.covered < kFades);
     port::QuietSound(400);
@@ -648,6 +651,7 @@ void GAME WithBoss(u8* world, float seconds) {
         }
     if (boss.roams && !gRun.seated) gRun.seated = gRun.mounts = true;
     mp4x_story_keep(world, false);
+    if (ExWaits()) return;
     gRun.clock += seconds;
     port::message::Clock(gRun.clock);
 }
@@ -689,28 +693,54 @@ bool GAME Outside(const u8* room, const double* p) {
     return !Allowed(room) || (kBosses[Order()[(size_t)gRun.now]].roams && std::hypot(p[0] - kGround[0], p[2] - kGround[1]) > kRing);
 }
 // The doors have a lock of their own, for the fights of the story: shut at once, and no shot opens them. The game opens it again when a boss is
-// dead, so they are told anew each time she gets back into control. Any relay that is there lends its links
+// dead, so they are told anew each time she gets back into control. In the room of the rests both are shut too: only its window leads on.
+// Any relay that is there lends its links
 constexpr u32 kDoorType = 0x3984067F, kRelay = 0x8FE0BFC9, kLock = 0x9B134890;
-void GAME LockDoors(u8* world) {
-    u32 doors[16];
-    int count = 0;
+constexpr u32 kScanType = 0x157533DD;  // what the scan visor reads
+struct Awakes {
+    u32 found[16];
     u8* relays[8];
-    int lends = 0;
+    int count = 0, lends = 0;
+};
+void GAME FindAwake(u8* world, u32 wanted, Awakes* a) {  // through the whole list
     for (size_t i = 0; i < 0x18000; i++) {
         u8* c = Awake(world, i);
         if (!c || !At<u8*>(c, 0) || !At<u8*>(c, 0x10)) continue;
         const u32 type = At<u32(GAME*)(u8*)>(At<u8*>(c, 0), 16)(c);
-        if (type == kDoorType && count < (int)std::size(doors)) doors[count++] = At<u32>(c, 0x18);
-        if (type == kRelay && lends < (int)std::size(relays) && At<int>(At<u8*>(c, 0x10), 0x30) > 0) relays[lends++] = c;
+        if (type == wanted && a->count < (int)std::size(a->found)) a->found[a->count++] = At<u32>(c, 0x18);
+        if (type == kRelay && a->lends < (int)std::size(a->relays) && At<int>(At<u8*>(c, 0x10), 0x30) > 0) a->relays[a->lends++] = c;
     }
+}
+int GAME TellEach(u8* world, u32 message, const Awakes& a) {
     int told = 0;
-    for (int k = 0; k < count; k++)
-        for (int r = 0; r < lends; r++)
-            if (Tell(world, relays[r], kLock, doors + k, 1)) {
+    for (int k = 0; k < a.count; k++)
+        for (int r = 0; r < a.lends; r++)
+            if (Tell(world, a.relays[r], message, a.found + k, 1)) {
                 told++;
                 break;
             }
-    port::Log("boss rush: %d of %d doors locked", told, count);
+    return told;
+}
+void GAME LockDoors(u8* world) {
+    Awakes doors;
+    FindAwake(world, kDoorType, &doors);
+    const int told = TellEach(world, kLock, doors);
+    port::Log("boss rush: %d of %d doors locked", told, doors.count);
+}
+// In the room of the rests nothing is to be scanned: the statue would play its scene of the story, and the doors have nothing to say here. What helps
+// in the run (the times, the next boss and how to beat him) the window at the statue tells. The doors wake their points again with each change of theirs
+void GAME NoScans(u8* world) {
+    static u32 frames = 0;
+    if (++frames % 16) return;
+    Awakes scans;
+    FindAwake(world, kScanType, &scans);
+    if (!scans.count) return;
+    const int told = TellEach(world, kSleep, scans);
+    if (scans.count != gRun.scans) port::Log("boss rush: %d of %d scan points asleep", told, scans.count);
+    gRun.scans = scans.count;
+}
+void GAME ShutIn(u8* world, float seconds) {  // in the room of the rests, each frame after settled has grown
+    if (gRun.settled >= kShows && gRun.settled - seconds < kShows) LockDoors(world);
 }
 // true: she was outside and is back
 bool GAME KeepIn(u8* world, const u8* room, double seconds) {
@@ -843,7 +873,7 @@ void GAME Blow(u8* world, float seconds) {
     gMood.amount = gRun.now >= all || !gRun.now ? 0.0f : all > 2 ? (float)(gRun.now - 1) / (float)(all - 2) : 1.0f;  // the first time as the game has it, before the last boss all of it
     gMood.reach = kDoorShines, gMood.night = kNight, gMood.pool = kPool;
     gMood.lamp[0] = kLamp[0], gMood.lamp[1] = kLamp[1], gMood.wide = kLampWide;
-    std::copy_n(kDoor, 3, gMood.place), std::copy_n(kDoorHalf, 3, gMood.half);
+    std::copy_n(kDoor, 3, gMood.place), std::copy_n(kDoorHalf, 3, gMood.half), std::copy_n(kDoorFade, 3, gMood.fade);
 }
 
 bool GAME IsHeart(const u8* name) {  // of the boss she is with
@@ -915,11 +945,12 @@ void GAME OnFromHere(u8* world) {  // it is dark: to the next boss, the rest or 
 // All are beaten: here it ends, with the times of the run. What she does now is hers; the pause menu has the run again
 void GAME AtEnd(u8* world, const u8* room, float seconds) {
     const bool here = room && kRest.Is(room);
-    if (here) SendAway(world), Play(world);
+    if (here) SendAway(world), Play(world), NoScans(world);
     if (gRun.told && room && !here) return gVisits ? (void)(gCamp.visit = Visit::Returns) : (void)(gRun.rests = false);  // she has left
     if (!room || mp4x_paused(world) || mp4x_scene_runs()) return gRun.settled = 0, (void)0;
     gRun.settled += seconds;
     if (!here) return OnTheWay(world, seconds);
+    ShutIn(world, seconds);
     port::message::ClockStands(gRun.clock, nullptr, false);
     if (gRun.told) return gVisits ? HomeFrame(world) : (void)0;
     if (gRun.settled < kTells) return;
@@ -962,6 +993,7 @@ bool mp4x_bossrush_visits() { return gVisits && !gHome.empty(); }
 void mp4x_bossrush_left() {
     if (gVisits) port::Log("boss rush: left for the title"), Forget();
     gCamp = {};
+    Cover(false);
 }
 void mp4x_bossrush_home() { gCamp.visit = Visit::Returns, gRun.leaves = 0; }
 // While she is away from the player's own game, nothing goes into its file
@@ -1121,7 +1153,7 @@ void mp4x_bossrush_frame(u8* world, float seconds) {
         }
     }
     if (!room) gRun.begun = false;
-    if (gRun.rests && room && kRest.Is(room)) SendAway(world), Play(world);
+    if (gRun.rests && room && kRest.Is(room)) SendAway(world), Play(world), NoScans(world);
     if (gRun.won && room && !mp4x_paused(world) && mp4x_scene_runs()) return gRun.settled = 0, WonInScene(world, seconds);
     if (mp4x_scene_runs() || !gRun.there || gRun.rests) NoFence();
     if (!room || mp4x_paused(world) || mp4x_scene_runs()) return gRun.settled = 0, (void)0;
@@ -1130,7 +1162,7 @@ void mp4x_bossrush_frame(u8* world, float seconds) {
     gRun.settled += seconds;
     if (gRun.rested && !kRest.Is(room)) Leave();  // through a door
     if (gRun.won) Won(world);
-    else if (gRun.rests && kRest.Is(room)) Rest(world);
+    else if (gRun.rests && kRest.Is(room)) ShutIn(world, seconds), Rest(world);
     else if (gRun.rests) OnTheWay(world, seconds);
     else if (boss.room.Is(room) || (gRun.there && (boss.roams || boss.next.Is(room)))) WithBoss(world, seconds);
     else OnTheWay(world, seconds);

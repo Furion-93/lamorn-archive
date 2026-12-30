@@ -11,6 +11,7 @@
 // Status M: hand-made states (tools/synth/Message7F8D7C.py, equiv --real --no-step-in --native
 // 0x7100FC6628,0x7100843F6C; the event handler copies the events into a sink) cover 86 % / 85 % without
 // differences (only weak notes on stack bytes past the connection arguments); all executed mutants differ.
+#include "camera/View.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
@@ -83,11 +84,7 @@ struct PropertySlot {
     SourceProperty* mEntry;
     u64 _08;
 };
-struct SourceEntity {
-    virtual void V00();
-    virtual void V08();
-    virtual u32 GetTypeId();
-    virtual void V18();
+struct SourceEntity : EntityHead {
     virtual void V20();
     virtual void V28();
     virtual void V30();
@@ -99,7 +96,7 @@ struct SourceEntity {
     virtual void V60();
     virtual void V68();
     virtual s32 Kind();  // +0x70
-    u8 _08[0x1D0 - 8];
+    u8 _1D[0x1D0 - 0x1D];
     s32 mNameCount;        // 0x1D0
     PropertySlot* mNames;  // 0x1D8
     u8 _1E0[0x6B8 - 0x1E0];
@@ -121,14 +118,6 @@ struct SessionPart {
     u8 _275[0x288 - 0x275];
     u8 mUnk288;  // 0x288
 };
-struct Viewer {
-    u8 _00[8];
-    struct {
-        u8 _00[0x70];
-        u32 mHandle;  // 0x70
-    }* mBody;         // 0x08
-};
-
 struct SceneVolumes {
     u8 _0000[0xA6A9];
     u8 mWorldFlag;  // 0xA6A9
@@ -300,7 +289,7 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
                 ReplaceSessionKey(&session->mSub, props->mKey, true);
         } else if (props->mWatch) {
             if (!(session->mKind == kNoNameHash && session->mCount == 0)) {
-                u32 viewed = ((Viewer*)world->mView)->mBody->mHandle;
+                u32 viewed = MainViewOf(world)->mDirector->mViewed;
                 u32 own = self->mTarget;
                 if (session->mSub != 0) {
                     if (session->mUnk218 == 0)

@@ -1,9 +1,10 @@
-// OmegaGriever and others: an empty record with factors, and adding a push to the speeds of a moving object.
+// OmegaGriever and others: an empty record with factors, and adding to the force on a body and to its turn.
 // Names are guesses.
 #include "math/Constants.h"
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "physics/Physics.h"
 
 struct Record6CC158 {
     s32 mId;  // 0x00, -1
@@ -22,38 +23,20 @@ static constexpr Record6CC158::Range kDefaultRange = {0.0f, 1.0f};
 // 0x71006CC158
 Record6CC158::Record6CC158() : mId(-1), mRange(kDefaultRange), mC{}, mScaleX(1.0f), mScaleY(1.0f) {}
 
-struct MovingObject {
-    u8 _00[8];
-    u64 mChanged;  // 0x08, a bit for each value that has changed
-    u8 _10[0x7C];
-    Vec3 mSpeed;  // 0x8C
-
-    void AddPush(const Vec3* d) __asm__("_ZN11Mover7273B89AddOffsetEPK11Vec3_7273B8");  // 0x71007273B8
-};
-
 // 0x71007273B8
-void MovingObject::AddPush(const Vec3* d) {
-    if (IsSmall(*d, kNearEpsilon))
+void phys::MotionState::AddForce(const Vec3* force) {
+    if (IsSmall(*force, kNearEpsilon))
         return;
-    mSpeed += *d;
-    mChanged |= 0x100;
+    mForce += *force;
+    mChanged |= kForce;
 }
 
-extern const f32 kMinSpeedChange __asm__("g_71013BEF94");
-
-struct MovingObjectB0 {
-    u8 _00[8];
-    u64 mChanged;  // 0x08
-    u8 _10[0xB0 - 0x10];
-    Vec3 mSpeed;  // 0xB0
-};
-
-void AddVelocity(MovingObjectB0* self, const Vec3* d) __asm__("_Z10InitA29898P9ObjA29898Ph");
+extern const f32 kMinTurn __asm__("g_71013BEF94");
 
 // 0x7100A29898
-void AddVelocity(MovingObjectB0* self, const Vec3* d) {
-    if (IsSmall(*d, kMinSpeedChange))
+void phys::MotionState::AddTurn(const Vec3* turn) {
+    if (IsSmall(*turn, kMinTurn))
         return;
-    self->mSpeed += *d;
-    self->mChanged |= 0x800;
+    mTurn += *turn;
+    mChanged |= kTurn;
 }

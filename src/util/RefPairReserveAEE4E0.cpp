@@ -5,36 +5,32 @@
 #include "util/Atomic.h"
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
-struct RefPair {
-    u64 mValue;        // 0x00
-    RefCounted* mRef;  // 0x08, never null
-};
-
-void ReserveRefPairsAEE4E0(HeapArray<RefPair>* a, u64 count)
+void ReserveRefPairsAEE4E0(HeapArray<KeyedRef>* a, u64 count)
     __asm__("_Z21ReserveRefPairsAEE4E0P18RefPairArrayAEE4E0m");  // 0x7100AEE4E0
 
 // 0x7100AEE4E0
-void ReserveRefPairsAEE4E0(HeapArray<RefPair>* a, u64 count) {
+void ReserveRefPairsAEE4E0(HeapArray<KeyedRef>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(RefPair);
-    RefPair* data = bytes ? (RefPair*)HeapAllocArray(bytes) : nullptr;  // hot
-    RefPair* src = a->mData;
+    size_t bytes = count * sizeof(KeyedRef);
+    KeyedRef* data = bytes ? (KeyedRef*)HeapAllocArray(bytes) : nullptr;  // hot
+    KeyedRef* src = a->mData;
     if (a->mCount != 0) {
-        RefPair* dst = data;
+        KeyedRef* dst = data;
 #pragma nounroll
-        for (RefPair* end = src + a->mCount; src != end; ++src, ++dst) {  // hot
-            dst->mValue = src->mValue;  // count 100000
+        for (KeyedRef* end = src + a->mCount; src != end; ++src, ++dst) {  // hot
+            dst->mKey = src->mKey;  // count 100000
             dst->mRef = src->mRef;  // count 100000
-            src->mValue = 0;  // count 100000
+            src->mKey = 0;  // count 100000
             src->mRef = &gNullResource;  // count 100000
             gNullResource.AddRef();  // count 100000
         }
         src = a->mData;
         if (a->mCount != 0) {
-            RefPair* it = src;
-            RefPair* end = src + a->mCount;
+            KeyedRef* it = src;
+            KeyedRef* end = src + a->mCount;
 #pragma nounroll
             do {  // hot
                 if (DropCount(&it->mRef->mRefCount) <= 0)  // count 100000
@@ -48,31 +44,31 @@ void ReserveRefPairsAEE4E0(HeapArray<RefPair>* a, u64 count) {
     a->mCapacity = count;
 }
 
-void ReserveRefPairsE7444C(HeapArray<RefPair>* a, u64 count)
+void ReserveRefPairsE7444C(HeapArray<KeyedRef>* a, u64 count)
     __asm__("_Z21ReserveRefPairsE7444CP18RefPairArrayAEE4E0m");  // 0x7100E7444C
 
 // M: as ReserveRefPairs, and the null allocation block sits before the Free tail
 // 0x7100E7444C
-void ReserveRefPairsE7444C(HeapArray<RefPair>* a, u64 count) {
+void ReserveRefPairsE7444C(HeapArray<KeyedRef>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(RefPair);
-    RefPair* data = bytes ? (RefPair*)HeapAllocArray(bytes) : nullptr;  // hot
-    RefPair* src = a->mData;
+    size_t bytes = count * sizeof(KeyedRef);
+    KeyedRef* data = bytes ? (KeyedRef*)HeapAllocArray(bytes) : nullptr;  // hot
+    KeyedRef* src = a->mData;
     if (a->mCount != 0) {
-        RefPair* dst = data;
+        KeyedRef* dst = data;
 #pragma nounroll
-        for (RefPair* end = src + a->mCount; src != end; ++src, ++dst) {  // hot
-            dst->mValue = src->mValue;
+        for (KeyedRef* end = src + a->mCount; src != end; ++src, ++dst) {  // hot
+            dst->mKey = src->mKey;
             dst->mRef = src->mRef;
-            src->mValue = 0;
+            src->mKey = 0;
             src->mRef = &gNullResource;
             gNullResource.AddRef();
         }
         src = a->mData;
         if (a->mCount != 0) {
-            RefPair* it = src;
-            RefPair* end = src + a->mCount;
+            KeyedRef* it = src;
+            KeyedRef* end = src + a->mCount;
 #pragma nounroll
             do {  // hot
                 if (DropCount(&it->mRef->mRefCount) <= 0)
@@ -86,31 +82,31 @@ void ReserveRefPairsE7444C(HeapArray<RefPair>* a, u64 count) {
     a->mCapacity = count;
 }
 
-void ReserveRefPairsAF2C50(HeapArray<RefPair>* a, u64 count)
+void ReserveRefPairsAF2C50(HeapArray<KeyedRef>* a, u64 count)
     __asm__("_Z21ReserveRefPairsAF2C50P18RefPairArrayAEE4E0m");  // 0x7100AF2C50
 
 // M: block layout of the release loop (the original spills around the destroy call inside the loop)
 // 0x7100AF2C50
-void ReserveRefPairsAF2C50(HeapArray<RefPair>* a, u64 count) {  // hot 100000
+void ReserveRefPairsAF2C50(HeapArray<KeyedRef>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(RefPair);
-    RefPair* data = bytes ? (RefPair*)HeapAllocArray(bytes) : nullptr;
-    RefPair* src = a->mData;
+    size_t bytes = count * sizeof(KeyedRef);
+    KeyedRef* data = bytes ? (KeyedRef*)HeapAllocArray(bytes) : nullptr;
+    KeyedRef* src = a->mData;
     if (a->mCount != 0) {
-        RefPair* dst = data;  // cold
+        KeyedRef* dst = data;  // cold
 #pragma nounroll
-        for (RefPair* end = src + a->mCount; src != end; ++src, ++dst) {  // cold
-            dst->mValue = src->mValue;  // cold
+        for (KeyedRef* end = src + a->mCount; src != end; ++src, ++dst) {  // cold
+            dst->mKey = src->mKey;  // cold
             dst->mRef = src->mRef;  // cold
-            src->mValue = 0;  // cold
+            src->mKey = 0;  // cold
             src->mRef = &gNullResource;  // cold
             gNullResource.AddRef();  // cold
         }
         src = a->mData;  // cold
         if (a->mCount != 0) {  // warm 10
-            RefPair* it = src;  // warm 10
-            RefPair* end = src + a->mCount;  // warm 10
+            KeyedRef* it = src;  // warm 10
+            KeyedRef* end = src + a->mCount;  // warm 10
 #pragma nounroll
             do {  // warm 10
                 if (DropCount(&it->mRef->mRefCount) <= 0)  // warm 10

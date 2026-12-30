@@ -6,6 +6,7 @@
 // registered in the frame, objects in .bss and pools in .bss and on the heap. Built without PIE so its
 // addresses do not meet the (position independent) replay tool's.
 #include "nvn/nvn_port.h"
+#include "port/Journey.h"
 #include "port/Port.h"
 
 #include "MaxwellAsm.h"
@@ -363,6 +364,19 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 20; k++) CHECK(green(true) == 255);  // its sign is to be seen, and the way back has not begun
     CHECK(green() < 128);
     CHECK(fades(255) >= 4);
+    // a journey: the tunnel covers the picture, also a loading screen behind it, and opens again on a real one
+    const auto wait = [&](auto until, bool empty) {
+        for (int k = 0; k < 2000 && !until(); k++) green(empty), std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        return until();
+    };
+    port::journey::Begin();
+    CHECK(green() > 230 && port::journey::Runs());  // it begins with the picture as it is
+    CHECK(wait([] { return port::journey::Dark(); }, false));
+    CHECK(green() < 230 && at(48, 48)[2] > at(48, 48)[0]);  // blue
+    port::journey::Arrive();
+    CHECK(!wait([] { return !port::journey::Covers(); }, true) || at(48, 48)[2] > at(48, 48)[0]);
+    CHECK(wait([] { return !port::journey::Runs(); }, false));
+    CHECK(wait([&] { return at(48, 48)[1] == 255 && at(48, 48)[2] < 72; }, false));  // the light of the edge is gone again
     port::nvn::gl::HidePicture(5000, true);
     CHECK(green() > 0);
     CHECK(fades(0) >= 4);

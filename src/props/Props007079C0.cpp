@@ -21,28 +21,29 @@ void ReadProperties7079C0(Properties7079C0* props, CInputStream& in, const Loose
     __asm__("Fn_71007079C0");  // 0x71007079C0
 
 // 0x71007079C0
-void ReadProperties7079C0(Properties7079C0* props, CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+[[gnu::cold]] void ReadProperties7079C0(Properties7079C0* props, CInputStream& in, const LooseDataScope& scope) {
+#pragma nounroll
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 tag = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 2000
         switch (tag) {
         case 0xADECDADB:
-            ReadFloat(&props->mUnk24, in, scope);
-            break;
-        case 0xFA599F99:
-            ReadFloat(&props->mUnk20, in, scope);
+            ReadFloat(&props->mUnk24, in, scope);  // count 500000000
             break;
         case 0x6906B188:
-            ReadBool(&props->mUnk28, &in);
+            ReadBool(&props->mUnk28, in, scope);  // count 31250000
             break;
-        case 0x77A7E5FB:
-            props->mUnk08 = ReadVector7079C0(in);
+        case 0xFA599F99:
+            ReadFloat(&props->mUnk20, in, scope);  // count 93750000
             break;
         case 0x7B2A89D1:
-            props->mUnk14 = ReadVector7079C0(in);
+            props->mUnk14 = ReadVector7079C0(in);  // count 375000000
+            break;
+        case 0x77A7E5FB:
+            props->mUnk08 = ReadVector7079C0(in);  // count 500000000
             break;
         default:
-            in.Skip(size);  // cold
+            in.Skip(size);
             break;
         }
     }

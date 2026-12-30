@@ -96,7 +96,7 @@ struct List {
 };
 
 struct Record {
-    SharedKeyRef mKey;                   // 0x00
+    TKeyedPtr<void> mKey;                   // 0x00
     RecordGuid mId = kNullRecordGuid;    // 0x10
     List<TwoRefElem> mFirst;   // 0x20
     List<OneRefElem> mSecond;  // 0x40
@@ -109,10 +109,10 @@ struct Ref {
     Record* mRecord;   // 0x08
 };
 
-Ref CloneShared(const Record* src, const SharedKeyRef* key) __asm__("fn_710019A3E4");  // 0x710019A3E4
+Ref CloneShared(const Record* src, const TKeyedPtr<void>* key) __asm__("fn_710019A3E4");  // 0x710019A3E4
 
 // 0x710019A3E4
-Ref CloneShared(const Record* src, const SharedKeyRef* key) {
+Ref CloneShared(const Record* src, const TKeyedPtr<void>* key) {
     Ref ref;
         __asm__("" ::"r"(&ref));
     ref.mRecord = new ("NA(0)", nullptr) Record;
@@ -120,7 +120,7 @@ Ref CloneShared(const Record* src, const SharedKeyRef* key) {
     ref.mRecord->mKey = *key;
     Record* r = ref.mRecord;
     r->mId = src->mId;
-    r->mFirst = List<TwoRefElem>((Arena*)key->mKey, src->mFirst);
-    ref.mRecord->mSecond = List<OneRefElem>((Arena*)key->mKey, src->mSecond);
+    r->mFirst = List<TwoRefElem>((Arena*)key->mPtr, src->mFirst);
+    ref.mRecord->mSecond = List<OneRefElem>((Arena*)key->mPtr, src->mSecond);
     return ref;
 }

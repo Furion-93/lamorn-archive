@@ -9,6 +9,7 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "memory/Alloc.h"
+#include "unk/ParamSet.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/SpinLock.h"
@@ -123,11 +124,6 @@ void FillTargets(Targets* t, EntityWorld* world, void* self, u32 state) __asm__(
 void StartTargets(Targets* t, EntityWorld* world, void* self) __asm__("Fn_710044053C");
 void RequestDelete(void* objects, u32 id, void* unk, u32 unk2) __asm__("Fn_71006878C0");
 
-struct Placement {
-    u8 _00[0x38];
-    const u8* mMatrix;  // 0x38, 0x30 bytes
-};
-
 struct Blend {
     u32 mId;           // 0x00
     u8 mMatrix[0x30];  // 0x04
@@ -156,7 +152,7 @@ void LinkTargets(Self* self, EntityWorld* world) {
     if (!linked)
         linked = FindEntity(*self->mParams, world);
     if (!linked) {
-        RequestDelete(world->mObjectTable, self->mId, nullptr, 0);
+        RequestDelete(world->mObjectTable, self->mHandle, nullptr, 0);
     } else {
         Callback* cb = new (kHeapTag, nullptr) Callback;
         cb->mOwner = self;
@@ -220,17 +216,17 @@ void LinkTargets(Self* self, EntityWorld* world) {
             Targets* t = self->mTargets;
             f32 v = ((const StepSource*)self)->PerStep();
             Blend blend;
-            blend.mId = self->mId;
+            blend.mId = self->mHandle;
             blend.mValid = true;
-            CopyBytes(blend.mMatrix, ((Placement*)self->mParams)->mMatrix, sizeof(blend.mMatrix));
+            CopyBytes(blend.mMatrix, self->mParams->mPlace, sizeof(blend.mMatrix));
             ApplyBlend((TargetList*)t, (World0C3ED4*)world, self, &blend, v);
         }
     }
     if (Targets* t = self->mTargets) {
         f32 v = ((const StepSource*)self)->PerStep();
         Blend blend;
-        blend.mId = self->mId;
-        CopyBytes(blend.mMatrix, ((Placement*)self->mParams)->mMatrix, sizeof(blend.mMatrix));
+        blend.mId = self->mHandle;
+        CopyBytes(blend.mMatrix, self->mParams->mPlace, sizeof(blend.mMatrix));
         blend.mValid = true;
         ApplyBlend((TargetList*)t, (World0C3ED4*)world, self, &blend, v);
     }

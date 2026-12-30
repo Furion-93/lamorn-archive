@@ -11,38 +11,38 @@ struct Props7B3C08 {
     bool mUnk06;  // 0x06
     bool mUnk07;  // 0x07
 
-    void Load(CInputStream& in);  // 0x71007B3C08
+    void Load(CInputStream& in, const LooseDataScope& scope);  // 0x71007B3C08
 };
 
 // 0x71007B3C08
-void Props7B3C08::Load(CInputStream& in) {
+void Props7B3C08::Load(CInputStream& in, const LooseDataScope& scope) {
     for (u32 count = in.ReadShort(); count != 0; count--) {
         u32 id = in.ReadLongInline();  // inline ReadLongInline
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0xACF438A6:
-            ReadBool(&mUnk04, &in);
+            ReadBool(&mUnk04, in, scope);
             break;
         case 0x8556474E:
-            ReadBool(&mUnk02, &in);
+            ReadBool(&mUnk02, in, scope);
             break;
         case 0xBDAC9142:
-            ReadBool(&mUnk06, &in);
+            ReadBool(&mUnk06, in, scope);
             break;
         case 0xC941C665:
-            ReadBool(&mUnk05, &in);
+            ReadBool(&mUnk05, in, scope);
             break;
         case 0x08711C0B:
-            ReadBool(&mUnk03, &in);
+            ReadBool(&mUnk03, in, scope);
             break;
         case 0xD3276D27:
-            ReadBool(&mUnk00, &in);
+            ReadBool(&mUnk00, in, scope);
             break;
         case 0x48E83922:
-            ReadBool(&mUnk07, &in);
+            ReadBool(&mUnk07, in, scope);
             break;
         case 0x231B2D90:
-            ReadBool(&mUnk01, &in);
+            ReadBool(&mUnk01, in, scope);
             break;
         default:
             in.Skip(size);

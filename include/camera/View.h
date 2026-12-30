@@ -3,13 +3,11 @@
 // the functions that ask what the player sees. All names are guesses unless marked "script": the original's names of
 // the script functions prove those.
 #include "game/EntityWorld.h"
+#include "math/Box.h"
 #include "math/Transform.h"
 #include "math/Types.h"
-
-struct ViewBox {
-    Vec3 mMin;
-    Vec3 mMax;
-};
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 // a point p is outside when dot(p, normal) >= mDistance
 struct ViewPlane {
@@ -26,44 +24,83 @@ struct ViewFrustum {
 };
 static_assert(sizeof(ViewFrustum) == 0xCC);
 
-// The matrix of an entity: the columns are the right, up and forward axes and the position
-struct ViewTransform {
-    Matrix34 mMatrix;  // 0x00
-    u8 _30[0xC];
-    Vec3 mPos;         // 0x3C
-};
-
 // an entity that can be the camera; the angles are in radians
-struct CameraEntity {
-    u8 _00[0x38];
-    ViewTransform* mTransform;  // 0x38
-    u8 _40[0x394 - 0x40];
+struct CameraEntity : ParamSet {
+    u8 _F8[0x364 - 0xF8];
+    Matrix34 mTransform;  // 0x364
     f32 mFov;   // 0x394, vertical; 55 degrees in first person, 60 as a ball (docs/claude/port.md)
     f32 mNear;  // 0x398
     f32 mFar;   // 0x39C
 };
 OFFSET_ASSERT(CameraEntity, mFov, 0x394);
 
-struct CameraLink {
-    u8 _00[0x18];
-    u32 mHandle;         // 0x18
-    u8 _1C[0x710 - 0x1C];
-    u32 mVisibleLayers;  // 0x710, only known of the cinematic camera
+struct CinematicCamera : CameraEntity {
+    u8 _3A0[0x6F8 - 0x3A0];
+    bool mAllowsDamage;  // 0x6F8, to the player, a guess
+    u8 _6F9[0x710 - 0x6F9];
+    u32 mVisibleLayers;  // 0x710
 };
+OFFSET_ASSERT(CinematicCamera, mAllowsDamage, 0x6F8);
+OFFSET_ASSERT(CinematicCamera, mVisibleLayers, 0x710);
 
 // chooses the camera entity
 struct CameraDirector {
     u8 _00[8];
-    u32 mHandle;  // 0x08, the camera when none of the two below is set
-    u8 _0C[0x134 - 0xC];
-    bool mUnk134;  // 0x134, IsInCinematic is true while it is set
+    u32 mHandle;  // 0x08, the camera when none of the two at 0x188 is set
+    u8 _0C[0x10 - 0xC];
+    s32 mHandleCount;  // 0x10
+    u32* mHandles;     // 0x18, FindPreferredTarget looks for the player among them
+    u8 _20[0x64 - 0x20];
+    u32 mUnk64;   // 0x64, handle
+    u32 mUnk68;   // 0x68, handle; the entity decides whether the player can be damaged
+    u8 _6C[0x70 - 0x6C];
+    u32 mViewed;  // 0x70, handle, a guess
+    u8 _74[0xD8 - 0x74];
+    Matrix34 mTransform;    // 0xD8, compared with that of the camera (CheckFacing)
+    f32 mFov;               // 0x108
+    u8 _10C[0x120 - 0x10C];
+    bool mChecksFacing;     // 0x120
+    f32 mOffset[3];         // 0x124, from here to the camera
+    u32 mLastFrame;         // 0x130, the last one in which the two did not line up
+    bool mUnk134;           // 0x134, IsInCinematic is true and the player can't be damaged while it is set
     u8 _135[0x178 - 0x135];
     f32 mAddedFov;  // 0x178, added to the angle of the entity
     u8 _17C[0x188 - 0x17C];
-    CameraLink* mOverride;         // 0x188, goes before the others
-    CameraLink* mCinematicCamera;  // 0x190 (script: IsInCinematic)
+    CameraEntity* mOverride;            // 0x188, goes before the others
+    CinematicCamera* mCinematicCamera;  // 0x190 (script: IsInCinematic)
+    u8 _198[0x1A0 - 0x198];
+    struct TrackedPoints* mTracked;  // 0x1A0, see camera/TrackedPoints.h
+    u8 _1A8[0x1C8 - 0x1A8];
+    struct TrackedPointsOwner* mTrackedOwner;  // 0x1C8, the same
+
+    // the entity of the camera that is used now; null when it isn't there
+    EntityBase* FindCamera(EntityWorld* world) const
+        __asm__("_ZNK18HandleSource1207647ResolveEP11ObjectTable");  // 0x7100120764
 };
+OFFSET_ASSERT(CameraDirector, mTransform, 0xD8);
+OFFSET_ASSERT(CameraDirector, mOffset, 0x124);
+OFFSET_ASSERT(CameraDirector, mAddedFov, 0x178);
 OFFSET_ASSERT(CameraDirector, mCinematicCamera, 0x190);
+OFFSET_ASSERT(CameraDirector, mTrackedOwner, 0x1C8);
+
+// The handle of the camera that is used now. Not member functions: with `this` the compiler reads both cameras at once.
+[[gnu::always_inline, gnu::nodebug]] inline const u32* GetCameraHandle(const CameraDirector* director) {
+    const u32* handle;
+    if (director->mOverride)
+        handle = &director->mOverride->mHandle;
+    else
+        handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
+    return handle;
+}
+// the same where mOverride is rarely set
+[[gnu::always_inline]] inline const u32* GetCameraHandleRare(const CameraDirector* director) {
+    const u32* handle;
+    if (director->mOverride)
+        handle = &director->mOverride->mHandle;  // cold
+    else
+        handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
+    return handle;
+}
 
 enum CameraProjection : s32 { kPerspective = 0, kFrustumBounds = 1, kOrthographic = 2 };
 
@@ -91,7 +128,7 @@ struct MainView {
 };
 OFFSET_ASSERT(MainView, mFrustum, 0x18);
 
-[[gnu::always_inline]] inline MainView* MainViewOf(const void* world) {
+[[gnu::always_inline, gnu::nodebug]] inline MainView* MainViewOf(const void* world) {
     return (MainView*)((const EntityWorld*)world)->mView;
 }
 
@@ -102,6 +139,10 @@ struct CameraLens {
     f32 mNear;  // 0x7C
 };
 
+CameraDirector* GetDirector(const MainView* view) __asm__("Fn_71005DD790");  // 0x71005DD790
+// the angle of the camera entity and that of the director together
+f32 GetTotalFov(const CameraEntity* camera, const CameraDirector* director)
+    __asm__("_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684");  // 0x710022F684
 f32 GetAspect(const MainView* view) __asm__("Fn_710027EF54");  // 0x710027EF54, mCamera->mAspect
 
 // from the eye to a corner of the near plane, at least 0.3: the radius of a ball around the camera that keeps walls

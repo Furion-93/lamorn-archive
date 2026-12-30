@@ -41,10 +41,8 @@ void LinkedLook(EntityWorld* world, const ParamSet* params, Look* look, f32 t) {
     Matrix34 m;
     EntityEntry* entries = world->mEntries;
     asm("" : "+r"(entries));
-    u32 handle = params->GetCounted(kTypeFirstPersonView);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = entries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != kTypeFirstPersonView || e->GetTypeId() != kTypeFirstPersonView)
+    EntityBase* e = LiveAt(entries, params->GetCounted(kTypeFirstPersonView));  // inline GetCounted
+    if (!e || e->GetTypeId() != kTypeFirstPersonView || e->GetTypeId() != kTypeFirstPersonView)
         return;  // cold
     LookSource* src = (LookSource*)e;
     f32 value = src->mValue;
@@ -55,7 +53,7 @@ void LinkedLook(EntityWorld* world, const ParamSet* params, Look* look, f32 t) {
     AudioVec3 dir = LookDirection(world, params, t);
     u32 handle2 = params->GetCounted(kTypeControlBeam);  // inline GetCounted
     EntityBase* holder;
-    if (handle2 != kNullHandle && (holder = entries[SlotOf(handle2)].mEntity) && holder->mHandle == handle2 &&
+    if (handle2 != kNullHandle && (holder = EntityAt(entries, handle2)) && holder->mHandle == handle2 &&
         IsAlive(holder) && holder->GetTypeId() == kTypeControlBeam && holder->GetTypeId() == kTypeControlBeam &&
         ((LookHolder*)holder)->mHold)
         return;

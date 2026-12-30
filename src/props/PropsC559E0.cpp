@@ -9,37 +9,30 @@ AllocSize MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArra
 AllocSize MeasurePropsC559E0(CInputStream& in);
 
 // 0x7100C559E0
-AllocSize MeasurePropsC559E0(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsC559E0(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
         case 0xC693BC69:
-            r = MeasureProps43ADCC(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureProps43ADCC(in));  // count 623456789
             break;
         case 0x8D3F231D:
-            r = MeasureSkipArrays3A6A28(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarest(MeasureSkipArrays3A6A28(in));  // count 1870370
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }
-    if (acc.mSize == 0)
-        return {0x8, 0x158};
-    AllocSize res;
-    res.mAlign = acc.mAlign > 0x8 ? acc.mAlign : 0x8;
-    res.mSize = ((0x158 + acc.mAlign - 1) & -acc.mAlign) + acc.mSize;
-    return res;
+    u64 size = 0x158;
+    u64 align = 0x8;
+    if (acc.mSize != 0) {
+        align = acc.mAlign > 0x8 ? acc.mAlign : 0x8;  // count 4999
+        size = ((0x158 + acc.mAlign - 1) & -acc.mAlign) + acc.mSize;  // count 4999
+    }
+    return {align, size};
 }

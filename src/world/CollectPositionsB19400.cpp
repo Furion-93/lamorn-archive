@@ -2,15 +2,9 @@
 // Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct Transform {
-    u8 _00[0x3C];
-    Vec3 mPosition;  // 0x3C
-};
-struct ObjectInfo {
-    u8 _00[0x38];
-    Transform* mTransform;  // 0x38
-};
 struct ObjB194B0;
 
 u64 Init(ObjB194B0* self, u64 unk) __asm__("_Z10InitB194B0P9ObjB194B0m");  // 0x7100B194B0
@@ -24,10 +18,10 @@ void CollectPositions(EntityWorld* world, s32 count, const u32* handles, ObjB194
         u32 handle = *p;  // hot
         if (handle != kNullHandle) {
             EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
-            if (obj && obj->mHandle == handle && IsAlive(obj)) {
-                if (ObjectInfo* info = (ObjectInfo*)obj->mParams) {
+            if (IsAliveAs(obj, handle)) {
+                if (ParamSet* entity = obj->mParams) {
                     Init(out, 1);
-                    PushVec3(out, &info->mTransform->mPosition);
+                    PushVec3(out, &entity->mPlace->mPosition);
                 }
             }
         }

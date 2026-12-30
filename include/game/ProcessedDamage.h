@@ -5,6 +5,7 @@
 #include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 #include "game/HitPair.h"
+#include "game/PlayerComponent.h"
 #include "math/Near.h"
 
 struct OptionalHitPair {
@@ -710,23 +711,6 @@ struct HitEffects {
     HeapItems<Level> mLevels;    // 0x20
 };
 
-// the components that had some role one after the other
-struct ComponentHistory {
-    // of the one that has it now
-    [[gnu::always_inline]] const u32* GetCurrent() const {
-        if (mCount == 0)
-            return &kNoEntityId;  // cold
-        u64 back = (s64)mOffset;
-        return &mHandles[mPosition < back ? mPosition : mPosition - back];
-    }
-
-    const u32* mHandles;
-    u64 mPosition;
-    u64 mUnk10;
-    s32 mOffset;  // 0x18
-    s32 mCount;   // 0x1C
-};
-
 // the ids that an entity is marked with, a bit for each; a component of class and type kTypeEntityMarks keeps them
 struct EntityMarks {
     enum : u32 { kType = kTypeEntityMarks };
@@ -735,26 +719,6 @@ struct EntityMarks {
     u32 mBits;  // 0x38
 };
 extern const u32 kNoMarks __asm__("g_71013D20FC");  // 0x71013D20FC, 0
-struct MarkTable;
-
-// a part of the world, as far as it is known
-struct DamageWorldState {
-    u8 _000[0x20];
-    EntityInfo* mEntity;  // 0x020, the player's
-    u8 _028[0x78 - 0x28];
-    ComponentHistory mCharacters;  // 0x078, of type kTypePlayerCharacter
-    const MarkTable* mMarkTable;   // 0x098, or null
-    u8 _0A0[0x158 - 0xA0];
-    DamagePlaces mPlaces;  // 0x158, of the last damage that `mHealthLoss` is about
-    f32 mHealthLoss;       // 0x23C
-    u8 _240[0x840 - 0x240];
-    HitEffects* mHitEffects;  // 0x840
-};
-OFFSET_ASSERT(DamageWorldState, mHealthLoss, 0x23C);
-OFFSET_ASSERT(DamageWorldState, mHitEffects, 0x840);
-[[gnu::always_inline]] static inline DamageWorldState* GetDamageState(StateContext* ctx) {
-    return (DamageWorldState*)((EntityWorld*)ctx)->mPlayer;
-}
 
 // where the damage comes from, where the hit is (else as the first) and where the target is
 [[gnu::always_inline]] static inline void FillDamagePlaces(const EntityInfo* from, const DamageInfo& info,

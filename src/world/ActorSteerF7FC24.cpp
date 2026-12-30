@@ -7,19 +7,22 @@
 // guesses.
 #include "audio/Curve.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "game/SteerGroups.h"
+#include "math/LoadVec.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
-#include "math/Placement.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/FastTrig.h"
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
 #include "world/ActorSlot.h"
+#include "world/EntityPlace.h"
 #include "world/Navigator.h"
 
 using phys::Body;
@@ -36,24 +39,8 @@ static inline Vec3 Scale(const Vec3& v, f32 s) {
 static inline f32 Length(const Vec3& v) { return FastSqrt(LengthSquared(v)); }
 // the length of a vector in the x/z plane
 static inline f32 LengthXZ(const Vec3& v) { return FastSqrt(v.z * v.z + v.x * v.x); }
-static inline float32x4_t ToQ(const Vec3& v) {
-    float32x2_t lo = vset_lane_f32(v.y, vdup_n_f32(v.x), 1);
-    float32x2_t hi = vset_lane_f32(v.z, vdup_n_f32(0.0f), 0);
-    return vcombine_f32(lo, hi);
-}
-static inline float32x2_t RsqrtLenQ(float32x4_t q) {
-    float32x2_t lo = vget_low_f32(q);
-    float32x2_t hi = vget_high_f32(q);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    s = vpadd_f32(s, s);
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    return e;
-}
 static inline Vec3 Normalized(const Vec3& v) {
-    float32x4_t r = vmulxq_lane_f32(ToQ(v), RsqrtLenQ(ToQ(v)), 0);
-    return {vgetq_lane_f32(r, 0), vgetq_lane_f32(r, 1), vgetq_lane_f32(r, 2)};
+    return StoreXyz<Vec3>(FastNormalize(v.x, v.y, v.z));
 }
 static inline Vec3 SafeNormalized(const Vec3& v) {
     if (CanNormalize(v))
@@ -63,15 +50,9 @@ static inline Vec3 SafeNormalized(const Vec3& v) {
 // normalizes v, returns its old length (0 and a zero vector when it cannot be normalized)
 static inline f32 NormalizeInPlace(Vec3* v) {
     if (CanNormalize(*v)) {
-        float32x4_t q = ToQ(*v);
-        float32x2_t e = RsqrtLenQ(q);
-        float32x4_t r = vmulxq_lane_f32(q, e, 0);
-        float32x2_t lo = vget_low_f32(q);
-        float32x2_t hi = vget_high_f32(q);
-        float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-        s = vpadd_f32(s, s);
-        *v = {vgetq_lane_f32(r, 0), vgetq_lane_f32(r, 1), vgetq_lane_f32(r, 2)};
-        return vget_lane_f32(vmul_f32(s, e), 0);
+        f32 length;
+        *v = StoreXyz<Vec3>(FastNormalize(v->x, v->y, v->z, &length));
+        return length;
     }
     *v = {0.0f, 0.0f, 0.0f};
     return 0.0f;
@@ -105,18 +86,7 @@ struct Settings {
     f32 mAwayRange;  // 0x124
 };
 
-struct Member {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-    u8 _1C[0x38 - 0x1C];
-    Placement* mPose;  // 0x38
-    u8 _40[0x90 - 0x40];
-    u32* mRandom;  // 0x90
-};
-
-struct GroupNode {
-    u8 _00[0x20];
-    Member* mMember;  // 0x20
+struct GroupNode : EntityComponent {
     u8 _28[0x40 - 0x28];
     GroupNode* mNext;  // 0x40
 };
@@ -136,11 +106,7 @@ struct Driver {
     u32 mBody;  // 0x140, handle of the phys::Body
 };
 
-struct Actor {
-    u8 _00[0x20];
-    Member* mMember;         // 0x20
-    u8 _28[0x30 - 0x28];
-    Settings* mSettings;     // 0x30
+struct Actor : ComponentWith<Settings> {
     u8 _38[0xDC - 0x38];
     u32 mMovement;           // 0xDC, handle
     u32 mMover;              // 0xE0
@@ -217,18 +183,18 @@ static inline bool IsTiny(const Vec3& v) {
 // the sum of the ways from the other members within reach; their number
 [[gnu::always_inline]] static inline s32 SumWaysFromOthers(const Actor* self, const Groups* groups,
                                                            const MovementComponent* movement, Vec3* sum) {
-    const Member* own = self->mMember;
-    f32 range = self->mSettings->mAwayRange;
+    const ParamSet* own = self->mEntity;
+    f32 range = self->mProps->mAwayRange;
     f32 rangeSq = range * range;
     s32 count = 0;
     for (GroupSlot *slot = groups->mSlots, *end = slot + groups->mCount; slot != end; ++slot) {
         if (!slot->mBucket)
             continue;
         for (GroupNode* node = slot->mBucket->mFirst; node; node = node->mNext) {
-            const Member* other = node->mMember;
-            if (other->mId == own->mId)
+            const ParamSet* other = node->mEntity;
+            if (other->mHandle == own->mHandle)
                 continue;
-            Vec3 d = other->mPose->mPos - own->mPose->mPos;
+            Vec3 d = other->mPlace->mPosition - own->mPlace->mPosition;
             if (Dot(d, d) > rangeSq)
                 continue;
             count++;
@@ -262,10 +228,10 @@ static inline bool IsTiny(const Vec3& v) {
     Vec3 away = {inv * sum.x, inv * sum.y, sum.z * inv};
     f32 length = NormalizeInPlace(&away);
     if (IsZeroVector(away))
-        away = RandomDirection(self->mMember->mRandom);
+        away = RandomDirection((u32*)self->mEntity->mRoom);
     if (IsZeroVector(away))
         return;
-    f32 strength = self->mSettings->mAwayCurve.Evaluate(length, nullptr);
+    f32 strength = self->mProps->mAwayCurve.Evaluate(length, nullptr);
     AddPush(body, away * strength * body->mNow.mMass);
 }
 
@@ -301,12 +267,12 @@ static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] |
 [[gnu::always_inline]] static inline void ReturnToPath(Actor* self, Navigator* nav, Body* body, const Vec3& pos) {
     Vec3 near = pos;
     u8 flags = CastFlags(nav);
-    if (Nearest(nav, &pos, &near, 1, &flags, nav->mAccessIds, self->mSettings->mPathRange))
+    if (Nearest(nav, &pos, &near, 1, &flags, nav->mAccessIds, self->mProps->mPathRange))
         return;
     Vec3 way = {near.x - pos.x, 0.0f, near.z - pos.z};
     if (!CanNormalize(way))
         return;
-    f32 strength = self->mSettings->mPathCurve.Evaluate(LengthXZ(way), nullptr);
+    f32 strength = self->mProps->mPathCurve.Evaluate(LengthXZ(way), nullptr);
     AddPush(body, Scale(Normalized(way), strength) * body->mNow.mMass);
 }
 
@@ -324,7 +290,7 @@ static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] |
     if (!CanNormalize(way))
         return;
     f32 length = LengthXZ(way);
-    f32 stopDistance = self->mSettings->mStopDistance;
+    f32 stopDistance = self->mProps->mStopDistance;
     void* out = nullptr;
     u8 flags = CastFlags(nav);
     Vec3 dir = way * (1.0f / length);

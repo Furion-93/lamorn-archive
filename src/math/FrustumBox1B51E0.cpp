@@ -2,11 +2,11 @@
 // Names are guesses.
 #include "camera/View.h"
 
-bool IsBoxInFrustum(const ViewFrustum* frustum, const ViewBox* box)
+bool IsBoxInFrustum(const ViewFrustum* frustum, const Box* box)
     __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
 
 // 0x71001B51E0
-bool IsBoxInFrustum(const ViewFrustum* frustum, const ViewBox* box) {
+bool IsBoxInFrustum(const ViewFrustum* frustum, const Box* box) {
     bool inside = false;
     f32 minX = box->mMin.x, minY = box->mMin.y, minZ = box->mMin.z;
     f32 maxX = box->mMax.x, maxY = box->mMax.y, maxZ = box->mMax.z;

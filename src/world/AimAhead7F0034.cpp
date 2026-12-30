@@ -32,18 +32,19 @@ struct Aim {
 void AimAhead(Aim* self, f32 distance, void* unused, Tracked* other,
               Mover* mover) __asm__("_Z14AimAhead7F0034P9Aim7F0034fPvP13Tracked7F0034P11Mover7F0034");
 
-// M: s10 / s11 swapped for the predicted x and y
 // 0x71007F0034
 void AimAhead(Aim* self, f32 distance, void* unused, Tracked* other, Mover* mover) {
+    AudioVec3 dir;
+    AudioVec3 target;
     AudioVec3 from = PredictOwner(other);
     AudioVec3 to = PredictMover(mover);
-    AudioVec3 dir = to - from;
+    dir = to - from;
     f32 length = 0.0f;
     if (CanNormalizeVec(&dir))
         length = Normalize(&dir);
     self->mController->SetLength(length);
     f32 offset = self->mController->Offset(distance);
     AudioVec3 back = offset * dir;
-    AudioVec3 target = {to.x - back.x, to.y - back.y, to.z - back.z};
+    target = {to.x - back.x, to.y - back.y, to.z - back.z};
     AimAt(&target, mover, &kUnitY);
 }

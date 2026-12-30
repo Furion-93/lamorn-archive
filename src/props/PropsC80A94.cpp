@@ -9,11 +9,11 @@ struct PropsC80A94 {
     u32 mUnk24;         // 0x24
     bool mUnk28;        // 0x28
 
-    void Load(CInputStream& in);  // 0x7100C80A94
+    void Load(CInputStream& in, const LooseDataScope& scope);  // 0x7100C80A94
 };
 
 // 0x7100C80A94
-void PropsC80A94::Load(CInputStream& in) {
+void PropsC80A94::Load(CInputStream& in, const LooseDataScope& scope) {
     for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
         u32 id = in.ReadLongInline();  // inline ReadLongInline
         u16 size = in.ReadShortInline();  // inline ReadShortInline
@@ -29,7 +29,7 @@ void PropsC80A94::Load(CInputStream& in) {
             }
             break;
         case 0xA42B45C5:
-            ReadBool(&mUnk28, &in);
+            ReadBool(&mUnk28, in, scope);
             break;
         case 0x5ABBFD19:
             mUnk24 = in.ReadLongInline();  // inline ReadLongInline

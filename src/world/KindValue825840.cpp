@@ -33,7 +33,7 @@ Value Owner::KindValue(EntityWorld* world, const Params* params) {  // hot
         u32 handle = mLink;
         EntityBase* e;
         KindComponent* c;
-        if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) ||
+        if (handle == kNullHandle || !(e = EntityAt(world, handle)) ||
             e->mHandle != handle || !IsAlive(e))
             c = (KindComponent*)CastEntity(nullptr);  // cold
         else

@@ -16,27 +16,30 @@ struct Props6C6600 {
 void ReadProps6C6600(Props6C6600* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006C6600");
 
 // 0x71006C6600
-void ReadProps6C6600(Props6C6600* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps6C6600(Props6C6600* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0x652F4196:
-            p->mUnk0C = ReadEnumMap6C67C0(in);
-            break;
-        case 0xB1327F56:
-            ReadFloat(&p->mUnk10, in, scope);
-            break;
-        case 0x21D4C68E:
-            p->mEnum08 = ReadEnum618190(in);
-            break;
-        case 0xCA4214CB:
-            ReadBool(&p->mUnk14, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x652F4196:
+                p->mUnk0C = ReadEnumMap6C67C0(in);  // count 100000000
+                break;
+            case 0xB1327F56:
+                ReadFloat(&p->mUnk10, in, scope);  // count 100000000
+                break;
+            case 0x21D4C68E:
+                p->mEnum08 = ReadEnum618190(in);  // count 10000000
+                break;
+            case 0xCA4214CB:
+                ReadBool(&p->mUnk14, in, scope);  // count 1000000
+                break;
+            default:
+                in.Skip(size);  // count 100999
+                break;
+            }
+        } while (--n != 0);
     }
 }

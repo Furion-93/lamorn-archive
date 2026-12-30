@@ -7,31 +7,32 @@ struct Props89E58C {
     StreamVec3 mUnk14;  // 0x14
     bool mUnk20;        // 0x20
 
-    void Load(CInputStream& in) __asm__("Fn_710089E58C");  // 0x710089E58C
+    void Load(CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710089E58C");  // 0x710089E58C
 };
 
 // 0x710089E58C
-void Props89E58C::Load(CInputStream& in) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+void Props89E58C::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 2
+#pragma nounroll
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0xE1F70D5F:
-            {
-                StreamVec3 value;
-                ReadVec3(&value, in);
-                mUnk14 = value;
-            }
-            break;
-        case 0x550A955B:
-            ReadBool(&mUnk20, &in);
-            break;
         case 0xFF3AB72C:
             {
                 StreamVec3 value;
                 ReadVec3(&value, in);
-                mUnk08 = value;
+                mUnk08.CopyFrom(value);
             }
+            break;
+        case 0xE1F70D5F:
+            {
+                StreamVec3 value;
+                ReadVec3(&value, in);
+                mUnk14.CopyFrom(value);
+            }
+            break;
+        case 0x550A955B:
+            ReadBool(&mUnk20, in, scope);
             break;
         default:
             in.Skip(size);

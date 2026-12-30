@@ -4,9 +4,9 @@
 
 u32 ReadEnum11D5F80(CInputStream& in) __asm__("Fn_71011D5F80");
 void LoadProps8020D0(void* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props8020D04LoadER12CInputStream");
+    __asm__("_ZN11Props8020D04LoadER12CInputStreamRK14LooseDataScope");
 void LoadProps804FB0(void* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props804FB04LoadER12CInputStream");
+    __asm__("_ZN11Props804FB04LoadER12CInputStreamRK14LooseDataScope");
 void ReadProperties004BC00C(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z22ReadProperties004BC00CP18Properties004BC00CR12CInputStream");
 

@@ -15,6 +15,7 @@
 #include "util/ExitHandler.h"
 #include "util/Random.h"
 #include "util/StaticGuard.h"
+#include "util/ValueBlock.h"
 
 u16 GetUnk94(LoadRequest* request, const IdGuid* name) __asm__("Fn_71004C5B8C");  // 0x71004C5B8C
 // the component has loaded without a character
@@ -65,18 +66,11 @@ s32 AllocateSlot(void* table, CharacterRenderer* renderer) __asm__("_Z10Init3877
 // --- objects with a reference count in front
 
 template <typename T>
-struct Counted {
-    const void* mVtable;
-    s32 mRefCount;
-    T mObject;
-};
-
-template <typename T>
 [[gnu::always_inline]] static inline TSharedPtr<T> MakeCounted(const void* vtable) {
-    Counted<T>* block = AllocFor<Counted<T>>();
+    ValueBlock<T>* block = AllocFor<ValueBlock<T>>();
     block->mRefCount = 1;
     block->mVtable = vtable;
-    return TSharedPtr<T>(&block->mObject, (RefCounted*)block, typename TSharedPtr<T>::AdoptTag());
+    return TSharedPtr<T>(&block->mObj, (RefCounted*)block, typename TSharedPtr<T>::AdoptTag());
 }
 
 extern u8 vt_CountedNodeMaker[] __asm__("g_71017F8B28");    // 0x71017F8B28

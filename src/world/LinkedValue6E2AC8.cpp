@@ -1,6 +1,7 @@
 // A float of the live component of type kTypeGrappleLatch that the owner's parameter set names,
 // else 0. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -14,27 +15,22 @@ struct ValueComponent {
     f32 mValueB;  // 0x254
 };
 
-struct Owner {
-    u8 unk00[0x20];
-    const ParamSet* mParams;  // 0x20
-};
-
-f32 LinkedValue(const Owner* self, EntityWorld* world) __asm__("Fn_71006E2AC8");
+f32 LinkedValue(const EntityComponent* self, EntityWorld* world) __asm__("Fn_71006E2AC8");
 
 // 0x71006E2AC8
-f32 LinkedValue(const Owner* self, EntityWorld* world) {  // hot
-    EntityBase* e = FindTypedEntityTwiceOnce(world, self->mParams->GetCounted(kLatch), kLatch);  // inline GetCounted
+f32 LinkedValue(const EntityComponent* self, EntityWorld* world) {  // hot
+    EntityBase* e = FindTypedEntityTwiceOnce(world, self->mEntity->GetCounted(kLatch), kLatch);  // inline GetCounted
     if (e)
         return ((const ValueComponent*)e)->mValueA;
     return 0.0f;
 }
 
-f32 LinkedValue6E2E70(const Owner* self, EntityWorld* world) __asm__("Fn_71006E2E70");
+f32 LinkedValue6E2E70(const EntityComponent* self, EntityWorld* world) __asm__("Fn_71006E2E70");
 
 // the same for another float
 // 0x71006E2E70
-f32 LinkedValue6E2E70(const Owner* self, EntityWorld* world) {  // hot
-    EntityBase* e = FindTypedEntityTwiceOnce(world, self->mParams->GetCounted(kLatch), kLatch);  // inline GetCounted
+f32 LinkedValue6E2E70(const EntityComponent* self, EntityWorld* world) {  // hot
+    EntityBase* e = FindTypedEntityTwiceOnce(world, self->mEntity->GetCounted(kLatch), kLatch);  // inline GetCounted
     if (e)
         return ((const ValueComponent*)e)->mValueB;
     return 0.0f;

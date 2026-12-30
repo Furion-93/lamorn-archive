@@ -8,6 +8,6 @@ const u32* ParamUserUnk18(const ParamUser* self);  // 0x7100567C50
 const u32* ParamUserUnk18(const ParamUser* self) {
     const ParamSet* p = self->mParams;
     if (p)
-        return &p->mUnk18;  // cold
+        return &p->mHandle;  // cold
     return &kParamDefault;
 }

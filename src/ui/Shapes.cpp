@@ -2,7 +2,7 @@
 // of a matrix does to them. Names are guesses.
 #include "game/OutputStream.h"
 #include "math/FloatBits.h"
-#include "math/LoadVec.h"
+#include "math/MatrixRows.h"
 #include "ui/BoundsMath.h"
 #include "ui/CharacterPlacement.h"
 #include "ui/PosedShapes.h"
@@ -14,14 +14,14 @@ void WriteBox(const Mtx34* matrix, COutputStream* out) __asm__("Fn_7100DB9338");
 void WriteCapsule(const Point* from, COutputStream* out) __asm__("Fn_7100DD72DC");                 // 0x7100DD72DC
 void WriteCylinder(const CylinderShape::Data* data, COutputStream* out) __asm__("Fn_7100DD7254");  // 0x7100DD7254
 
-[[gnu::always_inline]] static inline Aabb MakeBox(f32 minX, f32 minY, f32 minZ, f32 maxX, f32 maxY, f32 maxZ) {
-    Aabb box;
-    box.mMin[0] = minX;
-    box.mMin[1] = minY;
-    box.mMin[2] = minZ;
-    box.mMax[0] = maxX;
-    box.mMax[1] = maxY;
-    box.mMax[2] = maxZ;
+[[gnu::always_inline]] static inline Box MakeBox(f32 minX, f32 minY, f32 minZ, f32 maxX, f32 maxY, f32 maxZ) {
+    Box box;
+    box.mMin.x = minX;
+    box.mMin.y = minY;
+    box.mMin.z = minZ;
+    box.mMax.x = maxX;
+    box.mMax.y = maxY;
+    box.mMax.z = maxZ;
     return box;
 }
 
@@ -41,7 +41,7 @@ void SphereShape::PutTo(COutputStream& out) const {
 }
 
 // 0x7100E6176C
-Aabb SphereShape::GetBounds() const {
+Box SphereShape::GetBounds() const {
     f32 radius = mRadius, x = mCenter.x, y = mCenter.y, z = mCenter.z;
     return MakeBox(x - radius, y - radius, z - radius, radius + x, radius + y, radius + z);
 }
@@ -57,7 +57,7 @@ void AlignedBoxShape::PutTo(COutputStream& out) const {
 }
 
 // 0x7100E617F0
-Aabb AlignedBoxShape::GetBounds() const {
+Box AlignedBoxShape::GetBounds() const {
     f32 minX = mMin.x + mCenter.x, minY = mMin.y + mCenter.y, minZ = mMin.z + mCenter.z;
     f32 maxX = mCenter.x + mMax.x, maxY = mCenter.y + mMax.y, maxZ = mCenter.z + mMax.z;
     return MakeBox(minX, minY, minZ, maxX, maxY, maxZ);
@@ -66,17 +66,17 @@ Aabb AlignedBoxShape::GetBounds() const {
 // --- box
 
 // the bounds of the box from `min` to `max` moved by the matrix
-[[gnu::always_inline]] static inline Aabb MoveBounds(const Mtx34& matrix, float32x4_t min, float32x4_t max) {
+[[gnu::always_inline]] static inline Box MoveBounds(const Mtx34& matrix, float32x4_t min, float32x4_t max) {
     f32 low[3], high[3];
     GetRange(min, max, vld1q_f32(matrix.m[0]), &low[0], &high[0]);
     GetRange(min, max, vld1q_f32(matrix.m[1]), &low[1], &high[1]);
     GetRange(min, max, vld1q_f32(matrix.m[2]), &low[2], &high[2]);
     float32x2_t lowXY = {low[0], low[1]}, highXY = {high[0], high[1]};
-    Aabb box;
-    vst1_f32(box.mMin, lowXY);
-    box.mMin[2] = low[2];
-    vst1_f32(box.mMax, highXY);
-    box.mMax[2] = high[2];
+    Box box;
+    vst1_f32(&box.mMin.x, lowXY);
+    box.mMin.z = low[2];
+    vst1_f32(&box.mMax.x, highXY);
+    box.mMax.z = high[2];
     return box;
 }
 
@@ -88,7 +88,7 @@ void BoxShape::PutTo(COutputStream& out) const {
 
 // M: the order of some instructions
 // 0x7100E6185C
-Aabb BoxShape::GetBounds() const {
+Box BoxShape::GetBounds() const {
     f32 x = mHalfSize.x, y = mHalfSize.y, z = mHalfSize.z;
     float32x4_t min = vcombine_f32((float32x2_t){-x, -y}, (float32x2_t){-z, 1.0f});
     float32x4_t max = vcombine_f32(vld1_f32(&mHalfSize.x), (float32x2_t){z, 1.0f});
@@ -104,29 +104,10 @@ void CapsuleShape::PutTo(COutputStream& out) const {
     out.WriteBool(mUnk54);
 }
 
-[[gnu::always_inline]] static inline float32x4_t MovePoint(const float32x4_t* columns, const Point& point) {
-    float32x2_t xy = vld1_f32(&point.x);
-    float32x2_t z = LoadOne(point.z);
-    float32x4_t sum = vmulq_lane_f32(columns[0], xy, 0);
-    sum = vfmaq_lane_f32(sum, columns[1], xy, 1);
-    sum = vfmaq_lane_f32(sum, columns[2], z, 0);
-    return vaddq_f32(columns[3], sum);
-}
-[[gnu::always_inline]] static inline void LoadColumns(const Mtx34& matrix, float32x4_t* columns) {
-    float32x4_t row0 = vld1q_f32(matrix.m[0]), row1 = vld1q_f32(matrix.m[1]), row2 = vld1q_f32(matrix.m[2]);
-    float32x4_t zero = vdupq_n_f32(0.0f);
-    float32x4_t even = vzip1q_f32(row0, row2), evenHigh = vzip2q_f32(row0, row2);
-    float32x4_t odd = vzip1q_f32(row1, zero), oddHigh = vzip2q_f32(row1, zero);
-    columns[0] = vzip1q_f32(even, odd);
-    columns[1] = vzip2q_f32(even, odd);
-    columns[2] = vzip1q_f32(evenHigh, oddHigh);
-    columns[3] = vzip2q_f32(evenHigh, oddHigh);
-}
-
 // the bounds of two spheres; those of the capsule between them are the same
-[[gnu::always_inline]] static inline Aabb GetBoundsOfEnds(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, f32 sizeX,
+[[gnu::always_inline]] static inline Box GetBoundsOfEnds(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, f32 sizeX,
                                                           f32 sizeY, f32 sizeZ) {
-    Aabb box = MakeBox(x0 - sizeX, y0 - sizeY, z0 - sizeZ, sizeX + x0, sizeY + y0, sizeZ + z0);
+    Box box = MakeBox(x0 - sizeX, y0 - sizeY, z0 - sizeZ, sizeX + x0, sizeY + y0, sizeZ + z0);
     float32x4_t min = {x1 - sizeX, y1 - sizeY, z1 - sizeZ, 0.0f};
     float32x4_t max = {sizeX + x1, sizeY + y1, sizeZ + z1, 0.0f};
     AddPoint(&box, min);
@@ -136,11 +117,10 @@ void CapsuleShape::PutTo(COutputStream& out) const {
 
 // M: registers and how the largest corner is kept
 // 0x7100E619D8
-Aabb CapsuleShape::GetBounds() const {
-    float32x4_t columns[4];
-    LoadColumns(mToWorld, columns);
-    float32x4_t from = MovePoint(columns, mFrom);
-    float32x4_t to = MovePoint(columns, mTo);
+Box CapsuleShape::GetBounds() const {
+    MatrixColumns columns = LoadColumns(mToWorld.m);
+    float32x4_t from = MovePoint(columns, &mFrom.x);
+    float32x4_t to = MovePoint(columns, &mTo.x);
     return GetBoundsOfEnds(from[0], from[1], from[2], to[0], to[1], to[2], mRadius, mRadius, mRadius);
 }
 
@@ -155,10 +135,10 @@ void CylinderShape::PutTo(COutputStream& out) const {
 
 [[gnu::noinline]] CylinderShape::Data MoveCylinder(const CylinderShape::Data* data,
                                                    const Mtx34* matrix) __asm__("Fn_71005A7808");
-[[gnu::noinline]] Aabb GetCylinderBounds(const CylinderShape::Data* data) __asm__("Fn_7100320674");
+[[gnu::noinline]] Box GetCylinderBounds(const CylinderShape::Data* data) __asm__("Fn_7100320674");
 
 // 0x7100E61B54
-Aabb CylinderShape::GetBounds() const {
+Box CylinderShape::GetBounds() const {
     CylinderShape::Data moved = MoveCylinder(&mData, &mToWorld);
     return GetCylinderBounds(&moved);
 }
@@ -187,12 +167,11 @@ CylinderShape::Data MoveCylinder(const CylinderShape::Data* data, const Mtx34* m
         if (lengthSq >= kMinLengthSq)
             direction = GetPoint(FastNormalize(x, y, z));
     }
-    float32x4_t columns[4];
-    LoadColumns(*matrix, columns);
+    MatrixColumns columns = ColumnsOf(rows[0], rows[1], rows[2]);
     CylinderShape::Data result;
     result.mAxis = direction;
     result.mRadius = data->mRadius;
-    float32x4_t center = MovePoint(columns, data->mCenter);
+    float32x4_t center = MovePoint(columns, &data->mCenter.x);
     vst1_f32(&result.mCenter.x, vget_low_f32(center));
     vst1q_lane_f32(&result.mCenter.z, center, 2);
     result.mHalfLength = (data->mHalfLength + data->mHalfLength) * 0.5f;
@@ -201,7 +180,7 @@ CylinderShape::Data MoveCylinder(const CylinderShape::Data* data, const Mtx34* m
 
 // M: registers and how the largest corner is kept
 // 0x7100320674
-Aabb GetCylinderBounds(const CylinderShape::Data* data) {
+Box GetCylinderBounds(const CylinderShape::Data* data) {
 #pragma clang fp contract(off)
     // the end of a cylinder reaches radius * sin(angle to an axis) along that axis
     f32 y = data->mAxis.y;
@@ -232,13 +211,13 @@ void AssetShape::PutTo(COutputStream& out) const {
 
 // M: registers
 // 0x7100E61C20
-Aabb AssetShape::GetBounds() const {
-    f32 halfX = (mBounds.mMax[0] - mBounds.mMin[0]) * mScale.x * 0.5f;
-    f32 halfY = (mBounds.mMax[1] - mBounds.mMin[1]) * mScale.y * 0.5f;
-    f32 halfZ = (mBounds.mMax[2] - mBounds.mMin[2]) * mScale.z * 0.5f;
-    f32 x = (mBounds.mMax[0] + mBounds.mMin[0]) * 0.5f;
-    f32 y = (mBounds.mMax[1] + mBounds.mMin[1]) * 0.5f;
-    f32 z = (mBounds.mMax[2] + mBounds.mMin[2]) * 0.5f;
+Box AssetShape::GetBounds() const {
+    f32 halfX = (mBounds.mMax.x - mBounds.mMin.x) * mScale.x * 0.5f;
+    f32 halfY = (mBounds.mMax.y - mBounds.mMin.y) * mScale.y * 0.5f;
+    f32 halfZ = (mBounds.mMax.z - mBounds.mMin.z) * mScale.z * 0.5f;
+    f32 x = (mBounds.mMax.x + mBounds.mMin.x) * 0.5f;
+    f32 y = (mBounds.mMax.y + mBounds.mMin.y) * 0.5f;
+    f32 z = (mBounds.mMax.z + mBounds.mMin.z) * 0.5f;
     float32x4_t min = vcombine_f32((float32x2_t){x - halfX, y - halfY}, (float32x2_t){z - halfZ, 1.0f});
     float32x4_t max = vcombine_f32((float32x2_t){x + halfX, y + halfY}, (float32x2_t){z + halfZ, 1.0f});
     return MoveBounds(mToWorld, min, max);
@@ -253,13 +232,13 @@ f32 GetJointScale(const AnimatedCharacter* character, const Mtx34* matrix) {
     return FastSqrt(m[0][0] * m[0][0] + m[1][0] * m[1][0] + m[2][0] * m[2][0]);
 }
 
-[[gnu::always_inline]] static inline const EntityPlacement* GetPlacement(const AnimatedCharacter* character) {
+[[gnu::always_inline]] static inline const EntityPlace* GetPlacement(const AnimatedCharacter* character) {
     return const_cast<AnimatedCharacter*>(character)->GetPose()->GetPlacementRef()->mPlacement;
 }
 
 // 0x7100E612F0
 f32 GetCharacterScale(const AnimatedCharacter* character, const Mtx34* matrix) {
-    return GetPlacement(character)->mScale[0];
+    return GetPlacement(character)->mScale.x;
 }
 
 // 0x7100E61280
@@ -314,7 +293,7 @@ Point TakeJointScale(const AnimatedCharacter* character, Mtx34* matrix) {
 // 0x7100E61460
 Point TakeCharacterScale(const AnimatedCharacter* character, Mtx34* matrix) {
     Straighten(matrix);
-    const f32* scale = GetPlacement(character)->mScale;
+    const f32* scale = &GetPlacement(character)->mScale.x;
     return {scale[0], scale[1], scale[2]};
 }
 

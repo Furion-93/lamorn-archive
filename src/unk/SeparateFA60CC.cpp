@@ -6,6 +6,7 @@
 
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
 #include "math/IsFinite.h"
@@ -19,15 +20,6 @@ struct Matrix34F {
 };
 extern const Matrix34F kIdentity __asm__("g_71013C0168");    // 0x71013C0168
 
-static inline f32 Rsqrt(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    v = vmax_f32(v, kRsqrtMin);
-    float32x2_t e = vrsqrte_f32(v);
-    e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-    return vget_lane_f32(e, 0);
-}
-
 struct Target : EntityBase {
     u8 _144[0x190 - 0x144];
     s32 mCount;  // 0x190
@@ -39,11 +31,7 @@ struct Config {
     f32 mRadius;    // 0x08
     f32 mStrength;  // 0x0C
 };
-struct Self {
-    u8 _00[0x1C];
-    u8 mFlags;  // 0x1C
-    u8 _1D[0x30 - 0x1D];
-    Config* mConfig;  // 0x30
+struct Self : ComponentWith<Config> {
     u32 mTarget;      // 0x38
     f32 mRadius;      // 0x3C
     bool mOwnRadius;  // 0x40
@@ -61,16 +49,6 @@ struct Accum {
     s32 mCount;
 };
 
-static inline Target* FindTarget(EntityWorld* table, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* obj = table->mEntries[SlotOf(handle)].mEntity;
-    if (!obj || obj->mHandle != handle || !IsAlive(obj))
-        return nullptr;
-    if (obj->GetTypeId() != kTypeCrowdPlaces)
-        return nullptr;
-    return (Target*)obj;
-}
 static inline const Matrix34F* Matrix(Target* t, u16 i) { return i < t->mCount ? &t->mMatrices[i] : &kIdentity; }
 
 void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u16* const* end) __asm__(
@@ -81,10 +59,10 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
                                               const u16* const* end) {
     if (!IsActiveState(self->mFlags) || group->mCount < 2)
         return;
-    f32 radius = *(self->mOwnRadius ? &self->mRadius : &self->mConfig->mRadius);
+    f32 radius = *(self->mOwnRadius ? &self->mRadius : &self->mProps->mRadius);
     if (!(radius > 0.0f))
         return;
-    Target* t = FindTarget(table, self->mTarget);
+    Target* t = LiveOfType<Target>(table, self->mTarget, kTypeCrowdPlaces);
     const u16* begin = group->mMembers;
     s64 n = *end - begin;
     Accum acc[n];
@@ -126,11 +104,11 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
         if (!IsFinite(v.x) || !IsFinite(v.y) || !IsFinite(v.z) || Dot(v, v) < kMinLengthSq)
             continue;
         f32 len2 = LengthSquared(v);
-        f32 len = len2 > 0.0f ? len2 * Rsqrt(len2) : 0.0f;
+        f32 len = len2 > 0.0f ? len2 * FastRsqrt(len2) : 0.0f;
         f32 scale = len * invRadius;
         f32 il = RoughRecip(len);
         v = Vec3{v.x * il * scale, v.y * il * scale, v.z * il * scale};
-        f32 s = self->mConfig->mStrength;
+        f32 s = self->mProps->mStrength;
         Vec3& f = out->mForces[mi];
         f = Vec3{f.x + Product(s, v.x), f.y + Product(s, v.y), f.z + Product(s, v.z)};
     }

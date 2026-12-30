@@ -16,14 +16,14 @@
 }
 
 // makes the box large enough for the point, whose fourth number does not matter
-[[gnu::always_inline]] static inline void AddPoint(Aabb* box, float32x4_t point) {
-    float32x4_t min = vminq_f32(vld1q_f32(box->mMin), point);
-    float32x4_t max = vcombine_f32(vld1_f32(box->mMax), vset_lane_f32(box->mMax[2], vdup_n_f32(0.0f), 0));
+[[gnu::always_inline]] static inline void AddPoint(Box* box, float32x4_t point) {
+    float32x4_t min = vminq_f32(vld1q_f32(&box->mMin.x), point);
+    float32x4_t max = vcombine_f32(vld1_f32(&box->mMax.x), vset_lane_f32(box->mMax.z, vdup_n_f32(0.0f), 0));
     max = vmaxq_f32(max, point);
-    vst1_f32(box->mMin, vget_low_f32(min));
-    vst1q_lane_f32(&box->mMin[2], min, 2);
-    vst1_f32(box->mMax, vget_low_f32(max));
-    vst1q_lane_f32(&box->mMax[2], max, 2);
+    vst1_f32(&box->mMin.x, vget_low_f32(min));
+    vst1q_lane_f32(&box->mMin.z, min, 2);
+    vst1_f32(&box->mMax.x, vget_low_f32(max));
+    vst1q_lane_f32(&box->mMax.z, max, 2);
 }
 [[gnu::always_inline]] static inline float32x4_t LoadCorner(const f32* corner) {
     return LoadXyz(corner);

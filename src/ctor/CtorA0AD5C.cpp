@@ -21,7 +21,7 @@ void Fn_710053AAFC(u64, void*, void*) __asm__("Fn_710053AAFC");
 void Fn_71007071B0(u64, void*, void*) __asm__("Fn_71007071B0");
 u64 Fn_7100CDB370(void*) __asm__("Fn_7100CDB370");
 u64 Fn_CInputStream_Read(void*, void*, u64, u64) __asm__("_ZN12CInputStream4ReadEPvmi");
-void Fn_Props8020D0_Load(u64, void*, void*) __asm__("_ZN11Props8020D04LoadER12CInputStream");
+void Fn_Props8020D0_Load(u64, void*, void*) __asm__("_ZN11Props8020D04LoadER12CInputStreamRK14LooseDataScope");
 void Fn_PropsCDB108_Load(u64, void*, void*) __asm__("_ZN11PropsCDB1084LoadER12CInputStreamRK14LooseDataScope");
 void Fn_ReadIdGuid16D604(void*, void*) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
 Result Fn_ReadStringRef3E41D0(void*, u64) __asm__("_Z19ReadStringRef3E41D0R12CInputStreamPK17StringTable3E41D0");

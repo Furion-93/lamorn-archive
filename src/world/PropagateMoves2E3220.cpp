@@ -6,6 +6,7 @@
 #include <arm_neon.h>
 
 #include "game/ComponentTypes.h"
+#include "math/MatrixRows.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
 #include "world/Spawner.h"
@@ -37,7 +38,7 @@ struct GrowingHandles {
 };
 
 // an entity in the list, or one that hangs on such
-struct SpawnedEntity : MatrixOwner {
+struct SpawnedEntity : MovableEntity {
     const u32& GetId() const { return ((const EntityInfo*)this)->id; }
     u32 GetComponent(u32 type) const { return FindSibling((const EntityInfo*)this, type); }
 };
@@ -63,10 +64,8 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
 }
 
 [[gnu::always_inline]] static inline SpawnedEntity* FindEntity(const EntityEntry* table, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* component = table[SlotOf(handle)].mEntity;
-    if (!component || component->mHandle != handle || !IsAlive(component))
+    EntityBase* component = LiveAt(table, handle);
+    if (!component)
         return nullptr;
     return EntityOf(component);
 }
@@ -77,15 +76,6 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
         if (*it == handle)
             break;
     return it != end;
-}
-
-// row of a * b for 3x4 affine matrices (the last row 0 0 0 1 implicit)
-[[gnu::always_inline]] static inline float32x4_t MulRow(float32x4_t r, float32x4_t b0, float32x4_t b1, float32x4_t b2) {
-    float32x4_t v = vmulq_laneq_f32(b0, r, 0);
-    v = vfmaq_laneq_f32(v, b1, r, 1);
-    v = vfmaq_laneq_f32(v, b2, r, 2);
-    float32x4_t t = vsetq_lane_f32(vgetq_lane_f32(r, 3), vdupq_n_f32(0.0f), 3);
-    return vaddq_f32(t, v);
 }
 
 [[gnu::always_inline]] static inline void Push(HandleSet* set, const u32& handle) {
@@ -130,14 +120,14 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
     float32x4_t o0 = vld1q_f32(child->mStart.m[0]);
     float32x4_t o1 = vld1q_f32(child->mStart.m[1]);
     float32x4_t o2 = vld1q_f32(child->mStart.m[2]);
-    float32x4_t a0 = MulRow(vld1q_f32(inverse.m[0]), o0, o1, o2);
-    float32x4_t a1 = MulRow(vld1q_f32(inverse.m[1]), o0, o1, o2);
-    float32x4_t a2 = MulRow(vld1q_f32(inverse.m[2]), o0, o1, o2);
-    const Matrix34& now = parent->mState->mMatrix;
+    float32x4_t a0 = MultiplyRow(vld1q_f32(inverse.m[0]), o0, o1, o2);
+    float32x4_t a1 = MultiplyRow(vld1q_f32(inverse.m[1]), o0, o1, o2);
+    float32x4_t a2 = MultiplyRow(vld1q_f32(inverse.m[2]), o0, o1, o2);
+    const Matrix34& now = parent->mPlace->mToWorld;
     Matrix34 moved;
-    vst1q_f32(moved.m[0], MulRow(vld1q_f32(now.m[0]), a0, a1, a2));
-    vst1q_f32(moved.m[1], MulRow(vld1q_f32(now.m[1]), a0, a1, a2));
-    vst1q_f32(moved.m[2], MulRow(vld1q_f32(now.m[2]), a0, a1, a2));
+    vst1q_f32(moved.m[0], MultiplyRow(vld1q_f32(now.m[0]), a0, a1, a2));
+    vst1q_f32(moved.m[1], MultiplyRow(vld1q_f32(now.m[1]), a0, a1, a2));
+    vst1q_f32(moved.m[2], MultiplyRow(vld1q_f32(now.m[2]), a0, a1, a2));
     child->ChangeMatrix(&moved);
 }
 
@@ -172,7 +162,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) {
     if (self->mProps->mKeepsAsStart) {
         for (u32 *it = spawned->mData, *end = it + spawned->mCount; it != end; it++) {
             if (SpawnedEntity* entity = FindEntity(table, *it))
-                memcpy(&entity->mStart, &entity->mState->mMatrix, sizeof(entity->mStart));
+                memcpy(&entity->mStart, &entity->mPlace->mToWorld, sizeof(entity->mStart));
         }
     }
 }

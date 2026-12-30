@@ -21,19 +21,6 @@ static inline float32x4_t LoadVec4(const AudioVec3* v) {
     float32x2_t hi = vcreate_f32((u64)__builtin_bit_cast(u32, v->z));
     return vcombine_f32(lo, hi);
 }
-// {|v|^2, |v|^2}
-static inline float32x2_t LengthSq2(float32x4_t v) {
-    float32x2_t lo = vget_low_f32(v);
-    float32x2_t hi = vget_high_f32(v);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    return vpadd_f32(s, s);
-}
-static inline float32x2_t Rsqrt2(float32x2_t s) {
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    return e;
-}
 static inline AudioVec3 FromVec4(float32x4_t v) {
     AudioVec3 r;
     r.z = vgetq_lane_f32(v, 2);

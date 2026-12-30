@@ -4,8 +4,9 @@
 // them (PropagateMoves2E3220). What starts it is its Spawn (0x71002DD480). Names are guesses.
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/MatrixOwner.h"
+#include "game/MovableEntity.h"
 #include "math/Transform.h"
 #include "ui/ComponentLinks.h"
 #include "util/Heap.h"
@@ -46,18 +47,14 @@ struct SceneRandom {
     [[gnu::always_inline]] static f32 NextUnit(u32* seed) { return RandomUnit(Next(seed)); }
 };
 
-struct SpawnerEntity : MatrixOwner {
-    u32* GetSeed() const { return *(u32* const*)((const u8*)this + 0x90); }  // the scene starts with it
+struct SpawnerEntity : MovableEntity {
+    u32* GetSeed() const { return (u32*)mRoom; }  // the room starts with it
 };
 
-struct Spawner {
+struct Spawner : ComponentWith<SpawnerProps, SpawnerEntity> {
     static constexpr u32 kClass = kTypeSpawner;
     static constexpr u32 kLinkPlaces = 0x108ECD2B;  // to the entities that mark the places
 
-    u8 _00[0x20];
-    SpawnerEntity* mEntity;  // 0x20
-    u8 _28[8];
-    SpawnerProps* mProps;  // 0x30
     u8 _38[0xF8 - 0x38];
     u8 mGroundSource[1];  // 0xF8, passed on only
 };
@@ -103,10 +100,10 @@ struct SpawnedHandles {
     u32* mHandles;  // 0x08
 };
 // `unk` is kept at +0x38 of the spawner, -1 for the callers that are known
-u32 Spawn(Spawner* self, EntityWorld* world, const EntityPlace* source, SpawnedHandles* out, s32 unk)
+u32 Spawn(Spawner* self, EntityWorld* world, const ActionSource* source, SpawnedHandles* out, s32 unk)
     __asm__("Fn_71002DD480");  // 0x71002DD480
-void PickPlaces(Spawner* self, EntityWorld* world, const EntityPlace* source, s32 count, PlaceList* out)
+void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s32 count, PlaceList* out)
     __asm__("fn_71002E0CA4");  // 0x71002E0CA4
 // without a valid place it starts from where the entity is
-void PlaceSpawned(u32* seed, MatrixOwner* entity, const OptionalMatrix34* place, const SpawnParams* params)
+void PlaceSpawned(u32* seed, MovableEntity* entity, const OptionalMatrix34* place, const SpawnParams* params)
     __asm__("fn_71002DFBD0");  // 0x71002DFBD0

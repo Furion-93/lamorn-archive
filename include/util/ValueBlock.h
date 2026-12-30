@@ -11,16 +11,17 @@ struct ValueBlock {
     T mObj;               // 0x10
 };
 
+// what MakeValue returns: a TSharedPtr whose destructor nobody calls here
 template <typename T>
-struct ValueRef {
+struct MadeValue {
     T* mObject;
     ValueBlock<T>* mControl;
-    ~ValueRef();  // not trivial: returned through x8
+    ~MadeValue();  // not trivial: returned through x8
 };
 
 // an object with the default values of its class
 template <typename T>
-[[gnu::always_inline]] inline ValueRef<T> MakeValue(const void* blockVtable) {
+[[gnu::always_inline]] inline MadeValue<T> MakeValue(const void* blockVtable) {
     ValueBlock<T>* block = (ValueBlock<T>*)HeapAlloc(sizeof(*block));
     block->mRefCount = 1;
     block->mVtable = blockVtable;

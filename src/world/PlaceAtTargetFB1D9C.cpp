@@ -8,8 +8,9 @@
 // lift (DIFFERENT), a wrong probe height and swapped look-at points (differences) are caught. MP4_EQUIV_POINTEE_AT, see
 // there, gives the sizes of the arguments on the stack.
 #include "game/ComponentState.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
-#include "game/MatrixOwner.h"
+#include "game/MovableEntity.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
 #include "ui/Component.h"
@@ -78,11 +79,7 @@ struct PlaceSourceProps {
     bool mMustFacePlayer;  // 0x63, within mFacingAngle
 };
 // the component with the list of the places
-struct PlaceSource {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-    u8 _1C[0x30 - 0x1C];
-    PlaceSourceProps* mProps;  // 0x30
+struct PlaceSource : ComponentWith<PlaceSourceProps> {
     u8 _38[0x48 - 0x38];
     s32 mTries;  // 0x48, times that the list is gone through
     u8 _4C[0x5C - 0x4C];
@@ -98,9 +95,7 @@ struct PlaceSearchProps {
     u8 _E3[2];
     bool mMustBeInView;  // 0xE5
 };
-struct PlaceSearch {
-    u8 _000[0x30];
-    PlaceSearchProps* mProps;  // 0x30
+struct PlaceSearch : ComponentWith<PlaceSearchProps> {
     u8 _038[0x100 - 0x38];
     PlaceSource* mSource;    // 0x100
     PlaceList mFound;        // 0x108
@@ -150,9 +145,8 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
 }
 
 [[gnu::always_inline]] static inline AudioVec3 GetPlayerPos(EntityWorld* world) {
-    CEntityComponent* player = (CEntityComponent*)world->mPlayer;
-    const MatrixOwner* entity = (const MatrixOwner*)player->mEntity;
-    return entity ? *(const AudioVec3*)entity->mState->mTranslation : kZero;
+    const ParamSet* player = world->mPlayer->mParams;
+    return player ? player->mPlace->mPosition : kZero;
 }
 
 // false when the place does not face the player although it has to
@@ -188,7 +182,7 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
     if (!body)
         return false;
     Matrix34 at;
-    memcpy(&at, &((MatrixOwner*)((CEntityComponent*)place)->mEntity)->mState->mMatrix, sizeof(at));
+    memcpy(&at, &((MovableEntity*)((CEntityComponent*)place)->mEntity)->mPlace->mToWorld, sizeof(at));
     AudioVec3 pos = PositionOf(at);
     const PlaceSearchProps* props = self->mProps;
     if (props->mPutsOnGround && !PutOnGround(&pos, props->mGroundReach, world, body))
@@ -215,7 +209,7 @@ bool FindPlace(PlaceSearch* self, EntityWorld* world)
 bool FindPlace(PlaceSearch* self, EntityWorld* world) {  // hot
     u64 tries = (s64)self->mSource->mTries;
     for (u64 i = 0; i < tries; i++) {
-        u32 source = self->mSource->mId;
+        u32 source = self->mSource->mHandle;
         if (!self->mPlaces.mIsSet || !self->mPlaces.mPlaces.HasNext() || source != self->mPlacesSource) {
             self->mPlaces = GetPlaces(self->mSource, world);
             self->mPlacesSource = source;

@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // Small accessors and helpers found together in the next.py list. Names are guesses.
+#include "game/GameSession.h"
 #include "math/Box.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
@@ -79,39 +80,14 @@ f32 Track::Duration() const {
     return mKeys[mCount - 1].time - mKeys[0].time;
 }
 
-struct Flags98 {
-    u8 _00[0x98];
-    u8 mFlags;  // 0x98
-};
-
-struct Inner {
-    u8 _00[0x1A0];
-    Flags98* mObj;  // 0x1A0
-};
-
-struct GameTables {
-    u8 _00[0x7F5D0];
-    Inner* mInner;  // 0x7F5D0
-};
-
-struct Table {
-    u8 _00[8];
-    GameTables* mBase;  // 0x08
-};
-
-struct Owner {
-    u8 _00[0x10];
-    Table* mTable;  // 0x10
-
-    bool IsFree() const __asm__("_ZNK11OwnerAC59A06IsFreeEv");  // 0x7100AC59A0
-};
+// whether the player does none of what the bits 0x78 stand for
+bool HasNoAimMode(StateContext* ctx) __asm__("_ZNK11OwnerAC59A06IsFreeEv");  // 0x7100AC59A0
 
 // m: the original keeps `return true` after the test and puts `return false` last
-// 0x7100AC59A0: no object, or one without the 0x78 flags
-bool Owner::IsFree() const {
-    Inner* inner = mTable->mBase->mInner;
-    Flags98* o = inner->mObj;
-    if (o && (o->mFlags & 0x78))
+// 0x7100AC59A0
+bool HasNoAimMode(StateContext* ctx) {
+    const PlayerState* player = GetState(ctx)->mSession->mPlayer;
+    if (player && (*(const u8*)&player->mModes & 0x78))
         return false;
     return true;
 }

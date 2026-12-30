@@ -3,6 +3,7 @@
 // owner) as a matrix, alone or with the owner's own rotation behind it; the identity for other settings or without a
 // body. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Functions.h"
 #include "physics/Physics.h"
@@ -53,9 +54,7 @@ struct RotationProps {
     s32 mMode;  // 0xBC, Mode
 };
 
-struct RotationOwner {
-    u8 _00[0x30];
-    const RotationProps* mProps;  // 0x30
+struct RotationOwner : ComponentWith<const RotationProps> {
     u8 _38[0x48 - 0x38];
     u32 mCharacter;               // 0x48
     u8 _4C[0x80 - 0x4C];
@@ -69,11 +68,11 @@ Matrix34 GetBodyRotation(const RotationOwner* self, EntityWorld* world) __asm__(
 // 0x71002E98BC
 Matrix34 GetBodyRotation(const RotationOwner* self, EntityWorld* world) {  // hot
     EntityBase* e = FindTypedEntityOnce(world, self->mCharacter, kTypeCharacterPhysics);
-    RecordTable* bodies = world->mRecords;
-    if (bodies) {
+    phys::World* physics = world->GetPhysics();
+    if (physics) {
         u32 handle = e->mLinkHandle;
         const phys::Body* body;
-        if (handle != kNullHandle && (body = (const phys::Body*)bodies->mRecords[RecordSlotOf(handle)]) &&
+        if (handle != kNullHandle && (body = physics->mBodies[BodySlotOf(handle)]) &&
             body->mHandle == handle) {
             s32 mode = self->mProps->mMode;
             if (mode == RotationProps::kOwnFirst) {

@@ -97,9 +97,9 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     if (!holder)
         return;
     if (mTookDeathFall && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->flags8C & kEntityIsPlayer)) {
-        DamageWorldState* state = GetDamageState(ctx);
-        state->mHealthLoss = amount;
-        state->mPlaces = places;
+        PlayerComponent* player = PlayerOf(ctx);
+        player->mHealthLoss = amount;
+        *player->GetDamagePlaces() = places;
     } else {
         holder->SetHealth(ctx, places, false, holder->mHealth->Get(ctx) - amount);
     }
@@ -174,7 +174,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
 // effect: its name, or none for the one that belongs to the amount
 [[gnu::always_inline]] inline void CDamageComponent::StartEffect(StateContext* ctx, const EnumRef& effect, f32 amount,
                                                                  s32 unk) {
-    HitEffects* effects = GetDamageState(ctx)->mHitEffects;
+    HitEffects* effects = PlayerOf(ctx)->mHitEffects;
     EntityFilter filter = {vt_EffectEntityFilter};
     u32 entity = FindLinkedEntity(this, EntitiesOf(ctx), kLinkEffectEntity, &filter);
     if (entity == kNullHandle)

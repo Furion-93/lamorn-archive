@@ -11,22 +11,23 @@ struct PropsAD8EC0 {
 };
 
 // 0x7100AD8EC0
-void PropsAD8EC0::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+void PropsAD8EC0::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 2
+#pragma nounroll
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 100
         switch (id) {
         case 0xC00B70C3:
-            ReadFloat(&mUnk08, in, scope);
+            ReadFloat(&mUnk08, in, scope);  // count 1000
             break;
         case 0xE5C8C084:
-            ReadFloat(&mUnk04, in, scope);
-            break;
-        case 0x027F1686:
-            ReadFloat(&mUnk0C, in, scope);
+            ReadFloat(&mUnk04, in, scope);  // count 11
             break;
         case 0x24D0BA81:
-            ReadFloat(&mUnk00, in, scope);
+            ReadFloat(&mUnk00, in, scope);  // count 11
+            break;
+        case 0x027F1686:
+            ReadFloat(&mUnk0C, in, scope);  // count 1000
             break;
         default:
             in.Skip(size);

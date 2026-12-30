@@ -1,12 +1,14 @@
 // Small helpers, batch 6. Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/MatrixMath.h"
-#include "math/Placement.h"
 #include "math/Types.h"
 #include "nn/os.h"
+#include "unk/ParamSet.h"
 #include "util/HandleListParts.h"
 #include "util/PodElemReserve.h"
 #include "util/Random.h"
+#include "world/EntityPlace.h"
 
 #pragma clang diagnostic ignored "-Wuninitialized"  // Fn_7100F0BEB8 gets an unset x3 like in the original
 
@@ -58,17 +60,11 @@ Vec3 GetPos(PositionByMode* self, Target* target, void* a, void* b, f32 t)
 struct Obj1291450;
 Vec3 Init(Obj1291450* self, const Vec3* point) __asm__("_Z11Init1291450P10Obj1291450Ph");  // 0x7101291450
 
-struct Shape {
-    u8 unk00[0x38];
-    const Placement* mPlace;  // 0x38
-};
 struct Settings {
     u8 unk00[0x19];
     bool mTransform;  // 0x19
 };
-struct HandlePosition {
-    u8 unk00[0x30];
-    Settings* mSettings;  // 0x30
+struct HandlePosition : ComponentWith<Settings> {
     u8 unk38[0x48];
     u32 mHandle;          // 0x80
 };
@@ -79,15 +75,15 @@ Vec3 GetPos(HandlePosition* self, EntityWorld* world) __asm__("Fn_7101291054");
 Vec3 GetPos(HandlePosition* self, EntityWorld* world) {
     u32 handle = self->mHandle;
     if (handle != kNullHandle) {
-        EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e)) {
-            Shape* shape = (Shape*)e->mParams;
-            if (!shape)
+        EntityBase* e = EntityAt(world, handle);
+        if (IsAliveAs(e, handle)) {
+            ParamSet* entity = e->mParams;
+            if (!entity)
                 return Vec3{0.0f, 0.0f, 0.0f};
-            const Placement* place = shape->mPlace;
-            if (!self->mSettings->mTransform)
-                return place->mPos;  // warm 100
-            return Init((Obj1291450*)world, &place->mPos);
+            const EntityPlace* place = entity->mPlace;
+            if (!self->mProps->mTransform)
+                return place->mPosition;  // warm 100
+            return Init((Obj1291450*)world, &place->mPosition);
         }
     }
     return Vec3{0.0f, 0.0f, 0.0f};

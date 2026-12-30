@@ -94,8 +94,25 @@ int main(int, char**) {
         for (int i = 0; i < 1000; i++) CHECK(!test.Next(t += 0.005, i % 200 != 0) && test.level == 0);
         for (int i = 0; i < 700 && test.level == 0; i++) test.Next(t += 0.005, true);
         CHECK(test.level == 1 && test.ms[0] > 4.9 && test.ms[0] < 5.1);
-        test.Stop();
-        CHECK(!test.Next(t + 1, true) && test.level < 0);
+        // asked for in the menu, which takes 4 ms; the world takes 25 at any level but the lowest, and she opens the menu in between
+        using Test = nvn::gl::QualityTest;
+        test.Start(60);
+        const auto image = [&](bool waits, double ms) {
+            const auto turn = test.Look(t += ms / 1000, waits, true);
+            CHECK(turn == (waits ? Test::kWait : Test::kShow));
+            return !waits && test.Next(t, true);
+        };
+        for (int i = 0; i < 5000; i++) CHECK(!image(true, 4) && test.level == 0 && test.ms[0] == 0);
+        for (int i = 0; i < 2000 && test.level == 0; i++) CHECK(!image(false, 8));
+        CHECK(test.level == 1 && test.ms[0] > 7.9 && test.ms[0] < 8.1);
+        for (int i = 0; i < 40; i++) CHECK(!image(false, 25));
+        for (int i = 0; i < 1000; i++) CHECK(!image(true, 4) && test.level == 1);
+        bool done = false;
+        for (int i = 0; i < 1000 && !done; i++) done = image(false, 25);
+        CHECK(done && test.best == 0 && test.ms[1] > 24.9 && test.ms[1] < 25.1);
+        test.Start(60);
+        CHECK(test.Look(t, true, false) == Test::kOver && test.level < 0);  // she chose one herself, or ended it
+        CHECK(!test.Next(t + 1, true) && test.Look(t, false, true) == Test::kOver);
     }
     {  // the clock that stands still: no step at either end, never backwards on another thread
         pause::Clock clock;

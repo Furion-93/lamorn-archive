@@ -19,8 +19,10 @@ u32 IsSettled(EntityWorld* world) __asm__("Fn_7100279978");  // 0x7100279978
 u32 UpdateLoader(void* table, EntityWorld* world, f32 dt) __asm__("Fn_710027B95C");  // 0x710027B95C
 
 struct SlotStages {
+    enum Stage : u32 { kStart, kSave, kSettle, kLoad };
+
     SlotHandle mSlots[5];  // 0x00
-    u32 mStage;            // 0x50
+    u32 mStage;            // 0x50, Stage
 
     void Update(f32 dt) __asm__("_ZN16SlotStages2795806UpdateEf");  // 0x7100279580
 };
@@ -29,7 +31,7 @@ struct SlotStages {
 void SlotStages::Update(f32 dt) {  // hot
     u32 done;
     switch (mStage) {
-    case 0:
+    case kStart:
         done = ~0u;
         for (s32 i = 0; i < 5; i++) {
             EntityWorld* w = mSlots[i].mObject;
@@ -37,7 +39,7 @@ void SlotStages::Update(f32 dt) {  // hot
                 done &= StartWorld(w, false);  // cold
         }
         break;
-    case 1:
+    case kSave:
         done = ~0u;
         for (s32 i = 0; i < 5; i++) {
             EntityWorld* w = mSlots[i].mObject;
@@ -47,7 +49,7 @@ void SlotStages::Update(f32 dt) {  // hot
             }
         }
         break;
-    case 2:
+    case kSettle:
         done = ~0u;
         for (s32 i = 0; i < 5; i++) {
             EntityWorld* w = mSlots[i].mObject;
@@ -55,7 +57,7 @@ void SlotStages::Update(f32 dt) {  // hot
                 done &= IsSettled(w);
         }
         break;
-    case 3:
+    case kLoad:
         done = ~0u;
         for (s32 i = 0; i < 5; i++) {
             EntityWorld* w = mSlots[i].mObject;

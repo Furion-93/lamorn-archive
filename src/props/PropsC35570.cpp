@@ -12,27 +12,27 @@ struct PropsC35570 {
 void ReadPropsC35570(PropsC35570* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C35570
-void ReadPropsC35570(PropsC35570* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC35570(PropsC35570* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
+        case 0xEB6BBB0E:  // GlobalVariableReader.SendOnInit
+            ReadBool(&p->mSendOnInit, in, scope);  // count 263095
+            break;
         case 0x921813A9:  // f34edd1f.EnumSlot
             {
                 IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mEnumSlot = tmp;
+                ReadIdAndGuid(&tmp, in);  // count 1000000
+                p->mEnumSlot = tmp;  // count 1000000
             }
             break;
-        case 0xEB6BBB0E:  // GlobalVariableReader.SendOnInit
-            ReadBool(&p->mSendOnInit, in, scope);
-            break;
         case 0x09F97CFC:  // GlobalVariableReader.SendOnActivate
-            ReadBool(&p->mSendOnActivate, in, scope);
+            ReadBool(&p->mSendOnActivate, in, scope);  // count 2380
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 999
             break;
         }
     }

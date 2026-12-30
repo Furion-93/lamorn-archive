@@ -43,9 +43,9 @@ static inline f32 GetLength(const SoundCurve* curve) {
 [[gnu::always_inline]] static inline void SetTargets(SplineSpawner* self, EntityWorld* world, f32 progress) {
     if (self->mTargets.mCount == 0)
         return;
-    EntityPlace place;
-    place.mId = self->mId;
-    CopyBytes(&place.mMatrix, &self->mEntity->mState->mMatrix, sizeof(place.mMatrix));
+    ActionSource place;
+    place.mId = self->mHandle;
+    CopyBytes(&place.mMatrix, &self->mEntity->mPlace->mToWorld, sizeof(place.mMatrix));
     place.mHasMatrix = true;
     ApplyBlend(&self->mTargets, world, self, &place, progress);
 }

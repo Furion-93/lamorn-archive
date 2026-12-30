@@ -6,6 +6,8 @@
 #include "types.h"
 
 struct Entry {
+    enum Kind : u32 { kEmpty = 0, kReference = 1 };
+
     u32 mKind;   // 0x00
     u32 mBits;   // 0x04, id in bits 0..10, value type in bits 21..25
     void* mPtr;  // 0x08
@@ -45,7 +47,7 @@ void TypedRef(Owner* self, Ref* out, s32 index) __asm__("fn_710029805C");
 // 0x710029805C
 void TypedRef(Owner* self, Ref* out, s32 index) {
     Entry* e = &self->mEntries[index];
-    if (e->mKind == 1) {
+    if (e->mKind == Entry::kReference) {
         switch ((e->mBits >> 21) & 0x1F) {
         case 1:
             Fill(out, e, kRefType1);
@@ -77,7 +79,7 @@ void TypedRef(Owner* self, Ref* out, s32 index) {
             Fill(out, e, kRefType13);
             break;
         }
-    } else if (e->mKind == 0) {
+    } else if (e->mKind == Entry::kEmpty) {
         out->mId = 0;
         out->mPtr = nullptr;
         out->mVtable = kRefEmpty;

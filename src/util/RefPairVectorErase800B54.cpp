@@ -3,38 +3,34 @@
 // guesses.
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
-
-struct RefPair {
-    u64 mKey;                // 0x00
-    TRef<RefCounted> mRef;   // 0x08
-};
+#include "util/RefPairs.h"
 
 struct RefPairVector {
     s32 mCount;      // 0x00
-    RefPair* mData;  // 0x08
+    OwnedKeyedRef* mData;  // 0x08
 
-    RefPair* Erase(RefPair* first, RefPair* last)
+    OwnedKeyedRef* Erase(OwnedKeyedRef* first, OwnedKeyedRef* last)
         __asm__("_ZN19RefPairVector800B545EraseEP13RefPair800B54S1_");  // 0x7100800B54
 };
 
 // M: the two cold Destroy blocks are in the other order, and the AddRef retry branch goes back to
 // the address add (one instruction earlier)
 // 0x7100800B54
-RefPair* RefPairVector::Erase(RefPair* first, RefPair* last) {
+OwnedKeyedRef* RefPairVector::Erase(OwnedKeyedRef* first, OwnedKeyedRef* last) {
     if (first == last)
         return first;
 #pragma nounroll
-    for (RefPair* p = first; p != last; ++p) {
+    for (OwnedKeyedRef* p = first; p != last; ++p) {
         RefCounted* r = p->mRef.mPtr;
         if (DropCount(&r->mRefCount) <= 0)
             p->mRef.mPtr->Destroy();  // cold
     }
-    RefPair* data = mData;
+    OwnedKeyedRef* data = mData;
     s64 n = first - data;
     RefCounted* null = &gNullResourceDirect;
 #pragma nounroll
-    for (RefPair* src = last; src != mData + mCount; ++src) {
-        RefPair* dst = &data[n];
+    for (OwnedKeyedRef* src = last; src != mData + mCount; ++src) {
+        OwnedKeyedRef* dst = &data[n];
         dst->mKey = src->mKey;
         dst->mRef.mPtr = src->mRef.mPtr;
         src->mKey = 0;

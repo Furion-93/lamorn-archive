@@ -10,23 +10,23 @@ struct Properties4EBBF4 {
 void ReadProperties4EBBF4(Properties4EBBF4* props, CInputStream& in, const LooseDataScope& scope);  // 0x71004EBBF4
 
 // 0x71004EBBF4
-void ReadProperties4EBBF4(Properties4EBBF4* props, CInputStream& in, const LooseDataScope& scope) {
-    u32 count = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void ReadProperties4EBBF4(Properties4EBBF4* props, CInputStream& in, const LooseDataScope& scope) {  // hot 100000
+    u32 count = ReadShortRare(in);
     for (; count != 0; count--) {
-        u32 tag = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+        u32 tag = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (tag) {
-        case 0xBD8A224F:
-            props->mUnk00 = in.ReadBoolInline();  // inline ReadBoolInline
-            break;
         case 0x07E569B6:
-            ReadBool(&props->mUnk01, &in);
+            ReadBool(&props->mUnk01, in, scope);
             break;
         case 0x3639F1A1:
-            ReadBool(&props->mUnk02, &in);
+            ReadBool(&props->mUnk02, in, scope);  // count 10000
+            break;
+        case 0xBD8A224F:
+            props->mUnk00 = ReadBoolRare(in);  // count 1000000
             break;
         default:
-            in.Skip(size);  // cold
+            in.Skip(size);  // count 1999
             break;
         }
     }

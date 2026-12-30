@@ -3,41 +3,21 @@
 // merged into an axis-aligned box, and bit 2 of its flags (+0x54) as bit 0 of *flags. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Box.h"
 #include "math/BoxSimd.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
 #include "util/Bytes.h"
 #include "util/VirtualSlots.h"
 
-struct Box {
-    Vec3 mMin;  // 0x0
-    Vec3 mMax;  // 0xC
-
-    void Extend(const Vec3* p);
-    void Extend(const Box* box);
-
-    bool IsValid() const {
-        f32 dx = mMax.x - mMin.x;
-        f32 dy = mMax.y - mMin.y;
-        f32 dz = mMax.z - mMin.z;
-        f32 m = Min(dx, dy);
-        m = Min(m, dz);
-        return !(m < 0.0f);
-    }
-};
-
-inline void Box::Extend(const Vec3* p) {
-    float32x4_t max = Load(&mMax);
-    float32x4_t pt = Load(p);
-    float32x4_t lo = vminq_f32(vld1q_f32(&mMin.x), pt);
-    float32x4_t hi = vmaxq_f32(max, pt);
-    Store(&mMin, lo);
-    Store(&mMax, hi);
-}
-
-inline void Box::Extend(const Box* box) {
-    Extend(&box->mMin);
-    Extend(&box->mMax);
+// !Box::IsEmpty(), written out
+[[gnu::always_inline]] inline bool IsValid(const Box& box) {
+    f32 dx = box.mMax.x - box.mMin.x;
+    f32 dy = box.mMax.y - box.mMin.y;
+    f32 dz = box.mMax.z - box.mMin.z;
+    f32 m = Min(dx, dy);
+    m = Min(m, dz);
+    return !(m < 0.0f);
 }
 
 struct Provider : VirtualSlots<5> {
@@ -68,10 +48,10 @@ void GatherBounds(Box* bounds, void* data, u8* flags, const Source* src) {
         return;
     if (src->mPart && src->mPart->mProvider)
         CopyBytes(data, src->mPart->mProvider->GetData(), 0x30);
-    if (src->mBoxA.IsValid())
-        bounds->Extend(&src->mBoxA);
-    if (src->mBoxB.IsValid())
-        bounds->Extend(&src->mBoxB);
+    if (IsValid(src->mBoxA))
+        ExtendInline(bounds, &src->mBoxA);
+    if (IsValid(src->mBoxB))
+        ExtendInline(bounds, &src->mBoxB);
     if (src->mFlags & 4)
         *flags |= 1;
 }

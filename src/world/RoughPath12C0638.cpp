@@ -80,7 +80,8 @@ struct Curve {
     static constexpr s32 kSpline = 3;
 
     u8 _00[8];
-    u8 mFlags;  // 0x08, bit 0: closed
+    static constexpr u8 kIsClosed = 1;
+    u8 mFlags;  // 0x08
     u8 _09[0xAC - 0x09];
     f32 mLength;  // 0xAC
     s32 mMode;    // 0xB0
@@ -224,7 +225,7 @@ bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* ou
     bool hasMore = list.mCount > path->mCount;
     if (hasMore) {
         HeapArray<AudioVec3> spline;
-        MakeSpline(&list, out->mFlags & 1, &spline);
+        MakeSpline(&list, out->mFlags & Curve::kIsClosed, &spline);
         out->mMode = Curve::kSpline;
         SetPoints(out, &spline);
         out->mLength = total;

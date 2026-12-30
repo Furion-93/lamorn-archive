@@ -19,7 +19,7 @@ void Construct(ModelEffect* self, u32 type) {
 // 0x71009A2F30
 void Construct(FloatParam* self, u32 id, f32 value) {
     self->mId = id;
-    self->mKind = 3;
+    self->mKind = FloatParam::kKind;
     self->mVtable = vt_FloatParam;
     self->mValue = value;
 }

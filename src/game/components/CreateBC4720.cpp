@@ -34,7 +34,7 @@ struct alignas(64) ComponentAFFE9CF9 : Component {
     ComponentListener mListener3;            // 0x0C0
     u64 mUnk100[3] = {};                     // 0x100
     ComponentPlacement mPlacement;           // 0x118
-    ComponentBox mBox = kComponentEmptyBox;  // 0x160
+    Box mBox = kEmptyBox;  // 0x160
     f32 mUnk178 = 1.0f;                      // 0x178
     u8 _17C[0x18C - 0x17C];
     bool mUnk18C = false;  // 0x18C

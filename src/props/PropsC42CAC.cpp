@@ -1,5 +1,6 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
 #include "stream/PropertyReaders.h"
+#include "stream/ReadRare.h"
 
 struct PropsC42CAC {
     u8 _00[0x8];
@@ -12,30 +13,34 @@ struct PropsC42CAC {
 };
 
 // 0x7100C42CAC
-void PropsC42CAC::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
-        switch (id) {
-        case 0x30A4D63D:
-            {
-                StreamGuid value;
-                ReadGuid(&value, &in);
-                mUnk08 = value;
+[[gnu::cold]] void PropsC42CAC::Load(CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortRare(in);
+    if (0 == n) {} else {
+#pragma nounroll  // count 1
+        do {  // count 1
+            u32 id = ReadLongRareLast(in);  // cold
+            u16 size = ReadShortRare(in);  // cold
+            switch (id) {  // cold
+            case 0x30A4D63D:
+                {
+                    StreamGuid value;
+                    ReadGuid(&value, &in);  // count 300000000
+                    CopyByWord(&mUnk08, value);  // count 300000000
+                }
+                break;
+            case 0x47CADFE3:
+                ReadFloat(&mUnk18, in, scope);  // count 324715
+                break;
+            case 0xC6A02E2C:
+                ReadFloat(&mUnk1C, in, scope);  // count 33591
+                break;
+            case 0xE446CDB5:
+                ReadBool(&mUnk20, in, scope);  // count 20528
+                break;
+            default:
+                in.Skip(size);  // count 10999
+                break;
             }
-            break;
-        case 0x47CADFE3:
-            ReadFloat(&mUnk18, in, scope);
-            break;
-        case 0xC6A02E2C:
-            ReadFloat(&mUnk1C, in, scope);
-            break;
-        case 0xE446CDB5:
-            ReadBool(&mUnk20, &in);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);  // count 900
     }
 }

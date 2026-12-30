@@ -139,7 +139,7 @@ die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
 - **Speicherstationen:** Ein gefundener Chip gibt seinen Schuss sofort. Myles' Szene folgt beim nächsten Besuch.
 - **Schnellreise:** Auf der globalen Karte (Pausemenü, Karte, Plus). Den Cursor auf ein Gebiet setzen, den rechten Stick drücken und die Frage mit „Ja“ beantworten
   (die Karte zeigt den Knopf über ihrer Tastenzeile: blau, wenn es geht, sonst grau):
-  Die Karte schließt sich, und Samus steht im Sol-Tal vor dem Eingang. Das geht von überall, sobald man Boost-Ball und Psycho-Lasso hat, und nur zu Gebieten, in denen
+  Die Karte schließt sich, und nach dem [Übergang](#schnellreise) steht Samus im Sol-Tal vor dem Eingang. Das geht von überall, sobald man Boost-Ball und Psycho-Lasso hat, und nur zu Gebieten, in denen
   man schon einmal war. Der Chrono-Turm ist kein Ziel: Dorthin führt die Geschichte erst zum Finale wieder. Ist das Gebiet, in dem man gerade ist, noch nicht fertig, sagt die Frage dazu, dass man den Weg vielleicht noch einmal gehen muss. Vorher legt der
   Port datierte Kopien der Spielstände in `<Save-Ordner>_backup`.
 - **Offene Ziele:** Beide Sticks drücken (oder Pausemenü, „Übersicht“) zeigt, was jetzt alles geht; die Liste kommt auch von selbst, wenn sie sich ändert.
@@ -168,7 +168,7 @@ Was in den Bossräumen zum Einsammeln läge (Energietanks bei beiden Sylux-Kämp
 **Der letzte Treffer**: Die Uhr bleibt sofort stehen und zeigt Hundertstel, die Anzeigen verschwinden, und das Spiel läuft zwei Sekunden in Zeitlupe. Der Boss glüht rot, ein Lichtstrahl und Funken gehen von
 der Stelle des Treffers aus, und das Bild verwischt von dort nach außen. Dann wird es schwarz, und es geht ohne Todesszene weiter. Beim letzten Boss des Laufs steht eine neue Bestzeit gleich unter der Uhr. Danach endet der Lauf im Zwischenraum, mit allen Zeiten und goldenem Licht; das Ende der Geschichte und der Abspann kommen nicht.
 **Zwischenraum:** Vor jedem Boss kommt Samus in den Raum des letzten Lamorn im Chrono-Turm (`RushRest`, „Boss-Rush-Einstellungen“, anfangs an). Dort steht die Uhr (blasser, mit Hundertsteln), und ihre Begleiter sind nicht dabei. An der Statue und an der leuchtenden Tür öffnet sich ein
-Fenster, etwa „Kampf 3 / 10: Keratos“, mit dem Zwischenstand (letzter Kampf, Zeit bisher, Abstand zur Bestzeit ab dem zweiten Lauf; vor dem ersten Boss die Bestzeit) und der Wahl: „Kampf beginnen“, wenn Energie fehlt „Heilen“ für 20 Sekunden, „Tipp“ mit der Schwachstelle des Bosses, und „Lauf aufgeben“ nach einer Rückfrage: Das führt zum Titelbild, bei einem Lauf aus dem Basislager dorthin zurück. Wer durch die Tür geht, kommt ebenfalls zum nächsten Boss. Läufe mit Zwischenraum haben eigene Bestzeiten, außer mit nur einem Boss. Er kostet vor jedem Kampf ein zweites Laden.
+Fenster, etwa „Kampf 3 / 10: Keratos“, mit dem Zwischenstand (letzter Kampf, Zeit bisher, Abstand zur Bestzeit ab dem zweiten Lauf; vor dem ersten Boss die Bestzeit) und der Wahl: „Kampf beginnen“, wenn Energie fehlt „Heilen“ für 20 Sekunden, „Tipp“ mit der Schwachstelle des Bosses, und „Lauf aufgeben“ nach einer Rückfrage: Das führt zum Titelbild, bei einem Lauf aus dem Basislager dorthin zurück. Die Türen des Raums sind verriegelt, und zu scannen gibt es dort nichts: Die Statue würde sonst ihre Szene aus der Geschichte abspielen. Was im Lauf hilft, sagt das Fenster. Läufe mit Zwischenraum haben eigene Bestzeiten, außer mit nur einem Boss. Er kostet vor jedem Kampf ein zweites Laden.
 Der Raum liegt im Dunkeln, nur auf der Tür und auf der Statue liegt Licht, beides in der Farbe des nächsten Bosses. Er zeigt, wie weit der Lauf ist: Mit jedem Sieg wird das Licht röter, vor dem letzten Boss am stärksten. Die Tür leuchtet in der Farbe des nächsten Bosses, etwa Eisblau
 vor Keratos. Dazu läuft die ruhige Musik der Speicherstationen, vor dem letzten Boss die gespannte, die das Spiel vor seinem Finale spielt.
 **Bossauswahl:** Unter „Spielmodus“, „Boss-Rush-Einstellungen“ steht jeder Boss mit „Ein“ oder „Aus“ (`RushAberax` bis `RushFinale`). Das gilt ohne Neustart ab dem nächsten „Neuen Spiel“; sind alle aus, kommen alle. Jede Auswahl hat
@@ -183,7 +183,7 @@ Sylux (Finale), kommt dazu, sobald der Spielstand abgeschlossen ist und nach dem
 Platte schreibt ein solcher Lauf keinen Spielstand; nur seine Bestzeiten kommen zu den anderen in `save_bossrush/best.txt`. Wer zum Titelbild geht oder das Spiel beendet, macht beim letzten Speichern weiter. `launcher/RushCamp.inc` und `src/pcmenu/CampDrone.cpp`, geprüft von `test/BossRushTest.cpp`, `test/CampDroneTest.cpp` und `test/StoryStartTest.cpp`.
 
 **Sylux EX (WIP):** Neben dem Wächter schwebt ein zweiter mit roter Aura. Er bietet, sobald die Geschichte abgeschlossen ist, eine schwerere Fassung vom letzten Teil des Endkampfs an. Der Kampf beginnt sofort in der Arena und mit vollem Lebensbalken. Sylux ist 15, 25 und 35 % schneller (Phase 1 bis 3), am
-Ende 50 %, auch die Pausen zwischen seinen Angriffen werden so kürzer. Seine Angriffsfolgen sind jeweils die der nächsten Phase. Er trifft 30 % härter und nimmt 15 % weniger Schaden. Seine Aura zeigt die Phase: Violett, Purpurrot, Orangerot. Nach dem Sieg geht es direkt zurück ins Basislager, mit eigener Bestzeit (`ex`). `launcher/SyluxEx.inc`,
+Ende 50 %, auch die Pausen zwischen seinen Angriffen werden so kürzer. Seine Angriffsfolgen sind jeweils die der nächsten Phase. Er trifft 30 % härter und nimmt 15 % weniger Schaden. Seine Aura zeigt die Phase: Violett, Purpurrot, Orangerot. Ihre Flammen ziehen bei schnellen Angriffen hinter ihm her, und ihr Licht fällt auf Boden und Wände. Bis er vor ihr steht, bleibt das Bild schwarz und still. Nach dem Sieg geht es direkt zurück ins Basislager, mit eigener Bestzeit (`ex`). `launcher/SyluxEx.inc`,
 `src/nvn/AuraPass.inc`; zum Testen: `MP4X_BOSSRUSH=ex`, `MP4X_EX_PACE=<x>`, `MP4X_EX_LOG=1`.
 
 ## Grüne Kristalle
@@ -219,6 +219,23 @@ Fire, Ice oder Thunder Chips noch keinen Schuss: Den baut Myles im Basislager ei
 Myles, und der Schuss ist danach da (beim ersten auch die 30 Schuss Munition). Den Thunder Shot gibt es nach dem Kampf im Energiekern. Wer die Szene verpasst, bekommt
 den Schuss weiter im Basislager. Dort läuft Myles' Szene auch danach noch, weil die Handlung sie braucht; sie nimmt nichts weg. Nur im gewöhnlichen Spiel: Randomizer, Freies Spiel und Boss-Rush verteilen die
 Schüsse selbst. Das Spiel baut die drei Räume beim Start aus den eigenen Dateien des Nutzers. `src/pcmenu/ChipScenes.cpp`, geprüft von `test/ChipScenesTest.cpp`.
+
+## Schnellreise
+
+Seite „Spielmodus“ der PC-Einstellungen (`FastTravel`), ab Werk an, wirkt sofort. Auf der globalen Karte (Pausemenü, Karte, Plus) den Cursor auf ein Gebiet setzen,
+den rechten Stick drücken und „Ja“ wählen: Samus kommt im Sol-Tal vor dem Eingang an. Im [Freien Spiel](#freies-spiel) gelten dessen eigene Regeln; Randomizer und Boss-Rush haben keine Schnellreise.
+Damit im gewöhnlichen Spiel nichts von der Geschichte liegen bleibt, geht sie dort
+
+- ab dem Schlüssel der Volt-Schmiede (mit ihm steht auch das Motorrad bereit),
+- nur zu Gebieten, in denen man schon war, und nie zum Chrono-Turm,
+- aus dem Sol-Tal immer, aus einem Gebiet heraus erst, wenn dessen Schlüssel geholt ist und man seither einmal im Sol-Tal war; nach dem Finale immer. Im Archiv und im Energiekern der
+  Volt-Schmiede auch dann nicht, solange dort noch ein Kampf wartet.
+
+Vorher legt der Port datierte Kopien der Spielstände in `<Save-Ordner>_backup`.
+
+**Übergang:** Ein Riss aus blauem Licht zieht Samus in einen Tunnel, sie fliegt hindurch, solange die Räume laden (mindestens 1,6 s), und in seinem hellen Ende öffnet sich der neue Ort.
+Einen Ladebildschirm gibt es nicht. Vorbild ist der Tunnel aus dem Finale des Spiels; Bild und Ton entstehen im Port, aus dem Spiel ist nichts kopiert.
+`launcher/FreeGame.cpp` (Regeln, Reise), `src/core/Journey.cpp` (Ablauf, Ton), `src/nvn/JourneyPass.inc` (Bild), geprüft von `test/FreeGameTest.cpp` und `test/CaptureTest.cpp`.
 
 ## Mods
 
@@ -513,7 +530,9 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Bildqualität** (Seite Grafik): Niedrig, Original, Hoch, Ultra stellen Auflösung, Supersampling, volle 3D-Auflösung, Texturfilter und
   Texturdetails zusammen ein, mit denselben Werten wie im Launcher. Weicht ein Wert ab, steht dort „Eigene“; die eigenen Werte kommen mit
   dieser Stufe zurück. Die Stufe selbst steht nicht in der Einstellungsdatei.
-- **Beste Qualität suchen** (Seite Grafik): zeigt die Stufen von unten an je drei Sekunden ohne Bildratenlimit und V-Sync und stellt die höchste ein,
+- **Beste Qualität suchen** (Seite Grafik): beginnt im Spiel, sobald das Menü zu ist, denn ein Menü sagt nichts darüber, wie schwer das Spielbild ist. In Menüs,
+  Szenen und Ladebildschirmen wartet die Suche. Noch einmal gewählt oder mit einer selbst gewählten Bildqualität endet sie ohne Ergebnis.
+  Sie zeigt die Stufen von unten an je drei Sekunden ohne Bildratenlimit und V-Sync und stellt die höchste ein,
   deren Bilder mit einem Fünftel Reserve zur gewählten Bildrate passen (`nvn/QualityTest.h`). Kostet eine Stufe kaum mehr als „Niedrig“, bremst
   der Prozessor und nicht die Grafikkarte: Dann zählt sie auch als schnell genug. Bis zum Ergebnis wird nichts gespeichert.
 - **Objektdetails** (Seite Grafik): Original, Hoch, Ultra. Das Spiel hat von vielen Modellen gröbere Fassungen für die Ferne; bei Hoch wechselt es
@@ -883,6 +902,8 @@ Command Buffer werden damit ausgeführt.
   der Bilder über 25 ms, das längste, der Durchschnitt nach Ursachen) und dazwischen höchstens fünf Zeilen `hitch:`,
   beides ohne die Ladebilder (Zeile `load:`).
   Dabei fehlt nur, was selbst Zeit kostet (getrenntes Warten vor dem Zurücklesen). `MP4_HITCHLOG=0` schaltet es ab.
+  Dauert ein Bild länger als 60 ms (`MP4_STALLS=<ms>`, 0: aus), nennt eine weitere Zeile `hitch: frame …, after … ms:` die Funktionen,
+  in denen der Spielthread und die Threads daneben so lange waren (`launcher/Stalls.cpp`).
   Zum Messen ohne die Grenze des Monitors: `MP4_HITCHLOG=12 MP4_VSYNC=0 MP4_FPS=0`.
   Mit einer Grenze zählt das Log nur die Arbeit an einem Bild, nicht das Warten.
 - **Bildrate und Spielgeschwindigkeit:** Das Spiel rechnet pro Bild einen festen Schritt von 1/60 s. Mehr Bilder

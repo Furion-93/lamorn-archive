@@ -8,6 +8,7 @@
 // to the stubbed setup is a stack buffer equiv does not compare): block layout and registers differ.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/Heap.h"
 
@@ -136,9 +137,9 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) __asm
 
 // 0x7101235A20
 void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  // hot
-    if (!world->mRecords)
+    if (!world->GetPhysics())
         CreatePhysics(world);  // cold
-    RecordTable* records = world->mRecords;
+    phys::World* physics = world->GetPhysics();
     if (list->mCount != 0) {
         bool found = false;
         u32* end = list->mHandles + list->mCount;
@@ -146,10 +147,10 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
             u32 h = *it;
             if (h == kNullHandle)
                 continue;
-            u32* rec = records->mRecords[RecordSlotOf(h)];
-            if (!rec || rec[0] != h)
+            phys::Body* body = physics->mBodies[BodySlotOf(h)];
+            if (!body || body->mHandle != h)
                 continue;
-            u32 eh = rec[1];
+            u32 eh = body->mEntity;
             if (eh == kNullHandle)
                 continue;
             EntityBase* e = FindAliveEntity(world, eh);
@@ -174,7 +175,7 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
                 continue;
             Query q;
             q.mOwnerId = self->mId;
-            q.mHandle = rec[1];
+            q.mHandle = body->mEntity;
             q.mOne = 1;
             Result r = Query1235A20Fn(target, world, &q, self->mSetup, 1);
             if (!r.mValid)
@@ -195,10 +196,10 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
                 u32 h = list->mHandles[i];
                 if (h == kNullHandle)
                     continue;
-                u32* rec = records->mRecords[RecordSlotOf(h)];
-                if (!rec || rec[0] != h)
+                phys::Body* body = physics->mBodies[BodySlotOf(h)];
+                if (!body || body->mHandle != h)
                     continue;
-                u32 handle = rec[1];
+                u32 handle = body->mEntity;
                 const u32* id = self->mHolder ? &self->mHolder->mId : &kParamDefault;
                 u32 flags = self->mFlags;
                 Opt b;

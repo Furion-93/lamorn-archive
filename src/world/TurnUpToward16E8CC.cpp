@@ -1,35 +1,24 @@
-// Turns an entity's pose so that its up axis (the rotation's Y column) moves toward a direction, by at
+// Turns an entity's body so that its up axis (the rotation's Y column) moves toward a direction, by at
 // most rate * dt per call. Nothing happens when the up axis is already within ~2.5 degrees of the
 // direction or nearly opposite to it. The new rotation goes to the entity's matrix owner (3x4 matrix with
-// listeners, MatrixOwner::SetMatrix inlined) and to the pose. Names are guesses.
+// listeners, MovableEntity::SetMatrix inlined) and to the body. Names are guesses.
 // Status M: equiv.py no difference (87 % / 99 % covered) apart from stack words past the buffers handed to callees
 // (other locals, a different frame layout); with the pointee compare cut to 16 bytes the baseline is clean and
 // every executed mutant differs (11 strongly, 8 weakly).
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
-#include "game/MatrixOwner.h"
+#include "game/MovableEntity.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
-#include "math/Vec3d.h"
 #include "math/Vectors.h"
+#include "physics/Physics.h"
 #include "util/FastMath.h"
 #include "util/StaticGuard.h"
 #include "util/VirtualSlots.h"
-
-struct PoseOwner {
-    u8 unk00[0x18];
-    u64 mDirty;  // 0x18
-    u8 unk20[0x8];
-    Vec3d mPosition;  // 0x28
-    Quat mRotation;   // 0x40
-    u8 unk50[0x120 - 0x50];
-    Vec3d mOrigin;  // 0x120
-};
-void SetPose(PoseOwner* self, const Vec3* pos, const Quat* rot, u32 ownOnly) __asm__(
-    "_Z13SetPose17487CP15PoseOwner17487CPK12Vec3f_17487CPK10Quat174A50j");  // 0x710017487C
 
 extern const f32 kDotEps __asm__("g_71013BEEAC");    // 0x71013BEEAC, 1e-5
 
@@ -41,7 +30,7 @@ extern u64 sMinDotGuard __asm__("g_71018DCBC0");  // 0x71018DCBC0
 
 // the entity being turned; its +0x20 is the matrix owner
 struct Turner : VirtualSlots<18> {
-    virtual PoseOwner* GetPose(EntityWorld* world);  // +0x90
+    virtual phys::Body* GetBody(EntityWorld* world);  // +0x90
 
     u8 mUnk08[0x10];
     u32 mHandle;  // 0x18
@@ -106,12 +95,12 @@ inline Rot33 RotationOf(const Quat& q) {
 // the stack word after the rotation passed to SetPose17487C, which reads 16 bytes (the original has the caller's saved
 // d13 there) 0x710016E8CC
 void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* rate, f32 dt) {
-    PoseOwner* pose = self->GetPose(world);
-    if (!pose)
+    phys::Body* body = self->GetBody(world);
+    if (!body)
         return;
     f32 kMaxDot = GuardedStatic(&sMaxDot, &sMaxDotGuard, MaxDot);
     f32 kMinDot = GuardedStatic(&sMinDot, &sMinDotGuard, MinDot);
-    Rot33 r = RotationOf(pose->mRotation);
+    Rot33 r = RotationOf(body->mNow.mRot);
     Vec3 up = {r.m01, r.m11, r.m21};
     f32 dot = Dot(up, *dir);
     if (dot >= kMaxDot || __builtin_fabsf(kMaxDot - dot) < kDotEps)
@@ -121,8 +110,8 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
     f32 angle = *rate * kRadToDeg * dt * kDegToRad;
     Quat turn = RotationLimited(&up, dir, angle);
 
-    // the turn's axis in the pose's own frame, then pose * turn
-    const Quat& q = pose->mRotation;
+    // the turn's axis in the body's own frame, then rotation * turn
+    const Quat& q = body->mNow.mRot;
     Rot33 m = RotationOf(q);
     f32 ax = m.m00 * turn.x + m.m10 * turn.y + m.m20 * turn.z;
     f32 ay = m.m01 * turn.x + m.m11 * turn.y + m.m21 * turn.z;
@@ -132,7 +121,7 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
     f32 ny = q.w * ay + turn.w * q.y + q.z * ax - q.x * az;
     f32 nz = q.w * az + turn.w * q.z + q.x * ay - q.y * ax;
     f32 inv = FastRsqrt(nx * nx + ny * ny + nz * nz + nw * nw);
-    // the pose's position and rotation side by side on the stack, as in the original
+    // the body's position and rotation side by side on the stack, as in the original
     struct {
         Vec3 rel;
         Quat rot;
@@ -140,18 +129,13 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
     Quat& rot = out.rot;
     rot = {nw * inv, nx * inv, ny * inv, nz * inv};
 
-    EntityBase* e;
-    if (self->mHandle == kNullHandle || !(e = world->mEntries[SlotOf(self->mHandle)].mEntity) ||
-        e->mHandle != self->mHandle || !IsAlive(e))
-        e = nullptr;
-    MatrixOwner* owner = e ? (MatrixOwner*)e->mParams : nullptr;
+    EntityBase* e = FindLiveEntityRare(world, self->mHandle);
+    MovableEntity* owner = e ? (MovableEntity*)e->mParams : nullptr;
     Rot33 n = RotationOf(rot);
-    const f32* t = owner->mState->mTranslation;
+    const f32* t = &owner->mPlace->mPosition.x;
     Matrix34 mtx = {{{n.m00, n.m01, n.m02, t[0]}, {n.m10, n.m11, n.m12, t[1]}, {n.m20, n.m21, n.m22, t[2]}}};
     owner->ChangeMatrix(&mtx);
 
-    const Vec3d& p = pose->mPosition;
-    const Vec3d& o = pose->mOrigin;
-    out.rel = {(f32)(p.x - o.x), (f32)(p.y - o.y), (f32)(p.z - o.z)};
-    SetPose(pose, &out.rel, &rot, 1);
+    out.rel = body->mNow.LocalPos();
+    SetPose(body, &out.rel, &rot, 1);
 }

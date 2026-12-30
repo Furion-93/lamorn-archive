@@ -13,31 +13,11 @@
 #include "util/KeyedSharedPtr.h"
 #include "main/Module.h"
 #include "util/Heap.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
+#include "util/ValueBlock.h"
 #include "util/VirtualSlots.h"
-
-// a pointer that may own its object
-struct MaybeOwned {
-    u8 mOwned;          // 0x00
-    OwnedObject* mPtr;  // 0x08
-    MaybeOwned() : mOwned(0), mPtr(nullptr) {}
-    MaybeOwned(MaybeOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
-    MaybeOwned& operator=(MaybeOwned&& o) {
-        if (this != &o) {
-            if (mOwned && mPtr)
-                mPtr->Delete();
-            mOwned = o.mOwned;
-            mPtr = o.mPtr;
-            o.mOwned = 0;
-        }
-        return *this;
-    }
-    ~MaybeOwned() {
-        if (mOwned && mPtr)
-            mPtr->Delete();
-    }
-};
 
 struct Vec {
     s32 mCount;     // 0x00
@@ -80,16 +60,10 @@ void AssignValue(Value* dst, Value* src) __asm__("Fn_710050DB7C");
 void DestroyValue(Value* v) __asm__("Fn_710050D868");
 inline Value::~Value() { DestroyValue(this); }
 
-// a shared copy of a value
-struct ValueBlock {
-    void* mVtbl;    // 0x00
-    s32 mRefCount;  // 0x08
-    Value mValue;   // 0x10
-};
 extern u8 vt_ValueBlock[] __asm__("g_71017F2D40");
 
 struct Maker : VirtualSlots<5> {
-    virtual MaybeOwned Make(Maker** holder);  // +0x28
+    virtual MaybeOwnedObject Make(Maker** holder);  // +0x28
 };
 
 struct Source {
@@ -112,7 +86,7 @@ struct ValueObject {
     s64 m88;                     // 0x88
     s64 m90;                     // 0x90
     s32 m98;                     // 0x98
-    MaybeOwned mItem;      // 0xA0
+    MaybeOwnedObject mItem;      // 0xA0
     Value mValue;          // 0xB0
     TKeyedPtr<Value> mShared;  // 0x108
     u64 m118;                    // 0x118
@@ -149,7 +123,7 @@ OwnedObj MakeObj(void* self, const SharedSource* src) {
     o->m88 = -1;
     o->m90 = -1;
     o->m98 = -1;
-    new (&o->mItem) MaybeOwned();
+    new (&o->mItem) MaybeOwnedObject();
     new (&o->mValue) Value();
     new (&o->mShared) TKeyedPtr<Value>();
     o->m118 = 0;
@@ -166,7 +140,7 @@ OwnedObj MakeObj(void* self, const SharedSource* src) {
     }
     Source* s = o->mSource.mPtr;
     if (Maker* m = s->mMaker) {
-        MaybeOwned item = m->Make(&s->mMaker);
+        MaybeOwnedObject item = m->Make(&s->mMaker);
         if (&item != &o->mItem) {
             if (o->mItem.mOwned) {
                 if (o->mItem.mPtr)  // cold
@@ -179,11 +153,11 @@ OwnedObj MakeObj(void* self, const SharedSource* src) {
     }
     if (o->mSource.mPtr->mHasShared) {
         Value v = MakeValue(o->mSource.mPtr->mC0);  // warm 1
-        ValueBlock* block = AllocFor<ValueBlock>();  // warm 1
+        ValueBlock<Value>* block = AllocFor<ValueBlock<Value>>();  // warm 1
         block->mRefCount = 1;  // warm 1
-        block->mVtbl = vt_ValueBlock;  // warm 1
-        new (&block->mValue) Value(static_cast<Value&&>(v));  // warm 1
-        Value* nv = &block->mValue;  // warm 1
+        block->mVtable = vt_ValueBlock;  // warm 1
+        new (&block->mObj) Value(static_cast<Value&&>(v));  // warm 1
+        Value* nv = &block->mObj;  // warm 1
         RefCounted* nb = (RefCounted*)block;  // warm 1
         if (o->mShared.mPtr != nv) {  // warm 1
             if (DropCount(&o->mShared.mOwner->mRefCount) <= 0)  // warm 10

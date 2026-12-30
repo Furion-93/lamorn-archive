@@ -12,7 +12,7 @@ struct Handle {
     u32 mValue;
 };
 // the entity of a component, or the one that stands for it
-struct LinkedPlace : MatrixOwner {
+struct LinkedPlace : MovableEntity {
 };
 LinkedPlace* FindEntityBehind(Handle handle, World* world)
     __asm__("_Z24ResolveParamObject06289012Handle062890P11World062890");
@@ -22,13 +22,11 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
     __asm__("_Z10Init2E2570P9Obj2E2570PhS1_f");  // 0x71002E2570
 
 [[gnu::always_inline]] static inline const Matrix34* GetMatrixOf(EntityWorld* world, u32 handle) {
-    if (handle == kNullHandle)
+    EntityBase* component = LiveAt(world, handle);
+    if (!component)
         return nullptr;
-    EntityBase* component = world->mEntries[SlotOf(handle)].mEntity;
-    if (!component || component->mHandle != handle || !IsAlive(component))
-        return nullptr;
-    MatrixOwner* entity = (MatrixOwner*)((CEntityComponent*)component)->mEntity;
-    return entity && entity->mState ? &entity->mState->mMatrix : nullptr;
+    MovableEntity* entity = (MovableEntity*)((CEntityComponent*)component)->mEntity;
+    return entity && entity->mPlace ? &entity->mPlace->mToWorld : nullptr;
 }
 
 [[gnu::always_inline]] static inline Matrix34 TurnedAs(const Matrix34* turn, const Matrix34* pos) {
@@ -38,7 +36,7 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
 }
 
 [[gnu::always_inline]] static inline void AddPlaceWithoutLinks(PlaceList* places, const Spawner* self,
-                                                              EntityWorld* world, const EntityPlace* source) {
+                                                              EntityWorld* world, const ActionSource* source) {
     s32 mode = self->mProps->mPlaceMode;
     if (mode == SpawnerProps::kAtSource) {
         if (source->mHasMatrix)
@@ -46,9 +44,9 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
         else if (const Matrix34* matrix = GetMatrixOf(world, source->mId))
             AddPlace(places, matrix);
     } else if (mode == SpawnerProps::kAtSpawner) {
-        places->Push(&self->mEntity->mState->mMatrix);  // inline Push
+        places->Push(&self->mEntity->mPlace->mToWorld);  // inline Push
     } else if (mode == SpawnerProps::kAtSourceTurned) {
-        const Matrix34* own = &self->mEntity->mState->mMatrix;
+        const Matrix34* own = &self->mEntity->mPlace->mToWorld;
         if (source->mHasMatrix) {
             Matrix34 turned = TurnedAs(own, &source->mMatrix);
             places->PushMove(&turned);  // inline PushMove
@@ -60,7 +58,7 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
 }
 
 // 0x71002E0CA4
-void PickPlaces(Spawner* self, EntityWorld* world, const EntityPlace* source, s32 count, PlaceList* out) {
+void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s32 count, PlaceList* out) {
     EntityHandles linked;  // hot
     CollectLinkedEntities((CEntityComponent*)self, world->mObjectTable, Spawner::kLinkPlaces, &linked);
     PlaceListInline places;
@@ -69,7 +67,7 @@ void PickPlaces(Spawner* self, EntityWorld* world, const EntityPlace* source, s3
         for (u32 *handle = linked.mData, *end = linked.mData + linked.mCount; handle != end; handle++) {
             LinkedPlace* place = FindEntityBehind(Handle{*handle}, (World*)world);
             if (place && place->IsActive())
-                places.Push(&place->mState->mMatrix);  // inline Push
+                places.Push(&place->mPlace->mToWorld);  // inline Push
         }
     }
     if (places.mCount == 0)

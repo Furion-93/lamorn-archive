@@ -11,11 +11,11 @@ struct Props7F1D4C {
 void ReadProps7F1D4C(Props7F1D4C* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71007F1D4C
-void ReadProps7F1D4C(Props7F1D4C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps7F1D4C(Props7F1D4C* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xA475D01F:
             {
@@ -24,14 +24,14 @@ void ReadProps7F1D4C(Props7F1D4C* p, CInputStream& in, const LooseDataScope& sco
                 p->mIdGuid00 = tmp;
             }
             break;
-        case 0xDA8ED788:
-            ReadBool(&p->mUnk15, in, scope);
-            break;
         case 0x87C93856:
-            ReadBool(&p->mUnk14, in, scope);
+            ReadBool(&p->mUnk14, in, scope);  // count 111111111
+            break;
+        case 0xDA8ED788:
+            ReadBool(&p->mUnk15, in, scope);  // count 111111111
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1388888
             break;
         }
     }

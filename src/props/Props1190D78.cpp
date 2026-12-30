@@ -9,39 +9,42 @@ AllocSize MeasureProps88C5F0(CInputStream& in) __asm__("Fn_710088C5F0");
 AllocSize MeasureProps1190D78(CInputStream& in) __asm__("Fn_7101190D78");
 
 // 0x7101190D78
-AllocSize MeasureProps1190D78(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps1190D78(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x8E98FC99:
-            r = MeasureProps88C5F0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x8E98FC99:
+                r = MeasureProps88C5F0(in);  // count 211764705
+                if (r.mSize != 0) {
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold
+                    acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
+                }
+                break;
+            case 0x85F4D47E:
+                r = MeasureProps662AF0(in);  // count 300000000
+                if (r.mSize != 0) {
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold
+                    acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
+                }
+                break;
+            case 0xFBA4C40F:
+                r = MeasureCurve(in);  // count 300000000
+                if (r.mSize != 0) {
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold
+                    acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
+                }
+                break;
+            default:
+                in.Skip(size);  // count 176470588
+                break;
             }
-            break;
-        case 0xFBA4C40F:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0x85F4D47E:
-            r = MeasureProps662AF0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
     return acc;
 }

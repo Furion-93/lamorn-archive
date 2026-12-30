@@ -120,14 +120,11 @@ void Add(void* to, const void* from, size_t size) {
     Wake(false);
 }
 
-void Split(int parts, void (*work)(int, void*), void* with) {
-    if (gThreads.empty() || parts < 2) {
-        for (int i = 0; i < parts; i++) work(i, with);
-        return;
-    }
-    for (int i = 0; i < parts; i++) Put({static_cast<uint8_t*>(with), nullptr, (size_t)i, work});
+int Threads() { return (int)gThreads.size(); }
+
+void Later(int times, void (*work)(int, void*), void* with) {
+    for (int i = 0; i < times; i++) Put({static_cast<uint8_t*>(with), nullptr, (size_t)i, work});
     Wake(true);
-    Finish();
 }
 
 void Finish() {

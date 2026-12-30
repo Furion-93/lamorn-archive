@@ -14,23 +14,23 @@ struct PropsC20DF8 {
 void ReadPropsC20DF8(PropsC20DF8* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C20DF8
-void ReadPropsC20DF8(PropsC20DF8* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC20DF8(PropsC20DF8* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
-        case 0xA93386B8:  // e9777bb7.Struct
-            Fn_71005EB58C(&p->mStruct, in, scope);
-            break;
         case 0xDA2DA964:
-            ReadBool(&p->mUnk2C, in, scope);
+            ReadBool(&p->mUnk2C, in, scope);  // count 78571
             break;
         case 0x6D59DD30:
-            ReadFloat(&p->mUnk28, in, scope);
+            ReadFloat(&p->mUnk28, in, scope);  // count 1428
+            break;
+        case 0xA93386B8:  // e9777bb7.Struct
+            Fn_71005EB58C(&p->mStruct, in, scope);  // count 1000000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 999
             break;
         }
     }

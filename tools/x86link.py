@@ -1087,7 +1087,7 @@ def system_flags():
             [os.path.join(OUT, 'aliases.ld')] + vulkan_libs() + libs + ['-lGL', '-lz', '-lpthread', '-ldl', '-lm']
     cross_dlls()
     return ['-I', os.path.join(SDL2, 'include', 'SDL2'), '-D_WIN32_WINNT=0x0A00'], [], \
-        vulkan_libs() + ['-L', os.path.join(SDL2, 'lib'), '-lmingw32', '-lSDL2', '-lopengl32', '-static-libgcc', '-static-libstdc++', '-mconsole'] + ffmpeg_libs()
+        vulkan_libs() + ['-L', os.path.join(SDL2, 'lib'), '-lmingw32', '-lSDL2', '-lopengl32', '-lole32', '-static-libgcc', '-static-libstdc++', '-mconsole'] + ffmpeg_libs()
 
 
 # handlers of the menu's components, seen first by port/launcher/PcMenu.cpp
@@ -1132,7 +1132,7 @@ def link_exe(objs, data_s, port_lib, extra=()):
         print(r.stderr[-4000:])
         return 1
     launcher = []
-    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'SaveSlots'):
+    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'SaveSlots', 'Stalls'):
         launcher.append(os.path.join(OUT, f'launcher_{name}.o'))
         r = subprocess.run([gxx, *LAUNCHER_FLAGS, '-c', os.path.join(ROOT, 'port', 'launcher', name + '.cpp'),
                             '-I', os.path.join(ROOT, 'port', 'include')] + cflags + ['-o', launcher[-1]],

@@ -15,7 +15,7 @@ struct Shape {
     virtual ~Shape();
     virtual Kind GetKind() const;                  // +0x10
     virtual void PutTo(COutputStream& out) const;  // +0x18
-    virtual Aabb GetBounds() const;                // +0x20
+    virtual Box GetBounds() const;                // +0x20
 };
 
 struct Point {
@@ -26,7 +26,7 @@ struct Point {
 struct SphereShape : Shape {
     Kind GetKind() const override;
     void PutTo(COutputStream& out) const override;
-    Aabb GetBounds() const override;
+    Box GetBounds() const override;
 
     f32 mRadius;    // 0x08
     Point mCenter;  // 0x0C
@@ -38,7 +38,7 @@ SIZE_ASSERT(SphereShape, 0x20);
 struct AlignedBoxShape : Shape {
     Kind GetKind() const override;
     void PutTo(COutputStream& out) const override;
-    Aabb GetBounds() const override;
+    Box GetBounds() const override;
 
     Point mCenter;  // 0x08
     Point mMin;     // 0x14, from the center
@@ -51,7 +51,7 @@ SIZE_ASSERT(AlignedBoxShape, 0x30);
 struct BoxShape : Shape {
     Kind GetKind() const override;
     void PutTo(COutputStream& out) const override;
-    Aabb GetBounds() const override;
+    Box GetBounds() const override;
 
     Mtx34 mToWorld;   // 0x08
     Point mHalfSize;  // 0x38
@@ -63,7 +63,7 @@ SIZE_ASSERT(BoxShape, 0x48);
 struct CapsuleShape : Shape {
     Kind GetKind() const override;
     void PutTo(COutputStream& out) const override;
-    Aabb GetBounds() const override;
+    Box GetBounds() const override;
 
     Point mFrom;     // 0x08
     Point mTo;       // 0x14
@@ -77,7 +77,7 @@ SIZE_ASSERT(CapsuleShape, 0x58);
 struct CylinderShape : Shape {
     Kind GetKind() const override;
     void PutTo(COutputStream& out) const override;
-    Aabb GetBounds() const override;
+    Box GetBounds() const override;
 
     struct Data {
         Point mCenter;    // 0x00
@@ -97,11 +97,11 @@ struct AssetShape : Shape {
     ~AssetShape() override;
     Kind GetKind() const override;
     void PutTo(COutputStream& out) const override;
-    Aabb GetBounds() const override;
+    Box GetBounds() const override;
 
     Mtx34 mToWorld;  // 0x08
     Point mScale;    // 0x38
-    Aabb mBounds;    // 0x44, of the asset
+    Box mBounds;    // 0x44, of the asset
     union {
         AssetRef mAsset;  // 0x60
     };

@@ -1,18 +1,15 @@
-// Forwards a request to the world's manager (+0x6F0268 -> +0x7A8): one handler for active objects with
+// Forwards a request to the player (PlayerComponent::mRequests): one handler for active objects with
 // the flag at +0x38 set, another for the rest. Names are guesses.
 #include "game/ComponentState.h"
 #include "game/EntityWorld.h"
+#include "game/PlayerComponent.h"
 
-struct Mgr;
 struct DispatchedObject;
 
-void HandleIdle(Mgr* mgr, EntityWorld* world, DispatchedObject* obj, u64 value) __asm__("Fn_710058D234");
-void HandleActive(Mgr* mgr, EntityWorld* world, DispatchedObject* obj, u64 value) __asm__("Fn_710058D23C");
-
-struct Sys {
-    u8 _000[0x7A8];
-    Mgr* mMgr;  // 0x7A8
-};
+void HandleIdle(PlayerRequests* requests, EntityWorld* world, DispatchedObject* obj, u64 value)
+    __asm__("Fn_710058D234");
+void HandleActive(PlayerRequests* requests, EntityWorld* world, DispatchedObject* obj, u64 value)
+    __asm__("Fn_710058D23C");
 
 struct DispatchedObject {
     u8 _00[0x1C];
@@ -26,7 +23,7 @@ struct DispatchedObject {
 // 0x710058D1F8
 void DispatchedObject::Dispatch(EntityWorld* world, u64 value) {
     if (IsActiveState(mFlags) && mFlag)
-        HandleActive(((Sys*)world->mPlayer)->mMgr, world, this, (u32)value);
+        HandleActive(PlayerOf(world)->mRequests, world, this, (u32)value);
     else
-        HandleIdle(((Sys*)world->mPlayer)->mMgr, world, this, (u32)value);
+        HandleIdle(PlayerOf(world)->mRequests, world, this, (u32)value);
 }

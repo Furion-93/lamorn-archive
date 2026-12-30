@@ -50,9 +50,9 @@ extern const f32 kFriction __asm__("g_71013BE734");  // 0x71013BE734, 0.8
 
 // The numbers are offsets in the state; the eleven vectors from lastVelocity on lie one behind the other from +0x068.
 void InitMotionState(MotionState* self, const Vec3* pos, const Quat* rot, const Vec3* lastPos, const Quat* lastRot,
-                     const Vec3* lastVelocity, const Vec3* velocity, const Vec3* spin, const Vec3* unk08C,
-                     const Vec3* unk098, const Vec3* push, const Vec3* turn, const Vec3* velocityA, const Vec3* unk0C8,
-                     const Vec3* velocityB, const Vec3* unk0E0, void* unk0EC, void* unk0F8, const Vec3* unk12C,
+                     const Vec3* lastVelocity, const Vec3* velocity, const Vec3* spin, const Vec3* force,
+                     const Vec3* torque, const Vec3* push, const Vec3* turn, const Vec3* velocityA, const Vec3* spinA,
+                     const Vec3* velocityB, const Vec3* spinB, void* unk0EC, void* unk0F8, const Vec3* unk12C,
                      u32 isGround, u32 isGrounded, u32 isActive, void* surface, Handle shape, void* mover, void* unk178,
                      void* collidesWith, void* bodyGroups, void* filter, f32 mass, f32 unk104, f32 unk108, f32 friction)
     __asm__("_Z10InitE051D0P9ObjE051D0PhS1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_"

@@ -12,9 +12,12 @@ struct PropsCC8E50 {
 void ReadPropsCC8E50(PropsCC8E50* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CC8E50");
 
 // 0x7100CC8E50
-void ReadPropsCC8E50(PropsCC8E50* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsCC8E50(PropsCC8E50* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
@@ -25,26 +28,26 @@ void ReadPropsCC8E50(PropsCC8E50* p, CInputStream& in, const LooseDataScope& sco
                 p->mIdGuid00 = tmp;
             }
             break;
-        case 0x5892F7FE:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mAsset24 = tmp;
-            }
-            break;
         case 0x8B5CFE7B:
-            ReadFloat(&p->mUnk34, in, scope);
+            ReadFloat(&p->mUnk34, in, scope);  // count 8
             break;
         case 0x8998D224:
             {
                 StreamGuid tmp;
+                ReadAssetId(&tmp, in);  // count 1
+                CopyByWord(&p->mAsset14, tmp);  // count 1
+            }
+            break;
+        case 0x5892F7FE:
+            {
+                StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mAsset14 = tmp;
+                CopyByWord(&p->mAsset24, tmp);
             }
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // cold
             break;
         }
-    }
+    } while (--n != 0);
 }

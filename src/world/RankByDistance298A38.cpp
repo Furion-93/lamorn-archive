@@ -5,37 +5,20 @@
 // the player's room is ready and is the group's own room or part of it, else they are given up. Names are guesses.
 // M (equiv --real over tools/synth/RankByDistance298A38.py, --native 0x7100F405A4,0x71002992B0: REAL-EQUAL,
 // 80 %/80 % covered; a wrong near flag or distance is caught): register and block order differ.
+#include "camera/View.h"
 #include "game/ComponentState.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "res/TypeRegistry.h"
+#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
+#include "world/EntityPlace.h"
 #include "world/RoomManager.h"
-
-struct Transform {
-    u8 mMatrix[0x30];  // 0x00
-    Vec3 mPos;         // 0x30
-    Vec3 mWorldPos;    // 0x3C
-};
-
-struct Placement {
-    u8 mMatrix[0x30];  // 0x00
-    Vec3 mPos;         // 0x30
-    Vec3 mUnk3C;       // 0x3C
-};
-
-struct PortalEntity {
-    u8 _00[0x38];
-    Transform* mTransform;  // 0x38
-};
-
-struct PlayerCamera {
-    u8 _00[0x20];
-    PortalEntity* mCamera;  // 0x20, an entity, but not one with a portal
-};
 
 struct GroupSettings {
     u8 _00[8];
@@ -47,11 +30,7 @@ struct GroupEntity {
     Room* mRoom;  // 0x90
 };
 
-struct PortalGroup {
-    u8 _00[0x20];
-    GroupEntity* mEntity;  // 0x20
-    u8 _28[8];
-    GroupSettings* mSettings;  // 0x30
+struct PortalGroup : ComponentWith<GroupSettings, GroupEntity> {
     u8 _38[0x80 - 0x38];
     s32 mPortalCount;  // 0x80
     u8 _84[0xE0 - 0x84];
@@ -88,15 +67,14 @@ Room* FindRoomBehind(RoomPortal* portal, EntityWorld* world) __asm__("Fn_7100299
 // count RoomPortal::mWantedCount up and down; `other` concerns the number behind it
 void AddWanted(RoomPortal* portal, EntityWorld* world, u32 other) __asm__("Fn_710029940C");     // 0x710029940C
 void RemoveWanted(RoomPortal* portal, EntityWorld* world, u32 other) __asm__("Fn_71002993E8");  // 0x71002993E8
-u64 GetDirector(const u8* point) __asm__("Fn_71005DD790");                                            // 0x71005DD790
-PortalEntity* FindCameraEntity(u64 key, EntityWorld* world) __asm__("fn_71002995A8");                   // 0x71002995A8
-u32 ClosestPoint(Placement* at, void* shape, const Vec3* point, Vec3* out) __asm__("Fn_71000931D0");  // 0x71000931D0
+ParamSet* FindCameraEntity(CameraDirector* director, EntityWorld* world) __asm__("fn_71002995A8");  // 0x71002995A8
+u32 ClosestPoint(EntityPlace* at, void* shape, const Vec3* point, Vec3* out) __asm__("Fn_71000931D0");  // 0x71000931D0
 
 static inline RoomPortal* FindPortal(EntityWorld* world, u32 h) {
     if (h == kNullHandle)
         return nullptr;
     EntityBase* portal = world->mEntries[SlotOf(h)].mEntity;
-    if (!portal || portal->mHandle != h || !IsAlive(portal) || portal->GetTypeId() != RoomPortal::kClass ||
+    if (!IsAliveAs(portal, h) || portal->GetTypeId() != RoomPortal::kClass ||
         (portal->mFlags & kComponentSwitchedOn) != kComponentSwitchedOn)
         return nullptr;
     return (RoomPortal*)portal;
@@ -106,13 +84,13 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) __asm__("fn_710029
 
 // 0x7100298A38
 void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
-    GroupSettings* settings = self->mSettings;
+    GroupSettings* settings = self->mProps;
     u32 currentRoom = world->mRooms->mCurrent.mPtr->mId;
-    PortalEntity* camera = ((PlayerCamera*)world->mPlayer)->mCamera;
+    ParamSet* camera = world->mPlayer->mParams;
     if (!camera)
-        camera = FindCameraEntity(GetDirector((const u8*)world->mView), world);  // cold
+        camera = FindCameraEntity(GetDirector(MainViewOf(world)), world);  // cold
     DistanceList distances;
-    Vec3 eye = camera->mTransform->mWorldPos;
+    Vec3 eye = camera->mPlace->mPosition;
     s32 nearCount = 0;
 #pragma nounroll
     for (u32 *it = self->mPortals, *end = it + self->mPortalCount; it != end; ++it) {
@@ -128,17 +106,17 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
             const Vec3* point;
             Vec3 hit;
             if (void* shape = portal->mShape) {
-                Transform* transform = portal->mEntity->mTransform;
-                Placement at;
-                memcpy(at.mMatrix, transform->mMatrix, sizeof(at.mMatrix));
-                at.mUnk3C = {0.0f, 0.0f, 0.0f};
-                at.mPos = transform->mPos;
+                const EntityPlace* place = portal->mEntity->mPlace;
+                EntityPlace at;
+                memcpy(&at.mToWorld, &place->mToWorld, sizeof(at.mToWorld));
+                at.mPosition = {0.0f, 0.0f, 0.0f};
+                at.mScale = place->mScale;
                 Vec3 out = {0.0f, 0.0f, 0.0f};
                 ClosestPoint(&at, shape, &eye, &out);
                 hit = out;
                 point = &hit;
             } else {
-                point = &portal->mEntity->mTransform->mWorldPos;  // cold
+                point = &portal->mEntity->mPlace->mPosition;  // cold
             }
             f32 dx = point->x - eye.x;
             f32 dy = point->y - eye.y;
@@ -179,8 +157,7 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
     s32 i = 0;
 #pragma nounroll
     for (Distance *it = distances.mBegin, *end = it + distances.mCount; it != end; ++it, ++i) {
-        EntityBase* portal = world->mEntries[SlotOf(it->mHandle)].mEntity;
-        portal->GetTypeId();
+        EntityBase* portal = GetEntityAt(world, it->mHandle);
         ((RoomPortal*)portal)->mIsNear = i < limit;
     }
     bool ready;

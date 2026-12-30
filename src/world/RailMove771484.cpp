@@ -9,17 +9,22 @@
 // GetTypeId functions): REAL-EQUAL at 98 % / 96 % in 96 states; every executed one of 24 mutations is caught.
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "game/PlayerComponent.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
 #include "util/Bytes.h"
 #include "util/OptF32.h"
 #include "util/Product.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 #include "world/Navigator.h"
 
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
@@ -47,15 +52,6 @@ Rail* FindRail(void* params, EntityWorld* world) __asm__("Fn_7100771D14");
 s32 CheckPlaceOnMesh(Navigator* navigator, NavMesh* mesh, const AudioVec3* pos, u32* out,
                      const u8* accessFlags, u32 unk0, u32 unk1, f32 range) __asm__("Fn_710019FB2C");  // 0x710019FB2C
 
-struct Placement {
-    f32 m[3][4];          // 0x00, columns 0..2 and the translation in m[i][3]
-    AudioVec3 mVec30;     // 0x30
-    AudioVec3 mPosition;  // 0x3C
-};
-struct Params {
-    u8 _00[0x38];
-    Placement* mPlacement;  // 0x38
-};
 struct Config {
     u8 _00[0x1F8];
     f32 mScale;  // 0x1F8
@@ -67,7 +63,7 @@ class Track : public VirtualSlots<3> {
 public:
     virtual bool StartsAt(u32 id);  // +0x18
     virtual void Unk20();
-    virtual AudioVec3 FirstStep(EntityWorld* world, u32 id, void* a, void* b, Placement* placement, void* c,
+    virtual AudioVec3 FirstStep(EntityWorld* world, u32 id, void* a, void* b, EntityPlace* placement, void* c,
                                 Mover* self);  // +0x28
     virtual bool IsRunning();                  // +0x30
     virtual f32 Speed(void* motion);           // +0x38
@@ -85,11 +81,7 @@ struct Condition {
     u64 mUnk18;
 };
 
-struct Mover {
-    u8 _00[0x20];
-    Params* mParams;           // 0x20
-    u8 _28[8];
-    Config* mConfig;           // 0x30
+struct Mover : ComponentWith<Config> {
     u8 _38[0x88 - 0x38];
     u32 mOwner;                // 0x88, kTypeAnimatedModel
     u8 _8C[4];
@@ -137,7 +129,7 @@ struct Owner {
     return slot->mTrack;
 }
 
-[[gnu::always_inline]] inline AudioVec3 Translation(const Placement* p) { return PositionOf(*p); }
+[[gnu::always_inline]] inline AudioVec3 Translation(const EntityPlace* p) { return PositionOf(p->mToWorld); }
 
 // a running timer goes on while the track runs and none of the conditions says no
 [[gnu::always_inline]] inline bool MayMove(Mover* self) {
@@ -153,7 +145,7 @@ struct Owner {
 }
 
 [[gnu::always_inline]] inline void MoveOn(Mover* self, EntityWorld* world, f32 dt) {
-    AudioVec3 pos = Translation(self->mParams->mPlacement);
+    AudioVec3 pos = Translation(self->mEntity->mPlace);
     f32 left = self->mTimer;
     f32 step = CurrentTrack(self)->Speed(self->mMotion) * dt;
     step = step / CurrentTrack(self)->Length();
@@ -171,7 +163,7 @@ struct Owner {
     MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
     if (!movement)
         return;
-    AudioVec3 pos = self->mParams->mPlacement->mPosition;
+    AudioVec3 pos = self->mEntity->mPlace->mPosition;
     u32 out = 0;
     Navigator* navigator = movement->mNavigator;
     if (navigator->mMeshId != kNoNavMesh) {
@@ -184,7 +176,7 @@ struct Owner {
 }
 
 // turns the moved entity to the first step along the track
-[[gnu::always_inline]] inline void AimAtFirstStep(Mover* self, EntityWorld* world, Placement* placement,
+[[gnu::always_inline]] inline void AimAtFirstStep(Mover* self, EntityWorld* world, EntityPlace* placement,
                                                   const AudioVec3& pos) {
     AudioVec3 step =
         CurrentTrack(self)->FirstStep(world, self->mId, self->mUnk5D8, self->mMotion, placement, self->mLast, self);
@@ -205,7 +197,7 @@ struct Owner {
     self->mOwnerFlags = owner->mFlags & 3;
     owner->mFlags = (owner->mFlags & 0xFC) | (AtStart(self) & 1);
     bool aim = false;
-    Rail* rail = FindRail(self->mParams, world);
+    Rail* rail = FindRail(self->mEntity, world);
     if (!rail || rail->mState != 2) {
         Track* track = CurrentTrack(self);
         if (track && track->StartsAt(self->mId) && !self->mAltUpdate)
@@ -213,7 +205,7 @@ struct Owner {
     }
     if (!aim && !AtStart(self))
         return;
-    Placement* placement = self->mParams->mPlacement;
+    EntityPlace* placement = self->mEntity->mPlace;
     AudioVec3 pos = Translation(placement);
     if (aim)
         AimAtFirstStep(self, world, placement, pos);
@@ -224,21 +216,16 @@ struct Owner {
         if (IsFinite(d.x) && IsFinite(d.y) && IsFinite(d.z) && Dot(d, d) >= kMinLengthSq)
             dir = Normalized(&d);
         else
-            dir = -ForwardOf(*placement);
+            dir = -ForwardOf(placement->mToWorld);
         self->mDir = dir;
         self->mTimer = CurrentTrack(self)->Speed(self->mMotion);
     }
     CopyBytes(self->mLast, kIdentity, 0x30);
 }
 
-struct PlayerClock {
-    u8 _00[0xA4];
-    f32 mTime;  // 0xA4
-};
-
 [[gnu::always_inline]] inline void Stop(Mover* self, EntityWorld* world, Owner* owner) {
     self->mUnk718 = 0xFF;
-    self->mStopTime = ((PlayerClock*)world->mPlayer)->mTime;
+    self->mStopTime = PlayerOf(world)->mTime;
     u32 flags = self->mOwnerFlags;
     u8 now = owner->mFlags;
     if (flags != ((now | now >> 2) & 3))
@@ -252,13 +239,13 @@ void UpdateMover(Mover* self, EntityWorld* world, u32 mode, void* arg, f32 dt) _
 void UpdateMover(Mover* self, EntityWorld* world, u32 mode, void* arg, f32 dt) {  // hot
     Owner* owner = (Owner*)FindTypedEntityOnce(world, self->mOwner, kTypeAnimatedModel);
     if (mode == kMove) {
-        if (!IsNear(self->mConfig->mScale, 1.0f, kEpsilon))
+        if (!IsNear(self->mProps->mScale, 1.0f, kEpsilon))
             ResetOwner(*owner->mUpdater);
         if (self->mTimer > 0.0f && MayMove(self))
             MoveOn(self, world, dt);
         else
             self->mTimer = 0.0f;
-        if (self->mConfig->mCheck && !(owner->mFlags & 5))
+        if (self->mProps->mCheck && !(owner->mFlags & 5))
             CheckPlace(self, world, owner);
     } else if (mode == kStop) {
         Stop(self, world, owner);
@@ -266,8 +253,7 @@ void UpdateMover(Mover* self, EntityWorld* world, u32 mode, void* arg, f32 dt) {
         Start(self, world, owner);
     }
 
-    Owner* updated = (Owner*)world->mEntries[SlotOf(self->mOwner)].mEntity;
-    ((EntityBase*)updated)->GetTypeId();
+    Owner* updated = GetEntityAt<Owner>(world, self->mOwner);
     if (self->mAltUpdate)
         AnimateOnce(*updated->mUpdater, world, mode, arg, self->mKind, dt);
     else

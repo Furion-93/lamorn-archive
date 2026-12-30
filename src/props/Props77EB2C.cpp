@@ -17,26 +17,26 @@ struct Props77EB2C {
 void ReadProps77EB2C(Props77EB2C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710077EB2C");
 
 // 0x710077EB2C
-void ReadProps77EB2C(Props77EB2C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps77EB2C(Props77EB2C* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x742EDE99:
-            ReadSharedList77ECF0(&p->mList20, in, scope);
-            break;
         case 0xF9680E3C:
-            ReadProps57ADB8(&p->mProps08, in, scope);
+            ReadProps57ADB8(&p->mProps08, in, scope);  // count 100000000
+            break;
+        case 0x742EDE99:
+            ReadSharedList77ECF0(&p->mList20, in, scope);  // count 100000000
             break;
         case 0x595F2062:
-            ReadSharedList77ECF0(&p->mList40, in, scope);
+            ReadSharedList77ECF0(&p->mList40, in, scope);  // count 100000000
             break;
         case 0xBAB46AF7:
-            ReadBool(&p->mUnk60, in, scope);
+            ReadBool(&p->mUnk60, in, scope);  // count 28125000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 390625
             break;
         }
     }

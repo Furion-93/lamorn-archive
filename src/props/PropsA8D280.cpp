@@ -19,36 +19,36 @@ struct PropsA8D280 {
 void ReadPropsA8D280(PropsA8D280* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A8D280");
 
 // 0x7100A8D280
-void ReadPropsA8D280(PropsA8D280* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadPropsA8D280(PropsA8D280* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 3
         switch (id) {
         case 0x577D9B50:
-            ReadBool(&p->mUnk48, in, scope);
+            ReadBool(&p->mUnk48, in, scope);  // count 500000000
+            break;
+        case 0x8D08B8FD:
+            Fn_7100A8D470(&p->mUnk20, in, scope);  // count 3952569
+            break;
+        case 0x657331FE:
+            ReadBool(&p->mUnk49, in, scope);  // count 49407114
+            break;
+        case 0x19DAA432:
+            p->mUnk44 = Fn_7100A8D420(in);  // count 988142
             break;
         case 0xE32D203B:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mIdGuid30 = tmp;
+                p->mIdGuid30 = tmp;  // count 395256916
             }
             break;
-        case 0x657331FE:
-            ReadBool(&p->mUnk49, in, scope);
-            break;
-        case 0x8D08B8FD:
-            Fn_7100A8D470(&p->mUnk20, in, scope);
+        case 0xC006A4AE:
+            ReadString(&p->mString08, in, scope);  // count 494071
             break;
         case 0x3567ECF7:
-            ReadBool(&p->mUnk4A, in, scope);
-            break;
-        case 0x19DAA432:
-            p->mUnk44 = Fn_7100A8D420(in);
-            break;
-        case 0xC006A4AE:
-            ReadString(&p->mString08, in, scope);
+            ReadBool(&p->mUnk4A, in, scope);  // count 2470355
             break;
         default:
             in.Skip(size);

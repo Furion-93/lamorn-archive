@@ -1,56 +1,44 @@
 // Quicksort of object pointers by their distance to a point (insertion sort for up to 20 elements,
 // median of three by Fn_71002D9EB0, recursion into the left part). Names are guesses.
+#include "game/EntityComponent.h"
 #include "math/CloserPred.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct Positioned {
-    u8 unk00[0x3C];
-    Vec3 pos;  // 0x3C
-};
+void Median3(EntityComponent** a, EntityComponent** b, EntityComponent** c, CloserPred* pred) __asm__("Fn_71002D9EB0");
+void SortByDistance(EntityComponent** first, EntityComponent** last, CloserPred* pred) __asm__("fn_71002D9CB0");
 
-struct Body {
-    u8 _00[0x38];
-    Positioned* mPlaced;  // 0x38
-};
-
-struct Elem {
-    u8 _00[0x20];
-    Body* mBody;  // 0x20
-};
-
-void Median3(Elem** a, Elem** b, Elem** c, CloserPred* pred) __asm__("Fn_71002D9EB0");
-void SortByDistance(Elem** first, Elem** last, CloserPred* pred) __asm__("fn_71002D9CB0");
-
-[[gnu::always_inline]] inline bool Closer(const CloserPred* pred, const Elem* a, const Elem* b) {
+[[gnu::always_inline]] inline bool Closer(const CloserPred* pred, const EntityComponent* a, const EntityComponent* b) {
     const Vec3& c = *pred->center;
-    return DistanceSquared(c, a->mBody->mPlaced->pos) < DistanceSquared(c, b->mBody->mPlaced->pos);
+    return DistanceSquared(c, a->mEntity->mPlace->mPosition) < DistanceSquared(c, b->mEntity->mPlace->mPosition);
 }
 
-[[gnu::always_inline]] inline s64 Count(Elem** first, Elem** last) {
-    return (s64)((uintptr_t)last - (uintptr_t)first) / (s64)sizeof(Elem*);
+[[gnu::always_inline]] inline s64 Count(EntityComponent** first, EntityComponent** last) {
+    return (s64)((uintptr_t)last - (uintptr_t)first) / (s64)sizeof(EntityComponent*);
 }
 
 // 0x71002D9CB0
-void SortByDistance(Elem** first, Elem** last, CloserPred* pred) {
+void SortByDistance(EntityComponent** first, EntityComponent** last, CloserPred* pred) {
     if (Count(first, last) < 2)
         return;
     do {
         if (Count(first, last) <= 20) {
-            for (Elem** p = first + 1; p < last; ++p) {
-                Elem* v = *p;
-                Elem** q = p;
+            for (EntityComponent** p = first + 1; p < last; ++p) {
+                EntityComponent* v = *p;
+                EntityComponent** q = p;
                 for (; q > first && Closer(pred, v, q[-1]); --q)
                     *q = q[-1];
                 *q = v;
             }
             return;
         }
-        Elem** mid = first + Count(first, last) / 2;
+        EntityComponent** mid = first + Count(first, last) / 2;
         Median3(first, mid, last - 1, pred);
-        Elem* pivot = *mid;
-        Elem** i = first;
-        Elem** j = last - 1;
+        EntityComponent* pivot = *mid;
+        EntityComponent** i = first;
+        EntityComponent** j = last - 1;
         for (;;) {
             while (Closer(pred, *++i, pivot)) {
             }
@@ -58,7 +46,7 @@ void SortByDistance(Elem** first, Elem** last, CloserPred* pred) {
             }
             if (i >= j)
                 break;
-            Elem* t = *i;
+            EntityComponent* t = *i;
             *i = *j;
             *j = t;
         }

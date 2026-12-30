@@ -5,6 +5,7 @@
 // bounds and the highest item are written to `out`, then every used type is handed to Fn_71002F6AFC.
 // The random numbers are a 1103515245 / 12345 LCG seeded with the cell index. Names are guesses.
 // M: equiv no difference at 100 % / 100 %, only weak notes on left-over registers at Fn_71002F6AFC.
+#include "math/Box.h"
 #include "math/MinMax.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
@@ -13,11 +14,6 @@
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
 
-struct Box {
-    f32 v[6];  // min x, y, z, max x, y, z
-};
-
-extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70, +-1e12
 
 struct Key {
     s32 a, b;
@@ -220,12 +216,12 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
     if (b->mUsed == 0)
         return;
     out->mTop = top;
-    out->mBox.v[0] = minX - self->mMargin + -0.2f;
-    out->mBox.v[1] = minY + -0.2f;
-    out->mBox.v[2] = box.v[2] + -0.2f;
-    out->mBox.v[3] = maxX + 0.2f;
-    out->mBox.v[4] = maxY + 0.2f;
-    out->mBox.v[5] = box.v[5] + 0.2f;
+    out->mBox.mMin.x = minX - self->mMargin + -0.2f;
+    out->mBox.mMin.y = minY + -0.2f;
+    out->mBox.mMin.z = box.mMin.z + -0.2f;
+    out->mBox.mMax.x = maxX + 0.2f;
+    out->mBox.mMax.y = maxY + 0.2f;
+    out->mBox.mMax.z = box.mMax.z + 0.2f;
     for (u64 i = 0; (s64)i < b->mTypeCount; i++)
         if (TestBit(b->mWords, i))
             AddType(out, (u32)i, b->mCounts[i], b->mLists[i].mData);

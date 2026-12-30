@@ -5,6 +5,8 @@
 #include "types.h"
 
 struct Info {
+    static constexpr u8 kIsEmpty = 0x40;  // of mFlags, a guess
+
     u8 _00[0x28];
     u8 mFlags;  // 0x28
 };
@@ -40,7 +42,7 @@ void Count::Update(SettingsOwner* owner) {
             LoadInfo(s, nullptr);  // cold
             info = s->mInfo;  // cold
         }
-        if (!(info->mFlags & 0x40))
+        if (!(info->mFlags & Info::kIsEmpty))
             s->GetCount(&count);
     }
     s16 n = (s16)count;

@@ -156,8 +156,8 @@ SIZE_ASSERT(RawUvParams, 0x78);
     const UvMatrix identity = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}}};
     RawUvParams value;
     value.mVtable = vt_UvParams + 0x10;
-    value.mId = 0x5D;
-    value.mKind = 5;
+    value.mId = UvParams::kId;
+    value.mKind = UvParams::kKind;
     value.mRest.mPerInstance = 0;
     value.mRest.mOverridden = 0;
     for (UvMatrix& matrix : value.mRest.mMatrices)

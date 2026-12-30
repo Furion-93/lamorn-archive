@@ -12,92 +12,95 @@ AllocSize MeasureArrayA8C920(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A
 AllocSize MeasurePropsA8C584(CInputStream& in) __asm__("Fn_7100A8C584");
 
 // 0x7100A8C584
-AllocSize MeasurePropsA8C584(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsA8C584(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x215DAD02:
-            acc = Fn_710081DE00(&acc, in);
-            break;
-        case 0x34C88AB0:
-            acc = Fn_710081DE00(&acc, in);
-            break;
-        case 0x0DF8E65F:
-            acc = MeasureArrayA8C7A0(&acc, in);
-            break;
-        case 0x6220D112:
-            r = MeasureCurve(in);
-            sum.mAlign = acc.mAlign;
-            if (r.mSize != 0) {
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-            } else {
-                sum.mSize = acc.mSize;
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0xB0227CBC:
+                r = MeasureCurve(in);  // count 500
+                sum.mAlign = acc.mAlign;  // count 500
+                if (r.mSize != 0) {  // count 500
+                    sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // count 1
+                    sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // count 1
+                } else {
+                    sum.mSize = acc.mSize;
+                }
+                acc = sum;  // count 500
+                break;
+            case 0xC0806FA1:
+                acc = Fn_71007C5680(&acc, in, size);  // count 500
+                break;
+            case 0xC9AB33DB:
+                r = MeasureCurve(in);
+                sum.mAlign = acc.mAlign;
+                if (r.mSize != 0) {
+                    sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // count 1
+                    sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // count 1
+                } else {
+                    sum.mSize = acc.mSize;
+                }
+                acc = sum;
+                break;
+            case 0xD1CB61C8:
+                r = MeasureCurve(in);  // count 500
+                sum.mAlign = acc.mAlign;  // count 500
+                if (r.mSize != 0) {  // count 500
+                    sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // count 1
+                    sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // count 1
+                } else {
+                    sum.mSize = acc.mSize;
+                }
+                acc = sum;  // count 500
+                break;
+            case 0x0DF8E65F:
+                acc = MeasureArrayA8C7A0(&acc, in);  // count 500
+                break;
+            case 0x207A3090:
+                r = MeasureCurve(in);
+                sum.mAlign = acc.mAlign;
+                if (r.mSize != 0) {
+                    sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // count 1
+                    sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // count 1
+                } else {
+                    sum.mSize = acc.mSize;
+                }
+                acc = sum;
+                break;
+            case 0x34C88AB0:
+                acc = Fn_710081DE00(&acc, in);  // count 500
+                break;
+            case 0x3B4C1648:
+                acc = MeasureArrayA8C920(&acc, in);  // count 500
+                break;
+            case 0x4C650DCF:
+                acc = MeasureArrayA8C860(&acc, in);  // count 500
+                break;
+            case 0x6220D112:
+                r = MeasureCurve(in);  // count 500
+                sum.mAlign = acc.mAlign;  // count 500
+                if (r.mSize != 0) {  // count 500
+                    sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // count 1
+                    sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // count 1
+                } else {
+                    sum.mSize = acc.mSize;
+                }
+                acc = sum;  // count 500
+                break;
+            case 0x215DAD02:
+                acc = Fn_710081DE00(&acc, in);  // count 500
+                break;
+            default:
+                in.Skip(size);  // count 50000
+                break;
             }
-            acc = sum;
-            break;
-        case 0x207A3090:
-            r = MeasureCurve(in);
-            sum.mAlign = acc.mAlign;
-            if (r.mSize != 0) {
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-            } else {
-                sum.mSize = acc.mSize;
-            }
-            acc = sum;
-            break;
-        case 0xC9AB33DB:
-            r = MeasureCurve(in);
-            sum.mAlign = acc.mAlign;
-            if (r.mSize != 0) {
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-            } else {
-                sum.mSize = acc.mSize;
-            }
-            acc = sum;
-            break;
-        case 0xD1CB61C8:
-            r = MeasureCurve(in);
-            sum.mAlign = acc.mAlign;
-            if (r.mSize != 0) {
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-            } else {
-                sum.mSize = acc.mSize;
-            }
-            acc = sum;
-            break;
-        case 0xB0227CBC:
-            r = MeasureCurve(in);
-            sum.mAlign = acc.mAlign;
-            if (r.mSize != 0) {
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-            } else {
-                sum.mSize = acc.mSize;
-            }
-            acc = sum;
-            break;
-        case 0x3B4C1648:
-            acc = MeasureArrayA8C920(&acc, in);
-            break;
-        case 0x4C650DCF:
-            acc = MeasureArrayA8C860(&acc, in);
-            break;
-        case 0xC0806FA1:
-            acc = Fn_71007C5680(&acc, in, size);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
     return acc;
 }

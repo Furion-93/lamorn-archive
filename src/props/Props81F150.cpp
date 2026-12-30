@@ -12,34 +12,38 @@ struct Props81F150 {
 };
 
 // 0x710081F150
-void Props81F150::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void Props81F150::Load(CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
+#pragma nounroll
+    do {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x84D89995:
-            ReadFloat(&mUnk24, in, scope);
-            break;
-        case 0xC0F9B93D:
-            {
-                StreamVec3 value;
-                ReadVec3(&value, in);
-                mUnk08 = value;
-            }
-            break;
         case 0x128C69B2:
-            ReadFloat(&mUnk20, in, scope);
+            ReadFloat(&mUnk20, in, scope);  // count 1000000000
+            break;
+        case 0x84D89995:
+            ReadFloat(&mUnk24, in, scope);  // count 1000000000
             break;
         case 0xFCE6102F:
             {
                 StreamVec3 value;
                 ReadVec3(&value, in);
-                mUnk14 = value;
+                mUnk14.CopyFrom(value);  // count 400000000
+            }
+            break;
+        case 0xC0F9B93D:
+            {
+                StreamVec3 value;
+                ReadVec3(&value, in);
+                mUnk08.CopyFrom(value);  // count 200000000
             }
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000
             break;
         }
-    }
+    } while (--n != 0);
 }

@@ -1,5 +1,6 @@
 #pragma once
 // Level of detail selection of a model instance (src/render/SelectModelLod.cpp). Names are guesses.
+#include "math/Box.h"
 #include "math/Types.h"
 
 extern u8 gLodFadeFrames;  // 0x7101831E80
@@ -41,11 +42,6 @@ struct LodInstance {
     u8 mVisible;  // 0x40
     u8 pad41[0x58 - 0x41];
     LodModel* mModel;  // 0x58
-};
-
-struct LodBounds {
-    Vec3 mMin;
-    Vec3 mMax;  // 0x0C
 };
 
 // the level for the distance of the camera to the centre (cx, cy, cz), scaled by invScale2 (1 / the

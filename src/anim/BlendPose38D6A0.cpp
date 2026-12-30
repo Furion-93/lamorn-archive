@@ -107,10 +107,8 @@ struct HandleSpan {
 };
 
 // an EntityBase with a switch and a weight
-struct FogZone {
-    u8 _00[0x18];
-    u32 mHandle;  // 0x18
-    u8 _1C[0x38 - 0x1C];
+struct FogZone : EntityHead {
+    u8 _1D[0x38 - 0x1D];
     u8 mEnabled;  // 0x38
     f32 mWeight;  // 0x3C
 };

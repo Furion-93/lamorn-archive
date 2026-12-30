@@ -61,82 +61,42 @@ EntityBase* FindJump(const ParamSet& params, EntityWorld* world) {  // hot
 
 // 0x710071439C
 EntityBase* FindDamageShield2(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeDamageShield);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeDamageShield)                                                 // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeDamageShield);  // inline FindRareParamEntity
 }
 
 // 0x71006877DC
 EntityBase* FindHealth2(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeHealth);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeHealth)                                                       // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeHealth);  // inline FindRareParamEntity
 }
 
 // 0x710067E474
 EntityBase* FindFreezing(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeFreezing);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeFreezing)                                                 // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeFreezing);  // inline FindRareParamEntity
 }
 
 // 0x710067E060
 EntityBase* FindDamageParts2(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeDamageParts);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeDamageParts)                                                  // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeDamageParts);  // inline FindRareParamEntity
 }
 
 // 0x7100638300
 EntityBase* FindJump2(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeJump);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeJump)  // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeJump);  // inline FindRareParamEntity
 }
 
 // 0x71005F04C8
 EntityBase* FindDespawn(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeDespawn);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeDespawn)                                                  // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeDespawn);  // inline FindRareParamEntity
 }
 
 // 0x710051CEC0
 EntityBase* FindType3175DF36(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x3175DF36);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != 0x3175DF36)                                                        // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, 0x3175DF36);  // inline FindRareParamEntity
 }
 
 // 0x7100360C68
 EntityBase* FindType986AD9EA(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x986AD9EA);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != 0x986AD9EA)                                                        // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, 0x986AD9EA);  // inline FindRareParamEntity
 }
 
 // 0x7100711580
@@ -169,34 +129,19 @@ EntityBase* ParamEntityA95EF0(const ParamSet* params, EntityWorld* world);  // 0
 
 // 0x7100A95EF0
 EntityBase* ParamEntityA95EF0(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeGunArm);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeGunArm)  // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeGunArm);  // inline FindRareParamEntity
 }
 
 EntityBase* ParamEntityA06260(const ParamSet* params, EntityWorld* world);  // 0x7100A06260
 
 // 0x7100A06260
 EntityBase* ParamEntityA06260(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeEntityHolder);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeEntityHolder)  // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeEntityHolder);  // inline FindRareParamEntity
 }
 
 EntityBase* ParamEntityF7CAC0(const ParamSet* params, EntityWorld* world);  // 0x7100F7CAC0
 
 // 0x7100F7CAC0
 EntityBase* ParamEntityF7CAC0(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0xC062FD1A);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != 0xC062FD1A)                                                        // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, 0xC062FD1A);  // inline FindRareParamEntity
 }

@@ -4,39 +4,35 @@
 // those on gNullResource. Names are guesses.
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
-
-struct KeyedRefItem {
-    u64 mKey;
-    RefCounted* mObj;  // 0x08
-};
+#include "util/RefPairs.h"
 
 struct KeyedRefItems {
     s32 mCount;                 // 0x00
-    KeyedRefItem mItems[10];   // 0x08
+    KeyedRef mItems[10];   // 0x08
 
     ~KeyedRefItems() {
 #pragma nounroll
         for (s64 i = 0; i < mCount; i++) {
-            if (DropCount(&mItems[i].mObj->mRefCount) <= 0)
-                mItems[i].mObj->Destroy();  // inline-cold
+            if (DropCount(&mItems[i].mRef->mRefCount) <= 0)
+                mItems[i].mRef->Destroy();  // inline-cold
         }
     }
     KeyedRefItems& operator=(KeyedRefItems&& o) {
         if (this != &o) {
 #pragma nounroll
             for (s64 i = 0; i < mCount; i++) {
-                if (DropCount(&mItems[i].mObj->mRefCount) <= 0)
-                    mItems[i].mObj->Destroy();  // inline-cold
+                if (DropCount(&mItems[i].mRef->mRefCount) <= 0)
+                    mItems[i].mRef->Destroy();  // inline-cold
             }
             mCount = o.mCount;
-            KeyedRefItem* d = mItems;
+            KeyedRef* d = mItems;
 #pragma nounroll
-            for (KeyedRefItem *s = o.mItems, *e = o.mItems + o.mCount; s != e; ++s, ++d) {
+            for (KeyedRef *s = o.mItems, *e = o.mItems + o.mCount; s != e; ++s, ++d) {
                 d->mKey = s->mKey;
-                d->mObj = s->mObj;
+                d->mRef = s->mRef;
                 s->mKey = 0;
-                s->mObj = &gNullResource;
-                s->mObj->AddRef();
+                s->mRef = &gNullResource;
+                s->mRef->AddRef();
             }
         }
         return *this;

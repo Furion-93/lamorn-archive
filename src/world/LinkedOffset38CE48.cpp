@@ -2,82 +2,54 @@
 // the entity itself, or that of the body of another entity, now or for t > 0 where its mover will have it. Then the way
 // from the entity to the point that a target component (type kTypeTargetPoints) gives is added. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
-#include "math/Placement.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "physics/Physics.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 static constexpr u32 kNoIndex = 0xFFFFFFFF;
 
-// a phys::Body (physics/Physics.h)
-struct Body {
-    u8 _00[0x28];
-    f64 mPos[3];  // 0x28
-    u8 _40[0x120 - 0x40];
-    f64 mOrigin[3];  // 0x120
-};
-
-// phys::BodyMover::Result
-struct NextPose {
-    Vec3 mPos;
-    f32 mRot[4];
-    f32 mUnk1C[6];
-};
-
-struct TargetComponent {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 TypeId();
-};
-
-struct BaseEntity {
-    u8 _00[0x38];
-    Placement* mTransform;  // 0x38
-};
-
-struct FollowComponent {
-    u8 _00[0x20];
-    BaseEntity* mEntity;  // 0x20
+struct FollowComponent : EntityComponent {
     u8 _28[0x13C - 0x28];
     u32 mBodyEntity;  // 0x13C
     u32 mTarget;      // 0x140
 };
 
-Body* FindBodyOf(EntityWorld* world, void* component, u32 index) __asm__("Fn_710058CB20");
-// asks the mover of the body
-NextPose PredictPose(Body* body, void* physics, f32 t) __asm__("_ZN11OwnerE060787ForwardEPv");
-Vec3 GetTargetPoint(TargetComponent* target, EntityWorld* world, u32 index) __asm__("Fn_71001A5334");
+phys::Body* FindBodyOf(EntityWorld* world, void* component, u32 index) __asm__("Fn_710058CB20");
+Vec3 GetTargetPoint(EntityBase* target, EntityWorld* world, u32 index) __asm__("Fn_71001A5334");
 
 Vec3 GetFollowedPoint(FollowComponent* self, EntityWorld* world, u32 index, f32 t) __asm__("fn_710038CE48");
 
 // 0x710038CE48
 Vec3 GetFollowedPoint(FollowComponent* self, EntityWorld* world, u32 index, f32 t) {
-    Vec3 pos = self->mEntity->mTransform->mPos;
+    Vec3 pos = self->mEntity->mPlace->mPosition;
     if (EntityBase* e = FindLiveEntity(world, self->mBodyEntity)) {
         if (e->mParams) {
-            if (Body* body = FindBodyOf(world, e->mParams, kNoIndex)) {  // cold
+            if (phys::Body* body = FindBodyOf(world, e->mParams, kNoIndex)) {  // cold
                 if (!(t > 0.0f)) {                                         // cold
-                    f64 dx = body->mPos[0] - body->mOrigin[0];
-                    f64 dy = body->mPos[1] - body->mOrigin[1];
-                    f64 dz = body->mPos[2] - body->mOrigin[2];
+                    f64 dx = body->mNow.mPos[0] - body->mNow.mOrigin[0];
+                    f64 dy = body->mNow.mPos[1] - body->mNow.mOrigin[1];
+                    f64 dz = body->mNow.mPos[2] - body->mNow.mOrigin[2];
                     pos = {(f32)dx, (f32)dy, (f32)dz};
                 } else {
-                    void* physics = world->GetPhysics();
+                    phys::World* physics = world->GetPhysics();
                     if (!physics) {
                         CreatePhysics(world);       // cold
                         physics = world->GetPhysics();  // cold
                     }
-                    pos = PredictPose(body, physics, t).mPos;
+                    pos = (const Vec3&)PredictPose(body, physics, t).mPose.mPos;
                 }
             }
         }
     }
-    if (EntityBase* e = FindLiveEntity(world, self->mTarget)) {
-        auto* target = (TargetComponent*)e;
-        if (target->TypeId() == kTypeTargetPoints) {
+    if (EntityBase* target = FindLiveEntity(world, self->mTarget)) {
+        if (target->GetTypeId() == kTypeTargetPoints) {
             Vec3 r = GetTargetPoint(target, world, index);
-            const Vec3& base = self->mEntity->mTransform->mPos;
+            const Vec3& base = self->mEntity->mPlace->mPosition;
             Vec3 d = r - base;
             pos = pos + d;
         }

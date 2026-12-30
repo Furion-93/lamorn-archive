@@ -577,6 +577,11 @@ class Rewriter:
         self.slots = []
         self.cuts = {}
         if name.startswith('@llvm.') or self.is_runtime(name):
+            sig = SIGNATURES.get(_plain(name))
+            if sig and m.group(1) == 'declare' and '...' not in args:
+                # runtime_call passes the real arguments: against another declaration, (i32, i32, float, float) for atan2f,
+                # LLVM turns them back into that one's (instcombine: the floats as integers, 0 in the float registers)
+                return [f'{line[:p.end()]}{attrs}{t} {name}({", ".join(_KIND[c] for c in sig[1:])}){rest}']
             return [line]
         rest = re.sub(r' section "\.mp4\.[^"]*"', '', rest)   # include/prefix.h: marks for tools/build.py
         nt = self.native_result(t)

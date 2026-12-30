@@ -402,10 +402,11 @@ u8 CharacterRenderer::GetUnkFlag() {
     return mUnkFlag;
 }
 
-Aabb TransformAabb(const Aabb& box, const Mtx34& transform);  // 0x7100049018
+Box TransformAabb(const Box& box, const Mtx34& transform)
+    __asm__("_Z13TransformAabbRK4AabbRK5Mtx34");  // 0x7100049018
 
 // 0x7100C840D8
-Aabb CharacterRenderer::GetBounds(const Mtx34& transform) {
+Box CharacterRenderer::GetBounds(const Mtx34& transform) {
     if (mCharacter) {
         SkinnedNode* node = mCharacter->GetMainNode();  // inline GetMainNode
         if (node && node->mValidBounds) {

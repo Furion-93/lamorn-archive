@@ -1,4 +1,5 @@
 // How much of its clip a character has still to play. Names are guesses.
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "ui/CharacterPose.h"
 #include "util/FastMath.h"
@@ -44,8 +45,7 @@ struct ModelUser {
 f32 GetPlayedShare(const ModelUser* self, EntityWorld* world) __asm__("fn_71005E87C4");
 // 0x71005E87C4
 f32 GetPlayedShare(const ModelUser* self, EntityWorld* world) {
-    EntityBase* component = world->mEntries[SlotOf(self->mModel)].mEntity;
-    component->GetTypeId();
+    EntityBase* component = GetEntityAt(world, self->mModel);
     PosedModel* model = *AnimatedModelComponent::Of(component)->mModel;
     OptionalSeconds left = GetSecondsLeft(model);
     if (!left.mHas)

@@ -1,5 +1,5 @@
 // Turns an object while its body stands on something and exactly one of the two direction flags (+0x1B0, +0x2FC)
-// is set: both records (+0x68, +0x1B4) must be in state 1 and the blocker test (Fn_7100253634) must
+// is set: both bodies (+0x68, +0x1B4) must be active and the blocker test (Fn_7100253634) must
 // pass. The turn rate (+0x30C, in radians; the sign from +0x1B0) is reset when the direction changes, or
 // taken from the input curve (+0x130) of the stick value; it grows with the acceleration curve (+0x100)
 // over the time (+0x310) unless a linked kTypePlayerLocomotion entity faces the other way and still moves fast
@@ -9,12 +9,14 @@
 // are caught. Block layout differs (the curve evaluations and the condition order).
 #include "audio/Curve.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "graph/GraphMath.h"
 #include "math/Near.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/Product.h"
+#include "world/EntityPlace.h"
 
 extern const f32 kTurnEps __asm__("g_71013BEEAC");    // 1e-5
 extern const f32 kStartTime __asm__("g_71013BEC88");  // 0.1
@@ -33,31 +35,13 @@ struct Config {
     f32 mMaxTurn;  // 0x170, degrees per second
 };
 
-struct Placement {
-    u8 _00[8];
-    f32 mFwdX;  // 0x08
-    u8 _0C[0x18 - 0x0C];
-    f32 mFwdY;  // 0x18
-    u8 _1C[0x28 - 0x1C];
-    f32 mFwdZ;  // 0x28
-};
-
-struct PlacedEntity {
-    u8 _00[0x38];
-    Placement* mPlacement;  // 0x38
-};
-
-struct Self {
-    u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20, begins the entity, see PlacedEntity
-    u8 _28[8];
-    Config* mConfig;          // 0x30
+struct Self : ComponentWith<Config> {
     u8 _38[0x68 - 0x38];
-    u32 mRecordA;             // 0x68
+    u32 mBodyA;               // 0x68
     u8 _6C[0x1B0 - 0x6C];
     u8 mReverse;              // 0x1B0
     u8 _1B1[3];
-    u32 mRecordB;             // 0x1B4
+    u32 mBodyB;               // 0x1B4
     u8 _1B8[0x2FC - 0x1B8];
     u8 mForward;              // 0x2FC
     u8 _2FD[0x30C - 0x2FD];
@@ -65,9 +49,7 @@ struct Self {
     f32 mTime;                // 0x310
 };
 
-struct Linked {
-    u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20
+struct Linked : EntityComponent {
     u8 _28[0x694 - 0x28];
     f32 mDir[3];  // 0x694
     f32 mVel[3];  // 0x6A0
@@ -77,11 +59,9 @@ struct Stick {
     f32 x, y;
 };
 
-static inline bool RecordInState1(RecordTable* t, u32 h) {
-    if (h == kNullHandle)
-        return false;
-    u32* r = t->mRecords[RecordSlotOf(h)];
-    return r && *r == h && r[4] == 1;
+static inline bool IsBodyActive(phys::World* physics, u32 h) {
+    phys::Body* body = physics->Find(h);
+    return body && body->mNow.mIsActive == 1;
 }
 
 // q * v * conj(q) (QuatRotate, src/math/Quat.cpp)
@@ -103,27 +83,27 @@ static inline Linked* FindLinked(EntityWorld* world, const ParamSet* params, u32
 [[gnu::always_inline]] static inline bool CanTurn(Self* self, EntityWorld* world, const phys::Body* obj) {
     if ((self->mReverse != 0) == (self->mForward != 0) || obj->mNow.mIsGrounded != 1)
         return false;
-    if (!world->mRecords)
+    if (!world->GetPhysics())
         CreatePhysics(world);
-    RecordTable* table = world->mRecords;
-    return RecordInState1(table, self->mRecordA) && RecordInState1(table, self->mRecordB) && !Blocked(self, world);
+    phys::World* physics = world->GetPhysics();
+    return IsBodyActive(physics, self->mBodyA) && IsBodyActive(physics, self->mBodyB) && !Blocked(self, world);
 }
 
 // just after the start, while the driver faces the other way and what carries it is still fast, the rate stays
 [[gnu::always_inline]] static inline bool KeepsRate(Self* self, EntityWorld* world, bool isReverse) {
-    Linked* carrier = FindLinked(world, self->mParams, kTypeBike);
+    Linked* carrier = FindLinked(world, self->mEntity, kTypeBike);
     if (!carrier)
         return false;
-    const ParamSet* params = self->mParams;
+    const ParamSet* params = self->mEntity;
     Linked* driver = FindLinked(world, params, kTypePlayerLocomotion);
     bool isFacing = false;
     if (driver) {
-        Placement* p = ((const PlacedEntity*)params)->mPlacement;
-        isFacing = driver->mDir[0] * p->mFwdX + driver->mDir[1] * p->mFwdY + driver->mDir[2] * p->mFwdZ > 0.0f;
+        const auto& m = params->mPlace->mToWorld.m;
+        isFacing = driver->mDir[0] * m[0][2] + driver->mDir[1] * m[1][2] + driver->mDir[2] * m[2][2] > 0.0f;
     }
     if (isReverse == isFacing || !(self->mTime > 0.0f) || !(self->mTime < kStartTime))
         return false;
-    Linked* other = FindLinked(world, carrier->mParams, kTypePlayerLocomotion);
+    Linked* other = FindLinked(world, carrier->mEntity, kTypePlayerLocomotion);
     f32 vx = 0.0f, vy = 0.0f, vz = 0.0f;
     if (other) {
         vx = other->mVel[0];
@@ -168,14 +148,14 @@ void TurnRate(Self* self, EntityWorld* world, phys::Body* obj, bool keep, const 
             self->mTime = 0.0f;
         }
     } else if (!(__builtin_fabsf(stick->y) < kTurnEps)) {
-        self->mRate = sign * (self->mConfig->mInput.Evaluate(-stick->y, nullptr) * kDegToRad);
+        self->mRate = sign * (self->mProps->mInput.Evaluate(-stick->y, nullptr) * kDegToRad);
     }
     self->mTime = self->mTime + dt;
     if (!KeepsRate(self, world, isReverse)) {
-        f32 step = sign * self->mConfig->mAccel.Evaluate(self->mTime, nullptr) * dt;
+        f32 step = sign * self->mProps->mAccel.Evaluate(self->mTime, nullptr) * dt;
         self->mRate = self->mRate + Product(step, kDegToRad);
     }
-    f32 max = self->mConfig->mMaxTurn * kInv360 * kTwoPi;
+    f32 max = self->mProps->mMaxTurn * kInv360 * kTwoPi;
     f32 rate = self->mRate - max >= 0.0f ? max : self->mRate;
     self->mRate = rate;
     if (!(__builtin_fabsf(rate) < kTurnEps))

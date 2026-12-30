@@ -50,7 +50,9 @@ int main() {
     }
     CHECK(wrong == 0);
     std::vector<int> done(5000);
-    copies::Split((int)done.size(), [](int part, void* with) { static_cast<int*>(with)[part] += part + 1; }, done.data());
+    CHECK(copies::Threads() > 0);
+    copies::Later((int)done.size(), [](int part, void* with) { static_cast<int*>(with)[part] += part + 1; }, done.data());
+    copies::Finish();
     bool all = true;
     for (size_t i = 0; i < done.size(); i++) all &= done[i] == (int)i + 1;
     CHECK(all);

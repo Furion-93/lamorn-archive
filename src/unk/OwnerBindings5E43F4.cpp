@@ -1,12 +1,11 @@
 // Resolves three optional outputs of an object from its ParamSet (+0x20) (ResolveBindings in
 // unk/ResolveBindings5C5690.cpp). Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "unk/KeyBinding.h"
 #include "unk/ParamSet.h"
 
-struct Owner {
-    u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20
+struct Owner : EntityComponent {
     u8 _28[0x178 - 0x28];
     u32 mA;                   // 0x178
     u32 mC;                   // 0x17C
@@ -27,5 +26,5 @@ void ResolveOwnerBindings(Owner* owner) {
     };
     list.mData = b;
     list.mCount = 3;
-    ResolveBindings(owner->mParams, &list);
+    ResolveBindings(owner->mEntity, &list);
 }

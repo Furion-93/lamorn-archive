@@ -95,7 +95,7 @@ struct DrawableObject {
     u8 _008[0x2C];
     u8 mGroup;                    // 0x034
     u8 _035[3];
-    AabbCorners mBounds;          // 0x038
+    Box mBounds;          // 0x038
     u8 _050[0x218 - 0x50];
     u8 mColors[0x334 - 0x218];    // 0x218, ModelColors
     f32 mDepthOffset;             // 0x334
@@ -119,7 +119,7 @@ struct DrawableObject {
     SceneResource* mResource;     // 0x3E8
 };
 
-DepthOffset* BeginDepthOffset(DepthOffset* offset, RenderDrawContext* ctx, const AabbCorners* bounds,
+DepthOffset* BeginDepthOffset(DepthOffset* offset, RenderDrawContext* ctx, const Box* bounds,
                               const f32* amount) __asm__("Fn_71000E2C9C");  // 0x71000E2C9C
 void SetProjection(ViewMatrices* matrices, const f32 (*projection)[4]) __asm__("Fn_710007A420");  // 0x710007A420
 void SetColorMode(DrawSetup* setup, u8 mode) __asm__("Fn_710006C7DC");                            // 0x710006C7DC

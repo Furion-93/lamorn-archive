@@ -2,29 +2,20 @@
 // component. Names are guesses.
 #include "audio/SoundShape.h"
 #include "math/Functions.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct Placed {
-    u8 _00[0x3C];
-    f32 mX;  // 0x3C
-    f32 mY;  // 0x40
-    f32 mZ;  // 0x44
-};
-
-struct Part {
-    u8 _00[0x38];
-    Placed* mOwner;  // 0x38
-};
-
-AudioVec3 FlatDirTo(const Part* part, const Placed* from)
+AudioVec3 FlatDirTo(const ParamSet* part, const EntityPlace* from)
     __asm__("_Z9FlatDirToPK10Part6FF990PK12Placed6FF990");  // 0x71006FF990
 
-// m: register choice for the loaded coordinates
 // 0x71006FF990
-AudioVec3 FlatDirTo(const Part* part, const Placed* from) {
+AudioVec3 FlatDirTo(const ParamSet* part, const EntityPlace* from) {
+    f32 fromX = from->mPosition.x;
+    f32 fromZ = from->mPosition.z;
     f32 x, z;
     if (part) {
-        x = part->mOwner->mX - from->mX;
-        z = part->mOwner->mZ - from->mZ;
+        x = part->mPlace->mPosition.x - fromX;
+        z = part->mPlace->mPosition.z - fromZ;
     } else {
         x = 0.0f;  // cold
         z = 1.0f;  // cold

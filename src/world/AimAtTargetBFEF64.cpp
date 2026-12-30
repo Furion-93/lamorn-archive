@@ -4,6 +4,7 @@
 // script function.
 #include "ai/CoverCombat.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "math/Functions.h"
 #include "math/Numbers.h"
 #include "util/StaticGuard.h"
@@ -25,8 +26,7 @@ extern u64 sMaxAngleGuard __asm__("g_71018F0BF0");
 void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
     Navigation* navigation = (Navigation*)FindTypedEntityOnce(world, mNavigation, kTypeNavigation);
     EntityEntry* entries = world->mEntries;
-    EntityBase* user = entries[SlotOf(mPointUser)].mEntity;
-    user->GetTypeId();
+    EntityBase* user = GetEntityAt(entries, mPointUser);
     EntityBase* point = FindTypedEntityOnceIn(entries, ((PointUser*)user)->mPoint, kTypeCoverPoint);
     if (!point)
         return;

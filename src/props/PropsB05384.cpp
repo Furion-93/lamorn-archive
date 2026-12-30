@@ -10,18 +10,17 @@ struct PropsB05384 {
 void ReadPropsB05384(PropsB05384* p, CInputStream& in) __asm__("Fn_7100B05384");
 
 // 0x7100B05384
-void ReadPropsB05384(PropsB05384* p, CInputStream& in) {
-    u32 count = in.ReadShort();
+void ReadPropsB05384(PropsB05384* p, CInputStream& in) {  // hot 1
 #pragma nounroll
-    for (u32 i = 0; i < count; i++) {
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 2
         switch (id) {
         case 0x3A06400B:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mAsset08 = tmp;
+                CopyByWord(&p->mAsset08, tmp);  // count 2
             }
             break;
         default:

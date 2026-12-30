@@ -1,5 +1,6 @@
 // Properties that get better with four upgrades: a table has five entries, the first one for none, and the highest
 // upgrade that the player has counts. All of them are called from 0x71004DC944. Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/GameVariables.h"
 
 namespace b5 {
@@ -30,7 +31,7 @@ OFFSET_ASSERT(UpgradeProps, mTable37C, 0x37C);
 OFFSET_ASSERT(UpgradeProps, mTable588, 0x588);
 OFFSET_ASSERT(UpgradeProps, mUpgrades, 0x798);
 
-struct UpgradeOwner {
+struct UpgradeOwner : ComponentWith<UpgradeProps> {
     // the entry of a table for what the player has now
     template <typename T>
     [[gnu::always_inline]] T* Pick(StateContext* ctx, T* table) const {
@@ -56,9 +57,6 @@ struct UpgradeOwner {
     f32 GetValue588(StateContext* ctx) const __asm__("_ZN2b516PickTierValue588EPKNS_9TierOwnerEPKNS_11TierContextE");
     f32 GetValue(StateContext* ctx, UpgradeNumber* table) const
         __asm__("_ZN2b515PickTierValue14EPKNS_9TierOwnerEPKNS_11TierContextEPNS_11TierEntry14E");
-
-    u8 _00[0x30];
-    UpgradeProps* mProps;  // 0x30
 };
 
 // 0x71004DD124

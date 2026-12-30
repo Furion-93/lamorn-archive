@@ -4,7 +4,7 @@
 
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
 void LoadProps9C52AC(void* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props9C52AC4LoadER12CInputStream");
+    __asm__("_ZN11Props9C52AC4LoadER12CInputStreamRK14LooseDataScope");
 
 struct Props9C5094 {
     u8 mUnk00[0x30];   // 0x00

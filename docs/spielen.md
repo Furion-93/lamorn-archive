@@ -96,6 +96,7 @@ Unter „PC-Einstellungen“, Anzeige, stehen auch das Bildformat (16:9, 21:9 od
 Auf der Seite „Spielmodus“ lassen sich die Gegenstände des Spiels vertauschen: Randomizer einschalten, unter „Randomizer-Einstellungen“ Seed würfeln oder eingeben, neu starten, neues Spiel
 beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man schon hinkommt. Einzelheiten: [port/README.md](../port/README.md#randomizer).
 
+**Schnellreise** (ab Werk an): Ab dem Schlüssel der Volt-Schmiede auf der globalen Karte auf ein Gebiet zeigen, in dem man schon war, und den rechten Stick drücken. Aus einem Gebiet heraus geht es erst, wenn es abgeschlossen ist ([mehr](../port/README.md#schnellreise)).
 Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein, nach „Jetzt neu starten“.
 **Grüne Kristalle** (1x, 2x, 3x, 5x, 10x) legt fest, wie oft jeder Kristall im Sol-Tal zählt; das wirkt sofort und geht mit allen Spielarten.
 **Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.

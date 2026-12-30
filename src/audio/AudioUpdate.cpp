@@ -69,6 +69,7 @@ struct AudioEmitter {
         kUsed = 1,  // by a playing slot
         kAudible = 2,
         kTracked = 4,
+        kKnown = 8,  // to the listener, a guess; ends when nobody uses it
         kHasPosition = 0x10,
         kKept = 0xF8,
     };
@@ -347,7 +348,7 @@ static void UpdateListener(AudioListener* listener) {
             gAudioEmitterCursor = cursor = i + 1;
             if (AudioEmitter* e = gAudioEmitters.mValues[i].mEmitter) {
                 if (!(e->mFlags & AudioEmitter::kUsed)) {
-                    e->mFlags &= ~8;
+                    e->mFlags &= ~AudioEmitter::kKnown;
                 } else {
                     listener->Refresh(e);
                     cursor = gAudioEmitterCursor;
@@ -360,7 +361,7 @@ static void UpdateListener(AudioListener* listener) {
             u64 i = cursor < count ? cursor : 0;
             if (AudioEmitter* e = gAudioEmitters.mValues[i].mEmitter) {
                 if (!(e->mFlags & AudioEmitter::kUsed))
-                    e->mFlags &= ~8;
+                    e->mFlags &= ~AudioEmitter::kKnown;
                 else
                     listener->Skip(e);
             }
@@ -523,7 +524,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
     nn::os::UnlockMutex(mutex);
 
     engine = gAudioEngine;
-    engine->mFlags &= ~1u;
+    engine->mFlags &= ~AudioEngine::kPansAll;
     if (!engine->mWorker.mPtr)
         engine->UpdateStep3();  // cold
     else

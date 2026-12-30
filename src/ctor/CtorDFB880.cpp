@@ -8,27 +8,33 @@ struct ObjDFB880 {
     u64 mUnk20;  // 0x20
 };
 
-u32 InitDFB880(ObjDFB880* self, u8* a1, u64 a2, u8* a3);
+u32 InitDFB880(ObjDFB880* self, u8* a1, u32 a2, u8* a3) __asm__("_Z10InitDFB880P9ObjDFB880PhmS1_");
 
 // 0x7100DFB880
-u32 InitDFB880(ObjDFB880* self, u8* a1, u64 a2, u8* a3) {
-    alignas(8) u8 loc8[8];
-    u32 v0 = At<u8>(a1, 0x60);
-    u32 t0 = (u32)((((u32)a2 == 0) ? v0 != 0 : 0) ? 1 : 0);
-    if (!(((u32)a2 == 0) ? v0 == 0 : 1)) {
-        u64 v1 = self->mUnk18;
-        At<u32>(loc8, 0x4) = 0;
+u32 InitDFB880(ObjDFB880* self, u8* a1, u32 a2, u8* a3) {
+    alignas(4) u8 locC[0x4];
+    alignas(4) u8 loc8[0x4];
+    u32 value60 = At<u8>(a1, 0x60);
+    bool made = ((a2 == 0) && (value60 != 0));
+    if (a2 == 0 && value60 != 0) {
+        u64 field18 = self->mUnk18;
+        At<u32>(locC, 0) = 0;
         At<u32>(loc8, 0) = 0;
-        ((void (*)(u64, void*, u32, void*))VtableEntry(v1, 0x20))(v1, a1, 0, loc8 + 0x4);
-        u64 v4 = self->mUnk20;
-        ((void (*)(u64, void*, u32, void*))VtableEntry(v4, 0x20))(v4, a1, 0, loc8);
-        u64 v7 = At<u64>(a1, 0x10);
-        u32 v8 = At<u32>(loc8, 0x4);
-        u32 t2 = (At<u32>(loc8, 0) - v8) + 1;
-        u32 t3 = 0x3039u + At<u32>(v7, 0) * 0x41C64E6Du;
-        At<u32>(v7, 0) = t3;
-        u32 t4 = t3 >> 16;
-        At<u32>(a3, 0) = (t4 - (t2 == 0 ? 0 : t4 / t2) * t2) + v8;
+        u64 method = At<u64>(At<u64>(field18, 0), 0x20);
+        ((void (*)(u64, void*, u32, void*))method)(field18, a1, 0, locC);
+        u64 field20 = self->mUnk20;
+        u64 method2 = At<u64>(At<u64>(field20, 0), 0x20);
+        ((void (*)(u64, void*, u32, void*))method2)(field20, a1, 0, loc8);
+        u32 first = At<u32>(locC, 0);
+        u32 first2 = At<u32>(loc8, 0);
+        u64 third = At<u64>(a1, 0x10);
+        u32 inner = 1 + (first2 - first);
+        u32 inner2 = 0x3039 + At<u32>(third, 0) * 0x41C64E6D;
+        At<u32>(third, 0) = inner2;
+        u32 made4 = inner2 >> 16;
+        u32 made5 = made4 / inner;
+        u64 made6 = made4 - made5 * inner;
+        At<u32>(a3, 0) = first + made6;
     }
-    return t0;
+    return made;
 }

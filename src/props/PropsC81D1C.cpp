@@ -7,11 +7,11 @@ struct PropsC81D1C {
     u32 mUnk14;         // 0x14
     bool mUnk18;        // 0x18
 
-    void Load(CInputStream& in);  // 0x7100C81D1C
+    void Load(CInputStream& in, const LooseDataScope& scope);  // 0x7100C81D1C
 };
 
 // 0x7100C81D1C
-void PropsC81D1C::Load(CInputStream& in) {
+void PropsC81D1C::Load(CInputStream& in, const LooseDataScope& scope) {
     for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
         u32 id = in.ReadLongInline();  // inline ReadLongInline
         u16 size = in.ReadShortInline();  // inline ReadShortInline
@@ -27,7 +27,7 @@ void PropsC81D1C::Load(CInputStream& in) {
             }
             break;
         case 0x8BF22D17:
-            ReadBool(&mUnk18, &in);
+            ReadBool(&mUnk18, in, scope);
             break;
         default:
             in.Skip(size);

@@ -7,15 +7,13 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "math/Box.h"
+#include "math/LoadVec.h"
 #include "physics/Raycast.h"
 #include "util/CString.h"
+#include "util/FastMath.h"
 
 using Vec3 = AudioVec3;
-
-struct Box {
-    f32 mMin[3];
-    f32 mMax[3];
-};
 
 template <class T>
 struct List {
@@ -67,24 +65,22 @@ bool CheckPathFree(PathChecker* self, void* world, u32* result) __asm__("fn_7101
 
 static inline void Extend(Box* box, Vec3 p) {
     float32x4_t v = {p.x, p.y, p.z, 0.0f};
-    float32x4_t lo = {box->mMin[0], box->mMin[1], box->mMin[2], 0.0f};
-    float32x4_t hi = {box->mMax[0], box->mMax[1], box->mMax[2], 0.0f};
+    float32x4_t lo = {box->mMin.x, box->mMin.y, box->mMin.z, 0.0f};
+    float32x4_t hi = {box->mMax.x, box->mMax.y, box->mMax.z, 0.0f};
     lo = vminq_f32(lo, v);
     hi = vmaxq_f32(hi, v);
-    box->mMin[0] = lo[0];
-    box->mMin[1] = lo[1];
-    box->mMin[2] = lo[2];
-    box->mMax[0] = hi[0];
-    box->mMax[1] = hi[1];
-    box->mMax[2] = hi[2];
+    box->mMin.x = lo[0];
+    box->mMin.y = lo[1];
+    box->mMin.z = lo[2];
+    box->mMax.x = hi[0];
+    box->mMax.y = hi[1];
+    box->mMax.z = hi[2];
 }
 
 static inline f32 SafeLength(f32 l2) {
     float32x2_t q = {l2, 1.0f};
     q = vmax_f32(q, kLenEps);
-    float32x2_t r = vrsqrte_f32(q);
-    r = r * vrsqrts_f32(q, r * r);
-    r = r * vrsqrts_f32(q, r * r);
+    float32x2_t r = Rsqrt2(q);
     return l2 * r[0];
 }
 
@@ -93,16 +89,7 @@ static inline Vec3 Direction(f32 x, f32 y, f32 z) {
         return Vec3{0.0f, 0.0f, 0.0f};
     if (x * x + y * y + z * z < kMinLengthSq)
         return Vec3{0.0f, 0.0f, 0.0f};
-    float32x2_t xy = {x, y};
-    float32x2_t z0 = {z, 0.0f};
-    float32x2_t sq = vadd_f32(vmul_f32(z0, z0), vmul_f32(xy, xy));
-    float32x2_t l2 = vpadd_f32(sq, sq);
-    float32x2_t r = vrsqrte_f32(l2);
-    r = r * vrsqrts_f32(l2, r * r);
-    r = r * vrsqrts_f32(l2, r * r);
-    float32x4_t v = {x, y, z, 0.0f};
-    float32x4_t n = vmulxq_lane_f32(v, r, 0);
-    return Vec3{n[0], n[1], n[2]};
+    return StoreXyz<Vec3>(FastNormalize(x, y, z));
 }
 
 static inline void Cast(PathChecker* self, void* world, Frame& f, Segment& segment, Vec3 from, Vec3 n, f32 len) {
@@ -139,12 +126,12 @@ __attribute__((no_builtin("memcpy"))) bool CheckPathFree(PathChecker* self, void
     f.fwdPoints.mCount = 0;
     f32 step = self->mLength / 6.0f;
     f.backPoints.mCount = 0;
-    f.box.mMin[0] = kBoxMin[0];
-    f.box.mMin[1] = kBoxMin[1];
-    f.box.mMin[2] = kBoxMin[2];
-    f.box.mMax[0] = kBoxMax[0];
-    f.box.mMax[1] = kBoxMax[1];
-    f.box.mMax[2] = kBoxMax[2];
+    f.box.mMin.x = kBoxMin[0];
+    f.box.mMin.y = kBoxMin[1];
+    f.box.mMin.z = kBoxMin[2];
+    f.box.mMax.x = kBoxMax[0];
+    f.box.mMax.y = kBoxMax[1];
+    f.box.mMax.z = kBoxMax[2];
     for (s32 k = 0; k < 6; k++) {
         Vec3 a = GetPathPosition(path, step * (f32)k);
         Vec3 b = GetPathPosition(path, step * (f32)(k + 1));
@@ -189,7 +176,7 @@ __attribute__((no_builtin("memcpy"))) bool CheckPathFree(PathChecker* self, void
         }
         f.backPoints.mCount++;
         bool stop = false;
-        if (f.fwdHits.mData[k].mState != 0 && Apart(f.fwdPoints.mData[k], f.backPoints.mData[k], &stop))
+        if (f.fwdHits.mData[k].mState != SegmentHit::kNone && Apart(f.fwdPoints.mData[k], f.backPoints.mData[k], &stop))
             break;
         if (k > 4)
             break;
@@ -197,7 +184,7 @@ __attribute__((no_builtin("memcpy"))) bool CheckPathFree(PathChecker* self, void
     s32 n = f.fwdHits.mCount;
     for (s32 i = 0; i < n; i++) {
         SegmentHit* h = &f.fwdHits.mData[i];
-        if (h->mState == 0)
+        if (h->mState == SegmentHit::kNone)
             continue;
         bool stop = false;
         if (!Apart(f.fwdPoints.mData[i], f.backPoints.mData[i], &stop))

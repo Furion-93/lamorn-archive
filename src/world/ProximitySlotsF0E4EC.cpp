@@ -8,7 +8,7 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
-#include "game/MatrixOwner.h"
+#include "game/MovableEntity.h"
 #include "ui/ComponentLinks.h"
 #include "ui/MessageRecord.h"
 #include "world/RoomManager.h"
@@ -51,11 +51,8 @@ void TickPlacement(EntityBase* widget, EntityWorld* world)
 
 // the position of the camera that is used now
 [[gnu::always_inline]] static inline const Matrix34& GetCameraMatrix(EntityWorld* world) {
-    CameraDirector* director = MainViewOf(world)->mDirector;
-    u32 camera = director->mOverride          ? director->mOverride->mHandle
-                 : director->mCinematicCamera ? director->mCinematicCamera->mHandle
-                                              : director->mHandle;
-    return ((MatrixOwner*)world->mEntries[SlotOf(camera)].mEntity)->mState->mMatrix;
+    u32 camera = *GetCameraHandle(MainViewOf(world)->mDirector);
+    return EntityAt<MovableEntity>(world, camera)->mPlace->mToWorld;
 }
 
 [[gnu::always_inline]] static inline void SendToComponents(EntityWorld* world, const EntityInfo* entity, s32 message) {

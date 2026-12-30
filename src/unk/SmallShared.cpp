@@ -83,18 +83,14 @@ void Unlink(ListNode* node) {  // hot
 
 // --- 0x710054B63C (17 exact copies): drop the reference at +8
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
-struct RefAt8 {
-    void* mUnk00;
-    RefCounted* mRef;  // 0x08
-};
-
-void ReleaseRefAt8(RefAt8* h);  // 0x710054B63C
+void ReleaseRefAt8(SharedRef* h) __asm__("_Z13ReleaseRefAt8P6RefAt8");  // 0x710054B63C
 
 // 0x710054B63C
-void ReleaseRefAt8(RefAt8* h) {
-    if (DropCount(&h->mRef->mRefCount) <= 0)
-        h->mRef->Destroy();  // cold
+void ReleaseRefAt8(SharedRef* h) {
+    if (DropCount(&h->mOwner->mRefCount) <= 0)
+        h->mOwner->Destroy();  // cold
 }
 
 // --- 0x71005D54AC (12 exact copies): drop the reference at +0x10, then the base part (0x710014D92C).
@@ -401,11 +397,11 @@ void Unlink65CF6CB(ListNode* node) {
 }
 
 // --- the same release with the Destroy path as the likely one (the early ret is placed last)
-void ReleaseRefAt8Plain(RefAt8* h);  // 0x71012E08F0
+void ReleaseRefAt8Plain(SharedRef* h) __asm__("_Z18ReleaseRefAt8PlainP6RefAt8");  // 0x71012E08F0
 
 // 0x71012E08F0
-void ReleaseRefAt8Plain(RefAt8* h) {
-    if (DropCount(&h->mRef->mRefCount) > 0)
+void ReleaseRefAt8Plain(SharedRef* h) {
+    if (DropCount(&h->mOwner->mRefCount) > 0)
         return;  // cold
-    h->mRef->Destroy();
+    h->mOwner->Destroy();
 }

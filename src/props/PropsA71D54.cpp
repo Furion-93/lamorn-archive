@@ -8,44 +8,47 @@ AllocSize Fn_71007EEDE0(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_
 AllocSize MeasurePropsA71D54(CInputStream& in) __asm__("Fn_7100A71D54");
 
 // 0x7100A71D54
-AllocSize MeasurePropsA71D54(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsA71D54(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x52DA3796:  // HudRadar.BlipSizeCurve
-            r = MeasureCurve(in);
-            sum.mAlign = acc.mAlign;
-            if (r.mSize != 0) {
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-            } else {
-                sum.mSize = acc.mSize;
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x51B3CC05:  // HudRadar.RangeCurve
+                r = MeasureCurve(in);
+                sum.mAlign = acc.mAlign;
+                if (r.mSize != 0) {
+                    sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;
+                    sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;
+                } else {
+                    sum.mSize = acc.mSize;  // count 100000
+                }
+                acc = sum;
+                break;
+            case 0xEE6D8172:  // d77770f1.Textures
+                acc = Fn_71007EEDE0(&acc, in, size);  // count 100000
+                break;
+            case 0x52DA3796:  // HudRadar.BlipSizeCurve
+                r = MeasureCurve(in);
+                sum.mAlign = acc.mAlign;
+                if (r.mSize != 0) {
+                    sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;
+                    sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;
+                } else {
+                    sum.mSize = acc.mSize;  // count 100000
+                }
+                acc = sum;  // count 100000
+                break;
+            default:
+                in.Skip(size);  // count 1000000
+                break;
             }
-            acc = sum;
-            break;
-        case 0x51B3CC05:  // HudRadar.RangeCurve
-            r = MeasureCurve(in);
-            sum.mAlign = acc.mAlign;
-            if (r.mSize != 0) {
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-            } else {
-                sum.mSize = acc.mSize;
-            }
-            acc = sum;
-            break;
-        case 0xEE6D8172:  // d77770f1.Textures
-            acc = Fn_71007EEDE0(&acc, in, size);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
     return acc;
 }

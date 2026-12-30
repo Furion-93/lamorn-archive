@@ -49,9 +49,9 @@ void ConstructInstances(CharacterInstances* self,
     self->mSounds = nullptr;
     CopyAsset(&self->mAssetRef, desc->mAsset);
     SharedPlacement* placement = AllocFor<SharedPlacement>();
-    *(Mtx34*)placement->mToWorld = kIdentity;
-    *(Position3*)placement->mScale = kUnitScale;
-    placement->mPosition[0] = placement->mPosition[1] = placement->mPosition[2] = 0.0f;
+    *(Mtx34*)&placement->mToWorld = kIdentity;
+    *(Position3*)&placement->mScale = kUnitScale;
+    placement->mPosition.x = placement->mPosition.y = placement->mPosition.z = 0.0f;
     placement->mRefCount = 0;
     self->mPlacement = placement;
     AddCountAcqRel(&placement->mRefCount);
@@ -354,13 +354,13 @@ bool CharacterInstances::SetPhase(s32 place, s32 phase, const OptionalFrustum* f
 
 Mtx34 InvertMatrix(const Mtx34& matrix) __asm__("_Z14InvertMatrix34RK8Matrix34");  // 0x71000BFA54
 
-[[gnu::always_inline]] static inline Aabb Transform(const Aabb& box, const f32 (*matrix)[4]) {
-    float32x4_t min = LoadPoint(box.mMin);
-    float32x4_t max = LoadPoint(box.mMax);
-    Aabb result;
-    GetRange(min, max, vld1q_f32(matrix[0]), &result.mMin[0], &result.mMax[0]);
-    GetRange(min, max, vld1q_f32(matrix[1]), &result.mMin[1], &result.mMax[1]);
-    GetRange(min, max, vld1q_f32(matrix[2]), &result.mMin[2], &result.mMax[2]);
+[[gnu::always_inline]] static inline Box Transform(const Box& box, const f32 (*matrix)[4]) {
+    float32x4_t min = LoadPoint(&box.mMin.x);
+    float32x4_t max = LoadPoint(&box.mMax.x);
+    Box result;
+    GetRange(min, max, vld1q_f32(matrix[0]), &result.mMin.x, &result.mMax.x);
+    GetRange(min, max, vld1q_f32(matrix[1]), &result.mMin.y, &result.mMax.y);
+    GetRange(min, max, vld1q_f32(matrix[2]), &result.mMin.z, &result.mMax.z);
     return result;
 }
 
@@ -377,7 +377,7 @@ bool CharacterInstances::PlaceNodes() {
         if (CharacterAsset::Matrices* matrices = character->mAsset->mMatrices)
             pose = UpdatePose(character->mAsset, character->GetPose(), matrices, &phase->mPose);
         AnimatedCharacter::Nodes* nodes = character->GetNodes();
-        const Aabb* bounds = nodes && nodes->mBounds ? nodes->mBounds->GetBounds(character) : nullptr;
+        const Box* bounds = nodes && nodes->mBounds ? nodes->mBounds->GetBounds(character) : nullptr;
         if (bounds) {
             Mtx34 toWorld;
             GetToWorld(character, &toWorld);

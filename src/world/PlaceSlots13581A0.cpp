@@ -8,8 +8,10 @@
 
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
-#include "game/MatrixOwner.h"
+#include "game/GameSession.h"
+#include "game/MovableEntity.h"
 #include "math/CMath.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
@@ -57,50 +59,26 @@ struct MarkTypes {
     u32* mTypes;
 };
 
-// the state of the aim system, see also ui/AimTargets133337C.cpp
-struct HudTargets {
-    u8 _0000[0x20F0];
-    u32 mCurrent[3];  // 0x20F0, handles, the first one that is set counts
-};
-
-// at 0x7F5D0 of the game's state
-struct HudView {
-    u8 _000[0xA0];
-    Matrix34 mEye;          // 0x0A0
-    Matrix34 mEyeOffset;    // 0x0D0, moves the eye for some marks
-    AudioVec3 mVisibleMin;  // 0x100
-    AudioVec3 mVisibleMax;  // 0x10C
-    u8 _118[0x1A0 - 0x118];
-    HudTargets* mTargets;  // 0x1A0
-};
-OFFSET_ASSERT(HudView, mTargets, 0x1A0);
-
 struct HudMarksProps {
     u8 _00[0xE8];
     f32 mFarScale;   // 0xE8
     f32 mNearScale;  // 0xEC, for what is as near as the plane or nearer
 };
-struct HudMarksComponent {
-    u8 _000[0x20];
-    EntityInfo* mEntity;  // 0x020
-    u8 _028[8];
-    HudMarksProps* mProps;  // 0x030
+struct HudMarksComponent : ComponentWith<HudMarksProps, EntityInfo> {
     u8 _038[0x1D0 - 0x38];
     u32 mHiddenWhenTargeted;  // 0x1D0, types of marks
 };
 
-struct HudSprite {
+struct HudSprite : ComponentOf<EntityInfo> {
     static constexpr u32 kClass = kTypeSpriteComponent;  // CSpriteComponent
     static constexpr s32 kNoFrame = -1;
 
-    MatrixOwner* GetPlace() const { return (MatrixOwner*)mEntity; }
+    MovableEntity* GetEntity() const { return (MovableEntity*)mEntity; }
     bool IsShown() const { return IsActiveState(((const EntityBase*)mEntity)->mFlags); }
     void Send(u32 message) const {
         PostMessage(mEntity->self->calls, mEntity->id, mEntity->self->id, message, ConnectionArgs());
     }
 
-    u8 _00[0x20];
-    EntityInfo* mEntity;  // 0x20
     u8 _28[0x90 - 0x28];
     s32 mFrame;  // 0x90
 };
@@ -126,24 +104,11 @@ HudPos CrossHudPlane(const AudioVec3* from, const AudioVec3* to)
     __asm__("_Z12RayGroundHitPK11Vec3_1B8168S1_");  // 0x71001B8168
 void SetFrame(HudSprite* sprite, u32 sender, s32 frame) __asm__("Fn_71008F3CF4");  // 0x71008F3CF4
 
-struct GameTables {
-    u8 _00[0x7F5D0];
-    const HudView* mHudView;  // 0x7F5D0
-};
-struct SharedTables {
-    u8 _00[0x8];
-    GameTables* mTables;  // 0x08
-};
-
-[[gnu::always_inline]] static inline const HudView* GetHudView(EntityWorld* world) {
-    return ((SharedTables*)world->mShared)->mTables->mHudView;
-}
-
 [[gnu::always_inline]] static inline HudSprite* FindSprite(EntityWorld* world, u32 handle) {
     return (HudSprite*)FindTypedEntityEven(world, handle, HudSprite::kClass);
 }
 
-[[gnu::always_inline]] static inline u32 GetCurrentTarget(const HudTargets* targets) {
+[[gnu::always_inline]] static inline u32 GetCurrentTarget(const PlayerState* targets) {
     u32 target = targets->mCurrent[0];
     if (target == kNullHandle)
         target = targets->mCurrent[1];
@@ -196,11 +161,12 @@ struct SharedTables {
     return HudSprite::kNoFrame;
 }
 
-[[gnu::always_inline]] static inline AudioVec3 GetEye(const HudView* view, bool usesOffset) {
-    const Matrix34& eye = view->mEye;
+[[gnu::always_inline]] static inline AudioVec3 GetEye(const GameSession* game, bool usesOffset) {
+    const Matrix34& eye = game->mHudEye;
     float32x4_t offset = vdupq_n_f32(0.0f);
     if (usesOffset)
-        offset = float32x4_t{view->mEyeOffset.m[0][3], view->mEyeOffset.m[1][3], view->mEyeOffset.m[2][3], 0.0f};
+        offset = float32x4_t{game->mHudEyeOffset.m[0][3], game->mHudEyeOffset.m[1][3],
+                             game->mHudEyeOffset.m[2][3], 0.0f};
     float32x4_t x = {eye.m[0][0], eye.m[1][0], eye.m[2][0], 0.0f};
     float32x4_t y = {eye.m[0][1], eye.m[1][1], eye.m[2][1], 0.0f};
     float32x4_t z = {eye.m[0][2], eye.m[1][2], eye.m[2][2], 0.0f};
@@ -211,9 +177,9 @@ struct SharedTables {
 
 // the visible part of the plane without a border
 struct VisibleArea {
-    explicit VisibleArea(const HudView* view)
-        : mMinX(view->mVisibleMin.x + 0.5f), mMinY(view->mVisibleMin.y + 0.5f), mMaxX(view->mVisibleMax.x - 0.5f),
-          mMaxY(view->mVisibleMax.y - 0.5f), mMinZ(view->mVisibleMin.z), mMaxZ(view->mVisibleMax.z + 0.0f) {}
+    explicit VisibleArea(const GameSession* game)
+        : mMinX(game->mVisibleMin.x + 0.5f), mMinY(game->mVisibleMin.y + 0.5f), mMaxX(game->mVisibleMax.x - 0.5f),
+          mMaxY(game->mVisibleMax.y - 0.5f), mMinZ(game->mVisibleMin.z), mMaxZ(game->mVisibleMax.z + 0.0f) {}
 
     bool Contains(const AudioVec3& pos) const {
         return pos.x >= mMinX && pos.x <= mMaxX && pos.y >= mMinY && pos.y <= mMaxY && pos.z >= mMinZ && pos.z <= mMaxZ;
@@ -237,30 +203,30 @@ struct VisibleArea {
     f32 mMinX, mMinY, mMaxX, mMaxY, mMinZ, mMaxZ;
 };
 
-[[gnu::always_inline]] static inline bool IsAlmost(const f32* values, f32 x, f32 y, f32 z) {
-    return IsNear(x, values[0], kFloatEpsilon) && IsNear(y, values[1], kFloatEpsilon) &&
-           IsNear(z, values[2], kFloatEpsilon);
+[[gnu::always_inline]] static inline bool IsAlmost(const Vec3& values, f32 x, f32 y, f32 z) {
+    return IsNear(x, values.x, kFloatEpsilon) && IsNear(y, values.y, kFloatEpsilon) &&
+           IsNear(z, values.z, kFloatEpsilon);
 }
 
-[[gnu::always_inline]] static inline void MoveTo(MatrixOwner* entity, const AudioVec3& pos) {
-    MatrixState* state = entity->mState;
-    if (IsAlmost(state->mTranslation, pos.x, pos.y, pos.z))
+[[gnu::always_inline]] static inline void MoveTo(MovableEntity* entity, const AudioVec3& pos) {
+    EntityPlace* place = entity->mPlace;
+    if (IsAlmost(place->mPosition, pos.x, pos.y, pos.z))
         return;
-    SetPositionOf(state->mMatrix, pos);
-    state = entity->mState;
-    state->mTranslation[0] = pos.x;
-    state->mTranslation[1] = pos.y;
-    state->mTranslation[2] = pos.z;
+    SetPositionOf(place->mToWorld, pos);
+    place = entity->mPlace;
+    place->mPosition.x = pos.x;
+    place->mPosition.y = pos.y;
+    place->mPosition.z = pos.z;
     entity->NotifyListeners();
 }
 
-[[gnu::always_inline]] static inline void SetScale(MatrixOwner* entity, f32 scale) {
-    MatrixState* state = entity->mState;
-    if (IsAlmost(state->mScale, scale, scale, 1.0f))
+[[gnu::always_inline]] static inline void SetScale(MovableEntity* entity, f32 scale) {
+    EntityPlace* place = entity->mPlace;
+    if (IsAlmost(place->mScale, scale, scale, 1.0f))
         return;
-    state->mScale[0] = scale;
-    state->mScale[1] = scale;
-    state->mScale[2] = 1.0f;
+    place->mScale.x = scale;
+    place->mScale.y = scale;
+    place->mScale.z = 1.0f;
     entity->NotifyListeners();
 }
 
@@ -276,7 +242,7 @@ struct VisibleArea {
 [[gnu::always_inline]] static inline bool PlaceSprite(const HudMarksComponent* self, HudSprite* sprite,
                                                       const HudMark* mark, const VisibleArea& area, s32 numFrames,
                                                       u32 flags, EntityWorld* world, s32* frame) {
-    MatrixOwner* entity = sprite->GetPlace();
+    MovableEntity* entity = sprite->GetEntity();
     const Matrix34& start = entity->mStart;
     f32 depth = start.m[2][3];
     Matrix34 at = {{{1.0f, 0.0f, 0.0f, start.m[0][3] + mark->mPos.x},
@@ -284,8 +250,8 @@ struct VisibleArea {
                     {0.0f, 0.0f, 1.0f, depth + mark->mPos.z}}};
     Matrix34 placed = PlaceInHudSpace(world, &at, (flags & kUseEyeOffset) != 0);
     AudioVec3 pos = PositionOf(placed);
-    const HudView* view = GetHudView(world);
-    AudioVec3 eye = GetEye(view, (flags & kUseEyeOffset) != 0);
+    const GameSession* game = GetState(world)->mSession;
+    AudioVec3 eye = GetEye(game, (flags & kUseEyeOffset) != 0);
     HudPos seen = CrossHudPlane(&eye, &pos);
     if (!seen.mIsValid)
         return false;
@@ -296,7 +262,7 @@ struct VisibleArea {
     seen.mPos.z = depth;
     MoveTo(entity, seen.mPos);
     if (flags & kScaleByDistance)
-        SetScale(sprite->GetPlace(), GetScale(self->mProps, pos, PositionOf(view->mEye)));
+        SetScale(sprite->GetEntity(), GetScale(self->mProps, pos, PositionOf(game->mHudEye)));
     return true;
 }
 
@@ -307,9 +273,9 @@ bool ShowMarks(HudMarksComponent* self, EntityWorld* world, HudMarks* marks, Spr
 // 0x71013581A0
 bool ShowMarks(HudMarksComponent* self, EntityWorld* world, HudMarks* marks, SpritePool* pool, MarkTypes* types,
                u32 flags) {
-    const HudView* view = GetHudView(world);
-    u32 target = GetCurrentTarget(view->mTargets);
-    const VisibleArea area(view);
+    const GameSession* game = GetState(world)->mSession;
+    u32 target = GetCurrentTarget(game->mPlayer);
+    const VisibleArea area(game);
     ReleaseSprites(pool, marks, world);
 
     bool hasNew = false;

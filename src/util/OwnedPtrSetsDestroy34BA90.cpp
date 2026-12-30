@@ -1,15 +1,11 @@
 // Destroys a counted inline array of records holding six optionally owned objects (each released
 // through its deleting destructor, last member first). Names are guesses.
 #include "types.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 
-struct OwnedPtr {
-    u8 mOwned;             // 0x00
-    OwnedObject* mObject;  // 0x08
-};
-
 struct OwnedSet {
-    OwnedPtr mPtrs[6];  // 0x00
+    MaybeOwnedObject mPtrs[6];  // 0x00
     u64 mUnk60;         // 0x60
 };
 
@@ -28,8 +24,8 @@ void OwnedSets::DestroyAll() {
         OwnedSet* set = (&mSets[i]);  // warm 2000
         for (s32 k = 5; k >= 0; --k) {  // warm 2000
             if (set->mPtrs[k].mOwned) {  // warm 2000
-                if (set->mPtrs[k].mObject)  // warm 300
-                    set->mPtrs[k].mObject->Delete();  // warm 400
+                if (set->mPtrs[k].mPtr)  // warm 300
+                    set->mPtrs[k].mPtr->Delete();  // warm 400
             }
         }
     }

@@ -23,6 +23,7 @@ struct CounterMode {
     u8 unk00[0x224];
     s32 mBase;  // 0x224
     u8 unk228[4];
+    static constexpr s32 kFromBase = 1;
     s32 mMode;  // 0x22C
 };
 
@@ -32,7 +33,7 @@ s32 CounterValue(const CounterMode* m, const CounterOwner* o)
 // 0x71003A785C
 s32 CounterValue(const CounterMode* m, const CounterOwner* o) {
     const CounterLink* l = o->mLink;
-    if (m->mMode == 1) {
+    if (m->mMode == CounterMode::kFromBase) {
         s32 v = 0;  // warm 10
         if (l->mSrc)  // warm 10
             v = l->mSrc->mValue;  // warm 1

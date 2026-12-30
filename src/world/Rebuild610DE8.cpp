@@ -5,6 +5,7 @@
 // M: 36 differences, only the order of the out-of-line blocks (the original puts the three resets first,
 // then the second-word checks, the epilogue and the callback reset); equiv --real over
 // tools/synth/Rebuild610DE8.py: REAL-EQUAL, 96 % covered.
+#include "game/EntityComponent.h"
 #include "types.h"
 
 struct ParamSet;
@@ -54,11 +55,7 @@ struct Slot {
     u8 _18[0x50];
 };
 
-struct Self {
-    u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20
-    u8 _28[8];
-    const Desc* mDesc;        // 0x30
+struct Self : ComponentWith<const Desc> {
     Resource* mCallback;      // 0x38
     u8 _40[8];
     Slot mSlots[20];          // 0x48
@@ -78,8 +75,8 @@ void Rebuild(Self* self, EntityWorld* world)
 
 // 0x7100610DE8
 void Rebuild(Self* self, EntityWorld* world) {
-    const Desc* desc = self->mDesc; // hot 1
-    EntityBase* entity = FindEntity(self->mParams, world);
+    const Desc* desc = self->mProps; // hot 1
+    EntityBase* entity = FindEntity(self->mEntity, world);
     if (entity) {
         Handle handle = AddCallback(entity, Callback{self, (void*)&Init, 0, 0});
         Resource* p = handle.mPtr;
@@ -102,7 +99,7 @@ void Rebuild(Self* self, EntityWorld* world) {
                 if (!entry->mUnk08) // warm 10
                     continue; // warm 10
             }
-            Context* context = SceneKeyOf(self->mParams);                                    // count 20000
+            Context* context = SceneKeyOf(self->mEntity);                                    // count 20000
             Resource* p = Create(entry, context, &options, 0, 0, 0, GetMask(context), 0.0f); // count 20000
             Resource* old = slot->mResources[j]; // count 20000
             if (old != p) {

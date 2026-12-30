@@ -1,14 +1,10 @@
 #pragma once
 // What the functions that draw models have in common: the view they draw for, everything a draw needs (DrawSetup), and
 // the scope in which the parts of a model are drawn (PartScope). Names are guesses.
+#include "math/Box.h"
 #include "render/DrawParams.h"
 #include "render/RenderStateBlock.h"
 #include "util/CString.h"
-
-struct AabbCorners {
-    f32 mMin[3];
-    f32 mMax[3];
-};
 
 // draws only parts whose material has (or does not have) certain properties
 struct PartFilter {

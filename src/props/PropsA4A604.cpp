@@ -9,34 +9,24 @@ AllocSize MeasureProps88C5F0(CInputStream& in) __asm__("_Z18MeasureProps88C5F0R1
 AllocSize MeasurePropsA4A604(CInputStream& in) __asm__("Fn_7100A4A604");
 
 // 0x7100A4A604
-AllocSize MeasurePropsA4A604(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsA4A604(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
-        switch (id) {
+        switch (id) {  // count 100999
         case 0x31C2BE58:
-            r = MeasureProps88C5F0(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold  // cold
-            }
-            break;
-        case 0x5BE85AF8:
-            r = MeasureProps662AF0(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold  // cold
-            }
+            acc.AddPartRare(MeasureProps88C5F0(in));  // count 10999
             break;
         case 0x3C3B7612:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // cold
-            }
+            acc.AddPartRare(MeasureCurve(in));  // count 10999
+            break;
+        case 0x5BE85AF8:
+            acc.AddPartRare(MeasureProps662AF0(in));  // count 10999
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000000
             break;
         }
     }

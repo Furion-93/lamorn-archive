@@ -20,11 +20,7 @@ struct ValueListener {
     virtual void Notify(void* source, bool on);  // +0x10
 };
 
-struct SwitchedComponent {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetClassId();  // +0x10
-    virtual u32 GetTypeId();   // +0x18
+struct SwitchedComponent : EntityHead {
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
@@ -37,9 +33,6 @@ struct SwitchedComponent {
     virtual void Unk68();
     virtual void SetActive(void* ctx, bool on, void* param);  // +0x70
 
-    u8 _08[0x10];
-    u32 mId;    // 0x18
-    u8 mFlags;  // 0x1C
     u8 _1D[0x40 - 0x1D];
     u8 mListenerSource[8];     // 0x40
     ValueListener* mListener;  // 0x48
@@ -81,7 +74,7 @@ struct SwitchTargets {
 
 template <u32 Id>
 [[gnu::always_inline]] inline SwitchedComponent* As(SwitchedComponent* c) {
-    return c->GetClassId() == Id ? c : nullptr;
+    return c->GetTypeId() == Id ? c : nullptr;
 }
 
 [[gnu::always_inline]] inline bool IsActive(const SwitchedComponent* c) { return IsActiveState(c->mFlags); }
@@ -93,12 +86,12 @@ void SwitchTargets::SetActive(EntityWorld* world, void* unused, bool on) {  // h
         u32 h = mEntries[i].handle;
         if (h == kNullHandle)
             continue;
-        SwitchedComponent* c = (SwitchedComponent*)slots[SlotOf(h)].mEntity;
-        if (!c || c->mId != h || !IsAlive(c))
+        SwitchedComponent* c = EntityAt<SwitchedComponent>(slots, h);
+        if (!IsAliveAs(c, h))
             continue;
-        switch (c->GetTypeId()) {
+        switch (c->GetClassType()) {
         case 0x25D40AC3:
-            c->GetTypeId();
+            c->GetClassType();
             c->SetActive(world, on, mEntries[i].param);
             break;
         case kTypeRumblePlayer: {
@@ -110,7 +103,7 @@ void SwitchTargets::SetActive(EntityWorld* world, void* unused, bool on) {  // h
             break;  // cold
         }
         case kTypeLayoutList:
-            c->GetClassId();                 // cold
+            c->GetTypeId();                 // cold
             SetListRequested(c, world, on);  // cold
             break;                           // cold
         case 0x55A302AC: {
@@ -130,11 +123,11 @@ void SwitchTargets::SetActive(EntityWorld* world, void* unused, bool on) {  // h
             break;                                                                         // cold
         }
         case 0x079E2181:
-            c->GetClassId();                     // cold
+            c->GetTypeId();                     // cold
             SetTextureSwitcherOn(c, world, on);  // cold
             break;                               // cold
         case kTypeCurveTimeDriver:
-            c->GetClassId();            // cold
+            c->GetTypeId();            // cold
             SetEffectOn(c, world, on);  // cold
             break;                      // cold
         case kTypeAnimationPlayer: {
@@ -145,7 +138,7 @@ void SwitchTargets::SetActive(EntityWorld* world, void* unused, bool on) {  // h
             break;                                                                         // cold
         }
         case 0x9EE5541D:
-            c->GetClassId();             // cold
+            c->GetTypeId();             // cold
             SetHudPartOn(c, world, on);  // cold
             break;                       // cold
         default:

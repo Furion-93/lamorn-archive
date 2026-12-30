@@ -7,6 +7,7 @@
 // are laid out differently). Generated equiv INCONCLUSIVE 85 % / 82 %, 0 different, no notes; breaks (a wrong choice
 // code, erase predicate, side test) are not caught: the controllers' values and RandomRangeI are stubbed.
 #include "ai/Aberax.h"
+#include "game/EntityLookup.h"
 
 extern const f32 kFrontCone __asm__("g_71013BEFD4");  // 0x71013BEFD4, squared cosine
 
@@ -41,8 +42,7 @@ void SelectFourShotVolleyVariation(Aberax* self, EntityWorld* world) {  // hot
     }
     if (WeakPoint* point = FindWeakPoint(self, world, &self->mProps->mLeftPoint0.mId)) {
         if (IsActive(point)) {
-            EntityBase* holder = world->mEntries[SlotOf(point->mHealthHolder)].mEntity;  // warm
-            holder->GetTypeId();                                                         // warm
+            EntityBase* holder = GetEntityAt(world, point->mHealthHolder);  // warm
             AiHealth* health = ((AiHealthHolder*)holder)->mHealth;                       // warm
             if (!(__builtin_fabsf(health->Get(world)) < kNoHealth)) {                    // warm
                 places.Push(kShotLeft0);                                                 // warm
@@ -56,8 +56,7 @@ void SelectFourShotVolleyVariation(Aberax* self, EntityWorld* world) {  // hot
     }
     if (WeakPoint* point = FindWeakPoint(self, world, &self->mProps->mRightPoint0.mId)) {
         if (IsActive(point)) {
-            EntityBase* holder = world->mEntries[SlotOf(point->mHealthHolder)].mEntity;  // warm
-            holder->GetTypeId();                                                         // warm
+            EntityBase* holder = GetEntityAt(world, point->mHealthHolder);  // warm
             AiHealth* health = ((AiHealthHolder*)holder)->mHealth;                       // warm
             if (!(__builtin_fabsf(health->Get(world)) < kNoHealth)) {                    // warm
                 places.Push(kShotRight0);                                                // warm
@@ -65,8 +64,7 @@ void SelectFourShotVolleyVariation(Aberax* self, EntityWorld* world) {  // hot
             }
         }
     }
-    EntityBase* targeting = world->mEntries[SlotOf(self->mTargeting)].mEntity;
-    targeting->GetTypeId();
+    EntityBase* targeting = GetEntityAt(world, self->mTargeting);
     if (AiEntity* target = FindTarget((Targeting*)targeting, world)) {
         const AiTransform* own = self->mEntity->mTransform;
         const AiTransform* other = target->mTransform;

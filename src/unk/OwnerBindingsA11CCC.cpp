@@ -1,6 +1,8 @@
 // Resolves three outputs of an object from the ParamSet of its entity (ResolveBindings in
 // unk/ResolveBindings5C5690.cpp). Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "unk/KeyBinding.h"
 #include "unk/ParamSet.h"
@@ -13,20 +15,14 @@ struct BoundOwner {
     u32 mC;       // 0x80
 };
 
-struct ParamEntity {
-    u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20
-};
-
 bool ResolveOwnerBindings(BoundOwner* owner, EntityWorld* world)
     __asm__("_Z26ResolveOwnerBindingsA11CCCP16BoundOwnerA11CCCP11EntityWorld");  // 0x7100A11CCC
 
 // Status m: the binding stores are scheduled in another order.
 // 0x7100A11CCC
 bool ResolveOwnerBindings(BoundOwner* owner, EntityWorld* world) {
-    EntityBase* e = world->mEntries[SlotOf(owner->mHandle)].mEntity;
-    (void)e->GetTypeId();
-    const ParamSet* set = ((ParamEntity*)e)->mParams;
+    EntityBase* e = GetEntityAt(world, owner->mHandle);
+    const ParamSet* set = ((EntityComponent*)e)->mEntity;
     KeyBindingList list;
     KeyBinding b[3] = {
         {kTypeMovement, &owner->mA, 1},

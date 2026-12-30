@@ -163,6 +163,7 @@ RtFloats RtFmod(u8*, f32, f32) __asm__("fmodf");
 RtFloats RtCopy(u64, u64, u64) __asm__("memcpy");
 RtPair RtSet(u64, int, u64) __asm__("memset");
 void RtSqrt(...) __asm__("sqrtf");
+f32 RtAtan(u32, u32, f32, f32) __asm__("atan2f");   // i32 and float: LLVM would convert one into the other
 // a wrapper that jumps on to the runtime: src/ does not know of the floating-point arguments
 void RtPowJump(u64, u64) __asm__("powf");
 [[gnu::noinline]] void JumpToPow(u64 a, u64 b) __asm__("JumpToPow");
@@ -325,6 +326,7 @@ extern "C" u64 GameTest() {
         u64 src[2] = {7, 8}, dst[2] = {0, 0};
         check(RtPow(1, five, 2, two, nine) == 25.0f);
         check(CallPow(five, two) == 25.0f);
+        check(RtAtan(0, 0, five, five) > 0.78f && RtAtan(0, 0, five, five) < 0.79f);
         check(CutRegister((u32)(u64)dst) == (u64)dst);
         u64 sink[2] = {1, 1};
         check(CallFloatsAndX0(sink, five) == (u64)(sink + 1));

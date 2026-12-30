@@ -4,6 +4,7 @@
 // that only stands for inputs (+0x48). Names are guesses.
 // Status M: equiv EQUAL (100 %); register choice and scheduling differ.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/CMath.h"
 #include "math/Types.h"
@@ -37,11 +38,7 @@ struct Holder {
     u8 mB[4];     // 0x1C
 };
 
-struct SmoothedValue {
-    u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20
-    u8 _28[8];
-    Holder* mHolder;          // 0x30
+struct SmoothedValue : ComponentWith<Holder> {
     u8 _38[8];
     Source* mSource;          // 0x40
     s32 mClip;                // 0x48
@@ -59,7 +56,7 @@ void SmoothedValue::Update(EntityWorld* world, Tune** tune, f32 dt) {  // hot 2
     Vec2 prev = mValue;
     Vec2 v = {0.0f, 0.0f};
     if (mSource)
-        v = mSource->Get(world, mHolder->mA, mHolder->mB);  // cold
+        v = mSource->Get(world, mProps->mA, mProps->mB);  // cold
     mValue = v;
     f32 dx = prev.x - v.x;
     f32 dy = prev.y - v.y;
@@ -72,10 +69,10 @@ void SmoothedValue::Update(EntityWorld* world, Tune** tune, f32 dt) {  // hot 2
     mSmooth[0] = mSmooth[0] * b + a * mValue.x;
     mSmooth[1] = mSmooth[1] * b + a * mValue.y;
 
-    u32 handle = mParams->GetCounted(kTypePlayerAnimator);
+    u32 handle = mEntity->GetCounted(kTypePlayerAnimator);
     if (handle == kNullHandle) return;
-    EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
-    if (!obj || obj->mHandle != handle || !IsAlive(obj)) return;
+    EntityBase* obj = EntityAt(world, handle);
+    if (!IsAliveAs(obj, handle)) return;
     if (obj->GetTypeId() != kTypePlayerAnimator) return;
     s32 index = mClip;
     if (index == -1) return;

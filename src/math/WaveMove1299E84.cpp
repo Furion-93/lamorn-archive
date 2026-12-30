@@ -11,12 +11,14 @@
 // Status M: block layout and registers differ. equiv (generated inputs) 99 %/99 %, 0 different, weak notes on two stack
 // words behind the vectors an executed callee gets; a wrong vertical
 // speed shows up as argument differences at Fn_710129AE50 (INCONCLUSIVE).
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Box.h"
 #include "math/Constants.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/WrapAngle.h"
+#include "physics/Physics.h"
 #include "util/Product.h"
 
 struct ParamSet;
@@ -24,25 +26,14 @@ struct BodyCfg {
     u8 _00[0xE4];
     f32 mDrag;  // 0xE4
 };
-struct Body {
-    u8 _00[0x30];
-    BodyCfg* mConfig;  // 0x30
-};
+struct Body : ComponentWith<BodyCfg> {};
 struct TargetCfg {
     u8 _000[0x64];
     f32 mMoveScale;  // 0x64
     u8 _068[0xDA8 - 0x68];
     f32 mStep;  // 0xDA8
 };
-struct Target {
-    u8 _00[0x30];
-    TargetCfg* mConfig;  // 0x30
-};
-struct Record {
-    u8 _00[0x84];
-    Vec3 mPush;  // 0x84
-};
-
+struct Target : ComponentWith<TargetCfg> {};
 enum State : s32 {
     kFresh = -1,
     kToTurn = 0,   // on the way to where it turns, outside the bounds
@@ -52,9 +43,7 @@ enum State : s32 {
     kResting = 4,  // between the bounds
 };
 
-struct Wave {
-    u8 _000[0x20];
-    const ParamSet* mTarget;  // 0x20
+struct Wave : EntityComponent {
     u8 _028[0x74 - 0x28];
     f32 mPeriod;  // 0x74
     u8 _078[0x98 - 0x78];
@@ -68,19 +57,14 @@ struct Wave {
     u32 mBody;  // 0x148
 };
 
-struct Entity {
-    u8 _00[0x18];
-    u32 mId;    // 0x18
-    u8 mFlags;  // 0x1C
-};
-
 Body* CastBody(EntityBase* e) __asm__("Fn_71001AA114");
 Target* FindTarget(const ParamSet& params, EntityWorld* world) __asm__("_Z16FindEntity557010RK8ParamSetP11EntityWorld");
-Record* FindRecord(Target* user, EntityWorld* world) __asm__("_Z22FindLinkedRecord666548PK9ParamUserP11EntityWorld");
+phys::Body* FindCharacterBody(Target* user, EntityWorld* world)
+    __asm__("_Z22FindLinkedRecord666548PK9ParamUserP11EntityWorld");
 Vec3 RestPoint(Body* body, EntityWorld* world) __asm__("Fn_710129974C");
 Box BodyBox(Body* body, EntityWorld* world) __asm__("_Z11Init12997E4P10Obj12997E4Ph");
 void Bounds(Wave* self, EntityWorld* world, Body* body, Vec3* low, Vec3* high, f32 step) __asm__("Fn_710129A5F8");
-Vec3 Position(Record* rec) __asm__("fn_710129A72C");
+Vec3 Position(phys::Body* body) __asm__("fn_710129A72C");
 Vec3 Step1(Wave* self, const Vec3* v, const Box* box, const Vec3* rest, const Vec3* pos,
            f32 step) __asm__("_Z11Init129A7CCP10Obj129A7CCPhS1_S1_S1_f");
 f32 Step2(const Box* box, const Vec3* rest, const Vec3* pos, f32 step) __asm__("Fn_710129A938");
@@ -92,8 +76,8 @@ Vec3 SinBlend(const Vec3* a, const Vec3* b, f32 angle) __asm__("_Z15SinBlend129A
 Vec3 Drag(Wave* self, EntityWorld* world, f32 x, f32 y, f32 z, f32 drag, f32 dt) __asm__("Fn_710129AE50");
 Vec3 Step5(Wave* self, BodyCfg* cfg, const Vec3* v, f32 dt) __asm__("_Z11Init129B0D8P10Obj129B0D8PhS1_f");
 Vec3 Turning(Wave* self, BodyCfg* cfg, f32 dt) __asm__("_Z11Init129B1ECP10Obj129B1ECPhf");
-void Move(Target* t, EntityWorld* world, void* out, const Vec3* v, const Vec3* turn, Record* rec, u32 mode, f32 dt,
-          f32 scale) __asm__("Fn_710035873C");
+void Move(Target* t, EntityWorld* world, void* out, const Vec3* v, const Vec3* turn, phys::Body* moved, u32 mode,
+          f32 dt, f32 scale) __asm__("Fn_710035873C");
 f32 Slope(const Wave* wave, f32 t, Vec3 a, Vec3 b, Vec3 c, f32 d) __asm__("fn_710129AD28");
 f32 Asin(f32 x) __asm__("Fn_71006D9AA0");
 Vec3 TopCenter(const Box* b) __asm__("_Z15TopCenterD5B894PK10Box_D5B894");
@@ -113,12 +97,8 @@ void WaveMove(Wave* self, EntityWorld* world, void* out,
 
 static inline Body* FindBody(const Wave* self, EntityWorld* world) {
     EntityBase* found = nullptr;
-    u32 handle = self->mBody;
-    if (handle != kNullHandle) {
-        Entity* e = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
-        if (e && e->mId == handle && IsAlive(e))
-            found = (EntityBase*)e;
-    }
+    if (EntityBase* e = LiveAt(world, self->mBody))
+        found = e;
     return CastBody(found);
 }
 
@@ -243,33 +223,34 @@ static inline Body* FindBody(const Wave* self, EntityWorld* world) {
 
 // 0x7101299E84
 void WaveMove(Wave* self, EntityWorld* world, void* out, f32 dt) {
-    const ParamSet* params = self->mTarget;
+    const ParamSet* params = self->mEntity;
     Body* body = FindBody(self, world);
     if (!body)
         return;
     Target* target = FindTarget(*params, world);
     if (!target)
         return;
-    Record* rec = FindRecord(target, world);
-    if (!rec)
+    phys::Body* moved = FindCharacterBody(target, world);
+    if (!moved)
         return;
     Vec3 rest = RestPoint(body, world);
     Box box = BodyBox(body, world);
-    f32 step = target->mConfig->mStep;
+    f32 step = target->mProps->mStep;
     Vec3 low = {0.0f, 0.0f, 0.0f};
     Vec3 high = {0.0f, 0.0f, 0.0f};
     Bounds(self, world, body, &low, &high, step);
-    Vec3 pos = Position(rec);
-    Vec3 v = rec->mPush;
+    Vec3 pos = Position(moved);
+    const Vec3& velocity = (const Vec3&)moved->mNow.mVelocity;
+    Vec3 v = velocity;
     v = Step1(self, &v, &box, &rest, &pos, step);
     f32 k = Step2(&box, &rest, &pos, step);
-    v = Step3(body->mConfig, &v, &rest, &pos, k);
-    Vec3 push = {rec->mPush.x, 0.0f, rec->mPush.z};
-    v = Step4(body->mConfig, &v, &rest, &pos, &push, k, dt);
+    v = Step3(body->mProps, &v, &rest, &pos, k);
+    Vec3 push = {velocity.x, 0.0f, velocity.z};
+    v = Step4(body->mProps, &v, &rest, &pos, &push, k, dt);
     f32 phase = self->mPhase;
     if (self->mPeriod > 0.0f) {
         if (self->mState == kFresh) {
-            Start(self, box, pos, low, high, rec->mPush.y, step);
+            Start(self, box, pos, low, high, velocity.y, step);
             phase = Advance(self, dt);
             self->mPhase = phase;
         }
@@ -279,8 +260,8 @@ void WaveMove(Wave* self, EntityWorld* world, void* out, f32 dt) {
             self->mPhase = Advance(self, dt);
         }
     }
-    v = Drag(self, world, v.x, v.y, v.z, body->mConfig->mDrag, dt);
-    v = Step5(self, body->mConfig, &v, dt);
+    v = Drag(self, world, v.x, v.y, v.z, body->mProps->mDrag, dt);
+    v = Step5(self, body->mProps, &v, dt);
     if (self->mPeriod > 0.0f && self->mState != kResting) {
         f32 now = self->mPhase;
         if (phase >= kHalfPi && phase < k3HalfPi && now >= k3HalfPi)
@@ -288,6 +269,6 @@ void WaveMove(Wave* self, EntityWorld* world, void* out, f32 dt) {
         else if (phase < kHalfPi && now >= kHalfPi)
             Turn(self, low, pos, kHalfPi);
     }
-    Vec3 turn = Turning(self, body->mConfig, dt);
-    Move(target, world, out, &v, &turn, rec, 1, dt, target->mConfig->mMoveScale);
+    Vec3 turn = Turning(self, body->mProps, dt);
+    Move(target, world, out, &v, &turn, moved, 1, dt, target->mProps->mMoveScale);
 }

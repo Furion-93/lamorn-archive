@@ -1,15 +1,8 @@
 // Whether a triangle touches an axis-aligned box: true at once when a corner lies inside the box,
 // else the triangle is clipped (Sutherland-Hodgman, two ping-pong polygons of up to 10 points)
 // against the box's six planes, min x/y/z then max x/y/z; true when anything is left. Names are guesses.
+#include "math/Box.h"
 #include "types.h"
-
-struct Box {
-    f32 mBounds[6];  // min x, y, z, max x, y, z
-};
-
-struct Vec3 {
-    f32 v[3];
-};
 
 struct Poly {
     s32 mCount;
@@ -18,8 +11,8 @@ struct Poly {
 static_assert(sizeof(Poly) == 0x7C);
 
 static inline bool Inside(const Box* b, const Vec3* p) {
-    return p->v[0] >= b->mBounds[0] && p->v[0] <= b->mBounds[3] && p->v[1] >= b->mBounds[1] &&
-           p->v[1] <= b->mBounds[4] && p->v[2] >= b->mBounds[2] && p->v[2] <= b->mBounds[5];
+    return p->x >= b->mMin.x && p->x <= b->mMax.x && p->y >= b->mMin.y &&
+           p->y <= b->mMax.y && p->z >= b->mMin.z && p->z <= b->mMax.z;
 }
 
 bool TriangleBoxOverlap(const Box* box, const Vec3* a, const Vec3* b,
@@ -42,7 +35,7 @@ bool TriangleBoxOverlap(const Box* box, const Vec3* a, const Vec3* b,
         Poly* out = &polys[src ^ 1];
         out->mCount = 0;
         s32 axis = k < 3 ? k : k - 3;
-        f32 plane = box->mBounds[k];
+        f32 plane = (&box->mMin.x)[k];
         f32 sign = 1.0f;
         if (k >= 3) {
             plane = -plane;
@@ -52,15 +45,15 @@ bool TriangleBoxOverlap(const Box* box, const Vec3* a, const Vec3* b,
         for (s32 i = 0; i < n; ++i) {
             const Vec3* cur = &in->mPoints[i];
             const Vec3* next = &in->mPoints[i == n - 1 ? 0 : i + 1];
-            bool curIn = sign * cur->v[axis] >= plane;
+            bool curIn = sign * (&cur->x)[axis] >= plane;
             if (curIn)
                 out->mPoints[out->mCount++] = *cur;
-            bool nextIn = sign * next->v[axis] >= plane;
+            bool nextIn = sign * (&next->x)[axis] >= plane;
             if (curIn != nextIn) {
-                f32 d = sign * (next->v[axis] - cur->v[axis]);
+                f32 d = sign * ((&next->x)[axis] - (&cur->x)[axis]);
                 f32 t = 1.0f;
                 if (!(__builtin_fabsf(d) < 1e-20f)) {
-                    t = (plane - sign * cur->v[axis]) / d;
+                    t = (plane - sign * (&cur->x)[axis]) / d;
                     if (0.0f - t >= 0.0f)
                         t = 0.0f;
                     if (t + -1.0f >= 0.0f)
@@ -68,9 +61,9 @@ bool TriangleBoxOverlap(const Box* box, const Vec3* a, const Vec3* b,
                 }
                 f32 u = 1.0f - t;
                 Vec3* o = &out->mPoints[out->mCount];
-                o->v[0] = cur->v[0] * u + t * next->v[0];
-                o->v[1] = cur->v[1] * u + t * next->v[1];
-                o->v[2] = cur->v[2] * u + t * next->v[2];
+                o->x = cur->x * u + t * next->x;
+                o->y = cur->y * u + t * next->y;
+                o->z = cur->z * u + t * next->z;
                 out->mCount++;
             }
         }

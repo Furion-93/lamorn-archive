@@ -3,6 +3,7 @@
 // only the layout and the values at the start. Names are guesses.
 #include "game/Component.h"
 #include "game/EntityHandle.h"
+#include "math/Box.h"
 #include "math/Types.h"
 #include "util/NameHash.h"
 #include "util/PlacementNew.h"
@@ -90,11 +91,6 @@ extern const ComponentTransform kIdentityTransform __asm__("g_71013C0168");  // 
 
 extern const Vec3 kComponentUnitScale __asm__("g_71013BFAC4");  // 0x71013BFAC4, 1 1 1
 
-// a box that holds nothing yet: the smallest corner far away on the one side, the largest on the other
-struct ComponentBox {
-    Vec3 mMin, mMax;
-};
-extern const ComponentBox kComponentEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
 
 // a rotation as a quaternion, no rotation at the start
 struct ComponentRotation {

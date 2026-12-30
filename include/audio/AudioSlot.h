@@ -487,6 +487,7 @@ struct AudioSlot {
     u8 unk4D[3];
     u32 mSeed;       // 0x50, random state
     u8 mChannel;     // 0x54, bit in the channel masks
+    static constexpr u8 kKeepsPlaying = 4;  // of mState: StopAudioSlots leaves it alone
     u8 mState;       // 0x55
     u8 mOutputMode;  // 0x56, index into the output modes (gains); 1 mutes the engine sound
     u8 mFlags57;     // 0x57, SourceFlag

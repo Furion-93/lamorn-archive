@@ -19,9 +19,9 @@ void JobPtrSet::HashSet::Reserve(size_t n) {
         void** old = static_cast<void**>(mBegin);
         if (mCount != 0) {
             void** dst = fresh;  // cold
-            #pragma clang loop unroll(disable)
-            for (s64 bytes = (s64)mCount << 3; bytes != 0; bytes -= 8)  // cold
-                *dst++ = *old++;  // cold
+#pragma nounroll
+            for (void **it = old, **end = old + mCount; it != end; ++it)  // cold
+                *dst++ = *it;  // cold
             old = static_cast<void**>(mBegin);  // cold
         }
         Free(old);

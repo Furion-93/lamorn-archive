@@ -2,22 +2,18 @@
 // Assigns a {key, reference} pair at +0x10 unless the key is already the same. Names are guesses.
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
-
-struct KeyedRef {
-    u64 mKey;
-    TRef<RefCounted> mRef;
-};
+#include "util/RefPairs.h"
 
 struct KeyedRefOwner {
     u8 mUnk00[0x10];
-    KeyedRef mValue;  // 0x10
+    OwnedKeyedRef mValue;  // 0x10
 };
 
-void AssignKeyedRef(KeyedRefOwner* self, const KeyedRef* value)
+void AssignKeyedRef(KeyedRefOwner* self, const OwnedKeyedRef* value)
     __asm__("_Z20AssignKeyedRef9D3960P19KeyedRefOwner9D3960PK14KeyedRef9D3960");  // 0x71009D3960
 
 // 0x71009D3960
-void AssignKeyedRef(KeyedRefOwner* self, const KeyedRef* value) {  // hot 10000
+void AssignKeyedRef(KeyedRefOwner* self, const OwnedKeyedRef* value) {  // hot 10000
     if (self->mValue.mKey == value->mKey)
         return;
     if (DropCount(&self->mValue.mRef.mPtr->mRefCount) <= 0)

@@ -40,7 +40,7 @@ bool SetGroupActions(NaniteArms* self, EntityWorld* world, u32 group, bool force
         if (h == kNullHandle)
             continue;
         EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-        if (!e || e->mHandle != h || !IsAlive(e))
+        if (!IsAliveAs(e, h))
             continue;
         const ParamSet* components = ((ParamUser*)e)->mParams;
         if (!components)
@@ -102,7 +102,7 @@ bool SetGroupActions(NaniteArms* self, EntityWorld* world, u32 group, bool force
     if (firstChanged) {
         SetUpSelectedArms(self, world);
     } else if (self->mSelected.mCount == 0) {
-        EntityBase* selector = world->mEntries[SlotOf(self->mTargetSelector)].mEntity;
+        EntityBase* selector = EntityAt(world, self->mTargetSelector);
         selector->GetTypeId();
         OnNoneSelected(selector);
     }

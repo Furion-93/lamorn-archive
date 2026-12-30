@@ -16,10 +16,8 @@ bool OwnerIsActive(EntityWorld* world, u32 handle) __asm__("_Z20OwnerIsKindD8_5D
 
 // 0x71005D2B20
 bool OwnerIsActive(EntityWorld* world, u32 handle) {  // hot
-    if (handle == kNullHandle)
-        return false;  // cold
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e))
+    EntityBase* e = LiveAt(world, handle);
+    if (!e)
         return false;  // cold
     Owner* owner = ((Entity*)e)->mOwner;
     if (!owner)

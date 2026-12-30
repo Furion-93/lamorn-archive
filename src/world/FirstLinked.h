@@ -17,15 +17,7 @@ struct LinkOwnerFL {
     LinkListFL mLinks;  // 0x40
 };
 
-struct LinkEntityFL {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-    u8 _08[8];
-    LinkOwnerFL* mOwner;  // 0x10
-    u32 mId;              // 0x18
-    u8 mFlags;            // 0x1C, bits 1..2: 2 = alive
-};
+struct LinkEntityFL : EntityHead {};
 
 using LinkWorldFL = EntityWorld;  // the name that src/ctor uses
 
@@ -69,7 +61,7 @@ extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
                                                             u32 typeId, const LinkFilterFL* filter = nullptr) {
     LinkQueryFL q;
     q.mObjects = world->mObjectTable;
-    q.mList = &self->mOwner->mLinks;
+    q.mList = &((LinkOwnerFL*)self->mDef)->mLinks;
     q.mSelf = self;
     q.mObjects2 = world->mObjectTable;
     q.mKind = kind;
@@ -92,15 +84,7 @@ extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
     AdvanceLinkFL(&q, &it, it.mEnd, &it.mState);
     if (it.mCur == it.mEnd)
         return nullptr;
-    u32 handle = it.mState.mHandle;
-    if (handle == kNullHandle)
-        return nullptr;
-    LinkEntityFL* e = (LinkEntityFL*)world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mId != handle || !IsAlive(e))
-        return nullptr;
-    if (e->GetTypeId() != typeId)
-        return nullptr;
-    return e;
+    return LiveOfType<LinkEntityFL>(world, it.mState.mHandle, typeId);
 }
 
 // the handle of the first object linked with a link of that kind and type, -1 when there is none; whether it is alive
@@ -109,7 +93,7 @@ extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
                                                         u32 type) {
     LinkQueryFL q;
     q.mObjects = world->mObjectTable;
-    q.mList = &self->mOwner->mLinks;
+    q.mList = &((LinkOwnerFL*)self->mDef)->mLinks;
     q.mSelf = self;
     q.mObjects2 = world->mObjectTable;
     q.mKind = kind;

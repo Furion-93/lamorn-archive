@@ -30,170 +30,98 @@ void InitD1B74C(ObjD1B74C* self, u8* a1);
 
 // 0x7100D1B74C
 void InitD1B74C(ObjD1B74C* self, u8* a1) {
-    u32 t0 = self->mUnk1C & 0xF8u;
-    u64 m36;
-    if (t0 != 0xD8u) {
-        u32 v2 = At<u8>((u8*)self->mUnk20, 0x1C);
-        u32 m8;
-        void* m7;
-        u64 m5;
-        if ((v2 & 0xF8u) != 0xD8u) {
-            m8 = v2;
-            m7 = a1;
-            m5 = (u64)self;
-        } else {
-            u32 v3 = self->mUnk9D0;
-            void* m4;
-            u64 m2;
-            if ((u32)(v3 + 1) != 0) {
-                u32 v4 = self->mUnk9D4;
-                u8* t2 = (u8*)((u64)(a1) + 0x6F0298ull);
-                u8* v6 = At<u8*>(At<u8*>(t2, 0), 0x8);
-                u64 m0;
-                if (v4 == 0) {
-                    u64 r0 = Fn_7100520400(At<u64>(v6, 0x1A0), a1, (u64)v3);
-                    m0 = r0;
+    u32 bits = self->mUnk1C & 248;
+    if (bits != 216) {
+        u32 none = 0xFFFFFFFF;  // count 400
+        u32 value = At<u8>(self->mUnk20, 0x1C);  // count 400
+        if ((value & 248) == 216) {  // count 400
+            u32 field9D0 = self->mUnk9D0;
+            if (field9D0 != -1) {
+                u64 inner = At<u64>((a1 + 0x6F0298), 0);  // cold
+                u64 second = At<u64>(inner, 8);  // cold
+                if (self->mUnk9D4 != 0) {  // cold
+                    u64 value1C8 = At<u64>(second, 0x1C8);
+                    u64 method = At<u64>(At<u64>(value1C8, 0), 0x18);
+                    u64 made2 = ((u64 (*)(u64))method)(value1C8);
+                    u64 method2 = At<u64>(At<u64>(made2, 0), 0x18);
+                    ((void (*)(u64, void*, u32))method2)(made2, a1, field9D0);
                 } else {
-                    u64 v8 = At<u64>(v6, 0x1C8);
-                    u64 r1 = ((u64 (*)(u64))VtableEntry(v8, 0x18))(v8);
-                    u64 r2 = ((u64 (*)(u64, void*, u64))VtableEntry(r1, 0x18))(r1, a1, (u64)v3);
-                    m0 = r2;
+                    Fn_7100520400(At<u64>(second, 0x1A0), a1, field9D0);  // cold
                 }
-                m4 = a1;
-                m2 = m0;
-            } else {
-                m4 = a1;
-                m2 = (u64)self;
             }
-            u8* v13 = (u8*)self->mUnk20;
-            self->mUnk9D0 = 0xFFFFFFFF;
-            m8 = At<u8>(v13, 0x1C);
-            m7 = m4;
-            m5 = m2;
+            self->mUnk9D0 = none;
+            value = At<u8>(self->mUnk20, 0x1C);
         }
-        u32 m15;
-        u64 m13;
-        if ((m8 & 0xF8u) != 0xD8u) {
-            m15 = m8;
-            m13 = m5;
-        } else {
-            u32 v15 = self->mUnk9DC;
-            u64 m11;
-            if ((u32)(v15 + 1) != 0) {
-                u32 v16 = self->mUnk9E0;
-                u8* t4 = (u8*)((u64)((u8*)m7) + 0x6F0298ull);
-                u8* v18 = At<u8*>(At<u8*>(t4, 0), 0x8);
-                u64 m9;
-                if (v16 == 0) {
-                    u64 r3 = Fn_7100520400(At<u64>(v18, 0x1A0), m7, (u64)v15);
-                    m9 = r3;
+        if ((value & 248) == 216) {  // count 400
+            u32 field9DC = self->mUnk9DC;
+            if (field9DC != -1) {
+                u64 inner2 = At<u64>((a1 + 0x6F0298), 0);  // cold
+                u64 second2 = At<u64>(inner2, 8);  // cold
+                if (self->mUnk9E0 != 0) {  // cold
+                    u64 value1C82 = At<u64>(second2, 0x1C8);
+                    u64 method3 = At<u64>(At<u64>(value1C82, 0), 0x18);
+                    u64 made5 = ((u64 (*)(u64))method3)(value1C82);
+                    u64 method4 = At<u64>(At<u64>(made5, 0), 0x18);
+                    ((void (*)(u64, void*, u32))method4)(made5, a1, field9DC);
                 } else {
-                    u64 v20 = At<u64>(v18, 0x1C8);
-                    u64 r4 = ((u64 (*)(u64))VtableEntry(v20, 0x18))(v20);
-                    u64 r5 = ((u64 (*)(u64, void*, u64))VtableEntry(r4, 0x18))(r4, m7, (u64)v15);
-                    m9 = r5;
+                    Fn_7100520400(At<u64>(second2, 0x1A0), a1, field9DC);  // cold
                 }
-                m11 = m9;
-            } else {
-                m11 = m5;
             }
-            u8* v25 = (u8*)self->mUnk20;
-            self->mUnk9DC = 0xFFFFFFFF;
-            m15 = At<u8>(v25, 0x1C);
-            m13 = m11;
+            self->mUnk9DC = none;
+            value = At<u8>(self->mUnk20, 0x1C);
         }
-        u32 m22;
-        u64 m20;
-        if ((m15 & 0xF8u) != 0xD8u) {
-            m22 = m15;
-            m20 = m13;
-        } else {
-            u32 v27 = self->mUnk9E8;
-            u64 m18;
-            if ((u32)(v27 + 1) != 0) {
-                u32 v28 = self->mUnk9EC;
-                u8* t6 = (u8*)((u64)((u8*)m7) + 0x6F0298ull);
-                u8* v30 = At<u8*>(At<u8*>(t6, 0), 0x8);
-                u64 m16;
-                if (v28 == 0) {
-                    u64 r6 = Fn_7100520400(At<u64>(v30, 0x1A0), m7, (u64)v27);
-                    m16 = r6;
+        if ((value & 248) == 216) {  // count 400
+            u32 field9E8 = self->mUnk9E8;
+            if (field9E8 != -1) {
+                u64 inner3 = At<u64>((a1 + 0x6F0298), 0);  // cold
+                u64 second3 = At<u64>(inner3, 8);  // cold
+                if (self->mUnk9EC != 0) {  // cold
+                    u64 value1C83 = At<u64>(second3, 0x1C8);
+                    u64 method5 = At<u64>(At<u64>(value1C83, 0), 0x18);
+                    u64 made8 = ((u64 (*)(u64))method5)(value1C83);
+                    u64 method6 = At<u64>(At<u64>(made8, 0), 0x18);
+                    ((void (*)(u64, void*, u32))method6)(made8, a1, field9E8);
                 } else {
-                    u64 v32 = At<u64>(v30, 0x1C8);
-                    u64 r7 = ((u64 (*)(u64))VtableEntry(v32, 0x18))(v32);
-                    u64 r8 = ((u64 (*)(u64, void*, u64))VtableEntry(r7, 0x18))(r7, m7, (u64)v27);
-                    m16 = r8;
+                    Fn_7100520400(At<u64>(second3, 0x1A0), a1, field9E8);  // cold
                 }
-                m18 = m16;
-            } else {
-                m18 = m13;
             }
-            u8* v37 = (u8*)self->mUnk20;
-            self->mUnk9E8 = 0xFFFFFFFF;
-            m22 = At<u8>(v37, 0x1C);
-            m20 = m18;
+            self->mUnk9E8 = none;
+            value = At<u8>(self->mUnk20, 0x1C);
         }
-        u32 m29;
-        u64 m27;
-        if ((m22 & 0xF8u) != 0xD8u) {
-            m29 = m22;
-            m27 = m20;
-        } else {
-            u32 v39 = self->mUnk9F4;
-            u64 m25;
-            if ((u32)(v39 + 1) != 0) {
-                u32 v40 = self->mUnk9F8;
-                u8* t8 = (u8*)((u64)((u8*)m7) + 0x6F0298ull);
-                u8* v42 = At<u8*>(At<u8*>(t8, 0), 0x8);
-                u64 m23;
-                if (v40 == 0) {
-                    u64 r9 = Fn_7100520400(At<u64>(v42, 0x1A0), m7, (u64)v39);
-                    m23 = r9;
+        if ((value & 248) == 216) {  // count 400
+            u32 field9F4 = self->mUnk9F4;
+            if (field9F4 != -1) {
+                u64 inner4 = At<u64>((a1 + 0x6F0298), 0);  // cold
+                u64 second4 = At<u64>(inner4, 8);  // cold
+                if (self->mUnk9F8 != 0) {  // cold
+                    u64 value1C84 = At<u64>(second4, 0x1C8);
+                    u64 method7 = At<u64>(At<u64>(value1C84, 0), 0x18);
+                    u64 made11 = ((u64 (*)(u64))method7)(value1C84);
+                    u64 method8 = At<u64>(At<u64>(made11, 0), 0x18);
+                    ((void (*)(u64, void*, u32))method8)(made11, a1, field9F4);
                 } else {
-                    u64 v44 = At<u64>(v42, 0x1C8);
-                    u64 r10 = ((u64 (*)(u64))VtableEntry(v44, 0x18))(v44);
-                    u64 r11 = ((u64 (*)(u64, void*, u64))VtableEntry(r10, 0x18))(r10, m7, (u64)v39);
-                    m23 = r11;
+                    Fn_7100520400(At<u64>(second4, 0x1A0), a1, field9F4);  // cold
                 }
-                m25 = m23;
-            } else {
-                m25 = m20;
             }
-            u8* v49 = (u8*)self->mUnk20;
-            self->mUnk9F4 = 0xFFFFFFFF;
-            m29 = At<u8>(v49, 0x1C);
-            m27 = m25;
+            self->mUnk9F4 = none;
+            value = At<u8>(self->mUnk20, 0x1C);
         }
-        u64 m34;
-        if ((m29 & 0xF8u) != 0xD8u) {
-            m34 = m27;
-        } else {
-            u32 v51 = self->mUnkA00;
-            u64 m32;
-            if ((u32)(v51 + 1) != 0) {
-                u32 v52 = self->mUnkA04;
-                u8* t10 = (u8*)((u64)((u8*)m7) + 0x6F0298ull);
-                u8* v54 = At<u8*>(At<u8*>(t10, 0), 0x8);
-                u64 m30;
-                if (v52 == 0) {
-                    u64 r12 = Fn_7100520400(At<u64>(v54, 0x1A0), m7, (u64)v51);
-                    m30 = r12;
+        if ((value & 248) == 216) {  // count 400
+            u32 fieldA00 = self->mUnkA00;
+            if (fieldA00 != -1) {
+                u64 inner5 = At<u64>((a1 + 0x6F0298), 0);  // cold
+                u64 second5 = At<u64>(inner5, 8);  // cold
+                if (self->mUnkA04 != 0) {  // cold
+                    u64 value1C85 = At<u64>(second5, 0x1C8);
+                    u64 method9 = At<u64>(At<u64>(value1C85, 0), 0x18);
+                    u64 made14 = ((u64 (*)(u64))method9)(value1C85);
+                    u64 method10 = At<u64>(At<u64>(made14, 0), 0x18);
+                    ((void (*)(u64, void*, u32))method10)(made14, a1, fieldA00);
                 } else {
-                    u64 v56 = At<u64>(v54, 0x1C8);
-                    u64 r13 = ((u64 (*)(u64))VtableEntry(v56, 0x18))(v56);
-                    u64 r14 = ((u64 (*)(u64, void*, u32))VtableEntry(r13, 0x18))(r13, m7, (u64)v51);
-                    m30 = r14;
+                    Fn_7100520400(At<u64>(second5, 0x1A0), a1, fieldA00);  // cold
                 }
-                m32 = m30;
-            } else {
-                m32 = m27;
             }
-            self->mUnkA00 = 0xFFFFFFFF;
-            m34 = m32;
+            self->mUnkA00 = none;
         }
-        m36 = m34;
-    } else {
-        m36 = (u64)self;
     }
-
 }

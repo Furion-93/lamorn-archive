@@ -2,6 +2,7 @@
 #include "types.h"
 #include "util/Atomic.h"
 #include "util/Opaque.h"
+#include "util/SharedBuf.h"
 
 // --- counters
 struct Counters {
@@ -162,14 +163,9 @@ void PlaceSections(Sections578* s) {
 }
 
 // --- an object holding a copy of a {object, optional owner, value} triple
-struct CountedOwner {
-    void* mUnk00;
-    s32 mRefCount;  // 0x08
-};
-
 struct OwnedTriple929744 {
     void* mObject;         // 0x00
-    CountedOwner* mOwner;  // 0x08, may be null
+    SharedBuf* mOwner;  // 0x08, may be null
     u64 mValue;            // 0x10
 };
 

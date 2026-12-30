@@ -17,31 +17,33 @@ bool InitE4E348(ObjE4E348* self, u64 a1, u8* a2, u8* a3);
 // 0x7100E4E348
 bool InitE4E348(ObjE4E348* self, u64 a1, u8* a2, u8* a3) {
     alignas(4) u8 loc1C[4];
-    u32 v0 = At<u32>(a2, 0xC);
-    At<u32>(loc1C, 0) = (At<u32>(a3, 0x30) != 0) ? v0 : ((u32)__builtin_bswap32(v0));
+    u32 valueC = At<u32>(a2, 0xC);
+    bool notEq = At<u32>(a3, 0x30) != 0;
+    At<u32>(loc1C, 0) = notEq ? valueC : ((u32)__builtin_bswap32(valueC));
+    __builtin_assume(notEq | (self != 0));
     COutputStream_Write(a3, loc1C, 4);
     Fn_7100E4E458(a1, a2, a3);
-    u64 v2 = (u64)(s32)self->mUnk08;
-    u64 v3 = At<u64>((u8*)a2 + (u64)v2, 0x0);
-    if (v3 == 0) {
-        COutputStream_WriteBool(a3, 0);  // cold
+    u64 field08 = (u64)(s32)self->mUnk08;
+    u64 inner = At<u64>(a2 + (u64)field08, 0);
+    if (inner == 0) {
+        COutputStream_WriteBool(a3, 0);  // warm 10
     } else {
         COutputStream_WriteBool(a3, 1);
-        u64 t4 = (u64)&((u64*)(G_7101826E28))[((u64)At<u32>(v3, 0x18) & 0xFull)];
-        u64 v5 = At<u64>(t4, 0);
-        ((void (*)(u64, u64, u64, void*))VtableEntry(v5, 0x38))(v5, a1, v3, a3);
+        u64 bits = (u64)&((u64*)(G_7101826E28))[((u64)At<u32>(inner, 0x18) & 0xFull)];
+        u64 first = At<u64>(bits, 0);
+        ((void (*)(u64, u64, u64, void*))VtableEntry(first, 0x38))(first, a1, inner, a3);
     }
-    u64 v8 = At<u64>(a2, 0x10);
-    bool m2;
-    if (v8 == 0) {
-        COutputStream_WriteBool(a3, 0);  // cold
-        m2 = 1;  // cold
+    u64 third = At<u64>(a2, 0x10);
+    bool chosen;
+    if (third == 0) {
+        COutputStream_WriteBool(a3, 0);  // warm 1
+        chosen = 1;  // warm 1
     } else {
         COutputStream_WriteBool(a3, 1);
-        u64 t6 = (u64)&((u64*)(G_7101826E28))[((u64)At<u32>(v8, 0x18) & 0xFull)];
-        u64 v10 = At<u64>(t6, 0);
-        bool r7 = ((bool (*)(u64, u64, u64, void*))VtableEntry(v10, 0x38))(v10, a1, v8, a3);
-        m2 = r7;
+        u64 bits2 = (u64)&((u64*)(G_7101826E28))[((u64)At<u32>(third, 0x18) & 0xFull)];
+        u64 first2 = At<u64>(bits2, 0);
+        bool answer = ((bool (*)(u64, u64, u64, void*))VtableEntry(first2, 0x38))(first2, a1, third, a3);
+        chosen = answer;
     }
-    return m2;
+    return chosen;
 }

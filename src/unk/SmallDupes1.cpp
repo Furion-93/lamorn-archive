@@ -65,8 +65,9 @@ void SetOptional98(ValueAt98* self, void* unused, const Val12* v) {
 void SetOptional24(ValueAt24* self, void* unused, const Val12* v) __asm__("Fn_71010DB974");
 // 0x71010DB974
 void SetOptional24(ValueAt24* self, void* unused, const Val12* v) {
+    bool hadValue = self->mHasValue;
     self->mValue = *v;
-    if (self->mHasValue)
+    if (hadValue)
         return;  // cold
     self->mHasValue = true;
 }

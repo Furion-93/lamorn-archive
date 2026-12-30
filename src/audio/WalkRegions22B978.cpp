@@ -66,7 +66,7 @@ struct SharedRegions {
 bool CrossesEdge(NavRegion* region, const AudioVec3* pos, const f32* dir, const NavEdge* edge, AudioVec3* hit)
     __asm__("_Z10Init22C1D8P9Obj22C1D8PhS1_S1_S1_");  // 0x710022C1D8
 bool CanPassEdge(NavRegion* region, NavMesh* mesh, const NavEdge* edge, const u8* accessFlags, const u32* accessIds,
-                 f32 radius) __asm__("_Z10Init22C70CP9Obj22C70CPhmmff");  // 0x710022C70C
+                 f32 radius) __asm__("_Z10Init22C70CP9Obj22C70CmPhmmff");  // 0x710022C70C
 // the part of an edge that has room enough
 void GetOpenPart(NavRegion* region, const NavEdge* edge, AudioVec3* a, AudioVec3* b, const u8* accessFlags,
                  const u32* accessIds, f32 radius, f32 margin) __asm__("Fn_710022C3D0");  // 0x710022C3D0

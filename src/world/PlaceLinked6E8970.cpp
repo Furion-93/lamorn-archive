@@ -11,8 +11,9 @@
 
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/MatrixOwner.h"
+#include "game/MovableEntity.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
@@ -99,9 +100,9 @@ struct GroupPlacerProps {
     bool mSendsNote;        // 0x2B
 };
 
-struct PlacedEntity : MatrixOwner {};
+struct PlacedEntity : MovableEntity {};
 
-struct GroupPlacer {
+struct GroupPlacer : ComponentWith<GroupPlacerProps, PlacedEntity> {
     void Place(EntityWorld* world, const Matrix34* given) __asm__("fn_71006E8970");  // 0x71006E8970
 
     [[gnu::always_inline]] void PlaceOne(EntityWorld* world, const Matrix34* given, PlacedEntity* entity);
@@ -109,10 +110,6 @@ struct GroupPlacer {
     [[gnu::always_inline]] AudioVec3 GetMove(const Matrix34& matrix, const Matrix34* given,
                                              const PlacedEntity* entity) const;
 
-    u8 _00[0x20];
-    PlacedEntity* mEntity;  // 0x20
-    u8 _28[8];
-    GroupPlacerProps* mProps;  // 0x30
     Matrix34 mFromStart;       // 0x38, undoes how the component's entity was turned at the start (a guess)
 };
 
@@ -185,7 +182,7 @@ inline void GroupPlacer::Turn(Matrix34* matrix, const Matrix34* given, const Pla
     if (mode == GroupPlacerProps::kTurnFromOwn) {
         f32 rotation[3][3];
         EulerRows(x, y, z, rotation);
-        SetRotationProduct(matrix, &entity->mState->mMatrix, rotation);
+        SetRotationProduct(matrix, &entity->mPlace->mToWorld, rotation);
     } else if (mode == GroupPlacerProps::kTurnFromStart) {
         Matrix34 change = Multiply(*given, mFromStart);
         CopyRotation(matrix, Multiply(change, entity->mStart));

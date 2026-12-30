@@ -9,6 +9,8 @@
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Transform.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 struct ShapeEntity : EntityBase {
     u8 mPad144[0x190 - 0x144];
@@ -17,16 +19,6 @@ struct ShapeEntity : EntityBase {
     Matrix34* mMatrices;  // 0x1B8
     s32 mNumPoints;       // 0x1C0
     u16* mPoints;         // 0x1C8
-};
-
-struct AnchorConfig {
-    u8 mPad0[0x3C];
-    f32 mPos[3];  // 0x3C
-};
-
-struct AnchorPart {
-    u8 mPad0[0x38];
-    AnchorConfig* mConfig;  // 0x38
 };
 
 // a component of type kTypeCrowdMembers: which points are used already
@@ -73,17 +65,17 @@ void CollectNearPoints(Owner* self, EntityWorld* world, u32* anchor, Params* par
     EntityBase* a = FindAliveEntity(world, handle);
     if (!a)
         return;
-    AnchorPart* part = (AnchorPart*)a->mParams;
-    if (!part)
+    ParamSet* entity = a->mParams;
+    if (!entity)
         return;
-    AnchorConfig* cfg = part->mConfig;
+    const EntityPlace* place = entity->mPlace;
     PointBatch batch;
     batch.mCount = 0;
     f32 radius = params->mRadius;
     f32 modeF = params->mMode;
     u16* it = shape->mPoints;
     u16* end = it + shape->mNumPoints;
-    f32 x = cfg->mPos[0], y = cfg->mPos[1], z = cfg->mPos[2];
+    f32 x = place->mPosition.x, y = place->mPosition.y, z = place->mPosition.z;
     if (it == end)
         return;
     s32 mode = (s32)modeF;

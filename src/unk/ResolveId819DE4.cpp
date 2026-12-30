@@ -1,6 +1,7 @@
 // Reads the id of entry idx ({u32, id}) as a typed value (type 5); the placeholder id (the word at
 // 0x7101A35E70) is replaced by the object's own id (+0xC3C) or, when that is empty, by its
 // description's (+0x30 -> +0x08). Names are guesses.
+#include "game/EntityComponent.h"
 #include "types.h"
 #include "util/NameHash.h"
 
@@ -26,9 +27,7 @@ struct Desc {
     u32 mId;  // 0x08
 };
 
-struct Object {
-    u8 _000[0x30];
-    Desc* mDesc;  // 0x30
+struct Object : ComponentWith<Desc> {
     u8 _038[0xC3C - 0x38];
     u32 mId;      // 0xC3C
 
@@ -40,6 +39,6 @@ struct Object {
 TypedValue Object::Resolve(const Entry* entries, u32 idx) {
     u32 id = ReadWord(&entries[idx].mId);
     if (id == gPlaceholderId)
-        id = *(mId == kNoNameHash ? &mDesc->mId : &mId);
+        id = *(mId == kNoNameHash ? &mProps->mId : &mId);
     return MakeValue(id);
 }

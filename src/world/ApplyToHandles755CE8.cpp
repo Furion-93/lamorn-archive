@@ -9,8 +9,8 @@ void SetEnabled(EntityWorld* world, EntityBase* entity, bool isEnabled) __asm__(
         u32 handle = list->mHandles[i];
         if (handle == kNullHandle)
             continue;
-        EntityBase* entity = world->mEntries[SlotOf(handle)].mEntity;
-        if (entity && entity->mHandle == handle && IsAlive(entity))
+        EntityBase* entity = EntityAt(world, handle);
+        if (IsAliveAs(entity, handle))
             SetEnabled(world, entity, isEnabled);
     }
 }

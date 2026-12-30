@@ -2,6 +2,7 @@
 // just done (mLinkedSource), at random. Names are guesses, except that of the script function.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "math/Numbers.h"
 #include "util/Random.h"
 
@@ -21,9 +22,7 @@ struct CandidateList {
     Candidate* mItems;  // 0x08
 };
 
-struct ContextInteraction {
-    u8 _000[0x20];
-    AiEntity* mEntity;  // 0x20
+struct ContextInteraction : ComponentOf<AiEntity> {
     u8 _028[0x120 - 0x28];
     CandidateList mCandidates;  // 0x120
     u8 _130[4];
@@ -73,13 +72,8 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
     *seed = r;                                                                                                // cold
     u32 index = (s32)(r >> 16) % count;                                                                       // cold
     Candidate* items = self->mCandidates.mItems;                                                              // cold
-    u32 handle = items[index].mHandle;                                                                        // cold
-    if (handle == kNullHandle)                                                                               // cold
-        return;                                                                                               // cold
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;                                                 // cold
-    if (!e || e->mHandle != handle || !IsAlive(e))                                                            // cold
-        return;                                                                                               // cold
-    if (e->GetTypeId() != kTypeInteraction)                                                                  // cold
+    EntityBase* e = LiveOfType(world, items[index].mHandle, kTypeInteraction);
+    if (!e)
         return;                                                                                               // cold
     if (IsActive(e)) {                                                                                        // cold
         self->mInteraction = e->mHandle;                                                                      // cold

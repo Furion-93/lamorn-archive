@@ -2,6 +2,7 @@
 #include <arm_neon.h>
 
 #include "types.h"
+#include "util/FastMath.h"
 
 f32 Vec2Length(const f32* v);  // 0x7100651600
 
@@ -15,8 +16,6 @@ f32 Vec2Length(const f32* v) {  // hot
     float32x2_t x = vset_lane_f32(sq, vdup_n_f32(1.0f), 0);
     const float32x2_t lo = {1e-35f, 0.0f};
     x = vmax_f32(x, lo);
-    float32x2_t e = vrsqrte_f32(x);
-    e = vmul_f32(e, vrsqrts_f32(x, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(x, vmul_f32(e, e)));
+    float32x2_t e = Rsqrt2(x);
     return sq * vget_lane_f32(e, 0);
 }

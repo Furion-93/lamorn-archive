@@ -43,12 +43,12 @@ struct PartComponent {
 enum { kOutside, kInside, kCrossing };
 
 bool IsBoxFullyInView(PartComponent* self, const void* world,
-                      const ViewBox* box) __asm__("_Z18BoxInFrustum5B0448P10View5B0448P11World5B0448PK9Box5B0448");
+                      const Box* box) __asm__("_Z18BoxInFrustum5B0448P10View5B0448P11World5B0448PK9Box5B0448");
 
 // M: register choice in the loop and the order of the rare blocks differ. The selects need
 // -aarch64-select-opt=false: with it the loop becomes branches (the original was built without that pass?)
 // 0x71005B0448
-bool IsBoxFullyInView(PartComponent* self, const void* world, const ViewBox* box) {
+bool IsBoxFullyInView(PartComponent* self, const void* world, const Box* box) {
     const ViewFrustum* frustum = &MainViewOf(world)->mFrustum;  // hot 100000
     if (IsPartActive(self)) {
         if (!(self->mFlags & 2))                // cold

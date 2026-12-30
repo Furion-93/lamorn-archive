@@ -7,50 +7,22 @@
 
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/ParamDefault.h"
 #include "graph/GraphMath.h"
 #include "math/Directions.h"
 #include "math/MatrixMath.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "util/NameTable.h"
 #include "util/Product.h"
-
-struct Xform {
-    Matrix34 mMatrix;  // 0x00
-    u8 _30[0xC];
-    f32 mPos[3];       // 0x3C
-};
+#include "world/EntityPlace.h"
 
 struct ResolvedTarget;
 ResolvedTarget* FindCharacter(EntityWorld* world, u32 handle)
     __asm__("_Z21ResolveTargetDF31EC16P11ObjectTablej");                              // 0x71000D2F20
 Matrix34 GetJointToWorld(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
-
-struct Object {
-    u8 _00[0x18];
-    u32 mModelHandle;  // 0x18
-    u8 _1C[0x38 - 0x1C];
-    Xform* mXform;  // 0x38
-    u8 _40[0xB0 - 0x40];
-    u32* mValues;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mCount;  // 0xE8
-    u32* mKeys;  // 0xF0
-
-    u32 Get(u32 key) const {
-        const u32* result = &kParamDefault;
-        const u32* end = mKeys + mCount;
-        const u32* it = mKeys;
-        for (; it != end; ++it)
-            if (*it == key)
-                break;
-        if (it != end)
-            result = &mValues[it - mKeys];
-        return *result;
-    }
-};
 
 struct Name {
     const u8* mData;  // 0x00
@@ -83,11 +55,7 @@ struct Model {
     Tables* mTables;  // 0x08
 };
 
-struct Self {
-    u8 _00[0x20];
-    Object* mObj;      // 0x20
-    u8 _28[8];
-    Config* mConfig;   // 0x30
+struct Self : ComponentWith<Config> {
     u8 _38[0x124 - 0x38];
     f32 mForward[3];   // 0x124
     u8 _130[0x4BC - 0x130];
@@ -115,7 +83,7 @@ static inline s32 FindNode(Model* model, const Name& name) {
 }
 
 // the rotation of `xf`, the translation of `node` plus its rotation applied to `o`
-static inline void MovedNode(Matrix34* out, const Matrix34& node, const Xform* xf,
+static inline void MovedNode(Matrix34* out, const Matrix34& node, const EntityPlace* xf,
                              const f32* o) {
     for (s32 i = 0; i < 3; i++) {
         f32 a = o[0] * node.m[i][0];
@@ -124,9 +92,9 @@ static inline void MovedNode(Matrix34* out, const Matrix34& node, const Xform* x
         f32 t = node.m[i][3] + a;
         t = t + b;
         t = t + c;
-        out->m[i][0] = xf->mMatrix.m[i][0];
-        out->m[i][1] = xf->mMatrix.m[i][1];
-        out->m[i][2] = xf->mMatrix.m[i][2];
+        out->m[i][0] = xf->mToWorld.m[i][0];
+        out->m[i][1] = xf->mToWorld.m[i][1];
+        out->m[i][2] = xf->mToWorld.m[i][2];
         out->m[i][3] = t;
     }
 }
@@ -152,16 +120,16 @@ Matrix34 AttachMatrix(Self* self, EntityWorld* world, bool ownForward)
 Matrix34 AttachMatrix(Self* self, EntityWorld* world, bool ownForward) {
     Matrix34 out = kIdentityMatrix;
     bool useNode = false;
-    if (EntityBase* e = FindTypedEntity(world, self->mObj->Get(kTypeBikeRider), kTypeBikeRider))
+    if (EntityBase* e = FindTypedEntity(world, self->mEntity->Find(kTypeBikeRider), kTypeBikeRider))
         useNode = ((NodeUser*)e)->mUsesNode;
-    EntityBase* t = FindTypedEntity(world, self->mObj->Get(kTypeMorphBall), kTypeMorphBall);
+    EntityBase* t = FindTypedEntity(world, self->mEntity->Find(kTypeMorphBall), kTypeMorphBall);
     if (!useNode) {
         if (t && ((ForwardUser*)t)->mIsOn && ((ForwardUser*)t)->mMode - 1 <= 1) {
             Vec3 v;
             if (ownForward) {
                 v = {self->mForward[0], self->mForward[1], self->mForward[2]};
             } else {
-                const Matrix34& m = self->mObj->mXform->mMatrix;
+                const Matrix34& m = self->mEntity->mPlace->mToWorld;
                 v = ForwardOf(m);
             }
             Vec3 n = {0.0f, 0.0f, 0.0f};
@@ -178,43 +146,43 @@ Matrix34 AttachMatrix(Self* self, EntityWorld* world, bool ownForward) {
                     }
                 }
             }
-            const Xform* xf = self->mObj->mXform;
+            const EntityPlace* xf = self->mEntity->mPlace;
             out.m[0][0] = -n.x;
             out.m[0][1] = 0.0f;
             out.m[0][2] = v.x;
-            out.m[0][3] = xf->mPos[0];
+            out.m[0][3] = xf->mPosition.x;
             out.m[1][0] = -n.y;
             out.m[1][1] = 1.0f;
             out.m[1][2] = v.y;
-            out.m[1][3] = xf->mPos[1];
+            out.m[1][3] = xf->mPosition.y;
             out.m[2][0] = -n.z;
             out.m[2][1] = 0.0f;
             out.m[2][2] = v.z;
-            out.m[2][3] = xf->mPos[2];
+            out.m[2][3] = xf->mPosition.z;
             return out;
         }
-        __builtin_memcpy(&out, &self->mObj->mXform->mMatrix, sizeof(out));
+        __builtin_memcpy(&out, &self->mEntity->mPlace->mToWorld, sizeof(out));
         return out;
     }
-    Model* model = (Model*)FindCharacter(world, self->mObj->mModelHandle);
+    Model* model = (Model*)FindCharacter(world, self->mEntity->mHandle);
     if (!model) {
-        __builtin_memcpy(&out, &self->mObj->mXform->mMatrix, sizeof(out));
+        __builtin_memcpy(&out, &self->mEntity->mPlace->mToWorld, sizeof(out));
         return out;
     }
-    Config* cfg = self->mConfig;
+    Config* cfg = self->mProps;
     bool fail = true;
     s32 id = FindNode(model, cfg->mName);
     if (id != -1) {
         Matrix34 node = GetJointToWorld((const u8*)model, id);
-        MovedNode(&out, node, self->mObj->mXform, cfg->mOffset);
+        MovedNode(&out, node, self->mEntity->mPlace, cfg->mOffset);
         fail = false;
     }
-    s32 id2 = FindNode(model, self->mConfig->mName2);
+    s32 id2 = FindNode(model, self->mProps->mName2);
     if (id2 != -1) {
         Matrix34 node = GetJointToWorld((const u8*)model, id2);
-        MovedNode(&self->mAttach, node, self->mObj->mXform, cfg->mOffset2);
+        MovedNode(&self->mAttach, node, self->mEntity->mPlace, cfg->mOffset2);
     }
     if (fail)
-        __builtin_memcpy(&out, &self->mObj->mXform->mMatrix, sizeof(out));
+        __builtin_memcpy(&out, &self->mEntity->mPlace->mToWorld, sizeof(out));
     return out;
 }

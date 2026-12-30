@@ -14,17 +14,17 @@ struct Props599D54 {
 void ReadProps599D54(Props599D54* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100599D54
-void ReadProps599D54(Props599D54* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps599D54(Props599D54* p, CInputStream& in, const LooseDataScope& scope) {  // hot 100000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0xBC21E754:
-            ReadProps599F00(&p->mProps08, in, scope);
-            break;
         case 0x4C7E5200:
             ReadFloat(&p->mUnk1C, in, scope);
+            break;
+        case 0xBC21E754:
+            ReadProps599F00(&p->mProps08, in, scope);  // count 100000000
             break;
         default:
             in.Skip(size);

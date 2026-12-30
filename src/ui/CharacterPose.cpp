@@ -6,7 +6,7 @@
 struct GameMemoryChainNode;
 void ResetChainNext(GameMemoryChainNode* node);           // 0x71003C0FBC, frees what follows
 
-typedef AnimatedCharacter::ValueBlock ValueBlock;
+typedef AnimatedCharacter::ValueBlock PoseValueBlock;
 
 // only the largest chunk is kept
 // profile: _ZL10SwapMemoryP11FrameMemory
@@ -58,8 +58,8 @@ typedef AnimatedCharacter::ValueBlock ValueBlock;
     if (all == set)
         return;
     u64 left = all & ~set;                                         // count 100
-    ValueBlock* const* own = pose->GetPlacementRef()->mOwnBlocks;  // count 100
-    ValueBlock** blocks = pose->mAnimated;                         // count 100
+    PoseValueBlock* const* own = pose->GetPlacementRef()->mOwnBlocks;  // count 100
+    PoseValueBlock** blocks = pose->mAnimated;                         // count 100
 #pragma nounroll
     do {
         s32 index = 63 - __builtin_clzll(left);                                         // count 100

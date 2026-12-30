@@ -8,21 +8,21 @@ struct Properties54FB60 {
 void ReadProperties54FB60(Properties54FB60* props, CInputStream& in);  // 0x710054FB60
 
 // 0x710054FB60
-void ReadProperties54FB60(Properties54FB60* props, CInputStream& in) {
-    u32 count = in.ReadShortInline();  // inline ReadShortInline
-    for (; count != 0; count--) {
-        u32 tag = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
-        switch (tag) {
+[[gnu::cold]] void ReadProperties54FB60(Properties54FB60* props, CInputStream& in) {  // hot 1000000000
+#pragma nounroll
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
+        switch (id) {
         case 0x0B0E6ADC:
             {
-                StreamGuid value;
-                ReadGuid(&value, &in);
-                props->mUnk00 = value;
+                alignas(8) StreamGuid value;
+                ReadGuid(&value, &in);  // count 100000000
+                CopyByWord(&props->mUnk00, value);  // count 100000000
             }
             break;
         default:
-            in.Skip(size);  // cold
+            in.Skip(size);  // count 5999
             break;
         }
     }

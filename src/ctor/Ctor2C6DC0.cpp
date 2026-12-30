@@ -2,12 +2,14 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-struct Elem10 {
-    u8 mData[0x10];
-};
+// keeps the mask apart from the shift behind it
+[[gnu::always_inline]] inline u64 Masked(u64 index) {
+    asm volatile("" : "+r"(index));
+    return index;
+}
 
 extern u8 G_71013CFE04[] __asm__("g_71013CFE04");
-u64 StepOf(void*, void*, f32) __asm__("Fn_71001ED3FC");
+u32 StepOf(void*, void*, f32) __asm__("Fn_71001ED3FC");
 
 struct Obj2C6DC0 {
     u8 mPad00[0x8];
@@ -20,89 +22,60 @@ u32 Fn_71002C6DC0(Obj2C6DC0* self, u8* a1) __asm__("Fn_71002C6DC0");
 
 // 0x71002C6DC0
 u32 Fn_71002C6DC0(Obj2C6DC0* self, u8* a1) {
-    u32 v0 = self->mUnk08;
-    if ((u32)(v0 + 1) == 0) {
-        return 4;  // cold
-    } else {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
-        u64 v1 = At<u64>(t2, 0);
-        u32 m22;
-        if (v1 == 0) {
-            m22 = 4;  // cold
-        } else {
-            u32 v2 = At<u32>(v1, 0x18);
-            u32 m19;
-            if (v2 != v0) {
-                m19 = 4;  // cold
-            } else {
-                u32 t3 = At<u8>(v1, 0x1C) & 6;
-                u32 m16;
-                if (t3 != 2) {
-                    m16 = 4;  // cold
-                } else {
-                    u8* v4 = At<u8*>(v1, 0);
-                    u64 r0 = ((u64 (*)(u64))At<u64>(v4, 0x10))(v1);
-                    u32 m12;
-                    if ((u32)r0 != 0xBCA078F7u) {
-                        m12 = 4;  // cold
-                    } else {
-                        u8* v7 = At<u8*>(At<u8*>(v1, 0x2E8), 0);
-                        u32 v8 = self->mUnk30;
-                        u64 m8;
-                        if ((u32)(v8 + 1) == 0) {
-                            m8 = (u64)At<u32>(v7, 0x4E0);  // cold
-                        } else {
-                            u64 t4 = (u32)v8 & 0x1FFFFu;
-                            u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
-                            u64 v10 = At<u64>(t6, 0);
-                            u64 m6;
-                            if (v10 == 0) {
-                                m6 = (u64)At<u32>(v7, 0x4E0);  // cold
-                            } else {
-                                u32 v12 = At<u32>(v10, 0x18);
-                                u64 m4;
-                                if (v12 != v8) {
-                                    m4 = (u64)At<u32>(v7, 0x4E0);  // cold
-                                } else {
-                                    u32 t7 = At<u8>(v10, 0x1C) & 6;
-                                    u64 m2;
-                                    if (t7 != 2) {
-                                        m2 = (u64)At<u32>(v7, 0x4E0);  // cold
-                                    } else {
-                                        u8* v16 = At<u8*>(v10, 0);
-                                        u64 r1 = ((u64 (*)(u64))At<u64>(v16, 0x10))(v10);
-                                        u64 m0;
-                                        if ((u32)r1 != 0x228A335Du) {
-                                            m0 = (u64)At<u32>(v7, 0x4E0);  // cold
-                                        } else {
-                                            u64 r2 = StepOf(v7 + 0x4D0, a1, At<f32>(v10, 0x444));
-                                            m0 = r2;
-                                        }
-                                        m2 = m0;
-                                    }
-                                    m4 = m2;
-                                }
-                                m6 = m4;
-                            }
-                            m8 = m6;
-                        }
-                        u32 m11;
-                        if ((u32)m8 > 4) {
-                            m11 = 4;  // cold
-                        } else {
-                            u8* t8 = (u8*)((u64)&((f32*)(G_71013CFE04))[(u64)(u32)m8]);
-                            u32 v20 = At<u32>(t8, 0);
-                            m11 = v20;
-                        }
-                        m12 = m11;
-                    }
-                    m16 = m12;
-                }
-                m19 = m16;
-            }
-            m22 = m19;
-        }
-        return m22;
+    u32 result;
+    u64 value;
+    u64 found;
+    u32 field08 = self->mUnk08;
+    if (field08 == -1) {
+        u32 constant = 4;  // warm 10
+        asm volatile("" : "+r"(constant));  // warm 10
+        return constant;  // warm 10
     }
+    u8* inner = a1 + 0x570000;
+    u8* inner2 = inner + 0x160;
+    u64 bits = (u64)field08 & 0x1FFFF;
+    asm("" : "+r"(bits));
+    u64 made = bits << 4;
+    u64 inner3 = At<u64>((inner2 + made), 0);
+    if ((inner3 != 0 && At<u32>(inner3, 0x18) == field08) && (At<u8>(inner3, 0x1C) & 6) == 2) {
+        u64 copy = inner3;
+        u64 table = At<u64>(inner3, 0);
+        u64 method = At<u64>(table, 0x10);
+        u64 made2 = ((u64 (*)(u64))method)(copy);
+        u32 constant2 = 0xBCA078F7;
+        if ((u32)made2 == constant2) {
+            u64 value2E8 = At<u64>(inner3, 0x2E8);
+            u64 table2 = At<u64>(value2E8, 0);
+            u32 field30 = self->mUnk30;
+            if (field30 == -1 || (found = At<u64>(inner2 + (Masked((u64)field30 & 0x1FFFF) << 4), 0)) == 0 ||
+                At<u32>(found, 0x18) != field30 || (At<u8>(found, 0x1C) & 6) != 2) {
+                value = (u64)At<u32>(table2, 0x4E0);  // cold
+            } else {
+                u64 table3 = At<u64>(found, 0);
+                u64 method2 = At<u64>(table3, 0x10);
+                u64 copy2 = found;
+                u64 made3 = ((u64 (*)(u64))method2)(copy2);
+                u32 constant3 = 0x228A335D;
+                if ((u32)made3 == constant3) {
+                    u64 inner4 = table2 + 0x4D0;
+                    f32 value444 = At<f32>(found, 0x444);
+                    u8* copy3 = a1;
+                    value = StepOf((void*)inner4, copy3, value444);
+                } else {
+                    value = (u64)At<u32>(table2, 0x4E0);  // cold
+                }
+            }
+            if ((u32)value <= 4) {
+                u8* copy4 = (u8*)G_71013CFE04;
+                result = At<u32>((copy4 + (((u64)(u32)value) << 2)), 0);
+            } else {
+                result = 4;
+            }
+        } else {
+            result = 4;
+        }
+    } else {
+        result = 4;
+    }
+    return result;
 }

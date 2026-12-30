@@ -15,18 +15,23 @@
 
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/MatrixRows.h"
 #include "math/MinMax.h"
 #include "math/Transform.h"
 #include "math/VectorMath.h"
 #include "ui/CharacterPose.h"
+#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "util/FastMath.h"
 #include "util/OptF32.h"
 #include "world/AnimatedModel.h"
+#include "world/EntityPlace.h"
 
 struct Attachment;
 struct World;
@@ -67,9 +72,7 @@ struct ShortTimer {
     f32 mTime;  // 0x04
 };
 
-struct Follower {
-    u8 _00[0x30];
-    Params* mParams;  // 0x30
+struct Follower : ComponentWith<Params> {
     u8 _38[0xD8 - 0x38];
     u32 mOwner;       // 0xD8
     u32 mAttachment;  // 0xDC
@@ -145,12 +148,6 @@ static inline Slot* GetSlot(const Holder* holder) {
     return &holder->mSlots->mData[(u32)index];
 }
 
-static inline const AnimatedModelComponent* GetOwner(Follower* self, EntityWorld* world) {
-    EntityBase* owner = world->mEntries[SlotOf(self->mOwner)].mEntity;
-    owner->GetTypeId();
-    return (const AnimatedModelComponent*)owner;
-}
-
 template <class T, class List>
 [[gnu::always_inline]] static inline void CountDown(T* const& timers, const s32& count, List* list, f32 dt) {
     for (T* it = timers; it != timers + count;) {
@@ -173,7 +170,8 @@ template <class T, class List>
 }
 
 [[gnu::always_inline]] static inline bool IsFollowing(Follower* self, EntityWorld* world) {
-    AnimatedCharacter* character = GetOwner(self, world)->mRenderer->mCharacter;
+    AnimatedCharacter* character =
+        GetEntityAt<const AnimatedModelComponent>(world, self->mOwner)->mRenderer->mCharacter;
     if (character->GetAnimations()->mAreInputsLocked || !self->mFollow)
         return false;
     Holder* holder = GetHolder(self, world);
@@ -218,14 +216,8 @@ static inline void Turn(Matrix34* out, const Matrix34& cur, f32 w, f32 qx, f32 q
     float32x4_t r2 = vsetq_lane_f32(xz - wy, zero, 0);
     r2 = vsetq_lane_f32(wx + yz, r2, 1);
     r2 = vsetq_lane_f32(1.0f - xx - yy, r2, 2);
-    for (int i = 0; i < 3; i++) {
-        float32x4_t row = vld1q_f32(cur.m[i]);
-        float32x4_t v = vmulq_laneq_f32(r0, row, 0);
-        v = vfmaq_laneq_f32(v, r1, row, 1);
-        v = vfmaq_laneq_f32(v, r2, row, 2);
-        float32x4_t t = vsetq_lane_f32(vgetq_lane_f32(row, 3), zero, 3);
-        vst1q_f32(out->m[i], vaddq_f32(t, v));
-    }
+    for (int i = 0; i < 3; i++)
+        vst1q_f32(out->m[i], MultiplyRow(vld1q_f32(cur.m[i]), r0, r1, r2));
 }
 
 // turns out, which is cur, toward the target by at most maxTurn
@@ -292,14 +284,14 @@ void FollowTarget(Follower* self, EntityWorld* world, f32 dt) {
     Slot* slot = GetSlot(holder);
     if (!slot)
         return;
-    Params* params = self->mParams;
+    Params* params = self->mProps;
     Matrix34 cur;
-    memcpy(&cur, (*GetOwner(self, world)->mModel)->mEntity->mPlacement, sizeof(Matrix34));
+    const auto* model = GetEntityAt<const AnimatedModelComponent>(world, self->mOwner);
+    memcpy(&cur, &(*model->mModel)->mEntity->mPlace->mToWorld, sizeof(Matrix34));
     Matrix34 out;
     memcpy(&out, &cur, sizeof(Matrix34));
     TurnToward(&out, cur, target, slot->mMode, params->mTurnSpeed * dt * kDegToRad);
     MoveToward(&out, cur, target, params->mMoveSpeed * dt);
-    EntityBase* attachment = world->mEntries[SlotOf(self->mAttachment)].mEntity;
-    attachment->GetTypeId();
+    EntityBase* attachment = GetEntityAt(world, self->mAttachment);
     SetAttachTransform((Attachment*)attachment, (World*)world, (const Mtx*)&out, 1, 0, OptF32{0.0f, false});
 }

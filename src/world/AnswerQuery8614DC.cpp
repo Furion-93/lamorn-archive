@@ -60,20 +60,11 @@ struct Entry861 {
 };
 static_assert(sizeof(Entry861) == 0x40);
 
-struct LinkedBase861 {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-    u8 _08[0x18 - 0x08];
-    u32 mId;     // 0x18
-    u8 mFlags;   // 0x1C
-};
-struct Linked861 : LinkedBase861 {
+struct Linked861 : EntityHead {
     u8 _1D[0x5C - 0x1D];
     u32 mNext;   // 0x5C
 };
-struct Linked2_861 : LinkedBase861 {
-    u8 _1D[0x20 - 0x1D];
+struct Linked2_861 : EntityHead {
     const ParamSet* mParams;  // 0x20
 };
 
@@ -286,13 +277,13 @@ struct ParamLinked861 {
     if (h == kNullHandle)
         return nullptr;
     Linked861* e = (Linked861*)world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mId != h || !IsAlive(e) || e->GetTypeId() != kTypeAttachment)
+    if (!IsAliveAs(e, h) || e->GetTypeId() != kTypeAttachment)
         return nullptr;
     u32 h2 = e->mNext;
     if (h2 == kNullHandle)
         return nullptr;
     Linked2_861* e2 = (Linked2_861*)world->mEntries[SlotOf(h2)].mEntity;
-    if (!e2 || e2->mId != h2 || !IsAlive(e2))
+    if (!IsAliveAs(e2, h2))
         return nullptr;
     if (!e2->mParams)
         return nullptr;

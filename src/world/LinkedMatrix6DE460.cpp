@@ -64,7 +64,7 @@ Mtx34 GetEyeMatrix(EntityWorld* world, u32 handle) {
                 u32 joint = LookupName((Owner*)character, &eye->mProps->mJoint, 3);
                 matrix = GetJointToWorld(character, joint);
             } else {
-                matrix = *(const Mtx34*)GetPlace(entity)->mToWorld;
+                matrix = *(const Mtx34*)&GetPlace(entity)->mToWorld;
                 if (auto* points = FindPart<TargetPointComponent>(world, entity, kTypeTargetPoints)) {
                     Vec3 pos = GetTargetPoint(world, points);
                     SetPositionOf(matrix, pos);
@@ -75,7 +75,7 @@ Mtx34 GetEyeMatrix(EntityWorld* world, u32 handle) {
     }
     if (const EntityInfo* self = FindEntityOf(world, handle)) {
         if (auto* placed = FindPart<CEntityComponent>(world, self, kTypePlaced))
-            return MakeUpright(*(const Mtx34*)GetPlace(placed->mEntity)->mToWorld);
+            return MakeUpright(*(const Mtx34*)&GetPlace(placed->mEntity)->mToWorld);
     }
     return kIdentityMatrix34;
 }

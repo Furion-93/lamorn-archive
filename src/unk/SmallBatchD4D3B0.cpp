@@ -94,15 +94,13 @@ struct ValuesE9029C {
     u8 _00[0x3DC];
     ValueList mList;  // 0x3DC
 
-    u32 Get(u32 i) const;  // m: the original compares with -1 in a register (ccmp) and adds the 4 separately
-// 0x7100E9029C
+    u32 Get(u32 i) const;  // 0x7100E9029C
 };
 
-// m: the original compares with -1 in a register (ccmp) and adds the 4 separately
 // 0x7100E9029C
 u32 ValuesE9029C::Get(u32 i) const {
     const ValueList* l = &mList;
-    return (s32)i < l->count && (s32)i > -1 ? l->values[i] : kParamDefault;
+    return (s32)i > -1 && (s32)i < l->count ? l->values[i] : kParamDefault;
 }
 
 struct Holder582B70 {

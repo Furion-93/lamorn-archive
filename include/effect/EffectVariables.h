@@ -95,14 +95,9 @@ struct EffectComponent : EntityBase {
 };
 
 // something else with variables, e.g. a beam
-class VariableTarget {
-public:
+struct VariableTarget : EntityHead {
     enum : u32 { kClass = kVariableTargetClass };
 
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();     // +0x10
-    virtual u32 GetClassType();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();

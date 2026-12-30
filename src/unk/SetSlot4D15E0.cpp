@@ -1,7 +1,8 @@
-// Selects a slot (and a value within it) on an object: when it has a linked record (handle at +0x140),
-// the record takes the slot's shared pointer and gets a dirty bit; a changed slot or value is then
-// announced to the listeners at +0x218 (member function pointers). Names are guesses.
+// Selects a slot (and a value within it) on a character: when it has a body (handle at +0x140), the body takes the
+// slot's shared pointer, which is marked as changed; a changed slot or value is then announced to the
+// listeners at +0x218 (member function pointers). Names are guesses.
 #include "game/EntityWorld.h"
+#include "physics/Physics.h"
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
@@ -16,14 +17,6 @@ struct ListenerNode {
     ListenerNode* mNext;  // 0x10
     Listener* mTarget;    // 0x18
     void (Listener::*mFunc)(void* arg, Object* obj, s32 value);  // 0x20
-};
-
-struct Record {
-    u32 mHandle;      // 0x00
-    u8 _004[0x18 - 0x4];
-    u64 mFlags;       // 0x18
-    u8 _020[0x188 - 0x20];
-    SharedRef mSlot;  // 0x188
 };
 
 struct Object {
@@ -43,30 +36,23 @@ struct Object {
     s32 mUnk328;               // 0x328
 };
 
-struct Records {
-    RecordTable* mTable;
-};
-
-void SetSlot(Object* self, Records* records, void* arg, s32 slot, s32 value)
+void SetSlot(Object* self, phys::World** physics, void* arg, s32 slot, s32 value)
     __asm__("_Z13SetSlot4D15E0P12Object4D15E0P13Records4D15E0Pvii");  // 0x71004D15E0
 
 // 0x71004D15E0
-void SetSlot(Object* self, Records* records, void* arg, s32 slot, s32 value) {  // hot
+void SetSlot(Object* self, phys::World** physics, void* arg, s32 slot, s32 value) {  // hot
     if (self->mLinked != 0) {
-        u32 h = self->mLinkHandle;
-        if (h != kNullHandle) {
-            Record* rec = (Record*)records->mTable->mRecords[RecordSlotOf(h)];
-            if (rec && rec->mHandle == h) {
-                SharedRef* src = AtOffset<SharedRef>(self->mSlots, (s64)slot * 16);
-                if (rec->mSlot.mPtr != src->mPtr) {
-                    if (DropCount(&rec->mSlot.mOwner->mRefCount) <= 0)
-                        rec->mSlot.mOwner->Destroy();
-                    rec->mSlot.mPtr = src->mPtr;
-                    rec->mSlot.mOwner = src->mOwner;
-                    rec->mSlot.mOwner->AddRef();
-                }
-                rec->mFlags |= 0x80000000;
+        if (phys::Body* body = (*physics)->Find(self->mLinkHandle)) {
+            SharedRef& own = (SharedRef&)body->mNow.mUnk178;
+            SharedRef* src = AtOffset<SharedRef>(self->mSlots, (s64)slot * 16);
+            if (own.mPtr != src->mPtr) {
+                if (DropCount(&own.mOwner->mRefCount) <= 0)
+                    own.mOwner->Destroy();
+                own.mPtr = src->mPtr;
+                own.mOwner = src->mOwner;
+                own.mOwner->AddRef();
             }
+            body->mNow.mChanged |= phys::MotionState::kUnk178;
         }
     }
     if (self->mSlot != slot) {

@@ -122,6 +122,7 @@ const Info kInfo[kIds] = {
     {"MenuMemory", Kind::Switch, 1},
     {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"AfterFinish", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_NewGame", "V_GoesOn"}},
+    {"FastTravel", Kind::Switch, 1},
     {"Dares", Kind::Switch, 0},
     {"BossRush", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RushCarvex", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
@@ -401,6 +402,7 @@ bool Enabled(Id id) {
     case LookX: case LookY: case LookInvertX: case LookInvertY: case GyroAim: case LockX: case LockY: case LockInvertX: case LockInvertY:
         return Own(ControlType) == 0;  // the pointer has its own ones
     case Dares: return !AtStart(FreeGame);
+    case FastTravel: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
     case AfterFinish: return !AtStart(BossRush);
     case RushCamp: case ChipShots: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
     default: return true;

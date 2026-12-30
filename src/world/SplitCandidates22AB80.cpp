@@ -26,7 +26,7 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
 }
 
 // the box around a box that is given in the world, in the frame of the mesh
-[[gnu::always_inline]] static inline NavBox ToLocal(const NavMeshFrame& frame, const NavBox* box) {
+[[gnu::always_inline]] static inline Box ToLocal(const NavMeshFrame& frame, const Box* box) {
     const f32(*m)[4] = frame.m;
     float32x4_t inverse[3];
     for (int i = 0; i < 3; i++) {
@@ -42,7 +42,7 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
         min[i] = SumOfLanes(vminq_f32(a, b));
         max[i] = SumOfLanes(vmaxq_f32(a, b));
     }
-    NavBox local;
+    Box local;
     StorePoint(&local.mMin, min);
     StorePoint(&local.mMax, max);
     return local;
@@ -75,11 +75,11 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
                              self->mLayers, range, 1, 0, 0);
 }
 
-void SortReachableRegions(Navigator* self, const AudioVec3* from, const AudioVec3* to, const NavBox* box,
+void SortReachableRegions(Navigator* self, const AudioVec3* from, const AudioVec3* to, const Box* box,
                           NavRegionList* both, NavRegionList* onlyFrom, f32 toRange) __asm__("Fn_710022AB80");
 
 // 0x710022AB80
-void SortReachableRegions(Navigator* self, const AudioVec3* from, const AudioVec3* to, const NavBox* box,
+void SortReachableRegions(Navigator* self, const AudioVec3* from, const AudioVec3* to, const Box* box,
                           NavRegionList* both, NavRegionList* onlyFrom, f32 toRange) {
     if (self->mMeshId == kNoNavMesh)
         return;
@@ -113,7 +113,7 @@ void SortReachableRegions(Navigator* self, const AudioVec3* from, const AudioVec
 
     NavRegionList inBox;
     {
-        NavBox local = ToLocal(mesh->mFrame, box);
+        Box local = ToLocal(mesh->mFrame, box);
         FindRegionsInBox(mesh, &inBox, &local, self->mFlags, self->mMask, self->mCanFly, self->mAccessFlags,
                          self->mAccessIds, self->mLayers, 1);
     }

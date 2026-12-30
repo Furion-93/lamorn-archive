@@ -4,21 +4,13 @@
 #include "camera/View.h"
 #include "math/Constants.h"
 #include "math/Near.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/Random.h"
+#include "world/EntityPlace.h"
 
-struct PhaseOwner;
-struct PhaseOffset;
-// the angle of the camera entity and that of the director together
-f32 GetTotalFov(const PhaseOwner* entity, const PhaseOffset* director) __asm__(
-    "_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684");  // 0x710022F684
 bool IsBoxInFrustum(const ViewFrustum* frustum,
-                    const ViewBox* box) __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
-
-struct SpawnTarget {
-    u8 _00[0x38];
-    ViewTransform* mTransform;  // 0x38
-};
+                    const Box* box) __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
 
 struct SpawnSettings {
     u8 _00[0x280];
@@ -49,34 +41,30 @@ struct Spawner {
 
 f32 GetNear(CameraEntity* camera) __asm__("Fn_710089E00C");
 f32 GetFar(CameraEntity* camera) __asm__("Fn_71000EC924");
-ViewFrustum MakeFrustum(const ViewTransform* transform, const f32* fov, u8 planeMask, f32 aspect, f32 near,
+ViewFrustum MakeFrustum(const EntityPlace* transform, const f32* fov, u8 planeMask, f32 aspect, f32 near,
                         f32 far) __asm__("Fn_71000ECA10");
-void GetBox(ViewBox* out, const SpawnTarget* target) __asm__("Fn_71000ED1B0");
+void GetBox(Box* out, const ParamSet* target) __asm__("Fn_71000ED1B0");
 bool IsInCinematic(CameraDirector* director) __asm__("Fn_7100820570");  // the same test as the script's IsInCinematic
 
-bool CanSpawn(Spawner* self, EntityWorld* world, const SpawnTarget* target) __asm__(
+bool CanSpawn(Spawner* self, EntityWorld* world, const ParamSet* target) __asm__(
     "_Z12CanSee0EBD10P11Owner0EBD10P11World0EBD10PK12Target0EBD10");  // 0x71000EBD10
 
 // 0x71000EBD10
-bool CanSpawn(Spawner* self, EntityWorld* world, const SpawnTarget* target) {  // hot 100000
+bool CanSpawn(Spawner* self, EntityWorld* world, const ParamSet* target) {  // hot 100000
     MainView* view = MainViewOf(world);
     CameraDirector* director = view->mDirector;
-    const u32* handle;
-    if (director->mOverride)
-        handle = &director->mOverride->mHandle;  // cold
-    else
-        handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
-    CameraEntity* camera = (CameraEntity*)world->mEntries[SlotOf(*handle)].mEntity;
-    const ViewTransform* from = camera->mTransform;
-    const ViewTransform* to = target->mTransform;
-    f32 toX = to->mPos.x, toY = to->mPos.y, toZ = to->mPos.z;
-    f32 fromX = from->mPos.x, fromY = from->mPos.y, fromZ = from->mPos.z;
+    const u32* handle = GetCameraHandleRare(director);
+    CameraEntity* camera = EntityAt<CameraEntity>(world, *handle);
+    const EntityPlace* from = camera->mPlace;
+    const EntityPlace* to = target->mPlace;
+    f32 toX = to->mPosition.x, toY = to->mPosition.y, toZ = to->mPosition.z;
+    f32 fromX = from->mPosition.x, fromY = from->mPosition.y, fromZ = from->mPosition.z;
     if (!self->mSettings->mAlsoOutOfView) {
-        f32 fov = GetTotalFov((const PhaseOwner*)camera, (const PhaseOffset*)director);     // cold
+        f32 fov = GetTotalFov(camera, director);     // cold
         f32 aspect = GetAspect(view);                                                       // cold
         f32 near = GetNear(camera);                                                         // cold
         ViewFrustum frustum = MakeFrustum(from, &fov, 0xFF, aspect, near, GetFar(camera));  // cold
-        ViewBox box;                                                                        // cold
+        Box box;                                                                        // cold
         GetBox(&box, target);                                                               // cold
         if (!IsBoxInFrustum(&frustum, &box))                                                         // cold
             return false;                                                                            // cold

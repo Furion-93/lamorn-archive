@@ -19,26 +19,26 @@ struct PropsA28084 {
 void ReadPropsA28084(PropsA28084* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A28084");
 
 // 0x7100A28084
-void ReadPropsA28084(PropsA28084* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsA28084(PropsA28084* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 10000
         switch (id) {
-        case 0x75E2BEE1:
-            Fn_71004C7AD8(&p->mUnk50, in, scope);
-            break;
         case 0xF2F60EDB:
-            ReadSharedListA28290(&p->mList08, in, scope);
+            ReadSharedListA28290(&p->mList08, in, scope);  // count 300000000
             break;
         case 0x125DB925:
-            ReadSharedListA28290(&p->mList28, in, scope);
-            break;
-        case 0xA638514A:
-            ReadPropsA281CC(&p->mProps48, in, scope);
+            ReadSharedListA28290(&p->mList28, in, scope);  // count 300000000
             break;
         case 0x0CFD871D:
-            ReadFloat(&p->mUnk80, in, scope);
+            ReadFloat(&p->mUnk80, in, scope);  // count 5273437
+            break;
+        case 0xA638514A:
+            ReadPropsA281CC(&p->mProps48, in, scope);  // count 300000000
+            break;
+        case 0x75E2BEE1:
+            Fn_71004C7AD8(&p->mUnk50, in, scope);  // count 300000000
             break;
         default:
             in.Skip(size);

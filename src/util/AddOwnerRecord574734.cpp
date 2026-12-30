@@ -6,6 +6,7 @@
 // an object it returns null. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/MatrixRows.h"
 #include "math/Transform.h"
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
@@ -90,14 +91,8 @@ static inline Rows ScaledRows(const Object* o) {
     float32x4_t sy = vsetq_lane_f32(o->mScale[1], vdupq_n_f32(0), 1);
     float32x4_t sz = vsetq_lane_f32(o->mScale[2], vdupq_n_f32(0), 2);
     Rows out;
-    for (int i = 0; i < 3; i++) {
-        float32x4_t m = vld1q_f32(o->mRows[i]);
-        float32x4_t t = vmulq_laneq_f32(sx, m, 0);
-        t = vfmaq_laneq_f32(t, sy, m, 1);
-        t = vfmaq_laneq_f32(t, sz, m, 2);
-        float32x4_t w = vsetq_lane_f32(vgetq_lane_f32(m, 3), vdupq_n_f32(0), 3);
-        out.r[i] = vaddq_f32(w, t);
-    }
+    for (int i = 0; i < 3; i++)
+        out.r[i] = MultiplyRow(vld1q_f32(o->mRows[i]), sx, sy, sz);
     return out;
 }
 

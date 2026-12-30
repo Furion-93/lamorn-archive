@@ -13,22 +13,30 @@ void ReadProperties6713A4(Properties6713A4* props, CInputStream& in, const Loose
 
 // 0x71006713A4
 void ReadProperties6713A4(Properties6713A4* props, CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 tag = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (tag) {
-        case 0xE2F28967:
-            ReadByteFlags(&props->mUnk08, in);
-            break;
-        case 0xF99245F0:
-            ReadFloat(&props->mUnk0C, in, scope);
-            break;
-        case 0x694B8E8D:
-            ReadBool(&props->mUnk10, &in);
-            break;
-        default:
-            in.Skip(size);  // cold
-            break;
-        }
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
+#pragma nounroll
+        do {
+            u32 tag = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (tag) {
+            case 0xE2F28967:
+                {
+                    u32 tmp;
+                    ReadByteFlags(&tmp, in);
+                    props->mUnk08 = tmp;  // count 10000
+                }
+                break;
+            case 0xF99245F0:
+                ReadFloat(&props->mUnk0C, in, scope);  // count 250
+                break;
+            case 0x694B8E8D:
+                ReadBool(&props->mUnk10, in, scope);  // count 20
+                break;
+            default:
+                in.Skip(size);  // count 5
+                break;
+            }
+        } while (--n != 0);
     }
 }

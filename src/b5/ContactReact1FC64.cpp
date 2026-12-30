@@ -14,9 +14,11 @@
 #include <arm_neon.h>
 
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "game/HitSource.h"
+#include "math/Box.h"
 #include "math/Constants.h"
 #include "math/LoadVec.h"
 #include "math/VectorMath.h"
@@ -24,10 +26,6 @@
 #include "unk/ParamSet.h"
 
 using phys::Vec3;
-struct BoxWithoutMaxZ {
-    Vec3 mMin;
-    f32 mMax[2];
-};
 using phys::CastHits;
 using phys::Contact;
 using phys::ContactPair;
@@ -40,7 +38,6 @@ struct SurfaceIds {
 };
 static_assert(sizeof(SurfaceIds) == 0x14);
 extern const SurfaceIds kNoIds __asm__("g_71013CB294");
-extern const BoxWithoutMaxZ kEmptyBox __asm__("g_71013C2E70");
 extern const f32 kFarBelow __asm__("g_71013BE848");  // -1e12
 
 class FlaggedKeyTable {
@@ -82,9 +79,7 @@ struct ModelComponent {
     u8 _000[0x2E8];
     Unk2E8** mUnk2E8;  // 0x2E8
 };
-struct ContactReaction {
-    u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20
+struct ContactReaction : EntityComponent {
     u8 _28[0x60];
     u32 mOwner;          // 0x88
     u32 mDamageHandler;  // 0x8C
@@ -120,7 +115,7 @@ static inline bool IsWalkable(const Contact* contact, f32 minUp) {
 }
 // whether the highest point of the contact is higher than the bottom of the body
 static inline bool IsAboveBottom(CastHits* hits, Contact* contact, Mover* mover, phys::Body* body) {
-    BoxWithoutMaxZ b = kEmptyBox;
+    BoxWithoutMaxZ b = kEmptyBoxWithoutMaxZ;
     f32 maxY = kFarBelow;
     if (contact->mFirstPoint <= contact->mLastPoint) {
         float32x2_t maxXY = vdup_n_f32(-1e12f);
@@ -161,7 +156,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
 void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, CastHits* hits) {
     if (mover->GetTypeId() != kTypeCharacterPhysics)
         return;
-    const ParamSet* params = self->mParams;
+    const ParamSet* params = self->mEntity;
     if (EntityBase* health = FindTypedEntityOnce(world, params->GetCounted(kTypeOwnHealth), kTypeOwnHealth)) {
         if (((const HealthState*)health)->mIsBusy)
             return;
@@ -188,7 +183,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
         floorIdA.mId = idA;
         floorIdB.mId = idB;
     }
-    if (EntityBase* model = FindTypedEntityOnce(world, self->mParams->GetCounted(kTypeAnimatedModel),
+    if (EntityBase* model = FindTypedEntityOnce(world, self->mEntity->GetCounted(kTypeAnimatedModel),
                                                 kTypeAnimatedModel)) {
         void* floorIds = (*((ModelComponent*)model)->mUnk2E8)->mFloorIds;
         if (floorIdA.mId != kNoIds.mId)
@@ -196,7 +191,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
         if (floorIdB.mId != kNoIds.mId)
             SetFloorIdB(floorIds, &floorIdB);
     }
-    Vec3 direction = GetDirection(world, self->mParams);
+    Vec3 direction = GetDirection(world, self->mEntity);
     me = mover->mLinkHandle;
     CEntityComponent* target = nullptr;
     ContactPair* wall = nullptr;
@@ -257,7 +252,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     if (target) {
         OptionalPlace noPlace;
         handler->Hit(ctx, rules,
-                     handler->MakeSource(ctx, target->mEntity, (const EntityInfo*)self->mParams, target, nullptr,
+                     handler->MakeSource(ctx, target->mEntity, (const EntityInfo*)self->mEntity, target, nullptr,
                                          HitKind::kCO, OptionalHitDamage(), 1),
                      noPlace, -1);
         return;
@@ -291,6 +286,6 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
         return;
     OptionalPlace noPlace;
     handler->Hit(ctx, rules,
-                 MakeSourceAt(handler, world, &points[firstPoint], via, self->mParams, body, targetComponent), noPlace,
+                 MakeSourceAt(handler, world, &points[firstPoint], via, self->mEntity, body, targetComponent), noPlace,
                  -1);
 }

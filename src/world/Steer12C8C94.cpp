@@ -18,9 +18,10 @@
 #include "math/Near.h"
 #include "math/Normalize.h"
 #include "math/Numbers.h"
-#include "math/Placement.h"
 #include "math/Vectors.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/EntityPlace.h"
 
 extern const f32 kStillEps __asm__("g_71013BEE0C");  // 1e-4
 extern const f32 kSpeedEps __asm__("g_71013BEEAC");  // 1e-5
@@ -29,10 +30,6 @@ extern f32 gTurnFalloff __asm__("g_7101A743A8");
 
 struct Obj;
 struct Limits;
-struct Target {
-    u8 _00[0x38];
-    Placement* mXform;  // 0x38
-};
 f32 RangeLeft(Obj* self, Limits* limits, const Vec3* pos) __asm__("_Z9Get354C68P9Obj354C68PhS1_");  // 0x7100354C68
 
 struct Body {
@@ -105,7 +102,7 @@ void Wanted(Self* self, EntityWorld* world, Vec3* dir, f32* speed, Vec3* facing)
 f32 MaxSpeed(Self* self, EntityWorld* world) __asm__("Fn_71012C7E10");
 State* GetState(Self* self, EntityWorld* world) __asm__("fn_71012C8934");
 Limits* GetLimits(Self* self, EntityWorld* world) __asm__("fn_71012C84B4");
-Target* GetTarget(Self* self, EntityWorld* world) __asm__("Fn_71012C6B38");
+ParamSet* GetTarget(Self* self, EntityWorld* world) __asm__("Fn_71012C6B38");
 MinSpeed* GetMinSpeed(Self* self, EntityWorld* world) __asm__("fn_71012C6B60");
 
 // degrees per second the direction turns at the given speed
@@ -183,10 +180,10 @@ struct Wish {
 [[gnu::always_inline]] static inline void StopAtTarget(Self* self, EntityWorld* world, Body* body, Limits* limits,
                                                        bool hasAnchor, const Vec3& anchor, Vec3* outVel,
                                                        f32* outSpeed, f32 dt) {
-    f32 range = RangeLeft((Obj*)body->mRange, limits, &GetTarget(self, world)->mXform->mPos);
+    f32 range = RangeLeft((Obj*)body->mRange, limits, &GetTarget(self, world)->mPlace->mPosition);
     f32 leftSq = kMaxFloat;
     if (hasAnchor) {
-        const Vec3& pos = GetTarget(self, world)->mXform->mPos;
+        const Vec3& pos = GetTarget(self, world)->mPlace->mPosition;
         f32 dx = pos.x - anchor.x;
         f32 dy = pos.y - anchor.y;
         f32 dz = pos.z - anchor.z;

@@ -56,7 +56,7 @@ struct PointsComponent : CEntityComponent {
 };
 
 [[gnu::always_inline]] static inline const EntityInfo* GetPlayer(EntityWorld* world) {
-    return ((CEntityComponent*)world->mPlayer)->mEntity;
+    return (const EntityInfo*)world->mPlayer->mParams;
 }
 
 template <typename T>
@@ -71,8 +71,8 @@ template <typename T>
     const EntityPlace* place = GetPlace(line->mEntity);
     f32 length = line->mLength;
     Vec3 a = place->mPosition;
-    Vec3 b = {a.x + Product(length, place->mToWorld[0][2]), a.y + Product(length, place->mToWorld[1][2]),
-                   a.z + Product(length, place->mToWorld[2][2])};
+    Vec3 b = {a.x + Product(length, place->mToWorld.m[0][2]), a.y + Product(length, place->mToWorld.m[1][2]),
+                   a.z + Product(length, place->mToWorld.m[2][2])};
     AudioVec3 d = b - a;
     AudioVec3 n = CanNormalize(d) ? NormalizedInline(d) : AudioVec3{0.0f, 0.0f, 0.0f};
     f32 along = (to.x - a.x) * n.x + (to.y - a.y) * n.y + (to.z - a.z) * n.z;

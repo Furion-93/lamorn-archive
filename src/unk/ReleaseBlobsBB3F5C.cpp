@@ -3,15 +3,11 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/Atomic.h"
-
-struct Blob {
-    u64 mUnk00;
-    s32 mRefCount;  // 0x08
-};
+#include "util/SharedBuf.h"
 
 struct Entry {
     u64 mUnk00;
-    Blob* mBlob;  // 0x08
+    SharedBuf* mBlob;  // 0x08
     u64 mUnk10;
 };
 

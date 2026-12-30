@@ -9,6 +9,7 @@
 #include "effect/ParticleSystem.h"
 #include "graph/GraphMath.h"
 #include "math/LoadVec.h"
+#include "math/MatrixRows.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/FastMath.h"
@@ -29,29 +30,7 @@ Matrix34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
 
 // Mtx34MulPoint (0x710040C238), inlined
 [[gnu::always_inline]] static inline AudioVec3 TransformPoint(const Matrix34& m, const AudioVec3& v) {
-    float32x4_t r0 = vld1q_f32(m.m[0]);
-    float32x4_t r1 = vld1q_f32(m.m[1]);
-    float32x4_t r2 = vld1q_f32(m.m[2]);
-    float32x4_t r3 = vdupq_n_f32(0.0f);
-    float32x4_t t0 = vzip1q_f32(r0, r2);
-    float32x4_t t1 = vzip2q_f32(r0, r2);
-    float32x4_t t2 = vzip1q_f32(r1, r3);
-    float32x4_t t3 = vzip2q_f32(r1, r3);
-    float32x4_t c0 = vzip1q_f32(t0, t2);
-    float32x4_t c1 = vzip2q_f32(t0, t2);
-    float32x4_t c2 = vzip1q_f32(t1, t3);
-    float32x4_t c3 = vzip2q_f32(t1, t3);
-    float32x2_t xy = vld1_f32(&v.x);
-    float32x2_t z = LoadOne(v.z);
-    float32x4_t r = vmulq_lane_f32(c0, xy, 0);
-    r = vfmaq_lane_f32(r, c1, xy, 1);
-    r = vfmaq_lane_f32(r, c2, z, 0);
-    r = vaddq_f32(c3, r);
-    AudioVec3 out;
-    out.z = vgetq_lane_f32(r, 2);
-    out.y = vgetq_lane_f32(r, 1);
-    out.x = vgetq_lane_f32(r, 0);
-    return out;
+    return StoreXyz<AudioVec3>(MovePoint(LoadColumns(m.m), &v.x));
 }
 
 // WrapHalfTurn with the sums kept (instcombine would select the addend) and the NaN test of the original

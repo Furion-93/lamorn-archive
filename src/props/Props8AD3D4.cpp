@@ -8,31 +8,31 @@ void Fn_710081E5C0(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71008
 AllocSize MeasureProps8AD3D4(CInputStream& in) __asm__("Fn_71008AD3D4");
 
 // 0x71008AD3D4
-AllocSize MeasureProps8AD3D4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps8AD3D4(CInputStream& in) {  // hot 100000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 100000000
         switch (id) {
         case 0xE37FF9D5:
-            Fn_710081E5C0(&acc, in, size);
+            Fn_710081E5C0(&acc, in, size);  // count 100000000
             break;
         case 0x7E3FBDDD:
             r = MeasureTypedObject(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
-                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // cold
             } else {
-                sum.mSize = acc.mSize;
+                sum.mSize = acc.mSize;  // count 100000000
             }
-            acc = sum;
+            acc = sum;  // count 100000000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000000
             break;
         }
     }

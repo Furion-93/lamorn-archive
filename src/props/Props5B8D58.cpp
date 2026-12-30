@@ -19,36 +19,36 @@ struct Props5B8D58 {
 void ReadProps5B8D58(Props5B8D58* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71005B8D58
-void ReadProps5B8D58(Props5B8D58* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps5B8D58(Props5B8D58* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
+        case 0x87E04ABF:
+            ReadProperties5B9130(&p->mProps14, in, scope);  // count 500000000
+            break;
         case 0xC0272A59:
             {
                 IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
+                ReadIdAndGuid(&tmp, in);  // count 500000000
                 p->mIdGuid00 = tmp;
             }
             break;
-        case 0x87E04ABF:
-            ReadProperties5B9130(&p->mProps14, in, scope);
-            break;
-        case 0xDF13220E:
-            ReadCurveInto(&p->mCurve98, in, scope);
-            break;
         case 0x1732F839:
-            ReadCurveInto(&p->mCurve68, in, scope);
-            break;
-        case 0x65DD327E:
-            ReadFloat(&p->mUnkCC, in, scope);
+            ReadCurveInto(&p->mCurve68, in, scope);  // count 63943161
             break;
         case 0x5AD5E8A0:
-            p->mUnkC8 = Fn_71004959B0(in);
+            p->mUnkC8 = Fn_71004959B0(in);  // count 11545293
+            break;
+        case 0x65DD327E:
+            ReadFloat(&p->mUnkCC, in, scope);  // count 11545293
+            break;
+        case 0xDF13220E:
+            ReadCurveInto(&p->mCurve98, in, scope);  // count 272646536
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 8880994
             break;
         }
     }

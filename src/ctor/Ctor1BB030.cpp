@@ -17,50 +17,76 @@ struct Obj1BB030 {
     u32 mUnk184;  // 0x184
 };
 
-u64 Get1BB030(Obj1BB030* self, u8* a1);
+void Get1BB030(Obj1BB030* self, u8* a1) __asm__("_Z9Get1BB030P9Obj1BB030Ph");
+
+// the value as one register holds it: what is known about its bits is forgotten
+template <class T>
+static inline T Held(T value) {
+    asm("" : "+r"(value));
+    return value;
+}
+
+// where the world keeps the entity of an id; index, offset and slot each stay in a register of their own
+static inline u64 EntityAt(u64 world, u32 id) {
+    u64 index = Held(u64(id & 0x1FFFF));
+    u64 offset = Held(u64(0x570160));
+    return At<u64>(Held(world + (index << 4)) + offset, 0);
+}
 
 // 0x71001BB030
-u64 Get1BB030(Obj1BB030* self, u8* a1) {
-    u32 t0 = self->mUnk1C & 0xF8u;
-    void* m1;
-    if (t0 != 0xD8u) {
-        m1 = a1;
+void Get1BB030(Obj1BB030* self, u8* a1) {
+    u32 value2;
+    u64 entity;
+    u32 field1C = self->mUnk1C;
+    u32 bits2 = field1C & 248;
+    if (bits2 == 216) {
+        u64 field20 = self->mUnk20;
+        u8* inner = a1 + 0x38;
+        u8* copy = (u8*)self;
+        u32 nothing = 0;
+        u64 value90 = At<u64>(field20, 0x90);
+        u64 value88 = At<u64>(value90, 0x88);
+        u64 value38 = At<u64>(value88, 0x38);
+        u64 value180 = At<u64>(value38, 0x180);
+        u64 table = At<u64>(value180, 0);
+        u64 method = At<u64>(table, 0x30);
+        ((void (*)(u64, void*, void*, u32))method)(value180, inner, copy, nothing);
+    }
+    u64 field178 = self->mUnk178;
+    if (field178 != 0) {
+        u64 table2 = At<u64>(field178, 0);
+        u8* copy2 = a1;
+        u64 field202 = self->mUnk20;
+        u64 method2 = At<u64>(table2, 0x18);
+        ((void (*)(u64, void*, u64))method2)(field178, copy2, field202);
+    }
+    u8* copy3 = (u8*)self;
+    u8* copy4 = a1;
+    Fn_71001BB15C(copy3, copy4);
+    u32 field184 = self->mUnk184;
+    if (field184 == -1 || (entity = EntityAt((u64)a1, field184)) == 0 ||
+        At<u32>(entity, 0x18) != field184 || (At<u8>(entity, 0x1C) & 6) != 2) {
+        return;
+    }
+    u64 table3 = At<u64>(entity, 0);
+    u64 copy6 = entity;
+    u64 method3 = At<u64>(table3, 0x10);
+    u64 made = ((u64 (*)(u64))method3)(copy6);
+    u32 constant = 0x3984067F;
+    if ((u32)made != constant) {
+        return;
+    }
+    u64 valueE8 = (s64)(s32)At<u32>(entity, 0xE8);
+    asm volatile("" : "+r"(valueE8));
+    if ((u32)valueE8 <= 13) {
+        u8* copy7 = (u8*)G_71013D07E4;
+        value2 = At<u32>((copy7 + (valueE8 << 2)), 0);
     } else {
-        u64 v5 = At<u64>(At<u64>(At<u64>(At<u64>(self->mUnk20, 0x90), 0x88), 0x38), 0x180);
-        ((void (*)(u64, void*, void*, u32))VtableEntry(v5, 0x30))(v5, (u8*)a1 + 0x38, self, 0);
-        m1 = a1;
+        value2 = 0xFFFFFFFF;
     }
-    u64 v8 = self->mUnk178;
-    if (v8 != 0) {
-        ((void (*)(u64, void*, u64))VtableEntry(v8, 0x18))(v8, m1, self->mUnk20);
-    }
-    u64 r2 = Fn_71001BB15C(self, m1);
-    u32 v12 = self->mUnk184;
-    if ((u32)(v12 + 1) == 0) {
-        return r2;
-    }
-    u64 t3 = (u64)((u64)m1 + (((u32)v12 & 0x1FFFFu) << 4)) + 0x570160ull;
-    u64 v13 = At<u64>(t3, 0);
-    if (v13 == 0) {
-        return r2;
-    }
-    if (At<u32>(v13, 0x18) != v12) {
-        return r2;
-    }
-    if ((At<u8>(v13, 0x1C) & 6) != 2) {
-        return r2;
-    }
-    u64 r3 = ((u64 (*)(u64))VtableEntry(v13, 0x10))(v13);
-    if ((u32)r3 != 0x3984067Fu) {
-        return r3;
-    }
-    u64 v18 = (u64)(s32)At<u32>(v13, 0xE8);
-    u32 m3;
-    if ((u32)v18 > 0xDu) {
-        m3 = 0xFFFFFFFF;
-    } else {
-        u64 t5 = (u64)(G_71013D07E4) + (v18 << 2);
-        m3 = At<u32>(t5, 0);
-    }
-    return Fn_71001BB654(self, m1, (u64)m3, 0, 1);
+    u8* copy8 = (u8*)self;
+    u8* copy9 = a1;
+    u32 nothing2 = 0;
+    u32 constant2 = 1;
+    Fn_71001BB654(copy8, copy9, value2, nothing2, constant2);
 }

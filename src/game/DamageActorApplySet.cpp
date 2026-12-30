@@ -1,5 +1,6 @@
 // DamageActor::ApplyResponseSet: see include/game/DamageComponent.h.
 #include "game/DamageComponent.h"
+#include "game/EntityLookup.h"
 
 extern const EnumRef kNoEnum __asm__("g_71013CB294");       // 0x71013CB294, 0x1344B4AA
 extern const u32 kSetChangedEvent __asm__("g_7101A37B54");  // 0x7101A37B54
@@ -10,12 +11,10 @@ void DamageActor::ApplyResponseSet(StateContext* ctx, const EnumRef* id) {
     EnumRef set = *(id->IsNone() ? &mWantedSet : id);
     if (set.IsNone()) {
         set = mProps->mResponseSet;
-        EntityBase* responder = world->mEntries[SlotOf(mResponder)].mEntity;
-        responder->GetTypeId();
+        EntityBase* responder = GetEntityAt(world, mResponder);
         ((DamageResponder*)responder)->UseDefaultResponseSet();
     } else {
-        EntityBase* responder = world->mEntries[SlotOf(mResponder)].mEntity;  // cold
-        responder->GetTypeId();                                               // cold
+        EntityBase* responder = GetEntityAt(world, mResponder);  // cold
         ((DamageResponder*)responder)->UseResponseSet(&set.mId);              // cold
     }
     if (set.IsNone())

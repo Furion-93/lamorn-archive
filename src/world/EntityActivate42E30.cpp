@@ -1,4 +1,4 @@
-// Puts an entity and its linked entities into state 3 (unless it is in state 4). Names are guesses.
+// Marks an entity and the ones it is linked to as alive and linked, unless it is gone. Names are guesses.
 #include "game/EntityWorld.h"
 
 struct StatefulEntity {
@@ -20,11 +20,11 @@ struct StatefulEntity {
 // 0x7100042E30
 void StatefulEntity::Activate(EntityWorld* world) { // hot
     mUnk1BE = 0;
-    if (mState == 3) {
-    } else if (mState == 4) {
+    if (mState == kIsAliveAndLinked) {
+    } else if (mState == kIsGone) {
         return;  // warm 500
     } else {
-        mState = 3;  // warm 500
+        mState = kIsAliveAndLinked;  // warm 500
     }
 #pragma nounroll
     for (u32 *it = mLinks, *end = it + mLinkCount; it != end; ++it) {
@@ -32,8 +32,8 @@ void StatefulEntity::Activate(EntityWorld* world) { // hot
         if (handle == kNullHandle)
             continue;
         StatefulEntity* e = (StatefulEntity*)world->mEntries[SlotOf(handle)].mEntity;
-        if (!e || e->mHandle != handle || e->mState == 3)
+        if (!e || e->mHandle != handle || e->mState == kIsAliveAndLinked)
             continue;
-        e->mState = 3;
+        e->mState = kIsAliveAndLinked;
     }
 }

@@ -10,23 +10,23 @@ struct Properties489EAC {
 void ReadProperties489EAC(Properties489EAC* props, CInputStream& in, const LooseDataScope& scope);  // 0x7100489EAC
 
 // 0x7100489EAC
-void ReadProperties489EAC(Properties489EAC* props, CInputStream& in, const LooseDataScope& scope) {
-    u32 count = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void ReadProperties489EAC(Properties489EAC* props, CInputStream& in, const LooseDataScope& scope) {  // hot 100000
+    u32 count = ReadShortRare(in);
     for (; count != 0; count--) {
-        u32 tag = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+        u32 tag = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (tag) {
         case 0x5321DAE2:
-            props->mUnk00 = in.ReadLongInline();  // inline ReadLongInline
+            props->mUnk00 = ReadLongRare2(in);  // count 100000000
             break;
         case 0x706317DD:
-            props->mUnk04 = in.ReadLongInline();  // inline ReadLongInline
+            props->mUnk04 = ReadLongRare3(in);  // count 46666666
             break;
         case 0xC5BD6F3A:
-            ReadFloat(&props->mUnk08, in, scope);
+            ReadFloat(&props->mUnk08, in, scope);  // count 37333333
             break;
         default:
-            in.Skip(size);  // cold
+            in.Skip(size);
             break;
         }
     }

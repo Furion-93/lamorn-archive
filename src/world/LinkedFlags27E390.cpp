@@ -1,6 +1,6 @@
-// Whether the player shoots the bike's projectile: never in state 1, while the entity's kTypeBikeMount component is off
-// or while the player's 0xFB450C40 component blocks it. Else the fire button must be held with a target acquired, or a
-// target must still be left.
+// Whether the player shoots the bike's projectile: never in the state kNeverShoots, while the entity's kTypeBikeMount
+// component is off or while the player's 0xFB450C40 component blocks it. Else the fire button must be held with a
+// target acquired, or a target must still be left.
 // Status M: equiv finds no difference (66 % / 71 % covered); block layout and the search loops differ.
 #include "game/BikeProjectile.h"
 #include "game/ComponentTypes.h"
@@ -19,9 +19,9 @@ struct Blocker {
 
 // 0x710027E390
 bool IsBikeShooting(BikeProjectile* self, EntityWorld* world) {
-    if (self->mState == 1)
+    if (self->mState == BikeProjectile::kNeverShoots)
         return false;
-    EntityBase* switchable = world->Find(self->mParams->GetSel(kTypeBikeMount), kTypeBikeMount);
+    EntityBase* switchable = world->Find(self->mEntity->GetSel(kTypeBikeMount), kTypeBikeMount);
     if (!switchable || !((Enabled*)switchable)->mEnabled)
         return false;
     if (const ParamSet* globals = world->mPlayer->mParams) {
@@ -29,7 +29,7 @@ bool IsBikeShooting(BikeProjectile* self, EntityWorld* world) {
         if (blocker && ((Blocker*)blocker)->mBlocking)
             return false;
     }
-    EntityBase* input = world->Find(self->mParams->GetSel(kTypePlayerInput), kTypePlayerInput);
+    EntityBase* input = world->Find(self->mEntity->GetSel(kTypePlayerInput), kTypePlayerInput);
     if (input) {
         const PlayerCommand* fire = ((PlayerInput*)input)->FindCommand(self->mProps->mFireCommand);
         bool isHeld = fire && fire->mIsHeld;

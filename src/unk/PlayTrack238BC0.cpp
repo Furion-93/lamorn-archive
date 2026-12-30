@@ -17,8 +17,10 @@ struct DelegateListUUP {
 };
 
 struct TrackEvent {
+    enum Kind : u8 { kSignal, kLevel, kStateB, kStateC };
+
     f32 mTime;    // 0x00
-    u8 mKind;     // 0x04
+    u8 mKind;     // 0x04, Kind
     f32 mValue;   // 0x08
     u32 mId;      // 0x0C
 };
@@ -127,13 +129,13 @@ void TrackPlayer::Play(const Track* track, f32 time, u32 quiet) {
             break;
         bool notify = IsNear(e.mTime, time, kEpsilon) || !quiet;
         switch (e.mKind) {
-        case 0:
+        case TrackEvent::kSignal:
             if (notify)
                 mListeners.Invoke(0, e.mId, &mState);
             continue;
-        case 1: SetLevel(e.mValue, notify); break;
-        case 2: SetStateB(e.mId, notify); break;
-        case 3: SetStateC(e.mId, notify); break;
+        case TrackEvent::kLevel: SetLevel(e.mValue, notify); break;
+        case TrackEvent::kStateB: SetStateB(e.mId, notify); break;
+        case TrackEvent::kStateC: SetStateC(e.mId, notify); break;
         default: continue;
         }
         if (!notify)

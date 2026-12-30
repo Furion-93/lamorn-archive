@@ -6,6 +6,7 @@
 #include "game/Component.h"
 #include "game/ComponentState.h"
 #include "game/EntityWorld.h"
+#include "math/Box.h"
 #include "math/Constants.h"
 #include "res/AssetRequest.h"
 #include "ui/OwnedMembers.h"
@@ -14,6 +15,7 @@
 #include "util/HeapFreeSel.h"
 #include "util/Mutex.h"
 #include "util/SharedPtr.h"
+#include "world/EntityPlace.h"
 
 struct ImageColor {
     f32 r, g, b, a;
@@ -31,10 +33,6 @@ struct ImageDrawStyle {
 };
 SIZE_ASSERT(ImageDrawStyle, 0x3C);
 
-struct Aabb {
-    f32 mMin[3];
-    f32 mMax[3];
-};
 struct Mtx34 {
     f32 m[3][4];
 };
@@ -176,7 +174,7 @@ struct QuadNode : ImageNode {
     ImageColor mColor;  // 0x9C
     u32 mPicture;       // 0xAC
     bool mUnkB0;        // 0xB0
-    Aabb mLocalBounds;  // 0xB4
+    Box mLocalBounds;  // 0xB4
 };
 OFFSET_ASSERT(QuadNode, mColor, 0x9C);
 OFFSET_ASSERT(QuadNode, mLocalBounds, 0xB4);
@@ -261,8 +259,8 @@ struct ImageRenderer : ImageRendererBase {
     virtual const ImageColor* GetParam(u32 param);                    // +0x60
     virtual void SetUnkFlag(u8 flag);                                 // +0x68, bit 5 of the nodes' mFlags96
     virtual u8 GetUnkFlag();                                          // +0x70
-    virtual const Aabb* GetLocalBounds();                             // +0x78
-    virtual Aabb GetBounds(const Mtx34& transform);                   // +0x80
+    virtual const Box* GetLocalBounds();                             // +0x78
+    virtual Box GetBounds(const Mtx34& transform);                   // +0x80
     virtual AnimatedCharacter* GetCharacter();                        // +0x88, f8771358 only
     virtual const AnimatedCharacter* GetCharacterConst();
     virtual void Advance(f32 dt);  // +0x98, f8771358 only
@@ -320,7 +318,7 @@ struct ImageRenderer : ImageRendererBase {
     ImageColor mParam2;             // 0x64
     ImageColor mColor;              // 0x74
     OptionalMtx34 mExtraTransform;  // 0x84
-    Aabb mBounds;                   // 0xB8, scaled with the entity's scale by Load
+    Box mBounds;                   // 0xB8, scaled with the entity's scale by Load
     TSharedPtr<ImageScene> mScene;  // 0xD0, where the node is
 };
 OFFSET_ASSERT(ImageRenderer, mFlags, 0x30);
@@ -385,7 +383,7 @@ struct QuadRenderer : ImageRenderer {
 
     ~QuadRenderer();
 
-    const Aabb* GetWorldBounds();
+    const Box* GetWorldBounds();
 
     const QuadSource* GetSource() const { return (const QuadSource*)mSource.mPtr; }
 
@@ -394,7 +392,7 @@ struct QuadRenderer : ImageRenderer {
     u64 mUnkF8;                  // 0xF8
     TSharedPtr<void> mUnk100;    // 0x100
     ImageColor mQuadColor;       // 0x110, kParamColor for a node that is made later
-    Aabb mWorldBounds;           // 0x120
+    Box mWorldBounds;           // 0x120
 };
 SIZE_ASSERT(QuadRenderer, 0x138);
 
@@ -424,15 +422,8 @@ extern u8 vt_ImageRenderer[] __asm__("g_71017F8DD0");      // 0x71017F8DD0, abst
     ReleaseMember(&self->mSource.mOwner);  // inline ReleaseMember
 }
 
-// where an entity is
-struct EntityPlacement {
-    f32 mToWorld[3][4];  // 0x00, without the scale
-    f32 mScale[3];       // 0x30
-    f32 mPosition[3];    // 0x3C
-};
-
-[[gnu::always_inline]] static inline const EntityPlacement* GetPlacement(const CEntityComponent* component) {
-    return (const EntityPlacement*)component->mEntity->ref;
+[[gnu::always_inline]] static inline const EntityPlace* GetPlacement(const CEntityComponent* component) {
+    return (const EntityPlace*)component->mEntity->ref;
 }
 
 [[gnu::always_inline]] inline OwnedRenderer::~OwnedRenderer() {

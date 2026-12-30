@@ -48,7 +48,7 @@ struct QuadNodeState : NodeState {
     ImageColor mColor;  // 0x44
     u32 mPicture;       // 0x54
     bool mUnk58;        // 0x58, for QuadNode::mUnkB0
-    Aabb mBounds;       // 0x5C, for QuadNode::mLocalBounds
+    Box mBounds;       // 0x5C, for QuadNode::mLocalBounds
 };
 OFFSET_ASSERT(QuadNodeState, mColor, 0x44);
 OFFSET_ASSERT(QuadNodeState, mBounds, 0x5C);

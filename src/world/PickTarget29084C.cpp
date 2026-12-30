@@ -5,6 +5,8 @@
 // accept the enemy, else the choice is given up. Names are guesses, except those of the script functions.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "util/CString.h"
@@ -33,11 +35,7 @@ struct SearchCallback {
 };
 static_assert(sizeof(SearchCallback) == 0x20);
 
-struct ContextInteraction {
-    u8 _00[0x20];
-    AiEntity* mEntity;  // 0x20
-    u8 _28[8];
-    SearchProps* mProps;  // 0x30
+struct ContextInteraction : ComponentWith<SearchProps, AiEntity> {
     u8 _38[0x110 - 0x38];
     s32 mCallbackCount;          // 0x110
     SearchCallback* mCallbacks;  // 0x118
@@ -66,13 +64,9 @@ void FindInteractions(EntityWorld* world, AiEntity* user, u32 arg, DefaultId20* 
                       s32* list) __asm__("_Z10Init290BD0P9Obj290BD0PhmmmS1_ffffffff");  // 0x7100290BD0
 bool AcceptsUser(EntityBase* e, EntityWorld* world, AiEntity* user) __asm__("Fn_7100291700");
 
-// FindTypedEntityOnce, inlined in the cold loop as well
+// always inlined, in the cold loop as well
 [[gnu::always_inline]] static inline EntityBase* FindInteraction(EntityWorld* world, u32 handle) {
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != kTypeInteraction)
-        e = nullptr;
-    return e;
+    return FindTypedEntityEven(world, handle, kTypeInteraction);
 }
 
 static inline Matrix34* MatrixOf(EntityBase* e) { return (Matrix34*)EntityOf(e)->mTransform; }

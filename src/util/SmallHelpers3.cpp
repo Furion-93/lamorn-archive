@@ -1,8 +1,10 @@
 // More small helpers (constructors, plane tests, grid lookups). Names are guesses.
 #include "game/EntityFlags.h"
+#include "math/Box.h"
 #include "math/Color.h"
 #include "math/Near.h"
 #include "math/Types.h"
+#include "physics/Physics.h"
 #include "util/AnimKeys.h"
 #include "util/Atomic.h"
 #include "util/ExitHandler.h"
@@ -84,11 +86,6 @@ bool SphereInside(const Planes* self, const Sphere* s) {
     return i >= n;
 }
 
-struct Box {
-    float min[3];
-    float max[3];
-};
-
 // where the box lies against the enabled planes: 0 outside one of them, 1 crossing one, 2 inside all
 // M: equiv finds no difference (100 %); its only notes are s2/s3, which are not part of the u32 result
 u32 ClassifyBox(const Planes* self, const Box* b) __asm__("fn_7100DACEB0");
@@ -102,15 +99,15 @@ u32 ClassifyBox(const Planes* self, const Box* b) {
     for (u64 i = 0; i < n; i++) {
         if ((self->mMask >> i) & 1) {
             const auto& p = self->mPlanes[i];
-            f32 fx = p.nx >= 0.0f ? box.min[0] : box.max[0];
-            f32 fy = p.ny >= 0.0f ? box.min[1] : box.max[1];
-            f32 fz = p.nz >= 0.0f ? box.min[2] : box.max[2];
+            f32 fx = p.nx >= 0.0f ? box.mMin.x : box.mMax.x;
+            f32 fy = p.ny >= 0.0f ? box.mMin.y : box.mMax.y;
+            f32 fz = p.nz >= 0.0f ? box.mMin.z : box.mMax.z;
             if (p.nx * fx + p.ny * fy + p.nz * fz >= p.d)
                 return 0;
             if (state == 1) {
-                f32 nx = p.nx >= 0.0f ? box.max[0] : box.min[0];
-                f32 ny = p.ny >= 0.0f ? box.max[1] : box.min[1];
-                f32 nz = p.nz >= 0.0f ? box.max[2] : box.min[2];
+                f32 nx = p.nx >= 0.0f ? box.mMax.x : box.mMin.x;
+                f32 ny = p.ny >= 0.0f ? box.mMax.y : box.mMin.y;
+                f32 nz = p.nz >= 0.0f ? box.mMax.z : box.mMin.z;
                 if (p.nx * nx + p.ny * ny + p.nz * nz >= p.d)
                     state = 2;
             }
@@ -229,29 +226,16 @@ float Anim11830DC::GetDuration() {
     return 0.0f;
 }
 
-// ---- set a rotation and mark it changed unless it is (nearly) the same
-struct Node {
-    u8 unk00[8];
-    u64 mDirty;          // 0x08
-    u8 unk10[0x48];
-    Quat mRotation;  // 0x58
-};
-
-static inline bool NearlyEqual(float a, float b) {
-    return __builtin_fabsf(a - b) < kFloatEpsilon;
-}
-
-void SetRotation(Node* node, const Quat* rot) __asm__("fn_7100174A50");
 // 0x7100174A50
-void SetRotation(Node* node, const Quat* rot) {
-    Quat& cur = node->mRotation;
-    if (NearlyEqual(cur.x, rot->x) &&
-        NearlyEqual(cur.y, rot->y) &&
-        NearlyEqual(cur.z, rot->z) &&
-        NearlyEqual(cur.w, rot->w))
+void phys::MotionState::SetLastRotation(const Quat* rot) {
+    Quat& cur = mLastRot;
+    if (__builtin_fabsf(cur.x - rot->x) < kFloatEpsilon &&
+        __builtin_fabsf(cur.y - rot->y) < kFloatEpsilon &&
+        __builtin_fabsf(cur.z - rot->z) < kFloatEpsilon &&
+        __builtin_fabsf(cur.w - rot->w) < kFloatEpsilon)
         return;
     cur = *rot;  // cold
-    node->mDirty |= 0x10;  // cold
+    mChanged |= kLastRotation;  // cold
 }
 
 // ---- the result of an owner's getter delegate, or a copy of the default value when it is empty
@@ -282,9 +266,11 @@ Value Get(Obj* self, u64 a, u64 b, u64 c)
 
 // 0x7100155118
 Value Get(Obj* self, u64 a, u64 b, u64 c) {  // hot
-    if (self->mGetter == Delegate())
-        return GetDefaultValue();
-    return (self->mGetter.mObj->*self->mGetter.mFn)(a, b, c);  // cold
+    Delegate getter = self->mGetter;
+    auto fn = self->mGetter.mFn;
+    if (getter != Delegate())
+        return (self->mGetter.mObj->*fn)(a, b, c);  // cold
+    return GetDefaultValue();
 }
 
 // ---- the position a parameter names: the parameter's entity, a located entity or a fallback

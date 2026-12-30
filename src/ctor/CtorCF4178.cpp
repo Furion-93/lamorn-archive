@@ -3,11 +3,10 @@
 
 #include "types.h"
 #include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
-extern u8 G_71013BE000[] __asm__("g_71013BE000");
 extern u8 G_71013BE71C[] __asm__("g_71013BE71C") __attribute__((aligned(4)));
-extern u8 G_71013BF000[] __asm__("g_71013BF000");
 extern u8 kRsqrtMin[] __asm__("g_71013BF2E0") __attribute__((aligned(8)));
 extern u8 kZero3[] __asm__("g_71013BFAC4") __attribute__((aligned(4)));
 extern u8 gTargetState[] __asm__("g_7101A67700") __attribute__((aligned(8)));
@@ -28,92 +27,106 @@ struct ObjCF4178 {
 
 void Fn_7100CF4178(ObjCF4178* self, u8* a1) __asm__("Fn_7100CF4178");
 
+// the value as one register holds it: what is known about its bits is forgotten
+template <class T>
+static inline T Held(T value) {
+    asm("" : "+r"(value));
+    return value;
+}
+
+// where the world keeps the entity of an id; index, offset and slot each stay in a register of their own
+static inline u64 EntityAt(u64 world, u32 id) {
+    u64 index = Held(u32(id & 0x1FFFF));
+    u64 offset = Held(u64(0x570160));
+    return At<u64>(Held(world + (index << 4)) + offset, 0);
+}
+
 // 0x7100CF4178
 void Fn_7100CF4178(ObjCF4178* self, u8* a1) {
+    f32 value3;
+    u64 entity;
+    u64 value20;
     self->mUnk5E4 = 0;
-    u64 v0 = At<u64>(kZero3, 0);
-    u32 v1 = At<u32>(kZero3, 0x8);
-    self->mUnk5F0 = v1;
-    self->mUnk5E8 = v0;
-    u32 v2 = At<u32>(gTargetState, 0);
-    u32 r0 = FindLinkedTarget0A6F8C(self, (u8*)a1 + 0x38, (u64)v2);
-    if (!((u32)(r0 + 1) == 0)) {
-        u32 t0 = r0 & 0x1FFFFu;
-        u8* t1 = (u8*)((u64)((u64)a1 + ((u64)(u32)t0 << 4)));
-        u64 t2 = (u64)(t1) + 0x570160ull;
-        u64 v3 = At<u64>(t2, 0);
-        if (v3 != 0) {
-            u32 v4 = At<u32>(v3, 0x18);
-            if (v4 == r0) {
-                u32 v5 = At<u8>(v3, 0x1C);
-                u32 t3 = v5 & 6;
-                if (t3 == 2) {
-                    u64 v6 = At<u64>(v3, 0x20);
-                    if (v6 != 0) {
-                        u64 v7 = self->mUnk20;
-                        u64 v8 = At<u64>(v6, 0x38);
-                        u64 v9 = At<u64>(v7, 0x38);
-                        f32 v10 = At<f32>(v8, 0x3C);
-                        f32 v11 = At<f32>(v9, 0x3C);
-                        f32 v12 = At<f32>(v9, 0x44);
-                        f32 t4 = v10 - v11;
-                        f32 v13 = At<f32>(v8, 0x44);
-                        f32 t5 = v13 - v12;
-                        f32 t6 = t4 * t4;
-                        f32 t7 = __builtin_elementwise_fma(t5, t5, t6);
-                        f32 m0;
-                        if (!(t7 > 0.0f)) {
-                            m0 = 0.0f;
-                        } else {
-                            v4f t8 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-                            f64 v14 = At<f64>(kRsqrtMin, 0);
-                            v4f t9 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t7, vdupq_n_f32(0), 0), 0), t8, 0);
-                            v4f t10 = vcombine_f32(vget_low_f32(vmaxq_f32(t9, vreinterpretq_f32_f64(vsetq_lane_f64(v14, vdupq_n_f64(0), 0)))), vdup_n_f32(0));
-                            v4f t11 = vcombine_f32(vrsqrte_f32(vget_low_f32(t10)), vdup_n_f32(0));
-                            v4f t12 = vcombine_f32(vmul_f32(vget_low_f32(t11), vget_low_f32(t11)), vdup_n_f32(0));
-                            v4f t13 = vcombine_f32(vrsqrts_f32(vget_low_f32(t10), vget_low_f32(t12)), vdup_n_f32(0));
-                            v4f t14 = vcombine_f32(vmul_f32(vget_low_f32(t11), vget_low_f32(t13)), vdup_n_f32(0));
-                            v4f t15 = vcombine_f32(vmul_f32(vget_low_f32(t14), vget_low_f32(t14)), vdup_n_f32(0));
-                            v4f t16 = vcombine_f32(vrsqrts_f32(vget_low_f32(t10), vget_low_f32(t15)), vdup_n_f32(0));
-                            v4f t17 = vcombine_f32(vmul_f32(vget_low_f32(t14), vget_low_f32(t16)), vdup_n_f32(0));
-                            f32 t18 = t7 * vgetq_lane_f32(t17, 0);
-                            m0 = t18;
-                        }
-                        f32 t19 = 1.0f / m0;
-                        f32 t20 = t4 * t19;
-                        f32 t21 = t19 * 0.0f;
-                        f32 t22 = t5 * t19;
-                        f32 t23 = t20 * 27.5f;
-                        f32 t24 = t21 * 27.5f;
-                        f32 t25 = t22 * 27.5f;
-                        f32 v15 = At<f32>(v8, 0x40);
-                        u32 v16 = self->mUnk5E4;
-                        f32 t26 = v10 + t23;
-                        f32 t27 = v15 + t24;
-                        f32 t28 = v13 + t25;
-                        self->mUnk5D8 = t26;
-                        self->mUnk5DC = t27;
-                        self->mUnk5E0 = t28;
-                        if (v16 == 0) {
-                            self->mUnk5E4 = 1;
-                        }
-                        f32 m3;
-                        if (m0 <= 12.5f) {
-                            f32 t29 = m0 / 10.0f;  // cold
-                            f32 t30 = 1.0f - t29;  // cold
-                            f32 t31 = (t30 >= 0.0f) ? 1.0f : t29;  // cold
-                            m3 = t31;  // cold
-                        } else {
-                            f32 v17 = At<f32>(G_71013BE71C, 0);
-                            f32 t32 = m0 / v17;
-                            m3 = t32;
-                        }
-                        At<f32>(self, 0x5E8) = m3;
-                        At<f32>(self, 0x5F0) = m3;
-                        At<u32>(self, 0x5EC) = FloatBits(1.0f);
-                    }
-                }
-            }
+    u8* copy = (u8*)kZero3;
+    u64 first = At<u64>(copy, 0);
+    u32 second = At<u32>(copy, 8);
+    u8* inner = a1 + 0x38;
+    self->mUnk5F0 = second;
+    self->mUnk5E8 = first;
+    u32 first2 = At<u32>(gTargetState, 0);
+    u32 found = FindLinkedTarget0A6F8C(self, inner, first2);
+    if (found != -1 && (entity = EntityAt((u64)a1, found)) != 0 &&
+        At<u32>(entity, 0x18) == found && (At<u8>(entity, 0x1C) & 6) == 2 &&
+        (value20 = At<u64>(entity, 0x20)) != 0) {
+        u64 field20 = self->mUnk20;
+        u64 value38 = At<u64>(field20, 0x38);
+        u64 value382 = At<u64>(value20, 0x38);
+        f32 value3C = At<f32>(value382, 0x3C);
+        f32 value3C2 = At<f32>(value38, 0x3C);
+        f32 made = 0.0f;
+        f32 value44 = At<f32>(value38, 0x44);
+        f32 made2 = value3C - value3C2;
+        f32 value442 = At<f32>(value382, 0x44);
+        f32 made3 = value442 - value44;
+        f32 made4 = made2 * made2;
+        f32 value2 = 0.0f;
+        f32 inner2 = made3 * made3 + made4;
+        if (inner2 > 0.0) {
+            float32x2_t made5 = vdup_n_f32(1.0f);
+            asm volatile("" : "+w"(made5));
+            asm volatile("" : : : "memory");
+            float32x2_t first3 = At<float32x2_t>(kRsqrtMin, 0);
+            float32x2_t made6 = vset_lane_f32(inner2, made5, 0);
+            float32x2_t part = made6;
+            asm volatile("" : "+w"(part));
+            float32x2_t made7 = vmax_f32(part, first3);
+            float32x2_t made8 = vrsqrte_f32(made7);
+            float32x2_t made9 = vmul_f32(made8, made8);
+            float32x2_t made10 = vrsqrts_f32(made7, made9);
+            float32x2_t made11 = vmul_f32(made8, made10);
+            float32x2_t made12 = vmul_f32(made11, made11);
+            float32x2_t made13 = vrsqrts_f32(made7, made12);
+            float32x2_t made14 = vmul_f32(made11, made13);
+            value2 = inner2 * vget_lane_f32(made14, 0);
         }
+        f32 made15 = 1.0f;
+        u32 constant = FloatBits(27.5f);
+        f32 made16 = made15 / value2;
+        f32 made17 = made16 * made2;
+        f32 made18 = made16 * made;
+        f32 made19 = made16 * made3;
+        f32 made20 = __builtin_bit_cast(f32, constant);
+        f32 made21 = made20 * made17;
+        f32 part2 = made18;
+        f32 made22 = made20 * part2;
+        f32 made23 = made19 * made20;
+        f32 value40 = At<f32>(value382, 0x40);
+        u32 field5E4 = self->mUnk5E4;
+        asm volatile("" : "+r"(field5E4));
+        f32 inner3 = made21 + value3C;
+        f32 inner4 = value40 + made22;
+        f32 inner5 = value442 + made23;
+        self->mUnk5D8 = inner3;
+        self->mUnk5DC = inner4;
+        asm volatile("" : : : "memory");
+        self->mUnk5E0 = inner5;
+        if (field5E4 == 0) {
+            u32 constant2 = 1;
+            self->mUnk5E4 = (u8)constant2;
+        }
+        f32 made24 = 12.5f;
+        if (!(value2 <= made24)) {
+            f32 first4 = At<f32>(G_71013BE71C, 0);
+            value3 = value2 / first4;
+        } else {
+            f32 made25 = 10.0f;  // count 50
+            f32 made26 = value2 / made25;  // count 50
+            f32 made27 = made15 - made26;  // count 50
+            value3 = made27 >= 0.0 ? made15 : made26;  // count 50
+        }
+        u32 constant3 = FloatBits(1.0f);
+        At<f32>(self, 0x5E8) = value3;
+        At<f32>(self, 0x5F0) = value3;
+        At<u32>(self, 0x5EC) = constant3;
     }
 }

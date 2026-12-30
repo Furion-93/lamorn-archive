@@ -14,13 +14,16 @@
 #include <arm_neon.h>
 
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/ParamDefault.h"
 #include "math/Box.h"
 #include "math/Constants.h"
 #include "math/IsFinite.h"
+#include "math/LoadVec.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
+#include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
 #include "world/MemberList.h"
@@ -162,27 +165,9 @@ void AddIgnored(IgnoredEntities* set, const u32* handle) __asm__("Fn_7100264778"
 void OnDamage(EntityBase* health, EntityWorld* world, DamageSource* msg, DamageInfo* damage, HitMembers* members,
               s32 amount) __asm__("_Z10Init7211B8P9Obj7211B8mPhmS1_mf");
 
-static inline EntityBase* FindComponent(EntityWorld* world, u32 h, u32 type) {
-    if (h == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e) || e->GetTypeId() != type)
-        return nullptr;
-    return e;
-}
-
 // v / |v| (rsqrt estimate and two Newton steps, as the original)
 static inline Vec3 Normalize(f32 x, f32 y, f32 z) {
-    float32x2_t xy = {x, y};
-    float32x2_t z0 = {z, 0.0f};
-    float32x2_t s = vadd_f32(vmul_f32(z0, z0), vmul_f32(xy, xy));
-    s = vpadd_f32(s, s);
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    float32x4_t v = vcombine_f32(xy, z0);
-    float32x4_t r = vmulxq_lane_f32(v, e, 0);
-    return {vgetq_lane_f32(r, 0), vgetq_lane_f32(r, 1), vgetq_lane_f32(r, 2)};
+    return StoreXyz<Vec3>(FastNormalize(x, y, z));
 }
 
 void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender, const Capsule* shape,
@@ -191,9 +176,9 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
 // 0x71013101AC
 void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender, const Capsule* shape,
                           const SweptSegment* swept) {
-    PlacesComponent* places = (PlacesComponent*)FindComponent(world, self->mPlaces, kTypeCrowdPlaces);
-    EntityBase* health = FindComponent(world, self->mHealth, kTypePartHealth);
-    MemberEntities* entities = (MemberEntities*)FindComponent(world, self->mEntities, kTypeCrowdMembers);
+    PlacesComponent* places = (PlacesComponent*)FindTypedEntityEven(world, self->mPlaces, kTypeCrowdPlaces);
+    EntityBase* health = FindTypedEntityEven(world, self->mHealth, kTypePartHealth);
+    MemberEntities* entities = (MemberEntities*)FindTypedEntityEven(world, self->mEntities, kTypeCrowdMembers);
     if (!places || !health)
         return;
     // the segment's box, made deeper by the height that a member has above its radius

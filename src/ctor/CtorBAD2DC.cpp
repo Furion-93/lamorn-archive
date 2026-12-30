@@ -14,127 +14,130 @@ struct ObjBAD2DC {
     u64 mUnk428;  // 0x428
 };
 
-u64 InitBAD2DC(ObjBAD2DC* self, u8* a1);
+void InitBAD2DC(ObjBAD2DC* self, u8* a1);
 
 // 0x7100BAD2DC
-u64 InitBAD2DC(ObjBAD2DC* self, u8* a1) {
-    u32 v0 = At<u32>(a1, 0x58);
-    u64 m4;
-    if (((v0 >> 31) & 1) != 0) {
-        u64 v1 = self->mUnk428;
-        u64 m2;
-        if (v1 == 0) {
-            u8* v2 = (u8*)self->mUnk408;
-            self->mUnk408 = At<u64>(v2, 0);
-            At<u64>(v2, 0x10) = 0;
-            At<u64>(v2, 0x18) = 0;
-            At<u64>(v2, 0) = 0;
-            At<u32>(v2, 0x20) = 0;
-            At<u32>(v2, 0x24) = v0;
-            At<u64>(v2, 0x8) = 0;
-            u32 v4 = self->mUnk414;
-            At<void*>(self, 0x428) = v2 + 0x8;
-            self->mUnk418 = v2 + 0x8;
-            self->mUnk420 = v2 + 0x8;
-            u32 t0 = (u32)(v4 + 1);
-            self->mUnk414 = t0;
-            m2 = (u64)self;
-        } else {
-            u64 m0;
-            u64 l0 = v1;
-            for (;;) {
-                u32 v5 = At<u32>((void*)l0, 0x1C);
-                if ((s32)v5 <= (s32)v0) {
-                    if ((s32)v5 >= (s32)v0) {
-                        m0 = (u64)(u8*)self + 0x418;
+void InitBAD2DC(ObjBAD2DC* self, u8* a1) {
+    u64 item3;
+    u64 item2;
+    u64 item4;
+    u32 value58 = At<u32>(a1, 0x58);
+    if ((s32)value58 >= 0) {
+        u32 made = 0x1 << value58;
+        u64 made2 = (u64)value58 >> 3;
+        u64 bits = made2 & 0x1FFFFFFC;
+        u32 inner = At<u32>(((u8*)self + bits), 0);
+        At<u32>(((u8*)self + bits), 0) = made | inner;
+    } else {
+        u64 item = self->mUnk428;  // cold
+        if (item != 0) {  // cold
+            u8* at418 = (u8*)self + 0x418;  // count 5000
+            asm volatile("" : "+r"(at418));  // count 5000
+            for (;;) {  // count 5000
+                u32 value1C = At<u32>(item, 0x1C);
+                u64 copy = item;
+                if ((s32)value1C > (s32)value58) {
+                    item = At<u64>(copy, 0);  // cold
+                    if (item != 0) {  // cold
+                        continue;
+                    }
+                    u64 field408 = self->mUnk408;
+                    asm volatile("" : "+r"(field408));
+                    u64 first = At<u64>(field408, 0);
+                    asm volatile("" : "+r"(first));
+                    self->mUnk408 = first;
+                    At<u64>(field408, 0) = 0;
+                    At<u32>(field408, 0x20) = 1;
+                    At<u32>(field408, 0x24) = value58;
+                    At<u64>(field408, 0x10) = 0;
+                    At<u64>(field408, 0x18) = copy;
+                    item2 = 8 + field408;
+                    At<u64>(item2, 0) = 0;
+                    At<u64>(copy, 0) = item2;
+                    if (copy != At<u64>(self, 0x418)) {
+                        u32 inner2 = self->mUnk414 + 1;
+                        self->mUnk414 = inner2;
+                        RBTreeInsertFixup(at418, (void*)item2);
                         break;
                     }
-                    u64 v6 = At<u64>((void*)l0, 0x8);
-                    if (v6 == 0) {
-                        u8* v7 = (u8*)self->mUnk408;
-                        self->mUnk408 = At<u64>(v7, 0);
-                        At<u64>(v7, 0) = 0;
-                        At<u32>(v7, 0x20) = 1;
-                        At<u32>(v7, 0x24) = v0;
-                        At<u64>(v7, 0x10) = 0;
-                        At<u64>(v7, 0x18) = l0;
-                        At<u64>(v7, 0x8) = 0;
-                        At<void*>((void*)l0, 0x8) = v7 + 0x8;
-                        if (l0 == At<u64>(self, 0x420)) {
-                            self->mUnk420 = v7 + 0x8;
-                        }
-                        u32 v10 = self->mUnk414;
-                        u32 t1 = (u32)(v10 + 1);
-                        self->mUnk414 = t1;
-                        u64 r0 = RBTreeInsertFixup((u8*)self + 0x418, v7 + 0x8);
-                        m0 = r0;
+                    At<u64>(at418, 0) = item2;
+                    u32 inner3 = self->mUnk414 + 1;
+                    self->mUnk414 = inner3;
+                    RBTreeInsertFixup(at418, (void*)item2);
+                    break;
+                }
+                if ((s32)value1C >= (s32)value58) {  // cold
+                    break;
+                }
+                item = At<u64>(copy, 8);
+                if (item == 0) {
+                    u64 field4082 = self->mUnk408;
+                    self->mUnk408 = At<u64>(field4082, 0);
+                    At<u64>(field4082, 0) = 0;
+                    At<u32>(field4082, 0x20) = 1;
+                    At<u32>(field4082, 0x24) = value58;
+                    At<u64>(field4082, 0x10) = 0;
+                    At<u64>(field4082, 0x18) = copy;
+                    item2 = field4082 + 8;
+                    At<u64>(item2, 0) = 0;
+                    At<u64>(copy, 8) = item2;
+                    if (copy != At<u64>(self, 0x420)) {
+                        u32 inner4 = self->mUnk414 + 1;
+                        self->mUnk414 = inner4;
+                        RBTreeInsertFixup(at418, (void*)item2);
                         break;
                     }
-                    l0 = v6;
-                } else {
-                    u64 v11 = At<u64>((void*)l0, 0);
-                    if (v11 == 0) {
-                        u8* v12 = (u8*)self->mUnk408;
-                        self->mUnk408 = At<u64>(v12, 0);
-                        At<u64>(v12, 0) = 0;
-                        At<u32>(v12, 0x20) = 1;
-                        At<u32>(v12, 0x24) = v0;
-                        At<u64>(v12, 0x10) = 0;
-                        At<u64>(v12, 0x18) = l0;
-                        At<u64>(v12, 0x8) = 0;
-                        At<void*>((void*)l0, 0) = v12 + 0x8;
-                        if (l0 == At<u64>(self, 0x418)) {
-                            self->mUnk418 = v12 + 0x8;
-                        }
-                        u32 v15 = self->mUnk414;
-                        u32 t2 = (u32)(v15 + 1);
-                        self->mUnk414 = t2;
-                        u64 r1 = RBTreeInsertFixup((u8*)self + 0x418, v12 + 0x8);
-                        m0 = r1;
-                        break;
-                    }
-                    l0 = v11;
-                    continue;
+                    At<u64>(self, 0x420) = item2;
+                    u32 inner5 = self->mUnk414 + 1;
+                    self->mUnk414 = inner5;
+                    RBTreeInsertFixup(at418, (void*)item2);
+                    break;
                 }
             }
-            m2 = m0;
+        } else {
+            u64 field4083 = self->mUnk408;
+            self->mUnk408 = At<u64>(field4083, 0);
+            At<u64>(field4083, 0x10) = 0;
+            At<u64>(field4083, 0x18) = 0;
+            At<u64>(field4083, 0) = 0;
+            At<u32>(field4083, 0x20) = 0;
+            At<u32>(field4083, 0x24) = value58;
+            u64 inner6 = 8 + field4083;
+            At<u64>(inner6, 0) = 0;
+            self->mUnk428 = inner6;
+            At<u64>(self, 0x418) = inner6;
+            u32 inner7 = 1 + self->mUnk414;
+            At<u64>(self, 0x420) = inner6;
+            self->mUnk414 = inner7;
         }
-        m4 = m2;
-    } else {
-        u32 t3 = (u32)(1 << (v0 & 31));
-        u64 t4 = (u64)((u64)v0 >> 3);
-        u64 t5 = t4 & 0x1FFFFFFCull;
-        u8* t6 = (u8*)((u64)(self) + t5);
-        u32 t7 = (u32)(At<u32>(t6, 0) | t3);
-        u8* t8 = (u8*)((u64)(self) + t5);
-        At<u32>(t8, 0) = t7;
-        m4 = (u64)self;
     }
-    u64 t9 = (u64)((u64)self + 0xA430ull);
-    u64 v17 = At<u64>((void*)t9, 0x150);
-    u64 m6;
-    u64 m7;
-    u64 l1 = v17;
+    u64 inner8 = (u64)self + 0xA430;
+    asm volatile("" : "+r"(inner8));
+    u64 value150 = At<u64>(inner8, 0x150);
+    item3 = value150;
     for (;;) {
-        u64 v18 = At<u64>((void*)l1, 0x48);
-        if (v18 == t9) {
-            m6 = v17;
-            m7 = t9;
-            break;
-        }
-        f32 v20 = At<f32>(At<u8*>(a1, 0x150), 0x18);
-        u64 v21 = At<u64>((void*)v18, 0x150);
-        if (v20 > At<f32>((void*)v21, 0x18)) {
-            l1 = v21;
+        item4 = At<u64>(item3, 0x48);
+        bool notEq = item4 != inner8;
+        __builtin_assume(notEq | (self != 0));
+        if (notEq) {
+            f32 made3 = At<f32>(At<u64>(a1, 0x150), 0x18);
+            item3 = At<u64>(item4, 0x150);
+            if (!(made3 > At<f32>(item3, 0x18))) {
+                break;
+            }
             continue;
         }
-        m6 = v21;
-        m7 = v18;
+        item3 = value150;
+        item4 = inner8;
         break;
     }
-    At<void*>(At<u8*>(At<u8*>((void*)m6, 0x40), 0x150), 0x48) = a1;
-    At<u64>(At<u8*>(a1, 0x150), 0x40) = At<u64>(At<u8*>((void*)m7, 0x150), 0x40);
-    At<void*>(At<u8*>((void*)m7, 0x150), 0x40) = a1;
-    At<u64>(At<u8*>(a1, 0x150), 0x48) = m7;
-    return m4;
+    u64 value40 = At<u64>(item3, 0x40);
+    asm("" : "+r"(value40));
+    At<u64>(At<u64>(value40, 0x150), 0x48) = (u64)a1;
+    u64 value1502 = At<u64>(a1, 0x150);
+    asm("" : "+r"(value1502));
+    u64 made4 = At<u64>(At<u64>(item4, 0x150), 0x40);
+    At<u64>(value1502, 0x40) = made4;
+    At<u64>(At<u64>(item4, 0x150), 0x40) = (u64)a1;
+    At<u64>(At<u64>(a1, 0x150), 0x48) = item4;
 }

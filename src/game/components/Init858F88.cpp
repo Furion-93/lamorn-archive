@@ -10,6 +10,7 @@
 // a broken listener id, node delete and parameter key are caught.
 #include "game/ComponentCallbacks.h"
 #include "game/ComponentState.h"
+#include "game/EntityComponent.h"
 #include "unk/ParamSet.h"
 #include "util/Bytes.h"
 #include "world/AnimatedModel.h"
@@ -54,15 +55,7 @@ void OnEvent4E55() __asm__("Fn_7100C0BA28");  // also 0x4E79
 void OnEvent4E6C() __asm__("Fn_7100C0BB10");
 void OnEvent4F5A() __asm__("Fn_7100C0BB24");  // holds on to a transform while the event lasts
 
-struct MoveStateComponent {
-    u8 _00[0x10];
-    ComponentDef* mDef;       // 0x10
-    u8 _18[0x1C - 0x18];
-    u8 mFlags;                // 0x1C
-    u8 _1D[0x20 - 0x1D];
-    const ParamSet* mEntity;  // 0x20, the placement at +0x38 of it
-    u8 _28[0x30 - 0x28];
-    Config* mConfig;          // 0x30
+struct MoveStateComponent : ComponentWith<Config> {
     u8 _38[0xC0 - 0x38];
     CallbackNode* mHookB;     // 0xC0
     u32 mCharacterPhysics;    // 0xC8
@@ -91,13 +84,13 @@ void Activate(MoveStateComponent* self, EntityWorld* world) {
     }
     self->mMovement = entity->GetCounted(kTypeMovement);
     self->mScript = entity->GetCounted(kTypeScript);
-    Config* cfg = self->mConfig;
+    Config* cfg = self->mProps;
     if (cfg->mHookA) {
         EntityBase* e = FindTypedEntityOnce(world, a, kTypeCharacterPhysics);
         BoundCallback cb = {self, (void*)&OnPhysicsState, 0, 0};
         CallbackNode* node = AddNode(&((PhysicsCallbacks*)e)->mListA, cb, gNodeVtblA);
         SetNode(&self->mHookA, node);
-        cfg = self->mConfig;
+        cfg = self->mProps;
         entity = self->mEntity;
     }
     const u8* matrix = (const u8*)entity->mPlace;
@@ -121,7 +114,7 @@ void Activate(MoveStateComponent* self, EntityWorld* world) {
         BoundCallback cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
         AddScriptCallback(t, cb, 1);
     }
-    if (self->mConfig->mHookB) {
+    if (self->mProps->mHookB) {
         if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeAnimatedModel), kTypeAnimatedModel)) {
             BoundCallback cb = {self, (void*)&OnModelA, 0, 0};
             AddA(t, &cb, 0);

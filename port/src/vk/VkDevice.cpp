@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -48,7 +49,14 @@ const char* ResultName(VkResult r) {
 
 VKAPI_ATTR VkBool32 VKAPI_CALL DebugMessage(VkDebugUtilsMessageSeverityFlagBitsEXT, VkDebugUtilsMessageTypeFlagsEXT,
                                             const VkDebugUtilsMessengerCallbackDataEXT* data, void*) {
-    const std::string id = data->pMessageIdName ? data->pMessageIdName : "message";
+    // five of each kind; a hazard's kind is also what accessed what: the text behind the message's number, without its numbers
+    std::string id = data->pMessageIdName ? data->pMessageIdName : "message";
+    if (id.starts_with("SYNC-HAZARD") && data->pMessage)
+        if (const char* text = std::strrchr(data->pMessage, '|'))
+            for (; *text; text++) {
+                if (*text == '0' && text[1] == 'x') while (std::isxdigit((unsigned char)text[1]) || text[1] == 'x') text++;
+                else if (!std::isdigit((unsigned char)*text)) id += *text;
+            }
     static std::mutex mutex;
     static std::map<std::string, int> seen;
     std::lock_guard<std::mutex> lock(mutex);
@@ -370,6 +378,54 @@ struct Block {
 // by memory type and by what lies in it (buffers and images may need a distance between them otherwise)
 std::map<std::tuple<uint32_t, bool, bool>, std::vector<std::unique_ptr<Block>>> gBlocks;  // memory type, for images, mapped
 MemoryUse gUse;  // without `blocks`
+uint64_t gAsked = 0;
+
+// The next room needs what the last one gave back: about the same number of targets and textures. A new piece of video memory costs far
+// more than its vkAllocateMemory: Windows clears it and maps it when the card first uses it, and with 576 MiB of it the first image of a room
+// took 0.6 s (RTX 4080 SUPER). So free pieces stay for a while instead of going back and being asked for again.
+struct Kept {
+    VkDeviceMemory memory;
+    VkDeviceSize size;
+    uint32_t type;
+};
+std::vector<Kept> gKept;               // of allocations of their own, the oldest first
+std::map<VkDeviceMemory, uint32_t> gOwnTypes;  // of those in use
+
+VkDeviceSize MostKept() {  // 1/8 of the card's memory; what the processor's own graphics take is missing elsewhere
+    static const VkDeviceSize most = [] {
+        if (const char* v = std::getenv("MP4_VK_KEEP"); v && *v) return (VkDeviceSize)std::max(0, std::atoi(v)) << 20;
+        VkDeviceSize heap = 0;
+        for (uint32_t i = 0; i < gDev.memory.memoryHeapCount && gDev.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU; i++)
+            if (gDev.memory.memoryHeaps[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) heap = std::max(heap, gDev.memory.memoryHeaps[i].size);
+        return std::min<VkDeviceSize>(heap / 8, 1536ull << 20);
+    }();
+    return most;
+}
+bool IsLocal(uint32_t type) { return gDev.memory.memoryTypes[type].propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT; }
+bool Empty(const Block& b) { return b.holes.size() == 1 && b.holes.begin()->second == kBlock; }
+void GiveBack(VkDeviceMemory memory, VkDeviceSize size) {
+    nvn::HitchTimer hitch(nvn::gl::kHitchMemory, 1, size);
+    vk.FreeMemory(gDev.device, memory, nullptr);
+}
+VkDeviceSize Spare() {  // in empty blocks
+    VkDeviceSize spare = 0;
+    for (auto& [key, blocks] : gBlocks)
+        if (IsLocal(std::get<0>(key))) spare += (VkDeviceSize)std::count_if(blocks.begin(), blocks.end(), [](const auto& b) { return Empty(*b); }) * kBlock;
+    return spare;
+}
+// Down to `most`, the oldest first; of the empty blocks one per kind stays, as it is about to be used
+bool TrimKept(VkDeviceSize most) {
+    bool any = false;
+    VkDeviceSize spare = Spare();
+    while (!gKept.empty() && gUse.kept + spare > most) {
+        GiveBack(gKept[0].memory, gKept[0].size), any = true;
+        gUse.kept -= gKept[0].size, gKept.erase(gKept.begin());
+    }
+    for (auto& [key, blocks] : gBlocks)
+        for (size_t i = blocks.size(); i-- > 0 && IsLocal(std::get<0>(key)) && blocks.size() > 1 && spare > most;)
+            if (Empty(*blocks[i])) GiveBack(blocks[i]->memory, kBlock), blocks.erase(blocks.begin() + (ptrdiff_t)i), spare -= kBlock, any = true;
+    return any;
+}
 
 int MemoryType(uint32_t bits, VkMemoryPropertyFlags must, VkMemoryPropertyFlags want, VkMemoryPropertyFlags avoid) {
     int best = -1, bestScore = -1;
@@ -391,6 +447,7 @@ bool NewMemory(VkDeviceSize size, uint32_t type, bool host, VkDeviceMemory* memo
     VkMemoryAllocateInfo ai{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
     ai.allocationSize = size, ai.memoryTypeIndex = type;
     *map = nullptr;
+    gAsked++;
     if (vk.AllocateMemory(gDev.device, &ai, nullptr, memory) != VK_SUCCESS) return false;
     return !host || Ok(vk.MapMemory(gDev.device, *memory, 0, VK_WHOLE_SIZE, 0, reinterpret_cast<void**>(map)), "vkMapMemory");
 }
@@ -405,6 +462,11 @@ bool Allocate(const VkMemoryRequirements& need, Mem kind, bool image, Allocation
     gUse.used[out->part] += out->size, gUse.count[out->part]++;
     if (!out->block) gUse.own += out->size;
     return true;
+}
+
+void MemoryTaken(uint64_t* kept, uint64_t* asked) {
+    std::lock_guard<std::recursive_mutex> lock(gLock);
+    *kept = gUse.kept, *asked = gAsked;
 }
 
 MemoryUse MemoryInUse() {
@@ -430,8 +492,21 @@ static bool Find(const VkMemoryRequirements& need, Mem kind, bool image, Allocat
         if (type < 0) break;
         if (size >= kBlock / 2) {
             *out = Allocation{};
+            auto best = gKept.end();  // the smallest that is large enough and not much too large
+            for (auto it = gKept.begin(); it != gKept.end() && !host; ++it)
+                if (it->type == (uint32_t)type && it->size >= size && it->size <= size + size / 4 && (best == gKept.end() || it->size < best->size)) best = it;
+            if (best != gKept.end()) {
+                out->memory = best->memory, out->size = best->size;
+                gUse.kept -= best->size, gKept.erase(best);
+                gOwnTypes[out->memory] = (uint32_t)type;
+                return true;
+            }
             out->size = size;
-            if (NewMemory(size, (uint32_t)type, host, &out->memory, &out->map)) return true;
+            if (NewMemory(size, (uint32_t)type, host, &out->memory, &out->map) ||
+                (TrimKept(0) && NewMemory(size, (uint32_t)type, host, &out->memory, &out->map))) {
+                if (!host) gOwnTypes[out->memory] = (uint32_t)type;
+                return true;
+            }
         } else {
             auto& blocks = gBlocks[{(uint32_t)type, image, host}];
             for (int round = 0; round < 2; round++) {
@@ -449,7 +524,9 @@ static bool Find(const VkMemoryRequirements& need, Mem kind, bool image, Allocat
                     }
                 if (round) break;
                 auto b = std::make_unique<Block>();
-                if (!NewMemory(kBlock, (uint32_t)type, host, &b->memory, &b->map)) break;
+                if (!NewMemory(kBlock, (uint32_t)type, host, &b->memory, &b->map) &&
+                    !(TrimKept(0) && NewMemory(kBlock, (uint32_t)type, host, &b->memory, &b->map)))
+                    break;
                 b->holes[0] = kBlock;
                 blocks.push_back(std::move(b));
             }
@@ -466,8 +543,16 @@ void Free(const Allocation& a) {
     gUse.used[a.part] -= a.size, gUse.count[a.part]--;
     if (!a.block) gUse.own -= a.size;
     if (!a.block) {
-        nvn::HitchTimer hitch(nvn::gl::kHitchMemory, 1, a.size);
-        return vk.FreeMemory(gDev.device, a.memory, nullptr);
+        const auto type = gOwnTypes.find(a.memory);
+        if (type == gOwnTypes.end()) return GiveBack(a.memory, a.size);
+        if (IsLocal(type->second) && MostKept()) {
+            gKept.push_back({a.memory, a.size, type->second}), gUse.kept += a.size;
+            TrimKept(MostKept());
+        } else {
+            GiveBack(a.memory, a.size);
+        }
+        gOwnTypes.erase(type);
+        return;
     }
     auto& holes = static_cast<Block*>(a.block)->holes;
     auto it = holes.emplace(a.offset, a.size).first;
@@ -476,8 +561,10 @@ void Free(const Allocation& a) {
     if (it != holes.begin())
         if (auto before = std::prev(it); before->first + before->second == it->first) before->second += it->second, holes.erase(it), it = before;
     if (it->second != kBlock) return;
-    for (auto& [key, blocks] : gBlocks)  // empty: one block per kind stays
-        if (blocks.size() > 1)
+    for (auto& [key, blocks] : gBlocks)  // empty: one block per kind stays, and those in video memory as long as they are not too many
+        if (IsLocal(std::get<0>(key)) && MostKept()) {
+            if (std::any_of(blocks.begin(), blocks.end(), [&](const auto& b) { return b.get() == a.block; })) return void(TrimKept(MostKept()));
+        } else if (blocks.size() > 1)
             for (size_t i = 0; i < blocks.size(); i++)
                 if (blocks[i].get() == a.block) {
                     vk.FreeMemory(gDev.device, blocks[i]->memory, nullptr);
@@ -497,6 +584,11 @@ void MemoryBudget(uint64_t* total, uint64_t* available) {
         if (!(h.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) || h.size <= *total) continue;
         *total = h.size;
         *available = gDev.memoryBudget ? budget.heapBudget[i] - std::min(budget.heapBudget[i], budget.heapUsage[i]) : h.size;
+    }
+    {
+        std::lock_guard<std::recursive_mutex> lock(gLock);
+        if (*available < *total / 10) TrimKept(0);  // another program or the game needs it more; seen as free the next time
+        else *available += gUse.kept + Spare();
     }
     // MP4_GPUMEM_MAX=<MiB>: as if the card had only that much (tests)
     static const uint64_t most = [] { const char* v = std::getenv("MP4_GPUMEM_MAX"); return v ? (uint64_t)std::max(0, std::atoi(v)) << 20 : 0; }();

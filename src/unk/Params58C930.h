@@ -1,25 +1,17 @@
 #pragma once
-// A parameter set with the keys at +0xD0 and the count at +0xC8 (values at +0xB0 as in ParamSet), with
-// ParamSet::GetCounted's search (src/unk/ParamSet.h). Names are guesses.
-#include "game/ParamDefault.h"
-#include "types.h"
+// ParamSet::GetCounted for a class that most entities have no component of. A struct of its own: the profile finds the
+// search by its name. Names are guesses.
+#include "unk/ParamSet.h"
 
-struct Params58C930 {
-    u8 _00[0xB0];
-    u32* mValues;  // 0xB0, parallel to mKeys
-    u8 _B8[0xC8 - 0xB8];
-    s32 mCount;    // 0xC8
-    u8 _CC[4];
-    u32* mKeys;    // 0xD0
-
-    const u32& GetCounted(u32 key) const {
-        const u32* begin = mKeys;
-        s32 n = mCount;
+struct Params58C930 : ParamSet {
+    const u32& GetCounted(u32 cls) const {
+        const u32* begin = mClasses;
+        s32 n = mClassCount;
         const u32* end = begin + n;
         const u32* it = begin;
         if (n != 0) {
             for (; it != end; ++it)  // count 10000
-                if (*it == key)  // count 10000
+                if (*it == cls)  // count 10000
                     break;  // cold
         } else {
             asm("");  // cold

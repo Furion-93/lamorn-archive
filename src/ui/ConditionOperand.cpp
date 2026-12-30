@@ -62,7 +62,7 @@ OperandValue ConditionClause::GetOperand(StateContext* ctx, CEntityComponent* se
         if (linked == kNullHandle)
             break;
         EntityBase* e = ((EntityWorld*)ctx)->mEntries[SlotOf(linked)].mEntity;
-        if (!e || e->mHandle != linked || !IsAlive(e))
+        if (!IsAliveAs(e, linked))
             break;
         switch ((s32)e->GetTypeId()) {
         case kTypeBoolSwitch:  // CBoolSwitchComponent

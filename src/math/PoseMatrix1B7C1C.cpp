@@ -2,11 +2,9 @@
 // relative to an origin. Names are guesses.
 #include "physics/Physics.h"
 
-phys::Matrix GetMatrix(const phys::Body* body) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");  // 0x71001B7C1C
-
 // 0x71001B7C1C
-phys::Matrix GetMatrix(const phys::Body* body) {
-    const phys::MotionState& now = body->mNow;
+phys::Matrix phys::GetMatrix(const Body* body) {
+    const MotionState& now = body->mNow;
     phys::Matrix r;
     r.m[0][3] = (f32)(now.mPos[0] - now.mOrigin[0]);
     f32 w = now.mRot.w, x = now.mRot.x, y = now.mRot.y, z = now.mRot.z;

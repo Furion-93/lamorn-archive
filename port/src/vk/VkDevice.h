@@ -103,6 +103,7 @@ struct MemoryUse {
     uint64_t used[kParts] = {}, count[kParts] = {};
     uint64_t own = 0;     // of `used`: allocations without a block
     uint64_t blocks = 0;  // what the shared blocks take, their holes included
+    uint64_t kept = 0;    // free, neither in `own` nor in `blocks`: for what comes next
 };
 MemoryUse MemoryInUse();
 void MemoryBudget(uint64_t* total, uint64_t* available);  // of the device's own memory, in bytes

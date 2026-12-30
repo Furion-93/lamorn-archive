@@ -5,6 +5,8 @@
 // differs in. INCONCLUSIVE is left for UpdatePlacement, Subscribe and Unsubscribe: frame words past what the calls get.
 // equiv does not notice faults in the copy of the frustum (OnPlaceUsed, OnKeyChanged); its instructions are those of
 // the original.
+#include "camera/View.h"
+#include "game/EntityLookup.h"
 #include "memory/Alloc.h"
 #include "ui/CharacterPose.h"
 #include "ui/CrowdRenderer.h"
@@ -191,8 +193,7 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
         ConstructRequest(&request, 'CHPR', &source->mProject, SceneKeyOf(owner->mEntity), 0);
         CrowdCharacter asset(loader->Load(request));
 
-        PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[SlotOf(mPlaces)].mEntity;
-        places->GetTypeId();
+        PlacesComponent* places = GetEntityAt<PlacesComponent>((EntityWorld*)ctx, mPlaces);
         s32 capacity = GetPlacesCapacity(places);
         InstancesDesc desc(&asset);
         desc.mNumPlaces = capacity;
@@ -246,13 +247,8 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
 
 // --- the places
 
-// EntityWorld::mView
-struct CrowdView {
-    u8 _00[0x18];
-    Frustum mFrustum;  // 0x18
-};
 [[gnu::always_inline]] static inline const Frustum& GetFrustum(StateContext* ctx) {
-    return ((const CrowdView*)((EntityWorld*)ctx)->mView)->mFrustum;
+    return (const Frustum&)MainViewOf(ctx)->mFrustum;
 }
 
 const u32* GetKey(const PlaceKeysComponent* keys, u16 place) __asm__("_ZN11Table4A3CA42AtEj");  // 0x71004A3CA4
@@ -363,8 +359,7 @@ template <typename Call, typename Function>
 // M: 100 %; the block for the events and the entity table's address, kept in a register
 // 0x710049D5B8
 [[gnu::noinline]] void CrowdRenderer::Subscribe(StateContext* ctx) {
-    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[SlotOf(mPlaces)].mEntity;
-    places->GetTypeId();
+    PlacesComponent* places = GetEntityAt<PlacesComponent>((EntityWorld*)ctx, mPlaces);
     {
         PlaceCall call = MakeCall<PlaceCall>(this, &CrowdRenderer::OnPlaceUsed);
         AddOnPlaceUsed(places, &call);
@@ -392,8 +387,7 @@ template <typename Call, typename Function>
 // M: 100 %; as Subscribe
 // 0x71006A28D8
 [[gnu::noinline]] void CrowdRenderer::Unsubscribe(StateContext* ctx) {
-    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[SlotOf(mPlaces)].mEntity;
-    places->GetTypeId();
+    PlacesComponent* places = GetEntityAt<PlacesComponent>((EntityWorld*)ctx, mPlaces);
     {
         PlaceCall call = MakeCall<PlaceCall>(this, &CrowdRenderer::OnPlaceUsed);
         RemoveOnPlaceUsed(places, &call);

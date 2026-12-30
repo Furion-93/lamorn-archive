@@ -14,8 +14,8 @@
 #include "math/Constants.h"
 #include "math/MinMax.h"
 #include "math/WrapTurn.h"
+#include "unk/ParamSet.h"
 
-extern const u32 kNoParam __asm__("g_71013CE3C0");  // 0xFFFFFFFF
 extern const f32 kTimerLimit[2] __asm__("g_71013BF318");
 extern const u32 gFrameRateMode __asm__("g_7101826D70");
 extern const f32 kMinSpeed __asm__("g_71013BEEAC");   // 1e-5
@@ -24,22 +24,12 @@ extern const f32 kSin3 __asm__("g_71013BEF7C");
 extern const f32 kSin5 __asm__("g_71013BE8FC");
 extern const f32 kSin7 __asm__("g_71013BE9B4");
 
-struct Ent : EntityBase {
-    virtual u32 GetBaseType();  // +0x18
-};
-
-struct Comp {
-    u8 _00[0xB0];
-    u32* mParamValues;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mParamCount;  // 0xE8
-    u8 _EC[4];
-    u32* mParamKeys;  // 0xF0
-};
-
 struct Self {
+    // the heading is let go, turns to the wanted one, stays there, and turns back after the button is released
+    enum State : u8 { kFree, kTurnsIn, kHolds, kReleased, kTurnsBack };
+
     u8 _00[0x19];
-    u8 mState;      // 0x19
+    u8 mState;      // 0x19, State
     u8 _1A[2];
     f32 mHeld;      // 0x1C
     f32 mFrom;      // 0x20
@@ -69,10 +59,7 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt)
 static inline EntityBase* AliveIn(EntityEntry* table, u32 h) {
     if (h == kNullHandle)
         return nullptr;
-    EntityBase* e = table[SlotOf(h)].mEntity;
-    if (e && e->mHandle == h && IsAlive(e))
-        return e;
-    return nullptr;
+    return LiveAtNonNull(table, h);
 }
 
 static inline EntityBase* TypedIn(EntityEntry* table, u32 h, u32 type) {
@@ -80,21 +67,6 @@ static inline EntityBase* TypedIn(EntityEntry* table, u32 h, u32 type) {
     if (e && e->GetTypeId() == type && e->GetTypeId() == type)
         return e;
     return nullptr;
-}
-
-[[gnu::always_inline]] static inline u32 ParamOf(Comp* c, u32 key) {
-    u32* keys = c->mParamKeys;
-    u32* end = keys + c->mParamCount;
-    u32* k = keys;
-    for (; k != end; k++)
-        if (*k == key)
-            break;
-    const u32* v = k != end ? &c->mParamValues[k - keys] : &kNoParam;
-    return *v;
-}
-
-static inline Comp* CompOf(EntityBase* e) {
-    return (Comp*)e->mParams;
 }
 
 // The components of the player that keep the heading as it is. The first is the morph ball (game/MorphBall.h).
@@ -127,8 +99,8 @@ struct LockOn : EntityBase {
 };
 
 template <class T>
-[[gnu::always_inline]] static inline T* Find(EntityEntry* table, Comp* c) {
-    return (T*)TypedIn(table, ParamOf(c, T::kType), T::kType);
+[[gnu::always_inline]] static inline T* Find(EntityEntry* table, ParamSet* c) {
+    return (T*)TypedIn(table, c->Find(T::kType), T::kType);
 }
 
 // ease factor of a ramp value: sin(min(x, 0.25) * 4 * pi / 2) for x > 0
@@ -156,8 +128,8 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
     Update(self, world, src, out, dt);
     EntityEntry* table = world->mEntries;
     EntityBase* e = AliveIn(table, out->mHandle);
-    if (e && ((Ent*)e)->GetBaseType() == kPlayerBaseClass) {
-        Comp* c = CompOf(e);
+    if (e && e->GetClassType() == kPlayerBaseClass) {
+        ParamSet* c = e->mParams;
         bool blocked = false;
         if (Ball* p = Find<Ball>(table, c))
             blocked = p->mIsInMorphBall || !(IsReady(p, world) & 1);
@@ -185,20 +157,20 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
             self->mTimer = t;
             u8 st = self->mState;
             bool go = !blocked && moving;
-            if (st == 0) {
-                st = go ? !(fabsf(speed) < kMinSpeed) : 0;
-            } else if (st == 1 || st == 2) {
+            if (st == Self::kFree) {
+                st = go ? !(fabsf(speed) < kMinSpeed) : 0;  // kTurnsIn or kFree
+            } else if (st == Self::kTurnsIn || st == Self::kHolds) {
                 if (!(speed > 0.0f) || blocked)
-                    st = 3;
-            } else if (st == 4) {
+                    st = Self::kReleased;
+            } else if (st == Self::kTurnsBack) {
                 if (t >= limit)
-                    st = 0;
-            } else if (st == 3) {
+                    st = Self::kFree;
+            } else if (st == Self::kReleased) {
                 if (go) {
-                    st = 2;
+                    st = Self::kHolds;
                 } else {
                     self->mHeld = held;
-                    st = 4;
+                    st = Self::kTurnsBack;
                     self->mTimer = 0.0f;
                 }
             }
@@ -207,17 +179,17 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
     }
 
     e = AliveIn(table, out->mHandle);
-    if (!e || ((Ent*)e)->GetBaseType() != kPlayerBaseClass)
+    if (!e || e->GetClassType() != kPlayerBaseClass)
         return;
-    EntityBase* d = TypedIn(table, ParamOf(CompOf(e), kTypeLockOn), kTypeLockOn);
+    EntityBase* d = TypedIn(table, e->mParams->Find(kTypeLockOn), kTypeLockOn);
     if (!d)
         return;
     f32 r;
     switch (self->mState) {
-    case 0:
+    case Self::kFree:
         out->mHeading = self->mCurrent;
         return;
-    case 1: {
+    case Self::kTurnsIn: {
         f32 deg = src->mHeading * kRadToDeg;
         deg = deg + -2.0f;
         f32 target = WrapTurn(deg * kDegToRad);
@@ -226,11 +198,11 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
         self->mFrom = r;
         break;
     }
-    case 2:
-    case 3:
+    case Self::kHolds:
+    case Self::kReleased:
         r = self->mFrom;
         break;
-    case 4: {
+    case Self::kTurnsBack: {
         f32 from = self->mFrom;
         r = WrapTurn((src->mHeading - from) * Ease(self->mTimer) + from);
         self->mCurrent = r;

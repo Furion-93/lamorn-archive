@@ -35,11 +35,8 @@ void ApplyPitchCurve(void* rig, void* a, void* b, void* curve, void* c, const f3
                      const OptionalOf<f32>* value, f32 x) __asm__("Fn_71006ADACC");
 Matrix34 AnglesToMatrix(const PitchYawRoll* angles, const AudioVec3* up) __asm__("Fn_71001F3570");
 static inline FollowedPlayer* FindPlayer(EntityWorld* world, u32 h) {
-    if (h == kNullHandle)
-        return nullptr;
-    FollowedPlayer* player = (FollowedPlayer*)world->mEntries[SlotOf(h)].mEntity;
-    if (!player || player->mHandle != h || !IsAlive(player) || player->GetFamily() != kPlayerBaseClass ||
-        player->GetTypeId() != kTypePlayer)
+    FollowedPlayer* player = LiveOfClass<FollowedPlayer>(world, h, kPlayerBaseClass);
+    if (!player || player->GetTypeId() != kTypePlayer)
         return nullptr;
     return player;
 }

@@ -10,6 +10,7 @@
 // 1 -> 0, a set flag set again).
 #include "ai/Carvex.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "main/FrameRate.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
@@ -84,8 +85,7 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     t = Max(0.0f, t);
     self->mTrackTimer = t;
     if (__builtin_fabsf(t) < 1e-5f) {
-        EntityBase* targeting = world->mEntries[SlotOf(self->mTargeting)].mEntity;
-        targeting->GetTypeId();
+        EntityBase* targeting = GetEntityAt(world, self->mTargeting);
         u32 h = ((Targeting*)targeting)->mTarget;
         if (self->mTracked != h) {
             if (h == kNullHandle && self->mTracked != kNullHandle)
@@ -110,8 +110,7 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     EntityBase* core = FindLiveEntityIn(table, GetComponent(coreInfo, kTypeCarvexCore));
     if (!core || core->GetTypeId() != kTypeCarvexCore || core->GetTypeId() != kTypeCarvexCore)
         return;
-    EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
-    targeting->GetTypeId();
+    EntityBase* targeting = GetEntityAt(table, self->mTargeting);
     EntityBase* target = FindLiveEntityIn(table, ((Targeting*)targeting)->mTarget);
     if (!target)
         return;
@@ -131,8 +130,7 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     if (health->GetType() == kPhasedHealthClass)
         phase = (s32)((AiHealthHolder*)holder)->mHealth->mPhase + 1;
 
-    EntityBase* turner = table[SlotOf(self->mTurnNode)].mEntity;
-    turner->GetTypeId();
+    EntityBase* turner = GetEntityAt(table, self->mTurnNode);
     TurnNode* node = *((TurnNodeHolder*)turner)->mNode;
     node->mDegrees = self->mProps->mAttackDegrees * kDegToRad * kRadToDeg;
 
@@ -146,8 +144,7 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
         const AiTransform* own = self->mEntity->mTransform;
         AudioVec3 back = {-own->m[0][0], -own->m[1][0], -own->m[2][0]};
         AddPush(body, 1.0f, (const PushVec*)&kZero, (const PushVec*)&back);
-        EntityBase* turner2 = table[SlotOf(self->mTurnNode)].mEntity;
-        turner2->GetTypeId();
+        EntityBase* turner2 = GetEntityAt(table, self->mTurnNode);
         (*((TurnNodeHolder*)turner2)->mNode)->mDegrees = 28.8f;
         if (self->mHasLastDirection) {
             Vec2 a = {self->mLastDirection.x, self->mLastDirection.z};

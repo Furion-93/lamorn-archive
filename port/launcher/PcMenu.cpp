@@ -517,7 +517,7 @@ std::u16string Value(Row row, int n) {
         if (n >= kLogRow) return u"";  // LogText, ListText
         if (n == kGoalsRow) return u"";
         if (n >= kProfileRow) return Fitted(port::profiles::RowText(n - kProfileRow), lang);
-        if (n == kMeasureRow) return Fitted(port::nvn::gl::FindingQuality() ? Text("R_Measuring", lang) : "", lang);
+        if (n == kMeasureRow) return Fitted(port::nvn::gl::FindingQuality() ? Text("R_MeasureWaits", lang) : "", lang);
         return Fitted(now - gAsked[n] < 4000 ? Text("R_Confirm", lang) : n == kResetAllRow && now - gResetDone < 3000 ? Text("R_Done", lang) : "", lang);
     }
     if (Capturing(n)) return Fitted(Text(n < settings::kKeyActions ? "R_PressKey" : "R_PressButton", lang), lang);

@@ -4,6 +4,8 @@
 #include "math/Abs.h"
 #include "math/Constants.h"
 #include "ui/Component.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 struct ArrivalListeners;
 void CallListeners(ArrivalListeners* list, void* a,
@@ -12,16 +14,6 @@ void CallListeners(ArrivalListeners* list, void* a,
 extern const u32 kStateArrived __asm__("g_71013BEA44");   // 0x71013BEA44, state: arrived
 extern const u32 kStateTimedOut __asm__("g_71013BE948");  // 0x71013BE948, state: timed out
 
-struct Placement {
-    u8 _00[0x3C];
-    f32 x, y, z;  // 0x3C
-};
-struct PlacedEntity {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-    u8 _1C[0x38 - 0x1C];
-    Placement* mPlacement;  // 0x38
-};
 struct MoverProps {
     u8 _00[0x3C];
     f32 mTimeLimit;  // 0x3C
@@ -57,14 +49,14 @@ void CheckMove(Mover* self, StateContext* ctx) __asm__("fn_71005A42A0");
 // 0x71005A42A0
 void CheckMove(Mover* self, StateContext* ctx) {
     if (self->mMoving) {  // hot
-        PlacedEntity* entity = (PlacedEntity*)self->mEntity;
-        Placement* at = entity->mPlacement;
+        ParamSet* entity = (ParamSet*)self->mEntity;
+        const Vec3* at = &entity->mPlace->mPosition;
         // clang-format off
         if (Abs(self->mTargetX - at->x) < kNearEpsilon &&
             Abs(self->mTargetY - at->y) < kNearEpsilon &&  // cold
             Abs(self->mTargetZ - at->z) < kNearEpsilon) {  // cold
             // clang-format on
-            CallListeners((ArrivalListeners*)&self->mListeners, ctx, entity->mId);  // cold
+            CallListeners((ArrivalListeners*)&self->mListeners, ctx, entity->mHandle);  // cold
             self->mMoving = false;                                                  // cold
             self->Finish(kStateArrived, ctx);                                       // cold
             return;                                                                 // cold

@@ -59,6 +59,7 @@
 #endif
 #include <iterator>
 
+#include "port/Journey.h"
 #include "port/Pause.h"
 #include "port/Port.h"
 #include "port/Settings.h"
@@ -2231,7 +2232,7 @@ constexpr size_t kUniformWindow = 65536;                     // largest block a 
 // counts the bytes that are the same as when the range was copied last (what a cache of static buffers would save).
 // The hashing is taken out of the profile's times, not out of the frame time.
 using namespace gl;  // StreamKind, StreamStats (nvn_port.h)
-constexpr const char* kCopyNames[kCopyKinds] = {"uniforms", "vertices", "indices"};
+constexpr const char* kCopyNames[kCopyKinds] = {"uniforms", "vertices", "indices", "storage"};
 StreamStats gCopies[kCopyKinds];
 bool gProfileUnchanged = std::getenv("MP4_GLPROFILE_UNCHANGED") && std::strcmp(std::getenv("MP4_GLPROFILE_UNCHANGED"), "0") != 0;
 struct RangeKey {
@@ -2281,6 +2282,7 @@ struct ReadRange {
 std::vector<ReadRange> gReads;             // what started reads will store; stored ones go with the next submit
 uintptr_t gReadsFrom = ~(uintptr_t)0, gReadsTo = 0;  // around all of them
 gl::ReadBackStats gReadStats;
+std::atomic<uint64_t> gReadWaits{0}, gReadWaitsFor[4];  // its waits and waitsFor, read by the log without the lock
 std::function<bool(bool)> MakeSharedContext(SDL_Window* window);
 bool NanChecking();
 
@@ -2325,7 +2327,7 @@ void WaitForRead(uint64_t number) {
     PublishReads();
     if (readback::IsDone(number)) return;
     HitchTimer hitch(gl::kHitchReadWait);
-    gReadStats.waits++;
+    gReadWaits++;
     readback::Wait(number);
 }
 
@@ -2382,6 +2384,7 @@ void FinishReads(const void* data, size_t size, std::vector<ReadPatch>* patches)
     const uint64_t done = readback::Done();
     uint64_t n = 0;
     bool old = false, all = patches != nullptr;
+    int why = patches ? 1 : 2;
     for (ReadRange& r : gReads) {
         if (r.from >= to || from >= r.to) continue;
         old |= !r.seen;
@@ -2391,8 +2394,8 @@ void FinishReads(const void* data, size_t size, std::vector<ReadPatch>* patches)
         all &= r.place != SIZE_MAX;
         if (!all) continue;
         const uintptr_t a = std::max(from, r.from), b = std::min(to, r.to);
-        if (r.uploaded && std::memcmp(reinterpret_cast<const void*>(a), r.uploaded->data() + (a - r.from), b - a) != 0) {
-            all = false;
+        if (r.uploaded && !readback::SameAsExpected(reinterpret_cast<const uint8_t*>(a), *r.uploaded, a - r.from, b - a)) {
+            all = false, why = 0;
             continue;
         }
         patches->push_back({(size_t)(a - from), r.place + (size_t)(a - r.from), (size_t)(b - a), gReadBuffer});
@@ -2401,6 +2404,7 @@ void FinishReads(const void* data, size_t size, std::vector<ReadPatch>* patches)
     if (!n) return;
     if (all) return;
     if (patches) patches->clear();
+    if (!readback::IsDone(n)) gReadWaitsFor[why]++;
     WaitForRead(n);
 }
 void FinishReads(const void* data, size_t size) { FinishReads(data, size, nullptr); }
@@ -2409,7 +2413,7 @@ void FinishReads(const void* data, size_t size) { FinishReads(data, size, nullpt
 size_t AllocRead(size_t size, size_t* offset) {
     size_t pos = (gReadPos + 15) & ~(size_t)15;
     if (pos % kReadRing + size > kReadRing) pos += kReadRing - pos % kReadRing;
-    if (pos + size - readback::RingFree() > kReadRing) FinishAllReads();
+    if (pos + size - readback::RingFree() > kReadRing) gReadWaitsFor[3]++, FinishAllReads();
     *offset = pos % kReadRing;
     return gReadPos = pos + size;
 }
@@ -4649,6 +4653,7 @@ void ApplyState(GpuState& g) {
 // was uploaded), so host memory the shaders did not write, read-only slots included, keeps what CPU threads
 // wrote there meanwhile. The buffer starts with a 16-byte header {lo, hi, 0, 0}: the shaders' gstore / atomics
 // narrow it to the words they wrote, and only that range is read back (kGmemHeader).
+constexpr size_t kMostInRing = 1 << 20, kFarInRing = 64 << 20;  // ReadInRing: bytes of a draw, and from its first to its last; a driver binds 128 MiB
 constexpr uint32_t kGmemBase = 0x10000000;    // window address the shaders see
 constexpr uint32_t kStorageDescOffset = 0x110;
 // offset of the descriptors of NVNshaderStage `stage` (vertex, fragment, geometry, tess control, tess eval, compute)
@@ -4662,7 +4667,7 @@ struct GmemSlot {
     uint32_t offset;
     bool writable;  // bound to a stage that writes global memory
     // the write-back behind the GPU (gGmemLater):
-    std::shared_ptr<const std::vector<uint8_t>> uploaded;  // the game's memory at the upload
+    std::shared_ptr<std::vector<uint8_t>> uploaded;  // the game's memory at the upload
     size_t before = SIZE_MAX;  // place in gReadBuffer of what was uploaded, if that is not `uploaded`
     Home* home = nullptr;      // gGmemHomes: a large one
     int inside = -1;           // gGmemHomes: a part of this slot, which is a large one; both are only read
@@ -4741,7 +4746,7 @@ bool BuildGmemHomes(GlProgram* p, size_t total) {
         const uint8_t* memory = reinterpret_cast<const uint8_t*>((uintptr_t)s.host);
         patches.clear();
         FinishReads(memory, (size_t)s.size, &patches);
-        s.uploaded = std::make_shared<const std::vector<uint8_t>>(memory, memory + s.size);  // what the CPU writes later is not the draw's
+        s.uploaded = std::make_shared<std::vector<uint8_t>>(memory, memory + s.size);  // what the CPU writes later is not the draw's
         glf.NamedBufferSubData(gArena, at, (GLsizeiptr)s.size, s.uploaded->data());
         for (const ReadPatch& r : patches)
             glf.CopyNamedBufferSubData(r.buffer, gArena, (GLintptr)r.from, at + (GLintptr)r.to, (GLsizeiptr)r.size);
@@ -4800,6 +4805,34 @@ void LogWhole(const GlProgram* p, size_t total) {
     bytes = 0, first = gPresents, last = now;
 }
 
+// A draw that only reads its storage buffers takes them from the ring, as it does its uniform buffers: each is copied once per submit, however many
+// draws read it, and none needs a buffer object of its own. False: they lie too far apart there, or at its start, where the header has no room
+bool ReadInRing(GlProgram* p, size_t total) {
+    static const bool off = EnvInt("MP4_GL_GMEM_RING", 1) == 0;
+    if (off || p->writesGmem || !gRingMap || total > kMostInRing) return false;
+    constexpr size_t kAlign = 256;  // of the slots' addresses, and the most a driver may ask of a storage buffer's place
+    size_t first = SIZE_MAX, last = 0;
+    static std::vector<size_t> at;
+    at.clear();
+    const GLuint ring = gRing;
+    for (const auto& s : gGmemSlots) {
+        at.push_back(Stream(s.host, (size_t)s.size, kAlign, kCopyStorage));
+        first = std::min(first, at.back()), last = std::max(last, at.back() + (((size_t)s.size + 3) & ~(size_t)3));
+    }
+    if (ring != gRing || first < kAlign || last - first > kFarInRing) return false;
+    const size_t from = first - kAlign;
+    for (auto& stage : gGmemAddress)
+        for (uint32_t& address : stage)
+            for (size_t i = 0; i < at.size(); i++)
+                if (address == kGmemBase + gGmemSlots[i].offset) {
+                    address = kGmemBase + (uint32_t)(at[i] - from);
+                    break;
+                }
+    glf.BindBufferRange(GL_SHADER_STORAGE_BUFFER, 15, gRing, (GLintptr)from, (GLsizeiptr)(last - from));
+    glf.ProgramUniform1ui(p->id, 0, kGmemBase + kGmemHeader);  // gmem_base (location 0): the address of the first word behind the header
+    return true;
+}
+
 void BuildGmem(GpuState& g, GlProgram* p) {
     gGmemSlots.clear();
     gGmemHomes = false;
@@ -4835,6 +4868,7 @@ void BuildGmem(GpuState& g, GlProgram* p) {
         gGmemLater = p->writesGmem;
         return;
     }
+    if (ReadInRing(p, total)) return;
     hitch.Add(1, total);
     gGmemWhole++, gGmemWholeBytes += total;
     LogWhole(p, total);
@@ -4865,7 +4899,7 @@ void BuildGmem(GpuState& g, GlProgram* p) {
         for (auto& s : gGmemSlots) {
             if (!s.writable) continue;
             const uint8_t* bytes = gGmemUploaded.data() + s.offset;
-            s.uploaded = std::make_shared<const std::vector<uint8_t>>(bytes, bytes + s.size);
+            s.uploaded = std::make_shared<std::vector<uint8_t>>(bytes, bytes + s.size);
             const bool patched = std::any_of(patches.begin(), patches.end(), [&](const ReadPatch& r) {
                 return r.to < s.offset + s.size && s.offset < r.to + r.size;
             });
@@ -4910,6 +4944,7 @@ void WriteBackGmemLater() {
         job.to = to, job.from = gReadMap + now, job.size = size;
         job.written = reinterpret_cast<const uint32_t*>(gReadMap + header), job.offset = s.offset;
         job.keep = s.uploaded;
+        if (s.before != SIZE_MAX) job.expect = s.uploaded;  // else nothing older is under way there, and `before` stays as it is
         job.before = s.before == SIZE_MAX ? s.uploaded->data() : gReadMap + s.before;
         AddRead(std::move(job), size, s.uploaded);
         gStaleBy = "shader";
@@ -6062,7 +6097,7 @@ void GlPoolFinalized(const void* data, size_t size) {
         for (uintptr_t p = (uintptr_t)data / kWrittenPage; p <= ((uintptr_t)data + size) / kWrittenPage; p++) gWrittenPages.erase(p);
     }
     for (size_t i = 0; i < gHomes.size();)
-        if (gHomes[i]->Overlaps((uintptr_t)data, (uintptr_t)data + size)) DropHome(i);
+        if (gHomes[i]->Overlaps((uintptr_t)data, (uintptr_t)data + size)) copies::Finish(), DropHome(i);  // its comparison may be under way
         else i++;
     gPoolFinalizes++;
     if (!FreeingTextures()) return;
@@ -6147,6 +6182,7 @@ void BeginSubmit() {
     if (!gDeadHomes.empty()) DeleteDeadHomes();
     InvalidateState();
     if (gMode == Mode::External) InvalidateGlCache();  // the embedder's own GL calls in between
+    LookAhead();
 }
 
 void EndSubmit() {
@@ -6154,6 +6190,15 @@ void EndSubmit() {
     if (gDirtyHomes && Ensure()) FlushHomes();
     if (readback::Unpublished() && Ensure()) PublishReads();
     copies::Finish();  // the game may write its memory again
+    EndLooks();
+}
+
+void CommandWrites(const void* data, size_t size) {
+    copies::Finish(data, size);
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    if (!data || !size) return;
+    HomesWritten((uintptr_t)data, (uintptr_t)data + size, false);
+    gUploaded.clear();
 }
 
 void FinishReads(const void* data, size_t size) {
@@ -6295,6 +6340,7 @@ struct MissingNow {
     std::vector<GLuint> links;     // programs that the driver (or VkShader.cpp) links in threads of its own
 } gMissingNow;
 std::atomic<bool> gMenuOpen{false};    // MenuOpen
+std::atomic<int64_t> gWorldTill{0};    // WorldShows, SteadyMs
 std::atomic<int64_t> gHiddenTill{0};   // HidePicture, SteadyMs
 std::atomic<bool> gHiddenSoftly{false};
 std::atomic<bool> gHideNext{false};    // black at least for the next image, however long it takes: the first one in a room waits for its programs
@@ -6967,9 +7013,9 @@ void Dispatch(GpuState& g, int x, int y, int z) {
         return;
     }
     glf.UseProgram(p->id);
-    BuildGmem(g, p);
-    gDrawParamsValid = false;
     BeginCopies();
+    BuildGmem(g, p);  // may copy into the ring
+    gDrawParamsValid = false;
     BindResources(g, p);
     MarkGpu("dispatch", PixelShader(g.program), x, y, z);
     glf.DispatchCompute((GLuint)std::max(1, x), (GLuint)std::max(1, y), (GLuint)std::max(1, z));
@@ -7115,6 +7161,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "PicturePass.inc"
 #include "StatusPass.inc"
 #include "FadePass.inc"
+#include "JourneyPass.inc"
 #include "MessagePass.inc"
 #include "ScreenshotPass.inc"
 #include "QualityPass.inc"
@@ -7173,6 +7220,9 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
             port::Log("gltrace: tracing frame %llu", (unsigned long long)gTraceFrame);
         }
     }
+    // behind the tunnel of a journey nothing is held back: it waits itself for what the picture lacks
+    const bool lacks = gMissingNow.draws > 0, behind = port::journey::Covers();
+    if (behind) gMissingNow = {};
     if ((gMode == Mode::Sdl && !ShowImage()) || HoldPicture()) {
         gSceneSmooth = false;
         ApplyWritten();
@@ -7231,6 +7281,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     else  // upper left: memory row 0 is the top
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     if (dark > 0 && dark < 1) DrawFade(target, t->id, r, dark);
+    if (port::journey::Shown shown; port::journey::Current(&shown, lacks || LoadingScreen())) DrawJourney(target, r, shown);
     gSceneSmooth = false;
     TakeScreenshot(target, r);
     DrawStatus(target, r, cw, ch);
@@ -7243,7 +7294,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
             HitchTimer hitch(kHitchSwap, 0);
             if (gSwapHook) gSwapHook(port::GetWindow());
             vk::Swap(swapInterval);
-            vk::KeepAwake(gMenuOpen.load() || dark >= 1 || LoadingScreen(), gDrawsAsked.load());
+            vk::KeepAwake(gMenuOpen.load() || dark >= 1 || behind || LoadingScreen(), gDrawsAsked.load());
             return true;
         }
         std::lock_guard<std::mutex> swap(gSwapMutex);
@@ -7285,6 +7336,10 @@ void SetBeforeGmemWriteBack(std::function<void()> hook) {
 uint64_t TexturesKept() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     return gTexturesKept;
+}
+uint64_t HomesLookedAhead() {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    return gLookedAhead;
 }
 uint64_t GmemWholeCopies() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
@@ -7538,6 +7593,7 @@ std::vector<int> QueuedLinks() {
 }
 uint64_t DrawsLeftOut() { return gAsyncSkipped; }
 void MenuOpen(bool open) { gMenuOpen.store(open, std::memory_order_relaxed); }
+void WorldShows(bool shows) { gWorldTill.store(shows ? SteadyMs() + 1000 : 0, std::memory_order_relaxed); }  // the title has no world that would say it is over
 void HidePicture(int ms, bool softly) {
     gHiddenSoftly.store(softly, std::memory_order_relaxed), gHiddenTill.store(SteadyMs() + ms, std::memory_order_relaxed);
     if (!softly) gHideNext = true;
@@ -7574,7 +7630,17 @@ void StopReadBacks() {
 }
 ReadBackStats ReadBacks() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
-    return gReadStats;
+    ReadBackStats r = gReadStats;
+    const ReadBackStats w = ReadWaits();
+    r.waits = w.waits;
+    std::copy(std::begin(w.waitsFor), std::end(w.waitsFor), r.waitsFor);
+    return r;
+}
+ReadBackStats ReadWaits() {
+    ReadBackStats r;
+    r.waits = gReadWaits;
+    for (int i = 0; i < 4; i++) r.waitsFor[i] = gReadWaitsFor[i];
+    return r;
 }
 void FinishStores(double seconds) {
     StopAhead();

@@ -10,11 +10,11 @@ struct PropsC2A3F4 {
     bool mUnk0C;         // 0x0C
     bool mUnk0D;         // 0x0D
 
-    void Load(CInputStream& in);  // 0x7100C2A3F4
+    void Load(CInputStream& in, const LooseDataScope& scope);  // 0x7100C2A3F4
 };
 
 // 0x7100C2A3F4
-void PropsC2A3F4::Load(CInputStream& in) {
+void PropsC2A3F4::Load(CInputStream& in, const LooseDataScope& scope) {
     for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
         u32 id = in.ReadLongInline();  // inline ReadLongInline
         u16 size = in.ReadShortInline();  // inline ReadShortInline
@@ -23,10 +23,10 @@ void PropsC2A3F4::Load(CInputStream& in) {
             mFireOnSet = in.ReadBoolInline();  // inline ReadBoolInline
             break;
         case 0xDA611814:
-            ReadBool(&mUnk0C, &in);
+            ReadBool(&mUnk0C, in, scope);
             break;
         case 0xA670DC6E:
-            ReadBool(&mUnk0D, &in);
+            ReadBool(&mUnk0D, in, scope);
             break;
         case 0x2E1DC6D4:  // BoolSwitch.FireOnStart
             mFireOnStart = in.ReadBoolInline();  // inline ReadBoolInline
@@ -35,7 +35,7 @@ void PropsC2A3F4::Load(CInputStream& in) {
             mInitialValue = in.ReadBoolInline();  // inline ReadBoolInline
             break;
         case 0x7E217C6F:  // BoolSwitch.AutoReset
-            ReadBool(&mAutoReset, &in);
+            ReadBool(&mAutoReset, in, scope);
             break;
         default:
             in.Skip(size);

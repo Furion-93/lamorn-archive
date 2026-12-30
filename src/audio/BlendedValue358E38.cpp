@@ -3,6 +3,7 @@
 // distance (len / sqrt(ref^2 + len^2)). Then every filter in the list may change it; the first one that returns true
 // ends the pass. What the value is, is not known; the sound curve type is the only link to sound. Names are guesses.
 #include "audio/Curve.h"
+#include "game/EntityComponent.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Types.h"
@@ -29,9 +30,7 @@ struct FilterEntry {
 };
 static_assert(sizeof(FilterEntry) == 0x28);
 
-struct BlendedComponent {
-    u8 _00[0x30];
-    Props* mProps;                  // 0x30
+struct BlendedComponent : ComponentWith<Props> {
     u8 _38[0x158 - 0x38];
     s32 mFilterCount;               // 0x158
     u8 _15C[4];

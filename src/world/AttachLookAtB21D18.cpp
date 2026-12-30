@@ -30,7 +30,7 @@ const Matrix34* GetArenaTransform(EntityBase* varmis, EntityWorld* world) __asm_
 [[gnu::always_inline]] inline EntityBase* FindLive(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;  // cold
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    EntityBase* e = EntityAt(world, handle);
     if (!e)
         return nullptr;  // cold
     if (e->mHandle != handle)
@@ -50,7 +50,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
     Vec3 t;
     switch (facing) {
     case kFacePlayer: {
-        AiEntity* player = ((AiComponent*)world->mPlayer)->mEntity;
+        AiEntity* player = (AiEntity*)world->mPlayer->mParams;
         if (!player)
             break;
         r = LookAt(&pos, (const Vec3*)&player->mTransform->mPos, &kUnitY);
@@ -58,7 +58,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
         break;
     }
     case kFaceAwayFromPlayer: {
-        AiEntity* player = ((AiComponent*)world->mPlayer)->mEntity;  // cold
+        AiEntity* player = (AiEntity*)world->mPlayer->mParams;  // cold
         if (!player)
             break;
         const Vec3& p = player->mTransform->mPos;             // cold
@@ -69,7 +69,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
         break;
     }
     case kFaceAcrossPlayer: {
-        AiEntity* player = ((AiComponent*)world->mPlayer)->mEntity;  // cold
+        AiEntity* player = (AiEntity*)world->mPlayer->mParams;  // cold
         if (!player)
             break;
         AiTransform* x = player->mTransform;  // cold

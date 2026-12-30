@@ -1,26 +1,18 @@
 // The direction at a point from the nearest of an object's entries: the first entry that contains the
 // point, else the one whose closest point is nearest; {0, 1, 0} without entries. Names are guesses.
+#include "game/EntityComponent.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
 #include "util/CString.h"
+#include "world/EntityPlace.h"
 
-struct FrameSource {
-    u8 mMatrix[0x30];  // 0x00
-    u64 mUnk30;        // 0x30
-    u32 mUnk38;        // 0x38
-};
-
-struct Frame {
-    u8 mMatrix[0x30];  // 0x00
-    u64 mUnk30;        // 0x30
-    u32 mUnk38;        // 0x38
-    Vec3 mUnk3C;       // 0x3C
-
-    __attribute__((no_builtin("memcpy"))) explicit Frame(const FrameSource* src) {
-        memcpy(mMatrix, src->mMatrix, sizeof(mMatrix));
-        mUnk30 = src->mUnk30;
-        mUnk38 = src->mUnk38;
-        mUnk3C = {0.0f, 0.0f, 0.0f};
+// the place of an entity as the frame of its shapes
+struct Frame : EntityPlace {
+    __attribute__((no_builtin("memcpy"))) explicit Frame(const EntityPlace* place) {
+        memcpy(&mToWorld, &place->mToWorld, sizeof(mToWorld));
+        mScale = place->mScale;
+        mPosition = {0.0f, 0.0f, 0.0f};
     }
 };
 
@@ -34,17 +26,10 @@ struct Entry {
     u64 unk08;
 };
 
-struct Owner {
-    u8 unk00[0x38];
-    FrameSource* mFrame;  // 0x38
-};
-
-struct EntryField {
+struct EntryField : EntityComponent {
     Vec3 DirectionAt(const Vec3* point)
         __asm__("_ZN12Field128B32811DirectionAtEPK12Vec3f128B328");  // 0x710128B328
 
-    u8 unk00[0x20];
-    Owner* mOwner;    // 0x20
     u8 unk28[0x18];
     s32 mCount;       // 0x40
     u8 unk44[0x2C];
@@ -55,7 +40,7 @@ struct EntryField {
 // (equiv: EQUAL)
 // 0x710128B328
 __attribute__((no_builtin("memcpy"))) Vec3 EntryField::DirectionAt(const Vec3* point) {  // hot
-    Frame frame(mOwner->mFrame);
+    Frame frame(mEntity->mPlace);
     void* best = nullptr;
     f32 bestDist = kMaxFloat;
     Entry* e = mEntries;

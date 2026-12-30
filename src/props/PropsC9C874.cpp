@@ -19,39 +19,42 @@ struct PropsC9C874 {
 void ReadPropsC9C874(PropsC9C874* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9C874");
 
 // 0x7100C9C874
-void ReadPropsC9C874(PropsC9C874* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC9C874(PropsC9C874* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0xD1E8ADBA:
-            ReadString(&p->mString00, in, scope);
-            break;
-        case 0xB9EE837D:
-            p->mEnum1C = ReadEnumA7C520(in);
-            break;
-        case 0x07EB5825:
-            p->mEnum18 = ReadEnumA7C560(in);
-            break;
-        case 0xB26361A4:
-            ReadBool(&p->mUnk2C, in, scope);
-            break;
-        case 0x658A105C:
-            ReadLongValue(&p->mUnk28, in, scope);
-            break;
-        case 0xC5C109F6:
-            ReadFloat(&p->mUnk20, in, scope);
-            break;
-        case 0x99DA0C95:
-            ReadFloat(&p->mUnk24, in, scope);
-            break;
-        case 0xE0DF35B1:
-            ReadBool(&p->mUnk2D, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0xB9EE837D:
+                p->mEnum1C = ReadEnumA7C520(in);  // count 100000
+                break;
+            case 0xD1E8ADBA:
+                ReadString(&p->mString00, in, scope);  // count 100000
+                break;
+            case 0x07EB5825:
+                p->mEnum18 = ReadEnumA7C560(in);
+                break;
+            case 0xB26361A4:
+                ReadBool(&p->mUnk2C, in, scope);  // count 335
+                break;
+            case 0xC5C109F6:
+                ReadFloat(&p->mUnk20, in, scope);  // count 335
+                break;
+            case 0xE0DF35B1:
+                ReadBool(&p->mUnk2D, in, scope);  // count 335
+                break;
+            case 0x99DA0C95:
+                ReadFloat(&p->mUnk24, in, scope);  // count 335
+                break;
+            case 0x658A105C:
+                ReadLongValue(&p->mUnk28, in, scope);  // count 335
+                break;
+            default:
+                in.Skip(size);  // count 335
+                break;
+            }
+        } while (--n != 0);
     }
 }

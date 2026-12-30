@@ -4,6 +4,7 @@
 // the arm's own one if it has one, else that of its targeting component. The distance is only taken once while
 // kKnowsDistance is set. Names are guesses, except those of the script functions.
 #include "ai/NaniteArms.h"
+#include "game/EntityLookup.h"
 #include "math/MinMax.h"
 #include "util/FastMath.h"
 
@@ -31,11 +32,10 @@ f32 GetTargetDistance(NaniteArm* self, EntityWorld* world, const DistanceRange* 
         EntityEntry* table = world->mEntries;
         distance = 0.0f;
         if (handle == kNullHandle) {
-            EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
-            targeting->GetTypeId();
+            EntityBase* targeting = GetEntityAt(table, self->mTargeting);
             handle = ((Targeting*)targeting)->mTarget;
         }
-        EntityBase* target = handle != kNullHandle ? table[SlotOf(handle)].mEntity : nullptr;
+        EntityBase* target = handle != kNullHandle ? EntityAt(table, handle) : nullptr;
         if (target && target->mHandle == handle && IsAlive(target)) {
             AiEntity* entity = EntityOf(target);
             if (entity && IsActive(entity)) {

@@ -7,17 +7,6 @@
 #include "math/Near.h"
 #include "physics/Physics.h"
 
-struct Entity {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-    u8 _08[0x18 - 0x08];
-    u32 mId;    // 0x18
-    u8 mFlags;  // 0x1C, bits 1..2: 2 = alive
-    u8 _1D[0x140 - 0x1D];
-    u32 mBody;  // 0x140, handle of the phys::Body
-};
-
 struct Owner {
     u8 _00[0xC8];
     u32 mHandle;  // 0xC8
@@ -27,18 +16,18 @@ bool IsMoving(Owner* self, EntityWorld* world) __asm__("fn_710076645C");
 // The same code at a second address (0x7100F77EB8, a script binding "IsGravityEnabled").
 bool LinkedMoving(Owner* self, EntityWorld* world) __asm__("Fn_7100F77EB8");  // 0x7100F77EB8
 
-static inline Entity* FindEntity(EntityWorld* world, u32 handle) {
+static inline EntityBase* FindEntity(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
-    Entity* e = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
-    bool found = e && e->mId == handle && IsAlive(e) && e->GetTypeId() == kTypeCharacterPhysics;
+    EntityBase* e = EntityAt(world, handle);
+    bool found = IsAliveAs(e, handle) && e->GetTypeId() == kTypeCharacterPhysics;
     return found ? e : nullptr;
 }
 
 // the entity is taken to be there, as in the original
 static inline bool HasVelocity(Owner* self, EntityWorld* world) {
-    Entity* e = FindEntity(world, self->mHandle);
-    phys::Body* body = world->GetPhysics() ? world->GetPhysics()->Find(e->mBody) : nullptr;
+    EntityBase* e = FindEntity(world, self->mHandle);
+    phys::Body* body = world->GetPhysics() ? world->GetPhysics()->Find(e->mLinkHandle) : nullptr;
     if (!body)
         return false;
     const phys::Vec3& velocity = body->mNow.mVelocityB;

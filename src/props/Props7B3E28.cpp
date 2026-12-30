@@ -16,35 +16,38 @@ struct Props7B3E28 {
 void ReadProps7B3E28(Props7B3E28* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71007B3E28
-void ReadProps7B3E28(Props7B3E28* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps7B3E28(Props7B3E28* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    do {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x2FD76980:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mAsset00 = tmp;
-            }
-            break;
         case 0xD1B8957E:
-            Fn_71005EB58C(&p->mUnk20, in, scope);
+            Fn_71005EB58C(&p->mUnk20, in, scope);  // count 98000000
+            break;
+        case 0xE1C57A4A:
+            p->mEnum40 = ReadEnum79C590(in);  // count 3200000
             break;
         case 0x12A5DB66:
             {
                 StreamVec3 tmp;
                 ReadVec3(&tmp, in);
-                p->mUnk10 = tmp;
+                p->mUnk10.CopyFrom(tmp);  // count 20300000
             }
             break;
-        case 0xE1C57A4A:
-            p->mEnum40 = ReadEnum79C590(in);
+        case 0x2FD76980:
+            {
+                StreamGuid tmp;
+                ReadAssetId(&tmp, in);  // count 100000000
+                p->mAsset00 = tmp;
+            }
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000
             break;
         }
-    }
+    } while (--n != 0);
 }

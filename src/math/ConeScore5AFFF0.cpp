@@ -1,41 +1,22 @@
 // Scores 3 when the owner's position lies within 30 degrees of the target's facing direction in the
 // XZ plane (WithinAngle2D inline, src/math/ConeTest.cpp), otherwise 0. Names are guesses.
+#include "game/EntityComponent.h"
 #include "math/AngleMath.h"
 #include "math/Numbers.h"
 #include "types.h"
+#include "unk/ParamSet.h"
 #include "util/Atomic.h"
 #include "util/StaticGuard.h"
-
-struct Xform {
-    f32 mRightX;  // 0x00
-    f32 unk04;
-    f32 mFwdX;    // 0x08
-    u8 unk0C[0x1C];
-    f32 mFwdZ;    // 0x28
-    u8 unk2C[0x10];
-    f32 mPosX;    // 0x3C
-    f32 mPosY;    // 0x40
-    f32 mPosZ;    // 0x44
-};
-
-struct Body {
-    u8 unk00[0x38];
-    Xform* mXform;  // 0x38
-};
-
-struct Self {
-    u8 unk00[0x20];
-    Body* mBody;  // 0x20
-};
+#include "world/EntityPlace.h"
 
 // the function-local static (30 degrees in radians) and its guard
 extern f32 gHalfAngle __asm__("g_71018EAFF8");
 extern u8 gHalfAngleGuard __asm__("g_71018EB000");
 
-f32 ConeScore(Self* self, Body* target) __asm__("Fn_71005AFFF0");
+f32 ConeScore(EntityComponent* self, ParamSet* target) __asm__("Fn_71005AFFF0");
 
 // 0x71005AFFF0
-[[gnu::cold]] f32 ConeScore(Self* self, Body* target) {  // hot 100000
+[[gnu::cold]] f32 ConeScore(EntityComponent* self, ParamSet* target) {  // hot 100000
     if (!IsInitialized(&gHalfAngleGuard)) {
         if (__cxa_guard_acquire((u64*)&gHalfAngleGuard)) {  // cold
             gHalfAngle = 30.0f * kRadiansPerDegree;  // cold
@@ -44,12 +25,12 @@ f32 ConeScore(Self* self, Body* target) __asm__("Fn_71005AFFF0");
     }
     const f32& angle = gHalfAngle;
     if (!(angle > numbers::kPi)) {
-        Xform* mine = self->mBody->mXform;
-        Xform* theirs = target->mXform;
-        f32 ax = mine->mPosX - theirs->mPosX;
-        f32 ay = mine->mPosZ - theirs->mPosZ;
-        f32 bx = theirs->mFwdX;
-        f32 by = theirs->mFwdZ;
+        const EntityPlace* mine = self->mEntity->mPlace;
+        const EntityPlace* theirs = target->mPlace;
+        f32 ax = mine->mPosition.x - theirs->mPosition.x;
+        f32 ay = mine->mPosition.z - theirs->mPosition.z;
+        f32 bx = theirs->mToWorld.m[0][2];
+        f32 by = theirs->mToWorld.m[2][2];
         f32 d = ax * bx + ay * by;
         f32 x = WrapPiOrNan(angle);
         f32 x2 = x * x;

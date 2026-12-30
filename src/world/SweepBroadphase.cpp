@@ -1,5 +1,6 @@
 // The queries of the sort-and-sweep broadphase (world/SweepBroadphase.h): what starts or ends within the box along x or
 // spans it is chained through mNext, then what misses in y or z is dropped.
+#include "math/Box.h"
 #include "world/SweepBroadphase.h"
 
 namespace {
@@ -61,25 +62,25 @@ inline u32 FirstAbove(const u32* order, s32 hi, f32 x, Key key) {
 
 // 0x710002C9C0
 void SweepBroadphase::Query(EntityWorld* world, SweepResult* out, const SweepQueryOwner* owner,
-                            const SweepAabb* box) {
+                            const Box* box) {
     if (mByMinCount == 0)
         return;
-    f32 qMin = box->mMin[0];
+    f32 qMin = box->mMin.x;
     (void)owner;
     s32 last = mByMinCount - 1;
-    auto minKey = [this](u32 i) { return mEntries[i].mMin[0]; };
-    auto maxKey = [this](u32 i) { return mEntries[i].mMax[0]; };
+    auto minKey = [this](u32 i) { return mEntries[i].mMin.x; };
+    auto maxKey = [this](u32 i) { return mEntries[i].mMax.x; };
     u32 minLo = 0, minHi = 0;
     if (last >= 1) {
         minLo = LastBelow(mByMin, last, qMin, minKey);
-        minHi = FirstAbove(mByMin, last, box->mMax[0], minKey);
+        minHi = FirstAbove(mByMin, last, box->mMax.x, minKey);
     }
     u32 maxCount = mByMaxCount;
     s32 lastMax = maxCount - 1;
     u32 maxLo = 0, maxHi = 0;
     if (lastMax > 0) {
         maxLo = LastBelow(mByMax, lastMax, qMin, maxKey);
-        maxHi = FirstAbove(mByMax, lastMax, box->mMax[0], maxKey);
+        maxHi = FirstAbove(mByMax, lastMax, box->mMax.x, maxKey);
     }
 
     SweepChain chain = {kSweepNone, kSweepNone};
@@ -97,13 +98,13 @@ void SweepBroadphase::Query(EntityWorld* world, SweepResult* out, const SweepQue
     if (minLo < maxCount - maxHi) {
         for (u32 i = 0; i < minLo; i++) {
             u32 idx = mByMin[i];
-            if (IsLive(world, mEntries[idx].mHandle) && box->mMax[0] < mEntries[idx].mMax[0])
+            if (IsLive(world, mEntries[idx].mHandle) && box->mMax.x < mEntries[idx].mMax.x)
                 Push(chain, mEntries, idx);
         }
     } else {
         for (u32 i = maxHi; i < maxCount; i++) {
             u32 idx = mByMax[i];
-            if (IsLive(world, mEntries[idx].mHandle) && mEntries[idx].mMin[0] < box->mMin[0])
+            if (IsLive(world, mEntries[idx].mHandle) && mEntries[idx].mMin.x < box->mMin.x)
                 Push(chain, mEntries, idx);
         }
     }
@@ -115,8 +116,8 @@ void SweepBroadphase::Query(EntityWorld* world, SweepResult* out, const SweepQue
     u32 idx = chain.head;
     do {
         SweepEntry& e = mEntries[idx];
-        if (box->mMax[1] < e.mMin[1] || e.mMax[1] < box->mMin[1] || box->mMax[2] < e.mMin[2] ||
-            e.mMax[2] < box->mMin[2]) {
+        if (box->mMax.y < e.mMin.y || e.mMax.y < box->mMin.y || box->mMax.z < e.mMin.z ||
+            e.mMax.z < box->mMin.z) {
             *link = e.mNext;
             e.mNext = kSweepNone;
         } else {
@@ -137,24 +138,24 @@ void SweepBroadphase::Query(EntityWorld* world, SweepResult* out, const SweepQue
 // The original has the whole body twice (owner outside / inside its own handle block); both copies
 // do the same.
 // 0x71006969C8
-u32 SweepBroadphase::QueryChain(EntityWorld* world, const SweepQueryOwner* owner, const SweepAabb* box) {
+u32 SweepBroadphase::QueryChain(EntityWorld* world, const SweepQueryOwner* owner, const Box* box) {
     if (mByMinCount == 0)
         return kSweepNone;
-    f32 qMin = box->mMin[0];
+    f32 qMin = box->mMin.x;
     s32 last = mByMinCount - 1;
-    auto minKey = [this](u32 i) { return mEntries[i].mMin[0]; };
-    auto maxKey = [this](u32 i) { return mEntries[i].mMax[0]; };
+    auto minKey = [this](u32 i) { return mEntries[i].mMin.x; };
+    auto maxKey = [this](u32 i) { return mEntries[i].mMax.x; };
     u32 minLo = 0, minHi = 0;
     if (last > 0) {
         minLo = LastBelow(mByMin, last, qMin, minKey);
-        minHi = FirstAbove(mByMin, last, box->mMax[0], minKey);
+        minHi = FirstAbove(mByMin, last, box->mMax.x, minKey);
     }
     u32 maxCount = mByMaxCount;
     s32 lastMax = maxCount - 1;
     u32 maxLo = 0, maxHi = 0;
     if (lastMax > 0) {
         maxLo = LastBelow(mByMax, lastMax, qMin, maxKey);
-        maxHi = FirstAbove(mByMax, lastMax, box->mMax[0], maxKey);
+        maxHi = FirstAbove(mByMax, lastMax, box->mMax.x, maxKey);
     }
 
     SweepChain chain = {kSweepNone, kSweepNone};
@@ -171,13 +172,13 @@ u32 SweepBroadphase::QueryChain(EntityWorld* world, const SweepQueryOwner* owner
     if (minLo < maxCount - maxHi) {
         for (u32 i = 0; i < minLo; i++) {
             u32 idx = mByMin[i];
-            if (IsLive(world, mEntries[idx].mHandle) && box->mMax[0] < mEntries[idx].mMax[0])
+            if (IsLive(world, mEntries[idx].mHandle) && box->mMax.x < mEntries[idx].mMax.x)
                 Push(chain, mEntries, idx);
         }
     } else {
         for (u32 i = maxHi; i < maxCount; i++) {
             u32 idx = mByMax[i];
-            if (IsLive(world, mEntries[idx].mHandle) && mEntries[idx].mMin[0] < box->mMin[0])
+            if (IsLive(world, mEntries[idx].mHandle) && mEntries[idx].mMin.x < box->mMin.x)
                 Push(chain, mEntries, idx);
         }
     }
@@ -188,8 +189,8 @@ u32 SweepBroadphase::QueryChain(EntityWorld* world, const SweepQueryOwner* owner
     u32 idx = chain.head;
     do {
         SweepEntry& e = mEntries[idx];
-        if (box->mMax[1] < e.mMin[1] || e.mMax[1] < box->mMin[1] || box->mMax[2] < e.mMin[2] ||
-            e.mMax[2] < box->mMin[2]) {
+        if (box->mMax.y < e.mMin.y || e.mMax.y < box->mMin.y || box->mMax.z < e.mMin.z ||
+            e.mMax.z < box->mMin.z) {
             *link = e.mNext;
             e.mNext = kSweepNone;
         } else {

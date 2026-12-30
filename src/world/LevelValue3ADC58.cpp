@@ -2,6 +2,7 @@
 // 0x71003ADC58: a value picked by level from four values of a linked entity's data (the highest
 // positive one at or below the level, else the highest positive one at all). Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 
 struct Values4 {
@@ -13,11 +14,8 @@ struct LevelData {
     Values4 mValues;  // 0x524
 };
 
-struct LinkedEnt {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-    u8 mUnk08[0xC8 - 0x08];
+struct LinkedEnt : EntityHead {
+    u8 _1D[0xC8 - 0x1D];
     u32 mOwnerHandle;         // 0xC8
     u8 mUnkCC[0x2E8 - 0xCC];
     LevelData** mData;        // 0x2E8
@@ -47,8 +45,7 @@ struct LevelOwner {
 };
 
 static inline LinkedEnt* EntityAt(EntityEntry* entries, u32 handle) {
-    LinkedEnt* e = (LinkedEnt*)entries[SlotOf(handle)].mEntity;
-    e->GetTypeId();
+    LinkedEnt* e = GetEntityAt<LinkedEnt>(entries, handle);
     return e;
 }
 

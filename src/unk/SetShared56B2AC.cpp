@@ -1,50 +1,42 @@
-// Assigns a shared pointer member and marks it changed (bit 32 of the flags at 0x18), even when it is
-// the same object. Names are guesses.
+// Sets what a body collides with, or which bodies it is tested against: assigns the shared pointer and marks it as
+// changed, even when it is the same object. Names are guesses.
+#include "physics/Physics.h"
 #include "util/Atomic.h"
 #include "util/SharedPtr.h"
 
-struct Res56B2AC;
+using phys::Body;
+using phys::MotionState;
 
-struct Holder56B2AC {
-    u8 _00[0x18];
-    u64 mFlags;  // 0x18
-    u8 _20[0x178];
-    TSharedPtr<Res56B2AC> mRes;  // 0x198
+struct SurfaceFilter;
+typedef TSharedPtr<SurfaceFilter> FilterRef;
 
-    void SetRes(const TSharedPtr<Res56B2AC>& res);  // 0x710056B2AC
-};
+void SetCollidesWith(Body* body, const FilterRef& filter)
+    __asm__("_ZN12Holder56B2AC6SetResERK10TSharedPtrI9Res56B2ACE");  // 0x710056B2AC
+void SetBodyGroups(Body* body, const FilterRef& groups) __asm__("Fn_7100E06090");  // 0x7100E06090
 
 // 0x710056B2AC
-void Holder56B2AC::SetRes(const TSharedPtr<Res56B2AC>& res) {
+void SetCollidesWith(Body* body, const FilterRef& filter) {
+    FilterRef& own = (FilterRef&)body->mNow.mCollidesWith;
     // TSharedPtr::operator=, spelled out for its own profile counts
-    if (mRes.mPtr != res.mPtr) {
-        if (DropCount(&mRes.mOwner->mRefCount) <= 0)  // warm 10
-            mRes.mOwner->Destroy();  // cold
-        mRes.mPtr = res.mPtr;  // warm 10
-        mRes.mOwner = res.mOwner;  // warm 10
-        mRes.mOwner->AddRef();  // warm 10
+    if (own.mPtr != filter.mPtr) {
+        if (DropCount(&own.mOwner->mRefCount) <= 0)  // warm 10
+            own.mOwner->Destroy();  // cold
+        own.mPtr = filter.mPtr;  // warm 10
+        own.mOwner = filter.mOwner;  // warm 10
+        own.mOwner->AddRef();  // warm 10
     }
-    mFlags |= 1ull << 32;  // hot
+    body->mNow.mChanged |= MotionState::kCollidesWith;  // hot
 }
 
-// --- the same with the pointer at +0x1A8 and bit 33
-struct Holder {
-    u8 _00[0x18];
-    u64 mFlags;  // 0x18
-    u8 _20[0x188];
-    TSharedPtr<Res56B2AC> mRes;  // 0x1A8
-};
-
-void SetRes(Holder* self, const TSharedPtr<Res56B2AC>& res) __asm__("Fn_7100E06090");
-
 // 0x7100E06090
-void SetRes(Holder* self, const TSharedPtr<Res56B2AC>& res) {
-    if (self->mRes.mPtr != res.mPtr) {
-        if (DropCount(&self->mRes.mOwner->mRefCount) <= 0)  // warm 10
-            self->mRes.mOwner->Destroy();  // cold
-        self->mRes.mPtr = res.mPtr;  // warm 10
-        self->mRes.mOwner = res.mOwner;  // warm 10
-        self->mRes.mOwner->AddRef();  // warm 10
+void SetBodyGroups(Body* body, const FilterRef& groups) {
+    FilterRef& own = (FilterRef&)body->mNow.mBodyGroups;
+    if (own.mPtr != groups.mPtr) {
+        if (DropCount(&own.mOwner->mRefCount) <= 0)  // warm 10
+            own.mOwner->Destroy();  // cold
+        own.mPtr = groups.mPtr;  // warm 10
+        own.mOwner = groups.mOwner;  // warm 10
+        own.mOwner->AddRef();  // warm 10
     }
-    self->mFlags |= 1ull << 33;  // hot
+    body->mNow.mChanged |= MotionState::kBodyGroups;  // hot
 }

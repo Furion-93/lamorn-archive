@@ -60,14 +60,10 @@ void LinkedStarter::Start(EntityWorld* world) {
     ResolveHandles(this, world);
     u32 handle = FindFirstLinkedHandle(this, world, gLinkKind, kLinkType);
     mLinked = handle;
-    if (handle != kNullHandle) {
-        LinkEntityFL* linked = (LinkEntityFL*)world->mEntries[SlotOf(handle)].mEntity;
-        if (linked && linked->mId == handle && IsAlive(linked) &&
-            linked->GetTypeId() == kTypeCurveTargetDriver) {
-            PassValue(linked, world, 1, &kDefaultValue);
-            if (mHandler)
-                mHandler->OnReady(mHandlerSlot, IsActive() & (mLinked != kNullHandle));
-        }
+    if (LinkEntityFL* linked = LiveOfType<LinkEntityFL>(world, handle, kTypeCurveTargetDriver)) {
+        PassValue(linked, world, 1, &kDefaultValue);
+        if (mHandler)
+            mHandler->OnReady(mHandlerSlot, IsActive() & (mLinked != kNullHandle));
     }
     if (!IsActive())
         return;

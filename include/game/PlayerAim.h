@@ -67,27 +67,12 @@ OFFSET_ASSERT(AimEntity, mClasses, 0xF0);
 }
 
 // what all of the components below begin with
-struct AimComponent {
-    void* mVtable;
-    u8 _08[8];
-    u8* mLinkOwner;  // 0x10, its links are at +0x40
-    u32 mHandle;     // 0x18
-    u8 mFlags;       // 0x1C
-    u8 _1D[3];
+struct AimComponent : EntityHead {
     AimEntity* mEntity;  // 0x20
     u8 _28[8];
 };
 static_assert(sizeof(AimComponent) == 0x30);
 
-struct AimView {
-    u8 _00[0x98];
-    f32 mAspect;  // 0x98, from the screen's width to its height
-};
-struct AimCamera {
-    u8 _00[0x10];
-    AimView* mView;  // 0x10
-};
-inline AimCamera* CameraOf(EntityWorld* world) { return (AimCamera*)world->mView; }
 // the entity a component belongs to
 inline AimEntity* EntityOf(EntityBase* component) { return ((AimComponent*)component)->mEntity; }
 

@@ -18,33 +18,36 @@ struct Props8E14CC {
 void ReadProps8E14CC(Props8E14CC* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71008E14CC
-void ReadProps8E14CC(Props8E14CC* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps8E14CC(Props8E14CC* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0x9FC29142:
-            ReadSharedById(&p->mUnk00, in, scope);
-            break;
         case 0x6172A70D:
-            ReadProps4B0D4C(&p->mProps40, in, scope);
-            break;
-        case 0x1F28EDB2:
-            ReadBool(&p->mUnk128, in, scope);
+            ReadProps4B0D4C(&p->mProps40, in, scope);  // count 300000000
             break;
         case 0x5CDB8BB9:
-            ReadCurveInto(&p->mCurve10, in, scope);
+            ReadCurveInto(&p->mCurve10, in, scope);  // count 4166666
+            break;
+        case 0x7D61A77D:
+            ReadBool(&p->mUnk12A, in, scope);
+            break;
+        case 0x1F28EDB2:
+            ReadBool(&p->mUnk128, in, scope);  // count 4166666
             break;
         case 0x048EFC42:
             ReadBool(&p->mUnk129, in, scope);
             break;
-        case 0x7D61A77D:
-            ReadBool(&p->mUnk12A, in, scope);
+        case 0x9FC29142:
+            ReadSharedById(&p->mUnk00, in, scope);  // count 300000000
             break;
         default:
             in.Skip(size);
             break;
         }
-    }
+    } while (--n != 0);
 }

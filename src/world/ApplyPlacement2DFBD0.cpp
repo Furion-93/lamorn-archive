@@ -140,22 +140,22 @@ struct Rotation {
     m->m[2][axis] *= scale;
 }
 
-[[gnu::always_inline]] static inline void ChangeScale(MatrixOwner* entity, f32 x, f32 y, f32 z) {
-    MatrixState* state = entity->mState;
-    if (IsNear(x, state->mScale[0], kFloatEpsilon) &&
-        IsNear(y, state->mScale[1], kFloatEpsilon) &&
-        IsNear(z, state->mScale[2], kFloatEpsilon))
+[[gnu::always_inline]] static inline void ChangeScale(MovableEntity* entity, f32 x, f32 y, f32 z) {
+    EntityPlace* place = entity->mPlace;
+    if (IsNear(x, place->mScale.x, kFloatEpsilon) &&
+        IsNear(y, place->mScale.y, kFloatEpsilon) &&
+        IsNear(z, place->mScale.z, kFloatEpsilon))
         return;
-    state->mScale[0] = x;
-    state->mScale[1] = y;
-    state->mScale[2] = z;
+    place->mScale.x = x;
+    place->mScale.y = y;
+    place->mScale.z = z;
     entity->NotifyListeners();
 }
 
 // 0x71002DFBD0
-void PlaceSpawned(u32* seed, MatrixOwner* entity, const OptionalMatrix34* place, const SpawnParams* params) {
+void PlaceSpawned(u32* seed, MovableEntity* entity, const OptionalMatrix34* place, const SpawnParams* params) {
     Matrix34 m;
-    SetStart(&m, entity->mState->mMatrix, place, params);
+    SetStart(&m, entity->mPlace->mToWorld, place, params);
     LookAtTarget(&m, params);
     Turn(&m, MakeRotation(params->mAngles, params->mAngleOrder), params->mTurnsLocally);
 
@@ -170,7 +170,7 @@ void PlaceSpawned(u32* seed, MatrixOwner* entity, const OptionalMatrix34* place,
     m.m[2][3] = offset.z + m.m[2][3];
 
     if (params->mKeepsRotation && !params->mAddsRotation) {
-        const Matrix34& own = entity->mState->mMatrix;
+        const Matrix34& own = entity->mPlace->mToWorld;
         for (s32 i = 0; i < 3; i++)
             for (s32 j = 0; j < 3; j++)
                 m.m[i][j] = own.m[i][j];
@@ -187,8 +187,8 @@ void PlaceSpawned(u32* seed, MatrixOwner* entity, const OptionalMatrix34* place,
 
     f32 low = params->mMinScale, high = params->mMaxScale;
     f32 scale = SceneRandom::NextUnit(seed) * (high - low) + low;
-    const f32* own = entity->mState->mScale;
-    ChangeScale(entity, scaleX * own[0] * scale, scaleY * own[1] * scale, scale * (scaleZ * own[2]));
+    const Vec3& own = entity->mPlace->mScale;
+    ChangeScale(entity, scaleX * own.x * scale, scaleY * own.y * scale, scale * (scaleZ * own.z));
 
     if (params->mSetsStart && !params->mKeepsStart)
         Assign(&entity->mStart, m);

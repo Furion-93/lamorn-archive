@@ -239,7 +239,7 @@ static inline void UpdateHeight(BikeCameraView* self, f32 dt) {
 void UpdateBikeView(BikeCameraView* self, const AudioVec3* player, const AudioVec3* groundNormal, u32 unused,
                     u32 hasInput, f32 stickX, f32 stickY, f32 extraTurn, f32 unusedTurn, f32 sensitivity, f32 dt) {
     self->mTimeSinceReset = vec::Min(self->mTimeSinceReset + dt, 2.0f);
-    if (self->mMode == 1) {
+    if (self->mMode == BikeCameraView::kFollowsMove) {
         UpdateMoveDir(self, player, dt);
         UpdateWantedForward(self);
         if (!IsZero(dt))

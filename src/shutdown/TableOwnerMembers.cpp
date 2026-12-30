@@ -48,7 +48,7 @@ TableOwnerUnkF0::~TableOwnerUnkF0() {
     TableArrayView* self = reinterpret_cast<TableArrayView*>(this);
     TableUnkF0Item* item = reinterpret_cast<TableUnkF0Item*>(self->mItems);
     if (self->mCount != 0) {
-        for (s64 bytes = ((s64)self->mCount * 3) << 4; bytes != 0; bytes -= 0x30, ++item)
+        for (TableUnkF0Item* end = item + self->mCount; item != end; ++item)
             item->~TableUnkF0Item();
         item = reinterpret_cast<TableUnkF0Item*>(self->mItems);
     }

@@ -42,9 +42,9 @@ struct Range {
 
 // profile: _ZL11PlaceBoundsPN14CharacterAsset5ModelEPKS_PK4Aabb
 [[gnu::always_inline]] static inline void PlaceBounds(CharacterAsset::Model* model, const CharacterAsset* asset,
-                                                      const Aabb* bounds) {
-    float32x4_t min = LoadPoint(bounds->mMin);
-    float32x4_t max = LoadPoint(bounds->mMax);
+                                                      const Box* bounds) {
+    float32x4_t min = LoadPoint(&bounds->mMin.x);
+    float32x4_t max = LoadPoint(&bounds->mMax.x);
     const CharacterAsset::Matrices* matrices = asset->mMatrices;
     const Mtx34* matrix = &matrices->Get()[matrices->mNumMatrices];
     Range x = Widen(TransformAxis(vld1q_f32(matrix->m[0]), min, max));
@@ -57,10 +57,10 @@ struct Range {
 // what is loaded for the model has `bounds`: they are placed by the root of the skeleton and a bit larger, so that a
 // pose does not leave them
 void SetModelBounds(CharacterAsset::Model* model, const CharacterAsset* asset,
-                    const Aabb* bounds) __asm__("_Z18TransformBoxE549C8P12BoxOutE549C8P14BoxOwnerE549C8PKf");
+                    const Box* bounds) __asm__("_Z18TransformBoxE549C8P12BoxOutE549C8P14BoxOwnerE549C8PKf");
 // M: the order of the maths; equiv EQUAL (100 %)
 // 0x7100E549C8
-[[gnu::cold]] void SetModelBounds(CharacterAsset::Model* model, const CharacterAsset* asset, const Aabb* bounds) {
+[[gnu::cold]] void SetModelBounds(CharacterAsset::Model* model, const CharacterAsset* asset, const Box* bounds) {
     PlaceBounds(model, asset, bounds);
 }
 
@@ -71,12 +71,11 @@ void SetModelBounds(CharacterAsset::Model* model, const CharacterAsset* asset,
     return payload && payload->mObject;
 }
 
-extern const Aabb kNoBounds __asm__("g_71013C2E88");     // 0x71013C2E88, all 0
-extern const Aabb kEmptyBounds __asm__("g_71013C2E70");  // 0x71013C2E70, 1e12 to -1e12
+extern const Box kNoBounds __asm__("g_71013C2E88");     // 0x71013C2E88, all 0
 
 // the bounds of the main model, moved by a joint; vtable 0x71017B49D0
 struct ModelBounds : AnimatedCharacter::BoundsSource {
-    const Aabb* GetBounds(AnimatedCharacter* character) override;  // 0x7100E61F90
+    const Box* GetBounds(AnimatedCharacter* character) override;  // 0x7100E61F90
 
     u32 mJoint;  // 0x20, a PoseValue, PoseValue::kNowhere: none
 };
@@ -84,7 +83,7 @@ SIZE_ASSERT(ModelBounds, 0x28);
 
 // the bounds of the main model, kNoBounds: it is not loaded
 // profile: _ZL18GetMainModelBoundsPK17AnimatedCharacter
-[[gnu::always_inline]] static inline const Aabb* GetMainModelBounds(const AnimatedCharacter* character) {
+[[gnu::always_inline]] static inline const Box* GetMainModelBounds(const AnimatedCharacter* character) {
     if (!character->mNodes)
         return &kNoBounds;
     s8 main = character->GetNodes()->mMain;
@@ -107,8 +106,8 @@ struct PoseMatrix {
 
 // M: the order of the maths; equiv EQUAL (100 %)
 // 0x7100E61F90
-[[gnu::cold]] const Aabb* ModelBounds::GetBounds(AnimatedCharacter* character) {
-    const Aabb* local = GetMainModelBounds(character);  // inline GetMainModelBounds
+[[gnu::cold]] const Box* ModelBounds::GetBounds(AnimatedCharacter* character) {
+    const Box* local = GetMainModelBounds(character);  // inline GetMainModelBounds
     Mtx34 toWorld;
     GetToWorld(character, &toWorld);
     const Mtx34* joint = &kIdentityMatrix;
@@ -118,8 +117,8 @@ struct PoseMatrix {
             &((const PoseMatrix*)(character->GetPose()->GetBlocks(PoseValue::kMatrix)[value.mBlock] + value.mIndex * 8))
                  ->mMatrix;
     float32x4_t rows[3] = {vld1q_f32(joint->m[0]), vld1q_f32(joint->m[1]), vld1q_f32(joint->m[2])};
-    float32x4_t min = LoadPoint(local->mMin);
-    float32x4_t max = LoadPoint(local->mMax);
+    float32x4_t min = LoadPoint(&local->mMin.x);
+    float32x4_t max = LoadPoint(&local->mMax.x);
     Range x = TransformAxis(MultiplyRow(vld1q_f32(toWorld.m[0]), rows), min, max);
     Range y = TransformAxis(MultiplyRow(vld1q_f32(toWorld.m[1]), rows), min, max);
     Range z = TransformAxis(MultiplyRow(vld1q_f32(toWorld.m[2]), rows), min, max);
@@ -129,17 +128,17 @@ struct PoseMatrix {
 
 // the bounds of shapes that follow the pose; vtable 0x71017B4A00
 struct ShapeBounds : AnimatedCharacter::BoundsSource {
-    const Aabb* GetBounds(AnimatedCharacter* character) override;  // 0x7100B62E30
+    const Box* GetBounds(AnimatedCharacter* character) override;  // 0x7100B62E30
 
     PosedShapes mShapes;  // 0x20
 };
 SIZE_ASSERT(ShapeBounds, 0x30);
 
-[[gnu::noinline]] const Aabb* GetModelBounds(const AnimatedCharacter* character) __asm__("Fn_7100B62FB8");
+[[gnu::noinline]] const Box* GetModelBounds(const AnimatedCharacter* character) __asm__("Fn_7100B62FB8");
 
 // M: the order of the maths
 // 0x7100B62E30
-const Aabb* ShapeBounds::GetBounds(AnimatedCharacter* character) {
+const Box* ShapeBounds::GetBounds(AnimatedCharacter* character) {
     if (mShapes.mCount == 0)
         return GetModelBounds(character);  // cold
     PosedShape* first = mShapes.mData[0];
@@ -149,15 +148,15 @@ const Aabb* ShapeBounds::GetBounds(AnimatedCharacter* character) {
     for (s64 i = 1; i < mShapes.mCount; i++) {
         PosedShape* shape = mShapes.mData[i];
         shape->Update(character);
-        Aabb bounds = shape->mShape->GetBounds();
-        AddPoint(&mBounds, LoadCorner(bounds.mMin));
-        AddPoint(&mBounds, LoadCorner(bounds.mMax));
+        Box bounds = shape->mShape->GetBounds();
+        AddPoint(&mBounds, LoadCorner(&bounds.mMin.x));
+        AddPoint(&mBounds, LoadCorner(&bounds.mMax.x));
     }
     return &mBounds;
 }
 
 // 0x7100B62FB8
-const Aabb* GetModelBounds(const AnimatedCharacter* character) {
+const Box* GetModelBounds(const AnimatedCharacter* character) {
     return GetMainModelBounds(character);  // hot // inline GetMainModelBounds
 }
 
@@ -180,7 +179,7 @@ extern const void* const vt_ShapeBounds[] __asm__("g_71017B4A00");  // 0x71017B4
     u32 joint = FindBoundsJoint(asset);
     ModelBounds* bounds = AllocFor<ModelBounds>();
     *(const void**)bounds = vt_ModelBounds;
-    bounds->mBounds = kEmptyBounds;
+    bounds->mBounds = kEmptyBox;
     bounds->mJoint = joint;
     return bounds;
 }
@@ -188,7 +187,7 @@ extern const void* const vt_ShapeBounds[] __asm__("g_71017B4A00");  // 0x71017B4
 [[gnu::always_inline]] static inline ShapeBounds* NewShapeBounds(const PosedShapes& shapes) {
     ShapeBounds* bounds = AllocFor<ShapeBounds>();
     *(const void**)bounds = vt_ShapeBounds;
-    bounds->mBounds = kEmptyBounds;
+    bounds->mBounds = kEmptyBox;
     new (&bounds->mShapes) PosedShapes(shapes);
     return bounds;
 }

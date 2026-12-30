@@ -28,11 +28,11 @@ Vec3 ProjectOnRay(const Ray* ray, const Vec3* p)
     __asm__("_Z18ProjectOnRay2D9FD8PK9Ray2D9FD8PK9PlaneVec3");  // 0x71002D9FD8
 
 // closest point to p on the line through the ray
-// m: register choice differs
 // 0x71002D9FD8
 Vec3 ProjectOnRay(const Ray* ray, const Vec3* p) {
+    f32 originZ = ray->origin.z;
     f32 t = (p->x - ray->origin.x) * ray->dir.x + (p->y - ray->origin.y) * ray->dir.y +
-            (p->z - ray->origin.z) * ray->dir.z;
+            (p->z - originZ) * ray->dir.z;
     Vec3 offset = {ray->dir.x * t, ray->dir.y * t, ray->dir.z * t};
     return ray->origin + offset;
 }

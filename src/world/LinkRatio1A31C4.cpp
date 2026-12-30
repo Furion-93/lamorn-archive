@@ -3,21 +3,16 @@
 #include "audio/AudioVec.h"
 #include "math/CurveValue.h"
 #include "math/Functions.h"
-#include "math/Placement.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct ParamSet;
 struct EntityWorld;
 struct KindedPart;
 struct ObjB53010;
 KindedPart* FindLinkedPart(EntityWorld* world, const ParamSet* params)
     __asm__("_Z20FindLinkedPart2DBCD0P11ObjectTablePK8ParamSet");  // 0x71002DBCD0
-
-struct PathPart {
-    u8 _00[0x38];
-    Placement* mPose;  // 0x38
-};
 
 struct ProgressProps {
     u8 _00[8];
@@ -33,20 +28,20 @@ struct ProgressSource {
 };
 
 OptionalMatrix34 GetMatrix(ObjB53010* object) __asm__("_Z10InitB53010P9ObjB53010");  // 0x7100B53010
-PathPart* GetEndPart(ObjB53010* object) __asm__("Fn_7100763F90");                    // 0x7100763F90
+ParamSet* GetEndPart(ObjB53010* object) __asm__("Fn_7100763F90");                    // 0x7100763F90
 
-// M: the original keeps 0.0 in d10 across the calls and spills the first length
 // 0x71011A31C4
 f32 ProgressSource::GetProgress(EntityWorld* world, ObjB53010* object) const {
     f32 value = 0.0f;
-    if (PathPart* endPart = GetEndPart(object)) {
+    if (ParamSet* endPart = GetEndPart(object)) {
         OptionalMatrix34 matrix = GetMatrix(object);
+        AudioVec3 way;
         if (matrix.mValid) {
-            if (PathPart* startPart = (PathPart*)FindLinkedPart(world, (const ParamSet*)endPart)) {
-                AudioVec3 start = startPart->mPose->mPos;
-                AudioVec3 end = endPart->mPose->mPos;
+            if (ParamSet* startPart = (ParamSet*)FindLinkedPart(world, endPart)) {
+                AudioVec3 start = startPart->mPlace->mPosition;
+                AudioVec3 end = endPart->mPlace->mPosition;
                 const f32(&m)[3][4] = matrix.mMatrix.m;
-                AudioVec3 way = {start.x - m[0][3], start.y - m[1][3], start.z - m[2][3]};
+                way = {start.x - m[0][3], start.y - m[1][3], start.z - m[2][3]};
                 f32 done = Vec3Length(&way);
                 way = start - end;
                 f32 total = Vec3Length(&way);

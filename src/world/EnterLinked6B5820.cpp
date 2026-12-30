@@ -27,11 +27,8 @@ void EnterOwners(EntityWorld* world, const PartList* list)
     if (s64 n = list->mCount) {
         EntityEntry* entries = world->mEntries;
         for (const u32 *h = list->mHandles, *end = h + n; h != end; ++h) {
-            u32 handle = *h;
-            if (handle == kNullHandle)
-                continue;
-            EntityBase* e = entries[SlotOf(handle)].mEntity;
-            if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kPartClass)
+            EntityBase* e = LiveOfType(entries, *h, kPartClass);
+            if (!e)
                 continue;
             StartTargetingPlayer(((OwnedPart*)e)->GetOwner(world), world);
         }

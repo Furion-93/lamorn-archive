@@ -3,6 +3,7 @@
 #include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/OwnedObject.h"
+#include "util/SharedBuf.h"
 
 // intrusive count at +0x28
 class CountedResource {
@@ -11,12 +12,6 @@ public:
     virtual void Destroy();  // +0x08
     u8 mUnk08[0x20];
     s32 mRefCount;  // 0x28
-};
-
-// a heap block shared by its holders: count at +8, freed when it drops to 0
-struct SharedCounter {
-    u64 mUnk00;
-    s32 mCount;  // 0x08
 };
 
 struct HeldItemsDesc {
@@ -33,13 +28,13 @@ public:
             mResource = nullptr;
         }
         if (mCounter) {
-            if (DropCount(&mCounter->mCount) == 0)  // warm 2
+            if (DropCount(&mCounter->mRefCount) == 0)  // warm 2
                 HeapFree(mCounter);  // warm 2
         }
     }
 
     u8 mUnk08[8];
-    SharedCounter* mCounter;     // 0x10
+    SharedBuf* mCounter;     // 0x10
     u8 mUnk18[0x20];
     CountedResource* mResource;  // 0x38
 };

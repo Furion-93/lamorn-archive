@@ -7,28 +7,23 @@
 // 0x710029E290:1,0x710029E44C:1,0x710029E2E4:1,0x710029E1C0:0.
 #include "ai/AiEntity.h"
 #include "camera/View.h"
+#include "game/EntityComponent.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
-#include "math/Placement.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
+#include "world/EntityPlace.h"
 
 struct LookPoint {
     Vec3 mPos;    // 0x00
     bool mValid;  // 0x0C
     u8 _0D[0xB];
-};
-
-struct PlayerEntity {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-    u8 _1C[0x1C];
-    Placement* mTransform;  // 0x38
 };
 
 struct SearchProps {
@@ -58,14 +53,7 @@ struct InteractionProps {
     bool mIsHidden;  // 0x11C
 };
 
-struct Interaction {
-    u8 _00[0x18];
-    u32 mId;    // 0x18
-    u8 mFlags;  // 0x1C
-    u8 _1D[3];
-    InteractionEntity* mEntity;  // 0x20
-    u8 _28[8];
-    InteractionProps* mProps;  // 0x30
+struct Interaction : ComponentWith<InteractionProps, InteractionEntity> {
     u8 _38[0x180 - 0x38];
     bool mIsOff;  // 0x180
     u8 _181[0x1C8 - 0x181];
@@ -88,11 +76,11 @@ struct InteractionTable {
     Bucket* mBuckets;  // 0x1B8
 };
 
-Matrix34 GetPlace(Interaction* node, EntityWorld* world, PlayerEntity* player) __asm__("Fn_710029E548");
+Matrix34 GetPlace(Interaction* node, EntityWorld* world, ParamSet* player) __asm__("Fn_710029E548");
 LookPoint GetLookPoint(Interaction* node, EntityWorld* world) __asm__("Fn_710029E778");
-bool CanInteract(Interaction* node, EntityWorld* world, PlayerEntity* player) __asm__("_Z10Init29E8D8P9Obj29E8D8PhS1_");
+bool CanInteract(Interaction* node, EntityWorld* world, ParamSet* player) __asm__("_Z10Init29E8D8P9Obj29E8D8PhS1_");
 
-s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchProps* props,
+s32 FindBestInteraction(EntityWorld* world, ParamSet* player, const SearchProps* props,
                         const u32* current) __asm__("fn_710029E060");
 
 static inline f32 Clamp(f32 x, f32 lo, f32 hi) {
@@ -104,19 +92,15 @@ static inline f32 Clamp(f32 x, f32 lo, f32 hi) {
 }
 
 // 0x710029E060
-s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchProps* props, const u32* current) {
+s32 FindBestInteraction(EntityWorld* world, ParamSet* player, const SearchProps* props, const u32* current) {
     CameraDirector* director = MainViewOf(world)->mDirector;
-    const u32* handle;
-    if (director->mOverride)
-        handle = &director->mOverride->mHandle;
-    else
-        handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
+    const u32* handle = GetCameraHandle(director);
     InteractionTable* table = (InteractionTable*)world->mComponentTables;
     s32 n = table->mCount;
     if (n == 0)
         return -1;
-    Vec3 here = player->mTransform->mPos;
-    const Matrix34* view = &((CameraEntity*)world->mEntries[SlotOf(*handle)].mEntity)->mTransform->mMatrix;
+    Vec3 here = player->mPlace->mPosition;
+    const Matrix34* view = &EntityAt<CameraEntity>(world, *handle)->mPlace->mToWorld;
     s32 mode = props->mMode;
     Vec3 fwd = ForwardOf(*view);
     Bucket* bucket = table->mBuckets;
@@ -148,12 +132,12 @@ s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchPr
                 }
             }
         }
-        if (IsActive(cur) && cur->mEntity->mId != player->mId && !cur->mIsOff) {
+        if (IsActive(cur) && cur->mEntity->mId != player->mHandle && !cur->mIsOff) {
             InteractionProps* interaction = cur->mProps;
             if (!interaction->mIsHidden && (mode < 1 || interaction->mCountsInMode1)) {
                 f32 range = interaction->mRange;
                 f32 angle = interaction->mAngle;
-                if (cur->mId == *current && interaction->mHasCurrentLimits) {
+                if (cur->mHandle == *current && interaction->mHasCurrentLimits) {
                     range = interaction->mCurrentRange;
                     angle = interaction->mCurrentAngle;
                 }
@@ -192,7 +176,7 @@ s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchPr
                         f32 nearness = Clamp(1.0f - distance / range, 0.0f, 1.0f);
                         f32 score = cur->mProps->mBias + (facing + nearness);
                         if (score > bestScore) {
-                            best = cur->mId;
+                            best = cur->mHandle;
                             bestScore = score;
                         }
                     }

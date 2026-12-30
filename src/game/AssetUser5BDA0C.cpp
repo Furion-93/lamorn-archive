@@ -75,7 +75,7 @@ struct AssetHandle {
 SIZE_ASSERT(AssetHandle, 0x80);
 
 struct AssetUser : AssetUserBase {
-    [[gnu::always_inline]] AssetUser(const ResourceRef* resource, u32 kind)
+    [[gnu::always_inline]] AssetUser(const KeyedRef* resource, u32 kind)
         : AssetUserBase(resource, kind, kBaseVtable + 0x10) {}
 
     u8 mPart[0x130];  // 0x038
@@ -103,11 +103,11 @@ struct AssetUser : AssetUserBase {
 OFFSET_ASSERT(AssetUser, mHandle, 0x208);
 OFFSET_ASSERT(AssetUser, mHasHandle, 0x288);
 
-void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, ResourceRef* resource)
+void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, KeyedRef* resource)
     __asm__("fn_71005BDA0C");  // 0x71005BDA0C
 
 // 0x71005BDA0C
-void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, ResourceRef* resource) {
+void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, KeyedRef* resource) {
     new ((void*)self) AssetUser(resource, kind);
     self->mVtable = kVtable;
     ConstructPart((Obj576D44*)self->mPart);

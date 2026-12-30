@@ -13,12 +13,12 @@
 #include "util/FastMath.h"
 
 void SelectModelLod(LodInstance* self, LodState* state, const LodSettings* settings, const Vec3* camera,
-                    const LodBounds* bounds)  // 0x71000D14D8
+                    const Box* bounds)  // 0x71000D14D8
                         __asm__("_Z14SelectModelLodP11LodInstanceP8LodStatePK11LodSettingsPK7LodVec3PK9LodBounds");
 
 // 0x71000D14D8
 void SelectModelLod(LodInstance* self, LodState* state, const LodSettings* settings, const Vec3* camera,
-                    const LodBounds* bounds) {  // hot
+                    const Box* bounds) {  // hot
     LodModel* model = self->mModel;
     if (self->mVisible && model) {
         f32(*m)[4] = self->mTransform;

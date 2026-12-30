@@ -23,6 +23,13 @@ Schnellreise im normalen Spiel, Korrekturen für Vulkan und weniger Arbeit für 
 - Mit Vulkan bleibt Grafikspeicher für den nächsten Raum erhalten, und das Zeichnen wartet seltener auf die Grafikkarte
 - Szenen mit vielen Effekten brauchen weniger vom Prozessor
 
+**Controller**
+- **Zielen mit Bewegung, das von selbst wegdriftet,** wie es mit Joy-Cons gemeldet wurde: Leg den Controller ein paar Sekunden hin. Das Spiel
+  lernt dann den Nullpunkt des Sensors und zieht ihn ab
+- **SDL 3 unter Windows:** Es nutzt den Nullpunkt, der in Switch-Controllern gespeichert ist, und kann Controller der Switch 2 am USB-Kabel
+  erkennen (nicht über Bluetooth)
+- Beides konnten wir noch nicht mit echten Controllern prüfen. Schreib uns gern, wie es läuft
+
 **Boss-Rush**
 - Behoben: In seiner letzten Phase zielte Sylux an Samus vorbei
 - **Sylux EX** (in Arbeit): eine lebendigere Aura, die bei ihm bleibt, und ein schwarzes Bild, bis er vor dir steht

@@ -43,6 +43,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BASE, BUILD, ROOT, beside, load_functions, open_orig  # noqa: E402
+import fetch_sdl3  # noqa: E402
 import link as hybrid  # noqa: E402
 import nso  # noqa: E402
 
@@ -1058,8 +1059,15 @@ def ffmpeg_libs():
 def cross_dlls():
     """the DLLs mp4.exe needs besides FFmpeg's, next to it (on Windows native_update.py and MinGW's PATH do this)"""
     if CROSS:
-        for src in (os.path.join(SDL2, 'bin', 'SDL2.dll'), '/usr/x86_64-w64-mingw32/lib/libwinpthread-1.dll'):
-            shutil.copy2(src, OUT)
+        sdl_dlls()
+        shutil.copy2('/usr/x86_64-w64-mingw32/lib/libwinpthread-1.dll', OUT)
+
+
+def sdl_dlls():
+    """SDL3's DLLs next to mp4.exe if tools/fetch_sdl3.py has built them, else SDL2's"""
+    ready = fetch_sdl3.ready()
+    for src in [os.path.join(fetch_sdl3.OUT, n) for n in fetch_sdl3.DLLS] if ready else [os.path.join(SDL2, 'bin', 'SDL2.dll')]:
+        shutil.copy2(src, OUT)
 
 
 def pkg_config(*args):

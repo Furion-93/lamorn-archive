@@ -164,7 +164,7 @@ State of v0.4.2:
 - **Linux in WSL** (inside Windows): the game crashes on the way into the first level, in Mesa's graphics driver for WSL. Use the Windows
   version there
 - **Vulkan** is not fully checked. If something looks wrong, go back to OpenGL in the launcher
-- **Controllers:** those of the Switch 2 are not supported yet. Switch controllers and the DualSense still need tests with real ones
+- **Controllers:** those of the Switch 2 may work on Windows with a USB cable, which is untested, but not over Bluetooth. Switch controllers and the DualSense still need tests with real ones
 - **Tested on little hardware:** mostly one PC with an NVIDIA card. Reports from AMD, Intel and real Linux PCs help a lot
 
 Something else? Open an [issue](https://github.com/Furion-93/lamorn-archive/issues) and attach the launcher's "Error report". It holds no

@@ -27,6 +27,7 @@
 #include "port/Quick.h"
 #include "port/Settings.h"
 
+namespace port { void HidHandleEvent(const SDL_Event& event); }  // hid/Hid.cpp
 using namespace nn::hid;
 using namespace port;
 using namespace port::settings;
@@ -381,8 +382,7 @@ int main(int, char**) {
             SDL_Event e = {};
             e.type = SDL_TEXTINPUT;
             SDL_strlcpy(e.text.text, text, sizeof e.text.text);
-            SDL_PushEvent(&e);
-            PumpEvents();
+            port::HidHandleEvent(e);  // not SDL_PushEvent: sdl2-compat takes text only from SDL3 and crashes
         };
         std::string name;
         CHECK(!pcmenu::Editing() && pcmenu::EditedName().empty() && !pcmenu::NameDone(&name));
@@ -571,6 +571,7 @@ int main(int, char**) {
         const auto answer = [](bool down, bool take) {
             message::Picture const* picture;
             float alpha;
+            for (int i = 0; i < 1000 && !message::ChoiceShows(); i++) message::Next(1280, 720, &picture, &alpha), Wait(20);  // the font may take long
             for (int i = 0; i < 40; i++) message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
             for (int i = 0; i < 3; i++) message::ChoiceInput(false, false, false, false);
             if (down) message::ChoiceInput(false, true, false, false), message::ChoiceInput(false, false, false, false);

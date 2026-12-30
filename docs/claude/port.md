@@ -1071,6 +1071,9 @@ Read this before changing anything under port/.
   of the whole finale (3500), +0x24 what is left (1900): the bar shows the one by the other, so EX sets the most to what is left. Aura: port::nvn::DrawAura (AuraPass.inc) finds him by the depth, within the box around his model (RoomOf: figure +0x260 → +0x20 → +0xA8): he jumps without his entity. Until the fight is on, the picture is hidden and silent (Waits, Cover): his scene comes a few frames after he was sent for, and no step runs while it is left out, so it is hidden for long and taken back explicitly.
   How a boss comes and dies cannot be shown without the scene: tried out of her eyes and dropped. A scene has its actors, its light and its mist in place for the shot of the moment only, so from any other place the arena is empty or black.
 - The film before the title screen: the game has a listener for a button (C9249) that ends it, but starts it only when a save exists (condition C8051). SkipIntro in Build.cpp takes the condition away.
+- Gyro drift (hid/ZeroDrift.h): SDL 2 ignores the zero stored in a Switch controller, SDL 3 takes it off, and it moves with age and warmth. The console takes
+  it anew when the controller lies still (SetGyroscopeZeroDriftMode); the port did not until 2026-12-30. Still: 1 s with less than 1 degree per second between
+  the smallest and the largest reading (a hand trembles more); 4 s when the new zero is over 0.5 degrees per second from the last. Kept by serial number until the end.
 - The game's own options (settings::OfGame: control type, sticks, motion; page "GameControls" below "Controls"): the game keeps them, not pc_settings.ini. PcMenu.cpp reads them when a row asks for its value (ReadOption) and
   writes them when a row changes (WriteOption): manager at state +0x81C08, floats at +0, switches at +0x28, choices at +0x78, each found by {u32 id, group GUID}. Ids and ranges are those of the pause menu's rows.
 - Free Roam (settings::FreeGame, MP4_FREEGAME; page "Game Mode"; freegame::On() is the value at the start, settings::AtStart): two halves.
@@ -1430,12 +1433,14 @@ Read this before changing anything under port/.
   of SDL about a controller elsewhere is made under devices::Hold, and without Ok() it is left for the next image (Pad::read has the last state).
 - Controllers: SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS is 0 (Port.cpp), so SDL's names are positions for every
   controller; ReadController turns them into the Switch layout. With SDL's default, A / B and X / Y of a real Switch
-  controller are swapped. SDL2 (2.32.10 in use) has no driver for the Switch 2 controllers; SDL 3.4 has one, USB only
+  controller are swapped. Windows runs on SDL3 since 2026-12-30 (x86link.sdl_dlls, package.py; `--sdl2` packs the old one), Linux on SDL2 2.32.10
+  or the system's; the headers and import library stay SDL2's. SDL2 has no driver for the Switch 2 controllers; SDL 3.4 has one, USB only
   and through libusb, no Bluetooth (3.4.22). sdl2-compat (libsdl-org, SDL2's interface on SDL3) needs no change of port/:
   its libSDL2 / SDL2.dll plus SDL3 in place of SDL2's. For Windows `tools/fetch_sdl3.py` builds SDL2.dll, SDL3.dll and
   libusb-1.0.dll: SDL's own SDL3.dll is built without libusb, so the Switch 2 driver never starts there (no message). All
   port tests pass with 2.32.76 on SDL 3.4.22 (Linux, built from source without video and libusb); under Wine the DLLs load
-  libusb and mp4port_hid_test and mp4port_audio_test pass (MinGW build without MP4PORT_GAME_ABI). Windows itself, the game
-  and a real Switch 2 controller are untested. mp4port_hid_test checks every button of a virtual DualSense and Switch Pro Controller.
+  libusb and the hid, audio, ui, movie, stall, os, fs and update tests pass (MinGW build without MP4PORT_GAME_ABI), pcmenu but for two checks that
+  fail with SDL2 as well (SDL_setenv does not reach getenv there). sdl2-compat crashes when a program pushes SDL_TEXTINPUT. Windows itself, the game
+  and real controllers are untested. native_update.py falls back to SDL2 when the DLLs cannot be built. mp4port_hid_test checks every button of a virtual DualSense and Switch Pro Controller.
 - fs: on non-Windows hosts a path part missing as written takes the entry that matches it without case
   (the game opens rom:\version.txt, the RomFS has Version.txt).

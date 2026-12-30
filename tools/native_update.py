@@ -18,6 +18,7 @@ Results: build/native/<target>.json and build/native/run-<target>/ (log.txt, sho
 """
 import argparse
 import datetime
+import filecmp
 import glob
 import json
 import os
@@ -28,6 +29,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BUILD, ORIG_NSO, ROOT, beside  # noqa: E402
+import fetch_sdl3  # noqa: E402
 import x86link  # noqa: E402
 
 STATE = os.path.join(BUILD, 'native')
@@ -182,7 +184,12 @@ def build_windows(jobs):
     if (run([cmake, '--build', out, '--target', 'mp4port', '-j', str(jobs)], env=env) or
             run(tool('x86check.py', '--obj', '--jobs', str(jobs))) or run(tool('x86link.py'))):
         return False
-    shutil.copy2(os.path.join(x86link.SDL2, 'bin', 'SDL2.dll'), x86link.OUT)
+    os.environ['PATH'] = os.pathsep.join([os.path.dirname(cmake), os.path.dirname(ninja), env['PATH']])
+    try:
+        fetch_sdl3.dlls()       # a few minutes the first time
+    except (SystemExit, OSError) as e:
+        print(f'SDL3 was not built, the game gets SDL2: {e}')
+    x86link.sdl_dlls()
     return True
 
 
@@ -320,10 +327,16 @@ def install(target):
     new, exe = os.path.join(folder, name + '.new'), os.path.join(folder, name)
     if target == 'windows':
         shutil.copy2(os.path.join(x86link.OUT, name), new)
-        for dll in os.listdir(x86link.OUT):
-            dst = os.path.join(folder, dll)
-            if dll.endswith('.dll') and not os.path.exists(dst):
-                shutil.copy2(os.path.join(x86link.OUT, dll), dst)
+        # SDL2.dll last: SDL3's needs the others
+        for dll in sorted((n for n in os.listdir(x86link.OUT) if n.endswith('.dll')), key=lambda n: n == 'SDL2.dll'):
+            src, dst = os.path.join(x86link.OUT, dll), os.path.join(folder, dll)
+            if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False):
+                continue
+            try:
+                shutil.copy2(src, dst)
+            except OSError as e:    # the game runs
+                print(f'{dll} stays as it is: {e}')
+                break
     else:
         if bash('install', f'cp {WSL_TREE}/build/x86link/linux/mp4 {quote(wsl_path(new))}\n').returncode:
             return False

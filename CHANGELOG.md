@@ -23,6 +23,13 @@ Fast travel in the normal game, fixes for Vulkan and less work for the processor
 - With Vulkan, graphics memory is kept for the next room, and draws wait for the graphics card less often
 - Scenes with many effects need less of the processor
 
+**Controllers**
+- **Motion aiming that drifts by itself,** as reported with Joy-Cons: put the controller down for a few seconds. The game then learns the
+  sensor's zero and takes it off
+- **SDL 3 on Windows:** it uses the zero that is stored in Switch controllers, and it can recognize controllers of the Switch 2 on a USB cable
+  (not over Bluetooth)
+- We could not check either with real controllers yet. Please tell us how it goes
+
 **Boss rush**
 - Fixed: in his last phase Sylux aimed past Samus
 - **Sylux EX** (work in progress): a livelier aura that stays with him, and a black picture until he stands before you

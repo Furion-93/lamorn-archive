@@ -388,9 +388,10 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
   Mit `Buttons=playstation` (oder `xbox`) zählen stattdessen die Beschriftungen: Kreuz = A, Kreis = B,
   Quadrat = X, Dreieck = Y. Controller von Nintendo behalten immer ihre eigene Belegung. Home, Capture und die
   neuen Tasten der Switch 2 (C, GL, GR) kennt das Spiel (Switch-1-Fassung) nicht.
-  Echte Switch-2-Controller erkennt SDL2 nicht. Für Windows baut `tools/fetch_sdl3.py` drei DLLs, die das per USB-Kabel
-  können sollen (nicht Bluetooth): `SDL2.dll`, `SDL3.dll` und `libusb-1.0.dll` aus `toolchains/sdl3/windows` neben die
-  `mp4.exe` kopieren oder mit `tools/package.py --sdl3` packen. Mit einem echten Controller ist das noch nicht probiert.
+  Unter Windows läuft das Spiel auf SDL 3: `SDL2.dll` (sdl2-compat) reicht die Aufrufe an `SDL3.dll` weiter, dazu gehört
+  `libusb-1.0.dll`. `tools/fetch_sdl3.py` baut die drei, `package.py` und `native_update.py` rufen es selbst auf. SDL 3 zieht den im
+  Controller gespeicherten Nullpunkt des Bewegungssensors ab und soll Switch-2-Controller per USB-Kabel erkennen (nicht Bluetooth;
+  mit einem echten noch nicht probiert). Mit SDL 2 wie früher packt `tools/package.py --sdl2`.
 - **PS5 DualSense / PS4 DualShock 4** (USB oder Bluetooth, über SDLs HIDAPI-Treiber): Optionen = Plus, Create /
   Share = Minus, Touchpad-Klick ebenfalls Minus, Bewegungssensor für das Zielen per Gyro, Vibration. Das Port
   schaltet den erweiterten Bluetooth-Modus ein (sonst fehlen dort Vibration, Lichtleiste und Sensoren). Die

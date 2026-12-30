@@ -167,7 +167,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `uninit.py` | Finds locals of src/ that are read before anything was written into them, and calls that lose the address for a result |
 | `port_imports.py` | Compares the SDK imports of main with what the host replacement in port/ provides |
 | `fetch_vulkan.py` | Get what the Vulkan renderer (port/src/vk) is built with into toolchains/vulkan/: the Vulkan headers and glslang |
-| `fetch_sdl3.py` | Build SDL2.dll (sdl2-compat), SDL3.dll and libusb for Windows into toolchains/sdl3/: Switch 2 controllers over USB, `package.py --sdl3` packs them |
+| `fetch_sdl3.py` | Build SDL2.dll (sdl2-compat), SDL3.dll and libusb for Windows into toolchains/sdl3/: the default of the Windows version, `package.py` and `native_update.py` call it; `package.py --sdl2` packs SDL2 |
 | `native_update.py` | Keeps the native Windows and Linux programs current with master: build, test run, test folders |
 | `stackprof.py` | Where the native build's threads spend their time: reads the file of MP4X_PROFILE=`<file>` (port/launcher/Main.cpp) |
 | `audiocheck.py` | Checks a recording of the native build's sound (MP4_AUDIO_DUMP=`<file.wav>`, docs/claude/port.md) without listening to it |

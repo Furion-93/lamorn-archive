@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <map>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -20,6 +21,7 @@
 #include "nn/oe.h"
 #include "Battery.h"
 #include "Devices.h"
+#include "ZeroDrift.h"
 #include "port/Message.h"
 #include "port/Journey.h"
 #include "port/Pause.h"
@@ -150,6 +152,8 @@ struct Pad {
     SDL_GameController* controller = nullptr;
     SDL_JoystickID id = -1;
     bool gyro = false, accelerometer = false;
+    std::string serial;
+    ZeroDrift drift;
     BatteryWatch battery;
     bool dualSense = false, playStation = false;
     bool nintendo = false;  // label and position are the same: Buttons=xbox / playstation does not apply
@@ -165,6 +169,7 @@ struct Pad {
     float angle[3] = {};
 };
 Pad gPads[kPadCount];
+std::map<std::string, ZeroDrift> gZeros;  // by serial number: a Joy-Con that comes back keeps its zero
 bool gCame = false;  // a controller was plugged in
 std::vector<SDL_JoystickID> gWent;
 int64_t gPolled = 0;
@@ -246,6 +251,9 @@ void OpenControllers(bool tell) {
         };
         slot->gyro = sensor(SDL_SENSOR_GYRO);
         slot->accelerometer = sensor(SDL_SENSOR_ACCEL);
+        const char* serial = SDL_GameControllerGetSerial(slot->controller);
+        slot->serial = serial ? serial : "";
+        if (const auto zero = gZeros.find(slot->serial); zero != gZeros.end()) slot->drift = zero->second;
         SDL_GameControllerSetPlayerIndex(slot->controller, (int)(slot - gPads));
         SDL_GameControllerType type = SDL_GameControllerGetType(slot->controller);
         slot->dualSense = type == SDL_CONTROLLER_TYPE_PS5;
@@ -268,6 +276,8 @@ void CloseController(Pad* p) {
     if (p->controller) SDL_GameControllerClose(p->controller);
     p->dualSense = p->nintendo = p->playStation = false;
     p->controller = nullptr;
+    if (p->drift.known && !p->serial.empty()) gZeros[p->serial] = p->drift;
+    p->drift = {};
     p->battery = {};
     p->read = {};
     p->id = -1;
@@ -485,7 +495,13 @@ void Poll() {  // gLock held
     {
         const devices::Hold free;
         for (Pad& p : gPads)
-            if (free.Ok() && p.controller) p.read = {}, ReadController(p, &p.read);
+            if (free.Ok() && p.controller) {
+                p.read = {}, ReadController(p, &p.read);
+                const bool first = !p.drift.known;
+                if (p.gyro && p.drift.Take(p.read.gyro, p.read.hasAcceleration ? p.read.acceleration : nullptr, seconds) && first)
+                    Log("hid: player %d: the motion sensor lies still at %.2f %.2f %.2f degrees per second, taken off from now on", (int)(&p - gPads) + 1,
+                        (double)p.drift.zero[0] * 360, (double)p.drift.zero[1] * 360, (double)p.drift.zero[2] * 360);
+            }
     }
     for (Pad& p : gPads) {
         const bool first = &p == gPads;

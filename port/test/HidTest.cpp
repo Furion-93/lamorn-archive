@@ -7,6 +7,7 @@
 #include <SDL.h>
 
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <thread>
@@ -14,6 +15,7 @@
 
 #include "../src/hid/Devices.h"
 #include "../src/hid/HidDevices.h"
+#include "../src/hid/ZeroDrift.h"
 #include "Check.h"
 #include "../src/pcmenu/Font.h"
 #include "nn/oe.h"
@@ -68,6 +70,43 @@ int main(int, char**) {
     CHECK_NEAR(m.angularVelocity[2], 0.25, 1e-6);
     CHECK(m.angle[2] > 0.01f && m.attributes == 1 && !IsSixAxisSensorAtRest(six));
     CHECK_NEAR(m.acceleration[2], -1, 1e-4);  // turning around the vertical axis does not tilt
+
+    // the zero of a gyroscope: a Joy-Con that is off by 2 degrees per second and has the noise of its sensor
+    {
+        constexpr float kDegree = 1.0f / 360, kStep = 0.005f;
+        uint32_t seed = 1;
+        auto noise = [&] { return (float)((seed = seed * 1103515245 + 12345) >> 16 & 0x7FFF) / 16384 - 1; };  // -1..1
+        port::ZeroDrift d;
+        float turned = 0;
+        // `turn`: what the player does, `shake`: the hand's trembling, both in degrees per second. True: it got a new zero
+        auto play = [&](float seconds, float off, float turn, float shake, bool hangs = false) {
+            bool found = false;
+            turned = 0;
+            for (float t = 0; t < seconds; t += kStep) {
+                const float n = hangs ? 0 : 0.2f * noise() + shake * std::sin(t * 50);
+                float gyro[3] = {n * kDegree, (hangs ? 0 : 0.2f * noise()) * kDegree, (off + turn + n) * kDegree};
+                const float g[3] = {hangs ? 0 : 0.005f * noise(), 0, -1};
+                found |= d.Take(gyro, g, kStep);
+                turned += gyro[2] * 360 * kStep;
+            }
+            return found;
+        };
+        CHECK(!play(10, 2, 0, 3) && !d.known);          // in the hand: nothing is known yet
+        CHECK(turned > 19);                             // the view creeps by 20 degrees in 10 s
+        CHECK(!play(3, 2, 0, 0, true) && !d.known);     // its data hang: not still
+        CHECK(play(1.5f, 2, 0, 0) && d.known);          // on the table
+        CHECK_NEAR(d.zero[2] * 360, 2, 0.1);
+        CHECK(!play(10, 2, 0, 3) && std::fabs(turned) < 1);  // in the hand again: it stays where it is
+        CHECK(!play(5, 2, 20, 1) && std::fabs(turned - 100) < 2);  // a turn arrives as it is
+        CHECK(!play(2, 2, 3, 0) && std::fabs(turned - 6) < 0.5f);  // a slow and very steady one too
+        play(1, 2, 0, 3);
+        CHECK(play(3, 2.3f, 0, 0) && std::fabs(d.zero[2] * 360 - 2.3f) < 0.1f);  // warmer now
+        play(1, 2, 0, 3);
+        CHECK(play(6, 4, 0, 0) && std::fabs(d.zero[2] * 360 - 4) < 0.1f);  // far from the last one: after 4 s
+        port::ZeroDrift spun;
+        std::swap(d, spun);
+        CHECK(!play(5, 0, 30, 0) && !d.known);          // turned steadily, not off by that much
+    }
 
     // handheld mode
     nn::oe::SetOperationModeChangedNotificationEnabled(true);

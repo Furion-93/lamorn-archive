@@ -1,18 +1,15 @@
 // Copy assignment of a heap {count, capacity, data} array of 0x18-byte items: grows the buffer when
 // needed, releases it when the source is empty. Names are guesses.
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 
 struct Item24 {
     u64 a, b, c;
 };
 
-struct Item24Array {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Item24* mData;  // 0x08
-
+struct Item24Array : HeapArray<Item24> {
     Item24Array& operator=(const Item24Array& o) __asm__("_ZN17Item24Array11E2F8aSERKS_");  // 0x710011E2F8
 };
 
@@ -23,12 +20,8 @@ struct Item24Array {
     mCount = 0;
     s32 n = o.mCount;
     if (n == 0) {
-        if (void* b = mData) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)b - gHeapRegions.base) >> 20];  // warm 4
-            owner = owner ? owner : gDefaultAllocator;  // warm 4
-            if (owner)  // warm 4
-                owner->Free(b);  // warm 4
-        }
+        if (void* b = mData)
+            FreeToHeapSel(b);  // warm 4
         mCount = 0;
         mCapacity = 0;
         mData = nullptr;

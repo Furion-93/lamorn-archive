@@ -8,7 +8,6 @@
 #include "ui/CharacterRenderer.h"
 #include "ui/UvAnimations.h"
 #include "ui/ComponentLinks.h"
-#include "ui/SceneCalls.h"
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
 #include "util/EmptyText.h"
@@ -16,6 +15,7 @@
 #include "util/Random.h"
 #include "util/StaticGuard.h"
 #include "util/ValueBlock.h"
+#include "world/Room.h"
 
 u16 GetUnk94(LoadRequest* request, const IdGuid* name) __asm__("Fn_71004C5B8C");  // 0x71004C5B8C
 // the component has loaded without a character
@@ -30,14 +30,14 @@ s32 AllocateSlot(void* table, CharacterRenderer* renderer) __asm__("_Z10Init3877
 }
 
 // the entity and the character share their placement: it moves to the heap if it is still the entity's own
-[[gnu::always_inline]] static inline void SharePlacement(CharacterDesc* desc, PlacedEntity* entity) {
-    if (entity->mPlacement == &entity->mOwnPlacement) {
+[[gnu::always_inline]] static inline void SharePlacement(CharacterDesc* desc, Entity* entity) {
+    if (entity->mPlace == (SharedPlacement*)entity->mOwnPlace) {
         SharedPlacement* copy = AllocFor<SharedPlacement>();
-        __builtin_memcpy(copy, entity->mPlacement, sizeof(SharedPlacement));
+        __builtin_memcpy(copy, entity->mPlace, sizeof(SharedPlacement));
         AddCountAcqRel(&copy->mRefCount);
-        entity->mPlacement = copy;
+        entity->mPlace = copy;
     }
-    SharedPlacement* placement = entity->mPlacement;
+    auto* placement = (SharedPlacement*)entity->mPlace;
     if (placement)
         AddCountAcqRel(&placement->mRefCount);
     if (desc->mPlacement != placement) {
@@ -51,13 +51,13 @@ s32 AllocateSlot(void* table, CharacterRenderer* renderer) __asm__("_Z10Init3877
         ReleasePlacement(placement);
 }
 
-[[gnu::always_inline]] static inline u32 GetHandle(const EntityInfo* entity) {
-    return *(entity ? &entity->id : &kNoComponent);
+[[gnu::always_inline]] static inline u32 GetHandle(const Entity* entity) {
+    return *(entity ? &entity->mHandle : &kNoComponent);
 }
 
 // the next of the world's random numbers
-[[gnu::always_inline]] static inline u32 NextSeed(EntityInfo* entity) {
-    u32& seed = entity->calls->mRandomSeed;
+[[gnu::always_inline]] static inline u32 NextSeed(Entity* entity) {
+    u32& seed = entity->mRoom->mSeed;
     u32 value = seed;
     seed = StepRandom(seed);
     return value;
@@ -104,7 +104,7 @@ extern u8 vt_CountedFollowers[] __asm__("g_71017F8BE8");    // 0x71017F8BE8
 
 void ReserveValues(s32* list, u64 capacity) __asm__("_Z10Init4C3A04P9Obj4C3A04m");  // 0x71004C3A04
 
-[[gnu::always_inline]] static inline TSharedPtr<Followers> MakeFollowers(const EntityInfo* entity) {
+[[gnu::always_inline]] static inline TSharedPtr<Followers> MakeFollowers(const Entity* entity) {
     TSharedPtr<Followers> shared = MakeCounted<Followers>(vt_CountedFollowers);
     Followers* followers = shared.mPtr;
     followers->mCount = 0;
@@ -113,7 +113,7 @@ void ReserveValues(s32* list, u64 capacity) __asm__("_Z10Init4C3A04P9Obj4C3A04m"
     followers->mNumFollowers = 0;
     followers->mFollowersCapacity = 0;
     followers->mFollowers = nullptr;
-    followers->mUnk00 = entity->id;
+    followers->mUnk00 = entity->mHandle;
     ReserveValues(&followers->mCount, 4);
     return shared;
 }
@@ -213,7 +213,7 @@ SIZE_ASSERT(GameQueries, 0x68);
 }
 
 [[gnu::always_inline]] static inline void SetUpEffects(CharacterRenderer* self, StateContext* ctx,
-                                                       const EntityInfo* entity) {
+                                                       const Entity* entity) {
     AnimatedCharacter* character = self->mCharacter;
     const CharacterAsset::Animations* animations = character->mAsset->mAnimations;
     if (!animations || !animations->Has(CharacterAsset::Animations::kHasEffects))
@@ -268,7 +268,7 @@ SIZE_ASSERT(GameQueries, 0x68);
 
 // the model behind the main node may have what the two animations need
 [[gnu::always_inline]] static inline void MakeUvAnimations(CharacterRenderer* self, const CharacterAsset::Model* model,
-                                                           const EntityInfo* entity) {
+                                                           const Entity* entity) {
     LoadedModel loaded(gAssetLoader->Load(MakeRequest('SMDL', &model->mModel, GetSceneKey(entity))));
     for (const TSharedPtr<ModelAssetPart>& part : loaded.mModel->GetParts()) {
         if (!part->IsKind(kUvKind))
@@ -285,7 +285,7 @@ SIZE_ASSERT(GameQueries, 0x68);
     }
 }
 
-[[gnu::always_inline]] static inline void SetUpMainNode(CharacterRenderer* self, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline void SetUpMainNode(CharacterRenderer* self, const Entity* entity) {
     AnimatedCharacter* character = self->mCharacter;
     if (!character)
         return;
@@ -351,8 +351,8 @@ void PlayFirstClip(CharacterRenderer* self) __asm__("_Z13PlayFirstClipP17Charact
     const CharacterSource* source = self->GetSource();
     if (!source->mFirstClip.mLength)
         return;
-    OptionalIndex clip = FindClip(self->mCharacter, source->mFirstClip);
-    if (!clip.mIsSet)
+    OptionalOf<s32> clip = FindClip(self->mCharacter, source->mFirstClip);
+    if (!clip.mHas)
         return;
     ClipOptions options(clip.mValue);
     options.mStart = self->GetSource()->mUnk8C;
@@ -376,7 +376,7 @@ void PlayFirstClip(CharacterRenderer* self) __asm__("_Z13PlayFirstClipP17Charact
 void CharacterRenderer::Load(LoadRequest* request, CEntityComponent* owner, const ImageDrawStyle* style,
                              const TSharedPtr<ImageScene>* scene) {
     ImageRenderer::Load(request, owner, style, scene);
-    mSlot = AllocateSlot(((ModelWorld*)owner->mEntity->calls)->mSlots, this);
+    mSlot = AllocateSlot(owner->mEntity->mRoom->mSlots, this);
     const CharacterSource* source = GetSource();
     if (source->mUnk78.mId != IdGuid::kNone)
         mUnk180 = GetUnk94(request, &source->mUnk78);
@@ -401,7 +401,7 @@ void CharacterRenderer::Load(LoadRequest* request, CEntityComponent* owner, cons
     CharacterDesc desc(&asset, GetHandle(owner->mEntity));
     desc.mVariant = FindVariant(asset.mCharacter, source->mVariant);
     desc.mUnk18 = ((EntityWorld*)request->mContext)->mKind;
-    SharePlacement(&desc, (PlacedEntity*)owner->mEntity);
+    SharePlacement(&desc, owner->mEntity);
     desc.mAssetSource = gAssetLoader->GetUnk80();
     desc.mScene = mScene;
     desc.mIsActive = (mFlags & kActive) && IsActiveState(owner->mFlags);
@@ -409,9 +409,9 @@ void CharacterRenderer::Load(LoadRequest* request, CEntityComponent* owner, cons
     mNodeMaker = MakeNodeMaker(this, owner, style);
     desc.mNodeMaker = TSharedPtr<CharacterNodeMaker>(mNodeMaker);
 
-    OptionalGuid sceneKey;
+    OptionalOf<AssetGuid> sceneKey;
     sceneKey.mValue = *GetSceneKey(owner->mEntity);
-    sceneKey.mIsSet = true;
+    sceneKey.mHas = true;
     CharacterRef character = MakeCharacter(&desc, &sceneKey);
     if (mCharacter != character.mPtr) {
         Release(mCharacter);

@@ -3,8 +3,10 @@
 // variable is an entry of the enum asset 4bff5691. The maximum also tells whether the player has the thing at all: the
 // script function HasBikeBoostAbility only checks that it is not 0. Names are guesses.
 #include "types.h"
+#include "util/DelegateList.h"
 #include "util/NameHash.h"
 #include "util/RefCounted.h"
+#include "util/SortedSearch.h"
 
 struct StateContext;
 
@@ -28,27 +30,12 @@ struct GameVariable {
 SIZE_ASSERT(GameVariable, 0x18);
 
 // functions that want to know about a change, called with the variable, the new and the old number
-struct GameVariableListeners {
-    struct Target;
-    struct Node {
-        u8 _00[0x10];
-        Node* mNext;                                                             // 0x10
-        Target* mTarget;                                                         // 0x18
-        void (Target::*mFunction)(const GameVariableRef* variable, f32 now, f32 old);  // 0x20
-    };
-
+struct GameVariableListeners : DelegateList<void(const GameVariableRef* variable, f32 now, f32 old)> {
     void Notify(const GameVariableRef* variable, f32 now, f32 old)
         __asm__("_ZN15DelegateListPFF6InvokeEPvff");  // 0x7100EC74E8
     [[gnu::always_inline]] void NotifyInline(const GameVariableRef* variable, f32 now, f32 old) {
-        for (Node* node = mFirst; node;) {
-            Node* next = node->mNext;  // the listener may remove itself
-            (node->mTarget->*node->mFunction)(variable, now, old);
-            node = next;
-        }
+        CallAll(mHead, variable, now, old);
     }
-
-    Node* mFirst;  // 0x00
-    u8 _08[0x10];
 };
 
 // All game variables, sorted by their id. Changes are ignored for a variable that is not in the table.
@@ -69,18 +56,8 @@ struct GameVariableTable {
     [[gnu::always_inline]] GameVariable* Find(const GameVariableRef& variable) const {
         GameVariableRef* keys = mKeys;
         GameVariableRef* end = keys + mCount;
-        GameVariableRef* first = keys;
-        s64 len = end - keys;
-        while (len > 0) {
-            s64 half = (u64)len >> 1;
-            GameVariableRef* mid = first + half;
-            if (mid->mId < variable.mId) {
-                first = mid + 1;
-                len = len - half - 1;
-            } else {
-                len = half;
-            }
-        }
+        GameVariableRef* first = LowerBoundIf(
+            keys, mCount, [&](const GameVariableRef& key) { return key.mId < variable.mId; });
         if (first == end || variable.mId < first->mId || !mValues)
             return nullptr;
         return &mValues[first - keys];

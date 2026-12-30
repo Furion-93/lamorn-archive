@@ -1,5 +1,7 @@
 // The automatic tangents of a curve key. Names are guesses.
 #include "audio/Curve.h"
+#include "math/Abs.h"
+#include "math/Near.h"
 #include "util/FastMath.h"
 
 // the mode bytes and flags of a key as the original reads them: one word
@@ -10,8 +12,8 @@ static inline u32& KeyModes(CurveKey* key) {
 // 0 linear (towards the neighbor), 1 flat, 2 smooth (the neighbors' slope), 3 unit, 4 smooth, or flat
 // when a neighbor is level with the key
 static inline bool NearlyLevel(const CurveKey* key, const CurveKey* a, const CurveKey* b) {
-    f32 da = __builtin_fabsf(a->y - key->y);
-    f32 db = b ? __builtin_fabsf(b->y - key->y) : da;
+    f32 da = Abs(a->y - key->y);
+    f32 db = b ? Abs(b->y - key->y) : da;
     return da <= 0.05f || db <= 0.05f;
 }
 
@@ -24,14 +26,14 @@ static inline void NormalizeTangent(f32* t) {
     }
     f32 y = t[1];
     f32 len = FastSqrt(y * y + x * x);
-    if (!(__builtin_fabsf(len) < 1.7453293e-07f)) {
+    if (!IsSmall(len, 1.7453293e-07f)) {
         f32 inv = 1.0f / len;
         x = x * inv;
         y = y * inv;
         t[0] = x;
         t[1] = y;
     }
-    if (__builtin_fabsf(x) < 1.7453293e-07f && !(__builtin_fabsf(y) < 1.7453293e-07f)) {
+    if (IsSmall(x, 1.7453293e-07f) && !IsSmall(y, 1.7453293e-07f)) {
         t[0] = 0.0001f;
         t[1] = y < 0.0f ? -572.95776f : 572.95776f;
     }

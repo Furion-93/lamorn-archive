@@ -10,15 +10,19 @@ Shaders of the whole game prepared at the first start, fast travel in the normal
 
 **Shaders: fewer stutters from the first start on**
 - **All eight areas are prepared at the first start,** from the title on, with one percentage in the game's look. For the smoothest game wait
-  until it is gone. You can also just play: the rest goes on in the background, the area you are in first. After a new graphics driver it runs again
+  until it is gone. After a new graphics driver it runs again
+- **You can also just play:** the first time you enter an area, its loading screen stays until that area's shaders are ready, with the
+  percentage and for 60 seconds at most. The rest goes on in the background
 - What is prepared now has the form the game draws. Before, many shaders of an area were compiled once more while you played
 - Weather, reflections and the port's other effects are prepared as well and no longer wait for their first appearance
 - **First scene of a new game:** the picture could stand still for up to 12 seconds, and the sound was gone afterwards.
   Now both wait together and only as long as needed
-- In a test with a slowed-down driver and no waiting at the title, the longest standstill was 2.4 seconds instead of 7.2. Short stutters can
-  still happen, above all if you start at once. We could not measure it on a real graphics card yet: please tell us how it goes, best with the log
+- In a test with a slowed-down driver, going straight from the title into Sol Valley, the game no longer waited for shaders after the loading
+  screen. Short stutters from other causes can still happen. We could not measure it on a real graphics card yet: please tell us how it goes,
+  best with the log
 
 **Picture**
+- **Vulkan is the default for new players.** Where it does not start, the game takes OpenGL. Your own choice stays as it is
 - Fixed with Vulkan: depth was read while it was written. In Sol Valley this happened in ordinary scenes, and on some graphics cards it may
   be why shadows flicker there. We could not check that on an AMD card yet
 
@@ -30,7 +34,8 @@ Shaders of the whole game prepared at the first start, fast travel in the normal
 
 **Also fewer stutters**
 - Connecting or removing a controller or another input device no longer stops the game for a moment
-- With Vulkan, graphics memory is kept for the next room, and draws wait for the graphics card less often
+- With Vulkan, graphics memory is kept for the next room and asked for ahead of time, and draws wait for the graphics card less often
+- Textures of a new room are prepared by several processor cores, and a buffer that used to grow while you played begins large enough
 - Scenes with many effects need less of the processor
 
 **Controllers**

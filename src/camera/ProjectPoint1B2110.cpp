@@ -7,6 +7,7 @@
 #include "camera/View.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 
 [[gnu::always_inline]] static inline void SetRow(f32* row, f32 x, f32 y, f32 z, f32 w) {
     row[0] = x;
@@ -32,7 +33,7 @@ Vec3 ProjectPoint(const MainView* view, void* unused, const Vec3* point, s32 als
     f32 left = m[0][0] * dx + m[1][0] * dy + m[2][0] * dz;
     f32 depth = m[0][2] * dx + m[1][2] * dy + m[2][2] * dz;
     s32 mode = camera->mProjection;
-    if (__builtin_fabsf(depth) < kEpsilon) {
+    if (IsSmall(depth, kEpsilon)) {
         if (mode != kOrthographic)
             return {-1.0f, -1.0f, 1.0f};
     }
@@ -83,7 +84,7 @@ Vec3 ProjectPoint(const MainView* view, void* unused, const Vec3* point, s32 als
     }
     f32 viewY = m[0][1] * dx + m[1][1] * dy + m[2][1] * dz;
     f32 w = projection[3][0] * viewX + projection[3][1] * viewY + projection[3][2] * viewZ + projection[3][3];
-    if (__builtin_fabsf(w) < kEpsilon)
+    if (IsSmall(w, kEpsilon))
         return {-1.0f, -1.0f, 1.0f};  // cold
     f32 x = projection[0][0] * viewX + projection[0][1] * viewY + projection[0][2] * viewZ + projection[0][3];
     f32 y = projection[1][0] * viewX + projection[1][1] * viewY + projection[1][2] * viewZ + projection[1][3];

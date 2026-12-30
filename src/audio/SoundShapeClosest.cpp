@@ -16,7 +16,7 @@ AudioVec3 CapsuleClosest(const CapsuleShape* c, const AudioVec3* p) {
     if (t < -h)
         q = q - d * (h + t);  // cold
     f32 r = c->mRadius;
-    if (__builtin_fabsf(r) < kEpsilon)
+    if (IsSmall(r, kEpsilon))
         return q;
     AudioVec3 axis = s + d * vec::Dot(d, q - s);
     AudioVec3 off = q - axis;

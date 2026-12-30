@@ -1,10 +1,10 @@
-// Follows a chain of world objects by handles stored in parameter sets: from the world's global
-// object to its kTypeControlBeam object, then through that object's link (+0x658) to a 0x3613BF1 object.
+// Follows a chain of world objects by the handles of components: from the world's
+// player to its kTypeControlBeam object, then through that object's link (+0x658) to a 0x3613BF1 object.
 // Names are guesses.
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct LinkingObject {
     u8 unk00[0x1C];
@@ -23,7 +23,7 @@ EntityBase* FindLinkedObject(const LinkingObject* self, EntityWorld* world)
 EntityBase* FindLinkedObject(const LinkingObject* self, EntityWorld* world) {
     if (!IsActiveState(self->mFlags))
         return nullptr;
-    const ParamSet* globals = world->mPlayer->mParams;
+    const Entity* globals = world->mPlayer->mEntity;
     if (!globals)
         return nullptr;
     EntityBase* first = world->Find(globals->Get(kTypeControlBeam), kTypeControlBeam);
@@ -32,8 +32,8 @@ EntityBase* FindLinkedObject(const LinkingObject* self, EntityWorld* world) {
     EntityBase* next = LiveAt(world, ((const LinkedWorldObject*)first)->mLink);
     if (!next)
         return nullptr;
-    const ParamSet* params = ((const ParamUser*)next)->mParams;
-    if (!params)
+    const Entity* entity = next->mEntity;
+    if (!entity)
         return nullptr;
-    return world->Find(params->Get(0x3613BF1), 0x3613BF1);
+    return world->Find(entity->Get(0x3613BF1), 0x3613BF1);
 }

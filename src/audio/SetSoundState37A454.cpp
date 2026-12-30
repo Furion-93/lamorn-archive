@@ -6,8 +6,8 @@
 #include "game/EntityComponent.h"
 #include "math/MatrixMath.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
 #include "util/CString.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 // slot handles returned through memory (x8)
@@ -35,8 +35,8 @@ struct Beam : EntityComponent {
     s32 mSoundState;        // 0x310
 };
 
-Handle Play(ParamSet* entity, u8* desc, u32 flags, f32 volume) __asm__("Fn_71003789D0");
-Handle PlayAt(ParamSet* entity, const Matrix34* at, u8* desc, u32 flags, f32 volume)
+Handle Play(Entity* entity, u8* desc, u32 flags, f32 volume) __asm__("Fn_71003789D0");
+Handle PlayAt(Entity* entity, const Matrix34* at, u8* desc, u32 flags, f32 volume)
     __asm__("_Z10Init586290P9Obj586290mmmf");
 Vec3 Position(Beam* self, void* arg) __asm__("_Z9Get3E6530P9Obj3E6530Ph");
 void SetBeamSound(Beam* self, void* arg, s32 state) __asm__("fn_710037A454");
@@ -55,7 +55,7 @@ void SetBeamSound(Beam* self, void* arg, s32 state) {
             self->mMainSlot = Play(self->mEntity, self->mStartSound, 0, 1.0f).mId;
         if (self->mHasPlacedSound) {
             Vec3 pos = Position(self, arg);
-            ParamSet* entity = self->mEntity;
+            Entity* entity = self->mEntity;
             Matrix34 at = entity->mPlace->mToWorld;
             SetPositionOf(at, pos);
             self->mPlacedSlot = PlayAt(entity, &at, self->mPlacedSound, 0, 1.0f).mId;

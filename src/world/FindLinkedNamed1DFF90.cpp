@@ -42,11 +42,11 @@ private:
     bool mHasValue;
 };
 
-EntityInfo* FindLinkedNamed(EntityWorld* world, CEntityComponent* self, const u32* name)
+Entity* FindLinkedNamed(EntityWorld* world, CEntityComponent* self, const u32* name)
     __asm__("_Z21FindLinkedNamed1DFF90P11World1DFF90P15Component1DFF90PKj");  // 0x71001DFF90
 
 // 0x71001DFF90
-EntityInfo* FindLinkedNamed(EntityWorld* world, CEntityComponent* self, const u32* name) {
+Entity* FindLinkedNamed(EntityWorld* world, CEntityComponent* self, const u32* name) {
     if (*name == kNoLinkName)
         return nullptr;
     ActiveFilter filter;
@@ -54,11 +54,11 @@ EntityInfo* FindLinkedNamed(EntityWorld* world, CEntityComponent* self, const u3
     HeldPayload payload;
     for (PlainLinkCursor it(&query); !it.IsAtEnd(); it.Next()) {
         payload.Set(it.mLink->mPayload);
-        EntityInfo* entity = FindEntityOf(world, it.mTargets.mHandle);
+        Entity* entity = FindEntityOf(world, it.mTargets.mHandle);
         if (!entity)
             continue;
         entity = ResolveStandIn(world, entity);
-        if (!IsActiveState(entity->flags))
+        if (!IsActiveState(entity->mFlags))
             continue;
         if (payload.Get()->mName == *name)
             return entity;

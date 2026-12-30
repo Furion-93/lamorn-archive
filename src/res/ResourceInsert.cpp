@@ -1,6 +1,7 @@
 // Inserting into the resource type and factory arrays (see res/ResourceRegistry.h).
 #include "memory/Alloc.h"
 #include "res/ResourceRegistry.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 
@@ -11,8 +12,7 @@ void ResourceTypeArray::Insert(ResourceType* pos, s64 n, const ResourceType& val
         u64 capacity = DoubledCapacity(mCapacity);
         while (capacity < (u64)(count + n))
             capacity <<= 1;
-        size_t size = capacity * sizeof(ResourceType);
-        ResourceType* data = size ? (ResourceType*)AllocArray(size) : nullptr;
+        ResourceType* data = AllocItems<ResourceType>(capacity);
         s64 index = pos - mData;
         ResourceType* dst = data;
         for (ResourceType* src = mData; src < pos; ++src)
@@ -52,8 +52,5 @@ void FactoryArray::Grow() {
     u64 need = (s64)mCount + 1;
     if (need <= (u64)mCapacity)
         return;
-    u64 capacity = (s32)__builtin_elementwise_max((u32)mCapacity * 2, 1u);
-    while (capacity < need)
-        capacity <<= 1;
-    Reserve(capacity);
+    Reserve(GrownCapacity(mCapacity, need));
 }

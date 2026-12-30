@@ -2,6 +2,7 @@
 // The voice list at 0x7101833070 (gVoiceList): voices that fade in, play and fade out on their own
 // sub mix of the AudioEngine. Names are guesses.
 #include "audio/AudioEngine.h"
+#include "util/InlineUnique.h"
 
 class VoiceCallback {
 public:
@@ -48,24 +49,12 @@ public:
     virtual ~VoiceListOwner();
 };
 
-// owning pointer that deletes inline (TUniquePtr's members are out of line)
-template <typename T>
-struct TOwnedPtr {
-    ~TOwnedPtr() {
-        if (T* p = mPtr) {
-            mPtr = nullptr;  // cold
-            delete p;  // cold
-        }
-    }
-    T* mPtr;
-};
-
 struct VoiceList : HeapObject {
     ~VoiceList();         // 0x71008B5E30
     void Update(f32 dt);  // 0x7100DD61D4
 
     AudioEngine* mEngine;          // 0x00
-    TOwnedPtr<VoiceListOwner> mOwner;  // 0x08
+    RareInlineUnique<VoiceListOwner> mOwner;  // 0x08
     TSharedArray<Voice> mVoices;   // 0x10, ~ 0x7100DD5DA4
     TSharedArray<Voice> mPending;  // 0x20, waiting for a free sub mix
     u8 mEnabled;                   // 0x30

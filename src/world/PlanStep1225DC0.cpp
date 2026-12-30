@@ -31,7 +31,7 @@ HandledBodies HandleBodies(TwoWheelerDriver* driver, World* world, TwoWheeler* v
                            Plan* blocked) __asm__("_Z10Init5DD8ACP9Obj5DD8ACmPhS1_S1_ffffffff");  // 0x71005DD8AC
 // what stops a wheel on its way from where it fits to where it does not; sets the pivot when there is something
 bool ReactToWheel(World* world, Body* chassis, Body* wheel, OptionalWheelPlace* fits, OptionalWheelPlace* blocked,
-                  CastResult* hits, OptionalPivot* pivot,
+                  CastResult* hits, OptionalOf<Pivot>* pivot,
                   Vec3* push) __asm__("_Z10Init72F624P9Obj72F624PhS1_S1_S1_S1_S1_m");  // 0x710072F624
 
 extern const f32 kMinWaySq __asm__("g_71013BEEE0");     // 0x71013BEEE0, 2.5e-5
@@ -77,7 +77,7 @@ static constexpr f32 kFastSpeed = 20.0f;
     f64 halfAngle = acos(c);
     f32 length = FastSqrt(r.y * r.y + r.x * r.x + r.z * r.z);
     Vec3 turn = {0.0f, 0.0f, 0.0f};
-    if (!IsAboutZero(length)) {
+    if (!IsSmall(length, kEpsilon)) {
         f32 k = (f32)(halfAngle + halfAngle) / length;
         turn.x = r.x * k;
         turn.y = r.y * k;
@@ -110,8 +110,8 @@ struct Way {
 // Halves the time until the way between fit and miss is short. `fits` and `pose` get the last plan that fits, `blocked`
 // the last one that does not. Returns the time of the one that fits.
 [[gnu::always_inline]] inline f32 FindLastFit(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle,
-                                              OptionalPivot* pivot, bool moves, f32 time, NextPose* pose, Plan* fits,
-                                              Plan* blocked) {
+                                              OptionalOf<Pivot>* pivot, bool moves, f32 time, NextPose* pose,
+                                              Plan* fits, Plan* blocked) {
     MotionState* now = &vehicle->mBody->mNext;
     f32 fitX = (f32)(now->mPos[0] - now->mOrigin[0]);
     f32 fitZ = (f32)(now->mPos[2] - now->mOrigin[2]);
@@ -181,12 +181,12 @@ struct Way {
     f32 m10Sq = m10 * m10;
     f32 m00Sq = m00 * m00;
     f32 cosY = FastSqrt(m10Sq + m00Sq);
-    bool isRegular = !IsAboutZero(cosY);
+    bool isRegular = !IsSmall(cosY, kEpsilon);
     f32 angleX = atan2f(isRegular ? m21 : -m12, isRegular ? 1.0f - (xx + yy) : 1.0f - (xx + zz));
     atan2f(-m20, cosY);  // the other two are not used
     atan2f(isRegular ? m10 : 0.0f, isRegular ? m00 : 1.0f);
 
-    if (IsAboutZero(angleX))
+    if (IsSmall(angleX, kEpsilon))
         return false;
     Wheel* wheel = angleX > 0.0f ? vehicle->mFront : vehicle->mRear;
     OptionalWheelPlace* place = angleX > 0.0f ? &plan->mFront : &plan->mRear;
@@ -212,15 +212,15 @@ struct ReactionHits : VehicleHits {
 };
 
 [[gnu::always_inline]] inline void Push(MotionState* motion, const Vec3& push, f32 time) {
-    if (!IsAboutZero(time) && IsFinite(push.x) && IsFinite(push.y) && IsFinite(push.z) &&
+    if (!IsSmall(time, kEpsilon) && IsFinite(push.x) && IsFinite(push.y) && IsFinite(push.z) &&
         !(Dot(push, push) < kMinLengthSq)) {
         Vec3 n = Normalized(push);
         f32 s = motion->mMass * kPushSpeed * FastRecip(time);
         f32 x = s * n.x;
         f32 y = s * n.y;
         f32 z = s * n.z;
-        if (!(__builtin_fabsf(x) < kFloatEpsilon && __builtin_fabsf(y) < kFloatEpsilon &&
-              __builtin_fabsf(z) < kFloatEpsilon)) {
+        if (!(IsSmall(x, kFloatEpsilon) && IsSmall(y, kFloatEpsilon) &&
+              IsSmall(z, kFloatEpsilon))) {
             motion->mPush.x += x;
             motion->mPush.y += y;
             motion->mPush.z += z;
@@ -234,7 +234,7 @@ struct ReactionHits : VehicleHits {
                                              Plan& blocked, bool goesForward, f32 time) {
     Body* chassis = vehicle->mBody;
     MotionState* motion = &chassis->mNext;
-    OptionalPivot pivot;
+    OptionalOf<Pivot> pivot;
     pivot.mHas = false;
     ReactionHits hits;
     const u32 self = chassis->mHandle;
@@ -332,8 +332,8 @@ struct ReactionHits : VehicleHits {
 }
 
 // 0x7101225DC0
-Step PlanStep(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalPivot* pivot, bool moves,
-              OptionalStep* last, f32 time) {
+Step PlanStep(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalOf<Pivot>* pivot, bool moves,
+              OptionalOf<Step>* last, f32 time) {
     PosedPlan wanted = TryPose(driver, world, vehicle, pivot, moves, false, time);
     NextPose pose;
     memcpy(&pose, &wanted.mPose, sizeof(NextPose));
@@ -350,7 +350,7 @@ Step PlanStep(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, Optio
         f32 fitTime = FindLastFit(driver, world, vehicle, pivot, moves, time, &pose, &plan, &blocked);
         if (!plan.mFits) {
             if (!last->mHas || last->mValue.Handled()->HasBodies()) {
-                OptionalPivot none;
+                OptionalOf<Pivot> none;
                 none.mHas = false;
                 PosedPlan resting = TryPose(driver, world, vehicle, &none, moves, true, 0.0f);
                 memcpy(&pose, &resting.mPose, sizeof(NextPose));
@@ -382,7 +382,7 @@ Step PlanStep(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, Optio
                 const Vec3& target = wanted.mPose.mValue.mPose.mPos;
                 f32 forward = AlongForward(motion->mRot, target - pos);
                 bool goesForward;
-                if (last->mHas && IsAboutZero(fitTime))
+                if (last->mHas && IsSmall(fitTime, kEpsilon))
                     goesForward = false;
                 else if (forward > 0.0f)
                     goesForward = true;

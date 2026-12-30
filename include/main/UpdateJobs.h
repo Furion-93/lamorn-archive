@@ -2,6 +2,8 @@
 // The jobs that update objects of the world: two ring queues of up to 1023 jobs (each target picks one of them) under
 // one lock, run by the world update and by whoever waits for a target. Names are guesses.
 #include "util/Atomic.h"
+#include "util/Delegate.h"
+#include "util/HeapArray.h"
 #include "util/SharedHandle.h"
 #include "util/TryLock.h"
 #include "util/VirtualSlots.h"
@@ -40,35 +42,9 @@ public:
 };
 
 struct UpdateJob;
-struct DoneObj {};
 
-// a member function called when a job is done; with mInline set the bound object is the delegate itself
-struct JobDone {
-    JobDone() : mObj(nullptr), mFn(nullptr), mInline(nullptr) {}
-    JobDone(const JobDone& other) : mObj(other.mObj), mFn(other.mFn), mInline(other.mInline) {
-        if (mInline)
-            mObj = (DoneObj*)this;
-    }
-    JobDone& operator=(const JobDone& other) {
-        if (this != &other) {
-            mObj = other.mObj;
-            mFn = other.mFn;
-            mInline = other.mInline;
-            if (mInline)
-                mObj = (DoneObj*)this;
-        }
-        return *this;
-    }
-
-    void Call(UpdateJob* job) {
-        if (mObj || mFn || mInline)
-            (mObj->*mFn)(job);
-    }
-
-    DoneObj* mObj;                         // 0x00
-    void (DoneObj::*mFn)(UpdateJob* job);  // 0x08
-    void* mInline;                         // 0x18
-};
+// what is called when a job is done
+using JobDone = Delegate<void(UpdateJob* job)>;
 
 struct UpdateJob {
     static void* operator new(size_t, void* where) { return where; }
@@ -119,17 +95,13 @@ struct UpdateJobQueue {
 };
 SIZE_ASSERT(UpdateJobQueue, 0xE008);
 
-struct PointerArray {
-    s32 mSize;      // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mData;     // 0x08
-};
+using PointerArray = HeapArray<u64>;
 
 // a set of objects: 0x400 inline, on the heap once more are needed
 struct MemberSet {
     void Reserve(s64 n);  // src/main/RunJobs25C60.cpp
     void Clear() {
-        mHeap.mSize = 0;
+        mHeap.mCount = 0;
         mCount = 0;
         mInlineCount = 0;
     }
@@ -204,6 +176,7 @@ static inline void UnlockUpdateJobs() {
 [[gnu::always_inline]] static inline void RunUpdateJob(UpdateJob* job) {
     job->mTarget->Run(job->mFlag, job->mTime);
     __atomic_fetch_sub(gUpdateJobs->PendingOf(job->mTarget), 1, __ATOMIC_ACQ_REL);
-    job->mDone.Call(job);
+    if (job->mDone)
+        job->mDone(job);
     StoreRelease(&job->mTarget->mBusy, 0);
 }

@@ -36,10 +36,11 @@ du am Code arbeiten, geht es [hier](#loslegen) weiter.
 | System | Windows 10 (64 Bit) oder Linux mit glibc 2.38 (zum Beispiel Ubuntu 24.04) und GTK 3 | Windows 11 |
 | Prozessor | 4 Kerne mit AVX2 und FMA, zum Beispiel Intel Core i5-4590 oder AMD Ryzen 3 1200 | 6 Kerne oder mehr, zum Beispiel Intel Core i5-10400 oder AMD Ryzen 5 3600 |
 | Arbeitsspeicher | 16 GB | 32 GB |
-| Grafikkarte | OpenGL 4.5 und 4 GB Grafikspeicher, zum Beispiel GeForce GTX 1650 oder Radeon RX 570 | 8 GB Grafikspeicher, zum Beispiel GeForce RTX 2060 SUPER oder Radeon RX 6600 |
+| Grafikkarte | Vulkan 1.3 (oder OpenGL 4.5) mit aktuellem Treiber und 4 GB Grafikspeicher, zum Beispiel GeForce GTX 1650 oder Radeon RX 570 | Vulkan 1.3 und 8 GB Grafikspeicher, zum Beispiel GeForce RTX 2060 SUPER oder Radeon RX 6600 |
 | Speicherplatz | etwa 27 GB, falls der Launcher das Spiel kopieren muss | dasselbe auf einer SSD |
 
-AVX2, FMA, OpenGL 4.5 und glibc 2.38 sind fest: Ohne sie läuft das Spiel nicht. **Der Rest ist geschätzt**, und die genannten Prozessoren und
+AVX2, FMA, glibc 2.38 und Vulkan 1.3 oder OpenGL 4.5 sind fest: Ohne sie läuft das Spiel nicht. Vulkan ist Standard,
+und wo es nicht startet, nimmt das Spiel OpenGL. **Der Rest ist geschätzt**, und die genannten Prozessoren und
 Grafikkarten sind nicht ausprobiert. Getestet wurde vor allem auf einem PC mit Windows 11, Ryzen 7 9800X3D, 64 GB und GeForce RTX 4080 SUPER.
 In Fury Green brauchte das Spiel dort etwa 6 GB Arbeitsspeicher und 4,5 GB Grafikspeicher und lief in 4K mit etwa 140 FPS. Auf einer
 langsameren Karte helfen eine kleinere Auflösung, FSR 1 oder eine niedrigere Qualitätsstufe. Läuft es bei dir?
@@ -51,7 +52,7 @@ langsameren Karte helfen eine kleinere Auflösung, FSR 1 oder eine niedrigere Qu
 |---|---|
 | Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
 | PC-Version | Testversion. Das erste Level, Chrono Tower, Fury Green und Volt Forge sind bis zum Ende gespielt, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley und Flare Pool sind zum Teil gespielt. 40 Räume aus allen Gebieten sind je etwa zwei Minuten angesehen. Im Boss-Rush sind alle zehn Bosse erschienen, aber nicht jeder Kampf wurde gewonnen. Noch nicht gespielt: Ice Belt und Great Mines |
-| Grafik | OpenGL ist Standard. Vulkan ist wählbar und lief schon auf einer echten Grafikkarte (RTX 4080 SUPER), ist dort aber noch nicht vollständig geprüft |
+| Grafik | Vulkan ist Standard für neue Spieler, OpenGL ist wählbar und springt ein, wenn Vulkan nicht startet. Vulkan ist noch nicht vollständig geprüft |
 | Fertige Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): Testversionen für Windows und Linux, nicht signiert, ohne Spieldaten. Selbst bauen geht auch, siehe [docs/spielen.md](docs/spielen.md) |
 
 Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
@@ -166,7 +167,7 @@ Stand v0.4.2:
   Spielstände auf
 - **Linux in WSL** (unter Windows): Das Spiel stürzt auf dem Weg ins erste Level ab, in Mesas Grafiktreiber für WSL. Nimm dort die
   Windows-Version
-- **Vulkan** ist nicht vollständig geprüft. Sieht etwas falsch aus, stell im Launcher auf OpenGL zurück
+- **Vulkan** ist nicht vollständig geprüft. Sieht etwas falsch aus, wähle im Launcher OpenGL
 - **Controller:** Die der Switch 2 gehen unter Windows vielleicht am USB-Kabel, das ist ungeprüft, aber nicht über Bluetooth. Switch-Controller und DualSense brauchen noch Tests mit echten Geräten
 - **Wenig Hardware getestet:** meist ein PC mit NVIDIA-Karte. Berichte von AMD, Intel und echten Linux-PCs helfen sehr
 

@@ -5,16 +5,16 @@
 // Status M: hand-made states (tools/synth/HasLinked3A6480.py, equiv --real --no-step-in): 0 different; a wrong bucket
 // index and a skipped ResolveStandIn are caught.
 
-static inline bool LeadsTo(EntityWorld* world, u32 handle, const EntityInfo* entity) {
-    EntityInfo* found = FindEntityOf(world, handle);
-    return found && ResolveStandIn(world, found)->id == entity->id;
+static inline bool LeadsTo(EntityWorld* world, u32 handle, const Entity* entity) {
+    Entity* found = FindEntityOf(world, handle);
+    return found && ResolveStandIn(world, found)->mHandle == entity->mHandle;
 }
 
-bool HasLinkTo(EntityWorld* world, const CEntityComponent* self, u32 kind, const EntityInfo* entity)
+bool HasLinkTo(EntityWorld* world, const CEntityComponent* self, u32 kind, const Entity* entity)
     __asm__("_Z15HasLinked3A6480P11World3A6480PK12Holder3A6480jPK11Other3A6480");
 
 // 0x71003A6480
-bool HasLinkTo(EntityWorld* world, const CEntityComponent* self, u32 kind, const EntityInfo* entity) {
+bool HasLinkTo(EntityWorld* world, const CEntityComponent* self, u32 kind, const Entity* entity) {
     for (const ComponentLink& link : ((LinkedDef*)self->mDef)->mLinks) {
         if (link.mKind != kind)
             continue;

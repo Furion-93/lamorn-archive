@@ -11,6 +11,8 @@
 #include "ui/CharacterRenderer.h"
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
+#include "util/AllocItems.h"
+#include "util/HeapArray.h"
 
 // the variant for a game variable
 struct VariantOfVariable {
@@ -69,11 +71,10 @@ struct NeededModels : GameList<NeededModel> {
 };
 
 // what models are loaded with
-struct AssetRequests {
+struct AssetRequests : HeapArray<AssetRequest> {
     void Reserve(u64 capacity) __asm__("Fn_71007DDE40");  // 0x71007DDE40
     [[gnu::always_inline]] void SetCapacity(u64 capacity) {
-        u64 size = capacity * sizeof(AssetRequest);
-        AssetRequest* data = size ? (AssetRequest*)HeapAllocArray(size) : nullptr;
+        AssetRequest* data = HeapAllocItems<AssetRequest>(capacity);
         AssetRequest* old = mData;
         if (s64 count = mCount) {
             AssetRequest* to = data;                                                // cold
@@ -86,10 +87,6 @@ struct AssetRequests {
         mData = data;
         mCapacity = (s32)capacity;
     }
-
-    s32 mCount;           // 0x00
-    s32 mCapacity;        // 0x04
-    AssetRequest* mData;  // 0x08
 };
 
 // calls a function of the component when a game variable changes, vtable 0x71017D0180

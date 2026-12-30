@@ -10,9 +10,11 @@
 #include "game/EntityWorld.h"
 #include "game/WorkListener.h"
 #include "main/TickInfo.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "nn/os.h"
-#include "unk/ParamSet.h"
+#include "util/OptionalOf.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/RoomManager.h"
 
@@ -29,11 +31,6 @@ void ClosestPoint(EntityPlace* placement, PortalShape* shape, const Vec3* point,
     dst->mScale = src->mScale;
 }
 
-struct OptionalPoint {
-    Vec3 v;
-    bool has;
-};
-
 // the entity's shape updated to its placement
 [[gnu::always_inline]] inline void UpdatePortalShape(RoomPortal* portal) {
     if (PortalShape* shape = portal->mShape) {
@@ -44,19 +41,19 @@ struct OptionalPoint {
 }
 
 // the point of the entity's shape nearest to point; none without a shape
-[[gnu::always_inline]] inline OptionalPoint FindClosestPoint(RoomPortal* portal, const Vec3* point) {
-    OptionalPoint r;
+[[gnu::always_inline]] inline OptionalOf<Vec3> FindClosestPoint(RoomPortal* portal, const Vec3* point) {
+    OptionalOf<Vec3> r;
     PortalShape* shape = portal->mShape;
     if (!shape) {
-        r.has = false;
+        r.mHas = false;
         return r;
     }
     EntityPlace p;
     CopyPlace(&p, portal->mEntity->mPlace);
     Vec3 out = {};
     ClosestPoint(&p, shape, point, &out);
-    r.v = out;
-    r.has = true;
+    r.mValue = out;
+    r.mHas = true;
     return r;
 }
 
@@ -162,7 +159,7 @@ extern const f32 kTimeLimit __asm__("g_71013BE7F0");  // 0x71013BE7F0, 0.0005 se
         u32 items[8];
     } old;
     old.count = n->mCount;
-    u32 keep = maxNeighbors < 8 ? maxNeighbors : 8;
+    u32 keep = SmallerOf(maxNeighbors, 8);
     if (old.count)
         CopyBytes(old.items, n->mNeighbors, old.count * sizeof(u32));
     n->mCount = 0;
@@ -173,7 +170,7 @@ extern const f32 kTimeLimit __asm__("g_71013BE7F0");  // 0x71013BE7F0, 0.0005 se
     UpdatePortalShape(portal);
     Vec3 pos = portal->mEntity->mPlace->mPosition;
     f32 r2 = radius * radius;
-    OptionalPoint q;
+    OptionalOf<Vec3> q;
     for (PortalNode* o = self->mPortals.mFirst; o; o = NextNode(o)) {
         if (o->mHandle == n->mHandle)
             continue;
@@ -181,14 +178,14 @@ extern const f32 kTimeLimit __asm__("g_71013BE7F0");  // 0x71013BE7F0, 0.0005 se
         if (!other)
             continue;
         q = FindClosestPoint(other, &pos);
-        if (!q.has)
+        if (!q.mHas)
             continue;
-        f32 dx = pos.x - q.v.x, dy = pos.y - q.v.y, dz = pos.z - q.v.z;
+        f32 dx = pos.x - q.mValue.x, dy = pos.y - q.mValue.y, dz = pos.z - q.mValue.z;
         if (dx * dx + dy * dy + dz * dz > r2)
             continue;
         Vec3 c = pos;
-        MoveToClosestPoint(portal, &q.v, &c);
-        f32 ex = q.v.x - c.x, ey = q.v.y - c.y, ez = q.v.z - c.z;
+        MoveToClosestPoint(portal, &q.mValue, &c);
+        f32 ex = q.mValue.x - c.x, ey = q.mValue.y - c.y, ez = q.mValue.z - c.z;
         Candidate* slot = &found.items[found.count];
         slot->mHandle = other->mHandle;
         slot->mDistSq = ex * ex + ey * ey + ez * ez;

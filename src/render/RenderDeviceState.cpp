@@ -6,6 +6,7 @@
 #include "render/ShaderCache.h"
 #include "util/Atomic.h"
 #include "util/CString.h"
+#include "util/LinkedList.h"
 #include "util/Mutex.h"
 #include "unk/NodePool.h"
 #include "util/PlacementNew.h"
@@ -16,13 +17,9 @@ struct CallbackNode {
     CallbackNode* mNext;  // 0x08
     void (*mFn)();        // 0x10
 };
-struct CallbackList {
+struct CallbackList : LinkedList<CallbackNode> {
     [[gnu::noinline]] void PushBack(CallbackNode* node);  // 0x7100912248
     [[gnu::noinline]] void Remove(CallbackNode* node);    // 0x7100DC6920
-
-    CallbackNode* mHead;  // 0x00
-    CallbackNode* mTail;  // 0x08
-    u64 mCount;           // 0x10
 };
 extern ENGINE_API CallbackList gEngineCallbacks;  // 0x7101832FC0
 [[gnu::noinline]] void AddEngineCallback(CallbackNode* node);     // 0x7100912230
@@ -106,7 +103,7 @@ struct OptionalShaderCache {
     [[gnu::noinline]] ShaderCache& Emplace();  // 0x71009122D0
 
     ShaderCache mValue;  // 0x000
-    u8 mSet;             // 0xE08
+    u8 mHas;             // 0xE08
 };
 extern s32 gShaderCacheUsers;                  // 0x710182D698
 extern OptionalShaderCache gShaderCache;       // 0x710182D6A0
@@ -183,17 +180,7 @@ void CallbackList::PushBack(CallbackNode* node) {  // hot
 
 // 0x7100DC6920
 void CallbackList::Remove(CallbackNode* node) {  // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    --mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    Unlink(node);  // inline Unlink
 }
 
 // 0x7100912230
@@ -251,17 +238,17 @@ void AcquireRenderShaders() {  // hot
 void ReleaseRenderShaders() {
     if (DropCount(&gShaderCacheUsers) == 0) {
         RemoveEngineCallback(&gShaderCacheCallback);
-        if (gShaderCache.mSet)
+        if (gShaderCache.mHas)
             gShaderCache.mValue.~ShaderCache();  // cold
-        gShaderCache.mSet = 0;
+        gShaderCache.mHas = 0;
     }
 }
 
 // 0x71009122D0
 ShaderCache& OptionalShaderCache::Emplace() {
-    if (mSet)
+    if (mHas)
         mValue.~ShaderCache();  // cold
-    mSet = 1;
+    mHas = 1;
     new (&mValue) ShaderCache();
     return mValue;
 }

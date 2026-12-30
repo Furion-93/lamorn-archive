@@ -2,6 +2,7 @@
 // Members of components that are freed with them. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/OwnedHeapArray.h"
 
 // an object that belongs to the component and is deleted with it
 template <typename T>
@@ -26,10 +27,4 @@ struct OwnedPtr {
 };
 
 // an array of handles on the heap
-struct HandleArray {
-    ~HandleArray() { Free(mData); }
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-};
+using HandleArray = FreedArray<u32>;

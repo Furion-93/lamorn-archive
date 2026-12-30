@@ -1,6 +1,7 @@
 #pragma once
 // Global state that ShutdownStepA (0x7100DDAF48) and ShutdownStepB (0x7100DC7A84) reset to empty.
 // Layouts from those functions and their out-of-line helpers; names are guesses.
+#include "util/LinkedList.h"
 #include "util/String.h"
 
 // growable array of trivially destructible items: {count, capacity, data}
@@ -85,26 +86,18 @@ struct ListNode {
 OFFSET_ASSERT(ListNode, mOwner, 0x38);
 
 // 0x18 bytes (also a member of AudioEngine at 0x280)
-struct NodeListC {
-    struct Iterator {
-        ListNode* mNode;
-        NodeListC* mList;
-    };
-
-    NodeListC() : mHead(nullptr), mTail(nullptr), mCount(0) {}
+struct NodeListC : LinkedList<ListNode> {
+    NodeListC() : LinkedList{} {}
     ~NodeListC();                     // 0x710074B154
-    [[gnu::noinline]] Iterator Erase(Iterator it);  // 0x710074B1D4, unlinks the node, returns the next one
+    // unlinks the node, returns the next one
+    [[gnu::noinline]] Iterator Erase(Iterator it) __asm__("_ZN9NodeListC5EraseENS_8IteratorE");  // 0x710074B1D4
 
     Iterator Begin() { return {mHead, this}; }
-
-    ListNode* mHead;
-    ListNode* mTail;
-    u64 mCount;
 };
 
 // two more node lists of the same shape; each has its own out-of-line members
-struct NodeListA {
-    NodeListA() : mHead(nullptr), mTail(nullptr), mCount(0) {}
+struct NodeListA : LinkedList<ListNode> {
+    NodeListA() : LinkedList{} {}
     ~NodeListA();                    // 0x7100DC77F8
     void Clear();                    // 0x7100DC8C40, detach and unlink every node
     void Unlink(ListNode* node);     // 0x7100611B18
@@ -116,14 +109,10 @@ struct NodeListA {
             node = next;
         }
     }
-
-    ListNode* mHead;
-    ListNode* mTail;
-    u64 mCount;
 };
 
-struct NodeListB {
-    NodeListB() : mHead(nullptr), mTail(nullptr), mCount(0) {}
+struct NodeListB : LinkedList<ListNode> {
+    NodeListB() : LinkedList{} {}
     ~NodeListB();                              // 0x7100DC783C
     NodeListB& operator=(NodeListB&& other);   // 0x7100DC7E38
     void Clear();                              // 0x7100DC8C8C
@@ -137,10 +126,6 @@ struct NodeListB {
             node = next;
         }
     }
-
-    ListNode* mHead;
-    ListNode* mTail;
-    u64 mCount;
 };
 
 // the move assignments into gNodesA / gNodesC exist only as copies specialized for those globals

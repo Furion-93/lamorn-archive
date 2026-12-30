@@ -3,14 +3,7 @@
 #include "math/Directions.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
-
-// returned through x8 like a non-trivial type
-struct OptionalPoint {
-    Vec3 mValue;
-    bool mValid;  // 0xC
-    OptionalPoint(const OptionalPoint&);
-    OptionalPoint() = default;
-};
+#include "util/OptionalOf.h"
 
 struct Plane {
     Vec3 mNormal;
@@ -21,7 +14,7 @@ struct Plane {
 extern const f32 kTinyComponent __asm__("kTinyComponent1B8168");  // 0x71013BEF18, 1e-3
 extern const f32 kParallelDot __asm__("kParallelDot1B8168");  // 0x71013BEA08, 1e-20
 
-OptionalPoint RayGroundHit(const Vec3* from, const Vec3* to)
+ReturnedOptional<Vec3> RayGroundHit(const Vec3* from, const Vec3* to)
     __asm__("_Z12RayGroundHitPK11Vec3_1B8168S1_");  // 0x71001B8168
 
 namespace {
@@ -31,23 +24,23 @@ namespace {
 // M: equiv finds no difference (95 %); it cannot place the static plane (the original reads its distance
 // through an address of its own), so the guard calls only show as unplaced data
 // 0x71001B8168
-OptionalPoint RayGroundHit(const Vec3* from, const Vec3* to) {
-    OptionalPoint r;
+ReturnedOptional<Vec3> RayGroundHit(const Vec3* from, const Vec3* to) {
+    ReturnedOptional<Vec3> r;
     Vec3 d = *to - *from;
     if ((IsFinite(d.x) & IsFinite(d.y) & IsFinite(d.z)) && Dot(d, d) >= kMinLengthSq &&
         !IsSmall(d, kTinyComponent)) {
         [[gnu::used]] static const Plane kGround(kUnitZ, 0.0f);
         Vec3 dir = NormalizedInline(d);
         f32 along = vec::Dot(kGround.mNormal, dir);
-        if (!(__builtin_fabsf(along) < kParallelDot)) {
+        if (!IsSmall(along, kParallelDot)) {
             f32 t = -(vec::Dot(kGround.mNormal, *from) - kGround.mDistance) / along;
             if (t > 0.0f) {
                 r.mValue = dir * t + *from;
-                r.mValid = true;
+                r.mHas = true;
                 return r;
             }
         }
     }
-    r.mValid = false;
+    r.mHas = false;
     return r;
 }

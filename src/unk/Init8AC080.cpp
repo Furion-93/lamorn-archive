@@ -108,7 +108,6 @@ void InitWaitingList(void* list, u32 capacity) __asm__("Fn_71008AC3F8");     // 
 void InitMiddle(void* p, u32 a) __asm__("fn_71008AC774");                    // 0x71008AC774
 void Attach(void* p, Pair* pair) __asm__("fn_71008AC6E8");                   // 0x71008AC6E8
 
-extern SharedControl gNoControl __asm__("g_710182C840");   // 0x710182C840
 extern const u8 kPairDesc[] __asm__("g_71013D5818");       // 0x71013D5818
 
 void ConstructEntities(WorldEntities* self) __asm__("fn_71008AC080");  // 0x71008AC080
@@ -130,10 +129,7 @@ void ConstructEntities(WorldEntities* self) {
     u8 handle[sizeof(UnkHandle)];
     MakeHandle(handle);
     __builtin_memcpy(&self->mHandle, handle, sizeof(handle));
-    struct {
-        SharedControl* ctl;
-        u64 zero;
-    } ref = {gNoControl.Ref(), 0};
+    HandleRef ref = {gNullSharedControl.Ref(), nullptr};
     ReleaseHandle(&ref);
     Pair* pair = &self->mPair;
     new (pair) Pair(MakePair(kPairDesc));

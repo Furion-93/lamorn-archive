@@ -8,20 +8,9 @@
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "util/OptionalOf.h"
 
 Vec3 BoxCenter(const Box* b) __asm__("_Z15BoxCenter048F28PK9Box048F28");  // 0x7100048F28
-
-// returned through x8 like a non-trivial type
-struct OptionalPoint {
-    Vec3 mValue;
-    bool mValid;  // 0xC
-    OptionalPoint(const OptionalPoint&);
-};
-struct OptionalBox {
-    Box mValue;
-    bool mValid;  // 0x18
-    OptionalBox(const OptionalBox&);
-};
 
 enum PointMode {
     kPointPosition,
@@ -52,21 +41,21 @@ Vec3 EntityPoint(EntityWorld* world, void* context, u32 handle, u32 mode) {
     case kPointFirst:
         return e->GetPoint(world, 1);
     case kPointBoundsCenter: {
-        OptionalBox bounds = e->GetBounds(world);
-        if (bounds.mValid)
+        ReturnedOptional<Box> bounds = e->GetBounds(world);
+        if (bounds.mHas)
             return BoxCenter(&bounds.mValue);
         break;
     }
     case kPointTarget: {
-        OptionalPoint target = e->GetTarget(world);
-        if (target.mValid)
+        ReturnedOptional<Vec3> target = e->GetTarget(world);
+        if (target.mHas)
             return target.mValue;
         return e->GetPosition(world, context);
     }
     case kPointMiddle: {
         Vec3 p = e->GetPosition(world, context);
-        OptionalPoint target = e->GetTarget(world);
-        if (target.mValid) {
+        ReturnedOptional<Vec3> target = e->GetTarget(world);
+        if (target.mHas) {
             Vec3 t = target.mValue;
             p = p + (t - p) * 0.5f;
         }

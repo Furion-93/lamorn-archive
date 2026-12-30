@@ -1,109 +1,71 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
+#include "ui/Component.h"
 
-void Fn_71010251DC(void*, u64, u64, void*) __asm__("Fn_71010251DC");
-u64 Fn_7101025258(void*, u64, void*) __asm__("Fn_7101025258");
-u64 Fn_71010252E8(void*, u64, void*) __asm__("Fn_71010252E8");
-u64 Fn_7101030710(void*, u64, u64, void*) __asm__("Fn_7101030710");
-void RawMemcpy(void*, u64, u64, void*) __asm__("memcpy");
-
-struct Obj1025418 {
-    u8 mPad00[0x18];
-    u32 mUnk18;  // 0x18
-    u8 mPad1C[0x4];
-    u64 mUnk20;  // 0x20
-    u8 mPad28[0x94];
-    u8 mUnkBC;  // 0xBC
-    u8 mPadBD[0x1];
-    u8 mUnkBE;  // 0xBE
-    u8 mUnkBF;  // 0xBF
-    u8 mPadC0[0xC];
-    u8 mUnkCC;  // 0xCC
-    u8 mPadCD[0x7];
-    u32 mUnkD4;  // 0xD4
+struct Input {
+    u8 mKind;    // 0x00
+    u8 mPad01[7];
+    u32 mValue;  // 0x08
 };
+struct Owner : CEntityComponent {
+    u8 mPad28[0x58];
+    u8 mList[0x3C];   // 0x80
+    u32 mWanted;      // 0xBC
+    u8 mPadC0[0xC];
+    u8 mAmount;       // 0xCC
+    u8 mPadCD[7];
+    u32 mPhase;       // 0xD4
+};
+struct Message {
+    u64 mKind;
+    u64 mValue;
+};
+static inline void Fill(SenderInfo& sender, u32 id, const Entity* entity) {
+    sender.sender = id;
+    const EntityPlace* place = entity->mPlace;
+    u8* to = sender.ref;
+    sender.valid = true;
+    memcpy(to, place, sizeof(sender.ref));
+}
 
-void Init1025418(Obj1025418* self, u64 a1, u8* a2);
+void Post(Owner* owner, StateContext* ctx, u64 id, const Message* message) __asm__("Fn_71010251DC");
+void SendOpen(Owner* owner, StateContext* ctx, SenderInfo* sender) __asm__("Fn_7101025258");
+void SendMatch(Owner* owner, StateContext* ctx, SenderInfo* sender) __asm__("Fn_71010252E8");
+void HandleList(void* list, StateContext* ctx, u32 id, const Input* input) __asm__("Fn_7101030710");
+
+[[gnu::cold]] void Handle(Owner* owner, StateContext* ctx, const Input* input)
+    __asm__("_Z11Init1025418P10Obj1025418mPh");
 
 // 0x7101025418
-void Init1025418(Obj1025418* self, u64 a1, u8* a2) {
-    alignas(8) u8 loc8[0x48];
-    u32 v0 = At<u8>(a2, 0);
-    switch (v0) {
-        case 0: {
-            At<u32>(self, 0xBC) = (u32)__builtin_bswap32(At<u32>(a2, 0x8));
-            u32 v13 = self->mUnkD4;
-            u64 m7;
-            if (v13 != 0) {
-                m7 = (u64)self;
-            } else {
-                u8* v14 = (u8*)self->mUnk20;
-                u32 v15 = self->mUnk18;
-                At<u32>(loc8, 0x10) = v15;
-                u64 v16 = At<u64>(v14, 0x38);
-                At<u8>(loc8, 0x44) = 1;
-                RawMemcpy(loc8 + 0x14, v16, 0x30, a2);
-                At<u64>(loc8, 0) = 0xD07;
-                At<u64>(loc8, 0x8) = 0;
-                Fn_71010251DC(self, a1, (u64)v15, loc8);
-                u64 r6 = Fn_7101025258(self, a1, loc8 + 0x10);
-                m7 = r6;
-            }
-            break;
-        }
-        case 2: {
-            u32 v1 = At<u32>(a2, 0x8);
-            void* m1;
-            if ((v1 >> 24) != 1) {
-                m1 = self;
-            } else {
-                self->mUnkCC = (u8)(v1 & 0x7Fu);
-                m1 = self;
-            }
-            Fn_7101030710((u8*)m1 + 0x80, a1, (u64)At<u32>(m1, 0x18), a2);
+void Handle(Owner* owner, StateContext* ctx, const Input* input) {
+    switch (input->mKind) {
+    case 0: {
+        owner->mWanted = __builtin_bswap32(input->mValue);
+        if (owner->mPhase != 0)
             return;
-        }
-        case 1: {
-            u32 t2 = (u32)__builtin_bswap32(At<u32>(a2, 0x8));
-            u32 v4 = self->mUnkBC;
-            u64 m6;
-            if (v4 != (u32)(u8)t2) {
-                m6 = (u64)self;
-            } else {
-                u32 v5 = self->mUnkBE;
-                u64 m5;
-                if (v5 != (u32)(u8)(t2 >> 16)) {
-                    m5 = (u64)self;
-                } else {
-                    u32 v6 = self->mUnkBF;
-                    u64 m4;
-                    if (v6 != (t2 >> 24)) {
-                        m4 = (u64)self;
-                    } else {
-                        u32 v7 = self->mUnkD4;
-                        u64 m3;
-                        if (v7 != 0) {
-                            m3 = (u64)self;
-                        } else {
-                            u8* v8 = (u8*)self->mUnk20;
-                            At<u32>(loc8, 0x10) = self->mUnk18;
-                            u64 v10 = At<u64>(v8, 0x38);
-                            At<u8>(loc8, 0x44) = 1;
-                            RawMemcpy(loc8 + 0x14, v10, 0x30, a2);
-                            u64 r2 = Fn_71010252E8(self, a1, loc8 + 0x10);
-                            m3 = r2;
-                        }
-                        m4 = m3;
-                    }
-                    m5 = m4;
-                }
-                m6 = m5;
-            }
-            return;
-        }
-        default:  // cold
-            Fn_7101030710((u8*)self + 0x80, a1, (u64)self->mUnk18, a2);  // cold
-            return;  // cold
+        SenderInfo sender;
+        Entity* entity = owner->mEntity;
+        u32 id = owner->mId;
+        Fill(sender, id, entity);
+        Message message = {0xD07, 0};
+        Post(owner, ctx, id, &message);
+        SendOpen(owner, ctx, &sender);
+        return;
     }
+    case 1: {
+        u32 value = __builtin_bswap32(input->mValue);
+        const u8* wanted = (const u8*)&owner->mWanted;
+        if (wanted[0] != (u8)value || (u8)(value >> 16) != wanted[2] || wanted[3] != value >> 24 || owner->mPhase != 0)
+            return;
+        SenderInfo sender;
+        Fill(sender, owner->mId, owner->mEntity);
+        SendMatch(owner, ctx, &sender);
+        return;
+    }
+    case 2:
+        if (input->mValue >> 24 == 1)
+            owner->mAmount = input->mValue & 0x7F;
+        break;
+    }
+    HandleList(owner->mList, ctx, owner->mId, input);
 }

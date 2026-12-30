@@ -2,6 +2,7 @@
 // be shorter than 10, their angles of view closer than 5 degrees, and their axes nearly parallel (signed squared cosine
 // above 0.97). When this is switched off or a test fails, the number of the frame is stored. Names are guesses.
 #include "camera/View.h"
+#include "math/Abs.h"
 
 extern const f32 kAngleLimit __asm__("g_71013BE798");  // 0x71013BE798, 0.0872665 (5 degrees)
 extern const f32 kCosSqLimit __asm__("g_71013BE4DC");  // 0x71013BE4DC, 0.9698474
@@ -19,7 +20,7 @@ void CheckFacing(CameraDirector* self, EntityWorld* world) {
         self->mOffset[0] = dx;
         self->mOffset[1] = dy;
         self->mOffset[2] = dz;
-        if (!(__builtin_fabsf(camera->mFov - self->mFov) >= kAngleLimit) &&
+        if (!(Abs(camera->mFov - self->mFov) >= kAngleLimit) &&
             !(dx * dx + dy * dy + dz * dz >= 100.0f)) {
             f32 k = kCosSqLimit;
             f32 oy = at.m[1][2], sy = own.m[1][2];

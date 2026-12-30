@@ -35,7 +35,7 @@ void FireEventWithBoolVar(CEntityComponent* self, StateContext* ctx, ScriptEvent
             if (number.has) {
                 SenderInfo sender;
                 u32 id = self->mId;
-                const u8* src = self->mEntity->ref;
+                const EntityPlace* src = self->mEntity->mPlace;
                 sender.sender = id;
                 sender.valid = true;
                 memcpy(sender.ref, src, sizeof(sender.ref));

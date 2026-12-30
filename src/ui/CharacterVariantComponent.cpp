@@ -9,12 +9,13 @@
 #include "game/EntityWorld.h"
 #include "ui/HudMessage.h"
 #include "ui/LinkIterator.h"
-#include "ui/RendererEntity.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/StaticGuard.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 extern u8 vt_CCharacterVariantComponent[] __asm__("g_71017D0108");     // 0x71017D0108
 extern u8 vt_VariantVariableListener[] __asm__("g_71017D0180");        // 0x71017D0180
@@ -28,19 +29,18 @@ extern u64 gRequestsSceneKeyGuard __asm__("g_7101916A20");           // 0x710191
 extern OptionalAssetGuid gModelsSceneKey __asm__("g_7101916A28");    // 0x7101916A28
 extern u64 gModelsSceneKeyGuard __asm__("g_7101916A40");             // 0x7101916A40
 [[gnu::always_inline]] static inline void MakeEmpty(OptionalAssetGuid* key, u64* guard) {
-    key->mHasValue = true;
-    key->mGuid = {};
+    key->mHas = true;
+    key->mValue = {};
     __cxa_guard_release(guard);
 }
 
-OFFSET_ASSERT(RendererEntity, mRenderers, 0x120);
 
 // other components wait for it as well
 [[gnu::always_inline]] static inline bool IsRunning(StateContext* ctx) {
     return ((EntityWorld*)ctx)->mPhase == EntityWorld::kReady;
 }
 
-// what a request from the scene to call a function until it returns true needs; see QueueCall for the others
+// what a request to the room to call a function until it returns true needs; see QueueCall for the others
 struct CallUntilDone {
     struct Target;
 
@@ -112,18 +112,17 @@ u32 CCharacterVariantComponent::GetType() const {
 
 // --- the look
 
-[[gnu::always_inline]] static inline CharacterRenderer* GetCharacterOf(const EntityInfo* entity) {
-    const RendererEntity* owner = (const RendererEntity*)entity;
-    if (owner->mNumRenderers == 0 || !owner->mRenderers[0])
+[[gnu::always_inline]] static inline CharacterRenderer* GetCharacterOf(const Entity* entity) {
+    if (entity->mRendererCount == 0 || !entity->mRenderers[0])
         return nullptr;
-    return (CharacterRenderer*)owner->mRenderers[0]->AsCharacterConst();
+    return (CharacterRenderer*)entity->mRenderers[0]->AsCharacterConst();
 }
 
 inline CharacterRenderer* CCharacterVariantComponent::FindCharacter(StateContext* ctx) {
     u32 handle = FindFirstLink(this, ctx, kLinkCharacter, kTypeEntity);
     if (handle != kNullHandle) {
         if (EntityBase* linked = FindAliveEntity((EntityWorld*)ctx, handle))
-            if (CharacterRenderer* renderer = GetCharacterOf(((CEntityComponent*)linked)->mEntity))
+            if (CharacterRenderer* renderer = GetCharacterOf(linked->mEntity))
                 return renderer;
     }
     return GetCharacterOf(mEntity);
@@ -266,7 +265,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
         const CharacterAsset* asset = character->mAsset;
         u32 count = asset->mNumModels;
         const CharacterAsset::Model* model = asset->mModels;
-        AssetGuid key = sceneKey.mHasValue ? sceneKey.mGuid : asset->mSceneKey;
+        AssetGuid key = sceneKey.mHas ? sceneKey.mValue : asset->mSceneKey;
         if ((u64)requests->mCapacity < count)
             requests->SetCapacity(count);
 #pragma nounroll
@@ -329,7 +328,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
         __cxa_guard_acquire(&gModelsSceneKeyGuard))
         MakeEmpty(&gModelsSceneKey, &gModelsSceneKeyGuard);
     const CharacterAsset* asset = character->mAsset;
-    AssetGuid sceneKey = gModelsSceneKey.mHasValue ? gModelsSceneKey.mGuid : asset->mSceneKey;
+    AssetGuid sceneKey = gModelsSceneKey.mHas ? gModelsSceneKey.mValue : asset->mSceneKey;
     const CharacterAsset::Model* all = asset->mModels;
     if (!all)
         return;
@@ -560,9 +559,9 @@ void CCharacterVariantComponent::OnLinksResolved(StateContext* ctx) {
             MakeEmpty(&gRequestsSceneKey, &gRequestsSceneKeyGuard);
         AssetRequests requests = {0, 0, nullptr};
         OptionalAssetGuid sceneKey;
-        sceneKey.mHasValue = gRequestsSceneKey.mHasValue;
-        if (sceneKey.mHasValue)
-            sceneKey.mGuid = gRequestsSceneKey.mGuid;
+        sceneKey.mHas = gRequestsSceneKey.mHas;
+        if (sceneKey.mHas)
+            sceneKey.mValue = gRequestsSceneKey.mValue;
         if (renderer->GetModelRequests(sceneKey, &requests)) {
             if ((u32)mAssets.mCapacity < (u32)requests.mCount)
                 SetCapacity(&mAssets, requests.mCount);
@@ -588,8 +587,8 @@ void CCharacterVariantComponent::OnLinksResolved(StateContext* ctx) {
     BlockFn valid = UntilDoneBlockValid;
     BlockFn grow = UntilDoneBlockGrow;
     BlockFn next = UntilDoneBlockNext;
-    SceneCalls* calls = mEntity->calls;
-    PushCallUntilDone(calls->mUntilDoneQueue, &call, calls->mUntilDoneCursor, 0, &first, &valid, &grow, &next);
+    Room* room = mEntity->mRoom;
+    PushCallUntilDone(room->mUntilDoneQueue, &call, room->mUntilDoneCursor, 0, &first, &valid, &grow, &next);
 }
 
 // 0x7100FA2044

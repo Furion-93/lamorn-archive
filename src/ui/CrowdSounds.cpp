@@ -1,4 +1,5 @@
 // CrowdSounds: see include/ui/CrowdSounds.h.
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "memory/GameMemory.h"
 #include "ui/CrowdSounds.h"
@@ -21,7 +22,7 @@ extern const PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x710187
 
 [[gnu::always_inline]] static inline s32 Quarter(s32 count) {
     u32 more = count >> 2;
-    return more > 4 ? more : 4;
+    return LargerOf(more, 4);
 }
 
 // --- who stands at a place

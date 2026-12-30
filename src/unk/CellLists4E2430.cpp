@@ -6,12 +6,14 @@
 // M: equiv REAL-EQUAL on tools/synth/CellLists4E2430.py (--native 0x71004E1DD8), 82 % / 86 % covered: the
 // rest is the erase's tail move (none after remove_if) and a push into a list the reserve already grew.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/Bytes.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/PodElemReserve.h"
 #include "util/RefCounted.h"
+#include "util/SortedSearch.h"
 #include "util/VectorInsert.h"  // placement new
 
 // a data pointer and a reference to its owner
@@ -83,8 +85,7 @@ struct CellList {
     void Reserve(u64 count) {
         if ((u64)mCapacity >= count)
             return;
-        u64 size = count * sizeof(Cell);
-        Cell* data = size ? (Cell*)AllocArray(size) : nullptr;
+        Cell* data = AllocItems<Cell>(count);
 #pragma nounroll
         for (s32 i = 0; i < mCount; i++)
             CopyBytes(&data[i], &mData[i], sizeof(Cell));
@@ -151,16 +152,7 @@ struct KeyRange {
         } else if (key < *mid) {
             len = half;
         } else {
-            u64* lo = first;
-            for (s64 n = mid - first; n > 0;) {
-                s64 h = (u64)n >> 1;
-                if (lo[h] < key) {
-                    lo += h + 1;
-                    n -= h + 1;
-                } else {
-                    n = h;
-                }
-            }
+            u64* lo = LowerBoundOf(first, mid - first, key);
             u64* hi = mid + 1;
             for (s64 n = first + len - hi; n > 0;) {
                 s64 h = (u64)n >> 1;

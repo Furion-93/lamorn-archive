@@ -96,45 +96,30 @@ SIZE_ASSERT(EntityHandles, 0xA8);
 void CollectLinkedEntities(CEntityComponent* self, void* table, u32 kind, EntityHandles* out)
     __asm__("Fn_71001FB630");  // 0x71001FB630
 
-// the component types of an entity and the handles of its components, in the same order
-struct EntityComponents {
-    u8 _00[0xA8];
-    s32 mNumHandles;      // 0xA8, same as mCount
-    const u32* mHandles;  // 0xB0
-    u8 _B8[0xC8 - 0xB8];
-    s32 mNumClasses;      // 0xC8, same as mCount
-    const u32* mClasses;  // 0xD0, e.g. one class for several types of texts
-    u8 _D8[0xE8 - 0xD8];
-    s32 mCount;           // 0xE8
-    const u32* mTypes;    // 0xF0
-};
 extern const u32 kNoComponent __asm__("g_71013CE3C0");  // 0x71013CE3C0, -1
 
 // the handle for the first `type` among `types`, -1 when there is none
-[[gnu::always_inline]] inline u32 FindComponentIn(const EntityComponents* list, const u32* types, s32 count, u32 type) {
+[[gnu::always_inline]] inline u32 FindComponentIn(const Entity* list, const u32* types, s32 count, u32 type) {
     const u32* end = types + count;
     const u32* it = types;
     while (it != end && *it != type)
         it++;
-    const u32* handle = it == end ? &kNoComponent : &list->mHandles[it - types];
+    const u32* handle = it == end ? &kNoComponent : &list->mComponents[it - types];
     return *handle;
 }
 
 // the handle of the entity's component of that type, -1 when it has none
-[[gnu::always_inline]] inline u32 FindSibling(const EntityInfo* entity, u32 type) {
-    const EntityComponents* list = (const EntityComponents*)entity;
-    return FindComponentIn(list, list->mTypes, list->mCount, type);
+[[gnu::always_inline]] inline u32 FindSibling(const Entity* entity, u32 type) {
+    return FindComponentIn(entity, entity->mTypes, entity->mTypeCount, type);
 }
-[[gnu::always_inline]] inline u32 FindSiblingOfClass(const EntityInfo* entity, u32 type) {
-    const EntityComponents* list = (const EntityComponents*)entity;
-    return FindComponentIn(list, list->mClasses, list->mNumClasses, type);
+[[gnu::always_inline]] inline u32 FindSiblingOfClass(const Entity* entity, u32 type) {
+    return FindComponentIn(entity, entity->mClasses, entity->mClassCount, type);
 }
 // the same for a class that most entities asked have no component of: the search usually ends at the end of the list
 // (The goto stays: without it the code is not the original's.)
-[[gnu::always_inline]] inline u32 FindRareSiblingOfClass(const EntityInfo* entity, u32 type) {
-    const EntityComponents* list = (const EntityComponents*)entity;
-    const u32* types = list->mClasses;
-    s32 count = list->mNumClasses;
+[[gnu::always_inline]] inline u32 FindRareSiblingOfClass(const Entity* entity, u32 type) {
+    const u32* types = entity->mClasses;
+    s32 count = entity->mClassCount;
     const u32* end = types + count;
     const u32* it = types;
     const u32* handle = &kNoComponent;
@@ -146,7 +131,7 @@ extern const u32 kNoComponent __asm__("g_71013CE3C0");  // 0x71013CE3C0, -1
     }
 found:
     if (it != end)                             // cold
-        handle = &list->mHandles[it - types];  // count 100
+        handle = &entity->mComponents[it - types];  // count 100
     else
         handle = &kNoComponent;  // count 10
 done:
@@ -154,10 +139,9 @@ done:
 }
 // the same where the profile has no entity with such a component
 // (The goto stays: without it the code is not the original's.)
-[[gnu::always_inline]] inline u32 FindMissingSiblingOfClass(const EntityInfo* entity, u32 type) {
-    const EntityComponents* list = (const EntityComponents*)entity;
-    const u32* types = list->mClasses;
-    s32 count = list->mNumClasses;
+[[gnu::always_inline]] inline u32 FindMissingSiblingOfClass(const Entity* entity, u32 type) {
+    const u32* types = entity->mClasses;
+    s32 count = entity->mClassCount;
     const u32* end = types + count;
     const u32* it = types;
     const u32* handle = &kNoComponent;
@@ -171,7 +155,7 @@ found:
     if (it == end)                // count 1
         handle = &kNoComponent;  // count 1
     else
-        handle = &list->mHandles[it - types];  // cold
+        handle = &entity->mComponents[it - types];  // cold
 done:
     return *handle;
 }

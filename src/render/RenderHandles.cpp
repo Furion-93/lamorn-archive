@@ -4,8 +4,10 @@
 // constructor, so it is not included here. Names are guesses.
 #include "main/MainLoop.h"
 #include "memory/Alloc.h"
-#include "render/AdoptedHandle.h"
 #include "render/LightEvent.h"
+#include "util/AllocItems.h"
+#include "util/HeapArray.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 
 // the block: reference count, then the object
@@ -33,15 +35,15 @@ public:
 };
 
 template <typename T, typename... Args>
-[[gnu::always_inline]] inline AdoptedHandle NewTagged(Args&&... args) {
+[[gnu::always_inline]] inline MadeShared<void> NewTagged(Args&&... args) {
     TTaggedBox<T>* box = new (AllocArray(sizeof(TTaggedBox<T>)))
         TTaggedBox<T>(static_cast<Args&&>(args)...);
-    return AdoptedHandle{&box->mValue, box};
+    return MadeShared<void>{&box->mValue, box};
 }
 template <typename T, typename... Args>
-[[gnu::always_inline]] inline AdoptedHandle NewOnHeap(Args&&... args) {
+[[gnu::always_inline]] inline MadeShared<void> NewOnHeap(Args&&... args) {
     TRenderBox<T>* box = new ("NA(0)", nullptr) TRenderBox<T>(static_cast<Args&&>(args)...);
-    return AdoptedHandle{&box->mValue, box};
+    return MadeShared<void>{&box->mValue, box};
 }
 
 // takes the pointer out of p
@@ -97,7 +99,7 @@ struct RenderDeviceObj {
     ResHandle mEvent;       // 0x08
     ResHandle mFifo;        // 0x18
     ResHandle mQueueB;      // 0x28
-    AdoptedHandle mStatus;  // 0x38
+    MadeShared<void> mStatus;  // 0x38
 };
 
 struct JobQueue {
@@ -137,13 +139,9 @@ struct SlotMask {
     u32 mFree;
 };
 // {count, capacity, data} of 4-byte entries
-struct ConfigArray {
-    ConfigArray() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct ConfigArray : HeapArray<u32> {
+    ConfigArray() : HeapArray{0, 0, nullptr} {}
     [[gnu::noinline]] void Reserve(size_t capacity);  // 0x7100647B74
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
 };
 
 // 0x28 bytes at RenderDeviceConfig+0x20
@@ -155,48 +153,48 @@ struct RenderConfigShared {
     ConfigArray mArray;    // 0x18
 };
 
-AdoptedHandle MakeCommandFifo();                                       // 0x7100912E90
-AdoptedHandle MakeRenderQueueB();                                      // 0x7100912F10
-AdoptedHandle MakeRenderEvent(const int& cleared, const int& autoClear);  // 0x7100913030
-AdoptedHandle MakeRenderDevice(RenderDeviceSetupPtr& setup, ResHandle& event, ResHandle& fifo,
-                               ResHandle& queueB);  // 0x7100913150
-AdoptedHandle MakeJobQueue();                                          // 0x71009116E0
-AdoptedHandle MakeJobQueueAligned();                                   // 0x7100911E50
-AdoptedHandle MakeRenderConfigShared();                                // 0x71009111F0
+MadeShared<void> MakeCommandFifo();                                       // 0x7100912E90
+MadeShared<void> MakeRenderQueueB();                                      // 0x7100912F10
+MadeShared<void> MakeRenderEvent(const int& cleared, const int& autoClear);  // 0x7100913030
+MadeShared<void> MakeRenderDevice(RenderDeviceSetupPtr& setup, ResHandle& event, ResHandle& fifo,
+                                  ResHandle& queueB);  // 0x7100913150
+MadeShared<void> MakeJobQueue();                                          // 0x71009116E0
+MadeShared<void> MakeJobQueueAligned();                                   // 0x7100911E50
+MadeShared<void> MakeRenderConfigShared();                                // 0x71009111F0
 
 // 0x7100912E90
-AdoptedHandle MakeCommandFifo() {
+MadeShared<void> MakeCommandFifo() {
     return NewTagged<CommandFifoObj>();
 }
 
 // 0x7100912F10
-AdoptedHandle MakeRenderQueueB() {
+MadeShared<void> MakeRenderQueueB() {
     return NewTagged<SmallFifoObj>();
 }
 
 // 0x7100913030
-AdoptedHandle MakeRenderEvent(const int& cleared, const int& autoClear) {
+MadeShared<void> MakeRenderEvent(const int& cleared, const int& autoClear) {
     return NewTagged<LightEvent>(cleared, autoClear);
 }
 
 // 0x7100913150
-AdoptedHandle MakeRenderDevice(RenderDeviceSetupPtr& setup, ResHandle& event, ResHandle& fifo,
-                               ResHandle& queueB) {
+MadeShared<void> MakeRenderDevice(RenderDeviceSetupPtr& setup, ResHandle& event, ResHandle& fifo,
+                                  ResHandle& queueB) {
     return NewOnHeap<RenderDeviceObj>(setup, event, fifo, queueB);
 }
 
 // 0x71009116E0
-AdoptedHandle MakeJobQueue() {
+MadeShared<void> MakeJobQueue() {
     return NewOnHeap<JobQueue>();
 }
 
 // 0x7100911E50
-AdoptedHandle MakeJobQueueAligned() {
+MadeShared<void> MakeJobQueueAligned() {
     return NewTagged<JobQueue>();
 }
 
 // 0x71009111F0
-AdoptedHandle MakeRenderConfigShared() {
+MadeShared<void> MakeRenderConfigShared() {
     return NewOnHeap<RenderConfigShared>(2);
 }
 
@@ -209,8 +207,8 @@ RenderConfigShared::RenderConfigShared(u32 count) : mTableA(count), mSlots(count
 RenderDeviceObj::RenderDeviceObj(RenderDeviceSetupPtr& setup, ResHandle& event, ResHandle& fifo, ResHandle& queueB)
     : mSetup(Take(setup.mPtr)), mEvent(event), mFifo(fifo), mQueueB(queueB) {
     DeviceStatusBox* box = new ("NA(0)", nullptr) DeviceStatusBox();
-    mStatus.mData = &box->mStatus;
-    mStatus.mObj = box;
+    mStatus.mPtr = &box->mStatus;
+    mStatus.mOwner = box;
 }
 
 // 0x7100911474
@@ -228,8 +226,7 @@ RenderDeviceObj::RenderDeviceObj(RenderDeviceSetupPtr& setup, ResHandle& event, 
 __attribute__((no_builtin("memcpy"))) void ConfigArray::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(u32);
-    u32* data = bytes ? static_cast<u32*>(HeapAllocArray(bytes)) : nullptr;
+    u32* data = HeapAllocItems<u32>(capacity);
     u32* old = mData;
     if (mCount != 0) {
         u32* dst = data;

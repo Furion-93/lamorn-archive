@@ -3,19 +3,9 @@
 // is none. Names are guesses.
 #include "game/InputStream.h"
 #include "util/Heap.h"
+#include "util/MaybeOwned.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-// a buffer that is freed only when it is its own (as in src/unk/MakeEntryE2EB00.cpp)
-struct MaybeOwnedBuffer {
-    bool mIsOwned;  // 0x00
-    void* mPtr;     // 0x08
-
-    ~MaybeOwnedBuffer() {
-        if (mIsOwned)
-            HeapFree(mPtr);
-    }
-};
 
 struct BlockReader {
     u8 mUnk00;                 // 0x00

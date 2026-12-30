@@ -64,8 +64,8 @@ void PushBodyTo(EntityBase* e, EntityWorld* world, const Vec3* p) {
     f32 x = dx * inv;
     f32 y = dy * inv;
     f32 z = dz * inv;
-    if (__builtin_fabsf(x) < kFloatEpsilon && __builtin_fabsf(y) < kFloatEpsilon &&
-        __builtin_fabsf(z) < kFloatEpsilon)
+    if (IsSmall(x, kFloatEpsilon) && IsSmall(y, kFloatEpsilon) &&
+        IsSmall(z, kFloatEpsilon))
         return;
     body->mNow.mPush.x += x;
     body->mNow.mPush.y += y;

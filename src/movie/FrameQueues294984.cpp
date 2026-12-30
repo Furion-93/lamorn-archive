@@ -7,6 +7,7 @@
 // M: equiv EQUAL (99 % / 95 %).
 #include "types.h"
 #include "util/Atomic.h"
+#include "util/LinkedNodes.h"
 #include "util/VirtualSlots.h"
 
 namespace movie {
@@ -17,26 +18,18 @@ public:
 };
 }  // namespace movie
 
-struct LinkNode0 {
-    LinkNode0* mPrev;  // 0x00
-    LinkNode0* mNext;  // 0x08
-};
+using FrameList = LinkedNodes<0>;
 
-template <typename Node>
-struct LinkList {
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    s64 mCount;   // 0x10
-};
-
-void PushBackNode0(LinkList<LinkNode0>* list, LinkNode0* node);    // 0x710029500C
-void PushFrontNode0B(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x71002950BC
+void PushBackNode0(FrameList* list, LinkedNode<0>* node)
+    __asm__("_Z13PushBackNode0P8LinkListI9LinkNode0EPS0_");  // 0x710029500C
+void PushFrontNode0B(FrameList* list, LinkedNode<0>* node)
+    __asm__("_Z15PushFrontNode0BP8LinkListI9LinkNode0EPS0_");  // 0x71002950BC
 
 struct Fence : VirtualSlots<3> {
     virtual bool Passed();  // +0x18
 };
 
-struct Frame : LinkNode0 {
+struct Frame : LinkedNode<0> {
     movie::Buffer mBuffer;  // 0x10
     s64 mTime;              // 0x50
     static constexpr u8 kLast = 4;  // of mFlags: the last frame
@@ -61,12 +54,12 @@ struct FrameQueues {
     u8 _00[8];
     Sink* mSink;                   // 0x08
     u8 _10[8];
-    LinkList<LinkNode0> mDecode;   // 0x18
-    LinkList<LinkNode0> mDecoded;  // 0x30
-    LinkList<LinkNode0> mQueued;   // 0x48
-    LinkList<LinkNode0> mShown;    // 0x60
-    LinkList<LinkNode0> mRetired;  // 0x78
-    LinkList<LinkNode0> mFree;     // 0x90
+    FrameList mDecode;             // 0x18
+    FrameList mDecoded;            // 0x30
+    FrameList mQueued;             // 0x48
+    FrameList mShown;              // 0x60
+    FrameList mRetired;            // 0x78
+    FrameList mFree;               // 0x90
     u8 _A8[4];
     s32 mFrames;                   // 0xAC
     u8 _B0;
@@ -74,8 +67,8 @@ struct FrameQueues {
     bool mEnded;                   // 0xB2
 };
 
-static inline Frame* PopFront(LinkList<LinkNode0>* l) {
-    LinkNode0* n = l->mHead;
+static inline Frame* PopFront(FrameList* l) {
+    LinkedNode<0>* n = l->mHead;
     if (!n)
         return nullptr;
     l->mHead = n->mNext;
@@ -91,8 +84,8 @@ static inline Frame* PopFront(LinkList<LinkNode0>* l) {
     return (Frame*)n;
 }
 
-static inline void PushFront(LinkList<LinkNode0>* l, LinkNode0* n) {
-    LinkNode0* head = l->mHead;
+static inline void PushFront(FrameList* l, LinkedNode<0>* n) {
+    LinkedNode<0>* head = l->mHead;
     n->mNext = head;
     if (head)
         head->mPrev = n;
@@ -103,8 +96,8 @@ static inline void PushFront(LinkList<LinkNode0>* l, LinkNode0* n) {
         l->mTail = n;
 }
 
-static inline void PushBack(LinkList<LinkNode0>* l, LinkNode0* n) {
-    LinkNode0* tail = l->mTail;
+static inline void PushBack(FrameList* l, LinkedNode<0>* n) {
+    LinkedNode<0>* tail = l->mTail;
     n->mPrev = tail;
     if (tail)
         tail->mNext = n;
@@ -113,19 +106,6 @@ static inline void PushBack(LinkList<LinkNode0>* l, LinkNode0* n) {
     if (!l->mHead)
         l->mHead = n;
     if (l->mTail == tail)
-        l->mTail = n;
-}
-
-static inline void PushFrontLinked(LinkList<LinkNode0>* l, LinkNode0* n) {
-    LinkNode0* head = l->mHead;
-    n->mPrev = nullptr;
-    n->mNext = head;
-    if (head)
-        head->mPrev = n;
-    l->mCount++;
-    if (l->mHead == head)
-        l->mHead = n;
-    if (!l->mTail)
         l->mTail = n;
 }
 
@@ -189,7 +169,7 @@ bool StepFrameQueues(FrameQueues* self, s64 now, s64 ahead, s64 hold, s32 flush)
     bool retired = false;
     if (Frame* f = PopFront(&self->mRetired)) {
         if (LoadAcquire(&f->mBusy) || (f->mFence && f->mFence->Passed())) {
-            PushFrontLinked(&self->mRetired, f);
+            self->mRetired.Prepend(f);
             retired = flush == 1;
         } else if (flush == 1) {
             PushBackNode0(&self->mFree, f);

@@ -5,6 +5,8 @@
 #include "audio/AudioEngine.h"
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
+#include "util/AllocItems.h"
+#include "util/HeapArray.h"
 #include "util/TaggedAlloc.h"
 
 // the handle an entry fills in: an id, and whether it was answered
@@ -84,7 +86,7 @@ struct AudioListEntry {
 SIZE_ASSERT(AudioListEntry, 0xD8);
 
 // as declared in src/audio/AudioGlobals.cpp
-struct AudioList {
+struct AudioList : HeapArray<void> {
     ~AudioList();                             // 0x7100DD0994
     AudioList& operator=(AudioList&& other);  // 0x7100DD0B24
     void Reserve(s64 capacity);               // 0x71000C87D8
@@ -110,10 +112,6 @@ struct AudioList {
         mData = other.mData;
         other.mData = data;
     }
-
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
 };
 extern AudioList gAudioListA;              // 0x71018513B8, filled under the mutex
 extern AudioList gAudioListB;              // 0x71018513C8, handled here
@@ -136,8 +134,7 @@ AudioList::~AudioList() {  // hot 300
 void AudioList::Reserve(s64 capacity) {
     if ((u64)mCapacity >= (u64)capacity)
         return;
-    u64 bytes = capacity * sizeof(AudioListEntry);
-    AudioListEntry* data = bytes ? (AudioListEntry*)AllocArray(bytes) : nullptr;
+    AudioListEntry* data = AllocItems<AudioListEntry>(capacity);
     AudioListEntry* old = this->data();
     if (mCount != 0) {
         AudioListEntry* out = data;

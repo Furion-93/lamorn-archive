@@ -2,6 +2,7 @@
 // Names are guesses.
 #include "ui/Component.h"
 #include "util/Random.h"
+#include "world/Room.h"
 
 static constexpr u32 kStateFired = 0x7FEB052C;
 
@@ -28,7 +29,7 @@ public:
 
 // 0x71013566A4
 void HeckleTrigger::TryFire(StateContext* ctx, bool forced) {
-    if (RandomUnit((u32*)mEntity->calls) <= mProps->mChance) {
+    if (RandomUnit(&mEntity->mRoom->mSeed) <= mProps->mChance) {
         mForced = forced;
         mWaited = 0;
         mWait = mProps->mWait;

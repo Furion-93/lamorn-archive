@@ -9,7 +9,7 @@ void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, Con
     SenderInfo sender;  // hot
     sender.sender = self->mId;
     u8* dst = sender.ref;
-    const u8* src = self->mEntity->ref;
+    const EntityPlace* src = self->mEntity->mPlace;
     sender.valid = true;
     memcpy(dst, src, sizeof(sender.ref));
     ComponentDef* def = keep->mDef;

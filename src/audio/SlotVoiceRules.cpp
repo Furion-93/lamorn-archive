@@ -1,5 +1,6 @@
 // The mixer rules' send volumes for a voice's channel. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/MinMax.h"
 #include "util/Bits.h"
 
 // the rule list of the mixer (AudioMixerChannels+0x2A18)
@@ -26,10 +27,10 @@ struct RuleValue {
         if (mFound) {
             switch (rule->mCombine) {
             case MixerRule::kMin:
-                v = mValue < v ? mValue : v;
+                v = SmallerOf(mValue, v);
                 break;
             case MixerRule::kMax:
-                v = v < mValue ? mValue : v;
+                v = LargerOf(mValue, v);
                 break;
             case MixerRule::kAverage:
                 v = (mValue + v) * 0.5f;

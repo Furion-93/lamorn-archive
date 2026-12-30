@@ -6,6 +6,7 @@
 #include "game/GameFlowInput.h"
 #include "main/FrameRate.h"
 #include "util/Heap.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 #include "util/SharedHandle.h"
 #include "util/SharedPtr.h"
@@ -33,19 +34,14 @@ extern const char kNoTag[] __asm__("g_71013B3A56");  // 0x71013B3A56, "NA(0)"
     }
 }
 
-// what a draw context shares with others
-struct DrawShared {
-    ~DrawShared();
-    void* mData;   // 0x00
-    void* mOwner;  // 0x08
-};
-DrawShared MakeDrawShared() __asm__("Fn_71009D4BF0");  // 0x71009D4BF0
+struct DrawShared;  // what a draw context shares with others
+MadeShared<DrawShared> MakeDrawShared() __asm__("Fn_71009D4BF0");  // 0x71009D4BF0
 
 struct DrawWorker {
     virtual void Unk00();
     virtual void Delete();  // +0x08
 };
-void ConstructDrawWorker(void* self, DrawShared* shared) __asm__("Fn_710057CF7C");  // 0x710057CF7C, 0x27D0 bytes
+void ConstructDrawWorker(void* self, MadeShared<DrawShared>* shared) __asm__("Fn_710057CF7C");  // 0x27D0 bytes
 
 // at 0x6F0280 of a world
 struct DrawContext {
@@ -66,7 +62,7 @@ struct DrawContext {
     static const u8 kVtable[] __asm__("g_7101807110");  // 0x7101807110
 
     const void* mVtable;            // 0x00
-    DrawShared mShared;             // 0x08
+    MadeShared<DrawShared> mShared;  // 0x08
     void* mUnk18[2] = {};           // 0x18
     bool mUnk28 = false;            // 0x28
     void* mUnk30[3] = {};           // 0x30
@@ -79,7 +75,7 @@ void StartDrawContext(DrawContext* self) __asm__("Fn_7100A64FC0");  // 0x7100A64
 struct BigDrawContext : DrawContext {
     static const u8 kBigVtable[] __asm__("g_7101807460");  // 0x7101807460
 
-    DrawShared mShared2;  // 0x50
+    MadeShared<DrawShared> mShared2;  // 0x50
 };
 SIZE_ASSERT(BigDrawContext, 0x60);
 
@@ -186,7 +182,7 @@ OFFSET_ASSERT(GameWorld, mUnk6F0950, 0x6F0950);
         BigDrawContext* context = (BigDrawContext*)operator new(sizeof(BigDrawContext), kNoTag, nullptr);
         ConstructDrawContext(context);
         context->mVtable = BigDrawContext::kBigVtable;
-        new (&context->mShared2) DrawShared(MakeDrawShared());
+        new (&context->mShared2) MadeShared<DrawShared>(MakeDrawShared());
         return context;
     }
     case 0:

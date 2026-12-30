@@ -1,8 +1,8 @@
 // Picks an object's position from its matrix or its linked target, optionally with the height of
 // another source (work3). Names are guesses.
 #include "math/Types.h"
-#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct HeightSrc {
@@ -18,7 +18,7 @@ struct PositionSource : VirtualSlots<21> {
     virtual HeightSrc* GetHeightSrc();  // +0xC8
 
     u8 unk08[0x18];
-    ParamSet* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
 };
 
 enum PickFlags : u64 {

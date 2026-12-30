@@ -4,6 +4,7 @@
 #include "types.h"
 #include "util/EmptyText.h"
 #include "util/Heap.h"
+#include "util/MadePtrs.h"
 
 void InitId(void* id, s32 value, const char* name) __asm__("Fn_71005C6904");  // 0x71005C6904
 
@@ -27,14 +28,8 @@ struct IdBlock {
     IdObj mObj;     // 0x10
 };
 
-struct SharedId {
-    IdObj* mObj;
-    IdBlock* mBlock;
-    ~SharedId();
-};
-
 template <u8* BlockVtbl, u8* ObjVtbl>
-[[gnu::always_inline]] inline SharedId MakeSharedId() {
+[[gnu::always_inline]] inline MadeShared<IdObj, IdBlock> MakeSharedId() {
     IdBlock* block = AllocFor<IdBlock>();
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
@@ -43,27 +38,27 @@ template <u8* BlockVtbl, u8* ObjVtbl>
     return {&block->mObj, block};
 }
 
-SharedId MakeSharedId1039410() __asm__("_Z19MakeSharedId1039410v");  // 0x7101039410
-SharedId MakeSharedId105B520() __asm__("_Z19MakeSharedId105B520v");  // 0x710105B520
-SharedId MakeSharedId11C6C50() __asm__("_Z19MakeSharedId11C6C50v");  // 0x71011C6C50
-SharedId MakeSharedId11C8470() __asm__("_Z19MakeSharedId11C8470v");  // 0x71011C8470
+MadeShared<IdObj, IdBlock> MakeSharedId1039410() __asm__("_Z19MakeSharedId1039410v");  // 0x7101039410
+MadeShared<IdObj, IdBlock> MakeSharedId105B520() __asm__("_Z19MakeSharedId105B520v");  // 0x710105B520
+MadeShared<IdObj, IdBlock> MakeSharedId11C6C50() __asm__("_Z19MakeSharedId11C6C50v");  // 0x71011C6C50
+MadeShared<IdObj, IdBlock> MakeSharedId11C8470() __asm__("_Z19MakeSharedId11C8470v");  // 0x71011C8470
 
 // 0x7101039410
-SharedId MakeSharedId1039410() {
+MadeShared<IdObj, IdBlock> MakeSharedId1039410() {
     return MakeSharedId<kBlockVtableCE5607A2, kVtableCE5607A2>();
 }
 
 // 0x710105B520
-SharedId MakeSharedId105B520() {
+MadeShared<IdObj, IdBlock> MakeSharedId105B520() {
     return MakeSharedId<kBlockVtableF4A7D0D6, kVtableF4A7D0D6>();
 }
 
 // 0x71011C6C50
-SharedId MakeSharedId11C6C50() {
+MadeShared<IdObj, IdBlock> MakeSharedId11C6C50() {
     return MakeSharedId<kBlockVtableEEAB85A7, kVtableEEAB85A7>();
 }
 
 // 0x71011C8470
-SharedId MakeSharedId11C8470() {
+MadeShared<IdObj, IdBlock> MakeSharedId11C8470() {
     return MakeSharedId<kBlockVtableCA41DE51, kVtableCA41DE51>();
 }

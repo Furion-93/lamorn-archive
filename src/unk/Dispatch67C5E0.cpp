@@ -1,17 +1,11 @@
 // Fall, UsePoint_JumpToPoint: starts a jump from a message: first every listener of the jump component gets the
 // message, then the four animations in it (each a plain name or a group of up to 8 pairs) are built into a record and
 // sent to the component as an event. Two kinds of messages are known, one for each form. Names are guesses.
+#include "util/DelegateList.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
 
-struct ListenerObject {};
-
-struct MessageListener {
-    u8 _00[0x10];
-    MessageListener* mNext;                                         // 0x10
-    ListenerObject* mTarget;                                        // 0x18
-    void (ListenerObject::*mFunc)(void* a, u32 b, void* c, f32 d);  // 0x20
-};
+using MessageListener = DelegateNode<void(void* a, u32 b, void* c, f32 d)>;
 
 struct JumpComponent {
     u8 _000[0x88];
@@ -20,11 +14,7 @@ struct JumpComponent {
 
     // Owner::Notify (0x7100EF0D78) inline
     [[gnu::always_inline]] void Notify(void* a, u32 b, void* c, f32 d) {
-        for (MessageListener* l = mListeners; l;) {
-            MessageListener* next = l->mNext;
-            (l->mTarget->*l->mFunc)(a, b, c, d);
-            l = next;
-        }
+        CallAll(mListeners, a, b, c, d);
     }
 };
 

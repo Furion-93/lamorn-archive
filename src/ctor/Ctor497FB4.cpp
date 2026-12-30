@@ -1,10 +1,12 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
-#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
-extern u8 G_71013BE000[] __asm__("g_71013BE000");
-extern const f32 G_71013BEEAC __asm__("g_71013BEEAC");
+// keeps the mask apart from the shift behind it
+[[gnu::always_inline]] inline u64 Masked(u64 index) {
+    asm volatile("" : "+r"(index));
+    return index;
+}
 
 struct Obj497FB4 {
     u8 mPad00[0xC0];
@@ -19,56 +21,60 @@ struct Obj497FB4 {
 void Init497FB4(Obj497FB4* self, u8* a1, u8* a2);
 
 // 0x7100497FB4
-void Init497FB4(Obj497FB4* self, u8* a1, u8* a2) {
-    u64 r0 = ((u64 (*)(void*))VtableEntry(a2, 0x70))(a2);
-    u64 t0 = (u64)(a1) + 0x6F02B8ull;
-    u64 v2 = At<u64>(t0, 0);
-    if (v2 != 0) {
-        u32* rec0 = FindRecord((RecordTable*)v2, At<u32>(r0, 0x140));
-        if (rec0) {
-            u64 v4 = (u64)rec0;
-            if (self->mUnkE8 == 0) {
-                f32 v7 = self->mUnkC0;
-                f32 t3 = __builtin_fabsf(At<f32>(v4, 0x114) - v7);
-                f32 v9 = G_71013BEEAC;
-                if (!(t3 < v9)) {
-                    u64 v10 = At<u64>(v4, 0x18);
-                    At<f32>(v4, 0x114) = v7;
-                    At<u64>(v4, 0x18) = v10 | 0x40000ull;
-                }
-                f32 v11 = self->mUnkC4;
-                if (!(__builtin_fabsf(At<f32>(v4, 0x118) - v11) < v9)) {
-                    At<f32>(v4, 0x118) = v11;
-                    At<u64>(v4, 0x18) = At<u64>(v4, 0x18) | 0x80000ull;
-                }
+[[gnu::cold]] void Init497FB4(Obj497FB4* self, u8* a1, u8* a2) {
+    u32 value140;
+    u64 bits;
+    u64 table = At<u64>(a2, 0);
+    u8* copy = (u8*)a2;
+    u64 method = At<u64>(table, 0x70);
+    u64 made = ((u64 (*)(void*, void*, void*))method)(copy, a1, a2);
+    u64 constant = 0x6F02B8;
+    u64 inner = At<u64>(((u8*)a1 + constant), 0x0);
+    if (((inner != 0 && (value140 = At<u32>(made, 0x140)) != (u32)-1) && (bits =
+        At<u64>((inner + ((Masked((u64)value140 & 0x7FF)) << 3)), 0x10)) != 0) && At<u32>(bits, 0) == value140) {
+        u32 fieldE8 = self->mUnkE8;
+        if (fieldE8 != 0 && self->mUnkEA != 0) {
+            f32 value114 = At<f32>(bits, 0x114);
+            f32 made2 = __builtin_fabsf(value114);
+            f32 made3 = 9.99999975e-06f;
+            if (!(made2 < made3)) {
+                u64 value18 = At<u64>(bits, 0x18);  // cold
+                At<u32>(bits, 0x114) = 0;  // cold
+                u64 made4 = value18 | 0x40000;  // cold
+                At<u64>(bits, 0x18) = made4;  // cold
+            }
+            f32 value118 = At<f32>(bits, 0x118);
+            f32 made5 = -1.0f;
+            f32 inner2 = value118 + made5;
+            f32 made6 = __builtin_fabsf(inner2);
+            if (!(made6 < made3)) {
+                u32 constant2 = 0x3F800000;
+                At<u32>(bits, 0x118) = constant2;  // count 100
+                u64 value182 = At<u64>(bits, 0x18);  // count 100
+                u64 made7 = value182 | 0x80000;  // count 100
+                At<u64>(bits, 0x18) = made7;  // count 100
+            }
+        } else {
+            f32 fieldC0 = self->mUnkC0;  // cold
+            f32 value1142 = At<f32>(bits, 0x114);  // cold
+            f32 made8 = 9.99999975e-06f;
+            f32 made9 = __builtin_fabsf(value1142 - fieldC0);  // cold
+            if (!(made9 < made8)) {  // cold
+                u64 value183 = At<u64>(bits, 0x18);  // cold
+                At<f32>(bits, 0x114) = fieldC0;  // cold
+                u64 made10 = value183 | 0x40000;  // cold
+                At<u64>(bits, 0x18) = made10;  // cold
             } else {
-                if (self->mUnkEA == 0) {
-                    f32 v15 = self->mUnkC0;
-                    f32 t7 = __builtin_fabsf(At<f32>(v4, 0x114) - v15);
-                    f32 v17 = G_71013BEEAC;
-                    if (!(t7 < v17)) {
-                        u64 v18 = At<u64>(v4, 0x18);
-                        At<f32>(v4, 0x114) = v15;
-                        At<u64>(v4, 0x18) = v18 | 0x40000ull;
-                    }
-                    f32 v19 = self->mUnkC4;
-                    if (!(__builtin_fabsf(At<f32>(v4, 0x118) - v19) < v17)) {
-                        At<f32>(v4, 0x118) = v19;
-                        At<u64>(v4, 0x18) = At<u64>(v4, 0x18) | 0x80000ull;
-                    }
-                } else {
-                    f32 t11 = __builtin_fabsf(At<f32>(v4, 0x114));
-                    f32 v23 = G_71013BEEAC;
-                    if (!(t11 < v23)) {
-                        u64 v24 = At<u64>(v4, 0x18);
-                        At<u32>(v4, 0x114) = 0;
-                        At<u64>(v4, 0x18) = v24 | 0x40000ull;
-                    }
-                    if (!(__builtin_fabsf(At<f32>(v4, 0x118) + -1.0f) < v23)) {
-                        At<u32>(v4, 0x118) = FloatBits(1.0f);
-                        At<u64>(v4, 0x18) = At<u64>(v4, 0x18) | 0x80000ull;
-                    }
-                }
+                asm volatile("" : : : "memory");
+            }
+            f32 fieldC4 = self->mUnkC4;  // cold
+            f32 value1182 = At<f32>(bits, 0x118);  // cold
+            f32 made11 = __builtin_fabsf(value1182 - fieldC4);  // cold
+            if (!(made11 < made8)) {  // cold
+                At<f32>(bits, 0x118) = fieldC4;
+                u64 value184 = At<u64>(bits, 0x18);
+                u64 made12 = value184 | 0x80000;
+                At<u64>(bits, 0x18) = made12;
             }
         }
     }

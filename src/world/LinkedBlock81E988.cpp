@@ -18,5 +18,5 @@ const Vec3* GetLinkedPosition(HandleHolder* h, EntityWorld* world)
 const Vec3* GetLinkedPosition(HandleHolder* h, EntityWorld* world) {
     EntityTable* table = Opaque(world->GetTable());
     auto* linked = (CEntityComponent*)CastEntity(FindAliveEntity(table, h->mHandle));
-    return &GetPlace(linked->mEntity)->mPosition;
+    return &linked->mEntity->mPlace->mPosition;
 }

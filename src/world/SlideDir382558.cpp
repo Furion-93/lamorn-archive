@@ -17,7 +17,8 @@
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "util/Delegate.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 using phys::Body;
@@ -56,13 +57,7 @@ struct Tuning {
     f32 mSpeed;  // 0x10D8
 };
 
-struct CallbackTarget;
-typedef bool (CallbackTarget::*CallbackFn)(EntityWorld* world, AudioVec3* out);
-struct Callback {
-    CallbackTarget* mObj;
-    CallbackFn mFn;
-    u64 _18;
-};
+using Callback = Delegate<bool(EntityWorld* world, AudioVec3* out)>;
 static_assert(sizeof(Callback) == 0x20);
 
 struct Self : ComponentWith<const Tuning> {
@@ -102,7 +97,7 @@ Vec3 GetRestingDir(AudioVec3* forward, bool alongGround, AudioVec3* ground, u32 
                        AudioVec3* wall) __asm__("Fn_7100385A30");  // 0x7100385A30
 
 template <typename T>
-[[gnu::always_inline]] inline T* FindEntity(const ParamSet* params, EntityWorld* world, u32 key) {
+[[gnu::always_inline]] inline T* FindEntity(const Entity* params, EntityWorld* world, u32 key) {
     u32 handle = params->Find(key);
     if (handle == kNullHandle)
         return nullptr;
@@ -153,7 +148,7 @@ void UpdateSlideDir(Self* self, EntityWorld* world) __asm__("fn_7100382558");
 
 // 0x7100382558
 void UpdateSlideDir(Self* self, EntityWorld* world) {
-    const ParamSet* params = self->mEntity;
+    const Entity* params = self->mEntity;
     Actor* actor = FindEntity<Actor>(params, world, kTypeMorphBall);
     Frame frame;
     AudioVec3& ground = frame.ground;
@@ -163,7 +158,7 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
     frame.point = params->mPlace->mPosition;
     frame.groundEntity = kNullHandle;
     for (Callback *cb = self->mCallbacks, *end = cb + self->mCallbackCount; cb != end; ++cb) {
-        if ((cb->mObj->*cb->mFn)(world, &frame.dir)) {
+        if ((*cb)(world, &frame.dir)) {
             self->mDir = frame.dir;
             return;
         }

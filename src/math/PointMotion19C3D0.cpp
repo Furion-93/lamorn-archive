@@ -101,7 +101,7 @@ phys::Vec3 GetGroundMotion(phys::World* world, phys::MotionState* carried) {
             {
                 f64 a = acos(ClampUnit((f64)prev.w));
                 f32 len = FastSqrt(prev.y * prev.y + prev.x * prev.x + prev.z * prev.z);
-                if (!(__builtin_fabsf(len) < kAxisEpsilon)) {
+                if (!IsSmall(len, kAxisEpsilon)) {
                     f32 s = (f32)(a + a) / len;
                     va = Vec3{s * -prev.x, s * -prev.y, s * -prev.z};
                 }
@@ -111,7 +111,7 @@ phys::Vec3 GetGroundMotion(phys::World* world, phys::MotionState* carried) {
             {
                 f64 a = acos(ClampUnit((f64)cur.w));
                 f32 len = FastSqrt(cur.y * cur.y + cur.x * cur.x + cur.z * cur.z);
-                if (!(__builtin_fabsf(len) < kAxisEpsilon)) {
+                if (!IsSmall(len, kAxisEpsilon)) {
                     f32 s = (f32)(a + a) / len;
                     vb = Vec3{cur.x * s, cur.y * s, cur.z * s};
                 }

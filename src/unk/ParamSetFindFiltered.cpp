@@ -1,6 +1,6 @@
-// ParamSet lookup that skips entries a filter rejects: the first value under the key that the filter
+// Entity lookup that skips entries a filter rejects: the first value under the key that the filter
 // accepts, the shared default otherwise. Names are guesses.
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct ParamFilter {
     virtual void Unk00();
@@ -13,12 +13,12 @@ u32 GetParamFiltered(const ParamSet* params, void* context, u64 key, ParamFilter
 // 0x7100737620
 u32 GetParamFiltered(const ParamSet* params, void* context, u64 key, ParamFilter* filter) {  // hot
     const u32* result = &kParamDefault;
-    for (s64 i = 0; i < params->mCount; i++) {
-        if (params->mKeys[i] != (u32)key)
+    for (s64 i = 0; i < params->mTypeCount; i++) {
+        if (params->mTypes[i] != (u32)key)
             continue;
-        if (!filter->Accept(context, params->mValues[i]))  // warm 100
+        if (!filter->Accept(context, params->mComponents[i]))  // warm 100
             continue;  // cold
-        result = &params->mValues[i];  // warm 100
+        result = &params->mComponents[i];  // warm 100
         break;  // warm 100
     }
     return *result;

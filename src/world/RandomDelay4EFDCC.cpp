@@ -1,24 +1,16 @@
-// Picks a random delay (base + random [0, range)) from an object's tuning with the random state of
-// its entity. Names are guesses.
+// Picks a random delay (base + random [0, range)) from an object's tuning with the random numbers of
+// the room its entity is in. Names are guesses.
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "util/Random.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 struct Tuning {
     u8 _00[0x114];
     f32 mBase;   // 0x114
     f32 mRange;  // 0x118
 };
-
-struct EntityData {
-    u8 _00[0x90];
-    u32* mSeed;  // 0x90
-};
-
-// the entity's data pointer at +0x20 (inside EntityBase's unknown bytes)
-static inline EntityData* DataOf(EntityBase* e) {
-    return (EntityData*)e->mParams;
-}
 
 struct Owner {
     u8 _00[8];
@@ -36,5 +28,5 @@ void RandomDelay(Owner* self, EntityWorld* world)
 void RandomDelay(Owner* self, EntityWorld* world) {
     f32 base = self->mTuning->mBase;
     EntityBase* e = GetEntityAt(world, self->mHandle);
-    self->mDelay = base + RandomRangeF(DataOf(e)->mSeed, 0.0f, self->mTuning->mRange);
+    self->mDelay = base + RandomRangeF(&e->mEntity->mRoom->mSeed, 0.0f, self->mTuning->mRange);
 }

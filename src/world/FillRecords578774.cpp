@@ -4,14 +4,7 @@
 #include "types.h"
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
-
-template <class T>
-struct List {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mItems;      // 0x08
-
-};
+#include "util/HeapArray.h"
 
 struct Entry12 {
     u32 mData[3];
@@ -24,8 +17,8 @@ struct Entry16 {
 struct Record {
     u8 mHead[0x24];        // 0x00
     u8 _24[4];
-    List<Entry12> mListA;  // 0x28
-    List<Entry16> mListB;  // 0x38
+    HeapArray<Entry12> mListA;  // 0x28
+    HeapArray<Entry16> mListB;  // 0x38
 };
 
 void FillRecords(Record* records, const Record* src) __asm__("Fn_7100578774");
@@ -39,17 +32,17 @@ void FillRecords(Record* records, const Record* src) {
         CopyBytes(r->mHead, src->mHead, sizeof(r->mHead));
         r->mListA.mCount = src->mListA.mCount;
         r->mListA.mCapacity = src->mListA.mCapacity;
-        r->mListA.mItems = nullptr;
+        r->mListA.mData = nullptr;
         if ((src->mListA.mCount | src->mListA.mCapacity) != 0) {
             Entry12* items;
             if (r->mListA.mCapacity != 0)
                 items = (Entry12*)HeapAllocArray(r->mListA.mCapacity * sizeof(Entry12));
             else
                 items = nullptr;  // cold
-            r->mListA.mItems = items;
+            r->mListA.mData = items;
             s64 count = r->mListA.mCount;
             if (count != 0) {
-                const Entry12* from = src->mListA.mItems;
+                const Entry12* from = src->mListA.mData;
 #pragma nounroll
                 do {
                     *items++ = *from++;
@@ -58,17 +51,17 @@ void FillRecords(Record* records, const Record* src) {
         }
         r->mListB.mCount = src->mListB.mCount;
         r->mListB.mCapacity = src->mListB.mCapacity;
-        r->mListB.mItems = nullptr;
+        r->mListB.mData = nullptr;
         if ((src->mListB.mCount | src->mListB.mCapacity) != 0) {
             Entry16* items;
             if (r->mListB.mCapacity != 0)
                 items = (Entry16*)HeapAllocArray(r->mListB.mCapacity * sizeof(Entry16));
             else
                 items = nullptr;  // cold
-            r->mListB.mItems = items;
+            r->mListB.mData = items;
             s64 count = r->mListB.mCount;
             if (count != 0) {
-                const Entry16* from = src->mListB.mItems;
+                const Entry16* from = src->mListB.mData;
 #pragma nounroll
                 do {
                     *items++ = *from++;

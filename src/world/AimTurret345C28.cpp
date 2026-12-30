@@ -7,8 +7,10 @@
 #include <arm_neon.h>
 
 #include "camera/BikeCamera.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "util/FastTrig.h"
@@ -26,7 +28,6 @@ void UpdateBikeView(BikeCameraView* self, const AudioVec3* player, const AudioVe
                     u32 hasInput, f32 stickX, f32 stickY, f32 extraTurn, f32 unusedTurn, f32 sensitivity,
                     f32 dt) __asm__("Fn_7100345C28");
 
-static inline bool IsZero(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
 
 static inline AudioVec3 RotateAround(const AudioVec3& axis, f32 angle, const AudioVec3& v) {
     f32 half = angle * 0.5f;
@@ -69,7 +70,7 @@ static inline void UpdateMoveDir(BikeCameraView* self, const AudioVec3* player, 
             self->mMoveDir = NormalizedInline(way);
         self->mTurnedAt = *player;
     }
-    if (IsZero(dt) || IsZero(self->mTimeSinceReset + -2.0f))
+    if (IsSmall(dt, kEpsilon) || IsNear(self->mTimeSinceReset, 2.0f, kEpsilon))
         return;
     // In the first two seconds a slow player's direction is kept flat
     f32 dx = player->x - self->mPlayerPos.x;
@@ -81,7 +82,7 @@ static inline void UpdateMoveDir(BikeCameraView* self, const AudioVec3* player, 
     f32 speed = vec::Max(5.0f, FastSqrt(dz * dz + dx * dx) / dt);
     f32 bySpeed = speed + -10.0f >= 0.0f ? 1.0f : (speed + -5.0f) / 5.0f;
     f32 height = vec::Max(byTime, bySpeed);
-    if (!IsZero(height + -1.0f)) {
+    if (!IsNear(height, 1.0f, kEpsilon)) {
         self->mMoveDir.y = height * self->mMoveDir.y;
         self->mMoveDir = vec::SafeNormalized(self->mMoveDir);
     }
@@ -122,7 +123,7 @@ static inline void UpdateForward(BikeCameraView* self, const AudioVec3* player, 
     f32 dz = player->z - self->mPlayerPos.z;
     f32 speed = vec::Max(2.0f, FastSqrt(dy * dy + dx * dx + dz * dz) / dt);
     f32 part = speed + -10.0f >= 0.0f ? 0.1f : (speed + -2.0f) * 0.125f * 0.1f;
-    if (__builtin_fabsf(self->mWantedForward.y) >= kSteep || __builtin_fabsf(self->mForward.y) >= kSteep) {
+    if (Abs(self->mWantedForward.y) >= kSteep || Abs(self->mForward.y) >= kSteep) {
         f32 turn = part * acosf(vec::ClampSigned(vec::Dot(self->mWantedForward, self->mForward)));
         AudioVec3 r = RotateToward(&self->mForward, &self->mWantedForward, &turn);
         self->mForward = r;
@@ -145,7 +146,7 @@ static inline void UpdateForward(BikeCameraView* self, const AudioVec3* player, 
 static inline f32 GetSlopePitch(const BikeCameraView* self, const AudioVec3& forward, const AudioVec3* groundNormal) {
     static constexpr f32 kMax = 45.0f;
     f32 up = forward.x * 0.0f + forward.y + forward.z * 0.0f;
-    if (IsZero(__builtin_fabsf(up) + -1.0f))
+    if (IsNear(Abs(up), 1.0f, kEpsilon))
         return up < 0.0f ? -kMax : kMax;
     AudioVec3 flat = vec::SafeNormalized({forward.x, 0.0f, forward.z});
     f32 slopeXY = flat.x * groundNormal->x + flat.y * groundNormal->y;
@@ -162,7 +163,7 @@ static inline f32 SquareStickX(f32 x, f32 y) {
     if (!(IsFinite(x) && IsFinite(y) && x * x + y * y >= 1e-28f))
         return x;
     f32 inverse = 1.0f / FastSqrt(y * y + x * x);
-    f32 ax = __builtin_fabsf(x * inverse), ay = __builtin_fabsf(y * inverse);
+    f32 ax = Abs(x * inverse), ay = Abs(y * inverse);
     return vec::Min(vec::Max(-1.0f, ax > ay ? x / ax : x / ay), 1.0f);
 }
 
@@ -184,7 +185,7 @@ static inline void TurnByStick(BikeCameraView* self, f32 stickX, f32 extraTurn, 
 static inline void FollowYaw(BikeCameraView* self, f32 dt) {
     f32 e = exp2f(dt * -45.0f);
     f32 part = 1.0f - vec::Min(e, 1.0f);
-    f32 distance = __builtin_fabsf(self->mWantedYaw - self->mYaw);
+    f32 distance = Abs(self->mWantedYaw - self->mYaw);
     f32 sign = self->mWantedYaw < self->mYaw ? -1.0f : 1.0f;
     if (distance > kPi) {
         sign = -sign;
@@ -198,7 +199,7 @@ static inline void FollowYaw(BikeCameraView* self, f32 dt) {
 static inline f32 PartOf(f32 x, f32 end) {
     f32 lo = Min(0.0f, end);
     f32 hi = Max(0.0f, end);
-    if (IsZero(hi - lo))
+    if (IsNear(hi, lo, kEpsilon))
         return 1.0f;
     return (vec::Min(vec::Max(lo, x), hi) - lo) / (hi - lo);
 }
@@ -206,7 +207,7 @@ static inline f32 PartOf(f32 x, f32 end) {
 static inline void UpdateHeight(BikeCameraView* self, f32 dt) {
     const BikeCameraHeight* height = self->mUsesOtherHeight ? &self->mOtherHeight : &self->mHeight;
     f32 wanted = height->mPosition;
-    f32 distance = vec::Max(10.0f, __builtin_fabsf(self->mHeightPosition - wanted));
+    f32 distance = vec::Max(10.0f, Abs(self->mHeightPosition - wanted));
     f32 far = distance + -50.0f >= 0.0f ? 1.0f : (distance + -10.0f) / 40.0f;
     s32 row = self->mIsHeightNew == 0;
     f32 part = PartOf(dt, kHeightTime[row] + kHeightTimeFar[row] * far);
@@ -242,14 +243,14 @@ void UpdateBikeView(BikeCameraView* self, const AudioVec3* player, const AudioVe
     if (self->mMode == BikeCameraView::kFollowsMove) {
         UpdateMoveDir(self, player, dt);
         UpdateWantedForward(self);
-        if (!IsZero(dt))
+        if (!IsSmall(dt, kEpsilon))
             UpdateForward(self, player, dt);
         f32 degrees = GetSlopePitch(self, self->mForward, groundNormal);
         self->mSlopePitch = Smooth(&self->mSlopePitchFilter, degrees) * kDegToRad;
     }
     self->mPlayerPos = *player;
     if (self->mIsHeightNew && !self->mUsesOtherHeight &&
-        !IsZero(self->mNewPitch * kRadToDeg - self->mHeight.mPitch * kRadToDeg))
+        !IsSmall(self->mNewPitch * kRadToDeg - self->mHeight.mPitch * kRadToDeg, kEpsilon))
         self->mIsHeightNew = false;
     stickX = SquareStickX(stickX, stickY);
     if ((hasInput & 0xFF) == 1)

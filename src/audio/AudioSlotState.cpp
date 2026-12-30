@@ -7,6 +7,7 @@
 #include "math/Near.h"
 #include "util/Atomic.h"
 #include "util/Bits.h"
+#include "util/DelegateList.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
@@ -157,7 +158,7 @@ void AudioSlot::Reset() {
 static inline f32 Approach(f32 value, f32 target, f32 time, f32 dt) {
     if (time > kFloatEpsilon) {
         f32 step = dt / time;
-        if (!(__builtin_fabsf(step) < kEpsilon)) {
+        if (!IsSmall(step, kEpsilon)) {
             if (target > value)
                 return Min(target, value + step);
             return Max(target, value - step);
@@ -230,13 +231,13 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels,
     AudioMixTable* table = (AudioMixTable*)channels;
     u16 flags = slot->mPlayFlags;
     OptionalPos pos;
-    pos.mValid = 0;
+    pos.mHas = 0;
     if (flags & AudioSlot::kPositioned) {
         pos.mValue = PositionOf(slot->mTransform);
-        pos.mValid = 1;
+        pos.mHas = 1;
     } else if (slot->mFlags57 & AudioSlot::kSpatial) {
         pos.mValue = *listener;  // cold
-        pos.mValid = 1;  // cold
+        pos.mHas = 1;  // cold
     }
     u32 soundFlags = (flags & AudioSlot::kRanged) ? AudioSlot::kInputRange | AudioSlot::kInputDistance : 0;
     if (flags & AudioSlot::kPositioned)
@@ -281,12 +282,7 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels,
     }
 }
 
-struct ListenerWatcher {
-    u8 unk00[0x10];
-    ListenerWatcher* mNext;  // 0x10
-    struct Target* mTarget;  // 0x18
-    void (Target::*mNotify)(ListenerId* id, s32 op);  // 0x20
-};
+using ListenerWatcher = DelegateNode<void(ListenerId* id, s32 op)>;
 extern ListenerWatcher* gListenerWatchers;  // 0x7101850D30
 
 static inline ListenerRef* FindListenerRef(ListenerRef* it, ListenerRef* end, u32 id) {
@@ -317,11 +313,7 @@ void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner) {
             s32 count = gListenerRefs.mCount;
             s64 need = (s64)count + 1;
             if ((u64)need > (u64)gListenerRefs.mCapacity) {
-                u32 n = gListenerRefs.mCapacity * 2;
-                s64 capacity = (s32)(n > 1 ? n : 1);
-                while ((u64)capacity < (u64)need)
-                    capacity <<= 1;
-                ReserveListenerRefs(capacity);
+                ReserveListenerRefs(GrownCapacity(gListenerRefs.mCapacity, need));
                 count = gListenerRefs.mCount;
             }
             if (count >= gListenerRefs.mCapacity) {
@@ -336,9 +328,5 @@ void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner) {
             ref->mRefs++;
         }
     }
-    for (ListenerWatcher* w = gListenerWatchers; w;) {
-        ListenerWatcher* next = w->mNext;
-        (w->mTarget->*w->mNotify)(id, op);
-        w = next;
-    }
+    CallAllHot(gListenerWatchers, id, op);
 }

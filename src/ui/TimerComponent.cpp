@@ -7,6 +7,7 @@
 #include "ui/BlendTargets.h"
 #include "ui/ComponentLinks.h"
 #include "util/Random.h"
+#include "world/Room.h"
 
 void ResetTargetsTo(BlendTargets** slot, BlendTargets* targets) __asm__("Fn_71003F068C");  // 0x71003F068C
 void SetSenderOutline(OptionalSender* self, const SenderInfo* sender) __asm__("Fn_7100B4CAC8");  // 0x7100B4CAC8
@@ -66,7 +67,7 @@ f32 CTimerComponent::GetDuration() const {
 [[gnu::noinline]] void CTimerComponent::Restart(u32 mode, StateContext* ctx, const OptionalSender* sender) {
     if (mode & kRestartStop)
         mRunning = false;
-    u32* seed = &mEntity->calls->mRandomSeed;
+    u32* seed = &mEntity->mRoom->mSeed;
     f32 duration = mProps->mDuration;
     u32 random = StepRandom(*seed);
     *seed = random;
@@ -160,7 +161,7 @@ void CTimerComponent::RememberActivator(StateContext* ctx, ActivatorHandle* acti
     sender.valid = false;  // cold
     SetSenderOutline(&mSender, &sender);  // cold
     if (CEntityComponent* component = ResolveActivator(ctx, activator)) {  // cold
-        const u8* ref = component->mEntity->ref;  // cold
+        const EntityPlace* ref = component->mEntity->mPlace;  // cold
         bool had = mSender.mValue.valid;  // cold
         memcpy(mSender.mValue.ref, ref, sizeof(mSender.mValue.ref));  // cold
         if (!had)  // cold

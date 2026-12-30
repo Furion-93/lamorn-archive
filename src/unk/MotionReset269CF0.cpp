@@ -7,9 +7,9 @@ using phys::MotionState;
 // 0x7100269CF0
 void phys::Body::Stop() {
     mNow.ClearForces();  // hot
-    if (!(__builtin_fabsf(mNow.mVelocity.x) < kFloatEpsilon &&
-          __builtin_fabsf(mNow.mVelocity.y) < kFloatEpsilon &&  // warm 10
-          __builtin_fabsf(mNow.mVelocity.z) < kFloatEpsilon)) {  // warm 1
+    if (!(IsSmall(mNow.mVelocity.x, kFloatEpsilon) &&
+          IsSmall(mNow.mVelocity.y, kFloatEpsilon) &&  // warm 10
+          IsSmall(mNow.mVelocity.z, kFloatEpsilon))) {  // warm 1
         __builtin_memset(&mNow.mVelocity, 0, sizeof(Vec3));
         mNow.mChanged |= MotionState::kVelocity;
     }

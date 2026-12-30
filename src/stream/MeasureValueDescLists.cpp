@@ -2,6 +2,7 @@
 // properties are curves. The pass for a curve is in a unit of its own (MeasureValueDescs.cpp) so that it stays a call.
 // The first three match only with AllocSize::Append written out, in the order they have here. Names are guesses.
 #include "game/PropertySize.h"
+#include "math/MinMax.h"
 
 AllocSize MeasureCurveList(CInputStream& in) __asm__("_Z27MeasureValueDescLists70FB34R12CInputStream");  // 0x710070FB34
 
@@ -13,7 +14,7 @@ AllocSize MeasureCurveList(CInputStream& in) {
     for (s32 i = 0; i < count; i++) {
         AllocSize curve = MeasureCurve(in);  // count 100000
         if (curve.mSize != 0) {  // count 100000
-            total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;
+            total.mAlign = LargerOf(total.mAlign, curve.mAlign);
             total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;
         }
     }
@@ -35,28 +36,28 @@ AllocSize MeasureProperties920FC8(CInputStream& in) {  // hot 1000
             curve = MeasureCurve(in);  // count 10000
             if (curve.mSize != 0) {  // count 10000
                 total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
-                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
+                total.mAlign = LargerOf(total.mAlign, curve.mAlign);  // fold  // cold
             }
             break;  // count 10000
         case 0xE642358D:
             curve = MeasureCurve(in);  // count 10000
             if (curve.mSize != 0) {  // count 10000
                 total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
-                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
+                total.mAlign = LargerOf(total.mAlign, curve.mAlign);  // fold  // cold
             }
             break;  // count 10000
         case 0xFED19216:
             curve = MeasureCurve(in);  // count 10000
             if (curve.mSize != 0) {  // count 10000
                 total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
-                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
+                total.mAlign = LargerOf(total.mAlign, curve.mAlign);  // fold  // cold
             }
             break;  // count 10000
         case 0x55AB7EDF:
             curve = MeasureCurve(in);  // count 10000
             if (curve.mSize != 0) {  // count 10000
                 total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
-                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
+                total.mAlign = LargerOf(total.mAlign, curve.mAlign);  // fold  // cold
             }
             break;  // count 10000
         default:
@@ -82,7 +83,7 @@ AllocSize MeasureProperties9347C4(CInputStream& in);  // 0x71009347C4
             curve = MeasureCurve(in);
             if (curve.mSize != 0) {
                 total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
-                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
+                total.mAlign = LargerOf(total.mAlign, curve.mAlign);  // fold  // cold
             }
             break;
         default:

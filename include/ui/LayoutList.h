@@ -77,7 +77,7 @@ void JumpTo(LayoutList* list, StateContext* ctx, u32 direction, bool place, f32 
     __asm__("Fn_7100ACDA94");  // 0x7100ACDA94
 f32 GetFraction(LayoutList* list) __asm__("Fn_7100ADA220");  // 0x7100ADA220, of mOffset; the inverse of JumpToFraction
 // links the entity to the list if it is not yet, and updates the layout
-void AddEntry(LayoutList* list, StateContext* ctx, EntityInfo* entity)
+void AddEntry(LayoutList* list, StateContext* ctx, Entity* entity)
     __asm__("_Z10Init5ED868P9Obj5ED868mPh");  // 0x71005ED868
 
 [[gnu::always_inline]] inline LayoutList* FindLayoutList(StateContext* ctx, u32 handle) {

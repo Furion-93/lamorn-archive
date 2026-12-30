@@ -4,6 +4,7 @@
 // owned by EngineServices (constructor 0x710096EE28, destructor 0x710096FAF0). Names are guesses.
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/OptionalOf.h"
 
 class IReleasable {
 public:
@@ -11,10 +12,7 @@ public:
     virtual void Release();  // +0x08
 };
 
-struct TimeLeft {
-    f32 mSeconds;
-    bool mValid;
-};
+struct TimeLeft : OptionalOf<f32> {};
 
 struct DeferredReleaseShard {
     DeferredReleaseShard() : mCount(0), mCapacity(0), mItems(nullptr) {}

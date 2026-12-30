@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "nn/os.h"
 #include "util/CString.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 
 static constexpr u32 kNoIndex = 0xFFFFFFFF;
@@ -279,11 +280,7 @@ struct FreeRecord18 {
     u64 mExtra;
 };
 
-struct FreeRecordArray {
-    s32 mCount;
-    s32 mCapacity;
-    FreeRecord18* mData;
-
+struct FreeRecordArray : HeapArray<FreeRecord18> {
     void Destroy();  // 0x71001D5180
 };
 

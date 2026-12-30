@@ -10,11 +10,12 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "main/FrameRate.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/MinMax.h"
 #include "math/WrapTurn.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 extern const f32 kTimerLimit[2] __asm__("g_71013BF318");
 extern const u32 gFrameRateMode __asm__("g_7101826D70");
@@ -99,7 +100,7 @@ struct LockOn : EntityBase {
 };
 
 template <class T>
-[[gnu::always_inline]] static inline T* Find(EntityEntry* table, ParamSet* c) {
+[[gnu::always_inline]] static inline T* Find(EntityEntry* table, Entity* c) {
     return (T*)TypedIn(table, c->Find(T::kType), T::kType);
 }
 
@@ -107,7 +108,7 @@ template <class T>
 static inline f32 Ease(f32 x) {
     x = Max(0.0f, x);
     f32 u = x + -0.25f >= 0.0f ? kHalfPi : x * 4.0f * kHalfPi;
-    if (!(fabsf(u) <= kPi)) {
+    if (!(Abs(u) <= kPi)) {
         u = (f32)(s32)(u * kInvTwoPi) * kNegTwoPi + u;
         f32 r = u;
         if (kNegPi - u >= 0.0f)
@@ -129,7 +130,7 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
     EntityEntry* table = world->mEntries;
     EntityBase* e = AliveIn(table, out->mHandle);
     if (e && e->GetClassType() == kPlayerBaseClass) {
-        ParamSet* c = e->mParams;
+        Entity* c = e->mEntity;
         bool blocked = false;
         if (Ball* p = Find<Ball>(table, c))
             blocked = p->mIsInMorphBall || !(IsReady(p, world) & 1);
@@ -158,7 +159,7 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
             u8 st = self->mState;
             bool go = !blocked && moving;
             if (st == Self::kFree) {
-                st = go ? !(fabsf(speed) < kMinSpeed) : 0;  // kTurnsIn or kFree
+                st = go ? !(Abs(speed) < kMinSpeed) : 0;  // kTurnsIn or kFree
             } else if (st == Self::kTurnsIn || st == Self::kHolds) {
                 if (!(speed > 0.0f) || blocked)
                     st = Self::kReleased;
@@ -181,7 +182,7 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
     e = AliveIn(table, out->mHandle);
     if (!e || e->GetClassType() != kPlayerBaseClass)
         return;
-    EntityBase* d = TypedIn(table, e->mParams->Find(kTypeLockOn), kTypeLockOn);
+    EntityBase* d = TypedIn(table, e->mEntity->Find(kTypeLockOn), kTypeLockOn);
     if (!d)
         return;
     f32 r;

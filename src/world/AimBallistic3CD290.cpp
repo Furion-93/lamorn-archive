@@ -7,7 +7,9 @@
 // speed choice and gravity caught); generated inputs 80 % / 80 %, 0 different.
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/CMath.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "util/FastMath.h"
 #include "world/Ballistics.h"
@@ -53,7 +55,7 @@ u32 SolveShotAtAngle(const AudioVec3* from, const AudioVec3* to, const AudioVec3
     // the direction of the angle, scaled so that its larger part is 1
     f32 across, up;
     f32 inverseSin, inverseCos;
-    if (__builtin_fabsf(s) < kFlatSin) {
+    if (IsSmall(s, kFlatSin)) {
         f32 r = RoughRecip(c);
         across = 1.0f;
         up = s * r;
@@ -85,7 +87,7 @@ u32 SolveShotAtAngle(const AudioVec3* from, const AudioVec3* to, const AudioVec3
 
     f32 halfAx = ax * 0.5f, halfAz = az * 0.5f;
     BestSpeed best = {kLowest, kLowest};
-    if (__builtin_fabsf(s) < kFlatSin) {
+    if (IsSmall(s, kFlatSin)) {
         // by the way across
         for (u32 i = 0; i < numRoots; i++) {
             f32 t = roots[i];
@@ -112,7 +114,7 @@ u32 SolveShotAtAngle(const AudioVec3* from, const AudioVec3* to, const AudioVec3
     // towards the place of the target at that time; any direction will do for a vertical shot
     f32 t = best.mTime;
     f32 dirX = 1.0f, dirZ = 0.0f;
-    if (!(__builtin_fabsf(c) < kSteepCos)) {
+    if (!(Abs(c) < kSteepCos)) {
         f32 r = RoughRecip(c * speed * t);
         dirX = (dx + vx * t + halfAx * t * t) * r;
         dirZ = (dz + vz * t + halfAz * t * t) * r;

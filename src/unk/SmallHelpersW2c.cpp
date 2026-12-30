@@ -6,8 +6,10 @@
 #include "math/Types.h"
 #include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
+#include "unk/LoadNext.h"
 #include "util/Atomic.h"
 #include "util/CString.h"
+#include "util/LinkedNodes.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
 #include "util/SharedPtr.h"
@@ -330,33 +332,13 @@ static_assert(sizeof(Members93B624) == 0x44);
 Members93B624::~Members93B624() {}
 
 // --- unlink from an intrusive doubly linked list with a count
-struct ListNode {
-    void* mUnk00;
-    ListNode* mPrev;  // 0x08
-    ListNode* mNext;  // 0x10
-};
-
-struct List {
-    ListNode* mHead;  // 0x00
-    ListNode* mTail;  // 0x08
-    s64 mCount;       // 0x10
-
-    // the original reads the next link again after every store through a node
-    [[gnu::always_inline]] static ListNode* LoadNext(ListNode* n) {
-        return *(ListNode* volatile*)&n->mNext;
-    }
-
-    struct Iter {
-        ListNode* mNode;
-        List* mList;
-    };
-
-    void Remove(ListNode* n) __asm__("_ZN10List9879286RemoveEP14ListNode987928");  // 0x7100987928
-    Iter Erase(ListNode* n) __asm__("_ZN10List9879285EraseEP14ListNode987928");  // 0x710073FF34
+struct List : LinkedNodes<8> {
+    void Remove(LinkedNode<8>* n) __asm__("_ZN10List9879286RemoveEP14ListNode987928");  // 0x7100987928
+    Iterator Erase(LinkedNode<8>* n) __asm__("_ZN10List9879285EraseEP14ListNode987928");  // 0x710073FF34
 };
 
 // 0x7100987928
-void List::Remove(ListNode* n) {
+void List::Remove(LinkedNode<8>* n) {
     if (mHead == n)
         mHead = n->mNext;
     if (mTail == n)
@@ -372,15 +354,15 @@ void List::Remove(ListNode* n) {
 
 // an iterator to the node after n (n may be null, as in the original the unlink then reads through it)
 // 0x710073FF34
-List::Iter List::Erase(ListNode* n) {
-    ListNode* nextNode;
+List::Iterator List::Erase(LinkedNode<8>* n) {
+    LinkedNode<8>* nextNode;
     if (n) {
         nextNode = n->mNext;
     } else {
         nextNode = nullptr;  // cold
         asm("" : "+r"(nextNode));  // cold
     }
-    Iter next = {nextNode, this};
+    Iterator next = {nextNode, this};
     if (mHead == n)
         mHead = n->mNext;
     if (mTail == n)

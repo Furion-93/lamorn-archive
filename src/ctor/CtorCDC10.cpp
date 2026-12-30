@@ -10,42 +10,30 @@ void Fn_71000CDC10(ObjCDC10* self, u64 a1, u8* a2, f32 f0) __asm__("Fn_71000CDC1
 
 // 0x71000CDC10
 void Fn_71000CDC10(ObjCDC10* self, u64 a1, u8* a2, f32 f0) {
-    u64 m25;
-    if ((u64)self != (u64)a1) {
-        u64 m13;  // cold
-        f32 l0 = f0;  // cold
-        u64 l1 = (u64)self;  // cold
-        u64 l2 = (u64)(u8*)a2 + 0x18;  // cold
-        u64 l3 = (u64)(u8*)self + 0x18;  // cold
+    if ((u64)self != a1) {
+        u64 at = (u64)((u8*)a2 + 0x18);  // cold
+        u64 value = (u64)((u8*)self + 0x18);  // cold
         for (;;) {  // cold
-            u64 nl2 = (u64)(u8*)l2 + 0x50;
-            u64 nl3 = (u64)(u8*)l3 + 0x50;
-            u64 v0 = At<u64>((void*)l3, -0x18);
-            u64 v1 = At<u64>((void*)l3, -0x10);
-            u64 v2 = At<u64>((void*)l3, -8);
-            At<u64>((void*)l2, -0x18) = v0;
-            At<u64>((void*)l2, -0x10) = v1;
-            At<u64>((void*)l2, -8) = v2;
-            At<u8>((void*)l2, 0x30) = (u8)((u32)At<u8>((void*)l3, 0x30));
-            u32 v4 = (u32)At<u8>((void*)l3, 0x30);
-            u64 m4;
-            if (v4 == 0) {
-                m4 = l1;
-            } else {
-                u64 r0 = ConstructMovableBlock(l2, l3);
-                m4 = r0;
+            u64 inner = -24 + value;
+            u64 first = At<u64>(inner, 0);
+            u64 second = At<u64>(inner, 0x8);
+            u64 third = At<u64>(inner, 0x10);
+            asm("" : "+r"(inner));
+            At<u64>(at, -0x18) = first;
+            asm volatile("" : : : "memory");
+            At<u64>(at, -0x10) = second;
+            At<u64>(at, -0x8) = third;
+            At<u8>(at, 0x30) = (u8)At<u8>(inner, 0x48);
+            if (At<u8>(inner, 0x48) != 0) {
+                ConstructMovableBlock(at, value);
             }
-            if ((u64)((u8*)l3 + 0x38) != (u64)a1) {
-                l1 = m4;
-                l2 = nl2;
-                l3 = nl3;
-                continue;
+            at = at + 80;
+            asm volatile("" : "+r"(at));
+            asm volatile("" : "+r"(value));
+            value = 80 + value;
+            if ((80 + inner) == a1) {
+                break;
             }
-            m13 = m4;
-            break;
         }
-        m25 = m13;  // cold
-    } else {
-        m25 = (u64)self;
     }
 }

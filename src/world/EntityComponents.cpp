@@ -1,11 +1,11 @@
-// Finding an entity through another entity's ParamSet or through a handle
+// Finding a component through its entity or through a handle
 // member. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Types.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 EntityBase* FindComponent6AD190(EntityWorld* world, u32 handle);         // 0x71006AD190
 EntityBase* FindComponent692790(EntityWorld* world, u32 handle);         // 0x7100692790
@@ -16,7 +16,7 @@ EntityBase* FindComponent(EntityWorld* world, const u32* handle)
 EntityBase* FindComponent6AD190(EntityWorld* world, u32 handle) {
     if (handle != kNullHandle) {
         if (EntityBase* e = FindAliveEntity(world, handle))
-            return FindTypedEntityOnce(world, e->mParams->Get(kTypePlayer), kTypePlayer);
+            return FindTypedEntityOnce(world, e->mEntity->Get(kTypePlayer), kTypePlayer);
     }
     return nullptr;
 }
@@ -25,7 +25,7 @@ EntityBase* FindComponent6AD190(EntityWorld* world, u32 handle) {
 EntityBase* FindComponent692790(EntityWorld* world, u32 handle) {
     if (handle != kNullHandle) {
         if (EntityBase* e = FindAliveEntity(world, handle))
-            return FindTypedEntityOnce(world, e->mParams->Get(kTypePlayer), kTypePlayer);
+            return FindTypedEntityOnce(world, e->mEntity->Get(kTypePlayer), kTypePlayer);
     }
     return nullptr;
 }
@@ -35,8 +35,8 @@ EntityBase* FindComponent(EntityWorld* world, const u32* handle) {
     u32 h = *handle;
     if (h != kNullHandle) {
         EntityBase* e = FindAliveEntity(world, h);
-        if (e && e->mParams)
-            return FindTypedEntity(world, e->mParams->Get(kTypeScannable), kTypeScannable);
+        if (e && e->mEntity)
+            return FindTypedEntity(world, e->mEntity->Get(kTypeScannable), kTypeScannable);
     }
     return nullptr;
 }
@@ -53,8 +53,8 @@ EntityBase* ComponentRef::Find(EntityWorld* world) {
     u32 h = mOwner;
     if (h != kNullHandle) {
         EntityBase* e = FindAliveEntity(world, h);
-        if (e && e->mParams)
-            return FindTypedEntity(world, e->mParams->Get(kTypeProjectile), kTypeProjectile);
+        if (e && e->mEntity)
+            return FindTypedEntity(world, e->mEntity->Get(kTypeProjectile), kTypeProjectile);
     }
     return nullptr;
 }
@@ -86,12 +86,12 @@ Vec3 Query::GetValue(EntityWorld* world) {
     return e ? ((const VectorComponent*)e)->mVectorA : Vec3{0.0f, 0.0f, 0.0f};
 }
 
-Vec3 QueryValue(const ParamSet& params, EntityWorld* world)
+Vec3 QueryValue(const Entity& entity, EntityWorld* world)
     __asm__("_Z16QueryValue447820RK8ParamSetP11EntityWorld");  // 0x7100447820
 
 // 0x7100447820
-Vec3 QueryValue(const ParamSet& params, EntityWorld* world) {
-    EntityBase* e = FindTypedEntity(world, params.Get(kTypePlayerLocomotion), kTypePlayerLocomotion);
+Vec3 QueryValue(const Entity& entity, EntityWorld* world) {
+    EntityBase* e = FindTypedEntity(world, entity.Get(kTypePlayerLocomotion), kTypePlayerLocomotion);
     return *(e ? &((const VectorComponent*)e)->mVectorB : &kZero);
 }
 

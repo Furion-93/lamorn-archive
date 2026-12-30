@@ -7,6 +7,7 @@
 // guesses.
 #include "render/DrawParams.h"
 #include "render/ModelEffect.h"
+#include "util/HeapArray.h"
 
 struct ModelInstance;
 struct RenderDrawContext;
@@ -80,8 +81,8 @@ struct VertexBuffers {
 SIZE_ASSERT(VertexBuffers::Stream, 0x28);
 SIZE_ASSERT(VertexBuffers, 0x60);
 struct OptionalVertexBuffers {
-    VertexBuffers mBuffers;
-    bool mIsSet = false;  // 0x60
+    VertexBuffers mValue;
+    bool mHas = false;  // 0x60
 };
 // Makes what the shader writes into, one f32 for each of the `vertexCount` vertices, and `values`, by which the other
 // shaders read it
@@ -129,11 +130,7 @@ SIZE_ASSERT(VertexValuesAsset::Mesh, 0x20);
 OFFSET_ASSERT(VertexValuesAsset, mUses, 0x38);
 
 template <typename T>
-struct ValueList {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
+struct ValueList : HeapArray<T> {};
 
 // the only pointer to an object
 template <typename T>

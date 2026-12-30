@@ -4,6 +4,7 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
 
@@ -14,11 +15,7 @@ struct Record {
     u8 _34[4];
 };
 
-struct RecordVec {
-    s32 mSize;      // 0x00
-    s32 mCapacity;  // 0x04
-    Record* mData;  // 0x08
-
+struct RecordVec : HeapArray<Record> {
     void Reserve(u64 capacity) __asm__("_ZN15RecordVecD638447ReserveEm");  // 0x7100D63844
 };
 
@@ -31,7 +28,7 @@ void RecordVec::Reserve(u64 capacity) {
     Record* data =
         bytes ? (Record*)new ("NA(0)", nullptr) u8[bytes] : nullptr;  // hot
     Record* src = mData;
-    if (s32 n = mSize) {
+    if (s32 n = mCount) {
         Record* end = src + n;
         Record* dst = data;
         size_t size = (sizeof(src->mData));
@@ -47,7 +44,7 @@ void RecordVec::Reserve(u64 capacity) {
             dst++;
         } while (src != end);
         src = mData;
-        if (s32 m = mSize) {
+        if (s32 m = mCount) {
             Record* last = src + m;
 #pragma clang loop unroll(disable)
             for (; src != last; src++)

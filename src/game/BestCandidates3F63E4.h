@@ -1,6 +1,7 @@
 #pragma once
 // Types of BestCandidates3F63E4.cpp (in a header so that their PGO markers apply). Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct DescA {
     u8 _00[0x28];
@@ -29,15 +30,10 @@ struct Candidate {
     f32 Priority() const { return mA ? mA->mPriority : mB ? mB->mPriority : 0.0f; }
 };
 
-struct HeapVec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Candidate** mData;   // 0x08
-};
-void GrowHeap(HeapVec* v) __asm__("Fn_7100769B20");
-void ReserveHeap(HeapVec* v, u64 n) __asm__("_Z21ReservePodElems3F7F50P12PodElemArrayILm8EEm");
-NOCAPTURE void PushHeap(HeapVec* v, Candidate* const* value) __asm__("Fn_71003F7AD8");
-NOCAPTURE void PushHeapRef(HeapVec* v, Candidate* const* value) __asm__("fn_71007695C4");
+void GrowHeap(HeapArray<Candidate*>* v) __asm__("Fn_7100769B20");
+void ReserveHeap(HeapArray<Candidate*>* v, u64 n) __asm__("_Z21ReservePodElems3F7F50P12PodElemArrayILm8EEm");
+NOCAPTURE void PushHeap(HeapArray<Candidate*>* v, Candidate* const* value) __asm__("Fn_71003F7AD8");
+NOCAPTURE void PushHeapRef(HeapArray<Candidate*>* v, Candidate* const* value) __asm__("fn_71007695C4");
 
 // a vector of candidate pointers with 12 inline slots that moves to the heap when it outgrows them
 struct CandidateVector {
@@ -45,7 +41,7 @@ struct CandidateVector {
     bool mOnHeap;       // 0x04
     s32 mInlineCount;   // 0x08
     Candidate* mInline[12];  // 0x10
-    HeapVec mHeap;      // 0x70
+    HeapArray<Candidate*> mHeap;  // 0x70
     Candidate** mData;       // 0x80
 
     CandidateVector() : mSize(0), mOnHeap(false), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}

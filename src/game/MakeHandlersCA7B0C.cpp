@@ -6,6 +6,7 @@
 // (tools/synth/MakeHandlersCA7B0C.py, equiv --real --no-step-in): REAL-EQUAL 90 %/91 % in 8 states; a wrong
 // slot and a wrong ref count are caught (DIFFERENT).
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
 // the vtables of each handler and of the block around it, numbered by the slot the handler goes to
@@ -58,10 +59,7 @@ struct SlotRef {
     ~SlotRef() { mOwner->Release(); }
 };
 
-struct SlotVec {
-    s32 mCount;      // 0x00
-    s32 mCapacity;   // 0x04
-    SlotRef* mData;  // 0x08
+struct SlotVec : HeapArray<SlotRef> {
     ~SlotVec();
 };
 void Resize(SlotVec* v, u64 count) __asm__("Fn_71002B6068");

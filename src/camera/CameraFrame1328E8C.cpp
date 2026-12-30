@@ -11,9 +11,11 @@
 
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/VectorMath.h"
 #include "math/WrapTurn.h"
@@ -27,6 +29,8 @@
 #include "util/HeapArray.h"
 #include "util/NameHash.h"
 #include "util/Product.h"
+#include "util/SortedSearch.h"
+#include "world/Room.h"
 
 static constexpr u32 kNotFound = 0xFFFFFFFF;
 
@@ -136,7 +140,7 @@ namespace {
 
 // the angle of a matrix around the y axis; `length` is that of the first two rows of its first column
 [[gnu::always_inline]] inline f32 YawOf(const f32* m, f32 length) {
-    f32 d = __builtin_fabsf(length) < kEpsilon ? m[5] : m[10];
+    f32 d = IsSmall(length, kEpsilon) ? m[5] : m[10];
     f32 y = d < 0.0f ? -length : length;
     return atan2f(-m[8], y);
 }
@@ -157,7 +161,7 @@ namespace {
     f32 sinPitch = sinf(halfPitch);
     f32 zeroPitch = sinPitch * 0.0f;
     // the turn around y times the turn around x
-    Quat& q = camera->mArea.mRotation;
+    QuatWxyz& q = camera->mArea.mRotation;
     q.w = cosYaw * cosPitch - (zeroYaw * zeroPitch + (zeroYaw * sinPitch + sinYaw * zeroPitch));
     q.x = cosYaw * sinPitch + zeroYaw * cosPitch + sinYaw * zeroPitch - zeroPitch * zeroYaw;
     q.y = cosYaw * zeroPitch + sinYaw * cosPitch + zeroYaw * sinPitch - zeroPitch * zeroYaw;
@@ -335,7 +339,7 @@ namespace {
             wanted = Min(wanted, most);
             f32 distance = camera->mArea.mDistance;
             f32 step = settings->mAutoFrameDistanceRate * dt;
-            if (!camera->mSnapsDistance && !(__builtin_fabsf(distance - wanted) < step)) {
+            if (!camera->mSnapsDistance && !(Abs(distance - wanted) < step)) {
                 camera->mArea.mDistance = distance + (distance < wanted ? step : -step);
             } else {
                 camera->mArea.mDistance = wanted;
@@ -409,7 +413,7 @@ namespace {
 [[gnu::always_inline]] inline void MakeSender(SenderInfo* s, const CEntityComponent* component) {
     s->sender = component->mId;
     s->valid = true;
-    memcpy(s->ref, component->mEntity->ref, sizeof(s->ref));
+    memcpy(s->ref, component->mEntity->mPlace, sizeof(s->ref));
 }
 
 // tells the connections of a state that wait for this value of a flag
@@ -489,7 +493,7 @@ namespace {
         data = name->mData;
     } else {
         if (name->mBuffer && name->mBuffer->mCapacity < need) {
-            u64 doubled = name->mBuffer->mCapacity > 8 ? name->mBuffer->mCapacity : 8;
+            u64 doubled = LargerOf(name->mBuffer->mCapacity, 8);
             do {
                 capacity = doubled;
                 doubled <<= 1;
@@ -550,25 +554,6 @@ namespace {
         else
             ((void (*)(void*, void*))function)(self, ctx);
     }
-}
-
-// the first of the sorted keys that is not less than `key`
-[[gnu::always_inline]] inline SortedKey* LowerBound(SortedKey* first, s32 count, u32 key) {
-    SortedKey* p = first;
-    if (count >= 1) {
-        u64 length = (u64)count;
-        while ((s64)length > 0) {
-            u64 half = length >> 1;
-            SortedKey* middle = p + half;
-            if (middle->mName < key) {
-                p = middle + 1;
-                length = length - half - 1;
-            } else {
-                length = half;
-            }
-        }
-    }
-    return p;
 }
 
 // tells the name of the map (layout from its construction on the stack)
@@ -649,7 +634,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
                 u32 key = settings->mOverworldNameVariable;
                 SortedKey* first = variables->mKeys;
                 s32 count = variables->mCount;
-                SortedKey* p = LowerBound(first, count, key);
+                SortedKey* p = LowerBoundOf(first, count, &SortedKey::mName, key);
                 bool isKnown = false;
                 if (p != first + count && !(key < p->mName)) {
                     if (VariableValue* values = variables->mValues)
@@ -782,7 +767,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
             for (SortedKey *id = ids.mData, *end = id + ids.mCount; !found && id != end; ++id) {
                 s32 n = markers->mCount;
                 SortedKey* keys = markers->mKeys;
-                SortedKey* p = LowerBound(keys, n, id->mName);
+                SortedKey* p = LowerBoundOf(keys, n, &SortedKey::mName, id->mName);
                 if (p == keys + n || id->mName < p->mName)
                     continue;
                 Marker* all = markers->mMarkers;
@@ -791,17 +776,17 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
                 Marker* marker = all + (p - keys);
                 if (isWorld) {
                     PlaceOnMap pos;
-                    pos.mIsSet = false;
+                    pos.mHas = false;
                     if (marker->mHasPlace) {
-                        pos.mPos = marker->mPlace;
+                        pos.mValue = marker->mPlace;
                     } else {
                         MapEntry* entry = FindEntry(TablesOf(ctx)->mEntries, marker->mRoom);
                         if (!entry)
                             continue;
                         const Matrix34& matrix = entry->mMatrix;
-                        pos.mPos = {matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]};
+                        pos.mValue = {matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]};
                     }
-                    pos.mIsSet = true;
+                    pos.mHas = true;
                     u64 a = 0;
                     struct {
                         u64 b;
@@ -1000,8 +985,8 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
         changed = 0;
     } else {
         Vec3 now = camera->mArea.mTarget;
-        changed = !(__builtin_fabsf(before.x - now.x) < 1e-4f && __builtin_fabsf(before.y - now.y) < 1e-4f &&
-                    __builtin_fabsf(before.z - now.z) < 1e-4f);
+        changed = !(IsNear(before.x, now.x, 1e-4f) && IsNear(before.y, now.y, 1e-4f) &&
+                    IsNear(before.z, now.z, 1e-4f));
     }
     CursorRay ray = GetCursorRay(self);
     parts = self->mParts;
@@ -1157,7 +1142,7 @@ void UpdateMapModelViewer(MapModelViewer* self, StateContext* ctx, f32 dt) {
     }
         [[fallthrough]];
     case kRequestAssets: {
-        u8* owner = (u8*)self->mEntity->calls + 0x10;
+        u8* owner = (u8*)&self->mEntity->mRoom->mAsset;
         if (IsSet(self->mShownMap)) {
             if (MapEntry* entry = FindEntry(TablesOf(ctx)->mEntries, self->mShownMap)) {
                 Guid scene = entry->mScene;

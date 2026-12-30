@@ -155,7 +155,7 @@ struct InteractionUserPart {
 
 // the box around an entity
 struct EntityBox {
-    EntityBox(StateContext* ctx, const EntityInfo* entity) __asm__("Fn_71001AAD50");  // 0x71001AAD50
+    EntityBox(StateContext* ctx, const Entity* entity) __asm__("Fn_71001AAD50");  // 0x71001AAD50
 
     Vec mMin;
     Vec mMax;
@@ -208,7 +208,7 @@ struct WorldView {
     [[gnu::always_inline]] static const WorldView* Of(StateContext* ctx) {
         return (const WorldView*)&((const EntityWorld*)ctx)->mView;
     }
-    [[gnu::always_inline]] bool Sees(StateContext* ctx, const EntityInfo* entity) const {
+    [[gnu::always_inline]] bool Sees(StateContext* ctx, const Entity* entity) const {
         EntityBox box(ctx, entity);
         const MainView* camera = mCamera;
         if (mView->SeesAll())  // inline SeesAll
@@ -222,9 +222,9 @@ struct WorldView {
     phys::World* mPhysics;  // 0x20
 };
 
-Vec GetVelocity(StateContext* ctx, const EntityInfo* entity) __asm__("Fn_71001B9490");  // 0x71001B9490
+Vec GetVelocity(StateContext* ctx, const Entity* entity) __asm__("Fn_71001B9490");  // 0x71001B9490
 // the health of an entity: that behind the handle for side 0, else that among its components
-UnkHealth81519976* FindUnkHealth(StateContext* ctx, u32 side, const EntityInfo* entity,
+UnkHealth81519976* FindUnkHealth(StateContext* ctx, u32 side, const Entity* entity,
                                  u32 handle) __asm__("Fn_71004C1390");  // 0x71004C1390
 
 // the entity as a T if it is one
@@ -249,29 +249,29 @@ template <typename T>
 }
 
 // as FindSibling
-[[gnu::always_inline]] inline u32 FindHandle(const EntityComponents* list, u32 type) {
+[[gnu::always_inline]] inline u32 FindHandle(const Entity* list, u32 type) {
     const u32* types = list->mTypes;        // cold
-    const u32* end = types + list->mCount;  // cold
+    const u32* end = types + list->mTypeCount;  // cold
     const u32* it = types;                  // cold
-    if (list->mCount != 0) {                // cold
+    if (list->mTypeCount != 0) {                // cold
 #pragma nounroll
         while (*it != type) {         // cold
             if (++it == end)          // cold
                 return kNoComponent;  // cold
         }
     }
-    const u32* handle = it == end ? &kNoComponent : &list->mHandles[it - types];  // cold
+    const u32* handle = it == end ? &kNoComponent : &list->mComponents[it - types];  // cold
     return *handle;                                                               // cold
 }
 
 // Finds the component of an entity: that of the handler has the handle, for the other one it is looked up by type.
 // cast: the check of the type that is a function of its own for some
 template <typename T>
-[[gnu::always_inline]] inline T* FindOf(StateContext* ctx, s32 side, const EntityInfo* entity, u32 handle,
+[[gnu::always_inline]] inline T* FindOf(StateContext* ctx, s32 side, const Entity* entity, u32 handle,
                                         EntityBase* (*cast)(EntityBase*) = nullptr) {
     EntityBase* e;
     if (side) {
-        handle = FindHandle((const EntityComponents*)entity, T::kType);  // cold // inline FindHandle
+        handle = FindHandle(entity, T::kType);  // cold // inline FindHandle
         if (handle == kNullHandle)                                       // cold
             return nullptr;                                              // cold
         e = FindAliveEntity((EntityWorld*)ctx, handle);                  // cold
@@ -356,7 +356,7 @@ template <typename T>
 // M, equiv --real --no-step-in over tools/synth/OwnConditions4BF95C.py: REAL-EQUAL, 99 % covered. As many instructions
 // as the original; the order of the rare blocks and registers differ.
 // 0x71004BF95C
-void DamageHandler::CollectOwnConditions(StateContext* ctx, const EntityInfo* entity, HitVariableSet* variables,
+void DamageHandler::CollectOwnConditions(StateContext* ctx, const Entity* entity, HitVariableSet* variables,
                                          s32 side) {  // hot
     const OwnConditionNames& names = *kOwnConditionNames[side];
     auto set = [variables](u32 name, bool value) __attribute__((always_inline)) {

@@ -1,6 +1,6 @@
-// Objects that copy values from their ParamSet (at +0x20) by name hash. Names are guesses.
+// Objects that copy handles of components of their entity, by type. Names are guesses.
 #include "game/ComponentTypes.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct ParamBlock : ParamUser {
     u8 unk28[0x90 - 0x28];

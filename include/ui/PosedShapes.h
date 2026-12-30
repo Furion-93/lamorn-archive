@@ -6,6 +6,7 @@
 #include "memory/HeapAlloc.h"
 #include "ui/CharacterRenderer.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 
 class COutputStream;
 
@@ -187,10 +188,10 @@ void ReleaseShape(PosedShape* shape) __asm__("_Z19ReleaseCountedOwnerP18CountedO
 void ReleaseShape(PosedShapeRef* shape) __asm__("_Z16ReleaseRef532E80PP11Block532E80");        // 0x7100532E80
 
 // a list that has a part in its shapes
-struct PosedShapes {
-    PosedShapes() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct PosedShapes : HeapArray<PosedShape*> {
+    PosedShapes() : HeapArray{0, 0, nullptr} {}
     [[gnu::always_inline]] PosedShapes(const PosedShapes& other)
-        : mCount(other.mCount), mCapacity(other.mCapacity), mData(nullptr) {
+        : HeapArray{other.mCount, other.mCapacity, nullptr} {
         if (mCapacity)
             mData = (PosedShape**)HeapAllocArray(mCapacity * sizeof(PosedShape*));
 #pragma nounroll
@@ -211,10 +212,6 @@ struct PosedShapes {
         if (mData)
             HeapFree(mData);
     }
-
-    s32 mCount;          // 0x00
-    s32 mCapacity;       // 0x04
-    PosedShape** mData;  // 0x08
 };
 
 // adds the shapes for a new character

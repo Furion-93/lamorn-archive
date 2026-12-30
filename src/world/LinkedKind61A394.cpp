@@ -5,7 +5,7 @@
 #include "util/Opaque.h"
 
 // 0x710061A394
-AiEntity* NaniteArm::FindTargetEntity(EntityWorld* world) {
+Entity* NaniteArm::FindTargetEntity(EntityWorld* world) {
     u32 handle = mOwnTarget;
     if (handle == kNullHandle) {
         EntityBase* targeting = GetEntityAt(world, mTargeting);
@@ -18,8 +18,8 @@ AiEntity* NaniteArm::FindTargetEntity(EntityWorld* world) {
         return nullptr;  // cold
     if (!IsAlive(target))
         return nullptr;  // cold
-    AiEntity* entity;
-    if (!(entity = EntityOf(target)) || !IsActive(entity))
+    Entity* entity;
+    if (!(entity = target->mEntity) || !IsActive(entity))
         entity = Opaque(nullptr);  // cold
     return entity;
 }

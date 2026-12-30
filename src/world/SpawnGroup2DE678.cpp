@@ -8,6 +8,7 @@
 // 1 inconclusive); ~420 lines differ.
 #include "game/ComponentTypes.h"
 #include "memory/Alloc.h"
+#include "util/Delegate.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/KeyedSharedPtr.h"
@@ -92,15 +93,7 @@ struct HandleSpan {
 };
 
 // what the one who asked wants to have called
-struct SpawnCallback {
-    struct Target;
-
-    bool IsSet() const { return mTarget || mFunction || mExtra; }
-
-    Target* mTarget;                                                       // 0x00
-    void (Target::*mFunction)(EntityWorld*, SpawnParams*, HandleSpan*);  // 0x08
-    void* mExtra;                                                          // 0x18
-};
+using SpawnCallback = Delegate<void(EntityWorld*, SpawnParams*, HandleSpan*)>;
 
 // what an entity gets when it is activated, here without a sender
 struct ActivateInfo {
@@ -118,7 +111,7 @@ void Create(void* factory, EntityWorld* world, Room* room, u32 kind, SpawnParams
             bool unk85, bool isSilent, PtrList* out) __asm__("Fn_71002DED6C");  // 0x71002DED6C
 void ResolveLinks(PtrList* entities, u32 force, u32 init) __asm__("fn_71002E0420");  // 0x71002E0420
 void AddEntities(void* list, EntityWorld* world, void* owner, HandleSpan* handles) __asm__("Fn_71004142F4");
-void ActivateEntity(EntityInfo* entity, EntityWorld* world, ActivateInfo* info, u32 flag) __asm__("Fn_710044ECE4");
+void ActivateEntity(Entity* entity, EntityWorld* world, ActivateInfo* info, u32 flag) __asm__("Fn_710044ECE4");
 void InsertHandles(HandleList* list, u32* pos, s64 count, u32* handles) __asm__("Fn_71002DF2CC");
 void AddSpawned(void* spawned, EntityWorld* world, EntityHandles* handles) __asm__("Fn_71002DF148");
 
@@ -152,7 +145,7 @@ void SpawnEntities(Room* room, EntityWorld* world, SpawnEntries* entries, PlaceL
                     continue;
                 EntityBase* last = (EntityBase*)created.mData[created.mCount - 1];
                 if (last && last->GetTypeId() == kTypeEntity)
-                    PlaceSpawned(&room->mSeed, (MovableEntity*)last, &place, params);
+                    PlaceSpawned(&room->mSeed, (Entity*)last, &place, params);
             }
             if (created.mCount == 0)
                 continue;
@@ -164,8 +157,8 @@ void SpawnEntities(Room* room, EntityWorld* world, SpawnEntries* entries, PlaceL
         ResolveLinks(&all, params->mMode, 0);
 
     HandleSpan span = {handles.mData, handles.mCount};
-    if (callback->IsSet())
-        (callback->mTarget->*callback->mFunction)(world, params, &span);
+    if (*callback)
+        (*callback)(world, params, &span);
     if (RoomLoader* loader = room->mLoader) {
         TSharedPtr<Room> target = RoomsOf(world)->FindByNumber(&loader->mRoomId);
         AddEntities(loader->mEntities, world, target.mPtr, &span);

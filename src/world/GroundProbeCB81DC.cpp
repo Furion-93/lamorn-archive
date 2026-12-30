@@ -12,7 +12,7 @@
 #include "math/Numbers.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 using namespace phys;
 
@@ -63,10 +63,10 @@ GroundProbe ProbeGround(ProbeOwner* self, EntityWorld* world, const Vec3* pos) {
         depth = kDepth;
     }
 
-    const ParamSet* params = self->mEntity;
-    u32 handle = params->Find(kTypeCharacterPhysics);
+    const Entity* entity = self->mEntity;
+    u32 handle = entity->Find(kTypeCharacterPhysics);
     if (handle == kNullHandle)
-        handle = params->FindOfClass(kMoverClass);
+        handle = entity->FindOfClass(kMoverClass);
     f32 radius = 0.0f;
     if (handle != kNullHandle) {
         MoverComponent* e = EntityAt<MoverComponent>(world, handle);

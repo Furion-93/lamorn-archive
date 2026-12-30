@@ -817,15 +817,16 @@ class Walk:
 
 
 def sources(addrs):
-    """{address: source file} of the definitions"""
-    out = {}
+    """{address: source file} of the definitions; of a function that src/lifted holds a copy of, the readable one"""
+    out, lifted = {}, os.sep + 'lifted' + os.sep
     for dp, _dn, files in os.walk(os.path.join(ROOT, 'src')):
         for name in files:
             if name.endswith('.cpp') and not name.startswith('gen_') and 'FieldsGen_' not in name and os.sep + 'auto' not in dp:
                 with open(os.path.join(dp, name), encoding='utf-8') as f:
                     for m in re.finditer(r'^// 0x(71[0-9A-F]{8})\b', f.read(), re.M):
-                        if int(m[1], 16) in addrs:
-                            out.setdefault(int(m[1], 16), os.path.join(dp, name))
+                        addr = int(m[1], 16)
+                        if addr in addrs and (addr not in out or lifted in out[addr]):
+                            out[addr] = os.path.join(dp, name)
     return out
 
 

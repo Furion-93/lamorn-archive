@@ -1,17 +1,13 @@
 // mReady, unless the live object behind mTarget (type kPointClass) is not active or does not
-// accept the id of the owner's parameter set: then false. Names are guesses.
+// accept the handle of the owner's entity: then false. Names are guesses.
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/ParamDefault.h"
+#include "world/Entity.h"
 
-struct Params {
-    u8 unk00[0x18];
-    u32 mId;  // 0x18
-};
-
-struct Entity : EntityHead {
+struct TargetComponent : EntityHead {
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
@@ -22,7 +18,6 @@ struct Entity : EntityHead {
     virtual void Unk58();
     virtual void Unk60();
     virtual bool Accepts(u32 id);  // 0x68
-    Params* mParams;  // 0x20
 };
 
 struct Self {
@@ -40,13 +35,12 @@ bool LinkedReady(Self* self, EntityWorld* world)
 // 0x7101302378
 bool LinkedReady(Self* self, EntityWorld* world) {  // hot
     EntityEntry* entries = world->mEntries;
-    Entity* e = LiveOfClass<Entity>(entries, self->mTarget, kPointClass);
+    TargetComponent* e = LiveOfClass<TargetComponent>(entries, self->mTarget, kPointClass);
     if (e) {
         if (!IsActiveState(e->mFlags))
             return false;
-        Entity* owner = GetEntityAt<Entity>(entries, self->mOwner);
-        Params* params = owner->mParams;
-        const u32* id = params ? &params->mId : &kParamDefault;
+        Entity* entity = GetEntityAt(entries, self->mOwner)->mEntity;
+        const u32* id = entity ? &entity->mHandle : &kParamDefault;
         if (!e->Accepts(*id))
             return false;
     }

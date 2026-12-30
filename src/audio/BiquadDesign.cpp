@@ -2,7 +2,9 @@
 // Names are guesses.
 #include "audio/AudioEngine.h"
 #include "audio/SlotVoice.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "util/FastMath.h"
 
@@ -31,7 +33,7 @@ static inline f32 Warp(f32 cutoff, f32 rate) {
     return tanf(cutoff * numbers::kPi / rate);
 }
 static inline f32 ShelfGain(f32 db) {
-    f32 g = __builtin_fabsf(db);
+    f32 g = Abs(db);
     if (g < 0.05f)
         return 1.0f;
     return __builtin_powf(10.0f, g * 0.05f);
@@ -210,7 +212,7 @@ static inline f32 ShelfGain(f32 db) {
         f32 q = filter->mQ;
         f32 db = filter->mGain;
         f32 g = 1.0f;
-        if (!(__builtin_fabsf(db) < 0.05f))
+        if (!IsSmall(db, 0.05f))
             g = __builtin_powf(10.0f, db * 0.05f);
         f32 k = Warp(cutoff, rate);
         f32 k2 = k * k;

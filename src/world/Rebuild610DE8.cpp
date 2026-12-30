@@ -1,4 +1,4 @@
-// Virtual (vtable 0x71017BF3B0 +0x60): when the entity named by the parameter set exists, registers
+// Virtual (vtable 0x71017BF3B0 +0x60): when the component of the entity exists, registers
 // a callback on it (the handle replaces the one held at +0x38); then recreates the three resources of
 // each of the 20 slots from the description's three entries; an empty entry keeps the old one.
 // Names are guesses.
@@ -8,7 +8,7 @@
 #include "game/EntityComponent.h"
 #include "types.h"
 
-struct ParamSet;
+struct Entity;
 struct EntityWorld;
 struct EntityBase;
 struct Context;
@@ -61,10 +61,10 @@ struct Self : ComponentWith<const Desc> {
     Slot mSlots[20];          // 0x48
 };
 
-EntityBase* FindEntity(const ParamSet* params, EntityWorld* world)
+EntityBase* FindEntity(const Entity* params, EntityWorld* world)
     __asm__("_Z16FindEntity4EA0D0RK8ParamSetP11EntityWorld");
 Handle AddCallback(EntityBase* entity, const Callback& cb) __asm__("Fn_71008C1F4C");
-Context* SceneKeyOf(const ParamSet* params) __asm__("Fn_710049BE64");
+Context* SceneKeyOf(const Entity* params) __asm__("Fn_710049BE64");
 u32 GetMask(Context* context) __asm__("Fn_7100611010");
 Resource* Create(const Entry* entry, Context* context, const Options* options,
                  u64 unk138, u32 unk104, u64 unk140, u32 mask, f32 f0) __asm__("Fn_7100417CFC");

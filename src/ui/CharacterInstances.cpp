@@ -1,5 +1,6 @@
 // CharacterInstances: see include/ui/CrowdRenderer.h.
 #include "game/AssetAcquire.h"
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "ui/BoundsMath.h"
 #include "ui/CharacterDesc.h"
@@ -152,7 +153,7 @@ void ReserveCharacters(CrowdList<AnimatedCharacter*>* list,
 // room for one more
 [[gnu::always_inline]] static inline u64 GrowBy(s32 capacity) {
     u32 more = (u32)(capacity >> 2);
-    return capacity + (s32)(more > 4 ? more : 4);
+    return capacity + (s32)LargerOf(more, 4);
 }
 
 // M: registers and the order of the rare blocks; no difference on 160 hand-made states
@@ -173,14 +174,14 @@ s32 CharacterInstances::AddPhase(s32 variant, const String* clip, f32 start) {
     desc.mNodeMaker = mNodeMaker;
     desc.mIsActive = false;
     desc.mInstances = this;
-    OptionalGuid sceneKey;
-    sceneKey.mIsSet = false;
+    OptionalOf<AssetGuid> sceneKey;
+    sceneKey.mHas = false;
     CharacterRef character = MakeCharacter(&desc, &sceneKey);
     if (!character.mPtr)
         return -1;  // cold
     if (mAsset->mNumClips && clip->mLength) {
-        OptionalIndex index = FindClip(character.mPtr, *clip);
-        if (index.mIsSet) {
+        OptionalOf<s32> index = FindClip(character.mPtr, *clip);
+        if (index.mHas) {
             ClipOptions options(index.mValue);
             options.mStart = GetClipSeconds(character.mPtr, index.mValue) * start;
             options.mLoops = true;
@@ -340,7 +341,7 @@ bool CharacterInstances::SetPhase(s32 place, s32 phase, const OptionalFrustum* f
     if (mPlaces.mData[place].mPhase != phase) {
         mPlaces.mData[place].mPhase = phase;
         bool isSeen = false;
-        if (frustum->mIsSet && mPlaces.mData[place].mIsUsed)
+        if (frustum->mHas && mPlaces.mData[place].mIsUsed)
             if (const SkinnedNode* old = (const SkinnedNode*)mNodes.mData[place].mPtr)
                 isSeen = IsSeen(frustum->mValue, old);
         mNodes.mData[place].MoveFrom(MakeNode(phase, isSeen));

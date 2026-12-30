@@ -3,7 +3,9 @@
 // voices that play through engine sounds. Names are guesses.
 #include "audio/AudioEngine.h"
 #include "audio/Curve.h"
+#include "math/MinMax.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 #include "util/String.h"
 
 // the result of the listener's panning: 4 floats returned in s0-s3
@@ -32,22 +34,14 @@ struct SlotValue {
     u32 mData[4];
 };
 SIZE_ASSERT(SlotValue, 0x14);
-struct SlotValueArray {
+struct SlotValueArray : HeapArray<SlotValue> {
     void Reserve(s64 capacity);             // 0x7100733F48
     void PushBack(const SlotValue* value);  // 0x71003D827C
-
-    s32 mCount;
-    s32 mCapacity;
-    SlotValue* mData;
 };
 
 // the gains a slot sets for the channels of its sounds (1.0 by default)
-struct SlotParams {
+struct SlotParams : HeapArray<f32> {
     void Reserve(s64 capacity);  // 0x710005F5FC
-
-    s32 mCount;
-    s32 mCapacity;
-    f32* mData;
 };
 
 // a node of a slot's circular list; the list holds the sentinel itself
@@ -230,7 +224,7 @@ struct SlotEventQueue {
         if (--mCount == 0) {
             u64 tail = mTail - 1;
             u64 wrapped = tail + capacity;
-            mTail = wrapped < tail ? wrapped : tail;
+            mTail = SmallerOf(wrapped, tail);
         } else {
             u64 head = mHead + 1;
             mHead = head - (head >= (u64)capacity ? capacity : 0);

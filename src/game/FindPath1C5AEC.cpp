@@ -5,6 +5,7 @@
 // id is -1 or there is no such table. Names are guesses.
 #include "game/PathQuery.h"
 #include "ui/CharacterPose.h"
+#include "util/SortedSearch.h"
 
 struct QueryPath {
     s32 mCount;              // 0x00
@@ -105,16 +106,7 @@ u64 FindPath(Owner** ownerRef, void* self, u32 id, const QueryPath* path, f32 we
     if (!table) return 0xFFFFFFFF00000000;
     ClipTable* first = table->mData;
     ClipTable* end = first + table->mCount;
-    for (s64 n = table->mCount; n > 0;) {
-        s64 half = n >> 1;
-        ClipTable* mid = first + half;
-        if (mid->mId < (s32)id) {
-            first = mid + 1;
-            n -= half + 1;
-        } else {
-            n = half;
-        }
-    }
+    first = LowerBoundOf(first, table->mCount, &ClipTable::mId, (s32)id);
     if (first == end || (s32)id < first->mId) return 0xFFFFFFFF00000000;
     return FindInTable(first, &out.mPath, 0xFFFFFFFF, weight);
 }

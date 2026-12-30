@@ -2,6 +2,7 @@
 // Sorted Guid -> value map kept as parallel arrays (keys at +0x08, values at +0x18): binary search
 // with a field-wise Guid compare. Names are guesses.
 #include "util/Guid.h"
+#include "util/SortedSearch.h"
 
 [[gnu::always_inline]] inline bool GuidLessInline(const Guid& a, const Guid& b) {
     if (a.data1 != b.data1)
@@ -28,21 +29,7 @@ struct GuidMap {
     [[gnu::always_inline]] const V* FindSlot(const Guid* key) const {
         Guid* first = mKeys;
         Guid* last = mKeys + mCount;
-        Guid* it = first;
-        long bytes = (char*)last - (char*)first;
-        if (bytes > 0) {
-            unsigned long n = (unsigned long)bytes >> 4;
-            do {
-                unsigned long half = n >> 1;
-                Guid* mid = it + half;
-                if (GuidLessInline(*mid, *key)) {
-                    it = mid + 1;
-                    n = n + ~half;
-                } else {
-                    n = half;
-                }
-            } while ((long)n > 0);
-        }
+        Guid* it = LowerBoundIf(first, last, [&](const Guid& guid) { return GuidLessInline(guid, *key); });
         if (it != last && !GuidLessInline(*key, *it) && mValues)
             return (const V*)((char*)mValues + ((char*)it - (char*)first));
         return nullptr;
@@ -52,21 +39,7 @@ struct GuidMap {
     [[gnu::always_inline]] V* FindSlotUnchecked(const Guid* key) const {
         Guid* first = mKeys;
         Guid* last = mKeys + mCount;
-        Guid* it = first;
-        long bytes = (char*)last - (char*)first;
-        if (bytes > 0) {
-            unsigned long n = (unsigned long)bytes >> 4;
-            do {
-                unsigned long half = n >> 1;
-                Guid* mid = it + half;
-                if (GuidLessInline(*mid, *key)) {
-                    it = mid + 1;
-                    n = n + ~half;
-                } else {
-                    n = half;
-                }
-            } while ((long)n > 0);
-        }
+        Guid* it = LowerBoundIf(first, last, [&](const Guid& guid) { return GuidLessInline(guid, *key); });
         if (it != last && !GuidLessInline(*key, *it))
             return (V*)((char*)mValues + ((char*)it - (char*)first));
         return nullptr;

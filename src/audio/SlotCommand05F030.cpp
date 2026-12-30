@@ -78,13 +78,7 @@ void RunSlotCommand(const u32* handle, u32 command) {  // hot
     nn::os::LockMutex((nn::os::MutexType*)gAudioCommandMutex);
     AudioCommandArray& cmds = gAudioCommands;
     if ((u64)((s64)cmds.mCount + 1) > (u64)cmds.mCapacity) {
-        u32 grown = cmds.mCapacity * 2;  // cold
-        if (grown <= 1)  // cold
-            grown = 1;  // cold
-        s64 capacity = (s32)grown;  // cold
-        while ((u64)capacity < (u64)((s64)cmds.mCount + 1))  // cold
-            capacity *= 2;  // cold
-        cmds.Reserve(capacity);  // cold
+        cmds.Reserve(GrownCapacity(cmds.mCapacity, (s64)cmds.mCount + 1));  // cold
     }
     if (cmds.mCount >= cmds.mCapacity)
         cmds.Reserve(DoubledCapacity(cmds.mCapacity));  // cold

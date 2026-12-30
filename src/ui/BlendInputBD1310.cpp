@@ -3,6 +3,7 @@
 // targets, the length of the first three to another. While all of the first five are 0 it is inactive; it sends a state
 // when that changes. A converter may change the input first. Names are guesses.
 #include "game/ComponentState.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "ui/BlendTargets.h"
 #include "util/FastMath.h"
@@ -33,10 +34,10 @@ struct BlendInputComponent : CEntityComponent {
 };
 
 [[gnu::always_inline]] static inline void FillSender(BlendInputComponent* self, SenderInfo* sender) {
-    EntityInfo* e = self->mEntity;
+    Entity* e = self->mEntity;
     sender->sender = self->mId;
     sender->valid = true;
-    memcpy(sender->ref, e->ref, sizeof(sender->ref));
+    memcpy(sender->ref, e->mPlace, sizeof(sender->ref));
 }
 
 [[gnu::always_inline]] static inline void ApplyAsSelf(BlendInputComponent* self, BlendTargets* l, StateContext* ctx,
@@ -74,9 +75,9 @@ void BlendInputComponent::Update(StateContext* ctx, const BlendInput* in) {  // 
     f32 blend;
     f32 length;
     // clang-format off
-    if (__builtin_fabsf(input.v[0]) < eps &&
-        __builtin_fabsf(input.v[1]) < eps && __builtin_fabsf(input.v[2]) < eps &&  // cold
-        __builtin_fabsf(input.v[3]) < eps && __builtin_fabsf(input.v[4]) < eps) {  // cold
+    if (IsSmall(input.v[0], eps) &&
+        IsSmall(input.v[1], eps) && IsSmall(input.v[2], eps) &&  // cold
+        IsSmall(input.v[3], eps) && IsSmall(input.v[4], eps)) {  // cold
         // clang-format on
         blend = 0.0f;            // cold
         length = 0.0f;           // cold

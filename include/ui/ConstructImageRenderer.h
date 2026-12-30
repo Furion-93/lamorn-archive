@@ -20,7 +20,7 @@ extern const Box kEmptyBounds __asm__("g_710199BAD4");         // 0x710199BAD4
     self->mFlags = (self->mFlags & 0xC0) | ImageRenderer::kActive | ImageRenderer::kVisible |
                    ImageRenderer::kUseOwnTimeStep;
     self->mChangedParams = 0;
-    self->mExtraTransform.mIsSet = false;
+    self->mExtraTransform.mHas = false;
     self->mParam0 = kWhite;
     self->mParam4 = kWhite;
     self->mParam1 = kWhite;

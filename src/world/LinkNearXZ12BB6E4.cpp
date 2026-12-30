@@ -4,7 +4,7 @@
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "audio/AudioVec.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
@@ -18,7 +18,7 @@ struct WaitingPlace {
     u32 mObjects[3];  // 0x40
 };
 
-u32 GetComponentOfType(const ParamSet* entity, u32 key)
+u32 GetComponentOfType(const Entity* entity, u32 key)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
 static inline EntityComponent* GetLinked(WaitingPlace* place, EntityWorld* world) {
@@ -50,7 +50,7 @@ bool FindObjects(WaitingPlace* place, EntityWorld* world)
 // Status m: as in IsLinkedNear, clang loads the handle before setting up the table argument.
 // 0x71012BB4B0
 bool FindObjects(WaitingPlace* place, EntityWorld* world) {
-    const ParamSet* entity = GetLinked(place, world)->mEntity;
+    const Entity* entity = GetLinked(place, world)->mEntity;
     u32 a = place->mObjects[0] = GetComponentOfType(entity, kTypeTargeting);
     u32 b = place->mObjects[1] = GetComponentOfType(entity, kTypeDeployAction);
     u32 c = place->mObjects[2] = GetComponentOfType(entity, kTypeNavigation);

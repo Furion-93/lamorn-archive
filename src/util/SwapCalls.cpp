@@ -13,8 +13,8 @@ struct CallSlot : Delegate<void()> {
     [[gnu::always_inline]] void Take(const CallSlot& other) {
         mSelf = other.mSelf;
         mFunction = other.mFunction;
-        mUnk18 = other.mUnk18;
-        if (mUnk18)
+        mPlain = other.mPlain;
+        if (mPlain)
             mSelf = (Target*)this;
     }
 };

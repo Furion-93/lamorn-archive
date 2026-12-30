@@ -11,11 +11,6 @@ extern StateId gStateControlBeamReleased __asm__("g_71019E99BC");  // 0x71019E99
 void AnimateLoopAndReturn(void* animator, EntityWorld* world, u32 message, void* arg, s32 slot, f32 value)
     __asm__("Fn_7100153C3C");  // 0x7100153C3C
 
-struct Entity {
-    u8 _00[0x18];
-    u32 mHandle;  // 0x18
-};
-
 // the player's gun, see PlayerGun, as a component
 struct ChargingGun : LinkEntityFL {
     u8 _1D[0x20 - 0x1D];

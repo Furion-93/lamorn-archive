@@ -24,8 +24,8 @@ void UpdateTimers(u64 start, EventQueue& queue, EventDispatcher& dispatcher, THa
     elapsed = gTickInfo.ToSeconds(nn::os::GetSystemTick().value - start);
     if (elapsed < budget) {
         TimeLeft left;
-        left.mSeconds = budget - elapsed;
-        left.mValid = true;
+        left.mValue = budget - elapsed;
+        left.mHas = true;
         if (gEngineServices)
             ReleaseDeferred(gEngineServices->mReleases.mPtr, left);
     }

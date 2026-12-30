@@ -6,6 +6,7 @@
 
 #include "effect/ParticleRenderState.h"
 #include "effect/ParticleSystem.h"
+#include "math/MinMax.h"
 #include "math/VectorMath.h"
 #include "memory/GameMemory.h"
 #include "util/Heap.h"
@@ -50,7 +51,7 @@ using namespace particle;
 
 #define INLINE [[gnu::always_inline]] inline
 
-INLINE f32 AtLeast0(f32 x) { return x < 0.0f ? 0.0f : x; }
+INLINE f32 AtLeast0(f32 x) { return LargerOf(0.0f, x); }
 // p + (q - p) * t
 INLINE void MoveTowards(Vec3* p, const Vec3& q, f32 t) {
     f32 dx = q.x - p->x, dy = q.y - p->y, dz = q.z - p->z;

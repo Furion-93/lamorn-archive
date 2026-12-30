@@ -7,21 +7,13 @@
 // uncovered part is the move to the heap vector, which needs 16 or more matches.
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/MaybeOwned.h"
 #include "util/OwnedObject.h"
 #include "util/VirtualSlots.h"
 
-struct MaybeOwned {
-    u8 mOwns;                  // 0x00
-    OwnedObject* mPtr;  // 0x08
-    ~MaybeOwned() {
-        if (mOwns && mPtr)
-            mPtr->Delete();
-    }
-};
-
 struct Source;
 struct Maker : VirtualSlots<5> {
-    virtual MaybeOwned Make(Source* src);  // 0x28
+    virtual MaybeOwned<OwnedObject> Make(Source* src);  // 0x28
 };
 struct Source {
     Maker* mMaker;
@@ -61,15 +53,15 @@ struct List {
     s32 mTotal;                   // 0x00
     u8 mSpilled;                  // 0x04
     s32 mInlineCount;             // 0x08
-    MaybeOwned mInline[15];       // 0x10
-    HeapArray<MaybeOwned> mHeap;  // 0x100
-    MaybeOwned* mElems;           // 0x110
+    MaybeOwned<OwnedObject> mInline[15];  // 0x10
+    HeapArray<MaybeOwned<OwnedObject>> mHeap;  // 0x100
+    MaybeOwned<OwnedObject>* mElems;      // 0x110
 };
 
-void ReserveHeap(HeapArray<MaybeOwned>* vec, u64 cap) __asm__(
+void ReserveHeap(HeapArray<MaybeOwned<OwnedObject>>* vec, u64 cap) __asm__(
     "_Z23ReserveMaybeOwned2EB5D8P12PolicyVectorI19MaybeOwnedPtr2EB5D819HeapUncheckedPolicyEm");
-void PushHeap(HeapArray<MaybeOwned>* vec, MaybeOwned* v) __asm__("Fn_71002EB568");
-void Add(List* list, MaybeOwned* v) __asm__("Fn_71002EB464");
+void PushHeap(HeapArray<MaybeOwned<OwnedObject>>* vec, MaybeOwned<OwnedObject>* v) __asm__("Fn_71002EB568");
+void Add(List* list, MaybeOwned<OwnedObject>* v) __asm__("Fn_71002EB464");
 
 static inline Entry* Next(Table* t, Entry* it, u32 key) {
     Entry* end = t->mData + t->mCount;
@@ -124,7 +116,7 @@ void CollectEntries(Self* self, const u32* key, List* out) {
     Entry* end = t->mData + t->mCount;
     for (; it != end; it = Next(t, it + 1, k)) {
         Source* src = &it->mNode->mSource;
-        MaybeOwned v = src->mMaker ? src->mMaker->Make(src) : MaybeOwned{0, nullptr};
+        MaybeOwned<OwnedObject> v = src->mMaker ? src->mMaker->Make(src) : MaybeOwned<OwnedObject>{false, nullptr};
         Add(out, &v);
     }
 }

@@ -1,6 +1,7 @@
 // Rotation vector of a unit quaternion {w, x, y, z}: the axis (x, y, z) scaled to the rotation angle
 // (2 acos w); zero when the axis is too short. Names are guesses.
 #include "math/CMath.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
 
@@ -18,7 +19,7 @@ Vec3 QuatLog(const Quat* q) {
     f64 angle = acos(clamped);
     f32 x = q->x, y = q->y, z = q->z;
     f32 len = FastSqrt(y * y + x * x + z * z);
-    if (__builtin_fabsf(len) < kAxisEps)
+    if (IsSmall(len, kAxisEps))
         return {0.0f, 0.0f, 0.0f};
     f32 s = (f32)(angle + angle) / len;
     return {x * s, y * s, z * s};

@@ -1,16 +1,14 @@
 // Room for one more entry in two parallel arrays (a ConfigArray and a PodElemArray of 8-byte items)
 // that share the first array's count and capacity: the capacity doubles (at least 1) until it fits.
 // Names are guesses.
+#include "math/MinMax.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/PodElemReserve.h"
 
 // as in src/render/RenderHandles.cpp
-struct ConfigArray {
+struct ConfigArray : HeapArray<u32> {
     [[gnu::noinline]] void Reserve(size_t capacity);  // 0x7100647B74
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
 };
 
 void ReservePodElems66265C(PodElemArray<0x8>* a, u64 count);  // 0x710066265C
@@ -29,7 +27,7 @@ void PairArrays6626F0::GrowOne() {
     if (need <= cap)
         return;  // hot
     u64 doubled = Opaque(cap) * 2;    // warm 10
-    u64 next = doubled > 1 ? doubled : 1;   // warm 10
+    u64 next = LargerOf(doubled, 1);   // warm 10
 #pragma nounroll
     do {                                    // warm 10
         cap = next;                         // warm 10
@@ -57,7 +55,7 @@ void PairArrays::GrowOne() {
     if (need <= cap)
         return;  // hot
     u64 doubled = Opaque(cap) * 2;    // warm 10
-    u64 next = doubled > 1 ? doubled : 1;   // warm 10
+    u64 next = LargerOf(doubled, 1);   // warm 10
 #pragma nounroll
     do {                                    // warm 10
         cap = next;                         // warm 10

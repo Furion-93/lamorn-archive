@@ -8,7 +8,7 @@
 // local list is freed. Names are guesses.
 #include "util/BlockDeque.h"
 #include "util/Bytes.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 typedef TBlockDeque<u64, kPointersPerBlock> PoolDeque;
 typedef PoolDeque::Block PoolBlock;
@@ -35,11 +35,7 @@ void ResetList(PoolList* list) __asm__("Fn_710091936C");                        
 void TrimDeque(PoolDeque* self) __asm__("fn_71000799B0");  // 0x71000799B0
 
 [[gnu::always_inline]] inline void FreeBlock(void* ptr) {
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];
-    if (!owner)
-        owner = gDefaultAllocator;
-    if (owner)
-        owner->Free(ptr);
+    FreeToHeap(ptr);
 }
 
 // 0x71000799B0

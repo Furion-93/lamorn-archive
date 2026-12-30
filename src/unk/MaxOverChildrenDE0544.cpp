@@ -1,5 +1,6 @@
 // Adds the id of a resource of an effect to a list and asks everything below it to do the same; the answer is the
 // largest one from below, -1 when there is nothing. What the number says is not known. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 #include "util/VirtualSlots.h"
 
@@ -35,7 +36,7 @@ s32 CollectIdsOfGroup(ResourceGroup* self, IdVector* ids, u32 a, void* b) {  // 
     s32 largest = -1;
     for (s64 i = 0; i < children->mCount; i++) {
         s32 answer = children->mItems[i]->CollectIds(ids, a, b);  // cold
-        largest = largest > answer ? largest : answer;            // cold
+        largest = LargerOf(largest, answer);            // cold
     }
     return largest;
 }

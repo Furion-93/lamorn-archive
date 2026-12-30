@@ -1,4 +1,5 @@
 // CSystemStateWatcher: the system byte and graphics mode states (a separate object in the original).
+#include "ui/SendStateFrom.h"
 #include "ui/SystemStateWatcher.h"
 
 static constexpr u32 kStateGraphicsEqual = 0x1EED566A;
@@ -37,10 +38,13 @@ void CSystemStateWatcher::SendSystemByteState(StateContext* ctx) {
 
 // 0x71007BFD68
 void CSystemStateWatcher::SendGraphicsModeState(StateContext* ctx) {
-    SendState(GetDisplayMode(gDisplayConfig) == CurrentDisplayMode() ? kStateGraphicsEqual : kStateGraphicsDiffer, ctx);
+    ::SendState(this,
+                StateId{GetDisplayMode(gDisplayConfig) == CurrentDisplayMode() ? kStateGraphicsEqual
+                                                                               : kStateGraphicsDiffer},
+                ctx);
     if (mGraphicsMode == 0)
         SendState(kStateGraphicsMode0, ctx);
     if (mGraphicsMode == 1)
-        SendState(kStateGraphicsMode1, ctx);
+        SendState(kStateGraphicsMode1, ctx);  // cold
 }
 

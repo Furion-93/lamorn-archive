@@ -2,6 +2,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/HitSource.h"
+#include "math/Near.h"
 #include "ui/ComponentLinks.h"
 #include "ui/FilteredConnections.h"
 
@@ -63,12 +64,12 @@ void DamageHandler::MakeHalves(StateContext* ctx, const HitRules* rules, const H
         return;                                                                                   // cold
     }
     EntityHandle entity = {GetIdOf(source->mEntity)};
-    bool hasDamage = source->mDamage.mValid;
+    bool hasDamage = source->mDamage.mHas;
     *second = HitHalf(
         entity,
         hasDamage ? WithHitFlags(source->mDamage.mValue, flags, source->mSourceComponent)
                   : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mSourceComponent)),  // cold
-        flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mType : kNoRef,
+        flags, source->mOtherDamage.mHas ? source->mOtherDamage.mValue.mInfo.mKind.mType : kNoRef,
         {source->mOtherComponent}, {kNullHandle}, OptionalPlace(), OptionalValue<HitHalf::Position>());
 }
 
@@ -112,19 +113,19 @@ bool ContainsHit(HeapItems<HitPair>* hits, const HitPair& hit) __asm__("Fn_71004
 
 // has the entity a collider of type kTypeCollider?
 [[gnu::always_inline]] static inline bool HasCollider97E65DDD(StateContext* ctx, u32 handle) {
-    const EntityInfo* entity = FindEntity(ctx, handle);
+    const Entity* entity = FindEntity(ctx, handle);
     return entity && CastEntity(FindLiveEntity((EntityWorld*)ctx, FindSiblingOfClass(entity, Collider::kClass)));
 }
 
 [[gnu::always_inline]] static inline bool HasHealthComponent(StateContext* ctx, u32 handle) {
-    const EntityInfo* entity = FindEntity(ctx, handle);
+    const Entity* entity = FindEntity(ctx, handle);
     return entity && FindSibling(entity, kTypeHealth) != kNullHandle;  // kTypeHealth
 }
 
 // M, equiv: EQUAL, other block layout
 // 0x7100305C9C
 void DamageHandler::Ignore(u32 handle, f32 time) {  // hot
-    if (handle == kNullHandle || __builtin_fabsf(time) < kAsGoodAsZero || IsIgnored(handle))
+    if (handle == kNullHandle || IsSmall(time, kAsGoodAsZero) || IsIgnored(handle))
         return;
     if (mIgnored.mCount < mIgnored.mCapacity) {
         Ignored* ignored = &mIgnored.mItems[mIgnored.mCount++];

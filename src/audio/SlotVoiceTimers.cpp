@@ -2,6 +2,7 @@
 // inline items onto the heap. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/String.h"
@@ -25,9 +26,7 @@ void ReserveTimerHeap(void* heapArg, s64 capacity) {
     HeapArray<SlotEvent>* heap = (HeapArray<SlotEvent>*)heapArg;
     if ((u64)heap->mCapacity >= (u64)capacity)
         return;
-    u64 size = (u64)capacity * sizeof(SlotEvent);
-    SlotEvent* data = size ? (SlotEvent*)AllocArray(size)
-                           : nullptr;  // cold
+    SlotEvent* data = AllocItems<SlotEvent>(capacity);  // cold
     SlotEvent* dst = data;
 #pragma nounroll
     for (SlotEvent *it = heap->mData, *end = it + heap->mCount; it != end; it++)

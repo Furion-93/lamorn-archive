@@ -26,7 +26,7 @@ OperandValue GetGlobalFlag(u32 flag) __asm__("Fn_710038B90C");                  
 // the scene counter that belongs to a component of type 0x91C301A5
 s32 GetOwnCounter(EntityBase* e, StateContext* ctx) __asm__("Fn_710038B964");                  // 0x710038B964
 // the value in the low word, bit 32 and up: whether there is one
-u64 FindSceneCounter(SceneCalls* scene, StateContext* ctx, const SceneCounterId* id)
+u64 FindSceneCounter(Room* room, StateContext* ctx, const SceneCounterId* id)
     __asm__("Fn_71001028E0");  // 0x71001028E0
 
 namespace {
@@ -38,10 +38,10 @@ struct NumberComponent : CEntityComponent {
 };
 
 inline OperandValue GetCounter(CEntityComponent* self, StateContext* ctx, const SceneCounterId* id) {
-    u64 found = FindSceneCounter(self->mEntity->calls, ctx, id);
+    u64 found = FindSceneCounter(self->mEntity->mRoom, ctx, id);
     OperandValue value;
     value.mValue = (s32)found;
-    value.mValid = (found & 0xFF00000000ull) != 0;
+    value.mHas = (found & 0xFF00000000ull) != 0;
     return value;
 }
 
@@ -126,6 +126,6 @@ OperandValue ConditionClause::GetOperand(StateContext* ctx, CEntityComponent* se
     }
     OperandValue result;
     result.mValue = value;
-    result.mValid = valid;
+    result.mHas = valid;
     return result;
 }

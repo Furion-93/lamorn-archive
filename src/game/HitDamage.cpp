@@ -1,6 +1,7 @@
 // The damage of a hit: see include/game/HitPair.h. The original must have the assignments in another source than
 // HitHalf's, which does not know that they return the object.
 // here the original has Free inline, and the lists were never on the heap
+#include "math/Near.h"
 #include "util/InlineFreeCold.h"
 
 #include "game/HitSource.h"
@@ -115,7 +116,7 @@ void AddTime(SmallArray<HitEntities::Value, 32>* times, const u32* handle,
         return;
     MakeRoomForOne(&mHandles);
     AddHandle(&mHandles, &added);
-    if (__builtin_fabsf(mTime) < kAsGoodAsZero)
+    if (IsSmall(mTime, kAsGoodAsZero))
         return;
     MakeRoomForOne(&mTimes);
     AddTime(&mTimes, &added, &mTime);
@@ -152,7 +153,7 @@ void AddTime(SmallArray<HitEntities::Value, 32>* times, const u32* handle,
                                             const SmallArray<u32, 25>& others, const HandleSpan& ignored,
                                             const OnHealthResult& onHealthResult, const OnDamageOutcome& onOutcome,
                                             DamageInfo& info, const DamageInfo& areaInfo) {  // hot
-    bool isNothing = info.mKind.mAmountMask == 0 && __builtin_fabsf(info.mTotalAmount) < kAsGoodAsZero && !mDealsZero &&
+    bool isNothing = info.mKind.mAmountMask == 0 && IsSmall(info.mTotalAmount, kAsGoodAsZero) && !mDealsZero &&
                      !info.mOverTime.mValid && !(info.mKind.mFlags & DamageKind::kInstantKill);
     if (!isNothing) {
         if (mBeforeDeal)

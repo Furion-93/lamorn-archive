@@ -12,5 +12,7 @@ struct StateId {
 NOCAPTURE void FireConnection(CEntityComponent* self, StateContext* ctx, Connection* conn, ConnectionArgs* args,
                               SenderInfo* sender);
 
+void SendState(CEntityComponent* self, StateId state, StateContext* ctx)
+    __asm__("_ZN16CEntityComponent9SendStateEjP12StateContext");  // CEntityComponent::SendState with the state as a struct
 void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);    // 0x710050B0E0
 void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args);  // 0x7100370C30

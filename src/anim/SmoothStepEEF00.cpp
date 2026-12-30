@@ -1,6 +1,7 @@
 // One step of a value that follows its target smoothly: the smoother goes from the current value towards the target and
 // its speed moves the offset; the new value is the target plus the offset times dt. Once value and target are closer
 // than the snap distance the smoother is reset. Names are guesses.
+#include "math/Abs.h"
 #include "types.h"
 
 struct Smoother {
@@ -41,7 +42,7 @@ f32 StepSmoothedValue(SmoothedValue* self, f32 dt) {
     self->mOffset += smoother->mSpeed * dt;
     f32 cur = self->GetCurrent();
     f32 v;
-    if (__builtin_fabsf(cur - self->GetTarget()) < self->mSnapDistance) {
+    if (Abs(cur - self->GetTarget()) < self->mSnapDistance) {
         ResetSmoother(smoother, self->GetCurrent());
         v = self->GetCurrent();
     } else {

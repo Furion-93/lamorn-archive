@@ -1,39 +1,17 @@
 // Destroys a range of elements that each hold an intrusive list of nodes: the element first makes every
 // node forget it and unlinks them, then the list's own destructor unlinks whatever is left (the nodes
 // belong to someone else). Names are guesses.
-#include "types.h"
+#include "util/CallbackList.h"
 
-struct Node {
-    u8 _00[0x8];
-    Node* mPrev;   // 0x08
-    Node* mNext;   // 0x10
-    u8 _18[0x20];
-    void* mOwner;  // 0x38
-};
-
-struct List {
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    s64 mCount;   // 0x10
-
+struct List : CallbackList {
     // unlinks n -> the node after it
-    [[gnu::always_inline]] Node* Erase(Node* n) {
-        Node* next = n ? n->mNext : nullptr;
-        if (mHead == n)
-            mHead = n->mNext;
-        if (mTail == n)
-            mTail = n->mPrev;
-        --mCount;
-        if (n->mPrev)
-            n->mPrev->mNext = n->mNext;
-        if (n->mNext)
-            n->mNext->mPrev = n->mPrev;
-        n->mPrev = nullptr;
-        n->mNext = nullptr;
+    [[gnu::always_inline]] CallbackNode* Erase(CallbackNode* n) {
+        CallbackNode* next = n ? n->mNext : nullptr;
+        Unlink(n);
         return next;
     }
     [[gnu::always_inline]] void Clear() {
-        for (Node* n = mHead; n;)
+        for (CallbackNode* n = mHead; n;)
             n = Erase(n);
     }
     [[gnu::always_inline]] ~List() { Clear(); }
@@ -45,8 +23,7 @@ struct Elem {
     u8 _40[0x18];
 
     [[gnu::always_inline]] ~Elem() {
-        for (Node* n = mNodes.mHead; n; n = n->mNext)
-            n->mOwner = nullptr;
+        ForgetList(&mNodes);
         mNodes.Clear();
     }
 };

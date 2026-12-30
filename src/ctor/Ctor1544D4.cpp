@@ -44,118 +44,96 @@ struct Obj1544D4 {
 void Init1544D4(Obj1544D4* self, u8* a1, u8* a2);
 
 // 0x71001544D4
-void Init1544D4(Obj1544D4* self, u8* a1, u8* a2) {
+[[gnu::cold]] void Init1544D4(Obj1544D4* self, u8* a1, u8* a2) {
+    f32 made6;
     self->mUnk278 = At<u64>(a1, 0);
-    f32 v2 = At<f32>(a2, 0);
-    f32 t0 = __builtin_fabsf(v2 - self->mUnk2C);
-    f32 v3 = At<f32>(kEpsilon, 0);
-    u32 t1 = (u32)((!(t0 < v3)) ? 1 : 0);
-    if (!(t0 < v3)) {
-        self->mUnk2C = v2;  // cold
-        self->mUnk24 = v2 * 0.5f;  // cold
+    f32 first = At<f32>(a2, 0);
+    f32 made = __builtin_fabsf(first - self->mUnk2C);
+    f32 first2 = At<f32>(kEpsilon, 0);
+    u32 value = (u32)((!(made < first2)));
+    if (!(made < first2)) {
+        f32 made2 = 0.5f;
+        self->mUnk2C = first;  // cold
+        f32 made3 = made2 * first;  // cold
+        self->mUnk24 = made3;  // cold
     }
-    f32 v4 = At<f32>(a2, 0x4);
-    f32 t3 = __builtin_fabsf(v4 - self->mUnk28);
-    u32 m2;
-    if (!(t3 < v3)) {
-        self->mUnk28 = v4;  // cold
-        self->mUnk20 = FloatBits(0.5f);  // cold
-        m2 = 1;  // cold
-    } else {
-        m2 = t1;
+    f32 value4 = At<f32>(a2, 0x4);
+    f32 made4 = __builtin_fabsf(value4 - self->mUnk28);
+    if (!(made4 < first2)) {
+        self->mUnk28 = value4;  // cold
+        value = 0x1;
+        self->mUnk20 = 0x3F000000;  // cold
     }
-    f32 v6 = At<f32>(a2, 0xC);
-    f32 t4 = __builtin_fabsf(v6 - self->mUnk1C);
-    u32 m8;
-    if (!(t4 < v3)) {
-        self->mUnk1C = v6;  // cold
-        self->mUnk18 = At<f32>(a2, 0x14);  // cold
-        m8 = 1;  // cold
-    } else {
-        f32 t5 = __builtin_fabsf(At<f32>(a2, 0x14) - self->mUnk18);
-        u32 m4;
-        if (!(t5 < v3)) {
-            self->mUnk1C = v6;  // cold
-            self->mUnk18 = At<f32>(a2, 0x14);  // cold
-            m4 = 1;  // cold
-        } else {
-            m4 = m2;
-        }
-        m8 = m4;
+    f32 valueC = At<f32>(a2, 0xC);
+    u8* at18 = (u8*)self + 0x18;
+    f32 made5 = __builtin_fabsf(valueC - self->mUnk1C);
+    if ((!(made5 < first2)) || (made6 = At<f32>(a2, 0x14), !((__builtin_fabsf(made6 - At<f32>(at18, 0))) < first2))) {
+        self->mUnk1C = valueC;  // warm 10
+        value = 0x1;
+        self->mUnk18 = At<f32>(a2, 0x14);  // warm 10
     }
     self->mUnk4C = (u8)At<u8>(a2, 0x104);
     self->mUnk4D = (u8)At<u8>(a2, 0x105);
     self->mUnk4E = (u8)At<u8>(a2, 0x106);
     self->mUnk50 = (u8)At<u8>(a2, 0x107);
     self->mUnk51 = (u8)At<u8>(a2, 0x108);
-    u64 m13;
-    if (m8 != 0) {
-        u64 r0 = Fn_7100154A90((u8*)self + 0x18);  // cold
-        m13 = r0;  // cold
-    } else {
-        m13 = (u64)self;
+    if (value != 0) {
+        Fn_7100154A90(at18);  // cold
     }
-    f32 v17 = self->mUnk44;
-    u32 t6 = v17 != v17 ? 0 : v17 <= 0.0 ? (u32)0 : v17 >= 0x1p32 ? (u32)0xFFFFFFFF : (u32)v17;
-    u64 t7 = (u64)(u32)t6 * (u64)(u32)0xAAAAAAABu;
-    u64 t8 = t7 >> 34;
-    u32 t10 = (u32)t8 + 1;
-    self->mUnk54 = (u8)t10;
-    self->mUnk55 = (u8)(u32)t8;
-    u32 t11 = (u32)(s8)t10;
-    u32 t13 = (t11 * t11) + (u32)(s8)t10;
-    self->mUnk58 = (t13 + (t13 << 1)) + 1;
-    if (!((u32)((t7 >> 34) & 0xFF) > 0x7Eu)) {
-        f32 l0 = v17;
-        u64 l1 = m13;
-        u64 l2 = (u64)t10;
-        u64 l3 = (u64)self + 0x5C;
-        u64 l4 = 0;
+    u32 field44 = (u32)self->mUnk44;
+    u64 made7 = (u64)(u32)field44 * (u64)(u32)0xAAAAAAAB;
+    u64 made8 = made7 >> 34;
+    u32 bits = (u32)(made7 >> 34) & 0xFF;
+    u32 value2 = 1 + (u32)made8;
+    u8* inner = (u8*)self + 84;
+    At<u8>(inner, 0) = (u8)value2;
+    At<u8>(inner, 0x1) = (u8)made8;
+    u32 made9 = (s32)(s8)value2;
+    u32 made10 = made9 * made9;
+    u32 inner2 = made10 + (s64)(s8)value2;
+    u32 inner3 = inner2 + (inner2 << 1);
+    At<u32>(inner, 0x4) = inner3 + 1;
+    if ((u32)bits <= (u32)126) {
+        u64 value3 = 0;
+        u64 index = (u64)((u8*)self + 0x5C);
         for (;;) {
-            f32 r1 = Fn_71001546C8(l3, (u32)l2, (u8*)self + 0x18);
-            u64 v18 = (u64)(s8)self->mUnk54;
-            u32 t16 = (u32)v18 & 0xFFu;
-            if ((s64)(u64)((u64)l4 + 0x1) < (s64)v18) {
-                l0 = r1;
-                l1 = 0;
-                l2 = (u64)t16;
-                l3 = (u64)l3 + 0xE;
-                l4 = (u64)l4 + 0x1;
-                continue;
-            }
-            break;
-        }
-    }
-    u32 r2 = Fn_7100154954((u64)((u64)self + 0x268), (u8*)self + 0x54);
-    u32 v19 = self->mUnk274;
-    u64 v20 = (u64)(s32)self->mUnk258;
-    u32 t18 = r2 & (v19 != 0);
-    self->mUnk274 = (u8)t18;
-    if ((u32)v20 != 0) {
-        u64 v21 = self->mUnk260;
-        u64 t19 = (u64)(s64)(s32)(u32)v20 * (u64)(s64)(s32)0xDu;
-        u64 l5 = v21;
-        u64 l6 = t19;
-        u64 l7 = (u64)t18;
-        for (;;) {
-            u64 nl5 = (u64)l5 + 0xD;
-            u32 m29;
-            if ((((u32)l7 >> 0) & 1) == 0) {
-                m29 = 0;  // cold
-            } else {
-                u32 r3 = Fn_7100154954(l5, (u8*)self + 0x54);
-                u32 t20 = At<u8>(l5, 0xC) != 0;
-                u32 t21 = r3 & t20;
-                At<u8>(l5, 0xC) = (u8)t21;
-                m29 = t21;
-            }
-            u64 t22 = l6 - 0xDull;
-            if (l6 == 0xDull) {
+            Fn_71001546C8(index, value2, at18);
+            index = index + 14;
+            u64 first3 = (s64)(s8)At<u8>(inner, 0);
+            asm volatile("" : "+r"(first3));
+            value3 = 1 + value3;
+            value2 = 255 & (u32)first3;
+            asm volatile("" : : : "memory");
+            if ((s64)value3 >= (s64)first3) {
                 break;
             }
-            l5 = nl5;
-            l6 = t22;
-            l7 = (u64)m29;
+        }
+    }
+    u32 made11 = Fn_7100154954((u64)((u8*)self + 0x268), inner);
+    u64 field258 = (s64)(s32)self->mUnk258;
+    u32 value5 = ((self->mUnk274 != 0)) & made11;
+    asm("" : "+r"(value5));
+    self->mUnk274 = (u8)value5;
+    if ((u32)field258 != 0) {
+        u64 at = self->mUnk260;
+        u32 constant = 0xD;
+        asm("" : "+r"(constant));
+        u64 left = (s64)(s32)(u32)field258 * (s64)(s32)constant;
+        for (;;) {
+            if ((value5 & 0x1) != 0) {
+                u32 made12 = Fn_7100154954(at, inner);
+                bool made13 = (At<u8>(at, 0xC) != 0);
+                value5 = made12 & made13;
+                At<u8>(at, 0xC) = (u8)value5;
+            } else {
+                value5 = 0;
+            }
+            at = at + 13;
+            u64 copy = left;
+            left = left - 13;
+            if (copy == 13) {
+                break;
+            }
         }
     }
     self->mUnk350 = (u16)At<u16>(self, 0x4C);

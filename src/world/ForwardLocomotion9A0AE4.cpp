@@ -5,6 +5,7 @@
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
+#include "math/Abs.h"
 #include "math/Functions.h"
 #include "math/MinMax.h"
 #include "util/FastMath.h"
@@ -44,7 +45,7 @@ struct LocomotionProps {
     bool mUsesCurve;           // 0x320
 };
 
-struct OmegaGriever : ComponentWith<LocomotionProps, AiEntity> {
+struct OmegaGriever : ComponentWith<LocomotionProps, Entity> {
     u8 _38[0xD0 - 0x38];
     u32 mModel;       // 0xD0
     u32 mNavigation;  // 0xD4
@@ -65,7 +66,7 @@ void ForwardLocomotion(OmegaGriever* self, EntityWorld* world, u32 mode, void* a
         if (EntityBase* model = FindTypedEntityOnceIn(table, self->mModel, kTypeAnimatedModel)) {
             AnimationState* animation = GetAnimationState(model);
             f32 speed = GetClipSpeed(animation->mCharacter, animation->mClip, animation->mUnk654);
-            if (!(__builtin_fabsf(speed) < kMinSpeed)) {
+            if (!(Abs(speed) < kMinSpeed)) {
                 if (EntityBase* navigation = FindTypedEntityOnceIn(table, self->mNavigation, kTypeNavigation))
                     ((AnimatedModel*)model)->SetPlaySpeed(GetSpeed(navigation, world) * FastRecip(speed));
             }
@@ -76,12 +77,12 @@ void ForwardLocomotion(OmegaGriever* self, EntityWorld* world, u32 mode, void* a
             if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
                 !IsAlive(e))
                 e = nullptr;  // cold
-            AiEntity* target = FindTarget((Targeting*)CastTargeting(e), world);
+            Entity* target = FindTarget((Targeting*)CastTargeting(e), world);
             f32 angle;
             if (target) {
-                const f32* m = &self->mEntity->mTransform->m[0][0];
-                const AiTransform* there = target->mTransform;
-                Vec3 d = {there->mPos.x - m[3], 0.0f, there->mPos.z - m[11]};
+                const f32* m = &self->mEntity->mPlace->mToWorld.m[0][0];
+                const EntityPlace* there = target->mPlace;
+                Vec3 d = {there->mPosition.x - m[3], 0.0f, there->mPosition.z - m[11]};
                 Vec3 fwd = {m[2], m[6], m[10]};
                 f32 side = m[0] * d.x + m[4] * d.y + m[8] * d.z;
                 f32 a = AngleBetween(d, fwd);
@@ -91,7 +92,7 @@ void ForwardLocomotion(OmegaGriever* self, EntityWorld* world, u32 mode, void* a
             }
             f32 scale = 1.0f;
             if (self->mProps->mUsesCurve)
-                scale = EvaluateCurveAt(self->mProps->mCurve, __builtin_fabsf(angle), nullptr);
+                scale = EvaluateCurveAt(self->mProps->mCurve, Abs(angle), nullptr);
             f32 limit = self->mProps->mLimit;
             f32 turn = angle * scale;
             turn = Clamp(turn, -limit, limit);

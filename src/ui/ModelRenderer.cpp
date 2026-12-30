@@ -1,5 +1,7 @@
 // ModelRenderer: see include/ui/ModelRenderer.h.
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
+#include "math/Near.h"
 #include "memory/Alloc.h"
 #include "render/ModelEffect.h"
 #include "ui/ModelRenderer.h"
@@ -11,6 +13,7 @@
 #include "ui/UvAnimations.h"
 #include "util/Atomic.h"
 #include "util/VirtualSlots.h"
+#include "world/Room.h"
 
 extern u8 vt_ModelRenderer[] __asm__("g_71017F9210");  // 0x71017F9210
 extern u8 vt_ModelNodes[] __asm__("g_71017F9430");     // 0x71017F9430
@@ -94,16 +97,16 @@ void ModelRenderer::Load(LoadRequest* request, CEntityComponent* owner, const Im
     if (!model->mData[0])
         if (!model->mData[1])  // warm 10
             return;            // cold
-    const EntityInfo* entity = owner->mEntity;
+    const Entity* entity = owner->mEntity;
     const Box* bounds = FindModelBounds(gAssetLoader, model, GetSceneKey(entity));
-    mBounds = Scaled(*bounds, &GetPlace(entity)->mScale.x);
+    mBounds = Scaled(*bounds, &entity->mPlace->mScale.x);
 }
 
 // --- Attach: makes the node
 
 // the models that can be switched on and off, a table for each world
 struct ModelSwitches;
-u32 GetWorldId(const EntityInfo* entity) __asm__("Fn_710057828C");  // 0x710057828C
+u32 GetWorldId(const Entity* entity) __asm__("Fn_710057828C");  // 0x710057828C
 u32 AllocateSwitch(ModelSwitches* switches, CEntityComponent* owner, const u32* world,
                    u32 unk) __asm__("Fn_7100AE90C0");      // 0x7100AE90C0, -1: there is none
 bool IsSwitch(u32 modelSwitch) __asm__("Fn_7100388850");  // 0x7100388850, false for -1
@@ -150,14 +153,14 @@ void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
         if (!source->mModel.mData[1])                                       // warm 2
             return RequestDelete(EntitiesOf(ctx), owner->mId, nullptr, 0);  // warm 2
 
-    const EntityInfo* entity = owner->mEntity;
+    const Entity* entity = owner->mEntity;
     Mtx34 transform = ScaledTransform(entity);
     NodeLight light = GetNodeLight(style, GetSceneKey(entity));
     InlineNodeParams params;
     AddAssets(owner, &params, &source->mAssets);
     OptionalF32 unk38;
     unk38.mValue = source->mUnk38;
-    if (__builtin_fabsf(unk38.mValue) < kEpsilon)
+    if (IsSmall(unk38.mValue, kEpsilon))
         unk38.mIsSet = false;
     else
         unk38.mIsSet = true;  // warm 3
@@ -171,7 +174,7 @@ void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
     }
     LoadedModel model(
         gAssetLoader->Load(MakeRequest('CMDL', &source->mModel, GetSceneKey(owner->mEntity))));
-    mSlot = AllocateSlot(((ModelWorld*)owner->mEntity->calls)->mSlots, this);
+    mSlot = AllocateSlot(owner->mEntity->mRoom->mSlots, this);
 
     InlineNodeDesc desc;
     AssetLoader* loader = gAssetLoader;
@@ -190,7 +193,7 @@ void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
     desc.mSwitch = mSwitch;
     desc.mUnk8C = source->mUnk6C;
     // a model that is scaled to nothing keeps its size
-    const Mtx34* usable = __builtin_fabsf(Determinant(transform)) > 7.450580596923828e-09f ? &transform : &kIdentity;
+    const Mtx34* usable = Abs(Determinant(transform)) > 7.450580596923828e-09f ? &transform : &kIdentity;
     mModel.mNode.MoveFrom(MakeShared(MakeModelNode(&mScene, &desc, usable, false)));
 
     if (source->mUnk3C) {
@@ -239,7 +242,7 @@ void ModelRenderer::Unload(StateContext* ctx, CEntityComponent* owner) {
     if (mIsUnloaded)
         return;  // cold
     if (mSlot != -1)
-        FreeSlot(((ModelWorld*)owner->mEntity->calls)->mSlots, &mSlot);
+        FreeSlot(owner->mEntity->mRoom->mSlots, &mSlot);
     mIsUnloaded = true;
 }
 

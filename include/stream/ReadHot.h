@@ -1,6 +1,7 @@
 #pragma once
 // CInputStream read bodies for callers whose profile only saw in-memory, native-order streams: the
 // buffered read and the byte swap are both cold blocks (ReadLongHot for u32).
+#include "math/MinMax.h"
 #include "stream/ReadLongHot.h"
 
 inline u16 ReadShortHot(CInputStream& in) {
@@ -38,7 +39,7 @@ inline bool SkipHot(CInputStream& in, u64 count) {
     u64 pos = in.mPos;
     for (u64 left = count; left != 0;) {
         u64 avail = in.mSize - pos;
-        u64 step = left < avail ? left : avail;
+        u64 step = SmallerOf(left, avail);
         if (step == 0) {
             if (!in.SkipUnbuffered(left))  // cold
                 return false;  // cold

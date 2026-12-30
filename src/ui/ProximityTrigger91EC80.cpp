@@ -5,10 +5,10 @@
 
 static constexpr u32 kStateTriggered = 0x804BFD32;
 
-struct ParamSet;
+struct Entity;
 struct EntityWorld;
 struct EntityBase;
-EntityBase* FindLinked(const ParamSet& params,
+EntityBase* FindLinked(const Entity& entity,
                        EntityWorld* world) __asm__("_Z16FindEntity557010RK8ParamSetP11EntityWorld");  // 0x7100557010
 
 struct LinkedTarget {
@@ -45,7 +45,7 @@ void ProximityTrigger::Update(EntityWorld* world, f32 outer, f32 inner, f32 scal
     if (!(reach * reach >= dist2) && !(dist2 <= inner * inner))
         return;
     mFired = true;                                                                       // cold
-    LinkedTarget* linked = (LinkedTarget*)FindLinked(*(const ParamSet*)mEntity, world);  // cold
+    LinkedTarget* linked = (LinkedTarget*)FindLinked(*(const Entity*)mEntity, world);  // cold
     if (linked) {                                                                        // cold
         linked->mValueB = 0;                                                             // cold
         linked->mValueA = 0;                                                             // cold

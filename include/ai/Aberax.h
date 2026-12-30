@@ -3,6 +3,7 @@
 // is known, the names of the members are guesses.
 #include "ai/AiEntity.h"
 #include "game/EntityLookup.h"
+#include "math/Near.h"
 #include "util/Random.h"
 
 struct WeakPointProps {
@@ -65,7 +66,7 @@ extern const f32 kNoHealth __asm__("g_71013BEEAC");  // 1e-5, less counts as non
     if (!point || !IsActive(point))
         return false;
     EntityBase* holder = GetEntityAt(world, point->mHealthHolder);
-    return !(__builtin_fabsf(((AiHealthHolder*)holder)->mHealth->Get(world)) < kNoHealth);
+    return !IsSmall(((AiHealthHolder*)holder)->mHealth->Get(world), kNoHealth);
 }
 
 static inline bool IsUsable(Aberax* self, EntityWorld* world, const AberaxProps::Reference& point) {

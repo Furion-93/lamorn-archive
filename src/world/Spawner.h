@@ -6,12 +6,14 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/MovableEntity.h"
 #include "math/Transform.h"
 #include "ui/ComponentLinks.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/Random.h"
+#include "world/Entity.h"
 #include "world/PointVec2E0CA4.h"
+#include "world/Room.h"
 #include "world/TargetList.h"
 
 struct SpawnerProps {
@@ -34,24 +36,7 @@ struct SpawnerProps {
 };
 OFFSET_ASSERT(SpawnerProps, mSettles, 0xA8);
 
-// the random numbers of a scene
-struct SceneRandom {
-    [[gnu::always_inline]] static u32 Next(u32* seed) {
-        u32 value = StepRandom(*seed);
-        *seed = value;
-        return value;
-    }
-    // from 0 to count - 1
-    [[gnu::always_inline]] static s32 NextIndex(u32* seed, s32 count) { return (s32)(Next(seed) >> 16) % count; }
-    // from 0 to 1, without 1
-    [[gnu::always_inline]] static f32 NextUnit(u32* seed) { return RandomUnit(Next(seed)); }
-};
-
-struct SpawnerEntity : MovableEntity {
-    u32* GetSeed() const { return (u32*)mRoom; }  // the room starts with it
-};
-
-struct Spawner : ComponentWith<SpawnerProps, SpawnerEntity> {
+struct Spawner : ComponentWith<SpawnerProps, Entity> {
     static constexpr u32 kClass = kTypeSpawner;
     static constexpr u32 kLinkPlaces = 0x108ECD2B;  // to the entities that mark the places
 
@@ -88,16 +73,12 @@ struct SpawnParams {
 OFFSET_ASSERT(SpawnParams, mKeepsStart, 0x88);
 
 // what a spawner has created: handles
-struct SpawnedHandles {
-    SpawnedHandles() : mCount(0), mCapacity(0), mHandles(nullptr) {}
+struct SpawnedHandles : HeapArray<u32> {
+    SpawnedHandles() : HeapArray{0, 0, nullptr} {}
     ~SpawnedHandles() {
-        if (mHandles)
-            HeapFree(mHandles);
+        if (mData)
+            HeapFree(mData);
     }
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mHandles;  // 0x08
 };
 // `unk` is kept at +0x38 of the spawner, -1 for the callers that are known
 u32 Spawn(Spawner* self, EntityWorld* world, const ActionSource* source, SpawnedHandles* out, s32 unk)
@@ -105,5 +86,5 @@ u32 Spawn(Spawner* self, EntityWorld* world, const ActionSource* source, Spawned
 void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s32 count, PlaceList* out)
     __asm__("fn_71002E0CA4");  // 0x71002E0CA4
 // without a valid place it starts from where the entity is
-void PlaceSpawned(u32* seed, MovableEntity* entity, const OptionalMatrix34* place, const SpawnParams* params)
+void PlaceSpawned(u32* seed, Entity* entity, const OptionalMatrix34* place, const SpawnParams* params)
     __asm__("fn_71002DFBD0");  // 0x71002DFBD0

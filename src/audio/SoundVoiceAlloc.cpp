@@ -4,6 +4,7 @@
 #include "memory/HeapAlloc.h"
 #include "util/CString.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 #include "util/VirtualSlots.h"
 
 namespace nn::audio {
@@ -16,7 +17,7 @@ void SetVoiceSrcQuality(nn::audio::VoiceType* voice, s32 quality)
     __asm__("_ZN2nn5audio18SetVoiceSrcQualityEPNS0_9VoiceTypeENS1_10SrcQualityE");
 
 // the heap part of the voice indices (Sound +0x30)
-struct SoundVoiceHeap {
+struct SoundVoiceHeap : HeapArray<s32> {
     void Reserve(s64 capacity);              // 0x710058583C
     void Resize(s64 count, s32 fill);        // 0x71008D7884
 
@@ -50,10 +51,6 @@ struct SoundVoiceHeap {
         mCount = count + 1;
         mData[count] = value;
     }
-
-    s32 mCount;
-    s32 mCapacity;
-    s32* mData;
 };
 
 // Sound +0x08: the voice indices, 6 inline

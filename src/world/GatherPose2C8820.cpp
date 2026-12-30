@@ -9,7 +9,7 @@
 #include "graph/FloatNode.h"
 #include "main/Module.h"
 #include "ui/NodeValues.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 extern const Quat kDefault __asm__("g_71013D0BA0");  // {0, 0, 0, 1}
 
@@ -27,19 +27,13 @@ struct ModelNodes {
     NodeRef* mEntries;  // 0xE0
 };
 
-struct ModelEntity : ParamSet {
-    s32 mModelCount;  // 0xF8
-    u8 _FC[0x120 - 0xFC];
-    void** mModels;  // 0x120
-};
-
 struct GivenValues;
 void GiveToModel(GivenValues* t, void* model) __asm__("_Z10Init2C8CC0P9Obj2C8CC0Ph");
 void GiveToOtherModel(GivenValues* t, void* model) __asm__("_Z10Init2C93A0P9Obj2C93A0Phff");
 ModelNodes* FindNodes(EntityBase* component, void* arg) __asm__("Fn_710023A600");
 void PrepareGroup(EntityBase* component, void* arg, bool hasValues) __asm__("_Z9Get2C912CP9Obj2C912CPhmff");
 
-void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, GivenValues* values,
+void GiveNodeValues(EntityWorld* world, Entity** entities, u64 count, GivenValues* values,
                     void* arg) __asm__("fn_71002C8820");
 
 // type kTypeAnimatedModel
@@ -76,10 +70,10 @@ struct ModelComponentC {
 }
 
 // 0x71002C8820
-void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, GivenValues* values, void* arg) {
+void GiveNodeValues(EntityWorld* world, Entity** entities, u64 count, GivenValues* values, void* arg) {
     EntityEntry* table = world->mEntries;
-    for (ModelEntity **it = entities, **end = entities + count; it != end; it++) {
-        ModelEntity* entity = *it;
+    for (Entity **it = entities, **end = entities + count; it != end; it++) {
+        Entity* entity = *it;
         if (!entity)
             continue;
         if (auto* component = FindTypedEntityOnceIn(table, entity->Find(kTypeModelGroup), kTypeModelGroup)) {
@@ -113,8 +107,8 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
                 GiveToOtherModel(values, model);
             continue;
         }
-        if (entity->mModelCount != 0) {
-            if (void* model = entity->mModels[0])
+        if (entity->mRendererCount != 0) {
+            if (void* model = entity->mRenderers[0])
                 GiveToModel(values, model);
         }
     }

@@ -3,6 +3,7 @@
 // entries that point back at a ticket and keep a resource alive. Names are guesses.
 #include "res/AppResources.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/Mutex.h"
 
 // the handle an entry fills in: an id, and whether it was answered
@@ -43,7 +44,7 @@ struct AudioListEntry {
 };
 SIZE_ASSERT(AudioListEntry, 0xD8);
 
-struct AudioPendingList {
+struct AudioPendingList : HeapArray<AudioListEntry> {
     [[gnu::always_inline]] void Clear() {
         if (mCount != 0) {
             for (AudioListEntry *e = mData, *end = mData + mCount; e != end; e++)
@@ -55,10 +56,6 @@ struct AudioPendingList {
         }
         mCount = 0;
     }
-
-    s32 mCount;
-    s32 mCapacity;
-    AudioListEntry* mData;
 };
 extern AudioPendingList gAudioListA;          // 0x71018513B8
 extern AudioPendingList gAudioListB;          // 0x71018513C8

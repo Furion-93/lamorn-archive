@@ -9,6 +9,7 @@
 #include "math/MatrixRows.h"
 #include "math/Transform.h"
 #include "memory/Alloc.h"
+#include "util/CallbackList.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
@@ -43,7 +44,6 @@ void ReserveOwnerRecords(HeapArray<OwnerRecord>* vec, u64 cap)
 void PushRecord(Records* records, OwnerRecord* rec) __asm__("Fn_710008930C");  // 0x710008930C
 void MoveRecord(OwnerRecord* dst, OwnerRecord* src) __asm__("Fn_7100574B10");  // 0x7100574B10
 
-struct Listener;
 struct Parent {
     Matrix34 mMatrix;  // 0x00
     f32 mScale[3];     // 0x30
@@ -58,23 +58,10 @@ struct Object {
     f32 mRows[3][4];     // 0x138 (not 16-aligned)
     f32 mScale[3];       // 0x168
     u8 pad174[0x1C];
-    Listener* mHead;     // 0x190
-    Listener* mTail;     // 0x198
-    u64 mListenerCount;  // 0x1A0
+    CallbackList mListeners;  // 0x190
 };
 
-static_assert(__builtin_offsetof(Object, mHead) == 0x190, "head");
-
-struct Listener {
-    const void* mVtable;  // 0x00
-    Listener* mPrev;      // 0x08
-    Listener* mNext;      // 0x10
-    void* mOwner;         // 0x18
-    void* mCallback;      // 0x20
-    u64 m28;              // 0x28
-    u64 m30;              // 0x30
-    Listener** mList;     // 0x38
-};
+static_assert(__builtin_offsetof(Object, mListeners) == 0x190);
 
 extern const u8 gListenerVtable[] __asm__("g_71017C4050");  // 0x71017C4050
 void Callback() __asm__("Fn_7100BEA710");                    // 0x7100BEA710
@@ -107,7 +94,7 @@ static inline Matrix34 ScaledParent(const Parent* p) {
 }
 
 static inline void FillRecord(OwnerRecord* rec, const Rows& own, const Matrix34& parent,
-                              Listener* node, u32 id) {
+                              CallbackNode* node, u32 id) {
     new (&rec->mBlocks[0]) DecomposedTransform(DecomposeTransform((const Matrix34*)&own));
     new (&rec->mBlocks[1]) DecomposedTransform(DecomposeTransform(&parent));
     new (&rec->mBlocks[2]) DecomposedTransform(DecomposeTransform(&parent));
@@ -157,25 +144,16 @@ OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32
         return nullptr;
     Rows own = ScaledRows(obj);
     Matrix34 parent = ScaledParent(obj->mParent);
-    Listener* node = AllocFor<Listener>();
-    node->mVtable = gListenerVtable;
+    CallbackNode* node = AllocFor<CallbackNode>();
+    node->SetVtable(gListenerVtable);
     node->mPrev = nullptr;
     node->mNext = nullptr;
-    node->mOwner = owner;
-    node->mCallback = (void*)&Callback;
-    node->m28 = 0;
-    node->m30 = 0;
-    node->mList = &obj->mHead;
-    Listener* tail = obj->mTail;
-    node->mPrev = tail;
-    node->mNext = nullptr;
-    if (tail)
-        tail->mNext = node;
-    obj->mListenerCount++;
-    if (!obj->mHead)
-        obj->mHead = node;
-    if (obj->mTail == tail)
-        obj->mTail = node;
+    node->mCallback.mSelf = owner;
+    node->mCallback.mFn = (void*)&Callback;
+    node->mCallback.mUnk10 = 0;
+    node->mCallback.mPlain = 0;
+    node->mList = &obj->mListeners;
+    obj->mListeners.Append(node);
     records->Reserve(records->mCount + 1);
     OwnerRecord* rec;
     if (!records->mOnHeap) {

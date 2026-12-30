@@ -10,6 +10,7 @@
 #include "ui/CharacterPlacement.h"
 #include "ui/ModelNodeDesc.h"
 #include "ui/NodeState.h"
+#include "util/AllocItems.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/DoubledCapacity.h"
@@ -143,8 +144,7 @@ PosedShapeRef MakePosedShape(const PosedShapeDesc* desc) {
 [[gnu::noinline]] void ReserveShapes(PosedShapes* shapes, s64 capacity) {
     if ((u64)shapes->mCapacity >= (u64)capacity)
         return;
-    u64 size = capacity * sizeof(PosedShape*);
-    PosedShape** data = size ? (PosedShape**)HeapAllocArray(size) : nullptr;
+    PosedShape** data = HeapAllocItems<PosedShape*>(capacity);
     if (shapes->mCount)
         MoveShapes(shapes, data);  // warm 100 // inline MoveShapes
     Free(shapes->mData);

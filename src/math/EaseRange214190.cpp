@@ -1,5 +1,6 @@
 // A cubic easing over a time range like MakeEaseRangeD93894, with the range ends scaled by two
 // non-negative factors. The curve type table is a static of its own. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 #include "math/EaseRange.h"
 #include "util/StaticGuard.h"
@@ -32,8 +33,8 @@ EaseRange MakeScaledEaseRange(const f32* factors, s8 type, f32 start, f32 end) {
     f32 fs = factors[0];
     f32 fe = factors[1];
     const EaseType& t = EaseTypes()[type];
-    fe = fe < 0.0f ? 0.0f : fe;
-    fs = fs < 0.0f ? 0.0f : fs;
+    fe = LargerOf(0.0f, fe);
+    fs = LargerOf(0.0f, fs);
     end = fe * end;
     start = fs * start;
     f32 e = !(start >= end) ? end : start + kMinRange;

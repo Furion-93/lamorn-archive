@@ -1,43 +1,30 @@
-// Copies a 0x30-byte state from the bound source and lets the innermost filter delegate adjust it.
+// Copies the matrix of the entity and lets the innermost filter delegate adjust it.
 // Names are guesses.
 #include "types.h"
 #include "main/Module.h"
+#include "util/Delegate.h"
+#include "world/Entity.h"
 
-struct State {
-    u8 mData[0x30];
-};
-
-class FilterTarget;
-
-struct Filter {
-    FilterTarget* mObj;                              // 0x00
-    void (FilterTarget::*mFn)(void* arg, State* s);  // 0x08
-    u64 mUnk18;
-};
-
-struct Source {
-    u8 mUnk00[0x38];
-    State* mState;  // 0x38
-};
+using Filter = Delegate<void(void* arg, Matrix34* m)>;
 
 struct Host {
     u8 mUnk00[0x20];
-    Source* mSource;   // 0x20
+    Entity* mEntity;   // 0x20
     u8 mUnk28[0x378 - 0x28];
     s32 mFilterCount;  // 0x378
     u8 mUnk37C[0x3D8 - 0x37C];
     Filter* mFilters;  // 0x3D8
 
-    State GetState(void* arg) __asm__("_ZN10HostA27EE88GetStateEPv");  // 0x7100A27EE8
+    Matrix34 GetMatrix(void* arg) __asm__("_ZN10HostA27EE88GetStateEPv");  // 0x7100A27EE8
 };
 
 // 0x7100A27EE8
-State Host::GetState(void* arg) {
-    State s;
-    CopyBytes(&s, mSource->mState, sizeof(s));
+Matrix34 Host::GetMatrix(void* arg) {
+    Matrix34 m;
+    CopyBytes(&m, mEntity->mPlace, sizeof(m));
     if (!mFilterCount)
-        return s;  // hot
+        return m;  // hot
     Filter& f = mFilters[mFilterCount - 1];  // warm 10
-    (f.mObj->*f.mFn)(arg, &s);  // warm 10
-    return s;  // warm 10
+    f(arg, &m);  // warm 10
+    return m;  // warm 10
 }

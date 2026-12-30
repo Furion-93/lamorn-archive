@@ -1,4 +1,5 @@
 // The health component: its life and what it does with damage over time.
+#include "util/Delegate.h"
 #include "util/InlineFree.h"
 
 #include "game/HealthComponent.h"
@@ -14,11 +15,7 @@ void FindLinksOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 t
                      HeapItems<u32>* out) __asm__("Fn_71001C2C70");  // 0x71001C2C70
 
 // a component of the entity that tells others when they have to start again
-struct RestartCallback {
-    CHealthComponent* mSelf;
-    void (CHealthComponent::*mFunction)(StateContext* ctx);
-    void* mUnk18;
-};
+using RestartCallback = Delegate<void(StateContext* ctx)>;
 void AddRestartCallback(EntityBase* restarter,
                         const RestartCallback& callback) __asm__("Fn_71003AFF20");  // 0x71003AFF20
 
@@ -64,17 +61,16 @@ void ReserveHandles(EntityHandles* handles, u64 count) __asm__("Fn_710026E1E0");
 void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8");  // 0x710026DFF8
 
 // the entity's components of that class
-[[gnu::always_inline]] static inline void FindSiblingsOfClass(const EntityInfo* entity, u32 type, EntityHandles* out) {
-    const EntityComponents* list = (const EntityComponents*)entity;
+[[gnu::always_inline]] static inline void FindSiblingsOfClass(const Entity* entity, u32 type, EntityHandles* out) {
     u64 count = 0;
-    for (const u32 *it = list->mClasses, *end = it + list->mNumClasses; it != end; ++it)
+    for (const u32 *it = entity->mClasses, *end = it + entity->mClassCount; it != end; ++it)
         count += *it == type;
     if (count == 0)
         return;
     ReserveHandles(out, count);
-    for (s64 i = 0, n = list->mNumHandles; i != n; ++i) {
-        if (list->mClasses[i] == type)
-            AddHandle(out, &list->mHandles[i]);
+    for (s64 i = 0, n = entity->mComponentCount; i != n; ++i) {
+        if (entity->mClasses[i] == type)
+            AddHandle(out, &entity->mComponents[i]);
     }
 }
 
@@ -142,7 +138,7 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
     u32 last;  // who did the last damage
     for (DamageOverTime* it = mOverTime.begin(); it != mOverTime.end();) {
         last = it->mComponent;
-        if (it->Update((EntityWorld*)ctx, (const ParamSet*)mEntity, dt))
+        if (it->Update((EntityWorld*)ctx, (const Entity*)mEntity, dt))
             ++it;
         else
             it = mOverTime.Erase(it, it + 1);

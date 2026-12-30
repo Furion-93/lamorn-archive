@@ -9,16 +9,6 @@
 
 namespace {
 
-struct OwnedPtr {
-    OwnedObject* mPtr;
-    ~OwnedPtr() {
-        if (OwnedObject* p = mPtr) {
-            mPtr = nullptr;
-            p->Delete();
-        }
-    }
-};
-
 struct BufferRecord {
     u8 unk00[8];
     HeapPtr mBuffer08;  // 0x08
@@ -29,7 +19,7 @@ struct BufferRecord {
 static_assert(sizeof(BufferRecord) == 0xD8);
 
 struct OwnerRecord {
-    OwnedPtr mObject;  // 0x00
+    OwnedObjectPtr mObject;  // 0x00
     u8 unk08[0xF8 - 8];
 };
 static_assert(sizeof(OwnerRecord) == 0xF8);
@@ -39,12 +29,12 @@ static_assert(sizeof(OwnerRecord) == 0xF8);
 struct ObjectBufferSet {
     u8 unk000[0x10];
     FixedArray<OwnerRecord, 1> mOwners;    // 0x010
-    HeapArray<OwnerRecord> mMoreOwners;    // 0x110
+    OwnedHeapArray<OwnerRecord> mMoreOwners;  // 0x110
     u8 unk120[0x10];
     HeapPtr mBuffer130;                    // 0x130
     u8 unk138[0x28];
     FixedArray<BufferRecord, 4> mRecords;  // 0x160
-    HeapArray<BufferRecord> mMoreRecords;  // 0x4C8
+    OwnedHeapArray<BufferRecord> mMoreRecords;  // 0x4C8
     u8 unk4D8[0x10];
     HeapPtr mBuffer4E8;                    // 0x4E8
     u8 unk4F0[0x28];

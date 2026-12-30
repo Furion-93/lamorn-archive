@@ -37,7 +37,7 @@ struct MoverList {
 };
 
 // the component of the character's physics goes first
-[[gnu::always_inline]] static inline u32 FindMover(const EntityInfo* entity) {
+[[gnu::always_inline]] static inline u32 FindMover(const Entity* entity) {
     u32 mover = FindSibling(entity, kTypeCharacterPhysics);
     return mover != kNoTarget ? mover : FindSiblingOfClass(entity, kMoverClass);
 }
@@ -65,7 +65,7 @@ void MoverList::Build(EntityWorld* world) {
     HeapArray<u32> movers = {0, 0, nullptr};
     if (s64 count = mCount) {
         for (u32 *it = mHandles, *end = it + count; it != end; ++it) {
-            const EntityInfo* entity = FindEntityOf(world, *it);
+            const Entity* entity = FindEntityOf(world, *it);
             if (!entity)
                 continue;
             u32 mover = FindMover(entity);

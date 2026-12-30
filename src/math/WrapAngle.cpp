@@ -1,6 +1,7 @@
 // Out-of-line angle wrap to [-pi, pi] (the same steps as WrapPiOrNan in math/AngleMath.h, with the early
 // return for small angles; NaN goes through the wrap). Names are guesses.
 #include "camera/View.h"
+#include "math/Abs.h"
 #include "math/AngleMath.h"
 #include "math/WrapAngle.h"
 #include "math/Numbers.h"
@@ -10,7 +11,7 @@ f32 WrapAngle(f32 a) __asm__("_Z15WrapAngleAA2550f");  // 0x7100AA2550
 
 // 0x7100AA2550
 f32 WrapAngle(f32 a) {  // hot 10000
-    if (__builtin_fabsf(a) <= numbers::kPi)
+    if (Abs(a) <= numbers::kPi)
         return a;
     f32 r = a + (f32)(s32)(a * numbers::kInvTwoPi) * -numbers::kTwoPi;  // warm 600
     f32 hi = r + -numbers::kTwoPi;  // warm 600
@@ -57,7 +58,7 @@ f32 WrapDegrees(f32 a) __asm__("_Z17WrapDegreesDF25A0f");  // 0x7100DF25A0
 
 // 0x7100DF25A0
 f32 WrapDegrees(f32 a) {  // hot
-    if (__builtin_fabsf(a) <= 180.0f)
+    if (Abs(a) <= 180.0f)
         return a;
     f32 r = a + (f32)(s32)(a * 0.00277777778f) * -360.0f;  // cold
     f32 hi = r + -360.0f;  // cold

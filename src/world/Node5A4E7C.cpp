@@ -5,7 +5,7 @@
 #include "types.h"
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "world/NodeDesc.h"
 
 extern u8 kVtable62913993[] __asm__("g_71017D2350");
@@ -92,12 +92,8 @@ void InitNode(Node* self, Desc* desc) {
                 CopyBytes(dst, src, sizeof(Entry));  // cold
             old = self->mEntries;  // cold
         }
-        if (old) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 100
-            if (!owner) owner = gDefaultAllocator;  // warm 100
-            if (owner)  // warm 100
-                owner->Free(old);  // warm 100
-        }
+        if (old)
+            FreeToHeap(old);  // warm 100
         self->mEntries = fresh;
         self->mCapacity = cap;
     }

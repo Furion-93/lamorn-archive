@@ -2,10 +2,12 @@
 // entity as key. Names are guesses.
 #include "audio/AudioSlot.h"
 #include "audio/AudioStreamId.h"
+#include "game/EntityComponent.h"
 #include "math/Directions.h"
 #include "math/Transform.h"
 #include "main/Module.h"
 #include "util/Heap.h"
+#include "world/Room.h"
 
 // the parameter block of StartAudioStream (src/audio/AudioStreams.cpp) as built here
 struct AudioStreamParams {
@@ -50,27 +52,12 @@ struct StreamSource {
 
 AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* params);  // 0x710005D700
 
-struct StreamKeyHolder {
-    u8 unk00[0x10];
-    u64 mKey[2];  // 0x10
-};
-struct StreamOwnerObj {
-    u8 unk00[0x18];
-    u32 mUnk18;              // 0x18
-    u8 unk1C[0x74];
-    StreamKeyHolder* mKeys;  // 0x90
-};
-struct StreamStarter {
-    u8 unk00[0x20];
-    StreamOwnerObj* mOwner;  // 0x20
-};
-
-AudioStreamId StartDefaultStream(StreamStarter* s, StreamSource* source)
+AudioStreamId StartDefaultStream(EntityComponent* s, StreamSource* source)
     __asm__("_Z24StartDefaultStream7F3F80P19StreamStarter7F3F80P12StreamSource");  // 0x71007F3F80
 
 // M: block layout of the inactive return and the pairing of the default stores differ
 // 0x71007F3F80
-AudioStreamId StartDefaultStream(StreamStarter* s, StreamSource* source) {
+AudioStreamId StartDefaultStream(EntityComponent* s, StreamSource* source) {
     if (!source->mActive) {
         AudioStreamId id;
         id.mId = AudioSlot::kNoSlot;
@@ -102,9 +89,9 @@ AudioStreamId StartDefaultStream(StreamStarter* s, StreamSource* source) {
     p.mSpeakerGains[3] = 1.0f;
     p.mUnkA0 = 0;
     p.mBuffer = nullptr;
-    StreamOwnerObj* owner = s->mOwner;
-    p.mKey[0] = owner->mKeys->mKey[0];
-    p.mKey[1] = owner->mKeys->mKey[1];
-    p.mEmitterKey = owner->mUnk18;
+    Entity* entity = s->mEntity;
+    p.mKey[0] = entity->mRoom->mAsset.lo;
+    p.mKey[1] = entity->mRoom->mAsset.hi;
+    p.mEmitterKey = entity->mHandle;
     return StartAudioStream(source, &p);
 }

@@ -3,20 +3,15 @@
 // its limit (0x148); then every registered condition delegate must agree. Names are guesses.
 #include "game/EntityHandle.h"
 #include "util/DefaultId20.h"
+#include "util/Delegate.h"
 
-class Cond;
-
-struct CondSlot {
-    Cond* mObject;                       // 0x00
-    bool (Cond::*mCheck)(void*, void*);  // 0x08
-    u64 _18;
-};
+using Condition = Delegate<bool(void*, void*)>;
 
 struct Object {
     u8 _000[0x110];
     s32 mCondCount;    // 0x110
     u8 _114[4];
-    CondSlot* mConds;  // 0x118
+    Condition* mConds;  // 0x118
     u8 _120[0x134 - 0x120];
     u32 mOther;        // 0x134
     u8 _138[0x140 - 0x138];
@@ -41,8 +36,8 @@ bool CanStart(Object* self, void* a, void* b) __asm__("fn_71007E2E60");
         if (!(self->mTime >= self->mMinTime))
             return false;
     }
-    for (CondSlot *it = self->mConds, *end = it + self->mCondCount; it != end; ++it) {
-        if (!(it->mObject->*it->mCheck)(a, b))  // cold
+    for (Condition *it = self->mConds, *end = it + self->mCondCount; it != end; ++it) {
+        if (!(*it)(a, b))  // cold
             return false;  // cold
     }
     return true;

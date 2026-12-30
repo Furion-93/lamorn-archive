@@ -2,6 +2,7 @@
 // shutdown sees it. Names are guesses.
 #include "render/RenderDevice.h"
 #include "shutdown/SystemC4.h"
+#include "util/LinkedList.h"
 
 struct SystemC4Node {
     u8 unk00[0x70];
@@ -10,28 +11,14 @@ struct SystemC4Node {
 };
 
 // intrusive list, unlinked on destruction
-struct SystemC4List {
+struct SystemC4List : LinkedList<SystemC4Node> {
     ~SystemC4List() {
         for (SystemC4Node* node = mHead; node;) {
             SystemC4Node* next = node ? node->mNext : nullptr;
-            if (mHead == node)
-                mHead = node->mNext;
-            if (mTail == node)
-                mTail = node->mPrev;
-            --mCount;
-            if (node->mPrev)
-                node->mPrev->mNext = node->mNext;
-            if (node->mNext)
-                node->mNext->mPrev = node->mPrev;
-            node->mPrev = nullptr;
-            node->mNext = nullptr;
+            Unlink(node);
             node = next;
         }
     }
-
-    SystemC4Node* mHead;  // 0x00
-    SystemC4Node* mTail;  // 0x08
-    u64 mCount;           // 0x10
 };
 
 struct SystemC4 : public HeapObject {

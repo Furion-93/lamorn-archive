@@ -56,7 +56,7 @@ bool DamageKind::Has(s32 filter) const {
 }
 
 // 0x7100247D70
-DamageEffect DamageResponses::GetEffect(StateContext* ctx, const EntityInfo* entity, const DamageKind& kind,
+DamageEffect DamageResponses::GetEffect(StateContext* ctx, const Entity* entity, const DamageKind& kind,
                                         const DamageResponseList::Source& source) const {
     EnumRef dealer = kind.GetDealerId();
     DamageLists flags = kind.GetFlagIds();

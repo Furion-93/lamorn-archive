@@ -2,6 +2,7 @@
 // its parameter array. Names are guesses.
 #include "audio/AudioSlot.h"
 #include "audio/SlotCommands.h"
+#include "util/AllocItems.h"
 #include "util/Heap.h"
 
 // SlotVoiceData::Stop (0x71000B8CD8, on the voices branch)
@@ -63,9 +64,7 @@ void FinishSlot(AudioSlot* slot) {
 [[gnu::noinline]] void SlotParams::Reserve(s64 capacity) {
     if ((u64)mCapacity >= (u64)capacity)
         return;
-    u64 bytes = capacity * sizeof(f32);
-    f32* data = bytes ? (f32*)HeapAllocArray(bytes)
-                      : nullptr;  // cold
+    f32* data = HeapAllocItems<f32>(capacity);  // cold
     f32* out = data;
 #pragma nounroll
     for (f32 *it = mData, *end = it + mCount; it != end; it++, out++)  // warm

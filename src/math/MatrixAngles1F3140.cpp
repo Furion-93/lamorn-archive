@@ -3,6 +3,7 @@
 // the up vector the yaw and pitch give. Returned in x8. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/AngleTriple.h"
 #include "math/CMath.h"
 #include "math/MatrixMath.h"
@@ -23,7 +24,7 @@ static inline f32 Yaw(const Matrix34* m) {
     AudioVec3 f = Forward(m);
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
     f32 a = 0.0f;
-    if (!IsNear(__builtin_fabsf(vec::Dot(f, up)), 1.0f, kParallelEps)) {
+    if (!IsNear(Abs(vec::Dot(f, up)), 1.0f, kParallelEps)) {
         AudioVec3 flat = {f.x, 0.0f, f.z};
         AudioVec3 h = vec::SafeNormalized(flat);
         AudioVec3 fwd = {0.0f, 0.0f, 1.0f};

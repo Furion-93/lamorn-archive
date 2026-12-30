@@ -5,6 +5,13 @@
 
 template <typename T>
 struct HeapArray {
+    T* begin() const { return mData; }
+    T* end() const { return mData + mCount; }
+    template <typename U = T>
+    U& operator[](s64 i) const {
+        return mData[i];
+    }
+
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     T* mData;       // 0x08

@@ -9,6 +9,7 @@
 // (mSorted, binary search order, tail shrink) come out DIFFERENT.
 #include "util/Atomic.h"
 #include "util/SortKeyed451BA0.h"
+#include "util/SortedSearch.h"
 
 struct Less {
     u8 mUnused;
@@ -121,16 +122,8 @@ bool CommitMaps(Self* self) {
             ZipIterator it = {keys + sorted, recs + sorted};
             ZipIterator end = {keysEnd, recsEnd};
             while (it.k != end.k && it.v != end.v) {
-                SortKey* lo = keys;
-                for (s64 len = sorted & 0x0FFFFFFFFFFFFFFF; len > 0;) {
-                    s64 half = (u64)len >> 1;
-                    if (IsKeyLess(lo[half], *it.k)) {
-                        lo += half + 1;
-                        len -= half + 1;
-                    } else {
-                        len = half;
-                    }
-                }
+                SortKey* lo = LowerBoundIf(keys, sorted & 0x0FFFFFFFFFFFFFFF,
+                                           [&](const SortKey& key) { return IsKeyLess(key, *it.k); });
                 SharedRecord* lov = recs + (lo - keys);
                 if (lo != keys + sorted && lov != recs + sorted && !IsKeyLess(*it.k, *lo)) {
                     end = end - 1;

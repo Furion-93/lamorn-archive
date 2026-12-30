@@ -8,7 +8,7 @@ struct TargetTypeChooser : NaniteArms {
                           u32 type) __asm__("_ZN12Binder8ED1944BindEP10Pool8ED194j");  // 0x71008ED194
 };
 
-void SelectTarget(EntityBase* selector, EntityWorld* world, AiRoom* room, u32 type,
+void SelectTarget(EntityBase* selector, EntityWorld* world, Room* room, u32 type,
                   u32 option) __asm__("Fn_71008ED218");  // 0x71008ED218
 
 // 0x71008ED194

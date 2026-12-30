@@ -2,7 +2,7 @@
 // by doubling while appending). Names are guesses.
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 
 void ReserveU64s(HeapArray<u64>* a, u64 count) __asm__("Fn_710057AB9C");  // 0x710057AB9C
@@ -32,12 +32,8 @@ void CopyU64Items(const U64Source* src, HeapArray<u64>* out) {  // hot
                 *dst++ = *old++;  // warm 2
             old = out->mData;  // warm 2
         }
-        if (old) {  // warm 300
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 200
-            owner = owner ? owner : gDefaultAllocator;  // warm 200
-            if (owner)  // warm 200
-                owner->Free(old);  // warm 200
-        }
+        if (old)  // warm 300
+            FreeToHeapSel(old);  // warm 200
         out->mData = data;  // warm 300
         out->mCapacity = n;  // warm 300
         n = src->mCount;  // warm 300

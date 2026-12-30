@@ -5,6 +5,7 @@
 // M (equiv --real over tools/synth/SelectRule302078.py, --native 0x71002EFC10: REAL-EQUAL, 90 %/82 % covered;
 // wrong type-mismatch, bool or tester tests are caught): ~400 lines differ.
 #include "game/ProcessedDamage.h"
+#include "util/SortedSearch.h"
 #include "util/VirtualSlots.h"
 
 using Value = HitVariables::Value;
@@ -16,20 +17,7 @@ struct Variables : HitVariables {
     const u32* FindName(u32 name) const {
         const u32* names = mNames.mItems;
         const u32* sortedEnd = names + mNumSorted;
-        const u32* it = names;
-        if (mNumSorted > 0) {
-            u64 len = (u64)mNumSorted & 0x3FFFFFFFFFFFFFFF;
-            do {
-                u64 half = len >> 1;
-                const u32* mid = it + half;
-                if (*mid < name) {
-                    it = mid + 1;
-                    len -= half + 1;
-                } else {
-                    len = half;
-                }
-            } while ((s64)len > 0);
-        }
+        const u32* it = LowerBound(names, sortedEnd, name);
         if (it == sortedEnd || name < *it) {
             const u32* end = names + mNames.mCount;
             it = sortedEnd;

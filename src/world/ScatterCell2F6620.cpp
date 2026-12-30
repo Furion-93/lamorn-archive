@@ -160,12 +160,12 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
             f32 x = x0;
             for (s64 i = 0; i < self->mSamples; i++) {
                 u8* sample = grid->mData + (i + row) * 2;
-                Palette* pal = &self->mPalettes[(s32)(self->Next() >> 16) % self->mPaletteCount];
+                Palette* pal = &self->mPalettes[RandomIndex(self->Next(), self->mPaletteCount)];
                 s32 offsets = pal->mCount;
                 u32 r = self->Next();
                 if (self->mAttempts >= 1) {
                     f32 chance = (f32)sample[1] / 255.0f * density;
-                    s32 start = (s32)(r >> 16) % offsets;
+                    s32 start = RandomIndex(r, offsets);
                     for (s32 k = 0; k < self->mAttempts; k++) {
                         if (!(self->Rand(0.0f, 1.0f) < chance))
                             continue;
@@ -188,10 +188,10 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
                         f32 px = x + off.x;
                         f32 py = y + off.y;
                         Buffer* b = self->mBuffer;
-                        minX = px < minX ? px : minX;
-                        maxX = px > maxX ? px : maxX;
-                        minY = py < minY ? py : minY;
-                        maxY = py > maxY ? py : maxY;
+                        minX = SmallerOf(px, minX);
+                        maxX = LargerOf(px, maxX);
+                        minY = SmallerOf(py, minY);
+                        maxY = LargerOf(py, maxY);
                         Instance* dst = b->mLists[type].mData + b->mCounts[type];
                         dst->x = px;
                         dst->y = py;

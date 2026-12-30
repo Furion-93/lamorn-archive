@@ -14,6 +14,7 @@
 #include "game/GameVariables.h"
 #include "game/MorphBall.h"
 #include "game/PlayerComponent.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Near.h"
 #include "math/RowSum.h"
@@ -108,8 +109,8 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
     f32 dot = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z;
     f32 t0 = 1.0f - t;
     f32 t1 = t;
-    if (__builtin_fabsf(dot) < 0.9921875f) {
-        f64 d = __builtin_fabsf(dot);
+    if (Abs(dot) < 0.9921875f) {
+        f64 d = Abs(dot);
         f64 c = -1.0 - d >= 0.0 ? -1.0 : d;
         f64 clamped = c - 1.0 >= 0.0 ? 1.0 : c;
         f64 omega = acos(clamped);
@@ -150,14 +151,13 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
         if (phys::Body* body = physics ? physics->Find(e->mLinkHandle) : nullptr) {
             *velocity = (const Vec3&)body->mNow.mVelocity;
             Vec3 n = (const Vec3&)body->mNow.mSpin;
-            f32* up = (f32*)self->mEntity->mPlacement;
+            f32* up = (f32*)self->mEntity->mPlace;
             Vec3 nn = vec::SafeNormalized(n);
-            if (__builtin_fabsf(up[0] * nn.x + up[4] * nn.y + up[8] * nn.z) >= kCos10) {
+            if (Abs(up[0] * nn.x + up[4] * nn.y + up[8] * nn.z) >= kCos10) {
                 straight = true;
-            } else if (__builtin_fabsf(n.x) < kNotTurning && __builtin_fabsf(n.y) < kNotTurning &&
-                       __builtin_fabsf(n.z) < kNotTurning && CanNormalize(*velocity)) {
+            } else if (IsSmall(n, kNotTurning) && CanNormalize(*velocity)) {
                 Vec3 ln = vec::SafeNormalized(*velocity);
-                straight = __builtin_fabsf(up[0] * ln.x + up[4] * ln.y + up[8] * ln.z) <= kSin10;
+                straight = Abs(up[0] * ln.x + up[4] * ln.y + up[8] * ln.z) <= kSin10;
             }
         }
     }
@@ -211,7 +211,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
             SetRotation(pose, Slerp(kept, q, weight));
         }
     } else if (has) {
-        if (__builtin_fabsf(weight) < kEpsilon) {
+        if (IsSmall(weight, kEpsilon)) {
             has = false;
         } else {
             Quat q = RotationToQuat(pose);
@@ -239,8 +239,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
                 Vec3 p = now;
                 if (prev.mHas && self->mGround == ph) {
                     Vec3 q = prev.mValue;
-                    if (!(__builtin_fabsf(p.x - q.x) < kNotMoved && __builtin_fabsf(p.y - q.y) < kNotMoved &&
-                          __builtin_fabsf(p.z - q.z) < kNotMoved)) {
+                    if (!IsNear(p, q, kNotMoved)) {
                         delta.mValue = {p.x - q.x, p.y - q.y, p.z - q.z};
                         if (!delta.mHas)
                             delta.mHas = true;
@@ -306,7 +305,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
             f32 time = self->mTrailOverrideTime - step;
             time = Max(0.0f, time);
             self->mTrailOverrideTime = time;
-            if (__builtin_fabsf(time) < kEpsilon) {
+            if (IsSmall(time, kEpsilon)) {
                 shown = false;
                 if (trail)
                     trail->Stop(2);

@@ -1,18 +1,9 @@
+// build-flags: -fno-builtin-memset
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"
 
-template <int N>
-struct Copy4 {
-    u32 mData[N / 4];
-};
-
-template <int N>
-struct Copy8 {
-    u64 mData[N / 8];
-};
-
-extern u8 G_71005C39FC[] __asm__("g_71005C39FC");
+extern u8 kCallback5C39FC[] __asm__("g_71005C39FC");
 extern u8 kNoRef[] __asm__("g_71013CB294");
 extern u8 Vtable_7101810450[] __asm__("g_7101810450");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
@@ -91,80 +82,104 @@ void Fn_71007EE234(Obj7EE234* self, u64 a1) __asm__("Fn_71007EE234");
 
 // 0x71007EE234
 void Fn_71007EE234(Obj7EE234* self, u64 a1) {
-    alignas(8) u8 loc8[0x35];
+    alignas(8) u8 loc8[0x38];
     ComponentBaseCtor(self, a1);
     self->mUnk84 = 0;
-    self->mVtable = Vtable_7101810450;
-    self->mUnk70 = G_71005C39FC;
+    At<u64>(self, 0) = (u64)((u8*)Vtable_7101810450);
+    asm volatile("" : : : "memory");
+    At<u64>(self, 0x70) = (u64)((u8*)kCallback5C39FC);
     self->mUnk78 = 0;
-    self->mUnk260 = (u8*)self + 0x8C;
-    self->mUnk828 = (u8*)self + 0x278;
-    self->mUnk830 = 0;
-    self->mUnk8A0 = (u8*)self + 0x83C;
-    u8* v0 = (u8*)self->mUnk30;
-    self->mUnk68 = self;
-    self->mUnk80 = 0;
+    At<u64>(self, 0x260) = (u64)((u8*)self + 0x8C);
+    At<u64>(self, 0x828) = (u64)((u8*)self + 0x278);
+    u8* at830 = (u8*)self + 0x830;
+    asm("" : "+r"(at830));
+    At<u32>(at830, 0) = 0;
+    At<u64>(self, 0x8A0) = (u64)(at830 + 12);
     self->mUnk88 = 0;
-    __builtin_memset((u8*)self + 0x250, 0, 0x10);
-    __builtin_memset((u8*)self + 0x268, 0, 5);
+    u8* inner = (u8*)self + 128;
+    At<u32>(inner, 0) = 0;
+    self->mUnk250 = 0;
+    self->mUnk258 = 0;
+    self->mUnk268 = 0;
+    self->mUnk26C = 0;
     self->mUnk270 = 0;
-    __builtin_memset((u8*)self + 0x818, 0, 0x10);
+    self->mUnk820 = 0;
+    self->mUnk818 = 0;
     self->mUnk834 = 0;
     self->mUnk838 = 0;
-    __builtin_memset((u8*)self + 0x890, 0, 0x10);
+    self->mUnk890 = 0;
+    self->mUnk898 = 0;
     self->mUnk8A8 = 0;
-    __builtin_memset((u8*)self + 0x40, 0, 0x28);
-    self->mUnk8AC = At<f32>(v0, 0x54);
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
+    At<u64>(self, 0x68) = (u64)self;
+    f32 made = At<f32>(self->mUnk30, 0x54);
+    self->mUnk8AC = made;
     self->mUnk8B0 = 0;
+    asm volatile("" : : : "memory");
     Fn_71007EE40C((u8*)self + 0x8B4);
     Fn_71007EE430((u8*)self + 0x8C8);
     Fn_71007EE430((u8*)self + 0x908);
     Fn_71007EE40C((u8*)self + 0x948);
     Fn_71007EE40C((u8*)self + 0x95C);
     Fn_71007EE40C((u8*)self + 0x970);
-    __builtin_memset((u8*)self + 0x988, 0, 5);
-    self->mUnk9E8 = (u8*)self + 0x994;
-    u8* v2 = (u8*)self->mUnk30;
+    asm volatile("" : : : "memory");
+    asm volatile("" : : : "memory");
+    self->mUnk98C = 0;
+    u8* at988 = (u8*)self + 0x988;
+    asm("" : "+r"(at988));
+    At<u32>(at988, 0) = 0;
+    At<u64>(self, 0x9E8) = (u64)(at988 + 12);
+    u64 field30 = self->mUnk30;
     self->mUnk990 = 0;
-    __builtin_memset((u8*)self + 0x9D8, 0, 0x10);
-    u32 v3 = At<u32>(v2, 0x58);
+    self->mUnk9D8 = 0;
+    self->mUnk9E0 = 0;
+    u32 value58 = At<u32>(field30, 0x58);
     self->mUnk9F4 = 0;
     self->mUnk9FC = 0;
     self->mUnkA00 = 0;
-    __builtin_memset((u8*)self + 0xA08, 0, 0x10);
-    self->mUnk9F0 = v3;
-    self->mUnkA04 = 0x100;
-    u64 v4 = (u64)(s32)At<u32>(v2, 0x30);
-    Fn_71007EE58C((u8*)self + 0x80, v4);
-    u8* v5 = (u8*)self->mUnk30;
-    u64 v6 = (u64)(s32)At<u32>(v5, 0x30);
-    if ((u32)v6 != 0) {
-        u64 v7 = At<u64>(v5, 0x38);
-        u8* t0 = (u8*)((u64)(v7 + (v6 << 5)));
-        u64 l0 = v7;
-        for (;;) {
-            At<Copy4<20>>(loc8, 0) = At<Copy4<20>>(kNoRef, 0);
-            At<Copy8<16>>(loc8, 0x14) = At<Copy8<16>>(l0, 0);
-            u32 v13 = At<u32>(l0, 0x10);
-            u32 v14 = At<u32>(l0, 0x14);
-            At<u32>(loc8, 0x24) = v13;
-            u32 v15 = At<u32>(l0, 0x18);
+    self->mUnkA08 = 0;
+    self->mUnkA10 = 0;
+    self->mUnk9F0 = value58;
+    self->mUnkA04 = (u16)0x100;
+    Fn_71007EE58C(inner, (s64)(s32)At<u32>(field30, 0x30));
+    u64 field302 = self->mUnk30;
+    u64 value30 = (s64)(s32)At<u32>(field302, 0x30);
+    if ((u32)value30 != 0) {
+        u64 item = At<u64>(field302, 0x38);
+        u64 inner2 = item + (value30 << 5);
+        u8* inner3 = (loc8 + 0x0) + 0x14;
+        asm("" : "+r"(inner3));
+        u8* copy = (u8*)kNoRef;
+        do {
+            u64 first = At<u64>(copy, 0);
+            At<u64>(loc8, 0) = first;
+            At<u64>(loc8, 0x8) = At<u64>(copy, 0x8);
+            At<u32>(loc8, 0x10) = At<u32>(copy, 0x10);
+            u64 first2 = At<u64>(item, 0);
+            u64 second = At<u64>(item, 0x8);
+            At<u64>(inner3, 0) = first2;
+            At<u64>(inner3, 0x8) = second;
+            u32 third = At<u32>(item, 0x10);
+            u32 value14 = At<u32>(item, 0x14);
+            At<u32>(inner3, 0x10) = third;
+            u32 value18 = At<u32>(item, 0x18);
             At<u32>(loc8, 0x28) = 0;
-            At<u32>(loc8, 0x2C) = v14;
-            At<u32>(loc8, 0x30) = v15;
-            At<u8>(loc8, 0x34) = (u8)At<u8>(l0, 0x1C);
-            Fn_71007EE480((u8*)self + 0x80, loc8);
-            if ((u8*)((u8*)l0 + 0x20) != t0) {
-                l0 = (u64)l0 + 0x20;
-                continue;
-            }
-            break;
-        }
+            At<u32>(loc8, 0x2C) = value14;
+            At<u32>(loc8, 0x30) = value18;
+            At<u8>(loc8, 0x34) = (u8)At<u8>(item, 0x1C);
+            Fn_71007EE480(inner, loc8 + 0x0);
+            item = 32 + item;
+        } while (item != inner2);
     }
-    u64 v17 = At<u64>(self, 0x260);
-    u64 v18 = (u64)(s32)self->mUnk80;
-    u64 t1 = v17 + (u64)(s64)(s32)(u32)v18 * (u64)(s64)(s32)0x38u;
-    Fn_71007EE5D0(v17, t1);
-    self->mUnk8D0 = 1;
-    self->mUnk910 = 1;
+    u64 field80 = (s64)(s32)self->mUnk80;
+    asm("" : "+r"(field80));
+    u64 field260 = At<u64>(self, 0x260);
+    u64 inner4 = field260 + (s64)(s32)(u32)field80 * (s64)(s32)0x38;
+    Fn_71007EE5D0(field260, inner4);
+    self->mUnk8D0 = 0x1;
+    self->mUnk910 = 0x1;
 }

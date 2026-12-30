@@ -1,5 +1,6 @@
 // Formatting into a fixed buffer (include/fs/FsRequest.h). Names are guesses.
 #include "fs/FsRequest.h"
+#include "math/MinMax.h"
 
 typedef __builtin_va_list va_list;
 extern "C" int vsnprintf(char* buf, size_t size, const char* fmt, va_list args);
@@ -17,5 +18,5 @@ u32 AppendFormat(char* buf, u32 size, u32 pos, const char* format, ...) {
         written = vsnprintf(at, left, format, args);
         __builtin_va_end(args);
     }
-    return written < 0 ? 0 : written;
+    return LargerOf(0, written);
 }

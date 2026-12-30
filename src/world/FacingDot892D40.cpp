@@ -31,27 +31,27 @@ bool IsArmAlignedToTarget(NaniteArms* self, EntityWorld* world, u64 armEntity, f
     EntityBase* e = EntityAt(table, h);
     if (!IsAliveAs(e, h))
         return false;  // cold
-    AiEntity* target = EntityOf(e);
+    Entity* target = e->mEntity;
     if (!target)
         return false;  // cold
     NaniteArm* arm = FindUsableArmWide(world, Opaque(armEntity) & 0xFFFFFFFF);
     if (!arm)
         return false;
-    AiEntity* entity = self->mEntity;
+    Entity* entity = self->mEntity;
     const f32* center = self->mProps->mCenter;
-    const AiTransform* own = entity->mTransform;
-    f32 px = own->mPos.x + center[0];
-    f32 pz = own->mPos.z + center[2];
-    const AiTransform* there = target->mTransform;
-    f32 tx = there->mPos.x;
+    const EntityPlace* own = entity->mPlace;
+    f32 px = own->mPosition.x + center[0];
+    f32 pz = own->mPosition.z + center[2];
+    const EntityPlace* there = target->mPlace;
+    f32 tx = there->mPosition.x;
     f32 dx = tx - px;
-    f32 tz = there->mPos.z;
+    f32 tz = there->mPosition.z;
     AudioVec3 d = {dx, 0.0f, tz - pz};
     AudioVec3 n = SafeNormalized(&d);
-    const AiTransform* m = arm->mEntity->mTransform;
-    f32 m0 = m->m[0][2];
-    f32 m1 = m->m[1][2];
-    f32 m2 = m->m[2][2];
+    const EntityPlace* m = arm->mEntity->mPlace;
+    f32 m0 = m->mToWorld.m[0][2];
+    f32 m1 = m->mToWorld.m[1][2];
+    f32 m2 = m->mToWorld.m[2][2];
     f32 dot = n.x * m0 + n.y * m1 + n.z * m2;
     f32 c = Clamp01(dot);
     return c > threshold;

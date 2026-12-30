@@ -1,9 +1,11 @@
 // AudioEngine (0x7101850DF8): voice pool, sub mixes and sounds on top of nn::audio. Names are guesses.
 #include "audio/VoiceSlots.h"
 #include "math/Constants.h"
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
+#include "util/SortedSearch.h"
 
 class MutexLock {
 public:
@@ -23,7 +25,7 @@ f32 AudioEngine::GetFrameTime(f32 dt) {  // hot 10000
         [[clang::noinline]] InitTickInfo(&gTickInfo);  // cold
     f32 elapsed = secondsPerTick * (f32)(now - last);
     mLastTick = nn::os::GetSystemTick().value;
-    f32 result = __builtin_fabsf(dt) < kEpsilon ? elapsed : dt;
+    f32 result = IsSmall(dt, kEpsilon) ? elapsed : dt;
     return dt > 0.0f ? result : elapsed;
 }
 
@@ -89,16 +91,7 @@ struct SoundRanking {
     Entry* end() { return mEntries + mCount; }
 
     void Insert(f32 audibility, Sound* sound) {
-        Entry* pos = mEntries;
-        for (s64 n = mCount; n > 0;) {
-            s64 half = n >> 1;
-            if (Less(pos[half], audibility, sound)) {
-                pos += half + 1;
-                n -= half + 1;
-            } else {
-                n = half;
-            }
-        }
+        Entry* pos = LowerBoundIf(mEntries, mCount, [&](const Entry& item) { return Less(item, audibility, sound); });
         Entry* last = mEntries + (s32)mCount;
         if (pos < mEntries || pos > last)
             return;
@@ -437,7 +430,7 @@ void AudioEngine::CloseRenderer() {
 }
 
 // 0x71008B5070: pools whose attach went through
-void AudioEngine::UpdateAttachingPools() {
+[[gnu::cold]] void AudioEngine::UpdateAttachingPools() {
     for (MemoryPool** it = mAttaching.mData; it != mAttaching.mData + mAttaching.mCount;) {
         if (nn::audio::GetMemoryPoolState(&(*it)->mPool) == nn::audio::MemoryPoolType::kAttached) {
             StoreRelease(&(*it)->mState, MemoryPool::kAttached);
@@ -449,7 +442,7 @@ void AudioEngine::UpdateAttachingPools() {
 }
 
 // 0x71008B5D7C: pools whose detach went through
-void AudioEngine::UpdateDetachingPools() {
+[[gnu::cold]] void AudioEngine::UpdateDetachingPools() {
     for (MemoryPool** it = mDetaching.mData; it != mDetaching.mData + mDetaching.mCount;) {
         if (nn::audio::GetMemoryPoolState(&(*it)->mPool) == nn::audio::MemoryPoolType::kDetached) {
             StoreRelease(&(*it)->mState, MemoryPool::kDetached);
@@ -503,7 +496,7 @@ struct MemoryPoolBatch {
 
 inline void AudioEngine::MemoryPoolList::TakeFront(s32 count, MemoryPoolBatch* out) {
     MemoryPool** data = mData;
-    s32 n = count < mCount ? count : mCount;
+    s32 n = SmallerOf(count, mCount);
 #pragma clang loop unroll(disable)
     for (s32 i = 0; i < n; i++)
         out->mPools[out->mCount++] = data[i];
@@ -526,7 +519,7 @@ s32 AudioEngine::AttachPools(s32 max) {
     s32 taken;
     {
         MutexLock lock(mAttachMutex.get());
-        taken = max < mAttachQueue.mCount ? max : mAttachQueue.mCount;
+        taken = SmallerOf(max, mAttachQueue.mCount);
         mAttachQueue.TakeFront(max, &batch);
     }
     for (MemoryPool **it = batch.mPools, **end = it + batch.mCount; it != end; it++) {

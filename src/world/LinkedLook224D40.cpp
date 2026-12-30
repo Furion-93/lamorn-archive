@@ -6,8 +6,9 @@
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
 #include "main/Module.h"
+#include "math/Near.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct Owner;
 Matrix34 LookBasis(const Owner* owner, const AudioVec3* dir)
@@ -31,32 +32,32 @@ struct Look {
     Matrix34 mBasis;  // 0x0C
 };
 
-void UpdateLook(EntityWorld* world, const ParamSet* params, void* data, Look* look, f32 value, f32 unk,
+void UpdateLook(EntityWorld* world, const Entity* entity, void* data, Look* look, f32 value, f32 unk,
                 f32 t) __asm__("Fn_7100224FC0");
-AudioVec3 LookDirection(EntityWorld* world, const ParamSet* params, f32 t) __asm__("Fn_71001B3760");
-void LinkedLook(EntityWorld* world, const ParamSet* params, Look* look, f32 t) __asm__("fn_7100224D40");
+AudioVec3 LookDirection(EntityWorld* world, const Entity* entity, f32 t) __asm__("Fn_71001B3760");
+void LinkedLook(EntityWorld* world, const Entity* entity, Look* look, f32 t) __asm__("fn_7100224D40");
 
 // 0x7100224D40
-void LinkedLook(EntityWorld* world, const ParamSet* params, Look* look, f32 t) {  // hot
+void LinkedLook(EntityWorld* world, const Entity* entity, Look* look, f32 t) {  // hot
     Matrix34 m;
     EntityEntry* entries = world->mEntries;
     asm("" : "+r"(entries));
-    EntityBase* e = LiveAt(entries, params->GetCounted(kTypeFirstPersonView));  // inline GetCounted
+    EntityBase* e = LiveAt(entries, entity->GetCounted(kTypeFirstPersonView));  // inline GetCounted
     if (!e || e->GetTypeId() != kTypeFirstPersonView || e->GetTypeId() != kTypeFirstPersonView)
         return;  // cold
     LookSource* src = (LookSource*)e;
     f32 value = src->mValue;
     f32 fallback = src->mDefault;
-    if (__builtin_fabsf(value + -1.0f) < kEpsilon)
+    if (IsNear(value, 1.0f, kEpsilon))
         value = fallback;
-    UpdateLook(world, params, src->mData + 0x68, look, value, src->mUnk384, t);
-    AudioVec3 dir = LookDirection(world, params, t);
-    u32 handle2 = params->GetCounted(kTypeControlBeam);  // inline GetCounted
+    UpdateLook(world, entity, src->mData + 0x68, look, value, src->mUnk384, t);
+    AudioVec3 dir = LookDirection(world, entity, t);
+    u32 handle2 = entity->GetCounted(kTypeControlBeam);  // inline GetCounted
     EntityBase* holder;
     if (handle2 != kNullHandle && (holder = EntityAt(entries, handle2)) && holder->mHandle == handle2 &&
         IsAlive(holder) && holder->GetTypeId() == kTypeControlBeam && holder->GetTypeId() == kTypeControlBeam &&
         ((LookHolder*)holder)->mHold)
         return;
-    m = LookBasis((const Owner*)params, &dir);
+    m = LookBasis((const Owner*)entity, &dir);
     CopyBytes(&look->mBasis, &m, sizeof(m));
 }

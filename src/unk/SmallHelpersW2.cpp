@@ -40,13 +40,14 @@ struct Layout {
 
 bool UpdateLayout(Layout* l) __asm__("_Z18UpdateLayout59AEE4P12Layout59AEE4");  // 0x710059AEE4
 
-// m: the record product is scheduled first
 // 0x710059AEE4
-bool UpdateLayout(Layout* l) {
-    l->mPairBytes = l->mPairCount * 8;
-    l->mTotal += l->mPairBytes;
-    l->mRecordBytes = l->mRecordCount * 0x68;
-    l->mTotal += l->mRecordBytes;
+[[gnu::cold]] bool UpdateLayout(Layout* l) {
+    u32 pairs = l->mPairCount * 8;
+    u32 total = l->mTotal + pairs;
+    u32 records = l->mRecordCount * 0x68;
+    l->mRecordBytes = records;
+    l->mPairBytes = pairs;
+    l->mTotal = total + records;
     return true;
 }
 

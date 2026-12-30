@@ -2,19 +2,14 @@
 // SharedHandle's default constructor inlined). Names are guesses.
 #include "util/SharedHandle.h"
 
-struct NullHandle {
-    SharedControl* mControl;
-    void* mObject;
-};
-
-[[gnu::always_inline]] inline void InitNullHandle(NullHandle* h) {
+[[gnu::always_inline]] inline void InitNullHandle(HandleRef* h) {
     gNullSharedControl.AddRef();  // inline AddRef
     h->mControl = &gNullSharedControl;
     h->mObject = nullptr;
 }
 
 struct NullHandles5 {
-    NullHandle mHandles[5];
+    HandleRef mHandles[5];
 };
 
 void ConstructNullHandles5(NullHandles5* self);  // 0x7100AC8E50

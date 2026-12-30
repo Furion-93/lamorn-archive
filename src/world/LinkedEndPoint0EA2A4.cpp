@@ -23,14 +23,14 @@ struct ShapeComponent : CEntityComponent {
 };
 
 // by the class; the component of the character's physics goes first
-[[gnu::always_inline]] static inline MoverComponent* FindMover(EntityWorld* world, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline MoverComponent* FindMover(EntityWorld* world, const Entity* entity) {
     u32 handle = FindSibling(entity, kTypeCharacterPhysics);
     if (handle == kNullHandle)
         handle = FindSiblingOfClass(entity, kMoverClass);
     return (MoverComponent*)FindTypedEntityEven18(world, handle, kMoverClass);
 }
 
-[[gnu::always_inline]] static inline const LongShape* FindLongShape(EntityWorld* world, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline const LongShape* FindLongShape(EntityWorld* world, const Entity* entity) {
     EntityBase* e = FindLiveEntity(world, FindSibling(entity, kTypeBikeShape));
     if (!e || e->GetTypeId() != kTypeBikeShape || e->GetTypeId() != kTypeBikeShape)
         return nullptr;
@@ -75,6 +75,6 @@ Vec3 GetShapeEnd(CEntityComponent* self, EntityWorld* world, bool front) {
             }
         }
     }
-    const f32(*m)[4] = GetPlace(self->mEntity)->mToWorld.m;
+    const f32(*m)[4] = self->mEntity->mPlace->mToWorld.m;
     return PositionOf(m);
 }

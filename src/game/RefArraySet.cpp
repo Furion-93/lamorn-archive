@@ -9,7 +9,7 @@ struct RefArrayElem {
 };
 
 struct RefArrayBlock {
-    HeapBuffer mBuffer;                 // 0x00
+    HeapPtr mBuffer;                 // 0x00
     DestroyArray<RefArrayElem> mElems;  // 0x08
     u64 unk18[2];
 };

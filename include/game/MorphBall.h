@@ -76,7 +76,7 @@ struct NoPlacement {
 };
 struct EffectGroup : VirtualSlots<4> {
     virtual void Update(f32 dt, const Matrix34* pose, EntityWorld* world, s32 unk);  // +0x20
-    virtual void Start(AimEntity* entity, EntityWorld* world, s32 unk, EffectAsset** asset, s32 unk2, s32 unk3,
+    virtual void Start(Entity* entity, EntityWorld* world, s32 unk, EffectAsset** asset, s32 unk2, s32 unk3,
                        const NoPlacement* place);  // +0x28
     virtual void Stop(s32 unk);                    // +0x30
 

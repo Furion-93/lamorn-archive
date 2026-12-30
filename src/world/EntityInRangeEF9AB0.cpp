@@ -10,11 +10,11 @@ bool IsTargetInRange(EntityWorld* world, const Targeting* targeting, f32 distanc
     EntityBase* e = LiveAt(world, targeting->mTarget);
     if (!e)
         return false;
-    AiEntity* target = EntityOf(e);
+    Entity* target = e->mEntity;
     if (!target || !IsActive(target))
         return false;
-    const f32* a = &target->mTransform->mPos.x;
-    const f32* b = &targeting->mEntity->mTransform->mPos.x;
+    const f32* a = &target->mPlace->mPosition.x;
+    const f32* b = &targeting->mEntity->mPlace->mPosition.x;
     f32 dx = b[0] - a[0];
     f32 dy = b[1] - a[1];
     f32 dz = b[2] - a[2];

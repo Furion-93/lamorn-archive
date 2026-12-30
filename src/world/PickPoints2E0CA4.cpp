@@ -4,6 +4,7 @@
 // Status M: hand-made states (tools/synth/PickPoints2E0CA4.py, equiv --real --no-step-in, the list functions native):
 // 0 differences, 77 % / 79 % covered; only weak notes on registers that hold no argument or result.
 #include "math/MatrixMath.h"
+#include "math/MinMax.h"
 #include "util/Heap.h"
 #include "world/Spawner.h"
 
@@ -12,9 +13,7 @@ struct Handle {
     u32 mValue;
 };
 // the entity of a component, or the one that stands for it
-struct LinkedPlace : MovableEntity {
-};
-LinkedPlace* FindEntityBehind(Handle handle, World* world)
+Entity* FindEntityBehind(Handle handle, World* world)
     __asm__("_Z24ResolveParamObject06289012Handle062890P11World062890");
 
 void PutOnGround(EntityWorld* world, AudioVec3* pos) __asm__("Fn_71002DB3D0");  // 0x71002DB3D0
@@ -25,7 +24,7 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
     EntityBase* component = LiveAt(world, handle);
     if (!component)
         return nullptr;
-    MovableEntity* entity = (MovableEntity*)((CEntityComponent*)component)->mEntity;
+    Entity* entity = component->mEntity;
     return entity && entity->mPlace ? &entity->mPlace->mToWorld : nullptr;
 }
 
@@ -62,12 +61,12 @@ void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s
     EntityHandles linked;  // hot
     CollectLinkedEntities((CEntityComponent*)self, world->mObjectTable, Spawner::kLinkPlaces, &linked);
     PlaceListInline places;
-    places.Reserve(linked.mCount > count ? linked.mCount : count);  // inline Reserve
+    places.Reserve(LargerOf(linked.mCount, count));  // inline Reserve
     if (linked.mCount != 0) {
         for (u32 *handle = linked.mData, *end = linked.mData + linked.mCount; handle != end; handle++) {
-            LinkedPlace* place = FindEntityBehind(Handle{*handle}, (World*)world);
-            if (place && place->IsActive())
-                places.Push(&place->mPlace->mToWorld);  // inline Push
+            Entity* entity = FindEntityBehind(Handle{*handle}, (World*)world);
+            if (entity && entity->IsActive())
+                places.Push(&entity->mPlace->mToWorld);  // inline Push
         }
     }
     if (places.mCount == 0)
@@ -94,11 +93,11 @@ void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s
         out->Push(&places.mData[0]);  // inline Push
         return;
     }
-    u32* seed = self->mEntity->GetSeed();
+    u32* seed = &self->mEntity->mRoom->mSeed;
     if (!self->mProps->mUsesEachPlaceOnce) {
 #pragma clang loop unroll(disable)
         while (out->mCount < count)
-            AddPlace(out, &places.mData[SceneRandom::NextIndex(seed, places.mCount)]);
+            AddPlace(out, &places.mData[RandomIndex(NextRandom(seed), places.mCount)]);
         return;
     }
     PlaceListFree all;
@@ -107,7 +106,7 @@ void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s
     while (out->mCount < count) {
         if (places.mCount == 0)
             AssignPlaces(&places, &all);
-        u32 i = (u32)SceneRandom::NextIndex(seed, places.mCount);
+        u32 i = (u32)RandomIndex(NextRandom(seed), places.mCount);
         AddPlace(out, &places.mData[i]);
         ErasePlaces(&places, &places.mData[i], &places.mData[i + 1]);
     }

@@ -2,7 +2,7 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/RefPairs.h"
 
 struct KeyRef : KeyedRef {};
@@ -155,12 +155,8 @@ void FreeKeyRefArrayHeap(KeyRefArray* a) {  // hot
         }
         data = a->mData;
     }
-    if (data) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 450
-        owner = owner ? owner : gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(data);  // warm 450
-    }
+    if (data)
+        FreeToHeapSel(data);  // warm 450
 }
 
 // a value, a few pairs in place and more on the heap: all of them released, both counts cleared

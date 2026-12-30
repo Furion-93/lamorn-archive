@@ -1,6 +1,6 @@
 // Destructor body of an object with a heap array of 0x48-byte records that own three objects each
 // (destroyed last first, pointer cleared before the call) and a loose heap buffer. Names are guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/OwnedObject.h"
 
 struct OwnedPtr {
@@ -30,12 +30,8 @@ struct OwnedTriples {
 };
 
 [[gnu::always_inline]] inline void FreeOnHeap(void* ptr) {
-    if (ptr) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];  // inline-cold
-        owner = owner ? owner : gDefaultAllocator;  // inline-cold
-        if (owner)  // inline-cold
-            owner->Free(ptr);  // inline-cold
-    }
+    if (ptr)
+        FreeToHeapSel(ptr);  // inline-cold
 }
 
 void DestroyOwnedTriples(OwnedTriples* s)

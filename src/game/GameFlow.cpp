@@ -2,6 +2,7 @@
 // GameFlow: owns the game flow state and posts one message per input slot every fixed step.
 // All names are guesses.
 #include "main/GameSystem.h"
+#include "math/MinMax.h"
 #include "util/DoubledCapacity.h"
 
 extern IGameFlowState* gGameFlowState;  // 0x7101875EF0
@@ -52,10 +53,10 @@ static void PushEvent(EventQueue& queue, const Event& event) {
     s32 index = queue.mCount;
     u64 needed = (s64)index + 1;
     if (needed >= (u64)queue.mCapacity) {
-        u64 wanted = needed > 4 ? needed : 4;  // cold
+        u64 wanted = LargerOf(needed, 4);  // cold
         if (wanted > (u64)queue.mCapacity) {  // cold
             s32 doubled = queue.mCapacity * 2;  // cold
-            u64 capacity = doubled > 4 ? doubled : 4;  // cold
+            u64 capacity = LargerOf(doubled, 4);  // cold
             while (capacity < wanted)  // cold
                 capacity *= 2;  // cold
             queue.Grow(capacity);  // cold

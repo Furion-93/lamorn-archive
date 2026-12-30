@@ -2,7 +2,7 @@
 // the elements from head on (wrapping at the end, stopping at tail) into a new block. Names are
 // guesses.
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Elem12 {
     u64 a;
@@ -36,13 +36,8 @@ void PtrRing12::Reserve(u64 capacity) {
             it = nullptr;  // cold
     }
     Elem12* old = mData;
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 1
-        if (!owner)  // warm 1
-            owner = gDefaultAllocator;  // warm 1
-        if (owner)  // warm 1
-            owner->Free(old);  // warm 1
-    }
+    if (old)
+        FreeToHeap(old);  // warm 1
     mCapacity = capacity;
     mData = data;
     mHead = data;

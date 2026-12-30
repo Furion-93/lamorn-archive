@@ -3,25 +3,15 @@
 // guesses.
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/MaybeOwned.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-// a heap buffer that frees its memory only when owned
-struct OptionalBuffer {
-    u8 owned;   // 0x00
-    void* ptr;  // 0x08
-
-    ~OptionalBuffer() {
-        if (owned)
-            HeapFree(ptr);
-    }
-};
 
 struct BlockDesc {
     u8 _00[2];
     u8 flags;           // 0x02
     u8 _03[5];
-    OptionalBuffer buf;  // 0x08
+    MaybeOwnedBuffer buf;  // 0x08
     u8 _18[0x24 - 0x18];
     u8 enabled;         // 0x24
     u8 _25[3];
@@ -50,7 +40,7 @@ struct Out {
     u64 data[3];
 };
 
-void InitDesc(BlockDesc* d, u32 kind, u32 usage, u32 size, OptionalBuffer* tmp) __asm__("Fn_710028AE8C");
+void InitDesc(BlockDesc* d, u32 kind, u32 usage, u32 size, MaybeOwnedBuffer* tmp) __asm__("Fn_710028AE8C");
 struct ReadOptions {};
 BlockRef ReadBlock(BlockDesc* d, const ReadOptions& opts) __asm__("Fn_710052983C");
 void InitHolder(BlockHolder* h, BlockRef* ref, u32 unk10, u32 unk18, u32 unk1C) __asm__("Fn_710007FA0C");
@@ -62,9 +52,9 @@ void Build(Out* out) __asm__("_Z10Build7F870P8Out7F870");  // 0x710007F870
 void Build(Out* out) {  // hot 1
     BlockDesc d;
     {
-        OptionalBuffer tmp;
-        tmp.owned = 0;
-        tmp.ptr = nullptr;
+        MaybeOwnedBuffer tmp;
+        tmp.mIsOwned = 0;
+        tmp.mData = nullptr;
         InitDesc(&d, 1, 3, 0x10, &tmp);
     }
     d.enabled = 1;

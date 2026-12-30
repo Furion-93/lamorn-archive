@@ -8,18 +8,21 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/PlayerAim.h"
+#include "math/Abs.h"
 #include "math/AngleMath.h"
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
 #include "math/Numbers.h"
 #include "memory/Alloc.h"
-#include "unk/ParamSet.h"
+#include "util/Delegate.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/OptionalOf.h"
 #include "util/RefCounted.h"
+#include "util/SortedSearch.h"
 #include "util/VectorInsert.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/FirstLinked.h"
 
@@ -52,14 +55,7 @@ struct ShapeList {
     ShapeEntry* mEntries;  // 0x30
 };
 
-struct MaskSource;
-struct MaskCallback {
-    MaskSource* mObj;
-    const u32* (MaskSource::*mFn)(EntityWorld* world);
-    void* mUnk18;
-
-    bool IsSet() const { return mObj || mFn || mUnk18; }
-};
+using MaskCallback = Delegate<const u32*(EntityWorld* world)>;
 
 struct AimTarget : ComponentWith<TargetableProps> {
     u8 _38[0x90 - 0x38];
@@ -72,12 +68,7 @@ struct AimTarget : ComponentWith<TargetableProps> {
     MaskCallback mMaskFn;  // 0x148
 };
 
-struct RangeSource;
-struct RangeCallback {
-    RangeSource* mObj;
-    f32 (RangeSource::*mFn)(EntityWorld* world, const u32* mask);
-    u64 mUnk18;
-};
+using RangeCallback = Delegate<f32(EntityWorld* world, const u32* mask)>;
 
 struct TargetFinder {
     u8 _00[0xC8];
@@ -119,7 +110,7 @@ Vec3 GetClosestOnShape(const Vec3* point, void* shape, const EntityPlace* frame)
 Vec3 ToScreen(EntityWorld* world, const Vec3* p) __asm__("Fn_7100193EB0");
 void GrowTargets(ScoredTargetList* list, s64 n) __asm__("Fn_710120EFF0");
 void GrowDirections(TargetDirectionList* list) __asm__("Fn_710120EFB0");
-f32 GetTargetSize(EntityWorld* world, const ParamSet* target,
+f32 GetTargetSize(EntityWorld* world, const Entity* target,
                   s32 mode) __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");
 void InsertTarget(ScoredTargetList* list, ScoredTarget* pos,
                   const ScoredTarget* target) __asm__("_Z10Init3BA77CP9Obj3BA77Cmmf");
@@ -149,7 +140,7 @@ static inline f32 AcosFast(f32 x) {
     if (x < -1.0f || x > 1.0f)
         return __builtin_nanf("");  // cold
     constexpr f32 kStart = 0.925f;
-    f32 a = __builtin_fabsf(x);
+    f32 a = Abs(x);
     f32 r;
     if (!(a <= kStart)) {
         f64 t = ((f64)a - kStart) / (f64)(1.0f - kStart);  // cold
@@ -165,8 +156,8 @@ static inline f32 AcosFast(f32 x) {
 
 // the kinds of a target: its callback's when that gives a non-zero one, else its own, else its settings'
 static inline const u32* MaskOf(AimTarget* c, EntityWorld* world) {
-    if (c->mMaskFn.IsSet()) {
-        const u32* mask = (c->mMaskFn.mObj->*c->mMaskFn.mFn)(world);
+    if (c->mMaskFn) {
+        const u32* mask = c->mMaskFn(world);
         if (*mask)
             return mask;
     }
@@ -194,10 +185,10 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
     FreeAimProps* weights = self->mProps;
     ListTargets(finder, world, &handles, eye.x, eye.y, eye.z);
     {
-        AimEntity* entity = self->mEntity;
-        u32 h = FindComponent(entity->mClasses, entity->mClassCount, entity->mComponents, kTypeCharacterPhysics);
+        Entity* entity = self->mEntity;
+        u32 h = FindComponent(entity->mTypes, entity->mTypeCount, entity->mComponents, kTypeCharacterPhysics);
         if (h == kNullHandle)
-            h = FindComponent(entity->mBaseClasses, entity->mBaseClassCount, entity->mComponents, kMoverClass);
+            h = FindComponent(entity->mClasses, entity->mClassCount, entity->mComponents, kMoverClass);
         if (MoverComponent* mover = LiveOfClass<MoverComponent>(world, h, kMoverClass))
             mover->GetBody(world);  // the answer is not used
     }
@@ -228,7 +219,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
         const u32* cmask = MaskOf(c, world);
         if (!(*mask & *cmask))
             continue;
-        ParamSet* targetEntity = c->mEntity;
+        Entity* targetEntity = c->mEntity;
         Vec3 pos = GetTargetPoint(c, world, -1);
         const EntityPlace* pl = targetEntity->mPlace;
         EntityPlace frame;
@@ -269,16 +260,16 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
             const u32* rmask = MaskOf(c, world);
             f32 extra = 0.0f;
             for (RangeCallback *r = finder->mRanges, *rEnd = r + finder->mRangeCount; r != rEnd; ++r)
-                extra += (r->mObj->*r->mFn)(world, rmask);
+                extra += (*r)(world, rmask);
             f32 range = maxRange + extra;
             if (!(d2 <= range * range))
                 continue;
             Vec3 p = ToScreen(world, &at);
             if (p.z >= 0.0f)
                 continue;
-            if (__builtin_fabsf(p.x) > 1.0f)
+            if (Abs(p.x) > 1.0f)
                 continue;
-            if (__builtin_fabsf(p.y) > 1.0f)
+            if (Abs(p.y) > 1.0f)
                 continue;
             const Vec2* from = screenPos->mHas ? &screenPos->mValue : &self->mCursor;
             Vec2 d = {p.x - from->x, p.y - from->y};
@@ -330,17 +321,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
         t.mUnk27 = false;
         t.mUnk28 = false;
         t.mUnk29 = true;
-        ScoredTarget* first = targets->mData;
-        for (s64 n = targets->mCount; n > 0;) {
-            s64 half = (u64)n >> 1;
-            ScoredTarget* mid = first + half;
-            if (mid->mScore < bestScore) {
-                first = mid + 1;
-                n += ~half;
-            } else {
-                n = half;
-            }
-        }
+        ScoredTarget* first = LowerBoundOf(targets->mData, targets->mCount, &ScoredTarget::mScore, bestScore);
         InsertTarget(targets, first, &t);
         MainView* view = MainViewOf(world);
         Vec2 sd = SafeNormalized2D({bestX * view->mCamera->mAspect, bestY});

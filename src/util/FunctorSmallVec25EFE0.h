@@ -3,7 +3,9 @@
 // array (FunctorSmallVecInsert25EFE0.cpp). Names are guesses.
 #include "memory/Alloc.h"
 #include "shapes/PushBackFunctor.h"
+#include "util/AllocItems.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/VectorInsert.h"
 
 struct Functor25EFE0 : ShapeFunctor {
@@ -11,14 +13,9 @@ struct Functor25EFE0 : ShapeFunctor {
     Functor25EFE0(const Functor25EFE0& other) { ShapeFunctorCopy(this, other); }
 };
 
-struct FunctorHeapArray {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    Functor25EFE0* mData;     // 0x08
-
+struct FunctorHeapArray : HeapArray<Functor25EFE0> {
     static Functor25EFE0* Allocate(u64 cap) {
-        u64 size = cap << 5;
-        return size ? (Functor25EFE0*)HeapAllocArray(size) : nullptr;
+        return HeapAllocItems<Functor25EFE0>(cap);
     }
     static void Release(Functor25EFE0* data) { Free(data); }
 };

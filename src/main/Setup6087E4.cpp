@@ -12,25 +12,12 @@
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
-
-// {count, capacity, data}: moved arrays leave nothing behind, their destructor frees the data
-struct Array {
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
-};
-
-// a heap array freed through its owning heap (the elements' arrays)
-struct HeapArray {
-    ~HeapArray() { HeapFree(mData); }
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
-};
+#include "util/HeapArray.h"
+#include "util/OwnedHeapArray.h"
 
 // an array freed with the global Free (the owner's arrays and the temporaries)
-struct OwnedArray {
-    OwnedArray() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct OwnedArray : HeapArray<void> {
+    OwnedArray() : HeapArray{0, 0, nullptr} {}
     ~OwnedArray() { Free(mData); }
     [[gnu::always_inline]] void MoveFrom(OwnedArray& o) {
         if (this != &o) {
@@ -44,12 +31,9 @@ struct OwnedArray {
             o.mData = nullptr;
         }
     }
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
 };
 
-[[gnu::always_inline]] inline void MoveArray(HeapArray* dst, HeapArray* src) {
+[[gnu::always_inline]] inline void MoveArray(HeapFreedArray<void>* dst, HeapFreedArray<void>* src) {
     dst->mCount = src->mCount;
     dst->mCapacity = src->mCapacity;
     dst->mData = src->mData;
@@ -60,8 +44,8 @@ struct OwnedArray {
 
 // two arrays and a word that is not moved
 struct ArrayPair {
-    HeapArray a;
-    HeapArray b;
+    HeapFreedArray<void> a;
+    HeapFreedArray<void> b;
     u64 mUnk20;
 };
 

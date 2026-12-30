@@ -1,15 +1,13 @@
 // Reset a weak handle to the empty one: drop the old weak reference (an out-of-line ~WeakHandle copy),
 // then take a weak reference on the static empty control block.
-#include "util/SharedHandle.h"
+#include "util/HandleSteps.h"
 
 void DestroyWeakHandle3292F4(WeakHandle* handle) __asm__("fn_71003292F4");  // 0x71003292F4, as 0x710014D814
 void DestroyWeakHandle3294F4(WeakHandle* handle) __asm__("fn_71003294F4");  // 0x71003294F4, as 0x710014D814
 
 static inline void ResetToNull(WeakHandle* handle) {
     SharedControl* control = &gNullSharedControl;
-    control->mLock.LockWarm();  // inline LockWarm
-    control->mWeakCount++;
-    control->mLock.Unlock();
+    AddWeakRef(control);  // inline AddWeakRef
     handle->mControl = control;
     handle->mObject = nullptr;
 }

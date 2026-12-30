@@ -1,5 +1,6 @@
 // How close two values of a typed range are (1 = same, 0 = a whole range apart): signed, unsigned, float,
 // bool or a signed value where -2 means "any".
+#include "math/Abs.h"
 #include "types.h"
 
 struct Value {
@@ -32,7 +33,7 @@ f32 Closeness(const Range* self, const Value* a, const Value* b) {
     switch (a->mType) {
     case 0:
         range = (f32)(self->mMax.i - self->mMin.i);
-        diff = __builtin_fabsf((f32)(a->mValue.i - b->mValue.i));
+        diff = Abs((f32)(a->mValue.i - b->mValue.i));
         break;
     case 1: {
         range = (f32)(self->mMax.u - self->mMin.u);  // count 10
@@ -44,7 +45,7 @@ f32 Closeness(const Range* self, const Value* a, const Value* b) {
     }
     case 2:
         range = self->mMax.f - self->mMin.f;  // count 100000
-        diff = __builtin_fabsf(a->mValue.f - b->mValue.f);  // count 100000
+        diff = Abs(a->mValue.f - b->mValue.f);  // count 100000
         break;
     case 3:
         diff = a->mValue.b == b->mValue.b ? 0.0f : 1.0f;
@@ -53,7 +54,7 @@ f32 Closeness(const Range* self, const Value* a, const Value* b) {
         if (b->mValue.i == -2)
             break;
         range = (f32)(self->mMax.i - self->mMin.i);
-        diff = __builtin_fabsf((f32)(a->mValue.i - b->mValue.i));
+        diff = Abs((f32)(a->mValue.i - b->mValue.i));
         break;
     }
     if (range > eps)

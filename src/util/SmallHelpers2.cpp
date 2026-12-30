@@ -5,11 +5,11 @@
 #include "memory/Alloc.h"
 #include "nn/Result.h"
 #include "nn/os.h"
-#include "unk/ParamSet.h"
 #include "util/Atomic.h"
 #include "util/HandleListParts.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct RefItemRing {
@@ -146,13 +146,13 @@ static inline R VCall(void* obj, u32 offset, A... args) {
     return ((R(*)(void*, A...))(*(void***)obj)[offset / 8])(obj, args...);
 }
 
-Vec3 GetVelocity(void* self, ParamSet* obj) __asm__("Fn_71001B9490");
-Vec3 Predict35ED90(void* self, ParamSet* obj, float t) __asm__("Fn_710035ED90");
+Vec3 GetVelocity(void* self, Entity* obj) __asm__("Fn_71001B9490");
+Vec3 Predict35ED90(void* self, Entity* obj, float t) __asm__("Fn_710035ED90");
 
 // where obj is after t seconds
-Vec3 Predict35ED20(void* self, ParamSet* obj, float t) __asm__("fn_710035ED20");
+Vec3 Predict35ED20(void* self, Entity* obj, float t) __asm__("fn_710035ED20");
 // 0x710035ED20
-Vec3 Predict35ED20(void* self, ParamSet* obj, float t) {
+Vec3 Predict35ED20(void* self, Entity* obj, float t) {
     if (obj->mEntityFlags & kEntityIsPlayer)
         return Predict35ED90(self, obj, t);
     Vec3 v = GetVelocity(self, obj);

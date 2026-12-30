@@ -17,7 +17,7 @@ extern MakeHook gMakeHook __asm__("g_71018269B8");  // 0x71018269B8
 extern u8 kSourceCopyVtable[] __asm__("g_7101787DD8");
 SharedMatrix MakeSharedMatrix(NoAllocator* alloc) __asm__("Fn_710023D310");
 void CopySource(void* dst, void* src) __asm__("Fn_710023D2A0");
-void ConstructObject(void* self, u64 arg, SourceOwner* copy, void* src, SharedMatrix* matrix, bool flag)
+void ConstructObject(void* self, u64 arg, MaybeOwned<KeptSource>* copy, void* src, SharedMatrix* matrix, bool flag)
     __asm__("Fn_710023D3A4");
 
 void* MakeHooked(void* src, u64 arg, bool flag) __asm__("Fn_710023D148");
@@ -36,9 +36,9 @@ void* MakeHooked(void* src, u64 arg, bool flag) {
     copy->mMatrix = matrix.mMatrix;
     copy->mMatrixOwner = matrix.mOwner;
     copy->mMatrixOwner->AddRef();
-    SourceOwner owner;
+    MaybeOwned<KeptSource> owner;
     owner.mPtr = (KeptSource*)copy;
-    owner.mOwns = true;
+    owner.mIsOwned = true;
     void* self = AllocGameMemory(0xB0, kZeroed, 0xF, nullptr);
     ConstructObject(self, arg, &owner, src, &matrix, flag);
     return self;

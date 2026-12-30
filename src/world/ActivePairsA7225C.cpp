@@ -12,7 +12,7 @@ void IceBeltBoss::GetActiveWalls(EntityWorld* world, WallList* out) {  // hot
     IceWall* end = wall + n;
 #pragma clang loop unroll(disable)
     do {
-        AiEntity* entity = GetWallEntity(this, world, wall);
+        Entity* entity = GetWallEntity(this, world, wall);
         if (entity && IsActive(entity)) {
             items[out->mCount] = (u32)(wall - mWalls);
             out->mCount++;

@@ -6,7 +6,7 @@
 #include "math/Box.h"
 #include "math/Transform.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 // a point p is outside when dot(p, normal) >= mDistance
@@ -25,8 +25,8 @@ struct ViewFrustum {
 static_assert(sizeof(ViewFrustum) == 0xCC);
 
 // an entity that can be the camera; the angles are in radians
-struct CameraEntity : ParamSet {
-    u8 _F8[0x364 - 0xF8];
+struct CameraEntity : Entity {
+    u8 _1C0[0x364 - 0x1C0];
     Matrix34 mTransform;  // 0x364
     f32 mFov;   // 0x394, vertical; 55 degrees in first person, 60 as a ball (docs/claude/port.md)
     f32 mNear;  // 0x398

@@ -1,5 +1,6 @@
 // Index of a 16-byte key in a {count +0x1F8, data +0x200} array, if present. Names are guesses.
 #include "types.h"
+#include "util/OptionalOf.h"
 
 struct Key16 {
     u64 mLo;
@@ -13,17 +14,12 @@ struct KeyTable {
     Key16* mKeys;  // 0x200
 };
 
-struct OptIndex {
-    u32 value;
-    bool has;
-};
-
-OptIndex FindKey(const KeyTable* t, const Key16* key)
+OptionalOf<u32> FindKey(const KeyTable* t, const Key16* key)
     __asm__("_Z13FindKey77D5ACPK14KeyTable77D5ACPK12Key16_77D5AC");  // 0x710077D5AC
 
 // M: the original keeps the `it == end` compare on the found path (as EqualKeyRecord881470)
 // 0x710077D5AC
-OptIndex FindKey(const KeyTable* t, const Key16* key) {
+OptionalOf<u32> FindKey(const KeyTable* t, const Key16* key) {
     Key16* begin = t->mKeys;
     Key16* end = begin + t->mCount;
     Key16* it = begin;

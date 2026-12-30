@@ -13,15 +13,15 @@ static inline Connection* FindConnection(Connection* it, Connection* end, u32 st
 // CEntityComponent::SendState, inlined
 [[gnu::always_inline]] static inline void SendStateInline(CEntityComponent* self, const u32& state, StateContext* ctx) {
     SenderInfo sender;
-    sender.sender = self->mId;
-    sender.valid = true;
-    memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
-    ConnectionArgs args;
+    FillSender(sender, self->mId, self->mEntity);
+    ConnectionArgs args(ConnectionArgs::Direct{});
     ComponentDef* def = self->mDef;
     if (s64 n = def->numConnections) {
-        for (Connection *conn = def->connections, *end = conn + n; conn != end; conn++) {
+        Connection *conn = def->connections, *end = conn + n;
+#pragma nounroll
+        do {
             if (conn->state == state)
                 FireConnection(self, ctx, conn, &args, &sender);
-        }
+        } while (++conn != end);
     }
 }

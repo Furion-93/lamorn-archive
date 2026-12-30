@@ -1,6 +1,7 @@
 // Clears what acts on a body: six vectors that lie one behind the other, by turns for the velocity and for the spin.
 // Those that were not (nearly) zero are marked as changed. Names are guesses.
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "physics/Physics.h"
 
 using phys::MotionState;
@@ -8,7 +9,7 @@ using phys::MotionState;
 extern const f32 kAngleEpsilon;  // 0x71013BEF94
 
 static inline bool IsNear0(const phys::Vec3& v, f32 eps) {
-    return __builtin_fabsf(v.x) < eps && __builtin_fabsf(v.y) < eps && __builtin_fabsf(v.z) < eps;
+    return IsSmall(v, eps);
 }
 
 // M: the original reloads the flags after each clear and keeps the clearing paths inline

@@ -3,7 +3,7 @@
 // source. Names are guesses.
 #include "game/EntityComponent.h"
 #include "math/Transform.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0") NOCAPTURE;  // memcpy (PLT)
@@ -55,7 +55,7 @@ SourcePlace ResolvePlace(const ComponentWith<PlaceProps>* self, u8* world,
         break;
     }
     if (obj) {
-        const ParamSet* entity = obj->mEntity;
+        const Entity* entity = obj->mEntity;
         r.mId = id;
         r.mMatrix.mValid = 1;
         CopyBytes(&r.mMatrix.mMatrix, &entity->mPlace->mToWorld, sizeof(Matrix34));

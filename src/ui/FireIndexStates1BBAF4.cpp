@@ -27,12 +27,7 @@ extern const u32 gStateExtra __asm__("g_71018C540C");   // entries 6, 9-13
 
 [[gnu::always_inline]] static inline void SendOneState(CEntityComponent* self, StateContext* ctx, u32 state) {
     SenderInfo sender;
-    EntityInfo* entity = self->mEntity;
-    sender.sender = self->mId;
-    u8* dst = sender.ref;
-    const u8* src = entity->ref;
-    sender.valid = true;
-    memcpy(dst, src, sizeof(sender.ref));
+    FillSender(sender, self->mId, self->mEntity);
     ConnectionArgs args;
     ComponentDef* def = self->mDef;
     if (s64 n = def->numConnections) {

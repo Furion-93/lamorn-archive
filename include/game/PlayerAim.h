@@ -11,9 +11,12 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "util/Delegate.h"
+#include "util/HeapArray.h"
 #include "util/OptionalOf.h"
+#include "util/SortedSearch.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 
 
 // a curve of the settings with its limits
@@ -29,32 +32,11 @@ static_assert(sizeof(AimCurve) == 0x30);
 
 static constexpr u32 kNone = 0xFFFFFFFF;                // no handle, no point
 extern const u32 kNoComponent __asm__("g_71013CE3C0");  // -1
-// an entity with the handles of its components
-struct AimEntity {
-    u8 _00[0x18];
-    u32 mHandle;          // 0x18
-    u8 mFlags;            // 0x1C
-    u8 _1D[0x38 - 0x1D];
-    void* mPlacement;     // 0x38, begins with its Matrix34
-    u8 _40[0xB0 - 0x40];
-    u32* mComponents;     // 0xB0, handles, parallel to both lists of classes
-    u8 _B8[0xC8 - 0xB8];
-    s32 mBaseClassCount;  // 0xC8
-    u32* mBaseClasses;    // 0xD0
-    u8 _D8[0xE8 - 0xD8];
-    s32 mClassCount;      // 0xE8
-    u32* mClasses;        // 0xF0
-
-    // enabled and running
-    bool IsActive() const { return IsActiveState(mFlags); }
-};
-OFFSET_ASSERT(AimEntity, mClasses, 0xF0);
-
 // The handle of an entity's component of a class, -1 without one. Not a member function: the compiler may read ahead
 // through `this`, and then the code differs from the original's.
-[[gnu::always_inline]] inline u32 GetComponent(const AimEntity* entity, u32 cls) {
-    u32* classes = entity->mClasses;
-    s32 n = entity->mClassCount;
+[[gnu::always_inline]] inline u32 GetComponent(const Entity* entity, u32 cls) {
+    u32* classes = entity->mTypes;
+    s32 n = entity->mTypeCount;
     u32* end = classes + n;
     u32* it = classes;
     if (n != 0) {
@@ -68,13 +50,12 @@ OFFSET_ASSERT(AimEntity, mClasses, 0xF0);
 
 // what all of the components below begin with
 struct AimComponent : EntityHead {
-    AimEntity* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[8];
 };
 static_assert(sizeof(AimComponent) == 0x30);
 
 // the entity a component belongs to
-inline AimEntity* EntityOf(EntityBase* component) { return ((AimComponent*)component)->mEntity; }
 
 // ---- the player's commands ----
 
@@ -100,19 +81,8 @@ struct PlayerInput : AimComponent {
 
     // the state of a command, null for an unknown one
     const PlayerCommand* FindCommand(u32 id) const {
-        u32* it = mCommandIds;
         u32* end = mCommandIds + mCommandCount;
-        long n = end - it;
-        while (n > 0) {
-            long half = n >> 1;
-            u32* mid = it + half;
-            if (*mid < id) {
-                it = mid + 1;
-                n = n - half - 1;
-            } else {
-                n = half;
-            }
-        }
+        u32* it = LowerBoundOf(mCommandIds, mCommandCount, id);
         if (it == end || id < *it || !mCommands)
             return nullptr;
         return &mCommands[it - mCommandIds];
@@ -172,7 +142,7 @@ OFFSET_ASSERT(LockOn, mIsButtonHeld, 0x1E1);
 
 // asks which of a target's points is nearest to a position
 struct TargetPointFinder : VirtualSlots<4> {
-    virtual u32 FindNearest(EntityWorld* world, AimEntity* entity, const Vec3* pos);  // +0x20
+    virtual u32 FindNearest(EntityWorld* world, Entity* entity, const Vec3* pos);  // +0x20
 };
 struct TargetPoints : AimComponent {
     static constexpr u32 kClass = kTypeTargetPoints;
@@ -247,11 +217,7 @@ struct ScoredTargetList {
 };
 static_assert(sizeof(ScoredTargetList) == 0x5A8);
 
-struct TargetDirectionList {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Vec2* mData;    // 0x08
-
+struct TargetDirectionList : HeapArray<Vec2> {
     // for util/VectorInsert.h
     static Vec2* Allocate(u64 cap);
     static void Release(Vec2* data);
@@ -291,15 +257,8 @@ struct FreeAimProps {
 OFFSET_ASSERT(FreeAimProps, mStickSmoothing, 0xC8);
 OFFSET_ASSERT(FreeAimProps, mDepthWeight, 0x1D4);
 
-struct AimOverrideTarget;
 // a bound member function that may give the aim point and its target
-struct AimOverride {
-    AimOverrideTarget* mObj;                                                             // 0x00
-    void (AimOverrideTarget::*mFn)(EntityWorld* world, OptionalOf<Vec3>* point, u32* target);  // 0x08
-    void* mExtra;                                                                        // 0x18
-
-    bool IsSet() const { return mObj || mFn || mExtra; }
-};
+using AimOverride = Delegate<void(EntityWorld* world, OptionalOf<Vec3>* point, u32* target)>;
 
 struct FreeAim : AimComponent {
     static constexpr u32 kClass = kTypeFreeAim;

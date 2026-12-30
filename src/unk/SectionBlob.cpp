@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
 #include "util/SharedBuf.h"
 
@@ -52,9 +53,5 @@ void ReleaseSectionBlob(SectionBlob* blob) {
     }
     if (storage && DropCount(&storage->mRefCount) == 0)
         Free(blob->mStorage);
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)blob - gHeapRegions.base) >> 20];
-    if (!owner)
-        owner = gDefaultAllocator;
-    if (owner)
-        owner->Free(blob);
+    FreeToHeap(blob);
 }

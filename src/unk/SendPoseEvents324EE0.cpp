@@ -4,6 +4,7 @@
 // known; that it is a texture and a colour follows from the values and is a guess, like all names.
 #include "FindValue324EE0.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 
 static constexpr u32 kTexturePlace = 0x44465052;  // a type of parameter
 static constexpr s32 kColorKey = 0x24;            // in the static table, gives the type of the colour
@@ -69,7 +70,7 @@ void SendTextureParams(EntityWorld* ctx, ParamSink* sink, const TextureDesc* des
     s32 rawPart = desc->mPart;
     s32 part = desc->mHasPart ? rawPart : -1;
     f32 intensity = desc->mIntensity;
-    if (__builtin_fabsf(intensity) < kMinIntensity) {
+    if (Abs(intensity) < kMinIntensity) {
         MaterialParam param;                                                        // cold
         param.mKey = MakeKey(kTexturePlace, part);                                  // cold
         param.mValues[0] = 0.f;                                                     // cold

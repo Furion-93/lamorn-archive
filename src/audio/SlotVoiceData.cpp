@@ -1,5 +1,6 @@
 // The voice of an AudioSlot: construction from the sound definition. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Abs.h"
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
 
@@ -51,7 +52,7 @@ SlotVoiceData::SlotVoiceData(SlotVoice::Owner* item, AudioSlot* slot, u32 sound,
     range = mOwner->mVolumeRange;
     f32 db = RandomUnitInline(seed) * (range + range) - range;
     f32 gain = 1.0f;
-    if (!(__builtin_fabsf(db) < kDecibelStep))
+    if (!(Abs(db) < kDecibelStep))
         gain = __builtin_powf(10.0f, db * kDecibelStep);
     mVolume = volume * gain;
 

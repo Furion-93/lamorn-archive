@@ -25,7 +25,7 @@ struct PolyObject {
 struct InlineVectorSet {
     ~InlineVectorSet();  // 0x7100601520
 
-    OwnedBuffer mOwned;                        // 0x000
+    MaybeOwnedBuffer mOwned;                   // 0x000
     u64 unk10[2];                              // 0x010
     InlineVector<InlinePoly<PolyObject>> mUnk20;  // 0x020
     InlineVector<PolyElem68> mUnk40;           // 0x040

@@ -4,9 +4,12 @@
 // that read it, which have the original's names (see the list below). All names are guesses unless marked "script".
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 constexpr u32 kNoHandle = kNullHandle;  // the name that src/ctor uses
 
@@ -14,42 +17,8 @@ constexpr u32 kNoHandle = kNullHandle;  // the name that src/ctor uses
 
 using AiVec3 = Vec3;  // src/ctor uses this name
 
-// the columns of the matrix are the right, up and forward axes and the position
-struct AiTransform {
-    f32 m[3][4];  // 0x00
-    u8 _30[0xC];
-    Vec3 mPos;    // 0x3C
-};
-
-struct AiRoom {
-    u32 mSeed;  // 0x00, of its random numbers
-    u8 _04[8];
-    u32 mId;  // 0x0C (script: Target_IsInSameRoomAsTarget)
-};
-
-// an entity with the handles of its components
-struct AiEntity {
-    u8 _00[0x18];
-    u32 mHandle;              // 0x18
-    u8 mFlags;                // 0x1C
-    u8 _1D[0x38 - 0x1D];
-    AiTransform* mTransform;  // 0x38
-    u8 _40[0x8C - 0x40];
-    u16 mEntityFlags;         // 0x8C, EntityFlag
-    u8 _8E[2];
-    AiRoom* mRoom;            // 0x90
-    u8 _98[0xB0 - 0x98];
-    u32* mComponents;         // 0xB0, handles, parallel to mClasses
-    u8 _B8[0xE8 - 0xB8];
-    s32 mClassCount;          // 0xE8
-    u8 _EC[4];
-    u32* mClasses;            // 0xF0
-};
-OFFSET_ASSERT(AiEntity, mClasses, 0xF0);
-
 // what all components begin with
-struct AiComponent : EntityHead {
-    AiEntity* mEntity;  // 0x20
+struct AiComponent : EntityComponent {
     u8 _28[8];
 };
 static_assert(sizeof(AiComponent) == 0x30);
@@ -60,10 +29,20 @@ template <class T>
     return IsActiveState(e->mFlags);
 }
 
-[[gnu::always_inline]] inline AiEntity* EntityOf(EntityBase* component) { return ((AiComponent*)component)->mEntity; }
+// the place of an entity as src/ctor knows it; elsewhere it is Entity::mPlace
+struct AiTransform {
+    f32 m[3][4];  // 0x00
+    u8 _30[0xC];
+    Vec3 mPos;    // 0x3C
+};
+struct AiEntity {
+    u8 _00[0x38];
+    AiTransform* mTransform;  // 0x38
+};
+[[gnu::always_inline]] inline AiEntity* EntityOf(EntityBase* component) { return (AiEntity*)component->mEntity; }
 
 // not always_inline: that changes the order of the instructions around it
-static inline AiTransform* TransformOf(EntityBase* component) { return ((AiComponent*)component)->mEntity->mTransform; }
+static inline EntityPlace* PlaceOf(EntityBase* component) { return component->mEntity->mPlace; }
 
 struct Targeting : AiComponent {
     u8 _30[0x120 - 0x30];
@@ -72,8 +51,8 @@ struct Targeting : AiComponent {
 OFFSET_ASSERT(Targeting, mTarget, 0x120);
 
 // the entity of the target when it is active
-AiEntity* FindTarget(Targeting* targeting,
-                     EntityWorld* world) __asm__("_Z20FindLinkedKind5ADAFCP17HandleOwner5ADAFCP11EntityWorld");
+Entity* FindTarget(Targeting* targeting,
+                   EntityWorld* world) __asm__("_Z20FindLinkedKind5ADAFCP17HandleOwner5ADAFCP11EntityWorld");
 
 EntityBase* CastTargeting(EntityBase* e) __asm__("_Z16CastEntity5F0D4CP10EntityBase");  // 0x71005F0D4C
 

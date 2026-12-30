@@ -15,6 +15,7 @@
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/OptionalOf.h"
 
 typedef AnimatedCharacter::Nodes Nodes;
 
@@ -515,12 +516,8 @@ const u32* ShowModelStep(const u32* step, AnimatedCharacter* character, const s3
     return step + 1;
 }
 
-struct FoundModel {
-    u32 mIndex;
-    bool mIsFound;
-};
 // 0x710095EA04
-[[gnu::cold]] FoundModel CharacterAsset::FindModelByName(u32 name) const {
+[[gnu::cold]] OptionalOf<u32> CharacterAsset::FindModelByName(u32 name) const {
     u64 count = mNumModels;
 #pragma nounroll
     for (u64 i = 0; i != count; i++)

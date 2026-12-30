@@ -11,7 +11,7 @@
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "ui/Component.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct CVarmisComponent;
@@ -152,9 +152,7 @@ static_assert(__builtin_offsetof(CVarmisComponent, mPrevState) == 0x2A2);
 // the component sends `state` in its own name
 [[gnu::always_inline]] inline void SendAsSelf(CVarmisComponent* self, EntityWorld* ctx, u32 state) {
     SenderInfo sender;
-    sender.sender = self->mId;
-    sender.valid = true;
-    memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
+    FillSender(sender, self->mId, self->mEntity);
     FireState(self, ctx, state, &sender);
 }
 
@@ -255,7 +253,7 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         if (EntityBase* t = FindTypedEntityOnce(ctx, self->mFirstEffect, kTypePlacedEffect)) {
             self->mUnk270 = self->mUnk274;
             if (self->mPhase >= 1) {
-                ParamSet* v = ctx->mPlayer->mParams;
+                Entity* v = ctx->mPlayer->mEntity;
                 if (v) {
                     Matrix34 m = LookAt(&self->mPlace, &v->mPlace->mPosition, &kUnitY);
                     memcpy(self->mTransform, &m, 0x30);

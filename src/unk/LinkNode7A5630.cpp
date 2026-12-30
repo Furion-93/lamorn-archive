@@ -1,7 +1,9 @@
 // Moves a node into a manager's lists: it leaves its previous owner, joins the second list right after
 // the manager's sentinel and, unless the manager defers changes (then queued as kind 2), the first
 // list too. Names are guesses.
+#include "game/EntityComponent.h"
 #include "types.h"
+#include "world/Room.h"
 
 struct Owner {
     virtual void Unused0();
@@ -23,33 +25,26 @@ struct Change {
 
 void QueueChange(void* queue, Change* change) __asm__("Fn_7100B24D54");
 
-struct Mgr {
-    u8 pad0[0xBC0];
-    Owner mOwner;          // 0xBC0
-    u8 padBC8[0x38];
-    Node mSentinel;  // 0xC00
-    u8 padC28[0x18];
-    bool mDeferred;        // 0xC40
-    u8 padC41[7];
-    u8 mQueue[8];          // 0xC48
+// a signal of the room, see util/DeferredSignal.h
+struct Signal {
+    Owner mOwner;     // 0x00
+    u8 _08[0x38];
+    Node mSentinel;   // 0x40
+    u8 _68[0x18];
+    bool mDeferred;   // 0x80
+    u8 _81[7];
+    u8 mQueue[0x78];  // 0x88
 };
+SIZE_ASSERT(Signal, sizeof(Room::Signal));
 
-struct Ctx {
-    u8 pad0[0x90];
-    Mgr* mMgr;  // 0x90
-};
-
-class Object {
+class Object : public EntityComponent {
 public:
     void Link(Node* node) __asm__("_ZN9Obj7A56304LinkEP10Node7A5630");  // 0x71007A5630
-
-    u8 pad0[0x20];
-    Ctx* mCtx;  // 0x20
 };
 
 // 0x71007A5630
 void Object::Link(Node* node) {  // hot 100000
-    Mgr* m = mCtx->mMgr;
+    Signal* m = (Signal*)mEntity->mRoom->mUnk0BC0;
     Owner* old = node->mOwner;
     if (old == &m->mOwner)
         return;

@@ -4,6 +4,7 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/DoubledCapacity.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
 #include "util/SpinWait.h"
@@ -12,10 +13,7 @@
 [[gnu::always_inline]] inline void FreeOldList(void* list) {
     if (!list)
         return;
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)list - gHeapRegions.base) >> 20];  // warm 3
-    owner = owner ? owner : gDefaultAllocator;                                            // warm 3
-    if (owner)                                                                            // warm 3
-        owner->Free(list);                                                                // warm 3
+    FreeToHeapSel(list);  // warm 3
 }
 
 // the free blocks

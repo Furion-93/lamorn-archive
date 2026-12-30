@@ -5,6 +5,7 @@
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
 #include "util/Atomic.h"
+#include "util/InlineUnique.h"
 #include "util/PlacementNew.h"
 
 void AcquireRenderShaders();  // 0x71009121E0
@@ -27,19 +28,6 @@ void SetShutdownUnk08(AppResUnk90* value);   // 0x7100912360, gShutdownStateStor
 class ShutdownObject {
 public:
     virtual ~ShutdownObject();
-};
-
-// owning pointer to a polymorphic object, inline destructor
-template <typename T>
-struct TOwnerV {
-    TOwnerV() : mPtr(nullptr) {}
-    ~TOwnerV() {
-        if (T* ptr = mPtr) {
-            mPtr = nullptr;
-            delete ptr;
-        }
-    }
-    T* mPtr;
 };
 
 // {spin count, locked}; its destructor is an empty function of its own
@@ -109,9 +97,9 @@ struct ShutdownState {
 
     s32 mUsers;                      // 0x00
     ShutdownUnk08Owner mUnk08;       // 0x08
-    TOwnerV<ShutdownObject> mUnk10;  // 0x10
-    TOwnerV<ShutdownObject> mUnk18;  // 0x18
-    TOwnerV<ShutdownObject> mUnk20;  // 0x20
+    InlineUnique<ShutdownObject> mUnk10 = {nullptr};  // 0x10
+    InlineUnique<ShutdownObject> mUnk18 = {nullptr};  // 0x18
+    InlineUnique<ShutdownObject> mUnk20 = {nullptr};  // 0x20
     u16 mEnabled;                    // 0x28, only the first byte is known to be used
     u8 mUnk2A;                       // 0x2A
     s32 mPending;                    // 0x2C

@@ -1,8 +1,8 @@
 #pragma once
-// The live entity that parameter Key of another live entity's set (+0x20) names; null when either is missing or dead.
+// The live component of type Key in the entity of another live component; null when either is missing or dead.
 // Names are guesses.
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 template <u32 Key>
 [[gnu::always_inline]] inline EntityBase* LinkedLiveEntity(EntityWorld* world, u64 handle) {
@@ -12,10 +12,10 @@ template <u32 Key>
     EntityBase* e = entries[SlotOf(handle)].mEntity;
     if (!e || e->mHandle != (u32)handle || !IsAlive(e))
         return nullptr;
-    const ParamSet* params = e->mParams;
-    if (!params)
+    const Entity* entity = e->mEntity;
+    if (!entity)
         return nullptr;
-    u64 linked = params->GetCounted(Key);  // inline GetCounted
+    u64 linked = entity->GetCounted(Key);  // inline GetCounted
     if ((u32)linked == kNullHandle)
         return nullptr;
     EntityBase* l = entries[SlotOf(linked)].mEntity;

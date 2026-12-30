@@ -1,62 +1,49 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// The order of two moments in a loop that starts at a given time. Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
 
-struct Obj80742C {
-    u64 mUnk00;  // 0x00
+struct Moment80742C {
+    bool mAtEnd;  // 0x00, belongs to the end of the loop, if it lies exactly at the start
+    u8 mPad01[7];
+    u64 mTime;  // 0x08
+};
+struct Loop80742C {
+    u8 mPad00[0x18];
+    u64 mStart;  // 0x18
+};
+struct Before80742C {
+    const Loop80742C* mLoop;
 };
 
-struct Arg1_80742C {
-    u8 mUnk00;  // 0x00
-    u8 mPad01[0x7];
-    u64 mUnk08;  // 0x08
-};
-
-struct Arg2_80742C {
-    u8 mUnk00;  // 0x00
-    u8 mPad01[0x7];
-    u64 mUnk08;  // 0x08
-};
-
-u32 Fn_710080742C(Obj80742C* self, Arg1_80742C* a1, Arg2_80742C* a2) __asm__("Fn_710080742C");
+u32 Fn_710080742C(const Before80742C* self, const Moment80742C& a, const Moment80742C& b) __asm__("Fn_710080742C");
 
 // 0x710080742C
-u32 Fn_710080742C(Obj80742C* self, Arg1_80742C* a1, Arg2_80742C* a2) {  // hot 100000
-    u64 v0 = self->mUnk00;
-    u64 v1 = a1->mUnk08;
-    u64 v2 = At<u64>(v0, 0x18);
-    u64 v3 = a2->mUnk08;
-    u64 t0 = v1 - v2;
-    u64 t1 = v3 - v2;
-    if (((t0 >> 63) & 1) != 0) {
-        if (((t1 >> 63) & 1) == 0) {
-            if (v3 == v2) {
-                u32 v4 = a2->mUnk00;
-                return v4 != 0;
-            }
-            return 0;
+[[gnu::cold]] u32 Fn_710080742C(const Before80742C* self, const Moment80742C& a, const Moment80742C& b) {
+    const auto* loop = self->mLoop;
+    u64 timeA = a.mTime;
+    u64 start = loop->mStart;
+    u64 timeB = b.mTime;
+    s64 fromA = timeA - start;
+    asm("" : "+r"(fromA));  // keeps the sign test apart from the comparison
+    s64 fromB = timeB - start;
+    asm("" : "+r"(fromB));
+    if (fromA >= 0) {
+        if (timeA == start) {
+            if (fromB < 0)  // count 700
+                return !a.mAtEnd;  // count 700
+            if (timeB != timeA)
+                return !a.mAtEnd;  // count 20000
+            return !a.mAtEnd && b.mAtEnd;  // count 40
         }
-        return v1 < v3;
+        if (fromB < 0)  // count 700
+            return true;
+        if (timeB == start)  // count 700
+            return b.mAtEnd;
+        return timeA < timeB;
     }
-    if (v1 != v2) {
-        if (((t1 >> 63) & 1) != 0) {
-            return 1;
-        }
-        if (v3 != v2) {
-            u32 t4 = v1 < v3;
-            return t4;
-        }
-        return a2->mUnk00 != 0;
+    if (fromB >= 0) {  // count 100
+        if (timeB == start)  // count 400
+            return b.mAtEnd;
+        return false;
     }
-    if (((t1 >> 63) & 1) != 0) {
-        return a1->mUnk00 == 0;
-    }
-    u32 v7 = a1->mUnk00;
-    u32 t7 = v7 == 0;
-    if (v3 == v1) {
-        u32 v8 = a2->mUnk00;  // cold
-        u32 t8 = v7 == 0 && v8 != 0;  // cold
-        return t8;  // cold
-    }
-    return t7;
+    return timeA < timeB;
 }

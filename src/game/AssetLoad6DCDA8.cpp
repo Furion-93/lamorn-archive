@@ -10,12 +10,12 @@ OptionalLoadedAsset LoadIfNamed(AssetLoader* loader, const AssetRequest& request
     OptionalLoadedAsset result;
     if (request.mAsset.mData[0] == 0) {
         if (request.mAsset.mData[1] == 0) {  // cold
-            result.mIsSet = false;  // cold
+            result.mHas = false;  // cold
             return result;  // cold
         }
     }
     AssetRef ref = loader->Load(request);
-    result.mIsSet = true;
+    result.mHas = true;
     LoadedAsset* asset = &result.mValue;
     new (&asset->mRef) AssetRef(ref);
     asset->mData = GetAssetData(&asset->mRef);

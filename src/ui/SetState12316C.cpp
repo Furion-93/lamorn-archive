@@ -77,9 +77,7 @@ void SetPlaybackState(PlaybackComponent* self, StateContext* ctx, s32 state) {
         self->mPlayback->Stop(0);
         u32 stopped = gStateStopped;
         SenderInfo sender;
-        sender.sender = self->mId;
-        sender.valid = true;
-        memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
+        FillSender(sender, self->mId, self->mEntity);
         ConnectionArgs args(ConnectionArgs::Direct{});
         ComponentDef* def = self->mDef;
         if (s64 n = def->numConnections) {

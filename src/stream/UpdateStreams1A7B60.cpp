@@ -11,8 +11,10 @@
 // nvnDeviceGetTextureHandle and gGetImageHandle its nvnDeviceGetImageHandle (src/nvn/NvnLoadCProcs.cpp). Names are
 // guesses.
 #include "jobs/UnpackJobs.h"
+#include "unk/LoadNext.h"
 #include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/LinkedList.h"
 #include "util/VirtualSlots.h"
 
 struct FileRead : VirtualSlots<3> {
@@ -62,11 +64,7 @@ struct StreamRequest {
     bool mIsTakenBack;          // 0x7C, atomic, the worker is not to start with it any more
 };
 
-struct RequestList {
-    StreamRequest* mHead;
-    StreamRequest* mTail;
-    s64 mCount;
-};
+using RequestList = LinkedList<StreamRequest>;
 
 struct TextureStreaming {
     u8 _00[0x38];
@@ -115,37 +113,6 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) __asm__("fn_71001A7B60
 
 namespace {
 
-[[gnu::always_inline]] inline StreamRequest* LoadNext(StreamRequest* r) {
-    return *(StreamRequest* volatile*)&r->mNext;
-}
-
-[[gnu::always_inline]] inline void Unlink(RequestList* list, StreamRequest* r) {
-    if (list->mHead == r)
-        list->mHead = r->mNext;
-    if (list->mTail == r)
-        list->mTail = r->mPrev;
-    --list->mCount;
-    if (r->mPrev)
-        r->mPrev->mNext = LoadNext(r);
-    if (LoadNext(r))
-        r->mNext->mPrev = r->mPrev;
-    r->mPrev = nullptr;
-    r->mNext = nullptr;
-}
-
-[[gnu::always_inline]] inline void PushBack(RequestList* list, StreamRequest* r) {
-    StreamRequest* tail = list->mTail;
-    r->mPrev = tail;
-    r->mNext = nullptr;
-    if (tail)
-        tail->mNext = r;
-    ++list->mCount;
-    if (!list->mHead)
-        list->mHead = r;
-    if (list->mTail == tail)
-        list->mTail = r;
-}
-
 [[gnu::always_inline]] inline void PushBackWork(RequestList* list, StreamRequest* r) {
     StreamRequest* tail = list->mTail;
     r->mWorkPrev = tail;
@@ -188,8 +155,8 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
         r->mRead.MoveFrom(TKeyedPtr<FileRead>());
         StoreRelease(&r->mIsTakenBack, false);
         StreamRequest* next = r->mNext;
-        Unlink(&m->mPending, r);
-        PushBack(&m->mLoading, r);
+        UnlinkNode(&m->mPending, r);
+        m->mLoading.Append(r);
         r->mList = StreamRequest::kInLoading;
         r = next;
     }
@@ -217,8 +184,8 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
             UseNewLevels(r->mTexture, device);
             SetFadeStep(r->mTexture, device->mNvnDevice, 3);
             StreamRequest* next = r->mNext;
-            Unlink(&m->mLoading, r);
-            PushBack(&m->mFadingIn, r);
+            UnlinkNode(&m->mLoading, r);
+            m->mFadingIn.Append(r);
             r->mList = StreamRequest::kInFadingIn;
             r = next;
         } else {
@@ -257,7 +224,7 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
             SetFadeStep(r->mTexture, device->mNvnDevice, StreamedTexture::kAllLevels);
             r->mTexture->mRequest = -1;
             StreamRequest* next = r->mNext;
-            Unlink(&m->mFadingIn, r);
+            UnlinkNode(&m->mFadingIn, r);
             FreeRequest(m, r);
             r = next;
         }

@@ -4,7 +4,9 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/FirstLinked.h"
+#include "world/Room.h"
 
 static constexpr u32 kLinkType = 0x25D40AC3;
 extern u32 gLinkKind __asm__("g_7101967864");  // 0x7101967864, 0xD264B925, the kind of the link
@@ -24,26 +26,17 @@ struct ListenerOwner {
     u8 _00[0x20];
     StartListener* mListener;  // 0x20
 };
-struct SceneData {
+struct RoomEntities {
     u8 _00[0x38];
     ListenerOwner* mOwner;  // 0x38
 };
-struct SceneCalls {
-    u8 _00[0x88];
-    SceneData* mData;  // 0x88
-};
-struct EntityScene {
-    u8 _00[0x90];
-    SceneCalls* mCalls;  // 0x90
-};
-
 struct LinkedStarter : LinkEntityFL {
     void Start(EntityWorld* world) __asm__("_Z20ActivateLinkedC4F304P11OwnerC4F304P11LinkWorldFL");  // 0x7100C4F304
 
     bool IsActive() const { return IsActiveState(mFlags); }
 
     u8 _1D[0x20 - 0x1D];
-    EntityScene* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[0x40 - 0x28];
     u8 mHandlerSlot[8];      // 0x40
     ReadyHandler* mHandler;  // 0x48
@@ -67,7 +60,7 @@ void LinkedStarter::Start(EntityWorld* world) {
     }
     if (!IsActive())
         return;
-    StartListener* listener = mEntity->mCalls->mData->mOwner->mListener;
+    StartListener* listener = ((RoomEntities*)mEntity->mRoom->mEntities)->mOwner->mListener;
     TAIL_NEXT();
     listener->OnStarted(world->mObjectTable, this, 0);
 }

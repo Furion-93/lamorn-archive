@@ -1,11 +1,8 @@
 // Fills a float array (count, capacity, data) from a [begin, end) range. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
-struct FloatArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    f32* mData;     // 0x08
-
+struct FloatArray : HeapArray<f32> {
     void Init(const f32* begin, const f32* end) __asm__("_ZN16FloatArray6B64684InitEPKfS1_");  // 0x71006B6468
 };
 

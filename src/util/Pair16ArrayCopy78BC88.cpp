@@ -1,22 +1,19 @@
 // Copy constructor of an array of 16-byte elements (count, capacity, data): the copy gets a buffer of
 // the same capacity (AllocTagged, "uint8"). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
 struct Elem {
     u64 a, b;
 };
 
-struct Array78BC88 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Elem* mData;    // 0x08
-
+struct Array78BC88 : HeapArray<Elem> {
     Array78BC88(const Array78BC88& o);  // 0x710078BC88
 };
 
 // m: the original ors count with capacity in the other operand order (as in U16ArrayCopy6ECE70)
 // 0x710078BC88
-Array78BC88::Array78BC88(const Array78BC88& o) : mCount(o.mCount), mCapacity(o.mCapacity), mData(nullptr) {
+Array78BC88::Array78BC88(const Array78BC88& o) : HeapArray{o.mCount, o.mCapacity, nullptr} {
     if (o.mCount == 0)  // count 100
         if (o.mCapacity == 0)  // count 100
         return;

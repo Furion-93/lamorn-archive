@@ -4,15 +4,10 @@
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
-
-struct ObjectList {
-    s32 mCount;  // 0x00
-    s32 mCapacity;  // 0x04
-    void** mObjects;  // 0x08
-};
+#include "util/HeapArray.h"
 
 s32 ReadCount(CInputStream& in) __asm__("fn_71005523C4");  // 0x71005523C4
-void ReserveObjects(ObjectList* list, s64 capacity) __asm__("fn_7100693340");  // 0x7100693340
+void ReserveObjects(HeapArray<void*>* list, s64 capacity) __asm__("fn_7100693340");  // 0x7100693340
 void* ReadKind6933C4(CInputStream& in) __asm__("Fn_71006933C4");  // 0x71006933C4
 void* ReadKind6938F4(CInputStream& in) __asm__("_Z10Init6938F4P9Obj6938F4");  // 0x71006938F4
 void* ReadKind693DD0(CInputStream& in) __asm__("Fn_7100693DD0");  // 0x7100693DD0
@@ -22,15 +17,15 @@ void* ReadKind693FC4(CInputStream& in) __asm__("Fn_7100693FC4");  // 0x7100693FC
 void* ReadKind6940A8(CInputStream& in) __asm__("Fn_71006940A8");  // 0x71006940A8
 void* ReadKind694194(CInputStream& in) __asm__("Fn_7100694194");  // 0x7100694194
 
-ObjectList* ReadObjectList(CInputStream& in) __asm__("fn_71006930C8");  // 0x71006930C8
+HeapArray<void*>* ReadObjectList(CInputStream& in) __asm__("fn_71006930C8");  // 0x71006930C8
 
 // 0x71006930C8
-ObjectList* ReadObjectList(CInputStream& in) {
+HeapArray<void*>* ReadObjectList(CInputStream& in) {
     s32 left = ReadCount(in);
-    ObjectList* list = AllocFor<ObjectList>();
+    HeapArray<void*>* list = AllocFor<HeapArray<void*>>();
     list->mCount = 0;
     list->mCapacity = 0;
-    list->mObjects = nullptr;
+    list->mData = nullptr;
     ReserveObjects(list, left);
     for (; left > 0; left--) {
         void* object;
@@ -70,7 +65,7 @@ ObjectList* ReadObjectList(CInputStream& in) {
             count = list->mCount;
         }
         list->mCount = count + 1;
-        list->mObjects[count] = object;
+        list->mData[count] = object;
     }
     return list;
 }

@@ -5,10 +5,11 @@
 #include "audio/Curve.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/MatrixMath.h"
 #include "math/Vectors.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/TargetList.h"
 
@@ -57,9 +58,9 @@ void Refresh(BlendBox* self, EntityWorld* world) __asm__("Fn_7100819470");  // 0
     f32 dx = point.x - b.m[0][3];
     f32 dy = point.y - b.m[1][3];
     f32 dz = point.z - b.m[2][3];
-    return __builtin_fabsf(b.m[0][0] * dx + b.m[1][0] * dy + b.m[2][0] * dz) - (mHalfSize.x + margin) <= 0.0f &&
-           __builtin_fabsf(b.m[0][1] * dx + b.m[1][1] * dy + b.m[2][1] * dz) - (mHalfSize.y + margin) <= 0.0f &&
-           __builtin_fabsf(b.m[0][2] * dx + b.m[1][2] * dy + b.m[2][2] * dz) - (mHalfSize.z + margin) <= 0.0f;
+    return Abs(b.m[0][0] * dx + b.m[1][0] * dy + b.m[2][0] * dz) - (mHalfSize.x + margin) <= 0.0f &&
+           Abs(b.m[0][1] * dx + b.m[1][1] * dy + b.m[2][1] * dz) - (mHalfSize.y + margin) <= 0.0f &&
+           Abs(b.m[0][2] * dx + b.m[1][2] * dy + b.m[2][2] * dz) - (mHalfSize.z + margin) <= 0.0f;
 }
 
 [[gnu::always_inline]] inline f32 BlendBox::GetPlaceAlong(const AudioVec3& point) const {
@@ -71,7 +72,7 @@ void Refresh(BlendBox* self, EntityWorld* world) __asm__("Fn_7100819470");  // 0
 }
 
 [[gnu::always_inline]] static inline AudioVec3 GetPlayerPos(EntityWorld* world) {
-    if (ParamSet* player = world->mPlayer->mParams)
+    if (Entity* player = world->mPlayer->mEntity)
         return player->mPlace->mPosition;
     const Matrix34* m = GetMatrix(GetAudioListener());  // cold
     return PositionOf(*m);     // cold

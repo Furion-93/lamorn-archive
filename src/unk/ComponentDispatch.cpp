@@ -2,7 +2,9 @@
 // dispatch on a four-character type tag, and two variants of "unregister and notify the listener".
 // Names are guesses.
 #include "game/ComponentState.h"
+#include "game/EntityComponent.h"
 #include "types.h"
+#include "world/Room.h"
 
 #pragma clang diagnostic ignored "-Wfour-char-constants"
 
@@ -176,11 +178,6 @@ void DispatchByTagDetachTwo(DetachTwoOwner* a, void* b, TaggedObject* obj) {  //
     }
 }
 
-struct RegistryOwner {
-    u8 unk00[0x90];
-    u8* mRegistry;  // 0x90, the list lives at +0x2C0
-};
-
 class IRegistryListener {
 public:
     virtual void Unk00();
@@ -190,11 +187,7 @@ public:
 
 void RemoveRegistryEntry(void* list, void* entry) __asm__("Fn_71001C2404");
 
-struct RegisteredEntry {
-    u8 unk00[0x1C];
-    u8 mFlags;
-    u8 unk1D[0x3];
-    RegistryOwner* mOwner;          // 0x20
+struct RegisteredEntry : EntityComponent {
     u8 unk28[0x18];
     u8 mEntry[0x8];                 // 0x40
     IRegistryListener* mListener;   // 0x48
@@ -214,7 +207,7 @@ void BaseHandleMessage(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("
 // 0x7100BCA8F0
 void RegisteredEntry::UnregisterFlagged() {  // hot
     void* entry = mEntry;
-    RemoveRegistryEntry(mOwner->mRegistry + 0x2C0, entry);
+    RemoveRegistryEntry(mEntity->mRoom->mTickSignal, entry);
     if (mListener)
         mListener->OnRemoved(entry, IsActiveState(mFlags));
 }
@@ -225,7 +218,7 @@ void RegisteredEntry::UnregisterFlagged() {  // hot
 void RegisteredEntry::UnregisterFlaggedEarly() {  // hot
     u8 flags = mFlags;
     void* entry = mEntry;
-    RemoveRegistryEntry(mOwner->mRegistry + 0x2C0, entry);
+    RemoveRegistryEntry(mEntity->mRoom->mTickSignal, entry);
     if (mListener)
         mListener->OnRemoved(entry, IsActiveState(flags));
 }
@@ -233,7 +226,7 @@ void RegisteredEntry::UnregisterFlaggedEarly() {  // hot
 // 0x7100BCCA8C
 void RegisteredEntry::Unregister() {  // hot
     void* entry = mEntry;
-    RemoveRegistryEntry(mOwner->mRegistry + 0x2C0, entry);
+    RemoveRegistryEntry(mEntity->mRoom->mTickSignal, entry);
     if (mListener)
         mListener->OnRemoved(entry, false);
 }

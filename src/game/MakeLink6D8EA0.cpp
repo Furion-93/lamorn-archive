@@ -10,7 +10,7 @@
 struct Ref {
     void* mPtr;
     RefCounted* mOwner;
-    Ref() : mPtr(nullptr), mOwner(&gNullResourceDirect) { mOwner->AddRef(); }
+    Ref() : mPtr(nullptr), mOwner(&gNullResource) { mOwner->AddRef(); }
     ~Ref() {
         if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();  // cold
@@ -22,7 +22,7 @@ struct Ref {
             mPtr = other.mPtr;
             mOwner = other.mOwner;
             other.mPtr = nullptr;
-            other.mOwner = &gNullResourceDirect;
+            other.mOwner = &gNullResource;
             other.mOwner->AddRef();
         }
     }

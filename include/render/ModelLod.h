@@ -1,6 +1,7 @@
 #pragma once
 // Level of detail selection of a model instance (src/render/SelectModelLod.cpp). Names are guesses.
 #include "math/Box.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 
 extern u8 gLodFadeFrames;  // 0x7101831E80
@@ -60,6 +61,6 @@ struct LodInstance {
                 break;  // inline-cold
     }
     level += settings->mBias;
-    level = level > settings->mMinLevel ? level : settings->mMinLevel;
-    return level < last ? level : last;
+    level = LargerOf(level, settings->mMinLevel);
+    return SmallerOf(level, last);
 }

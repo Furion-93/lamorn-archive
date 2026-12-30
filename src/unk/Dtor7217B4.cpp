@@ -2,29 +2,16 @@
 // guesses.
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/FreeToHeap.h"
 #include "util/InlineBuffer.h"
 #include "util/RefCounted.h"
 #include "util/SharedBuf.h"
 
-struct SharedBlockRef {
-    ~SharedBlockRef() {
-        if (mBlock) {  // cold
-            if (DropCount(&mBlock->mRefCount) == 0)  // cold
-                Free(mBlock);  // cold
-        }
-    }
-    SharedBuf* mBlock;
-};
-
 // a heap buffer freed through its owning heap
 struct FreedBuffer {
     ~FreedBuffer() {
-        if (void* p = mData) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // cold
-            owner = owner ? owner : gDefaultAllocator;  // cold
-            if (owner)  // cold
-                owner->Free(p);  // cold
-        }
+        if (void* p = mData)
+            FreeToHeapSel(p);  // cold
     }
     void* mData;
 };

@@ -1,56 +1,42 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
 
-u64 Fn_71006CF6DC(u64, u64, void*) __asm__("Fn_71006CF6DC");
-u64 Fn_71006D00F8(u64, u64, void*) __asm__("Fn_71006D00F8");
-u64 Init6CFE80(u64, u64, void*) __asm__("_Z10Init6CFE80P9Obj6CFE80Ph");
-
-struct Obj6CF688 {
-    u8 mPad00[0x8];
-    u64 mUnk08;  // 0x08
-    u8 mPad10[0x8];
-    u64 mUnk18;  // 0x18
+struct Message {
+    u8 mPad00[0x3C];
+    u32 mKind;  // 0x3C
+    u8 mPad40[4];
+    bool mActive;  // 0x44
 };
-
-void Get6CF688(Obj6CF688* self, u8* a1);
+struct Handler {
+    u8 mPad00[8];
+    void* mContext;  // 0x08
+    u8 mPad10[8];
+    void* mTarget;  // 0x18
+};
+void OnStart(void* target, void* context, const Message* message) __asm__("Fn_71006CF6DC");
+void OnMove(void* target, void* context, const Message* message) __asm__("_Z10Init6CFE80P9Obj6CFE80Ph");
+void OnStop(void* target, void* context, const Message* message) __asm__("Fn_71006D00F8");
+void Handle(const Handler* self, const Message* message) __asm__("_Z9Get6CF688P9Obj6CF688Ph");
 
 // 0x71006CF688
-void Get6CF688(Obj6CF688* self, u8* a1) {
-    if (At<u8>(a1, 0x44) != 0) {
-        u64 v1 = self->mUnk18;  // cold
-        u64 v2 = self->mUnk08;  // cold
-        u32 v3 = At<u32>(a1, 0x3C);  // cold
-        if (v3 != 0) {  // cold
-            u32 t0 = v3 - 1;
-            if (t0 > 5) {
-                return;
-            }
-            switch (t0) {
-            case 4:
-                {
-                    Fn_71006CF6DC(v1, v2, a1);
-                    return;
-                }
-            case 3:
-            case 5:
-                {
-                    Init6CFE80(v1, v2, a1);
-                    return;
-                }
-            case 0:
-            case 1:
-            case 2:
-                {
-                    Fn_71006D00F8(v1, v2, a1);
-                    return;
-                }
-            }
-        } else {  // cold
-            Fn_71006CF6DC(v1, v2, a1);
-            return;
-        }
-    } else {
+void Handle(const Handler* self, const Message* message) {
+    if (!message->mActive)
         return;
+    void* target = self->mTarget;  // count 100
+    void* context = self->mContext;  // count 200
+    u32 kind = message->mKind;  // count 200
+    if (kind == 0)  // count 200
+        return OnStart(target, context, message);  // count 200
+    switch (kind) {  // count 5
+    case 5:
+        return OnStart(target, context, message);  // count 5
+    case 4:
+        return OnMove(target, context, message);  // count 1000
+    case 6:
+        return OnMove(target, context, message);  // cold
+    case 1:
+    case 2:
+    case 3:
+        return OnStop(target, context, message);  // cold
     }
 }

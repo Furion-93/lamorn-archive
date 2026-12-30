@@ -2,9 +2,11 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-struct Elem10 {
-    u8 mData[0x10];
-};
+// keeps the mask apart from the shift behind it
+[[gnu::always_inline]] inline u64 Masked(u64 index) {
+    asm volatile("" : "+r"(index));
+    return index;
+}
 
 u64 Fn_710006F85C(u64) __asm__("Fn_710006F85C");
 u64 Fn_7101012728(u64, void*) __asm__("Fn_7101012728");
@@ -20,89 +22,63 @@ struct Obj5B29E8 {
     f32 mUnk114;  // 0x114
 };
 
-u64 Fn_71005B29E8(Obj5B29E8* self, u8* a1, f32 f0, f32 f1) __asm__("Fn_71005B29E8");
+void Fn_71005B29E8(Obj5B29E8* self, u8* a1, f32 f0, f32 f1) __asm__("Fn_71005B29E8");
 
 // 0x71005B29E8
-u64 Fn_71005B29E8(Obj5B29E8* self, u8* a1, f32 f0, f32 f1) {
-    alignas(16) u8 frame[0x60];
-    u64 v0 = (u64)(s32)self->mUnk80;
-    u64 m12;
-    if ((u32)v0 == 0) {
-        m12 = (u64)self;
-    } else {
-        u64 v1 = self->mUnk88;
-        u64 m10;
-        f32 l0 = f0;
-        f32 l1 = f1;
-        u64 l2 = (u64)self;
-        u64 l3 = v1;
-        u64 l4 = v0 << 2;
-        for (;;) {  // warm
-            u32 v2 = At<u32>(l3, 0);  // warm 10
-            u64 m9;  // warm 10
-            if ((u32)(v2 + 1) == 0) {  // warm 10
-                m9 = l2;  // warm 10
-            } else {
-                u8* t3 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v2 & 0x1FFFFu)]);  // warm 10
-                u64 v3 = At<u64>(t3, 0);  // warm 10
-                u64 m8;  // warm 10
-                if (v3 == 0) {  // warm 10
-                    m8 = l2;  // warm 10
-                } else {
-                    u32 v4 = At<u32>(v3, 0x18);  // warm 10
-                    u64 m7;  // warm 10
-                    if (v4 != v2) {  // warm 10
-                        m7 = l2;  // warm 10
-                    } else {
-                        u32 t4 = At<u8>(v3, 0x1C) & 6;  // warm 10
-                        u64 m6;  // warm 10
-                        if (t4 != 2) {  // warm 10
-                            m6 = l2;  // warm 10
-                        } else {
-                            Pair2 p0 = BlendFilter((u8*)self + 0x104, 0xBB80, self->mUnk114);  // warm 10
-                            At<u64>(frame, 0) = p0.x;  // warm 10
-                            At<u64>(frame, 0x8) = p0.y;  // warm 10
-                            u64 r1 = ((u64 (*)(u64))VtableEntry(v3, 0x10))(v3);  // warm 10
-                            u64 m4;  // warm 10
-                            if ((u32)r1 != 0xFDD83489u) {  // warm 10
-                                u64 r2 = Fn_710006F85C(v3);  // warm 10
-                                u64 m0;  // warm 10
-                                if (r2 == 0) {  // warm 10
-                                    m0 = r2;  // warm 10
-                                } else {
-                                    u64 r3 = Fn_7101012728(r2, frame);  // warm 10
-                                    m0 = r3;  // warm 10
-                                }
-                                m4 = m0;  // warm 10
-                            } else {
-                                u32 v9 = At<u32>(v3, 0x250);  // warm 10
-                                u64 m2;  // warm 10
-                                if ((u32)(v9 + 1) != 0) {  // warm 10
-                                    u64 r4 = SetSlotPair5B2D4C((u8*)v3 + 0x250, frame);  // warm 10
-                                    m2 = r4;  // warm 10
-                                } else {
-                                    m2 = r1;  // warm 10
-                                }
-                                m4 = m2;  // warm 10
-                            }
-                            m6 = m4;  // warm 10
-                        }
-                        m7 = m6;  // warm 10
+[[gnu::cold]] void Fn_71005B29E8(Obj5B29E8* self, u8* a1, f32 f0, f32 f1) {
+    alignas(16) u8 frame[0x10];
+    u64 bits;
+    u64 field80 = (s64)(s32)self->mUnk80;
+    if ((u32)field80 != 0) {
+        u64 at = self->mUnk88;
+        u8* at104 = (u8*)self + 0x104;
+        u8* inner = (u8*)a1 + 0x570000;
+        u8* inner2 = inner + 0x160;
+        u64 left = field80 << 2;
+        u32 constant = 0xBB80;
+        u32 constant2 = 0xFDD83489;
+        for (;;) {
+            u32 first = At<u32>(at, 0);
+            if (((first != (u32)-1 &&  // count 5000
+                (bits = At<u64>((inner2 + ((Masked((u64)first & 0x1FFFF)) << 4)),  // count 5000
+                0x0)) != 0) && At<u32>(bits, 0x18) == first) && (At<u8>(bits, 0x1C) & 6) == 2) {
+                f32 field114 = self->mUnk114;
+                u8* copy = at104;
+                u32 copy2 = constant;
+                Pair2 made = BlendFilter(copy, copy2, field114);
+                u64 made2 = made.x;
+                u64 made3 = made.y;
+                At<u64>(frame, 0) = made2;
+                At<u64>(frame, 0x8) = made3;
+                u64 table = At<u64>(bits, 0);
+                u64 copy3 = bits;
+                u64 method = At<u64>(table, 0x10);
+                u64 made4 = ((u64 (*)(u64, u64))method)(copy3, made3);
+                if ((u32)made4 == constant2) {  // count 5000
+                    u32 value250 = At<u32>(bits, 0x250);
+                    if (value250 != (u32)-1) {
+                        u64 inner3 = bits + 0x250;  // warm 10
+                        u8* inner4 = frame + 0x0;
+                        SetSlotPair5B2D4C((void*)inner3, inner4);  // warm 10
                     }
-                    m8 = m7;  // warm 10
+                } else {
+                    u64 copy4 = bits;
+                    u64 made5 = Fn_710006F85C(copy4);  // warm 1
+                    if (made5 != 0) {  // warm 1
+                        u8* inner5 = frame + 0x0;
+                        Fn_7101012728(made5, inner5);
+                    }
                 }
-                m9 = m8;  // warm 10
             }
-            u64 t5 = l4 - 4;  // warm 10
-            if (l4 == 4) {  // warm 10
-                m10 = m9;  // warm 10
-                break;  // warm 10
+            u64 copy5 = left;
+            left = left - 4;
+            asm("" : "+r"(left));
+            at = at + 4;
+            asm volatile("" : "+r"(at));
+            asm volatile("" : : : "memory");
+            if (copy5 == 4) {
+                break;
             }
-            l2 = m9;  // warm 10
-            l3 = (u64)l3 + 0x4;  // warm 10
-            l4 = t5;  // warm 10
         }
-        m12 = m10;
     }
-    return m12;
 }

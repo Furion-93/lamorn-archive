@@ -1,4 +1,5 @@
 // ModelListRenderer: see include/ui/ModelListRenderer.h. What loads the models is in src/ctor/Ctor8C06E4.cpp.
+#include "math/MinMax.h"
 #include "memory/HeapAlloc.h"
 #include "ui/ModelListRenderer.h"
 #include "ui/NodeCalls.h"
@@ -60,7 +61,7 @@ void ModelListRenderer::Load(LoadRequest* request, CEntityComponent* owner, cons
     if (count <= 1)
         count = 1;
     u32 last = (u32)count - 1;
-    mCurrent = source->mFirst < last ? source->mFirst : last;
+    mCurrent = SmallerOf(source->mFirst, last);
     LoadItems(this, request, owner, style);
 }
 

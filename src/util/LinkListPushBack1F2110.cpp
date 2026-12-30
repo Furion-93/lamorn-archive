@@ -1,23 +1,12 @@
 // Appends a node to an intrusive doubly linked list {head, tail, count}. Names are guesses.
-#include "types.h"
+#include "util/LinkedNodes.h"
 
-struct LinkNode {
-    LinkNode* mPrev;  // 0x0
-    LinkNode* mNext;  // 0x8
-};
-
-struct LinkList {
-    LinkNode* mHead;  // 0x00
-    LinkNode* mTail;  // 0x08
-    u64 mCount;       // 0x10
-};
-
-void LinkListPushBack(LinkList* list, LinkNode* node)
+void LinkListPushBack(LinkedNodes<0>* list, LinkedNode<0>* node)
     __asm__("_Z22LinkListPushBack1F2110P14LinkList1F2110P14LinkNode1F2110");  // 0x71001F2110
 
 // 0x71001F2110
-void LinkListPushBack(LinkList* list, LinkNode* node) {
-    LinkNode* tail = list->mTail;
+void LinkListPushBack(LinkedNodes<0>* list, LinkedNode<0>* node) {
+    LinkedNode<0>* tail = list->mTail;
     node->mPrev = tail;
     if (tail)
         tail->mNext = node;  // warm 1

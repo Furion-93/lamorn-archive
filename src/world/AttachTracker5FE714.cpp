@@ -79,6 +79,6 @@ void ColliderUser::Attach(EntityWorld* world) {  // hot
 
     ColliderPlacement placement;
     __builtin_memcpy(placement.mPlace, kIdentityPlace, sizeof(placement.mPlace));
-    placement.mScale = GetPlace(mEntity)->mScale;
+    placement.mScale = mEntity->mPlace->mScale;
     collider->SetPlacement(&placement);
 }

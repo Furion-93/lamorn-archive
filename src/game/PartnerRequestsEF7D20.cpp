@@ -11,6 +11,7 @@
 #include "math/Box.h"
 #include "types.h"
 #include "util/CString.h"
+#include "util/OptionalOf.h"
 
 struct Point {
     f32 v[3];
@@ -27,21 +28,13 @@ struct Frustum {
     u8 _C9[3];
 };
 SIZE_ASSERT(Frustum, 0xCC);
-struct OptionalFrustum {
-    Frustum mFrustum;
-    bool mValid;  // 0xCC
-};
+struct OptionalFrustum : OptionalOf<Frustum> {};
 
 struct OrientedBox {
     f32 mTransform[12];
     f32 mHalfSize[3];
 };
 SIZE_ASSERT(OrientedBox, 0x3C);
-struct OptionalOrientedBox {
-    OrientedBox mBox;
-    bool mValid;  // 0x3C
-};
-
 struct Neighbour {
     u8 mVolume;          // 0
     u8 mThroughFrustum;  // 1, it only sees what the volume's frustum lets through
@@ -131,7 +124,7 @@ struct FrustumRequest {
     u8 mState;   // 0x01
     u8 _02[2];
     Box mBox;                         // 0x04
-    OptionalOrientedBox mOriented;    // 0x1C
+    OptionalOf<OrientedBox> mOriented;  // 0x1C
 };
 
 typedef void GetFrustumFn();
@@ -150,7 +143,7 @@ void AddToQueue(void* queue, u8* neighbour, u8* volume, f32* distanceSquared, vo
 u32 TestBoxInFrustum(Frustum* frustum, const OrientedBox* box) __asm__("Fn_7100233A90");  // 0x7100233A90
 u32 IsBoxInAnyFrustum(VolumeGroup* self, const Box* box) __asm__("Fn_7100EF7700");        // 0x7100EF7700
 void ClipFrustum(OptionalFrustum* out, Frustum* frustum, const Box* box, u64 camera, const f32* transform, u8 state,
-                 OptionalOrientedBox* oriented, u8 volumeFlag) __asm__("Fn_71001FD820");      // 0x71001FD820
+                 OptionalOf<OrientedBox>* oriented, u8 volumeFlag) __asm__("Fn_71001FD820");      // 0x71001FD820
 void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480");             // 0x71001FD480
 
 
@@ -190,28 +183,28 @@ void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480"
                                                              const Volume* volume, u8 state, u64 camera,
                                                              const f32* transform) {
     Frustum* own = &self->mFrustums[self->mFrustumOf[volume->mIndex]];
-    OptionalOrientedBox oriented;
+    OptionalOf<OrientedBox> oriented;
     bool usesOriented = false;
     if (self->mList.mUsesOrientedBoxes) {
-        oriented.mBox = volume->mOrientedBox;
+        oriented.mValue = volume->mOrientedBox;
         usesOriented = true;
     }
-    oriented.mValid = usesOriented;
+    oriented.mHas = usesOriented;
 
     OptionalFrustum clipped;
     ClipFrustum(&clipped, own, &volume->mBox, camera, transform, state, &oriented, volume->mFlag);
-    if (clipped.mValid) {
-        CopyFrustum(&out->mFrustum, &clipped.mFrustum);
-        out->mFrustum.mFlag = clipped.mFrustum.mFlag;
-        out->mValid = true;
+    if (clipped.mHas) {
+        CopyFrustum(&out->mValue, &clipped.mValue);
+        out->mValue.mFlag = clipped.mValue.mFlag;
+        out->mHas = true;
     } else {
-        out->mValid = false;
+        out->mHas = false;
     }
 
     // a side of the volume's frustum that is narrower than the clipped one takes its place; planes 0 and 2 are
     // tested with the first corner, 1 and 3 with the third
     bool changed = false;
-    Frustum& result = out->mFrustum;
+    Frustum& result = out->mValue;
     const Point& first = result.mPoints[0];
     const Point& third = result.mPoints[2];
     for (int i = 0; i < 4; i += 2) {
@@ -228,7 +221,7 @@ void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480"
     }
     if (changed)
         UpdateCorners(out);
-    return out->mValid;
+    return out->mHas;
 }
 
 // what the object gets from the volume itself: its state, and the frustum it is tested with
@@ -245,8 +238,8 @@ void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480"
         request.mState = state;
         request.mVolume = index;
         request.mBox = *box;
-        request.mOriented.mValid = false;
-        frustum.mValid = false;
+        request.mOriented.mHas = false;
+        frustum.mHas = false;
         AddFrustum(self, &request, camera, object->mShape, transform, GetWholeFrustum, nullptr, false, volume->mFlag,
                    &frustum);
         return;
@@ -256,10 +249,10 @@ void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480"
         out->mState = kStateWaits;
         request.mState = kStateWaits;
         request.mVolume = index;
-        request.mOriented.mValid = false;
+        request.mOriented.mHas = false;
         request.mBox = kEmptyBox;
         GetFrustumFn* getter = self->HasFrustum(volume->mIndex) ? GetVolumeFrustum : GetWholeFrustum;
-        frustum.mValid = false;
+        frustum.mHas = false;
         AddFrustum(self, &request, camera, object->mShape, transform, getter, nullptr, false, volume->mFlag, &frustum);
         return;
     }
@@ -273,12 +266,12 @@ void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480"
     if (volume->mFlag) {
         if (!(state & kStatePart))
             return;
-        request.mOriented.mBox = volume->mOrientedBox;
+        request.mOriented.mValue = volume->mOrientedBox;
         request.mBox = volume->mBox;
         request.mVolume = index;
         request.mState = state;
-        request.mOriented.mValid = true;
-        frustum.mValid = false;
+        request.mOriented.mHas = true;
+        frustum.mHas = false;
         AddFrustum(self, &request, camera, object->mShape, transform, GetWholeFrustum, nullptr, false, 1, &frustum);
         return;
     }
@@ -292,13 +285,13 @@ void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480"
     if (where == kStatePart && IsInAnyFrustum(self, volume))
         return;
 
-    frustum.mValid = false;
+    frustum.mHas = false;
     GetFrustumFn* getter = GetWholeFrustum;
     if (self->HasFrustum(index)) {
         const Frustum* own = &self->mFrustums[self->mFrustumOf[index]];
-        CopyFrustum(&frustum.mFrustum, own);
-        frustum.mValid = true;
-        frustum.mFrustum.mFlag = own->mFlag;
+        CopyFrustum(&frustum.mValue, own);
+        frustum.mHas = true;
+        frustum.mValue.mFlag = own->mFlag;
         getter = GetVolumeFrustum;
     }
     state = out->mState;
@@ -306,10 +299,10 @@ void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480"
     bool usesOwnBox = (state & 0xD) == kStatePart;
     bool hasOriented = usesOwnBox && self->mList.mUsesOrientedBoxes;
     if (hasOriented)
-        request.mOriented.mBox = volume->mOrientedBox;
+        request.mOriented.mValue = volume->mOrientedBox;
     request.mBox = usesOwnBox ? volume->mBox : *box;
     request.mState = state;
-    request.mOriented.mValid = hasOriented;
+    request.mOriented.mHas = hasOriented;
     request.mVolume = index;
     AddFrustum(self, &request, camera, object->mShape, transform, getter, nullptr, !waits, volume->mFlag, &frustum);
 }
@@ -347,7 +340,7 @@ void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, Cu
 
     bool hasFrustum = self->HasFrustum(index);
     OptionalFrustum clipped;  // made for the first neighbour that needs it
-    clipped.mValid = false;
+    clipped.mHas = false;
     Neighbour* end = volume->mNeighbours + volume->mNeighbourCount;
     for (Neighbour* it = volume->mNeighbours; it != end; it++) {
         u32 neighbour = it->mVolume;
@@ -403,8 +396,8 @@ void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, Cu
             } else if (!(state & kStatePart)) {
                 ask(&self->mWholeFrustum, true, true);
             } else if (!IsInAnyFrustum(self, volume)) {
-                if (clipped.mValid || MakeClippedFrustum(&clipped, self, volume, state, camera, transform))
-                    ask(&clipped.mFrustum, false, false);
+                if (clipped.mHas || MakeClippedFrustum(&clipped, self, volume, state, camera, transform))
+                    ask(&clipped.mValue, false, false);
             }
         } else if ((state & (kStatePart | kStateInFrustum)) && self->HasFrustum(index)) {
             ask(&self->mFrustums[self->mFrustumOf[index]], false, false);

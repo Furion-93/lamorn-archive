@@ -3,7 +3,7 @@
 // M: equiv.py EQUAL (92 % / 92 %).
 #include "game/AssetSourceMap.h"
 #include "util/ExitHandler.h"
-#include "util/SharedHandle.h"
+#include "util/HandleSteps.h"
 
 void DestroyNoAssetSource(void*) __asm__("Fn_710014D810");  // ~WeakHandle thunk
 void DestroyAssetSources(void*) __asm__("Fn_7100D51864");

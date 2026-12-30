@@ -3,6 +3,7 @@
 // steps. Names are guesses.
 #include <arm_neon.h>
 #include "audio/SoundShape.h"
+#include "math/Near.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 
@@ -29,12 +30,12 @@ f32 GetSegmentDistanceSq(const AudioVec3* p1, const AudioVec3* q1, const AudioVe
     f32 e = d2x * d2x + d2y * d2y + d2z * d2z;
     f32 eps = kDegenerate;
     f32 s, t;
-    if (__builtin_fabsf(a) < eps) {  // the first one is a point
-        if (__builtin_fabsf(e) < eps)
+    if (IsSmall(a, eps)) {  // the first one is a point
+        if (IsSmall(e, eps))
             return rx * rx + ry * ry + rz * rz;
         s = 0.0f;
         t = ClampToUnit((d2x * rx + d2y * ry + d2z * rz) * FastRecip(e));
-    } else if (__builtin_fabsf(e) < eps) {  // the second one is a point
+    } else if (IsSmall(e, eps)) {  // the second one is a point
         t = 0.0f;
         s = ClampToUnit(-(d1x * rx + d1y * ry + d1z * rz) * FastRecip(a));
     } else {
@@ -43,7 +44,7 @@ f32 GetSegmentDistanceSq(const AudioVec3* p1, const AudioVec3* q1, const AudioVe
         f32 f = d2x * rx + d2y * ry + d2z * rz;
         f32 denom = a * e - b * b;
         s = 0.0f;
-        if (!(__builtin_fabsf(denom) < eps))
+        if (!IsSmall(denom, eps))
             s = ClampToUnit((b * f - c * e) * FastRecip(denom));
         t = (b * s + f) * FastRecip(e);
         if (t < 0.0f) {

@@ -7,6 +7,7 @@
 // REAL-EQUAL 96 % / 92 %; breaks caught (distance 25 -> 9, kind 3 -> 2, first index 1 -> 2, no Finish call).
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "math/MinMax.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 #include "util/VirtualSlots.h"
@@ -85,7 +86,7 @@ void UpdateEnding(Actor* self, EntityWorld* world, f32 dt) {
     if (!navigator->mHasPath)
         return;
     NavPath* path = &navigator->mPath;
-    s32 first = self->mNextPoint > 1 ? self->mNextPoint : 1;
+    s32 first = LargerOf(self->mNextPoint, 1);
     if (first > path->mCount)
         return;
     phys::Vec3 pos = body->mNow.LocalPos();

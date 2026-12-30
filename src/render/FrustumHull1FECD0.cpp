@@ -4,6 +4,7 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 
@@ -68,7 +69,7 @@ inline AudioVec3 PushToPlane(const AudioVec3& p, const AudioVec3& eye, f32 lengt
     AudioVec3 seg = q - p;
     f32 along = vec::Dot(seg, plane->mNormal);
     f32 t = 1.0f;
-    if (!(__builtin_fabsf(along) < kParallel)) {
+    if (!IsSmall(along, kParallel)) {
         t = -(vec::Dot(plane->mNormal, p) - plane->mDistance) / along;
         if (0.0f - t >= 0.0f)
             t = 0.0f;

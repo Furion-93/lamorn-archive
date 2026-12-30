@@ -1,5 +1,6 @@
 // A sorted u32 key array with a parallel array of u8 flags. Names are guesses.
 #include "types.h"
+#include "util/SortedSearch.h"
 
 struct SortedFlagSet {
     s32 mCount;
@@ -11,17 +12,7 @@ struct SortedFlagSet {
     u8* Find(u32 key) {
         u32* first = mKeys;
         u32* end = first + mCount;
-        s64 len = end - first;
-        while (len > 0) {
-            s64 half = (u64)len >> 1;
-            u32* mid = first + half;
-            if (*mid < key) {
-                first = mid + 1;
-                len = len - half - 1;
-            } else {
-                len = half;
-            }
-        }
+        first = LowerBoundOf(first, end - first, key);
         if (first == end || key < *first)
             first = end;
         return first == end ? nullptr : &mFlags[first - mKeys];

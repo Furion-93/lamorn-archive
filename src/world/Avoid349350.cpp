@@ -10,33 +10,27 @@
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/Navigator.h"
 
 // Status M: equiv 97 %/98 % (--force 7100349628:0), 0 different; the s2 note at ParamSize2A1930 is a
 // leftover (it takes no floats; the original only keeps the zero result there).
 
-struct Params;
-f32 GetTargetSize(EntityWorld* world, const Params* params,
+f32 GetTargetSize(EntityWorld* world, const Entity* entity,
                   s32 mode) __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");  // 0x71002A1930
-bool CanBeTarget(EntityWorld* world, const ParamSet* candidate) __asm__("Fn_71001CBC40");
-
-struct Owner {
-    u8 _00[0x18];
-    u32 mHandle;  // 0x18
-};
+bool CanBeTarget(EntityWorld* world, const Entity* candidate) __asm__("Fn_71001CBC40");
 
 struct Self {
     u8 _00[0x20];
-    Owner* mOwner;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[0x94 - 0x28];
     u32 mMovement;  // 0x94, handle
 };
 
 // a bound member function: object, function (or vtable offset with kIsVirtual), adjustment * 2
-struct Delegate {
+struct RadiiDelegate {
     u8* mObj;
     u64 mFn;
     static constexpr s64 kIsVirtual = 1;  // of mAdj
@@ -46,17 +40,17 @@ struct Delegate {
 typedef void (*RadiiFn)(void* obj, EntityWorld* world, EntityBase* other, f32* inner, f32* outer);
 
 Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx,
-               const Delegate* radii, f32 inner, f32 outer, f32 extra)
+               const RadiiDelegate* radii, f32 inner, f32 outer, f32 extra)
     __asm__("_Z11Avoid349350P10Self349350P11EntityWorldP10EntityBasePK15Matrix34_349350PK14Delegate349350fff");
 
-static inline bool IsSet(const Delegate* d) {
-    return d->mObj || d->mFn || (d->mAdj & Delegate::kIsVirtual) || d->mExtra;
+static inline bool IsSet(const RadiiDelegate* d) {
+    return d->mObj || d->mFn || (d->mAdj & RadiiDelegate::kIsVirtual) || d->mExtra;
 }
 
-static inline void ChangeRadii(const Delegate* d, EntityWorld* world, EntityBase* other, f32* inner, f32* outer) {
+static inline void ChangeRadii(const RadiiDelegate* d, EntityWorld* world, EntityBase* other, f32* inner, f32* outer) {
     u8* obj = d->mObj + (d->mAdj >> 1);
     u64 fn = d->mFn;
-    if (d->mAdj & Delegate::kIsVirtual)
+    if (d->mAdj & RadiiDelegate::kIsVirtual)
         fn = *(u64*)(*(u8**)obj + fn);
     ((RadiiFn)fn)(obj, world, other, inner, outer);
 }
@@ -77,17 +71,17 @@ static inline f32 Saturate(f32 t) {
 }
 
 // 0x7100349350
-Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx, const Delegate* radii,
+Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx, const RadiiDelegate* radii,
                f32 inner, f32 outer, f32 extra) {
     const Vec3 none = {0.0f, 0.0f, 0.0f};
     if (!IsActiveState(other->mFlags))
         return none;
-    if (other->mHandle == *(self->mOwner ? &self->mOwner->mHandle : &kParamDefault))
+    if (other->mHandle == *(self->mEntity ? &self->mEntity->mHandle : &kParamDefault))
         return none;
-    const Matrix34& place = ((ParamSet*)other)->mPlace->mToWorld;
+    const Matrix34& place = ((Entity*)other)->mPlace->mToWorld;
     Vec3 pos = PositionOf(*mtx);
     Vec3 d = PositionOf(place) - pos;
-    f32 size = GetTargetSize(world, (const Params*)other, 0);
+    f32 size = GetTargetSize(world, (const Entity*)other, 0);
     f32 near = inner, far = outer;
     if (IsSet(radii))
         ChangeRadii(radii, world, other, &near, &far);
@@ -96,10 +90,10 @@ Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mt
     f32 reach = size + (far + extra);
     if (Dot(d, d) > reach * reach)
         return none;
-    if (!CanBeTarget(world, (const ParamSet*)other))
+    if (!CanBeTarget(world, (const Entity*)other))
         return none;
 
-    const Vec3& from = ((ParamSet*)other)->mPlace->mPosition;
+    const Vec3& from = ((Entity*)other)->mPlace->mPosition;
     Vec3 way = {mtx->m[0][3] - from.x, mtx->m[1][3] - from.y, mtx->m[2][3] - from.z};
     f32 length = FastSqrt(Dot(way, way));
     f32 gap = length - extra - size;

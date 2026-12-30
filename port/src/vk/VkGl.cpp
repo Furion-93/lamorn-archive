@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <string_view>
 
+#include "../nvn/CopyThreads.h"
 #include "port/Port.h"
 
 #undef MemoryBarrier
@@ -479,6 +480,12 @@ void CopyIn(Texture& t, const Region& r, const VkBufferImageCopy* c, uint32_t n,
     if (!all || r.extent.width < std::max(1u, im.w >> r.level) || r.extent.height < std::max(1u, im.h >> r.level)) Wipe(im);
     vk.CmdCopyBufferToImage(UploadTo(im, r.level, first, end), from, im.image, VK_IMAGE_LAYOUT_GENERAL, n, c);
 }
+void CopyNow(void* to, const void* from, size_t size) {  // drawing thread
+    if (size < (256 << 10)) return void(std::memcpy(to, from, size));
+    nvn::copies::Add(to, from, size);
+    nvn::copies::Finish();
+}
+
 void Upload(GLuint id, GLint level, GLint x, GLint y, GLint z, GLsizei w, GLsizei h, GLsizei d, GLenum format, GLenum type, const void* data) {
     const std::shared_ptr<Texture> t = gTextures.Get(id);
     Region r;
@@ -511,7 +518,8 @@ void Upload(GLuint id, GLint level, GLint x, GLint y, GLint z, GLsizei w, GLsize
     const Staging s = Stage(count * f.bytes);
     c[0].bufferOffset = s.offset;
     if (stride == (size_t)w * texel) {
-        if (!Convert(format, type, from, f.format, f.type, s.map, count)) return SetError(GL_INVALID_OPERATION);
+        if (format == f.format && type == f.type) CopyNow(s.map, from, count * texel);
+        else if (!Convert(format, type, from, f.format, f.type, s.map, count)) return SetError(GL_INVALID_OPERATION);
     } else {
         for (size_t i = 0; i < rows; i++)
             if (!Convert(format, type, from + i * stride, f.format, f.type, s.map + i * (size_t)w * f.bytes, (size_t)w)) return SetError(GL_INVALID_OPERATION);
@@ -530,7 +538,7 @@ void APIENTRY CompressedTextureSubImage3D(GLuint id, GLint level, GLint x, GLint
     if (!RegionOf(*t, level, x, y, z, w, h, d, &r)) return SetError(GL_INVALID_VALUE);
     if (t->format->kind != Kind::Block) return SetError(GL_INVALID_OPERATION);
     const Staging s = Stage((size_t)size);
-    std::memcpy(s.map, data, (size_t)size);
+    CopyNow(s.map, data, (size_t)size);
     VkBufferImageCopy c{};
     c.bufferOffset = s.offset, c.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, r.level, r.layer, r.layers}, c.imageOffset = r.offset, c.imageExtent = r.extent;
     CopyIn(*t, r, &c, 1, s.buffer);
@@ -1267,9 +1275,9 @@ void SetError(GLenum e) {
     if (gError == GL_NO_ERROR) gError = e;
 }
 
-bool Start(SDL_Window* window) {
+bool Start(SDL_Window* window, bool noSoftware) {
     if (gRunning) return true;
-    if (!CreateDevice(window)) return false;
+    if (!CreateDevice(window, noSoftware)) return false;
     EndWithProgram();
     EveryBatch(StartDrawing);
     BeforeSubmit(DrawingDone);
@@ -1334,6 +1342,7 @@ void PrepareProgram(unsigned program, unsigned raster) {
 void Stop() {
     if (!gRunning) return;
     WaitForGpu();
+    StopReserve();
     StopLinks();
     StorePipelineCache();
 }

@@ -20,6 +20,7 @@
 #include "math/Transform.h"
 #include "ui/Component.h"
 #include "util/Atomic.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 // once at the first hit, in every frame with one, once when there is none any more
@@ -63,7 +64,7 @@ struct AssetRef {
 };
 
 struct JobList : VirtualSlots<5> {
-    virtual void Start(EntityInfo* entity, StateContext* ctx, u32 one, AssetRef* asset, u32 one2, u32 zero,
+    virtual void Start(Entity* entity, StateContext* ctx, u32 one, AssetRef* asset, u32 one2, u32 zero,
                        OptMatrix* frame);  // +0x28
     virtual void Stop(s32 arg);                  // +0x30
     virtual void V38();
@@ -115,11 +116,6 @@ struct Params {
     bool mAlongNormal;      // 0x1DF
 };
 
-struct OptNormal {
-    f32 x, y, z;
-    bool mValid;  // 0x0C
-};
-
 struct SlotRet {
     u32 mHandle;
     u8 _04[0x14];
@@ -153,9 +149,9 @@ struct Beam : CEntityComponent {
 };
 static_assert(__builtin_offsetof(Beam, mCapLength) == 0x32C);
 
-f32 TraceBeam(Beam* self, StateContext* ctx, const u8* ref, OptMatrix* frame,
-                     OptNormal* normal, f32 length, f32 width) __asm__("Fn_71003781D8");  // 0x71003781D8
-SlotRet CreateSlot(EntityInfo* entity, u8* desc, u32 zero, f32 one) __asm__("Fn_71003789D0");
+f32 TraceBeam(Beam* self, StateContext* ctx, const EntityPlace* place, OptMatrix* frame,
+                     OptionalOf<Vec3>* normal, f32 length, f32 width) __asm__("Fn_71003781D8");  // 0x71003781D8
+SlotRet CreateSlot(Entity* entity, u8* desc, u32 zero, f32 one) __asm__("Fn_71003789D0");
 void SetSlotFrame(const u32* slot, u32 what, const OptMatrix* frame) __asm__("Fn_710005BED8");
 void SetBeamSound(Beam* self, StateContext* ctx, s32 state) __asm__("fn_710037A454");
 
@@ -241,12 +237,12 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
         self->mLength = self->mLength - self->mMaxLength >= 0.0f ? self->mMaxLength : self->mLength;
 
     f32 length = self->mLength;
-    OptNormal normal;
-    normal.mValid = false;
+    OptionalOf<Vec3> normal;
+    normal.mHas = false;
     OptMatrix frame;
     frame.mValid = false;
-    if (!(__builtin_fabsf(length) < kLengthEps)) {
-        self->mHitLength = TraceBeam(self, ctx, self->mEntity->ref, &frame, &normal, length, self->mWidth);
+    if (!IsSmall(length, kLengthEps)) {
+        self->mHitLength = TraceBeam(self, ctx, self->mEntity->mPlace, &frame, &normal, length, self->mWidth);
         if (frame.mValid) {
             if (JobList* jobs = self->mEffect) {
                 Params* p = self->mParams;
@@ -273,10 +269,11 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
                     OptMatrix at;
                     at.mValid = true;
                     memcpy(at.m, frame.m, sizeof(at.m));
-                    if (p->mAlongNormal && normal.mValid &&
-                        (normal.x != 0.0f || normal.y != 0.0f || normal.z != 0.0f)) {
+                    if (p->mAlongNormal && normal.mHas &&
+                        (normal.mValue.x != 0.0f || normal.mValue.y != 0.0f || normal.mValue.z != 0.0f)) {
                         AudioVec3 from = PositionOf(at);
-                        AudioVec3 to = {normal.x + at.m[0][3], normal.y + at.m[1][3], normal.z + at.m[2][3]};
+                        AudioVec3 to = {normal.mValue.x + at.m[0][3], normal.mValue.y + at.m[1][3],
+                                        normal.mValue.z + at.m[2][3]};
                         AudioVec3 up = UpOf(at);
                         *(Matrix34*)at.m = LookAt(&from, &to, &up);
                     }
@@ -330,9 +327,7 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
     if (self->mHitting) {
         self->mHitting = false;
         SenderInfo sender;
-        sender.sender = self->mId;
-        sender.valid = true;
-        memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
+        FillSender(sender, self->mId, self->mEntity);
         ConnectionArgs args(ConnectionArgs::Direct{});
         Fire(self, ctx, kStateHitEnded, &args, &sender);
     }

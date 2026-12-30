@@ -1,19 +1,10 @@
 // Calls the delegate list (+0x3E20 of each node's owner) of every node of a list with three arguments.
 // Names are guesses.
-#include "types.h"
-
-struct Target;
-
-struct Delegate {
-    u8 _00[0x10];
-    Delegate* mNext;                           // 0x10
-    Target* mObj;                              // 0x18
-    void (Target::*mFn)(u64 a, u64 b, u64 c);  // 0x20
-};
+#include "util/DelegateList.h"
 
 struct Owner {
     u8 _00[0x3E20];
-    Delegate* mDelegates;  // 0x3E20
+    DelegateNode<void(u64 a, u64 b, u64 c)>* mDelegates;  // 0x3E20
 };
 
 struct Node {
@@ -33,11 +24,6 @@ struct List {
 // 0x710092AAD8
 void List::Invoke(u64 a, u64 b, u64 c) {
     for (Node *n = mBegin, *end = mEnd; n != end; n = n->mNext) {  // hot
-#pragma nounroll
-        for (Delegate* d = n->mOwner->mDelegates; d;) {
-            Delegate* next = d->mNext;
-            (d->mObj->*d->mFn)(a, b, c);
-            d = next;
-        }
+        CallAllHot(n->mOwner->mDelegates, a, b, c);
     }
 }

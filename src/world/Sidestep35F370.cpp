@@ -10,9 +10,9 @@
 #include "math/Near.h"
 #include "math/Types.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 
 // Status M (hand-made states, see below): equiv 38 %/39 % (the stubbed type check stops generated inputs); hand-made
 // states (tools/synth/Sidestep35F370.py, equiv --real --no-step-in): REAL-EQUAL 94 %/97 % in 12 states, a flipped side
@@ -28,13 +28,13 @@ struct MovingPart {
     Vec3 mVelocity;  // 0x688
 };
 
-bool Sidestep(EntityWorld* world, const ParamSet* params, const Vec3* origin, const Vec3* dir,
+bool Sidestep(EntityWorld* world, const Entity* entity, const Vec3* origin, const Vec3* dir,
               Vec3* out) __asm__("_Z14Sidestep35F370P11EntityWorldPK12Params35F370PK9Vec35F370S6_PS4_");
 
 // 0x710035F370
-bool Sidestep(EntityWorld* world, const ParamSet* params, const Vec3* origin, const Vec3* dir, Vec3* out) {
+bool Sidestep(EntityWorld* world, const Entity* entity, const Vec3* origin, const Vec3* dir, Vec3* out) {
     f32 vx = 0.0f, vy = 0.0f, vz = 0.0f;
-    if (EntityBase* e = FindTypedEntity(world, params->Find(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
+    if (EntityBase* e = FindTypedEntity(world, entity->Find(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
         const Vec3& velocity = ((MovingPart*)e)->mVelocity;
         vx = velocity.x;
         vy = velocity.y;

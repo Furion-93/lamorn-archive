@@ -1,6 +1,7 @@
 // A resource of id lists addressed by a 16-bit slot index, searched for one id. Names are guesses.
 #include "types.h"
 #include "util/AtOffset.h"
+#include "util/OptionalOf.h"
 
 struct IdList {
     u16 mCount;
@@ -20,17 +21,12 @@ struct IdListCursor {
     s16 mSlot;  // 0x40
 };
 
-struct IdLookup {
-    u32 mIndex;
-    bool mFound;
-};
-
-IdLookup FindIdInSlot(const IdListCursor* cursor, u32 id);  // 0x710029CF90
+OptionalOf<u32> FindIdInSlot(const IdListCursor* cursor, u32 id);  // 0x710029CF90
 
 // M: the original merges the null/range checks with ccmp (loads the count before the null test) and
 // builds the result in one shared block
 // 0x710029CF90
-IdLookup FindIdInSlot(const IdListCursor* cursor, u32 id) {
+OptionalOf<u32> FindIdInSlot(const IdListCursor* cursor, u32 id) {
     const IdListRes* res = cursor->mRes;
     s32 slot = cursor->mSlot;
     if (!res || res->mListCount <= (u32)slot)

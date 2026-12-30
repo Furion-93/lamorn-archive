@@ -1,20 +1,8 @@
 // Intrusive doubly linked lists {head, tail, count} of nodes with prev/next links: erase returning
 // the next node (and the list), and erase from a list picked by the node's bucket index. Names are
 // guesses.
-#include "types.h"
 #include "unk/LoadNext.h"
-
-struct LinkNode8 {
-    u64 unk00;
-    LinkNode8* mPrev;  // 0x08
-    LinkNode8* mNext;  // 0x10
-};
-
-struct LinkNode10 {
-    u64 unk00[2];
-    LinkNode10* mPrev;  // 0x10
-    LinkNode10* mNext;  // 0x18
-};
+#include "util/LinkedNodes.h"
 
 struct BucketNode2E {
     u64 unk00;
@@ -33,21 +21,9 @@ struct BucketNode30 {
 };
 
 template <typename Node>
-struct LinkList {
-    struct Iterator {
-        Node* mNode;
-        LinkList* mList;
-    };
-
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    s64 mCount;   // 0x10
-};
-
-template <typename Node>
 struct LinkBucket {
     u64 unk00;
-    LinkList<Node>* mList;
+    LinkedList<Node>* mList;
 };
 
 template <typename Node>
@@ -58,22 +34,27 @@ struct BucketedLists {
     void Remove(Node* node);
 };
 
-LinkList<LinkNode8>::Iterator EraseNode8(LinkList<LinkNode8>* list, LinkNode8* node);    // 0x71000ADAD8
-LinkList<LinkNode8>::Iterator EraseNode8B(LinkList<LinkNode8>* list, LinkNode8* node);   // 0x710004E3E0
-LinkNode10* EraseNode10(LinkList<LinkNode10>* list, LinkNode10* node);                   // 0x71000D6A60
-void RemoveBucketNode2E(BucketedLists<BucketNode2E>* lists, BucketNode2E* node);        // 0x71000D8D38
-void RemoveBucketNode30(BucketedLists<BucketNode30>* lists, BucketNode30* node);        // 0x710004E368
+LinkedPos<8> EraseNode8(LinkedNodes<8>* list, LinkedNode<8>* node)
+    __asm__("_Z10EraseNode8P8LinkListI9LinkNode8EPS0_");  // 0x71000ADAD8
+LinkedPos<8> EraseNode8B(LinkedNodes<8>* list, LinkedNode<8>* node)
+    __asm__("_Z11EraseNode8BP8LinkListI9LinkNode8EPS0_");  // 0x710004E3E0
+LinkedNode<0x10>* EraseNode10(LinkedNodes<0x10>* list, LinkedNode<0x10>* node)
+    __asm__("_Z11EraseNode10P8LinkListI10LinkNode10EPS0_");  // 0x71000D6A60
+void RemoveBucketNode2E(BucketedLists<BucketNode2E>* lists, BucketNode2E* node)
+    __asm__("_Z18RemoveBucketNode2EP13BucketedListsI12BucketNode2EEPS0_");  // 0x71000D8D38
+void RemoveBucketNode30(BucketedLists<BucketNode30>* lists, BucketNode30* node)
+    __asm__("_Z18RemoveBucketNode30P13BucketedListsI12BucketNode30EPS0_");  // 0x710004E368
 
 // 0x71000ADAD8
-LinkList<LinkNode8>::Iterator EraseNode8(LinkList<LinkNode8>* list, LinkNode8* node) {
-    LinkNode8* nextNode;
+LinkedPos<8> EraseNode8(LinkedNodes<8>* list, LinkedNode<8>* node) {
+    LinkedNode<8>* nextNode;
     if (node) {
         nextNode = node->mNext;
     } else {
         nextNode = nullptr;  // cold
         asm("" : "+r"(nextNode));  // cold
     }
-    LinkList<LinkNode8>::Iterator next = {nextNode, list};
+    LinkedPos<8> next = {nextNode, list};
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)
@@ -89,8 +70,8 @@ LinkList<LinkNode8>::Iterator EraseNode8(LinkList<LinkNode8>* list, LinkNode8* n
 }
 
 // 0x710004E3E0
-LinkList<LinkNode8>::Iterator EraseNode8B(LinkList<LinkNode8>* list, LinkNode8* node) {  // hot
-    LinkList<LinkNode8>::Iterator next = {node ? node->mNext : nullptr, list};
+LinkedPos<8> EraseNode8B(LinkedNodes<8>* list, LinkedNode<8>* node) {  // hot
+    LinkedPos<8> next = {node ? node->mNext : nullptr, list};
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)
@@ -106,8 +87,8 @@ LinkList<LinkNode8>::Iterator EraseNode8B(LinkList<LinkNode8>* list, LinkNode8* 
 }
 
 // 0x71000D6A60
-LinkNode10* EraseNode10(LinkList<LinkNode10>* list, LinkNode10* node) {
-    LinkNode10* next;  // count 100000
+LinkedNode<0x10>* EraseNode10(LinkedNodes<0x10>* list, LinkedNode<0x10>* node) {
+    LinkedNode<0x10>* next;  // count 100000
     if (node)  // count 100000
         next = node->mNext;  // count 100000
     else  // count 100000
@@ -129,70 +110,37 @@ LinkNode10* EraseNode10(LinkList<LinkNode10>* list, LinkNode10* node) {
 // 0x71000D8D38
 void RemoveBucketNode2E(BucketedLists<BucketNode2E>* lists, BucketNode2E* node) {  // hot
     s64 bucket = node->mBucket;
-    LinkList<BucketNode2E>* list = lists->mBuckets[bucket].mList;
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = LoadNext(node);
-    if (LoadNext(node))
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    LinkedList<BucketNode2E>* list = lists->mBuckets[bucket].mList;
+    UnlinkNode(list, node);  // inline UnlinkNode
     node->mBucket = -1;
 }
 
 // 0x710004E368
 void RemoveBucketNode30(BucketedLists<BucketNode30>* lists, BucketNode30* node) {  // hot
     s64 bucket = node->mBucket;
-    LinkList<BucketNode30>* list = lists->mBuckets[bucket].mList;
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
-        node->mPrev->mNext = LoadNext(node);
-    if (LoadNext(node))
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
+    LinkedList<BucketNode30>* list = lists->mBuckets[bucket].mList;
+    UnlinkNode(list, node);  // inline UnlinkNode
     node->mBucket = -1;
 }
 
-struct LinkNode0 {
-    LinkNode0* mPrev;  // 0x00
-    LinkNode0* mNext;  // 0x08
-};
-
-void UnlinkAll(LinkList<LinkNode0>* list);  // 0x7100295050
+void UnlinkAll(LinkedNodes<0>* list)
+    __asm__("_Z9UnlinkAllP8LinkListI9LinkNode0E");  // 0x7100295050
 
 // 0x7100295050
-[[gnu::cold]] void UnlinkAll(LinkList<LinkNode0>* list) {  // hot
-    for (LinkNode0* node = list->mHead; node;) {
-        LinkNode0* next = node->mNext;
-        if (list->mHead == node)
-            list->mHead = next;
-        if (list->mTail == node)
-            list->mTail = node->mPrev;
-        --list->mCount;
-        if (node->mPrev)
-            node->mPrev->mNext = LoadNext(node);
-        if (LoadNext(node))
-            node->mNext->mPrev = node->mPrev;
-        node->mPrev = nullptr;
-        node->mNext = nullptr;
+[[gnu::cold]] void UnlinkAll(LinkedNodes<0>* list) {  // hot
+    for (LinkedNode<0>* node = list->mHead; node;) {
+        LinkedNode<0>* next = node->mNext;
+        UnlinkNode(list, node);  // inline UnlinkNode
         node = next;
     }
 }
 
-LinkNode0* RemoveNode0(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x71000F6F68
+LinkedNode<0>* RemoveNode0(LinkedNodes<0>* list, LinkedNode<0>* node)
+    __asm__("_Z11RemoveNode0P8LinkListI9LinkNode0EPS0_");  // 0x71000F6F68
 
 // 0x71000F6F68
-LinkNode0* RemoveNode0(LinkList<LinkNode0>* list, LinkNode0* node) {
-    LinkNode0* next = node->mNext;
+LinkedNode<0>* RemoveNode0(LinkedNodes<0>* list, LinkedNode<0>* node) {
+    LinkedNode<0>* next = node->mNext;
     if (list->mHead == node)
         list->mHead = next;
     if (list->mTail == node)
@@ -207,11 +155,12 @@ LinkNode0* RemoveNode0(LinkList<LinkNode0>* list, LinkNode0* node) {
     return next;
 }
 
-void PushBackNode0(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x710029500C
+void PushBackNode0(LinkedNodes<0>* list, LinkedNode<0>* node)
+    __asm__("_Z13PushBackNode0P8LinkListI9LinkNode0EPS0_");  // 0x710029500C
 
 // 0x710029500C
-void PushBackNode0(LinkList<LinkNode0>* list, LinkNode0* node) {  // hot 10000
-    LinkNode0* tail = list->mTail;
+void PushBackNode0(LinkedNodes<0>* list, LinkedNode<0>* node) {  // hot 10000
+    LinkedNode<0>* tail = list->mTail;
     node->mPrev = tail;
     if (tail)
         tail->mNext = node;
@@ -223,11 +172,12 @@ void PushBackNode0(LinkList<LinkNode0>* list, LinkNode0* node) {  // hot 10000
         list->mTail = node;  // warm 600
 }
 
-void PushBackNode0B(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x710007A0D0
+void PushBackNode0B(LinkedNodes<0>* list, LinkedNode<0>* node)
+    __asm__("_Z14PushBackNode0BP8LinkListI9LinkNode0EPS0_");  // 0x710007A0D0
 
 // 0x710007A0D0
-void PushBackNode0B(LinkList<LinkNode0>* list, LinkNode0* node) {
-    LinkNode0* tail = list->mTail;
+void PushBackNode0B(LinkedNodes<0>* list, LinkedNode<0>* node) {
+    LinkedNode<0>* tail = list->mTail;
     node->mPrev = tail;
     if (tail)
         tail->mNext = node;
@@ -239,11 +189,12 @@ void PushBackNode0B(LinkList<LinkNode0>* list, LinkNode0* node) {
         list->mTail = node;
 }
 
-void PushBackNode0C(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x71000F6FD0
+void PushBackNode0C(LinkedNodes<0>* list, LinkedNode<0>* node)
+    __asm__("_Z14PushBackNode0CP8LinkListI9LinkNode0EPS0_");  // 0x71000F6FD0
 
 // 0x71000F6FD0
-void PushBackNode0C(LinkList<LinkNode0>* list, LinkNode0* node) {
-    LinkNode0* tail = list->mTail;
+void PushBackNode0C(LinkedNodes<0>* list, LinkedNode<0>* node) {
+    LinkedNode<0>* tail = list->mTail;
     node->mPrev = tail;
     node->mNext = nullptr;
     if (tail)
@@ -255,11 +206,12 @@ void PushBackNode0C(LinkList<LinkNode0>* list, LinkNode0* node) {
         list->mTail = node;
 }
 
-void PushBackNode8(LinkList<LinkNode8>* list, LinkNode8* node);  // 0x710019E3D0
+void PushBackNode8(LinkedNodes<8>* list, LinkedNode<8>* node)
+    __asm__("_Z13PushBackNode8P8LinkListI9LinkNode8EPS0_");  // 0x710019E3D0
 
 // 0x710019E3D0
-void PushBackNode8(LinkList<LinkNode8>* list, LinkNode8* node) {
-    LinkNode8* tail = list->mTail;
+void PushBackNode8(LinkedNodes<8>* list, LinkedNode<8>* node) {
+    LinkedNode<8>* tail = list->mTail;
     node->mPrev = tail;
     node->mNext = nullptr;
     if (tail)
@@ -271,11 +223,12 @@ void PushBackNode8(LinkList<LinkNode8>* list, LinkNode8* node) {
         list->mTail = node;
 }
 
-void PushBackNode8B(LinkList<LinkNode8>* list, LinkNode8* node);  // 0x71000EE06C
+void PushBackNode8B(LinkedNodes<8>* list, LinkedNode<8>* node)
+    __asm__("_Z14PushBackNode8BP8LinkListI9LinkNode8EPS0_");  // 0x71000EE06C
 
 // 0x71000EE06C
-void PushBackNode8B(LinkList<LinkNode8>* list, LinkNode8* node) {
-    LinkNode8* tail = list->mTail;
+void PushBackNode8B(LinkedNodes<8>* list, LinkedNode<8>* node) {
+    LinkedNode<8>* tail = list->mTail;
     node->mPrev = tail;
     node->mNext = nullptr;
     if (tail)
@@ -287,11 +240,12 @@ void PushBackNode8B(LinkList<LinkNode8>* list, LinkNode8* node) {
         list->mTail = node;
 }
 
-void PushFrontNode0(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x710003E7D4
+void PushFrontNode0(LinkedNodes<0>* list, LinkedNode<0>* node)
+    __asm__("_Z14PushFrontNode0P8LinkListI9LinkNode0EPS0_");  // 0x710003E7D4
 
 // 0x710003E7D4
-void PushFrontNode0(LinkList<LinkNode0>* list, LinkNode0* node) {
-    LinkNode0* head = list->mHead;
+void PushFrontNode0(LinkedNodes<0>* list, LinkedNode<0>* node) {
+    LinkedNode<0>* head = list->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -303,11 +257,12 @@ void PushFrontNode0(LinkList<LinkNode0>* list, LinkNode0* node) {
         list->mTail = node;
 }
 
-void PushFrontNode0B(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x71002950BC
+void PushFrontNode0B(LinkedNodes<0>* list, LinkedNode<0>* node)
+    __asm__("_Z15PushFrontNode0BP8LinkListI9LinkNode0EPS0_");  // 0x71002950BC
 
 // 0x71002950BC
-void PushFrontNode0B(LinkList<LinkNode0>* list, LinkNode0* node) {  // hot 10000
-    LinkNode0* head = list->mHead;
+void PushFrontNode0B(LinkedNodes<0>* list, LinkedNode<0>* node) {  // hot 10000
+    LinkedNode<0>* head = list->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -319,10 +274,11 @@ void PushFrontNode0B(LinkList<LinkNode0>* list, LinkNode0* node) {  // hot 10000
         list->mTail = node;  // warm 600
 }
 
-void RemoveNode8(LinkList<LinkNode8>* list, LinkNode8* node);  // 0x7100AE20C0
+void RemoveNode8(LinkedNodes<8>* list, LinkedNode<8>* node)
+    __asm__("_Z11RemoveNode8P8LinkListI9LinkNode8EPS0_");  // 0x7100AE20C0
 
 // 0x7100AE20C0
-void RemoveNode8(LinkList<LinkNode8>* list, LinkNode8* node) {
+void RemoveNode8(LinkedNodes<8>* list, LinkedNode<8>* node) {
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)
@@ -336,11 +292,11 @@ void RemoveNode8(LinkList<LinkNode8>* list, LinkNode8* node) {
     node->mNext = nullptr;
 }
 
-void RemoveNode(LinkList<LinkNode0>* list, LinkNode0* node)
+void RemoveNode(LinkedNodes<0>* list, LinkedNode<0>* node)
     __asm__("_Z17RemoveNode0ACF580P8LinkListI9LinkNode0EPS0_");  // 0x7100ACF580
 
 // 0x7100ACF580
-void RemoveNode(LinkList<LinkNode0>* list, LinkNode0* node) {
+void RemoveNode(LinkedNodes<0>* list, LinkedNode<0>* node) {
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)
@@ -354,16 +310,17 @@ void RemoveNode(LinkList<LinkNode0>* list, LinkNode0* node) {
     node->mNext = nullptr;
 }
 
-LinkList<LinkNode8>::Iterator EraseNode8AD0DFC(LinkList<LinkNode8>* list, LinkNode8* node);  // 0x7100AD0DFC
+LinkedPos<8> EraseNode8AD0DFC(LinkedNodes<8>* list, LinkedNode<8>* node)
+    __asm__("_Z16EraseNode8AD0DFCP8LinkListI9LinkNode8EPS0_");  // 0x7100AD0DFC
 
 // 0x7100AD0DFC
-LinkList<LinkNode8>::Iterator EraseNode8AD0DFC(LinkList<LinkNode8>* list, LinkNode8* node) {
-    LinkNode8* nextNode = nullptr;
+LinkedPos<8> EraseNode8AD0DFC(LinkedNodes<8>* list, LinkedNode<8>* node) {
+    LinkedNode<8>* nextNode = nullptr;
     if (node)
         nextNode = node->mNext;
     else
         nextNode = nullptr;  // warm 1
-    LinkList<LinkNode8>::Iterator next = {nextNode, list};
+    LinkedPos<8> next = {nextNode, list};
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)

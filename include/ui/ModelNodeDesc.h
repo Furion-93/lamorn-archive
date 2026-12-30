@@ -3,6 +3,7 @@
 #include "memory/GameMemory.h"
 #include "ui/ModelNode.h"
 #include "util/Atomic.h"
+#include "util/FreeToHeap.h"
 #include "util/VectorInsert.h"
 
 // how much of the light a node gets
@@ -37,10 +38,7 @@ void CopyParams(NodeParams* self, const NodeParams* other) __asm__("_ZN13TripleV
 [[gnu::always_inline]] static inline void FreeList(void* data) {
     if (!data)
         return;
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 20
-    owner = owner ? owner : gDefaultAllocator;  // warm 20
-    if (owner)  // warm 20
-        owner->Free(data);  // warm 20
+    FreeToHeapSel(data);  // warm 20
 }
 
 // profile: _ZN10NodeParams7DestroyEv

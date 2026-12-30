@@ -1,67 +1,34 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Names are guesses.
 #include "types.h"
 #include "game/EntityLookup.h"
-#include "util/PlacementNew.h"
-#include "util/RawMemory.h"
+#include "world/TaggedValue.h"
 
-// a result built where the caller says (x8); its size does not matter
-struct Result {
-    u8 mData[0x18];
+TaggedValue Get5D27A0(HandleOwner* owner, EntityWorld* world, const Slot* slots, u32 index)
+    __asm__("_Z18GetSlotValue5D27A0P17HandleOwner5D27A0P11EntityWorldPK10Slot5D27A0j");
+TaggedValue GetAD727C(HandleOwner* owner, const Slot* slots) __asm__("Fn_7100AD727C");
+TaggedValue GetAD72D4(HandleOwner* owner, EntityWorld* world, const Slot* slots) __asm__("Fn_7100AD72D4");
+struct KeyedCopy {
+    u32 mKey;          // 0x00
+    TaggedList mList;  // 0x04
+    KeyedCopy(u32 key, const TaggedList& list) __asm__("_Z15CopyPairs521250P14PairCopy521250jPK16PairSource521250");
 };
-
-Result Fn_7100AD727C(void*, void*) __asm__("Fn_7100AD727C");
-Result Fn_7100AD72D4(void*, u64, void*) __asm__("Fn_7100AD72D4");
-void CopyPairs521250(void*, u32, void*) __asm__("_Z15CopyPairs521250P14PairCopy521250jPK16PairSource521250");
-Result GetSlotValue5D27A0(void*, u64, void*,
-                          u32) __asm__("_Z18GetSlotValue5D27A0P17HandleOwner5D27A0P11EntityWorldPK10Slot5D27A0j");
-
-struct ObjAD7148 {
+struct OwnerAD7148 {
     u8 mPad00[0x4C];
-    u32 mUnk4C;  // 0x4C
+    u32 mHandle;  // 0x4C
 };
-
-struct RetAD7148 {
-    u8 mPad0[0x18];
-};
-
-RetAD7148 InitAD7148(ObjAD7148* self, u64 a1, u64 a2, u8* a3);
+KeyedCopy Query(OwnerAD7148* owner, EntityWorld* world, u32 key, const KeyedTaggedList* src)
+    __asm__("_Z10InitAD7148P9ObjAD7148mmPh");
 
 // 0x7100AD7148
-RetAD7148 InitAD7148(ObjAD7148* self, u64 a1, u64 a2, u8* a3) {
-    alignas(4) u8 locC[0x84];
-    RetAD7148 ret;
-    u64 v0 = (u64)(s32)At<u32>(a3, 0x4);
-    At<u32>(locC, 0) = (u32)v0;
-    if (!((u32)v0 == 0)) {
-        u64 l0 = (u64)(u8*)a3 + 0x8;
-        u64 l1 = v0;
-        u64 l2 = (u64)(locC + 0x4);
-        for (;;) {
-            u32 v1 = At<u32>((void*)l0, 0);
-            u32 v2 = At<u32>((void*)l0, 0x4);
-            u64 t0 = (u64)(l1 - 1);
-            At<u32>((void*)l2, 0) = v1;
-            At<u32>((void*)l2, 0x4) = v2;
-            if (l1 == 1) {
-                break;
-            }
-            l0 = (u64)(u8*)l0 + 0x8;  // warm 10
-            l1 = t0;  // warm 10
-            l2 = (u64)(u8*)l2 + 0x8;  // warm 10
-        }
-    }
-    u32 v3 = self->mUnk4C;
-    u64 m19;
-    u64 m15;
-    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v3, 0x986AD9EAu);
-    m15 = !ent0 ? 0 : (u64)ent0;
-    m19 = m15;
-    new ((locC + 0x5C)) Result(GetSlotValue5D27A0((u8*)m19 + 0x280, a1, (locC + 0), 0));
-    At<u64>(locC, 0x4) = At<u64>(locC, 0x5C);
-    new ((locC + 0x5C)) Result(Fn_7100AD727C(self, (locC + 0)));
-    At<u64>(locC, 0xC) = At<u64>(locC, 0x5C);
-    new ((locC + 0x5C)) Result(Fn_7100AD72D4(self, a1, (locC + 0)));
-    At<u64>(locC, 0x14) = At<u64>(locC, 0x5C);
-    CopyPairs521250(&ret, (u64)(u32)a2, (locC + 0));
-    return ret;
+KeyedCopy Query(OwnerAD7148* owner, EntityWorld* world, u32 key, const KeyedTaggedList* src) {
+    TaggedList list(src->mList);
+    EntityBase* found;
+    u32 handle = owner->mHandle;
+    if (handle == kNullHandle || !(found = world->mEntries[SlotOf(handle)].mEntity) || found->mHandle != handle ||
+        !IsAlive(found) || found->GetTypeId() != 0x986AD9EA)
+        found = nullptr;  // cold
+    list.mItems[0] = Get5D27A0((HandleOwner*)((u8*)found + 0x280), world, (const Slot*)&list, 0);
+    list.mItems[1] = GetAD727C((HandleOwner*)owner, (const Slot*)&list);
+    list.mItems[2] = GetAD72D4((HandleOwner*)owner, world, (const Slot*)&list);
+    return KeyedCopy(key, list);
 }

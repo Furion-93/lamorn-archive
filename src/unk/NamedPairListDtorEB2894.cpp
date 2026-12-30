@@ -1,6 +1,7 @@
 // Base destructor of an object holding a name and an array of 0x38-byte records with two strings.
 // Names are guesses.
 #include "util/Atomic.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
@@ -49,13 +50,8 @@ NamedPairListEB2894::~NamedPairListEB2894() {
         }
         data = mData;  // hot
     }
-    if (data) {  // hot
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(data);  // cold
-    }
+    if (data)  // hot
+        FreeToHeap(data);  // cold
     if (mName.mBuffer) {  // hot
         if (DropCount(&mName.mBuffer->refCount) == 0)  // cold
             HeapFree(mName.mBuffer);  // cold

@@ -1,6 +1,7 @@
 // Small helpers of the slot update: voice and sound lookups, containers, shape tests. Names are
 // guesses.
 #include "math/CurveValue.h"
+#include "math/MinMax.h"
 #include "util/Opaque.h"
 #include "audio/SlotVoice.h"
 #include "audio/SoundShape.h"
@@ -65,7 +66,7 @@ void EnsureCapacity(PendingEvents* events, s64 capacity) {
     if ((u64)cap >= (u64)capacity)
         return;
     u32 n = Opaque(cap * 2);
-    s64 next = (s32)(n > 1 ? n : 1);
+    s64 next = (s32)LargerOf(n, 1);
     s64 grow;
     do {
         grow = next;

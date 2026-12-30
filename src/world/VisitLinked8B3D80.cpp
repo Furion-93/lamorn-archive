@@ -1,28 +1,19 @@
-// Calls a visitor (vtable 0x71017CE778, carrying the caller's argument) on every item of the
-// component of each live entity in a handle list (+0x48 count, +0x68 handles). The entity's
-// component sits at +0x20, its items at +0x120 (count +0xF8). Names are guesses.
+// Calls a visitor (vtable 0x71017CE778, carrying the caller's argument) on every renderer of the
+// entity of each live component in a handle list. Names are guesses.
 #include "game/EntityWorld.h"
-
-struct Item;
+#include "world/Entity.h"
 
 struct Visitor;
 struct VisitorVtbl {
     void* unk00;
     void* unk08;
-    void (*visit)(Visitor* self, EntityWorld* world, Item* item);  // 0x10
+    void (*visit)(Visitor* self, EntityWorld* world, ImageRenderer* renderer);  // 0x10
 };
 extern const VisitorVtbl kVisitorVtbl __asm__("g_71017CE778");
 
 struct Visitor {
     const VisitorVtbl* vtbl;  // 0x00
     void* arg;                // 0x08
-};
-
-struct ItemOwner {
-    u8 _00[0xF8];
-    s32 mItemCount;  // 0xF8
-    u8 _FC[0x120 - 0xFC];
-    Item** mItems;   // 0x120
 };
 
 struct HandleList {
@@ -42,25 +33,25 @@ void VisitLinked(HandleList* list, EntityWorld* world, void* arg) {  // hot
         return;
     EntityEntry* entries = world->mEntries;
     __asm__("" : "+r"(entries));
-    u32* it = list->mHandles;
-    u32* end = it + count;
+    u32* handles = list->mHandles;
+    u32* end = handles + count;
     do {
-        u32 handle = *it;
+        u32 handle = *handles;
         if (handle == kNullHandle)
             continue;
         EntityBase* e = EntityAt(entries, handle);
         if (!IsAliveAs(e, handle))
             continue;
-        ItemOwner* c = (ItemOwner*)e->mParams;
-        if (!c)
+        Entity* entity = e->mEntity;
+        if (!entity)
             continue;
         Visitor visitor = {&kVisitorVtbl, arg};
-        s32 n = c->mItemCount;
+        s32 n = entity->mRendererCount;
         if (n == 0)
             continue;
-        Item** item = c->mItems;
+        ImageRenderer** it = entity->mRenderers;
 #pragma clang loop unroll(disable)
-        for (Item** last = item + n; item != last; ++item)
-            visitor.vtbl->visit(&visitor, world, *item);
-    } while (++it != end);
+        for (ImageRenderer** last = it + n; it != last; ++it)
+            visitor.vtbl->visit(&visitor, world, *it);
+    } while (++handles != end);
 }

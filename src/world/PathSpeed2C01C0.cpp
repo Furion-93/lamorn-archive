@@ -8,6 +8,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
 #include "util/OptionalOf.h"
@@ -134,7 +135,7 @@ OptionalOf<f32> PathSpeed(Self* self, EntityWorld* world, const Vec3* from, cons
         f32 dz = from->z - to->z;
         f32 dist = FastSqrt(dy * dy + dx * dx + dz * dz);
         f32 speed;
-        if (__builtin_fabsf(dist) < 1e-5f) {
+        if (IsSmall(dist, 1e-5f)) {
             speed = h->mStartSpeed;
         } else {
             f32 top = h->mFixedTop ? h->mTopSpeed : h->mComponents[h->mCurrent].mPtr->TopSpeed(world);

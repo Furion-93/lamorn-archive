@@ -17,7 +17,7 @@ struct HeldDelegate {
             u64 mAdjust;  // 0x10, twice the offset of the object
         };
     };
-    void* mUnk18;  // 0x18, see util/Delegate.h
+    void* mPlain;  // 0x18, see util/Delegate.h
 
     [[gnu::always_inline]] static R Call(u8* target, u64 code, u64 adjust, Args... args) {
         u64 function = (adjust & 1) == 0 ? code : *(const u64*)(*(u8**)target + code);
@@ -32,7 +32,7 @@ template <u64 Offset, typename... Args>
     u64 code = call.mCode;
     u64 adjust = call.mAdjust;
     HeldDelegate<void, Args...> none = {};
-    if (!(!self && (call.mFunction == none.mFunction) & (call.mUnk18 == none.mUnk18))) {
+    if (!(!self && (call.mFunction == none.mFunction) & (call.mPlain == none.mPlain))) {
         u8* target = (u8*)self + ((s64)adjust >> 1);                         // cold
         HeldDelegate<void, Args...>::Call(target, code, adjust, args...);  // cold
     }
@@ -46,7 +46,7 @@ template <u64 Offset, typename R, typename... Args>
     u64 code = call.mCode;
     u64 adjust = call.mAdjust;
     HeldDelegate<R, Args...> none = {};
-    if (!(!self && (call.mFunction == none.mFunction) & (call.mUnk18 == none.mUnk18))) {
+    if (!(!self && (call.mFunction == none.mFunction) & (call.mPlain == none.mPlain))) {
         u8* target = (u8*)self + ((s64)adjust >> 1);                      // cold
         return HeldDelegate<R, Args...>::Call(target, code, adjust, args...);  // cold
     }
@@ -61,7 +61,7 @@ template <typename Held, typename... Args>
     u64 code = call.mCode;
     u64 adjust = call.mAdjust;
     HeldDelegate<void, Args...> none = {};
-    if (!(!self && call.mFunction == none.mFunction && !call.mUnk18)) {
+    if (!(!self && call.mFunction == none.mFunction && !call.mPlain)) {
         u8* target = (u8*)self + ((s64)adjust >> 1);                         // count 100
         HeldDelegate<void, Args...>::Call(target, code, adjust, args...);  // count 100
     }

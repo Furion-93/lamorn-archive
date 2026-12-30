@@ -16,7 +16,7 @@ template <u8* Vtbl, u8* BaseVtbl>
 [[gnu::always_inline]] inline void ThreeRefsDtor(u8* self) {
     *(u8**)self = Vtbl + 0x10;
     if (__atomic_sub_fetch(&(*(RefCounted**)(self + 0x58))->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        (*(RefCounted**)(self + 0x58))->Destroy();  // warm 1
+        (*(RefCounted**)(self + 0x58))->Destroy();  // warm 200
     *(u8**)self = BaseVtbl + 0x10;
     if (*(u64*)(self + 0x28))
         UnregisterThreeRefs(self);  // cold

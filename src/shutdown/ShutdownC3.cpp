@@ -8,7 +8,7 @@ void OnRenderDeviceFailed();  // 0x71009132A0
 void ShutdownStepC3() {
     PumpLoader();
     OnRenderDeviceFailed();
-    if (gRenderDeviceState.mSet)
+    if (gRenderDeviceState.mHas)
         gRenderDeviceState.mValue.~RenderDeviceState();  // cold
-    gRenderDeviceState.mSet = false;
+    gRenderDeviceState.mHas = false;
 }

@@ -3,6 +3,7 @@
 // word). Names are guesses.
 
 #include "types.h"
+#include "util/MadePtrs.h"
 
 #include "util/Bytes.h"
 #include "util/Heap.h"
@@ -51,17 +52,11 @@ struct Ctrl {
 };
 static_assert(sizeof(Ctrl) == 0x88);
 
-struct Shared {
-    Object* mObj;
-    Ctrl* mCtrl;
-    ~Shared();  // releases the reference: returned through memory
-};
-
-Shared MakeShared(Src* src) __asm__("_Z16MakeShared7D2E50P9Src7D2E50");  // 0x71007D2E50
+MadeShared<Object, Ctrl> MakeShared(Src* src) __asm__("_Z16MakeShared7D2E50P9Src7D2E50");  // 0x71007D2E50
 
 // m: scheduling (the original stores the vtable through the call result with a post-increment)
 // 0x71007D2E50
-Shared MakeShared(Src* src) {
+MadeShared<Object, Ctrl> MakeShared(Src* src) {
     Ctrl* c = new (HeapAlloc(sizeof(Ctrl))) Ctrl(src);
     return {&c->mObj, c};
 }

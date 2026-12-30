@@ -6,6 +6,7 @@
 #include "game/EntityWorld.h"
 #include "game/MadeObject.h"
 #include "game/MapDirectory.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "util/Bytes.h"
 #include "util/PlacementNew.h"
@@ -13,7 +14,7 @@
 #include "util/SharedPtr.h"
 #include "util/SmallArray.h"
 
-struct EntityInfo;
+struct Entity;
 
 struct OptionalPlace : OptionalMatrix34 {
     [[gnu::always_inline]] OptionalPlace() { mValid = false; }
@@ -359,7 +360,7 @@ struct DamageInfo {
     s32 mSourceComponent;     // 0x3F8, handle, whose entity the damage comes from, -1: not known
     s32 mPart;                // 0x3FC, a guess: of the entity that is hit
     OptionalPlace mHitPlace;  // 0x400
-    OptionalFloat mUnk434;    // for 0x710095D350, which divides it by a value of the target
+    OptionalFloat mUnk434;      // for 0x710095D350, which divides it by a value of the target
     MovablePtr mObstacleFilter;  // 0x440, a guess, for DamageArea: what can stop the damage
     MovablePtr mAreaFilter;      // 0x450, a guess, for DamageArea: what it looks for
     bool mIsUnchanged;           // 0x460, false: an instant kill or a DamageModifier has made something else of it
@@ -411,22 +412,22 @@ SIZE_ASSERT(DamagePlaces, 0xE4);
 
 // where the sender of a message and the entity are
 struct SenderInfo;
-struct EntityInfo;
-DamagePlaces MakeDamagePlaces(const SenderInfo& sender, const EntityInfo* entity);  // 0x7100948080
+DamagePlaces MakeDamagePlaces(const SenderInfo& sender, const Entity* entity)
+    __asm__("_Z16MakeDamagePlacesRK10SenderInfoPK10EntityInfo");  // 0x7100948080
 struct OptionalDamagePlaces {
-    [[gnu::always_inline]] OptionalDamagePlaces() : mValid(false) {}
-    [[gnu::always_inline]] OptionalDamagePlaces(const DamagePlaces& places) : mValid(true) {
+    [[gnu::always_inline]] OptionalDamagePlaces() : mHas(false) {}
+    [[gnu::always_inline]] OptionalDamagePlaces(const DamagePlaces& places) : mHas(true) {
         new (&mValue) DamagePlaces(places);
     }
 
     union {
         DamagePlaces mValue;
     };
-    bool mValid;  // 0xE4
+    bool mHas;  // 0xE4
 };
 
 // three places: target's, target at `place` and source's. The name is the one the generated sources call it by.
-DamagePlaces MakeDamagePlaces(const EntityInfo* target, const Matrix34* place, const EntityInfo* source) __asm__(
+DamagePlaces MakeDamagePlaces(const Entity* target, const Matrix34* place, const Entity* source) __asm__(
     "_Z10MakeTriplePK12Source7713A0PK11Block7713A0S1_");  // 0x71007713A0
 
 // what a set of responses makes of one kind of damage; layout from the constructor 0x7100248BE4
@@ -504,9 +505,9 @@ struct DamageOutcome {
     };
     // of an entity whose health changes like that
     [[gnu::always_inline]] static Fate GetFate(f32 before, f32 after) {
-        if (__builtin_fabsf(before) < kAsGoodAsZero)
+        if (IsSmall(before, kAsGoodAsZero))
             return kWasDead;
-        return __builtin_fabsf(after) < kAsGoodAsZero ? kDies : kLives;
+        return IsSmall(after, kAsGoodAsZero) ? kDies : kLives;
     }
 
     // nothing happened

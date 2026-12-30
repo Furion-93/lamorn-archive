@@ -2,6 +2,9 @@
 // Status M: the original keeps the `and` of the length after the count > 0 check and rotates the loop
 // differently.
 #include "types.h"
+#include "util/OptionalOf.h"
+#include "util/SortedMap.h"
+#include "util/SortedSearch.h"
 
 struct EnumMapEntry {
     u32 from;
@@ -12,51 +15,24 @@ bool MapEnumValue(u32* out, u32 value, const EnumMapEntry* table, s32 count);  /
 
 // 0x7100321770
 [[gnu::cold]] bool MapEnumValue(u32* out, u32 value, const EnumMapEntry* table, s32 count) {  // hot 1000
-    const EnumMapEntry* first = table;
     const EnumMapEntry* last = table + count;
-    if (count > 0) {
-        u64 len = (u64)count & 0x1FFFFFFFFFFFFFFF;
-        do {
-            u64 half = len >> 1;
-            const EnumMapEntry* mid = first + half;
-            if (mid->from < value) {
-                first = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while ((s64)len > 0);
-    }
+    const EnumMapEntry* first = LowerBound(table, last, &EnumMapEntry::from, value);
     if (first == last || value < first->from)
         return false;
     *out = first->to;
     return true;
 }
 
-struct OptionalU32 {
-    u32 value;
-    bool has;
-};
-
 // the value mapped from `value`, if the sorted table has it
-[[gnu::always_inline]] static inline OptionalU32 FindEnum(const EnumMapEntry* first, s32 count, u32 value) {
+[[gnu::always_inline]] static inline OptionalOf<u32> FindEnum(const EnumMapEntry* first, s32 count, u32 value) {
     const EnumMapEntry* last = first + count;
-    if (count > 0) {
-        u64 len = ((uintptr_t)last - (uintptr_t)first) >> 3;
-        do {
-            u64 half = len >> 1;
-            const EnumMapEntry* mid = first + half;
-            if (mid->from < value) {
-                first = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while ((s64)len > 0);
-    }
-    if (first == last || value < first->from)
-        return {0, false};
-    return {first->to, true};
+    first = LowerBound(first, last, &EnumMapEntry::from, value);
+    OptionalOf<u32> r;
+    if (first != last && value >= first->from)
+        r = {first->to, true};  // cold
+    else
+        r = {0, false};
+    return r;
 }
 
 struct EnumMapTable {
@@ -66,13 +42,11 @@ struct EnumMapTable {
     const EnumMapEntry* mEntries;  // 0x10
 };
 
-OptionalU32 FindEnumValue(const EnumMapTable* t, u32 value);  // 0x71002788CC
+OptionalOf<u32> FindEnumValue(const EnumMapTable* t, u32 value);  // 0x71002788CC
 
-// Status M: as MapEnumValue (the `and` of the length, loop rotation), and the original merges both
-// results in one `orr` before a shared ret.
 // 0x71002788CC
-OptionalU32 FindEnumValue(const EnumMapTable* t, u32 value) {
-    return FindEnum(t->mEntries, t->mCount, value);
+[[gnu::cold]] OptionalOf<u32> FindEnumValue(const EnumMapTable* t, u32 value) {
+    return FindEnum(t->mEntries, t->mCount, value);  // inline FindEnum
 }
 
 struct EnumMapTable400 {
@@ -82,12 +56,11 @@ struct EnumMapTable400 {
     const EnumMapEntry* mEntries;  // 0x408
 };
 
-OptionalU32 FindEnumValue400(const EnumMapTable400* t, u32 value);  // 0x7100427070
+OptionalOf<u32> FindEnumValue400(const EnumMapTable400* t, u32 value);  // 0x7100427070
 
-// Status M: as FindEnumValue.
 // 0x7100427070
-OptionalU32 FindEnumValue400(const EnumMapTable400* t, u32 value) {
-    return FindEnum(t->mEntries, t->mCount, value);
+[[gnu::cold]] OptionalOf<u32> FindEnumValue400(const EnumMapTable400* t, u32 value) {
+    return FindEnum(t->mEntries, t->mCount, value);  // inline FindEnum
 }
 
 struct FlaggedEntry14 {
@@ -106,28 +79,16 @@ struct FlaggedKeyTable {
     bool IsFlagged(const u32& key) const;  // 0x7100082D3C
 };
 
-// Status M: the original keeps the length as (count * 20) / 20 and selects in the loop with csel;
-// clang folds the length and branches.
 // 0x7100082D3C
-bool FlaggedKeyTable::IsFlagged(const u32& key) const {
+[[gnu::cold]] bool FlaggedKeyTable::IsFlagged(const u32& key) const {
     FlaggedEntry14* first = mEntries;
     FlaggedEntry14* last = first + mCount;
-    if (mCount > 0) {
-        u64 len = ((uintptr_t)last - (uintptr_t)first) / sizeof(FlaggedEntry14);
-        do {
-            u64 half = len >> 1;
-            FlaggedEntry14* mid = first + half;
-            if (mid->mKey < key) {
-                first = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while ((s64)len > 0);
-    }
-    if (last == first || key < first->mKey)
+    first = LowerBoundProfiled(first, last, &FlaggedEntry14::mKey, key);  // inline LowerBoundProfiled
+    if (last == first)
         return false;
-    if (!mFlags)
+    if (key < first->mKey)
+        return false;
+    if (!mFlags)  // cold
         return false;
     return mFlags[first - mEntries] != 0;
 }
@@ -148,19 +109,7 @@ bool FlaggedU32Table::IsFlagged(const u32& key) const {
     const u32* first = mKeys;
     const u32* last = first + mCount;
     u32 k = key;
-    if (mCount > 0) {
-        u64 len = (u64)mCount & 0x3FFFFFFFFFFFFFFF;
-        do {
-            u64 half = len >> 1;
-            const u32* mid = first + half;
-            if (*mid < k) {
-                first = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while ((s64)len > 0);
-    }
+    first = LowerBound(first, last, k);
     if (last == first || k < *first)
         return false;
     if (!mFlags)
@@ -174,13 +123,7 @@ struct KeyFlagValue {
     u8 unk05[3];
 };
 
-struct KeyFlagTable {
-    s32 mCount;                   // 0x00
-    u8 unk04[4];
-    const u32* mKeys;             // 0x08, sorted
-    u8 unk10[8];
-    const KeyFlagValue* mValues;  // 0x18, parallel to mKeys
-
+struct KeyFlagTable : SortedMap<const KeyFlagValue> {
     bool IsFlagged(const u32& key) const;  // 0x71002F946C
 };
 
@@ -190,19 +133,7 @@ bool KeyFlagTable::IsFlagged(const u32& key) const {
     const u32* first = mKeys;
     const u32* last = first + mCount;
     u32 k = key;
-    if (mCount > 0) {
-        u64 len = (u64)mCount & 0x3FFFFFFFFFFFFFFF;
-        do {
-            u64 half = len >> 1;
-            const u32* mid = first + half;
-            if (*mid < k) {
-                first = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while ((s64)len > 0);
-    }
+    first = LowerBound(first, last, k);
     if (last == first || k < *first)
         return false;
     if (!mValues)

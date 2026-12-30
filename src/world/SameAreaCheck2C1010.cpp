@@ -1,20 +1,14 @@
 // Whether an enemy's target is on the same navigation mesh as the enemy: on its own one when it moves on a mesh too,
 // else on the one of the room it is in. Who has no limits accepts any. Names are guesses.
 #include "game/AssetRef.h"
+#include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
+#include "world/Entity.h"
 #include "world/Navigator.h"
 #include "world/PositionSet.h"
 #include "world/RoomManager.h"
-
-struct TargetEntity {
-    enum : u16 { kInNoRoom = 0x80 };  // it isn't part of a room, for example the player
-
-    u8 _00[0x8C];
-    u16 mFlags;   // 0x8C
-    Room* mRoom;  // 0x90
-};
 
 struct PositionSetAsset {
     u64 mUnk00;
@@ -22,20 +16,20 @@ struct PositionSetAsset {
 };
 
 // 0x71005B4E08; the same search serves entities and parameters
-EntityBase* FindPositionUser(TargetEntity* entity, EntityWorld* world)
+EntityBase* FindPositionUser(Entity* entity, EntityWorld* world)
     __asm__("_Z16FindEntity5B4E08RK8ParamSetP11EntityWorld");
 
-bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, TargetEntity* target)
+bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, Entity* target)
     __asm__("_Z16InSameArea2C1010P11World2C1010P16AreaEntity2C1010P16AreaParams2C1010");
 
 // 0x71002C1010
-bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, TargetEntity* target) {  // hot 7000
+bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, Entity* target) {  // hot 7000
     Navigator* navigator = self->mNavigator;
     if (navigator->mHasNoLimits)
         return true;
     u32 key = navigator->mMeshId;  // warm 500
     PositionSetOwner* set = nullptr;  // warm 500
-    if (target->mFlags & TargetEntity::kInNoRoom) {  // warm 500
+    if (target->mEntityFlags & kEntityIsPlayer) {  // warm 500
         RoomManager* rooms = RoomsOf(world);  // warm 3
         Room* current = rooms->mCurrent.mPtr;  // warm 3
         RefCounted* owner = rooms->mCurrent.mOwner;  // warm 3

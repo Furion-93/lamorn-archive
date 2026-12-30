@@ -4,6 +4,7 @@
 extern "C" double modf(double x, double* ip);
 
 #include "audio/Curve.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Near.h"
@@ -41,8 +42,8 @@ template <bool kInline>
     f32 from = x <= end ? first : end;
     double cycles;
     f32 frac = (f32)modf((double)((x - from) / (end - first)), &cycles);
-    f32 offset = (end - first) * __builtin_fabsf(frac);
-    f32 count = __builtin_fabsf((f32)cycles) + 1.0f;
+    f32 offset = (end - first) * Abs(frac);
+    f32 count = Abs((f32)cycles) + 1.0f;
     f32 at = offset;  // the place inside the keys that x stands for
     if (!before) {
         u8 mode = curve->mPostMode;
@@ -52,14 +53,14 @@ template <bool kInline>
                 ComputeTangents(&keys[last], n >= 2 ? &keys[n - 2] : nullptr, nullptr);
                 k = Keys(curve);
             }
-            if (__builtin_fabsf(keys[last].mOut[0]) < kTangentEpsilon)
+            if (IsSmall(keys[last].mOut[0], kTangentEpsilon))
                 return k[last].y;
             return k[last].y + ((x - end) * keys[last].mOut[1]) / keys[last].mOut[0];
         }
         if (mode >= SoundCurve::kRepeat && mode <= SoundCurve::kOscillate)
             at = first + offset;
         // every other cycle runs backwards
-        if (mode == SoundCurve::kOscillate && !(__builtin_fabsf(fmodf(count, 2.0f)) < kEpsilon))
+        if (mode == SoundCurve::kOscillate && !IsSmall(fmodf(count, 2.0f), kEpsilon))
             at = end - offset;
     } else {
         u8 mode = curve->mPreMode;
@@ -69,13 +70,13 @@ template <bool kInline>
                 ComputeTangents(&keys[0], nullptr, &keys[1]);
                 k = Keys(curve);
             }
-            if (__builtin_fabsf(keys[0].mIn[0]) < kTangentEpsilon)
+            if (IsSmall(keys[0].mIn[0], kTangentEpsilon))
                 return k[0].y;
             return k[0].y - ((first - x) * keys[0].mIn[1]) / keys[0].mIn[0];
         }
         if (mode >= SoundCurve::kRepeat && mode <= SoundCurve::kOscillate)
             at = end - offset;
-        if (mode == SoundCurve::kOscillate && !(__builtin_fabsf(fmodf(count, 2.0f)) < kEpsilon))
+        if (mode == SoundCurve::kOscillate && !IsSmall(fmodf(count, 2.0f), kEpsilon))
             at = first + offset;
     }
     f32 y;

@@ -6,45 +6,61 @@ struct Obj1234AA0 {
     u64 mUnk00;  // 0x00
 };
 
-u32 Get1234AA0(Obj1234AA0* self, u8* a1, u8* a2);
+struct Arg1_1234AA0 {
+    u8 mUnk00;  // 0x00
+    u8 mPad01[0x7];
+    u64 mUnk08;  // 0x08
+};
+
+struct Arg2_1234AA0 {
+    u8 mUnk00;  // 0x00
+    u8 mPad01[0x7];
+    u64 mUnk08;  // 0x08
+};
+
+u32 Fn_7101234AA0(Obj1234AA0* self, Arg1_1234AA0* a1, Arg2_1234AA0* a2) __asm__("_Z10Get1234AA0P10Obj1234AA0PhS1_");
 
 // 0x7101234AA0
-u32 Get1234AA0(Obj1234AA0* self, u8* a1, u8* a2) {
-    u64 v0 = self->mUnk00;
-    u64 v1 = At<u64>(a1, 0x8);
-    u64 v2 = At<u64>(v0, 0x40);
-    u64 v3 = At<u64>(a2, 0x8);
-    u64 t0 = v1 - v2;
-    u64 t1 = v3 - v2;
-    if (((t0 >> 63) & 1) != 0) {
-        if (((t1 >> 63) & 1) != 0) {
-            return v1 < v3;  // cold
+[[gnu::cold]] u32 Fn_7101234AA0(Obj1234AA0* self, Arg1_1234AA0* a1, Arg2_1234AA0* a2) {
+    u32 result;
+    u64 second = At<u64>(a1, 8);  // count 10
+    u64 made = At<u64>(self->mUnk00, 0x40);  // count 50
+    u64 second2 = At<u64>(a2, 8);  // count 2000
+    u64 made2 = second - made;
+    u64 made3 = second2 - made;  // count 100
+    if ((s64)made2 < 0) {
+        if ((s64)made3 < 0) {  // cold
+            result = (u32)(second < (u64)second2);  // count 400
+            return result;  // count 20000
         }
-        if (v3 == v2) {
-            u32 v4 = At<u8>(a2, 0);
-            return v4 != 0;
+        if (second2 != made) {  // count 20000
+            return 0;
         }
-        return 0;
+        bool made4 = (At<u8>(a2, 0) != 0);
+        return made4;  // count 10
     }
-    if (v1 != v2) {
-        if (((t1 >> 63) & 1) != 0) {
-            return 1;
+    if (second == made) {  // count 10
+        if ((s64)made3 < 0) {  // count 10
+            bool made5 = (At<u8>(a1, 0) == 0);  // count 10
+            return made5;  // count 10
         }
-        if (v3 == v2) {
-            u32 t4 = At<u8>(a2, 0) != 0;
-            return t4;
+        asm volatile("" : : : "memory");  // count 300
+        u32 first = At<u8>(a1, 0);  // count 10
+        result = (u32)(first == 0);  // count 10
+        if (second2 != second) {  // count 100
+            return result;  // count 100
         }
-        return v1 < v3;
+        u32 first2 = At<u8>(a2, 0);  // count 20000
+        bool made6 = ((first == 0) && (first2 != 0));
+        return made6;
     }
-    if (((t1 >> 63) & 1) != 0) {
-        return At<u8>(a1, 0) == 0;
+    if ((s64)made3 >= 0) {  // cold
+        if (second2 == made) {
+            bool made7 = (At<u8>(a2, 0) != 0);  // cold
+            return made7;  // count 500
+        }
+        result = (u32)(second < (u64)second2);
+        return result;  // count 200
     }
-    u32 v7 = At<u8>(a1, 0);
-    u32 t7 = v7 == 0;
-    if (v3 != v1) {
-        return t7;
-    }
-    u32 v8 = At<u8>(a2, 0);
-    u32 t8 = v7 == 0 && v8 != 0;
-    return t8;
+    return 1;
 }

@@ -9,8 +9,8 @@
 #include "game/EntityLookup.h"
 #include "math/MatrixMath.h"
 #include "math/Transform.h"
-#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 void* CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");

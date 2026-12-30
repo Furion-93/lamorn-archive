@@ -7,6 +7,7 @@
 #include "memory/PageHeap.h"
 #include "nn/os.h"
 #include "util/Heap.h"
+#include "util/LinkedList.h"
 #include "util/Mutex.h"
 #include "util/NodeList.h"
 #include "util/String.h"
@@ -176,13 +177,9 @@ struct BlockPool {
 void* AllocBlocks(size_t size, size_t align, int flags);  // 0x710097FDE0
 
 // 0x18 bytes: the buffers of an FsBufferPool (mPrev / mNext links)
-struct FsBufferList {
+struct FsBufferList : LinkedList<FsBuffer> {
     void Remove(FsBuffer* buffer);  // 0x7100D3F090
     void Clear();                   // 0x7100D3EFC4
-
-    FsBuffer* mHead;  // 0x00
-    FsBuffer* mTail;  // 0x08
-    u64 mCount;       // 0x10
 };
 
 // 0x68 bytes: count buffers of the given size, each with a node in the buffer list

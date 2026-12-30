@@ -29,19 +29,18 @@ struct Object {
 
 void WriteOut(const Object* o) __asm__("_Z14WriteOutDA9E90PK9ObjDA9E90");  // 0x7100DA9E90
 
-// m: the disabled branch jumps to the ret after the cold block instead of the hot ret before it.
 // 0x7100DA9E90
 void WriteOut(const Object* o) {
     bool valid = o->mValid;
     bool enabled = o->mEnabled;
-    if (valid) {
+    if (!valid) {
+        o->mOut->mOn = false;  // cold
+    } else {
         Out* out = o->mOut;
         out->mOn = enabled;
         if (enabled) {
             out->mValue = o->mValue;
             out->mLevel = o->mSource->mLevel;
         }
-    } else {
-        o->mOut->mOn = false;  // cold
     }
 }

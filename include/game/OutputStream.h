@@ -1,6 +1,7 @@
 #pragma once
 // Byte stream writer, the counterpart of CInputStream. Layout from the inline writers in
 // Transform34::PutTo (0x7100D4D570); names are guesses. Values are big-endian unless mNativeOrder is set.
+#include "math/MinMax.h"
 #include "types.h"
 #include "util/SwapBytes.h"
 
@@ -15,7 +16,7 @@ public:
             u64 left = size;  // cold
             do {  // cold
                 u64 avail = mCapacity - mPos;  // cold
-                u64 step = left < avail ? left : avail;  // cold
+                u64 step = SmallerOf(left, avail);  // cold
                 if (step == 0) {  // cold
                     if (mPos != 0) {  // cold
                         Flush(mData, mPos);  // cold
@@ -44,7 +45,7 @@ public:
             u64 left = size;  // warm 300
             do {  // warm 300
                 u64 avail = mCapacity - mPos;  // warm 300
-                u64 step = left < avail ? left : avail;  // warm 300
+                u64 step = SmallerOf(left, avail);  // warm 300
                 if (step == 0) {  // warm 300
                     if (mPos != 0) {  // warm 300
                         Flush(mData, mPos);  // warm 300
@@ -75,7 +76,7 @@ public:
             const u8* end = (const u8*)src + size;  // cold
             do {  // cold
                 u64 avail = mCapacity - pos;  // cold
-                u64 step = left < avail ? left : avail;  // cold
+                u64 step = SmallerOf(left, avail);  // cold
                 if (step == 0) {  // cold
                     if (pos != 0) {  // cold
                         Flush(mData, pos);  // cold

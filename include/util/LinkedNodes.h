@@ -1,7 +1,7 @@
 #pragma once
 // Intrusive doubly linked lists whose nodes have their links at different offsets: the node types are not known,
 // only where the links are. Names are guesses.
-#include "types.h"
+#include "util/LinkedList.h"
 
 template <u32 At>
 struct LinkedNode {
@@ -18,15 +18,8 @@ struct LinkedNode<0> {
 };
 
 template <u32 At>
-struct LinkedNodes {
-    LinkedNode<At>* mHead;  // 0x00
-    LinkedNode<At>* mTail;  // 0x08
-    u64 mCount;             // 0x10
-};
+using LinkedNodes = LinkedList<LinkedNode<At>>;
 
 // a place in a list: what erasing a node returns
 template <u32 At>
-struct LinkedPos {
-    LinkedNode<At>* mNode;
-    LinkedNodes<At>* mList;
-};
+using LinkedPos = typename LinkedNodes<At>::Iterator;

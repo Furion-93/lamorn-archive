@@ -7,17 +7,14 @@
 #include "math/Matrix34.h"
 #include "ui/HudMessage.h"
 #include "util/Guid.h"
+#include "util/OptionalOf.h"
 
 struct PlayerState {
-    struct OptionalPoint {
-        AudioVec3 mPos;
-        bool mValid;  // 0x0C
-    };
     // the marked points
     struct PointList {
         s32 mCount;            // 0x00
         s32 mCapacity;         // 0x04
-        OptionalPoint* mData;  // 0x08
+        OptionalOf<AudioVec3>* mData;  // 0x08
     };
 
     // what the player can shoot with, see PlayerGun::ShowWeapons
@@ -54,17 +51,17 @@ struct PlayerState {
     bool mStickOn;             // 0xA4
     u32 mHovered;              // 0xA8, handle, as those below
     u32 mHoveredPart;          // 0xAC
-    OptionalPoint mHoveredAt;  // 0xB0
+    OptionalOf<AudioVec3> mHoveredAt;  // 0xB0
     u8 _00C0[0x100 - 0xC0];
     u32 mTarget;              // 0x100, the locked one; of the bike the last one in mBikeAcquired
     u32 mTargetPart;          // 0x104
-    OptionalPoint mTargetAt;  // 0x108
+    OptionalOf<AudioVec3> mTargetAt;  // 0x108
     PointList mPoints;        // 0x118
     u8 _0128[8];
     u32 mPicked;              // 0x130
     u32 mPickedPart;          // 0x134
-    OptionalPoint mPickedAt;  // 0x138
-    OptionalPoint mAimAt;     // 0x148
+    OptionalOf<AudioVec3> mPickedAt;  // 0x138
+    OptionalOf<AudioVec3> mAimAt;     // 0x148
     u8 _0158[0xCA8 - 0x158];
     // each a TargetList, see game/BikeProjectile.h
     u8 mBikeUnkCA8[0x5A8];    // 0x0CA8

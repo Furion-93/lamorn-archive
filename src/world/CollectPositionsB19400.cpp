@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct ObjB194B0;
@@ -19,7 +19,7 @@ void CollectPositions(EntityWorld* world, s32 count, const u32* handles, ObjB194
         if (handle != kNullHandle) {
             EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
             if (IsAliveAs(obj, handle)) {
-                if (ParamSet* entity = obj->mParams) {
+                if (Entity* entity = obj->mEntity) {
                     Init(out, 1);
                     PushVec3(out, &entity->mPlace->mPosition);
                 }

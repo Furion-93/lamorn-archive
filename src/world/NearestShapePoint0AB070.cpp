@@ -6,7 +6,7 @@
 #include "game/EntityWorld.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 // the transform handed to the shape test
@@ -28,7 +28,7 @@ struct ShapeSet {
 };
 
 struct Object : EntityHead {
-    ParamSet* mParams;            // 0x20
+    Entity* mParams;            // 0x20
 };
 // a component of class kColliderClass
 struct Collider : EntityHead {
@@ -75,7 +75,7 @@ f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list,
         Object* o = FindAlive(table, *it);
         if (!o)
             continue;
-        ParamSet* node = o->mParams;
+        Entity* node = o->mParams;
         if (!node)
             continue;
         Object* e = FindAlive(table, node->FindOfClass(kColliderClass));

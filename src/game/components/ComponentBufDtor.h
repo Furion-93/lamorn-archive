@@ -2,6 +2,7 @@
 // Helpers for ComponentBufDtors.cpp.
 #include "game/Component.h"
 #include "util/AtOffset.h"
+#include "shapes/HeapFreeCold.h"
 
 [[gnu::always_inline]] inline void ComponentBufDtorFree(void* buf) {
     if (buf)
@@ -64,19 +65,11 @@ struct ComponentBufDtorLayoutW {
     [[gnu::always_inline]] ~ComponentBufDtorLayoutW() { vtable = kComponentBaseVtable; }
 };
 
-[[gnu::always_inline]] inline void ComponentBufDtorSelf(void* ptr) {
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];
-    owner = owner ? owner : gDefaultAllocator;
-    if (!owner)
-        return;  // cold
-    owner->Free(ptr);
-}
-
 template <int Off>
 [[gnu::always_inline]] inline void ComponentBufDtor(Component* self) {
     ComponentBufDtorFree(*AtOffset<void*>(self, Off));
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
-    ComponentBufDtorSelf(self);
+    HeapFreeNonNull(self);
 }
 
 // Deleting destructor (D0) of a component with a type-erased callable (game/Component.h Callback) at
@@ -85,5 +78,5 @@ template <int Off>
 [[gnu::always_inline]] inline void ComponentCallbackDtor(Component* self) {
     AtOffset<Callback>(self, Off)->~Callback();
     ((ComponentBufDtorLayout*)self)->~ComponentBufDtorLayout();
-    ComponentBufDtorSelf(self);
+    HeapFreeNonNull(self);
 }

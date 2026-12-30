@@ -3,6 +3,7 @@
 // array to a value slot; the value (2, 4, 8 or 16 bytes) is returned with the section. Names are
 // guesses.
 #include "types.h"
+#include "util/SortedSearch.h"
 
 u64* FindSortedU64(u64* first, u64* last, const u64* key) __asm__("_Z19FindSortedU64B52930PmS_PKm");  // 0x7100B52930
 
@@ -32,26 +33,11 @@ struct Result {
 };
 
 template <typename T>
-[[gnu::always_inline]] static inline T* LowerBound(T* first, u64 len, T key) {
-    while ((s64)len > 0) {
-        u64 half = len >> 1;
-        T* mid = first + half;
-        if (*mid < key) {
-            first = mid + 1;
-            len = len - half - 1;
-        } else {
-            len = half;
-        }
-    }
-    return first;
-}
-
-template <typename T>
 [[gnu::always_inline]] static inline u64 FindIndex(u8* keys, u32 count, const void* key) {
     T* first = (T*)keys;
     T* end = first + count;
     T k = *(const T*)key;
-    T* it = LowerBound(first, count, k);
+    T* it = LowerBoundOf(first, count, k);
     if (it == end || *it > k)
         it = end;
     return it - first;

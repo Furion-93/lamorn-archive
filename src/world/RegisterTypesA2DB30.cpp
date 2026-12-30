@@ -5,6 +5,7 @@
 // Status M: equiv (--max-insns 60000 --max-calls 1000) no difference at 100 % / 100 % coverage (straight-line
 // code, one input); two swapped generators are caught. 8 lines differ: the original computes the end of the
 // list for the destructor loop before the insert call.
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
 // a type tag and a shared pointer to the object (0x18 bytes, ShapeTypedShared in shapes/MakeTypedEmpty.h)
@@ -19,11 +20,7 @@ void Reserve(TypedVector* v, s64 count) __asm__("Fn_7100A2E5EC");
 void Insert(TypedVector* v, TypedEntry* pos, s64 n, const TypedEntry* first)
     __asm__("Fn_7100A405CC");
 
-struct TypedVector {
-    s32 mCount;         // 0x00
-    s32 mCapacity;      // 0x04
-    TypedEntry* mData;  // 0x08
-
+struct TypedVector : HeapArray<TypedEntry> {
     void Append(const TypedEntry* first, s64 n) {
         Reserve(this, mCount + n);
         Insert(this, mData + mCount, n, first);

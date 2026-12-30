@@ -15,13 +15,14 @@
 #include "game/EntityWorld.h"
 #include "math/Box.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/WrapAngle.h"
 #include "physics/Physics.h"
 #include "util/Product.h"
 
-struct ParamSet;
+struct Entity;
 struct BodyCfg {
     u8 _00[0xE4];
     f32 mDrag;  // 0xE4
@@ -58,7 +59,7 @@ struct Wave : EntityComponent {
 };
 
 Body* CastBody(EntityBase* e) __asm__("Fn_71001AA114");
-Target* FindTarget(const ParamSet& params, EntityWorld* world) __asm__("_Z16FindEntity557010RK8ParamSetP11EntityWorld");
+Target* FindTarget(const Entity& entity, EntityWorld* world) __asm__("_Z16FindEntity557010RK8ParamSetP11EntityWorld");
 phys::Body* FindCharacterBody(Target* user, EntityWorld* world)
     __asm__("_Z22FindLinkedRecord666548PK9ParamUserP11EntityWorld");
 Vec3 RestPoint(Body* body, EntityWorld* world) __asm__("Fn_710129974C");
@@ -190,7 +191,7 @@ static inline Body* FindBody(const Wave* self, EntityWorld* world) {
 
 [[gnu::always_inline]] static inline void Start(Wave* self, const Box& box, const Vec3& pos, const Vec3& low,
                                                 const Vec3& high, f32 speed, f32 step) {
-    if (__builtin_fabsf(speed) < kEpsilon) {
+    if (IsSmall(speed, kEpsilon)) {
         StartFromRest(self, pos, low, high);
         return;
     }
@@ -223,11 +224,11 @@ static inline Body* FindBody(const Wave* self, EntityWorld* world) {
 
 // 0x7101299E84
 void WaveMove(Wave* self, EntityWorld* world, void* out, f32 dt) {
-    const ParamSet* params = self->mEntity;
+    const Entity* entity = self->mEntity;
     Body* body = FindBody(self, world);
     if (!body)
         return;
-    Target* target = FindTarget(*params, world);
+    Target* target = FindTarget(*entity, world);
     if (!target)
         return;
     phys::Body* moved = FindCharacterBody(target, world);
@@ -255,7 +256,7 @@ void WaveMove(Wave* self, EntityWorld* world, void* out, f32 dt) {
             self->mPhase = phase;
         }
         Vec3 p = self->mState == kResting ? SinBlend(&low, &high, phase) : SinBlend(&self->mFrom, &self->mTo, phase);
-        if (!(__builtin_fabsf(dt) < kEpsilon)) {
+        if (!IsSmall(dt, kEpsilon)) {
             v.y = (p.y - pos.y) / dt;
             self->mPhase = Advance(self, dt);
         }

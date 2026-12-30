@@ -1,5 +1,5 @@
-// Follows a handle to a living entity, then parameter kTypeFollowerValueForwarder of that entity's ParamSet (+0x20) to
-// a second living entity; null when any step is missing. Names are guesses.
+// Follows a handle to a living entity, then the kTypeFollowerValueForwarder component of its entity to
+// a second living one; null when any step is missing. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/LinkedEntity.h"
 

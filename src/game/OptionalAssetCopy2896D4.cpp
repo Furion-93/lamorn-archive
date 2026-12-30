@@ -11,7 +11,7 @@ struct OptAssetValue {
     union {
         AssetValue mValue;
     };
-    u8 mEngaged;  // 0x18
+    u8 mHas;  // 0x18
 
     OptAssetValue& operator=(const OptAssetValue& other)
         __asm__("_ZN19OptAssetValue2896D4aSERKS_");  // 0x71002896D4
@@ -20,19 +20,19 @@ struct OptAssetValue {
 // 0x71002896D4
 [[gnu::cold]] OptAssetValue& OptAssetValue::operator=(const OptAssetValue& other) {  // hot
     if (this != &other) {
-        if (other.mEngaged) {
-            if (mEngaged) {  // warm 500
+        if (other.mHas) {
+            if (mHas) {  // warm 500
                 mValue.mRef = other.mValue.mRef;  // warm 500
                 mValue.mUnk10 = other.mValue.mUnk10;  // warm 500
             } else {
                 new (&mValue.mRef) AssetRef(other.mValue.mRef);  // warm 400
                 mValue.mUnk10 = other.mValue.mUnk10;  // warm 400
-                mEngaged = 1;  // warm 400
+                mHas = 1;  // warm 400
             }
         } else {
-            if (mEngaged)
+            if (mHas)
                 mValue.mRef.~AssetRef();  // warm 1
-            mEngaged = 0;
+            mHas = 0;
         }
     }
     return *this;

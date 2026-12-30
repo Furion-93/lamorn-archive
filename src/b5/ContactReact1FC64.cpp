@@ -23,7 +23,7 @@
 #include "math/LoadVec.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 using phys::Vec3;
 using phys::CastHits;
@@ -47,10 +47,10 @@ public:
 CEntityComponent* GetTarget(EntityWorld* world, Contact* contact) __asm__("_Z9Get47BB30P9Obj47BB30Ph");
 void SetFloorIdA(void* obj, SurfaceIds* ids) __asm__("Fn_71001B6CB0");
 void SetFloorIdB(void* obj, SurfaceIds* ids) __asm__("Fn_71001B6DF0");
-Vec3 GetDirection(EntityWorld* world, const ParamSet* params) __asm__("Fn_71001B7970");
+Vec3 GetDirection(EntityWorld* world, const Entity* entity) __asm__("Fn_71001B7970");
 phys::Box GetBodyBox(phys::Body* body) __asm__("Fn_71005222D0");  // around the body's own place (a guess)
-HitSource MakeSourceAt(DamageHandler* handler, EntityWorld* world, const Vec3* point, const EntityInfo* via,
-                       const ParamSet* from, phys::Body* body, EntityBase* target) __asm__("Fn_710047BF04");
+HitSource MakeSourceAt(DamageHandler* handler, EntityWorld* world, const Vec3* point, const Entity* via,
+                       const Entity* from, phys::Body* body, EntityBase* target) __asm__("Fn_710047BF04");
 
 struct Mover : EntityBase {
     // EntityBase ends at 0x144
@@ -99,7 +99,7 @@ struct ContactReaction : EntityComponent {
 static inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
     return h == kNullHandle ? nullptr : FindAliveEntity(world, h);
 }
-static inline const EntityInfo* InfoOf(EntityBase* component) { return (const EntityInfo*)component->mParams; }
+static inline const Entity* InfoOf(EntityBase* component) { return component->mEntity; }
 static inline phys::World* PhysicsOf(EntityWorld* world) { return world->GetPhysics(); }
 static inline bool IsGrounded(EntityWorld* world, Mover* mover) {
     phys::World* physics = PhysicsOf(world);
@@ -156,11 +156,11 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
 void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, CastHits* hits) {
     if (mover->GetTypeId() != kTypeCharacterPhysics)
         return;
-    const ParamSet* params = self->mEntity;
-    if (EntityBase* health = FindTypedEntityOnce(world, params->GetCounted(kTypeOwnHealth), kTypeOwnHealth)) {
+    const Entity* entity = self->mEntity;
+    if (EntityBase* health = FindTypedEntityOnce(world, entity->GetCounted(kTypeOwnHealth), kTypeOwnHealth)) {
         if (((const HealthState*)health)->mIsBusy)
             return;
-    } else if (EntityBase* flags = FindTypedEntityOnce(world, params->GetCounted(kTypeLife), kTypeLife)) {
+    } else if (EntityBase* flags = FindTypedEntityOnce(world, entity->GetCounted(kTypeLife), kTypeLife)) {
         if (((FlaggedKeyTable*)flags)->IsFlagged(((const FlagsProps*)flags->mProps)->mFlag))
             return;
     }
@@ -204,7 +204,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
             f32 along = Dot(contact->mNormal, direction);
             if (along < self->mMaxAgainst) {
                 if (Counts(world, mover, hits, contact, *frame || mover->mUnk1C0)) {
-                    if (self->mAlways || !(InfoOf(FindAlive(world, contact->mEntity))->flags8C & kEntityUnk100))
+                    if (self->mAlways || !(InfoOf(FindAlive(world, contact->mEntity))->mEntityFlags & kEntityUnk100))
                         self->mBelow = true;
                 }
             }
@@ -232,8 +232,8 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
             if (!Counts(world, mover, hits, contact, checksGround))
                 continue;
             EntityBase* other = FindAlive(world, contact->mEntity);
-            const EntityInfo* info = other ? InfoOf(other) : nullptr;
-            if (!info || !(info->flags8C & kEntityNotAWall)) {
+            const Entity* info = other ? InfoOf(other) : nullptr;
+            if (!info || !(info->mEntityFlags & kEntityNotAWall)) {
                 self->mHitWall = true;
                 wall = pair;
                 break;
@@ -252,7 +252,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     if (target) {
         OptionalPlace noPlace;
         handler->Hit(ctx, rules,
-                     handler->MakeSource(ctx, target->mEntity, (const EntityInfo*)self->mEntity, target, nullptr,
+                     handler->MakeSource(ctx, target->mEntity, self->mEntity, target, nullptr,
                                          HitKind::kCO, OptionalHitDamage(), 1),
                      noPlace, -1);
         return;
@@ -262,11 +262,11 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     EntityBase* targetComponent = FindAlive(world, self->mTarget);
     if (!targetComponent || targetComponent->GetTypeId() != kTypeMoveState)
         return;
-    const EntityInfo* via = nullptr;
+    const Entity* via = nullptr;
     if (EntityBase* other = FindAlive(world, hits->mContacts.mData->Other(me)->mEntity)) {
-        const EntityInfo* info = InfoOf(other);
+        const Entity* info = InfoOf(other);
         if (info && ((EntityBase*)info)->GetTypeId() == kTypeEntity) {
-            if (info->flags8C & kEntityNotAWall)
+            if (info->mEntityFlags & kEntityNotAWall)
                 return;
             via = info;
         }

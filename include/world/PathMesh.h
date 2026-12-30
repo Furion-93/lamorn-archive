@@ -1,6 +1,6 @@
 #pragma once
-// For meshes that are built along the path of a mover (world/RibbonMesh70BB50.cpp, BoxRibbonE03CD0.cpp). Names are
-// guesses.
+// For meshes that are built along the path of a mover (world/RibbonMesh70BB50.cpp, BoxRibbonE03CD0.cpp and
+// TubeMeshE03350.cpp). Names are guesses.
 #include "audio/AudioVec.h"
 #include "math/Box.h"
 #include "math/LoadVec.h"
@@ -8,6 +8,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
+#include "util/OwnedHeapArray.h"
 
 struct PathMover {
     u8 _00[0xA8];
@@ -51,25 +52,13 @@ struct MeshArray {
 using VertexArray = MeshArray<AudioVec3, ReserveVertices>;
 using TriangleArray = MeshArray<MeshTriangle, ReserveTriangles>;
 
-struct MeshPointerArray {
-    ~MeshPointerArray() { Free(mData); }
-
-    s32 mCount = 0;
-    s32 mCapacity = 0;
-    void* mData = nullptr;
+struct MeshPointerArray : FreedArray<void> {
+    MeshPointerArray() : FreedArray{{0, 0, nullptr}} {}
 };
 
 // the vertices as they are drawn, made from the lists
 struct MeshBuffers {
-    struct Array {
-        ~Array() { Free(mData); }
-
-        s32 mCount;
-        s32 mCapacity;
-        void* mData;
-    };
-
-    Array mArray;
+    FreedArray<void> mArray;
     BoxWithoutMaxZ mBounds;
 };
 void BuildMeshBuffers(void* vertices, void* triangles, MeshBuffers* out, void* parts) __asm__("Fn_710070C780");

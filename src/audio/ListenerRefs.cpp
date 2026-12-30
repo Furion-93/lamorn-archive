@@ -2,6 +2,7 @@
 #include "audio/AudioSlot.h"
 #include "audio/ListenerRefs.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/HeapArray.h"
 #include "util/TaggedAlloc.h"
 
@@ -9,8 +10,7 @@
 void ReserveListenerRefs(s64 capacity) {
     if ((u64)gListenerRefs.mCapacity >= (u64)capacity)
         return;
-    u64 bytes = capacity * sizeof(ListenerRef);
-    ListenerRef* data = bytes ? (ListenerRef*)AllocArray(bytes) : nullptr;
+    ListenerRef* data = AllocItems<ListenerRef>(capacity);
     ListenerRef* old = gListenerRefs.mData;
     ListenerRef* out = data;
 #pragma nounroll

@@ -37,11 +37,10 @@ void CSystemStateWatcher::SendPlatformState(StateContext* ctx) {
 }
 
 // 0x71008DB0EC
-void CSystemStateWatcher::FireSelection(StateContext* ctx) {
+void CSystemStateWatcher::FireSelection(StateContext* ctx) {  // hot
     SenderInfo sender;
-    sender.sender = mId;
-    memcpy(sender.ref, mEntity->ref, sizeof(sender.ref));
-    sender.valid = true;
+    FillSender(sender, mId, mEntity);
+    const u32* selection = &mProps->mSelection;
     ConnectionArgs args;
-    FireConnections(ctx, kStateSelection, &mProps->mSelection, &args, &sender);
+    FireConnections(ctx, kStateSelection, selection, &args, &sender);
 }

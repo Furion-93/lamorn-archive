@@ -5,6 +5,7 @@
 #include "main/Event.h"
 #include "main/MainLoop.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 #include "util/String.h"
 #include "game/GameFlowInput.h"
 #include "util/VirtualSlots.h"
@@ -258,16 +259,12 @@ public:
 SIZE_ASSERT(GameFlowMessage, 0x498);
 
 // growable array of message handles (count, capacity, buffer); the members are never inlined
-class GameFlowMessages {
+class GameFlowMessages : public HeapArray<THandle<GameFlowMessage>> {
 public:
-    GameFlowMessages() : mCount(0), mCapacity(0), mData(nullptr) {}
+    GameFlowMessages() : HeapArray{0, 0, nullptr} {}
     ~GameFlowMessages();                                  // 0x7100E7570C
     void Reserve(u64 capacity);                           // 0x710096F640
     void PushBack(THandle<GameFlowMessage>&& message);    // 0x710096F098
-
-    s32 mCount;                         // 0x00
-    s32 mCapacity;                      // 0x04
-    THandle<GameFlowMessage>* mData;    // 0x08
 };
 
 // owning pointer to an object that deletes itself (vtable slot 1)

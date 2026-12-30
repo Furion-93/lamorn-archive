@@ -1,6 +1,6 @@
 // Destructor of an object that extends an ArrayBundle (ArrayBundleAssign.cpp) with two plain arrays.
 // Names are guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 
 struct ArrayBundle {
@@ -19,16 +19,8 @@ struct ArrayBundleOwner5D6D9C {
 
 // 0x71005D6D9C
 [[gnu::cold]] ArrayBundleOwner5D6D9C::~ArrayBundleOwner5D6D9C() {  // hot 10000
-    if (void* data = mArrayC8.mData) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(data);  // warm 300
-    }
-    if (void* data = mArrayB8.mData) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(data);  // warm 300
-    }
+    if (void* data = mArrayC8.mData)
+        FreeToHeapSel(data);  // warm 300
+    if (void* data = mArrayB8.mData)
+        FreeToHeapSel(data);  // warm 300
 }

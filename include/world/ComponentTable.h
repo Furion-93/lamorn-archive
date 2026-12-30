@@ -32,22 +32,22 @@ struct ComponentTable : GuidHandleMap {
         return component;
     }
 
-    EntityInfo* FindEntity(u32 handle) const {
+    Entity* FindEntity(u32 handle) const {
         CEntityComponent* component = Find(handle);
         return component ? component->mEntity : nullptr;
     }
 
     // walks up from both to the first two in the same scope: they must be parts of the same copy
-    bool IsInReach(EntityInfo* from, u32 handle) const {
-        if (from->parent == kNoTarget)
+    bool IsInReach(Entity* from, u32 handle) const {
+        if (from->mParent == kNoTarget)
             return true;
-        EntityInfo* to = FindEntity(handle);
+        Entity* to = FindEntity(handle);
         if (!to)
             return false;
-        for (EntityInfo* a = from; a && a->parent != kNoTarget; a = FindEntity(a->parent)) {
-            for (EntityInfo* b = to; b && b->parent != kNoTarget; b = FindEntity(b->parent)) {
-                if (a->scope[0] == b->scope[0] && a->scope[1] == b->scope[1])
-                    return a->parent == b->parent && a->layer == b->layer;
+        for (Entity* a = from; a && a->mParent != kNoTarget; a = FindEntity(a->mParent)) {
+            for (Entity* b = to; b && b->mParent != kNoTarget; b = FindEntity(b->mParent)) {
+                if (a->mScope[0] == b->mScope[0] && a->mScope[1] == b->mScope[1])
+                    return a->mParent == b->mParent && a->mLayer == b->mLayer;
             }
         }
         return true;
@@ -83,7 +83,7 @@ OFFSET_ASSERT(ComponentTable, mSlots, 0x570128);
 inline CEntityComponent* FindComponent(EntityWorld* world, u32 handle) {
     return (CEntityComponent*)FindLiveEntity(world, handle);
 }
-inline EntityInfo* FindEntityOf(EntityWorld* world, u32 handle) {
+inline Entity* FindEntityOf(EntityWorld* world, u32 handle) {
     CEntityComponent* component = FindComponent(world, handle);
     return component ? component->mEntity : nullptr;
 }

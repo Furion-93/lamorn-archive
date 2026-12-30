@@ -2,8 +2,8 @@
 #include "game/EntityComponent.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
-#include "unk/ParamSet.h"
 #include "util/AnimKeys.h"
 
 // ---- the duration of an animation (like Anim11830DC, its data keeps the flag at 0xD4)
@@ -56,7 +56,9 @@ float Anim1192720::GetDuration() {
 // ---- copy data into a slice of a renderer memory pool
 #include "audio/AudioEngine.h"
 #include "util/Atomic.h"
+#include "util/Delegate.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 namespace nn {
@@ -159,7 +161,7 @@ float Progress::GetProgress(const List* list) const {
     float x = sum;
     if (mData->mScaled) {
         float scale = mData->mScale;
-        if (!(__builtin_fabsf(scale) < 1e-5f))
+        if (!IsSmall(scale, 1e-5f))
             x = sum / scale;
     }
     x = (0.0f - x >= 0.0f) ? 0.0f : x;
@@ -322,14 +324,11 @@ TaggedValues ValueOverride::Apply(void* unused, u32 tag, const TaggedValues* src
 }
 
 // ---- finish a job: call its member-function callback (when set), store the result, mark it done
-class Target;
 struct Job {
     u8 unk00[0x10];
     u8 mResult;                            // 0x10
     u8 unk11[7];
-    Target* mTarget;                       // 0x18
-    void (Target::*mCallback)(void* arg);  // 0x20
-    void* mFallback;                       // 0x30
+    Delegate<void(void* arg)> mCallback;   // 0x18
     void* mArg;                            // 0x38
     bool mDone;                            // 0x40
 };
@@ -337,8 +336,8 @@ void FinishJob(u8 result, Job* job) __asm__("Fn_7100D39EEC");
 
 // 0x7100D39EEC
 void FinishJob(u8 result, Job* job) {
-    if (job->mTarget || job->mCallback || job->mFallback)
-        (job->mTarget->*job->mCallback)(job->mArg);
+    if (job->mCallback)
+        job->mCallback(job->mArg);
     job->mResult = result;
     __atomic_thread_fence(__ATOMIC_RELEASE);
     StoreRelaxed(&job->mDone, true);

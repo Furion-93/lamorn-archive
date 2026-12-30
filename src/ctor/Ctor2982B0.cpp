@@ -1,46 +1,26 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
 
-u64 Fn_7100298350(void*) __asm__("Fn_7100298350");
-
-struct Obj2982B0 {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
-    u64 mUnk08;  // 0x08
+// a growing array of eight-byte values
+struct Array2982B0 {
+    s32 mCount;     // 0x00
+    u32 mCapacity;  // 0x04
+    u64* mData;     // 0x08
 };
 
-void Init2982B0(Obj2982B0* self, u64 a1, u8* a2);
+void Grow(Array2982B0* self) __asm__("Fn_7100298350");
+void InsertAt(Array2982B0* self, u64* at, const u64& value) __asm__("_Z10Init2982B0P9Obj2982B0mPh");
 
 // 0x71002982B0
-void Init2982B0(Obj2982B0* self, u64 a1, u8* a2) {
-    u64 v0 = self->mUnk08;
-    u64 t0 = (u64)a1 - v0;
-    u64 t1 = (s64)t0 >> 3;
-    u32 v1 = self->mUnk00;
-    u32 v2 = self->mUnk04;
-    u64 t2 = (u64)(s32)v1;
-    u32 t3 = (u32)t2 + 1;
-    if (t3 > v2) {
-        Fn_7100298350(self);  // cold
-    }
-    u64 t4 = ~t1;
-    if ((s64)(u64)(t4 + t2) >= 0) {
-        u64 l0 = t2;
-        for (;;) {
-            u8* t5 = (u8*)((u64)&((u64*)(self->mUnk08))[l0]);
-            At<u64>(t5, 0) = At<u64>(t5, -8);
-            if (t1 == (u64)((u8*)l0 - 1)) {
-                break;
-            }
-            l0 = (u64)l0 - 1;  // cold
-        }
-    }
-    u64 v5 = self->mUnk08;
-    u64 v6 = At<u64>(a2, 0);
-    u8* t6 = (u8*)((u64)&((u64*)(v5))[t1]);
-    At<u64>(t6, 0) = v6;
-    u32 v7 = self->mUnk00;
-    u32 t7 = v7 + 1;
-    self->mUnk00 = t7;
+void InsertAt(Array2982B0* self, u64* at, const u64& value) {
+    s64 index = at - self->mData;
+    s64 i = self->mCount;
+    if (u32(i) + 1 > self->mCapacity)
+        Grow(self);  // count 200
+    for (s64 n = i - index - 1; n >= 0; --n, --i)
+        self->mData[i] = self->mData[i - 1];  // count 1
+    u64* slot = self->mData;
+    u64 copy = value;
+    slot[index] = copy;
+    self->mCount++;
 }

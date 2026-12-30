@@ -2,25 +2,15 @@
 // as the AppResUnk18Unk68/Unk10 destructors in res/). Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct ArrayItem {
     ~ArrayItem() __asm__("Fn_7100FC4888");  // 0x7100FC4888
     u8 unk00[0x20];
 };
 
-struct ArrayD5FC4578 {
+struct ArrayD5FC4578 : HeapArray<ArrayItem> {
     ~ArrayD5FC4578();  // 0x7100FC4578
-
-    s32 mCount;
-    s32 mCapacity;
-    ArrayItem* mItems;
-};
-
-// count, capacity, items
-struct ArrayViewD5 {
-    s32 mCount;
-    s32 mCapacity;
-    u8* mItems;
 };
 
 void DestroyItemsE666C0(u8* begin, u8* end) __asm__("Fn_7100E666C0");  // 0x7100E666C0, 0x18 byte items
@@ -38,25 +28,25 @@ struct ArrayD5E6A434 {
 
 // 0x7100FC4578
 ArrayD5FC4578::~ArrayD5FC4578() {
-    ArrayItem* item = mItems;
+    ArrayItem* item = mData;
     if (mCount != 0) {
         for (ArrayItem* end = item + mCount; item != end; ++item)
             item->~ArrayItem();
-        item = mItems;
+        item = mData;
     }
     Free(item);
 }
 
 // 0x7100E670BC
 ArrayD5E670BC::~ArrayD5E670BC() {
-    ArrayViewD5* self = reinterpret_cast<ArrayViewD5*>(this);
-    DestroyItemsE666C0(self->mItems, self->mItems + (s64)self->mCount * 0x18);
-    Free(self->mItems);
+    HeapArray<u8>* self = reinterpret_cast<HeapArray<u8>*>(this);
+    DestroyItemsE666C0(self->mData, self->mData + (s64)self->mCount * 0x18);
+    Free(self->mData);
 }
 
 // 0x7100E6A434
 ArrayD5E6A434::~ArrayD5E6A434() {
-    ArrayViewD5* self = reinterpret_cast<ArrayViewD5*>(this);
-    DestroyItemsE6A570(self->mItems, self->mItems + (s64)self->mCount * 0x28);
-    Free(self->mItems);
+    HeapArray<u8>* self = reinterpret_cast<HeapArray<u8>*>(this);
+    DestroyItemsE6A570(self->mData, self->mData + (s64)self->mCount * 0x28);
+    Free(self->mData);
 }

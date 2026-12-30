@@ -88,7 +88,7 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 }
 
 // is the source one of the two entities of a part with one of these names?
-[[gnu::always_inline]] static inline bool IsSourceOfPart(StateContext* ctx, const EntityInfo* target,
+[[gnu::always_inline]] static inline bool IsSourceOfPart(StateContext* ctx, const Entity* target,
                                                          EntityHandle source, const DamageFilterProps::Values& names) {
     auto* parts = (const DamagePartsComponent*)FindTypedEntityOnce(
         (EntityWorld*)ctx, FindSibling(target, kTypeDamageParts), kTypeDamageParts);
@@ -125,7 +125,7 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 
 // whom the receivers get to see as the sender, and where
 [[gnu::always_inline]] static inline void FillSender(SenderInfo* sender, const DamageFilterProps& filter,
-                                                     const DamagePlaces& places, const EntityInfo* player) {
+                                                     const DamagePlaces& places, const Entity* player) {
     sender->valid = false;
     sender->sender = kNullHandle;
     if (filter.mSender < DamageFilterProps::kPlayer) {
@@ -133,15 +133,15 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
         sender->sender = place.mEntity;
         SetPlace(sender, place.mPlace);
     } else if (filter.mSender == DamageFilterProps::kPlayer && player) {
-        sender->sender = player->id;
-        SetPlace(sender, player->ref);
+        sender->sender = player->mHandle;
+        SetPlace(sender, player->mPlace);
     }
     if (!filter.mHasSenderPlace)
         return;
     if (filter.mSenderPlace < DamageFilterProps::kPlayer)
         SetPlace(sender, places.mPlaces[filter.mSenderPlace].mPlace);
     else if (filter.mSenderPlace == DamageFilterProps::kPlayer && player)
-        SetPlace(sender, player->ref);
+        SetPlace(sender, player->mPlace);
 }
 
 // what goes with a fired connection, in the layout of ConnectionArgs
@@ -153,7 +153,7 @@ struct FiredValue {
 };
 
 // the entity of a component that is there
-[[gnu::always_inline]] static inline const EntityInfo* FindEntityOf(StateContext* ctx, u32 handle) {
+[[gnu::always_inline]] static inline const Entity* FindEntityOf(StateContext* ctx, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
     auto* component = (const CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, handle);
@@ -172,9 +172,9 @@ void FireDamageState(StateContext* ctx, CEntityComponent* self, const u32* state
     if (it == end)
         return;
 
-    const EntityInfo* target = FindEntityOf(ctx, outcome.mEntity);
-    if (!places->mValid) {
-        const EntityInfo* from = FindEntityOf(ctx, info.mSourceComponent);
+    const Entity* target = FindEntityOf(ctx, outcome.mEntity);
+    if (!places->mHas) {
+        const Entity* from = FindEntityOf(ctx, info.mSourceComponent);
         FillDamagePlaces(from ? from : target, info, target, places);
     }
     const DamageKind& kind = info.mKind;
@@ -207,7 +207,7 @@ void FireDamageState(StateContext* ctx, CEntityComponent* self, const u32* state
             value.mValue.MoveFromCold(SharedValue(&block->mObj, (RefCounted*)block, SharedValue::AdoptTag()));
         }
         SenderInfo sender;
-        FillSender(&sender, filter, places->mValue, (const EntityInfo*)PlayerOf(ctx)->mEntity);
+        FillSender(&sender, filter, places->mValue, PlayerOf(ctx)->mEntity);
         FireConnection(self, ctx, it, (ConnectionArgs*)&value, &sender);
     }
 }

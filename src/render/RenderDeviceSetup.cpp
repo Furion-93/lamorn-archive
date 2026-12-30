@@ -4,6 +4,7 @@
 #include "memory/Alloc.h"
 #include "render/RenderDevice.h"
 #include "util/Atomic.h"
+#include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
 
 // 0x710091106C
@@ -38,11 +39,7 @@ struct RenderScratch {
     u8* mBuffer;      // 0x00, 2 MB
     SlotMask mSlots;  // 0x08
 };
-struct OptionalRenderScratch {
-    RenderScratch mValue;  // 0x00
-    u8 mSet;               // 0x10
-};
-extern OptionalRenderScratch gRenderScratch;  // 0x7101832A28
+extern OptionalOf<RenderScratch, u8> gRenderScratch;  // 0x7101832A28
 
 [[gnu::noinline]] void ResetRenderScratch();    // 0x710091135C
 [[gnu::noinline]] void EmplaceRenderScratch();  // 0x710091132C
@@ -63,15 +60,15 @@ void InitRenderScratch() {
 // 0x710091132C
 void EmplaceRenderScratch() {
     ResetRenderScratch();
-    gRenderScratch.mSet = 1;
+    gRenderScratch.mHas = 1;
     new (&gRenderScratch.mValue) RenderScratch();
 }
 
 // 0x710091135C
 void ResetRenderScratch() {
-    if (gRenderScratch.mSet)
+    if (gRenderScratch.mHas)
         gRenderScratch.mValue.~RenderScratch();  // cold
-    gRenderScratch.mSet = 0;
+    gRenderScratch.mHas = 0;
 }
 
 // 0x7100911314

@@ -7,3 +7,14 @@ struct OwnedObject {
     virtual void Destroy();
     virtual void Delete();  // +0x08
 };
+
+// an owning pointer to one; it is cleared before the object is deleted
+struct OwnedObjectPtr {
+    ~OwnedObjectPtr() {
+        if (OwnedObject* p = mPtr) {
+            mPtr = nullptr;
+            p->Delete();
+        }
+    }
+    OwnedObject* mPtr;
+};

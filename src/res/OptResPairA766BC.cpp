@@ -4,7 +4,7 @@
 
 struct OptionalResource {
     alignas(8) u8 mStorage[0x18];
-    u8 mEngaged;  // 0x18
+    u8 mHas;  // 0x18
 };
 
 struct OptResPairA766BC {
@@ -18,12 +18,12 @@ struct OptResPairA766BC {
 
 // 0x7100A766BC
 OptResPairA766BC::~OptResPairA766BC() {
-    if (mSecond.mEngaged)
+    if (mSecond.mHas)
         reinterpret_cast<AppResUnk90*>(mSecond.mStorage)->~AppResUnk90();
     if (OwnedObject* owned = mOwned) {
         mOwned = nullptr;
         owned->Delete();
     }
-    if (mFirst.mEngaged)
+    if (mFirst.mHas)
         reinterpret_cast<AppResUnk90*>(mFirst.mStorage)->~AppResUnk90();
 }

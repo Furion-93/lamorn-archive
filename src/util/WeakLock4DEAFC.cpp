@@ -5,15 +5,10 @@
 // block order still differs (the original places the back-off loop before the locked part).
 #include "util/SharedHandle.h"
 
-struct WeakPair {
-    SharedControl* mControl;
-    void* mObject;
-};
-
-void WeakLock(SharedHandle* out, WeakPair weak) __asm__("fn_71004DEAFC");
+void WeakLock(HandleRef* out, HandleRef weak) __asm__("fn_71004DEAFC");
 
 // 0x71004DEAFC
-void WeakLock(SharedHandle* out, WeakPair weak) {
+void WeakLock(HandleRef* out, HandleRef weak) {
     SharedControl* control = weak.mControl;
     control->mLock.LockWarm();  // inline LockWarm
     if (control->mStrongCount >= 1) {

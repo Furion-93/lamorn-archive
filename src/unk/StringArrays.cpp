@@ -26,11 +26,7 @@ struct HeapString {
     }
 };
 
-struct HeapStringArray {
-    s32 mCount;
-    s32 mCapacity;
-    HeapString* mData;
-
+struct HeapStringArray : HeapArray<HeapString> {
     ~HeapStringArray();  // 0x710025D0A4
 };
 
@@ -76,7 +72,7 @@ struct SetupBuffers {
     u8 unk118[0x178 - 0x118];
     ArenaVector<u32> mIndices;                  // 0x178
     u8 unk198[0x1E0 - 0x198];
-    HeapArray<TSharedPtr<void>> mResources;     // 0x1E0
+    OwnedHeapArray<TSharedPtr<void>> mResources;     // 0x1E0
     u8 unk1F0[8];
 
     [[gnu::always_inline]] ~SetupBuffers() {}
@@ -105,10 +101,10 @@ namespace {
 struct SharedRefLists {
     u8 unk00[0x68];
     FixedArray<TSharedPtr<void>, 1> mInlineA;  // 0x68
-    HeapArray<TSharedPtr<void>> mHeapA;        // 0x80
+    OwnedHeapArray<TSharedPtr<void>> mHeapA;   // 0x80
     u8 unk90[0x10];
     FixedArray<TSharedPtr<void>, 1> mInlineB;  // 0xA0
-    HeapArray<TSharedPtr<void>> mHeapB;        // 0xB8
+    OwnedHeapArray<TSharedPtr<void>> mHeapB;   // 0xB8
 
     [[gnu::always_inline]] ~SharedRefLists() {}
 };

@@ -1,6 +1,7 @@
 // The module list (include/main/Module.h). Names are guesses.
 #include "main/Module.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 #include "util/String.h"
@@ -67,15 +68,14 @@ void AddModule(const Module& module) {
 }
 
 // 0x7100980D18
-[[gnu::noinline]] void ReserveModuleHeap(size_t count) {
+[[clang::minsize, gnu::noinline]] void ReserveModuleHeap(size_t count) {  // hot 100000
     ModuleHeapList& heap = gModules.mHeap;
     if ((size_t)(s64)heap.mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(Module);
-    Module* data = bytes ? static_cast<Module*>(HeapAllocArray(bytes)) : nullptr;
+    Module* data = HeapAllocItems<Module>(count);
     Module* to = data;
-    for (Module& module : heap)
-        new (to++) Module(module);
+    for (Module *it = heap.mData, *end = it + heap.mCount; it != end; ++it, ++to)
+        new (to) Module(*it);
     Free(heap.mData);
     heap.mData = data;
     heap.mCapacity = count;

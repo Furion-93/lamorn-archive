@@ -1,6 +1,7 @@
 // Adds the storage of a stream's array (a u32 count of 12-byte items, 4-byte aligned) to a running
 // {alignment, size} layout, then skips the given byte count. Names are guesses.
 #include "game/InputStream.h"
+#include "math/MinMax.h"
 
 struct Layout {
     u64 mAlign;
@@ -16,7 +17,7 @@ Layout MeasureArray(Layout* layout, CInputStream* in, u16 skip) {  // hot
     u64 align = layout->mAlign;
     u64 size;
     if (count) {
-        align = align > 4 ? align : 4;  // cold
+        align = LargerOf(align, 4);  // cold
         size = ((layout->mSize + 3) & ~(u64)3) + (u64)count * 12;  // cold
     } else {
         size = layout->mSize;

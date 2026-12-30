@@ -1,11 +1,8 @@
 // Copy constructor of a {count, capacity, data} vector of 4-byte items. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
-struct U32Vec875E14 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-
+struct U32Vec875E14 : HeapArray<u32> {
     U32Vec875E14(const U32Vec875E14& o);  // 0x7100875E14
 };
 

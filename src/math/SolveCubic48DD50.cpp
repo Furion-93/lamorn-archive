@@ -3,6 +3,7 @@
 // zero. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "types.h"
 
@@ -35,16 +36,16 @@ s32 SolveCubic(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots)
 // M: cold block order and register choice; equiv EQUAL (100 % / 100 %, 117 inputs)
 // 0x710048DD50
 s32 SolveCubic(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots) {
-    if (__builtin_fabs(d) <= eps) {
-        if (__builtin_fabs(c) <= eps) {
-            if (__builtin_fabs(b) >= eps) {
+    if (Abs(d) <= eps) {
+        if (Abs(c) <= eps) {
+            if (Abs(b) >= eps) {
                 roots[0] = -a / b;  // hot
                 return 1;
             }
             return -1;  // cold
         }
         f64 disc = b * b + a * -4.0 * c;  // cold
-        if (__builtin_fabs(disc) <= eps) {  // cold
+        if (Abs(disc) <= eps) {  // cold
             disc = 0.0;  // cold
         }
         if (disc < 0.0) {  // cold
@@ -68,7 +69,7 @@ s32 SolveCubic(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots) {
     f64 p = B - A * shift;  // cold
     f64 q = (A * (2.0 * A * A - 9.0 * B) * (1.0 / 27.0) + C) * 0.5;  // cold
     f64 disc = q * q + p * p * p * (1.0 / 27.0);  // cold
-    if (__builtin_fabs(disc) <= eps) {  // cold
+    if (Abs(disc) <= eps) {  // cold
         disc = 0.0;  // cold
     }
     if (disc < 0.0) {  // cold

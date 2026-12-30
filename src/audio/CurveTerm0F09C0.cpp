@@ -4,6 +4,7 @@
 // value of entry 0x74 and 1), 10/11 add the negative/positive second input. Names are guesses.
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
@@ -70,5 +71,5 @@ f32 CurveTerm(EntityWorld* self, const f32* in, u32 kind, const HashVal* hash, S
     default:
         return r;
     }
-    return r + CurveOf(own, 0)->Evaluate(__builtin_fabsf(t), nullptr);
+    return r + CurveOf(own, 0)->Evaluate(Abs(t), nullptr);
 }

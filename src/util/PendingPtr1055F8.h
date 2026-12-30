@@ -12,7 +12,7 @@ struct PendingPtr {
 
     void Reset() {
         mPtr = nullptr;
-        mOwner = &gNullResourceDirect;
+        mOwner = &gNullResource;
         mOwner->AddRef();
     }
     void Release() {

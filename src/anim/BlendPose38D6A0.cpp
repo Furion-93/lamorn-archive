@@ -14,6 +14,7 @@
 #include "math/Types.h"
 #include "res/AppResources.h"
 #include "util/Bytes.h"
+#include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
 
@@ -77,18 +78,6 @@ struct Fog {
     FogTextures mTextures;  // 0x170
 };
 static_assert(sizeof(Fog) == 0x1B0, "fog");
-
-struct OptFog {
-    OptFog() : mHas(false) {}
-    ~OptFog() {
-        if (mHas)
-            mValue.~Fog();
-    }
-    union {
-        Fog mValue;
-    };
-    bool mHas;  // 0x1B0
-};
 
 struct FogChange {
     Fog mFrom;   // 0x000
@@ -157,7 +146,7 @@ void UpdateFog(FogFade* self, EntityWorld* world, const Fog* wanted, FogChange* 
             }
         } while (++h != end);
     }
-    OptFog blend;
+    OwnedOptional<Fog> blend;
     if (rejected && accepted) {
         void* rejectedFog = FindFogComponent(rejected, world);
         void* acceptedFog = FindFogComponent(accepted, world);

@@ -2,6 +2,7 @@
 #include "util/Guid.h"
 #include "util/GuidMap.h"
 #include "util/SharedPtr.h"
+#include "util/SortedSearch.h"
 
 namespace {
 
@@ -21,21 +22,7 @@ struct GuidSharedMap {
 TSharedPtr<void> GuidSharedMap::Find(const Guid* key) const {
     Guid* first = mKeys;
     Guid* last = mKeys + mCount;
-    Guid* it = first;
-    long bytes = (char*)last - (char*)first;
-    if (bytes > 0) {
-        unsigned long n = (unsigned long)bytes >> 4;
-        do {
-            unsigned long half = n >> 1;
-            Guid* mid = it + half;
-            if (GuidLessInline(*mid, *key)) {
-                it = mid + 1;
-                n = n + ~half;
-            } else {
-                n = half;
-            }
-        } while ((long)n > 0);
-    }
+    Guid* it = LowerBoundIf(first, last, [&](const Guid& guid) { return GuidLessInline(guid, *key); });
     if (it != last && !GuidLessInline(*key, *it) && mValues)
         return *(TSharedPtr<void>*)((char*)mValues + ((char*)it - (char*)first));
     return TSharedPtr<void>();

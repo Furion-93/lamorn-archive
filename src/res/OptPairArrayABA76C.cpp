@@ -1,7 +1,7 @@
 // Destructor body of an array of pairs of optional AppResUnk90 holders plus a second heap block.
 // Names are guesses.
 #include "res/AppResources.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct OptHolder {
     union {
@@ -37,18 +37,8 @@ void DestroyOptPairArray(OptPairArray* a) {
 #pragma nounroll
     for (OptPair* end = it + a->mCount; it != end; ++it)  // hot
         it->~OptPair();
-    if (void* data = a->mData) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(data);  // cold
-    }
-    if (void* extra = a->mExtra) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)extra - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(extra);  // cold
-    }
+    if (void* data = a->mData)
+        FreeToHeap(data);  // cold
+    if (void* extra = a->mExtra)
+        FreeToHeap(extra);  // cold
 }

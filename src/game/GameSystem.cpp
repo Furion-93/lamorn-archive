@@ -136,10 +136,10 @@ void EventQueue::PushBack(const Event& event) {
     s32 index = mCount;
     u64 needed = (s64)index + 1;
     if (needed >= (u64)mCapacity) {
-        u64 wanted = needed > 4 ? needed : 4;  // cold
+        u64 wanted = LargerOf(needed, 4);  // cold
         if (wanted > (u64)mCapacity) {  // cold
             s32 doubled = mCapacity * 2;  // cold
-            u64 capacity = doubled > 4 ? doubled : 4;  // cold
+            u64 capacity = LargerOf(doubled, 4);  // cold
             while (capacity < wanted)  // cold
                 capacity *= 2;  // cold
             Grow(capacity);  // cold

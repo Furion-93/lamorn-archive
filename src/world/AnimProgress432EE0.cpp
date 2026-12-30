@@ -7,9 +7,9 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include <arm_neon.h>
 
 struct alignas(16) Range {
@@ -45,7 +45,7 @@ struct Place {
 struct PathObject : VirtualSlots<17> {
     virtual Vec3 GetPosition(EntityWorld* world, void* context);  // 0x88
     u8 _08[0x18];
-    ParamSet* mParams;  // 0x20
+    Entity* mParams;  // 0x20
 };
 
 struct ClockComponent : EntityHead {

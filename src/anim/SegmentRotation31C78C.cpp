@@ -12,11 +12,7 @@
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/VectorMath.h"
-
-struct OptVec3 {
-    f32 x, y, z;
-    bool mHas;  // 0x0C
-};
+#include "util/OptionalOf.h"
 
 // where the values of the particle are
 struct ValueSlots {
@@ -46,21 +42,22 @@ extern const u8 kSegmentBase[] __asm__("g_71013BFD50");  // 0x71013BFD50
 Quat RotationTo(const u8* base, const Vec3* direction, const f32* angle) __asm__("Fn_7100152420");
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v) __asm__("_Z14NormalizedSafeP9AudioVec3PKS_");
 
-Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3* end,
-                     OptVec3* direction) __asm__("fn_710031C78C");
+Quat GetRotation(PointRow* self, s8 mode, bool forward, OptionalOf<Vec3>* start, OptionalOf<Vec3>* end,
+                 OptionalOf<Vec3>* direction) __asm__("fn_710031C78C");
 
-[[gnu::always_inline]] static inline void PosePoint(OptVec3* out, const Vec3* p, const Quat* rotation,
+[[gnu::always_inline]] static inline void PosePoint(OptionalOf<Vec3>* out, const Vec3* p, const Quat* rotation,
                                                     const Vec3* position, const Vec3* scale) {
     Vec3 v = {p->x * scale->x, p->y * scale->y, p->z * scale->z};
     Vec3 r = Rotate(*rotation, v);
     out->mHas = true;
-    out->x = position->x + r.x;
-    out->y = position->y + r.y;
-    out->z = position->z + r.z;
+    out->mValue.x = position->x + r.x;
+    out->mValue.y = position->y + r.y;
+    out->mValue.z = position->z + r.z;
 }
 
 // 0x710031C78C
-Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3* end, OptVec3* direction) {
+Quat GetRotation(PointRow* self, s8 mode, bool forward, OptionalOf<Vec3>* start, OptionalOf<Vec3>* end,
+                 OptionalOf<Vec3>* direction) {
     switch (mode) {
     case 1: {
         if (!direction->mHas) {
@@ -74,37 +71,38 @@ Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3*
             if (!end->mHas)
                 PosePoint(end, &self->mPoints[self->mPointCount - 1], rotation, position, scale);
             f32 eps = kNearEpsilon;
-            if (IsNear(*end, *start, eps)) {
+            if (IsNear(end->mValue, start->mValue, eps)) {
                 Vec3 axis = QuatAxisZ(*rotation);
                 AudioVec3 a = axis;
                 AudioVec3 n;
                 NormalizedSafe(&n, &a);
-                direction->x = n.x;
-                direction->y = n.y;
-                direction->z = n.z;
+                direction->mValue.x = n.x;
+                direction->mValue.y = n.y;
+                direction->mValue.z = n.z;
                 if (!direction->mHas)
                     direction->mHas = true;
             } else {
-                AudioVec3 d = {end->x - start->x, end->y - start->y, end->z - start->z};
+                AudioVec3 d = {end->mValue.x - start->mValue.x, end->mValue.y - start->mValue.y,
+                               end->mValue.z - start->mValue.z};
                 AudioVec3 n = {0.0f, 0.0f, 0.0f};
                 if (CanNormalize(d))
                     n = NormalizedInline(d);
-                direction->x = n.x;
-                direction->y = n.y;
-                direction->z = n.z;
+                direction->mValue.x = n.x;
+                direction->mValue.y = n.y;
+                direction->mValue.z = n.z;
                 if (!direction->mHas)
                     direction->mHas = true;
             }
         }
         Vec3 v;
         if (forward) {
-            v.x = direction->x;
-            v.y = direction->y;
-            v.z = direction->z;
+            v.x = direction->mValue.x;
+            v.y = direction->mValue.y;
+            v.z = direction->mValue.z;
         } else {
-            v.x = -direction->x;
-            v.y = -direction->y;
-            v.z = -direction->z;
+            v.x = -direction->mValue.x;
+            v.y = -direction->mValue.y;
+            v.z = -direction->mValue.z;
         }
         f32 angle = numbers::kTwoPi;
         return RotationTo(kSegmentBase, &v, &angle);

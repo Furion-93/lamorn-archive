@@ -8,7 +8,7 @@
 // 48 states; a broken slot key reset and a broken config copy are caught.
 #include "ai/NaniteArms.h"
 #include "game/ComponentTypes.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 bool IsNotReady(EntityBase* arm) __asm__("Fn_7100960B88");
 NaniteArm* FindArmOfEntity(EntityWorld* world, u32 handle) __asm__("Fn_71007BDA48");
@@ -42,7 +42,7 @@ bool SetGroupActions(NaniteArms* self, EntityWorld* world, u32 group, bool force
         EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
         if (!IsAliveAs(e, h))
             continue;
-        const ParamSet* components = ((ParamUser*)e)->mParams;
+        const Entity* components = e->mEntity;
         if (!components)
             continue;
         u32 armHandle = components->GetCounted(kTypeNaniteArm);

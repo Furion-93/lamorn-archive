@@ -3,8 +3,8 @@
 #include "game/EntityComponent.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
 #include "util/CString.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 // the place of an entity as the frame of its shapes

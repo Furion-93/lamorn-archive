@@ -5,6 +5,7 @@
 #include "util/Random.h"
 
 #include "ui/ModelNodeDesc.h"
+#include "world/Room.h"
 
 extern u8 vt_SpriteRenderer[] __asm__("g_71017F9DE8");  // 0x71017F9DE8
 
@@ -27,13 +28,13 @@ struct StateName {
 };
 void ConstructStateName(StateName* self, const char* name) __asm__("Fn_71001C0480");            // 0x71001C0480
 const StateName* GetStateName(const StateName* name, u32, u32) __asm__("Fn_7100361784");  // 0x7100361784
-u32 GetUnkZero(const EntityInfo* entity) __asm__("Fn_710049BE74");                              // 0x710049BE74, 0
+u32 GetUnkZero(const Entity* entity) __asm__("Fn_710049BE74");                              // 0x710049BE74, 0
 
 void ConstructModelNodeDesc(ModelNodeDesc* self, const StateName* state, AssetLoader* loader, const AssetGuid* sceneKey,
                             const AssetRef* model, const NodeLight* light, const ImageColor& unk170,
                             const NodeParams* params, const OptionalF32* unk78, u64 flags, s32 modelSwitch, bool unk8C,
                             f32 unk84) __asm__("Fn_710036190C");                                     // 0x710036190C
-Mtx34 GetScaledTransform(const EntityInfo* entity) __asm__("_Z18ScaledMatrix69A9B8PK10Node69A9B8");  // 0x710069A9B8
+Mtx34 GetScaledTransform(const Entity* entity) __asm__("_Z18ScaledMatrix69A9B8PK10Node69A9B8");  // 0x710069A9B8
 
 void SetRendererNode(ImageRenderer* self, const TSharedPtr<ModelNode>* node) __asm__(
     "_ZN12Holder8C16C06SetRefERK15SharedRef8C16C0");                                          // 0x71008C16C0
@@ -53,7 +54,7 @@ void SpriteRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Im
             return;                                                  // cold
         }
     }
-    const EntityInfo* entity = owner->mEntity;
+    const Entity* entity = owner->mEntity;
     Mtx34 transform = GetScaledTransform(entity);
     NodeLight light = GetNodeLight(style, SceneKeyOf(owner->mEntity));
     OwnedNodeParams params;
@@ -101,7 +102,7 @@ void SpriteRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Im
         return;
     f32 last;
     if (source->mClipArg3IsMax) {
-        last = RandomRangeF((u32*)mOwner->mEntity->calls, 0.0f, source->mClipArg3);  // cold
+        last = RandomRangeF(&mOwner->mEntity->mRoom->mSeed, 0.0f, source->mClipArg3);  // cold
         source = GetSource();                                                        // cold
     } else {
         last = source->mClipArg3;
@@ -176,9 +177,9 @@ void SpriteRenderer::Load(LoadRequest* request, CEntityComponent* owner, const I
     if (!model->mData[0])
         if (!model->mData[1])  // warm 10
             return;            // cold
-    const EntityInfo* entity = owner->mEntity;
+    const Entity* entity = owner->mEntity;
     Box bounds = *LoadModelBounds(gAssetLoader, model, SceneKeyOf(entity));
-    mBounds = ScaleBounds(bounds, &GetPlace(entity)->mScale.x);
+    mBounds = ScaleBounds(bounds, &entity->mPlace->mScale.x);
 }
 
 // M: the spin loop's blocks differ. No difference on 12 hand-made states (92 %, tools/synth/

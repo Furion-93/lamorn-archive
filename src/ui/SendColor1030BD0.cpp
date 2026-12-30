@@ -50,7 +50,7 @@ void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state
     SharedRef args;  // ConnectionArgs; the empty reference that it starts with is dropped at once
     args.mPtr = &block->mObj;
     args.mOwner = (RefCounted*)block;
-    RefCounted* empty = &gNullResourceDirect;
+    RefCounted* empty = &gNullResource;
     asm("" : "+r"(empty));
     empty->AddRef();
     if (DropCount(&empty->mRefCount) <= 0)

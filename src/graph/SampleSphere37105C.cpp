@@ -8,8 +8,10 @@
 #include "audio/AudioVec.h"
 #include "effect/ParticleSystem.h"
 #include "graph/GraphMath.h"
+#include "math/Abs.h"
 #include "math/LoadVec.h"
 #include "math/MatrixRows.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/FastMath.h"
@@ -35,7 +37,7 @@ Matrix34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
 
 // WrapHalfTurn with the sums kept (instcombine would select the addend) and the NaN test of the original
 [[gnu::always_inline]] static inline f32 WrapPi(f32 a) {
-    if (!(__builtin_fabsf(a) <= kPi)) {
+    if (!(Abs(a) <= kPi)) {
         f32 r = a + (f32)(s32)(a * kInvTwoPi) * kNegTwoPi;
         f32 down = r + kNegTwoPi;
         f32 up = r + kTwoPi;
@@ -49,8 +51,8 @@ Matrix34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
 
 // ParabolicSin with the original's operand order
 [[gnu::always_inline]] static inline f32 FastSine(f32 x) {
-    f32 y = x * kParabolaLinear + x * kParabolaSquare * __builtin_fabsf(x);
-    return (y * __builtin_fabsf(y) - y) * kParabolaRefine + y;
+    f32 y = x * kParabolaLinear + x * kParabolaSquare * Abs(x);
+    return (y * Abs(y) - y) * kParabolaRefine + y;
 }
 
 class SphereShape {
@@ -90,13 +92,13 @@ bool SphereShape::Sample(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outVe
     s32 rings = mRings;
     if (!rings)
         mRingsNode->EvaluateInt(ctx, index, &rings);  // cold
-    rings = rings > 1 ? rings : 1;
+    rings = LargerOf(rings, 1);
     f32 ringSpread = 0.0f;
     mRingSpread->Evaluate(ctx, index, &ringSpread);
     s32 segments = mSegments;
     if (!segments)
         mSegmentsNode->EvaluateInt(ctx, index, &segments);  // cold
-    segments = segments > 1 ? segments : 1;
+    segments = LargerOf(segments, 1);
     f32 segmentSpread = 0.0f;
     mSegmentSpread->Evaluate(ctx, index, &segmentSpread);
 

@@ -7,11 +7,14 @@
 #include "physics/Physics.h"
 #include "util/AnimKeys.h"
 #include "util/Atomic.h"
+#include "util/Delegate.h"
 #include "util/ExitHandler.h"
+#include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
 #include "util/StaticGuard.h"
 #include "util/String.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 
 struct NamedIds;
 void InitNamedIds(NamedIds* p) __asm__("_Z18InitNamedIds5BD768P14NamedIds5BD768");  // 0x71005BD768
@@ -230,10 +233,8 @@ float Anim11830DC::GetDuration() {
 // 0x7100174A50
 void phys::MotionState::SetLastRotation(const Quat* rot) {
     Quat& cur = mLastRot;
-    if (__builtin_fabsf(cur.x - rot->x) < kFloatEpsilon &&
-        __builtin_fabsf(cur.y - rot->y) < kFloatEpsilon &&
-        __builtin_fabsf(cur.z - rot->z) < kFloatEpsilon &&
-        __builtin_fabsf(cur.w - rot->w) < kFloatEpsilon)
+    if (IsNear(cur, *rot, kFloatEpsilon) &&
+        IsNear(cur.w, rot->w, kFloatEpsilon))
         return;
     cur = *rot;  // cold
     mChanged |= kLastRotation;  // cold
@@ -247,19 +248,10 @@ struct Value {
 };
 const Value& GetDefaultValue() __asm__("Fn_71006249BC");
 
-class DelegateTarget;
-struct Delegate {
-    DelegateTarget* mObj;                     // 0x00
-    Value (DelegateTarget::*mFn)(u64, u64, u64);  // 0x08
-    void* mExtra;                                   // 0x18
-
-    bool operator==(const Delegate& o) const {
-        return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
-    }
-};
+using GetterDelegate = Delegate<Value(u64, u64, u64)>;
 struct Obj {
     u8 unk00[0xA0];
-    Delegate mGetter;  // 0xA0
+    GetterDelegate mGetter;  // 0xA0
 };
 
 Value Get(Obj* self, u64 a, u64 b, u64 c)
@@ -267,41 +259,34 @@ Value Get(Obj* self, u64 a, u64 b, u64 c)
 
 // 0x7100155118
 Value Get(Obj* self, u64 a, u64 b, u64 c) {  // hot
-    Delegate getter = self->mGetter;
-    auto fn = self->mGetter.mFn;
-    if (getter != Delegate())
-        return (self->mGetter.mObj->*fn)(a, b, c);  // cold
+    auto* target = self->mGetter.mSelf;
+    auto function = self->mGetter.mFunction;
+    void* plain = self->mGetter.mPlain;
+    GetterDelegate none;
+    if (!(target == none.mSelf && function == none.mFunction && plain == none.mPlain))
+        return (self->mGetter.mSelf->*function)(a, b, c);  // cold
     return GetDefaultValue();
 }
 
-// ---- the position a parameter names: the parameter's entity, a located entity or a fallback
-struct OptVec3 {
-    Vec3 v;  // 0x00
-    bool valid;     // 0x0C
-    OptVec3(const OptVec3& other);  // not trivially copyable: returned through memory
-};
-struct ParamSet {
-    u8 unk00[0x8C];
-    u16 mFlags;  // 0x8C
-};
+// ---- the position of an entity: of the player, of a located entity or a fallback
 struct EntityWorld;
 struct EntityBase;
-Vec3 ParamEntityPos(const ParamSet* p, EntityWorld* world)
+Vec3 ParamEntityPos(const Entity* p, EntityWorld* world)
     __asm__("_Z20ParamEntityPos2AD430PK8ParamSetP11EntityWorld");  // 0x71002AD430
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity4F06ACP10EntityBase");  // 0x71004F06AC
-EntityBase* FindEntity(const ParamSet* p, EntityWorld* world) __asm__("Fn_7100F1E5D4");
-OptVec3 LocateEntity(EntityBase* e, EntityWorld* world) __asm__("Fn_7100F4E7D8");
-Vec3 GetVelocity(EntityWorld* world, const ParamSet* p) __asm__("Fn_71001B9490");
+EntityBase* FindEntity(const Entity* p, EntityWorld* world) __asm__("Fn_7100F1E5D4");
+ReturnedOptional<Vec3> LocateEntity(EntityBase* e, EntityWorld* world) __asm__("Fn_7100F4E7D8");
+Vec3 GetVelocity(EntityWorld* world, const Entity* p) __asm__("Fn_71001B9490");
 
-Vec3 ParamPos(EntityWorld* world, const ParamSet* p) __asm__("fn_7100224BF0");
+Vec3 ParamPos(EntityWorld* world, const Entity* p) __asm__("fn_7100224BF0");
 // 0x7100224BF0
-[[gnu::cold]] Vec3 ParamPos(EntityWorld* world, const ParamSet* p) {
-    if (p->mFlags & kEntityIsPlayer)
+[[gnu::cold]] Vec3 ParamPos(EntityWorld* world, const Entity* p) {
+    if (p->mEntityFlags & kEntityIsPlayer)
         return ParamEntityPos(p, world);  // hot 100000
     if (EntityBase* e = CastEntity(FindEntity(p, world))) {
-        OptVec3 r = LocateEntity(e, world);
-        if (r.valid)
-            return r.v;
+        ReturnedOptional<Vec3> r = LocateEntity(e, world);
+        if (r.mHas)
+            return r.mValue;
     }
     return GetVelocity(world, p);  // cold
 }

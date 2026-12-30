@@ -5,6 +5,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "memory/Alloc.h"
+#include "util/CallbackList.h"
 #include "util/Heap.h"
 #include "world/FirstLinked.h"
 
@@ -15,68 +16,37 @@ struct GuidRefOwner {
     void ResolveHandles(GuidIdWorld* world);  // 0x710012A540
 };
 
-struct InlineCallback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mFunc;
-};
-
-struct HandleNode {
-    virtual void Unk00();
-    virtual void Release();  // +0x08
-};
-
 struct Handle {
-    HandleNode* mNode;
+    CallbackNode* mNode;
 
     [[gnu::always_inline]] ~Handle() {
         if (mNode) {
-            HandleNode* n = mNode;
+            CallbackNode* n = mNode;
             mNode = nullptr;
-            n->Release();
+            n->Delete();
         }
     }
     [[gnu::always_inline]] Handle& operator=(Handle&& other) {
-        HandleNode* n = other.mNode;
+        CallbackNode* n = other.mNode;
         other.mNode = nullptr;
-        HandleNode* old = mNode;
+        CallbackNode* old = mNode;
         if (old != n) {
             mNode = n;
             if (old)
-                old->Release();
+                old->Delete();
         }
         return *this;
     }
 };
 
 struct CallbackOwner {
-    Handle AddCallback(const InlineCallback& cb)
+    Handle AddCallback(const BoundCallback& cb)
         __asm__("_ZN19CallbackOwner40CFA411AddCallbackERK14InlineCallback");  // 0x710040CFA4
-};
-
-struct ListenerList;
-
-struct ListenerNode {
-    const void* mVtable;  // 0x00
-    ListenerNode* mPrev;  // 0x08
-    ListenerNode* mNext;  // 0x10
-    void* mSelf;          // 0x18
-    void* mFn;            // 0x20
-    u64 mUnk28;           // 0x28
-    u64 mFunc;            // 0x30
-    ListenerList* mList;  // 0x38
-};
-
-struct ListenerList {
-    ListenerNode* mHead;  // 0x00
-    ListenerNode* mTail;  // 0x08
-    u64 mCount;           // 0x10
 };
 
 struct Target {
     u8 _00[0x8B0];
-    ListenerList mListeners;  // 0x8B0
+    CallbackList mListeners;  // 0x8B0
 };
 
 struct Params {
@@ -117,34 +87,34 @@ void LinkTargets(Comp* self, EntityWorld* world)
 void LinkTargets(Comp* self, EntityWorld* world) {
     ((GuidRefOwner*)self)->ResolveHandles((GuidIdWorld*)world);
     if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, kLinkTarget, kTypeLife, kTypeLife)) {
-        InlineCallback cb;
+        BoundCallback cb;
         cb.mSelf = self;
         cb.mFn = (void*)OnLifeChange;
         cb.mUnk10 = 0;
-        cb.mFunc = 0;
+        cb.mPlain = 0;
         Handle h = ((CallbackOwner*)e)->AddCallback(cb);
-        HandleNode* n = h.mNode;
+        CallbackNode* n = h.mNode;
         h.mNode = nullptr;
-        HandleNode* old = self->mCallback.mNode;
+        CallbackNode* old = self->mCallback.mNode;
         if (old != n) {
             self->mCallback.mNode = n;  // cold
             if (old)  // cold
-                old->Release();  // cold
+                old->Delete();  // cold
         }
     }
     if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, kLinkTarget, kTypeDamage, kTypeDamage)) {
         self->mTargetId = e->mHandle;
-        ListenerList* list = &((Target*)e)->mListeners;
-        ListenerNode* node = AllocFor<ListenerNode>();
-        node->mVtable = kCallbackNodeVtable;
+        CallbackList* list = &((Target*)e)->mListeners;
+        CallbackNode* node = AllocFor<CallbackNode>();
+        node->SetVtable(kCallbackNodeVtable);
         node->mPrev = nullptr;
         node->mNext = nullptr;
-        node->mSelf = self;
-        node->mFn = (void*)OnDamage;
-        node->mUnk28 = 0;
-        node->mFunc = 0;
+        node->mCallback.mSelf = self;
+        node->mCallback.mFn = (void*)OnDamage;
+        node->mCallback.mUnk10 = 0;
+        node->mCallback.mPlain = 0;
         node->mList = list;
-        ListenerNode* tail = list->mTail;
+        CallbackNode* tail = list->mTail;
         node->mPrev = tail;
         node->mNext = nullptr;
         if (tail)
@@ -154,11 +124,11 @@ void LinkTargets(Comp* self, EntityWorld* world) {
             list->mHead = node;
         if (list->mTail == tail)
             list->mTail = node;
-        HandleNode* old = self->mListener.mNode;
-        if (old != (HandleNode*)node) {
-            self->mListener.mNode = (HandleNode*)node;  // cold
+        CallbackNode* old = self->mListener.mNode;
+        if (old != node) {
+            self->mListener.mNode = node;  // cold
             if (old)  // cold
-                old->Release();  // cold
+                old->Delete();  // cold
         }
     } else if (LinkEntityFL* a = FindFallbackA(self, world->mObjectTable, kLinkTarget)) {  // cold
         self->mTargetId = a->mHandle;  // cold

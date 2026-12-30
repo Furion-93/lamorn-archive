@@ -3,6 +3,7 @@
 // allocator (the arena and its buffer: none, the allocator's own one or the arena's, as in
 // SharedCtorArenaMove.h); the result {object, control} is returned through a moved copy. Names are
 // guesses.
+#include "util/MadePtrs.h"
 #include "util/SharedPtr.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);
@@ -35,17 +36,11 @@ struct SharedBlock {
     EmptyRefObject mObj;           // 0x20
 };
 
-struct SharedResult {
-    void* mObject;
-    void* mControl;
-    ~SharedResult();  // not trivial: returned through x8
-};
-
-SharedResult MakeSharedEmptyRef(Arena* arena) __asm__("fn_7100C60340");
+MadeShared<void> MakeSharedEmptyRef(Arena* arena) __asm__("fn_7100C60340");
 
 // M: store pairing of the object and the order of the rare blocks differ; equiv EQUAL (97 %/97 % in 131 inputs)
 // 0x7100C60340
-SharedResult MakeSharedEmptyRef(Arena* arena) {  // hot 100000
+MadeShared<void> MakeSharedEmptyRef(Arena* arena) {  // hot 100000
     ArenaAllocator alloc = {arena, nullptr};
     SharedBlock* block;
     if (arena && arena->mCapacity - arena->mUsed >= sizeof(SharedBlock)) {
@@ -75,9 +70,9 @@ SharedResult MakeSharedEmptyRef(Arena* arena) {  // hot 100000
     obj->mRef.mOwner = &gNullOwner;
     obj->mRef.mOwner->AddRef();
     TSharedPtr<void> p(obj, (RefCounted*)block, TSharedPtr<void>::AdoptTag());
-    SharedResult r;
-    r.mObject = p.mPtr;
-    r.mControl = p.mOwner;
+    MadeShared<void> r;
+    r.mPtr = p.mPtr;
+    r.mOwner = p.mOwner;
     p.mPtr = nullptr;
     p.mOwner = &gNullOwner;
     p.mOwner->AddRef();

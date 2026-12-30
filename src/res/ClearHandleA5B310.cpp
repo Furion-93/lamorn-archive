@@ -12,13 +12,13 @@ struct HandleTarget {
 };
 
 struct Handle {
-    Handle() : mData(nullptr), mObj(&gNullResourceDirect) {}
+    Handle() : mData(nullptr), mObj(&gNullResource) {}
     Handle& operator=(Handle&& o) {
         if (mData != o.mData) {
             mObj.ReleaseRef();
             mData = o.mData;
             mObj.mPtr = o.mObj.mPtr;
-            o.mObj.mPtr = &gNullResourceDirect;
+            o.mObj.mPtr = &gNullResource;
             o.mObj.mPtr->AddRef();
         }
         return *this;

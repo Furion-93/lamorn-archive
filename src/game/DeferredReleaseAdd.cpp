@@ -1,5 +1,6 @@
 // Queues an object on the deferred release list. Names are guesses.
 #include "game/DeferredRelease.h"
+#include "math/MinMax.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
 #include "util/DoubledCapacity.h"
@@ -28,7 +29,7 @@ void DeferredReleaseList::Add(IReleasable* item) {
             DeferredReleaseShard& shard = mShards[index];
             if ((u32)shard.mCount + 1 > (u32)shard.mCapacity) {
                 u32 grow = shard.mCount >> 2;                                  // cold
-                shard.Reserve((s64)shard.mCapacity + (s32)(grow > 16 ? grow : 16));  // cold
+                shard.Reserve((s64)shard.mCapacity + (s32)LargerOf(grow, 16));  // cold
             }
             if (shard.mCount >= shard.mCapacity)
                 shard.Reserve(DoubledCapacity(shard.mCapacity));  // cold

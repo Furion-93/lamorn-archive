@@ -2,23 +2,18 @@
 // left on the shared null control block with one more weak reference. Names are guesses.
 // M (equiv --real with tools/synth/Move8C1894.py): 85 differing lines, the block order of the two
 // inlined spin-lock back-offs (as in SharedControl::Lock / WeakRef, util/SharedHandle.h).
+#include "util/HandleSteps.h"
 #include "util/KeyedSharedPtr.h"
-#include "util/SharedHandle.h"
 
 struct MovedWeakRef {
     [[gnu::always_inline]] MovedWeakRef(MovedWeakRef&& other) : mRef(other.mRef) {
         SharedControl* null = &gNullSharedControl;
-        null->mLock.Lock();
-        null->mWeakCount++;
-        null->mLock.Unlock();
+        AddWeakRef(null);
         other.mRef.mControl = null;
         other.mRef.mObject = nullptr;
     }
 
-    struct Ref {
-        SharedControl* mControl;  // 0x00
-        void* mObject;            // 0x08
-    } mRef;
+    HandleRef mRef;
 };
 
 struct Record {

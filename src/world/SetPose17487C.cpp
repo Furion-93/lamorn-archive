@@ -1,6 +1,7 @@
 // Sylux_RotateToFaceTarget: puts a body at a position and a rotation. The position is relative to an origin and kept in
 // doubles; what really changed is marked, and unless keepsLast is set the pose at the start of the step becomes this
 // one too. Names are guesses, except that of the script function.
+#include "math/Abs.h"
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vec3d.h"
@@ -13,7 +14,7 @@ void SetLastPosition(MotionState* motion, const phys::Vec3* pos) __asm__("_Z10In
 
 namespace {
 
-inline bool NearlyEqual(f64 a, f64 b) { return __builtin_fabs(a - b) < __DBL_EPSILON__; }
+inline bool NearlyEqual(f64 a, f64 b) { return Abs(a - b) < __DBL_EPSILON__; }
 inline bool NearlyEqual(f32 a, f32 b) { return IsNear(a, b, kFloatEpsilon); }
 
 }  // namespace

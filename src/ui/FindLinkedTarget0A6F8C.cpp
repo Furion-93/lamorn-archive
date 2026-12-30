@@ -21,7 +21,7 @@ struct LinkTable {
     Link* links;   // 0x58
 };
 
-static inline EntityInfo* GetEntityOf(ComponentTable* w, u32 handle) {
+static inline Entity* GetEntityOf(ComponentTable* w, u32 handle) {
     CEntityComponent* c = w->mSlots[SlotOf(handle)].mComponent;
     if (!c || c->mId != handle || !IsAlive(c))
         return nullptr;
@@ -29,26 +29,26 @@ static inline EntityInfo* GetEntityOf(ComponentTable* w, u32 handle) {
 }
 
 // as FireConnection's InReach
-static inline bool IsInReach(ComponentTable* w, EntityInfo* from, u32 handle) {
-    if (from->parent == kNone)
+static inline bool IsInReach(ComponentTable* w, Entity* from, u32 handle) {
+    if (from->mParent == kNone)
         return true;
     if (handle == kNone)
         return false;
-    EntityInfo* to = GetEntityOf(w, handle);
+    Entity* to = GetEntityOf(w, handle);
     if (!to)
         return false;
-    if (to->parent == kNone)
+    if (to->mParent == kNone)
         return true;
-    for (EntityInfo* a = from;;) {
-        u32 ap = a->parent;
+    for (Entity* a = from;;) {
+        u32 ap = a->mParent;
         if (ap == kNone)
             return true;
-        for (EntityInfo* b = to; b;) {
-            u32 bp = b->parent;
+        for (Entity* b = to; b;) {
+            u32 bp = b->mParent;
             if (bp == kNone)
                 break;
-            if (a->scope[0] == b->scope[0] && a->scope[1] == b->scope[1]) {
-                if (ap == bp && a->layer == b->layer)
+            if (a->mScope[0] == b->mScope[0] && a->mScope[1] == b->mScope[1]) {
+                if (ap == bp && a->mLayer == b->mLayer)
                     return true;
                 return false;
             }

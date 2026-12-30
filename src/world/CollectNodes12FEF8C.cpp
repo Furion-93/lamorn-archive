@@ -17,11 +17,11 @@
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
-#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/GuidHandleMap.h"
 
@@ -68,7 +68,7 @@ struct NodeSource : VirtualSlots<18> {
 
 Matrix34 GetJointToWorld(const NodeSet* nodes, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
 
-bool CanBeTarget(EntityWorld* world, ParamSet* p) __asm__("Fn_71001CBC40");  // 0x71001CBC40
+bool CanBeTarget(EntityWorld* world, Entity* p) __asm__("Fn_71001CBC40");  // 0x71001CBC40
 
 struct Candidate;
 struct Filter {
@@ -87,13 +87,6 @@ struct Probe {
 bool Accepts(const Probe* probe, Candidate* c, void* arg) __asm__("Fn_710055B210");  // 0x710055B210
 
 u64 PartValue(EntityBase* part, const AudioVec3* pos, const f32* viewer) __asm__("_Z10Get12DC5A4P10Obj12DC5A4PhS1_f");
-
-// an entity's child objects by type: ids and handles side by side
-struct Comp : ParamSet {
-    s32 mUseSources;  // 0xF8
-    u8 _FC[0x120 - 0xFC];
-    NodeSource** mSources;  // 0x120
-};
 
 struct NodeRef {
     u32 mId;
@@ -172,23 +165,23 @@ struct TagPart {
     heap->mCapacity = cap;
 }
 
-void CollectNodes(Self* self, EntityWorld* world, ParamSet* viewer, Filters* filters,
+void CollectNodes(Self* self, EntityWorld* world, Entity* viewer, Filters* filters,
                   void* arg, HitVec* out, u32 ring) __asm__("_Z11Init12FEF8CP10Obj12FEF8CPhmmmS1_m");
 
 // 0x71012FEF8C
-void CollectNodes(Self* self, EntityWorld* world, ParamSet* viewer, Filters* filters,
+void CollectNodes(Self* self, EntityWorld* world, Entity* viewer, Filters* filters,
                   void* arg, HitVec* out, u32 ring) {
     if (self->mNodeCount == 0)
         return;
     EntityBase* owner = GetEntityAt(world, self->mHandle);
-    Comp* comp = (Comp*)owner->mParams;
-    if (!CanBeTarget(world, comp))
+    Entity* entity = owner->mEntity;
+    if (!CanBeTarget(world, entity))
         return;
     NodeSource* src = nullptr;
-    if (comp->mUseSources)
-        src = *comp->mSources;
+    if (entity->mRendererCount)
+        src = (NodeSource*)*entity->mRenderers;
     if (!src) {
-        EntityBase* p = FindLiveEntity(world, comp->FindOfClass(kTypeImageWidget));
+        EntityBase* p = FindLiveEntity(world, entity->FindOfClass(kTypeImageWidget));
         if (!p || p->GetTypeId() != kTypeImageWidget)
             return;
         src = ((SourcePart*)p)->mSource;
@@ -225,21 +218,21 @@ void CollectNodes(Self* self, EntityWorld* world, ParamSet* viewer, Filters* fil
         else
             tag = kNoTag;
     } else {
-        EntityBase* t = FindLiveEntity(world, comp->Find(kTypeEntityMarks));
+        EntityBase* t = FindLiveEntity(world, entity->Find(kTypeEntityMarks));
         if (t && t->GetTypeId() == kTypeEntityMarks && t->GetTypeId() == kTypeEntityMarks)
             tag = ((TagPart*)t)->mTag;
         else
             tag = 0;
     }
     Records* records = self->mRecords;
-    const Matrix34* rot = (const Matrix34*)comp->mPlace;
+    const Matrix34* rot = &entity->mPlace->mToWorld;
     NodePart* part = (NodePart*)FindLiveEntity(world, self->mHandle);
     if (part && part->GetTypeId() != kTypeViewDistance)
         part = nullptr;
     if (self->mNodeCount == 0)
         return;
     u32 partId = part->mHandle;
-    u32 ownerId = comp->mHandle;
+    u32 ownerId = entity->mHandle;
     // the node's matrix and then the filters' probe share one slot, as in the original
     union {
         Matrix34 m;

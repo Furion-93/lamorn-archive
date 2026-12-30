@@ -6,7 +6,7 @@
 #include "types.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "world/NodeDesc.h"
 
@@ -85,12 +85,8 @@ void InitComponent(BodyComponent* self, Desc* desc) {
                 *dst++ = *src++;  // warm 10
             src = a->mData;  // warm 10
         }
-        if (src) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 10
-            owner = owner ? owner : gDefaultAllocator;  // warm 10
-            if (owner)  // warm 10
-                owner->Free(src);  // warm 10
-        }
+        if (src)
+            FreeToHeapSel(src);  // warm 10
         a->mData = data;
         a->mCapacity = 8;
     }

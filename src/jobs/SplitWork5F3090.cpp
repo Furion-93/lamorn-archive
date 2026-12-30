@@ -9,12 +9,15 @@
 // shared handles), each getting the same share rounded up: a batch's object (+0x50) receives
 // {worker, first, count} ranges, and for types 0 / 4 a range that fills a batch is rounded up to 8.
 // Names are guesses.
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/DoubledCapacity.h"
+#include "util/HandleSteps.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/OwnedHeapArray.h"
 #include "util/RefCounted.h"
-#include "util/SharedHandle.h"
 
 // the items first .. first + count - 1 of a worker
 struct Range {
@@ -22,33 +25,16 @@ struct Range {
     u32 mFirst;
     u32 mCount;
 };
-struct RangeArray {
-    s32 mCount;
-    s32 mCapacity;
-    Range* mData;
-};
-void ReserveRanges(RangeArray* array, u64 count)
+void ReserveRanges(HeapArray<Range>* array, u64 count)
     __asm__("_Z21ReservePodElems5F40D4P12PodElemArrayILm12EEm");  // 0x71005F40D4
 
-// an array whose buffer is freed on the heap it came from
-struct HeapArray {
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
-    ~HeapArray() { HeapFree(mData); }
-};
 struct TypeRanges {
-    HeapArray mA, mB, mC;
+    HeapFreedArray<void> mA, mB, mC;
 };
 static_assert(sizeof(TypeRanges) == 0x30);
 
-struct TypeRangesArray {
-    s32 mCount;         // 0x00
-    s32 mCapacity;      // 0x04
-    TypeRanges* mData;  // 0x08
-};
 // resizes to count copies of value
-u64 Resize(TypeRangesArray* array, u64 count, const TypeRanges* value)
+u64 Resize(HeapArray<TypeRanges>* array, u64 count, const TypeRanges* value)
     __asm__("_Z10Init5F3C74P9Obj5F3C74mm");  // 0x71005F3C74
 
 struct KeyRef {
@@ -81,12 +67,12 @@ struct Worker {
     KeyRef mRefF0;            // 0x0F0
     KeyRef mRef100;           // 0x100
     u8 _110[0x1A8 - 0x110];
-    TypeRangesArray mRanges;  // 0x1A8
+    HeapArray<TypeRanges> mRanges;  // 0x1A8
 };
 
 struct Batch {
     u8 _00[0x50];
-    RangeArray mRanges;  // 0x50
+    HeapArray<Range> mRanges;  // 0x50
 };
 
 // the batches of one work type
@@ -123,13 +109,10 @@ static inline u32 Work(Worker* w, u64 type) {
     }
 }
 
-[[gnu::always_inline]] inline void Push(RangeArray* a, u32 worker, u32 first, u32 count) {
+[[gnu::always_inline]] inline void Push(HeapArray<Range>* a, u32 worker, u32 first, u32 count) {
     u64 need = (s64)a->mCount + 1;
     if (need > (u64)a->mCapacity) {
-        u32 c = a->mCapacity * 2;
-        s64 cap = (s64)(s32)(c > 1 ? c : 1);
-        while ((u64)cap < need)
-            cap *= 2;
+        s64 cap = GrownCapacity(a->mCapacity, need);
         Range* data;
         if (cap * sizeof(Range) == 0)
             data = nullptr;  // cold
@@ -155,21 +138,6 @@ static inline u32 Work(Worker* w, u64 type) {
     r->mWorker = worker;
     r->mFirst = first;
     r->mCount = count;
-}
-
-[[gnu::always_inline]] inline void Release(SharedControl* control) {
-    control->mLock.LockWarm();  // inline LockWarm
-    if (--control->mStrongCount == 0) {
-        control->mLock.Unlock();
-        control->DestroyObject();  // cold
-    } else {
-        control->mLock.Unlock();
-    }
-    control->mLock.LockWarm();  // inline LockWarm
-    if (--control->mWeakCount == 0)
-        delete control;  // cold
-    else
-        control->mLock.Unlock();
 }
 
 void SplitWork(Scheduler* self) __asm__("_Z15SplitWork5F3090P15Scheduler5F3090");
@@ -246,13 +214,13 @@ void SplitWork(Scheduler* self) {
                     u32 chunk = room;
                     if (aligned) {
                         u32 up = (room + align - 1) & -align;
-                        chunk = left < up ? left : up;
+                        chunk = SmallerOf(left, up);
                     }
                     Push(&batch->mRanges, wi, first, chunk);
                     if (++b < list->mCount) {
                         SharedHandle* h = &list->mHandles[b];
                         if (h->mControl != control) {
-                            Release(control);
+                            ReleaseControl(control);  // inline ReleaseControl
                             control = h->mControl;
                             control->AddRefWarm();  // inline AddRefWarm
                             batch = (Batch*)h->mObject;
@@ -266,6 +234,6 @@ void SplitWork(Scheduler* self) {
                 }
             }
         }
-        Release(control);
+        ReleaseControl(control);  // inline ReleaseControl
     }
 }

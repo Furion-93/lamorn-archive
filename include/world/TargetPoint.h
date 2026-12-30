@@ -13,7 +13,7 @@ struct TargetPoint {
 };
 struct TargetPointSource : VirtualSlots<3> {
     // the selected point for the index -1
-    virtual TargetPoint GetPoint(EntityWorld* world, const EntityInfo* entity, s32 index, s32 unk);  // +0x18
+    virtual TargetPoint GetPoint(EntityWorld* world, const Entity* entity, s32 index, s32 unk);  // +0x18
 };
 struct TargetPointProps {
     void* mVtable;
@@ -36,11 +36,11 @@ OFFSET_ASSERT(TargetPointComponent, mSource, 0x98);
         pos.y = point.y;
         pos.z = point.z;
     } else {
-        pos = GetPlace(points->mEntity)->mPosition;
+        pos = points->mEntity->mPlace->mPosition;
     }
     Vec3 offset = points->mProps->mOffset;
     if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f) {
-        const f32(*axes)[4] = GetPlace(points->mEntity)->mToWorld.m;
+        const f32(*axes)[4] = points->mEntity->mPlace->mToWorld.m;
         pos.x += axes[0][0] * offset.x + axes[0][1] * offset.y + axes[0][2] * offset.z;
         pos.y += axes[1][0] * offset.x + axes[1][1] * offset.y + axes[1][2] * offset.z;
         pos.z += axes[2][0] * offset.x + axes[2][1] * offset.y + axes[2][2] * offset.z;

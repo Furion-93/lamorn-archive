@@ -2,6 +2,7 @@
 // that is passed by value): each allocates 0x48 bytes, sets its own vtable, clears its fields and
 // returns {true, node}. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/MadePtrs.h"
 #include "util/SharedPtr.h"
 
 // 0x71008AE4F0
@@ -21,16 +22,8 @@ struct Node {
     u32 m40;      // 0x40
 };
 
-// returned through x8
-struct MadeNode {
-    bool mOk;     // 0x00
-    Node* mNode;  // 0x08
-
-    ~MadeNode();
-};
-
 template <u8* Vtbl>
-[[gnu::always_inline]] inline MadeNode MakeNode(const TSharedPtr<void>& source) {
+[[gnu::always_inline]] inline MadeOwned<Node> MakeNode(const TSharedPtr<void>& source) {
     Node* n = AllocFor<Node>();
     TSharedPtr<void> copy(source);
     NodeBase(n, &copy);
@@ -44,31 +37,31 @@ template <u8* Vtbl>
     return {true, n};
 }
 
-MadeNode MakeNode8AE424(void* factory, const TSharedPtr<void>& source)
+MadeOwned<Node> MakeNode8AE424(void* factory, const TSharedPtr<void>& source)
     __asm__("_Z14MakeNode8AE424PvRK10TSharedPtrIvE");  // 0x71008AE424
-MadeNode MakeNodeD06A70(void* factory, const TSharedPtr<void>& source)
+MadeOwned<Node> MakeNodeD06A70(void* factory, const TSharedPtr<void>& source)
     __asm__("_Z14MakeNodeD06A70PvRK10TSharedPtrIvE");  // 0x7100D06A70
-MadeNode MakeNodeD06F44(void* factory, const TSharedPtr<void>& source)
+MadeOwned<Node> MakeNodeD06F44(void* factory, const TSharedPtr<void>& source)
     __asm__("_Z14MakeNodeD06F44PvRK10TSharedPtrIvE");  // 0x7100D06F44
-MadeNode MakeNodeD0A938(void* factory, const TSharedPtr<void>& source)
+MadeOwned<Node> MakeNodeD0A938(void* factory, const TSharedPtr<void>& source)
     __asm__("_Z14MakeNodeD0A938PvRK10TSharedPtrIvE");  // 0x7100D0A938
 
 // 0x71008AE424
-MadeNode MakeNode8AE424(void* factory, const TSharedPtr<void>& source) {  // hot
+MadeOwned<Node> MakeNode8AE424(void* factory, const TSharedPtr<void>& source) {  // hot
     return MakeNode<gNodeVtbl>(source);
 }
 
 // 0x7100D06A70
-MadeNode MakeNodeD06A70(void* factory, const TSharedPtr<void>& source) {  // hot
+MadeOwned<Node> MakeNodeD06A70(void* factory, const TSharedPtr<void>& source) {  // hot
     return MakeNode<kVtableAFBA430D>(source);
 }
 
 // 0x7100D06F44
-MadeNode MakeNodeD06F44(void* factory, const TSharedPtr<void>& source) {  // hot
+MadeOwned<Node> MakeNodeD06F44(void* factory, const TSharedPtr<void>& source) {  // hot
     return MakeNode<kVtableFBBC7198>(source);
 }
 
 // 0x7100D0A938
-MadeNode MakeNodeD0A938(void* factory, const TSharedPtr<void>& source) {  // hot
+MadeOwned<Node> MakeNodeD0A938(void* factory, const TSharedPtr<void>& source) {  // hot
     return MakeNode<kVtable52A599E6>(source);
 }

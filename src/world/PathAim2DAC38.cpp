@@ -9,30 +9,24 @@
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
 #include "math/MinMax.h"
 #include "math/Transform.h"
-#include "unk/ParamSet.h"
+#include "util/OptionalOf.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 static constexpr u32 kUnused = 0xFFFFFFFF;  // a column of a query that is not asked for
 
-struct OptionalPoint {
-    f32 x, y, z;
-    bool mHas;  // 0x0C
-    ~OptionalPoint() {}
-
-    void Set(const Vec3& p) {
-        x = p.x;
-        y = p.y;
-        z = p.z;
-        mHas = true;
-    }
-};
+[[gnu::always_inline, gnu::nodebug]] inline void SetPoint(ReturnedOptional<Vec3>* out, const Vec3& p) {
+    out->mValue = p;
+    out->mHas = true;
+}
 
 struct EvadePath {
     s32 mCount;
@@ -100,10 +94,10 @@ void PutOnGround(EntityWorld* world, EntityBase* ground, Vec3* p, f32 height) __
 Matrix34 RotationY(const f32* angle) __asm__("Fn_71001EC44C");  // 0x71001EC44C
 u8* GetTargetInfo(EntityBase* e) __asm__("Fn_7100490D3C");  // 0x7100490D3C
 
-OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path)
+ReturnedOptional<Vec3> AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path)
     __asm__("fn_71002DAC38");  // 0x71002DAC38
 
-static inline AudioVec3 FlatPos(const ParamSet* entity) {
+static inline AudioVec3 FlatPos(const Entity* entity) {
     const EntityPlace* place = entity->mPlace;
     AudioVec3 p;
     p.x = place->mPosition.x;
@@ -122,15 +116,15 @@ static inline Vec3 PointOnCircle(const Matrix34& look, f32 angle, const AudioVec
 
 // adds two points of the circle around `center`; false when the evader stands in its middle
 static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center, u32 side, f32 distance, f32 height,
-                            EvadePath* path, OptionalPoint* out) {
-    AudioVec3 middle = FlatPos(center->mParams);
+                            EvadePath* path, ReturnedOptional<Vec3>* out) {
+    AudioVec3 middle = FlatPos(center->mEntity);
     AudioVec3 me = FlatPos(self->mEntity);
     AudioVec3 d;
     d.y = 0.0f;
     d.x = me.x - middle.x;
     d.z = me.z - middle.z;
     f32 radius = Vec3Length(&d);
-    if (__builtin_fabsf(radius) < kAtCenter)
+    if (Abs(radius) < kAtCenter)
         return false;
     Matrix34 look = LookAt(&middle, &me, &kUnitY);
     f32 angle = distance / radius;
@@ -143,13 +137,13 @@ static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center
     PutOnGround(world, ground, &end, 0.0f);
     path->Add(halfWay);
     path->Add(end);
-    out->Set(end);
+    SetPoint(out, end);
     return true;
 }
 
 // 0x71002DAC38
-OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path) {
-    OptionalPoint out;
+ReturnedOptional<Vec3> AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path) {
+    ReturnedOptional<Vec3> out;
     EntityBase* source = AsType986AD9EA(FindLiveEntity(world, self->mSource));
     u32 sourceValue = GetSourceValue(((ValueSource*)source)->mValue, world);
     EvadeMove move;
@@ -183,13 +177,13 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
                 f32 x = side == kLeft ? move.mOffset.x : -move.mOffset.x;
                 Vec3 beside = {x + now->mPosition.x, now->mPosition.y + 0.0f, move.mOffset.z + now->mPosition.z};
                 path->Add(beside);
-                out.Set(beside);
+                SetPoint(&out, beside);
                 return out;
             }
         }
         if (settings->mBesideTarget || settings->mAroundCenter) {
             EntityBase* center = FindLiveEntity(world, self->mCenter);
-            if (center && center->mParams && GoAround(self, world, center, side, distance, origin.y, path, &out))
+            if (center && center->mEntity && GoAround(self, world, center, side, distance, origin.y, path, &out))
                 return out;
         }
     }
@@ -201,6 +195,6 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
     PutOnGround(world, AsMovement(FindLiveEntity(world, self->mGround)), &end, 0.0f);
     if (!NearlyEqual(end, origin, kNearEpsilon))
         path->Add(end);
-    out.Set(end);
+    SetPoint(&out, end);
     return out;
 }

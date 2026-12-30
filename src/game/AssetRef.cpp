@@ -66,12 +66,15 @@ AssetRef::~AssetRef() {  // hot
 
 // 0x710028989C
 void AssetRef::ReleaseObject() {
-    if (mObj && ReleaseAssetObject(mObj)) {
-        if (AssetObject* asset = mObj) {  // cold
-            asset->~AssetObject();  // cold
-            HeapFree(asset);  // cold
-        }
-    }
+    if (!mObj)
+        return;
+    if (!ReleaseAssetObject(mObj))
+        return;
+    AssetObject* asset = mObj;  // cold
+    if (!asset)  // cold
+        return;
+    asset->~AssetObject();  // cold
+    HeapFree(asset);  // cold
 }
 
 // 0x7100289754

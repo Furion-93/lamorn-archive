@@ -1,6 +1,7 @@
 // Advances a 0..1 progress value (clamped to 0..1) and switches the state once it
 // leaves 1 while idle with a pending request. Names are guesses.
 #include "math/MinMax.h"
+#include "math/Near.h"
 #include "types.h"
 
 struct Fade {
@@ -18,7 +19,7 @@ struct Fade {
     f32 v = mProgress + dt;
     v = Clamp01(v);
     mProgress = v;
-    if (!(__builtin_fabsf(v + -1.0f) < 1e-5f) && mState == 0 && mPending != 0) {
+    if (!IsNear(v, 1.0f, 1e-5f) && mState == 0 && mPending != 0) {
         mUnk08 = 0;  // warm 10
         mState = 2;  // warm 10
     }

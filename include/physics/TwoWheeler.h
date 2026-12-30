@@ -13,6 +13,7 @@
 #include "math/Near.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 namespace phys {
@@ -93,11 +94,6 @@ struct Pivot {
     u32 mBody;  // 0x00, handle
     Vec3 mPos;  // 0x04
 };
-struct OptionalPivot {
-    Pivot mValue;
-    bool mHas;  // 0x10
-};
-
 // where a wheel ends up
 struct WheelPlace {
     MatrixCopy mPose;    // 0x000
@@ -206,7 +202,7 @@ static_assert(sizeof(VehicleHits) == 0x23A0);
 
 // the hits that changed how the vehicle moves
 struct Reaction : VehicleHits {
-    OptionalPivot mPivot;  // 0x23A0, the next step turns around it
+    OptionalOf<Pivot> mPivot;  // 0x23A0, the next step turns around it
     bool mHasChanged;      // 0x23B4, the motion of the chassis is another one
 
     [[gnu::always_inline]] Reaction() : mHasChanged(false) { mPivot.mHas = false; }
@@ -260,21 +256,16 @@ static_assert(__builtin_offsetof(Step, mReaction) == 0x6DE8);
 static_assert(__builtin_offsetof(Step, mIsValid) == 0x91A0);
 static_assert(sizeof(Step) == 0x91A8);
 
-struct OptionalStep {
-    Step mValue;
-    bool mHas;  // 0x91A8
-};
-
 // where the chassis wants to be after `time`; it only turns when !moves
-NextPose GetWantedPose(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalPivot* pivot, bool moves,
-                       f32 time) __asm__("_Z10Init3CA6F8P9Obj3CA6F8mPhS1_j");  // 0x71003CA6F8
+NextPose GetWantedPose(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalOf<Pivot>* pivot,
+                       bool moves, f32 time) __asm__("_Z10Init3CA6F8P9Obj3CA6F8mPhS1_j");  // 0x71003CA6F8
 WheelPlace PlaceWheel(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, Wheel* wheel, const Pose* chassis,
                       u32 mode, bool fromMaxHeight, bool canLift) __asm__("fn_71003C9F3C");  // 0x71003C9F3C
-PosedPlan TryPose(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalPivot* pivot, bool moves,
+PosedPlan TryPose(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalOf<Pivot>* pivot, bool moves,
                   bool isForced, f32 time) __asm__("fn_71003C7F78");  // 0x71003C7F78
 // `last` is the step before this one
-Step PlanStep(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalPivot* pivot, bool moves,
-              OptionalStep* last, f32 time) __asm__("fn_7101225DC0");                              // 0x7101225DC0
+Step PlanStep(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, OptionalOf<Pivot>* pivot, bool moves,
+              OptionalOf<Step>* last, f32 time) __asm__("fn_7101225DC0");  // 0x7101225DC0
 void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) __asm__("fn_7101220ACC");  // 0x7101220ACC
 
 // puts the three bodies where the plan says
@@ -294,7 +285,6 @@ Step* BuildStep(void* out, VehicleHits* hits, NextPose* pose, Plan* plan, Handle
 // whether one of the contacts is floor for the body
 bool IsOnFloor(Body* body, CastResult* result) __asm__("Fn_7100296810");  // 0x7100296810
 
-[[gnu::always_inline]] inline bool IsAboutZero(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
 // how far d goes along the forward axis of q
 [[gnu::always_inline]] inline f32 AlongForward(const Quat& q, const Vec3& d) {
     f32 x2 = q.x + q.x, y2 = q.y + q.y;

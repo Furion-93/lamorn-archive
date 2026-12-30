@@ -5,80 +5,27 @@
 #include "game/EntityWorld.h"
 #include "memory/Alloc.h"
 #include "ui/ComponentLinks.h"
-
-// a member function with the object it is called on, as Delegate in util/Delegate.h
-struct BoundCallback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mUnk18;  // not 0: the object is the callback itself
-};
-
-struct CallbackList;
-
-// a callback in a list; whoever owns the node takes it out by deleting it
-struct CallbackNode {
-    virtual void Unk00();
-    virtual void Delete();    // +0x08
-    CallbackNode* mPrev;      // 0x08
-    CallbackNode* mNext;      // 0x10
-    BoundCallback mCallback;  // 0x18
-    CallbackList* mList;      // 0x38
-};
-
-struct CallbackList {
-    CallbackNode* mHead;  // 0x00
-    CallbackNode* mTail;  // 0x08
-    u64 mCount;           // 0x10
-};
-
-// the same node while it is being made: its class is only known by the vtable
-struct CallbackNodeData {
-    const void* mVtable;
-    CallbackNode* mPrev;
-    CallbackNode* mNext;
-    BoundCallback mCallback;
-    CallbackList* mList;
-};
+#include "util/CallbackList.h"
 
 // appends a new node (AddCallbackNodeCopy in src/util/CallbackLists.cpp)
 [[gnu::always_inline]] inline CallbackNode* AddNode(CallbackList* list, const BoundCallback& cb, const void* vtable) {
-    CallbackNodeData* node = AllocFor<CallbackNodeData>();
-    node->mVtable = vtable;
+    CallbackNode* node = AllocFor<CallbackNode>();
+    node->SetVtable(vtable);
     node->mNext = nullptr;
     node->mPrev = nullptr;
     node->mCallback.mSelf = nullptr;
-    node->mCallback.mUnk18 = 0;
+    node->mCallback.mPlain = 0;
     node->mCallback.mFn = nullptr;
     node->mCallback.mUnk10 = 0;
     node->mCallback.mSelf = cb.mSelf;
     node->mCallback.mFn = cb.mFn;
     node->mCallback.mUnk10 = cb.mUnk10;
-    node->mCallback.mUnk18 = cb.mUnk18;
-    if (node->mCallback.mUnk18)
+    node->mCallback.mPlain = cb.mPlain;
+    if (node->mCallback.mPlain)
         node->mCallback.mSelf = &node->mCallback;
     node->mList = list;
-    CallbackNode* tail = list->mTail;
-    node->mPrev = tail;
-    node->mNext = nullptr;
-    if (tail)
-        tail->mNext = (CallbackNode*)node;
-    list->mCount++;
-    if (!list->mHead)
-        list->mHead = (CallbackNode*)node;
-    if (list->mTail == tail)
-        list->mTail = (CallbackNode*)node;
-    return (CallbackNode*)node;
-}
-
-// gives an owning pointer a new node; the old one goes
-inline void SetNode(CallbackNode** slot, CallbackNode* node) {
-    CallbackNode* old = *slot;
-    if (old != node) {
-        *slot = node;
-        if (old)
-            old->Delete();
-    }
+    list->Append(node);
+    return node;
 }
 
 // called by the script component under that number, once: the function registers the script functions of the component,

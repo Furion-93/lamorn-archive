@@ -2,20 +2,17 @@
 // A job with a list of job handles, and its growing list. Names are guesses.
 #include "jobs/Job.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
+#include "util/HeapArray.h"
 
 // heap vector of job handles
-struct JobHandleVector {
+struct JobHandleVector : HeapArray<JobHandle> {
     static JobHandle* Allocate(u64 cap) {
-        u64 size = cap * sizeof(JobHandle);
-        return size ? (JobHandle*)HeapAllocArray(size) : nullptr;
+        return HeapAllocItems<JobHandle>(cap);
     }
     static void Release(JobHandle* data) { Free(data); }
 
     [[gnu::noinline]] void Reserve(u64 cap);  // 0x710010A2F0
-
-    s32 mCount;        // 0x00
-    s32 mCapacity;     // 0x04
-    JobHandle* mData;  // 0x08
 };
 
 // vtable address point 0x71017751C8

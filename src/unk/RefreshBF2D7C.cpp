@@ -2,7 +2,7 @@
 // refers to (copy assignment, spin lock inlined like AssignWeakA58D64) and applies its properties to its entity
 // (Fn_710033B5A0, tail call). Names are guesses.
 #include "ui/ComponentLinks.h"
-#include "util/SharedHandle.h"
+#include "util/HandleSteps.h"
 
 struct Source {
     u8 unk00[0x20];
@@ -16,7 +16,7 @@ struct Self : CEntityComponent {
     WeakHandle mHandle;  // 0x80
 };
 
-void Apply(void* props, EntityInfo* entity, const void* scale, void* keys) __asm__("Fn_710033B5A0");
+void Apply(void* props, Entity* entity, const Vec3* scale, void* keys) __asm__("Fn_710033B5A0");
 
 void Refresh(Self* self, Source* src) __asm__("fn_7100BF2D7C");
 
@@ -27,12 +27,10 @@ void Refresh(Self* self, Source* src) {  // hot
     if (src->mHandle.mControl != self->mHandle.mControl) {
         ReleaseWeak(&self->mHandle);
         SharedControl* control = src->mHandle.mControl;
-        control->mLock.LockWarm();  // inline LockWarm
-        control->mWeakCount++;
-        control->mLock.Unlock();
+        AddWeakRef(control);  // inline AddWeakRef
         void* object = src->mHandle.mObject;
         self->mHandle.mControl = control;
         self->mHandle.mObject = object;
     }
-    Apply(self->mProps + 0x18, self->mEntity, self->mEntity->ref + 0x30, self->mKeys);
+    Apply(self->mProps + 0x18, self->mEntity, &self->mEntity->mPlace->mScale, self->mKeys);
 }

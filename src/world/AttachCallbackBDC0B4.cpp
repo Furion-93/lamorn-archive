@@ -1,37 +1,15 @@
 // Hooks a delegate node into the callback list of a live world object and keeps it in one of two
 // owned slots of the caller. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/CallbackList.h"
 #include "util/Heap.h"
 #include "game/EntityWorld.h"
-
-struct DelegateList;
-
-struct DelegateNode {
-    const void* const* mVtable;  // 0x00, [1] destroys the node
-    DelegateNode* mPrev;         // 0x08
-    DelegateNode* mNext;         // 0x10
-    void* mObject;               // 0x18
-    void (*mFunc)(void*);        // 0x20
-    u64 mUnk28;
-    u64 mUnk30;
-    DelegateList* mList;         // 0x38
-};
-
-struct DelegateList {
-    DelegateNode* mHead;  // 0x00
-    DelegateNode* mTail;  // 0x08
-    u64 mCount;           // 0x10
-};
-
-struct ListHolder {
-    u8 unk00[0x178];
-    DelegateList mList;  // 0x178
-};
+#include "world/Entity.h"
 
 struct HookOwner {
     u8 unk00[0xC8];
-    DelegateNode* mFirst;   // 0xC8
-    DelegateNode* mSecond;  // 0xD0
+    CallbackNode* mFirst;   // 0xC8
+    CallbackNode* mSecond;  // 0xD0
 };
 
 extern const void* const kCallbackNodeVtable5943D0[];  // 0x71017BE978
@@ -46,21 +24,21 @@ void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 
     EntityBase* obj = LiveAt(world, *handle);
     if (!obj)
         return;
-    ListHolder* holder = (ListHolder*)obj->mParams;
-    if (!holder)
+    Entity* entity = obj->mEntity;
+    if (!entity)
         return;
-    DelegateList* list = &holder->mList;
-    DelegateNode* node = AllocFor<DelegateNode>();
-    node->mVtable = kCallbackNodeVtable5943D0;
+    CallbackList* list = (CallbackList*)&entity->mListeners;
+    CallbackNode* node = AllocFor<CallbackNode>();
+    node->SetVtable(kCallbackNodeVtable5943D0);
     node->mPrev = nullptr;
     node->mNext = nullptr;
-    node->mObject = self;
-    node->mFunc = SetFlag;
-    node->mUnk28 = 0;
-    node->mUnk30 = 0;
+    node->mCallback.mSelf = self;
+    node->mCallback.mFn = (void*)SetFlag;
+    node->mCallback.mUnk10 = 0;
+    node->mCallback.mPlain = 0;
     node->mList = list;
     if (second != 0) {
-        DelegateNode* tail = list->mTail;
+        CallbackNode* tail = list->mTail;
         node->mPrev = tail;
         node->mNext = nullptr;
         if (tail)
@@ -70,14 +48,14 @@ void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 
             list->mHead = node;
         if (list->mTail == tail)
             list->mTail = node;
-        DelegateNode* old = self->mSecond;
+        CallbackNode* old = self->mSecond;
         if (old != node) {
             self->mSecond = node;  // cold
             if (old)  // cold
-                ((void (*)(DelegateNode*))old->mVtable[1])(old);  // cold
+                old->Delete();  // cold
         }
     } else {
-        DelegateNode* tail = list->mTail;
+        CallbackNode* tail = list->mTail;
         node->mPrev = tail;
         node->mNext = nullptr;
         if (tail)
@@ -87,11 +65,11 @@ void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 
             list->mHead = node;
         if (list->mTail == tail)
             list->mTail = node;
-        DelegateNode* old = self->mFirst;
+        CallbackNode* old = self->mFirst;
         if (old != node) {
             self->mFirst = node;  // cold
             if (old)  // cold
-                ((void (*)(DelegateNode*))old->mVtable[1])(old);  // cold
+                old->Delete();  // cold
             return;  // cold
         }
     }

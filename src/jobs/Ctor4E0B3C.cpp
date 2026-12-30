@@ -2,9 +2,10 @@
 // two shared pointers, and a job that works on the record's +0xB0 part, made in place with its control block
 // (make_shared style, 0x68 bytes) and moved into the record's job handle. Names are guesses.
 #include "game/AssetRef.h"
-#include "SpinLockWarm.h"
 #include "jobs/Job.h"
 #include "memory/Alloc.h"
+#include "util/HandleSteps.h"
+#include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
@@ -13,16 +14,11 @@ struct Key {
     u64 mHi;
 };
 
-struct OptAssetRef {
-    AssetRef mRef;  // 0x00
-    bool mEngaged;  // 0x10
-};
-
 struct JobRecord {
     u32 mUnk00;              // 0x00
     u32 mId;                 // 0x04
     Key mKey;                // 0x08
-    OptAssetRef mAsset;      // 0x18
+    OptionalOf<AssetRef> mAsset;  // 0x18
     u64 mArgs[7];            // 0x30
     TSharedPtr<void> mRefA;  // 0x68
     TSharedPtr<void> mRefB;  // 0x78
@@ -52,7 +48,7 @@ extern u8 kJobVtable[] __asm__("g_71017B8540");  // the job's vtable
 // the base-object constructor, as the derived job's constructor calls it
 void ConstructJobBase(JobBase* job, int queue, int unk1, int unk2) __asm__("_ZN7JobBaseC2Eiii");
 
-void Ctor(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* asset, u64 unk30,
+void Ctor(JobRecord* self, const u32* id, const Key* key, const OptionalOf<AssetRef>* asset, u64 unk30,
                 u64 owner, u64 unk40, u64 unk48, u64 unk50, u64 unk58, u64 unk60, const TSharedPtr<void>* refA,
                 const TSharedPtr<void>* refB) __asm__("fn_71004E0B3C");
 
@@ -61,15 +57,15 @@ void Ctor(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* ass
 // (tools/synth/Ctor4E0B3C.py, stack arguments included): REAL-EQUAL, 83 % / 84 % covered; a broken owner store,
 // stack argument store, weak increment and weak release test are each caught.
 // 0x71004E0B3C
-void Ctor(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* asset, u64 unk30,
+void Ctor(JobRecord* self, const u32* id, const Key* key, const OptionalOf<AssetRef>* asset, u64 unk30,
                 u64 owner, u64 unk40, u64 unk48, u64 unk50, u64 unk58, u64 unk60, const TSharedPtr<void>* refA,
                 const TSharedPtr<void>* refB) {  // hot
     self->mUnk00 = 0;
     self->mId = *id;
     self->mKey = *key;
-    self->mAsset.mEngaged = asset->mEngaged;
-    if (asset->mEngaged)
-        new (&self->mAsset.mRef) AssetRef(asset->mRef);
+    self->mAsset.mHas = asset->mHas;
+    if (asset->mHas)
+        new (&self->mAsset.mValue) AssetRef(asset->mValue);
     self->mArgs[0] = unk30;
     self->mArgs[1] = owner;
     self->mArgs[2] = unk40;
@@ -105,16 +101,7 @@ void Ctor(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* ass
     null->mWeakCount++;
     null->mStrongCount++;
     null->mLock.Unlock();
-    LockCold(&null->mLock);
-    s32 strong = --null->mStrongCount;
-    null->mLock.Unlock();
-    if (strong == 0)
-        null->DestroyObject();  // cold
-    LockCold(&null->mLock);
-    if (--null->mWeakCount == 0)
-        delete null;  // cold
-    else
-        null->mLock.Unlock();
+    ReleaseControl<LockCold>(null);
 
     self->mUnkB0 = 0;
     self->mOwner = owner;

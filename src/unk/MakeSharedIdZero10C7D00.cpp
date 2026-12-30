@@ -4,6 +4,7 @@
 // Names are guesses.
 #include "types.h"
 #include "util/Heap.h"
+#include "util/MadePtrs.h"
 
 // the id initialisers, taking the id's address
 // 0x71011CD27C
@@ -32,14 +33,8 @@ struct IdZeroBlock {
     IdZeroObj mObj;  // 0x10
 };
 
-struct SharedIdZero {
-    IdZeroObj* mObj;
-    IdZeroBlock* mBlock;
-    ~SharedIdZero();
-};
-
 template <u8* BlockVtbl, u8* ObjVtbl, void (*Init)(void*)>
-[[gnu::always_inline]] inline SharedIdZero MakeSharedIdZero() {
+[[gnu::always_inline]] inline MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero() {
     IdZeroBlock* block = AllocFor<IdZeroBlock>();
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
@@ -52,28 +47,28 @@ template <u8* BlockVtbl, u8* ObjVtbl, void (*Init)(void*)>
     return {&block->mObj, block};
 }
 
-SharedIdZero MakeSharedIdZero10C7D00() __asm__("_Z23MakeSharedIdZero10C7D00v");  // 0x71010C7D00
-SharedIdZero MakeSharedIdZero10CA130() __asm__("_Z23MakeSharedIdZero10CA130v");  // 0x71010CA130
-SharedIdZero MakeSharedIdZero11C2030() __asm__("_Z23MakeSharedIdZero11C2030v");  // 0x71011C2030
-SharedIdZero MakeSharedIdZero11C3120() __asm__("_Z23MakeSharedIdZero11C3120v");  // 0x71011C3120
+MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero10C7D00() __asm__("_Z23MakeSharedIdZero10C7D00v");  // 0x71010C7D00
+MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero10CA130() __asm__("_Z23MakeSharedIdZero10CA130v");  // 0x71010CA130
+MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero11C2030() __asm__("_Z23MakeSharedIdZero11C2030v");  // 0x71011C2030
+MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero11C3120() __asm__("_Z23MakeSharedIdZero11C3120v");  // 0x71011C3120
 
 // 0x71010C7D00
-SharedIdZero MakeSharedIdZero10C7D00() {
+MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero10C7D00() {
     return MakeSharedIdZero<kBlockVtable1E1613F2, kVtable1E1613F2, InitDefaultId>();
 }
 
 // 0x71010CA130
-SharedIdZero MakeSharedIdZero10CA130() {
+MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero10CA130() {
     return MakeSharedIdZero<kBlockVtableCDEEB8F3, kVtableCDEEB8F3, InitDefaultId>();
 }
 
 // 0x71011C2030
-SharedIdZero MakeSharedIdZero11C2030() {
+MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero11C2030() {
     return MakeSharedIdZero<kBlockVtable44AB82AC, kVtable44AB82AC, InitIdFlag>();
 }
 
 // 0x71011C3120
-SharedIdZero MakeSharedIdZero11C3120() {
+MadeShared<IdZeroObj, IdZeroBlock> MakeSharedIdZero11C3120() {
     return MakeSharedIdZero<kBlockVtableCFDB713D, kVtableCFDB713D, InitIdFlag>();
 }
 
@@ -92,19 +87,13 @@ struct LargeIdZeroBlock {
     LargeIdZeroObj mObj;  // 0x10
 };
 
-struct SharedLargeIdZero {
-    LargeIdZeroObj* mObj;
-    LargeIdZeroBlock* mBlock;
-    ~SharedLargeIdZero();
-};
-
 extern u8 kBlockVtableFFE7889A[] __asm__("g_71017E5EA8");  // 0x71017E5EA8, block vtable (+0x10)
 extern u8 kVtableFFE7889A[] __asm__("g_71017E5CC0");  // 0x71017E5CC0, object vtable (+0x10)
 
-SharedLargeIdZero MakeSharedIdZero1080F20() __asm__("Fn_7101080F20");  // 0x7101080F20
+MadeShared<LargeIdZeroObj, LargeIdZeroBlock> MakeSharedIdZero1080F20() __asm__("Fn_7101080F20");  // 0x7101080F20
 
 // 0x7101080F20
-SharedLargeIdZero MakeSharedIdZero1080F20() {
+MadeShared<LargeIdZeroObj, LargeIdZeroBlock> MakeSharedIdZero1080F20() {
     LargeIdZeroBlock* block = AllocFor<LargeIdZeroBlock>();
     block->mRefCount = 1;
     block->mVtbl = kBlockVtableFFE7889A;

@@ -7,9 +7,10 @@
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 // {count, capacity, data}, given by the owner of the effect
-struct PositionArray {
+struct PositionArray : HeapArray<Vec3> {
     [[gnu::always_inline]] void Reallocate(s64 capacity) {
         Vec3* fresh = (Vec3*)HeapAllocArray(capacity * sizeof(Vec3));
         for (s64 i = 0; i < mCount; i++)
@@ -30,10 +31,6 @@ struct PositionArray {
         }
         mData[mCount++] = pos;
     }
-
-    s32 mCount;
-    s32 mCapacity;
-    Vec3* mData;
 };
 
 void UpdateParticles(ParticleGenerator* self, GraphContext* ctx) __asm__("Fn_71000C62D0");

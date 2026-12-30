@@ -1,5 +1,6 @@
 // Out-of-line writer of COutputStream. Names are guesses.
 #include "game/OutputStream.h"
+#include "math/MinMax.h"
 
 // 0x71002CD594
 void COutputStream::Write(const void* src, u64 size) {
@@ -15,7 +16,7 @@ void COutputStream::Write(const void* src, u64 size) {
     u64 left = size;  // cold
     do {  // cold
         u64 avail = mCapacity - mPos;  // cold
-        u64 step = left < avail ? left : avail;  // cold
+        u64 step = SmallerOf(left, avail);  // cold
         if (step == 0) {  // cold
             if (mPos != 0) {  // cold
                 Flush(mData, mPos);  // cold
@@ -53,7 +54,7 @@ void PutU32(const u32* value, COutputStream& out) {
     u64 left = 4;  // cold
     do {  // cold
         u64 avail = out.mCapacity - out.mPos;  // cold
-        u64 step = left < avail ? left : avail;  // cold
+        u64 step = SmallerOf(left, avail);  // cold
         if (step == 0) {  // cold
             if (out.mPos != 0) {  // cold
                 out.Flush(out.mData, out.mPos);  // cold

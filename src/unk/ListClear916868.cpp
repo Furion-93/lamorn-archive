@@ -1,21 +1,9 @@
 // Clears an intrusive doubly linked list: first every node's owner pointer (+0x38) is reset, then
 // each node is unlinked in turn. Names are guesses.
-#include "types.h"
+#include "util/CallbackList.h"
 
-struct Node {
-    u8 _00[0x8];
-    Node* mPrev;   // 0x08
-    Node* mNext;   // 0x10
-    u8 _18[0x38 - 0x18];
-    void* mOwner;  // 0x38
-};
-
-struct List {
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    u64 mCount;   // 0x10
-
-    void Remove(Node* n) {
+struct List : CallbackList {
+    void Remove(CallbackNode* n) {
         if (mHead == n)
             mHead = n->mNext;
         if (mTail == n)
@@ -34,12 +22,12 @@ struct List {
 
 // 0x7100916868
 void List::Clear() {  // hot
-    Node* n = mHead;
+    CallbackNode* n = mHead;
     if (!n)
         return;
 #pragma clang loop unroll(disable)
     do {
-        n->mOwner = nullptr;
+        n->mList = nullptr;
         n = n->mNext;
     } while (n);
     n = mHead;
@@ -47,7 +35,7 @@ void List::Clear() {  // hot
         return;
 #pragma clang loop unroll(disable)
     do {
-        Node* next = n->mNext;
+        CallbackNode* next = n->mNext;
         Remove(n);  // inline Remove
         n = next;
     } while (n);

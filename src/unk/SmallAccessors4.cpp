@@ -8,10 +8,11 @@
 #include "game/MapDirectory.h"
 #include "game/PlayerComponent.h"
 #include "math/CMath.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
-#include "unk/ParamSet.h"
 #include "util/Opaque.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct TimeLimit {
@@ -348,7 +349,7 @@ bool IsAimingAtTarget(AimState* self) __asm__("_Z12RisingF5D6E4Ph");  // 0x7100F
 
 // 0x7100F5D6E4, script function
 bool IsAimingAtTarget(AimState* self) {
-    return (self->mWeight > 0.0f) & (fabsf(self->mRemaining) < kEpsilon);
+    return (self->mWeight > 0.0f) & (IsSmall(self->mRemaining, kEpsilon));
 }
 
 struct LivingState {
@@ -363,7 +364,7 @@ bool IsDeadOrDying(LivingState* self) __asm__("_Z10IdleF7C994Ph");  // 0x7100F7C
 // 0x7100F7C994, script function
 bool IsDeadOrDying(LivingState* self) {
     bool dying = self->mIsDying;
-    return fabsf(self->mHealth) < kEpsilon || dying;
+    return IsSmall(self->mHealth, kEpsilon) || dying;
 }
 
 bool IsLiving(LivingState* self) __asm__("_Z12MovingF7CBA4Ph");  // 0x7100F7CBA4
@@ -371,7 +372,7 @@ bool IsLiving(LivingState* self) __asm__("_Z12MovingF7CBA4Ph");  // 0x7100F7CBA4
 // 0x7100F7CBA4
 bool IsLiving(LivingState* self) {
     bool dying = self->mIsDying;
-    return !(fabsf(self->mHealth) < kEpsilon || dying);
+    return !(IsSmall(self->mHealth, kEpsilon) || dying);
 }
 
 struct MarauderProps {
@@ -572,7 +573,7 @@ Vec3 GetPointAbove(ComponentWith<HeightProps>* self) __asm__("_Z11Above9254E4Ph"
 
 // 0x71009254E4
 Vec3 GetPointAbove(ComponentWith<HeightProps>* self) {
-    ParamSet* entity = self->mEntity;
+    Entity* entity = self->mEntity;
     f32 height = self->mProps->mHeight;
     const Vec3* pos = &entity->mPlace->mPosition;
     Vec3 up = {0.0f * height, 1.0f * height, 0.0f * height};
@@ -1352,7 +1353,7 @@ void SNAC_AlignArms(void* self, void* world, TypedId** arg) {
 EntityBase* FindAlive(EntityTable* t, u64 handle) __asm__("Fn_710033F0D8");  // 0x710033F0D8
 
 template <EntityBase* Cast(EntityBase* e)>
-[[gnu::always_inline]] inline EntityBase* FindLinkedAs(const ParamSet* entity, EntityWorld* world, u32 type) {
+[[gnu::always_inline]] inline EntityBase* FindLinkedAs(const Entity* entity, EntityWorld* world, u32 type) {
     EntityTable* table = world->GetTable();
     u32 handle = GetComponentOfType(entity, type);
     if (handle == kNullHandle)
@@ -1361,101 +1362,101 @@ template <EntityBase* Cast(EntityBase* e)>
 }
 
 EntityBase* AsPsybot(EntityBase* e) __asm__("Fn_710125EFCC");
-EntityBase* FindLinkedPsybot(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinkedPsybot(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyed5E4B10PK19KeyValueLists3ADE40Ph");  // 0x71005E4B10
 
 // 0x71005E4B10
-EntityBase* FindLinkedPsybot(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinkedPsybot(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<AsPsybot>(entity, world, kTypePsybot);
 }
 
 EntityBase* Cast5112A065(EntityBase* e) __asm__("_Z16CastEntity60E278P10EntityBase");
-EntityBase* FindLinked5112A065(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinked5112A065(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyed60E228PK19KeyValueLists3ADE40Ph");  // 0x710060E228
 
 // 0x710060E228
-EntityBase* FindLinked5112A065(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinked5112A065(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<Cast5112A065>(entity, world, 0x5112A065);
 }
 
 EntityBase* Cast931B692F(EntityBase* e) __asm__("Fn_71008CBB78");
-EntityBase* FindLinked931B692F(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinked931B692F(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyed8CBB28PK19KeyValueLists3ADE40Ph");  // 0x71008CBB28
 
 // 0x71008CBB28
-EntityBase* FindLinked931B692F(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinked931B692F(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<Cast931B692F>(entity, world, kTypeInteraction);
 }
 
 EntityBase* Cast4A304F57(EntityBase* e) __asm__("Fn_7100969C78");
-EntityBase* FindLinked4A304F57(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinked4A304F57(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyed969C28PK19KeyValueLists3ADE40Ph");  // 0x7100969C28
 
 // 0x7100969C28
-EntityBase* FindLinked4A304F57(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinked4A304F57(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<Cast4A304F57>(entity, world, kTypeLinkedTransform);
 }
 
 EntityBase* Cast8832EA4D(EntityBase* e) __asm__("Fn_7100AC9D24");
-EntityBase* FindLinked8832EA4D(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinked8832EA4D(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyedAC9CD4PK19KeyValueLists3ADE40Ph");  // 0x7100AC9CD4
 
 // 0x7100AC9CD4
-EntityBase* FindLinked8832EA4D(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinked8832EA4D(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<Cast8832EA4D>(entity, world, kTypeStateMachine);
 }
 
 EntityBase* CastADE51204(EntityBase* e) __asm__("Fn_7100B150D0");
-EntityBase* FindLinkedADE51204(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinkedADE51204(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyedB15080PK19KeyValueLists3ADE40Ph");  // 0x7100B15080
 
 // 0x7100B15080
-EntityBase* FindLinkedADE51204(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinkedADE51204(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<CastADE51204>(entity, world, 0xADE51204);
 }
 
 EntityBase* AsCharacterCollision(EntityBase* e) __asm__("Fn_7100F1FA04");
-EntityBase* FindLinkedCharacterCollision(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinkedCharacterCollision(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyedB47B1CPK19KeyValueLists3ADE40Ph");  // 0x7100B47B1C
 
 // 0x7100B47B1C
-EntityBase* FindLinkedCharacterCollision(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinkedCharacterCollision(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<AsCharacterCollision>(entity, world, kTypeCharacterCollision);
 }
 
 EntityBase* Cast10EA9EC8(EntityBase* e) __asm__("Fn_71009599F0");
-EntityBase* FindLinked10EA9EC8(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinked10EA9EC8(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyedF33414PK19KeyValueLists3ADE40Ph");  // 0x7100F33414
 
 // 0x7100F33414
-EntityBase* FindLinked10EA9EC8(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinked10EA9EC8(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<Cast10EA9EC8>(entity, world, kTypeRowLogic);
 }
 
 EntityBase* CastB4361E7B(EntityBase* e) __asm__("Fn_7100FAD678");
-EntityBase* FindLinkedB4361E7B(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinkedB4361E7B(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyedF50E78PK19KeyValueLists3ADE40Ph");  // 0x7100F50E78
 
 // 0x7100F50E78
-EntityBase* FindLinkedB4361E7B(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinkedB4361E7B(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<CastB4361E7B>(entity, world, kTypeScreenRegionEntry);
 }
 
 EntityBase* Cast22B7D495(EntityBase* e) __asm__("Fn_7100F51F2C");
-EntityBase* FindLinked22B7D495(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinked22B7D495(const Entity* entity, EntityWorld* world)
     __asm__("_Z15FindKeyedFA5F2CPK19KeyValueLists3ADE40Ph");  // 0x7100FA5F2C
 
 // 0x7100FA5F2C
-EntityBase* FindLinked22B7D495(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinked22B7D495(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<Cast22B7D495>(entity, world, 0x22B7D495);
 }
 
 EntityBase* CastAFA2707B(EntityBase* e) __asm__("Fn_7101299880");
-EntityBase* FindLinkedAFA2707B(const ParamSet* entity, EntityWorld* world)
+EntityBase* FindLinkedAFA2707B(const Entity* entity, EntityWorld* world)
     __asm__("_Z16FindKeyed12996FCPK19KeyValueLists3ADE40Ph");  // 0x71012996FC
 
 // 0x71012996FC
-EntityBase* FindLinkedAFA2707B(const ParamSet* entity, EntityWorld* world) {
+EntityBase* FindLinkedAFA2707B(const Entity* entity, EntityWorld* world) {
     return FindLinkedAs<CastAFA2707B>(entity, world, 0xAFA2707B);
 }
 

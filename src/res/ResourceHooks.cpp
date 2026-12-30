@@ -4,6 +4,7 @@
 #include "types.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 
 extern ENGINE_API const void* const gModelHookObjVt[];  // GOT entry 0x71018239D8
@@ -30,17 +31,12 @@ void* ModelHookA() {
 }
 
 // shared pointer that Fn_7100E6ADD0 builds (object at +0x10 of a 0x78 byte block)
-struct Shared {
-    void* mPtr;
-    void* mCtrl;
-    ~Shared();
-};
-Shared MakeShared(void* owner, const u64* key) __asm__("Fn_7100E6ADD0");
+MadeShared<void> MakeShared(void* owner, const u64* key) __asm__("Fn_7100E6ADD0");
 
 // 0x18 bytes
 struct MconHookObj {
     void* mVt;    // 0x00
-    Shared mRef;  // 0x08
+    MadeShared<void> mRef;  // 0x08
 };
 
 // 0x7100E6AF30
@@ -48,7 +44,7 @@ void* MconHookB(void* owner, u32 id) {
     MconHookObj* obj = AllocFor<MconHookObj>();
     u64 key = id;
     obj->mVt = vt_MconHookB;
-    new (&obj->mRef) Shared(MakeShared(owner, &key));
+    new (&obj->mRef) MadeShared<void>(MakeShared(owner, &key));
     return obj;
 }
 

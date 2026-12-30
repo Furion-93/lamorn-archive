@@ -1,7 +1,7 @@
 #pragma once
 // A double-ended queue in blocks of kCount items. All blocks, the spare ones too, are on the list mBlocks; the items
 // go from mFront[mFrontIndex] to mBack[mBackIndex] (inclusive). Names are guesses.
-#include "types.h"
+#include "util/LinkedList.h"
 
 template <typename T, u32 kCount>
 struct TDequeBlock {
@@ -11,7 +11,11 @@ struct TDequeBlock {
 };
 
 template <typename Block>
-struct TDequeBlockList {
+struct TDequeBlockList : LinkedList<Block> {
+    using LinkedList<Block>::mHead;
+    using LinkedList<Block>::mTail;
+    using LinkedList<Block>::mCount;
+
     // appends a block that is on no list
     void PushBack(Block* block) {
         Block* tail = mTail;
@@ -54,10 +58,6 @@ struct TDequeBlockList {
         block->mPrev = nullptr;
         block->mNext = nullptr;
     }
-
-    Block* mHead;  // 0x00
-    Block* mTail;  // 0x08
-    u64 mCount;    // 0x10
 };
 
 template <typename T, u32 kCount>

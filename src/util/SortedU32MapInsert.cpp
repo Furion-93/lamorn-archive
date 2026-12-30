@@ -2,6 +2,7 @@
 // inserting the pair when the key is missing. Names are guesses.
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/SortedSearch.h"
 #include "util/U32GrowVector.h"
 
 void GrowU64Array(HeapArray<u64>* self) __asm__("Fn_71001CEDB0");  // grows by one (src/shapes ArrayGrow)
@@ -13,27 +14,12 @@ struct SortedU32Map {
     u64* FindOrInsert(const u32* key, const u64* value);  // 0x71001CD844
 };
 
-static inline u32* LowerBoundU32(u32* first, u32* last, u32 k) {
-    s64 len = last - first;
-    while (len > 0) {
-        s64 half = (u64)len >> 1;
-        u32* mid = first + half;
-        if (*mid < k) {
-            first = mid + 1;
-            len -= half + 1;
-        } else {
-            len = half;
-        }
-    }
-    return first;
-}
-
 // M: lower_bound eor form (unreachable with LLVM 19)
 // 0x71001CD844
 u64* SortedU32Map::FindOrInsert(const u32* key, const u64* value) {
     u32* begin = mKeys.mData;
     u32* end = begin + mKeys.mCount;
-    u32* it = LowerBoundU32(begin, end, *key);
+    u32* it = LowerBoundOf(begin, mKeys.mCount, *key);
     s64 idx = it - begin;
     u64* slot = mValues.mData + idx;
     if (it != end && !(*key < *it))

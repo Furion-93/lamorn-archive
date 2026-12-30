@@ -2,25 +2,13 @@
 // callbacks), so callbacks may change the list. Names are guesses. M: harness with every instruction
 // covered; the copies point into the frame, which is 0x10 bytes bigger here (two more saved registers).
 #include "memory/Alloc.h"
+#include "util/Delegate.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 
-struct CallbackTarget;
-
-struct InlineCallback {
-    InlineCallback(const InlineCallback& other) : mSelf(nullptr), mFn(nullptr), mFunc(0) {
-        mSelf = other.mSelf;
-        mFn = other.mFn;
-        mFunc = other.mFunc;
-        if (mFunc)
-            mSelf = (CallbackTarget*)this;
-    }
-    CallbackTarget* mSelf;                         // 0x00
-    void (CallbackTarget::*mFn)(void*, void*);     // 0x08
-    u64 mFunc;                                     // 0x18
-};
+using InlineCallback = Delegate<void(void*, void*)>;
 
 void ReserveCallbacks(HeapArray<InlineCallback>* a, u64 count)
     __asm__("_Z22ReserveCallbacks3B73DCP13CallbackArraym");  // 0x71003B73DC
@@ -96,6 +84,6 @@ void InvokeCallbacks(Owner* self, void* first, void* second) {
     }
     #pragma nounroll
     for (InlineCallback *it = copy.mBegin, *end = it + copy.mTotal; it != end; ++it)
-        (it->mSelf->*it->mFn)(first, second);
+        (*it)(first, second);
     HeapFree(copy.mHeap.mData);
 }

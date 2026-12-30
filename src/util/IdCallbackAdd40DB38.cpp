@@ -9,8 +9,12 @@
 // ldr + sxtw. [[gnu::cold]] (refit) gives the original's branchless lower_bound.
 #include "main/Module.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/PlacementNew.h"
+#include "util/SortedSearch.h"
 
 struct IdCallback {
     u32 mId;
@@ -20,11 +24,7 @@ struct IdCallback {
     IdCallback(const IdCallback& o) : mId(o.mId), mCallback(o.mCallback) {}
 };
 
-struct IdCallbackArray {
-    s32 mCount;
-    s32 mCapacity;
-    IdCallback* mData;
-
+struct IdCallbackArray : HeapArray<IdCallback> {
     IdCallback* Insert(IdCallback* pos, const IdCallback& item)
         __asm__("_ZN21IdCallbackArray3EC8806InsertEP16IdCallback3EC880RKS0_");  // 0x71003EC514
 };
@@ -42,13 +42,8 @@ struct IdCallbackOwner {
     IdCallbackArray* a = &mCallbacks;
     u64 need = (s64)a->mCount + 1;
     if (need > (u64)a->mCapacity) {
-        u32 twice = (u32)a->mCapacity * 2u;  // cold
-        s64 cap = (s32)(twice > 1 ? twice : 1);  // cold
-#pragma nounroll
-        while ((u64)cap < need)  // cold
-            cap *= 2;  // cold
-        u64 bytes = (u64)cap * sizeof(IdCallback);  // cold
-        IdCallback* data = bytes ? (IdCallback*)HeapAllocArray(bytes) : nullptr;  // cold
+        s64 cap = GrownCapacity(a->mCapacity, need);  // cold
+        IdCallback* data = HeapAllocItems<IdCallback>(cap);  // cold
         IdCallback* old = mCallbacks.mData;  // cold
         if (s32 n = a->mCount) {  // cold
             IdCallback* dst = data;  // cold
@@ -62,16 +57,7 @@ struct IdCallbackOwner {
         mCallbacks.mCapacity = cap;  // cold
     }
     IdCallback item(id, cb);
-    IdCallback* first = mCallbacks.mData;
-    s64 n = mCallbacks.mCount;
-    if (n > 0) {
-        do {
-            s64 half = (u64)n >> 1;
-            IdCallback* mid = first + half;
-            bool less = (s32)mid->mId < (s32)id;
-            first = less ? mid + 1 : first;
-            n = less ? n - half - 1 : half;
-        } while (n > 0);
-    }
+    IdCallback* first = LowerBoundIf(mCallbacks.mData, mCallbacks.mCount,
+                                     [&](const IdCallback& callback) { return (s32)callback.mId < (s32)id; });
     a->Insert(first, item);
 }

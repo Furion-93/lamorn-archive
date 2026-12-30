@@ -2,6 +2,7 @@
 // the map directory says which difficulty is the usual one. Called by 0x71008F79FC. Names are guesses.
 #include "game/GameStateParts.h"
 #include "memory/Alloc.h"
+#include "util/MadePtrs.h"
 #include "util/VirtualSlots.h"
 
 // The functions that make something return it in memory, so these types need a destructor.
@@ -11,23 +12,13 @@ struct MadeSession {
 };
 MadeSession MakeSession(MaybePart* player, MaybePart* unk1A8) __asm__("Fn_710071EEB0");  // 0x710071EEB0, takes both
 
-struct MadeItemCounts {
-    ~MadeItemCounts();
-    ItemCounts* mCounts;
-    RefCounted* mOwner;
-};
-MadeItemCounts MakeItemCounts() __asm__("Fn_710071E820");  // 0x710071E820
+MadeShared<ItemCounts> MakeItemCounts() __asm__("Fn_710071E820");  // 0x710071E820
 
 struct MapDirectoryCalls : VirtualSlots<8> {
     virtual const EnumRef* GetUsualDifficulty();  // +0x40
 };
-struct MadeMapDirectory {
-    ~MadeMapDirectory();
-    bool mHas;                      // 0x00
-    MapDirectoryCalls* mDirectory;  // 0x08
-};
 struct ModuleTag;  // the number itself, not a pointer
-MadeMapDirectory MakeMapDirectory(ModuleTag* module) __asm__("_Z9Get8F7DF0P9Obj8F7DF0");  // 0x71008F7DF0
+MadeOwned<MapDirectoryCalls> MakeMapDirectory(ModuleTag* module) __asm__("_Z9Get8F7DF0P9Obj8F7DF0");  // 0x71008F7DF0
 
 extern void* gModuleRegistry __asm__("g_7101874DF8");                               // 0x7101874DF8
 s32 GetLevelTag(void* registry, const u64* level) __asm__("Fn_71008F7D3C");         // 0x71008F7D3C
@@ -57,14 +48,14 @@ void StartGameState(GameState* state, const RoomsHandle* rooms, GameStart* start
     ClearVariables(state);
     new (&state->mUnk7F630) TextSlot(nullptr);
     ClearSystemData(&state->mSystemData);
-    new (&state->mItemCounts) MadeItemCounts(MakeItemCounts());
+    new (&state->mItemCounts) MadeShared<ItemCounts>(MakeItemCounts());
     auto* module = (ModuleTag*)(u64)(u32)state->mLevelTag;
-    auto* made = new (&state->mHasMapDirectory) MadeMapDirectory(MakeMapDirectory(module));
+    auto* made = new (&state->mHasMapDirectory) MadeOwned<MapDirectoryCalls>(MakeMapDirectory(module));
     *(u32*)&state->mUnk81C28 = 0;
     auto* variables = (GameVariableTable*)HeapAlloc(0xE0);
     InitVariables(variables);
     SetVariables(&state->mVariables, variables);
-    if (MapDirectoryCalls* directory = made->mDirectory) {
+    if (MapDirectoryCalls* directory = made->mPtr) {
         const EnumRef* difficulty = directory->GetUsualDifficulty();
         state->mChosenDifficulty = *difficulty;
         state->mDifficulty = *difficulty;

@@ -10,7 +10,7 @@ struct OptionalAssetRef {
     union {
         AssetRef mValue;  // 0x00
     };
-    bool mIsSet;          // 0x10
+    bool mHas;          // 0x10
 };
 
 struct LoadContext {
@@ -31,14 +31,14 @@ OptionalAssetRef LoadContext::Load(const AssetRequest& request) {
         while (outermost->mParent)
             outermost = outermost->mParent;
         AssetRef asset = outermost->mLoader->Load(request);
-        result.mIsSet = true;
+        result.mHas = true;
         // moved
         result.mValue.mObj = asset.mObj;
         result.mValue.mLocked = asset.mLocked;
         asset.mObj = nullptr;
         asset.mLocked = 0;
     } else {
-        result.mIsSet = false;  // warm 1
+        result.mHas = false;  // warm 1
     }
     return result;
 }

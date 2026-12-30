@@ -14,7 +14,7 @@ struct NodePair {
     NodeList* mNodes;                  // 0x08
     u8 mUnk10[0x38];
     OptionalMatrix34 mMatrix;          // 0x48
-    OptionalNodeTransform mTransform;  // 0x7C
+    OptionalOf<NodeTransform, u8> mTransform;  // 0x7C
     u8 mUpdated;                       // 0xE0
 
     void Update(void* source) __asm__("_ZN14NodePair745D006UpdateEPv");  // 0x7100745D00

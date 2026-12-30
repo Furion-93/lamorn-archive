@@ -25,7 +25,7 @@ static inline Vec3 Scaled(const Vec3& v, f32 s) {
 // function in the original: its clamps stay fcsel.
 // 0x7100A71E60
 [[gnu::cold]] void IceBeltBoss::SetRollTarget(EntityWorld* world) {
-    AiEntity* player = (AiEntity*)world->mPlayer->mParams;
+    Entity* player = (Entity*)world->mPlayer->mEntity;
     if (!player)
         return;
     f32 radius = mArenaRadius;
@@ -36,13 +36,13 @@ static inline Vec3 Scaled(const Vec3& v, f32 s) {
     s64 n = list.mCount;
     if (n == 0)
         return;
-    AiTransform* a = player->mTransform;
-    AiEntity* body = mEntity;
-    AiTransform* b = body->mTransform;
+    EntityPlace* a = player->mPlace;
+    Entity* body = mEntity;
+    EntityPlace* b = body->mPlace;
     f32 farAway = radius * 2.0f + -17.0f;  // no points from here on
     f32 distance = mWallDistance + -9.0f;
-    f32 ax = a->mPos.x, ay = a->mPos.y, az = a->mPos.z;
-    f32 bx = b->mPos.x, by = b->mPos.y, bz = b->mPos.z;
+    f32 ax = a->mPosition.x, ay = a->mPosition.y, az = a->mPosition.z;
+    f32 bx = b->mPosition.x, by = b->mPosition.y, bz = b->mPosition.z;
     f32 centerX = mArenaCenter.x, centerY = mArenaCenter.y, centerZ = mArenaCenter.z;
     s32 best = -1;
     f32 bestScore = 0.0f;
@@ -81,8 +81,8 @@ static inline Vec3 Scaled(const Vec3& v, f32 s) {
     mRollTarget.x = bestX;
     mRollTarget.y = bestY;
     mRollTarget.z = bestZ;
-    AiTransform* own = body->mTransform;
-    mRollOffset.x = bestX - own->mPos.x;
+    EntityPlace* own = body->mPlace;
+    mRollOffset.x = bestX - own->mPosition.x;
     mRollOffset.y = 0.0f;
-    mRollOffset.z = bestZ - own->mPos.z;
+    mRollOffset.z = bestZ - own->mPosition.z;
 }

@@ -6,8 +6,9 @@
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/MinMax.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 extern const f32 kBehind __asm__("g_71013BE6EC");  // 0.6
@@ -47,7 +48,7 @@ f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) {
         EntityBase* e = FindLiveEntity(world, h);
         if (!e)
             continue;
-        ParamSet* p = e->mParams;
+        Entity* p = e->mEntity;
         if (!p || !Visible(world->mObjectTable, p, other, 0))
             continue;
         u32 link = p->Find(kTypeTargeting);
@@ -65,7 +66,7 @@ f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) {
         f32 weight = it->mFlag ? -(strong ? 3.0f : 1.0f) : 1.0f;
         f32 v = weight * (dot > 0.0f ? 1.0f : kBehind);
         sum += v;
-        total += __builtin_fabsf(v);
+        total += Abs(v);
     }
     if (!(total > 0.0f))
         return 0.0f;

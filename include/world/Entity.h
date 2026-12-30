@@ -1,23 +1,20 @@
 #pragma once
-// An entity that can be moved: it changes its place (at +0x38) and tells those who listen to that. Names are guesses.
+// An entity of the world: a thing with a place, whose behaviour comes from its components. It is a component itself
+// (EntityHead in game/EntityWorld.h), which is why handles, casts and FindSibling-like lookups take both. The part with
+// the components is ParamSet (unk/ParamSet.h), the name that generated code and symbols use. Names are guesses.
 #include "game/ComponentState.h"
 #include "math/Near.h"
 #include "math/Transform.h"
 #include "unk/ParamSet.h"
+#include "util/DelegateList.h"
 #include "world/EntityPlace.h"
 
-struct MovableEntity;
-struct MoveListener;
-typedef void (MoveListener::*MoveListenerFn)(MovableEntity* entity);
+struct Entity;
+struct ImageRenderer;
 
-struct MoveListenerNode {
-    u8 _00[0x10];
-    MoveListenerNode* mNext;  // 0x10
-    MoveListener* mObj;       // 0x18
-    MoveListenerFn mFn;       // 0x20
-};
+using MoveListenerNode = DelegateNode<void(Entity*)>;
 
-struct MovableEntity : ParamSet {
+struct Entity : ParamSet {
     // Each does nothing when the entity is there already, up to FLT_EPSILON
     void SetMatrix(const Matrix34* m) __asm__("_ZN17MatrixOwner2857D89SetMatrixEPK8Matrix34");  // 0x71002857D8
     void SetPosition(const Vec3* p) __asm__("_ZN11Mover67576411SetPositionEPK10Vec3675764");  // 0x7100675764
@@ -26,14 +23,18 @@ struct MovableEntity : ParamSet {
 
     [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
 
-    s32 mRendererCount;  // 0xF8
+    s32 mRendererCount;  // 0xF8, what draws it; the list is RendererList in ui/ImageRenderer.cpp
     u8 _FC[0x120 - 0xFC];
-    struct ImageRenderer** mRenderers;  // 0x120
+    ImageRenderer** mRenderers;  // 0x120
     u8 _128[0x138 - 0x128];
     Matrix34 mStart;   // 0x138, where it was placed at first; what hangs on it is moved by the change since then
     Vec3 mStartScale;  // 0x168
     u8 _174[4];
     MoveListenerNode* mListeners;  // 0x178
+    u8 _180[0x1A8 - 0x180];
+    u64 mScope[2];  // 0x1A8, entities with the same scope see each other
+    u32 mParent;    // 0x1B8, handle of the parent's component, -1 for none
+    u16 mLayer;     // 0x1BC
 
     [[gnu::always_inline]] bool HasMatrix(const Matrix34* m) const {
         const f32* a = &m->m[0][0];
@@ -46,11 +47,7 @@ struct MovableEntity : ParamSet {
     }
 
     [[gnu::always_inline]] void NotifyListeners() {
-        for (MoveListenerNode* node = mListeners; node;) {
-            MoveListenerNode* next = node->mNext;
-            (node->mObj->*node->mFn)(this);
-            node = next;
-        }
+        CallAll(mListeners, this);
     }
 
     // SetMatrix, inlined
@@ -68,6 +65,8 @@ struct MovableEntity : ParamSet {
         NotifyListeners();
     }
 };
-OFFSET_ASSERT(MovableEntity, mRenderers, 0x120);
-OFFSET_ASSERT(MovableEntity, mStart, 0x138);
-OFFSET_ASSERT(MovableEntity, mListeners, 0x178);
+OFFSET_ASSERT(Entity, mRendererCount, 0xF8);
+OFFSET_ASSERT(Entity, mRenderers, 0x120);
+OFFSET_ASSERT(Entity, mStart, 0x138);
+OFFSET_ASSERT(Entity, mListeners, 0x178);
+OFFSET_ASSERT(Entity, mLayer, 0x1BC);

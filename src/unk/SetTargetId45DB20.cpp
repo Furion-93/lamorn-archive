@@ -4,7 +4,7 @@
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct KeyHolder {
     u8 unk00[0x1C];

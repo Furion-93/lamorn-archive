@@ -1114,6 +1114,7 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 '_ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue', '_ZN24CVariableReaderComponent11SetVariableEP12StateContextP12MessageValue', '_ZN24CVariableReaderComponent12AddToMaximumEP12StateContextP12MessageValue', '_ZN24CVariableReaderComponent13HandleMessageEP12StateContextP7Message', 'Fn_71006F4600',
                 '_ZN17GameVariableTable10SetMaximumERK15GameVariableRefi', '_Z13AddToVariableP17GameVariableTablePhRK15GameVariableRef10ShowChangePvf',
                 '_Z10Init8F7564P9Obj8F7564Phjj', 'Fn_7100978FEC', 'Fn_7100EC8F90', 'Fn_7100EC8F4C', '_Z10Init92C2A0P9Obj92C2A0Phm',
+                '_ZN10GameLoader11HandleEventEP5EventP10EventQueuePv',   # ShadersAhead.cpp
                 'Fn_710071E520',   # these thirteen: Randomizer.cpp
                 'Fn_71001028E0', 'Fn_7100658484', 'Fn_7100EC92B8', '_Z10Init3918D0P9Obj3918D0mPhS1_S1_m',   # these four: StoryStart.cpp
                 'Fn_7100B393BC', '_Z11Init135E82CP10Obj135E82CPhf', '_Z11Init135E4DCP10Obj135E4DCmPhmmmmmff',

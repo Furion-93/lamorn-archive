@@ -10,9 +10,10 @@
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
 #include "ui/ComponentLinks.h"
-#include "unk/ParamSet.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 enum : s32 {
     kMsgActivateComponent = 'ACMP',
@@ -63,20 +64,10 @@ struct ModelResource {
     u8 _00[0x88];
     ModelHolder* m88;  // 0x88
 };
-struct ModelData {
+struct Room::Model {
     u8 _00[8];
     ModelResource* m08;  // 0x08
 };
-struct SceneData {
-    u8 _0000[0x4030];
-    ModelData* mModel;        // 0x4030
-    RefCounted* mModelOwner;  // 0x4038
-};
-struct SceneEntity {
-    u8 _00[0x90];
-    SceneData* mScene;  // 0x90
-};
-
 class ClaimingComponent : public VirtualSlots<7> {
 public:
     virtual void OnActiveChanged(StateContext* ctx);  // 0x38
@@ -86,7 +77,7 @@ public:
     u32 mId;             // 0x18
     u8 mFlags;           // 0x1C, 0xd8 in the top five bits: enabled and active
     u8 _1D[3];
-    EntityInfo* mEntity;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[0x38 - 0x28];
     s32 mTakenA;    // 0x38
     s32 mTakenB;    // 0x3C
@@ -117,9 +108,7 @@ public:
     [[gnu::always_inline]] void SendState(u32 state, StateContext* ctx) {
         alignas(ConnectionArgs) u8 argsBuf[sizeof(ConnectionArgs)];
         SenderInfo sender;
-        sender.sender = mId;
-        sender.valid = true;
-        memcpy(sender.ref, mEntity->ref, sizeof(sender.ref));
+        FillSender(sender, mId, mEntity);
         ConnectionArgs& args = *new (argsBuf) ConnectionArgs(ConnectionArgs::Direct{});
         ComponentDef* def = mDef;
         if (s64 n = def->numConnections) {
@@ -199,7 +188,7 @@ void HandleMessage(ClaimingComponent* self, StateContext* ctx, const EntityMessa
         HandlePartF(self, ctx, msg->mParam);
         break;
     case kMsgDelete: {
-        if (ParamSet* p = world->mPlayer->mParams) {
+        if (Entity* p = world->mPlayer->mEntity) {
             if (EntityBase* e = LiveOfType(world, p->Find(kTypePlayer), kTypePlayer)) {
                 CountHolder* holder = (CountHolder*)e;
                 if (self->mHolding) {
@@ -218,9 +207,9 @@ void HandleMessage(ClaimingComponent* self, StateContext* ctx, const EntityMessa
         HandlePartG(self, ctx);
         ModelOwner* owner;
         {
-            SceneData* scene = ((SceneEntity*)self->mEntity)->mScene;
-            ModelData* model = scene->mModel;
-            TRef<RefCounted> keep(scene->mModelOwner);
+            Room* room = self->mEntity->mRoom;
+            Room::Model* model = room->mModel;
+            TRef<RefCounted> keep(room->mModelOwner);
             owner = model ? model->m08->m88->m38->mOwner : nullptr;
         }
         if (owner)

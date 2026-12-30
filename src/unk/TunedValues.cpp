@@ -1,7 +1,7 @@
-// Tuning values looked up by name hash in a parameter set (0x71007F5C74 fills the one at +0x280 of its
+// Handles of an entity's components, looked up by type (0x71007F5C74 fills the one at +0x280 of its
 // owner). Names are guesses.
 #include "game/ComponentTypes.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct TunedValues {
     u32 mValues[0x1D];  // f32 and u32 values

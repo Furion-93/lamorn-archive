@@ -1,5 +1,6 @@
 // Destructor: resets the vtable, destroys the list at +0x80, the name string at +0x60 and frees the buffer
 // at +0x58. Names are guesses.
+#include "util/FreedPtr.h"
 #include "util/String.h"
 
 extern "C" const void* const kVtable[] __asm__("vt_710180AF70");
@@ -11,15 +12,10 @@ struct List {
     ~List() { DestroyList(this); }
 };
 
-struct Buffer {
-    void* mData;
-    ~Buffer() { Free(mData); }
-};
-
 struct Dtor6A41F4 {
     const void* mVt;  // 0x00
     u8 _08[0x50];
-    Buffer mBuffer;  // 0x58
+    FreedPtr<> mBuffer;  // 0x58
     String mName;          // 0x60
     u8 _78[8];
     List mList;      // 0x80

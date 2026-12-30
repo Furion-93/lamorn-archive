@@ -5,7 +5,11 @@
 // guesses. The TUniquePtr members are instantiated in the original right after those two functions
 // (0x7100E44CA8..0x7100E44F38).
 #include "main/MainLoop.h"
+#include "util/FreedPtr.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/HeapPtr.h"
+#include "util/InlineUnique.h"
 #include "util/SharedHandle.h"
 #include "util/String.h"
 #include "util/UniquePtr.h"
@@ -54,10 +58,6 @@ struct AppResUnk00 : public HeapObject {
 };
 OFFSET_ASSERT(AppResUnk00, mLoader, 0xB0);
 
-struct AppResBuffer {
-    ~AppResBuffer() { Free(mData); }
-    void* mData;
-};
 struct AppResUnk18Base {
     ~AppResUnk18Base();  // 0x71006FDCAC
     u8 unk00[0x10];
@@ -73,11 +73,11 @@ struct AppResUnk18Unk48Item {
     u8 unk98[8];
     TRef<RefCounted> mUnkA0;
     u8 unkA8[8];
-    AppResBuffer mUnkB0;
+    FreedPtr<> mUnkB0;
     u8 unkB8[8];
-    AppResBuffer mUnkC0;
+    FreedPtr<> mUnkC0;
     u8 unkC8[0x30];
-    AppResBuffer mUnkF8;
+    FreedPtr<> mUnkF8;
 };
 SIZE_ASSERT(AppResUnk18Unk48Item, 0x100);
 // count, capacity, items (Free is a call)
@@ -105,28 +105,13 @@ class AppResUnk18Object {
 public:
     virtual ~AppResUnk18Object();
 };
-// owning pointer to an AppResUnk18Object, inline destructor
-struct AppResUnk18ObjectOwner {
-    ~AppResUnk18ObjectOwner() {
-        if (AppResUnk18Object* ptr = mPtr) {
-            mPtr = nullptr;  // cold
-            delete ptr;  // cold
-        }
-    }
-    AppResUnk18Object* mPtr;
-};
-// a heap block freed with the inline owner lookup
-struct AppResHeapBuffer {
-    ~AppResHeapBuffer() { HeapFree(mData); }
-    void* mData;
-};
 struct AppResUnk18Unk90 {
     ~AppResUnk18Unk90();  // 0x7100EA5084
 
-    AppResUnk18ObjectOwner mOwned;  // 0x00
+    RareInlineUnique<AppResUnk18Object> mOwned;  // 0x00
     ResHandle mHandle;              // 0x08
     u64 unk18;
-    AppResHeapBuffer mBuffer;       // 0x20
+    HeapPtr mBuffer;       // 0x20
 };
 // the names of the assets; also the rooms that are registered (res/TypeRegistry.h, game/GameLoaderLoad.cpp)
 struct AppResUnk18 : public AppResUnk18Base, public HeapObject {
@@ -136,10 +121,10 @@ struct AppResUnk18 : public AppResUnk18Base, public HeapObject {
     AppResUnk18Unk10 mUnk10;  // 0x10
     AppResUnk18Unk10 mUnk20;  // 0x20
     u8 unk30[0x10];
-    AppResBuffer mUnk40;      // 0x40
+    FreedPtr<> mUnk40;      // 0x40
     AppResUnk18Unk48 mUnk48;  // 0x48
     AppResUnk18Unk68 mUnk68;  // 0x68
-    AppResBuffer mUnk80;      // 0x80
+    FreedPtr<> mUnk80;      // 0x80
     u64 unk88;
     AppResUnk18Unk90 mUnk90;  // 0x90
 };
@@ -164,12 +149,8 @@ struct AppResUnk90 {
 void ReleaseTaskItem(void* item);  // 0x7100376380
 
 // count, capacity, items
-struct AppResUnk90Array {
+struct AppResUnk90Array : HeapArray<AppResUnk90> {
     ~AppResUnk90Array();  // 0x7100376460
-
-    s32 mCount;
-    s32 mCapacity;
-    AppResUnk90* mItems;
 };
 
 struct TrackedTaskJobUnk20 : public HeapObject {

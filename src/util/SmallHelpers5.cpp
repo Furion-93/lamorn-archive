@@ -1,6 +1,8 @@
 // Small helpers, batch 5. Names are guesses.
 #include "math/Numbers.h"
 #include "types.h"
+#include "util/OptionalOf.h"
+#include "util/SortedSearch.h"
 #include "util/VirtualSlots.h"
 
 typedef __builtin_va_list va_list;
@@ -161,13 +163,10 @@ const void* OptValues::Find(s32 id) const {  // hot
 }
 
 // ---- the one value all children agree on: unset without any, -1 when two differ
-struct OptS32 {
-    s32 mValue;
-    u8 mHas;
-};
+
 class Leaf : public VirtualSlots<27> {
 public:
-    virtual OptS32 GetValue();  // 0xD8
+    virtual OptionalOf<s32, u8> GetValue();  // 0xD8
 };
 class Child : public VirtualSlots<4> {
 public:
@@ -189,19 +188,19 @@ struct AgreedValue {
     u8 unk00[8];
     Source* mSource;  // 0x08
 
-    OptS32 GetCommonValue() const __asm__("Fn_71011813C8");
+    OptionalOf<s32, u8> GetCommonValue() const __asm__("Fn_71011813C8");
 };
 
 // M: the original keeps the loop's first call after the setup and the "already set" test out of
 // line (block layout); the has flag is a byte tested as a whole.
 // 0x71011813C8
-OptS32 AgreedValue::GetCommonValue() const {
+OptionalOf<s32, u8> AgreedValue::GetCommonValue() const {
     List* list = mSource->GetChildren();
-    OptS32 out;
+    OptionalOf<s32, u8> out;
     out.mHas = false;
     Entry* e = list->mEntries;
     for (Entry* end = e + list->mCount; e != end; e++) {
-        OptS32 r = e->mChild->GetLeaf()->GetValue();
+        OptionalOf<s32, u8> r = e->mChild->GetLeaf()->GetValue();
         if (!r.mHas)
             continue;
         s32 v = r.mValue;
@@ -249,19 +248,7 @@ struct CachedValue {
         u32* first = table.mKeys;
         s32 count = table.mCount;
         u32* end = first + count;
-        if (count > 0) {
-            s64 len = (s64)(((uintptr_t)end - (uintptr_t)first) / sizeof(u32));
-            do {
-                s64 half = len >> 1;
-                u32* mid = first + half;
-                if (*mid < key) {
-                    first = mid + 1;
-                    len = len + ~half;
-                } else {
-                    len = half;
-                }
-            } while (len > 0);
-        }
+        first = LowerBound(first, end, key);
         if (first == end || *first > key) {
             mGen = 0;
             return 0.0f;

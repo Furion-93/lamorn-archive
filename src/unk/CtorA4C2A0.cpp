@@ -1,7 +1,7 @@
 // Constructor of a node built on the base at 0x71009296C0: the base gets its own copy of the caller's
 // shared handle (include/util/SharedHandle.h), then the vtable is set and the node registered
 // (0x7100EB01EC). Names are guesses.
-#include "util/SharedHandle.h"
+#include "util/HandleSteps.h"
 
 // a SharedHandle whose destructor is the copy at 0x710027AE84
 struct Handle {

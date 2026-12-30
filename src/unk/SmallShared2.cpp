@@ -2,6 +2,7 @@
 #include "game/AssetRef.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/LinkedNodes.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 #include "util/SharedBuf.h"
@@ -134,21 +135,12 @@ Result GetResult(Holder* h) {
 }
 
 // --- 0x710040923C (7 exact copies): push a node at the back ({prev, next} at +0)
-struct Node {
-    Node* mPrev;  // 0x00
-    Node* mNext;  // 0x08
-};
-struct List {
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    u64 mCount;   // 0x10
-};
-
-void PushBack(List* list, Node* node) __asm__("_Z14PushBack40923CP10List40923CP10Node40923C");  // 0x710040923C
+void PushBack(LinkedNodes<0>* list, LinkedNode<0>* node)
+    __asm__("_Z14PushBack40923CP10List40923CP10Node40923C");  // 0x710040923C
 
 // 0x710040923C
-void PushBack(List* list, Node* node) {
-    Node* tail = list->mTail;
+void PushBack(LinkedNodes<0>* list, LinkedNode<0>* node) {
+    LinkedNode<0>* tail = list->mTail;
     node->mPrev = tail;
     if (tail)
         tail->mNext = node;  // cold

@@ -154,7 +154,7 @@ static inline Row Rotate(const Row& r0, const Row& r1, Row row) {
 // profile: _ZL8StepOnceP6EffectR11StepContextRdS3_b
 [[gnu::always_inline]] static inline bool StepOnce(Effect* self, StepContext& ctx, f64& remaining, f64& frameD,
                                                    bool first) {  // hot
-    f64 step = remaining > 1.0 ? 1.0 : remaining;
+    f64 step = SmallerOf(1.0, remaining);
     f64 frac = self->mTime - frameD;
     f64 t = step + frac;
     s32 frame = self->mFrame;

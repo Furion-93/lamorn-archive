@@ -1,116 +1,38 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/RawMemory.h"
+// Reserve of a heap vector {count, capacity, data} of 16-byte items {owned flag, object}: the items
+// are moved (the old ones lose the flag), the old ones destroyed (an owned object is deleted through
+// its virtual destructor), the old buffer freed. 6 identical copies (D). Names are guesses.
+// Status M: in the destroy loop the original keeps the byte count in x22 and the pointer in x23 (here
+// swapped); a loop over a byte count makes LSR count up from -bytes instead.
+#include "memory/Alloc.h"
+#include "util/HeapArray.h"
+#include "util/MaybeOwnedObject.h"
+#include "util/OwnedObject.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-u64 Free(u64) __asm__("_Z4FreePv");
-Pair2 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
-
-struct Obj72C874 {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
-    u64 mUnk08;  // 0x08
-};
-
-void Init72C874(Obj72C874* self, u64 a1);
-
+void ReserveOwnedPtrs(HeapArray<MaybeOwnedObject>* v, u64 n) __asm__("_Z10Init72C874P9Obj72C874m");
 // 0x710072C874
-void Init72C874(Obj72C874* self, u64 a1) {
-    alignas(16) u8 frame[0x40];
-    u64 v0 = (u64)(s32)self->mUnk04;
-    u64 m24;
-    if (v0 >= (u64)a1) {
-        m24 = (u64)self;
-    } else {
-        u64 t0 = (u64)((u64)a1 << 4);
-        Pair2 p0 = AllocArrayTagged(t0, kAllocTag, 0);
-        u64 r0 = p0.x;
-        u64 y0 = p0.y;
-        u64 v1 = self->mUnk08;
-        u64 v2 = (u64)(s32)self->mUnk00;
-        u64 m17;
-        if ((u32)v2 != 0) {
-            u64 t1 = (u64)(v1 + (v2 << 4));
-            u64 l0 = v1;
-            u64 l1 = r0;
-            for (;;) {  // warm
-                At<u8>((void*)l1, 0) = (u8)((u32)At<u8>((void*)l0, 0));  // warm 10
-                At<u64>((void*)l1, 0x8) = At<u64>((void*)l0, 0x8);  // warm 10
-                At<u8>((void*)l0, 0) = 0;  // warm 10
-                if ((u64)l0 + 0x10 != t1) {  // warm 10
-                    l0 = (u64)((u64)l0 + 0x10);  // warm 10
-                    l1 = (u64)((u64)l1 + 0x10);  // warm 10
-                    continue;  // warm 10
-                }
-                break;  // warm 10
-            }
-            u64 v5 = self->mUnk08;
-            u64 v6 = (u64)(s32)self->mUnk00;
-            u64 m13;
-            if ((u32)v6 == 0) {
-                m13 = v5;
-            } else {
-                u64 l2 = v5;
-                u64 l3 = y0;
-                u64 l4 = v6 << 4;
-                u64 l5 = (u64)((u64)v5 + 0x8);
-                for (;;) {
-                    u32 v7 = (u32)At<u8>((void*)l5, -8);
-                    u64 m7;
-                    u64 m8;
-                    u64 m5;
-                    u64 m6;
-                    if (v7 == 0) {
-                        m7 = l4;
-                        m8 = l5;
-                        m5 = l2;
-                        m6 = l3;
-                    } else {
-                        u64 v8 = At<u64>((void*)l5, 0);
-                        u64 m3;
-                        u64 m4;
-                        u64 m1;
-                        u64 m2;
-                        if (v8 == 0) {
-                            m3 = l4;
-                            m4 = l5;
-                            m1 = v8;
-                            m2 = l3;
-                        } else {
-                            u8* v9 = At<u8*>((void*)v8, 0);
-                            At<u64>(frame, 0x28) = l4;
-                            At<u64>(frame, 0x8) = l5;
-                            Pair2 p1 = ((Pair2 (*)(u64))At<u64>(v9, 0x8))(v8);
-                            u64 v11 = At<u64>(frame, 0x8);
-                            m3 = At<u64>(frame, 0x28);
-                            m4 = v11;
-                            m1 = p1.x;
-                            m2 = p1.y;
-                        }
-                        m7 = m3;
-                        m8 = m4;
-                        m5 = m1;
-                        m6 = m2;
-                    }
-                    u64 t3 = m7 - 0x10ull;
-                    if (m7 == 0x10ull) {
-                        break;
-                    }
-                    l2 = m5;
-                    l3 = m6;
-                    l4 = t3;
-                    l5 = (u64)((u64)m8 + 0x10);
-                }
-                m13 = self->mUnk08;
-            }
-            m17 = m13;
-        } else {
-            m17 = v1;
+void ReserveOwnedPtrs(HeapArray<MaybeOwnedObject>* v, u64 n) {
+    if (n <= (u64)v->mCapacity)  // count 100000
+        return;
+    MaybeOwnedObject* buf = (MaybeOwnedObject*)HeapAllocArray(n * sizeof(MaybeOwnedObject));  // count 5000
+    MaybeOwnedObject* data = v->mData;  // count 100
+    if (s32 count = v->mCount) {  // count 100
+        MaybeOwnedObject* dst = buf;  // count 300
+#pragma nounroll
+        for (MaybeOwnedObject *src = data, *end = data + count; src != end; ++src, ++dst) {  // count 200
+            dst->mOwned = src->mOwned;  // count 200
+            dst->mPtr = src->mPtr;  // count 200
+            src->mOwned = 0;  // count 100000
         }
-        u64 r2 = Free(m17);
-        self->mUnk08 = r0;
-        self->mUnk04 = (u32)a1;
-        m24 = r2;
+        data = v->mData;  // count 1
+        if (s32 count2 = v->mCount) {  // count 1
+            for (MaybeOwnedObject* it = data; it != data + count2; ++it) {  // count 1
+                if (it->mOwned && it->mPtr)  // count 1
+                    it->mPtr->Delete();  // count 1
+            }
+            data = v->mData;  // count 10
+        }
     }
-
+    Free(data);  // count 50
+    v->mData = buf;  // count 400
+    v->mCapacity = n;  // count 100000
 }

@@ -1,6 +1,7 @@
 // Makes the shown model of an object from its description: the model ('CMDL') is asked for, and with it go eleven
 // values and up to eight rectangles to the function of the engine that makes the model. The one there was before is
 // released. Names are guesses.
+#include "math/MinMax.h"
 #include "res/AssetRequest.h"
 
 AssetRequest RequestModel(const AssetGuid* model, const AssetGuid* sceneKey)
@@ -90,7 +91,7 @@ void MakeShownModel(ModelObject* self, Owner* owner, bool flag) {
         return;
     RectList rects;
     rects.mCount = 0;
-    s32 rectCount = desc->mRectCount < 8 ? desc->mRectCount : 8;
+    s32 rectCount = SmallerOf(desc->mRectCount, 8);
     for (s64 i = 0; i != rectCount; i++) {
         Rect rect = desc->mRects[i];
         Rect& sorted = rects.mRects[rects.mCount];

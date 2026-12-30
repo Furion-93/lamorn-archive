@@ -6,6 +6,7 @@
 #include "game/ComponentTypes.h"
 #include "ui/Ticker.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 
 
@@ -59,15 +60,11 @@ struct OwnedShape {
 };
 
 // like HandleArray; here the memory is freed inline
-struct AreaContent {
+struct AreaContent : HeapArray<u32> {
     [[gnu::always_inline]] ~AreaContent() {
         if (mData)
             HeapFree(mData);  // warm 1
     }
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
 };
 
 class CMenuItemArea : public TPropsComponent<MenuItemAreaProps> {

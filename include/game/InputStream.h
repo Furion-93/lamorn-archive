@@ -2,6 +2,7 @@
 // Byte stream reader (vtable 0x71017737E0) and its in-memory variant (vtable 0x7101774F80). Layout from
 // CMemoryInStream's constructor (0x710082CBA0), the destructor (0x710057B454) and the read helpers;
 // names are guesses. Values are big-endian unless mNativeOrder is set.
+#include "math/MinMax.h"
 #include "types.h"
 
 // 0x71000FBF14 (src/auto thunks call it by its placeholder name)
@@ -104,7 +105,7 @@ public:
         u64 pos = mPos;
         for (u64 left = count; left != 0;) {
             u64 avail = mSize - pos;
-            u64 step = left < avail ? left : avail;
+            u64 step = SmallerOf(left, avail);
             if (step == 0) {
                 if (!SkipUnbuffered(left))  // inline-cold
                     return false;  // inline-cold

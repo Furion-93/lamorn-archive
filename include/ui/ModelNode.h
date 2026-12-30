@@ -2,11 +2,12 @@
 // What the renderers of models have in common (ui/ModelRenderer.h, ui/SpriteRenderer.h, ui/ModelListRenderer.h): the
 // node of a model, its colours and its two animations. Names are guesses.
 #include "ui/ImageRenderer.h"
-#include "ui/SceneCalls.h"
+#include "util/HeapArray.h"
 #include "util/NameHash.h"
 #include "util/SharedHandle.h"
 #include "util/TryLock.h"
 #include "util/VirtualSlots.h"
+#include "world/Room.h"
 
 // an entry of an enumeration that the assets define
 struct [[gnu::packed]] IdGuid {
@@ -72,38 +73,23 @@ SIZE_ASSERT(MaterialParam, 0x30);
 
 // the parameters that a node gives to the materials of its model
 struct MaterialParams {
-    struct List {
-        s32 mCount;            // 0x00
-        s32 mCapacity;         // 0x04
-        MaterialParam* mData;  // 0x08
-    };
+    struct List : HeapArray<MaterialParam> {};
 
     // replaces the one with the same name
     void Set(const MaterialParam& param);  // 0x7100082844
 
-    List mValues;              // 0x00
-    List mTextures;            // 0x10, those with the names TEX0, TEX1 and TEX2
+    List mValues;    // 0x00
+    List mTextures;  // 0x10, those with the names TEX0, TEX1 and TEX2
 };
 SIZE_ASSERT(MaterialParams, 0x20);
 
 // what the drawing thread knows of an animation
 struct ModelAnimation;
-struct AnimationStates {
-    s32 mCount;                         // 0x00
-    s32 mCapacity;                      // 0x04
-    TSharedPtr<ModelAnimation>* mData;  // 0x08
-};
-struct NodeAnimations {
-    s32 mCount;                     // 0x00
-    s32 mCapacity;                  // 0x04
-    struct LockedAnimation* mData;  // 0x08
-};
+struct LockedAnimation;
+struct AnimationStates : HeapArray<TSharedPtr<ModelAnimation>> {};
+struct NodeAnimations : HeapArray<LockedAnimation> {};
 // objects of an unknown kind for the drawing thread: it gets them once
-struct GivenObjects {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    TSharedPtr<void>* mData;  // 0x08
-};
+using GivenObjects = HeapArray<TSharedPtr<void>>;
 
 // the node of a model
 struct ModelNode : ImageNode {
@@ -270,10 +256,10 @@ void NodeCommand180(ModelNode* node) __asm__("Fn_7100A2A390");             // 0x
 void NodeCommand188(ModelNode* node, u32 index) __asm__("Fn_7100DBF770");  // 0x7100DBF770
 
 // what the scene of an entity is known as to the asset loader
-static inline const AssetGuid* GetSceneKey(const EntityInfo* entity) {
-    return (const AssetGuid*)entity->calls->mSceneKey;
+static inline const AssetGuid* GetSceneKey(const Entity* entity) {
+    return (const AssetGuid*)&entity->mRoom->mAsset;
 }
-const AssetGuid* SceneKeyOf(const EntityInfo* entity) __asm__("Fn_710049BE64");  // 0x710049BE64, the same
+const AssetGuid* SceneKeyOf(const Entity* entity) __asm__("Fn_710049BE64");  // 0x710049BE64, the same
 
 // a part of a model asset with data for one purpose
 struct ModelAssetPart : VirtualSlots<4> {
@@ -329,6 +315,9 @@ struct LoadedModel {
     [[gnu::always_inline]] LoadedModel(const AssetRef& asset) : mAsset(asset) {
         mModel = (ModelAsset*)GetAssetData(&mAsset);
     }
+    [[gnu::always_inline]] LoadedModel(const AssetRef& asset, ModelAsset** model) : mAsset(asset) {
+        mModel = *model = (ModelAsset*)GetAssetData(&mAsset);
+    }
 
     AssetRef mAsset;     // 0x00
     ModelAsset* mModel;  // 0x10
@@ -337,8 +326,9 @@ struct LoadedModel {
 // loads the model (or takes it, if it is loaded) for its bounds
 [[gnu::always_inline]] static inline const Box* FindModelBounds(AssetLoader* loader, const AssetGuid* model,
                                                                  const AssetGuid* sceneKey) {
-    LoadedModel loaded(loader->Load(MakeRequest('CMDL', model, sceneKey)));
-    return &loaded.mModel->mBounds;
+    ModelAsset* asset;
+    LoadedModel loaded(loader->Load(MakeRequest('CMDL', model, sceneKey)), &asset);
+    return &asset->mBounds;
 }
 const Box* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const AssetGuid* sceneKey);  // 0x7100A11F80
 
@@ -350,8 +340,8 @@ const Box* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const As
 Box ScaleBounds(const Box& box, const f32* scale) __asm__("_Z11ScaleBoundsRK4AabbPKf");  // 0x7100A11F3C
 
 // the entity's placement with its scale
-[[gnu::always_inline]] static inline Mtx34 ScaledTransform(const EntityInfo* entity) {
-    const EntityPlace* placement = GetPlace(entity);
+[[gnu::always_inline]] static inline Mtx34 ScaledTransform(const Entity* entity) {
+    const EntityPlace* placement = entity->mPlace;
     const f32* scale = &placement->mScale.x;
     const f32(*m)[4] = placement->mToWorld.m;
     f32 x0 = scale[0] * m[0][0], x1 = scale[0] * m[1][0], x2 = scale[0] * m[2][0];
@@ -365,9 +355,3 @@ void SetModelColors(const ImageRenderer* self, ModelColors* colors);
 
 // a table of the world with a slot for each model that has a switch and each character
 void FreeSlot(void* table, s32* slot) __asm__("Fn_7100313B4C");  // 0x7100313B4C
-struct ModelWorld {  // the room, see world/RoomManager.h
-    u8 _0000[0xC];
-    u32 mId;  // 0x0C
-    u8 _0010[0x1C08 - 0x10];
-    u8 mSlots[1];  // 0x1C08
-};

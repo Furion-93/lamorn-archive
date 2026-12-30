@@ -3,6 +3,7 @@
 // guesses.
 #include "memory/Alloc.h"
 #include "unk/InlineVec.h"
+#include "util/HeapArray.h"
 #include "util/VectorInsert.h"
 
 struct KeyedVec {
@@ -13,11 +14,7 @@ struct KeyedVec {
     ~KeyedVec() { Free(mVec.mHeap); }
 };
 
-struct KeyedVecVector {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    KeyedVec* mData;  // 0x08
-
+struct KeyedVecVector : HeapArray<KeyedVec> {
     static KeyedVec* Allocate(u64 cap) {
         u64 size = cap * sizeof(KeyedVec);
         if (size == 0)

@@ -1,14 +1,11 @@
 // Push (by move) of a shared pointer onto the array of ReserveHeapSharedInline
 // (util/VectorReserve.cpp), as SharedPtrPush540120.cpp. Names are guesses.
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
-struct SharedPtrArray {
-    s32 mCount;
-    s32 mCapacity;
-    TSharedPtr<void>* mData;
-
+struct SharedPtrArray : HeapArray<TSharedPtr<void>> {
     void PushMove(TSharedPtr<void>* value)
         __asm__("_ZN20SharedPtrArray81C7308PushMoveEP10TSharedPtrIvE");  // 0x71007BCA98
 };

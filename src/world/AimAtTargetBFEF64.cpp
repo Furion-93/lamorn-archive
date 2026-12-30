@@ -36,16 +36,16 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
     s32 kind = entry->mKind;                                  // cold
     if (kind != kEnterFromBehind && kind != kEnterFromFront)  // cold
         return;                                               // cold
-    AiTransform* own = mEntity->mTransform;                   // cold
-    AiTransform* t = TransformOf(point);                      // cold
+    EntityPlace* own = mEntity->mPlace;                   // cold
+    EntityPlace* t = PlaceOf(point);                      // cold
     Vec3 n;                                              // cold
     {
-        Vec3 d = {own->mPos.x - t->mPos.x, 0.0f, own->mPos.z - t->mPos.z};  // cold
+        Vec3 d = {own->mPosition.x - t->mPosition.x, 0.0f, own->mPosition.z - t->mPosition.z};  // cold
         n = SafeNormalized(&d);                                                  // cold
     }
     f32 sign = kind == kEnterFromFront ? 1.0f : -1.0f;                     // cold
-    f32 prod1 = sign * t->m[2][2];                                         // cold
-    Vec2 fwd = {sign * t->m[0][2], prod1};                                 // cold
+    f32 prod1 = sign * t->mToWorld.m[2][2];                                         // cold
+    Vec2 fwd = {sign * t->mToWorld.m[0][2], prod1};                                 // cold
     if (!IsInitialized(&sMaxAngleGuard)) {  // cold
         if (__cxa_guard_acquire(&sMaxAngleGuard)) {                        // cold
             sMaxAngle = Quarter(numbers::kPi);                              // cold
@@ -62,13 +62,13 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
         f32 ox = n.x * r;                                             // cold
         f32 oy = n.y * r;                                             // cold
         f32 oz = n.z * r;                                             // cold
-        Vec3 p = {t->mPos.x + ox, oy + t->mPos.y, oz + t->mPos.z};  // cold
-        f32 dx = p.x - own->mPos.x;                                   // cold
-        f32 dz = p.z - own->mPos.z;                                   // cold
+        Vec3 p = {t->mPosition.x + ox, oy + t->mPosition.y, oz + t->mPosition.z};  // cold
+        f32 dx = p.x - own->mPosition.x;                                   // cold
+        f32 dz = p.z - own->mPosition.z;                                   // cold
         if (dx * dx + dz * dz > 4.0f)                                 // cold
             SetNavigationTarget(navigation, p);                       // cold
     } else {
-        SetNavigationTarget(navigation, TransformOf(point)->mPos);  // cold
+        SetNavigationTarget(navigation, PlaceOf(point)->mPosition);  // cold
     }
     SetNavigationValue(navigation, 0.0f);  // cold
     navigation->mUnk558 = true;                  // cold

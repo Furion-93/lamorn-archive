@@ -6,6 +6,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/MinMax.h"
@@ -84,7 +85,7 @@ void SpreadCrowd(CrowdSpread* self, EntityWorld* world, Offsets* out, MemberList
             f32 dy = other->m[7] - own->m[7];
             f32 dz = other->m[11] - own->m[11];
             f32 dist2 = dx * dx + dy * dy + dz * dz;
-            if (dist2 <= radius2 && !(__builtin_fabsf(dist2) < kMinSquaredDistance)) {
+            if (dist2 <= radius2 && !(Abs(dist2) < kMinSquaredDistance)) {
                 sum->x = other->m[2] + sum->x;
                 sum->y = other->m[6] + sum->y;
                 sum->n++;

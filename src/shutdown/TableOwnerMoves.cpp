@@ -11,11 +11,7 @@ extern TableOwner gTableOwner;  // 0x7101882800
 struct OwnerArray : HeapArray<void> {};
 
 // {count, capacity, references}
-struct OwnerRefList {
-    s32 mCount;
-    s32 mCapacity;
-    TSharedPtr<void>* mData;
-};
+struct OwnerRefList : HeapArray<TSharedPtr<void>> {};
 
 template <int Offset, typename T>
 [[gnu::always_inline]] inline T& OwnerMember() {
@@ -76,7 +72,7 @@ template <int Offset>
 }
 
 // 0x7100EC28F4
-[[gnu::noinline]] void ClearOwnerUnk80Items() {
+[[clang::minsize, gnu::noinline]] void ClearOwnerUnk80Items() {
     ClearOwnerRefList<0x80>();
 }
 

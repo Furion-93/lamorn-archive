@@ -140,7 +140,7 @@ struct Rotation {
     m->m[2][axis] *= scale;
 }
 
-[[gnu::always_inline]] static inline void ChangeScale(MovableEntity* entity, f32 x, f32 y, f32 z) {
+[[gnu::always_inline]] static inline void ChangeScale(Entity* entity, f32 x, f32 y, f32 z) {
     EntityPlace* place = entity->mPlace;
     if (IsNear(x, place->mScale.x, kFloatEpsilon) &&
         IsNear(y, place->mScale.y, kFloatEpsilon) &&
@@ -153,7 +153,7 @@ struct Rotation {
 }
 
 // 0x71002DFBD0
-void PlaceSpawned(u32* seed, MovableEntity* entity, const OptionalMatrix34* place, const SpawnParams* params) {
+void PlaceSpawned(u32* seed, Entity* entity, const OptionalMatrix34* place, const SpawnParams* params) {
     Matrix34 m;
     SetStart(&m, entity->mPlace->mToWorld, place, params);
     LookAtTarget(&m, params);
@@ -186,7 +186,7 @@ void PlaceSpawned(u32* seed, MovableEntity* entity, const OptionalMatrix34* plac
     entity->ChangeMatrix(&m);
 
     f32 low = params->mMinScale, high = params->mMaxScale;
-    f32 scale = SceneRandom::NextUnit(seed) * (high - low) + low;
+    f32 scale = RandomUnit(NextRandom(seed)) * (high - low) + low;
     const Vec3& own = entity->mPlace->mScale;
     ChangeScale(entity, scaleX * own.x * scale, scaleY * own.y * scale, scale * (scaleZ * own.z));
 

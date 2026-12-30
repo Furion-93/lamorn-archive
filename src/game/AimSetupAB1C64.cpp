@@ -9,13 +9,15 @@
 #include "game/ComponentClasses.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "math/WrapTurn.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct Matrix {
@@ -104,13 +106,13 @@ template <class T>
 }
 
 // how far the player has moved in this step
-[[gnu::always_inline]] inline AudioVec3 GetPlayerStep(ParamSet* player, EntityWorld* world) {
+[[gnu::always_inline]] inline AudioVec3 GetPlayerStep(Entity* player, EntityWorld* world) {
     AudioVec3 step = {0.0f, 0.0f, 0.0f};
     if (!player)
         return step;
-    u32 handle = *FindValue(player->mKeys, player->mCount, player->mValues, kTypeCharacterPhysics);
+    u32 handle = *FindValue(player->mTypes, player->mTypeCount, player->mComponents, kTypeCharacterPhysics);
     if (handle == kNullHandle)
-        handle = *FindValue(player->mClasses, player->mClassCount, player->mValues, kMoverClass);
+        handle = *FindValue(player->mClasses, player->mClassCount, player->mComponents, kMoverClass);
     if (handle == kNullHandle)
         return step;
     MoverComponent* mover = FindAlive<MoverComponent>(world, handle);
@@ -133,7 +135,7 @@ template <class T>
 // from +z around +y, from 0 to 2 pi; 0 for a direction straight up or down
 [[gnu::always_inline]] inline f32 YawOf(const AudioVec3& dir) {
     const AudioVec3 up = {0.0f, 1.0f, 0.0f};
-    if (__builtin_fabsf(__builtin_fabsf(vec::Dot(dir, up)) + -1.0f) < kEpsilon)
+    if (IsNear(Abs(vec::Dot(dir, up)), 1.0f, kEpsilon))
         return 0.0f;
     AudioVec3 flat = vec::SafeNormalized({dir.x, 0.0f, dir.z});
     const AudioVec3 forward = {0.0f, 0.0f, 1.0f};
@@ -149,7 +151,7 @@ void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* sta
                        const u32* component) {
     InitCameraBase((CameraBase*)self, world);
     EntityBase* const* player = &world->mPlayer;
-    AudioVec3 step = GetPlayerStep((*player)->mParams, world);
+    AudioVec3 step = GetPlayerStep((*player)->mEntity, world);
     AudioVec3 pos;
     pos.x = step.x + start->m[0][3];
     pos.y = step.y + start->m[1][3];
@@ -174,7 +176,7 @@ void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* sta
     self->mUnk138 = 0;
     self->mUnk0F0 = self->mSettings->mUnk219;
     self->mUnk140 = 1.0f;
-    if (ParamSet* entity = (*player)->mParams) {
+    if (Entity* entity = (*player)->mEntity) {
         const Matrix34* m = &entity->mPlace->mToWorld;
         AudioVec3 d = self->mAhead - PositionOf(*m);
         AudioVec3 local;

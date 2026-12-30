@@ -2,6 +2,7 @@
 // of the amount and what it takes from the shield and the health. Nothing of the entity is changed here.
 #include "game/ComponentTypes.h"
 #include "game/EntityFlags.h"
+#include "math/Abs.h"
 #include "math/MinMax.h"
 #include "util/InlineFree.h"
 
@@ -17,11 +18,12 @@ struct PartFinder {
 };
 
 // one more factor for the amount, from the properties of the responses
-f32 GetExtraFactor(StateContext* ctx, const EntityInfo* entity,
-                   const DamageResponses* responses);  // 0x7100305A70
+f32 GetExtraFactor(StateContext* ctx, const Entity* entity,
+                   const DamageResponses* responses)  // 0x7100305A70
+    __asm__("_Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses");
 
 template <class T>
-[[gnu::always_inline]] static inline T* FindSiblingComponent(StateContext* ctx, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline T* FindSiblingComponent(StateContext* ctx, const Entity* entity) {
     return (T*)FindTypedEntity((EntityWorld*)ctx, FindSibling(entity, T::kType), T::kType);
 }
 
@@ -29,14 +31,13 @@ template <class T>
     return Max(1.0f, value);
 }
 
-[[gnu::always_inline]] static inline DamageShield* FindShield(StateContext* ctx, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline DamageShield* FindShield(StateContext* ctx, const Entity* entity) {
     EntityFilter filter = {vt_ActiveFilter};
-    const EntityComponents* list = (const EntityComponents*)entity;
     const u32* handle = &kNoComponent;
 #pragma nounroll
-    for (s64 i = 0; i < list->mCount; i++) {
-        if (list->mTypes[i] == DamageShield::kType && filter.Accepts(ctx, list->mHandles[i])) {
-            handle = &list->mHandles[i];
+    for (s64 i = 0; i < entity->mTypeCount; i++) {
+        if (entity->mTypes[i] == DamageShield::kType && filter.Accepts(ctx, entity->mComponents[i])) {
+            handle = &entity->mComponents[i];
             break;
         }
     }
@@ -49,7 +50,7 @@ template <class T>
     if (FindSibling(mEntity, kTypeCrowdPlaces) == kNullHandle)
         return true;
     if (const PartFinder* finder = FindSiblingComponent<PartFinder>(ctx, mEntity)) {
-        s32 count = source.mOthers.mState.mCount < 100 ? source.mOthers.mState.mCount : 100;
+        s32 count = SmallerOf(source.mOthers.mState.mCount, 100);
         const u32* others = source.mOthers.begin();
 #pragma nounroll
         for (const u32 *other = others, *last = others + count; other != last; ++other) {
@@ -68,7 +69,7 @@ template <class T>
                                                               const DamageEffect& effect,
                                                               const DamageResponses* responses) const {
     f32 amount = info.mTotalAmount;
-    if ((mEntity->flags8C & kEntityIsPlayer) && __builtin_fabsf(amount) >= 0.00001f)
+    if ((mEntity->mEntityFlags & kEntityIsPlayer) && Abs(amount) >= 0.00001f)
         return AtLeast1(GetExtraFactor(ctx, mEntity, responses) * (AtLeast1(amount) * effect.mFactor));
     return GetExtraFactor(ctx, mEntity, responses) * (amount * effect.mFactor);
 }

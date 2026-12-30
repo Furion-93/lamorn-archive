@@ -8,6 +8,7 @@
 // code, erase predicate, side test) are not caught: the controllers' values and RandomRangeI are stubbed.
 #include "ai/Aberax.h"
 #include "game/EntityLookup.h"
+#include "math/Near.h"
 
 extern const f32 kFrontCone __asm__("g_71013BEFD4");  // 0x71013BEFD4, squared cosine
 
@@ -44,7 +45,7 @@ void SelectFourShotVolleyVariation(Aberax* self, EntityWorld* world) {  // hot
         if (IsActive(point)) {
             EntityBase* holder = GetEntityAt(world, point->mHealthHolder);  // warm
             AiHealth* health = ((AiHealthHolder*)holder)->mHealth;                       // warm
-            if (!(__builtin_fabsf(health->Get(world)) < kNoHealth)) {                    // warm
+            if (!IsSmall(health->Get(world), kNoHealth)) {                    // warm
                 places.Push(kShotLeft0);                                                 // warm
                 left = true;                                                             // warm
             }
@@ -58,25 +59,25 @@ void SelectFourShotVolleyVariation(Aberax* self, EntityWorld* world) {  // hot
         if (IsActive(point)) {
             EntityBase* holder = GetEntityAt(world, point->mHealthHolder);  // warm
             AiHealth* health = ((AiHealthHolder*)holder)->mHealth;                       // warm
-            if (!(__builtin_fabsf(health->Get(world)) < kNoHealth)) {                    // warm
+            if (!IsSmall(health->Get(world), kNoHealth)) {                    // warm
                 places.Push(kShotRight0);                                                // warm
                 right = true;                                                            // warm
             }
         }
     }
     EntityBase* targeting = GetEntityAt(world, self->mTargeting);
-    if (AiEntity* target = FindTarget((Targeting*)targeting, world)) {
-        const AiTransform* own = self->mEntity->mTransform;
-        const AiTransform* other = target->mTransform;
-        f32 dx = other->mPos.x - own->m[0][3];
+    if (Entity* target = FindTarget((Targeting*)targeting, world)) {
+        const Matrix34& own = self->mEntity->mPlace->mToWorld;
+        const EntityPlace* other = target->mPlace;
+        f32 dx = other->mPosition.x - own.m[0][3];
         f32 dy = 0.0f;
-        f32 dz = other->mPos.z - own->m[2][3];
-        f32 dot = own->m[0][2] * dx + own->m[1][2] * dy + own->m[2][2] * dz;
-        f32 forward = own->m[0][2] * own->m[0][2] + own->m[1][2] * own->m[1][2] + own->m[2][2] * own->m[2][2];
+        f32 dz = other->mPosition.z - own.m[2][3];
+        f32 dot = own.m[0][2] * dx + own.m[1][2] * dy + own.m[2][2] * dz;
+        f32 forward = own.m[0][2] * own.m[0][2] + own.m[1][2] * own.m[1][2] + own.m[2][2] * own.m[2][2];
         f32 dist = dx * dx + dy * dy + dz * dz;
         f32 signedDot = dot >= 0.0f ? dot * dot : -(dot * dot);
         if (signedDot <= dist * (forward * kFrontCone)) {
-            f32 side = own->m[0][0] * dx + own->m[1][0] * dy + own->m[2][0] * dz;
+            f32 side = own.m[0][0] * dx + own.m[1][0] * dy + own.m[2][0] * dz;
             if (side > 0.0f && right) {
                 for (u32* it = places.begin(); it != places.end();) {
                     if ((*it & ~1u) != kShotRight0)

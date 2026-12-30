@@ -1,4 +1,5 @@
 // Arc polygon: places points on an arc and computes the weighted polygon centroid.
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "types.h"
 #include "math/CMath.h"
@@ -34,7 +35,7 @@ void BuildArcPolygon(ArcPolygon* s, f32 a, f32 b, f32 angle, f32 sweep)
 // 0x71004AA0FC
 [[gnu::cold]] void BuildArcPolygon(ArcPolygon* s, f32 a, f32 b, f32 angle, f32 sweep) {
     s32 n = s->count;
-    if (!(__builtin_fabsf(sweep + -numbers::kTwoPi) < 1e-05f))
+    if (!IsSmall(sweep + -numbers::kTwoPi, 1e-05f))
         n = n - 1;
     f32 cx = 0.0f, cy = 0.0f, result;
     if (s->count < 1) {

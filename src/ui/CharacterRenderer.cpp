@@ -230,7 +230,7 @@ void RemoveFollower(Follower* follower, StateContext* ctx,
         // the room keeps the character until its effects have ended, but without the nodes
         if (HasEffectsLeft(character)) {
             const RoomManager* rooms = RoomsOf((EntityWorld*)ctx);
-            Room* room = FindRoomByNumber(rooms, ((Room*)owner->mEntity->calls)->mId).mPtr;
+            Room* room = FindRoomByNumber(rooms, owner->mEntity->mRoom->mId).mPtr;
             CharacterList* left = room ? room->mLeftBehind : nullptr;
             if (left) {
                 if (mCharacter->mNodes)
@@ -258,11 +258,11 @@ void RemoveFollower(Follower* follower, StateContext* ctx,
             }
         }
         // the entity takes back its placement
-        PlacedEntity* entity = (PlacedEntity*)owner->mEntity;
-        SharedPlacement* shared = entity->mPlacement;
-        if (shared != &entity->mOwnPlacement) {
-            memcpy(&entity->mOwnPlacement, character->GetPose()->GetPlacement(), sizeof(SharedPlacement));
-            entity->mPlacement = &entity->mOwnPlacement;
+        Entity* entity = owner->mEntity;
+        auto* shared = (SharedPlacement*)entity->mPlace;
+        if (shared != (SharedPlacement*)entity->mOwnPlace) {
+            memcpy(entity->mOwnPlace, character->GetPose()->GetPlacement(), sizeof(SharedPlacement));
+            entity->mPlace = (SharedPlacement*)entity->mOwnPlace;
             if (__atomic_fetch_sub(&shared->mRefCount, 1, __ATOMIC_ACQ_REL) == 1)
                 HeapFreeSel(shared);  // inline HeapFreeSel
         }
@@ -286,7 +286,7 @@ void RemoveFollower(Follower* follower, StateContext* ctx,
         mFollowers.Reset();
     }
     if (mSlot != -1)
-        FreeSlot(((ModelWorld*)owner->mEntity->calls)->mSlots, &mSlot);
+        FreeSlot(owner->mEntity->mRoom->mSlots, &mSlot);
     ForgetList(&mUnkE0);    // inline ForgetList
     RemoveEvents(&mUnkE0);  // inline RemoveEvents
     mIsUnloaded = true;

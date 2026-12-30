@@ -1,6 +1,7 @@
 // Grows a ring buffer of u32 (data, head, tail, capacity, count; same layout as SlotEventQueue). Names are
 // guesses.
 #include "memory/Alloc.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
 
 struct RingU32 {
@@ -32,11 +33,7 @@ void RingU32Reserve(RingU32* ring, u64 capacity);  // 0x710096CD9C
     }  // count 900
     u32* old = ring->mData;  // count 900
     if (old) {  // cold
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;
-        if (owner)  // cold
-            owner->Free(old);  // cold
+        FreeToHeap(old);  // cold
     }  // cold
     u64 n = (u64)ring->mCount;  // cold
     ring->mCapacity = (s32)capacity;  // cold
@@ -68,13 +65,8 @@ void RingU32ReserveB(RingU32* ring, u64 capacity);  // 0x71006B5308
         data[i] = from[idx < (u64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];
     }
     u32* old = ring->mData;
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];
-        if (!owner)
-            owner = gDefaultAllocator;
-        if (owner)
-            owner->Free(old);
-    }
+    if (old)
+        FreeToHeap(old);
     u64 n = (u64)ring->mCount;  // count 400
     ring->mCapacity = (s32)capacity;  // count 400
     ring->mData = data;  // count 400
@@ -104,13 +96,8 @@ void RingU32ReserveC(RingU32* ring, u64 capacity) {  // hot 100
         data[i] = from[idx < (u64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];  // cold
     }
     u32* old = ring->mData;
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;
-        if (owner)  // cold
-            owner->Free(old);
-    }
+    if (old)
+        FreeToHeap(old);  // cold
     u64 n = (u64)ring->mCount;  // count 400
     ring->mCapacity = (s32)capacity;  // count 400
     ring->mData = data;  // count 400
@@ -140,13 +127,8 @@ void RingU32ReserveD(RingU32* ring, u64 capacity) {  // hot 100
         data[i] = from[idx < (u64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];  // cold
     }
     u32* old = ring->mData;
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;
-        if (owner)  // cold
-            owner->Free(old);
-    }
+    if (old)
+        FreeToHeap(old);  // cold
     u64 n = (u64)ring->mCount;
     ring->mCapacity = (s32)capacity;
     ring->mData = data;
@@ -186,11 +168,7 @@ void RingU64Reserve(RingU64* ring, u64 capacity);  // 0x71003F7BA8
     }  // count 500
     u64* old = ring->mData;  // count 500
     if (old) {  // cold
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];
-
-            owner = owner ? owner : gDefaultAllocator;
-        if (owner)
-            owner->Free(old);
+        FreeToHeapSel(old);
     }  // cold
     u64 n = (u64)ring->mCount;  // cold
     ring->mCapacity = (s32)capacity;  // cold

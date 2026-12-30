@@ -11,8 +11,8 @@
 #include "graph/GraphMath.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 extern const f32 kCos1 __asm__("g_71013BE5A4");     // 0x71013BE5A4
@@ -28,11 +28,11 @@ struct Cone {
 
 struct Target {
     u8 _00[8];
-    ParamSet* mEntity;  // 0x08
+    Entity* mEntity;  // 0x08
 };
 
 struct Viewer : VirtualSlots<2> {
-    virtual ParamSet* GetEntity();  // +0x10
+    virtual Entity* GetEntity();  // +0x10
 };
 
 struct Self {
@@ -42,7 +42,7 @@ struct Self {
 
 struct Ctx;
 
-AudioVec3 GetVelocity(Ctx* ctx, ParamSet* entity) __asm__("Fn_71001B9490");
+AudioVec3 GetVelocity(Ctx* ctx, Entity* entity) __asm__("Fn_71001B9490");
 bool InConeModeZero(Self* self, Ctx* ctx, Viewer* viewer, Target* target)
     __asm__("Fn_7100B723A4");
 

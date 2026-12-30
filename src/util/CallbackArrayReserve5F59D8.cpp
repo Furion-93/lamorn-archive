@@ -2,17 +2,15 @@
 // the new buffer (the callback copy re-points mSelf), the old buffer goes back to its heap. Names are
 // guesses.
 #include "main/Module.h"
+#include "math/MinMax.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/IdCallback.h"
 #include "util/Opaque.h"
 #include "util/PlacementNew.h"
 
-struct IdCallbackArray {
-    s32 mCount;
-    s32 mCapacity;
-    IdCallback* mData;
-
+struct IdCallbackArray : HeapArray<IdCallback> {
     void Reserve(u64 count) __asm__("_ZN21IdCallbackArray5F59D87ReserveEm");  // 0x71005F59D8
 };
 
@@ -56,7 +54,7 @@ void CallbackArray::GrowByOne() {  // hot
     if (need <= (u64)mCapacity)
         return;
     u32 doubled = Opaque((u32)(mCapacity * 2));
-    u64 next = (s64)(s32)(doubled > 1 ? doubled : 1);
+    u64 next = (s64)(s32)LargerOf(doubled, 1);
     u64 cap;
 #pragma nounroll
     do {

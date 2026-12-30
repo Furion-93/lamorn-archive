@@ -34,7 +34,7 @@ struct CollisionLayers {
 // M, equiv: no difference, 100 % covered; only registers that are no arguments differ at the virtual calls. The
 // original has the destructor of the damages inline.
 // 0x71002FE208
-HitSource DamageHandler::MakeSource(StateContext* ctx, const EntityInfo* entity, const EntityInfo* otherEntity,
+HitSource DamageHandler::MakeSource(StateContext* ctx, const Entity* entity, const Entity* otherEntity,
                                     CEntityComponent* component, CEntityComponent* otherComponent, HitKind kind,
                                     OptionalHitDamage otherDamage, u32 unk) {  // hot
     Collider* collider = (Collider*)component;
@@ -55,7 +55,7 @@ HitSource DamageHandler::MakeSource(StateContext* ctx, const EntityInfo* entity,
         takesDamage = FindSibling(entity, kTypeDamage) != kNullHandle;
     OptionalHitDamage damage(collider ? collider->GetDamage() : OptionalHitDamage());
     OptionalHitDamage usedOtherDamage(otherCollider ? otherCollider->GetDamage() : OptionalHitDamage(otherDamage));
-    HitSource source(damage, usedOtherDamage, entity->self, otherEntity->self, side, otherSide, otherSideAround,
+    HitSource source(damage, usedOtherDamage, entity->mEntity, otherEntity->mEntity, side, otherSide, otherSideAround,
                      otherFrontOrBack, kind, *(collider ? &collider->mId : &kNoEntityId),
                      *(otherCollider ? &otherCollider->mId : &kNoEntityId), collider ? collider->GetIgnoreTime() : 0.0f,
                      takesDamage);
@@ -72,7 +72,7 @@ HitSource DamageHandler::MakeSource(StateContext* ctx, const EntityInfo* entity,
     const CEntityComponent* e = (const CEntityComponent*)FindLiveEntity((EntityWorld*)ctx, entity);
     OptionalPlace place;
     if (e && e->mEntity)
-        place = OptionalPlace(*(const Matrix34*)e->mEntity->ref);
+        place = OptionalPlace(e->mEntity->mPlace->mToWorld);
     return place;
 }
 
@@ -96,10 +96,10 @@ inline void DamageHandler::ApplyRule(StateContext* ctx, const HitRules* rules, c
         OptionalPlace place(GetPlace(ctx, entity.mValue));
         *second =
             HitHalf(entity,
-                    source->mDamage.mValid
+                    source->mDamage.mHas
                         ? WithHitFlags(source->mDamage.mValue, flags, source->mSourceComponent)
                         : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mSourceComponent)),
-                    flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mType : kNoRef,
+                    flags, source->mOtherDamage.mHas ? source->mOtherDamage.mValue.mInfo.mKind.mType : kNoRef,
                     {source->mOtherComponent}, {kNullHandle}, place, OptionalValue<HitHalf::Position>());
     }
     if (firstFlags == 1) {
@@ -109,10 +109,10 @@ inline void DamageHandler::ApplyRule(StateContext* ctx, const HitRules* rules, c
         EntityHandle entity = {GetIdOf(source->mOtherEntity)};
         *first = HitHalf(
             entity,
-            source->mOtherDamage.mValid
+            source->mOtherDamage.mHas
                 ? WithHitFlags(source->mOtherDamage.mValue, firstFlags, source->mOtherSourceComponent)
                 : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(firstFlags), source->mOtherSourceComponent)),
-            firstFlags, source->mDamage.mValid ? source->mDamage.mValue.mInfo.mKind.mType : kNoRef,
+            firstFlags, source->mDamage.mHas ? source->mDamage.mValue.mInfo.mKind.mType : kNoRef,
             {source->mOtherComponent}, {kNullHandle}, OptionalPlace(), OptionalValue<HitHalf::Position>());
     }
 }
@@ -151,7 +151,7 @@ struct ProjectilePart {
 OFFSET_ASSERT(ProjectilePart, mUnkA08, 0xA08);
 
 [[gnu::always_inline]] static inline const ProjectilePart* FindProjectilePart(StateContext* ctx,
-                                                                               const EntityInfo* entity) {
+                                                                               const Entity* entity) {
     EntityBase* component =
         FindTypedEntityEven18((EntityWorld*)ctx, FindSiblingOfClass(entity, ProjectilePart::kClass),
                               ProjectilePart::kClass);
@@ -173,9 +173,9 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
     variables->Set('RSIK', Value::Bool(info.mKind.mFlags & DamageKind::kInstantKill));
     variables->Set('RSKI', Value::Bool(info.mKind.mFlags & (DamageKind::kInstantKill | DamageKind::kKill)));
 
-    const EntityInfo* own = mEntity;
+    const Entity* own = mEntity;
     HitSide side = mLastSide;
-    if (const EntityInfo* entity = FindEntity(ctx, source.mComponent)) {
+    if (const Entity* entity = FindEntity(ctx, source.mComponent)) {
         // the entities are the other way round than in MakeSource
         side =
             mGetSide ? mGetSide(ctx, entity, own) : GetHitSide(ctx, own, entity, 1, kSidesAround, OptionalPlace(), 0);
@@ -195,19 +195,20 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
         return HitPair();
     if (conditions->GetMakesHalves()) {
         HitHalf half(MakeHitHalf({source.mComponent}, 1, {kNullHandle}));
-        return HitPair(HitHalf::kNone, half, HitPair::Tail(side, 0xFFFFFFFF, own->id, rules->mId, selector->mIndex));
+        return HitPair(HitHalf::kNone, half,
+                       HitPair::Tail(side, 0xFFFFFFFF, own->mHandle, rules->mId, selector->mIndex));
     }
     u64 flags = conditions->GetFlags();
     u64 firstFlags = conditions->GetFirstFlags();
     if (flags == 1 && firstFlags == 1)
         return HitPair();
 
-    const EntityInfo* entity = FindEntity(ctx, source.mComponent);
+    const Entity* entity = FindEntity(ctx, source.mComponent);
     OptionalPlace place;
     OptionalValue<HitHalf::Position> position;
     u32 unkDEC = 0xFFFFFFFF;
     if (entity) {
-        place = OptionalPlace(*(const Matrix34*)entity->ref);
+        place = OptionalPlace(entity->mPlace->mToWorld);
         if (const ProjectilePart* component = FindProjectilePart(ctx, entity)) {
             position.mValue = component->mUnk89C;
             position.mValid = true;
@@ -216,10 +217,10 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
     }
     HitHalf second({source.mComponent}, HitDamage(AddFlags(info, HitHalf::GetDamageFlags(flags), GetIdOf(entity))),
                    flags, kNoRef, {source.mEntity}, {unkDEC}, place, position);
-    HitHalf first({own->id}, HitDamage(AddFlags(DamageInfo(), HitHalf::GetDamageFlags(firstFlags), own->id)),
+    HitHalf first({own->mHandle}, HitDamage(AddFlags(DamageInfo(), HitHalf::GetDamageFlags(firstFlags), own->mHandle)),
                   firstFlags, info.mKind.mType, {kNullHandle}, {kNullHandle}, OptionalPlace(),
                   OptionalValue<HitHalf::Position>());
-    return HitPair(first, second, HitPair::Tail(side, source.mComponent, own->id, rules->mId, selector->mIndex));
+    return HitPair(first, second, HitPair::Tail(side, source.mComponent, own->mHandle, rules->mId, selector->mIndex));
 }
 
 // M, equiv --real --no-step-in over tools/synth/EvaluateHit620314.py: no difference, 100 % covered; other block layout
@@ -268,7 +269,7 @@ HitPair DamageHandler::HitByDamage(StateContext* ctx, const HitRules* rules, con
     u64 flags = hit.mSecond.mFlags;
     if (flags != 1) {
         const DamageInfo& damage = hit.mSecond.mDamage.mInfo;
-        *result = HealthResult{mEntity->id};
+        *result = HealthResult{mEntity->mHandle};
         if (flags & (HitHalf::kDamagesHealth | HitHalf::kInstantKill | HitHalf::kKill)) {
             if (auto* parts = (DamagePartsComponent*)FindTypedEntityEven((EntityWorld*)ctx, mParts,
                                                                          kTypeDamageParts))

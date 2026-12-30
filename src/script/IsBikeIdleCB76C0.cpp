@@ -1,4 +1,6 @@
 // Script binding "IsBikeIdle": the bike rests when its velocity and spin are near zero. Names are guesses.
+#include "math/Abs.h"
+#include "math/Near.h"
 #include "math/Types.h"
 
 extern const f32 kRestSpeed __asm__("g_71013BEC88");  // 0.1
@@ -20,13 +22,13 @@ bool IsBikeIdle(Bike* self) __asm__("_Z16IsBikeIdleCB76C0P10BikeCB76C0");
 bool IsBikeIdle(Bike* self) {
     f32 limit = kRestSpeed;
     bool idle = false;
-    if (__builtin_fabsf(self->mVelocity[0]) < limit && __builtin_fabsf(self->mVelocity[1]) < limit &&
-        __builtin_fabsf(self->mVelocity[2]) < limit) {
-        if (__builtin_fabsf(self->mSpin[0]) < limit && __builtin_fabsf(self->mSpin[1]) < limit &&  // warm 100
-            __builtin_fabsf(self->mSpin[2]) < limit && !(self->mBoost > 0.0f)) {  // warm 100
+    if (Abs(self->mVelocity[0]) < limit && Abs(self->mVelocity[1]) < limit &&
+        Abs(self->mVelocity[2]) < limit) {
+        if (Abs(self->mSpin[0]) < limit && Abs(self->mSpin[1]) < limit &&  // warm 100
+            Abs(self->mSpin[2]) < limit && !(self->mBoost > 0.0f)) {  // warm 100
             Vec2 d = GetDrift(self);  // warm 100
             f32 eps = kRestDrift;  // warm 100
-            idle = __builtin_fabsf(d.x) < eps && __builtin_fabsf(d.y) < eps;  // warm 100
+            idle = IsSmall(d.x, eps) && IsSmall(d.y, eps);  // warm 100
         }
     }
     return idle;

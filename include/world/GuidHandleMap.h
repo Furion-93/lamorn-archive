@@ -12,7 +12,7 @@ struct GuidKey {
 };
 
 extern const GuidKey kNullGuid;      // 0x71013CE3B0
-extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0 (unk/ParamSet.h)
+extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0 (world/Entity.h)
 
 struct GuidHandleNode {
     GuidHandleNode* mPrev;

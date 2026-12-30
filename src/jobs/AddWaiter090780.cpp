@@ -5,16 +5,11 @@
 #include "jobs/HandleListJob.h"
 #include "memory/HeapAlloc.h"
 #include "util/DoubledCapacity.h"
+#include "util/HandleSteps.h"
 
 void GrowWaiters(TJobArray<JobWeakHandle>* arr, s64 cap) __asm__("Fn_71000915E8");
 
 void AddWaiter(JobBase* self, const JobHandle* job) __asm__("fn_7100090780");
-
-static inline void WeakAddRef(SharedControl* c) {
-    c->mLock.LockWarm();  // inline LockWarm
-    c->mWeakCount++;
-    c->mLock.Unlock();
-}
 
 // 0x7100090780
 void AddWaiter(JobBase* self, const JobHandle* job) {
@@ -51,7 +46,7 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
         arr.mCapacity = cap;
     }
     SharedControl* control = job->mControl;
-    WeakAddRef(control);
+    AddWeakRef(control);  // inline AddWeakRef
     JobBase* target = job->mJob;
     if (arr.mCount >= arr.mCapacity)
         GrowWaiters(&arr, DoubledCapacity(arr.mCapacity));
@@ -60,7 +55,7 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
     slot->mJob = target;
     // the moved-from temporary: a weak reference to the empty control block, released at once
     SharedControl* empty = &gNullSharedControl;
-    WeakAddRef(empty);
+    AddWeakRef(empty);  // inline AddWeakRef
     empty->mLock.LockWarm();  // inline LockWarm
     if (--empty->mWeakCount == 0)
         delete empty;
@@ -68,12 +63,8 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
         empty->mLock.Unlock();
 }
 
-// a strong reference whose destructor is called by hand
-struct TempHandle {
-    SharedControl* mControl;
-    void* mJob;
-};
-void DestroyHandle(TempHandle* h) __asm__("_ZN9JobHandleD1Ev");  // JobHandle::~JobHandle
+// for a strong reference that is given back by hand
+void DestroyHandle(HandleRef* h) __asm__("_ZN9JobHandleD1Ev");  // JobHandle::~JobHandle
 
 // Makes the job of self depend on dep: self is added to dep's waiters (AddWaiter) and a strong
 // reference to dep is appended to self's handle list (grown like the waiter list).
@@ -83,7 +74,7 @@ void AddDependency(HandleListJobRef* self, const JobHandle* dep) {
         return;
     SharedControl* control = self->mControl;
     control->AddRefWarm();  // inline AddRefWarm
-    TempHandle tmp{control, self->mJob};
+    HandleRef tmp{control, self->mJob};
     AddWaiter(dep->mJob, (JobHandle*)&tmp);
     DestroyHandle(&tmp);
     JobHandleVector& list = self->mJob->mHandles;

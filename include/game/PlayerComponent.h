@@ -43,7 +43,7 @@ struct EffectAsset {
 
 struct PlayerComponent : EntityHead {
     u8 _1D[0x20 - 0x1D];
-    struct ParamSet* mEntity;  // 0x020, the player's
+    struct Entity* mEntity;  // 0x020, the player's
     u8 _028[0x58 - 0x28];
     ComponentHistory mUnk58;       // 0x058, of type kUnk58Type
     ComponentHistory mCharacters;  // 0x078, of type kTypePlayerCharacter

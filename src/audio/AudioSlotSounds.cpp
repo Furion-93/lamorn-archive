@@ -12,7 +12,7 @@ void UpdateSlotSounds(AudioSlot* slot, AudioFrame frame, SoundStates* states, vo
     const AudioVec3* listener = (const AudioVec3*)listenerPos;
     AudioMixTable* table = (AudioMixTable*)channels;
     OptionalPos pos;
-    pos.mValid = 0;
+    pos.mHas = 0;
     u32 mask = slot->mSoundBits[0] | frame.mFrame;
     if (slot->mFlags & AudioSlot::kVoiceStarted)
         mask = 0xFFFFF;

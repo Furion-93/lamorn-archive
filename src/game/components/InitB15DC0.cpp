@@ -10,7 +10,7 @@
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct SlotParams;
 struct ObjB164C0;
@@ -43,7 +43,7 @@ struct ComponentSpan {
     EntityBase** mData;
     u64 mCount;
 };
-ComponentSpan LinkedComponents(const ParamSet* params) __asm__("Fn_7100361450");  // 0x7100361450
+ComponentSpan LinkedComponents(const Entity* entity) __asm__("Fn_7100361450");  // 0x7100361450
 
 static constexpr u32 kShapeDataUserType = 0xC87C4554;
 
@@ -62,8 +62,8 @@ struct PointsComponent : EntityComponent {
     u8 mPointFlags[0x10];   // 0x108
 };
 
-[[gnu::always_inline]] static inline EntityBase* FindShapeDataUser(const ParamSet* params) {
-    ComponentSpan linked = LinkedComponents(params);
+[[gnu::always_inline]] static inline EntityBase* FindShapeDataUser(const Entity* entity) {
+    ComponentSpan linked = LinkedComponents(entity);
     for (EntityBase **it = linked.mData, **end = it + linked.mCount; it != end; ++it) {
         EntityBase* component = *it;
         if (component->GetTypeId() == kShapeDataUserType)
@@ -74,19 +74,19 @@ struct PointsComponent : EntityComponent {
 
 // false: something is not there yet
 [[gnu::always_inline]] static inline bool TrySetUp(PointsComponent* self, EntityWorld* world) {
-    const ParamSet* params = self->mEntity;
-    if ((self->mShape = params->Lookup(kTypeCrowdPlaces)) == kNullHandle ||
-        (self->mUnkC8 = params->Lookup(kTypeCrowdPlaceKeys)) == kNullHandle ||
-        (self->mUnkC4 = params->Lookup(kTypePartHealth)) == kNullHandle)
+    const Entity* entity = self->mEntity;
+    if ((self->mShape = entity->Lookup(kTypeCrowdPlaces)) == kNullHandle ||
+        (self->mUnkC8 = entity->Lookup(kTypeCrowdPlaceKeys)) == kNullHandle ||
+        (self->mUnkC4 = entity->Lookup(kTypePartHealth)) == kNullHandle)
         return false;
-    self->mUnkCC = params->Lookup(kTypeCrowdSound);
-    self->mMask = params->Lookup(kTypeCrowdMembers);
+    self->mUnkCC = entity->Lookup(kTypeCrowdSound);
+    self->mMask = entity->Lookup(kTypeCrowdMembers);
     SetUpPoints((ObjB164C0*)self, world);
 
     EntityBase* shape = GetEntityAt(world, self->mShape);
     u32 count = PointCountOf(shape);
     u32 countArg = count;
-    EntityBase* user = FindShapeDataUser(params);
+    EntityBase* user = FindShapeDataUser(entity);
     if (!user)
         return false;
     bool flag = IsActiveState(self->mFlags);

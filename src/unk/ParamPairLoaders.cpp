@@ -1,4 +1,4 @@
-// Objects that look up two named indices in their ParamSet; true when both names were found.
+// Objects that look up the handles of two components of their entity; true when it has both.
 // Names are guesses.
 #include "game/ComponentTypes.h"
 #include "unk/LoadParamPair.h"

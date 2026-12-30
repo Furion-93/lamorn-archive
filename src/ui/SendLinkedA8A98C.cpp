@@ -22,11 +22,11 @@ struct PartneredComponent : CEntityComponent {
 
 // 0x7100A8A98C
 void PartneredComponent::SendFirst(StateContext* ctx) {
-    EntityInfo* entity = mEntity;
-    const u8* src = entity->ref;
+    Entity* entity = mEntity;
+    const EntityPlace* src = entity->mPlace;
     StateId state = gFirstState;
     SenderInfo sender;
-    sender.sender = entity->id;
+    sender.sender = entity->mHandle;
     u8* dst = sender.ref;
     sender.valid = true;
     memcpy(dst, src, sizeof(sender.ref));
@@ -43,11 +43,11 @@ void SendSecond(PartneredComponent* self, StateContext* ctx) __asm__("Fn_7100A73
 
 // 0x7100A73B78
 void SendSecond(PartneredComponent* self, StateContext* ctx) {
-    EntityInfo* entity = self->mEntity;
-    const u8* src = entity->ref;
+    Entity* entity = self->mEntity;
+    const EntityPlace* src = entity->mPlace;
     StateId state = gSecondState;
     SenderInfo sender;
-    sender.sender = entity->id;
+    sender.sender = entity->mHandle;
     u8* dst = sender.ref;
     sender.valid = true;
     memcpy(dst, src, sizeof(sender.ref));

@@ -12,8 +12,8 @@
 #include "math/Normalize.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
 #include "util/Product.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/GuidHandleMap.h"
 
@@ -23,7 +23,7 @@ extern u32 gTargetRefKind __asm__("g_71018BC1C0");  // 0x71018BC1C0, the referen
 
 Matrix34 EntityXform(EntityBase* e, EntityWorld* world) __asm__("Fn_710029C62C");  // 0x710029C62C
 
-static inline ParamSet* TargetOf(EntityBase* e) { return e->mParams; }
+static inline Entity* TargetOf(EntityBase* e) { return e->mEntity; }
 
 struct RefOwner {
     u8 _00[8];
@@ -64,7 +64,7 @@ struct Self {
     u8 _000[0x10];
     RefList* mRefs;      // 0x10
     u8 _018[8];
-    ParamSet* mTarget;     // 0x20
+    Entity* mTarget;     // 0x20
     u8 _028[8];
     EntryTable* mTable;  // 0x30
     u8 _038[0x25C - 0x38];
@@ -80,7 +80,7 @@ struct Self {
 };
 
 // the target behind a reference: an alive entity whose object is active
-static inline ParamSet* RefTarget(EntityWorld* world, const Ref* ref) {
+static inline Entity* RefTarget(EntityWorld* world, const Ref* ref) {
     struct {
         u32 guid[4];
         u32 handle;
@@ -95,7 +95,7 @@ static inline ParamSet* RefTarget(EntityWorld* world, const Ref* ref) {
     EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
     if (!IsAliveAs(e, h))
         return nullptr;
-    ParamSet* t = TargetOf(e);
+    Entity* t = TargetOf(e);
     if (!t || !IsActiveState(t->mFlags))
         return nullptr;
     return t;
@@ -114,11 +114,11 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
         return false;
     Entry* entries = table->mEntries;
     s32 mode = self->mModeSet ? self->mMode : entries[(u32)index].mMode;
-    ParamSet* target;
+    Entity* target;
     if (mode == 0) {
         target = self->mTarget;
     } else if ((u32)(mode - 2) < 2) {
-        ParamSet* from = nullptr;
+        Entity* from = nullptr;
         if (EntityBase* e = FindLiveEntity(world, self->mLinkHandle))
             from = TargetOf(e);
         if (!from)
@@ -148,7 +148,7 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
             for (; ref != end; ++ref) {
                 if (ref->mKind != kind || ref->mOwner->mId != owner)
                     continue;
-                ParamSet* t = RefTarget(world, ref);
+                Entity* t = RefTarget(world, ref);
                 if (!t)
                     continue;
                 const EntityPlace* x = t->mPlace;
@@ -183,7 +183,7 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
     f32 push = self->mPushSet ? self->mPush : entries[(u32)index].mPush;
     if (push > 0.0f) {
         if (EntityBase* e = FindLiveEntity(world, self->mLinkHandle)) {
-            if (ParamSet* t = TargetOf(e)) {
+            if (Entity* t = TargetOf(e)) {
                 const EntityPlace* x = t->mPlace;
                 AudioVec3 v;
                 v.x = x->mPosition.x - out->m[0][3];

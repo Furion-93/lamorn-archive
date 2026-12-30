@@ -12,11 +12,11 @@
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "res/TypeRegistry.h"
-#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/RoomManager.h"
 
@@ -25,12 +25,7 @@ struct GroupSettings {
     s32 mNearCount;  // 0x08
 };
 
-struct GroupEntity {
-    u8 _00[0x90];
-    Room* mRoom;  // 0x90
-};
-
-struct PortalGroup : ComponentWith<GroupSettings, GroupEntity> {
+struct PortalGroup : ComponentWith<GroupSettings> {
     u8 _38[0x80 - 0x38];
     s32 mPortalCount;  // 0x80
     u8 _84[0xE0 - 0x84];
@@ -67,7 +62,7 @@ Room* FindRoomBehind(RoomPortal* portal, EntityWorld* world) __asm__("Fn_7100299
 // count RoomPortal::mWantedCount up and down; `other` concerns the number behind it
 void AddWanted(RoomPortal* portal, EntityWorld* world, u32 other) __asm__("Fn_710029940C");     // 0x710029940C
 void RemoveWanted(RoomPortal* portal, EntityWorld* world, u32 other) __asm__("Fn_71002993E8");  // 0x71002993E8
-ParamSet* FindCameraEntity(CameraDirector* director, EntityWorld* world) __asm__("fn_71002995A8");  // 0x71002995A8
+Entity* FindCameraEntity(CameraDirector* director, EntityWorld* world) __asm__("fn_71002995A8");  // 0x71002995A8
 u32 ClosestPoint(EntityPlace* at, void* shape, const Vec3* point, Vec3* out) __asm__("Fn_71000931D0");  // 0x71000931D0
 
 static inline RoomPortal* FindPortal(EntityWorld* world, u32 h) {
@@ -86,7 +81,7 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) __asm__("fn_710029
 void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
     GroupSettings* settings = self->mProps;
     u32 currentRoom = world->mRooms->mCurrent.mPtr->mId;
-    ParamSet* camera = world->mPlayer->mParams;
+    Entity* camera = world->mPlayer->mEntity;
     if (!camera)
         camera = FindCameraEntity(GetDirector(MainViewOf(world)), world);  // cold
     DistanceList distances;

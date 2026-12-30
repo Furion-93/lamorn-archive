@@ -35,7 +35,7 @@ void SendSwitch(RemoteSwitch* self, EntityWorld* world, bool isOn) {
         return;  // cold
     }
     EntityBase* e = GetEntityAt(world, self->mEntity);
-    TSharedPtr<void> payload(nullptr, &gNullResourceDirect, TSharedPtr<void>::AdoptTag());
+    TSharedPtr<void> payload(nullptr, &gNullResource, TSharedPtr<void>::AdoptTag());
     bool isOnAgain = Opaque(isOn);
     u32 kind = *(isOnAgain ? &gSwitchOn : &gSwitchOff);
     payload.mOwner->AddRef();

@@ -1,5 +1,7 @@
 // What a filter for damage asks the damaged entity for: how much health it has left and which ids it is marked with.
 #include "game/ProcessedDamage.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "ui/ComponentLinks.h"
 
 typedef SmallArray<EnumRef, 32> EnumRefs;
@@ -43,8 +45,11 @@ const MarkTable& GetMarkTable(const PlayerComponent* player)
     return player->mMarkTable ? *player->mMarkTable : none;
 }
 
+const u32* GetMarks(const EntityTable* entities, const Entity* entity)
+    __asm__("_Z8GetMarksPK11EntityTablePK10EntityInfo");
+
 // 0x710068F850
-[[gnu::noinline]] const u32* GetMarks(const EntityTable* entities, const EntityInfo* entity) {  // hot
+[[gnu::noinline]] const u32* GetMarks(const EntityTable* entities, const Entity* entity) {  // hot
     u32 handle = FindRareSiblingOfClass(entity, EntityMarks::kType);  // inline FindRareSiblingOfClass
     auto* marks = (const EntityMarks*)FindTypedEntityOnceIn((EntityEntry*)entities->mEntries, handle, EntityMarks::kType);
     return marks ? &marks->mBits : &kNoMarks;
@@ -71,7 +76,7 @@ template <>
     EnumRefs all;
     CollectNames(names, &all, false);
     s32 count = __builtin_popcount(*marks);
-    ids->Reserve(count < all.mState.mCount ? count : all.mState.mCount);
+    ids->Reserve(SmallerOf(count, all.mState.mCount));
 #pragma nounroll
     for (s64 i = 0; i < all.mState.mCount && i < 32; i++) {
         if (*marks & 1u << i)
@@ -98,7 +103,7 @@ DamageLists::DamageLists(const SmallArray<EnumRef, 32>& ids, u64 table, u64 tabl
 }
 
 // is it marked with ids that the filter takes?
-[[gnu::always_inline]] static inline bool HasMarks(StateContext* ctx, const EntityInfo* entity,
+[[gnu::always_inline]] static inline bool HasMarks(StateContext* ctx, const Entity* entity,
                                                    DamageValueObject* filter) {
     if (!filter || filter->GetType() == DamageFilter3::kTypeAnyMarks)
         return true;
@@ -114,19 +119,19 @@ DamageLists::DamageLists(const SmallArray<EnumRef, 32>& ids, u64 table, u64 tabl
 }
 
 // 0x7100249430
-bool DamageFilter3::Fits(StateContext* ctx, const EntityInfo* entity, const DamageValue* filter) {
+bool DamageFilter3::Fits(StateContext* ctx, const Entity* entity, const DamageValue* filter) {
     if (!HasMarks(ctx, entity, filter->mObject))
         return false;
     f32 limit = ((const DamageFilter3*)filter)->mMaxHealth;
-    if (limit >= 100.0f || __builtin_fabsf(100.0f - limit) < kAsGoodAsZero)
+    if (limit >= 100.0f || IsNear(100.0f, limit, kAsGoodAsZero))
         return true;
     auto* holder = (HealthHolder*)FindTypedEntity((EntityWorld*)ctx, FindSibling(entity, HealthHolder::kType),
                                                   HealthHolder::kType);
     if (!holder)
         return true;
     f32 max = holder->mHealth->GetMax(ctx);
-    if (__builtin_fabsf(max) < kAsGoodAsZero)
+    if (IsSmall(max, kAsGoodAsZero))
         return true;
     f32 percent = holder->mHealth->Get(ctx) * 100.0f / max;
-    return percent <= limit || __builtin_fabsf(limit - percent) < kAsGoodAsZero;
+    return percent <= limit || IsNear(limit, percent, kAsGoodAsZero);
 }

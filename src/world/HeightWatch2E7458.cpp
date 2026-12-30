@@ -9,7 +9,7 @@
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 static constexpr u32 kStateDropped = 0x6DAFD0FD;

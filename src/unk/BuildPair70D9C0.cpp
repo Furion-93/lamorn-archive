@@ -4,6 +4,7 @@
 #include "game/AssetRef.h"
 #include "unk/LocalPool.h"
 #include "unk/NodePool.h"
+#include "util/FreeToHeap.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 
@@ -115,11 +116,6 @@ void BuildPair(const AssetRef* first, const AssetRef* second, Unique* out) {
         } while (next != kNoNextNode && nodes);
     }
     void* storage = pool.mHeapData;
-    if (storage) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)storage - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(storage);  // cold
-    }
+    if (storage)
+        FreeToHeap(storage);  // cold
 }

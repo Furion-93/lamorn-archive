@@ -6,6 +6,7 @@
 // the switch and the threshold loop, whose float temporaries are spilled around FireConnection, out of line) and the
 // first search's exit test. tools/synth/FireThresholds117E2C.py, MP4_EQUIV_POINTEE_AT=0x71000E9EE0=0x10 equiv.py --real
 // --no-step-in: REAL-EQUAL (93 % / 94 %).
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "ui/Component.h"
 #include "ui/FireConnection.h"
@@ -36,8 +37,8 @@ void FirePassedMarks(TimelineComponent* self, StateContext* ctx, s32 transition,
     ComponentDef* def = self->mDef;
     Connection* conn = FindConnection(def->connections, def->connections + def->numConnections, kStateMarkPassed);
     Connection* end = def->connections + def->numConnections;
-    f32 low = from < to ? from : to;
-    f32 high = from < to ? to : from;
+    f32 low = SmallerOf(from, to);
+    f32 high = LargerOf(to, from);
     for (; conn != end;
          conn = FindConnection(conn + 1, def->connections + def->numConnections, kStateMarkPassed)) {  // cold
         TimeMark* mark = (TimeMark*)conn->filter;                                                      // cold
@@ -59,7 +60,7 @@ void FirePassedMarks(TimelineComponent* self, StateContext* ctx, s32 transition,
         }
         SenderInfo sender;                                // cold
         sender.valid = false;                             // cold
-        sender.sender = self->mEntity->id;                // cold
+        sender.sender = self->mEntity->mHandle;                // cold
         ConnectionArgs args;                              // cold
         FireConnection(self, ctx, conn, &args, &sender);  // cold
     }

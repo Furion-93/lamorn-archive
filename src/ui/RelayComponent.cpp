@@ -13,10 +13,10 @@
 #include "ui/MessageRecord.h"
 #include "ui/RelayComponent.h"
 #include "ui/SendStateFrom.h"
-#include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "util/SharedPtr.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 void QueueReserve(SenderQueue* queue) __asm__("Fn_710030B350");  // 0x710030B350, room for one more
@@ -62,16 +62,16 @@ void CRelayComponent::Trigger(StateContext* ctx, SenderInfo* sender) {
     mTriggered = true;
     if (mProps->mFireOnce) {
         ConnectionArgs empty(ConnectionArgs::Direct{});
-        EntityInfo* entity = mEntity;
+        Entity* entity = mEntity;
         MessageRecord msg(empty);  // to the relay's own entity, sent at once
         msg.mFrom = mId;
-        MessageDispatcher* dispatcher = (MessageDispatcher*)entity->calls;
+        Room* room = entity->mRoom;
         msg.mTarget = ((EntityIdView*)entity)->mId;
         msg.mSender.sender = mId;
         msg.mSender.valid = false;
         msg.mId = 'ICTV';
         msg.mState = kNoState;
-        dispatcher->Send(&msg);
+        room->Send(&msg);
     }
 }
 
@@ -103,10 +103,11 @@ void CRelayComponent::TriggerAsReceived(StateContext* ctx, Message* msg) {
         return Trigger(ctx, &msg->sender);
     CEntityComponent* from = (CEntityComponent*)found;
     SenderInfo sender;
-    const u8* ref = from->mEntity->ref;
+    const EntityPlace* ref = from->mEntity->mPlace;
     sender.sender = handle;
+    u8* to = sender.ref;
     sender.valid = true;
-    memcpy(sender.ref, ref, sizeof(sender.ref));
+    memcpy(to, ref, sizeof(sender.ref));
     Trigger(ctx, &sender);
 }
 
@@ -148,16 +149,10 @@ struct OptNamedLink {
 struct Model;
 struct Skeleton;
 
-struct Object : ParamSet {
-    u32 mHasModel;          // 0xF8
-    u8 _FC[0x120 - 0xFC];
-    Model** mModel;   // 0x120
-};
-
 struct Handle {
     u32 value;
 };
-Object* FindEntityBehind(Handle handle, void* world) __asm__(
+Entity* FindEntityBehind(Handle handle, void* world) __asm__(
     "_Z24ResolveParamObject06289012Handle062890P11World062890");  // 0x7100062890
 
 struct Model : VirtualSlots<18> {
@@ -193,9 +188,9 @@ struct Skeleton {
 u32 PrepareSkeleton(Skeleton* skel) __asm__("Fn_71000A79A0");  // 0x71000A79A0
 Matrix34 GetJointToWorld(const Skeleton* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");
 
-static inline Model* ModelOf(Object* obj, EntityWorld* world) {
-    if (obj->mHasModel) {
-        if (Model* m = *obj->mModel)
+static inline Model* ModelOf(Entity* obj, EntityWorld* world) {
+    if (obj->mRendererCount) {
+        if (Model* m = (Model*)*obj->mRenderers)
             return m;
     }
     auto* comp = (ModelComponent*)FindTypedEntityOnce(world, obj->FindOfClass(kTypeImageWidget), kTypeImageWidget);
@@ -220,7 +215,7 @@ static inline Model* ModelOf(Object* obj, EntityWorld* world) {
     PlainLinkQuery q(this, ctx, kLinkSender, filter);
     if (FirstLinked(&q).mHas) {
         OptNamedLink first = FirstLinked(&q);
-        Object* obj = FindEntityBehind(Handle{first.mHas ? first.mValue.mHandle : 0}, world);
+        Entity* obj = FindEntityBehind(Handle{first.mHas ? first.mValue.mHandle : 0}, world);
         if (obj) {
             Matrix34 m;
             memcpy(&m, obj->mPlace, sizeof(m));

@@ -60,28 +60,18 @@ struct Lookup : VirtualSlots<6> {
     virtual const Value* Find(u32 id);  // +0x30
 };
 
-struct Unique {
-    OwnedObject* mPtr;
-    ~Unique() {
-        if (OwnedObject* p = mPtr) {
-            mPtr = nullptr;
-            p->Delete();
-        }
-    }
-};
-
 extern const Value kDefaultValue __asm__("g_71013CE574");  // 0x71013CE574
 extern ENGINE_API u8 gType[] __asm__("gType2A8388");  // GOT entry 0x71018231E8
 
-Unique BuildParamBlock(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+OwnedObjectPtr BuildParamBlock(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 
-Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) __asm__("fn_71002A8388");
+OwnedObjectPtr BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) __asm__("fn_71002A8388");
 
 // 0x71002A8388
-Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) {
+OwnedObjectPtr BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) {
     s32 n = desc->mIdCount;
     if (n + desc->mFirstCount + desc->mSecondCount == 0)
-        return Unique{nullptr};
+        return OwnedObjectPtr{nullptr};
     LocalPool pool;
     pool.mLast = 0;
     pool.mCount = 0;
@@ -113,7 +103,7 @@ Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) {
         static_cast<WordNodePool&>(static_cast<NodePool&>(pool)).Add(e->mId, 0);
     for (u32 i = 0; i < desc->mSecondCount; i++, e++)
         AddValue(&pool, e->mId, Value{{0, 0, 0, 0x3F800000}});
-    Unique r = BuildParamBlock(&pool, gType, 0, arg);
+    OwnedObjectPtr r = BuildParamBlock(&pool, gType, 0, arg);
     // NodePool::Clear (0x71001861B4), inlined
     if (pool.mCount != 0 && pool.mBuffer.mData) {
         PoolNode* node = (PoolNode*)pool.mBuffer.mData;

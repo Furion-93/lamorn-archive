@@ -1,11 +1,12 @@
 #pragma once
 // Angles wrapped into one turn, and the polynomials with which the game computes sines and cosines. Names are guesses.
 #include "../types.h"  // by its path: on Windows "types.h" would be Types.h of this folder
+#include "math/Abs.h"
 #include "math/Numbers.h"
 
 // an angle in [-pi, pi]
 static inline f32 WrapPi(f32 a) {
-    if (__builtin_fabsf(a) > numbers::kPi) {
+    if (Abs(a) > numbers::kPi) {
         f32 r = a + (f32)(s32)(a * numbers::kInvTwoPi) * -numbers::kTwoPi;
         f32 lo = (-numbers::kPi - r >= 0.0f) ? r + numbers::kTwoPi : r;
         return (r + -numbers::kPi >= 0.0f) ? r + -numbers::kTwoPi : lo;
@@ -15,7 +16,7 @@ static inline f32 WrapPi(f32 a) {
 
 // the same steps, but NaN takes the way of a large angle
 static inline f32 WrapPiOrNan(f32 a) {
-    if (!(__builtin_fabsf(a) <= numbers::kPi)) {
+    if (!(Abs(a) <= numbers::kPi)) {
         f32 r = a + (f32)(s32)(a * numbers::kInvTwoPi) * -numbers::kTwoPi;
         f32 hi = r + -numbers::kTwoPi;
         f32 lo = r + numbers::kTwoPi;

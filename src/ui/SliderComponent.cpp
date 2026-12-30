@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // CSliderComponent: see include/ui/SliderComponent.h.
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
@@ -184,7 +185,7 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
 [[gnu::always_inline]] inline void CSliderComponent::SetPositionInline(StateContext* ctx, Report report,
                                                                        f32 position) {
     position = Clamp(position, 0.0f, mProps->mPositionRange);
-    if (__builtin_fabsf(position - mPosition) < kMinChange)
+    if (Abs(position - mPosition) < kMinChange)
         return;
     mPosition = position;
     mRoundedPosition = RoundPosition(position);
@@ -213,7 +214,7 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
     EntityWorld* world = (EntityWorld*)ctx;
     if (held.mFrame + 1 != world->mFrame)
         held.mTime = 0.0f;  // not held in the last frame
-    if (__builtin_fabsf(held.mTime) < kEpsilon) {
+    if (IsSmall(held.mTime, kEpsilon)) {
         StepBy(ctx, delta);
         held.mRepeatTime = kMaxFloat;
     } else if (held.mTime >= mProps->mRepeatDelay) {
@@ -255,6 +256,6 @@ void SetSliderSetting(StateContext* ctx, u32 slider, u32 sender, f32 value) {
     if (CSliderComponent* target =
             (CSliderComponent*)FindTypedEntityOnce((EntityWorld*)ctx, slider, kTypeSliderSetting)) {
         ConnectionArgs args = TakeValue(NewFloatValue(value));
-        PostMessage(target->mEntity->calls, sender, slider, CSliderComponent::kMsgSetValue, args);
+        PostMessage(target->mEntity->mRoom, sender, slider, CSliderComponent::kMsgSetValue, args);
     }
 }

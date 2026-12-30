@@ -1,5 +1,6 @@
 // Computes the combined size and alignment of a list of (alignment, size) blocks laid out one after
 // another; empty blocks are skipped. Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 
 struct BlockDesc {
@@ -26,7 +27,7 @@ Layout ComputeLayout(const BlockList* list) {
 #pragma nounroll
     for (const BlockDesc *b = list->mItems, *end = b + list->mCount; b != end; ++b) {
         if (b->mSize != 0) {  // count 100000
-            align = align > b->mAlign ? align : b->mAlign;  // cold
+            align = LargerOf(align, b->mAlign);  // cold
             size = ((size + b->mAlign - 1) & -b->mAlign) + b->mSize;  // cold
         }
     }

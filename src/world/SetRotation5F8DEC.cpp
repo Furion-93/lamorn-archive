@@ -1,13 +1,13 @@
 // Sylux_RotateToFaceTarget: turns an entity: builds the matrix of the rotation at its position and, unless it equals
 // the current one within FLT_EPSILON, stores it and tells the listeners of the entity. Names are guesses, except that
 // of the script function.
-#include "game/MovableEntity.h"
+#include "world/Entity.h"
 
 // M: equiv REAL-EQUAL on tools/synth/SetRotation5F8DEC.py (98 % / 97 %: exact matrices equal to the
 // current one in their first k elements), generated inputs catch a wrong element; 36 differences (float
 // register choice in the matrix setup).
 // 0x71005F8DEC
-void MovableEntity::SetRotation(const Quat* q) {
+void Entity::SetRotation(const Quat* q) {
     f32 w = q->w, x = q->x, y = q->y, z = q->z;
     EntityPlace* t = mPlace;
     f32 x2 = x + x;
@@ -43,11 +43,7 @@ void MovableEntity::SetRotation(const Quat* q) {
             t2->mPosition.x = m[3];
             t2->mPosition.y = m[7];
             t2->mPosition.z = m[11];
-            for (MoveListenerNode* l = mListeners; l;) {
-                MoveListenerNode* next = l->mNext;
-                (l->mObj->*l->mFn)(this);
-                l = next;
-            }
+            CallAll(mListeners, this);
             return;
         }
     }

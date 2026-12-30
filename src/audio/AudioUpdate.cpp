@@ -10,10 +10,15 @@
 #include "audio/SlotCommands.h"
 #include "audio/SlotVoice.h"
 #include "audio/VoiceList.h"
+#include "math/AudioVec3.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
+#include "util/DelegateList.h"
 #include "util/NameHash.h"
+#include "util/OptionalOf.h"
+#include "util/SortedSearch.h"
 
 void UpdateAudio(void* data, f32 dt);  // 0x7100945238 (src/audio/Fade.cpp)
 extern VoiceList* gVoiceList;           // 0x7101833070
@@ -32,13 +37,7 @@ extern const f32 kSlotPanA;  // 0x71013BEE48, 0.7
 extern const f32 kSlotPanB;  // 0x71013BE964, 0.2
 
 // update callbacks: a list of pointers to member functions
-class AudioCallbackTarget;
-struct AudioCallback {
-    u8 unk00[0x10];
-    AudioCallback* mNext;                      // 0x10
-    AudioCallbackTarget* mTarget;              // 0x18
-    void (AudioCallbackTarget::*mFunc)(f32 dt);  // 0x20
-};
+using AudioCallback = DelegateNode<void(f32 dt)>;
 extern AudioCallback* gAudioCallbacks;  // 0x7101850D70
 
 // commands queued from other threads, double buffered
@@ -103,16 +102,7 @@ struct AudioEmitterMap {
 
     AudioEmitter* Find(u64 key) {
         u64* keys = mKeys;
-        u64* it = keys;
-        for (s64 n = mSorted; n > 0;) {
-            s64 half = n >> 1;
-            if (key <= it[half]) {
-                n = half;
-            } else {
-                it += half + 1;
-                n -= half + 1;
-            }
-        }
+        u64* it = LowerBoundOf(keys, mSorted, key);
         u64* sortedEnd = keys + mSorted;
         if (it == sortedEnd || key < *it) {
             it = sortedEnd;
@@ -136,10 +126,7 @@ extern u64 gAudioEmitterCursor;         // 0x7101850DE0
 void CompactAudioEmitters();            // 0x7100731344
 
 // where the sound is, as the listener sees it
-struct ListenerPos {
-    f32 x, y, z;
-    bool mValid;
-};
+using ListenerPos = OptionalOf<AudioVec3>;
 
 class AudioListener {
 public:
@@ -231,7 +218,8 @@ struct SlotEntryList {
                 ly = gListenerState.mTransform[1][3];
                 lz = gListenerState.mTransform[2][3];
             }
-            if ((ly - pos.y) * (ly - pos.y) + (lx - pos.x) * (lx - pos.x) + (lz - pos.z) * (lz - pos.z) <=
+            const AudioVec3& at = pos.mValue;
+            if ((ly - at.y) * (ly - at.y) + (lx - at.x) * (lx - at.x) + (lz - at.z) * (lz - at.z) <=
                 slot->mRadius * slot->mRadius)
                 return 0.0f;
             return listener->GetAttenuation(slot->CurrentMaxDistance(), &pos, nullptr, nullptr);
@@ -386,16 +374,16 @@ static void UpdateListener(AudioListener* listener) {
             pan = e->mPan;
         } else {
             ListenerPos pos;
-            pos.mValid = (flags & AudioSlot::kPositioned) != 0;
-            if (pos.mValid) {
-                pos.x = slot->mTransform[0][3];
-                pos.y = slot->mTransform[1][3];
-                pos.z = slot->mTransform[2][3];
+            pos.mHas = (flags & AudioSlot::kPositioned) != 0;
+            if (pos.mHas) {
+                pos.mValue.x = slot->mTransform[0][3];
+                pos.mValue.y = slot->mTransform[1][3];
+                pos.mValue.z = slot->mTransform[2][3];
             }
             if (tracked)
                 occlusion = listener->GetOcclusion(&slot->mHandle, &pos);
             bool hear = occlusion < 1.0f ? audible : false;
-            if (pos.mValid && hear) {
+            if (pos.mHas && hear) {
                 gain = GainWithoutEmitter(listener, slot, pos);
                 if (gain == 1.0f) {
                     f32 where[3] = {slot->mTransform[0][3], slot->mTransform[1][3], slot->mTransform[2][3]};
@@ -418,7 +406,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
     if (gAudioPaused)
         dt = 0.0f;
     for (AudioCallback* cb = gAudioCallbacks; cb; cb = cb->mNext)
-        (cb->mTarget->*cb->mFunc)(dt);
+        cb->mCall(dt);
 
     UpdateAudioStreams();
     {
@@ -478,7 +466,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
         [[clang::noinline]] InitTickInfo(&gTickInfo);  // cold
     f32 elapsed = secondsPerTick * (f32)(now - last);
     engine->mLastTick = nn::os::GetSystemTick().value;
-    f32 frameTime = __builtin_fabsf(dt) < kEpsilon ? elapsed : dt;
+    f32 frameTime = IsSmall(dt, kEpsilon) ? elapsed : dt;
     frameTime = dt > 0.0f ? frameTime : elapsed;
 
     nn::os::MutexType* mutex = gAudioEngine->mutex();

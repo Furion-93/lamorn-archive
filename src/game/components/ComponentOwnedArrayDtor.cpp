@@ -29,7 +29,7 @@ void DeleteWithPointerArray(Component* self) { // hot
     }
     ComponentBufDtorFree(data);
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
-    ComponentBufDtorSelf(self);
+    HeapFreeNonNull(self);
 }
 
 // two heap buffers
@@ -47,7 +47,7 @@ void DeleteWithTwoBuffers(Component* self) { // hot
     ComponentBufDtorFree(((TwoBufferComponent*)self)->mSecond);
     ComponentBufDtorFree(((TwoBufferComponent*)self)->mFirst);
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
-    ComponentBufDtorSelf(self);
+    HeapFreeNonNull(self);
 }
 
 // an object and a callback
@@ -68,7 +68,7 @@ void DeleteWithObjectAndCallback(Component* self) { // hot
     }
     ((Callback*)((ObjectCallbackComponent*)self)->mCallback)->~Callback();
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
-    ComponentBufDtorSelf(self);
+    HeapFreeNonNull(self);
 }
 
 // two heap buffers, the second further back
@@ -86,5 +86,5 @@ void DeleteWithTwoBuffersB(Component* self) { // hot
     ComponentBufDtorFree(((TwoBufferComponentB*)self)->mSecond);
     ComponentBufDtorFree(((TwoBufferComponentB*)self)->mFirst);
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
-    ComponentBufDtorSelf(self);
+    HeapFreeNonNull(self);
 }

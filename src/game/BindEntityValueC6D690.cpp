@@ -20,6 +20,6 @@ struct EntityLinkBinder {
 bool EntityLinkBinder::Bind(EntityWorld* world, u64 handle) {
     mHandle = (u32)handle;
     EntityBase* entity = GetEntityAt(world, handle);
-    mLinked = GetComponentOfType(entity->mParams, kLinkedType);
+    mLinked = GetComponentOfType(entity->mEntity, kLinkedType);
     return true;
 }

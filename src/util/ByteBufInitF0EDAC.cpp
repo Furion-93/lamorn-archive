@@ -6,7 +6,7 @@
 // computed again like in the original, and the last memset is laid out differently.
 #include "memory/Alloc.h"
 #include "util/CString.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 struct ByteBuf {
     u32 mCount;   // 0x00
@@ -54,13 +54,8 @@ void InitByteBuf(ByteBuf* self, u32 count) {
         } while (--n != 0);  // cold
         old = self->mData;  // cold
     }
-    if (old != nullptr) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old != nullptr)
+        FreeToHeap(old);  // cold
     self->mData = data;
     self->mSize = bytes;
     self->mCapacity = bytes;

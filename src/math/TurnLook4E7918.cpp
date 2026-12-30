@@ -5,6 +5,7 @@
 // - otherwise the direction is turned along the shortest way; with a roll speed the roll changes in proportion to how
 //   far the direction has come from mStartDirection
 // Names are guesses.
+#include "math/Abs.h"
 #include "math/AngleTriple.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
@@ -95,7 +96,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
         base.pitch = (b0 - cur.pitch) * k + cur.pitch;
         f32 w = WrapTurn(cur.yaw);
         f32 sign = b1 < cur.yaw ? -1.0f : 1.0f;
-        f32 diff = __builtin_fabsf(b1 - cur.yaw);
+        f32 diff = Abs(b1 - cur.yaw);
         if (diff > kPi) {
             diff = kTwoPi - diff;
             sign = -sign;
@@ -109,7 +110,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
     AudioVec3 g = ForwardOf(obj->mMatrix);
     f32 d = Dot(g, f);
     AudioVec3 r;
-    if (__builtin_fabsf(d) >= 1.0f) {
+    if (Abs(d) >= 1.0f) {
         r = f;
         self->mIsAligned = true;
     } else {
@@ -126,10 +127,10 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
         }
         r = Rotate(q, f);
     }
-    if (!(__builtin_fabsf(self->mRollSpeed * kRollScale) < kEpsilon)) {
+    if (!IsSmall(self->mRollSpeed * kRollScale, kEpsilon)) {
         f32 turned = AngleBetweenInline(self->mStartDirection, r);
         f32 total = AngleBetweenInline(self->mStartDirection, f);
-        if (!(__builtin_fabsf(total) < kEpsilon)) {
+        if (!IsSmall(total, kEpsilon)) {
             f32 ratio = Clamp01(turned / total);
             Angles cur = MatrixAngles(target);
             f32 roll0 = self->mStartRoll;
@@ -140,7 +141,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
             pitch = Max(kMinPitch, pitch);
             pitch = pitch + kMinPitch >= 0.0f ? kMaxPitch : pitch;
             f32 yaw = 0.0f;
-            if (!(__builtin_fabsf(__builtin_fabsf(Dot(n, {0.0f, 1.0f, 0.0f})) + -1.0f) < kEpsilon)) {
+            if (!IsNear(Abs(Dot(n, {0.0f, 1.0f, 0.0f})), 1.0f, kEpsilon)) {
                 AudioVec3 h = SafeNormalized({n.x, 0.0f, n.z});
                 AudioVec3 fw = {0.0f, 0.0f, 1.0f};
                 f32 c = Dot(h, fw);

@@ -1,14 +1,12 @@
 // PtrVec::InsertRange (src/util/PtrVecInsertRange5E9F38.cpp) with the position fixed at null: the
 // index is 0 - data. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 #include "util/String.h"
 
-struct PtrVec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    void** mData;   // 0x08
-
+struct PtrVec : HeapArray<void*> {
     void InsertRangeNull(u64 n, void* const* src) __asm__("_ZN12PtrVecD9FE3415InsertRangeNullEmPKPv");  // 0x7100D9FE34
 };
 
@@ -21,8 +19,7 @@ struct PtrVec {
         s64 cap = DoubledCapacity(mCapacity);
         while ((u64)cap < need)
             cap *= 2;
-        u64 bytes = (u64)cap * 8;
-        void** buf = bytes != 0 ? (void**)HeapAllocArray(bytes) : nullptr;
+        void** buf = HeapAllocItems<void*>(cap);
         s64 idx = pos - mData;
         u64 j = 0;
 #pragma nounroll

@@ -7,8 +7,9 @@
 namespace port::vk {
 
 // window: created with SDL_WINDOW_VULKAN, or null for rendering without one (tests). False: no usable Vulkan 1.3 device,
-// or built without glslang / the Vulkan headers; the log says why.
-bool Start(SDL_Window* window);
+// or built without glslang / the Vulkan headers; the log says why. noSoftware: nor one that draws with the processor
+// (unless MP4_VKDEVICE names it).
+bool Start(SDL_Window* window, bool noSoftware = false);
 bool Running();
 void* GetProc(const char* name);  // "glDrawArrays..."; null: not implemented
 // Is the pipeline for a draw with the state as it is there? If not, a thread makes it: the caller may leave the draw out
@@ -33,6 +34,8 @@ void Swap(int interval);            // shows framebuffer 0; interval as SDL_GL_S
 bool KeepAwake(bool menu, uint64_t draws);  // after each picture shown, draws: since the start; did the card get work? (Awake.h)
 void LogClocks(const char* why);  // the card's clocks go to the log in a moment (NVIDIA only); `why` must stay
 void MemoryTaken(uint64_t* kept, uint64_t* asked);  // tests: bytes free and kept, how often the driver was asked for memory
+void ReserveMemory(uint64_t bytes);  // how much video memory a thread keeps ready for images (MP4_VK_RESERVE=<MiB>)
+uint64_t MemoryAhead();              // bytes in blocks nothing uses yet
 void Stop();                        // waits for the GPU and stores the pipeline cache
 
 }  // namespace port::vk

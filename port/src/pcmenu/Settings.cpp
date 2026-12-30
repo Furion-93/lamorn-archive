@@ -41,7 +41,7 @@ const Info kInfo[kIds] = {
     {"ColorFilter", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3}, {"V_Off", "V_Protan", "V_Deutan", "V_Tritan"}},
     {"FilterStrength", Kind::Slider, 100, 10, 10, 9},
     {"Quality", Kind::Named, 1, 0, 0, 0, {0, 1, 2, 3, 4}, {"V_Low", "V_Original", "V_High", "V_Ultra", "V_Custom"}},
-    {"Renderer", Kind::Named, 0, 0, 0, 0, {0, 1}, {"=OpenGL", "=Vulkan"}, true},
+    {"Renderer", Kind::Named, 1, 0, 0, 0, {0, 1}, {"=OpenGL", "=Vulkan"}, true},
     {"Anisotropy", Kind::Named, 0, 0, 0, 0, {0, 2, 4, 8, 16}, {"V_Game", "=2x", "=4x", "=8x", "=16x"}},
     {"TextureDetail", Kind::Named, 0, 0, 0, 0, {5, 0, -5}, {"V_Soft", "V_Game", "V_Sharp"}},
     {"Scaling", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Soft", "V_Sharp", "V_Pixels"}},
@@ -369,6 +369,12 @@ bool Differs(Id id) {
 
 void Mirror(Id id, int value) {
     if (gValue[id].exchange(value) != value) gGeneration++;
+}
+
+void Decided(Id id, int value) {
+    gStart[id] = gValue[id] = value;
+    gStored[id] = true;
+    Changed();
 }
 
 void Corrected(Id id, int value) {

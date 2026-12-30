@@ -2,16 +2,13 @@
 // the tail is moved down (each moved-from slot destroyed, now empty), the count shrinks. Names are
 // guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct HeapObject;
 
 void DestroyOwned(HeapObject** self) __asm__("Fn_71008E35B8");  // --- 0x71008E35B8
 
-struct OwnedPtrArray {
-    s32 mCount;           // 0x00
-    s32 mCapacity;        // 0x04
-    HeapObject** mData;   // 0x08
-
+struct OwnedPtrArray : HeapArray<HeapObject*> {
     HeapObject** Erase(HeapObject** first, HeapObject** last)
         __asm__("_ZN19OwnedPtrArray1CA8B85EraseEPP10HeapObjectS2_");  // 0x71001CA8B8
 };

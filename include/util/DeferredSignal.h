@@ -5,6 +5,7 @@
 // request. Names are guesses.
 #include "game/EntityWorld.h"
 #include "types.h"
+#include "util/LinkedList.h"
 
 struct SignalListener;
 
@@ -47,11 +48,7 @@ struct SignalChunk {
 };
 static_assert(sizeof(SignalChunk) == 0x210, "chunk");
 
-struct SignalChunkList {
-    SignalChunk* mFirst;  // 0x00
-    SignalChunk* mLast;   // 0x08
-    u64 mCount;           // 0x10
-};
+using SignalChunkList = LinkedList<SignalChunk>;
 
 struct SignalPos {
     SignalChunk* mChunk;
@@ -91,12 +88,12 @@ static_assert(__builtin_offsetof(DeferredSignal, mCount) == 0xC0, "count");
 
 [[gnu::always_inline]] inline void PushSignalRequest(DeferredSignal* s, SignalNode* node, s32 kind) {
     SignalDeque* q = &s->mQueue;
-    if (q->mChunks.mFirst == nullptr)
+    if (q->mChunks.mHead == nullptr)
         PrependSignalChunk(q, &q->mChunks);
     SignalChunk* c = q->mEnd.mChunk;
     u64 i;
     if (c == nullptr) {
-        c = q->mChunks.mFirst;
+        c = q->mChunks.mHead;
         q->mEnd.mIndex = 0;
         q->mEnd.mChunk = c;
         q->mBegin = q->mEnd;
@@ -107,7 +104,7 @@ static_assert(__builtin_offsetof(DeferredSignal, mCount) == 0xC0, "count");
             c = c->mNext;
             if (c == nullptr) {
                 AppendSignalChunk(q, &q->mChunks);
-                c = q->mChunks.mLast;
+                c = q->mChunks.mTail;
             }
             i = 0;
         }

@@ -14,13 +14,13 @@
 struct DamageKind;
 struct DamageOverTime;
 struct EntityWorld;
-struct ParamSet;
+struct Entity;
 
 struct OptionalFloat {
-    [[gnu::always_inline]] OptionalFloat() : mValid(false) {}
+    [[gnu::always_inline]] OptionalFloat() : mHas(false) {}
 
     f32 mValue;
-    bool mValid;
+    bool mHas;
 };
 
 // what has to hold for the time to go on
@@ -29,7 +29,7 @@ public:
     virtual void Unk00();
     virtual void Delete();  // +0x08
     virtual void Unk10();
-    virtual bool Check(DamageOverTime* damage, EntityWorld* world, const ParamSet* target);  // +0x18
+    virtual bool Check(DamageOverTime* damage, EntityWorld* world, const Entity* target);  // +0x18
 };
 
 // one amount for each of five kinds of damage
@@ -181,9 +181,11 @@ struct DamageOverTime {
     }
 
     // false: it is over
-    bool Update(EntityWorld* world, const ParamSet* target, f32 dt);  // 0x710085FA80
+    bool Update(EntityWorld* world, const Entity* target, f32 dt)  // 0x710085FA80
+        __asm__("_ZN14DamageOverTime6UpdateEP11EntityWorldPK8ParamSetf");
     // applies the damage once, false: the target takes no more
-    bool Apply(EntityWorld* world, const ParamSet* target);  // 0x710085FC80
+    bool Apply(EntityWorld* world, const Entity* target)  // 0x710085FC80
+        __asm__("_ZN14DamageOverTime5ApplyEP11EntityWorldPK8ParamSet");
 
     // starts again like `other`
     [[gnu::always_inline]] void Restart(const DamageOverTime* other) {

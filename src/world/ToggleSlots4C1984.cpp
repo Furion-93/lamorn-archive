@@ -2,6 +2,7 @@
 // and ready for the first time is appended to the list of its root, under the root's mutex, and registered. Names are
 // guesses, except that of the script function.
 #include "util/AtOffset.h"
+#include "util/LinkedList.h"
 #include "util/Mutex.h"
 
 struct EffectRoot;
@@ -21,9 +22,7 @@ struct Effect {
 struct EffectRoot {
     EffectRoot* mParent;  // 0x00
     u8 unk08[0x20];
-    Effect* mHead;  // 0x28
-    Effect* mTail;  // 0x30
-    u64 mCount;     // 0x38
+    LinkedList<Effect> mEffects;  // 0x28
     u8 unk40[0x38];
     nn::os::MutexType mMutex;  // 0x78
 };
@@ -68,16 +67,7 @@ void SetSelectedEffects(EffectSlots* self, void* unused, bool on) {
                         while (root->mParent)
                             root = root->mParent;
                         nn::os::LockMutex(&root->mMutex);
-                        Effect* tail = root->mTail;
-                        effect->mPrev = tail;
-                        effect->mNext = nullptr;
-                        if (tail)
-                            tail->mNext = effect;
-                        root->mCount++;
-                        if (!root->mHead)
-                            root->mHead = effect;
-                        if (root->mTail == tail)
-                            root->mTail = effect;
+                        root->mEffects.Append(effect);
                         Register(*GetRegistry(root), effect->mEntry);
                         nn::os::UnlockMutex(&root->mMutex);
                         effect->mFlags |= Effect::kIsRegistered;

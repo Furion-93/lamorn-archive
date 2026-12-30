@@ -1,8 +1,10 @@
 // Appending a callback to an InlineCallback array member (CallbackReserve.cpp has the out-of-line
 // reserves). Names are guesses.
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/CallbackReserve.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/Opaque.h"
 
 void ReserveCallbacks3B73DC(CallbackArray* a, u64 count);  // 0x71003B73DC
@@ -208,15 +210,14 @@ void GrowCallbacks(CallbackArray* a) {  // hot
     if (need <= (u64)a->mCapacity)
         return;
     u32 doubled = Opaque((u32)(a->mCapacity * 2));
-    u64 next = (s64)(s32)(doubled > 1 ? doubled : 1);
+    u64 next = (s64)(s32)LargerOf(doubled, 1);
     u64 cap;
 #pragma nounroll
     do {
         cap = next;
         next *= 2;
     } while (cap < need);
-    u64 bytes = cap * sizeof(InlineCallback);
-    InlineCallback* data = bytes ? (InlineCallback*)HeapAllocArray(bytes) : nullptr;  // hot
+    InlineCallback* data = HeapAllocItems<InlineCallback>(cap);  // hot
     InlineCallback* old = a->mData;
     if (a->mCount != 0) {
         InlineCallback* dst = data;  // warm 400
@@ -225,12 +226,8 @@ void GrowCallbacks(CallbackArray* a) {  // hot
             new (dst) InlineCallback(*src);  // warm 400
         old = a->mData;  // warm 400
     }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(old);  // warm 300
-    }
+    if (old)
+        FreeToHeapSel(old);  // warm 300
     a->mData = data;
     a->mCapacity = cap;
 }

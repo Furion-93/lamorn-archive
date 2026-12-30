@@ -12,6 +12,8 @@
 #include "math/Box.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
+#include "util/SortedSearch.h"
 #include "util/VectorInsert.h"
 #include "world/MemberList.h"
 
@@ -50,8 +52,7 @@ struct Vector {
     T* mData;       // 0x08
 
     static T* Allocate(u64 cap) {
-        size_t size = cap * sizeof(T);
-        return size ? (T*)HeapAllocArray(size) : nullptr;
+        return HeapAllocItems<T>(cap);
     }
     static void Release(T* data) { Free(data); }
 };
@@ -62,23 +63,7 @@ struct CountMap {
     Vector<s32> mCounts;  // 0x10
 
     u32* LowerBound(u32 key) {
-        u32* it = mKeys.mData;
-        s32 count = mKeys.mCount;
-        u32* end = it + count;
-        if (count > 0) {
-            s64 len = ((u64)end - (u64)it) / sizeof(u32);
-            do {
-                s64 half = (u64)len >> 1;
-                u32* mid = it + half;
-                if (*mid < key) {
-                    it = ++mid;
-                    len -= half + 1;
-                } else {
-                    len = half;
-                }
-            } while (len > 0);
-        }
-        return it;
+        return ::LowerBound(mKeys.mData, mKeys.mData + mKeys.mCount, key);
     }
     bool Contains(u32 key) {
         u32* it = LowerBound(key);

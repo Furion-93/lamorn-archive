@@ -160,7 +160,7 @@ WayResult CheckWay(Navigator* self, const AudioVec3* from, const AudioVec3* to, 
                    bool mayLeaveNodes) __asm__("Fn_71003EE1C8");  // 0x71003EE1C8
 
 // the component for movement (kTypeMovement)
-struct MovementComponent : ComponentOf<struct AiEntity> {
+struct MovementComponent : ComponentOf<struct Entity> {
     u8 _28[0xA8 - 0x28];
     Navigator* mNavigator;  // 0xA8
 };

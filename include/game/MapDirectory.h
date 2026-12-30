@@ -2,7 +2,10 @@
 // The directory of the places on the map: the tabs of the map menu with their items and, for the hint system, the
 // entries it can announce. It is part of the game state. The class behind it has no known name; names are guesses.
 #include "game/GameVariables.h"
+#include "util/DelegateList.h"
 #include "util/Guid.h"
+#include "util/SortedMap.h"
+#include "util/SortedSearch.h"
 #include "util/String.h"
 
 // a reference to an entry of any enum asset has the same form as the one to a game variable
@@ -12,41 +15,19 @@ typedef GameVariableRef EnumRef;
 template <typename Key>
 [[gnu::always_inline]] inline Key* FindSortedKey(Key* keys, s32 count, u32 id) {
     Key* end = keys + count;
-    Key* first = keys;
-    s64 len = end - keys;
-    while (len > 0) {
-        s64 half = (u64)len >> 1;
-        Key* mid = first + half;
-        if (mid->mId < id) {
-            first = mid + 1;
-            len = len - half - 1;
-        } else {
-            len = half;
-        }
-    }
+    Key* first = LowerBoundOf(keys, count, &Key::mId, id);
     return first == end || id < first->mId ? nullptr : first;
 }
 
-// the same, in the form that the functions have which do nothing else
-template <typename Key>
-[[gnu::always_inline]] inline Key* LookUpSortedKey(Key* keys, s32 count, const u32& id) {
-    Key* end = keys + count;
-    Key* first = keys;
-    if (count > 0) {
-        s64 len = ((u64)end - (u64)keys) / sizeof(Key);
-        do {
-            s64 half = (u64)len >> 1;
-            Key* mid = first + half;
-            if (mid->mId < id) {
-                first = ++mid;
-                len -= half + 1;
-            } else {
-                len = half;
-            }
-        } while (len > 0);
+// values for the entries of an enum
+template <typename Value>
+struct EnumTable : SortedMap<Value, EnumRef> {
+    // null when it is missing
+    [[gnu::always_inline]] Value* FindInline(u32 id) const {
+        EnumRef* key = FindSortedKey(this->mKeys, this->mCount, id);
+        return key && this->mValues ? &this->mValues[key - this->mKeys] : nullptr;
     }
-    return end == first || id < first->mId ? nullptr : first;
-}
+};
 
 // something that can be announced, one for a reference of the enum 693d2add
 struct MapEntry {
@@ -64,19 +45,7 @@ struct MapEntry {
 };
 SIZE_ASSERT(MapEntry, 0x98);
 
-struct MapEntryTable {
-    s32 mCount;         // 0x00
-    EnumRef* mKeys;     // 0x08, sorted
-    u8 _10[8];
-    MapEntry* mValues;  // 0x18, parallel to mKeys
-
-    [[gnu::always_inline]] MapEntry* FindInline(u32 id) const {
-        EnumRef* key = FindSortedKey(mKeys, mCount, id);
-        return key && mValues ? &mValues[key - mKeys] : nullptr;
-    }
-};
-
-struct MapEntryStates {
+struct MapEntryStates : EnumTable<s32> {
     // what has happened to an entry
     enum : s32 {
         kReset = -1,   // message f141b06d
@@ -84,11 +53,6 @@ struct MapEntryStates {
         kSeen = 3,     // has been announced; also message 03924ef1
         kRepeat = 5,   // announced when nothing is new; message bf2f8cd0
     };
-
-    s32 mCount;       // 0x00
-    EnumRef* mKeys;   // 0x08, sorted
-    u8 _10[8];
-    s32* mValues;     // 0x18, parallel to mKeys
 
     s32* Find(const EnumRef& entry) __asm__("_ZN9Map65DE2C4FindERKj");  // 0x710065DE2C
 };
@@ -176,45 +140,38 @@ struct MapDirectory {
     s32 DrawNumber(u32* randomSeed, s32 count) __asm__("Fn_71011FE7F4");    // 0x71011FE7F4
 
     [[gnu::always_inline]] const MapPosition* FindPlace(u32 id) const {
-        EnumRef* key = FindSortedKey(mPlaces, mNumPlaces, id);
-        return key && mPositions ? &mPositions[key - mPlaces] : nullptr;
+        return mPositions.FindInline(id);
     }
 
     [[gnu::always_inline]] bool IsKnown(const EnumRef& place) const {
-        EnumRef* key = FindSortedKey(mKnownPlaces, mNumKnown, place.mId);
-        return key && mKnowledge && mKnowledge[key - mKnownPlaces].mAmount == 1.0f;
+        const MapKnowledge* known = mKnowledge.FindInline(place.mId);
+        return known && known->mAmount == 1.0f;
     }
 
     // `missing` for a place that is not in the table
     [[gnu::always_inline]] f32 GetKnowledge(const EnumRef& place, f32 missing) const {
-        EnumRef* key = FindSortedKey(mKnownPlaces, mNumKnown, place.mId);
-        return key && mKnowledge ? mKnowledge[key - mKnownPlaces].mAmount : missing;
+        const MapKnowledge* known = mKnowledge.FindInline(place.mId);
+        return known ? known->mAmount : missing;
     }
 
     u8 _0000[8];
     bool mGameFinished;          // 0x08
     u8 _0009[0x70 - 0x09];
-    s32 mNumPlaces;              // 0x70
-    EnumRef* mPlaces;            // 0x78, sorted
-    u8 _0080[8];
-    MapPosition* mPositions;     // 0x88, parallel to mPlaces
+    EnumTable<MapPosition> mPositions;   // 0x70
     u8 _0090[8];
     MapTab mTabs[11];            // 0x98
-    s32 mNumKnown;               // 0x148
-    EnumRef* mKnownPlaces;       // 0x150, sorted
-    u8 _0158[8];
-    MapKnowledge* mKnowledge;    // 0x160, parallel to mKnownPlaces
+    EnumTable<MapKnowledge> mKnowledge;  // 0x148
     u8 _0168[0xA200 - 0x168];
-    MapEntryTable mEntries;      // 0xA200
+    EnumTable<MapEntry> mEntries;  // 0xA200
     u8 _A220[8];
     MapEntryStates mStates;      // 0xA228
     u8 _A248[0xA264 - 0xA248];
     u8 mLastRefill[0xC];         // 0xA264, date and time
     u8 mLastEvent17[0xC];        // 0xA270, date and time
 };
-OFFSET_ASSERT(MapDirectory, mPositions, 0x88);
+OFFSET_ASSERT(MapDirectory, mPositions, 0x70);
 OFFSET_ASSERT(MapDirectory, mTabs, 0x98);
-OFFSET_ASSERT(MapDirectory, mKnowledge, 0x160);
+OFFSET_ASSERT(MapDirectory, mKnowledge, 0x148);
 OFFSET_ASSERT(MapDirectory, mEntries, 0xA200);
 OFFSET_ASSERT(MapDirectory, mStates, 0xA228);
 OFFSET_ASSERT(MapDirectory, mLastEvent17, 0xA270);
@@ -231,13 +188,7 @@ struct ItemCounts {
         u8 _14[0x14];
     };
     // functions that want to know about a change
-    struct Listener {
-        struct Target;
-        u8 _00[0x10];
-        Listener* mNext;                                             // 0x10
-        Target* mTarget;                                             // 0x18
-        void (Target::*mFunction)(const EnumRef* item, s32 count);  // 0x20
-    };
+    using Listener = DelegateNode<void(const EnumRef* item, s32 count)>;
 
     u32 Get(const EnumRef& item) const __asm__("_ZN11Table68211C4FindEPKj");  // 0x710068211C, 0 when it is missing
     // 0x7100A16B14, the empty choice when there is none
@@ -245,8 +196,7 @@ struct ItemCounts {
 
     // null when it is missing
     [[gnu::always_inline]] Count* Find(const EnumRef& item) const {
-        EnumRef* key = FindSortedKey(mItems, mNumItems, item.mId);
-        return key && mCounts ? &mCounts[key - mItems] : nullptr;
+        return mCounts.FindInline(item.mId);
     }
     [[gnu::always_inline]] s32 GetInline(const EnumRef& item) const {
         Count* found = Find(item);
@@ -257,31 +207,19 @@ struct ItemCounts {
         if (!found || found->mCount == count)
             return;
         found->mCount = count;
-        for (Listener* l = mListeners; l;) {
-            Listener* next = l->mNext;  // the listener may remove itself
-            (l->mTarget->*l->mFunction)(&item, count);
-            l = next;
-        }
+        CallAll(mListeners, &item, count);
     }
 
-    u8 _00[0x50];
-    s32 mNumItems;         // 0x50
-    EnumRef* mItems;       // 0x58, sorted
-    u8 _60[8];
-    Count* mCounts;        // 0x68, parallel to mItems
     // null when there is none
-    [[gnu::always_inline]] const Choice* FindChoice(const EnumRef& key) const {
-        EnumRef* found = FindSortedKey(mChoiceKeys, mNumChoices, key.mId);
-        return found && mChoices ? &mChoices[found - mChoiceKeys] : nullptr;
-    }
+    [[gnu::always_inline]] const Choice* FindChoice(const EnumRef& key) const { return mChoices.FindInline(key.mId); }
+
+    u8 _00[0x50];
+    EnumTable<Count> mCounts;    // 0x50
     u8 _70[8];
-    s32 mNumChoices;       // 0x78
-    EnumRef* mChoiceKeys;  // 0x80, sorted
-    u8 _88[8];
-    Choice* mChoices;      // 0x90, parallel to mChoiceKeys
+    EnumTable<Choice> mChoices;  // 0x78
     u8 _98[0xD0 - 0x98];
     Listener* mListeners;  // 0xD0
 };
-OFFSET_ASSERT(ItemCounts, mChoices, 0x90);
+OFFSET_ASSERT(ItemCounts, mChoices, 0x78);
 OFFSET_ASSERT(ItemCounts, mListeners, 0xD0);
 SIZE_ASSERT(ItemCounts::Choice, 0x28);

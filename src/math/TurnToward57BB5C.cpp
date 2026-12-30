@@ -9,12 +9,13 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/RowSum.h"
 #include "math/Transform.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 extern const f32 kPartLeft __asm__("g_71013BE8F8");    // 0x71013BE8F8
@@ -33,7 +34,7 @@ struct MoveResult {
 
 void UpdateBase(InteractionMove* self, EntityWorld* world, MoveResult* out, f32 dt)
     __asm__("_Z10Init57BE54P9Obj57BE54mPhd");
-Matrix34 GetPlace(EntityBase* interaction, EntityWorld* world, ParamSet* player) __asm__("Fn_710029E548");
+Matrix34 GetPlace(EntityBase* interaction, EntityWorld* world, Entity* player) __asm__("Fn_710029E548");
 
 // the rotation of a unit quaternion, translation 0
 [[gnu::always_inline]] static inline Matrix34 ToMatrix(f32 w, f32 x, f32 y, f32 z) {
@@ -65,7 +66,7 @@ void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32
     EntityBase* e = LiveAtNonNull(world, handle);
     if (!e || e->GetTypeId() != kTypePlayerInteraction)
         return;
-    ParamSet* player = self->mEntity;
+    Entity* player = self->mEntity;
     Matrix34 place = GetPlace(e, world, player);
     f32 t = 1.0f - powf(kPartLeft, dt / kPartLeftTime);
     Quat a = RotationToQuat(player->mPlace->mToWorld);
@@ -82,8 +83,8 @@ void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32
     f32 dot = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z;
     f32 t0 = 1.0f - t;
     f32 t1 = t;
-    if (__builtin_fabsf(dot) < 0.9921875f) {
-        f64 d = __builtin_fabsf(dot);  // cold
+    if (Abs(dot) < 0.9921875f) {
+        f64 d = Abs(dot);  // cold
         f64 c = -1.0 - d >= 0.0 ? -1.0 : d;  // cold
         f64 clamped = c - 1.0 >= 0.0 ? 1.0 : c;  // cold
         f64 omega = acos(clamped);  // cold

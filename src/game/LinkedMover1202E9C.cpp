@@ -17,7 +17,7 @@
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
 #include "ui/Component.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 // what a script flow tells its component
 enum : u32 { kMsgEnter = 0, kMsgUpdate = 1, kMsgLeave = 2 };
@@ -37,8 +37,8 @@ void TargetTransform(void* out, StateContext* ctx, u32 handle) __asm__("Fn_71007
 AudioVec3 LinkedPosition(EntityWorld* world, u32 handle) __asm__("_Z20LinkedPosition642210P11EntityWorldj");
 void Start(void* obj, StateContext* ctx, void* entity) __asm__("Fn_71006DF444");
 void Reset(void* obj, StateContext* ctx) __asm__("Fn_7100AD76F8");
-phys::Body* OwnerBody(StateContext* ctx, const ParamSet* params) __asm__("Fn_7100CAC660");
-void* FindParamLinked(const ParamSet* params,
+phys::Body* OwnerBody(StateContext* ctx, const Entity* params) __asm__("Fn_7100CAC660");
+void* FindParamLinked(const Entity* params,
                       StateContext* ctx) __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");
 void PrepareList(void* list) __asm__("Fn_7100B58154");
 struct Callback {
@@ -98,13 +98,13 @@ struct GrappleHand : CEntityComponent {
     u32 mUnk218;  // 0x218
 };
 
-static inline const ParamSet* Params(const CEntityComponent* c) { return (const ParamSet*)c->mEntity; }
-static inline const u8* Ref(const CEntityComponent* c) { return c->mEntity->ref; }
-static inline const AudioVec3* Position(const CEntityComponent* c) { return (const AudioVec3*)(Ref(c) + 0x3C); }
+static inline const AudioVec3* Position(const CEntityComponent* c) {
+    return (const AudioVec3*)&c->mEntity->mPlace->mPosition;
+}
 
 void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) __asm__("Fn_7101202E9C");
 void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
-    const ParamSet* params = Params(self);
+    const Entity* params = self->mEntity;
     EntityWorld* world = (EntityWorld*)ctx;
     if (msg == kMsgLeave) {
         if (EntityBase* e =
@@ -135,7 +135,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         SenderInfo sender;
         sender.sender = self->mId;
         sender.valid = true;
-        memcpy(sender.ref, Ref(self), sizeof(sender.ref));
+        memcpy(sender.ref, self->mEntity->mPlace, sizeof(sender.ref));
         {
             u8 xform[0x30];
             TargetTransform(xform, ctx, self->mTarget);
@@ -147,8 +147,8 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         u32 th = self->mTarget;
         if (th != kNullHandle) {
             EntityBase* t = FindAliveEntity(world, th);
-            const ParamSet* tp;
-            if (t && (tp = ((ParamUser*)t)->mParams)) {
+            const Entity* tp;
+            if (t && (tp = t->mEntity)) {
                 if (EntityBase* g = FindTypedEntityOnce(world, tp->GetCounted(kTargetType), kTargetType)) {
                     ((CEntityComponent*)g)->SendState(0x83D32095, ctx);
                     ((CEntityComponent*)g)->SendState(0xDD72309D, ctx);
@@ -192,7 +192,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         if (EntityBase* e =
                 FindTypedEntityOnce(world, params->GetCounted(kTypeFirstPersonView), kTypeFirstPersonView))
             Wake(e, ctx, 1);
-        if (void* linked = FindParamLinked(Params(self), ctx)) {
+        if (void* linked = FindParamLinked(self->mEntity, ctx)) {
             void* list = ((LinkedOwner*)linked)->mList;
             Callback cb = {self, OnLinked, 0, 0};
             PrepareList(list);
@@ -212,7 +212,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         self->mArmed = 0;
     }
     bool ready = true;
-    if (EntityBase* l = FindTypedEntityTwiceOnce(world, Params(self)->GetCounted(kTypePlayerLocomotion),
+    if (EntityBase* l = FindTypedEntityTwiceOnce(world, self->mEntity->GetCounted(kTypePlayerLocomotion),
                                                  kTypePlayerLocomotion))
         ready = ((GroundChecker*)l)->IsOnGround(world);
     self->mIsOnGround = ready;
@@ -225,8 +225,8 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         u32 h = ((LockOn*)p)->mOrbitTarget;
         if (h != kNullHandle) {
             EntityBase* q = FindAliveEntity(world, h);
-            const ParamSet* qp;
-            if (q && (qp = ((ParamUser*)q)->mParams)) {
+            const Entity* qp;
+            if (q && (qp = q->mEntity)) {
                 if (EntityBase* t = FindTypedEntityOnce(world, qp->GetCounted(kTargetType), kTargetType))
                     self->mTarget = t->mHandle;
             }

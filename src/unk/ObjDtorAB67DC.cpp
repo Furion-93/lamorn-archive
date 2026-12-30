@@ -2,17 +2,12 @@
 // string. Names are guesses.
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 #include "util/String.h"
 
-struct Array {
-    s32 mCount;
-    s32 mCapacity;
-    u8* mItems;
-};
-
-void DestroyArray(Array* self) __asm__("Fn_7100885980");
+void DestroyArray(HeapArray<u8>* self) __asm__("Fn_7100885980");
 
 // engine String laid out without its destructor (the body below releases it)
 struct RawString {
@@ -26,7 +21,7 @@ struct ObjAB67DC {
     SharedRef mRefs[3];  // 0x08
     RawString mOptName;          // 0x38
     u8 mHasOptName;            // 0x50
-    Array mArrays[4];    // 0x58
+    HeapArray<u8> mArrays[4];    // 0x58
     u8 unk98[0x10];
     RawString mName;            // 0xA8
 

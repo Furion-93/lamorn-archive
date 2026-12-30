@@ -5,7 +5,8 @@
 #include "camera/View.h"
 #include "game/ComponentState.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "util/DelegateList.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 static constexpr u32 kNoId = 0xFFFFFFFF;
@@ -47,14 +48,7 @@ struct Item { u8 _000[0x1E0]; u32 mId; u8 _1E4[4]; };
 struct Items { s32 mCount; u32 _pad; Item mItems[8]; };
 struct Group { u8 _000[8]; Items mItems; u8 _F50[0xF80 - 0xF50]; };
 
-struct Target;
-using ListenerFn = void (Target::*)(EntityWorld*, u32);
-struct Listener {
-    u8 _00[0x10];
-    Listener* mNext;  // 0x10
-    Target* mObj;     // 0x18
-    ListenerFn mFn;   // 0x20
-};
+using Listener = DelegateNode<void(EntityWorld*, u32)>;
 
 struct TrackedPoints {
     u8 _00[0x38];
@@ -98,7 +92,7 @@ void TrackPos(Self* self, EntityWorld* world, const Msg* msg, TrackedPoint* out,
         out->mFromMsg = false;
     } else {
         if (EntityBase* e = LiveAt(world, in->mHandle)) {
-            ParamSet* c = e->mParams;  // cold
+            Entity* c = e->mEntity;  // cold
             if (c)  // cold
                 out->mPos = c->mPlace->mPosition;  // cold
         }
@@ -118,11 +112,7 @@ void TrackPos(Self* self, EntityWorld* world, const Msg* msg, TrackedPoint* out,
                 for (Item* it = g->mItems.mItems; it != g->mItems.mItems + g->mItems.mCount; ++it) {  // cold
                     if (it->mId == id) {  // cold
                         Item* pos = it;  // cold
-                        for (Listener* l = tracked->mListeners; l;) {  // cold
-                            Listener* next = l->mNext;  // cold
-                            (l->mObj->*l->mFn)(world, id);  // cold
-                            l = next;  // cold
-                        }
+                        CallAll(tracked->mListeners, world, id);  // cold
                         EraseItem(&g->mItems, &pos);  // cold
                         break;  // cold
                     }

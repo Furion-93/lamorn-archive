@@ -8,6 +8,7 @@
 #include "res/AssetRequest.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/VectorInsert.h"
 
 struct LoadedObject {
@@ -32,22 +33,14 @@ struct ObjectGuid {
     u64 mWords[2];
 };
 
-struct LoadedObjects {
-    s32 mCount;
-    s32 mCapacity;
-    OwnedObject* mData;
-
+struct LoadedObjects : HeapArray<OwnedObject> {
     static OwnedObject* Allocate(u64 cap) {
         return cap * 8 ? (OwnedObject*)HeapAllocArray(cap * 8) : nullptr;
     }
     static void Release(OwnedObject* data) { HeapFree(data); }
 };
 
-struct ObjectGuids {
-    s32 mCount;
-    s32 mCapacity;
-    ObjectGuid* mData;
-
+struct ObjectGuids : HeapArray<ObjectGuid> {
     static ObjectGuid* Allocate(u64 cap) { return (ObjectGuid*)AllocArray(cap * 16); }
     static void Release(ObjectGuid* data) { HeapFree(data); }
 };

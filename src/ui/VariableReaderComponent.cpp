@@ -5,6 +5,7 @@
 #include "ui/IntCounterComponent.h"
 #include "ui/SendStateFrom.h"
 #include "util/DeferredSignal.h"
+#include "world/Room.h"
 
 // CEntityComponent::SendState with the state as a struct, as some callers see it
 void SendStateId(CEntityComponent* self, StateId state, StateContext* ctx)
@@ -20,13 +21,6 @@ extern const u32 kIncreased __asm__("g_71013BE7C0");  // 0x71013BE7C0, kStateInc
 extern const u32 kDecreased __asm__("g_71013BE570");  // 0x71013BE570, kStateDecreased
 extern const u32 kZero __asm__("g_71013BED58");       // 0x71013BED58, kStateZero
 extern const u32 kNonzero __asm__("g_71013BEE8C");    // 0x71013BEE8C, kStateNonzero
-
-// the scene's signals for changes of any variable
-struct VariableSignals {
-    u8 _00[0x14C0];
-    u8 mValueChanged[0x100];    // 0x14C0
-    u8 mMaximumChanged[0x100];  // 0x15C0
-};
 
 // 0x7100C357CC
 CVariableReaderComponent::~CVariableReaderComponent() {}
@@ -236,8 +230,8 @@ void CVariableReaderComponent::SetOwnMaximum(StateContext* ctx, s32 value) {
 // a listener without a connection that needs it stays switched off
 // 0x7100FDDAA0
 void CVariableReaderComponent::RegisterListeners() {
-    AddListener((DeferredSignal*)((VariableSignals*)mEntity->calls)->mValueChanged, &mValueListener);
-    AddListener((DeferredSignal*)((VariableSignals*)mEntity->calls)->mMaximumChanged, &mMaximumListener);
+    AddListener((DeferredSignal*)mEntity->mRoom->mVariableChanged, &mValueListener);
+    AddListener((DeferredSignal*)mEntity->mRoom->mMaximumChanged, &mMaximumListener);
     if (mProps->mVariable.IsNone()) {
         mValueListener.SetActive(false);
         mMaximumListener.SetActive(false);

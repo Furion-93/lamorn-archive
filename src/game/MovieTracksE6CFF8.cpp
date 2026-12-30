@@ -10,6 +10,8 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/LinkedNodes.h"
 #include "util/VectorInsert.h"
 
 namespace movie {
@@ -65,40 +67,11 @@ struct Tracks {
 };
 void ResizeTracks(Tracks* tracks, s64 count) __asm__("Fn_7100A07364");  // 0x7100A07364
 
-struct Node {
-    Node* mPrev;  // 0x00
-    Node* mNext;  // 0x08
+struct Queue : LinkedNodes<0> {
+    [[gnu::always_inline]] void Clear() { UnlinkAll(); }
 };
 
-struct Queue {
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    s64 mCount;   // 0x10
-
-    [[gnu::always_inline]] void Clear() {
-        for (Node* n = mHead; n;) {
-            Node* next = n->mNext;
-            if (mHead == n)
-                mHead = next;
-            if (mTail == n)
-                mTail = n->mPrev;
-            mCount--;
-            if (n->mPrev)
-                n->mPrev->mNext = n->mNext;
-            if (n->mNext)
-                n->mNext->mPrev = n->mPrev;
-            n->mPrev = nullptr;
-            n->mNext = nullptr;
-            n = next;
-        }
-    }
-};
-
-struct Queues {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Queue* mData;   // 0x08
-
+struct Queues : HeapArray<Queue> {
     [[gnu::always_inline]] void Resize(u32 n) {
         if ((u64)mCount == n)
             return;

@@ -2,16 +2,11 @@
 // the entity's position plus a local offset. Names are guesses.
 #include "game/EntityComponent.h"
 #include "types.h"
-#include "unk/ParamSet.h"
+#include "util/Delegate.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
-class PosTarget;
-
-struct PosDelegate {
-    PosTarget* mObj;                              // 0x00
-    void (PosTarget::*mFn)(void* arg, f32* out);  // 0x08
-    u64 mUnk18;
-};
+using PosDelegate = Delegate<void(void* arg, f32* out)>;
 
 struct PosOffset {
     u8 unk00[8];
@@ -30,7 +25,7 @@ struct PosSource : ComponentWith<PosOffset> {
 [[gnu::cold]] bool PosSource::GetPosition(void* arg, f32* out) {  // hot
     if (mOverrideCount != 0) {
         PosDelegate& d = mOverrides[mOverrideCount - 1];
-        (d.mObj->*d.mFn)(arg, out);
+        d(arg, out);
     } else {
         const Vec3& base = mEntity->mPlace->mPosition;  // warm
         f32* local = mProps->mOffset;  // warm

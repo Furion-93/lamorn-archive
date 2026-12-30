@@ -9,6 +9,7 @@
 // 6) `any` takes it too. Names are guesses.
 // M (equiv --real over tools/synth/FindVolume3456F4.py: REAL-EQUAL, 94 %/93 % covered; a wrong plane bound or mode test
 // is caught): ~270 lines differ (the compiler unswitches the plain loop).
+#include "math/Abs.h"
 #include "math/Types.h"
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
@@ -96,9 +97,9 @@ bool IsInVolume(VolumeWorld* world, const Vec3* point, u32 types, u32 groups, bo
     f32 y, z;
     VolumeList* list;
     if (world->mCached &&
-        __builtin_fabsf(x - world->mCachedPoint.x) < kBoundsHigh &&  // cold
-        __builtin_fabsf((y = point->y) - world->mCachedPoint.y) < kBoundsHigh &&  // cold
-        __builtin_fabsf((z = point->z) - world->mCachedPoint.z) < kBoundsHigh) {  // cold
+        Abs(x - world->mCachedPoint.x) < kBoundsHigh &&  // cold
+        Abs((y = point->y) - world->mCachedPoint.y) < kBoundsHigh &&  // cold
+        Abs((z = point->z) - world->mCachedPoint.z) < kBoundsHigh) {  // cold
         list = world->mCachedList;  // cold
     } else {
         y = point->y;

@@ -5,6 +5,7 @@
 #include "audio/AudioVec.h"
 #include "audio/SlotCommands.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 #include "util/CString.h"
 #include "util/TaggedAlloc.h"
 
@@ -121,17 +122,16 @@ void AudioCommand::Execute() {  // hot
 }
 
 // 0x71008B51EC
-void AudioCommandArray::Reserve(s64 capacity) {
+[[gnu::cold]] void AudioCommandArray::Reserve(s64 capacity) {
     if ((u64)mCapacity >= (u64)capacity)
         return;
-    size_t bytes = capacity * sizeof(AudioCommand);
-    AudioCommand* data = bytes ? (AudioCommand*)AllocArray(bytes) : nullptr;
+    AudioCommand* data = AllocItems<AudioCommand>(capacity);
     AudioCommand* old = mData;
     if (mCount != 0) {
-        AudioCommand* out = data;  // cold
+        AudioCommand* out = data;
         #pragma nounroll
         for (AudioCommand* end = old + mCount; old != end; ++old, ++out)  // cold
-            new (out) AudioCommand(static_cast<AudioCommand&&>(*old));  // cold
+            new (out) AudioCommand(static_cast<AudioCommand&&>(*old));
         old = mData;  // cold
     }
     Free(old);

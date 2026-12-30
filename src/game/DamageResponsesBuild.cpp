@@ -36,7 +36,7 @@ void DamageResponses::Build(CDamageComponent* component) {
 
 // 0x71005334C0
 void OptionalDamageResponses::Fill(DamageResponses&& responses) {
-    mValid = true;
+    mHas = true;
     new (&mValue) DamageResponses(static_cast<DamageResponses&&>(responses));
 }
 

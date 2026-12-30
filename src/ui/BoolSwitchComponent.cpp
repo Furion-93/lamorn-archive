@@ -40,16 +40,16 @@ void CBoolSwitchComponent::FireValue(StateContext* ctx, SenderInfo* sender) {
 }
 
 // 0x7100C2A898
-void CBoolSwitchComponent::FireStartValue(StateContext* ctx) {
-    if (!IsActive())
+void CBoolSwitchComponent::FireStartValue(CBoolSwitchComponent* self, StateContext* ctx) {
+    if (!self->IsActive())
         return;  // warm 500
-    if (mStartPending)
-        FireStartValueInline(ctx);
+    if (self->mStartPending)
+        self->FireStartValueInline(ctx);
 }
 
 [[gnu::always_inline]] inline void CBoolSwitchComponent::QueueStart() {
     DeferredCall call(this, &CBoolSwitchComponent::FireStartValue);
-    QueueCallInline(mEntity->calls, &call);
+    QueueCallInline(mEntity->mRoom, &call);
 }
 
 // 0x7100C2A7E4
@@ -62,12 +62,12 @@ void CBoolSwitchComponent::OnLinksResolved(StateContext* ctx) {
 }
 
 // 0x7100C2A914
-void CBoolSwitchComponent::OnStateChange(StateContext* ctx, Message*) {
-    if (IsActive()) {
-        if (mStartPending)
-            FireStartValueInline(ctx);  // cold
+void CBoolSwitchComponent::OnStateChange(CBoolSwitchComponent* self, StateContext* ctx, Message*) {
+    if (self->IsActive()) {
+        if (self->mStartPending)
+            self->FireStartValueInline(ctx);  // cold
     }
-    mListeners.Notify(ctx);
+    self->mListeners.Notify(ctx);  // inline Notify
 }
 
 // 0x7100FBD45C

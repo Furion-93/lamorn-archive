@@ -18,6 +18,7 @@
 #include <arm_neon.h>
 
 #include "main/FrameRate.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
@@ -133,8 +134,8 @@ static constexpr s32 kMaxMoreSteps = 4;  // after the first one
     f64* origin = motion.mOrigin;
     f64 oldX = pos[0] - origin[0], oldY = pos[1] - origin[1], oldZ = pos[2] - origin[2];
     f64 x = (f64)(dx + (f32)oldX), y = (f64)(dy + (f32)oldY), z = (f64)(dz + (f32)oldZ);
-    if (!(__builtin_fabs(oldX - x) < kDoubleEpsilon && __builtin_fabs(oldY - y) < kDoubleEpsilon &&
-          __builtin_fabs(oldZ - z) < kDoubleEpsilon)) {
+    if (!(Abs(oldX - x) < kDoubleEpsilon && Abs(oldY - y) < kDoubleEpsilon &&
+          Abs(oldZ - z) < kDoubleEpsilon)) {
         pos[0] = origin[0] + x;
         pos[1] = origin[1] + y;
         pos[2] = origin[2] + z;
@@ -168,9 +169,9 @@ struct FrameStart {
         const f64 x = mPos[0] - mOrigin[0], y = mPos[1] - mOrigin[1], z = mPos[2] - mOrigin[2];
         f64* last = motion.mLastPos;
         f64* origin = motion.mOrigin;
-        if (!(__builtin_fabs((last[0] - origin[0]) - x) < kDoubleEpsilon &&
-              __builtin_fabs((last[1] - origin[1]) - y) < kDoubleEpsilon &&
-              __builtin_fabs((last[2] - origin[2]) - z) < kDoubleEpsilon)) {
+        if (!(Abs((last[0] - origin[0]) - x) < kDoubleEpsilon &&
+              Abs((last[1] - origin[1]) - y) < kDoubleEpsilon &&
+              Abs((last[2] - origin[2]) - z) < kDoubleEpsilon)) {
             last[0] = x + origin[0];
             last[1] = y + origin[1];
             last[2] = z + origin[2];
@@ -198,7 +199,7 @@ struct FrameStart {
 }
 
 // the point right under the chassis that it touches, when there is one
-[[gnu::always_inline]] inline void FindPivot(World* world, Body* chassis, OptionalPivot* pivot) {
+[[gnu::always_inline]] inline void FindPivot(World* world, Body* chassis, OptionalOf<Pivot>* pivot) {
     CastResult result;
     f32 distance = 0.05f;
     Vec3 pos = chassis->mNext.LocalPos();
@@ -211,7 +212,7 @@ struct FrameStart {
     if (state == kOverlaps) {
         touches = true;
         for (ContactPair *it = result.mContacts.mData, *end = it + result.mContacts.mCount; it != end; ++it) {
-            if (!IsAboutZero(it->Other(self)->mDepth)) {
+            if (!IsSmall(it->Other(self)->mDepth, kEpsilon)) {
                 touches = false;
                 break;
             }
@@ -239,7 +240,7 @@ struct FrameStart {
     return canRetry;
 }
 
-[[gnu::always_inline]] inline void KeepStep(OptionalStep* last, Step* step) {
+[[gnu::always_inline]] inline void KeepStep(OptionalOf<Step>* last, Step* step) {
     Step* to = &last->mValue;
     Reaction* toReaction = to->GetReaction();
     Reaction* reaction = step->GetReaction();
@@ -336,7 +337,7 @@ struct FrameStart {
     WheelPlace& frontPlace, WheelPlace& rearPlace, NextPose* pose) {
     Wheel* front = vehicle->mFront;
     Wheel* rear = vehicle->mRear;
-    OptionalPivot none;
+    OptionalOf<Pivot> none;
     none.mHas = false;
     NextPose stoppedPose = GetWantedPose(driver, world, vehicle, &none, moves, stopTime);
     memcpy(pose, &stoppedPose, sizeof(NextPose));
@@ -373,7 +374,7 @@ struct FrameStart {
 // A step of a vehicle in the air: both wheels are swept to where they belong at the wanted pose. The one that hits
 // something first stays there; the chassis and the other wheel are placed by it. If that does not fit: PlanStep.
 [[gnu::always_inline]] inline void RollStep(Step* out, TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle,
-                                            OptionalPivot* pivot, bool moves, f32 time) {
+                                            OptionalOf<Pivot>* pivot, bool moves, f32 time) {
     InitStep(out);
     Body* chassis = vehicle->mBody;
     const Vec3 oldVelocity = chassis->mNext.mVelocity;
@@ -408,7 +409,7 @@ struct FrameStart {
         fits = !IsBlocked(world, chassis, &chassisPose);
     }
     if (!fits) {
-        OptionalStep none;
+        OptionalOf<Step> none;
         none.mHas = false;
         Step step = PlanStep(driver, world, vehicle, pivot, moves, &none, usedTime);
         MoveStep(out, &step);
@@ -497,8 +498,8 @@ struct FrameStart {
 }
 
 // where the next step starts to turn: at the contact that ended the last one, or where the chassis lies on something
-[[gnu::always_inline]] inline void GetPivot(World* world, TwoWheeler* vehicle, OptionalStep* last, bool rolls,
-                                            OptionalPivot* pivot) {
+[[gnu::always_inline]] inline void GetPivot(World* world, TwoWheeler* vehicle, OptionalOf<Step>* last, bool rolls,
+                                            OptionalOf<Pivot>* pivot) {
     Body* chassis = vehicle->mBody;
     pivot->mHas = false;
     if (last->mHas) {
@@ -520,7 +521,7 @@ struct FrameStart {
 }
 
 // whether the step ended as the one before it, so that another one would do the same
-[[gnu::always_inline]] inline bool IsSameAsLast(OptionalStep* last, Reaction* reaction, u32 chassis) {
+[[gnu::always_inline]] inline bool IsSameAsLast(OptionalOf<Step>* last, Reaction* reaction, u32 chassis) {
     Reaction* lastReaction = last->mValue.GetReaction();
     bool hasLast = last->mHas && lastReaction->mPivot.mHas;
     u32 lastBody = hasLast ? lastReaction->mPivot.mValue.mBody : kNullHandle;
@@ -582,7 +583,7 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
     f32 speed = 0.0f;
     {
         NextPose next = mover->GetNextPose(world, motion, 1, time);
-        if (!IsAboutZero(time)) {
+        if (!IsSmall(time, kEpsilon)) {
             f32 z = next.mPose.mPos.z - (f32)(motion->mPos[2] - motion->mOrigin[2]);
             f32 y = next.mPose.mPos.y - (f32)(motion->mPos[1] - motion->mOrigin[1]);
             f32 x = next.mPose.mPos.x - (f32)(motion->mPos[0] - motion->mOrigin[0]);
@@ -609,19 +610,19 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
         f32 x = carried.mPose.mPos.x - (f32)(motion->mPos[0] - motion->mOrigin[0]);
         f32 y = carried.mPose.mPos.y - (f32)(motion->mPos[1] - motion->mOrigin[1]);
         f32 z = carried.mPose.mPos.z - (f32)(motion->mPos[2] - motion->mOrigin[2]);
-        if (!(__builtin_fabsf(x) < kNearEpsilon && __builtin_fabsf(y) < kNearEpsilon &&
-              __builtin_fabsf(z) < kNearEpsilon)) {
+        if (!(IsSmall(x, kNearEpsilon) && IsSmall(y, kNearEpsilon) &&
+              IsSmall(z, kNearEpsilon))) {
             Carry(frontWheel.mBody, x, y, z);
             Carry(rearWheel.mBody, x, y, z);
         }
         SetPose(motion, &carried.mPose);
     }
 
-    OptionalStep last;
+    OptionalOf<Step> last;
     last.mHas = false;
     f32 timeLeft = time;
-    OptionalPivot pivot;
-    if (!IsAboutZero(timeLeft)) {
+    OptionalOf<Pivot> pivot;
+    if (!IsSmall(timeLeft, kEpsilon)) {
         s32 tries = 0;
         s32 moreSteps = 0;
         for (;;) {
@@ -656,14 +657,14 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
                 if (!reaction->mHasChanged && !hasHandled)
                     isDone = IsSameAsLast(&last, reaction, body->mHandle);
                 if (!isDone)
-                    tries = IsAboutZero(step.mTime) ? tries + 1 : 0;
+                    tries = IsSmall(step.mTime, kEpsilon) ? tries + 1 : 0;
             }
             if (!isDone)
                 KeepStep(&last, &step);
             DestroyStep(&step);
             if (isDone)
                 break;
-            if (IsAboutZero(timeLeft))
+            if (IsSmall(timeLeft, kEpsilon))
                 break;
             if (moreSteps >= kMaxMoreSteps)
                 break;
@@ -672,7 +673,7 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
                 break;
         }
     }
-    if (!IsAboutZero(timeLeft))
+    if (!IsSmall(timeLeft, kEpsilon))
         ScaleVelocity(body, kStuckDamping);
     if (motion->mIsGrounded == 1)
         ScaleVelocity(body, powf(motion->mFriction, gFrameRateMode == k30Fps ? 2.0f : 1.0f));

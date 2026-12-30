@@ -1,74 +1,44 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// build-flags: -fno-builtin-memcpy
+// Names are guesses.
 #include "types.h"
-#include "world/SourceTransform.h"
-#include "util/RawMemory.h"
+#include "ui/Component.h"
 
-u64 Fn_7100590400(void*, u64, void*, u64) __asm__("Fn_7100590400");
-void RawMemcpy(void*, u64, u64) __asm__("memcpy");
-
-struct Obj74FB84 {
-    u8 mPad00[0x18];
-    u32 mUnk18;  // 0x18
-    u8 mUnk1C;  // 0x1C
-    u8 mPad1D[0x3];
-    u64 mUnk20;  // 0x20
-    u8 mPad28[0x8];
-    u64 mUnk30;  // 0x30
-    f32 mUnk38;  // 0x38
-    f32 mUnk3C;  // 0x3C
-    f32 mUnk40;  // 0x40
+struct Random {
+    u32 mState;
+    f32 Range(f32 low, f32 high) {
+        mState = mState * 0x41C64E6D + 0x3039;
+        f32 part = (f32)(mState & 0xFFFFFFF) * 3.725290298461914e-09f;
+        return low + part * (high - low);
+    }
 };
+struct Def {
+    u8 mPad00[0x10];
+    bool mBoth;  // 0x10
+};
+struct Owner : CEntityComponent {
+    u8 mPad28[8];
+    Def* mDef30;   // 0x30
+    f32 mWait;     // 0x38
+    f32 mMinWait;  // 0x3C
+    f32 mMaxWait;  // 0x40
+    static Random* GetRandom(Entity* entity) { return *(Random**)((u8*)entity + 0x90); }
+};
+void Send(Owner* owner, StateContext* ctx, SenderInfo* sender, u32 state) __asm__("Fn_7100590400");
 
-u64 Fn_710074FB84(Obj74FB84* self, u64 a1) __asm__("Fn_710074FB84");
+void Restart(Owner* owner, StateContext* ctx) __asm__("Fn_710074FB84");
 
 // 0x710074FB84
-u64 Fn_710074FB84(Obj74FB84* self, u64 a1) {
-    alignas(8) u8 loc8[0x38];
-    u32 v0 = self->mUnk1C;
-    u32 t0 = v0 & 0xF8u;
-    u64 m2;
-    if (t0 == 0xD8u) {
-        u8* v1 = (u8*)self->mUnk20;
-        u32 v2 = self->mUnk18;
-        new (loc8) SourceTransform(v2, At<u64>(v1, 0x38));
-        u8* v4 = At<u8*>(v1, 0x90);
-        f32 v5 = self->mUnk3C;
-        f32 v6 = self->mUnk40;
-        u32 v7 = At<u32>(v4, 0);
-        f32 t1 = v6 - v5;
-        u32 t2 = 0x3039u + v7 * 0x41C64E6Du;
-        At<u32>(v4, 0) = t2;
-        u32 t3 = t2 & 0xFFFFFFFu;
-        f32 t4 = (f32)(u32)t3;
-        f32 t5 = t4 * 3.725290298461914e-09f;
-        f32 t6 = __builtin_elementwise_fma(t5, t1, v5);
-        self->mUnk38 = t6;
-        u64 r1 = Fn_7100590400(self, a1, loc8, 0xD242F2CF);
-        u8* v8 = (u8*)self->mUnk30;
-        u32 v9 = At<u8>(v8, 0x10);
-        u64 m0;
-        if (v9 == 0) {
-            m0 = r1;
-        } else {
-            u64 r2 = Fn_7100590400(self, a1, loc8, 0x41B80947);
-            m0 = r2;
-        }
-        m2 = m0;
+void Restart(Owner* owner, StateContext* ctx) {
+    if ((owner->mFlags & 0xF8) != 0xD8) {
+        owner->mWait = owner->GetRandom(owner->mEntity)->Range(owner->mMinWait, owner->mMaxWait);
     } else {
-        u8* v10 = (u8*)self->mUnk20;
-        u8* v11 = At<u8*>(v10, 0x90);
-        f32 v12 = self->mUnk3C;
-        f32 v13 = self->mUnk40;
-        f32 t7 = v13 - v12;
-        u32 v14 = At<u32>(v11, 0);
-        u32 t8 = 0x3039u + v14 * 0x41C64E6Du;
-        At<u32>(v11, 0) = t8;
-        u32 t9 = t8 & 0xFFFFFFFu;
-        f32 t10 = (f32)(u32)t9;
-        f32 t11 = t10 * 3.725290298461914e-09f;
-        f32 t12 = __builtin_elementwise_fma(t11, t7, v12);
-        self->mUnk38 = t12;
-        m2 = (u64)self;
+        SenderInfo sender;  // count 1
+        Entity* entity = owner->mEntity;  // count 1
+        FillSender(sender, owner->mId, entity);  // count 1
+        f32 wait = owner->GetRandom(entity)->Range(owner->mMinWait, owner->mMaxWait);  // count 1
+        owner->mWait = wait;  // count 1
+        Send(owner, ctx, &sender, 0xD242F2CF);  // count 1
+        if (owner->mDef30->mBoth)  // count 1
+            Send(owner, ctx, &sender, 0x41B80947);  // count 1
     }
-    return m2;
 }

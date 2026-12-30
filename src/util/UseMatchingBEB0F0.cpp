@@ -2,15 +2,7 @@
 // handle and drops it again (release inline); when the object was alive and the listener at +0x08
 // still reports the entry's id for it (vtable +0x20), the listener gets the object (vtable +0x10).
 // Names are guesses.
-#include "util/SharedHandle.h"
-
-struct Handle {
-    SharedControl* mControl;  // 0x00
-    void* mObject;            // 0x08
-};
-
-void LockWeakView(Handle* out, u32 unused, Handle view) __asm__(
-    "_Z12LockWeakViewP12SharedHandlePv8WeakView");  // 0x71001CFD70
+#include "util/HandleSteps.h"
 
 struct Entry {
     u8 unk00[0x14];
@@ -35,7 +27,7 @@ struct Listener {
 struct Self {
     u8 unk00[8];
     Listener* mListener;  // 0x08
-    Handle mWeak;         // 0x10
+    HandleRef mWeak;      // 0x10
     u8 unk20[0x10];
     s32 mCount;           // 0x30
     Entry* mEntries;      // 0x38
@@ -57,13 +49,10 @@ void UseMatching(Self* self, const Key* key) {  // hot
     }
     if (entry == self->mEntries + count)
         return;
-    void* object;
-    {
-        Handle h;
-        LockWeakView(&h, 0, self->mWeak);
-        object = h.mObject;
-        DropHandle((SharedHandle*)&h);  // inline DropHandle
-    }
+    HandleRef h;
+    LockWeakView(&h, 0, self->mWeak);
+    void* object = h.mObject;
+    ReleaseHandle(&h);  // inline ReleaseHandle
     if (object && self->mListener->IdOf(object, entry) == entry->mId)
         self->mListener->Use(object);
 }

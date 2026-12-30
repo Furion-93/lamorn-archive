@@ -4,6 +4,8 @@
 // M: REAL-EQUAL with tools/synth/ContactNormals38409C.py (59 %); the rest cannot run: with more than 20
 // contacts Reserve spills before the loop, so the in-loop spill, the copies of old elements and the regrowth
 // of the heap array never happen.
+#include "math/Abs.h"
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "physics/Physics.h"
 #include "shapes/PushPod12.h"
@@ -104,7 +106,7 @@ bool FindSteepestContact(void* unused, const EntityBody* body, const phys::CastH
         if (isFirst)  // cold
             other = &pair->mSides[0];  // cold
         const phys::Contact* own = isFirst ? &pair->mSides[1] : &pair->mSides[0];
-        f32 slope = __builtin_fabsf(other->mNormal.y);
+        f32 slope = Abs(other->mNormal.y);
         if (!(any && !(slope < lowest))) {
             lowest = slope;
             *normal = other->mNormal;
@@ -124,7 +126,7 @@ bool FindSteepestContact(void* unused, const EntityBody* body, const phys::CastH
             f32 crossX = wall[i].y * z + wall[i].z * -y;
             f32 crossY = wall[i].z * x + wall[i].x * -z;
             [[gnu::nodebug]] f32 crossZ = wall[i].x * y + wall[i].y * -x;
-            if (!(__builtin_fabsf(crossX * crossX + crossY * crossY + crossZ * crossZ) < kParallel)) {
+            if (!IsSmall(crossX * crossX + crossY * crossY + crossZ * crossZ, kParallel)) {
                 isParallel = false;
                 break;
             }

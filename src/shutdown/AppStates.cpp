@@ -2,6 +2,7 @@
 // the tag of the module is kept; 'INVL' is "none". The end of the main loop leaves both (ReleaseAppResources).
 // Names are guesses.
 #include "main/Module.h"
+#include "util/Delegate.h"
 
 extern s32 gStateA;                                  // 0x7101826ED4
 extern s32 gStateB;                                  // 0x7101826ED8
@@ -15,7 +16,7 @@ void LeaveStateA() {
         return;
     for (Module* module = gModules.mData; module != gModules.mData + gModules.mCount; ++module) {  // cold
         if ((s32)module->mTag == gStateA) {  // cold
-            ((const BoundCallback<void()>&)module->mLeaveA)();  // cold
+            ((const Delegate<void()>&)module->mLeaveA)();  // cold
             gStateA = kNoModule;  // cold
             return;  // cold
         }
@@ -28,7 +29,7 @@ void LeaveStateB() {
         return;
     for (Module* module = gModules.mData; module != gModules.mData + gModules.mCount; ++module) {  // cold
         if ((s32)module->mTag == gStateB) {  // cold
-            ((const BoundCallback<void()>&)module->mLeaveB)();  // cold
+            ((const Delegate<void()>&)module->mLeaveB)();  // cold
             gStateB = kNoModule;  // cold
             gModuleIsReady = false;  // cold
             return;  // cold

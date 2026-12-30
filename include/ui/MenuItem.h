@@ -7,6 +7,7 @@
 #include "game/EntityWorld.h"
 #include "ui/HudMessage.h"
 #include "ui/Ticker.h"
+#include "util/OwnedHeapArray.h"
 
 
 // one input action of an item, or two that must come together, and what happens then
@@ -78,13 +79,7 @@ struct InputState;
 struct InputDevice;
 
 // like HandleArray; here the memory is freed inline
-struct ItemComponents {
-    ~ItemComponents() { HeapFree(mData); }
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-};
+using ItemComponents = HeapFreedArray<u32>;
 
 // a component handle, passed as a one-word struct
 struct ItemHandle {

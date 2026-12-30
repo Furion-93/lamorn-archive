@@ -10,7 +10,7 @@ template FsRequestList::Iterator TListBase<FsRequest>::EraseAt(const Iterator& i
 template TList<FsRequest>::~TList();                                   // 0x7100807A34
 
 // 0x7100D3EBFC
-bool FsQueue::Push(FsRequest* request) {
+[[gnu::cold]] bool FsQueue::Push(FsRequest* request) {
     return PushInline(request);
 }
 

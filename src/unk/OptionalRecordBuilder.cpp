@@ -5,6 +5,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
 
 namespace {
 
@@ -50,11 +51,7 @@ void OptionalRecordBuilder::Begin(const optrec::Vec3f& value) {
     if (mFlags & kIsOpen) {
         u64 count = (s64)mRecords.mCount + 1;
         if (count > (u64)mRecords.mCapacity) {
-            u32 doubled = (u32)mRecords.mCapacity * 2;              // cold
-            u64 capacity = (s64)(s32)(doubled > 1 ? doubled : 1);  // cold
-            while (capacity < count)                                // cold
-                capacity <<= 1;                                     // cold
-            ReserveInline(&mRecords, capacity);                     // cold
+            ReserveInline(&mRecords, GrownCapacity(mRecords.mCapacity, count));  // cold
         }
         if (mRecords.mCount >= mRecords.mCapacity)
             mRecords.Reserve(DoubledCapacity(mRecords.mCapacity));  // cold
@@ -76,8 +73,7 @@ namespace {
 
 // OptionalRecordVector::Reserve with the allocation inline, out-of-line AllocTagged and Free
 [[gnu::always_inline]] inline void ReserveInlineFree(OptionalRecordVector* v, u64 capacity) {
-    u64 size = capacity * sizeof(OptionalRecordD8);
-    OptionalRecordD8* data = size ? (OptionalRecordD8*)AllocArray(size) : nullptr;
+    OptionalRecordD8* data = AllocItems<OptionalRecordD8>(capacity);
     OptionalRecordD8* old = v->mData;
     if (s32 n = v->mCount) {
         OptionalRecordD8* dst = data;
@@ -96,11 +92,7 @@ namespace {
 void OptionalRecordBuilder::End() {
     u64 count = (s64)mRecords.mCount + 1;
     if (count > (u64)mRecords.mCapacity) {
-        u32 doubled = (u32)mRecords.mCapacity * 2;              // cold
-        u64 capacity = (s64)(s32)(doubled > 1 ? doubled : 1);  // cold
-        while (capacity < count)                                // cold
-            capacity <<= 1;                                     // cold
-        ReserveInlineFree(&mRecords, capacity);                 // cold
+        ReserveInlineFree(&mRecords, GrownCapacity(mRecords.mCapacity, count));  // cold
     }
     if (mRecords.mCount >= mRecords.mCapacity)
         mRecords.Reserve(DoubledCapacity(mRecords.mCapacity));  // cold

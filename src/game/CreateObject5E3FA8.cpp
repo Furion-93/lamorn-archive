@@ -1,8 +1,9 @@
 // Factory for a 0x1A8-byte object (final vtable 0x71017F8918, base vtables 0x71017E3790 and
 // 0x71017F8DD0): returns {true, object}. Two identical copies (0x71005E3FA8). Names are guesses.
 #include "util/BaseVtable.h"
+#include "util/HandleSteps.h"
+#include "util/MadePtrs.h"
 #include "util/RefCounted.h"
-#include "util/SharedHandle.h"
 #include "util/SharedPtr.h"
 #include "memory/Alloc.h"
 #include "ui/ImageRenderer.h"
@@ -61,25 +62,17 @@ struct Object {
 };
 static_assert(sizeof(Object) == 0x1A8);
 
-struct CreateResult {
-    u8 ok;
-    Object* object;
-    ~CreateResult();
-};
-
-CreateResult CreateObject(void* self, const KeyedOwnerRef& ref)
+MadeOwned<Object> CreateObject(void* self, const KeyedOwnerRef& ref)
     __asm__("_Z18CreateObject5E3FA8PvRK13KeyedOwnerRef");  // 0x71005E3FA8
 
 static inline SharedControl* EmptyWeakControl() {
     SharedControl* control = &gNullSharedControl;
-    control->mLock.LockWarm();  // inline LockWarm
-    control->mWeakCount++;
-    control->mLock.Unlock();
+    AddWeakRef(control);  // inline AddWeakRef
     return control;
 }
 
 // 0x71005E3FA8
-CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
+MadeOwned<Object> CreateObject(void* self, const KeyedOwnerRef& ref) {
     Object* o = AllocFor<Object>();
     u8* key = ref.key;
     TRef<RefCounted> arg(ref.ref);
@@ -126,8 +119,8 @@ CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
     o->mShared198.mOwner = &gNullResource;
     gNullResource.AddRef();
     o->mFlags = (o->mFlags & ~ImageRenderer::kRestart) | (o->mKey[0x41] << 3);
-    CreateResult result;
-    result.ok = 1;
-    result.object = o;
+    MadeOwned<Object> result;
+    result.mIsOwned = true;
+    result.mPtr = o;
     return result;
 }

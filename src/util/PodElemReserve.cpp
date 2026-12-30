@@ -2,8 +2,9 @@
 // global Free). One instance per item type; names are guesses.
 #include "memory/Alloc.h"
 #include "memory/ThreadAlloc.h"
+#include "util/AllocItems.h"
 #include "util/Bytes.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 
@@ -657,8 +658,7 @@ void ReservePodElemsAD82E8(PodElemArray<0x10>* a, u64 count);  // 0x7100AD82E8
 void ReservePodElemsAD82E8(PodElemArray<0x10>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x10;
-    PodElem<0x10>* data = bytes ? (PodElem<0x10>*)HeapAllocArray(bytes) : nullptr;  // hot
+    PodElem<0x10>* data = HeapAllocItems<PodElem<0x10>>(count);  // hot
     PodElem<0x10>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x10>* dst = data;
@@ -679,8 +679,7 @@ void ReservePodElemsF1EF90(PodElemArray<0x20>* a, u64 count);  // 0x7100F1EF90
 void ReservePodElemsF1EF90(PodElemArray<0x20>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x20;
-    PodElem<0x20>* data = bytes ? (PodElem<0x20>*)HeapAllocArray(bytes) : nullptr;  // hot
+    PodElem<0x20>* data = HeapAllocItems<PodElem<0x20>>(count);  // hot
     PodElem<0x20>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x20>* dst = data;
@@ -706,8 +705,7 @@ void ReservePodElems(HeapArray<ElemA>* a, u64 count)
 void ReservePodElems(HeapArray<ElemA>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * sizeof(ElemA);
-    ElemA* data = bytes ? (ElemA*)HeapAllocArray(bytes) : nullptr;  // hot
+    ElemA* data = HeapAllocItems<ElemA>(count);  // hot
     ElemA* src = a->mData;
     if (a->mCount != 0) {
         ElemA* dst = data;
@@ -728,8 +726,7 @@ void ReservePodElemsF63504(PodElemArray<0x1C>* a, u64 count);  // 0x7100F63504
 void ReservePodElemsF63504(PodElemArray<0x1C>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x1C;
-    PodElem<0x1C>* data = bytes ? (PodElem<0x1C>*)HeapAllocArray(bytes) : nullptr;  // hot
+    PodElem<0x1C>* data = HeapAllocItems<PodElem<0x1C>>(count);  // hot
     PodElem<0x1C>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x1C>* dst = data;
@@ -905,8 +902,7 @@ void ReservePodElemsBA634(PodElemArray<0x10>* a, u64 count);  // 0x71000BA634
 void ReservePodElemsBA634(PodElemArray<0x10>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x10;
-    PodElem<0x10>* data = bytes ? (PodElem<0x10>*)HeapAllocArray(bytes) : nullptr;  // hot
+    PodElem<0x10>* data = HeapAllocItems<PodElem<0x10>>(count);  // hot
     PodElem<0x10>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x10>* dst = data;  // cold
@@ -1040,8 +1036,7 @@ void ReserveTaggedPodElemsBC580(PodElemArray<8>* a, u64 count);  // 0x71000BC580
 void ReserveTaggedPodElemsBC580(PodElemArray<8>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 8;
-    PodElem<8>* data = bytes ? (PodElem<8>*)AllocArray(bytes) : nullptr;  // hot
+    PodElem<8>* data = AllocItems<PodElem<8>>(count);  // hot
     PodElem<8>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<8>* dst = data;
@@ -1061,8 +1056,7 @@ void ReserveTaggedPodElems15D80C(PodElemArray<4>* a, u64 count);  // 0x710015D80
 void ReserveTaggedPodElems15D80C(PodElemArray<4>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 4;
-    PodElem<4>* data = bytes ? (PodElem<4>*)AllocArray(bytes) : nullptr;  // hot
+    PodElem<4>* data = AllocItems<PodElem<4>>(count);  // hot
     PodElem<4>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<4>* dst = data;
@@ -1085,8 +1079,7 @@ void ReserveGlobalPodElems(u64 count) {
     PodElemArray<8>* a = &gPodElems;
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 8;
-    PodElem<8>* data = bytes ? (PodElem<8>*)HeapAllocArray(bytes) : nullptr;  // hot
+    PodElem<8>* data = HeapAllocItems<PodElem<8>>(count);  // hot
     PodElem<8>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<8>* dst = data;  // warm 10
@@ -1128,8 +1121,7 @@ void ReserveTaggedPodElems973A7C(PodElemArray<8>* a, u64 count);  // 0x7100973A7
 void ReserveTaggedPodElems973A7C(PodElemArray<8>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 8;
-    PodElem<8>* data = bytes ? (PodElem<8>*)AllocArray(bytes) : nullptr;  // hot
+    PodElem<8>* data = AllocItems<PodElem<8>>(count);  // hot
     PodElem<8>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<8>* dst = data;  // warm 10
@@ -1174,8 +1166,7 @@ void ReservePodElems2902DC(PodElemArray<0x18>* a, u64 count);  // 0x71002902DC
 void ReservePodElems2902DC(PodElemArray<0x18>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x18;
-    PodElem<0x18>* data = bytes ? (PodElem<0x18>*)HeapAllocArray(bytes) : nullptr;  // hot
+    PodElem<0x18>* data = HeapAllocItems<PodElem<0x18>>(count);  // hot
     PodElem<0x18>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x18>* dst = data;
@@ -1334,8 +1325,7 @@ void ReservePodElems224C70(PodElemArray<0x38>* a, u64 count);  // 0x7100224C70
 void ReservePodElems224C70(PodElemArray<0x38>* a, u64 count) {  // hot 1000000
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x38;
-    PodElem<0x38>* data = bytes ? (PodElem<0x38>*)HeapAllocArray(bytes) : nullptr;  // hot
+    PodElem<0x38>* data = HeapAllocItems<PodElem<0x38>>(count);  // hot
     PodElem<0x38>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x38>* dst = data;  // cold
@@ -1359,8 +1349,7 @@ void ReservePodElems289F58(PodElemArray<0x14>* a, u64 count);  // 0x7100289F58
 void ReservePodElems289F58(PodElemArray<0x14>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x14;
-    PodElem<0x14>* data = bytes ? (PodElem<0x14>*)AllocArray(bytes) : nullptr;  // hot
+    PodElem<0x14>* data = AllocItems<PodElem<0x14>>(count);  // hot
     PodElem<0x14>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x14>* dst = data;
@@ -1407,8 +1396,7 @@ void ReservePodElems(PodElemArray<0x40>* a, u64 count)
 void ReservePodElems(PodElemArray<0x40>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x40;
-    PodElem<0x40>* data = bytes ? (PodElem<0x40>*)AllocArray(bytes) : nullptr;  // hot
+    PodElem<0x40>* data = AllocItems<PodElem<0x40>>(count);  // hot
     PodElem<0x40>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x40>* dst = data;
@@ -1482,8 +1470,7 @@ void ReserveTaggedPodElems733E84(PodElemArray<0x38>* a, u64 count);  // 0x710073
 void ReserveTaggedPodElems733E84(PodElemArray<0x38>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
-    size_t bytes = count * 0x38;
-    PodElem<0x38>* data = bytes ? (PodElem<0x38>*)AllocArray(bytes) : nullptr;
+    PodElem<0x38>* data = AllocItems<PodElem<0x38>>(count);
     PodElem<0x38>* src = a->mData;
     if (a->mCount != 0) {
         PodElem<0x38>* dst = data;  // warm 250
@@ -1525,12 +1512,8 @@ void ReserveHeapPodElems(PodElemArray<0x10>* a, u64 count)
             *dst++ = *src++;
         src = a->mData;
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(src);  // warm 300
-    }
+    if (src)
+        FreeToHeapSel(src);  // warm 300
     a->mData = data;
     a->mCapacity = count;
 }
@@ -1560,12 +1543,8 @@ void ReserveHeapPodElems(PodElemArray<8>* a, u64 count)
             *dst++ = *src++;  // warm 2
         src = a->mData;  // warm 2
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(src);  // warm 300
-    }
+    if (src)
+        FreeToHeapSel(src);  // warm 300
     a->mData = data;
     a->mCapacity = count;
 }
@@ -1605,12 +1584,8 @@ void ReserveHeapPodElems(HeapArray<ElemB>* a, u64 count)
         } while (src != end);  // warm 2
         src = a->mData;  // warm 2
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(src);  // warm 300
-    }
+    if (src)
+        FreeToHeapSel(src);  // warm 300
     a->mData = data;
     a->mCapacity = count;
 }
@@ -1643,12 +1618,8 @@ void ReserveHeapPodElems(PodElemArray<0x30>* a, u64 count)
         } while ((left -= 0x30) != 0);  // warm 2
         src = a->mData;  // warm 2
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(src);  // warm 300
-    }
+    if (src)
+        FreeToHeapSel(src);  // warm 300
     a->mData = data;
     a->mCapacity = count;
 }
@@ -1686,12 +1657,8 @@ void ReserveHeapPodElems(HeapArray<ElemC>* a, u64 count)
         } while (src != end);  // warm 2
         src = a->mData;  // warm 2
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(src);  // warm 300
-    }
+    if (src)
+        FreeToHeapSel(src);  // warm 300
     a->mData = data;
     a->mCapacity = count;
 }
@@ -1726,12 +1693,8 @@ void ReserveTaggedHeapPodElems(PodElemArray<0x24>* a, u64 count)
         } while ((left -= 0x24) != 0);  // warm 400
         src = a->mData;  // warm 400
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(src);  // warm 300
-    }
+    if (src)
+        FreeToHeapSel(src);  // warm 300
     a->mData = data;
     a->mCapacity = count;
 }
@@ -1761,12 +1724,8 @@ void ReserveHeapPodElems(PodElemArray<0x14>* a, u64 count)
             *dst++ = *src++;  // warm 400
         src = a->mData;  // warm 400
     }
-    if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(src);  // warm 300
-    }
+    if (src)
+        FreeToHeapSel(src);  // warm 300
     a->mData = data;
     a->mCapacity = count;
 }

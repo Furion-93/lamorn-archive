@@ -14,8 +14,8 @@
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
-#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct Params {
@@ -78,7 +78,7 @@ bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, cons
 bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByPlayer,
                       const SoundCurve* nearByPlayer, const Vec3* pos, f32* leftNear, f32* leftFar,
                       f32* rightNear, f32* rightFar, f32 scale) {
-    ParamSet* player = world->mPlayer->mParams;
+    Entity* player = world->mPlayer->mEntity;
     if (!player)
         return false;  // cold
     const Matrix34* place = &player->mPlace->mToWorld;
@@ -91,14 +91,14 @@ bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, cons
     s32 reference = params->mReference;
     const Matrix34* refXf;
     if (reference == Params::kPlayer) {
-        if (!world->mPlayer->mParams)  // cold
+        if (!world->mPlayer->mEntity)  // cold
             return false;  // cold
-        refXf = &world->mPlayer->mParams->mPlace->mToWorld;  // cold
+        refXf = &world->mPlayer->mEntity->mPlace->mToWorld;  // cold
     }
     CameraDirector* director = MainViewOf(world)->mDirector;
-    ParamSet* node = director->mOverride;
+    Entity* node = director->mOverride;
     if (!node)
-        node = EntityAt<ParamSet>(world, director->mHandle);
+        node = EntityAt<Entity>(world, director->mHandle);
     const Matrix34* xf = &node->mPlace->mToWorld;
     if (reference == Params::kListener)
         refXf = xf;

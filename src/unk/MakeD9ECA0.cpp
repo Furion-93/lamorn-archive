@@ -5,6 +5,7 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/CString.h"
+#include "util/MadePtrs.h"
 
 struct Entry {
     u32 w[4];
@@ -73,19 +74,13 @@ Block ReadBlock(u8* src, u8* ctx) __asm__("Fn_7100D9E9C0");
 void* PtrOf(u8* ctx) __asm__("Fn_7100B8256C");
 OptBlock ReadOpt(u8* ctx) __asm__("Fn_7100DA009C");
 
-struct Result {
-    bool mOk;     // 0x00
-    Node* mNode;  // 0x08
-    ~Result();
-};
-
-Result Make(void* self, u8* src, u8* ctx) __asm__("fn_7100D9ECA0");
+MadeOwned<Node> Make(void* self, u8* src, u8* ctx) __asm__("fn_7100D9ECA0");
 
 // m: only the registers of the cold entry copy loop differ (the original takes the source from
 // x24, the saved temporary address). equiv covers 100 %/100 % in 33 inputs; the 4 different ones
 // differ only in temporary stack words that the stubbed ReadBlock leaves unwritten.
 // 0x7100D9ECA0
-Result Make(void* self, u8* src, u8* ctx) {  // hot
+MadeOwned<Node> Make(void* self, u8* src, u8* ctx) {  // hot
     Node* node = (Node*)HeapAlloc(0xE8);
     InitNode(node, 0x57);
     *ArrayOf(node) = ReadArray(self, src + 0x48, src + 0x18, ctx + 0xB4);  // inline operator=

@@ -6,6 +6,7 @@
 #include "nn/os.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/LinkedList.h"
 #include "util/String.h"
 
 namespace movie {
@@ -62,25 +63,7 @@ struct Thread {
     u8 _00[0x58];
 };
 
-struct ChunkList {
-    MovieChunk* mHead;  // 0x00
-    MovieChunk* mTail;  // 0x08
-    u64 mCount;         // 0x10
-
-    void Remove(MovieChunk* chunk) {
-        if (mHead == chunk)
-            mHead = chunk->mNext;
-        if (mTail == chunk)
-            mTail = chunk->mPrev;
-        mCount--;
-        if (chunk->mPrev)
-            chunk->mPrev->mNext = chunk->mNext;
-        if (chunk->mNext)
-            chunk->mNext->mPrev = chunk->mPrev;
-        chunk->mPrev = nullptr;
-        chunk->mNext = nullptr;
-    }
-};
+using ChunkList = LinkedList<MovieChunk>;
 
 struct DecoderPtr {
     movie::Decoder* mPtr;

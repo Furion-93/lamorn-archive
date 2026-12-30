@@ -3,6 +3,7 @@
 #include "unk/OwnedArrays.h"
 #include "util/Heap.h"
 #include "util/HeapPtr.h"
+#include "util/MaybeOwned.h"
 #include "util/SharedPtr.h"
 
 namespace {
@@ -11,15 +12,6 @@ class BoundObject {
 public:
     virtual void Unk00();
     virtual void Delete();  // +0x08, deleting destructor
-};
-
-struct MaybeOwned {
-    bool mOwned;
-    BoundObject* mObject;
-    ~MaybeOwned() {
-        if (mOwned && mObject)
-            mObject->Delete();
-    }
 };
 
 }  // namespace
@@ -32,12 +24,12 @@ struct ResourceBindingSet {
     HeapPtr mBuffer58;                 // 0x58
     u8 unk60[8];
     HeapPtr mBuffer68;                 // 0x68
-    HeapArray<MaybeOwned> mObjects70;  // 0x70
+    OwnedHeapArray<MaybeOwned<BoundObject>> mObjects70;  // 0x70
     TSharedPtr<void> mShared80;        // 0x80
     TSharedPtr<void> mShared90;        // 0x90
     u8 unkA0[8];
     HeapPtr mBufferA8;                 // 0xA8
-    HeapArray<MaybeOwned> mObjectsB0;  // 0xB0
+    OwnedHeapArray<MaybeOwned<BoundObject>> mObjectsB0;  // 0xB0
     TSharedPtr<void> mSharedC0;        // 0xC0
     TSharedPtr<void> mSharedD0;        // 0xD0
 

@@ -4,6 +4,7 @@
 // the moved-from item) and move-constructs the new item in the gap. Returns the new item. Names are
 // guesses.
 #include "util/CString.h"
+#include "util/HeapArray.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/PlacementNew.h"
 
@@ -26,20 +27,14 @@ struct Item {
 };
 SIZE_ASSERT(Item, 0x88);
 
-struct ItemArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Item* mItems;   // 0x08
-};
+void GrowItems(HeapArray<Item>* self) __asm__("Fn_71007452F0");  // 0x71007452F0
 
-void GrowItems(ItemArray* self) __asm__("Fn_71007452F0");  // 0x71007452F0
-
-Item* InsertItem(ItemArray* self, Item* pos, Item* value)
+Item* InsertItem(HeapArray<Item>* self, Item* pos, Item* value)
     __asm__("_Z16InsertItem744008P15ItemArray744008P10Item744008S2_");  // 0x7100744008
 
 // 0x7100744008
-Item* InsertItem(ItemArray* self, Item* pos, Item* value) {  // hot
-    s64 index = pos - self->mItems;
+Item* InsertItem(HeapArray<Item>* self, Item* pos, Item* value) {  // hot
+    s64 index = pos - self->mData;
     s64 count = self->mCount;
     if ((u32)(count + 1) > (u32)self->mCapacity)
         GrowItems(self);  // cold
@@ -47,11 +42,11 @@ Item* InsertItem(ItemArray* self, Item* pos, Item* value) {  // hot
     for (s64 n = count - 1 - index; n >= 0; n--) {
         s64 i = n + index;  // count 10000
         s64 next = i + 1;  // count 10000
-        Item* items = self->mItems;  // count 10000
+        Item* items = self->mData;  // count 10000
         new (&items[next]) Item(static_cast<Item&&>(items[i]));  // count 10000
-        self->mItems[i].~Item();  // count 10000
+        self->mData[i].~Item();  // count 10000
     }
-    new (&self->mItems[index]) Item(static_cast<Item&&>(*value));
+    new (&self->mData[index]) Item(static_cast<Item&&>(*value));
     self->mCount++;
-    return &self->mItems[index];
+    return &self->mData[index];
 }

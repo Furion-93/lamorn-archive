@@ -3,14 +3,12 @@
 // re-points mSelf), the old buffer freed. Names are guesses.
 #include "main/Module.h"
 #include "memory/Alloc.h"
+#include "util/AllocItems.h"
+#include "util/HeapArray.h"
 #include "util/IdCallback.h"
 #include "util/PlacementNew.h"
 
-struct IdCallbackArray {
-    s32 mCount;
-    s32 mCapacity;
-    IdCallback* mData;
-
+struct IdCallbackArray : HeapArray<IdCallback> {
     void Grow(u64 n) __asm__("_ZN21IdCallbackArray3EC8804GrowEm");  // 0x71003EC880
 };
 
@@ -28,8 +26,7 @@ void IdCallbackArray::Grow(u64 n) {
 #pragma nounroll
     while (cap < need)
         cap <<= 1;
-    u64 bytes = cap * sizeof(IdCallback);
-    IdCallback* data = bytes ? (IdCallback*)HeapAllocArray(bytes) : nullptr;
+    IdCallback* data = HeapAllocItems<IdCallback>(cap);
     IdCallback* old = mData;
     if (mCount != 0) {
         IdCallback* dst = data;

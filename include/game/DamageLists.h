@@ -1,6 +1,7 @@
 #pragma once
 // Part of the damage information, see game/DamageInfo.h.
 #include "util/SmallArray.h"
+#include "util/SortedSearch.h"
 
 struct GameVariableRef;  // EnumRef
 
@@ -47,19 +48,7 @@ struct DamageLists {
     bool Overlaps(const DamageLists& other) const __asm__("_ZNK16KeyFlagSet1CD6D48OverlapsEPKS_");  // 0x71001CD6D4
     // the first id that is not less
     [[gnu::always_inline]] const u32* LowerBound(u32 id) const {
-        const u32* first = mIds.begin();
-        s64 count = mIds.end() - first;
-        while (count > 0) {
-            s64 half = (u64)count >> 1;
-            const u32* mid = first + half;
-            if (*mid < id) {
-                first = mid + 1;
-                count = count - half - 1;
-            } else {
-                count = half;
-            }
-        }
-        return first;
+        return LowerBoundOf(mIds.begin(), mIds.end() - mIds.begin(), id);
     }
 
     // only mIds and mValues

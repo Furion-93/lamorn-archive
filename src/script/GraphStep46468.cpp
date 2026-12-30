@@ -14,28 +14,14 @@
 // Fn_7100046B18 M: tools/synth/Fn46B18.py, equiv.py --real --no-step-in --native 0x7100046468,0x7100047520
 // --max-insns 100000 REAL-EQUAL (84 % of the original, which inlines Init47520); mutants 17/24 caught, 7
 // inconclusive (x3 left over at the recursive call), none missed.
-#include "types.h"
+#include "util/Delegate.h"
+#include "util/SortedSearch.h"
 
 struct ScriptCtx;
-struct ScriptTarget;
 
-struct ScriptDelegate {
-    ScriptTarget* mObj;                                                  // 0x00
-    bool (ScriptTarget::*mFn)(ScriptCtx* ctx, const void* param, f32 dt);  // 0x08
-    const void* mManager;                                                     // 0x18, stored functor: mObj = this
-
-    [[gnu::always_inline]] bool IsUnbound() const { return !mObj && !mFn && !mManager; }
-    [[gnu::always_inline]] void Assign(const ScriptDelegate& o) {
-        if (this == &o)
-            return;
-        mObj = o.mObj;
-        mFn = o.mFn;
-        mManager = o.mManager;
-        if (mManager)
-            mObj = (ScriptTarget*)this;
-    }
+struct ScriptDelegate : Delegate<bool(ScriptCtx* ctx, const void* param, f32 dt)> {
     [[gnu::always_inline]] bool operator==(const ScriptDelegate& o) const {
-        return mFn == o.mFn && mManager == o.mManager && (mManager || mObj == o.mObj);
+        return mFunction == o.mFunction && mPlain == o.mPlain && (mPlain || mSelf == o.mSelf);
     }
 };
 static_assert(sizeof(ScriptDelegate) == 0x20);
@@ -130,19 +116,7 @@ struct ScriptOverrides {
     [[gnu::always_inline]] const ScriptDelegate* Find(u32 key) const {
         u32* keys = mKeys;
         s64 sorted = mSorted;
-        u32* it = keys;
-        if (sorted >= 1) {
-            s64 len = sorted & 0x3FFFFFFFFFFFFFFF;
-            do {
-                s64 half = (u64)len >> 1;
-                if (it[half] < key) {
-                    it += half + 1;
-                    len = len + ~half;
-                } else {
-                    len = half;
-                }
-            } while (len > 0);
-        }
+        u32* it = LowerBound(keys, keys + sorted, key);
         s32 count = mCount;
         u32* head = keys + sorted;
         if (it == head || key < *it) {
@@ -276,21 +250,21 @@ u64 ChangeSubgraph(ScriptGraph* self, ScriptNode* node, const void* link, Script
         s32 c = node->mCondition;
         if (c >= 0 && c < def->mConditionCount) {
             ScriptDelegate* d = &self->mConditions[c];
-            if (d->IsUnbound()) {
-                d->Assign(gDefaultDelegate);
+            if (!*d) {
+                *d = gDefaultDelegate;
                 if (self->mOverridesOn == 1) {
                     u32 id = node->mId;
                     for (ScriptGraph* g = self; g; g = g->Up()) {
                         if (id != 0xFFFFFFFF) {
                             if (const ScriptDelegate* o = g->mByNode.Find(id)) {
-                                d->Assign(*o);
+                                *d = *o;
                                 break;
                             }
                         }
                         ScriptParam* p = node->mParam;
                         if (p && p->mId != 0xFFFFFFFF) {
                             if (const ScriptDelegate* o = g->mByParam.Find(p->mId)) {
-                                d->Assign(*o);
+                                *d = *o;
                                 break;
                             }
                         }
@@ -301,7 +275,7 @@ u64 ChangeSubgraph(ScriptGraph* self, ScriptNode* node, const void* link, Script
             if (*d == gDefaultDelegate)
                 yes = false;
             else
-                yes = (d->mObj->*d->mFn)(ctx, &node->mParam, dt);
+                yes = (*d)(ctx, &node->mParam, dt);
             if (node->mInvert & 1)
                 yes = !yes;
             if (yes)

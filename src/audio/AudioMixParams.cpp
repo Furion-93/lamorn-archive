@@ -2,6 +2,7 @@
 // UpdateTimedFades, src/audio/AudioMixFades.cpp). Names are guesses.
 #include "audio/AudioSlot.h"
 #include "audio/SlotVoice.h"
+#include "math/Abs.h"
 #include "math/CMath.h"
 
 extern const f32 kDbScale;  // 0x71013BEA00, 0.05 (dB to a power of 10)
@@ -80,7 +81,7 @@ void ApplyMixParams(f32 level, void* out, const void* in) {
             send = db;  // cold
         } else {
             f32 gain = 0.0f;  // cold
-            if (!(__builtin_fabsf(db) < kDbScale))
+            if (!(Abs(db) < kDbScale))
                 gain = powf(10.0f, db * kDbScale) - 1.0f;
             [[clang::always_inline]] send = GainToDb(level * gain + 1.0f);
         }

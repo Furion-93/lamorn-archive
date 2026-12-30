@@ -3,32 +3,22 @@
 // result (Fn_710017FBD0). Names are guesses.
 #include "unk/Entry07EE30.h"
 #include "util/Heap.h"
+#include "util/MaybeOwned.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-// a buffer that frees its pointer when it owns it
-struct Buf {
-    bool mOwned;  // 0x00
-    void* mPtr;   // 0x08
-
-    ~Buf() {
-        if (mOwned)
-            HeapFree(mPtr);
-    }
-};
 
 struct Reader {
     u8 mA;       // 0x00
     u8 mB;       // 0x01
     u8 mFlags;   // 0x02
-    Buf mBuf;    // 0x08
+    MaybeOwnedBuffer mBuf;  // 0x08
     u64 mUnk18;  // 0x18
     u32 mSize;   // 0x20
     u8 mMode;    // 0x24
     u32 mCount;  // 0x28
 };
 
-void InitReader(Reader* self, u32 a, u64 b, u64 c, u32 size, Buf* buf)
+void InitReader(Reader* self, u32 a, u64 b, u64 c, u32 size, MaybeOwnedBuffer* buf)
     __asm__("Fn_710007EDF4");                                                       // 0x710007EDF4
 TSharedPtr<void> ReadBlock(Reader* reader, void* source) __asm__("Fn_710052983C");  // 0x710052983C
 TSharedPtr<void> ShareObject(Entry07EE30* entry) __asm__("Fn_710017FBD0");          // 0x710017FBD0
@@ -40,9 +30,9 @@ void MakeEntry(TSharedPtr<void>* out, void* source) {
     u32 storage = 0;  // cold
     TSharedPtr<void> object;  // cold
     {
-        Buf buf;  // cold
-        buf.mOwned = false;  // cold
-        buf.mPtr = &storage;  // cold
+        MaybeOwnedBuffer buf;  // cold
+        buf.mIsOwned = false;  // cold
+        buf.mData = &storage;  // cold
         Reader reader;  // cold
         InitReader(&reader, 0, 0, 0, 4, &buf);  // cold
         reader.mFlags |= 4;  // cold

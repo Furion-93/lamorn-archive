@@ -1,6 +1,6 @@
 // Destructor body: resets the vtable and frees the owned buffer at +0x28 through its heap.
 // Names are guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 extern u8 vt_BufferOwner[] __asm__("g_71017C4320");
 
@@ -15,10 +15,6 @@ void Destroy(Owner* self) __asm__("_Z13DestroyF30044P11OwnerF30044");  // 0x7100
 // 0x7100F30044
 void Destroy(Owner* self) {
     self->mVtable = vt_BufferOwner;  // hot
-    if (void* p = self->mBuffer) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // warm 450
-        owner = owner ? owner : gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(p);  // warm 450
-    }
+    if (void* p = self->mBuffer)
+        FreeToHeapSel(p);  // warm 450
 }

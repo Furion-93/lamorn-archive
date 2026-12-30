@@ -1,15 +1,12 @@
 // Reserve of a {count, capacity, data} array of 16-byte PODs in tagged memory. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
 struct Pod16 {
     u64 a, b;
 };
 
-struct Pod16Array {
-    s32 mCount;
-    s32 mCapacity;
-    Pod16* mData;
-
+struct Pod16Array : HeapArray<Pod16> {
     void Reserve(u64 count) __asm__("_ZN16Pod16Array78BD687ReserveEm");  // 0x710078BD68
 };
 

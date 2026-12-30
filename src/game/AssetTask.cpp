@@ -9,7 +9,7 @@
 struct DirectSharedPtr {
     void* mPtr;
     RefCounted* mOwner;
-    DirectSharedPtr() : mPtr(nullptr), mOwner(Opaque(&gNullResourceDirect)) { mOwner->AddRef(); }
+    DirectSharedPtr() : mPtr(nullptr), mOwner(&gNullResource) { mOwner->AddRef(); }
 };
 
 class ENGINE_API AssetTaskBase {

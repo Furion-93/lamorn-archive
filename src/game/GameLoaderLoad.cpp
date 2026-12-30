@@ -1,5 +1,6 @@
 // GameLoader::Load: one step of loading a game. mStep says which; a step that has to wait returns and is tried again
 // with the next call, the others go on by themselves or with the next call as in the original. Names are guesses.
+#include "math/MinMax.h"
 #include "util/Atomic.h"
 #include "util/InlineFreeCold.h"
 
@@ -298,7 +299,7 @@ INLINE void Append(String& text, const String& tail) {
     if (!old || old->mRefCount != 1 || old->mCapacity < need) {
         u64 capacity = need;
         if (old && old->mCapacity < need) {
-            capacity = old->mCapacity > 8 ? old->mCapacity : 8;
+            capacity = LargerOf(old->mCapacity, 8);
             while (capacity < need)
                 capacity *= 2;
         }

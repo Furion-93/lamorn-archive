@@ -7,9 +7,11 @@
 // M (equiv --real --no-step-in --max-calls 2000 over tools/synth/WalkRegions22B978.py, stack buffers
 // compared up to the 12-byte vectors (POINTEE / MP4_EQUIV_POINTEE_SAME = 12): REAL-EQUAL, 80 % / 71 %
 // covered; the map lookup and the vector growth stay unexecuted; 12 of 14 executed mutants caught).
+#include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "world/NavMesh.h"
 
@@ -20,17 +22,13 @@ struct Requirements {
         __asm__("_ZNK18Requirements1A04749IsMissingEPKhPKj");  // 0x71001A0474
 };
 
-struct SharedRegions {
-    s32 mCount;
-    s32 mCapacity;
-    TSharedPtr<NavRegion>* mData;
-
+struct SharedRegions : HeapArray<TSharedPtr<NavRegion>> {
     static TSharedPtr<NavRegion>* Allocate(u64 cap) {
         return cap * 16 ? (TSharedPtr<NavRegion>*)HeapAllocArray(cap * 16) : nullptr;
     }
     static void Release(TSharedPtr<NavRegion>* data) { HeapFree(data); }
 
-    SharedRegions() : mCount(0), mCapacity(0), mData(nullptr) {}
+    SharedRegions() : HeapArray{0, 0, nullptr} {}
     ~SharedRegions() {
         for (TSharedPtr<NavRegion>*it = mData, *end = mData + mCount; it != end; ++it)
             it->~TSharedPtr();
@@ -159,7 +157,7 @@ bool FindEntry(NavRegion* part, const AudioVec3* pos, const f32* dir, u32 unk, A
         f32 sideX = b->x - a->x;
         f32 sideZ = b->z - a->z;
         f32 cross = sideZ * dirX - sideX * dirZ;
-        if (__builtin_fabsf(cross) < kEpsilon)
+        if (IsSmall(cross, kEpsilon))
             continue;
         f32 sideDistance = a->x * sideZ - a->z * sideX;
         f32 distance = sideZ * pos->x - pos->z * sideX;
@@ -173,7 +171,7 @@ bool FindEntry(NavRegion* part, const AudioVec3* pos, const f32* dir, u32 unk, A
             continue;
         f32 y;
         f32 ny = region->mNormal.y;
-        if (__builtin_fabsf(ny) < kEpsilon) {
+        if (IsSmall(ny, kEpsilon)) {
             y = region->mPoint.y;
         } else {
             f32 num = (hit.x - region->mPoint.x) * region->mNormal.x + ny * (0.0f - region->mPoint.y) +

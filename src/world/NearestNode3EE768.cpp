@@ -2,6 +2,7 @@
 // the range, the direction it lies in and the side it faces. Names are guesses.
 // Status M: equiv no difference (98 % / 98 %, 62 inputs; only weak notes on s0, which is not returned). The original
 // keeps the frame and the query in float registers and spills them around the calls in cold blocks.
+#include "math/Abs.h"
 #include "math/Functions.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
@@ -12,10 +13,6 @@ AudioVec3 MultiplyTransposed(const NavMeshFrame* m, const AudioVec3* v)
 
 extern const f32 kConeTolerance __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 extern const f32 kFacingCosine __asm__("g_71013BE6A4");   // 0x71013BE6A4
-
-static inline bool IsZero(const AudioVec3& v) {
-    return IsSmall(v, kNearEpsilon);
-}
 
 // 0x71003EE768
 FindNodeResult FindNearestNode(const NavNodePath* path, const AudioVec3* pos, s32* out, const NavNodeQuery* query) {
@@ -38,7 +35,7 @@ FindNodeResult FindNearestNode(const NavNodePath* path, const AudioVec3* pos, s3
     AudioVec3 dir = {0.0f, 0.0f, 0.0f};
     if (CanNormalize(turned))
         dir = NormalizedInline(turned);
-    bool checksDir = !IsZero(dir) && !(__builtin_fabsf(query->mCone + 1.0f) < kConeTolerance);
+    bool checksDir = !IsSmall(dir, kNearEpsilon) && !(Abs(query->mCone + 1.0f) < kConeTolerance);
 
     if (mesh->mNodeCount < 1)
         return kNoNodeInRange;

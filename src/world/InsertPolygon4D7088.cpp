@@ -138,14 +138,10 @@ static inline Vertex* Vertices(Node* n) {
     return e && e->mVertexCount ? e->mVertices : n->mVertices;
 }
 
-static inline bool Near(const AudioVec3& a, const AudioVec3& b) {
-    return IsNear(a, b, kSame);
-}
-
 // index of the vertex of n at p, -1 when there is none
 static inline s64 FindVertex(Node* n, const AudioVec3& p) {
     for (s64 i = 0; i < VertexCount(n); ++i)
-        if (Near(Vertices(n)[i].mPos, p))
+        if (IsNear(Vertices(n)[i].mPos, p, kSame))
             return i;
     return -1;
 }

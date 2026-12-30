@@ -1,6 +1,8 @@
 // Destroys a range of maybe-owned pointers to maybe-owned heap buffers. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 
@@ -41,11 +43,7 @@ void DestroyRange(MaybeOwnedBufferPtr* first, MaybeOwnedBufferPtr* last) {
 }
 
 // objects with a virtual deleting destructor
-struct MaybeOwnedArray6A54C0 {
-    s32 mCount;
-    s32 mCapacity;
-    MaybeOwnedObject* mData;
-
+struct MaybeOwnedArray6A54C0 : HeapArray<MaybeOwnedObject> {
     ~MaybeOwnedArray6A54C0();  // 0x71006A54C0
 };
 
@@ -65,11 +63,7 @@ MaybeOwnedArray6A54C0::~MaybeOwnedArray6A54C0() {
 #include "util/SharedPtr.h"
 
 // an array of shared pointers whose buffer goes back to its heap
-struct SharedPtrArray5B3490 {
-    s32 mCount;
-    s32 mCapacity;
-    TSharedPtr<void>* mData;
-
+struct SharedPtrArray5B3490 : HeapArray<TSharedPtr<void>> {
     ~SharedPtrArray5B3490();  // 0x71005B3490
 };
 
@@ -112,16 +106,8 @@ BlockTable726F20::~BlockTable726F20() {  // hot
             Free(it->mBlock);  // warm 400
         entries = mEntries;  // warm 400
     }
-    if (entries) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)entries - gHeapRegions.base) >> 20];  // warm 450
-        owner = owner ? owner : gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(entries);  // cold
-    }
-    if (void* buffer = mBuffer) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)buffer - gHeapRegions.base) >> 20];  // warm 450
-        owner = owner ? owner : gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(buffer);  // warm 450
-    }
+    if (entries)
+        FreeToHeapSel(entries);  // warm 450
+    if (void* buffer = mBuffer)
+        FreeToHeapSel(buffer);  // warm 450
 }

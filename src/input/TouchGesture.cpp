@@ -1,5 +1,6 @@
 // TouchTrackerBase::UpdateGesture: a swipe is a touch that ended within half a second and moved far enough.
 #include "game/GameFlowInput.h"
+#include "math/Abs.h"
 
 extern const f32 kSwipeMinTime;  // 0x71013BE964, 0.2
 f32 Vec2Length(const f32* v);  // 0x7100651600
@@ -62,7 +63,7 @@ void TouchTrackerBase::UpdateGesture() {
         if (Vec2Length(delta) >= 0.5f) {
             u32 vertical = delta[1] < 0.0f ? 8 : 0x10;
             u32 horizontal = delta[0] < 0.0f ? 2 : 4;
-            u32 dir = __builtin_fabsf(delta[0]) < __builtin_fabsf(delta[1]) ? vertical : horizontal;
+            u32 dir = Abs(delta[0]) < Abs(delta[1]) ? vertical : horizontal;
             mGestures |= dir;
             __builtin_memcpy(&mSwipe, delta, 8);
         }

@@ -3,16 +3,13 @@
 // Status M: equiv finds no difference (83 %); both copy loops count differently than in the original.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct Item {
     u64 lo, hi;
 };
 
-struct Array {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Item* mData;    // 0x08
-
+struct Array : HeapArray<Item> {
     Array& operator=(const Array& other) __asm__("_ZN11Array3698B0aSERKS_");  // 0x71003698B0
 };
 

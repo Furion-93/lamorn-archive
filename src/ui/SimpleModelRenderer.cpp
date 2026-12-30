@@ -54,9 +54,9 @@ void SimpleModelRenderer::Load(LoadRequest* request, CEntityComponent* owner, co
     if (!model->mData[0])
         if (!model->mData[1])  // warm 10
             return;            // cold
-    const EntityInfo* entity = owner->mEntity;
+    const Entity* entity = owner->mEntity;
     const Box* bounds = FindModelBounds(gAssetLoader, model, GetSceneKey(entity));
-    mBounds = Scaled(*bounds, &GetPlace(entity)->mScale.x);
+    mBounds = Scaled(*bounds, &entity->mPlace->mScale.x);
 }
 
 // --- Attach: makes the node
@@ -129,7 +129,7 @@ void SimpleModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, con
         if (!source->mModel.mData[1])                                       // warm 1
             return RequestDelete(EntitiesOf(ctx), owner->mId, nullptr, 0);  // warm 1
 
-    const EntityInfo* entity = owner->mEntity;
+    const Entity* entity = owner->mEntity;
     Mtx34 transform = ScaledTransform(entity);
     ModelFlags flags;
     flags.mMode = ModelFlags::kOpaque;

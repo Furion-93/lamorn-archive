@@ -6,6 +6,7 @@
 
 #include "audio/AudioSlot.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "types.h"
 #include "math/MinMax.h"
 #include "util/CString.h"
@@ -108,8 +109,8 @@ void UpdateMixFades(MixFades* fades, SoundStates* states, f32 dt) {
             fades->mChanged.Add(e->mMask);
         }
         // a channel that becomes audible starts its sound state
-        if (__builtin_fabsf(level) < kEpsilon) {
-            if (!(__builtin_fabsf(e->mLevel) < kEpsilon) && e->mSoundId != -1)
+        if (IsSmall(level, kEpsilon)) {
+            if (!IsSmall(e->mLevel, kEpsilon) && e->mSoundId != -1)
                 StartSoundState(states, e->mSoundId);
         }
     }

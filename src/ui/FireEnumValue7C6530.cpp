@@ -33,10 +33,7 @@ void FireEventWithRealVar(CEntityComponent* self, StateContext* ctx, ScriptEvent
             OptionalU32 number = FindEnumValue(GetVariables(self, ctx), event->mVariable);  // warm 10
             if (number.has) {                                                               // warm 10
                 SenderInfo sender;
-                const u8* src = self->mEntity->ref;
-                sender.sender = self->mId;
-                sender.valid = true;
-                memcpy(sender.ref, src, sizeof(sender.ref));
+                FillSender(sender, self->mId, self->mEntity);
                 MessageValue value;
                 InitFloatValue(&value);
                 value.f = number.AsFloat();

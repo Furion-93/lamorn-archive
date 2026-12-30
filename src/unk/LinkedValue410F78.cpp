@@ -2,15 +2,10 @@
 // (an optional float whose change is reported to member-function delegates). Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/Delegate.h"
 #include "util/VirtualSlots.h"
 
-class ValueListener;
-
-struct ValueDelegate {
-    ValueListener* mObj;                                // 0x00
-    void (ValueListener::*mFn)(EntityWorld*, f32*);     // 0x08
-    u64 mUnk18;
-};
+using ValueDelegate = Delegate<void(EntityWorld*, f32*)>;
 
 struct LinkedValueEntity {
     u8 mUnk00[0xFC];
@@ -28,7 +23,7 @@ struct LinkedValueEntity {
         mValueSet = 1;  // cold
         mValue = v;  // cold
         for (ValueDelegate *d = mDelegates, *end = mDelegates + mDelegateCount; d != end; ++d)  // cold
-            (d->mObj->*d->mFn)(world, &mValue);  // cold
+            (*d)(world, &mValue);  // cold
     }
 };
 

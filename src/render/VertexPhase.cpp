@@ -5,7 +5,6 @@
 #include "memory/Alloc.h"
 #include "util/PlacementNew.h"
 
-extern const f32 kMaxPhase __asm__("g_71013BEF98");  // 65535
 
 // 0x7100E07ED4
 bool VertexPhase::IsMoving() const {
@@ -30,12 +29,11 @@ void VertexPhase::Reset() {
     mPhase.mValue = 0.0f;
 }
 
-// M: equiv EQUAL with 100 %, the last two operations are in another order
 // 0x7100610CEC
-[[gnu::noinline]] void VertexPhase::WritePhase(u8* const* streams) const {
+[[gnu::cold, gnu::noinline]] void VertexPhase::WritePhase(u8* const* streams) const {
     f32 phase = mPhase.mValue;
     phase = Max(0.0f, phase);
-    phase = phase + -1.0f >= 0.0f ? kMaxPhase : phase * kMaxPhase;
+    phase = phase + -1.0f >= 0.0f ? 65535.0f : phase * 65535.0f;
     ((u16*)GetInstanceValue(streams, &mPlace))[1] = (u16)(s32)phase;
 }
 

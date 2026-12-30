@@ -1,5 +1,6 @@
 // Moves a point along y onto a plane (normal at +0x4C, a point on it at +0x60); a plane that is
 // nearly vertical gives the plane point's height instead. Names are guesses.
+#include "math/Near.h"
 #include "math/Types.h"
 
 extern const f32 kPlaneEps __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
@@ -17,7 +18,7 @@ struct Plane {
 [[gnu::cold]] void Plane::ProjectY(Vec3* p) const {
     f32 ny = mNormal.y;
     f32 y;
-    if (__builtin_fabsf(ny) < kPlaneEps) {
+    if (IsSmall(ny, kPlaneEps)) {
         y = mPoint.y;  // cold
     } else {
         f32 dx = p->x - mPoint.x;

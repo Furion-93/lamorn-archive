@@ -94,6 +94,7 @@ void ReserveArenaPod64(ArenaPodArray64* a, u64 count)
 // The same for shared pointers ({object, owner}): the elements are moved over (the old ones are left
 // on gNullResource and released), the old buffer goes to the heap that owns it. 3 identical copies.
 #include "memory/Alloc.h"
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
 
@@ -382,10 +383,7 @@ void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count);  // 0x710053643C
     if (a->mArenaBuf == src) {
         a->mArenaBuf = a;
     } else if (src) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 450
-        owner = owner ? owner : gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(src);  // warm 450
+        FreeToHeapSel(src);  // warm 450
     }
     a->mData = data;
     a->mCapacity = count;

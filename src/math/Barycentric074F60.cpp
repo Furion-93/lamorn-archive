@@ -1,6 +1,7 @@
 // Barycentric coordinates of p in the triangle a, b, c, computed in double. A degenerate triangle
 // falls back to the edge a-b, then to the edge a-c (all weight on a when that is degenerate too).
 // Names are guesses.
+#include "math/Abs.h"
 #include "math/Types.h"
 
 extern const f64 kEps __asm__("g_71013BF3F0");  // 1e-9
@@ -23,10 +24,10 @@ Bary Barycentric(const Vec3* a, const Vec3* b, const Vec3* c,
     f64 d11 = e1y * e1y + e1x * e1x + e1z * e1z;
     f64 det = d00 * d11 - d01 * d01;
     Bary r;
-    if (__builtin_fabs(det) < kEps) {
-        if (__builtin_fabs(d00) < kEps) {  // cold
+    if (Abs(det) < kEps) {
+        if (Abs(d00) < kEps) {  // cold
             f64 w = (e1y * py + e1x * px + e1z * pz) / d11;  // cold
-            bool flat = __builtin_fabs(d11) < kEps;  // cold
+            bool flat = Abs(d11) < kEps;  // cold
             r.u = flat ? 1.0f : (f32)(1.0 - w);  // cold
             r.v = 0.0f;  // cold
             r.w = flat ? 0.0f : (f32)w;  // cold

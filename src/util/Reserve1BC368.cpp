@@ -5,17 +5,14 @@
 // strings in registers across the loops and the grow path out of line.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/VectorInsert.h"
 
 struct Elem {
     u64 a, b;
 };
 
-struct Vec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Elem* mData;    // 0x08
-
+struct Vec : HeapArray<Elem> {
     static Elem* Allocate(u64 cap) {
         return (Elem*)AllocArray(cap * sizeof(Elem));
     }

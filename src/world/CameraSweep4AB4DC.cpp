@@ -19,10 +19,11 @@
 #include "math/Constants.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/Product.h"
 
 static constexpr u32 kNoBody = 0xFFFFFFFF;  // as HitSide::mId
@@ -102,13 +103,8 @@ u32 CastShape(CollisionWorld* collision, Sphere* shape, const Matrix34* transfor
               u32 ignored, AudioVec3* dir, f32* dist, SweepResult* out) __asm__("Fn_7100091E70");
 
 [[gnu::always_inline]] inline void FreeBuffer(void* p) {
-    if (p) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // cold
-        if (!owner)                                                                        // cold
-            owner = gDefaultAllocator;                                                     // cold
-        if (owner)                                                                         // cold
-            owner->Free(p);                                                                // cold
-    }
+    if (p)
+        FreeToHeap(p);  // cold
 }
 
 AudioVec3 SweepCamera(
@@ -119,7 +115,7 @@ AudioVec3 SweepCamera(
 AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target, const AudioVec3* start,
                       const CameraLens* lens, f32 dt) {
     AudioVec3 from = *start;
-    if (__builtin_fabsf(dt) < kEpsilon)
+    if (IsSmall(dt, kEpsilon))
         return from;
     AudioVec3 velocity = {0.0f, 0.0f, 0.0f};
     if (dt > 0.0f) {
@@ -128,8 +124,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
         velocity.y = inverse * (target->y - from.y);
         velocity.z = inverse * (target->z - from.z);
     }
-    if (__builtin_fabsf(from.x - target->x) < kNearEpsilon && __builtin_fabsf(from.y - target->y) < kNearEpsilon &&
-        __builtin_fabsf(from.z - target->z) < kNearEpsilon)
+    if (IsNear(from, *target, kNearEpsilon))
         return from;
 
     AudioVec3 reached = from;
@@ -196,7 +191,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
         shape.mUnk38 = false;
         u32 answer = CastShape(collision, &shape, &kIdentityMatrix, filter->mUnk28, filter->mUnk18, 0xFFFFFFFF, &dir,
                                &dist, &result);
-        if (answer == kStartsInside || __builtin_fabsf(dist) < kEpsilon) {
+        if (answer == kStartsInside || IsSmall(dist, kEpsilon)) {
             // inside: push out along the summed normals
             AudioVec3 sum = {0.0f, 0.0f, 0.0f};
             s32 normalCount = 0;
@@ -284,7 +279,7 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
                 remaining -= step;
                 slid = true;
                 pushes = 0;
-                step = remaining < dt ? remaining : dt;
+                step = SmallerOf(remaining, dt);
             }
         } else {
             // free: the step is reached

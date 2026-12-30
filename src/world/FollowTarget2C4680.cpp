@@ -26,11 +26,10 @@
 #include "math/Transform.h"
 #include "math/VectorMath.h"
 #include "ui/CharacterPose.h"
-#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "util/FastMath.h"
-#include "util/OptF32.h"
 #include "world/AnimatedModel.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct Attachment;
@@ -43,7 +42,7 @@ struct TimerList;
 struct ShortTimerList;
 
 void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode, u32 addOffset,
-                        OptF32 param)
+                        OptionalOf<f32> param)
     __asm__(
         "_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");  // 0x7100216650
 bool ResolveTarget(Holder* self, EntityWorld* world, s32 index, Matrix34* out) __asm__(
@@ -293,5 +292,5 @@ void FollowTarget(Follower* self, EntityWorld* world, f32 dt) {
     TurnToward(&out, cur, target, slot->mMode, params->mTurnSpeed * dt * kDegToRad);
     MoveToward(&out, cur, target, params->mMoveSpeed * dt);
     EntityBase* attachment = GetEntityAt(world, self->mAttachment);
-    SetAttachTransform((Attachment*)attachment, (World*)world, (const Mtx*)&out, 1, 0, OptF32{0.0f, false});
+    SetAttachTransform((Attachment*)attachment, (World*)world, (const Mtx*)&out, 1, 0, OptionalOf<f32>{0.0f, false});
 }

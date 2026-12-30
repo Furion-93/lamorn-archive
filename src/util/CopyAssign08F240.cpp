@@ -8,16 +8,11 @@
 struct JobHandleControl;
 void ReleaseJobHandle(JobHandleControl* handle);  // 0x710008FF00
 
-struct Handle {
-    SharedControl* mControl;  // 0x00
-    void* mObject;            // 0x08
-};
-
-Handle* CopyAssign(Handle* self, const Handle* other)
+HandleRef* CopyAssign(HandleRef* self, const HandleRef* other)
     __asm__("_Z16CopyAssign08F240P12Handle08F240PKS_");
 
 // 0x710008F240
-Handle* CopyAssign(Handle* self, const Handle* other) {  // hot
+HandleRef* CopyAssign(HandleRef* self, const HandleRef* other) {  // hot
     if (other->mControl != self->mControl) {
         ReleaseJobHandle((JobHandleControl*)self);
         SharedControl* control = other->mControl;

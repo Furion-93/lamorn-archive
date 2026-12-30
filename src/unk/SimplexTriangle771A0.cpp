@@ -54,7 +54,7 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir) {
                 AudioVec3 e = a - b2;
                 AudioVec3 bp = p - b2;
                 f32 d = Dot(e, bp);
-                if (__builtin_fabsf(d) < kEpsilon) {
+                if (IsSmall(d, kEpsilon)) {
                     if (IsSmall(bp, kTouchEpsilon))
                         return 1;
                     RemoveAll(t, 0);
@@ -88,7 +88,7 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir) {
             if (!(Dot(Cross(ab, n), p - a) > 0.0f)) {
                 AudioVec3 nn = Normalized(&n);
                 f32 d = Dot(p - c, nn);
-                if (__builtin_fabsf(d) < kTouchEpsilon)
+                if (IsSmall(d, kTouchEpsilon))
                     return 1;
                 if (d > 0.0f)
                     *dir = n;

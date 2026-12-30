@@ -10,7 +10,6 @@
 // difference, 99 % covered; only a weak note on a saved register past the quaternion passed to SetPose;
 // wrong flags, products, signs, matrix entries and stores are caught (DIFFERENT).
 #include "game/EntityWorld.h"
-#include "game/MovableEntity.h"
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
@@ -19,6 +18,8 @@
 #include "util/AtOffset.h"
 #include "util/FastMath.h"
 #include "util/VirtualSlots.h"
+#include "world/Entity.h"
+#include "world/Room.h"
 
 struct RootMotion {
     Quat mRotation;  // 0x00
@@ -27,7 +28,7 @@ struct RootMotion {
 
 extern const f32 kMinTurn __asm__("g_71013BEF94");  // 0x71013BEF94
 
-void AdvanceCharacter(AnimatedCharacter* character, struct AiRoom* room, f64 dt) __asm__("Fn_71000EF1E0");
+void AdvanceCharacter(AnimatedCharacter* character, Room* room, f64 dt) __asm__("Fn_71000EF1E0");
 Vec3 QuatLog(const Quat* q) __asm__("_Z13QuatLogB376D8PK10QuatB376D8");
 Quat RotationToQuat(const Matrix34& m) __asm__("_Z14RotationToQuatRK8Matrix34");
 void TickFollowers(Followers* followers, StateContext* ctx, AnimatedCharacter* character,
@@ -199,7 +200,7 @@ static inline phys::Body* FindBody(EntityWorld* world, u32 handle) {
 }
 
 // moves the entity itself; its listeners are told only when its place has changed
-[[gnu::always_inline]] static inline void MoveEntity(CharacterRenderer* self, MovableEntity* entity,
+[[gnu::always_inline]] static inline void MoveEntity(CharacterRenderer* self, Entity* entity,
                                                      const RootMotion* root, u8 flags) {
     EntityPlace* placement = entity->mPlace;
     Vec3 position;
@@ -245,7 +246,7 @@ void CharacterRenderer::Tick(StateContext* ctx, f32 dt) {
     if (!mCharacter)
         return;
     EntityWorld* world = (EntityWorld*)ctx;
-    AdvanceCharacter(mCharacter, ((MovableEntity*)mOwner->mEntity)->mRoom, dt);
+    AdvanceCharacter(mCharacter, mOwner->mEntity->mRoom, dt);
     if (mMovesEntity) {
         AnimatedCharacter::Pose* pose = mCharacter->GetPose();
         u8 flags = pose->mRootFlags;
@@ -253,7 +254,7 @@ void CharacterRenderer::Tick(StateContext* ctx, f32 dt) {
         if (flags && (offset = pose->mRootMotion)) {
             const RootMotion* root = AtOffset<const RootMotion>(pose, offset);
             phys::Body* body = FindBody(world, mMover);
-            MovableEntity* entity = (MovableEntity*)mOwner->mEntity;
+            Entity* entity = mOwner->mEntity;
             if (!body)
                 MoveEntity(this, entity, root, flags);
             else if (mSetsPose)

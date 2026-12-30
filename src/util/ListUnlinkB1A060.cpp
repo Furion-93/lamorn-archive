@@ -1,4 +1,5 @@
 // Unlinks a node from an intrusive {head, tail, count} list. Names are guesses.
+#include "util/CallbackList.h"
 #include "util/LinkedNodes.h"
 
 void UnlinkNode(LinkedNodes<0x620>* list, LinkedNode<0x620>* node)
@@ -41,25 +42,10 @@ void UnlinkNode(LinkedNodes<0x10E0>* list, LinkedNode<0x10E0>* node) {
 
 // --- a node that knows its list (+0x38), links at +0x08 / +0x10; the list pointer is cleared at the end
 // M: the original loads node->mNext again inside each branch and clears mList after the links
-struct OwnedNodes;
-struct OwnedNode {
-    u8 _00[8];
-    OwnedNode* mPrev;   // 0x08
-    OwnedNode* mNext;   // 0x10
-    u8 _18[0x20];
-    OwnedNodes* mList;  // 0x38
-};
-
-struct OwnedNodes {
-    OwnedNode* mHead;  // 0x00
-    OwnedNode* mTail;  // 0x08
-    u64 mCount;        // 0x10
-};
-
-void UnlinkEAD81C(OwnedNode* node) __asm__("Fn_7100EAD81C");
+void UnlinkEAD81C(CallbackNode* node) __asm__("Fn_7100EAD81C");
 // 0x7100EAD81C
-void UnlinkEAD81C(OwnedNode* node) { // hot
-    OwnedNodes* list = node->mList;
+void UnlinkEAD81C(CallbackNode* node) { // hot
+    CallbackList* list = node->mList;
     if (!list)
         return;
     if (list->mHead == node)
@@ -77,11 +63,11 @@ void UnlinkEAD81C(OwnedNode* node) { // hot
     node->mList = nullptr;
 }
 
-void UnlinkEFB1A8(OwnedNode* node) __asm__("Fn_7100EFB1A8");
+void UnlinkEFB1A8(CallbackNode* node) __asm__("Fn_7100EFB1A8");
 // the same with other block weights; M like UnlinkEAD81C
 // 0x7100EFB1A8
-void UnlinkEFB1A8(OwnedNode* node) { // hot
-    OwnedNodes* list = node->mList;
+void UnlinkEFB1A8(CallbackNode* node) { // hot
+    CallbackList* list = node->mList;
     if (!list)
         return;
     if (list->mHead == node)
@@ -99,11 +85,11 @@ void UnlinkEFB1A8(OwnedNode* node) { // hot
 }
 
 // --- a node (links at +0x08/+0x10) that knows its list (+0x38): taken out and forgotten
-void UnlinkE72EAC(OwnedNode* node) __asm__("Fn_7100E72EAC");
+void UnlinkE72EAC(CallbackNode* node) __asm__("Fn_7100E72EAC");
 // m: like UnlinkNode (0x7100B1A060; node->mNext is not loaded again after the prev store)
 // 0x7100E72EAC
-void UnlinkE72EAC(OwnedNode* node) {  // hot
-    OwnedNodes* l = node->mList;
+void UnlinkE72EAC(CallbackNode* node) {  // hot
+    CallbackList* l = node->mList;
     if (!l)
         return;
     if (l->mHead == node)
@@ -122,11 +108,11 @@ void UnlinkE72EAC(OwnedNode* node) {  // hot
 }
 
 // the same with the tail update inline
-void UnlinkE833B8(OwnedNode* node) __asm__("Fn_7100E833B8");
+void UnlinkE833B8(CallbackNode* node) __asm__("Fn_7100E833B8");
 // m: like UnlinkNode (0x7100B1A060; node->mNext is not loaded again after the prev store)
 // 0x7100E833B8
-void UnlinkE833B8(OwnedNode* node) {  // hot
-    OwnedNodes* l = node->mList;
+void UnlinkE833B8(CallbackNode* node) {  // hot
+    CallbackList* l = node->mList;
     if (!l)
         return;
     if (l->mHead == node)

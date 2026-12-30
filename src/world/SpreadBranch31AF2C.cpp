@@ -6,15 +6,18 @@
 // Status M: tools/synth/SpreadBranch31AF2C.py
 #include <arm_neon.h>
 
+#include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
 #include "math/MatrixRows.h"
 #include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Normalize.h"
 #include "math/Transform.h"
 #include "math/VectorMath.h"
+#include "util/OptionalOf.h"
 #include "world/BranchEffect.h"
 
 extern const f32 kNearParallel __asm__("g_71013BEE28");  // 0x71013BEE28
@@ -40,10 +43,7 @@ InversePlacement GetInversePlacement(EffectContext* outer) __asm__("_Z10Init31D0
 Vec3 ToLocal(const InversePlacement* placement, const AudioVec3* point) __asm__("Fn_710031CF5C");  // 0x710031CF5C
 
 // from where the points are seen
-struct Viewer {
-    AudioVec3 mPos;
-    bool mHas;
-};
+using Viewer = OptionalOf<AudioVec3>;
 // z along `dir`, x to the side as seen from the viewer
 vec::Quat FaceViewer(const AudioVec3* dir, const AudioVec3* point, const Viewer* viewer)
     __asm__("Fn_710031C290");  // 0x710031C290
@@ -143,15 +143,15 @@ static inline Side ChooseSide(BranchEffect* self, EffectContext* ctx, PointArray
         toLast = NormalizedInline(toLast);
         f32 cosine = vec::Dot(toFirst, toLast);
         FrameAxes axes = GetFrameAxes(self, ctx);
-        bool isStraight = __builtin_fabsf((cosine < 0.0f ? -cosine : cosine) + -1.0f) < kEpsilon;
+        bool isStraight = IsNear((cosine < 0.0f ? -cosine : cosine), 1.0f, kEpsilon);
         if (!isStraight)
             side.mFacesFrame = params->mFacesFrame == 1;
         if (!isAcrossBend) {
             side.mDir = ToVec(GetSideInFrame(ctx, path));
         } else if (!isStraight) {
             side.mDir = NormalizedInline(vec::Cross(toFirst, toLast));
-            side.mTurnDegrees = __builtin_fabsf(vec::Dot(axes.mZ, side.mDir)) * 90.0f;
-        } else if (__builtin_fabsf(vec::Dot(toFirst, axes.mZ)) <= kNearParallel) {
+            side.mTurnDegrees = Abs(vec::Dot(axes.mZ, side.mDir)) * 90.0f;
+        } else if (Abs(vec::Dot(toFirst, axes.mZ)) <= kNearParallel) {
             AudioVec3 across = vec::Cross(toFirst, axes.mZ);
             side.mDir = Normalized(&across);
         } else {
@@ -238,7 +238,7 @@ void SpreadBranch(BranchEffect* self, EffectContext* ctx, PointArray* out, Float
     Viewer viewer;
     viewer.mHas = false;
     if (side.mFacesFrame) {
-        viewer.mPos = GetFramePos(ctx);
+        viewer.mValue = GetFramePos(ctx);
         viewer.mHas = true;
     }
 

@@ -1,9 +1,9 @@
 // From an object's 16-byte id (+0x80) through the world's id map to its entity, and from there by the
 // 0xA10BAA67 value to the linked object. Names are guesses.
 #include "game/EntityComponent.h"
+#include "world/Entity.h"
 #include "world/GuidHandleMap.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
 
 struct IdWorld {
     u8 unk00[0x38];
@@ -29,7 +29,7 @@ static inline EntityBase* LiveWorldObject(EntityWorld* world, u32 handle) {
     EntityBase* obj = LiveWorldObject(world, handle);
     if (!obj)
         return nullptr;
-    const ParamSet* entity = ((EntityComponent*)obj)->mEntity;
+    const Entity* entity = ((EntityComponent*)obj)->mEntity;
     if (!entity)
         return nullptr;
     return LiveWorldObject(world, entity->FindOfClass(0xA10BAA67));

@@ -20,8 +20,9 @@
 #include "math/CMath.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
-#include "unk/ParamSet.h"
 #include "util/CString.h"
+#include "util/SortedSearch.h"
+#include "world/Entity.h"
 #include "world/GuidHandleMap.h"
 #include "world/LinkCursor38BB24.h"
 
@@ -70,7 +71,7 @@ struct BikeBoost {
     u8 _0000[0x10];
     u8* mEntity;  // 0x10, links at +0x40
     u8 _0018[8];
-    ParamSet* mOwner;  // 0x20
+    Entity* mOwner;  // 0x20
     u8 _0028[8];
     BikeBoostProps* mParams;  // 0x30
     u8 _0038[0x11A8 - 0x38];
@@ -98,7 +99,7 @@ struct BikePart {  // component kTypeBike
 };
 
 u32 CheckPress(BikeBoost* self, EntityWorld* world) __asm__("Fn_71007BBD5C");
-f32 GetAimAngle(EntityWorld* world, ParamSet* owner, f32 limit) __asm__("_Z9Get38C660P9Obj38C660Phf");
+f32 GetAimAngle(EntityWorld* world, Entity* owner, f32 limit) __asm__("_Z9Get38C660P9Obj38C660Phf");
 Matrix34 GetFrame(EntityBase* e, EntityWorld* world) __asm__("_Z9Get2211ACP9Obj2211ACm");
 void UpdateFree(BikeBoost* self, EntityWorld* world) __asm__("Fn_710038C370");
 void UpdateTracked(BikeBoost* self, EntityWorld* world) __asm__("Fn_710038CD9C");
@@ -162,22 +163,8 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
             (PlayerInput*)FindTyped(world, self->mOwner->Find(kTypePlayerInput), kTypePlayerInput)) {
         if (!self->mWasPressed) {
             u32 command = self->mParams->mBoostCommand;
-            u32* first = input->mCommandIds;
             u32* last = input->mCommandIds + input->mCommandCount;
-            s64 n = input->mCommandCount;
-            if (n >= 1) {
-                n &= 0x3FFFFFFFFFFFFFFF;
-                do {
-                    s64 half = (u64)n >> 1;
-                    u32* mid = first + half;
-                    if (*mid < command) {
-                        first = mid + 1;
-                        n = n - half - 1;
-                    } else {
-                        n = half;
-                    }
-                } while (n > 0);
-            }
+            u32* first = LowerBound(input->mCommandIds, last, command);
             if (first != last && !(command < *first) && input->mCommands &&
                 input->mCommands[first - input->mCommandIds].mIsPressed) {
                 self->mPressed = CheckPress(self, world) & 1;
@@ -193,7 +180,7 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
             frame->mValid = false;
         } else {
             f32 angle = GetAimAngle(world, self->mOwner, 15.0f);
-            ParamSet* owner = self->mOwner;
+            Entity* owner = self->mOwner;
             Matrix34 m;
             memcpy(&m, owner->mPlace, sizeof(m));
             if (EntityBase* other = FindFirstLinkedFinder(world, owner, (u8*)owner->mDef))

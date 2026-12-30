@@ -6,6 +6,7 @@
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "ui/Component.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 namespace map {
@@ -15,19 +16,13 @@ struct Guid {
 };
 typedef Guid PackedGuid __attribute__((aligned(4)));
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct Box {
     Vec3 mMin, mMax;
 };
-struct Quat {
+struct QuatWxyz {
     f32 w, x, y, z;
 };
-struct PlaceOnMap {
-    Vec3 mPos;
-    bool mIsSet;
-};
+using PlaceOnMap = OptionalOf<Vec3>;
 
 // a string whose buffer is shared
 struct NameBuffer {
@@ -146,7 +141,7 @@ static_assert(sizeof(Icon) == 0x90);
 
 // how the map is looked at
 struct Pose {
-    Quat mRotation;   // 0x00
+    QuatWxyz mRotation;   // 0x00
     f32 mDistance;    // 0x10
     f32 mFovDegrees;  // 0x14
     Vec3 mTarget;     // 0x18, what is in the middle of the picture: the cursor
@@ -317,7 +312,7 @@ struct MapModelViewer {
     ComponentDef* mDef;  // 0x0010
     u32 mId;             // 0x0018
     u8 _001C[4];
-    EntityInfo* mEntity;  // 0x0020
+    Entity* mEntity;  // 0x0020
     u8 _0028[8];
     Settings* mSettings;  // 0x0030
     u8 _0038[0xC0 - 0x38];

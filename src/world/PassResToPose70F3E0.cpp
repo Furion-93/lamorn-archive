@@ -43,7 +43,7 @@ void GiveFilterToBody(BodyFilterOwner* self, EntityWorld* world) {  // hot
         // TSharedPtr::Reset, spelled out for the markers
         if (DropCount(&self->mPending.mOwner->mRefCount) <= 0)  // warm 10
             self->mPending.mOwner->Destroy();                                                 // cold
-        RefCounted* null = &gNullResourceDirect;                                              // warm 10
+        RefCounted* null = &gNullResource;                                              // warm 10
         asm("" : "+r"(null));                                                                 // warm 10
         self->mPending.mPtr = nullptr;                                                        // warm 10
         self->mPending.mOwner = null;                                                         // warm 10

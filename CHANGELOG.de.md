@@ -10,17 +10,19 @@ Shader des ganzen Spiels schon beim ersten Start vorbereitet, Schnellreise im no
 
 **Shader: weniger Ruckler ab dem ersten Start**
 - **Alle acht Gebiete werden beim ersten Start vorbereitet,** ab dem Titelbild und mit einer Prozentanzeige im Stil des Spiels. Am flüssigsten
-  läuft es, wenn du wartest, bis sie verschwindet. Du kannst auch gleich losspielen: Der Rest geht im Hintergrund weiter, dein Gebiet zuerst.
-  Nach einem neuen Grafiktreiber läuft die Vorbereitung noch einmal
+  läuft es, wenn du wartest, bis sie verschwindet. Nach einem neuen Grafiktreiber läuft die Vorbereitung noch einmal
+- **Du kannst auch gleich losspielen:** Betrittst du ein Gebiet zum ersten Mal, bleibt sein Ladebildschirm stehen, bis dessen Shader fertig
+  sind, mit Prozentanzeige und höchstens 60 Sekunden. Der Rest geht im Hintergrund weiter
 - Vorbereitet wird jetzt genau die Form, die das Spiel zeichnet. Bisher wurden viele Shader eines Gebiets beim Spielen noch einmal übersetzt
 - Auch Wetter, Spiegelungen und die anderen Effekte des Ports werden vorbereitet und nicht erst, wenn sie zum ersten Mal zu sehen sind
 - **Erste Szene eines neuen Spiels:** Das Bild konnte bis zu 12 Sekunden stehen, danach fehlte der Ton. Jetzt warten beide zusammen und nur so
   lange wie nötig
-- In einem Test mit gebremstem Treiber und ohne Warten am Titelbild stand das Bild am längsten Stück 2,4 statt 7,2 Sekunden. Kurze Ruckler sind
-  weiter möglich, vor allem, wenn du sofort losspielst. Auf einer echten Grafikkarte konnten wir es noch nicht messen: Schreib uns gern, wie es
-  läuft, am besten mit Log
+- In einem Test mit gebremstem Treiber, vom Titelbild direkt ins Sol-Tal, wartete das Spiel nach dem Ladebildschirm nicht mehr auf Shader.
+  Kurze Ruckler aus anderen Gründen sind weiter möglich. Auf einer echten Grafikkarte konnten wir es noch nicht messen: Schreib uns gern, wie
+  es läuft, am besten mit Log
 
 **Bild**
+- **Vulkan ist Standard für neue Spieler.** Startet es nicht, nimmt das Spiel OpenGL. Deine eigene Wahl bleibt, wie sie ist
 - Behoben mit Vulkan: Die Tiefe wurde gelesen, während sie geschrieben wurde. Im Sol-Tal geschah das in gewöhnlichen Szenen; auf manchen
   Grafikkarten flackern dort vielleicht deshalb die Schatten. Auf einer AMD-Karte konnten wir das noch nicht prüfen
 
@@ -32,7 +34,8 @@ Shader des ganzen Spiels schon beim ersten Start vorbereitet, Schnellreise im no
 
 **Auch gegen Ruckler**
 - Ein Controller oder anderes Eingabegerät, das dazukommt oder wegfällt, hält das Spiel nicht mehr kurz an
-- Mit Vulkan bleibt Grafikspeicher für den nächsten Raum erhalten, und das Zeichnen wartet seltener auf die Grafikkarte
+- Mit Vulkan bleibt Grafikspeicher für den nächsten Raum erhalten und wird im Voraus geholt, und das Zeichnen wartet seltener auf die Grafikkarte
+- Die Texturen eines neuen Raums bereiten mehrere Prozessorkerne vor, und ein Puffer, der bisher beim Spielen wuchs, ist gleich groß genug
 - Szenen mit vielen Effekten brauchen weniger vom Prozessor
 
 **Controller**

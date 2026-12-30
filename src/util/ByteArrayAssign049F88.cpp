@@ -1,13 +1,10 @@
 // Copy assignment of a tagged {count, capacity, data} byte array: grows the buffer when needed, frees
 // it when the source is empty. Names are guesses.
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
+#include "util/HeapArray.h"
 
-struct ByteArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u8* mData;      // 0x08
-
+struct ByteArray : HeapArray<u8> {
     ByteArray& operator=(const ByteArray& o) __asm__("_ZN15ByteArray049F88aSERKS_");  // 0x7100049F88
 };
 
@@ -38,10 +35,7 @@ struct ByteArray {
             old = mData;  // cold
         }  // cold
         if (old) {  // warm 3
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 1
-            owner = owner ? owner : gDefaultAllocator;  // warm 1
-            if (owner)  // warm 1
-                owner->Free(old);  // warm 1
+            FreeToHeapSel(old);  // warm 1
         }  // warm 3
         mData = data;  // warm 3
         mCapacity = n;  // warm 3

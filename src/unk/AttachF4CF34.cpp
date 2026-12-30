@@ -5,12 +5,13 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/MovableEntity.h"
 #include "math/Constants.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/VectorMath.h"
+#include "world/Entity.h"
 
 static constexpr u32 kLinkPath = 0x156CA670;
 
@@ -107,7 +108,7 @@ struct Config {
     bool mHasA;    // 0x22
     bool mHasB;    // 0x23
 };
-struct Object : ComponentWith<Config, MovableEntity> {
+struct Object : ComponentWith<Config, Entity> {
     Slot mSlotA;      // 0x38
     Slot mSlotB;      // 0x40
     s32 mId;          // 0x48
@@ -141,7 +142,7 @@ void UpdateAttach(Object* self, EntityWorld* world) {
                 f32 b = cfg->mB;  // cold
                 self->mB = b;  // cold
                 f32 d = t->mSpanB;  // cold
-                self->mA = __builtin_fabsf(d) < kEpsilon ? 0.0f : b * t->mSpanA / d;  // cold
+                self->mA = IsSmall(d, kEpsilon) ? 0.0f : b * t->mSpanA / d;  // cold
             } else {
                 f32 a;  // cold
                 if (cfg->mHasA)  // cold
@@ -151,7 +152,7 @@ void UpdateAttach(Object* self, EntityWorld* world) {
                                 MakeRange(cfg->mRange), self->mA);  // cold
                 self->mA = a;  // cold
                 f32 d = t->mSpanA;  // cold
-                self->mB = __builtin_fabsf(d) < kEpsilon ? 0.0f : a * t->mSpanB / d;  // cold
+                self->mB = IsSmall(d, kEpsilon) ? 0.0f : a * t->mSpanB / d;  // cold
             }
             self->mSlotA = AddCallbackA(t, Callback{self, UpdateAttach, 0, 0});  // cold
             self->mSlotB = AddCallbackB(t, Callback{self, UpdateAttach, 0, 0});  // cold

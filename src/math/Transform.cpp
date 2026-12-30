@@ -1,4 +1,5 @@
 // Matrix decomposition (include/math/Transform.h). Names are guesses.
+#include "math/Abs.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
 #include "util/FastMath.h"
@@ -66,9 +67,9 @@ DecomposedTransform DecomposeTransform(const Matrix34* src) {
 
     for (int pass = 0; pass < 3; pass++) {
         f32 dots[3];
-        dots[0] = __builtin_fabsf(AxisDot(r, 0, 1));
-        dots[1] = __builtin_fabsf(AxisDot(r, 0, 2));
-        dots[2] = __builtin_fabsf(AxisDot(r, 1, 2));
+        dots[0] = Abs(AxisDot(r, 0, 1));
+        dots[1] = Abs(AxisDot(r, 0, 2));
+        dots[2] = Abs(AxisDot(r, 1, 2));
         if (!(dots[0] + dots[1] + dots[2] > 4.7683716e-07f))
             break;
         // rebuild the axis that is not part of the most orthogonal pair

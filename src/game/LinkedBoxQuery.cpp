@@ -3,13 +3,9 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Box.h"
-#include "unk/ParamSet.h"
+#include "util/OptionalOf.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
-
-struct OptionalBox {
-    Box mValue;  // 0x00
-    u8 mValid;       // 0x18
-};
 
 struct BoxProvider : EntityHead {
     virtual void Unk20();
@@ -25,14 +21,14 @@ struct BoxProvider : EntityHead {
     virtual Box GetBounds(EntityWorld* world);  // +0x70
 };
 
-struct BoxOwnerData : ParamSet {
+struct BoxOwnerData : Entity {
     // FindOfClass, where most entities have no component of the class
     const u32& GetSel(u32 cls) const {
         const u32* begin = mClasses;
         const u32* end = begin + mClassCount;
         const u32* it = FindKey(begin, end, cls);
         if (it != end)
-            return mValues[it - begin];  // cold
+            return mComponents[it - begin];  // cold
         return kParamDefault;
     }
 };
@@ -41,18 +37,18 @@ struct BoxOwner {
     u8 mUnk00[0x20];
     BoxOwnerData* mData;  // 0x20
 
-    OptionalBox GetLinkedBounds(EntityWorld* world) const;  // 0x71001A7054
+    OptionalOf<Box, u8> GetLinkedBounds(EntityWorld* world) const;  // 0x71001A7054
 };
 
 // M: the key lookup loop and the register setup differ
 // 0x71001A7054
-OptionalBox BoxOwner::GetLinkedBounds(EntityWorld* world) const {
-    OptionalBox r;  // hot
+OptionalOf<Box, u8> BoxOwner::GetLinkedBounds(EntityWorld* world) const {
+    OptionalOf<Box, u8> r;  // hot
     u32 handle = mData->GetSel(kColliderClass);  // inline GetSel
     EntityBase* e;
     if (handle == kNullHandle || !(e = EntityAt(world, handle)) || e->mHandle != handle ||
         !IsAlive(e) || ((BoxProvider*)e)->GetClassType() != kColliderClass) {
-        r.mValid = 0;  // warm 300
+        r.mHas = 0;  // warm 300
         return r;  // warm 300
     }
     Box b = ((BoxProvider*)e)->GetBounds(world);
@@ -63,6 +59,6 @@ OptionalBox BoxOwner::GetLinkedBounds(EntityWorld* world) const {
     r.mValue.mMax.x = b.mMax.x - p.x;
     r.mValue.mMax.y = b.mMax.y - p.y;
     r.mValue.mMax.z = b.mMax.z - p.z;
-    r.mValid = 1;
+    r.mHas = 1;
     return r;
 }

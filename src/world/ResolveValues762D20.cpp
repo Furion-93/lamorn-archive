@@ -2,6 +2,7 @@
 // 0x7A33B4FF and lets the resolver (0x7100762E1C) answer it; the answer, else the default list, is
 // copied into out under that tag. Names are guesses.
 #include "types.h"
+#include "util/OptionalOf.h"
 
 struct Value {
     u32 mA;  // 0x00
@@ -23,10 +24,7 @@ struct TaggedValues {
     Value mValues[8];  // 0x08
 };
 
-struct Answer {
-    TaggedValues mValues;  // 0x00
-    bool mHas;             // 0x48
-};
+using Answer = OptionalOf<TaggedValues>;
 
 Value InvalidValue() __asm__("Fn_7100569364");  // 0x7100569364, {-1, -1}
 TaggedValues* CopyPairs(TaggedValues* dst, u32 tag, const ValueList* src) __asm__(
@@ -70,7 +68,7 @@ void ResolveValues(TaggedValues* out, void* arg, void* resolver) {
     CopyPairs(&query, kTag, &list);
     Answer answer = Resolve(resolver, arg, &query);
     if (answer.mHas)
-        Copy(out, kTag, (const ValueList*)&answer.mValues.mCount);
+        Copy(out, kTag, (const ValueList*)&answer.mValue.mCount);
     else
         Copy(out, kTag, &list);  // cold
 }

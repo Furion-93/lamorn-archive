@@ -1,5 +1,6 @@
 // Destroys an array of 0x48-byte records that own a polymorphic object and a heap buffer, then frees
 // the array. Names are guesses.
+#include "util/FreeToHeap.h"
 #include "util/Heap.h"
 #include "util/OwnedObject.h"
 
@@ -36,21 +37,11 @@ OwnedBufferRecordArray::~OwnedBufferRecordArray() {
                 it->mObject = nullptr;  // warm 10
                 obj->Delete();  // warm 10
             }
-            if (void* buf = it->mBuffer) {  // warm 10
-                Allocator* owner = gHeapRegions.owners[((uintptr_t)buf - gHeapRegions.base) >> 20];  // warm 1
-                if (!owner)  // warm 1
-                    owner = gDefaultAllocator;  // warm 1
-                if (owner)  // warm 1
-                    owner->Free(buf);  // warm 1
-            }
+            if (void* buf = it->mBuffer)  // warm 10
+                FreeToHeap(buf);  // warm 1
         }
         data = mData;  // warm 10
     }
-    if (data) {  // hot
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // cold
-        if (!owner)  // cold
-            owner = gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(data);  // cold
-    }
+    if (data)  // hot
+        FreeToHeap(data);  // cold
 }

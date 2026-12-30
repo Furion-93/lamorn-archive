@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <atomic>
 #include <bit>
+#include <chrono>
 #include <condition_variable>
 #include <cstdint>
 #include <cstring>
@@ -20,6 +21,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "port/Port.h"
@@ -72,7 +74,8 @@ constexpr uint64_t kEmptyCode[28] = {0x12345678, 0, 0, 0, 0, 0, 0x65462, 0, 1ull
 constexpr size_t kContext = 0x40000;    // more than ZSTD_DCtx has
 constexpr uint32_t kFrameRoom = 1 << 20;  // the largest frame unpacks to a quarter of it
 
-size_t Unpack(void* context, std::vector<uint8_t>& to, const uint8_t* from, size_t size) {
+// noinline: inlined, it makes MinGW's GCC 13 stop at Work (choose_baseaddr, docs/claude/port.md)
+[[gnu::noinline]] size_t Unpack(void* context, std::vector<uint8_t>& to, const uint8_t* from, size_t size) {
     const size_t n = _Z26ZSTD_decompress_usingDDictP11ZSTD_DCtx_sPvmPKvmPK12ZSTD_DDict_s(context, to.data(), to.size(), from, size, nullptr);
     return n <= to.size() ? n : 0;  // an error is a small negative number
 }
@@ -125,6 +128,7 @@ struct Wanted {
     std::condition_variable changed;
     uint32_t open = 0;           // lists that are not done
     std::vector<uint32_t> last;  // of the last time she played, the most wanted first
+    bool waits = false;          // the loading screen stays until the lists of her level are done (WaitsFor)
     bool plays = false;          // since she was in a room:
     uint32_t lists = 0, own = 0;
     uint32_t now = ~0u;          // the one that runs
@@ -132,6 +136,7 @@ struct Wanted {
         const auto isOpen = [&](uint32_t i) { return open >> i & 1; };
         if (plays) {
             if (isOpen(own)) return own;
+            if (waits && !isOpen(0)) return ~0u;  // the driver may still compile what was handed in, WaitsFor looks at that
             const uint32_t left = open & (lists | 1);
             return left ? (uint32_t)std::countr_zero(left) : ~0u;
         }
@@ -157,6 +162,67 @@ void Prepare(const List& list, bool plays) {
 
 std::filesystem::path LastFile() { return port::HostPath(port::GetConfig().shaderCachePath) / "last_level.txt"; }
 
+const Room* RoomOf(uint64_t name) {
+    const auto found = std::lower_bound(std::begin(kRooms), std::end(kRooms), name, [](const Room& r, uint64_t n) { return r.name < n; });
+    return found != std::end(kRooms) && found->name == name ? &*found : nullptr;
+}
+
+void Want(uint32_t lists, uint32_t own) {  // gWanted.mutex held
+    if (!gWanted.plays) port::ahead::InPlay();
+    gWanted.plays = true, gWanted.lists = lists, gWanted.own = own;
+    if (gWanted.now != ~0u && gWanted.now != gWanted.Next()) gOther = true, port::ahead::Cancel();  // also for a thread that waits in Add
+    gWanted.changed.notify_all();
+}
+
+template <class T>
+T At(const uint8_t* p, size_t offset) {
+    T v;
+    std::memcpy(&v, p + offset, sizeof(T));
+    return v;
+}
+
+// Who goes on from the title at once was in the level long before its programs: objects came late, the picture stood still. So the first
+// time a level is loaded with this driver, its loading screen stays until they are there. True: it does. kLongest: then she plays without.
+bool gLoaderSeen = false;  // WaitsFor has been asked for this level
+[[gnu::noinline]] bool WaitsFor(const uint8_t* loader) {  // its lock must not end up in the GAME function that asks: MinGW
+    using Clock = std::chrono::steady_clock;
+    constexpr double kLongest = 60;
+    static bool done = false;
+    static Clock::time_point since;
+    const auto end = [&](const char* how) {
+        const std::chrono::duration<double> took = Clock::now() - since;
+        port::Log("shaders: the loading screen stayed %.1f s longer for the level's programs%s", took.count(), how);
+        port::ahead::Wait(0);
+        gWanted.waits = false, done = true;
+        if (gWanted.now != ~0u) gOther = true, port::ahead::Cancel();  // begun for the loading screen: now a little at a time
+        gWanted.changed.notify_all();
+        return false;
+    };
+    std::lock_guard<std::mutex> lock(gWanted.mutex);
+    if (!std::exchange(gLoaderSeen, true)) done = false;
+    if (done) return false;
+    if (!gWanted.waits) {
+        done = true;
+        const uint8_t* const game = At<const uint8_t*>(loader, 0x70);
+        const uint8_t* const state = game ? At<const uint8_t*>(game, 8) : nullptr;
+        const Room* const room = state ? RoomOf(At<uint64_t>(state, 0x7F580)) : nullptr;
+        const uint32_t need = room ? (1u | 1u << room->own) & gWanted.open : 0;
+        if (!need || !port::ahead::Runs()) return false;
+        int programs = 0;
+        for (size_t i = 0; i < std::size(kLists); i++)
+            if (need >> i & 1) programs += (int)kLists[i].programs;
+        if (gWanted.now == (need >> room->own & 1 ? room->own : 0)) programs -= port::ahead::Now().done;  // that one goes on
+        done = false, gWanted.waits = true, since = Clock::now();
+        port::ahead::Wait(std::max(programs, 1));
+        Want(room->lists, room->own);
+        return true;
+    }
+    if (!port::ahead::Runs()) return end(", the renderer has ended");
+    if (!(gWanted.open & (1u | 1u << gWanted.own)) && !port::ahead::Now().active) return end("");
+    if (std::chrono::duration<double>(Clock::now() - since).count() > kLongest) return end(", not all are there");
+    return true;
+}
+
 void Run() {
     size_t first = 0;
     for (const Asset& a : kAssets) gFirst.push_back(first), first += a.programs;
@@ -179,7 +245,7 @@ void Run() {
             continue;
         }
         gWanted.now = next, gOther = false;
-        const bool plays = gWanted.plays;
+        const bool plays = gWanted.plays && !gWanted.waits;
         lock.unlock();
         Prepare(kLists[next], plays);
         lock.lock();
@@ -199,8 +265,8 @@ extern "C" void mp4x_shaders_room(const uint8_t* room) {
     if (room) std::memcpy(&name, room, 8);
     if (!name || name == was) return;
     was = name;
-    const auto found = std::lower_bound(std::begin(kRooms), std::end(kRooms), name, [](const Room& r, uint64_t n) { return r.name < n; });
-    const bool known = found != std::end(kRooms) && found->name == name;
+    const Room* const found = RoomOf(name);
+    const bool known = found;
     const uint32_t lists = known ? found->lists : 0, own = known ? found->own : 0;
     static uint64_t written = ~0ull;
     if (const uint64_t now = (uint64_t)own << 32 | lists; now != written) {
@@ -214,8 +280,17 @@ extern "C" void mp4x_shaders_room(const uint8_t* room) {
     }
     if (!known) return;
     std::lock_guard<std::mutex> lock(gWanted.mutex);
-    if (!gWanted.plays) port::ahead::InPlay();
-    gWanted.plays = true, gWanted.lists = lists, gWanted.own = own;
-    if (gWanted.now != ~0u && gWanted.now != gWanted.Next()) gOther = true, port::ahead::Cancel();  // also for a thread that waits in Add
-    gWanted.changed.notify_all();
+    Want(lists, own);
+}
+
+// GameLoader::HandleEvent (src/game/GameLoader.cpp). With every image it asks whether all is loaded and then gives the handlers of the level to
+// the game; until it is called for that image the loading screen stays.
+extern "C" GAME int __real__ZN10GameLoader11HandleEventEP5EventP10EventQueuePv(uint8_t* loader, const uint8_t* event, uint8_t* commands, void* more);
+extern "C" GAME int __wrap__ZN10GameLoader11HandleEventEP5EventP10EventQueuePv(uint8_t* loader, const uint8_t* event, uint8_t* commands, void* more) {
+    constexpr int kFrameEnd = 0x13, kConsumed = 1;
+    constexpr uint32_t kLoaded = 17;
+    const bool loaded = At<uint32_t>(loader, 0x94) == kLoaded;
+    if (!loaded) gLoaderSeen = false;
+    if (loaded && At<int>(event, 4) == kFrameEnd && WaitsFor(loader)) return kConsumed;
+    return __real__ZN10GameLoader11HandleEventEP5EventP10EventQueuePv(loader, event, commands, more);
 }

@@ -10,6 +10,7 @@
 #include <mutex>
 #include <thread>
 
+#include "../include/port/FirstRenderer.h"
 #include "../include/port/SaveCopies.h"
 #include "../launcher/Module.h"
 #include "Places.h"
@@ -375,7 +376,7 @@ Shown ReadShown(const sfs::path& file) {
         if (kSizes[i] == number("WindowSize", 1080)) s.window = i;
         if (kSizes[i] == number("Resolution", 0)) s.picture = i + 1;
     }
-    s.renderer = number("Renderer", 0) == 1;
+    s.renderer = number("Renderer", port::FirstRenderer(CacheFolder(file.parent_path()).parent_path() / "shadercache")) == port::kVulkan;
     return s;
 }
 
@@ -422,7 +423,7 @@ const std::vector<Option> kOptions = {
 };
 
 const char* RendererTip() {
-    return T("Vulkan ist neu und evtl. schneller. Bei Problemen hier zurück zu OpenGL wechseln.", "Vulkan is new and may be faster. If there are problems, go back to OpenGL here.");
+    return T("Vulkan ist der Standard. Bei Problemen hier zu OpenGL wechseln.", "Vulkan is the default. If there are problems, switch to OpenGL here.");
 }
 
 static int NumberOf(const Values& values, const char* key, int standard) {

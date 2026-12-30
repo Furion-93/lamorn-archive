@@ -2,6 +2,7 @@
 // Names are guesses.
 #include "memory/Alloc.h"
 #include "render/RenderDevice.h"
+#include "util/AllocItems.h"
 #include "util/PlacementNew.h"
 
 // moves src into raw memory at dst; src is left empty (on the shared null object)
@@ -17,8 +18,7 @@ static inline void MoveConstruct(ResHandle* dst, ResHandle& src) {
 [[gnu::cold]] void ResHandleArray::Reserve(size_t capacity) {  // hot 1000
     if ((size_t)mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(ResHandle);
-    ResHandle* data = bytes ? static_cast<ResHandle*>(AllocArray(bytes)) : nullptr;
+    ResHandle* data = AllocItems<ResHandle>(capacity);
     ResHandle* old = mData;
     if (mCount != 0) {
         ResHandle* dst = data;

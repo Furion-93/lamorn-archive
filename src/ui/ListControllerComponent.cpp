@@ -1,6 +1,6 @@
 // CListController: see include/ui/ListControllerComponent.h. Rebuild is in ListControllerRebuild.cpp.
 #include "game/ComponentState.h"
-#include "game/MovableEntity.h"
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "math/MatrixRows.h"
 #include "math/MinMax.h"
@@ -12,6 +12,7 @@
 #include "util/BoolValue.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
+#include "world/Entity.h"
 
 #include <arm_neon.h>
 
@@ -88,9 +89,9 @@ void CListController::Init(StateContext* ctx) {
 void CListController::RegisterTickers() {
     bool active = IsActive();
     Ticker* ticker = &mTicker;
-    AddTicker((TickSignal*)mEntity->calls->mInputTickSignal, ticker);
+    AddTicker(mEntity->mRoom->mInputTickSignal, ticker);
     ticker->SetActive(active);
-    AddTicker((TickSignal*)mEntity->calls->mSyncTickSignal, &mInputTicker);
+    AddTicker(mEntity->mRoom->mSyncTickSignal, &mInputTicker);
     mInputTicker.SetActive(active);
 }
 
@@ -156,7 +157,7 @@ void CListController::OnStateChange(StateContext* ctx, Message* msg) {  // hot
         EntityBase* item = FindAliveEntity((EntityWorld*)ctx, *it);
         if (!item)
             continue;
-        CEntityComponent* entity = (CEntityComponent*)((CEntityComponent*)item)->mEntity;
+        CEntityComponent* entity = (CEntityComponent*)item->mEntity;
         if (!entity)
             continue;
         ConnectionArgs empty;
@@ -167,15 +168,15 @@ void CListController::OnStateChange(StateContext* ctx, Message* msg) {  // hot
         msg.mSender.valid = false;
         msg.mId = type.mId;
         msg.mState = kNoState;
-        ((MessageDispatcher*)entity->mEntity->calls)->Send(&msg);
+        entity->mEntity->mRoom->Send(&msg);
     }
     if (mScrollSetting == (u32)-1)
         return;
     EntityBase* setting = FindAliveEntity((EntityWorld*)ctx, mScrollSetting);
-    if (!setting || !((CEntityComponent*)setting)->mEntity)
+    if (!setting || !setting->mEntity)
         return;
     ConnectionArgs empty(ConnectionArgs::Direct{});
-    PostSharedEvent((CEntityComponent*)((CEntityComponent*)setting)->mEntity, type, empty);
+    PostSharedEvent((CEntityComponent*)setting->mEntity, type, empty);
 }
 
 // The items get it with the next tick, unless it is switched off.
@@ -195,7 +196,7 @@ void CListController::TickInputEnabled(StateContext* ctx) {
     ApplyInputEnabled(ctx);
 }
 
-[[gnu::always_inline]] static inline void SendTo(CListController* self, SceneCalls* calls, u32 item, u32 msgId,
+[[gnu::always_inline]] static inline void SendTo(CListController* self, Room* room, u32 item, u32 msgId,
                                                  const ConnectionArgs& args) {
     MessageRecord msg(args);
     msg.mFrom = self->mId;
@@ -204,7 +205,7 @@ void CListController::TickInputEnabled(StateContext* ctx) {
     msg.mSender.valid = false;
     msg.mId = msgId;
     msg.mState = 0;
-    ((MessageDispatcher*)calls)->Send(&msg);
+    room->Send(&msg);
 }
 
 [[gnu::always_inline]] static inline MessageValueBlock* NewBoolValue(bool value) {
@@ -224,23 +225,23 @@ void CListController::ApplyInputEnabled(StateContext* ctx) {
     if (mInputEnabled)
         SendState(kStateInputEnabled, ctx);
     u32 msg = GetInputDisabledMessage();
-    SceneCalls* calls = mEntity->calls;
+    Room* room = mEntity->mRoom;
     for (u32 *it = mItems.mData, *end = it + mItems.mCount; it != end; it++) {
         MessageValueBlock* block = NewBoolValue(!mInputEnabled);
         ConnectionArgs args(&block->mObj, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
-        SendTo(this, calls, *it, msg, args);
+        SendTo(this, room, *it, msg, args);
     }
     if (mScrollItem != (u32)-1) {
         MessageValueBlock* block = NewBoolValue(!mInputEnabled);
         ConnectionArgs args(&block->mObj, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
-        SendTo(this, calls, mScrollItem, msg, args);
+        SendTo(this, room, mScrollItem, msg, args);
     }
 }
 
 // 0x71005EE714
 [[gnu::noinline]] void CListController::ResetItems(StateContext* ctx) {
     u32 msg = GetResetItemMessage();
-    SceneCalls* calls = mEntity->calls;
+    Room* room = mEntity->mRoom;
     for (s64 i = 0; i < mSlots.mCount; i++) {
         if (mScrolls) {
             CMenuItem* item = FindMenuItem(ctx, mSlots.mData[i]);
@@ -248,14 +249,14 @@ void CListController::ApplyInputEnabled(StateContext* ctx) {
                 ScrollToItem(ctx, i);
         }
         ConnectionArgs args;
-        SendTo(this, calls, mSlots.mData[i], msg, args);
+        SendTo(this, room, mSlots.mData[i], msg, args);
     }
     for (u32 *it = mExtraItems.mData, *end = it + mExtraItems.mCount; it != end; it++) {
         ConnectionArgs args;
-        SendTo(this, calls, *it, msg, args);
+        SendTo(this, room, *it, msg, args);
     }
     ConnectionArgs args(ConnectionArgs::Direct{});
-    SendTo(this, calls, mScrollItem, msg, args);
+    SendTo(this, room, mScrollItem, msg, args);
 }
 
 // While the list scrolls, only the items around the visible rows are shown.
@@ -457,7 +458,7 @@ void CListController::ShowRows(StateContext* ctx, s32 row, s32 oldRow, bool anim
 }
 
 // back to where the entity was placed at first
-[[gnu::always_inline]] static inline void MoveHome(MovableEntity* entity) {
+[[gnu::always_inline]] static inline void MoveHome(Entity* entity) {
     const float32x4_t zero = vdupq_n_f32(0.0f);
     float32x4_t scaleX = vsetq_lane_f32(entity->mStartScale.x, zero, 0);
     float32x4_t scaleY = vsetq_lane_f32(entity->mStartScale.y, zero, 1);
@@ -501,7 +502,7 @@ void CListController::ResetScrolling(StateContext* ctx, bool showFirstRow) {
         return;
     for (s64 i = 0; i < mSlots.mCount; i++) {
         if (CMenuItem* item = FindMenuItem(ctx, mSlots.mData[i]))
-            MoveHome((MovableEntity*)item->mEntity);
+            MoveHome(item->mEntity);
     }
     LayoutList* list = FindLayoutList(ctx, mLayoutList);
     if (!list)
@@ -530,7 +531,7 @@ void CListController::StepBack(StateContext* ctx) {
     if (!list)
         return;
     f32 fraction = GetFraction(list);
-    if (__builtin_fabsf(0.5f - fraction) < kEpsilon)
+    if (Abs(0.5f - fraction) < kEpsilon)
         return;
     bool requested = list->mUpdateRequested;
     RequestUpdate(list, ctx, true);
@@ -565,7 +566,7 @@ void CListController::ScrollToRow(StateContext* ctx, s32 row) {
 // 0x710102A0F8
 void CListController::ScaleMove(const Vector3* from, Vector3* to) {  // hot
     f32 numRows = mNumRowsToMove;
-    if (!(__builtin_fabsf(numRows - 1.0f) < kEpsilon)) {
+    if (!(Abs(numRows - 1.0f) < kEpsilon)) {
         Vector3 way = {to->x - from->x, to->y - from->y, to->z - from->z};     // cold
         way = {numRows * way.x, numRows * way.y, numRows * way.z};             // cold
         *to = {from->x + way.x, from->y + way.y, from->z + way.z};             // cold

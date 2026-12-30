@@ -7,10 +7,11 @@
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 
 
 // the component deletes its listeners when it goes
-struct OwnedListenerList {
+struct OwnedListenerList : HeapArray<ValueListener*> {
     void Reserve(u64 capacity)
         __asm__("_Z16ReserveOwnedPtrsP12PolicyVectorI15OwnedVirtualPtr16HeapInlinePolicyEm");  // 0x7100274F14
 
@@ -24,10 +25,6 @@ struct OwnedListenerList {
         mCount = count + 1;
         mData[count] = listener;
     }
-
-    s32 mCount;             // 0x00
-    s32 mCapacity;          // 0x04
-    ValueListener** mData;  // 0x08
 };
 
 struct FloatCompareComponent {

@@ -11,8 +11,8 @@ void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, Sen
         Connection *conn = def->connections, *end = conn + n;
 #pragma nounroll
         do {
-            if (conn->state == state.value)  // count 5000
-                FireConnection(self, ctx, conn, &args, sender);  // count 990
-        } while (++conn != end);  // count 5000
+            if (conn->state == state.value)  // count 3000
+                FireConnection(self, ctx, conn, &args, sender);  // count 500
+        } while (++conn != end);  // count 3000
     }
 }

@@ -50,7 +50,7 @@ struct NaniteArm : AiComponent {
     void SetTargetsPlayer(EntityWorld* world,
                           bool on) __asm__("_ZN11Owner8267BC7SetModeEP11EntityWorldb");                  // 0x71008267BC
     void SetOwnTarget(EntityWorld* world, u64 handle) __asm__("_ZN11Owner8267BC4LinkEP11EntityWorldm");  // 0x71007BD928
-    AiEntity* FindTargetEntity(EntityWorld* world) __asm__("_ZN9Obj61A39410FindLinkedEP11EntityWorld");  // 0x710061A394
+    Entity* FindTargetEntity(EntityWorld* world) __asm__("_ZN9Obj61A39410FindLinkedEP11EntityWorld");  // 0x710061A394
     s32 GetStagger(EntityWorld* world) __asm__("_ZN11Owner96D1DC5StateEP11ObjectTable");                 // 0x710096D1DC
     s32 GetAttackPosition(EntityWorld* world) __asm__("_ZN14Selector93DB488GetValueEPv");                // 0x710093DB48
 };

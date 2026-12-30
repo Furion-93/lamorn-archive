@@ -2,7 +2,7 @@
 // `count` elements in each (operator new[] buffer, elements copied, old buffer freed through its heap) and
 // resets a selection index to -1. Names are guesses.
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 
 struct Elem {
@@ -40,12 +40,8 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
             *dst = *src;  // warm 2
         old = self->mFirst.mData;  // warm 2
     }
-    if (old) {  // warm 50
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old)  // warm 50
+        FreeToHeapSel(old);  // cold
     self->mFirst.mData = data;  // warm 50
     self->mFirst.mCapacity = count;  // warm 50
     }
@@ -59,12 +55,8 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
             *dst = *src;  // warm 2
         old = self->mSecond.mData;  // warm 2
     }
-    if (old) {  // warm 50
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old)  // warm 50
+        FreeToHeapSel(old);  // cold
     self->mSecond.mData = data;  // warm 50
     self->mSecond.mCapacity = count;  // warm 50
     }
@@ -78,12 +70,8 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
             *dst = *src;  // cold
         old = self->mThird.mData;  // cold
     }
-    if (old) {  // warm 50
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // cold
-            owner->Free(old);  // cold
-    }
+    if (old)  // warm 50
+        FreeToHeapSel(old);  // cold
     self->mThird.mData = data;  // warm 50
     self->mThird.mCapacity = count;  // warm 50
     }

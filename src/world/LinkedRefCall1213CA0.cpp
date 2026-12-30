@@ -4,10 +4,10 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
-#include "unk/ParamSet.h"
 #include "util/Atomic.h"
 #include "util/ExitHandler.h"
 #include "util/StaticGuard.h"
+#include "world/Entity.h"
 
 // the shape and what counts its users, as in phys::MotionState
 struct ShapeRef {
@@ -24,10 +24,10 @@ s32 GetPlayerShapeKind(EntityWorld* world) __asm__("_Z20LinkedRefCall1213CA0P11E
 
 // 0x7101213CA0
 s32 GetPlayerShapeKind(EntityWorld* world) {
-    const ParamSet* params = world->mPlayer->mParams;
-    if (!params)
+    const Entity* entity = world->mPlayer->mEntity;
+    if (!entity)
         return -1;  // cold
-    EntityBase* e = FindTypedEntityTwiceOnce(world, params->GetCounted(kTypeCharacterPhysics), kTypeCharacterPhysics);  // inline GetCounted inline hot FindTypedEntityTwiceOnce
+    EntityBase* e = FindTypedEntityTwiceOnce(world, entity->GetCounted(kTypeCharacterPhysics), kTypeCharacterPhysics);  // inline GetCounted inline hot FindTypedEntityTwiceOnce
     if (!e)
         return -1;  // cold
     phys::World* physics = world->GetPhysics();

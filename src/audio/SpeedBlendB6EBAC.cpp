@@ -5,6 +5,7 @@
 // Status M: equiv EQUAL (95 %); the down-level select is gt instead of le (same result, NaN too), one
 // register differs and the original returns through the shared exit.
 #include "audio/SoundShape.h"
+#include "math/Abs.h"
 #include "math/MinMax.h"
 #include "util/VirtualSlots.h"
 #include <arm_neon.h>
@@ -60,7 +61,7 @@ f32 BlendSpeed(SpeedBlend* self, EntityWorld* world, u64 handle, float32x4_t dir
 f32 BlendSpeed(SpeedBlend* self, EntityWorld* world, u64 handle, float32x4_t dir, f32 speed) {
     if (!self->mController)
         return 1.0f;  // cold
-    if (__builtin_fabsf(speed) < kMinSpeed) {
+    if (Abs(speed) < kMinSpeed) {
         self->mController->Reset(1.0f);
         return 1.0f;
     }

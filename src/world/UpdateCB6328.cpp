@@ -3,7 +3,7 @@
 // entity at +0x8C (type kTypeCurveTargetDriver) is alive, the first curve (+0x38) at the object's +0x8C is sent to that
 // entity with a description built from +0x18 / +0x20 (Fn_7100065CA0). The rate at +0xAC (the object's -+0x90
 // when that is not tiny) moves by the data's +0x8C times the time step and stays in [-1, 1]; the second curve
-// (+0x08) at the value of the parameter entity kTypeControlBeam / 96 (clamped to [0, 1]) scales the change of +0xA8.
+// (+0x08) at the value of the component kTypeControlBeam / 96 (clamped to [0, 1]) scales the change of +0xA8.
 // The time step is the world's (+0x6F02E0, its +4) unless the owner's data has the flag +0x642. Names are guesses.
 // M: 171 differences (the first curve's wrap block is laid out early, the description's loads are in another
 // order, ldrb instead of ldrsb for the curve mode). Generated equiv EQUAL 100 %, 0 different; breaks caught
@@ -15,8 +15,9 @@
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
 #include "math/MinMax.h"
-#include "unk/ParamSet.h"
+#include "math/Near.h"
 #include "util/Bytes.h"
+#include "world/Entity.h"
 
 extern const f32 kScale __asm__("g_71013BEF24");  // 0x71013BEF24
 extern const u8 kSendId[] __asm__("g_71013CB294");  // 0x71013CB294
@@ -40,11 +41,6 @@ struct Owner : ComponentWith<OwnerData> {
     Linked* mLinked;          // 0x878
 };
 
-struct DescSource {
-    u8 _00[0x38];
-    u8* m38;  // 0x38
-};
-
 struct Desc {
     u32 m00;       // 0x00
     u8 m04[0x30];  // 0x04
@@ -61,9 +57,9 @@ struct Data {
 
 struct TimedUpdate {
     u8 _00[0x18];
-    u32 m18;          // 0x18
+    u32 mHandle;      // 0x18
     u8 _1C[4];
-    DescSource* m20;  // 0x20
+    Entity* mEntity;  // 0x20
     u8 _28[8];
     Data* mData;      // 0x30
     u8 _38[0x50];
@@ -92,12 +88,12 @@ void Update(TimedUpdate* self, EntityWorld* world, f32 step) {  // hot
         if (linked->GetTypeId() == 0xBA0B192C) {
             linked = owner->mLinked;
             f32 r = linked->mRate;
-            rate = __builtin_fabsf(r) < kEpsilon ? rate : -r;
+            rate = IsSmall(r, kEpsilon) ? rate : -r;
             if (EntityBase* target = FindTypedEntityOnceIn(table, self->mTarget, kTypeCurveTargetDriver)) {
                 f32 y = self->mData->mSendCurve.Evaluate(linked->mInput, nullptr);  // inline Evaluate
                 Desc desc;
-                desc.m00 = self->m18;
-                CopyBytes(desc.m04, self->m20->m38, 0x30);
+                desc.m00 = self->mHandle;
+                CopyBytes(desc.m04, self->mEntity->mPlace, 0x30);
                 desc.m34 = 1;
                 Send(target, world, &desc, kSendId, y);
             }
@@ -108,9 +104,9 @@ void Update(TimedUpdate* self, EntityWorld* world, f32 step) {  // hot
     v = ClampSigned(v);
     self->mRate = v;
     f32 level = 0.0f;
-    if (const ParamSet* params = world->mPlayer->mParams) {
+    if (const Entity* entity = world->mPlayer->mEntity) {
         if (EntityBase* e = FindTypedEntityTwiceOnceIn(
-                table, params->GetCounted(kTypeControlBeam),  // inline GetCounted
+                table, entity->GetCounted(kTypeControlBeam),  // inline GetCounted
                 kTypeControlBeam))
             level = Level(e, world);
     }

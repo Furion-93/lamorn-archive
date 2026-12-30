@@ -2,6 +2,7 @@
 // and read one by one otherwise; of 'META' only the place is kept; 'STRG' is a table of strings. Chunks of other kinds
 // are passed over. Names are guesses.
 #include "game/MemoryStream.h"
+#include "math/MinMax.h"
 #include "util/HeapArray.h"
 
 struct DirEntry {
@@ -66,7 +67,7 @@ void ReadChunks(ChunkedAsset* self) {  // hot
         bool skipped = true;
         for (u64 left = count; left != 0;) {
             u64 avail = in.mSize - pos;  // cold
-            u64 step = left < avail ? left : avail;  // cold
+            u64 step = SmallerOf(left, avail);  // cold
             if (step == 0) {  // cold
                 if (!in.Base()->SkipUnbuffered(left))  // cold
                     skipped = false;  // cold

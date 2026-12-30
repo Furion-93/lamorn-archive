@@ -3,8 +3,7 @@
 #include "util/RawMemory.h"
 
 extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-extern ENGINE_API u8 Vtable_71017CC688[] __asm__("g_71017CC688");
-extern ENGINE_API u8 gNullOwner[] __asm__("g_7101822E08");
+extern u8 Vtable_71017CC688[] __asm__("g_71017CC688");
 u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
 
 struct ObjBC3940 {
@@ -14,47 +13,79 @@ struct ObjBC3940 {
     u64 mUnk18;  // 0x18
 };
 
+extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
+
 u64 InitBC3940(ObjBC3940* self);
 
 // 0x7100BC3940
 u64 InitBC3940(ObjBC3940* self) {
-    u64 m0;
-    if ((u64)self == 0) {
-        u64 r0 = AllocTagged(0x130, kAllocTag, 0);  // cold
-        m0 = r0;  // cold
+    u64 result;
+    if ((u64)self != 0) {
+        u64 field08 = self->mUnk08;
+        asm volatile("" : : : "memory");
+        u64 field18 = self->mUnk18;
+        u64 part = field08;
+        asm volatile("" : "+r"(part));
+        u64 inner = part + field18;
+        asm volatile("" : "+r"(inner));
+        asm volatile("" : : : "memory");
+        u64 inner2 = 7 + inner;
+        result = inner2 & 0xFFFFFFFFFFFFFFF8;
+        asm volatile("" : : : "memory");
+        u64 part_2 = field18 - inner;
+        asm volatile("" : "+r"(part_2));
+        u64 inner3 = (result + part_2) + 0x130;
+        At<u64>((u8*)self, 0x18) = inner3;
     } else {
-        u64 v0 = self->mUnk08;
-        u64 v1 = self->mUnk18;
-        u64 t0 = v0 + v1;
-        u64 t3 = (t0 + 7) & 0xFFFFFFFFFFFFFFF8ull;
-        self->mUnk18 = (t3 + (v1 - t0)) + 0x130ull;
-        m0 = t3;
+        result = AllocTagged(0x130, (u8*)kAllocTag, 0);  // count 200
     }
-    At<u16>((void*)m0, 0x30) = 0;
-    At<void*>((void*)m0, 0) = Vtable_71017CC688;
-    __builtin_memset((u8*)(void*)m0 + 0x8, 0, 0x20);
-    At<u8>((void*)m0, 0x32) = 0;
-    At<u64>((void*)m0, 0x28) = 0x7F7FFFFFFF7FFFFF;
-    __builtin_memset((u8*)(void*)m0 + 0x38, 0, 0x10);
-    u64 v2 = At<u64>(gNullOwner, 0);
-    __builtin_memset((u8*)(void*)m0 + 0x48, 0, 0x18);
-    At<u64>((void*)m0, 0x60) = v2;
-    ADD_REF_COUNT(v2);
-    At<u64>((void*)m0, 0x88) = 0x7F7FFFFFFF7FFFFF;
-    At<u64>((void*)m0, 0xB8) = 0x7F7FFFFFFF7FFFFF;
-    At<u64>((void*)m0, 0xE8) = 0x7F7FFFFFFF7FFFFF;
-    __builtin_memset((u8*)(void*)m0 + 0x90, 0, 3);
-    __builtin_memset((u8*)(void*)m0 + 0xC0, 0, 3);
-    __builtin_memset((u8*)(void*)m0 + 0xF0, 0, 3);
-    At<u64>((void*)m0, 0xF8) = FloatPair(45.0f, 5.0f);
-    At<u64>((void*)m0, 0x100) = FloatPair(15.0f, 0.5f);
-    At<u64>((void*)m0, 0x108) = FloatPair(0.0f, 10.0f);
-    At<u64>((void*)m0, 0x110) = FloatPair(1.5f, 1.0f);
-    At<u64>((void*)m0, 0x118) = FloatPair(2.0f, 3.0f);
-    At<u64>((void*)m0, 0x120) = FloatBits(10.0f);
-    At<u64>((void*)m0, 0x127) = 0x100000000;
-    __builtin_memset((u8*)(void*)m0 + 0x68, 0, 0x20);
-    __builtin_memset((u8*)(void*)m0 + 0x98, 0, 0x20);
-    __builtin_memset((u8*)(void*)m0 + 0xC8, 0, 0x20);
-    return m0;
+    At<u16>(result, 0x30) = 0;
+    At<u64>(result, 0) = (u64)((u8*)Vtable_71017CC688);
+    At<u64>(result, 0x8) = 0;
+    u64 constant = 0x7F7FFFFFFF7FFFFF;
+    asm("" : "+r"(constant));
+    At<u8>(result, 0x32) = 0;
+    At<u64>(result, 0x10) = 0;
+    At<u64>(result, 0x18) = 0;
+    At<u64>(result, 0x20) = 0;
+    At<u64>(result, 0x28) = constant;
+    At<u64>(result, 0x38) = 0;
+    At<u64>(result, 0x40) = 0;
+    asm volatile("" : : : "memory");
+    u64 copy = (u64)Got_7101822E08;
+    asm volatile("" : : : "memory");
+    At<u64>(result, 0x48) = 0;
+    At<u64>(result, 0x50) = 0;
+    At<u64>(result, 0x58) = 0;
+    At<u64>(result, 0x60) = copy;
+    __atomic_fetch_add((u32*)(copy + 8), 1, __ATOMIC_ACQ_REL);
+    At<u64>(result, 0x88) = constant;
+    At<u64>(result, 0xB8) = constant;
+    At<u64>(result, 0xE8) = constant;
+    At<u16>(result, 0x90) = 0;
+    At<u8>(result, 0x92) = 0;
+    At<u16>(result, 0xC0) = 0;
+    At<u8>(result, 0xC2) = 0;
+    At<u16>(result, 0xF0) = 0;
+    At<u8>(result, 0xF2) = 0;
+    At<u64>(result, 0xF8) = 0x40A0000042340000;
+    At<u64>(result, 0x100) = 0x3F00000041700000;
+    At<u64>(result, 0x108) = 0x4120000000000000;
+    At<u64>(result, 0x110) = 0x3F8000003FC00000;
+    At<u64>(result, 0x118) = 0x4040000040000000;
+    At<u64>(result, 0x120) = 0x41200000;
+    At<u64>(result + 0x127, 0) = 0x100000000;
+    At<u64>(result, 0x78) = 0;
+    At<u64>(result, 0x80) = 0;
+    At<u64>(result, 0x68) = 0;
+    At<u64>(result, 0x70) = 0;
+    At<u64>(result, 0x98) = 0;
+    At<u64>(result, 0xA0) = 0;
+    At<u64>(result, 0xA8) = 0;
+    At<u64>(result, 0xB0) = 0;
+    At<u64>(result, 0xC8) = 0;
+    At<u64>(result, 0xD0) = 0;
+    At<u64>(result, 0xD8) = 0;
+    At<u64>(result, 0xE0) = 0;
+    return result;
 }

@@ -1,12 +1,6 @@
 // Destructors of the TableOwner members that only have their sizes in shutdown/Tables.h.
 #include "shutdown/Tables.h"
-
-// count, capacity, items
-struct TableArrayView {
-    s32 mCount;
-    s32 mCapacity;
-    u8* mItems;
-};
+#include "util/HeapArray.h"
 
 // 0x30 byte items with a virtual destructor in slot 0
 struct TableUnkF0Item {
@@ -38,19 +32,19 @@ TableOwnerUnk00::~TableOwnerUnk00() {  // hot 1
 
 // 0x710088BFCC
 TableOwnerUnkA8::~TableOwnerUnkA8() {
-    TableArrayView* self = reinterpret_cast<TableArrayView*>(this);
-    DestroyTableOwnerUnkA8Items(self->mItems, self->mItems + (s64)self->mCount * 0x50);
-    Free(self->mItems);
+    HeapArray<u8>* self = reinterpret_cast<HeapArray<u8>*>(this);
+    DestroyTableOwnerUnkA8Items(self->mData, self->mData + (s64)self->mCount * 0x50);
+    Free(self->mData);
 }
 
 // 0x710081D258
 TableOwnerUnkF0::~TableOwnerUnkF0() {
-    TableArrayView* self = reinterpret_cast<TableArrayView*>(this);
-    TableUnkF0Item* item = reinterpret_cast<TableUnkF0Item*>(self->mItems);
+    HeapArray<u8>* self = reinterpret_cast<HeapArray<u8>*>(this);
+    TableUnkF0Item* item = reinterpret_cast<TableUnkF0Item*>(self->mData);
     if (self->mCount != 0) {
         for (TableUnkF0Item* end = item + self->mCount; item != end; ++item)
             item->~TableUnkF0Item();
-        item = reinterpret_cast<TableUnkF0Item*>(self->mItems);
+        item = reinterpret_cast<TableUnkF0Item*>(self->mData);
     }
     Free(item);
 }

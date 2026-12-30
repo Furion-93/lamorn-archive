@@ -30,11 +30,12 @@ public:
     u32 GetClassType() const;                             // 0x7100F43E44
     void OnLinksResolved(StateContext* ctx);              // 0x7100BE6850, vtable slot 5
     void HandleMessage(StateContext* ctx, Message* msg);  // 0x710048BD30, vtable slot 6
-    void OnStateChange(StateContext* ctx, Message* msg);  // 0x7100BE6930, vtable slot 7
+    static void OnStateChange(CFloatValueComponent* self, StateContext* ctx, Message* msg);  // 0x7100BE6930, vtable slot 7
 
     bool SetValue(StateContext* ctx, f32 value);            // 0x710018523C, returns whether it changed
     void SendValue(StateContext* ctx, SenderInfo* sender);  // 0x710048BEAC
-    void SendStartValue(StateContext* ctx);                 // 0x7100BE68B4
+    // not a member function: the original does not read ahead through `self`
+    static void SendStartValue(CFloatValueComponent* self, StateContext* ctx);  // 0x7100BE68B4
 
     f32 mValue;                    // 0x38
     bool mChanging;                // 0x3C, set while a change is reported: no nested changes

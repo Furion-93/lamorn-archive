@@ -1,12 +1,12 @@
-// An object that resolves entity references named in two parameter sets. Names are guesses.
+// An object that resolves references to components of two entities. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 struct EntityRefs {
     u8 mUnk0000[0x1820];
-    const ParamSet* mParamsA;  // 0x1820
-    const ParamSet* mParamsB;  // 0x1828
+    const Entity* mParamsA;  // 0x1820
+    const Entity* mParamsB;  // 0x1828
     EntityBase* mA0;           // 0x1830
     EntityBase* mA1;           // 0x1838
     EntityBase* mB0;           // 0x1840

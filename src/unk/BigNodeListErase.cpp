@@ -1,6 +1,6 @@
 // Intrusive list of large objects linked at +0xDC8 (prev) / +0xDD0 (next): erase returning the
 // iterator of the next node. Names are guesses.
-#include "types.h"
+#include "util/LinkedList.h"
 
 struct BigListNode {
     u8 unk000[0xDC8];
@@ -8,16 +8,7 @@ struct BigListNode {
     BigListNode* mNext;  // 0xDD0
 };
 
-struct BigNodeList {
-    struct Iterator {
-        BigListNode* mNode;
-        BigNodeList* mList;
-    };
-
-    BigListNode* mHead;  // 0x00
-    BigListNode* mTail;  // 0x08
-    s64 mCount;          // 0x10
-
+struct BigNodeList : LinkedList<BigListNode> {
     Iterator Erase(BigListNode* node);  // 0x7100173F60
 };
 

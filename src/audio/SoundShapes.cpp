@@ -3,6 +3,7 @@
 #include "audio/OrientedBox.h"
 #include "audio/SoundShape.h"
 #include "audio/SoundShapeParts.h"
+#include "math/Abs.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
@@ -24,20 +25,20 @@ static inline bool InBox(const OrientedBox* box, const AudioVec3* p, f32 margin)
     const f32(*m)[4] = box->mTransform;
     f32 extent = box->mExtent[0] + margin;
     AudioVec3 d = *p - PositionOf(m);
-    if (__builtin_fabsf(vec::Dot(LeftOf(m), d)) - extent > 0.0f)
+    if (Abs(vec::Dot(LeftOf(m), d)) - extent > 0.0f)
         return false;  // cold
     extent = box->mExtent[1] + margin;
-    if (__builtin_fabsf(vec::Dot(UpOf(m), d)) - extent > 0.0f)
+    if (Abs(vec::Dot(UpOf(m), d)) - extent > 0.0f)
         return false;  // cold
     extent = box->mExtent[2] + margin;
-    if (__builtin_fabsf(vec::Dot(ForwardOf(m), d)) - extent > 0.0f)
+    if (Abs(vec::Dot(ForwardOf(m), d)) - extent > 0.0f)
         return false;  // cold
     return true;
 }
 
 static inline bool InCapsule(const CapsuleShape* c, const AudioVec3* p) {
     f32 t = vec::Dot(*p - c->mStart, c->mDir);
-    if (!(__builtin_fabsf(t) <= c->mHalfLength))
+    if (!(Abs(t) <= c->mHalfLength))
         return false;
     AudioVec3 d = *p - (c->mStart + c->mDir * t);
     if (vec::Dot(d, d) <= c->mRadius * c->mRadius)
@@ -183,8 +184,8 @@ bool ShapeContains(const SoundShape* shape, const AudioVec3* p) {
 
 // 0x71002D8BA8: how far inside the shape p is, per axis, relative to the fade widths (0..1)
 CurveInput ShapeDistance(const SoundShape* shape, const AudioVec3* p, const f32* fade) {
-    if (__builtin_fabsf(fade[0]) < kFadeEpsilon)
-        if (__builtin_fabsf(fade[1]) < kFadeEpsilon && __builtin_fabsf(fade[2]) < kFadeEpsilon)  // cold
+    if (IsSmall(fade[0], kFadeEpsilon))
+        if (IsSmall(fade[1], kFadeEpsilon) && IsSmall(fade[2], kFadeEpsilon))  // cold
             return {1.0f, 1.0f, 1.0f};  // cold
     switch (shape->mType) {
     case SoundShape::Aabb: {

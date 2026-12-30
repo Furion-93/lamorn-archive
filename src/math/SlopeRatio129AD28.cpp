@@ -3,6 +3,7 @@
 // about zero, clamped to [-100, 100]. Names are guesses.
 // Status M: equiv EQUAL (100 %); float registers are assigned differently. The empty asm keeps clang
 // from turning the wrap into a select of the addend (the original adds first, then selects).
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
@@ -31,7 +32,7 @@ f32 SlopeRatio(const Wave* wave, f32 t, Vec3 a, Vec3 b, Vec3 c, f32 d) { // hot
     Vec3 p = SinBlend(&a, &b, phase);
     f32 diff = (p.y - c.y) / kRatioScale;
     f32 r = d / diff;
-    r = __builtin_unpredictable(__builtin_fabsf(diff) < kMinDiff) ? 100.0f : r;
+    r = __builtin_unpredictable(Abs(diff) < kMinDiff) ? 100.0f : r;
     r = Clamp(r, -100.0f, 100.0f);
     return r;
 }

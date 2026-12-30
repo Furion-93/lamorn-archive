@@ -3,6 +3,7 @@
 // apply. Names are guesses.
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/LocalArrayRelease.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
@@ -83,25 +84,19 @@ struct OftenReleasedRef {
 }
 
 // an array of references on the heap
-struct RefArray {
+struct RefArray : HeapArray<KeyedRef> {
     ~RefArray() {
-        ReleaseRefs(mItems, mCount);
-        if (mItems)
-            HeapFree(mItems);  // warm 300
+        ReleaseRefs(mData, mCount);
+        if (mData)
+            HeapFree(mData);  // warm 300
     }
-    s32 mCount;
-    s32 mCapacity;
-    KeyedRef* mItems;
 };
-struct RareRefArray {
+struct RareRefArray : HeapArray<KeyedRef> {
     ~RareRefArray() {
-        ReleaseRareRefs(mItems, mCount);
-        if (mItems)
-            HeapFree(mItems);  // warm 300
+        ReleaseRareRefs(mData, mCount);
+        if (mData)
+            HeapFree(mData);  // warm 300
     }
-    s32 mCount;
-    s32 mCapacity;
-    KeyedRef* mItems;
 };
 
 // a LocalArray of elements that need no destructor
@@ -129,16 +124,6 @@ struct RareLocalRefArray {
         ReleaseLocalArray(mArray);
     }
     LocalArray<KeyedRef> mArray;
-};
-
-struct SharedBlockRef {
-    ~SharedBlockRef() {
-        if (mBlock) {                                                            // cold
-            if (DropCount(&mBlock->mRefCount) == 0)  // cold
-                Free(mBlock);                                                    // cold
-        }
-    }
-    SharedBuf* mBlock;
 };
 
 }  // namespace b5

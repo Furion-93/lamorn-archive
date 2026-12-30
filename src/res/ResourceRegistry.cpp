@@ -1,21 +1,11 @@
 // ResourceRegistry: adding types and factories, and the Register* groups BindAppResources calls.
 #include "res/ResourceRegistry.h"
+#include "util/SortedSearch.h"
 
 // std::lower_bound by key (libc++ style)
 template <typename T, typename Key, typename GetKey>
 static inline T* LowerBound(T* first, T* last, Key key, GetKey getKey) {
-    s64 len = last - first;
-    while (len > 0) {
-        s64 half = (u64)len >> 1;
-        T* mid = first + half;
-        if (getKey(*mid) < key) {
-            first = mid + 1;
-            len -= half + 1;
-        } else {
-            len = half;
-        }
-    }
-    return first;
+    return LowerBoundIf(first, last - first, [&](const auto& item) { return getKey(item) < key; });
 }
 
 // 0x71008550E4

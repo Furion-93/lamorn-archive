@@ -8,7 +8,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "ui/LinkIterator.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 
 EntityBase* CastPartHealth(EntityBase* e) __asm__("_Z16CastEntity714480P10EntityBase");  // 0x7100714480
 
@@ -18,7 +18,7 @@ struct FlaggedKeyTable {
     bool IsFlagged(const u32& key) const;  // 0x7100082D3C
 };
 
-static inline ParamSet* GetComponents(EntityBase* e) { return e->mParams; }
+static inline Entity* GetComponents(EntityBase* e) { return e->mEntity; }
 
 struct PartHealth {
     u8 _00[0x194C];
@@ -36,7 +36,7 @@ bool AreAllVinesDown(CEntityComponent* core, EntityWorld* world) {
     PlainLinkQuery query(core, (ComponentTable*)world->GetTable(), kLinkVine);
     for (PlainLinkCursor it(&query); !it.IsAtEnd(); it.Next()) {
         EntityBase* vine = FindLiveEntity(world, it.mTargets.mHandle);
-        ParamSet* components;
+        Entity* components;
         if (vine && (components = GetComponents(vine)) && IsActive(components)) {
             u32 healthHandle = components->Find(kTypeOwnHealth);
             EntityBase* health;

@@ -101,9 +101,7 @@ static inline bool IsEverythingDone(const TimedSequence* self) {
 
 static inline void SendOneState(TimedSequence* self, StateContext* ctx, u32 state) {
     SenderInfo sender;
-    sender.sender = self->mId;
-    memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
-    sender.valid = true;
+    FillSender(sender, self->mId, self->mEntity);
     ConnectionArgs args{ConnectionArgs::Direct{}};
     ComponentDef* def = self->mDef;
     s32 n = def->numConnections;

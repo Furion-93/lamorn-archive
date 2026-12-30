@@ -17,8 +17,8 @@ struct [[gnu::packed, gnu::aligned(4)]] ReferenceId {
 extern ReferenceId gEmptyReference __asm__("g_71013CB294");  // 0x71013CB294
 
 struct ReferenceListener : VirtualSlots<5> {
-    virtual const ReferenceId* Resolve(StateContext* ctx, EntityInfo* entity, const ReferenceId* key);  // 0x28
-    virtual void OnFire(StateContext* ctx, EntityInfo* entity, ReferenceId* key);                       // 0x30
+    virtual const ReferenceId* Resolve(StateContext* ctx, Entity* entity, const ReferenceId* key);  // 0x28
+    virtual void OnFire(StateContext* ctx, Entity* entity, ReferenceId* key);                       // 0x30
 };
 
 struct ReferenceSender : CEntityComponent {

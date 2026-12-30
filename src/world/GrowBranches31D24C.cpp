@@ -12,6 +12,7 @@
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/MinMax.h"
 #include "math/Normalize.h"
 #include "math/Transform.h"
 #include "math/VectorMath.h"
@@ -33,9 +34,9 @@ void GrowBranches(BranchEffect* self, EffectContext* ctx, f32 width, f32 widthFa
     if (params->mFirstBranch)
         params->mFirstBranch->GetInt(ctx, self->mId, &i);
     else  // cold
-        i = (s32)(NextRandom(&self->mSeed) >> 16) % 4 + 4;  // cold
+        i = RandomIndex(NextRandom(&self->mSeed), 4) + 4;  // cold
     s32 last = path->mCount - 2;
-    i = i < 0 ? 0 : (last < i ? last : i);
+    i = i < 0 ? 0 : SmallerOf(last, i);
     f32 stepFactor = 0.5f;
     if (self->mParams->mStepFactor)
         self->mParams->mStepFactor->GetFloat(ctx, self->mId, &stepFactor);

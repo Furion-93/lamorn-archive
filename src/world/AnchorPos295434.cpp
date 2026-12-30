@@ -6,7 +6,7 @@
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 static constexpr u32 kNameAnchor = 0x97EDB496;
@@ -15,7 +15,7 @@ struct World;
 struct Handle {
     u32 mValue;
 };
-ParamSet* FindEntityBehind(Handle handle, World* world)
+Entity* FindEntityBehind(Handle handle, World* world)
     __asm__("_Z24ResolveParamObject06289012Handle062890P11World062890");  // 0x7100062890
 
 // a temporary name holder: its vtable 0x7101809EB8, destroyed by Fn_7100588AC0
@@ -46,7 +46,7 @@ Vec3 AnchorPos(EntityComponent* self, EntityWorld* world, const Request* req) { 
     Vec3 pos = {0.0f, 0.0f, 0.0f};
     s32 mode = req->mMode;
     if (mode == Request::kOfPlayer) {
-        if (ParamSet* o = world->mPlayer->mParams) {
+        if (Entity* o = world->mPlayer->mEntity) {
             const EntityPlace* place = o->mPlace;
             pos = place->mPosition;
         }
@@ -55,7 +55,7 @@ Vec3 AnchorPos(EntityComponent* self, EntityWorld* world, const Request* req) { 
         arg.mVtable = kNameArgVtable;
         u32 handle = FindNamed(self, world->mObjectTable, kNameAnchor, &arg);
         DestroyNameArg(&arg);
-        if (ParamSet* o = FindEntityBehind(Handle{handle}, (World*)world)) {
+        if (Entity* o = FindEntityBehind(Handle{handle}, (World*)world)) {
             const Matrix34& place = o->mPlace->mToWorld;  // cold
             pos = PositionOf(place);  // cold
         }

@@ -12,6 +12,9 @@
     *seed = number;
     return number;
 }
+// NextRandom as a function of its own; returns the high 16 bits only
+u32 NextRandomHigh(u32* seed) __asm__("Fn_710066B31C");  // 0x710066B31C
+
 f32 RandomRangeF(u32* seed, f32 lo, f32 hi);  // 0x71005D1974
 s32 RandomRangeI(u32* seed, s32 lo, s32 hi);  // 0x710049BE7C, hi included
 
@@ -29,4 +32,9 @@ static constexpr f32 kRandomStep = 1.0f / (1 << 28);
     f32 f = (f32)(number & 0xFFFFFFF);
     asm("" : "+w"(f));
     return f * kRandomStep;
+}
+
+// a number from 0 to count - 1 out of the high 16 bits
+[[gnu::always_inline, gnu::nodebug]] constexpr s32 RandomIndex(u32 number, s32 count) {
+    return (s32)(number >> 16) % count;
 }

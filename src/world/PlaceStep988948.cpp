@@ -18,6 +18,7 @@
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
 #include "math/MatrixRows.h"
+#include "math/Near.h"
 #include "math/Normalize.h"
 #include "math/Vectors.h"
 #include "util/Atomic.h"
@@ -84,7 +85,7 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
 }
 
 [[gnu::always_inline]] static inline void TurnRandomly(Matrix34* m, u32* seed) {
-    f32 yaw = SceneRandom::NextUnit(seed) * kTwoPi + 0.0f;
+    f32 yaw = RandomUnit(NextRandom(seed)) * kTwoPi + 0.0f;
     f32 s = sinf(yaw);
     f32 c = cosf(yaw);
     Matrix34 turn = {{{c, 0.0f, s, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {-s, 0.0f, c, 0.0f}}};
@@ -169,16 +170,16 @@ void PlaceNextCopy(SplineSpawner* self, EntityWorld* world) {
     if (!spline || self->mNextCopy >= self->mNumCopies)
         return;
     f32 length = spline->mLength;
-    u32* seed = self->mEntity->GetSeed();
+    u32* seed = &self->mEntity->mRoom->mSeed;
     f32 spacing = GetSpacing(self, spline);
-    f32 jitter = SceneRandom::NextUnit(seed) * 2.0f + -1.0f;
+    f32 jitter = RandomUnit(NextRandom(seed)) * 2.0f + -1.0f;
     f32 way = self->mProps->mJitter * jitter + ((f32)self->mNextCopy * spacing + self->mProps->mOffset);
-    f32 t = self->mProps->mPlace.Evaluate(__builtin_fabsf(length) < kEpsilon ? 0.0f : way / length, nullptr);
+    f32 t = self->mProps->mPlace.Evaluate(IsSmall(length, kEpsilon) ? 0.0f : way / length, nullptr);
     if (self->mProps->mRunsForward == 0)
         t = vec::Clamp01(1.0f - t);
     AudioVec3 pos = GetPathPosition(spline->GetPath(), length * t);
     f32 scale = self->mProps->mScale.Evaluate(t, nullptr);
-    if (__builtin_fabsf(scale) < kEpsilon)
+    if (IsSmall(scale, kEpsilon))
         scale = kMinScale;
     Matrix34 m = {{{scale, 0.0f, 0.0f, 0.0f}, {0.0f, scale, 0.0f, 0.0f}, {0.0f, 0.0f, scale, 0.0f}}};
     if (self->mProps->mTurnsRandomly)

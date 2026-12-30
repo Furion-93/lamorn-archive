@@ -14,6 +14,7 @@
 #include "math/VectorMath.h"
 #include "memory/Alloc.h"
 #include "unk/InlineVec.h"
+#include "util/DelegateList.h"
 #include "util/DefaultId20.h"
 #include "util/EmptyText.h"
 #include "util/FastMath.h"
@@ -551,34 +552,13 @@ void SetMode(ModeOwner* o, s32 mode) {
 }
 
 // --- 0x71008ADC54: calls every member-function delegate in a list
-struct DelegateTarget;
-typedef void (DelegateTarget::*DelegateFn)(void* arg);
+using ListenerList = DelegateList<void(void* arg)>;
 
-struct DelegateNode {
-    u8 _pad0[0x10];
-    DelegateNode* mNext;   // 0x10
-    DelegateTarget* mObj;  // 0x18
-    DelegateFn mFn;        // 0x20
-};
-
-struct DelegateList {
-    DelegateNode* mHead;
-};
-
-void Invoke8ADC54(DelegateList* l, void* arg) __asm__("_Z12Invoke8ADC54P18DelegateList8ADC54Pv");  // 0x71008ADC54
+void Invoke8ADC54(ListenerList* l, void* arg) __asm__("_Z12Invoke8ADC54P18DelegateList8ADC54Pv");  // 0x71008ADC54
 
 // 0x71008ADC54
-[[gnu::cold]] void Invoke8ADC54(DelegateList* l, void* arg) {
-    DelegateNode* n = l->mHead;
-    if (!n)
-        return;
-    do {
-        DelegateTarget* obj = n->mObj;
-        DelegateFn fn = n->mFn;
-        DelegateNode* next = n->mNext;
-        (obj->*fn)(arg);
-        n = next;
-    } while (n);
+[[gnu::cold]] void Invoke8ADC54(ListenerList* l, void* arg) {
+    CallAll(l->mHead, arg);
 }
 
 // --- 0x71008D7E28: two moved handles and a colour
@@ -761,22 +741,11 @@ void InitLayout(Layout* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h
 }
 
 // --- 0x710069D91C: calls every member-function delegate in a list
-void Invoke69D91C(DelegateList* l, void* arg) __asm__("_Z12Invoke69D91CP18DelegateList8ADC54Pv");  // 0x710069D91C
+void Invoke69D91C(ListenerList* l, void* arg) __asm__("_Z12Invoke69D91CP18DelegateList8ADC54Pv");  // 0x710069D91C
 
-// M: block layout only; the original puts the early return first and ends the loop with cbz + b
-// (markers and [[gnu::cold]] did not reproduce it)
 // 0x710069D91C
-void Invoke69D91C(DelegateList* l, void* arg) {
-    DelegateNode* n = l->mHead;
-    if (!n)
-        return;
-    do {
-        DelegateTarget* obj = n->mObj;
-        DelegateFn fn = n->mFn;
-        DelegateNode* next = n->mNext;
-        (obj->*fn)(arg);
-        n = next;
-    } while (n);
+void Invoke69D91C(ListenerList* l, void* arg) {
+    CallAllRare(l->mHead, arg);  // inline CallAllRare
 }
 
 // --- 0x71006A5C14: appends an {id, flag} pair unless the id is -1

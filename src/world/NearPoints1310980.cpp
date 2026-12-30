@@ -9,7 +9,7 @@
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Transform.h"
-#include "unk/ParamSet.h"
+#include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct ShapeEntity : EntityBase {
@@ -65,7 +65,7 @@ void CollectNearPoints(Owner* self, EntityWorld* world, u32* anchor, Params* par
     EntityBase* a = FindAliveEntity(world, handle);
     if (!a)
         return;
-    ParamSet* entity = a->mParams;
+    Entity* entity = a->mEntity;
     if (!entity)
         return;
     const EntityPlace* place = entity->mPlace;

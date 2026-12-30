@@ -9,11 +9,10 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "memory/Alloc.h"
-#include "unk/ParamSet.h"
-#include "util/Atomic.h"
 #include "util/Bytes.h"
-#include "util/SpinLock.h"
+#include "util/HandleSteps.h"
 #include "util/SpinWait.h"
+#include "world/Entity.h"
 #include "world/FirstLinked.h"
 
 // names of links
@@ -25,7 +24,7 @@ extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
 inline void Lock(SpinLock* lock) {
     for (s32 i = 0;; i++) {
         s32 expected = 0;
-        if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
+        if (__atomic_compare_exchange_n(&lock->mLocked, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
             break;
         s32 n = lock->mSpinCount;
         if (n == 0) {
@@ -42,32 +41,14 @@ inline void Lock(SpinLock* lock) {
     }
 }
 
-[[gnu::always_inline]] inline void Unlock(SpinLock* lock) {
-    StoreRelease(&lock->mLock, 0);
-}
-
-// the control block of a shared object
-struct Control {
-    virtual ~Control();
-    virtual void OnLastUse();  // +0x10
-    SpinLock mLock;            // 0x08
-    s32 mRefs;                 // 0x10
-    s32 mUses;                 // 0x14
-};
-extern Control gNullControl __asm__("g_710182C840");
-
-struct Handle {
-    Control* mOwner;  // 0x00
-    void* mObject;    // 0x08
-};
-void ReleaseRef(Handle* ref) __asm__("fn_7100614BDC");
+void ReleaseHandleCall(HandleRef* handle) __asm__("fn_7100614BDC");  // 0x7100614BDC
 
 // the shared callback: control block and object in one allocation (0x30 bytes)
 struct Callback {
     const void* mVtbl;     // 0x00
     SpinLock mLock;        // 0x08
-    s32 mRefs;             // 0x10
-    s32 mUses;             // 0x14
+    s32 mWeakCount;        // 0x10
+    s32 mStrongCount;      // 0x14
     const void* mObjVtbl;  // 0x18
     void* mOwner;          // 0x20
     bool mActive;          // 0x28
@@ -85,8 +66,8 @@ struct GuidRefOwner {
     void ResolveHandles(GuidIdWorld* world);  // 0x710012A540
 };
 
-struct ParamSet;
-LinkEntityFL* FindEntity(const ParamSet& params, EntityWorld* world)
+struct Entity;
+LinkEntityFL* FindEntity(const Entity& entity, EntityWorld* world)
     __asm__("_Z16FindEntity6877DCRK8ParamSetP11EntityWorld");
 
 struct StepSource {
@@ -131,9 +112,9 @@ struct Blend {
 };
 
 struct Self : LinkEntityFL {
-    const ParamSet* mParams;  // 0x20
+    const Entity* mParams;  // 0x20
     u8 _28[0x680 - 0x28];
-    Handle mCallback;  // 0x680
+    HandleRef mCallback;  // 0x680
     Targets* mTargets;  // 0x690
 };
 
@@ -157,36 +138,24 @@ void LinkTargets(Self* self, EntityWorld* world) {
         Callback* cb = new (kHeapTag, nullptr) Callback;
         cb->mOwner = self;
         cb->mLock.mSpinCount = 0x20;
-        cb->mLock.mLock = 0;
-        cb->mRefs = 1;
-        cb->mUses = 1;
+        cb->mLock.mLocked = 0;
+        cb->mWeakCount = 1;
+        cb->mStrongCount = 1;
         cb->mObjVtbl = gCallbackObjVtbl;
         cb->mVtbl = gCallbackVtbl;
         cb->mActive = true;
-        Handle tmp = {(Control*)cb, &cb->mObjVtbl};
-        if (tmp.mOwner != self->mCallback.mOwner) {
-            ReleaseRef(&self->mCallback);
+        HandleRef tmp = {(SharedControl*)cb, &cb->mObjVtbl};
+        if (tmp.mControl != self->mCallback.mControl) {
+            ReleaseHandleCall(&self->mCallback);
             self->mCallback = tmp;
-            Control* null = &gNullControl;
+            SharedControl* null = &gNullSharedControl;
             Lock(&null->mLock);
-            null->mRefs++;
-            null->mUses++;
-            Unlock(&null->mLock);
-            tmp.mOwner = null;
+            null->mWeakCount++;
+            null->mStrongCount++;
+            null->mLock.Unlock();
+            tmp.mControl = null;
         }
-        Control* c = tmp.mOwner;
-        Lock(&c->mLock);
-        if (--c->mUses != 0) {
-            Unlock(&c->mLock);
-        } else {
-            Unlock(&c->mLock);
-            c->OnLastUse();
-        }
-        Lock(&c->mLock);
-        if (--c->mRefs != 0)
-            Unlock(&c->mLock);
-        else
-            delete c;
+        ReleaseControl<Lock>(tmp.mControl);
         ((CallbackUser*)linked)->mCallback = self->mCallback.mObject;
     }
     s32 target = FindLinkedTarget((CEntityComponent*)self, (World0A6F8C*)world->mObjectTable, kLinkTarget);

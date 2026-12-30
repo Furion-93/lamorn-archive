@@ -1,5 +1,7 @@
 // Two small functions, both forwarding to a larger one. Names are guesses.
+#include "game/EntityComponent.h"
 #include "types.h"
+#include "world/Room.h"
 
 struct Keyed {
     u32 mId;  // 0x00 (guess)
@@ -27,14 +29,7 @@ struct Slot {
     Startable* mObject;  // 0x08
 };
 
-struct Owner {
-    u8 _00[0x90];
-    u8* mPool;  // 0x90
-};
-
-struct Self {
-    u8 _00[0x20];
-    Owner* mOwner;  // 0x20
+struct Self : EntityComponent {
     u8 _28[0x40 - 0x28];
     Slot mSlot;  // 0x40
     u8 _50[0x80 - 0x50];
@@ -55,7 +50,7 @@ void Restart(Self* self) {
     Slot* slot = &self->mSlot;
     self->mUnk86 = 0;
     if (self->mSlot.mObject == nullptr) {
-        FillSlot(self->mOwner->mPool + 0x2C0, slot);
+        FillSlot(self->mEntity->mRoom->mTickSignal, slot);
         if (self->mSlot.mObject == nullptr)
             return;
     }

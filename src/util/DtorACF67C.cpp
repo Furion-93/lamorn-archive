@@ -1,6 +1,6 @@
 // Destructor body: frees the buffer at +0xC8 through its heap, then destroys the 0x28-byte item array at
 // +0x50 and the string items at +0x20. Names are guesses.
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 
 void DestroyItems(void* items) __asm__("Fn_7100A807E0");
 void DestroyStringItems(void* items) __asm__("_Z25DestroyStringItems1365F34P18StringItems1365F34");
@@ -16,12 +16,8 @@ void Destroy(Obj* self) __asm__("_Z13DestroyACF67CP9ObjACF67C");  // 0x7100ACF67
 
 // 0x7100ACF67C
 void Destroy(Obj* self) {  // hot
-    if (void* p = self->mBuffer) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // warm 450
-        owner = owner ? owner : gDefaultAllocator;  // warm 450
-        if (owner)  // warm 450
-            owner->Free(p);  // warm 450
-    }
+    if (void* p = self->mBuffer)
+        FreeToHeapSel(p);  // warm 450
     DestroyItems(self->mItems);
     DestroyStringItems(self->mStrings);
 }

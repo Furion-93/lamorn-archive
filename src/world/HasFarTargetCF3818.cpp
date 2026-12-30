@@ -43,12 +43,12 @@ bool ShouldJump(Aberax* self, EntityWorld* world) {
         if (t == -1)                                             // warm 300
             return false;
         EntityBase* target = LiveAtNonNull(table, t);  // warm 300
-        if (!target || !EntityOf(target))  // warm 300
+        if (!target || !target->mEntity)  // warm 300
             return false;
-        AiTransform* a = EntityOf(target)->mTransform;  // warm 300
-        AiTransform* b = self->mEntity->mTransform;     // warm 300
-        f32 dx = a->mPos.x - b->mPos.x;                 // warm 300
-        f32 dz = a->mPos.z - b->mPos.z;                 // warm 300
+        EntityPlace* a = target->mEntity->mPlace;  // warm 300
+        EntityPlace* b = self->mEntity->mPlace;     // warm 300
+        f32 dx = a->mPosition.x - b->mPosition.x;                 // warm 300
+        f32 dz = a->mPosition.z - b->mPosition.z;                 // warm 300
         return dz * dz + (dx * dx + 0.0f) > 36.0f;      // warm 300
     }
     return false;

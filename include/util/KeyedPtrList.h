@@ -3,7 +3,7 @@
 // has it on the stack (the out-of-line destructor of a similar list is SharedArrays, 0x7100211D40).
 // Names are guesses.
 #include "util/Atomic.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
 #include "util/KeyedSharedPtr.h"
 
 typedef TKeyedPtr<void> KeyedListPtr;
@@ -18,12 +18,8 @@ struct KeyedPtrList {
                 it->~TKeyedPtr();  // cold
             heap = mHeap;  // cold
         }
-        if (heap) {
-            Allocator* owner = gHeapRegions.owners[((uintptr_t)heap - gHeapRegions.base) >> 20];  // cold
-            owner = owner ? owner : gDefaultAllocator;  // cold
-            if (owner)  // cold
-                owner->Free(heap);  // cold
-        }
+        if (heap)
+            FreeToHeapSel(heap);  // cold
 #pragma nounroll
         for (s64 i = 0; i < mFixedCount; i++)  // count 2000
             if (DropCount(&Fixed()[i].mOwner->mRefCount) <= 0)  // count 2000

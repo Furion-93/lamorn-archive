@@ -4,9 +4,9 @@
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 
-struct ParamSet;
+struct Entity;
 
-EntityBase* FindEntity(const ParamSet* params, EntityWorld* world)
+EntityBase* FindEntity(const Entity* entity, EntityWorld* world)
     __asm__("_Z16FindEntity5D2A20RK8ParamSetP11EntityWorld");  // 0x71005D2A20
 bool OwnerIsActive(EntityWorld* world, u32 handle) __asm__("_Z20OwnerIsKindD8_5D2B20P11EntityWorldj");  // 0x71005D2B20
 

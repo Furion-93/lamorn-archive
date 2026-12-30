@@ -77,6 +77,7 @@ void StartValue(Id id, int value);  // of the key file, before Load
 void Load();      // before the window opens
 void Poll();      // main thread: window changes, writing the file
 void Flush();     // at the end: writes what is still waiting
+void Decided(Id id, int value);    // at the start: the program chose for the player, and keeps to it from now on
 void Corrected(Id id, int value);  // at the start: the chosen value did not work, this one runs
 void Observed(Id id, int value);  // changed from outside the menu (Alt+Enter, F11): keeps it too
 

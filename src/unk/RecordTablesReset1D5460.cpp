@@ -1,13 +1,10 @@
 // Destroys the record tables held by an optional owning pointer: the nested record arrays, both
 // buffers, then the object itself (freed through its heap). Names are guesses.
 #include "memory/Alloc.h"
-#include "util/Heap.h"
+#include "util/FreeToHeap.h"
+#include "util/HeapArray.h"
 
-struct FreeRecordArray {
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
-
+struct FreeRecordArray : HeapArray<void> {
     void Destroy();  // --- 0x71001D5180
 };
 
@@ -49,8 +46,5 @@ void OptionalTables::Reset() {
     }
     Free(arrays);  // warm 10
     Free(t->mData);  // warm 10
-    Allocator* owner = gHeapRegions.owners[((uintptr_t)t - gHeapRegions.base) >> 20];  // warm 10
-    owner = owner ? owner : gDefaultAllocator;  // warm 10
-    if (owner)  // warm 10
-        owner->Free(t);  // warm 10
+    FreeToHeapSel(t);  // warm 10
 }

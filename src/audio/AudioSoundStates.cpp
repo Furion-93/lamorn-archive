@@ -31,6 +31,8 @@ struct SoundStateParams {
 
 // 0x1A0 bytes
 struct SoundState {
+    static constexpr u8 kAtListener = 1;  // of mLevelMode, as in AudioSoundState
+
     template <bool kInline>
     [[gnu::always_inline]] void Destroy() {
         for (SoundStateTrack *t = mTracks.mData, *end = t + mTracks.mCount; t != end; t++) {
@@ -96,7 +98,7 @@ struct AudioUnk50DF0 : HeapObject {
     // states that need no update this frame: no tracks, shape mode, and not taken from the listener
     // (that only counts when the listener moved)
     static bool IsIdle(SoundState* s, bool listenerMoved) {
-        return s->mTracks.mCount == 0 && s->mShapeMode && (!listenerMoved || s->mLevelMode != 1);
+        return s->mTracks.mCount == 0 && s->mShapeMode && (!listenerMoved || s->mLevelMode != SoundState::kAtListener);
     }
 
     SoundStateSlot mStates[20];  // 0x00

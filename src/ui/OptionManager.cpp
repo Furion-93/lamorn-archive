@@ -29,10 +29,13 @@ void SetBoolOption(OptionManager* mgr, const AssetRef* id, bool value) {
 }
 
 void SetFloatOption(OptionManager* mgr, const AssetRef* id, f32 value);  // 0x71008C948C
+// 0x71008C948C
 void SetFloatOption(OptionManager* mgr, const AssetRef* id, f32 value) {
     f32* opt = FindFloatOption(mgr, id);
-    if (opt && *opt != value) {
-        *opt = value;  // cold
-        NotifyFloatOption((OptionListeners*)mgr->mFloatListeners, id, value);
-    }
+    if (!opt)
+        return;
+    if (*opt == value)
+        return;
+    *opt = value;  // cold
+    NotifyFloatOption((OptionListeners*)mgr->mFloatListeners, id, value);  // cold
 }

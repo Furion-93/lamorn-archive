@@ -3,7 +3,9 @@
 // callback on two of the target's callback lists; every call then places the object at the target's
 // position, oriented along its direction (or only moves it). Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "game/MovableEntity.h"
 #include "math/Constants.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
@@ -26,21 +28,10 @@ struct Range {
     u64 mLo, mHi;
 };
 Range MakeRange(f32 v) __asm__("Fn_7100E04720");  // 0x7100E04720
-f32 Nearest(Mover* mover, const void* pos, Range range, f32 t) __asm__("Fn_71001A0F24");  // 0x71001A0F24
+f32 Nearest(Mover* mover, const Vec3& pos, Range range, f32 t) __asm__("Fn_71001A0F24");  // 0x71001A0F24
 
 Matrix34 ScaleMatrix(const Vec3* s) __asm__("_Z17ScaleMatrix6E5BCCPK11Vec3_6E5BCC");
 
-struct Xform {
-    u8 _00[0x30];
-    Vec3 mScale;   // 0x30
-    u8 mPos[0xC];  // 0x3C
-};
-struct Actor {
-    u8 _00[0x38];
-    Xform* mXform;  // 0x38
-};
-void SetPosition(Actor* actor, const Vec3* p) __asm__("_ZN11Mover67576411SetPositionEPK10Vec3675764");
-void SetMatrix(Actor* actor, const Matrix34* m) __asm__("_ZN17MatrixOwner2857D89SetMatrixEPK8Matrix34");
 
 struct Node {
     virtual void Unk00();
@@ -116,11 +107,7 @@ struct Config {
     bool mHasA;    // 0x22
     bool mHasB;    // 0x23
 };
-struct Object {
-    u8 _00[0x20];
-    Actor* mActor;    // 0x20
-    u8 _28[8];
-    Config* mConfig;  // 0x30
+struct Object : ComponentWith<Config, MovableEntity> {
     Slot mSlotA;      // 0x38
     Slot mSlotB;      // 0x40
     s32 mId;          // 0x48
@@ -148,7 +135,7 @@ void UpdateAttach(Object* self, EntityWorld* world) {
         u32 id = FindLinked(self, table, kLinkPath, kTypeSplinePath, &filter);  // cold
         DestroyFilter(&filter);  // cold
         if (Target* t = Lookup(table, id)) {  // cold
-            Config* cfg = self->mConfig;  // cold
+            Config* cfg = self->mProps;  // cold
             self->mId = id;  // cold
             if (cfg->mHasB) {  // cold
                 f32 b = cfg->mB;  // cold
@@ -160,7 +147,7 @@ void UpdateAttach(Object* self, EntityWorld* world) {
                 if (cfg->mHasA)  // cold
                     a = cfg->mA;  // cold
                 else
-                    a = Nearest((Mover*)t->mMover, self->mActor->mXform->mPos,  // cold
+                    a = Nearest((Mover*)t->mMover, self->mEntity->mPlace->mPosition,  // cold
                                 MakeRange(cfg->mRange), self->mA);  // cold
                 self->mA = a;  // cold
                 f32 d = t->mSpanA;  // cold
@@ -175,13 +162,13 @@ void UpdateAttach(Object* self, EntityWorld* world) {
         return;
     Mover* mover = (Mover*)t->mMover;
     Vec3 pos;
-    if (self->mConfig->mByTime)
+    if (self->mProps->mByTime)
         pos = PositionAt(mover, self->mB);
     else
         pos = GetPathPosition(mover, self->mA);  // cold
-    Config* cfg = self->mConfig;
+    Config* cfg = self->mProps;
     if (!cfg->mOrient) {
-        SetPosition(self->mActor, &pos);  // cold
+        self->mEntity->SetPosition(&pos);  // cold
         return;
     }
     Vec3 dir;
@@ -189,10 +176,10 @@ void UpdateAttach(Object* self, EntityWorld* world) {
         dir = DirectionAt(mover, self->mB);
     else
         dir = GetPathDirection(mover, self->mA);  // cold
-    Matrix34 rot = Orient(dir, self->mConfig->mUp);
-    Matrix34 m = Multiply(rot, ScaleMatrix(&self->mActor->mXform->mScale));
+    Matrix34 rot = Orient(dir, self->mProps->mUp);
+    Matrix34 m = Multiply(rot, ScaleMatrix(&self->mEntity->mPlace->mScale));
     SetPositionOf(m, pos);
-    SetMatrix(self->mActor, &m);
+    self->mEntity->SetMatrix(&m);
 }
 
 // Status M: equiv EQUAL at 95 % / 96 % (142 inputs; only the second release of the handles is not

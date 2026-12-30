@@ -13,9 +13,11 @@
 #include "ui/MessageRecord.h"
 #include "ui/RelayComponent.h"
 #include "ui/SendStateFrom.h"
+#include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "util/SharedPtr.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 void QueueReserve(SenderQueue* queue) __asm__("Fn_710030B350");  // 0x710030B350, room for one more
 void QueueInsert(SenderQueue* queue, s64 index, SenderInfo* sender) __asm__("Fn_710030B528");  // 0x710030B528
@@ -146,17 +148,7 @@ struct OptNamedLink {
 struct Model;
 struct Skeleton;
 
-struct Object {
-    u8 _00[0x18];
-    u32 mId;            // 0x18
-    u8 _1C[0x38 - 0x1C];
-    const f32* mTransform;  // 0x38, 3x4
-    u8 _40[0xB0 - 0x40];
-    const u32* mValues;     // 0xB0
-    u8 _B8[0xC8 - 0xB8];
-    s32 mLinkCount;         // 0xC8
-    const u32* mLinkKeys;   // 0xD0
-    u8 _D8[0xF8 - 0xD8];
+struct Object : ParamSet {
     u32 mHasModel;          // 0xF8
     u8 _FC[0x120 - 0xFC];
     Model** mModel;   // 0x120
@@ -206,14 +198,7 @@ static inline Model* ModelOf(Object* obj, EntityWorld* world) {
         if (Model* m = *obj->mModel)
             return m;
     }
-    const u32* begin = obj->mLinkKeys;
-    const u32* end = begin + obj->mLinkCount;
-    const u32* it = begin;
-    for (; it != end; ++it)
-        if (*it == kTypeImageWidget)
-            break;
-    const u32* handle = it == end ? &kParamDefault : &obj->mValues[it - begin];
-    auto* comp = (ModelComponent*)FindTypedEntityOnce(world, *handle, kTypeImageWidget);
+    auto* comp = (ModelComponent*)FindTypedEntityOnce(world, obj->FindOfClass(kTypeImageWidget), kTypeImageWidget);
     if (!comp)
         return nullptr;
     return comp->mModel;
@@ -238,7 +223,7 @@ static inline Model* ModelOf(Object* obj, EntityWorld* world) {
         Object* obj = FindEntityBehind(Handle{first.mHas ? first.mValue.mHandle : 0}, world);
         if (obj) {
             Matrix34 m;
-            memcpy(&m, obj->mTransform, sizeof(m));
+            memcpy(&m, obj->mPlace, sizeof(m));
             Name* name = first.mHas ? first.mValue.mName.mPtr : nullptr;
             if (name && name->mLength != 0) {
                 if (Model* model = ModelOf(obj, world)) {
@@ -282,7 +267,7 @@ static inline Model* ModelOf(Object* obj, EntityWorld* world) {
                 }
             }
             __builtin_memcpy(info.ref, &m, sizeof(m));
-            info.sender = obj->mId;
+            info.sender = obj->mHandle;
             if (!info.valid)
                 info.valid = true;
         }

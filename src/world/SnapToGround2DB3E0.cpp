@@ -6,14 +6,11 @@
 // box and vertex array addresses passed to the gather call, which shift with the frame (the original keeps
 // no x22). Executing the gather call itself only reaches 77 % of it, so it stays stubbed.
 #include "audio/AudioVec.h"
+#include "math/Box.h"
 #include "math/VectorMath.h"
 #include "util/Heap.h"
 
 extern const f32 kFlatNormal __asm__("kFlatNormal2DB3E0");  // 0x71013BEEAC, 1e-5
-
-struct Box {
-    AudioVec3 min, max;
-};
 
 template <typename T>
 struct HeapArray {

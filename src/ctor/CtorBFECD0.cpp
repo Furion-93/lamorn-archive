@@ -3,8 +3,8 @@
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
-struct Elem10 {
-    u8 mData[0x10];
+struct Floats4 {
+    f32 v[4];
 };
 
 struct Floats4f {
@@ -16,7 +16,7 @@ struct Result {
     u8 mData[0x18];
 };
 
-extern ENGINE_API u8 kSegmentBase[] __asm__("g_71013BFD50");
+extern u8 kSegmentBase[] __asm__("g_71013BFD50");
 extern u8 G_71018F0BC8[] __asm__("g_71018F0BC8") __attribute__((aligned(8)));
 u64 FindNamed(void*, void*, u64, u64) __asm__("Fn_7100065570");
 Floats4f TurnFlat(void*, void*, void*) __asm__("Fn_7100152420");
@@ -35,86 +35,117 @@ struct ObjBFECD0 {
 
 u64 Fn_7100BFECD0(ObjBFECD0* self, u8* a1) __asm__("Fn_7100BFECD0");
 
+// the value as one register holds it: what is known about its bits is forgotten
+template <class T>
+static inline T Held(T value) {
+    asm("" : "+r"(value));
+    return value;
+}
+
 // 0x7100BFECD0
 u64 Fn_7100BFECD0(ObjBFECD0* self, u8* a1) {
-    alignas(4) u8 loc24[0x7C];
+    alignas(4) u8 loc7C[0x4];
+    alignas(4) u8 loc54[0xC];
+    alignas(4) u8 loc24[0x30];
     alignas(4) u8 loc14[0x10];
     alignas(8) u8 loc8[0xC];
-    u64 r0 = FindNamed(self, (u8*)a1 + 0x38, (u64)At<u32>(G_71018F0BC8, 0), 0xE5F0B0FD);
-    u64 m20;
-    if ((u32)((u32)r0 + 1) == 0) {
-        m20 = r0;
-    } else {
-        u64 t1 = (u64)(((u64)((u32)r0 & 0x1FFFFu) & 0xFFFFFFFF) << 4);
-        u8* t2 = (u8*)((u64)((u8*)a1 + 0x570160) + t1);
-        u64 v1 = At<u64>(t2, 0);
-        u64 m16;
-        if (v1 == 0) {
-            m16 = r0;
-        } else {
-            u32 v2 = At<u32>(v1, 0x18);
-            u64 m12;
-            if (v2 != (u32)r0) {
-                m12 = r0;
-            } else {
-                u32 t3 = At<u8>(v1, 0x1C) & 6;
-                u64 m8;
-                if (t3 != 2) {
-                    m8 = r0;
-                } else {
-                    u64 r1 = ((u64 (*)(u64))VtableEntry(v1, 0x10))(v1);
-                    u64 m4;
-                    if ((u32)r1 != 0xC0366DC7u) {
-                        m4 = r1;
-                    } else {
-                        u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnkB4 & 0x1FFFFu)]);
-                        u64 v7 = At<u64>(t6, 0);
-                        ((void (*)(u64))VtableEntry(v7, 0x10))(v7);
-                        u64 r3 = Fn_71003D9C68(v7, a1, v1);
-                        u64 m0;
-                        if ((((u32)r3 >> 0) & 1) == 0) {
-                            m0 = r3;
-                        } else {
-                            u8* v11 = At<u8*>(At<u8*>(v1, 0x20), 0x38);
-                            At<u32>(loc24, 0x58) = 0x40C90FDB;
-                            f32 v12 = At<f32>(v11, 0x8);
-                            f32 v13 = At<f32>(v11, 0x18);
-                            At<f32>(loc24, 0x30) = v12;
-                            At<f32>(loc24, 0x34) = v13;
-                            At<f32>(loc24, 0x38) = At<f32>(v11, 0x28);
-                            Floats4f r4 = TurnFlat(kSegmentBase, loc24 + 0x30, loc24 + 0x58);
-                            At<f32>(loc14, 0x8) = r4.f2;
-                            At<f32>(loc14, 0xC) = r4.f3;
-                            f32 v15 = At<f32>(v11, 0x2C);
-                            At<f32>(loc14, 0) = r4.f0;
-                            At<f32>(loc14, 0x4) = r4.f1;
-                            f32 v16 = At<f32>(v11, 0xC);
-                            f32 v17 = At<f32>(v11, 0x1C);
-                            At<f32>(loc8, 0x8) = v15;
-                            At<f32>(loc8, 0) = v16;
-                            At<f32>(loc8, 0x4) = v17;
-                            new (loc24) Result(QuatPosToMatrix285734(loc14, loc8));
-                            u64 t7 = (u32)self->mUnkA8 & 0x1FFFFu;
-                            u8* t9 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t7]);
-                            u64 v19 = At<u64>(t9, 0);
-                            ((void (*)(u64))VtableEntry(v19, 0x10))(v19);
-                            Fn_7100216650(v19, a1, loc24, 1, 0, 0);
-                            u64 t10 = (u32)self->mUnkB8 & 0x1FFFFu;
-                            u8* t12 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t10]);
-                            u64 v23 = At<u64>(t12, 0);
-                            ((void (*)(u64))VtableEntry(v23, 0x10))(v23);
-                            u64 r9 = Fn_71004BEABC(v23, a1, 8);
-                            m0 = r9;
-                        }
-                        m4 = m0;
-                    }
-                    m8 = m4;
-                }
-                m12 = m8;
+    u8* page;
+    u8* slots;
+    u64 found;
+    u32 first = At<u32>(G_71018F0BC8, 0);
+    u8* inner = a1 + 0x38;
+    u32 constant = 0xE5F0B0FD;
+    u64 result2 = FindNamed(self, inner, first, constant);
+    if ((u32)result2 != -1 && (page = a1 + 0x570000, slots = page + 0x160,
+                              found = At<u64>(slots + ((u64)Held(u32((u32)result2 & 0x1FFFF)) << 4), 0), found != 0) &&
+        At<u32>(found, 0x18) == (u32)result2 && (At<u8>(found, 0x1C) & 6) == 2) {
+        u64 table = At<u64>(found, 0);
+        u64 copy = found;
+        u64 method = At<u64>(table, 0x10);
+        result2 = ((u64 (*)(u64))method)(copy);
+        u32 constant2 = 0xC0366DC7;
+        if ((u32)result2 == constant2) {
+            u32 fieldB4 = self->mUnkB4;
+            u64 bits3 = (u64)fieldB4 & 0x1FFFF;
+            asm volatile("" : "+r"(bits3));
+            u64 made = bits3 << 4;
+            u64 inner2 = At<u64>((slots + made), 0);
+            u64 table2 = At<u64>(inner2, 0);
+            u64 copy2 = inner2;
+            u64 method2 = At<u64>(table2, 0x10);
+            ((void (*)(u64))method2)(copy2);
+            u64 copy3 = inner2;
+            u8* copy4 = a1;
+            u64 copy5 = found;
+            result2 = Fn_71003D9C68(copy3, copy4, copy5);
+            if (((u32)result2 & 1) != 0) {
+                u64 value20 = At<u64>(found, 0x20);
+                u8* copy6 = (u8*)kSegmentBase;
+                u8* inner3 = loc54;
+                u8* inner4 = loc7C;
+                u64 value38 = At<u64>(value20, 0x38);
+                u32 constant3 = 0x40C90FDB;
+                At<u32>(loc7C, 0) = constant3;
+                f32 second = At<f32>(value38, 8);
+                f32 value18 = At<f32>(value38, 0x18);
+                At<f32>(loc54, 0) = second;
+                At<f32>(loc54, 4) = value18;
+                f32 value28 = At<f32>(value38, 0x28);
+                At<f32>(loc54, 8) = value28;
+                Floats4 made2 = __builtin_bit_cast(Floats4, TurnFlat(copy6, inner3, inner4));
+                f32 made3 = made2.v[0];
+                asm volatile("" : "+w"(made3));
+                f32 made4 = made2.v[1];
+                f32 made5 = made2.v[2];
+                asm volatile("" : "+w"(made5));
+                f32 made6 = made2.v[3];
+                At<f32>(loc14, 8) = made5;
+                At<f32>(loc14, 0xC) = made6;
+                f32 value2C = At<f32>(value38, 0x2C);
+                u8* inner5 = loc24;
+                asm volatile("" : "+r"(inner5));
+                At<f32>(loc14, 0) = made3;
+                At<f32>(loc14, 4) = made4;
+                f32 valueC = At<f32>(value38, 0xC);
+                f32 value1C = At<f32>(value38, 0x1C);
+                u8* inner6 = loc14;
+                u8* inner7 = loc8;
+                At<f32>(loc8, 8) = value2C;
+                asm volatile("" : : : "memory");
+                At<f32>(loc8, 0) = valueC;
+                At<f32>(loc8, 4) = value1C;
+                new (inner5) Result(QuatPosToMatrix285734(inner6, inner7));
+                u32 fieldA8 = self->mUnkA8;
+                u64 bits4 = (u64)fieldA8 & 0x1FFFF;
+                asm volatile("" : "+r"(bits4));
+                u64 made7 = bits4 << 4;
+                u64 inner8 = At<u64>((slots + made7), 0);
+                u64 table3 = At<u64>(inner8, 0);
+                u64 copy7 = inner8;
+                u64 method3 = At<u64>(table3, 0x10);
+                ((void (*)(u64))method3)(copy7);
+                u8* inner9 = loc24;
+                u64 copy8 = inner8;
+                u8* copy9 = a1;
+                u32 constant4 = 1;
+                u32 nothing = 0;
+                u64 nothing2 = 0;
+                Fn_7100216650(copy8, copy9, inner9, constant4, nothing, nothing2);
+                u32 fieldB8 = self->mUnkB8;
+                u64 bits5 = (u64)fieldB8 & 0x1FFFF;
+                asm volatile("" : "+r"(bits5));
+                u64 made8 = bits5 << 4;
+                u64 inner10 = At<u64>((slots + made8), 0);
+                u64 table4 = At<u64>(inner10, 0);
+                u64 copy10 = inner10;
+                u64 method4 = At<u64>(table4, 0x10);
+                ((void (*)(u64))method4)(copy10);
+                u64 copy11 = inner10;
+                u8* copy12 = a1;
+                u32 constant5 = 8;
+                result2 = Fn_71004BEABC(copy11, copy12, constant5);
             }
-            m16 = m12;
         }
-        m20 = m16;
     }
-    return m20;
+    return result2;
 }

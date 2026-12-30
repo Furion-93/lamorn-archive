@@ -59,8 +59,8 @@ void WriteSaveData(GameState* state) __asm__("Fn_71002CA574");                  
 // no variables yet and no difficulty
 [[gnu::always_inline]] static inline void ClearVariables(GameState* state) {
     state->mVariables = nullptr;
-    state->mUnk7F5F8[0] = 0;
-    state->mUnk7F5F8[1] = 0;
+    state->mPlayTimeAtStart = 0;
+    state->mPlayTime = 0;
     state->mChosenDifficulty = kEmptyPlace;
     state->mDifficulty = kEmptyPlace;
 }

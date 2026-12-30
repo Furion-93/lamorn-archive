@@ -34,8 +34,7 @@ struct Base {
     f32 mValue0;  // 0x100
 };
 
-struct Entity : VirtualSlots<3> {
-    virtual u32 GetTypeId();  // +0x18
+struct Entity : EntityHead {
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
@@ -126,11 +125,8 @@ void FollowCurve(Self* self, EntityWorld* world, Context* ctx, State* st, f32 dt
         return;
     }
     u32 h = self->mHandle == kNullHandle ? st->mHandle : self->mHandle;
-    if (h == kNullHandle)
-        return;
-    Entity* e = (Entity*)world->mEntries[SlotOf(h)].mEntity;
-    if (!e || ((EntityBase*)e)->mHandle != h ||
-        !IsAlive((EntityBase*)e) || e->GetTypeId() != kPlayerBaseClass)
+    Entity* e = LiveOfClass<Entity>(world, h, kPlayerBaseClass);
+    if (!e)
         return;
     u8 mode = ctx->mMode;
     Vec4 p = Point((Obj*)self, (u8*)e, mode);

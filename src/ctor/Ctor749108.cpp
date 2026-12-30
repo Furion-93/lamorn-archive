@@ -25,7 +25,7 @@ u32 Fn_71004CB930(u64, void*, u64, u32) __asm__("Fn_71004CB930");
 void Fn_71004CBB40(u64, u64) __asm__("Fn_71004CBB40");
 u64 Fn_CInputStream_Read(void*, void*, u32, u32) __asm__("_ZN12CInputStream4ReadEPvmi");
 void Fn_CInputStream_Skip(void*, u32) __asm__("_ZN12CInputStream4SkipEm");
-void Fn_Props749510_Load(u64, void*, u64) __asm__("_ZN11Props7495104LoadER12CInputStream");
+void Fn_Props749510_Load(u64, void*, u64) __asm__("_ZN11Props7495104LoadER12CInputStreamRK14LooseDataScope");
 void Fn_ReadBool(void*, void*) __asm__("_Z8ReadBoolPbP12CInputStream");
 u32 Fn_ReadEnum618190(void*) __asm__("_Z14ReadEnum618190R12CInputStream");
 

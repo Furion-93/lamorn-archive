@@ -17,6 +17,7 @@ public:
     GraphNode* mAngleB;    // 0x40
 };
 
+// 0x7100E22798
 bool RandomInConeNode::Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outDir) {
     Vec3 origin = {0.0f, 0.0f, 0.0f};
     mOrigin->EvaluateVec3(ctx, index, &origin);

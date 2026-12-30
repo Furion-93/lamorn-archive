@@ -1,5 +1,6 @@
 // Small leaf functions found by next.py (round 7). Names are guesses.
 #include "fs/File.h"
+#include "math/Box.h"
 #include "math/Types.h"
 
 // --- 0x71007D0A00: two packed keys match when bits 11..28 are equal and both have bit 30 set
@@ -15,19 +16,12 @@ bool KeysMatch(const u32* a, const u32* b) {
 
 // --- 0x71007B3168: the corner of a box (min +0x00, max +0x0C) on the side a direction points to
 
-struct Box {
-    Vec3 mA;  // 0x00
-    Vec3 mB;  // 0x0C
-
-    Vec3 Corner(const Vec3* dir) const __asm__("_ZNK9Box7B31686CornerEPK11Vec3_7B3168");  // 0x71007B3168
-};
-
 // 0x71007B3168
 Vec3 Box::Corner(const Vec3* dir) const {
     Vec3 r;
-    r.x = *(dir->x >= 0.0f ? &mA.x : &mB.x);
-    r.y = *(dir->y >= 0.0f ? &mA.y : &mB.y);
-    r.z = *(dir->z >= 0.0f ? &mA.z : &mB.z);
+    r.x = *(dir->x >= 0.0f ? &mMin.x : &mMax.x);
+    r.y = *(dir->y >= 0.0f ? &mMin.y : &mMax.y);
+    r.z = *(dir->z >= 0.0f ? &mMin.z : &mMax.z);
     return r;
 }
 

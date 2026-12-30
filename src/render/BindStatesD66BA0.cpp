@@ -11,6 +11,7 @@
 #include "util/KeyedSharedPtr.h"
 #include "util/Mutex.h"
 #include "util/PlacementNew.h"
+#include "util/ValueBlock.h"
 
 // the groups that are set in `src` go into `dst`
 void MergeRenderStates(RenderStateBlock* dst, const RenderStateBlock* src) __asm__("fn_71004613CC");  // 0x71004613CC
@@ -94,13 +95,6 @@ struct StateBinding : Binding {
 };
 
 // a shared object: the count block, then the object
-template <class T>
-struct SharedObject {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    T mObject;            // 0x10
-};
-
 struct BindingQuery;
 struct BindingResource {
     typedef u32 (*IsReadyProc)(BindingResource* self, Binding* binding, BindingQuery* query);
@@ -325,19 +319,19 @@ extern const ConditionCheckerVtable kConditionCheckerVtable __asm__("g_7101777CA
 [[gnu::always_inline]] static inline void MakeBinding(TKeyedPtr<Binding>* out, const BatchEntry* entry,
                                                       const RenderStateBlock* states) {
     if (states->dirty != 0) {
-        auto* shared = (SharedObject<StateBinding>*)HeapAlloc(0x170);
+        auto* shared = (ValueBlock<StateBinding>*)HeapAlloc(0x170);
         shared->mRefCount = 1;
         shared->mVtable = kSharedStateBindingVtable;
-        InitBinding(&shared->mObject, kResourceVtableGot + 0x10, entry);
-        shared->mObject.mVtable = kStateBindingVtable;
-        CopyStates(&shared->mObject.mStates, states);
-        out->MoveFrom(TKeyedPtr<Binding>(&shared->mObject, (RefCounted*)shared));
+        InitBinding(&shared->mObj, kResourceVtableGot + 0x10, entry);
+        shared->mObj.mVtable = kStateBindingVtable;
+        CopyStates(&shared->mObj.mStates, states);
+        out->MoveFrom(TKeyedPtr<Binding>(&shared->mObj, (RefCounted*)shared));
     } else {
-        auto* shared = (SharedObject<Binding>*)HeapAlloc(0x58);
+        auto* shared = (ValueBlock<Binding>*)HeapAlloc(0x58);
         shared->mRefCount = 1;
         shared->mVtable = kSharedBindingVtable;
-        InitBinding(&shared->mObject, kResourceVtable + 0x10, entry);
-        out->MoveFrom(TKeyedPtr<Binding>(&shared->mObject, (RefCounted*)shared));
+        InitBinding(&shared->mObj, kResourceVtable + 0x10, entry);
+        out->MoveFrom(TKeyedPtr<Binding>(&shared->mObj, (RefCounted*)shared));
     }
 }
 

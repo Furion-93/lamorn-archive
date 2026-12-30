@@ -17,7 +17,7 @@ u32 BumpHandle(HandlePool* pool, u32 handle) __asm__("fn_710044F104");
 // M: clang peels the spin loop (as in LockWeakView)
 // 0x710044F104
 u32 BumpHandle(HandlePool* pool, u32 handle) {
-    pool->mLock.Lock();  // inline Lock
+    pool->mLock.LockWarm();  // inline LockWarm
     u32 index = SlotOf(handle);
     u32 result = (u32)-1;
     if (pool->mState[index] == 0x18000 && pool->mReserved != index) {

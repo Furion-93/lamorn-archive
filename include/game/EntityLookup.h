@@ -25,7 +25,7 @@ inline EntityBase* FindLiveEntityRare(EntityWorld* world, u32 handle) {
 // without the test for the empty handle
 inline EntityBase* FindAliveEntityRare(EntityWorld* world, u32 handle) {
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e))
+    if (!IsAliveAs(e, handle))
         e = nullptr;  // cold
     return e;
 }
@@ -35,7 +35,7 @@ inline EntityBase* FindTypedEntityEven(EntityWorld* world, u32 handle, u32 type)
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == type)
+    if (IsAliveAs(e, handle) && e->GetTypeId() == type)
         return e;
     return nullptr;
 }
@@ -44,32 +44,34 @@ inline EntityBase* FindTypedEntityEven18(EntityWorld* world, u32 handle, u32 typ
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && ((EntityWithClass*)e)->GetClassType() == type)
+    if (IsAliveAs(e, handle) && e->GetClassType() == type)
         return e;
     return nullptr;
 }
 
 // the entity behind a handle, taken for granted: its type is asked but the answer is not used
-[[gnu::always_inline]] inline EntityBase* GetEntityAt(EntityEntry* table, u32 handle) {
+template <class T = EntityBase>
+[[gnu::always_inline]] inline T* GetEntityAt(EntityEntry* table, u32 handle) {
     EntityBase* e = table[SlotOf(handle)].mEntity;
     e->GetTypeId();
-    return e;
+    return (T*)e;
 }
-[[gnu::always_inline]] inline EntityBase* GetEntityAt(EntityWorld* world, u32 handle) {
-    return GetEntityAt(world->mEntries, handle);
+template <class T = EntityBase>
+[[gnu::always_inline]] inline T* GetEntityAt(EntityWorld* world, u32 handle) {
+    return GetEntityAt<T>(world->mEntries, handle);
 }
 
 // typed, without the test for the empty handle
 inline EntityBase* FindAliveTypedEntity(EntityWorld* world, u32 handle, u32 type) {
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == type)
+    if (IsAliveAs(e, handle) && e->GetTypeId() == type)
         return e;
     return nullptr;
 }
 
 inline EntityBase* FindAliveTypedEntityRare(EntityWorld* world, u32 handle, u32 type) {
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != type)
+    if (!IsAliveAs(e, handle) || e->GetTypeId() != type)
         e = nullptr;  // cold
     return e;
 }
@@ -87,7 +89,7 @@ inline EntityBase* FindAliveTypedEntityRare(EntityWorld* world, u32 handle, u32 
     return e;
 }
 
-// the second-level record behind a handle, null for the empty handle or when another record is in its place
+// the body behind a handle (see RecordTable), null for the empty handle or when another body is in its place
 inline u32* FindRecord(RecordTable* table, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
@@ -125,7 +127,7 @@ inline EntityBase* FindLiveEntityIn(EntityEntry* table, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = table[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e))
+    if (IsAliveAs(e, handle))
         return e;
     return nullptr;
 }
@@ -141,7 +143,7 @@ inline EntityBase* FindTypedEntityEvenIn(EntityEntry* table, u32 handle, u32 typ
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = table[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == type)
+    if (IsAliveAs(e, handle) && e->GetTypeId() == type)
         return e;
     return nullptr;
 }

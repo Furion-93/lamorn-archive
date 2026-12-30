@@ -1,5 +1,6 @@
 // The position of the entity whose component a handle names; the component is expected to exist. Names are guesses.
 #include "game/EntityWorld.h"
+#include "ui/Component.h"
 #include "util/Opaque.h"
 #include "world/EntityPlace.h"
 

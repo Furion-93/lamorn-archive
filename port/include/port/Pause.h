@@ -18,6 +18,11 @@ bool PadBack();  // or a key was pressed instead. true: the game stood still for
 
 void SoundToo(bool on);  // any thread: silence for another reason, the photo mode
 
+// A cutscene stands still because the picture waits for its shaders (HoldPicture in NvnGl.cpp): its sound waits too, or it would be over before
+// the scene is. One thread
+void SceneWaits(bool on);
+double SceneWaited();  // seconds so far, with the wait under way; any thread
+
 void HoldTicks(bool on);  // os/Os.cpp
 
 // A clock that stands still meanwhile, never runs backwards, on any thread. `raw` reads the one below it

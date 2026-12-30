@@ -203,7 +203,9 @@ bool WantsPrograms();
 bool Coming(GpuState& g, const DrawCmd* d, ComingProgram* c);  // d null: a dispatch. False: nothing to prepare
 void Announce(std::vector<ComingProgram> programs);
 void EndSubmit();  // hands the started read-backs to their thread
-void FinishReads(const void* data, size_t size);  // before a command touches the game's memory on the CPU (ReadBack.h)
+void FinishReads(const void* data, size_t size);
+// A command of the submit writes there from the CPU: copies made earlier in the submit do not hold for the draws after it. Before the write
+void CommandWrites(const void* data, size_t size);  // before a command touches the game's memory on the CPU (ReadBack.h)
 void FinishReads();
 void ClearColor(GpuState& g, const ClearColorCmd& c);
 void ClearDepthStencil(GpuState& g, const ClearDepthCmd& c);

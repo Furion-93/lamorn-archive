@@ -7,21 +7,41 @@
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
+// Element types whose arrays were always empty when the destructor ran in the profile run.
+template <typename T>
+struct SharedArrayIsEmpty {
+    static constexpr bool value = false;
+};
+class AudioGroup;
+template <>
+struct SharedArrayIsEmpty<AudioGroup> {
+    static constexpr bool value = true;
+};
+
 template <typename T>
 struct TSharedArray {
     TSharedArray() : mCount(0), mCapacity(0), mData(nullptr) {}
-    // out of line per element type (only AudioGroup); m: the release call stays out of line and the
-    // loop keeps the pointer in x0
-    // 0x7100699778
+    // out of line per element type (AudioGroup: 0x7100699778, AudioPlayer: 0x7100DD1D58, Voice: 0x7100DD5DA4)
     [[gnu::noinline]] ~TSharedArray() {  // hot
         TSharedPtr<T>* data = mData;
-        if (mCount != 0) {
+        if constexpr (SharedArrayIsEmpty<T>::value) {
+            if (mCount != 0) {
 #pragma nounroll
-            for (TSharedPtr<T>*it = data, *end = data + mCount; it != end; ++it)  // warm 400
-                it->~TSharedPtr();  // warm 400
-            data = mData;  // warm 400
+                for (TSharedPtr<T>*it = data, *end = data + mCount; it != end; ++it)  // warm 100
+                    if (DropCount(&it->mOwner->mRefCount) <= 0)  // warm 100
+                        it->mOwner->Destroy();  // warm 100
+                data = mData;  // warm 100
+            }
+        } else if (mCount != 0) {
+            ReleaseAll(data);
+            data = mData;
         }
         Free(data);
+    }
+    [[gnu::always_inline, gnu::nodebug]] void ReleaseAll(TSharedPtr<T>* data) {
+#pragma nounroll
+        for (TSharedPtr<T>*it = data, *end = data + mCount; it != end; ++it)
+            it->~TSharedPtr();
     }
     TSharedArray& operator=(TSharedArray&& other);  // out of line per element type
     void Reserve(s64 capacity);                   // out of line per element type
@@ -33,8 +53,9 @@ struct TSharedArray {
             Reserve(DoubledCapacity(mCapacity));  // cold
             count = mCount;  // cold
         }
+        TSharedPtr<T>* data = mData;
         mCount = count + 1;
-        new (&mData[count]) TSharedPtr<T>(value);
+        new (&data[count]) TSharedPtr<T>(value);
     }
 
     void Swap(TSharedArray& other) {

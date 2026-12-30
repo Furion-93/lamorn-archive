@@ -12,6 +12,7 @@
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
 #include "math/Near.h"
+#include "physics/Physics.h"
 #include "util/Product.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
@@ -24,19 +25,19 @@ enum : u32 { kMsgEnter = 0, kMsgUpdate = 1, kMsgLeave = 2 };
 // GrappleHand::mState
 enum : u32 { kStateDelay = 0, kStateStarted = 1, kStateWaits = 4 };
 
-class LinkChecker {
-public:
-    bool IsLinkReady(EntityWorld* world);  // 0x7100092F90
+struct GroundChecker {
+    bool IsOnGround(EntityWorld* world) __asm__("_ZN11LinkChecker11IsLinkReadyEP11EntityWorld");  // 0x7100092F90
 };
 
 void Update(void* self, StateContext* ctx, f32 dt) __asm__("Fn_7100641E6C");
 void Wake(EntityBase* e, StateContext* ctx, u32 a) __asm__("Fn_710075F4C0");
-void ResetRecord(void* record) __asm__("_Z10InitE05524P9ObjE05524");
+// clears mVelocityA and mSpinA
+void ClearVelocityA(phys::MotionState* motion) __asm__("_Z10InitE05524P9ObjE05524");  // 0x7100E05524
 void TargetTransform(void* out, StateContext* ctx, u32 handle) __asm__("Fn_710071BE00");
 AudioVec3 LinkedPosition(EntityWorld* world, u32 handle) __asm__("_Z20LinkedPosition642210P11EntityWorldj");
 void Start(void* obj, StateContext* ctx, void* entity) __asm__("Fn_71006DF444");
 void Reset(void* obj, StateContext* ctx) __asm__("Fn_7100AD76F8");
-void* OwnerBody(StateContext* ctx, const ParamSet* params) __asm__("Fn_7100CAC660");
+phys::Body* OwnerBody(StateContext* ctx, const ParamSet* params) __asm__("Fn_7100CAC660");
 void* FindParamLinked(const ParamSet* params,
                       StateContext* ctx) __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");
 void PrepareList(void* list) __asm__("Fn_7100B58154");
@@ -63,13 +64,6 @@ struct LinkedOwner {
     u8 _00[0x98];
     u8 mList[1];  // 0x98, of callbacks
 };
-struct Body {
-    u8 _00[0x18];
-    u64 mFlags;  // 0x18
-    u8 _20[0x64];
-    AudioVec3 mVelocity;  // 0x84
-};
-
 struct GrappleHand : CEntityComponent {
     u8 _28[0x10];
     s32 mUnk38;  // 0x38
@@ -92,7 +86,7 @@ struct GrappleHand : CEntityComponent {
     f32 mUnk144, mUnk148;  // 0x144
     u8 _14C[0x10];
     u8 mUnk15C;     // 0x15C
-    u8 mLinkReady;  // 0x15D
+    u8 mIsOnGround;  // 0x15D
     u8 _15E[0x22];
     void* mMover;  // 0x180
     u16 mUnk188;   // 0x188
@@ -102,12 +96,6 @@ struct GrappleHand : CEntityComponent {
     u8 _1FD[0x17];
     f32 mRange;   // 0x214
     u32 mUnk218;  // 0x218
-};
-
-struct Record {
-    u32 mHandle;
-    u8 _04[0xC];
-    u8 mData[1];  // 0x10
 };
 
 static inline const ParamSet* Params(const CEntityComponent* c) { return (const ParamSet*)c->mEntity; }
@@ -139,13 +127,10 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
             return;
         if (EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kTypeCharacterPhysics),
                                                 kTypeCharacterPhysics)) {
-            RecordTable* table = world->mRecords;
+            phys::World* physics = world->GetPhysics();
             u32 h = e->mLinkHandle;
-            if (table && h != kNullHandle) {
-                u32* rec = table->mRecords[RecordSlotOf(h)];
-                if (rec && *rec == h)
-                    ResetRecord(((Record*)rec)->mData);
-            }
+            if (phys::Body* body = physics ? physics->Find(h) : nullptr)
+                ClearVelocityA(&body->mNow);
         }
         SenderInfo sender;
         sender.sender = self->mId;
@@ -197,11 +182,11 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         self->mXform[2][0] = 0.0f * n.y - 1.0f * n.x;
         self->mXform[1][0] = 0.0f * n.x - 0.0f * n.z;
         self->mXform[0][0] = 1.0f * n.z - 0.0f * n.y;
-        if (Body* body = (Body*)OwnerBody(ctx, params)) {
-            AudioVec3& v = body->mVelocity;
+        if (phys::Body* body = OwnerBody(ctx, params)) {
+            AudioVec3& v = body->mNow.mVelocity;
             if (!IsSmall(v, kFloatEpsilon)) {
                 v = {0.0f, 0.0f, 0.0f};
-                body->mFlags |= 0x40;
+                body->mNow.mChanged |= phys::MotionState::kVelocity;
             }
         }
         if (EntityBase* e =
@@ -229,8 +214,8 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     bool ready = true;
     if (EntityBase* l = FindTypedEntityTwiceOnce(world, Params(self)->GetCounted(kTypePlayerLocomotion),
                                                  kTypePlayerLocomotion))
-        ready = ((LinkChecker*)l)->IsLinkReady(world);
-    self->mLinkReady = ready;
+        ready = ((GroundChecker*)l)->IsOnGround(world);
+    self->mIsOnGround = ready;
     f32 delay = ready ? kReadyDelay : 0.25f;
     self->mUnk144 = 30.0f;
     self->mUnk148 = -1.0f;

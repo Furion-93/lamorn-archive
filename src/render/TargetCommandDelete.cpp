@@ -23,8 +23,9 @@ struct CommandWithRef {
     self->mVtable = vtable;
     if (DropCount(&self->mOwner->mRefCount) <= 0)
         self->mOwner->Destroy();  // cold
+    RenderRing* ring = *(RenderRing**)gRenderRingLocal;
     u32 size = ((u32*)self)[-1];
-    StoreRelease(&(*(RenderRing**)gRenderRingLocal)->mRead, size + (u8*)self);
+    StoreRelease(&ring->mRead, size + (u8*)self);
 }
 
 void DeleteTargetCommand(CommandWithRef* self) __asm__("_Z25DeleteTargetCommandD53018P9RefHolder");

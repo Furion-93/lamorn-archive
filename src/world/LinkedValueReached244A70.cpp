@@ -2,6 +2,7 @@
 // copies. Names are guesses, except that of the script function.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 
 struct GetUpProps {
     u8 unk00[0xC];
@@ -10,9 +11,7 @@ struct GetUpProps {
     u8 mIsPartOfMax;  // 0x1D
 };
 
-struct Downed {
-    u8 unk00[0x30];
-    GetUpProps* mProps;  // 0x30
+struct Downed : ComponentWith<GetUpProps> {
     u8 unk38[0x5C];
     u32 mHealthHolder;  // 0x94
     u8 unk98[0x2A];

@@ -28,7 +28,8 @@ extern f32 g_71019D0380;
 extern Obj_71019D0384 g_71019D0384;  // 0x71019D0384
 extern const u8 g_71013D583C[];  // 0x71013D583C
 
-void Init_011F11D0() {  // 0x71011F11D0
+// 0x71011F11D0
+void Init_011F11D0() {
     gLinkNone = 0;
     gLinkThka = FourCC("THKA");
     gInvalid = 0xFFFFFFFFFFFFFFFF;
@@ -45,13 +46,17 @@ void Init_011F11D0() {  // 0x71011F11D0
     gMessageTact = FourCC("TACT");
     gMessageAcmp = FourCC("ACMP");
     gMessageIcmp = FourCC("ICMP");
-    g_71019D0344.Set(0xF1735348);
+    g_71019D0344.mHash = 0xF1735348;
+    g_71019D0344.mIdLo = 0;
+    g_71019D0344.mIdHi = 0;
     g_71019D0358.Set(0x8E3F9FA5);
-    g_71019D036C.Set(0x12D934F4);
+    g_71019D036C.mHash = 0x12D934F4;
+    g_71019D036C.mIdHi = 0;
+    g_71019D036C.mIdLo = 0;
     g_71019D0380 = HashAsFloat(0x3FE38E39);
-    g_71019D0384.f_4 = *(const u64*)(g_71013D583C + 16);
     g_71019D0384.f_0 = 0;
     g_71019D0384.f_2 = 0;
+    g_71019D0384.f_4 = *(const u64*)(g_71013D583C + 16);
     g_71019D0384.f_C = *(const u64*)(g_71013D583C + 24);
     g_71019D0384.f_14 = *(const u64*)(g_71013D583C + 0);
     g_71019D0384.f_1C = *(const u64*)(g_71013D583C + 8);

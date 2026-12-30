@@ -1,13 +1,16 @@
 // More small helpers the generators could not express. Names are guesses.
 #include "game/EntityFlags.h"
+#include "math/Vectors.h"
 #include "types.h"
 #include "memory/Alloc.h"
 #include "nn/Result.h"
 #include "nn/os.h"
+#include "unk/ParamSet.h"
 #include "util/Atomic.h"
 #include "util/HandleListParts.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "world/EntityPlace.h"
 
 struct RefItemRing {
     KeyedRef* mData;  // 0x00
@@ -143,36 +146,17 @@ static inline R VCall(void* obj, u32 offset, A... args) {
     return ((R(*)(void*, A...))(*(void***)obj)[offset / 8])(obj, args...);
 }
 
-struct Vec3 {
-    float x, y, z;
-};
-static inline Vec3 operator*(const Vec3& v, float s) {
-    return Vec3{v.x * s, v.y * s, v.z * s};
-}
-static inline Vec3 operator+(const Vec3& a, const Vec3& b) {
-    return Vec3{a.x + b.x, a.y + b.y, a.z + b.z};
-}
-struct Frame {
-    u8 unk00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
-struct MovingFrame {
-    u8 unk00[0x38];
-    Frame* mFrame;  // 0x38
-    u8 unk40[0x4C];
-    u16 mFlags;     // 0x8C
-};
-Vec3 GetVelocity(void* self, MovingFrame* obj) __asm__("Fn_71001B9490");
-Vec3 Predict35ED90(void* self, MovingFrame* obj, float t) __asm__("Fn_710035ED90");
+Vec3 GetVelocity(void* self, ParamSet* obj) __asm__("Fn_71001B9490");
+Vec3 Predict35ED90(void* self, ParamSet* obj, float t) __asm__("Fn_710035ED90");
 
 // where obj is after t seconds
-Vec3 Predict35ED20(void* self, MovingFrame* obj, float t) __asm__("fn_710035ED20");
+Vec3 Predict35ED20(void* self, ParamSet* obj, float t) __asm__("fn_710035ED20");
 // 0x710035ED20
-Vec3 Predict35ED20(void* self, MovingFrame* obj, float t) {
-    if (obj->mFlags & kEntityIsPlayer)
+Vec3 Predict35ED20(void* self, ParamSet* obj, float t) {
+    if (obj->mEntityFlags & kEntityIsPlayer)
         return Predict35ED90(self, obj, t);
     Vec3 v = GetVelocity(self, obj);
-    return obj->mFrame->mPos + v * t;
+    return obj->mPlace->mPosition + v * t;
 }
 
 struct PageMap {
@@ -352,13 +336,13 @@ void DestroyRange(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 
 }
 
 // ---- release the shared blocks of a ring of 0x38-byte entries between two iterators
-struct SharedBlock {
+struct CountedBlock {
     u64 mUnk0;
     s32 mRefs;  // 0x08
 };
 struct Entry {
     u8 mUnk0[0x10];
-    SharedBlock* mBlock;  // 0x10
+    CountedBlock* mBlock;  // 0x10
     u8 mUnk18[0x20];
 };
 struct EntryRing {

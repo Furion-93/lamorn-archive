@@ -11,7 +11,7 @@ void GrowWaiters(TJobArray<JobWeakHandle>* arr, s64 cap) __asm__("Fn_71000915E8"
 void AddWaiter(JobBase* self, const JobHandle* job) __asm__("fn_7100090780");
 
 static inline void WeakAddRef(SharedControl* c) {
-    c->mLock.Lock();
+    c->mLock.LockWarm();  // inline LockWarm
     c->mWeakCount++;
     c->mLock.Unlock();
 }
@@ -61,7 +61,7 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
     // the moved-from temporary: a weak reference to the empty control block, released at once
     SharedControl* empty = &gNullSharedControl;
     WeakAddRef(empty);
-    empty->mLock.Lock();
+    empty->mLock.LockWarm();  // inline LockWarm
     if (--empty->mWeakCount == 0)
         delete empty;
     else
@@ -82,7 +82,7 @@ void AddDependency(HandleListJobRef* self, const JobHandle* dep) {
     if (!dep->mJob)
         return;
     SharedControl* control = self->mControl;
-    control->AddRef();
+    control->AddRefWarm();  // inline AddRefWarm
     TempHandle tmp{control, self->mJob};
     AddWaiter(dep->mJob, (JobHandle*)&tmp);
     DestroyHandle(&tmp);
@@ -99,7 +99,7 @@ void AddDependency(HandleListJobRef* self, const JobHandle* dep) {
         list.Reserve(DoubledCapacity(list.mCapacity));
     JobHandle* slot = &list.mData[list.mCount++];
     SharedControl* depControl = dep->mControl;
-    depControl->AddRef();
+    depControl->AddRefWarm();  // inline AddRefWarm
     slot->mControl = depControl;
     slot->mJob = dep->mJob;
 }

@@ -41,8 +41,8 @@ OptionalF32 GetDistanceToTarget(const PathFollower* self, EntityWorld* world) {
     u32 handle = self->mPath;  // hot
     if (handle == kNullHandle)
         return r;  // cold
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e))
+    EntityBase* e = EntityAt(world, handle);
+    if (!IsAliveAs(e, handle))
         return r;  // cold
     if (e->GetTypeId() != kTypeSplinePath)
         return r;  // cold

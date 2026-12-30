@@ -122,13 +122,8 @@ EntityBase* ResolveAlive(const WorldRef* ref, const HandleOwner<0x8>* owner)
     __asm__("_Z18ResolveAlive7F4634PK14WorldRef7F4634PK17HandleOwner7F4634");  // 0x71007F4634
 
 // 0x71007F4634
-EntityBase* ResolveAlive(const WorldRef* ref, const HandleOwner<0x8>* owner) {
-    u32 handle = owner->mHandle;
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = ref->mWorld->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e))
-        e = nullptr;  // cold
-    return e;
+EntityBase* ResolveAlive(const WorldRef* ref, const HandleOwner<0x8>* owner) {  // hot
+    return FindLiveEntityRare(ref->mWorld, owner->mHandle);
 }
 
 EntityBase* ResolveMovement(const HandleOwner<0xB8>* self, EntityWorld* world)
@@ -155,20 +150,15 @@ struct ValuePairOwner {
 };
 
 // one of two values, by the flag at +0x550 of the linked entity (type kTypeNavigation)
-// M: the two value blocks are placed the other way round.
 // 0x7100357538
 f32 ValuePairOwner::GetValue(EntityWorld* world) {  // hot
-    u32 handle = mHandle;
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != kTypeNavigation)
-        e = nullptr;
-    const f32* p;
-    if (!e || !reinterpret_cast<Linked*>(e)->mFlag550)
-        p = Opaque(&mValueOff);
-    else
-        p = Opaque(&mValueOn);
-    return *p;
+    EntityBase* e = FindTypedEntityEven(world, mHandle, kTypeNavigation);
+    bool on = false;
+    if (e)
+        on = reinterpret_cast<Linked*>(e)->mFlag550;
+    if (on)
+        return mValueOn;  // warm 1
+    return mValueOff;
 }
 
 EntityBase* ResolveLink(const HandleOwner<0x54>* self, EntityWorld* world)

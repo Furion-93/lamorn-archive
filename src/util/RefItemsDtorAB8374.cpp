@@ -1,11 +1,11 @@
 // Releases the references of an inline array of 16-byte items that hold a TRef at +0x08 (count at
 // +0x00, items at +0x08). Names are guesses.
 #include "util/RefCounted.h"
-#include "util/RefItem.h"
+#include "util/RefPairs.h"
 
 struct RefItems {
     s32 mCount;         // 0x00
-    RefItem mItems[1];  // 0x08, the real length is not known
+    OwnedKeyedRef mItems[1];  // 0x08, the real length is not known
 };
 
 void DestroyRefItems(RefItems* a) __asm__("_Z21DestroyRefItemsAB8374P14RefItemsAB8374");  // 0x7100AB8374
@@ -13,7 +13,7 @@ void DestroyRefItems(RefItems* a) __asm__("_Z21DestroyRefItemsAB8374P14RefItemsA
 // Status M: block order of the loop (the original enters at the release, clang at the count check).
 // 0x7100AB8374
 void DestroyRefItems(RefItems* a) {
-    RefItem* items = a->mItems;
+    OwnedKeyedRef* items = a->mItems;
     for (s64 i = 0; i < a->mCount; ++i)
         items[i].mRef.~TRef();
 }
@@ -22,7 +22,7 @@ void DestroyRefItemsE2B454(RefItems* a) __asm__("_Z21DestroyRefItemsE2B454P14Ref
 
 // 0x7100E2B454
 void DestroyRefItemsE2B454(RefItems* a) {
-    RefItem* items = a->mItems;
+    OwnedKeyedRef* items = a->mItems;
 #pragma nounroll
     for (s64 i = 0; i < a->mCount; ++i)  // hot 100000
         items[i].mRef.~TRef();  // inline ~TRef

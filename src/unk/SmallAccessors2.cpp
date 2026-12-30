@@ -1,7 +1,10 @@
 // Small functions that tools/lift_equal.py had only as register-by-register lifts (src/lifted, status M).
 // Names are guesses.
+#include "game/EntityComponent.h"
 #include "types.h"
+#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 extern u8 gIsAnyFlagged __asm__("g_7101874CE8");  // 0x7101874CE8
 
@@ -51,17 +54,7 @@ struct TableOwner {
     u8 _00[0x08];
     EntryTable* mTable;  // 0x08
 };
-struct PlacementOfOwner {
-    u8 _00[0x40];
-    f32 mHeight;  // 0x40
-};
-struct PlacedOwner {
-    u8 _00[0x38];
-    PlacementOfOwner* mPlacement;  // 0x38
-};
-struct LimitedValue {
-    u8 _00[0x20];
-    PlacedOwner* mOwner;  // 0x20
+struct LimitedValue : EntityComponent {
     u8 _28[0x194 - 0x28];
     f32 mLimit;  // 0x194
 };
@@ -127,7 +120,7 @@ void CallEntry70(const EntryKey* key, TableOwner* owner, u64 arg) {
 
 // 0x710130B2D4
 bool AtMost(LimitedValue* self) {
-    return self->mOwner->mPlacement->mHeight <= self->mLimit;
+    return self->mEntity->mPlace->mPosition.y <= self->mLimit;
 }
 
 // 0x7100D56254

@@ -6,13 +6,10 @@
 #include "audio/AudioVec.h"
 #include "math/Functions.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct Owner {
-    u8 _00[0x38];
-    const Matrix34* mTransform;  // 0x38
-};
-
-Matrix34 LookBasis(const Owner* owner, const AudioVec3* dir)
+Matrix34 LookBasis(const ParamSet* owner, const AudioVec3* dir)
     __asm__("_Z15LookBasis1B3960PK11Owner1B3960PK9AudioVec3");  // 0x71001B3960
 
 namespace {
@@ -24,7 +21,7 @@ inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
 }  // namespace
 
 // 0x71001B3960
-Matrix34 LookBasis(const Owner* owner, const AudioVec3* dir) {  // hot 100000
+Matrix34 LookBasis(const ParamSet* owner, const AudioVec3* dir) {  // hot 100000
     AudioVec3 h = {dir->x, 0.0f, dir->z};
     AudioVec3 facing;
     if (IsFinite(h.x) && IsFinite(h.z) && Dot(h, h) >= kMinLengthSq) {
@@ -35,7 +32,7 @@ Matrix34 LookBasis(const Owner* owner, const AudioVec3* dir) {  // hot 100000
     }
     if (!(IsFinite(facing.x) && IsFinite(facing.y) && IsFinite(facing.z) &&
           Dot(facing, facing) >= kMinLengthSq)) {
-        const Matrix34* t = owner->mTransform;  // cold
+        const Matrix34* t = &owner->mPlace->mToWorld;  // cold
         AudioVec3 forward = {t->m[0][2], 0.0f, t->m[2][2]};  // cold
         facing = SafeNormalized(&forward);  // cold
     }

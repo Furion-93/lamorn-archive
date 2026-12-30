@@ -6,6 +6,7 @@
 // Status M: hand-made states (tools/synth/AimSetupAB1C64.py, equiv --real --no-step-in --native 0x7100FAE600)
 #include <arm_neon.h>
 
+#include "game/ComponentClasses.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/CMath.h"
@@ -15,6 +16,7 @@
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 struct Matrix {
     f32 m[3][4];
@@ -82,53 +84,11 @@ struct TurnedCamera {
 } __attribute__((packed));
 OFFSET_ASSERT(TurnedCamera, mUnk258, 0x258);
 
-struct Mover : VirtualSlots<3> {
-    virtual u32 GetTypeId();  // +0x18
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual phys::Body* GetBody(EntityWorld* world);  // +0x80
-    u8 _08[0x10];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
-};
-struct Listener : VirtualSlots<3> {
-    virtual void OnCameraStart();  // +0x18
-    u8 _08[0x10];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C
-};
-
-struct PlayerEntity {
-    u8 _00[0x38];
-    const Matrix* mMatrix;  // 0x38
-    u8 _40[0xB0 - 0x40];
-    u32* mValues;  // 0xB0, for both lists of keys
-    u8 _B8[0xC8 - 0xB8];
-    s32 mRefCount;  // 0xC8
-    u32* mRefKeys;  // 0xD0
-    u8 _D8[0xE8 - 0xD8];
-    s32 mCount;  // 0xE8
-    u32* mKeys;  // 0xF0
-};
-struct PlayerState {
-    u8 _00[0x20];
-    PlayerEntity* mEntity;  // 0x20
-};
 struct CameraBase;
 void InitCameraBase(CameraBase* self, EntityWorld* world) __asm__("_Z10InitD13898P9ObjD13898Ph");  // 0x7100D13898
 
 void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* start, const f32* openingAngle,
-                       const u32* listener) __asm__("Fn_7100AB1C64");
+                       const u32* component) __asm__("Fn_7100AB1C64");
 
 [[gnu::always_inline]] inline const u32* FindValue(u32* keys, s32 count, u32* values, u32 key) {
     const u32* end = keys + count;
@@ -140,24 +100,21 @@ void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* sta
 
 template <class T>
 [[gnu::always_inline]] inline T* FindAlive(EntityWorld* world, u32 handle) {
-    T* e = (T*)world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e))
-        return e;
-    return nullptr;
+    return LiveAtNonNull<T>(world, handle);
 }
 
 // how far the player has moved in this step
-[[gnu::always_inline]] inline AudioVec3 GetPlayerStep(PlayerEntity* player, EntityWorld* world) {
+[[gnu::always_inline]] inline AudioVec3 GetPlayerStep(ParamSet* player, EntityWorld* world) {
     AudioVec3 step = {0.0f, 0.0f, 0.0f};
     if (!player)
         return step;
     u32 handle = *FindValue(player->mKeys, player->mCount, player->mValues, kTypeCharacterPhysics);
     if (handle == kNullHandle)
-        handle = *FindValue(player->mRefKeys, player->mRefCount, player->mValues, kMoverClass);
+        handle = *FindValue(player->mClasses, player->mClassCount, player->mValues, kMoverClass);
     if (handle == kNullHandle)
         return step;
-    Mover* mover = FindAlive<Mover>(world, handle);
-    if (!mover || mover->GetTypeId() != kMoverClass)
+    MoverComponent* mover = FindAlive<MoverComponent>(world, handle);
+    if (!mover || mover->GetClassType() != kMoverClass)
         return step;
     if (phys::Body* body = mover->GetBody(world)) {
         const phys::MotionState& now = body->mNow;
@@ -189,10 +146,10 @@ template <class T>
 
 // 0x7100AB1C64
 void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* start, const f32* openingAngle,
-                       const u32* listener) {
+                       const u32* component) {
     InitCameraBase((CameraBase*)self, world);
-    PlayerState** player = (PlayerState**)&world->mPlayer;
-    AudioVec3 step = GetPlayerStep((*player)->mEntity, world);
+    EntityBase* const* player = &world->mPlayer;
+    AudioVec3 step = GetPlayerStep((*player)->mParams, world);
     AudioVec3 pos;
     pos.x = step.x + start->m[0][3];
     pos.y = step.y + start->m[1][3];
@@ -217,8 +174,8 @@ void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* sta
     self->mUnk138 = 0;
     self->mUnk0F0 = self->mSettings->mUnk219;
     self->mUnk140 = 1.0f;
-    if (PlayerEntity* entity = (*player)->mEntity) {
-        const Matrix* m = entity->mMatrix;
+    if (ParamSet* entity = (*player)->mParams) {
+        const Matrix34* m = &entity->mPlace->mToWorld;
         AudioVec3 d = self->mAhead - PositionOf(*m);
         AudioVec3 local;
         local.x = m->m[2][0] * d.z + (m->m[0][0] * d.x + d.y * m->m[1][0]);
@@ -243,9 +200,9 @@ void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* sta
     self->mOpeningAngleValue->Set(*openingAngle * kRadToDeg);
     self->mUnk0A8 = 0;
     self->mUnk258 = self->mSettings->mUnk010;
-    u32 handle = *listener;
+    u32 handle = *component;
     if (handle == kNullHandle)
         return;
-    if (Listener* l = FindAlive<Listener>(world, handle))
-        l->OnCameraStart();
+    if (EntityBase* e = FindAlive<EntityBase>(world, handle))
+        e->GetClassType();  // the answer is not used, in the original a check that was left out?
 }

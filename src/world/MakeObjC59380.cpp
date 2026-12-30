@@ -20,6 +20,7 @@
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
+#include "util/ValueBlock.h"
 #include "util/VirtualSlots.h"
 
 extern ENGINE_API RefCounted gNull __asm__("g_7101825338");  // 0x7101825338, without the GOT
@@ -69,13 +70,6 @@ struct Entry {
     return MaybeOwned();  // warm 100
 }
 
-// control block that owns a raw pointer
-struct OwnerBlock {
-    u8* mVtable;    // 0x00
-    s32 mRefCount;  // 0x08
-    void* mPtr;     // 0x10
-};
-
 struct Shared {
     void* mPtr;
     RefCounted* mOwner;
@@ -97,10 +91,10 @@ struct Shared {
 // profile: _Z8ToSharedR10MaybeOwned
 [[gnu::always_inline]] inline Shared ToShared(MaybeOwned& item) {
     if (OwnedObject* p = item.Release()) {
-        OwnerBlock* b = AllocFor<OwnerBlock>();
+        ValueBlock<void*>* b = AllocFor<ValueBlock<void*>>();
         b->mRefCount = 1;
         b->mVtable = vt_OwnerBlock;
-        b->mPtr = p;
+        b->mObj = p;
         return Shared(p, (RefCounted*)b);
     }
     return Shared();  // warm 100

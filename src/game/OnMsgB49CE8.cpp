@@ -31,11 +31,8 @@ void Owner::OnMsg(EntityWorld* world, Msg* msg) {
     if (msg->kind != 4)  // hot
         return;
     s32 i = msg->slot;
-    u32 handle = slots[i].handle;
-    if (handle == kNullHandle)
-        return;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != 0x12B1B26)
+    EntityBase* e = LiveOfType(world, slots[i].handle, 0x12B1B26);
+    if (!e)
         return;
     Handle(e, world);
     msg->pending = false;

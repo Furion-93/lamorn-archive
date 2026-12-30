@@ -23,15 +23,7 @@ struct SharedTokenGroup {
     RefCounted* mOwner;
 };
 
-class TokenPool {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // 0x10
-
-    u8 _08[0x18 - 0x08];
-    u32 mId;    // 0x18
-    u8 mFlags;  // 0x1C, bits 1-2 = state (2 = alive), bits 3..7 the mode
+struct TokenPool : EntityHead {
     u8 _1D[0xE8 - 0x1D];
     s32 mGroupCount;  // 0xE8
     u8 _EC[4];
@@ -81,9 +73,8 @@ void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 1000
         return;
     u32 handle = self->mTokenPool;  // count 1000
     if (handle != kNullHandle) {    // count 1000
-        TokenPool* pool = (TokenPool*)world->mEntries[SlotOf(handle)].mEntity;
-        if (pool && pool->mId == handle && IsAlive(pool) && pool->GetTypeId() == kTypeTokenPool &&
-            IsActiveState(pool->mFlags)) {
+        TokenPool* pool = LiveAtNonNull<TokenPool>(world, handle);
+        if (pool && pool->GetTypeId() == kTypeTokenPool && IsActiveState(pool->mFlags)) {
             u32 id = self->mTokenId;
             SharedTokenGroup* it = pool->mGroups;
             SharedTokenGroup* end = it + pool->mGroupCount;

@@ -60,7 +60,7 @@ const u8* PlaceSkinnedNode(const u8* step, Frame* frame, ImageNode* node) {
         if (now)
             AddCount(&now->mRefCount);
     }
-    if (const Aabb* bounds = frame->mBounds) {
+    if (const Box* bounds = frame->mBounds) {
         skinned->mValidBounds = &skinned->mBounds;
         skinned->mBounds = *bounds;
     } else {

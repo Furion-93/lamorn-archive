@@ -45,12 +45,17 @@ Read this before changing anything under port/.
   HitchTimer (scoped, any thread, nested timers are exclusive) marks a cause; the presenting thread's times add up to
   the frame and the untimed rest is "game code / other" (also waits for other threads). Other threads' work is listed
   apart, in the frame it ends in. New slow paths get a HitchTimer; none may be open at HitchEndFrame.
+  What the threads did in a long image: launcher/Stalls.cpp looks after the image every 10 ms (gl::HitchRunning) and, once it takes longer than
+  60 ms (MP4_STALLS=<ms>, 0 off), reads the stacks of the presenting thread and of those that work beside it every 8 ms. The log gets
+  `hitch: frame <n>, after <ms> ms: A > B > C (12 of 14): D 7`: the way inwards that half of the looks share, then what they saw at its end. Names from the
+  symbol table of the program's file; other modules by file name. mp4port_stall_test.
   Read-backs: "texture" (whole, GlCpuReads), "region" (CopyTextureToBuffer), "storage" (global memory a draw wrote,
   WriteBackGmem); "wait before read-back" is the GPU's part of all three. One line per texture read back names it.
   Work beside the drawing thread (CopyThreads.h/.cpp, up to 3 threads, MP4_COPYTHREADS=<n>, 0 off): with Vulkan copies from 8 KiB on
-  into the ring (vertices, indices), made by vkQueueSubmit2; with both renderers CheckHome's comparison. Code of the drawing
-  thread that writes the game's memory for a command calls copies::Finish(range) first, as FinishReads; EndSubmit, fences and
-  reports wait for all. Sol Valley, desert: 18.6 -> 13.5 ms of the thread's CPU time per image (replay, 4 cores, no rasterizing).
+  into the ring (vertices, indices), made by vkQueueSubmit2; with both renderers the comparison of the large storage buffers (Homes.inc): LookAhead begins it with the
+  submit for those the same submit of the last image used, the draw that needs one helps with what is left (MP4_GL_LOOK_AHEAD=0 off).
+  Code of the drawing thread that writes the game's memory for a command calls gl::CommandWrites(range) first, after FinishReads: it
+  waits for the copies and drops comparisons and ring copies made before the write; EndSubmit, fences and reports wait for all. Sol Valley, desert: 18.6 -> 13.5 ms of the thread's CPU time per image (replay, 4 cores, no rasterizing).
   Read-backs behind the GPU (ReadBack.h/.cpp, MP4_GL_READ_THREAD=0 off): CopyTextureToBuffer and ReportCounter used to wait
   for the GPU on the spot, ResetCounter too (for a result it dropped). Now they write into a persistently mapped buffer
   (pixel pack / GL_QUERY_BUFFER), one fence per submit, and a thread with a third context stores the results in the
@@ -74,6 +79,9 @@ Read this before changing anything under port/.
   gArena starts with 128 MiB; when it is full, homes unused for 60 images go, then it doubles (up to 512 MiB and the driver's
   largest storage block; MP4_GL_ARENA_MB=<first>,<most>). Without a place a draw copies its buffers whole: hitch cause
   "storage buffers" (count and bytes), "N draws copied their storage buffers" in the line of the slow draws.
+  Small ones a draw only reads come from the ring like uniform buffers (ReadInRing, MP4_GL_GMEM_RING=0 off): copied once per submit, no
+  buffer object per draw. 26 submits per image with two of 2 MiB each: 9.1 -> 6.6 ms in nvnQueueSubmitCommands (cloud, 4 cores, no
+  rasterizing); first boss, 2 submits per image: no difference in CPU time.
   Vulkan: a query result or converted pixels come into the read-back ring by the CPU once the batch is done
   (BufferObject::hostWrites, by range). A copy out of the ring waits for the GPU only if it touches such a range; one flag
   for the whole ring made nearly every particle draw wait for the whole GPU (17 to 47 times per image in Volt Forge).
@@ -88,6 +96,11 @@ Read this before changing anything under port/.
   600 images are given back and none is loaded ahead (FreeIdleTextures). MP4_GPUMEM_MAX=<MiB> plays a small card (Vulkan).
   Mem::Upload (stream ring, staging) lies in the PC's memory, MP4_VK_UPLOAD=video puts it into the card's: slow to write while the card saves power.
   hitch summary: "large buffers kept on the GPU".
+  A small storage buffer that shaders change in place in every image (the game's particles, 80 KiB): the next draw takes it from the
+  GPU unless the game wrote there since (`uploaded` against memory). A result of the image before that arrives meanwhile changes the
+  memory too: the read-back thread notes it in the later jobs' `expect` (StoreFor), otherwise every such draw waited for the GPU
+  (RTX 4080 at 3840 x 2160: 3 waits, 3.7 ms per image). Such lag does not occur on llvmpipe; GlTest holds the thread (SetBeforeStore).
+  More than one wait in four images: the player's "fps: at" line says how many for which reason (ReadBackStats::waitsFor).
   Not covered: other transform feedback, whole textures. Captures and traces wait as before; an embedder's context (UseCurrentContext) too,
   unless gl::SetReadBackContext. How the game asks: a read-back keeps its command buffer's number (+0x348, DC5328) and is
   used once the finished number (+0x350, DC5370) reached it. llvmpipe waits inside glGetTextureSubImage and
@@ -149,7 +162,7 @@ Read this before changing anything under port/.
   window's framebuffer before DrawStatus; core/Screenshot.cpp has its own PNG writer, no zlib on Windows). Shader progress: TellShaders
   (NvnGl.cpp) counts links, ShaderProgress.h decides; Quality is a setting that follows five others (kLevels in Settings.cpp = kLevels in
   setup/Session.cpp, PcMenuTest compares). settings::Value is what is in effect, Position the player's choice: Compare (F4) and TryQuality
-  (QualityPass.inc, "Find Best Quality") put other values in its place without saving. F3 = performance display (settings::Overlay; nvn/StatusBox.h draws it on the CPU, StatusPass.inc blits it over the picture on both renderers). Until
+  (QualityPass.inc, "Find Best Quality") put other values in its place without saving. The search waits for WorldShows (FreeGame.cpp), a menu takes a fraction of the time. F3 = performance display (settings::Overlay; nvn/StatusBox.h draws it on the CPU, StatusPass.inc blits it over the picture on both renderers). Until
   2026-12-21 the lower left mode was flipped while drawing: the 3D view (dynamic resolution, viewport 0 0 1436 808
   in a 1600x900 target) came out upside down. Storage
   buffers: descriptors {lo, hi, size} written into the driver cbuf (c[0] + 0x110, MP4_DRIVER_CBUF_BANK)
@@ -374,18 +387,31 @@ Read this before changing anything under port/.
   (once per present) gives them to Link with gLinkingAhead; LinkJob::ahead keeps them behind all other jobs, AskedFor makes one normal when the game
   wants it. Not counted in gLinksDone (the title's percentage). End writes prepared_<list, driver, translator>.txt.
   New list: runs with MP4_GPU=vulkan MP4_SHADER_LIST=<run>/list.txt MP4_SHADER_DUMP=<run>/dump, then tools/shaderlist.py <romfs> '<level>' <run>... ['<level>' <run>...] (20 s per level).
-  Lists: the first with every start; the others hold what the first lacks (not what the ones between hold: the order of the levels is the player's; Link
-  passes over what is there) and begin when mp4x_shaders_room (FreeGame.cpp, every frame) sees a room of the level or of one that leads there (BEFORE in
-  shaderlist.py), her own level first, with inPlay: two open jobs, one program per picture, no message. last_level.txt in the
-  shader cache: at the next start they come right after the first list. A program sets its shaders when its room loads, so a run that only visits
+  Lists: the others hold what the first lacks (not what the ones between hold: the order of the levels is the player's; Link passes over what is
+  there). All that are open come one after the other from the start on (the first, those of last_level.txt, the others) with the message R_MsgPrepare,
+  the percentage of all (ahead::Plan). Once mp4x_shaders_room (FreeGame.cpp, every frame) has seen a room, ahead::InPlay: two open jobs, one program per
+  picture, no message (but full speed in loading screens), and only the lists of the room and of levels that lead there (BEFORE in shaderlist.py) and
+  the first, her own level before all. A list that runs and is not the most wanted one ends with ahead::Cancel: no mark, so it goes on where it is wanted
+  or at the next start. With Vulkan TakeAhead hands out no more than the driver keeps up with (vk::CompilesOpen), and a list is done when that is 0.
+  A program may stand in a list twice, with two raster states (64 do): LinkJob::rasters, both vertex shaders are compiled.
+  The port's own passes (*Pass.inc: PassShader) come the same way, one per picture from the start on (OwnPrograms; MP4_OWN_AHEAD=0 off, 1 also with a
+  software renderer). Before, the first thunderstorm waited 0.3 s for them. A new pass only has to declare its text as a PassShader.
+  A program sets its shaders when its room loads, so a run that only visits
   each room for some seconds (BossRush.cpp GoTo) finds nearly all.
   The runs of 2026-12-29: 241 rooms and the 35 scenes sv_5000_* of Sol Valley one by one, 4 s each, no crash. The scenes hold the desert's encounters: gullbats called
   one by one brought 12 programs more, walking through the open desert 166. Riders come only when she rides, so theirs are from the scenes. Varmis in the boss
   rush (MP4X_BOSSRUSH=varmis) starts on the bike; his first blow throws her off after 5 s, as it should.
-  inputs.txt in the shader cache keeps gInputsOf (vertex inputs per program and per vertex shader) for the next start: Prewarm must link the variant the list
+  Integer inputs and textures (IntegerUse.cpp): most programs of the lists were loaded but never drawn in those runs, so their variant there was a guess
+  (0). In Sol Valley 44 of 140 drawn programs were in the list with a wrong one and compiled again in play. Now the port finds it in the shader's code, for
+  the lists (ahead::Add) and for Prewarm. Check: MP4_SHADER_LIST + MP4_SHADER_DUMP, compare the `drawn` lines (2026-12-30: all 195 right).
+  Still missing: depth-only programs of the other levels (115 of 860 vertex shaders in Sol Valley go with the empty pixel shader, kEmptyPixel). The lists
+  were made before that one was known; `shaderlist.py --add` with new runs puts them in.
+  vertexinputs.txt in the shader cache keeps gInputsOf (vertex inputs per program and per vertex shader) for the next start: Prewarm must link the variant the list
   made, else the driver compiles both (Volt Forge: 113 instead of 190 programs left, 343 without the list).
   Found 2026-12-29: 1324 programs of one way into the first level, all but 3 known from two other ways; a depth-only pixel shader of 0x90 bytes is in no
-  file, its programs are left to the game. All programs in the materials are some 48000, so without a list it does not work.
+  file; it does nothing, so ShadersAhead.cpp has it as kEmptyPixel (number 65535 in the list).
+  `shaderlist.py --add <romfs> '<level>' <run>...` puts more programs at the end of one list, without the runs behind the rest. 2026-12-30: 182 more for the
+  first level (door and scene of gf_1020). All programs in the materials are some 48000, so without a list it does not work.
   Link thread (Linker.inc; needs parallel compile and shared programs; with Vulkan without a limit and a wait, src/vk has no driver lock): links, loads from the binary cache and asks for
   the places of all uniforms and blocks (AskNames; each question waits for the driver) in a context of its own
   (port::GetLinkWindow). Link(background) queues a LinkJob, CollectLinks takes the finished ones into gShared once per present, WaitForLink
@@ -801,7 +827,8 @@ Read this before changing anything under port/.
   A wrapped function whose src/ signature hides a float (WorldUpdateTaskA: the time step in xmm0) has to pass it on.
 - Cutscenes keep pace with their sound (launcher/FrameStep.cpp, SceneClock.h): the game does one step per image, at most 1/60 s, while sound runs in real
   time. A long image (0.2-2 s at the start of a scene: textures, programs) left the picture and the subtitles, whose time is counted in steps, behind the voices until the scene
-  ended. The scene's real steps are counted (SkipScenes.cpp) and the time bank of GameSystem::Update gets one more per image until they fit.
+  ended. The scene's real steps are counted (SkipScenes.cpp) and the time bank of GameSystem::Update gets one more per image until they fit, after long images
+  up to 0.05 s more (below 30 images per second one was never enough). Of one image at most 3 s count, in all 10.
   MP4X_SCENESYNC=0 off, 2 logs. Lines of a talk (Radio.cpp) start text and voice within 3 ms of each other, these were never apart.
 - "Glow" (NvnGl.cpp, kGlowTaken / kGlowShown): the game's bloom is found by its pixel shaders. c699dfbe9c55f1a9 takes what exceeds a threshold (constant buffer 0,
   second float, 0.4 after exposure) into 1/4 of the size, 3b3530f8189a5107 adds the blurred result to the picture (ONE, ONE). The setting is a factor in the last step
@@ -1048,16 +1075,19 @@ Read this before changing anything under port/.
   (tools/assets/room.py). In a test, setting the health to 0 is not enough to see what his death does; CDamageComponent::KillSelf(world), called for the damage component e860f513 on the same entity, is the game's own way. Phenoros: his health sleeps while she rides through the lava, and what comes after it is only his body (E8541 of the room, which she opens). Finale: the health in ct_2030; back in ct_2020 only the story goes on.
   mp4x_bossrush_pace slows the game in FrameStep.cpp and hides the displays in Hud.cpp and the red of a hit in View.cpp (mp4x_overlay_projection); the picture is DrawBurst (BurstPass.inc).
   It runs from the place of the hit: place 1 of the DamagePlaces that SetHealth gets (0 is who is hit), kept in his matrix (entity +0x38) as he moves on (FollowHurt). What the world's depth puts within kReach of it glows red: with KillSelf in a test the place is his own pose, not a point on his skin, so kReach has to be more than his radius. The run ends in the rest room (AtEnd). Its darkness is Mood::night and pool, the light on the statue lamp and wide (MoodPass.inc).
-  The ways out (LockDoors, KeepIn): the doors (component 3984067F) have a lock for the fights of the story, message 9B134890, and 8769FE58 opens it again; each time she gets into control with a boss all of them are locked. With a boss, before, in and after the fight, a change of rooms that a door asks for (wrap of Fn_71009B9730) does not start unless it leads to `next` or `leaves`; scenes may do it. Any other room of the zone is out of bounds: her place (player +0x6F02B8 → +0x10 → +0x28, three doubles in the world) is set back to one a moment older, in each step. A red fence shows for 1.5 s where she met it (mp4x_bossrush_fence, drawn as the gates of the challenges are). Varmis: a ring of 1150 m around (1645, 626), where she is held on the edge itself (thrown back, the bike jumped to and fro; held, it loses its speed), and weather::Wall makes a sandstorm from 350 m before it on, with the weather off too. No fences at the places of the 7FAE7590 components (a change of rooms, in the file of the room): she arrives there, they are no doors, and all of them lie in the midst of the arenas.
+  The ways out (LockDoors, KeepIn): the doors (component 3984067F) have a lock for the fights of the story, message 9B134890, and 8769FE58 opens it again; each time she gets into control with a boss, or in the room of the rests, all of them are locked. In that room the scan points (component 157533DD) sleep too, asked again each 16 frames (NoScans): the statue's one starts its scene, and the doors wake theirs with each change of state. With a boss, before, in and after the fight, a change of rooms that a door asks for (wrap of Fn_71009B9730) does not start unless it leads to `next` or `leaves`; scenes may do it. Any other room of the zone is out of bounds: her place (player +0x6F02B8 → +0x10 → +0x28, three doubles in the world) is set back to one a moment older, in each step. A red fence shows for 1.5 s where she met it (mp4x_bossrush_fence, drawn as the gates of the challenges are). Varmis: a ring of 1150 m around (1645, 626), where she is held on the edge itself (thrown back, the bike jumped to and fro; held, it loses its speed), and weather::Wall makes a sandstorm from 350 m before it on, with the weather off too. No fences at the places of the 7FAE7590 components (a change of rooms, in the file of the room): she arrives there, they are no doors, and all of them lie in the midst of the arenas.
   From the player's own game (settings::RushCamp; launcher/RushCamp.inc, src/pcmenu/CampDrone.cpp): the room of Base Camp is rebuilt with a copy of a guardian of ct_1030 (E4708 and its actor only: the rest of that scene hides it) and of the camp's own "Interagieren" place (root 4208; its component 0xCEA32A41 is for the
   player; 0x931B692F, "Sprechen", is for the people of the camp, one of them walks to a copy). The launcher wakes the place (relay kArms) and sees that it was used when it falls asleep (kAsks). Depart keeps the save in memory and her place, makes the story table anew (mp4x_story_anew), saves that in memory and puts the table
   back at once (mp4x_story_anew_over): the camp runs on for a few frames and looks for its rooms in it. Return puts the kept save back. gVisits: every RequestSave gets flag 4 meanwhile, so no game in save.bin changes. It has to end with
   the title screen, or what is played next is not saved: no frame of ours runs there (no player), so StoryStart.cpp tells it when the table gets the title's room or a save is read from the file (mp4x_bossrush_left). The finale is in it only in a finished game that goes on (mp4x_story_ended): FreshTower has put b93fc29a back to 0 there, so the variable cannot tell. Aberax has no variable (known by the room behind him, d3e7d911, which FillStory does not enter): the finished game tells for him too.
   Sylux EX (kEx, the last of kBosses, only by name; launcher/SyluxEx.inc; work in progress): ct_2030_subspace alone, begun by relay 956457f9 as "Skip Subspace Tunnel" does. A second drone offers it (kDroneEx*, own GUIDs with 8 instead of 7). Pace: float +0x7B8 of the model at figure + 0x2E8, which the
   scripts multiply; the delays of the scripts count the time of the animation, so blows and pauses both get shorter. Harder patterns: Fn_710060B754 (HealthPhases_GetPhase) is wrapped and tells a script the next phase, except for the first ask after a change (the script that switches the pattern on). His health: +0x18 phase, +0x20 the most
-  of the whole finale (3500), +0x24 what is left (1900): the bar shows the one by the other, so EX sets the most to what is left. Aura: port::nvn::DrawAura (AuraPass.inc) finds him by the depth around his place.
+  of the whole finale (3500), +0x24 what is left (1900): the bar shows the one by the other, so EX sets the most to what is left. Aura: port::nvn::DrawAura (AuraPass.inc) finds him by the depth, within the box around his model (RoomOf: figure +0x260 → +0x20 → +0xA8): he jumps without his entity. Until the fight is on, the picture is hidden and silent (Waits, Cover): his scene comes a few frames after he was sent for, and no step runs while it is left out, so it is hidden for long and taken back explicitly.
   How a boss comes and dies cannot be shown without the scene: tried out of her eyes and dropped. A scene has its actors, its light and its mist in place for the shot of the moment only, so from any other place the arena is empty or black.
 - The film before the title screen: the game has a listener for a button (C9249) that ends it, but starts it only when a save exists (condition C8051). SkipIntro in Build.cpp takes the condition away.
+- Gyro drift (hid/ZeroDrift.h): SDL 2 ignores the zero stored in a Switch controller, SDL 3 takes it off, and it moves with age and warmth. The console takes
+  it anew when the controller lies still (SetGyroscopeZeroDriftMode); the port did not until 2026-12-30. Still: 1 s with less than 1 degree per second between
+  the smallest and the largest reading (a hand trembles more); 4 s when the new zero is over 0.5 degrees per second from the last. Kept by serial number until the end.
 - The game's own options (settings::OfGame: control type, sticks, motion; page "GameControls" below "Controls"): the game keeps them, not pc_settings.ini. PcMenu.cpp reads them when a row asks for its value (ReadOption) and
   writes them when a row changes (WriteOption): manager at state +0x81C08, floats at +0, switches at +0x28, choices at +0x78, each found by {u32 id, group GUID}. Ids and ranges are those of the pause menu's rows.
 - Free Roam (settings::FreeGame, MP4_FREEGAME; page "Game Mode"; freegame::On() is the value at the start, settings::AtStart): two halves.
@@ -1075,7 +1105,14 @@ Read this before changing anything under port/.
   The button "Fast travel" stands in a second line above the map's line of buttons, a copy of it (Build.cpp): that text,
   Menu_MapControls, has four places, each a CEnumSelectorComponent with a list of text keys; a fifth button in it would be cut off at the edges. ShowButton chooses from
   the copy's list: nothing, normal, grey. Picture 0x89 is the right stick pressed. Filter keeps that press from the game (OfferPress, TakePress), Choose asks, CloseMap presses "-", and the journey starts when the menu is closed.
-  Its conditions: Boost Ball and Psychic Lasso, and a record of the zone's own room. The Chrono Tower is left out until the story leads there for the finale.
+  In the normal game too (settings::FastTravel, NormalTravel(); RunTravel is called every 0.1 s whether or not Free Roam is active): from the key of the Volt Forge on, out of a zone only
+  with its key and after she stood in Sol Valley with it (NoteLeft: bits 19-23 of the port's own variable 613d53e0, kMark in StoryStart.cpp, which also holds bit 24, the word about journeys
+  was said), so that the scenes after a key are over; after the finale (bit 26) always. Not in the two rooms where Sylux still waits (kFights).
+  The picture: port/Journey.h. Travel() calls Begin(), waits for Dark(), changes the rooms (both of them, if it goes over Fury Green) and calls Arrive() once she has been in the last one for
+  0.5 s. gl::Present draws it over everything (JourneyPass.inc), so loading screens, the first stop and pictures without programs are behind it; it opens when no image of the world lacks a
+  program, after 4 s in any case, and never stays closed longer than 90 s. While Covers() HoldPicture holds nothing back. Input is blocked while Runs(). An image counts at most 0.05 s.
+  Do not name anything `near` or `far` in a header: windows.h has them as macros.
+  Free Roam's conditions: Boost Ball and Psychic Lasso, and a record of the zone's own room. The Chrono Tower is left out until the story leads there for the finale.
   Shot ammo: only the Fire Chip's scene gives it, and that SETS the maximum to 30. FirstAmmo gives it once with the first shot (bit 30 of kHunts), and
   mp4x_first_ammo, asked by the Randomizer's wrapper of SetMaximum, takes the scene's place, so expansions are neither lost nor doubled.
   The choice of the shot is a window (port/Message.h Choose / Answer): Messages.cpp draws it (MakeChoice: the look of
@@ -1147,7 +1184,9 @@ Read this before changing anything under port/.
   Fn_710138EDC0 / EDD0 are memcpy / memmove (PLT).
 - src/ calls C runtime functions with wrong prototypes (cosf with a leftover pointer first, memcpy returning four
   floats). Harmless on the Switch, but Win64 counts all arguments together: cosf(x0, s0) reads s0 from xmm1. x86_ir.py
-  knows the real signatures (SIGNATURES) and picks the arguments per register kind; a new RUNTIME name needs one.
+  knows the real signatures (SIGNATURES) and picks the arguments per register kind; a new RUNTIME name needs one. The
+  declaration gets the real signature too: LLVM turned the call back into a declared atan2f(i32, i32, float, float),
+  both floats as integers and 0 in xmm0/xmm1. The angle to the player was always 0, so Sylux never turned to her.
 - Lost float arguments: a function that only hands s0.. on is byte-identical without declaring them (Fn_7100408DF0: the
   movie player's time step was always 0, so the title never got past its movie). tools/fparg.py finds them in the
   original's code (backward liveness over direct calls; about 300 such functions) and writes config/x86_float_args.txt with
@@ -1318,6 +1357,9 @@ Read this before changing anything under port/.
   - Parts (VK_EXT_graphics_pipeline_library, VkState.h): the vertex and pixel shaders of a program are compiled as soon as it is
     linked, a draw only adds formats and blending (FromParts); a thread makes the whole pipeline afterwards, the next draw takes that.
     Only vertex and pixel shaders. Off on software renderers (memory) but with MP4_VKLIBRARY=1 (tests); MP4_VKNOLIBRARY=1: off.
+    Depth clamp is state of the draw where the driver can (VK_EXT_extended_dynamic_state3, gDev.clampState): the game draws many programs with and
+    without it, the lists know only the first of both, and a vertex shader was compiled again in the middle of the game. MP4_VKCLAMPPIPELINE=1: part
+    of the pipeline as before (the test with the small arena runs so).
   - Look ahead (AnnouncePrograms in NvnCommands.cpp, gl::Announce): before a submit runs, a scan of its commands looks for programs
     never seen; only if there are some, Execute runs once more on a copy of the state (LookAhead) and lists each new program with the
     variant, integer textures and raster state its draws will ask for. All go to the threads at once, those whose draws cannot be
@@ -1325,10 +1367,21 @@ Read this before changing anything under port/.
     With MP4_HITCHLOG and details the log has `a submit has N new programs` and `drawing waited N ms for ...`, with what was missing, how
     long ago it was hurried (-1: never) and the open work of the threads (now + links + later).
   - HoldPicture (NvnGl.cpp, both renderers): at a cut of a scene the picture before stays while objects have no program, at most 3 s per view, then
-    what is there is shown. Its log line: `the picture stood still for N ms`. It waits in steps of up to 60 ms, for links and for pipelines
+    what is there is shown. A scene waits as a whole: port::pause::SceneWaits stops the sound after 60 ms, SceneClock leaves the time out. Until 2026-12-30 the scene
+    went on by one step per 60 ms, and with OpenGL the link thread had 1 ms of work per 50 ms meanwhile (its budget comes with the shown images; now
+    LinkWithoutLimit): the first scene of a new game stood 12 s in four pieces and lost its sound for good. MaxShaderCompilerThreadsKHR is no help in it: the
+    call waits for the driver's queue, 3.7 s. Its log line: `the picture stood still for N ms`. It waits in steps of up to 60 ms (a scene: 1 s), for links and for pipelines
     (vk::MissingReady: what PipelineReady said no to). Until 2026-12-27 it did not look at the pipelines: every image came back after 2 ms, the
     scene ran 1.2 s unseen, jumped and was shown with holes (Fury Green, the plant boss of fg_3080, RTX card, first time seen). In the hitch log
     these waits were `program link 60 ms`, now `picture held for programs`; saving has its own name as well.
+  - Video memory given back is kept for the next room (VkDevice.cpp, gKept and empty blocks; 1/8 of the card's memory, at most 1.5 GiB, discrete cards only;
+    MP4_VK_KEEP=<MiB>, 0: off): first use of new memory is what costs on Windows, 0.6 s for 576 MiB on an RTX 4080 SUPER, wherever the driver then
+    waits (uploads, draws, read-backs), not in vkAllocateMemory. All of it goes back when less than a tenth of the card is free or an allocation fails.
+  - Depth and stencil are stored only by passes that write them (gPass.stores, per aspect): a store of what a draw of the same pass sampled is a
+    write without a barrier. Found by the layer's barrier check, VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT beside
+    MP4_VKVALIDATE=1; the Vulkan tests run with it.
+  - A draw that samples the depth it writes itself reads a copy of it (VkDraw.cpp, DepthCopy; draws of that kind in a row share one). In the game:
+    soft edges at 640x360 in the Ice Belt's outer desert (sv_1060). OpenGL and NVN leave open what it reads, Vulkan calls it a race.
   - KeepAwake (Awake.h/.cpp): while the pause menu or the map hides the world (gl::MenuOpen from FreeGame.cpp, fewer than 3/4 of the usual draws) the card
     fills a buffer for about 3 ms per image, at most 3 minutes. Reason: in a log of an RTX 4080 SUPER about 5 images of 35 to 50 ms followed each time a
     menu closed, all of it "wait before read-back": the same images need 5 to 10 times as long, as with lowered clocks. That it is the clocks is a guess
@@ -1395,14 +1448,19 @@ Read this before changing anything under port/.
   jumps on the first sample of a 240-sample frame: those are the mixer's; the others are in the recordings (attacks).
   Record with `MP4_NOAUDIO=1` (no device, the renderer's own clock), not with SDL_AUDIODRIVER=dummy: that one takes 10.5 ms
   for 10 ms of sound, and in a film the game then leaves out a packet of 1024 samples every 0.45 s to stay with the picture.
+- SDL works on the controllers on a thread of its own (hid/Devices.cpp): on Windows it looks for devices at once, 0.3 s and 2 s after any input device came
+  or went, 120-185 ms each time, inside SDL_JoystickUpdate and under its lock (a player's log had that pattern as "game code / other"). Every call
+  of SDL about a controller elsewhere is made under devices::Hold, and without Ok() it is left for the next image (Pad::read has the last state).
 - Controllers: SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS is 0 (Port.cpp), so SDL's names are positions for every
   controller; ReadController turns them into the Switch layout. With SDL's default, A / B and X / Y of a real Switch
-  controller are swapped. SDL2 (2.32.10 in use) has no driver for the Switch 2 controllers; SDL 3.4 has one, USB only
+  controller are swapped. Windows runs on SDL3 since 2026-12-30 (x86link.sdl_dlls, package.py; `--sdl2` packs the old one), Linux on SDL2 2.32.10
+  or the system's; the headers and import library stay SDL2's. SDL2 has no driver for the Switch 2 controllers; SDL 3.4 has one, USB only
   and through libusb, no Bluetooth (3.4.22). sdl2-compat (libsdl-org, SDL2's interface on SDL3) needs no change of port/:
   its libSDL2 / SDL2.dll plus SDL3 in place of SDL2's. For Windows `tools/fetch_sdl3.py` builds SDL2.dll, SDL3.dll and
   libusb-1.0.dll: SDL's own SDL3.dll is built without libusb, so the Switch 2 driver never starts there (no message). All
   port tests pass with 2.32.76 on SDL 3.4.22 (Linux, built from source without video and libusb); under Wine the DLLs load
-  libusb and mp4port_hid_test and mp4port_audio_test pass (MinGW build without MP4PORT_GAME_ABI). Windows itself, the game
-  and a real Switch 2 controller are untested. mp4port_hid_test checks every button of a virtual DualSense and Switch Pro Controller.
+  libusb and the hid, audio, ui, movie, stall, os, fs and update tests pass (MinGW build without MP4PORT_GAME_ABI), pcmenu but for two checks that
+  fail with SDL2 as well (SDL_setenv does not reach getenv there). sdl2-compat crashes when a program pushes SDL_TEXTINPUT. Windows itself, the game
+  and real controllers are untested. native_update.py falls back to SDL2 when the DLLs cannot be built. mp4port_hid_test checks every button of a virtual DualSense and Switch Pro Controller.
 - fs: on non-Windows hosts a path part missing as written takes the entry that matches it without case
   (the game opens rom:\version.txt, the RomFS has Version.txt).

@@ -2,14 +2,10 @@
 // shared pointers (unk/ArenaVector.h layout). Names are guesses.
 #include "util/Atomic.h"
 #include "util/HeapArray.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
-
-struct OwnedSlot {
-    u8 mOwned;
-    OwnedObject* mObj;  // 0x08
-};
 
 struct BufferSet54AAEC {
     u64 mUnk00;
@@ -20,7 +16,7 @@ struct BufferSet54AAEC {
     TSharedPtr<void>* mShared;  // 0x20
     s32 mSlotCount;             // 0x28
     s32 mSlotCapacity;          // 0x2C
-    OwnedSlot* mSlots;          // 0x30
+    MaybeOwnedObject* mSlots;          // 0x30
     HeapArray<void> mBufA;      // 0x38
     HeapArray<void> mBufB;      // 0x48
 
@@ -43,12 +39,12 @@ BufferSet54AAEC::~BufferSet54AAEC() {  // hot
         if (owner)  // cold
             owner->Free(p);  // cold
     }
-    OwnedSlot* slots = mSlots;
+    MaybeOwnedObject* slots = mSlots;
     if (mSlotCount != 0) {
 #pragma nounroll
-        for (OwnedSlot *it = slots, *end = slots + mSlotCount; it != end; ++it)
+        for (MaybeOwnedObject *it = slots, *end = slots + mSlotCount; it != end; ++it)
             if (it->mOwned) {
-                if (OwnedObject* o = it->mObj)  // warm 400
+                if (OwnedObject* o = it->mPtr)  // warm 400
                     o->Delete();  // warm 400
             }
         slots = mSlots;
@@ -88,7 +84,7 @@ struct BufferArray9363E8 {
     u64 mUnk00;
     s32 mSlotCount;            // 0x08
     s32 mSlotCapacity;         // 0x0C
-    OwnedSlot* mSlots;   // 0x10
+    MaybeOwnedObject* mSlots;   // 0x10
     u8 mUnk18[0x60 - 0x18];
     BufEntry mEntries[5];  // 0x60
 
@@ -106,12 +102,12 @@ BufferArray9363E8::~BufferArray9363E8() {  // hot
                 owner->Free(p);  // cold
         }
     }
-    OwnedSlot* slots = mSlots;
+    MaybeOwnedObject* slots = mSlots;
     if (mSlotCount != 0) {
 #pragma nounroll
-        for (OwnedSlot *it = slots, *end = slots + mSlotCount; it != end; ++it)  // warm 300
+        for (MaybeOwnedObject *it = slots, *end = slots + mSlotCount; it != end; ++it)  // warm 300
             if (it->mOwned) {  // warm 300
-                if (OwnedObject* o = it->mObj)  // warm 200
+                if (OwnedObject* o = it->mPtr)  // warm 200
                     o->Delete();  // warm 200
             }
         slots = mSlots;  // warm 300

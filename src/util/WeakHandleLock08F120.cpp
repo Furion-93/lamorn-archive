@@ -4,17 +4,22 @@
 // difference but cannot reach the spin paths.
 #include "util/SharedHandle.h"
 
-SharedHandle LockWeakCopy(const WeakHandle* weak) __asm__("_Z14LockWeak08F120PK10WeakHandle");  // 0x710008F120
+SharedHandle LockWeakCopy(const WeakHandle* weak) __asm__("_Z14LockWeak08F120PK10WeakHandle");
+
+// 0x710008F120
 SharedHandle LockWeakCopy(const WeakHandle* weak) {
     SharedControl* control = weak->mControl;
     void* object = weak->mObject;
-    control->mLock.Lock();
+    control->mLock.LockWarm();  // inline LockWarm
     if (control->mStrongCount >= 1) {
         control->mWeakCount++;
         control->mStrongCount++;
         control->mLock.Unlock();
         return SharedHandle(control, object);
     }
-    control->mLock.Unlock();
-    return SharedHandle(gNullSharedControl.Ref(), nullptr);
+    control->mLock.Unlock();  // cold
+    SharedHandle empty(nullptr, object);  // cold
+    empty.mControl = gNullSharedControl.Ref();  // cold
+    empty.mObject = nullptr;  // cold
+    return empty;  // cold
 }

@@ -64,7 +64,7 @@ void GuidRefOwner::ResolveHandles(GuidIdWorld* world) {
         if ((it->mFlags & kResolvesById) && it->mHandle == kNullHandle)  // cold
             it->mHandle = world->mIds.FindAny(it->mKey);     // cold
     }
-    mState = 3;
+    mState = kIsAliveAndLinked;
 }
 
 u32 FindGuidHandle(const GuidHandleMap* map, const GuidKey* key);  // 0x710029C6A8

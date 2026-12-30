@@ -4,6 +4,7 @@
 // the level along the area's z axis: 0 at the back, 1 at the front
 f32 ShapeLevel(const SoundShape* shape, const AudioVec3* p);  // 0x71002D8844
 
+// 0x71002D8844
 f32 ShapeLevel(const SoundShape* shape, const AudioVec3* p) {
     f32 f;
     if ((u32)(shape->mType - SoundShape::Box) < 4) {

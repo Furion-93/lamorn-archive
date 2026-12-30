@@ -19,35 +19,35 @@ struct Props759CA0 {
 void ReadProps759CA0(Props759CA0* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100759CA0
-void ReadProps759CA0(Props759CA0* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps759CA0(Props759CA0* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x41560F1D:
-            ReadProps6E70E0(&p->mProps08, in, scope);
-            break;
-        case 0x50B083E7:
-            ReadProps759F18(&p->mProps110, in, scope);
-            break;
         case 0xAD2F4E51:
-            ReadBool(&p->mUnk130, in, scope);
-            break;
-        case 0x912BB33F:
-            ReadLongValue(&p->mUnk128, in, scope);
+            ReadBool(&p->mUnk130, in, scope);  // count 1730319
             break;
         case 0x4325B644:
-            ReadBool(&p->mUnk131, in, scope);
+            ReadBool(&p->mUnk131, in, scope);  // count 77942
             break;
-        case 0x7168B8BE:
-            ReadBool(&p->mUnk132, in, scope);
+        case 0x41560F1D:
+            ReadProps6E70E0(&p->mProps08, in, scope);  // count 100000000
+            break;
+        case 0x50B083E7:
+            ReadProps759F18(&p->mProps110, in, scope);  // count 100000000
+            break;
+        case 0x912BB33F:
+            ReadLongValue(&p->mUnk128, in, scope);  // count 265003
             break;
         case 0x2D8040A1:
-            ReadFloat(&p->mUnk12C, in, scope);
+            ReadFloat(&p->mUnk12C, in, scope);  // count 15588
+            break;
+        case 0x7168B8BE:
+            ReadBool(&p->mUnk132, in, scope);  // count 31176
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 15588
             break;
         }
     }

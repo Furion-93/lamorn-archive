@@ -20,54 +20,58 @@ struct ObjABB254 {
     u64 mUnk88;  // 0x88
 };
 
-u64 InitABB254(ObjABB254* self, u8* a1, u8* a2);
+void InitABB254(ObjABB254* self, u8* a1, u8* a2);
 
 // 0x7100ABB254
-u64 InitABB254(ObjABB254* self, u8* a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x839890E2:  // cold
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
-                return (u64)self;  // cold
-            } else {  // cold
-                u64 t1 = (u64)(a1) + 0x6F0268ull;  // cold
-                u64 v3 = At<u64>(At<u64>(t1, 0), 0x20);  // cold
-                if (v3 == 0) {  // cold
-                    return (u64)self;  // cold
-                } else {  // cold
-                    return Fn_7100ABB400(self, a1, v3);  // cold
-                }  // cold
-            }  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0xA0C524B1:  // cold
-            return Fn_7100ABB488(self, a1, a2);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        case 0xDC290552:  // cold
-            return Fn_7100ABB524(self, a1, a2);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x5844454C: {  // 'XDEL'
-            u64 v4 = self->mUnk48;
-            if (v4 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v4, 0x8))(v4, (u8*)self + 0x40);
+[[gnu::cold]] void InitABB254(ObjABB254* self, u8* a1, u8* a2) {  // hot 1000000000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 1000000000
+        case 0x839890E2:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 318591
+                return;  // count 318591
+            } else {  // count 318591
+                u64 part = (u64)(a1) + 0x6F0268ull;  // count 6371
+                u64 value20 = At<u64>(At<u64>(part, 0), 0x20);  // count 6371
+                if (value20 == 0) {  // count 6371
+                    return;  // count 318591
+                } else {  // count 6371
+                    Fn_7100ABB400(self, a1, value20);  // count 159295
+                    return;  // count 159295
+                }
             }
-            u64 v7 = self->mUnk88;
-            self->mUnk48 = 0;
-            u64 m2;
-            if (v7 == 0) {
-                m2 = v7;
-            } else {
-                u64 r12 = ((u64 (*)(u64, void*))VtableEntry(v7, 0x8))(v7, (u8*)self + 0x80);
-                m2 = r12;
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 1609
+            return;  // count 1609
+        case 0xA0C524B1:
+            Fn_7100ABB488(self, a1, a2);  // count 4827
+            return;  // count 4827
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 1609
+            return;  // count 1609
+        case 0xDC290552:
+            Fn_7100ABB524(self, a1, a2);  // count 1609
+            return;  // count 1609
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 1609
+            return;  // count 1609
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 1609
+            return;  // count 1609
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 999666926
+            if (field48 != 0) {  // count 999666926
+                ((void (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 499833463
             }
-            self->mUnk88 = 0;
-            return m2;
+            u64 field88 = self->mUnk88;  // count 999666926
+            self->mUnk48 = 0;  // count 999666926
+            if (field88 != 0) {  // count 999666926
+                ((u64 (*)(u64, void*))VtableEntry(field88, 0x8))(field88, (u8*)self + 0x80);  // count 899700234
+            }
+            self->mUnk88 = 0;  // count 999666926
+            return;  // count 999666926
         }
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+        default:
+            Fn_710042FD18(self);  // count 1609
+            return;  // count 1609
     }
 }

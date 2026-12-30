@@ -10,10 +10,13 @@
 
 #include "camera/View.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/GameVariables.h"
 #include "game/MorphBall.h"
+#include "game/PlayerComponent.h"
 #include "math/CMath.h"
 #include "math/Near.h"
+#include "math/RowSum.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 #include "util/Atomic.h"
@@ -42,36 +45,10 @@ struct TrailOverride {
     bool mIsWanted;
 };
 
-// the characters that were the player's one after the other, and what else belongs to the player
+// one of PlayerComponent::mCharacters
 struct Character : EntityBase {
     enum : u32 { kType = kTypePlayerCharacter };
 };
-struct CharacterProps {
-    u8 _00[0x18];
-    u32 mLayers;  // 0x18, a bit for each layer it is on
-};
-struct EffectAsset {
-    u8 _00[0x30];
-    s32 mRefCount;  // 0x30
-};
-struct PlayerComponent {
-    [[gnu::always_inline]] const u32* GetCharacter() const {
-        if (mCharacterCount == 0)
-            return &kParamDefault;
-        u64 capacity = (u64)mCharacterCapacity;
-        return mCharacters + (mCharacterIndex >= capacity ? mCharacterIndex - capacity : mCharacterIndex);
-    }
-
-    u8 _000[0x78];
-    u32* mCharacters;          // 0x078, handles in a ring
-    u64 mCharacterIndex;       // 0x080, of the current one
-    u8 _088[8];
-    s32 mCharacterCapacity;    // 0x090
-    s32 mCharacterCount;       // 0x094
-    u8 _098[0x820 - 0x98];
-    EffectAsset* mTrailAsset;  // 0x820
-};
-OFFSET_ASSERT(PlayerComponent, mTrailAsset, 0x820);
 
 struct ResetContext {
     void* mSelf;
@@ -96,18 +73,10 @@ void SetEffectFloat(EffectGroup* effect, s16* param, f32 value) __asm__("Fn_7100
 void SetEffectInt(EffectGroup* effect, s16* param, u32 value) __asm__("Fn_7100580C20");  // 0x7100580C20
 void SetEffectVec(EffectGroup* effect, s16* param, Vec3* value) __asm__("Fn_7100350DB4");  // 0x7100350DB4
 u32 RunJobsOf(EffectModel* model) __asm__("_Z15RunJobsOf22F6C0P15JobTarget22F6C0");  // 0x710022F6C0
-void FreeGameMemory(EffectAsset* asset) __asm__("Fn_71000FBF14");                    // 0x71000FBF14
+void FreeGameMemory(EffectAsset* asset) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 void UpdateEffects(ApplyContext* ctx, void* set, f32 weight) __asm__("Fn_71012340C4");  // 0x71012340C4
 
 void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__("fn_71003B4C94");
-
-[[gnu::always_inline]] inline EntityBase* FindAliveOfClass(EntityWorld* world, u32 handle, u32 type) {
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != type)
-        e = nullptr;
-    return e;
-}
 
 [[gnu::always_inline]] inline void SetRotation(Matrix34* m, const float32x4_t& q) {
     f32 w = vgetq_lane_f32(q, 0), x = vgetq_lane_f32(q, 1), y = vgetq_lane_f32(q, 2), z = vgetq_lane_f32(q, 3);
@@ -155,13 +124,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
     float32x4_t qb = {b.w, b.x, b.y, b.z};
     float32x4_t v = vmulq_n_f32(qa, t0);
     v = vmlaq_n_f32(v, qb, t1);
-    float32x4_t sq = vmulq_f32(v, v);
-    float32x2_t sum = vadd_f32(vget_high_f32(sq), vget_low_f32(sq));
-    sum = vpadd_f32(sum, sum);
-    float32x2_t e = vrsqrte_f32(sum);
-    e = vmul_f32(e, vrsqrts_f32(sum, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(sum, vmul_f32(e, e)));
-    return vmulxq_lane_f32(v, e, 0);
+    return vmulxq_lane_f32(v, Rsqrt2(RowSum(vmulq_f32(v, v))), 0);
 }
 
 // the models of an effect wait for their jobs, then get the movement
@@ -221,11 +184,11 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
 // Whether the camera's layers show the ball.
 [[gnu::always_inline]] inline void UpdateIsShown(MorphBall* self, EntityWorld* world) {
     bool isShown = true;
-    if (const CameraLink* camera = MainViewOf(world)->mDirector->mCinematicCamera) {
-        const u32* character = ((PlayerComponent*)world->mPlayer)->GetCharacter();
+    if (const CinematicCamera* camera = MainViewOf(world)->mDirector->mCinematicCamera) {
+        const u32* character = PlayerOf(world)->mCharacters.GetCurrent();
         const u32* layers = &kNoLayers;
-        if (EntityBase* e = FindAliveOfClass(world, *character, Character::kType))
-            layers = &((CharacterProps*)e->mProps)->mLayers;
+        if (EntityBase* e = FindTypedEntityEven(world, *character, Character::kType))
+            layers = &((PlayerCharacterProps*)e->mProps)->mLayers;
         isShown = (camera->mVisibleLayers & *layers) != 0;
     }
     if (self->mIsShown != isShown) {
@@ -354,7 +317,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
             self->mTrailOverrideTime = 0.0f;
             shown = true;
             if (trail) {
-                EffectAsset* asset = ((PlayerComponent*)world->mPlayer)->mTrailAsset;
+                EffectAsset* asset = PlayerOf(world)->mEffectAsset;
                 if (asset)
                     AddCount(&asset->mRefCount);
                 NoPlacement none;

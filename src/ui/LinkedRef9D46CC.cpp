@@ -27,7 +27,7 @@ const u8* CVarmisArena::GetArenaTransform(EntityWorld* world) {  // hot
     }
     u32 h = mFallback;
     EntityBase* e;
-    if (h == kNullHandle || !(e = world->mEntries[SlotOf(h)].mEntity) || e->mHandle != h || !IsAlive(e)) {
+    if (h == kNullHandle || !(e = EntityAt(world, h)) || e->mHandle != h || !IsAlive(e)) {
         e = nullptr;        // cold
         asm("" : "+r"(e));  // cold: the null gets a block of its own
     }

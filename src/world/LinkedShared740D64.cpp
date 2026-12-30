@@ -3,15 +3,12 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "ui/LinkIterator.h"
-#include "util/VirtualSlots.h"
 
 static constexpr u32 kLinkSource = 0xBDEAA539;
 
 struct SharedContent;
 
-class ContentSource : public VirtualSlots<3> {
-public:
-    virtual u32 GetTypeId();  // +0x18
+struct ContentSource : EntityHead {
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();

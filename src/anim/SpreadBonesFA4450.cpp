@@ -4,6 +4,7 @@
 // kTypeCrowdPlaces, ui/CrowdRenderer.h). Names are guesses.
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
@@ -25,11 +26,7 @@ struct SpreadProps {
     f32 mScale;   // 0x0C
 };
 
-struct CrowdSpread {
-    u8 unk00[0x1C];
-    u8 mFlags;  // 0x1C
-    u8 unk1D[0x13];
-    SpreadProps* mProps;  // 0x30
+struct CrowdSpread : ComponentWith<SpreadProps> {
     u32 mPlaces;          // 0x38
 };
 

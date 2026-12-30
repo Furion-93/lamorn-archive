@@ -25,11 +25,11 @@ void EntityRefs::Resolve(EntityWorld* world) {
         mA0 = FindTypedEntity(world, mParamsA->Get(kTypeHealth), kTypeHealth);
         mA1 = FindTypedEntity(world, mParamsA->Get(kTypeDamage), kTypeDamage);
         mA2 = FindTypedEntity(world, mParamsA->Get(0xC7B43DA6), 0xC7B43DA6);
-        mUnkA = *(mParamsA ? &mParamsA->mUnk18 : &kParamDefault);
+        mUnkA = *(mParamsA ? &mParamsA->mHandle : &kParamDefault);
     }
     if (mParamsB) {
         mB0 = FindTypedEntity(world, mParamsB->Get(kTypeHealth), kTypeHealth);
         mB2 = FindTypedEntity(world, mParamsB->Get(0xC7B43DA6), 0xC7B43DA6);
-        mUnkB = *(mParamsB ? &mParamsB->mUnk18 : &kParamDefault);
+        mUnkB = *(mParamsB ? &mParamsB->mHandle : &kParamDefault);
     }
 }

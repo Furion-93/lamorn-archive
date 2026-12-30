@@ -1,24 +1,11 @@
-// Clears the motion of the entity an object refers to: the motion record's vectors are reset and
-// two more velocity vectors are zeroed (and marked as changed) unless they already are. Names are
-// guesses.
+// Stops the body of the character that an object refers to: phys::Body::Stop, written out. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Near.h"
 #include "math/Types.h"
-
-void ResetMotionVectors(void* state) __asm__("_ZN11MotionState12ResetVectorsEv");  // 0x7100269DB0
+#include "physics/Physics.h"
 
 static const f32 kEps = kFloatEpsilon;  // FLT_EPSILON
-
-struct MotionRecord {
-    u32 mHandle;   // 0x00
-    u8 _04[0xC];
-    u8 mState[8];  // 0x10, a MotionState
-    u64 mChanged;  // 0x18
-    u8 _20[0x84 - 0x20];
-    Vec3 mVecA;    // 0x84
-    Vec3 mVecB;    // 0x90
-};
 
 struct MotionOwner {
     u8 _00[0xC8];
@@ -31,23 +18,24 @@ struct MotionOwner {
 // 0x7100534408
 void MotionOwner::ResetTargetMotion(EntityWorld* world) {
     EntityBase* e = FindTypedEntityOnce(world, mTarget, kTypeCharacterPhysics);
-    RecordTable* table = world->mRecords;
-    if (!table)
+    phys::World* physics = world->GetPhysics();
+    if (!physics)
         return;
     u32 link = e->mLinkHandle;
     if (link == kNullHandle)
         return;
-    MotionRecord* rec = (MotionRecord*)table->mRecords[RecordSlotOf(link)];
-    if (!rec || rec->mHandle != link)
+    phys::Body* body = physics->mBodies[BodySlotOf(link)];
+    if (!body || body->mHandle != link)
         return;
-    ResetMotionVectors(rec->mState);
-    if (!(__builtin_fabsf(rec->mVecA.x) < kEps) || !(__builtin_fabsf(rec->mVecA.y) < kEps) ||  // warm 50
-        !(__builtin_fabsf(rec->mVecA.z) < kEps)) {                                             // warm 50
-        __builtin_memset(&rec->mVecA, 0, sizeof(Vec3));                                   // warm 955
-        rec->mChanged |= 0x40;                                                                 // warm 955
+    body->mNow.ClearForces();
+    const phys::Vec3& velocity = body->mNow.mVelocity;
+    if (!(__builtin_fabsf(velocity.x) < kEps) || !(__builtin_fabsf(velocity.y) < kEps) ||  // warm 50
+        !(__builtin_fabsf(velocity.z) < kEps)) {  // warm 50
+        __builtin_memset(&body->mNow.mVelocity, 0, sizeof(Vec3));  // warm 955
+        body->mNow.mChanged |= phys::MotionState::kVelocity;  // warm 955
     }
-    if (!IsSmall(rec->mVecB, kEps)) {
-        __builtin_memset(&rec->mVecB, 0, sizeof(Vec3));  // warm 5
-        rec->mChanged |= 0x80;                                // warm 5
+    if (!IsSmall(body->mNow.mSpin, kEps)) {
+        __builtin_memset(&body->mNow.mSpin, 0, sizeof(Vec3));  // warm 5
+        body->mNow.mChanged |= phys::MotionState::kSpin;  // warm 5
     }
 }

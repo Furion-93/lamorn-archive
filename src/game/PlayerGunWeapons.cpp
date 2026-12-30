@@ -87,7 +87,7 @@ static inline s32 GetChargedSubWeapon(s32 subWeapon) {
 }
 
 // 0x7100CB0D94
-void PlayerGun::SwitchToSuperMissileSubWeapon(StateContext* ctx) {
+[[gnu::cold]] void PlayerGun::SwitchToSuperMissileSubWeapon(StateContext* ctx) {  // hot
     s32 charged = GetChargedSubWeapon(mSubWeapon);
     if (!HasSubWeapon(ctx, charged))
         return;

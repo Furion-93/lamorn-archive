@@ -13,13 +13,14 @@ enum CompareOp : u32 {
 
 bool CompareEps(u32 op, f32 a, f32 b, f32 eps) __asm__("_Z16CompareEps7E3F50jfff");  // 0x71007E3F50
 
-// M: the original orders the case blocks differently, shares the select tails and needs no `and #1`
 // 0x71007E3F50
 bool CompareEps(u32 op, f32 a, f32 b, f32 eps) {
     switch (op) {
     case kCmpGreater: {  // warm 1
         bool r = a > b;
-        return IsNear(a, b, eps) ? false : r;
+        if (IsNear(a, b, eps))
+            return false;
+        return r;
     }
     case kCmpGreaterEqual: {  // warm 1
         bool r = a >= b;
@@ -30,8 +31,7 @@ bool CompareEps(u32 op, f32 a, f32 b, f32 eps) {
         return IsNear(b, a, eps) ? true : r;
     }
     case kCmpLess: {  // warm 1
-        bool r = a < b;  // warm 10
-        return IsNear(a, b, eps) ? false : r;  // warm 10
+        return IsNear(a, b, eps) ? false : (a < b);  // warm 10
     }
     case kCmpEqual:  // warm 1
         return IsNear(a, b, eps);  // warm 1

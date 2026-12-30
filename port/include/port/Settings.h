@@ -24,6 +24,7 @@ enum Id {
     MenuMemory,  // the pause menu opens where it was left
     ChipShots,  // the shot of a chip where the chip is found (src/pcmenu/ChipScenes.h); see ChipsAtOnce
     AfterFinish,  // launcher/AfterFinish.cpp: a finished game goes on in Sol Valley, 0: a new one with its logbook, as in the original
+    FastTravel,  // in the normal game, from the world map (launcher/FreeGame.cpp); Free Roam always has it
     Dares,     // races and feats on the bike (port/Challenges.h); Free Roam always has them
     BossRush,  // launcher/BossRush.cpp: one boss after the other against the clock; it, Randomizer and FreeGame switch each other off
     RushCarvex, RushXelios, RushKeratos, RushPhenoros, RushArchive, RushCore, RushGriever, RushFinale, RushAberax, RushVarmis,  // its bosses, as in the story

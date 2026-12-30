@@ -7,16 +7,17 @@
 
 constexpr u32 kNullHandle = 0xFFFFFFFF;
 
-// where a handle's entity stands in EntityWorld::mEntries (17 bits), and its record in RecordTable::mRecords (11 bits)
+// where a handle's entity stands in EntityWorld::mEntries (17 bits)
 template <class T>
 [[gnu::always_inline, gnu::nodebug]] constexpr T SlotOf(T handle) {
     return handle & 0x1FFFF;
 }
+// where the body behind a handle stands in phys::World::mBodies (11 bits; kSlotMask in physics/Physics.h)
 template <class T>
 [[gnu::always_inline, gnu::nodebug]] constexpr T RecordSlotOf(T handle) {
     return handle & 0x7FF;
 }
-// the same for a body of the physics (kSlotMask in physics/Physics.h)
+// the same; RecordSlotOf goes with RecordTable, the plain view of the bodies in game/EntityWorld.h
 template <class T>
 [[gnu::always_inline, gnu::nodebug]] constexpr T BodySlotOf(T handle) {
     return handle & 0x7FF;
@@ -25,10 +26,16 @@ template <class T>
 // The lower three bits of the flags of an entity or a component say how far it is in its life.
 constexpr u32 kLifeMask = 7;
 constexpr u32 kIsAlive = 2;  // bit 0 can be set, too
+constexpr u32 kIsAliveAndLinked = 3;  // the handles it refers to are looked up, a guess
 constexpr u32 kIsGone = 4;   // a guess
 template <class T>
 [[gnu::always_inline, gnu::nodebug]] inline bool IsAlive(const T* object) {
     return (object->mFlags & 6) == kIsAlive;
+}
+// whether there is an object, and it is alive and still the one that the handle was given to
+template <class T>
+[[gnu::always_inline, gnu::nodebug]] inline bool IsAliveAs(const T* object, u32 handle) {
+    return object && object->mHandle == handle && IsAlive(object);
 }
 template <class T>
 [[gnu::always_inline, gnu::nodebug]] inline bool IsGone(const T* object) {

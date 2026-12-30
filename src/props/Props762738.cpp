@@ -17,38 +17,41 @@ struct Props762738 {
 void ReadProps762738(Props762738* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100762738");
 
 // 0x7100762738
-void ReadProps762738(Props762738* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps762738(Props762738* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0xB0B54187:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mIdGuid50 = tmp;
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x38826C3A:
+                ReadBool(&p->mUnk64, in, scope);  // count 1750000
+                break;
+            case 0xB0B54187:
+                {
+                    IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);
+                    p->mIdGuid50 = tmp;  // count 100000000
+                }
+                break;
+            case 0x26FC471E:
+                ReadArray762930(&p->mArray10, in, scope);  // count 2250000
+                break;
+            case 0x287F10A7:
+                {
+                    u32 tmp;
+                    ReadByteFlags(&tmp, in);
+                    p->mFlags08 = tmp;  // count 100000000
+                }
+                break;
+            case 0x733004B4:
+                ReadArray762930(&p->mArray30, in, scope);  // count 250000
+                break;
+            default:
+                in.Skip(size);  // count 250000
+                break;
             }
-            break;
-        case 0x287F10A7:
-            {
-                u32 tmp;
-                ReadByteFlags(&tmp, in);
-                p->mFlags08 = tmp;
-            }
-            break;
-        case 0x26FC471E:
-            ReadArray762930(&p->mArray10, in, scope);
-            break;
-        case 0x38826C3A:
-            ReadBool(&p->mUnk64, in, scope);
-            break;
-        case 0x733004B4:
-            ReadArray762930(&p->mArray30, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

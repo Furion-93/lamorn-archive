@@ -8,37 +8,24 @@ AllocSize Fn_71005D6920(CInputStream& in) __asm__("Fn_71005D6920");
 AllocSize MeasureProps5D67EC(CInputStream& in);
 
 // 0x71005D67EC
-AllocSize MeasureProps5D67EC(CInputStream& in) {  // hot 100000
+AllocSize MeasureProps5D67EC(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x91D24A7F:
-            r = Fn_71005D6920(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = in.ReadLong();  // count 500000000
+        u16 size = in.ReadShort();  // count 10999
+        switch (id) {  // count 2999
         case 0xBFB48C23:
-            r = Fn_71005D6920(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(Fn_71005D6920(in));  // count 833333
             break;
         case 0xF8B1E803:
-            r = Fn_71005D6920(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(Fn_71005D6920(in));  // count 83333
+            break;
+        case 0x91D24A7F:
+            acc.AddPartRarest(Fn_71005D6920(in));  // count 1000000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 833333
             break;
         }
     }

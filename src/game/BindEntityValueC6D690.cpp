@@ -1,11 +1,9 @@
 // Keeps the handle of an entity and the value that its parameters have under the key kTypeWaypointScripting, the handle
 // of an entity of that type (src/reflect/TypeTable.cpp). Names are guesses.
+#include "game/ComponentLookup.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
-
-struct KeyValueLists;
-u32 GetComponentOfType(const KeyValueLists* lists, u32 key)
-    __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
 static constexpr u32 kLinkedType = kTypeWaypointScripting;
 
@@ -21,9 +19,7 @@ struct EntityLinkBinder {
 // 0x7100C6D690
 bool EntityLinkBinder::Bind(EntityWorld* world, u64 handle) {
     mHandle = (u32)handle;
-    EntityBase* entity = world->mEntries[SlotOf(handle)].mEntity;
-    (void)entity->GetTypeId();
-    const KeyValueLists* params = (const KeyValueLists*)entity->mParams;
-    mLinked = GetComponentOfType(params, kLinkedType);
+    EntityBase* entity = GetEntityAt(world, handle);
+    mLinked = GetComponentOfType(entity->mParams, kLinkedType);
     return true;
 }

@@ -1,6 +1,7 @@
 // Decides from the state of a controller whether it may act: not while state 1 runs its timer; when
 // the entity of its params carries the key of its descriptor (and flag 0x25E is clear), or 0x284 is set
 // with mode 0x12C other than 1, only when the handle at 0x104 is not of kind 0xD8. Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 
 struct ParamSet;
@@ -23,13 +24,9 @@ struct Desc {
     u32 mKey;  // 0x1C
 };
 
-struct Controller {
-    u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20
-    u8 _28[8];
-    Desc* mDesc;              // 0x30
+struct Controller : ComponentWith<Desc> {
     u8 _38[0x104 - 0x38];
-    u32 mHandle;              // 0x104
+    u32 mOther;               // 0x104, handle
     u8 _108[0xC];
     s32 mState;               // 0x114
     u8 _118[0x14];
@@ -50,13 +47,13 @@ bool Controller::MayAct(EntityWorld* world) const {
     if (mState != 1 ||
         !(mTimer > 0.0f)) {
         bool check = true;
-        if (EntityBase* e = FindEntity(mParams, world)) {
-            check = ((KeyedEntity*)e)->GetKeys().IsFlagged(mDesc->mKey) && !mBlocked;
+        if (EntityBase* e = FindEntity(mEntity, world)) {
+            check = ((KeyedEntity*)e)->GetKeys().IsFlagged(mProps->mKey) && !mBlocked;
             if (mForce)
                 check = mMode == 1 ? check : true;  // warm 600
         }
         if (check)
-            result = !OwnerIsActive(world, mHandle);
+            result = !OwnerIsActive(world, mOther);
         else
             result = true;
     } else {

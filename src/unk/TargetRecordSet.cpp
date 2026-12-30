@@ -51,7 +51,7 @@ void TargetRecordOwner::SetTarget(const TargetRecord& target) {
     m698 = -1;
     m6E8 = 0;
     m6F0 = 0;
-    if (m7B0 | m7AF)
+    if (m7AF || m7B0)
         mTarget.mValue.mMode = 1;
     m7AC = 0;
     m7B1 = 0;

@@ -75,10 +75,12 @@ OFFSET_ASSERT(UvClip, mNumMoving, 0x60);
 // what the shaders get for one group of materials
 struct UvParams {
     enum { kNumMatrices = 3 };
+    static constexpr u32 kId = 0x5D;
+    static constexpr u32 kKind = 5;
 
     virtual ~UvParams();
-    u32 mId;           // 0x08, 0x5D
-    u32 mKind;         // 0x0C, 5
+    u32 mId;           // 0x08, kId
+    u32 mKind;         // 0x0C, kKind
     u16 mPerInstance;  // 0x10, bool: each node has its own value among the data of the instances (GraphUvs)
     u16 mOverridden;   // 0x12, a bit for each matrix that the game has set
     UvMatrix mMatrices[kNumMatrices];  // 0x14

@@ -1,12 +1,15 @@
 // Where a component puts its object, as a matrix: six value sources give a position and three angles in degrees. The
 // angles are turned into the frame of the entity unless they are local, and with a pivot the object turns around that.
 // Fn_710040C2D0 makes the rotation (z, y, x in radians, then the position). Names are guesses.
+#include "game/EntityComponent.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 struct ValueSource : VirtualSlots<10> {
     virtual f32 Get();  // +0x50
@@ -17,16 +20,7 @@ struct PlacementProps {
     u8 unk94[0xDC - 0x94];
     bool mAreAnglesLocal;  // 0xDC
 };
-struct EntityMatrix;
-struct PlacedEntity {
-    u8 unk00[0x38];
-    const EntityMatrix* mMatrix;  // 0x38
-};
-struct PlacementComponent {
-    u8 unk00[0x20];
-    PlacedEntity* mEntity;  // 0x20
-    u8 unk28[8];
-    PlacementProps* mProps;  // 0x30
+struct PlacementComponent : ComponentWith<PlacementProps> {
     u8 unk38[0x260 - 0x38];
     ValueSource* mPos[3];    // 0x260
     ValueSource* mAngle[3];  // 0x278
@@ -35,7 +29,7 @@ struct PlacementComponent {
 extern const f32 kZero[3] __asm__("g_71013BFA7C");
 
 Matrix34 MakeRotation(const f32* z, const f32* y, const f32* x, const f32* t) __asm__("Fn_710040C2D0");
-Vec3 MultiplyTransposed(const EntityMatrix* m,
+Vec3 MultiplyTransposed(const Matrix34& m,
                         const Vec3& v) __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");
 Matrix34 GetMatrix(PlacementComponent* self) __asm__("fn_710040BF6C");
 
@@ -78,7 +72,7 @@ Matrix34 GetMatrix(PlacementComponent* self) {  // hot
     PlacementProps* props = self->mProps;
     Vec3 local = angle;
     if (!props->mAreAnglesLocal)
-        angle = MultiplyTransposed(self->mEntity->mMatrix, local);  // cold
+        angle = MultiplyTransposed(self->mEntity->mPlace->mToWorld, local);  // cold
     if (!(__builtin_fabsf(props->mPivot.x) < kNoPivot) || !(__builtin_fabsf(props->mPivot.y) < kNoPivot) ||
         !(__builtin_fabsf(props->mPivot.z) < kNoPivot)) {
         Vec3 pos = {self->mPos[0]->Get(), self->mPos[1]->Get(), self->mPos[2]->Get()};  // count 5000

@@ -6,6 +6,8 @@
 #include "audio/SlotCommands.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
 #include "unk/ParamSet.h"
@@ -45,11 +47,7 @@ ComponentSpan LinkedComponents(const ParamSet* params) __asm__("Fn_7100361450");
 
 static constexpr u32 kShapeDataUserType = 0xC87C4554;
 
-struct PointsComponent {
-    u8 _00[0x1C];
-    u8 mBits;                 // 0x1C, as EntityBase::mFlags
-    u8 _1D[0x20 - 0x1D];
-    const ParamSet* mParams;  // 0x20
+struct PointsComponent : EntityComponent {
     u8 _28[0xC0 - 0x28];
     u32 mShape;               // 0xC0
     u32 mUnkC4;               // 0xC4
@@ -61,7 +59,7 @@ struct PointsComponent {
     u8 mValuesA[0x10];  // 0xD8, 0 at first
     u8 mValuesB[0x10];  // 0xE8, 1 at first
     u8 mValuesC[0x10];  // 0xF8, 0 at first
-    u8 mFlags[0x10];    // 0x108
+    u8 mPointFlags[0x10];   // 0x108
 };
 
 [[gnu::always_inline]] static inline EntityBase* FindShapeDataUser(const ParamSet* params) {
@@ -76,7 +74,7 @@ struct PointsComponent {
 
 // false: something is not there yet
 [[gnu::always_inline]] static inline bool TrySetUp(PointsComponent* self, EntityWorld* world) {
-    const ParamSet* params = self->mParams;
+    const ParamSet* params = self->mEntity;
     if ((self->mShape = params->Lookup(kTypeCrowdPlaces)) == kNullHandle ||
         (self->mUnkC8 = params->Lookup(kTypeCrowdPlaceKeys)) == kNullHandle ||
         (self->mUnkC4 = params->Lookup(kTypePartHealth)) == kNullHandle)
@@ -85,14 +83,13 @@ struct PointsComponent {
     self->mMask = params->Lookup(kTypeCrowdMembers);
     SetUpPoints((ObjB164C0*)self, world);
 
-    EntityBase* shape = world->mEntries[SlotOf(self->mShape)].mEntity;
-    shape->GetTypeId();
+    EntityBase* shape = GetEntityAt(world, self->mShape);
     u32 count = PointCountOf(shape);
     u32 countArg = count;
     EntityBase* user = FindShapeDataUser(params);
     if (!user)
         return false;
-    bool flag = IsActiveState(self->mBits);
+    bool flag = IsActiveState(self->mFlags);
     OwnedShapeData data = MakeShapeData(&countArg, &flag);
     GiveShapeData(user, static_cast<OwnedShapeData&&>(data));
 
@@ -100,7 +97,7 @@ struct PointsComponent {
     ResizeSlotParams(0.0f, (SlotParams*)self->mValuesA, n);
     ResizeSlotParams(1.0f, (SlotParams*)self->mValuesB, n);
     ResizeSlotParams(0.0f, (SlotParams*)self->mValuesC, n);
-    ResizeFlags(self->mFlags, n, false);
+    ResizeFlags(self->mPointFlags, n, false);
     return true;
 }
 

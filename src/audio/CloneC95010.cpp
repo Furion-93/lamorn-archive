@@ -13,6 +13,7 @@
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "util/String.h"
+#include "util/ValueBlock.h"
 
 extern u8 vt_Block[] __asm__("g_7101802EE8");
 extern u8 vt_CurveParams[] __asm__("g_7101802E48");
@@ -61,21 +62,14 @@ struct CurveParams {
 };
 static_assert(sizeof(CurveParams) == 0x140);
 
-struct Block {
-    u8* mVtbl;            // 0x00
-    s32 mRefCount;        // 0x08
-    CurveParams mObject;  // 0x10
-};
-static_assert(sizeof(Block) == 0x150);
-
 TSharedPtr<void> Clone(const CurveParams* src) __asm__("_Z11CloneC95010PK9ObjC95010");
 
 // 0x7100C95010
 TSharedPtr<void> Clone(const CurveParams* src) {
-    Block* b = AllocFor<Block>();  // hot
+    ValueBlock<CurveParams>* b = AllocFor<ValueBlock<CurveParams>>();  // hot
     b->mRefCount = 1;
-    b->mVtbl = vt_Block;
-    CurveParams* o = &b->mObject;
+    b->mVtable = vt_Block;
+    CurveParams* o = &b->mObj;
     o->mVtbl = vt_CurveParams;
     o->mName.mData = kEmptyText;
     o->mName.mBuffer = nullptr;

@@ -36,25 +36,6 @@ struct TargetPosition {
     bool mValid;  // 0x24
 };
 
-struct TargetEntity {
-    u8 _00[0x18];
-    u32 mHandle;  // 0x18
-};
-
-// the part of PlayerState that is about targets
-struct PlayerTargets {
-    u8 _0000[0x100];
-    u32 mBikeTarget;  // 0x100
-    u8 _0104[4];
-    OptPos mBikeTargetPos;  // 0x108, set flag at 0x114
-    u8 _0115[0xCA8 - 0x115 - 3];
-    TargetList mBikeUnkCA8;    // 0x0CA8
-    TargetList mBikeAcquired;  // 0x1250
-    TargetList mBikeTargets;   // 0x17F8
-    u8 _1DA0[0x213C - 0x1DA0];
-    u32 mUnk213C;  // 0x213C
-};
-
 struct Blockable : EntityBase {
     u8 _144[0x1B4 - 0x144];
     u8 mIsOn;  // 0x1B4
@@ -66,7 +47,7 @@ struct Blocker : EntityBase {
     u8 mBlocks;  // 0x2309
 };
 
-TargetPosition FindTargetPosition(EntityWorld* world, TargetEntity* key, s32 a, u32 b, f32 c,
+TargetPosition FindTargetPosition(EntityWorld* world, ParamSet* key, s32 a, u32 b, f32 c,
                                   f32 d) __asm__("Fn_710020E140");
 
 // FindTypedEntityTwiceOnce on the entry table itself (a macro: its code keeps the line of the use)
@@ -85,13 +66,13 @@ void PublishBikeTargets(BikeProjectile* self, EntityWorld* world, GameSession* s
 
 // 0x7100CD6674
 void PublishBikeTargets(BikeProjectile* self, EntityWorld* world, GameSession* session) {  // hot
-    PlayerTargets* c = (PlayerTargets*)session->mPlayer;
+    PlayerState* c = session->mPlayer;
     if (!c)
         return;
     EntityEntry* table = world->mEntries;
-    u32 th = self->mParams->GetCounted(kTypeBikeMount);  // inline GetCounted
+    u32 th = self->mEntity->GetCounted(kTypeBikeMount);  // inline GetCounted
     EntityBase* te;
-    if (th == kNullHandle || !(te = table[SlotOf(th)].mEntity) || te->mHandle != th || !IsAlive(te) ||
+    if (th == kNullHandle || !(te = EntityAt(table, th)) || te->mHandle != th || !IsAlive(te) ||
         te->GetTypeId() != kTypeBikeMount || te->GetTypeId() != kTypeBikeMount) {
         asm("");  // cold
     } else if (((Blockable*)te)->mIsOn) {
@@ -107,24 +88,24 @@ void PublishBikeTargets(BikeProjectile* self, EntityWorld* world, GameSession* s
                           ? TargetList(self->mAcquired)  // cold
                           : TargetList();
     // clang-format on
-    c->mBikeAcquired = list;
-    PlayerState* player = GetState((StateContext*)world)->mSession->mPlayer;
+    *(TargetList*)c->mBikeAcquired = list;
+    PlayerState* player = GetState(world)->mSession->mPlayer;
     if (player) {
         if (*(u8*)&player->mModes & 0x60) {
-            c->mBikeTargets = self->mTargets;                       // warm 100
-            c->mBikeUnkCA8 = self->mUnk17D8;                        // warm 100
+            *(TargetList*)c->mBikeTargets = self->mTargets;  // warm 100
+            *(TargetList*)c->mBikeUnkCA8 = self->mUnk17D8;  // warm 100
             s32 n = self->mAcquired.mCount;                         // warm 100
-            TargetEntity* key = nullptr;                            // warm 100
+            ParamSet* key = nullptr;                            // warm 100
             if (n != 0) {                                           // warm 20
                 u32 h = self->mAcquired.mData[n - 1].mEntity;       // warm 20
                 if (h != kNullHandle) {                             // warm 20
                     if (EntityBase* e = FindAliveEntity(world, h))  // warm 20
-                        key = (TargetEntity*)e->mParams;            // warm 20
+                        key = e->mParams;                       // warm 20
                 }
             }
             if (key) {                                                                  // warm 100
-                c->mUnk213C = 0;                                                        // warm 100
-                c->mBikeTarget = key->mHandle;                                          // warm 20
+                c->mTargetFlags = 0;  // warm 100
+                c->mTarget = key->mHandle;  // warm 20
                 TargetPosition r = FindTargetPosition(world, key, -1, 0, 0.0f, -1.0f);  // warm 20
                 OptPos pos;                                                             // warm 20
                 if (r.mValid) {                                                         // warm 20
@@ -133,11 +114,11 @@ void PublishBikeTargets(BikeProjectile* self, EntityWorld* world, GameSession* s
                 } else {
                     pos.mHas = false;  // cold
                 }
-                c->mBikeTargetPos = pos;         // warm 20
+                *(OptPos*)&c->mTargetAt = pos;  // warm 20
             } else {                             // warm 100
-                c->mUnk213C = 0;                 // warm 100
-                c->mBikeTargetPos.mHas = false;  // warm 100
-                c->mBikeTarget = kNullHandle;    // warm 100
+                c->mTargetFlags = 0;  // warm 100
+                c->mTargetAt.mValid = false;  // warm 100
+                c->mTarget = kNullHandle;  // warm 100
             }
         }
     }

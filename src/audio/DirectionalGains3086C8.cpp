@@ -1,46 +1,27 @@
 // Four strengths of an effect at a position, for left and right and two bands (by how the angle and the distance are
-// used probably rumble rather than sound; a guess). The distance to the camera gives a base strength per band
-// (farByCamera, nearByCamera). When either is above zero, the position as seen from a reference point (the camera, the
+// used probably rumble rather than sound; a guess). The distance to the player gives a base strength per band
+// (farByPlayer, nearByPlayer). When either is above zero, the position as seen from a reference point (the player, the
 // listener or the origin) gives a distance and a signed angle around the listener's up axis; each strength is the
 // larger of its distance curve and its angle curve, times the base, times one of three gains by the owner's state, over
 // the largest of the owner's values. Returns whether they were written. Names are guesses.
 // M (equiv, MP4_EQUIV_INTRET=1: 0 different, 98 %/99 % covered; a swapped gain is caught): register and
 // block order differ from the original.
 #include "audio/Curve.h"
+#include "camera/View.h"
 #include "game/EntityWorld.h"
 #include "math/CMath.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
-
-struct Node {
-    u8 _00[0x38];
-    Matrix34* mXform;  // 0x38
-};
-
-struct LevelView {
-    u8 _00[0x20];
-    Node* mCamera;  // 0x20
-};
-
-struct Listener {
-    u8 _00[8];
-    u32 mHandle;  // 0x08
-    u8 _0C[0x188 - 0xC];
-    Node* mNode;  // 0x188
-};
-
-struct ListenerKey {
-    u8 _00[8];
-    Listener* mListener;  // 0x08
-};
+#include "world/EntityPlace.h"
 
 struct Params {
     // where the direction to the sound starts, else at the origin of the world
     enum Reference : s32 {
-        kCamera = 0,
+        kPlayer = 0,
         kListener = 1,
     };
 
@@ -89,40 +70,40 @@ static inline f32 Len2(const Vec3& a) {
     return a.y * a.y + a.x * a.x + a.z * a.z;
 }
 
-bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByCamera,
-                      const SoundCurve* nearByCamera, const Vec3* pos, f32* leftNear, f32* leftFar,
+bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByPlayer,
+                      const SoundCurve* nearByPlayer, const Vec3* pos, f32* leftNear, f32* leftFar,
                       f32* rightNear, f32* rightFar, f32 scale) __asm__("fn_71003086C8");
 
 // 0x71003086C8
-bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByCamera,
-                      const SoundCurve* nearByCamera, const Vec3* pos, f32* leftNear, f32* leftFar,
+bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByPlayer,
+                      const SoundCurve* nearByPlayer, const Vec3* pos, f32* leftNear, f32* leftFar,
                       f32* rightNear, f32* rightFar, f32 scale) {
-    Node* camera = ((LevelView*)world->mPlayer)->mCamera;
-    if (!camera)
+    ParamSet* player = world->mPlayer->mParams;
+    if (!player)
         return false;  // cold
-    Matrix34* cx = camera->mXform;
-    Vec3 eye = PositionOf(*cx);
-    f32 baseFar = farByCamera->Evaluate(Dist(eye, pos), nullptr);
-    f32 baseNear = nearByCamera->Evaluate(Dist(eye, pos), nullptr);
+    const Matrix34* place = &player->mPlace->mToWorld;
+    Vec3 playerPos = PositionOf(*place);
+    f32 baseFar = farByPlayer->Evaluate(Dist(playerPos, pos), nullptr);
+    f32 baseNear = nearByPlayer->Evaluate(Dist(playerPos, pos), nullptr);
     bool audible = (baseFar > 0.0f) | (baseNear > 0.0f);
     if (!params || !audible)
         return false;
     s32 reference = params->mReference;
-    Matrix34* refXf;
-    if (reference == Params::kCamera) {
-        if (!((LevelView*)world->mPlayer)->mCamera)  // cold
+    const Matrix34* refXf;
+    if (reference == Params::kPlayer) {
+        if (!world->mPlayer->mParams)  // cold
             return false;  // cold
-        refXf = ((LevelView*)world->mPlayer)->mCamera->mXform;  // cold
+        refXf = &world->mPlayer->mParams->mPlace->mToWorld;  // cold
     }
-    Listener* l = ((ListenerKey*)world->mView)->mListener;
-    Node* node = l->mNode;
+    CameraDirector* director = MainViewOf(world)->mDirector;
+    ParamSet* node = director->mOverride;
     if (!node)
-        node = (Node*)world->mEntries[SlotOf(l->mHandle)].mEntity;
-    Matrix34* xf = node->mXform;
+        node = EntityAt<ParamSet>(world, director->mHandle);
+    const Matrix34* xf = &node->mPlace->mToWorld;
     if (reference == Params::kListener)
         refXf = xf;
     Vec3 ref;
-    if (reference == Params::kCamera || reference == Params::kListener)
+    if (reference == Params::kPlayer || reference == Params::kListener)
         ref = PositionOf(*refXf);
     else
         ref = {0.0f, 0.0f, 0.0f};  // cold

@@ -12,23 +12,23 @@ struct PropsC93AC4 {
 void ReadPropsC93AC4(PropsC93AC4* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C93AC4
-void ReadPropsC93AC4(PropsC93AC4* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC93AC4(PropsC93AC4* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x26C978C4:
-            p->mUnk0C = ReadLongHot(in);
+            p->mUnk0C = ReadLongRare2(in);  // count 300000000
             break;
         case 0xE2B7EE0D:
-            ReadLongValue(&p->mUnk08, in, scope);
+            ReadLongValue(&p->mUnk08, in, scope);  // count 142857142
             break;
         case 0x2A9D8999:
-            ReadBool(&p->mUnk10, in, scope);
+            ReadBool(&p->mUnk10, in, scope);  // count 14285714
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10999
             break;
         }
     }

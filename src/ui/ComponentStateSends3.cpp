@@ -1,6 +1,7 @@
 // Three components that send a state on a condition: while a timer runs, when one is still due (component 0x5650B971),
 // and while a linked component is in mode 1. Names are guesses.
 #include "game/ComponentState.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
 #include "util/Opaque.h"
@@ -56,8 +57,7 @@ void SendIfLinkedMode(ModeFollower* self,
 
 // 0x7100FA89B0
 void SendIfLinkedMode(ModeFollower* self, StateContext* ctx) {
-    EntityBase* e = ((EntityWorld*)ctx)->mEntries[SlotOf(self->mLinked)].mEntity;
-    (void)e->GetTypeId();
+    EntityBase* e = GetEntityAt((EntityWorld*)ctx, self->mLinked);
     if (((LinkedModeComponent*)e)->mMode == 1)
         self->SendState(gLinkedModeState, ctx);  // cold
 }

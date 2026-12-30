@@ -9,11 +9,11 @@ void SetModelColors(const ImageRenderer* self, ModelColors* colors) {
 
 // M: the original keeps the model in a register; equiv EQUAL (100 %)
 // 0x7100A11F80
-const Aabb* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const AssetGuid* sceneKey) {
+const Box* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const AssetGuid* sceneKey) {
     return FindModelBounds(loader, model, sceneKey);
 }
 
 // 0x7100A11F3C
-Aabb ScaleBounds(const Aabb& box, const f32* scale) {
+Box ScaleBounds(const Box& box, const f32* scale) {
     return Scaled(box, scale);
 }

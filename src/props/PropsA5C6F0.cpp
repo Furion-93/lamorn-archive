@@ -17,29 +17,29 @@ struct PropsA5C6F0 {
 void ReadPropsA5C6F0(PropsA5C6F0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A5C6F0");
 
 // 0x7100A5C6F0
-void ReadPropsA5C6F0(PropsA5C6F0* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsA5C6F0(PropsA5C6F0* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 3385
         switch (id) {
-        case 0xE53C74ED:
-            Fn_710053AAFC(&p->mUnk1C0, in, scope);
-            break;
         case 0x7BA6D919:
             ReadProps94500C(&p->mProps08, in, scope);
-            break;
-        case 0xC6FD61E6:
-            Fn_710053AAFC(&p->mUnk530, in, scope);
             break;
         case 0xFF1CCAFF:
             ReadProps94500C(&p->mPropsD8, in, scope);
             break;
         case 0xDDB21783:
-            ReadString(&p->mString1A8, in, scope);
+            ReadString(&p->mString1A8, in, scope);  // count 70
+            break;
+        case 0xE53C74ED:
+            Fn_710053AAFC(&p->mUnk1C0, in, scope);
+            break;
+        case 0xC6FD61E6:
+            Fn_710053AAFC(&p->mUnk530, in, scope);
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 11
             break;
         }
     }

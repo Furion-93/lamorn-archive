@@ -4,7 +4,7 @@
 
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
 void LoadProps8160D0(void* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props8160D04LoadER12CInputStream");
+    __asm__("_ZN11Props8160D04LoadER12CInputStreamRK14LooseDataScope");
 void ReadProperties34A6E4(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties34A6E4P16Properties34A6E4R12CInputStream");
 void ReadProps57ADB8(void* out, CInputStream& in, const LooseDataScope& scope)

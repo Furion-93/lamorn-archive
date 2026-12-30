@@ -4,6 +4,7 @@
 // the others hashes (tools/assets/known/msgs_*.tsv). Names are guesses.
 #include "memory/Alloc.h"
 #include "ui/Component.h"
+#include "util/ValueBlock.h"
 
 // the payload object behind a message: one value after the vtable
 struct MessageValue {
@@ -34,28 +35,23 @@ extern u8 vt_IntValue[] __asm__("g_71017DF6C8");
 extern u8 vt_IntValueBlock[] __asm__("g_71017C3DA0");
 
 // a value object as std::make_shared lays it out: reference count and value in one block
-struct MessageValueBlock {
-    void* vtable;
-    s32 refCount;        // 0x08
-    MessageValue value;  // 0x10
-};
-static_assert(sizeof(MessageValueBlock) == 0x20);
+typedef ValueBlock<MessageValue> MessageValueBlock;
 
 inline MessageValueBlock* NewFloatValue(f32 value) {
     MessageValueBlock* block = AllocFor<MessageValueBlock>();
-    block->refCount = 1;
-    block->vtable = vt_FloatValueBlock;
-    block->value.vtable = vt_FloatValue;
-    block->value.f = value;
+    block->mRefCount = 1;
+    block->mVtable = vt_FloatValueBlock;
+    block->mObj.vtable = vt_FloatValue;
+    block->mObj.f = value;
     return block;
 }
 
 inline MessageValueBlock* NewIntValue(s32 value) {
     MessageValueBlock* block = AllocFor<MessageValueBlock>();
-    block->refCount = 1;
-    block->vtable = vt_IntValueBlock;
-    block->value.vtable = vt_IntValue;
-    block->value.i = value;
+    block->mRefCount = 1;
+    block->mVtable = vt_IntValueBlock;
+    block->mObj.vtable = vt_IntValue;
+    block->mObj.i = value;
     return block;
 }
 
@@ -63,7 +59,7 @@ inline MessageValueBlock* NewIntValue(s32 value) {
 struct ValueArgs {
     [[gnu::always_inline]] explicit ValueArgs(MessageValueBlock* block)
         : mBlock((RefCounted*)block, TRef<RefCounted>::Adopt()),
-          mArgs(&block->value, static_cast<TRef<RefCounted>&&>(mBlock)) {}
+          mArgs(&block->mObj, static_cast<TRef<RefCounted>&&>(mBlock)) {}
 
     TRef<RefCounted> mBlock;  // the empty object after the move
     ConnectionArgs mArgs;

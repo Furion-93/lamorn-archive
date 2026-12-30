@@ -3,7 +3,7 @@
 #include "stream/PropertyCurve.h"
 
 void LoadProps7E2738(void* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props7E27384LoadER12CInputStream");
+    __asm__("_ZN11Props7E27384LoadER12CInputStreamRK14LooseDataScope");
 void ReadProps7E2684(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadProps7E2684P11Props7E2684R12CInputStreamRK14LooseDataScope");
 

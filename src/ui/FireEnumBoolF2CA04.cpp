@@ -9,13 +9,9 @@
 #include "util/Atomic.h"
 #include "util/BoolValue.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 void InitBoolValue(MessageValue* value) __asm__("Fn_7100B383B0");
-
-struct EventArgs {
-    void* target;
-    RefCounted* owner;
-};
 
 void FireEventWithBoolVar(
     CEntityComponent* self, StateContext* ctx, ScriptEvent* const* eventRef,
@@ -48,16 +44,16 @@ void FireEventWithBoolVar(CEntityComponent* self, StateContext* ctx, ScriptEvent
                 value.b = (number.value & 0x7FFFFFFF) != 0;
                 MessageValueBlock* block =
                     AllocFor<MessageValueBlock>();
-                block->refCount = 1;
-                block->vtable = vt_BoolValueBlock;
-                block->value.vtable = vt_BoolValue;
-                block->value.b = value.b;
-                EventArgs args = {&block->value, (RefCounted*)block};
+                block->mRefCount = 1;
+                block->mVtable = vt_BoolValueBlock;
+                block->mObj.vtable = vt_BoolValue;
+                block->mObj.b = value.b;
+                SharedRef args = {&block->mObj, (RefCounted*)block};
                 RefCounted* moved = &gEmptyKeyedObject;
                 AddCount(&moved->mRefCount);
                 FireConnection(self, ctx, conn, (ConnectionArgs*)&args, &sender);
-                if (DropCount(&args.owner->mRefCount) <= 0)
-                    args.owner->Destroy();  // cold
+                if (DropCount(&args.mOwner->mRefCount) <= 0)
+                    args.mOwner->Destroy();  // cold
                 if (DropCount(&moved->mRefCount) <= 0)
                     moved->Destroy();  // cold
             }

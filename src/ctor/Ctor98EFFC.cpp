@@ -34,57 +34,59 @@ struct Obj98EFFC {
 u64 Init98EFFC(Obj98EFFC* self, u64 a1, u8* a2);
 
 // 0x710098EFFC
-u64 Init98EFFC(Obj98EFFC* self, u64 a1, u8* a2) {
+[[gnu::cold]] u64 Init98EFFC(Obj98EFFC* self, u64 a1, u8* a2) {  // hot 100000
     alignas(16) u8 frame[0x30];
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x5844454C:  // 'XDEL'  // cold
-            return Fn_710098F238(self, a1);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        case 0x41435456:  // ACTV
+            return HandleACTV(self);  // count 4584
+        case 0x49435456:  // ICTV
+            return HandleICTV(self);  // count 5620
+        case 0x5844454C:  // XDEL
+            return Fn_710098F238(self, a1);  // count 8509
+        case 0x41434D50:  // ACMP
+            return ActivateObject3C29A0(self);  // count 4673
+        default:
+            return Fn_710042FD18(self);  // count 3820
         case 0x62E799F9: {
-            u64 v1 = At<u64>(a2, 0x48);
-            u32 v2 = self->mUnk88;
-            u32 v3 = At<u8>(v1, 0x8);
-            self->mUnkE0 = (u8)v3;
-            if ((v3 == 0) ? (u32)(v2 + 1) == 0 : 0) {
-                u64 v4 = self->mUnk48;
-                if (v4 != 0) {
-                    ((void (*)(u64, void*, u32))VtableEntry(v4, 0x10))(v4, (u8*)self + 0x40, 0);
+            u64 value48 = At<u64>(a2, 0x48);  // count 69494
+            u32 field88 = self->mUnk88;  // count 69494
+            u32 value8 = At<u8>(value48, 0x8);  // count 69494
+            self->mUnkE0 = (u8)value8;  // count 69494
+            if ((value8 == 0) ? (u32)(field88 + 1) == 0 : 0) {  // count 69494
+                u64 field48 = self->mUnk48;  // count 34747
+                if (field48 != 0) {  // count 34747
+                    ((void (*)(u64, void*, u32))VtableEntry(field48, 0x10))  // count 83392
+                        (field48, (u8*)self + 0x40, 0);  // count 83392
                 }
-                u64 v7 = self->mUnk20;
-                new (frame) Result(Fn_710098F1B0(v7));
-                Fn_memcpy((u8*)self + 0xB0, frame, 0x30);
-                return MatrixOwner2857D8_SetMatrix(v7, (u8*)self + 0xB0);
-            } else {
-                u32 t0 = self->mUnk1C & 0xF8u;
-                u64 v9 = self->mUnk48;
-                u64 m1;
-                if (v9 == 0) {
-                    m1 = v9;
-                } else {
-                    u64 v10 = At<u64>(v9, 0);
-                    u32 t1 = t0 == 0xD8u;
-                    u64 r11 = ((u64 (*)(u64, void*, u32))At<u64>(v10, 0x10))(v9, (u8*)self + 0x40, (u64)t1);
-                    m1 = r11;
-                }
-                if (t0 != 0xD8u) {
-                    u64 v12 = self->mUnk20;
-                    new (frame) Result(Fn_710098F1B0(v12));
-                    Fn_memcpy((u8*)self + 0xB0, frame, 0x30);
-                    return MatrixOwner2857D8_SetMatrix(v12, (u8*)self + 0xB0);
-                } else {
-                    return m1;
-                }
+                u64 field20 = self->mUnk20;  // count 34747
+                u8* matrix = (u8*)self + 0xB0;  // count 34747
+                new (frame) Result(Fn_710098F1B0(field20));  // count 34747
+                Fn_memcpy(matrix, frame, 0x30);  // count 34747
+                return MatrixOwner2857D8_SetMatrix(field20, matrix);  // count 34747
             }
+            u32 bits = self->mUnk1C & 0xF8u;  // count 34747
+            u64 field48_2 = self->mUnk48;  // count 34747
+            u64 chosen;  // count 34747
+            if (field48_2 == 0) {  // count 34747
+                chosen = field48_2;  // count 1389
+            } else {  // count 34747
+                u64 value0 = At<u64>(field48_2, 0);  // count 34747
+                u32 test = bits == 0xD8u;  // count 34747
+                u64 answer = ((u64 (*)(u64, void*, u32))At<u64>(value0, 0x10))  // count 34747
+                    (field48_2, (u8*)self + 0x40, (u64)test);  // count 34747
+                chosen = answer;  // count 34747
+            }
+            if (bits != 0xD8u) {  // count 34747
+                u64 field20_2 = self->mUnk20;  // count 69494
+                u8* matrix = (u8*)self + 0xB0;  // count 69494
+                new (frame) Result(Fn_710098F1B0(field20_2));  // count 69494
+                Fn_memcpy(matrix, frame, 0x30);  // count 69494
+                return MatrixOwner2857D8_SetMatrix(field20_2, matrix);  // count 69494
+            }
+            return chosen;  // count 34747
         }
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+        case 0x49434D50:  // ICMP
+            return Node55868C_ClearPending(self);  // count 3298
     }
 }

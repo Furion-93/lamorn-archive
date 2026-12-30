@@ -3,15 +3,11 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/Atomic.h"
-
-struct Counted {
-    u64 mUnk00;
-    s32 mRefCount;  // 0x08
-};
+#include "util/SharedBuf.h"
 
 struct RefItem {
     u64 mUnk00;
-    Counted* mRef;  // 0x08
+    SharedBuf* mRef;  // 0x08
     u8 unk10[0x18];
 };
 
@@ -23,7 +19,7 @@ void DestroyRefItems(RefItem* first, RefItem* last)
 void DestroyRefItems(RefItem* first, RefItem* last) {
 #pragma nounroll
     for (; first != last; ++first) {
-        if (Counted* r = first->mRef) {
+        if (SharedBuf* r = first->mRef) {
             if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }

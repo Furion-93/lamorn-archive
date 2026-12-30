@@ -9,12 +9,10 @@ struct WeakView {
 
 void LockWeakView(SharedHandle* out, void* unused, WeakView view);  // 0x71001CFD70
 
-// M: the original keeps the spin loop's counter and constants in callee-saved registers (first try
-// before the loop); clang peels the loop
 // 0x71001CFD70
 void LockWeakView(SharedHandle* out, void* unused, WeakView view) {
     SharedControl* control = view.mControl;
-    control->mLock.Lock();  // inline Lock
+    control->mLock.LockWarm();  // inline LockWarm
     if (control->mStrongCount >= 1) {
         control->mWeakCount++;
         control->mStrongCount++;
@@ -24,6 +22,8 @@ void LockWeakView(SharedHandle* out, void* unused, WeakView view) {
         return;
     }
     control->mLock.Unlock();  // cold
+    out->mControl = nullptr;  // cold
+    out->mObject = view.mObject;  // cold
     out->mControl = gNullSharedControl.Ref();  // cold
     out->mObject = nullptr;  // cold
 }

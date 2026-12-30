@@ -22,13 +22,8 @@ EntityBase* FindParamLinked(const ParamSet* params, EntityWorld* world) {  // ho
 template <u32 Key, bool Twice = false>
 [[gnu::always_inline]] inline EntityBase* FindParamLinkedTyped(const ParamSet* params, EntityWorld* world) {
     u32 key = Opaque(Key);
-    u32 handle = params->Get(key);
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
-    if (!obj || obj->mHandle != handle || !IsAlive(obj))
-        return nullptr;
-    if (obj->GetTypeId() != key)
+    EntityBase* obj = LiveOfType(world, params->Get(key), key);
+    if (!obj)
         return nullptr;
     if (Twice && obj->GetTypeId() != key)
         return nullptr;

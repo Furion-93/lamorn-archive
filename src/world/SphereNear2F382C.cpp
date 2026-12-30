@@ -51,15 +51,7 @@ struct EntityType {
     f32 mRadius;  // 0x54
 };
 
-class Entity {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 TypeId();  // +0x10
-
-    u8 _08[0x18 - 8];
-    u32 mId;            // 0x18
-    u8 mFlags;          // 0x1C
+struct Entity : EntityHead {
     u8 _1D[0x30 - 0x1D];
     EntityType* mType;  // 0x30
     u8 _38[0x208 - 0x38];
@@ -113,10 +105,10 @@ bool InReach(Self* self, EntityWorld* world, const Vec3* pos, u32 id, f32 margin
             continue;
         if (handle == kNullHandle)
             continue;
-        Entity* ent = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
-        if (!ent || ent->mId != handle || !IsAlive(ent))
+        Entity* ent = EntityAt<Entity>(world, handle);
+        if (!IsAliveAs(ent, handle))
             continue;
-        if (ent->TypeId() != kTypePositioning)
+        if (ent->GetTypeId() != kTypePositioning)
             continue;
         if (!((Owner*)ent)->GetValue().mPresent)
             continue;

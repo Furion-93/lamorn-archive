@@ -15,7 +15,7 @@ u64 Fn_7100144F8C(void*, void*) __asm__("Fn_7100144F8C");
 Pair2 Fn_71006B6610(void*, void*, u64, u64) __asm__("Fn_71006B6610");
 u64 Fn_71011D8700(void*) __asm__("Fn_71011D8700");
 u64 Fn_CInputStream_Read(void*, void*, u64, u64) __asm__("_ZN12CInputStream4ReadEPvmi");
-Pair2 Fn_PropsCA1B80_Load(u64, void*, u64) __asm__("_ZN11PropsCA1B804LoadER12CInputStream");
+Pair2 Fn_PropsCA1B80_Load(u64, void*, u64) __asm__("_ZN11PropsCA1B804LoadER12CInputStreamRK14LooseDataScope");
 u64 Fn_ReadProps11D84FC(u64, void*, u64) __asm__("_Z16ReadProps11D84FCP12Props11D84FCR12CInputStreamRK14LooseDataScope");
 u64 Fn_ReadVector3(void*, void*) __asm__("_Z11ReadVector3P10StreamVec3P12CInputStream");
 void Fn_ReserveArenaItems6B6798(void*, u64) __asm__("_Z23ReserveArenaItems6B6798P20ArenaItemArray6B6798m");

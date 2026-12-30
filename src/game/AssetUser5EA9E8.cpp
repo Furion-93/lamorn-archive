@@ -106,7 +106,7 @@ struct Transform {
 };
 
 struct AssetUser : AssetUserBase {
-    [[gnu::always_inline]] AssetUser(const ResourceRef* resource, u32 kind)
+    [[gnu::always_inline]] AssetUser(const KeyedRef* resource, u32 kind)
         : AssetUserBase(resource, kind, kBaseVtable + 0x10) {}
 
     AssetTaskStorage mTask;  // 0x038
@@ -147,11 +147,11 @@ OFFSET_ASSERT(AssetUser, mScale, 0x1DC);
 OFFSET_ASSERT(AssetUser, mAsset, 0x250);
 OFFSET_ASSERT(AssetUser, mUnk284, 0x284);
 
-void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, ResourceRef* resource)
+void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, KeyedRef* resource)
     __asm__("Fn_71005EA9E8");  // 0x71005EA9E8
 
 // 0x71005EA9E8
-void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, ResourceRef* resource) {
+void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, KeyedRef* resource) {
     new ((void*)self) AssetUser(resource, kind);
     self->mVtable = kVtable;
     self->mHasTask = false;

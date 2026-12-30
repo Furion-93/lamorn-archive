@@ -7,13 +7,11 @@ Vec3 GetPosition(EntityWorld* world, u32 handle) __asm__("_Z20HandlePositionA1B4
 
 // 0x7100A1B400
 Vec3 GetPosition(EntityWorld* world, u32 handle) {  // hot
-    if (handle != kNullHandle) {
-        EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e)) {
-            AiEntity* entity = EntityOf(e);
-            if (entity)
-                return entity->mTransform->mPos;
-        }
+    EntityBase* e = LiveAt(world, handle);
+    if (e) {
+        AiEntity* entity = EntityOf(e);
+        if (entity)
+            return entity->mTransform->mPos;
     }
     return kZero;
 }

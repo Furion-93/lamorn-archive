@@ -6,24 +6,16 @@
 extern const u32 kModeOfState[] __asm__("g_71013CFE18");  // 0x71013CFE18, mode per entity state
 
 // a component of type kTypeDamageHandler
-class Entity {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-
-    u8 _08[0x10];
-    u32 mId;     // 0x18
-    u8 mFlags;   // 0x1C
+struct DamageHandler : EntityHead {
     u8 _1D[0x1DD8 - 0x1D];
     s32 mState;  // 0x1DD8
 };
 
 // the entity when it is alive
-[[gnu::always_inline]] static inline Entity* FindAlive(EntityWorld* world, u32 handle) {
+[[gnu::always_inline]] static inline DamageHandler* FindAlive(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
-    return (Entity*)FindAliveEntity(world, handle);
+    return (DamageHandler*)FindAliveEntity(world, handle);
 }
 
 struct Entry {
@@ -51,7 +43,7 @@ struct Owner {
 Mode Owner::GetMode(EntityWorld* world, const Entry* entries, u32 index) {  // hot
     u32 mode = entries[index].mMode;
     if (mode == 0) {
-        Entity* e = FindAlive(world, mLinked);
+        DamageHandler* e = FindAlive(world, mLinked);
         if (e && e->GetTypeId() == kTypeDamageHandler)
             mode = kModeOfState[e->mState];
         else

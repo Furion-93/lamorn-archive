@@ -1,7 +1,6 @@
 // The trail of light behind the bike, and the gates of the challenges (port/BikeTune.h, port/Challenges.h, launcher/Weather.cpp) over the picture of the world. Part of NvnGl.cpp, inside gl.
 // A band through the points that turns its broad side to the eye; what is in front of it in the depth of the world hides it.
-void Trail(GpuState& g, const TrailCmd& c) {
-    static const char* const kVertex = R"(#version 450
+const char* const kTrailVertex = R"(#version 450
 layout(binding = 2) uniform sampler2D points;  // x: at.x, at.y, at.z, left; y: the point
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
 layout(location = 4) uniform float ux; layout(location = 5) uniform float uy; layout(location = 6) uniform float uz;
@@ -26,7 +25,7 @@ void main() {
     gl_Position = vec4(dot(to, right) / dot(right, right), dot(to, up) / dot(up, up), 0.0, w);
     band = vec3(across, p.w, w);
 })";
-    static const char* const kFragment = R"(#version 450
+PassShader kTrail{R"(#version 450
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 14) uniform float depthA; layout(location = 15) uniform float depthB;
 layout(location = 16) uniform float scaleX; layout(location = 17) uniform float scaleY;  // from the pixel to the place in depths
@@ -41,7 +40,8 @@ void main() {
     float x = band.x * band.x, soft = exp(-3.5 * x) * (1.0 - x), core = exp(-40.0 * x);
     float much = hidden * near * band.y * band.y * (3.0 - 2.0 * band.y);
     color = vec4(clamp((vec3(red, green, blue) * soft * 0.9 + core * 0.45) * much, 0.0, 1.0), 0.0);
-})";
+})", kTrailVertex};
+void Trail(GpuState& g, const TrailCmd& c) {
     static GLuint program = 0, points = 0, nearest = 0, vao = 0;
     static bool failed = false;
     std::lock_guard<std::recursive_mutex> lock(gMutex);
@@ -59,7 +59,7 @@ void main() {
     port::Rect r{std::max((int)v[0], 0), std::max((int)v[1], 0), 0, 0};
     r.w = std::min((int)v[2], t->desc.width - r.x), r.h = std::min((int)v[3], t->desc.height - r.y);
     if (r.w < 64 || r.h < 64) return;
-    if (!program && !(program = PassProgram(kFragment, "no trail of light", kVertex))) return failed = true, (void)0;
+    if (!program && !(program = PassProgram(kTrail, "no trail of light"))) return failed = true, (void)0;
     InvalidateState();
     PassState();
     if (!points) {

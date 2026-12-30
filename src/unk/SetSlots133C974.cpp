@@ -2,14 +2,12 @@
 // reacts to the grapple beam. Nothing happens while the inputs of the animations are locked. Names are guesses, except
 // those of the script functions.
 #include "anim/ModelControl.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "ui/CharacterPose.h"
 
-struct AnimatedEntity {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void GetTypeId();  // +0x10
-    u8 _08[0x2E8 - 8];
+struct AnimatedEntity : EntityHead {
+    u8 _1D[0x2E8 - 0x1D];
     ModelControl** mModel;  // 0x2E8
 };
 
@@ -26,8 +24,7 @@ struct GrappleReaction {
 
 // 0x710133C974
 void GrappleReaction::UpdatePose(EntityWorld* world) {
-    AnimatedEntity* e = (AnimatedEntity*)world->mEntries[SlotOf(mModel)].mEntity;
-    e->GetTypeId();
+    AnimatedEntity* e = GetEntityAt<AnimatedEntity>(world, mModel);
     AnimatedCharacter* character = (*e->mModel)->mCharacter;
     if (character->GetAnimations()->mAreInputsLocked)
         return;

@@ -1,5 +1,6 @@
 // Out-of-line angle wrap to [-pi, pi] (the same steps as WrapPiOrNan in math/AngleMath.h, with the early
 // return for small angles; NaN goes through the wrap). Names are guesses.
+#include "camera/View.h"
 #include "math/AngleMath.h"
 #include "math/WrapAngle.h"
 #include "math/Numbers.h"
@@ -46,23 +47,10 @@ f32 FastCos(f32 a) {
     return prod1 * 2.01694347e-05f + c;
 }
 
-struct PhaseOwner {
-    u8 unk00[0x394];
-    f32 mPhase;  // 0x394
-};
-
-struct PhaseOffset {
-    u8 unk00[0x178];
-    f32 mOffset;  // 0x178
-};
-
-f32 SumPhase(const PhaseOwner* a, const PhaseOffset* b)
-    __asm__("_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684");  // 0x710022F684
-
-// sum of two angles wrapped to [0, 2pi)
+// wrapped to [0, 2pi)
 // 0x710022F684
-[[gnu::cold]] f32 SumPhase(const PhaseOwner* a, const PhaseOffset* b) {
-    return WrapTwoPi(a->mPhase + b->mOffset);
+[[gnu::cold]] f32 GetTotalFov(const CameraEntity* camera, const CameraDirector* director) {
+    return WrapTwoPi(camera->mFov + director->mAddedFov);
 }
 
 f32 WrapDegrees(f32 a) __asm__("_Z17WrapDegreesDF25A0f");  // 0x7100DF25A0

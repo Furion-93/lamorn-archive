@@ -13,6 +13,7 @@
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
+#include "math/MatrixRows.h"
 #include "math/Vectors.h"
 
 extern const AudioVec3 kRollAxis __asm__("g_71013BFD50");
@@ -50,23 +51,10 @@ inline Matrix34 Mul(const Matrix34& a, const Matrix34& b) {
     float32x4_t b0 = vld1q_f32(b.m[0]);
     float32x4_t b1 = vld1q_f32(b.m[1]);
     float32x4_t b2 = vld1q_f32(b.m[2]);
-    float32x4_t zero = vdupq_n_f32(0.0f);
-    float32x4_t t0 = __builtin_shufflevector(zero, vdupq_laneq_f32(a0, 3), 0, 1, 2, 5);
-    float32x4_t t1 = __builtin_shufflevector(zero, vdupq_laneq_f32(a1, 3), 0, 1, 2, 5);
-    float32x4_t t2 = __builtin_shufflevector(zero, vdupq_laneq_f32(a2, 3), 0, 1, 2, 5);
-    float32x4_t p0 = vmulq_laneq_f32(b0, a0, 0);
-    float32x4_t p1 = vmulq_laneq_f32(b0, a1, 0);
-    float32x4_t p2 = vmulq_laneq_f32(b0, a2, 0);
-    p0 = vfmaq_laneq_f32(p0, b1, a0, 1);
-    p1 = vfmaq_laneq_f32(p1, b1, a1, 1);
-    p2 = vfmaq_laneq_f32(p2, b1, a2, 1);
-    p0 = vfmaq_laneq_f32(p0, b2, a0, 2);
-    p1 = vfmaq_laneq_f32(p1, b2, a1, 2);
-    p2 = vfmaq_laneq_f32(p2, b2, a2, 2);
     Matrix34 out;
-    vst1q_f32(out.m[0], vaddq_f32(t0, p0));
-    vst1q_f32(out.m[1], vaddq_f32(t1, p1));
-    vst1q_f32(out.m[2], vaddq_f32(t2, p2));
+    vst1q_f32(out.m[0], MultiplyRow(a0, b0, b1, b2));
+    vst1q_f32(out.m[1], MultiplyRow(a1, b0, b1, b2));
+    vst1q_f32(out.m[2], MultiplyRow(a2, b0, b1, b2));
     return out;
 }
 

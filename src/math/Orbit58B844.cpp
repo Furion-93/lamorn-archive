@@ -1,7 +1,7 @@
 // Advances an orbit: the time goes up by dt, the radius and the height come from two curves of the
 // description, the angle runs once per period from a start phase in degrees; the point is placed
-// through the local matrix (mode 0) or only offset by its translation (mode 1) and stored as the
-// local position of the entity's record. Other modes store an unset point, like the original.
+// through the local matrix (mode 0) or only offset by its translation (mode 1), and the entity's
+// body is moved there. Other modes take an unset point, like the original.
 // Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
@@ -15,7 +15,7 @@
 f32 AngleX(f32 a) __asm__("Fn_710058B980");
 f32 AngleY(f32 a) __asm__("Fn_710058B990");
 
-void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p)
+void MoveBodyTo(EntityBase* e, EntityWorld* world, const Vec3* p)
     __asm__("_Z17SetRecordLocalPosP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x71003A3E88
 
 struct Curve {
@@ -71,5 +71,5 @@ void UpdateOrbit(Orbit* self, f32 dt, Owner* owner, EntityWorld* world) {  // ho
     } else if (desc->mMode == OrbitDesc::kMoved) {  // cold
         pos = local + PositionOf(self->mLocal);  // cold
     }
-    SetRecordLocalPos(owner->Entity(), world, &pos);
+    MoveBodyTo(owner->Entity(), world, &pos);
 }

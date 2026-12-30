@@ -314,6 +314,8 @@ struct ProgramImpl {
     FeedbackLayout feedback;                        // of the last stage before the rasterizer
     std::string feedbackNote;                       // what its control section holds, for the log
     std::vector<ShaderSource> sources;              // nvnProgramSetShaders' stages (frame capture)
+    uint32_t integerInputs = 0;                     // what its first draw will most likely ask for (IntegerUse.h), as gl::ComingProgram::variant
+    uint64_t integerTextures = 0;                   // and ::intTextures
 };
 
 template <typename T>

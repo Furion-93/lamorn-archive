@@ -11,7 +11,9 @@
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/KeyedOptBlock.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
+#include "util/RefCounted.h"
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
 #include "util/Opaque.h"
@@ -2313,19 +2315,12 @@ void ReserveSharedPtrRegistry(u64 cap) {  // hot 100
     vec->mCapacity = (s32)cap;
 }
 
-class CountedObject {
-public:
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08, called when the last reference goes away
-    s32 mRefCount;           // 0x08
-};
-
 // nullable counted reference: moving steals, the destructor drops the reference
 struct CountedPtr {
-    CountedObject* mPtr;
+    RefCounted* mPtr;
     CountedPtr(CountedPtr&& o) : mPtr(o.mPtr) { o.mPtr = nullptr; }
     ~CountedPtr() {
-        if (CountedObject* p = mPtr) {
+        if (RefCounted* p = mPtr) {
             if (DropCount(&p->mRefCount) == 0)
                 p->Destroy();
             mPtr = nullptr;
@@ -2350,7 +2345,7 @@ void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 
         T* end = src + vec->mCount;  // cold
 #pragma clang loop unroll(disable)
         for (; src != end; ++src, ++dst) {
-            CountedObject* p = src->mPtr;
+            RefCounted* p = src->mPtr;
             src->mPtr = nullptr;
             dst->mPtr = p;
         }
@@ -2360,7 +2355,7 @@ void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 
             T* last = it + vec->mCount;
 #pragma clang loop unroll(disable)
             for (; it != last; ++it) {  // cold
-                if (CountedObject* p = it->mPtr) {  // cold
+                if (RefCounted* p = it->mPtr) {  // cold
                     if (DropCount(&p->mRefCount) == 0)  // count 400
                         p->Destroy();
                     it->mPtr = nullptr;  // count 400
@@ -2423,25 +2418,19 @@ void ReserveMovedRes(HeapArray<MovedRes>* a, u64 count)
     a->mCapacity = count;
 }
 
-// a pointer that may own its object: moving hands the ownership over, the destructor deletes an owned one
-struct MaybeOwned {
-    u8 mOwned;          // 0x00
-    OwnedObject* mPtr;  // 0x08
-};
-
-void ReserveMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
+void ReserveMaybeOwned(HeapArray<MaybeOwnedObject>* a, u64 count)
     __asm__("_Z23ReserveMaybeOwned88F0D4P21MaybeOwnedArray88F0D4m");  // 0x710088F0D4
 
 // 0x710088F0D4
-void ReserveMaybeOwned(HeapArray<MaybeOwned>* a, u64 count) {  // hot 100000
+void ReserveMaybeOwned(HeapArray<MaybeOwnedObject>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
-    u64 bytes = count * sizeof(MaybeOwned);
-    MaybeOwned* data = bytes ? (MaybeOwned*)HeapAllocArray(bytes) : nullptr;
-    MaybeOwned* old = a->mData;
+    u64 bytes = count * sizeof(MaybeOwnedObject);
+    MaybeOwnedObject* data = bytes ? (MaybeOwnedObject*)HeapAllocArray(bytes) : nullptr;
+    MaybeOwnedObject* old = a->mData;
     if (a->mCount != 0) {
-        MaybeOwned* end = old + a->mCount;  // warm 10
-        MaybeOwned* dst = data;  // warm 10
+        MaybeOwnedObject* end = old + a->mCount;  // warm 10
+        MaybeOwnedObject* dst = data;  // warm 10
 #pragma nounroll
         do {
             dst->mOwned = old->mOwned;  // warm 10
@@ -2453,7 +2442,7 @@ void ReserveMaybeOwned(HeapArray<MaybeOwned>* a, u64 count) {  // hot 100000
         old = a->mData;  // warm 10
         if (a->mCount != 0) {  // warm 10
 #pragma nounroll
-            for (s64 left = a->mCount * (s32)sizeof(MaybeOwned); left != 0; left -= sizeof(MaybeOwned)) {
+            for (s64 left = a->mCount * (s32)sizeof(*old); left != 0; left -= sizeof(*old)) {
                 if (old->mOwned && old->mPtr)  // warm 10
                     old->mPtr->Delete();  // warm 10
                 ++old;  // warm 10
@@ -2978,26 +2967,26 @@ void ReserveHeapShared64A290(HeapSharedVector* vec, u64 cap);  // 0x710064A290
     vec->mCapacity = (s32)cap;
 }
 
-void ReserveHeapMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
+void ReserveHeapMaybeOwned(HeapArray<MaybeOwnedObject>* a, u64 count)
     __asm__("_Z27ReserveHeapMaybeOwned816AD0P21MaybeOwnedArray88F0D4m");  // 0x7100816AD0
 
 // the same with the old buffer going back to its owning heap (m: the epilogue branches to the early ret)
 // 0x7100816AD0
-[[gnu::cold]] void ReserveHeapMaybeOwned(HeapArray<MaybeOwned>* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapMaybeOwned(HeapArray<MaybeOwnedObject>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;  // warm 5000
-    u64 bytes = count * sizeof(MaybeOwned);
-    MaybeOwned* data;
+    u64 bytes = count * sizeof(MaybeOwnedObject);
+    MaybeOwnedObject* data;
     if (bytes) {
-        data = (MaybeOwned*)HeapAllocArray(bytes);
+        data = (MaybeOwnedObject*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
     }
-    MaybeOwned* old = a->mData;
+    MaybeOwnedObject* old = a->mData;
     if (a->mCount != 0) {
-        MaybeOwned* end = old + a->mCount;  // warm 2
-        MaybeOwned* dst = data;  // warm 2
+        MaybeOwnedObject* end = old + a->mCount;  // warm 2
+        MaybeOwnedObject* dst = data;  // warm 2
 #pragma nounroll
         do {
             dst->mOwned = old->mOwned;  // warm 2
@@ -3009,7 +2998,7 @@ void ReserveHeapMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
         old = a->mData;  // warm 2
         if (a->mCount != 0) {  // warm 2
 #pragma nounroll
-            for (s64 left = a->mCount * (s32)sizeof(MaybeOwned); left != 0; left -= sizeof(MaybeOwned)) {  // warm 2
+            for (s64 left = a->mCount * (s32)sizeof(*old); left != 0; left -= sizeof(*old)) {  // warm 2
                 if (old->mOwned && old->mPtr)  // warm 2
                     old->mPtr->Delete();  // warm 2
                 ++old;  // warm 2

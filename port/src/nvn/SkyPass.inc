@@ -90,10 +90,7 @@ void BindLand(GLuint unit, float middle[2]) {
     glf.BindTextureUnit(unit, land);
     glf.BindSampler(unit, sampler);
 }
-// The time of day in Sol Valley over the finished picture of the world, before its weather (port/DayTime.h, launcher/Weather.cpp). Part of NvnGl.cpp, inside gl.
-// Sky is what lies at the very back; its own clouds stay, in another light. Everything else is dyed, except what shines by itself.
-void Sky(GpuState& g, const SkyCmd& c) {
-    static const char* const kFragment = R"(#version 450
+PassShader kSky{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(binding = 2) uniform sampler2D heights;  // daytime::Relief: the height, how sure it is
@@ -280,7 +277,10 @@ void main() {
     }
     c = pow(max(mix(own, c, amount), vec3(0.0)), vec3(1.0 / 2.2)) + (Hash(ivec3(gl_FragCoord.xy, int(time * 60.0))) - 0.5) / 255.0;  // no bands
     color = vec4(clamp(c, 0.0, 1.0), was.a);
-})";
+})"};
+// The time of day in Sol Valley over the finished picture of the world, before its weather (port/DayTime.h, launcher/Weather.cpp). Part of NvnGl.cpp, inside gl.
+// Sky is what lies at the very back; its own clouds stay, in another light. Everything else is dyed, except what shines by itself.
+void Sky(GpuState& g, const SkyCmd& c) {
     static GLuint program = 0, copy = 0;
     static bool failed = false;
     static GLenum format = 0;
@@ -300,7 +300,7 @@ void main() {
     port::Rect r{std::max((int)v[0], 0), std::max((int)v[1], 0), 0, 0};
     r.w = std::min((int)v[2], t->desc.width - r.x), r.h = std::min((int)v[3], t->desc.height - r.y);
     if (r.w < 64 || r.h < 64) return;
-    if (!program && !(program = PassProgram(kFragment, "no time of day"))) return failed = true, (void)0;
+    if (!program && !(program = PassProgram(kSky, "no time of day"))) return failed = true, (void)0;
     if (w != r.w || h != r.h || format != t->format.internal) {
         if (copy) glf.DeleteTextures(1, &copy);
         glf.CreateTextures(GL_TEXTURE_2D, 1, &copy);

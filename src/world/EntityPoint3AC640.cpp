@@ -1,17 +1,13 @@
 // A point of the kPlayerBaseClass entity behind a handle, picked by mode: its position, one of its
 // numbered points, the center of its bounds, its transform's translation or the middle between
 // position and target. Zero when the handle names no such entity. Names are guesses.
+#include "game/ComponentClasses.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Box.h"
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
-#include "util/VirtualSlots.h"
-
-struct Box {
-    f32 min[3];
-    f32 max[3];
-};
 
 Vec3 BoxCenter(const Box* b) __asm__("_Z15BoxCenter048F28PK9Box048F28");  // 0x7100048F28
 
@@ -25,29 +21,6 @@ struct OptionalBox {
     Box mValue;
     bool mValid;  // 0x18
     OptionalBox(const OptionalBox&);
-};
-
-struct PointEntity : VirtualSlots<3> {
-    virtual u32 GetClassType();  // 0x18
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual Vec3 GetPosition(EntityWorld* world, void* context);     // 0x88
-    virtual Vec3 GetPoint(EntityWorld* world, s32 which);           // 0x90
-    virtual void Unk98();
-    virtual OptionalPoint GetTarget(EntityWorld* world);       // 0xA0
-    virtual const Matrix34* GetTransform(EntityWorld* world);  // 0xA8
-    virtual OptionalBox GetBounds(EntityWorld* world);         // 0xB0
 };
 
 enum PointMode {
@@ -67,12 +40,10 @@ Vec3 EntityPoint(EntityWorld* world, void* context, u32 handle, u32 mode)
 // the switch, which callees then see)
 // 0x71003AC640
 Vec3 EntityPoint(EntityWorld* world, void* context, u32 handle, u32 mode) {
-    if (handle == kNullHandle)
+    EntityBase* base = LiveAt(world, handle);
+    if (!base)
         return {0.0f, 0.0f, 0.0f};
-    EntityBase* base = world->mEntries[SlotOf(handle)].mEntity;
-    if (!base || base->mHandle != handle || !IsAlive(base))
-        return {0.0f, 0.0f, 0.0f};
-    PointEntity* e = (PointEntity*)base;
+    PlayerBaseComponent* e = (PlayerBaseComponent*)base;
     if (e->GetClassType() != kPlayerBaseClass)
         return {0.0f, 0.0f, 0.0f};
     switch (mode) {

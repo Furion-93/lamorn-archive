@@ -104,7 +104,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Größe von Untertiteln, Meldungen und HUD, dazu die Deckkraft des HUDs
 
 **Neue Spielweisen** (freiwillig; von Freiem Spiel, Randomizer und Boss-Rush immer nur eins)
-- **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen Schnellreise auf der
+- **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen freiere Schnellreise auf der
   globalen Karte, eine Liste offener Ziele, ein Schuss nach Wahl und Kopfgelder im Sol-Tal
 - **Randomizer:** vertauscht Anzüge, Strahlen, Fähigkeiten und Erweiterungen nach einem Seed. Mit Logik kommt nichts Nötiges später als im
   Original. Dazu Hinweise beim Speichern, eine Seite mit deinen Funden und das Fenster des Spiels für das, was du bekommst
@@ -158,16 +158,16 @@ einer Funktion prüft es nur diese.
 
 ## Bekannte Probleme
 
-Stand v0.4.1:
+Stand v0.4.2:
 
-- **Erster Start und neue Gebiete:** Das Bild kann ruckeln, solange Shader übersetzt werden. Die meisten werden jetzt im Voraus übersetzt, später läuft es
-  flüssiger
+- **Erster Start:** Ab dem Titelbild werden Shader vorbereitet. Warte, bis die Prozentanzeige verschwindet, sonst kann das Bild solange ruckeln.
+  Einige Shader sind nicht vorher bekannt und können in einem neuen Gebiet weiter kurz ruckeln
 - **Nicht durchgespielt:** Ice Belt, Great Mines und mehrere Bosse sind ungetestet, du kannst dort also hängen bleiben. Heb Kopien deiner
   Spielstände auf
 - **Linux in WSL** (unter Windows): Das Spiel stürzt auf dem Weg ins erste Level ab, in Mesas Grafiktreiber für WSL. Nimm dort die
   Windows-Version
 - **Vulkan** ist nicht vollständig geprüft. Sieht etwas falsch aus, stell im Launcher auf OpenGL zurück
-- **Controller:** Die der Switch 2 gehen noch nicht. Switch-Controller und DualSense brauchen noch Tests mit echten Geräten
+- **Controller:** Die der Switch 2 gehen unter Windows vielleicht am USB-Kabel, das ist ungeprüft, aber nicht über Bluetooth. Switch-Controller und DualSense brauchen noch Tests mit echten Geräten
 - **Wenig Hardware getestet:** meist ein PC mit NVIDIA-Karte. Berichte von AMD, Intel und echten Linux-PCs helfen sehr
 
 Etwas anderes? Öffne ein [Issue](https://github.com/Furion-93/lamorn-archive/issues) und häng den „Fehlerbericht“ des Launchers an. Er enthält

@@ -6,6 +6,7 @@
 #include <arm_neon.h>
 
 #include "math/LoadVec.h"
+#include "math/MatrixRows.h"
 #include "math/RowSum.h"
 #include "math/Vectors.h"
 #include "physics/CollisionMesh.h"
@@ -24,29 +25,7 @@ bool TouchesMesh(phys::Shape* shape, u64 transform, MeshShape* meshShape, const 
                  TriangleFilter* filter, f32 marginA, f32 marginB) __asm__("fn_710032FF30");
 
 static inline AudioVec3 TransformPoint(const phys::Matrix* m, const AudioVec3& v) {
-    float32x4_t r0 = vld1q_f32(m->m[0]);
-    float32x4_t r1 = vld1q_f32(m->m[1]);
-    float32x4_t r2 = vld1q_f32(m->m[2]);
-    float32x4_t r3 = vdupq_n_f32(0.0f);
-    float32x4_t t0 = vzip1q_f32(r0, r2);
-    float32x4_t t1 = vzip2q_f32(r0, r2);
-    float32x4_t t2 = vzip1q_f32(r1, r3);
-    float32x4_t t3 = vzip2q_f32(r1, r3);
-    float32x4_t c0 = vzip1q_f32(t0, t2);
-    float32x4_t c1 = vzip2q_f32(t0, t2);
-    float32x4_t c2 = vzip1q_f32(t1, t3);
-    float32x4_t c3 = vzip2q_f32(t1, t3);
-    float32x2_t xy = vld1_f32(&v.x);
-    float32x2_t z = LoadOne(v.z);
-    float32x4_t r = vmulq_lane_f32(c0, xy, 0);
-    r = vfmaq_lane_f32(r, c1, xy, 1);
-    r = vfmaq_lane_f32(r, c2, z, 0);
-    r = vaddq_f32(c3, r);
-    AudioVec3 out;
-    out.z = vgetq_lane_f32(r, 2);
-    out.y = vgetq_lane_f32(r, 1);
-    out.x = vgetq_lane_f32(r, 0);
-    return out;
+    return StoreXyz<AudioVec3>(MovePoint(LoadColumns(m->m), &v.x));
 }
 
 // whether two boxes overlap

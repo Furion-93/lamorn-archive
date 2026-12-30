@@ -16,11 +16,6 @@ EntityBase* FindDamageParts(const ParamSet& params, EntityWorld* world) {  // ho
 
 // 0x7100278988
 EntityBase* FindGesture(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(kTypeGesture);  // inline GetCounted
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != kTypeGesture)  // count 10
-        e = nullptr;
-    return e;
+    return FindRareParamEntity(params, world, kTypeGesture);  // inline FindRareParamEntity
 }
 

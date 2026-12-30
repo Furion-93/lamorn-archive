@@ -2,19 +2,20 @@
 // WeakHandle::Lock out of line (util/SharedHandle.h). Names are guesses.
 #include "util/SharedHandle.h"
 
-// M: block layout of the spin loop (the original keeps the plain spin inline and the back-off
-// steps out of line, with the sleep time in a callee-saved register)
 // 0x7100879DD0
 SharedHandle LockWeak(const WeakHandle* weak) {
     SharedControl* control = weak->mControl;
     void* object = weak->mObject;
-    control->mLock.Lock();
+    control->mLock.LockWarm();  // inline LockWarm
     if (control->mStrongCount >= 1) {
-        control->mWeakCount++;  // cold
-        control->mStrongCount++;  // cold
-        control->mLock.Unlock();  // cold
-        return SharedHandle(control, object);  // cold
+        control->mWeakCount++;
+        control->mStrongCount++;
+        control->mLock.Unlock();
+        return SharedHandle(control, object);
     }
-    control->mLock.Unlock();
-    return SharedHandle(gNullSharedControl.Ref(), nullptr);
+    control->mLock.Unlock();  // cold
+    SharedHandle empty(nullptr, object);  // cold
+    empty.mControl = gNullSharedControl.Ref();  // cold
+    empty.mObject = nullptr;  // cold
+    return empty;  // cold
 }

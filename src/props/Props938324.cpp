@@ -11,51 +11,30 @@ AllocSize MeasureProps6E08C0(CInputStream& in) __asm__("_Z18MeasureProps6E08C0R1
 AllocSize MeasureProps938324(CInputStream& in) __asm__("Fn_7100938324");
 
 // 0x7100938324
-AllocSize MeasureProps938324(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps938324(CInputStream& in) {
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 10000000
         switch (id) {
         case 0xA9D3C829:
-            r = Fn_7100568890(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPart(Fn_7100568890(in));  // count 150262
             break;
         case 0xB49041C3:
-            r = MeasureProps6E08C0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPart(MeasureProps6E08C0(in));  // count 99999999
             break;
         case 0xCB13BE4B:
-            r = MeasureProps4CDA68(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPart(MeasureProps4CDA68(in));  // count 89932381
             break;
         case 0x1894001D:
-            r = MeasureTypedObject(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPart(MeasureTypedObject(in));  // count 75131480
             break;
         case 0x4C8A3F9C:
-            r = Fn_7100938474(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPart(Fn_7100938474(in));  // count 75131480
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 751314800
             break;
         }
     }

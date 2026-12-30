@@ -5,7 +5,9 @@
 
 #include "graph/FloatNode.h"
 #include "math/Constants.h"
+#include "math/LoadVec.h"
 #include "math/WrapTurn.h"
+#include "util/FastMath.h"
 
 extern const f32 kParabolaLinear;   // 0x71013BEA84, 4 / pi
 extern const f32 kParabolaSquare;   // 0x71013BEDBC, -4 / pi^2
@@ -18,18 +20,5 @@ static inline f32 ParabolicSin(f32 x) {
 }
 
 static inline Vec3 NormalizedFast(const Vec3& v) {
-    float32x2_t lo = vset_lane_f32(v.y, vdup_n_f32(v.x), 1);
-    float32x2_t hi = vset_lane_f32(v.z, vdup_n_f32(0.0f), 0);
-    float32x4_t q = vcombine_f32(lo, hi);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    s = vpadd_f32(s, s);
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    q = vmulxq_lane_f32(q, e, 0);
-    Vec3 r;
-    r.z = vgetq_lane_f32(q, 2);
-    r.y = vgetq_lane_f32(q, 1);
-    r.x = vgetq_lane_f32(q, 0);
-    return r;
+    return StoreXyz<Vec3>(FastNormalize(v.x, v.y, v.z));
 }

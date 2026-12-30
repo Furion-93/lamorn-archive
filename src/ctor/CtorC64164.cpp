@@ -24,7 +24,7 @@ extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");
 Result Fn_71002EDCB0(void*, u32, u64) __asm__("Fn_71002EDCB0");
 u64 Fn_CInputStream_Read(void*, void*, u32, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
 void Fn_CInputStream_Skip(void*, u32) __asm__("_ZN12CInputStream4SkipEm");
-void Fn_Props8020D0_Load(void*, void*, u64) __asm__("_ZN11Props8020D04LoadER12CInputStream");
+void Fn_Props8020D0_Load(void*, void*, u64) __asm__("_ZN11Props8020D04LoadER12CInputStreamRK14LooseDataScope");
 void Fn_ReadBool(void*, void*, u64) __asm__("_Z8ReadBoolPbP12CInputStream");
 void Fn_ReadProperties004BC00C(u64, void*, u64) __asm__("_Z22ReadProperties004BC00CP18Properties004BC00CR12CInputStream");
 void Fn_ReadProperties45CF6C(u64, void*, u64) __asm__("_Z20ReadProperties45CF6CP16Properties45CF6CR12CInputStream");

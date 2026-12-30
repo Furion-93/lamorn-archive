@@ -1,6 +1,8 @@
 // CListController: see include/ui/ListControllerComponent.h. Rebuild is in ListControllerRebuild.cpp.
 #include "game/ComponentState.h"
+#include "game/MovableEntity.h"
 #include "math/Constants.h"
+#include "math/MatrixRows.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "memory/Alloc.h"
@@ -207,10 +209,10 @@ void CListController::TickInputEnabled(StateContext* ctx) {
 
 [[gnu::always_inline]] static inline MessageValueBlock* NewBoolValue(bool value) {
     MessageValueBlock* block = AllocFor<MessageValueBlock>();
-    block->value.b = value;
-    block->refCount = 1;
-    block->vtable = vt_BoolValueBlock;
-    block->value.vtable = vt_BoolValue;
+    block->mObj.b = value;
+    block->mRefCount = 1;
+    block->mVtable = vt_BoolValueBlock;
+    block->mObj.vtable = vt_BoolValue;
     return block;
 }
 
@@ -225,12 +227,12 @@ void CListController::ApplyInputEnabled(StateContext* ctx) {
     SceneCalls* calls = mEntity->calls;
     for (u32 *it = mItems.mData, *end = it + mItems.mCount; it != end; it++) {
         MessageValueBlock* block = NewBoolValue(!mInputEnabled);
-        ConnectionArgs args(&block->value, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
+        ConnectionArgs args(&block->mObj, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
         SendTo(this, calls, *it, msg, args);
     }
     if (mScrollItem != (u32)-1) {
         MessageValueBlock* block = NewBoolValue(!mInputEnabled);
-        ConnectionArgs args(&block->value, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
+        ConnectionArgs args(&block->mObj, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
         SendTo(this, calls, mScrollItem, msg, args);
     }
 }
@@ -449,69 +451,36 @@ void CListController::ShowRows(StateContext* ctx, s32 row, s32 oldRow, bool anim
         SetSliderSetting(ctx, mScrollSetting, mId, (f32)row / (f32)mMaxRow);
 }
 
-// the place of an entity in its room, to go back to
-struct PlacedEntity {
-    // a function that is called when the entity was moved
-    struct Listener {
-        struct Target;
-        u8 _00[0x10];
-        Listener* mNext;                                // 0x10
-        Target* mTarget;                                // 0x18
-        void (Target::*mFunction)(PlacedEntity* moved);  // 0x20
-    };
-    struct Transform {
-        float32x4_t mRows[3];
-        u8 _30[0x3C - 0x30];
-        f32 mPosition[3];  // 0x3C
-    };
-
-    u8 _00[0x38];
-    Transform* mTransform;   // 0x038
-    u8 _40[0x138 - 0x40];
-    f32 mHome[3][4];         // 0x138, without the scale
-    f32 mHomeScale[3];       // 0x168
-    u8 _174[4];
-    Listener* mListeners;    // 0x178
-};
-OFFSET_ASSERT(PlacedEntity, mHome, 0x138);
-OFFSET_ASSERT(PlacedEntity, mListeners, 0x178);
-
 [[gnu::always_inline]] static inline bool AreEqual(float32x4_t a, const f32* b) {
     return IsNear(a[0], b[0], kFloatEpsilon) && IsNear(a[1], b[1], kFloatEpsilon) &&
            IsNear(a[2], b[2], kFloatEpsilon) && IsNear(a[3], b[3], kFloatEpsilon);
 }
 
-[[gnu::always_inline]] static inline void MoveHome(PlacedEntity* entity) {
+// back to where the entity was placed at first
+[[gnu::always_inline]] static inline void MoveHome(MovableEntity* entity) {
     const float32x4_t zero = vdupq_n_f32(0.0f);
-    float32x4_t scaleX = vsetq_lane_f32(entity->mHomeScale[0], zero, 0);
-    float32x4_t scaleY = vsetq_lane_f32(entity->mHomeScale[1], zero, 1);
-    float32x4_t scaleZ = vsetq_lane_f32(entity->mHomeScale[2], zero, 2);
+    float32x4_t scaleX = vsetq_lane_f32(entity->mStartScale.x, zero, 0);
+    float32x4_t scaleY = vsetq_lane_f32(entity->mStartScale.y, zero, 1);
+    float32x4_t scaleZ = vsetq_lane_f32(entity->mStartScale.z, zero, 2);
     auto scaled = [&](const f32* home) {
-        float32x4_t row = vld1q_f32(home);
-        float32x4_t axes = vmulq_laneq_f32(scaleX, row, 0);
-        axes = vfmaq_laneq_f32(axes, scaleY, row, 1);
-        axes = vfmaq_laneq_f32(axes, scaleZ, row, 2);
-        return vaddq_f32(vsetq_lane_f32(vgetq_lane_f32(row, 3), zero, 3), axes);
+        return MultiplyRow(vld1q_f32(home), scaleX, scaleY, scaleZ);
     };
-    float32x4_t row0 = scaled(entity->mHome[0]);
-    float32x4_t row1 = scaled(entity->mHome[1]);
-    float32x4_t row2 = scaled(entity->mHome[2]);
-    PlacedEntity::Transform* transform = entity->mTransform;
-    if (AreEqual(row0, (const f32*)&transform->mRows[0]) && AreEqual(row1, (const f32*)&transform->mRows[1]) &&
-        AreEqual(row2, (const f32*)&transform->mRows[2]))
+    float32x4_t row0 = scaled(entity->mStart.m[0]);
+    float32x4_t row1 = scaled(entity->mStart.m[1]);
+    float32x4_t row2 = scaled(entity->mStart.m[2]);
+    EntityPlace* place = entity->mPlace;
+    float32x4_t* rows = (float32x4_t*)&place->mToWorld;
+    if (AreEqual(row0, (const f32*)&rows[0]) && AreEqual(row1, (const f32*)&rows[1]) &&
+        AreEqual(row2, (const f32*)&rows[2]))
         return;
-    transform->mRows[0] = row0;
-    transform->mRows[1] = row1;
-    transform->mRows[2] = row2;
-    transform = entity->mTransform;
-    transform->mPosition[0] = row0[3];
-    transform->mPosition[1] = row1[3];
-    transform->mPosition[2] = row2[3];
-    for (PlacedEntity::Listener* l = entity->mListeners; l;) {
-        PlacedEntity::Listener* next = l->mNext;
-        (l->mTarget->*l->mFunction)(entity);
-        l = next;
-    }
+    rows[0] = row0;
+    rows[1] = row1;
+    rows[2] = row2;
+    place = entity->mPlace;
+    place->mPosition.x = row0[3];
+    place->mPosition.y = row1[3];
+    place->mPosition.z = row2[3];
+    entity->NotifyListeners();
 }
 
 // RequestUpdate(list, ctx, true), inline
@@ -532,7 +501,7 @@ void CListController::ResetScrolling(StateContext* ctx, bool showFirstRow) {
         return;
     for (s64 i = 0; i < mSlots.mCount; i++) {
         if (CMenuItem* item = FindMenuItem(ctx, mSlots.mData[i]))
-            MoveHome((PlacedEntity*)item->mEntity);
+            MoveHome((MovableEntity*)item->mEntity);
     }
     LayoutList* list = FindLayoutList(ctx, mLayoutList);
     if (!list)
@@ -575,7 +544,7 @@ void CListController::StepBack(StateContext* ctx) {
 void CListController::ScrollToRow(StateContext* ctx, s32 row) {
     if (!mScrolls)
         return;
-    if (row < 0 || row == mRow || row > mMaxRow)
+    if (row == mRow || row < 0 || row > mMaxRow)
         return;
     LayoutList* list = FindLayoutList(ctx, mLayoutList);
     if (!list)

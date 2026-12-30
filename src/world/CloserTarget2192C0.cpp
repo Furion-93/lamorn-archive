@@ -12,28 +12,7 @@
 #include "math/Constants.h"
 #include "math/Near.h"
 #include "unk/ParamSet.h"
-
-struct Pose {
-    u8 mUnk00[0x3C];
-    f32 mX;  // 0x3C
-    f32 mY;  // 0x40
-    f32 mZ;  // 0x44
-};
-
-struct Located {
-    u8 mUnk00[0x38];
-    Pose* mPose;  // 0x38
-};
-
-struct HandleHolder {
-    u8 mUnk00[0x18];
-    u32 mHandle;  // 0x18
-};
-
-struct CurrentTarget {
-    u8 mUnk00[0x20];
-    const ParamSet* mParams;  // 0x20
-};
+#include "world/EntityPlace.h"
 
 struct EntityList {
     u8 mUnk00[0x758];
@@ -72,26 +51,22 @@ bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet
     if (!CanBeTarget(world, candidate))
         return false;
     if (EntityBase* t = FindLiveEntity(world, self->mTarget)) {
-        if (const ParamSet* params = ((CurrentTarget*)t)->mParams) {
+        if (const ParamSet* params = t->mParams) {
             EntityBase* l = FindTypedEntity(world, params->GetCounted(kTypeProjectile), kTypeProjectile);
-            if (l && Lists((EntityList*)l, ((const HandleHolder*)candidate)->mHandle))
+            if (l && Lists((EntityList*)l, candidate->mHandle))
                 return false;
         }
     }
     CameraDirector* director = MainViewOf(world)->mDirector;
-    const u32* handle;
-    if (director->mOverride)
-        handle = &director->mOverride->mHandle;
-    else
-        handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
-    const Pose* camera = ((Located*)world->mEntries[SlotOf(*handle)].mEntity)->mPose;
-    const Pose* c = ((const Located*)candidate)->mPose;
-    const Pose* o = ((const Located*)self->mParams)->mPose;
-    f32 targetX = c->mX - camera->mX;
-    f32 targetZ = c->mZ - camera->mZ;
+    const u32* handle = GetCameraHandle(director);
+    const EntityPlace* camera = EntityAt<ParamSet>(world, *handle)->mPlace;
+    const EntityPlace* c = candidate->mPlace;
+    const EntityPlace* o = self->mEntity->mPlace;
+    f32 targetX = c->mPosition.x - camera->mPosition.x;
+    f32 targetZ = c->mPosition.z - camera->mPosition.z;
     f32 targetDistance = targetX * targetX + targetZ * targetZ;
-    f32 ownX = o->mX - camera->mX;
-    f32 ownZ = o->mZ - camera->mZ;
+    f32 ownX = o->mPosition.x - camera->mPosition.x;
+    f32 ownZ = o->mPosition.z - camera->mPosition.z;
     f32 ownDistance = ownX * ownX + ownZ * ownZ;
     bool farther = targetDistance > ownDistance;
     if (IsNear(ownDistance, targetDistance, kEpsilon))

@@ -4,44 +4,16 @@
 // (FLT_MAX for none) and stores the point when asked. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "game/ParamDefault.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
-#include "util/VirtualSlots.h"
-
-struct Xform {
-    Matrix34 mMatrix;  // 0x00
-    Vec3 mPos;         // 0x30
-};
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 // the transform handed to the shape test
 struct Placement {
     Matrix34 mMatrix;  // 0x00
-    Vec3 mPos;         // 0x30
+    Vec3 mScale;       // 0x30
     Vec3 mUnk3C;       // 0x3C
-};
-
-struct Node {
-    u8 _000[0x38];
-    Xform* mXform;  // 0x38
-    u8 _040[0xB0 - 0x40];
-    u32* mValues;   // 0xB0
-    u8 _0B8[0xC8 - 0xB8];
-    s32 mCount;     // 0xC8
-    u8 _0CC[4];
-    u32* mKeys;     // 0xD0
-
-    u32 Get(u32 key) const {
-        const u32* result = &kParamDefault;
-        const u32* end = mKeys + mCount;
-        const u32* it = mKeys;
-        for (; it != end; ++it)
-            if (*it == key)
-                break;
-        if (it != end)
-            result = &mValues[it - mKeys];
-        return *result;
-    }
 };
 
 struct ShapeEntry {
@@ -55,24 +27,31 @@ struct ShapeSet {
     ShapeEntry* mEntries;  // 0x30
 };
 
-struct Object : VirtualSlots<3> {
-    virtual u32 GetTypeId();  // +0x18
-    u8 _08[0x10];
-    u32 mId;                  // 0x18
-    u8 mFlags;                // 0x1C
-    u8 _1D[3];
-    Node* mNode;              // 0x20
+struct Object : EntityHead {
+    ParamSet* mParams;            // 0x20
 };
-// the same object, for a function further back in the vtable
-struct ShapedObject : VirtualSlots<16> {
-    virtual ShapeSet* Shapes();  // +0x80
+// a component of class kColliderClass
+struct Collider : EntityHead {
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual ShapeSet* GetShapes();  // +0x80
 };
 
 inline Object* FindAlive(EntityTable* table, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
     Object* o = (Object*)table->mEntries[SlotOf(handle)].mEntity;
-    if (!o || o->mId != handle || !IsAlive(o))
+    if (!IsAliveAs(o, handle))
         return nullptr;
     return o;
 }
@@ -96,18 +75,18 @@ f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list,
         Object* o = FindAlive(table, *it);
         if (!o)
             continue;
-        Node* node = o->mNode;
+        ParamSet* node = o->mParams;
         if (!node)
             continue;
-        Object* e = FindAlive(table, node->Get(kColliderClass));
-        if (!e || e->GetTypeId() != kColliderClass)
+        Object* e = FindAlive(table, node->FindOfClass(kColliderClass));
+        if (!e || e->GetClassType() != kColliderClass)
             continue;
-        ShapeSet* set = ((ShapedObject*)e)->Shapes();
-        Xform* xf = node->mXform;
+        ShapeSet* set = ((Collider*)e)->GetShapes();
+        const EntityPlace* place = node->mPlace;
         Placement at;
-        __builtin_memcpy(&at.mMatrix, &xf->mMatrix, sizeof(Matrix34));
+        __builtin_memcpy(&at.mMatrix, &place->mToWorld, sizeof(Matrix34));
         at.mUnk3C = {0.0f, 0.0f, 0.0f};
-        at.mPos = xf->mPos;
+        at.mScale = place->mScale;
         Vec3 local = {0.0f, 0.0f, 0.0f};
         f32 localDist = kMaxFloat;
         for (s64 i = 0, n = set->mCount; i < n; ++i) {

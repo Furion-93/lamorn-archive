@@ -59,8 +59,8 @@ void BuildSwings(EntityTable* objects, HandleList* handles, SwingCurve* curve,
         if (h == kNullHandle)
             continue;
         asm volatile("" : "+r"(slots));
-        EntityBase* e = slots[SlotOf(h)].mEntity;  // count 10000
-        if (!e || e->mHandle != h || !IsAlive(e) || e->GetTypeId() != kTypeFollowerValueForwarder)
+        EntityBase* e = EntityAt(slots, h);  // count 10000
+        if (!IsAliveAs(e, h) || e->GetTypeId() != kTypeFollowerValueForwarder)
             continue;
         u32 k = CurveIndex(curve, i);  // count 10000
         f32 a = curve->mValues[k];  // count 10000

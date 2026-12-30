@@ -25,7 +25,7 @@ bool ReleaseAssetObject(AssetObject* asset) {
     bool released = true;
     {
         WeakHandle source = FindAssetSource(slot);
-        SharedHandle handle = source.Lock();
+        SharedHandle handle = source.Lock();  // inline Lock
         if (AssetSource* object = (AssetSource*)handle.mObject) {
             if (object->Unk30(&asset->mKey, asset) == 0) {
                 if (asset->mPayload)
@@ -34,6 +34,6 @@ bool ReleaseAssetObject(AssetObject* asset) {
                 released = false;
             }
         }
-    }
+    }  // inline ~WeakHandle
     return released;
 }

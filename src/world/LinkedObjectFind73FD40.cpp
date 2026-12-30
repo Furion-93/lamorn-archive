@@ -29,7 +29,7 @@ EntityBase* FindEffectComponent(EffectSlots* effects, EntityWorld* world, const 
     u32 id;
     EntityBase* component;
     if (handle == kNullHandle || !slot->mEffect || slot->mEffect->mHandle != handle ||
-        (id = slot->mComponent) == kNullHandle || !(component = world->mEntries[SlotOf(id)].mEntity) ||
+        (id = slot->mComponent) == kNullHandle || !(component = EntityAt(world, id)) ||
         component->mHandle != id || !IsAlive(component) || component->GetTypeId() != kTypeEffect)
         component = nullptr;
     return component;  // hot

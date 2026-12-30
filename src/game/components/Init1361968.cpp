@@ -9,6 +9,7 @@
 // (tools/synth/Init1361968.py, equiv --real --no-step-in): REAL-EQUAL 90 %/90 % in 24 states; a wrong name
 // hash and a wrong handle count are caught (DIFFERENT). The delete message only reaches a stubbed call.
 #include "game/ComponentCallbacks.h"
+#include "game/EntityLookup.h"
 #include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "util/RefCounted.h"
@@ -217,7 +218,7 @@ static inline void ListenAnim(VarmisComponent* self, Anim* a, u32 event) {
 void Activate(VarmisComponent* self, EntityWorld* world) {
     DropUnkeptLinks(self->mDef);
     if (!Ready(self)) {
-        u32 id = self->GetTypeId() == kTypeEntity ? self->mId : self->mEntity ? self->mEntity->mUnk18 : kNoParam;
+        u32 id = self->GetTypeId() == kTypeEntity ? self->mId : self->mEntity ? self->mEntity->mHandle : kNoParam;
         u32 kind = gMessageXdel;
         ComponentMessage ev(id, kind, gStateNone, TRef<RefCounted>(&gNullResource));
         PostMessage(world->mEvents, &ev);
@@ -245,8 +246,7 @@ void Activate(VarmisComponent* self, EntityWorld* world) {
     body->mOnA = {self, (void*)GetUnk21C, 0, 0};
     BindBody(body, world, 1);
     body->mOnB = {self, (void*)GetFacingSide, 0, 0};
-    Skel* skel = (Skel*)world->mEntries[SlotOf(self->mModel)].mEntity;
-    skel->GetTypeId();
+    Skel* skel = GetEntityAt<Skel>(world, self->mModel);
     ModelRef* models = skel->mAnim->mRef;
     Config* cfg = self->mConfig;
     if (cfg->mNameALen)

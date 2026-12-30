@@ -1,9 +1,8 @@
 // SelfDestructDash: the squared distance to the target. Names are guesses, except that of the script component.
 #include "ai/AiEntity.h"
+#include "game/EntityComponent.h"
 
-struct SelfDestructDash {
-    u8 mUnk00[0x20];
-    AiEntity* mEntity;  // 0x20
+struct SelfDestructDash : ComponentOf<AiEntity> {
     u8 mUnk28[0x14];
     u32 mTargeting;  // 0x3C
     u8 mUnk40[8];

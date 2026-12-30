@@ -6,7 +6,7 @@ struct LooseDataScope;
 void ReadArray7B3BA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B3BA0");
 void ReadProps7B3E28(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B3E28");
 void LoadProps7B3C08(void* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props7B3C084LoadER12CInputStream");
+    __asm__("_ZN11Props7B3C084LoadER12CInputStreamRK14LooseDataScope");
 
 struct Props7B39F8 {
     u8 _00[0x8];
@@ -18,23 +18,23 @@ struct Props7B39F8 {
 void ReadProps7B39F8(Props7B39F8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B39F8");
 
 // 0x71007B39F8
-void ReadProps7B39F8(Props7B39F8* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps7B39F8(Props7B39F8* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x0D434F68:
-            LoadProps7B3C08(&p->mProps28, in, scope);
+            LoadProps7B3C08(&p->mProps28, in, scope);  // count 100000000
             break;
         case 0x97B6E32C:
-            ReadProps7B3E28(&p->mProps30, in, scope);
+            ReadProps7B3E28(&p->mProps30, in, scope);  // count 100000000
             break;
         case 0x7A077C88:
-            ReadArray7B3BA0(&p->mArray08, in, scope);
+            ReadArray7B3BA0(&p->mArray08, in, scope);  // count 50000000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10999
             break;
         }
     }

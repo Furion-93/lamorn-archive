@@ -683,6 +683,10 @@ int CompileThreads() {
     return Allowed();
 }
 
+int CompilesOpen() {
+    std::lock_guard<std::mutex> lock(gQueueMutex);
+    return (int)(gWork.size() + gLater.size()) + gBusy;
+}
 std::string WorkOpen() {
     std::lock_guard<std::mutex> lock(gQueueMutex);
     return std::to_string(gWork.size()) + "+" + std::to_string(gLinkQueue[2].size() + gLinkQueue[1].size() + gLinkQueue[0].size()) + "+" +

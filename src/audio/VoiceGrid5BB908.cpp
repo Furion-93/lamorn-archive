@@ -9,12 +9,15 @@
 #include "memory/SmallAllocator.h"
 #include "types.h"
 #include "util/Atomic.h"
+#include "util/FastMath.h"
 #include "util/VirtualSlots.h"
 
 extern s32 gInfoSerial __asm__("g_71018520B8");
 extern s32 gCountedBuffers __asm__("g_71018520BC");
 
 struct Info {
+    enum : u8 { kIsReady = 1, kIsEmpty = 0x40 };  // of mFlags, guesses
+
     s32 mSerial;       // 0x00
     u8 _04[4];
     Settings* mOwner;  // 0x08
@@ -46,16 +49,6 @@ struct CountGrid {
     void Update(SettingsOwner* owner) __asm__("_ZN12Voices5BB9086UpdateEP11World5BB908");  // 0x71005BB908
 };
 
-// sqrt(x) as x * 1 / sqrt(x) with one Newton step (0 for x <= 0)
-static inline f32 Sqrt(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    uint32x2_t le = vclez_f32(v);
-    float32x2_t e = vrsqrte_f32(v);
-    e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-    e = vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), le));
-    return x * vget_lane_f32(e, 0);
-}
-
 // M: the rare blocks (creating the info, the one-sided splits, applying) are laid out in another order
 // 0x71005BB908
 void CountGrid::Update(SettingsOwner* owner) {
@@ -80,7 +73,7 @@ void CountGrid::Update(SettingsOwner* owner) {
         info = s->mInfo;  // warm 10
     }
     s32 got;
-    if ((info->mFlags & 1) && !(info->mFlags & 0x40)) {
+    if ((info->mFlags & Info::kIsReady) && !(info->mFlags & Info::kIsEmpty)) {
         s->GetCount(&count);
         got = count;
     } else {
@@ -92,7 +85,7 @@ void CountGrid::Update(SettingsOwner* owner) {
     u16 total = (u16)n;
     u8 rows, columns;
     if (mByRows && mByColumns) {
-        u8 side = (u8)Sqrt((f32)(u8)total);
+        u8 side = (u8)RoughSqrt((f32)(u8)total);
         rows = side;
         mRows = side;
         mColumns = side;

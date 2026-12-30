@@ -7,23 +7,21 @@
 #include <arm_neon.h>
 
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/RowSum.h"
 #include "math/Transform.h"
+#include "unk/ParamSet.h"
+#include "util/FastMath.h"
+#include "world/EntityPlace.h"
 
 extern const f32 kPartLeft __asm__("g_71013BE8F8");    // 0x71013BE8F8
 extern const f32 kPartLeftTime __asm__("g_71013BE9F4");  // 0x71013BE9F4
 
 
-struct PlayerEntity {
-    u8 _00[0x38];
-    const Matrix34* mWorld;  // 0x38
-};
-
-struct InteractionMove {
-    u8 _00[0x20];
-    PlayerEntity* mPlayer;  // 0x20
+struct InteractionMove : EntityComponent {
     u8 _28[0x20];
     u32 mInteraction;  // 0x48
 };
@@ -35,7 +33,7 @@ struct MoveResult {
 
 void UpdateBase(InteractionMove* self, EntityWorld* world, MoveResult* out, f32 dt)
     __asm__("_Z10Init57BE54P9Obj57BE54mPhd");
-Matrix34 GetPlace(EntityBase* interaction, EntityWorld* world, PlayerEntity* player) __asm__("Fn_710029E548");
+Matrix34 GetPlace(EntityBase* interaction, EntityWorld* world, ParamSet* player) __asm__("Fn_710029E548");
 
 // the rotation of a unit quaternion, translation 0
 [[gnu::always_inline]] static inline Matrix34 ToMatrix(f32 w, f32 x, f32 y, f32 z) {
@@ -64,13 +62,13 @@ void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32
     u32 handle = self->mInteraction;
     if (handle == kNullHandle)
         return;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kTypePlayerInteraction)
+    EntityBase* e = LiveAtNonNull(world, handle);
+    if (!e || e->GetTypeId() != kTypePlayerInteraction)
         return;
-    PlayerEntity* player = self->mPlayer;
+    ParamSet* player = self->mEntity;
     Matrix34 place = GetPlace(e, world, player);
     f32 t = 1.0f - powf(kPartLeft, dt / kPartLeftTime);
-    Quat a = RotationToQuat(*player->mWorld);
+    Quat a = RotationToQuat(player->mPlace->mToWorld);
     float32x4_t qa = {a.w, a.x, a.y, a.z};
     Matrix34 rot;
     for (int i = 0; i < 3; i++) {
@@ -98,13 +96,7 @@ void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32
     t1 = dot >= 0.0f ? t1 : -t1;
     float32x4_t v = vmulq_n_f32(qa, t0);
     v = vmlaq_n_f32(v, qb, t1);
-    float32x4_t sq = vmulq_f32(v, v);
-    float32x2_t sum = vadd_f32(vget_high_f32(sq), vget_low_f32(sq));
-    sum = vpadd_f32(sum, sum);
-    float32x2_t e2 = vrsqrte_f32(sum);
-    e2 = vmul_f32(e2, vrsqrts_f32(sum, vmul_f32(e2, e2)));
-    e2 = vmul_f32(e2, vrsqrts_f32(sum, vmul_f32(e2, e2)));
-    v = vmulxq_lane_f32(v, e2, 0);
+    v = vmulxq_lane_f32(v, Rsqrt2(RowSum(vmulq_f32(v, v))), 0);
     f32 w = vgetq_lane_f32(v, 0), x = vgetq_lane_f32(v, 1), y = vgetq_lane_f32(v, 2), z = vgetq_lane_f32(v, 3);
     out->mRotation = ToMatrix(w, x, y, z);
 }

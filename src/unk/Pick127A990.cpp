@@ -4,6 +4,7 @@
 // choice (Fn_710127A398) or a random one of the last pick. The chosen slot is remembered and, when it is
 // free, gets the target's handle and the host's notify delegate (+0x148) is called. Names are guesses.
 #include "unk/ParamSet.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "util/Random.h"
 
@@ -135,8 +136,7 @@ static constexpr u32 kMaxPicks = 5;
 // 0x710127A990
 s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
          const bool* flaggedOnly, f32 reach) {
-    EntityBase* owner = world->mEntries[SlotOf(self->mOwner)].mEntity;
-    owner->GetTypeId();
+    EntityBase* owner = GetEntityAt(world, self->mOwner);
     Random* rng = self->mConfig->mRandom;
     Ref ref = FindTarget(owner, world, rng, kind, 0, 1);
     if (ref.mId == kNullHandle) {
@@ -144,7 +144,7 @@ s32 Pick(Picker* self, EntityWorld* world, u32 kind, TakenList* taken,
         return -1;
     }
     EntityBase* obj = world->mEntries[SlotOf(ref.mId)].mEntity;
-    if (!obj || obj->mHandle != ref.mId || !IsAlive(obj))
+    if (!IsAliveAs(obj, ref.mId))
         return -1;
     void* target = obj->mParams;
     if (!target)

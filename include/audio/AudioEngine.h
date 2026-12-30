@@ -9,6 +9,7 @@
 #include "nn/os.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/SharedBuf.h"
 #include "util/UniquePtr.h"
 #include "shutdown/Shutdown.h"
 #include "util/VirtualSlots.h"
@@ -402,19 +403,13 @@ struct SubMixSlot {
 SIZE_ASSERT(SubMixSlot, 0x18);
 
 // thread with a stop timeout (0x7100828FB0)
-// a heap block with a plain (non-virtual) reference count at +8
-struct SharedBlock {
-    u64 unk00;
-    s32 mRefCount;  // 0x08
-};
-
 struct AudioThread : HeapObject {
     ~AudioThread();            // 0x71009602A8
     bool Join(s32 timeoutMs);  // 0x7100828FB0
 
     u8 unk00[0x20];
     u8 mEvent[0x28];           // 0x20, nn::os::LightEventType
-    SharedBlock* mShared;      // 0x48
+    SharedBuf* mShared;        // 0x48
 };
 
 struct LightEvent : HeapObject {
@@ -611,7 +606,10 @@ struct AudioEngine : HeapObject {
     u16 mSoundGeneration;                     // 0x004, high half of the next sound handle
     u8 unk006[2];
     u32 mOutputRate;                          // 0x008, Hz
-    enum Flags : u32 { kCaptures = 1 << 1 };
+    enum Flags : u32 {
+        kPansAll = 1 << 0,  // all voices are panned anew, also those of other listeners; until the end of the update
+        kCaptures = 1 << 1,
+    };
     u32 mFlags;                               // 0x00C
     f32 mRange;                               // 0x010, for all voices, negative: unset
     f32 mOcclusionGain;                       // 0x014, of a fully occluded voice
@@ -805,6 +803,6 @@ struct AudioPlayerList : HeapObject {
     void Release();       // 0x7100DD1E14
 
     TUniquePtr<AudioDevice> mDevice;       // 0x00, ~ 0x71008B85BC
-    HeapBuffer mBuffer;                    // 0x08
+    OptionalHeapBuffer mBuffer;            // 0x08
     TSharedArray<AudioPlayer> mPlayers;    // 0x10, ~ 0x7100DD1D58
 };

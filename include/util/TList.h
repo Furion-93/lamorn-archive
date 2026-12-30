@@ -51,12 +51,12 @@ public:
         node->mPrev = nullptr;
         node->mNext = head;
         if (head)
-            head->mPrev = node;
+            head->mPrev = node;  // cold
         ++mCount;
         if (mHead == head)
             mHead = node;
         if (!mTail)
-            mTail = node;  // cold
+            mTail = node;
     }
 
     void PushBack(T* node) {

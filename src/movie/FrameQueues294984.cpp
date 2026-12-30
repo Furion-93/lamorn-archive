@@ -39,7 +39,8 @@ struct Fence : VirtualSlots<3> {
 struct Frame : LinkNode0 {
     movie::Buffer mBuffer;  // 0x10
     s64 mTime;              // 0x50
-    u8 mFlags;              // 0x58, bit 2: last frame
+    static constexpr u8 kLast = 4;  // of mFlags: the last frame
+    u8 mFlags;              // 0x58
     u8 _59[7];
     s32 mIndex;             // 0x60
     u8 _64[0x88 - 0x64];
@@ -175,7 +176,7 @@ bool StepFrameQueues(FrameQueues* self, s64 now, s64 ahead, s64 hold, s32 flush)
         if (flush == 1) {
             PushBackNode0(&self->mFree, f);
             shown = true;
-        } else if (f->mFlags & 4) {
+        } else if (f->mFlags & Frame::kLast) {
             self->mEnded = true;
             PushBackNode0(&self->mRetired, f);
         } else if (f->mDuration + hold < now) {

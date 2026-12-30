@@ -3,9 +3,8 @@
 #include "util/String.h"
 
 struct StringRec11D69D0 {
-    u64 mA;        // 0x00
-    u64 mB;        // 0x08
-    String mName;  // 0x10
+    u64 mUnk00[2] = {};      // 0x00
+    String mName;            // 0x10
     f32 mX;        // 0x28
     f32 mY;        // 0x2C
     u16 mFlags;    // 0x30
@@ -14,8 +13,8 @@ struct StringRec11D69D0 {
     StringRec11D69D0();  // 0x71011D69D0
 };
 
-// m: the original computes the name address before loading the text pointer
 // 0x71011D69D0
 StringRec11D69D0::StringRec11D69D0()
-    : mA(0), mB(0), mName(MakeString(kEmptyText)), mX(0.0f), mY(1.0f),
-      mFlags(0), mFlag(0) {}
+    : mName(MakeString(kEmptyText)), mX(0.0f), mY(1.0f),
+      mFlags(0), mFlag(0) {
+}

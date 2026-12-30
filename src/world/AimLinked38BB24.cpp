@@ -14,11 +14,13 @@
 #include "audio/AudioVec.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
 #include "math/CMath.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "world/GuidHandleMap.h"
 #include "world/LinkCursor38BB24.h"
@@ -41,20 +43,6 @@ struct LinkQuery {
     u64 mUnk28;       // 0x28
     u32 mType;        // 0x30
     u64 mFilter;      // 0x38
-};
-
-// an entity's child objects by type: ids and handles side by side
-struct BoostEntity {
-    u8 _00[0x10];
-    u8* mEntity;        // 0x10
-    u8 _18[0x20];
-    Matrix34* mMatrix;  // 0x38
-    u8 _40[0xB0 - 0x40];
-    u32* mHandles;      // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mCount;         // 0xE8
-    u8 _EC[4];
-    u32* mTypes;        // 0xF0
 };
 
 struct FinderProps {
@@ -82,7 +70,7 @@ struct BikeBoost {
     u8 _0000[0x10];
     u8* mEntity;  // 0x10, links at +0x40
     u8 _0018[8];
-    BoostEntity* mOwner;  // 0x20
+    ParamSet* mOwner;  // 0x20
     u8 _0028[8];
     BikeBoostProps* mParams;  // 0x30
     u8 _0038[0x11A8 - 0x38];
@@ -110,7 +98,7 @@ struct BikePart {  // component kTypeBike
 };
 
 u32 CheckPress(BikeBoost* self, EntityWorld* world) __asm__("Fn_71007BBD5C");
-f32 GetAimAngle(EntityWorld* world, BoostEntity* owner, f32 limit) __asm__("_Z9Get38C660P9Obj38C660Phf");
+f32 GetAimAngle(EntityWorld* world, ParamSet* owner, f32 limit) __asm__("_Z9Get38C660P9Obj38C660Phf");
 Matrix34 GetFrame(EntityBase* e, EntityWorld* world) __asm__("_Z9Get2211ACP9Obj2211ACm");
 void UpdateFree(BikeBoost* self, EntityWorld* world) __asm__("Fn_710038C370");
 void UpdateTracked(BikeBoost* self, EntityWorld* world) __asm__("Fn_710038CD9C");
@@ -119,25 +107,8 @@ struct Owner;
 struct World;
 AudioVec3 LinkedOffset(Owner* self, World* world, u32 index, f32 t) __asm__("fn_710038CE48");
 
-[[gnu::always_inline]] inline const u32* FindComponent(BoostEntity* c, u32 type) {
-    for (u32 *it = c->mTypes, *end = c->mTypes + c->mCount; it != end; ++it) {
-        if (*it == type)
-            return &c->mHandles[it - c->mTypes];
-    }
-    return &kInvalidHandle;
-}
-
-[[gnu::always_inline]] inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
-    if (h == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e))
-        return nullptr;
-    return e;
-}
-
 [[gnu::always_inline]] inline EntityBase* FindTyped(EntityWorld* world, u32 h, u32 type) {
-    EntityBase* e = FindAlive(world, h);
+    EntityBase* e = FindLiveEntity(world, h);
     if (!e || e->GetTypeId() != type || e->GetTypeId() != type)
         return nullptr;
     return e;
@@ -170,7 +141,7 @@ AudioVec3 LinkedOffset(Owner* self, World* world, u32 index, f32 t) __asm__("fn_
     FindLink(&q, &it, it.mEnd, &it.mState);
     if (it.mCur == it.mEnd)
         return nullptr;
-    EntityBase* e = FindAlive(world, it.mState.mHandle);
+    EntityBase* e = FindLiveEntity(world, it.mState.mHandle);
     if (!e || e->GetTypeId() != kTypeTargetFinder)
         return nullptr;
     return e;
@@ -188,7 +159,7 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
         return;
 
     if (PlayerInput* input =
-            (PlayerInput*)FindTyped(world, *FindComponent(self->mOwner, kTypePlayerInput), kTypePlayerInput)) {
+            (PlayerInput*)FindTyped(world, self->mOwner->Find(kTypePlayerInput), kTypePlayerInput)) {
         if (!self->mWasPressed) {
             u32 command = self->mParams->mBoostCommand;
             u32* first = input->mCommandIds;
@@ -217,15 +188,15 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
 
     f32 offset = 0.0f;
     if (FinderFrame* frame = (FinderFrame*)FindFirstLinkedFinder(world, self, self->mEntity)) {
-        BikePart* idle = (BikePart*)FindTyped(world, *FindComponent(self->mOwner, kTypeBike), kTypeBike);
+        BikePart* idle = (BikePart*)FindTyped(world, self->mOwner->Find(kTypeBike), kTypeBike);
         if ((idle && idle->mActive == 0) || self->mNoTurn) {
             frame->mValid = false;
         } else {
             f32 angle = GetAimAngle(world, self->mOwner, 15.0f);
-            BoostEntity* owner = self->mOwner;
+            ParamSet* owner = self->mOwner;
             Matrix34 m;
-            memcpy(&m, owner->mMatrix, sizeof(m));
-            if (EntityBase* other = FindFirstLinkedFinder(world, owner, owner->mEntity))
+            memcpy(&m, owner->mPlace, sizeof(m));
+            if (EntityBase* other = FindFirstLinkedFinder(world, owner, (u8*)owner->mDef))
                 new (&m) Matrix34(GetFrame(other, world));  // straight into m, as in the original
             f32 fx = m.m[0][2];
             f32 fz = m.m[2][2];
@@ -283,7 +254,7 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
 
     if (!self->mTracking)
         return UpdateFree(self, world);
-    EntityBase* tracked = CastTracked(FindAlive(world, self->mTracked));
+    EntityBase* tracked = CastTracked(FindLiveEntity(world, self->mTracked));
     if (tracked && IsActiveState(tracked->mFlags)) {
         self->mTrackPos = LinkedOffset((Owner*)tracked, (World*)world, kNoIndex, offset);
         if (!self->mTracking)

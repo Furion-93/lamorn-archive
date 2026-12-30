@@ -7,6 +7,8 @@
 // Status M: equiv no difference at 76 % / 80 % (--solve 4 --max-insns 30000); a broken handle store is caught.
 // Not covered: the three callback registrations (their linked entities are never found by generated inputs).
 #include "game/ComponentCallbacks.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "world/AnimatedModel.h"
@@ -73,13 +75,7 @@ struct ModelOwner {
     AnimationLink0* mAnimation;  // 0x260
 };
 
-struct TurnComponent {
-    u8 _00[0x10];
-    ComponentDef* mDef;       // 0x10
-    u8 _18[0x20 - 0x18];
-    const ParamSet* mEntity;  // 0x20
-    u8 _28[0x30 - 0x28];
-    Config* mConfig;          // 0x30
+struct TurnComponent : ComponentWith<Config> {
     u8 _38[0xC0 - 0x38];
     u32 mModel;               // 0xC0
     u32 mMoveState;           // 0xC4
@@ -109,8 +105,7 @@ void Activate(TurnComponent* self, EntityWorld* world) {
     self->mMovement = entity->GetCounted(kTypeMovement);
     self->mHandleE = entity->GetCounted(0x986AD9EA);
     self->mTargeting = entity->GetCounted(kTypeTargeting);
-    EntityBase* e = world->mEntries[SlotOf(a)].mEntity;
-    e->GetTypeId();
+    EntityBase* e = GetEntityAt(world, a);
     self->mOwnerId = e->mHandle;
     u32 hash = kFnvStart;
     {
@@ -152,7 +147,7 @@ void Activate(TurnComponent* self, EntityWorld* world) {
     EntityBase* t = FindTypedEntityOnce(world, self->mModel, kTypeAnimatedModel);
     BoundCallback cb = {self, (void*)&OnEvent4EF9, 0, 0};
     ListenToAnimation(AnimatedModelComponent::Of(t)->mAnimationEvents, 0x4EF9, &cb);
-    u8 mode = self->mConfig->mMode;
+    u8 mode = self->mProps->mMode;
     if (self->mMode != mode)
         self->mMode = mode;
 }

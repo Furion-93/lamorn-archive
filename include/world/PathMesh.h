@@ -2,6 +2,7 @@
 // For meshes that are built along the path of a mover (world/RibbonMesh70BB50.cpp, BoxRibbonE03CD0.cpp). Names are
 // guesses.
 #include "audio/AudioVec.h"
+#include "math/Box.h"
 #include "math/LoadVec.h"
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
@@ -58,12 +59,6 @@ struct MeshPointerArray {
     void* mData = nullptr;
 };
 
-// The bounds of the vertices. The original does not write the largest z; what gets this does not read it?
-struct MeshBounds {
-    AudioVec3 mMin;
-    f32 mMax[2];
-};
-
 // the vertices as they are drawn, made from the lists
 struct MeshBuffers {
     struct Array {
@@ -75,7 +70,7 @@ struct MeshBuffers {
     };
 
     Array mArray;
-    MeshBounds mBounds;
+    BoxWithoutMaxZ mBounds;
 };
 void BuildMeshBuffers(void* vertices, void* triangles, MeshBuffers* out, void* parts) __asm__("Fn_710070C780");
 
@@ -87,7 +82,7 @@ void ConstructPathMesh(void* self, void* vertices, MeshBuffers* buffers, void* p
 struct BoundsBuilder {
     [[gnu::always_inline]] BoundsBuilder()
         : mMaxXY(vdup_n_f32(-1e12f)), mMax(vcombine_f32(mMaxXY, vset_lane_f32(-1e12f, vdup_n_f32(0.0f), 0))) {}
-    [[gnu::always_inline]] void Add(MeshBounds* bounds, const AudioVec3& v) {
+    [[gnu::always_inline]] void Add(BoxWithoutMaxZ* bounds, const AudioVec3& v) {
         float32x2_t xy = vld1_f32(&v.x);
         mMaxXY = vmax_f32(mMaxXY, xy);
         float32x4_t point = vcombine_f32(xy, LoadOne(v.z));

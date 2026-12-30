@@ -22,57 +22,89 @@ struct Obj7E6F30 {
     u8 mUnk94;  // 0x94
 };
 
-u64 Init7E6F30(Obj7E6F30* self, u64 a1, u8* a2);
+void Init7E6F30(Obj7E6F30* self, u64 a1, u8* a2);
 
 // 0x71007E6F30
-u64 Init7E6F30(Obj7E6F30* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x5844454C: {  // 'XDEL'
-            u64 v6 = self->mUnk48;
-            u64 m0;
-            if (v6 == 0) {
-                m0 = v6;
-            } else {
-                u64 r12 = ((u64 (*)(u64, void*))VtableEntry(v6, 0x8))(v6, (u8*)self + 0x40);
-                m0 = r12;
+void Init7E6F30(Obj7E6F30* self, u64 a1, u8* a2) {
+    u32 value40 = At<u32>(a2, 0x40);
+    u32 constant = 0x5844454B;
+    asm volatile("" : "+r"(constant));
+    asm volatile("" : : : "memory");
+    if ((s32)value40 > (s32)constant) {
+        if (value40 == 0x5844454C) {
+            u64 field48 = self->mUnk48;
+            if (field48 != 0) {
+                u64 method = At<u64>(At<u64>(field48, 0), 8);
+                ((void (*)(u64, void*, void*))method)(field48, (u8*)self + 0x40, a2);
             }
             self->mUnk48 = 0;
-            return m0;
+            return;
         }
-        case 0xFB05EADB:  // cold
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
-                return (u64)self;  // cold
-            } else {  // cold
-                u32 v4 = self->mUnk94;  // cold
-                self->mUnk80 = 0;  // cold
-                self->mUnk94 = (u8)(v4 & 0xFFFFFFBFu);  // cold
-                return Fn_71007E70FC(self, a1);  // cold
-            }  // cold
-        case 0x65683C9D:  // cold
-            return Fn_71007E72F4(self, a1);  // cold
-        case 0x4208824E:  // cold
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
-                return (u64)self;  // cold
-            } else {  // cold
-                self->mUnk94 = (u8)(self->mUnk94 & 0xFFFFFFBFu);  // cold
-                return Fn_71007E71A0(self);  // cold
-            }  // cold
-        case 0x6C4D551C:  // cold
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // cold
-                return Fn_71007E70FC(self, a1);  // cold
-            } else {  // cold
-                return (u64)self;  // cold
-            }  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+        if (value40 == 0x65683C9D) {
+            Fn_71007E72F4(self, a1);
+            return;
+        }
+        if (value40 != 0x6C4D551C) {
+            ((u64 (*)(void*, u64))Fn_710042FD18)(self, a1);
+            return;
+        }
+        u32 bits = self->mUnk1C & 248;
+        if (bits == 216) {
+            Fn_71007E70FC(self, a1);
+            return;
+        }
+        return;
     }
+    if ((s32)value40 <= 0x41435455) {
+        if (value40 != 0xFB05EADB) {
+            if (value40 == 0x41434D50) {  // cold
+                ((u64 (*)(void*, u64))ActivateObject3C29A0)(self, a1);  // count 100000
+                return;  // count 100000
+            }
+            u8* copy = (u8*)self;
+            asm("" : "+r"(copy));
+            ((u64 (*)(void*, u64))Fn_710042FD18)(copy, a1);
+            return;
+        }
+        u32 bits2 = self->mUnk1C & 248;
+        if (bits2 != 216) {
+            return;
+        }
+        self->mUnk80 = 0;
+        u32 bits3 = self->mUnk94 & 0xFFFFFFBF;
+        self->mUnk94 = (u8)bits3;
+        Fn_71007E70FC(self, a1);
+        return;
+    }
+    u32 constant2 = FloatBits(799956.9375f);
+    asm("" : "+r"(constant2));
+    if ((s32)value40 > (s32)constant2) {
+        u32 constant3 = FloatBits(799957.0f);  // warm 10
+        asm volatile("" : "+r"(constant3));  // warm 10
+        if (value40 != constant3) {  // warm 10
+            if (value40 == 0x49435456) {
+                ((u64 (*)(void*, u64))HandleICTV)(self, a1);
+                return;
+            }
+            ((u64 (*)(void*, u64))Fn_710042FD18)(self, a1);
+            return;
+        }
+        ((u64 (*)(void*, u64))Node55868C_ClearPending)(self, a1);  // warm 1
+        return;  // warm 1
+    }
+    if (value40 == 0x4208824E) {
+        u32 bits4 = self->mUnk1C & 248;
+        if (bits4 == 216) {
+            u32 bits5 = self->mUnk94 & 0xFFFFFFBF;
+            self->mUnk94 = (u8)bits5;
+            ((u64 (*)(void*, u64))Fn_71007E71A0)(self, a1);
+            return;
+        }
+        return;
+    }
+    if (value40 == 0x41435456) {  // cold
+        ((u64 (*)(void*, u64))HandleACTV)(self, a1);
+        return;
+    }
+    ((u64 (*)(void*, u64))Fn_710042FD18)(self, a1);
 }

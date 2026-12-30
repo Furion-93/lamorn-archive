@@ -1,11 +1,13 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/ReserveArenaMoveDtorHeap.h"
 #include "util/RawMemory.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-u64 Fn_710054FB5C(u64) __asm__("Fn_710054FB5C");
-u64 Free(u64) __asm__("_Z4FreePv");
 u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
+u64 Fn_710054FB5C(void*) __asm__("Fn_710054FB5C");
+
+extern u8 G_71013B3A56[] __asm__("g_71013B3A56");
+void Fn_7100002A38(u64) __asm__("_Z4FreePv");
 
 struct Obj54FCDC {
     u64 mUnk00;  // 0x00
@@ -15,122 +17,85 @@ struct Obj54FCDC {
     u64 mUnk18;  // 0x18
 };
 
-u64 Init54FCDC(Obj54FCDC* self, u64 a1);
+void Init54FCDC(Obj54FCDC* self, u64 a1);
 
 // 0x710054FCDC
-u64 Init54FCDC(Obj54FCDC* self, u64 a1) {
-    u64 v0 = (u64)(s32)self->mUnk14;
-    u64 m27;
-    if (v0 >= (u64)a1) {
-        m27 = (u64)self;
-    } else {
-        u64 v1 = self->mUnk08;
-        u64 t0 = (u64)((u64)a1 << 4);
-        u64 m8;
-        u64 m6;
-        if (v1 != 0) {
-            u64 r0 = AllocArrayTagged(t0, kAllocTag, 0);  // cold
-            m8 = r0;  // cold
-            m6 = r0;  // cold
+void Init54FCDC(Obj54FCDC* self, u64 a1) {
+    u64 value;
+    u64 field00;
+    u64 end;
+    u64 used;
+    u64 field14 = (s64)(s32)self->mUnk14;
+    if (field14 < (u64)a1) {
+        u64 made = a1 << 4;
+        u64 field08 = self->mUnk08;
+        if (field08 == 0 && (field00 = self->mUnk00) != 0 &&
+            (end = At<u64>(field00, 0x10), used = At<u64>(field00, 0x18), end - used >= made)) {
+            u64 second = At<u64>(field00, 8);
+            u64 inner = second + used;
+            asm("" : "+r"(inner));
+            u64 inner2 = inner + 3;
+            asm volatile("" : "+r"(inner2));
+            u64 made3 = used - inner;
+            asm volatile("" : "+r"(made3));
+            value = inner2 & 0xFFFFFFFFFFFFFFFC;
+            u64 part = made3;
+            u64 inner3 = made + part;
+            u64 part2 = inner3;
+            u64 inner4 = part2 + value;
+            At<u64>(field00, 0x18) = inner4;
+            self->mUnk08 = value;
         } else {
-            u8* v2 = (u8*)self->mUnk00;
-            u64 m5;
-            u64 m3;
-            if (v2 == 0) {
-                u64 r1 = AllocArrayTagged(t0, kAllocTag, 0);  // cold
-                m5 = r1;  // cold
-                m3 = r1;  // cold
-            } else {
-                u64 v3 = At<u64>(v2, 0x10);
-                u64 v4 = At<u64>(v2, 0x18);
-                u64 m2;
-                u64 m0;
-                if ((v3 - v4) < t0) {
-                    u64 r2 = AllocArrayTagged(t0, kAllocTag, 0);  // cold
-                    m2 = r2;  // cold
-                    m0 = r2;  // cold
-                } else {
-                    u64 t2 = At<u64>(v2, 0x8) + v4;
-                    u64 t5 = (t2 + 3) & 0xFFFFFFFFFFFFFFFCull;
-                    At<u64>(v2, 0x18) = ((v4 - t2) + t0) + t5;
-                    self->mUnk08 = t5;
-                    m2 = t5;
-                    m0 = t0;
-                }
-                m5 = m2;
-                m3 = m0;
-            }
-            m8 = m5;
-            m6 = m3;
+            u64 nothing = 0;  // warm 1
+            u8* copy = (u8*)G_71013B3A56;  // warm 1
+            u64 made4 = AllocArrayTagged(made, copy, nothing);  // warm 1
+            value = made4;  // warm 1
         }
-        u64 v6 = self->mUnk18;
-        u64 v7 = (u64)(s32)self->mUnk10;
-        u64 m24;
-        u64 m22;
-        if ((u32)v7 != 0) {
-            u64 l0 = v6;  // cold
-            u64 l1 = v7 << 4;  // cold
-            u64 l2 = m8;  // cold
+        u64 at = self->mUnk18;
+        u64 field10 = (s64)(s32)self->mUnk10;
+        if ((u32)field10 != 0) {
+            u64 left = field10 << 4;  // cold
+            u64 at2 = value;  // cold
             for (;;) {  // cold
-                u64 v8 = At<u64>((void*)l0, 0);  // cold
-                u64 v9 = At<u64>((void*)l0, 0x8);  // cold
-                u64 t9 = l1 - 0x10ull;  // cold
-                At<u64>((void*)l2, 0) = v8;  // cold
-                At<u64>((void*)l2, 0x8) = v9;  // cold
-                if (l1 == 0x10ull) {  // cold
+                u64 first = At<u64>(at, 0);
+                u64 second2 = At<u64>(at, 8);
+                at = at + 16;
+                u64 copy2 = left;
+                left = left - 16;
+                asm volatile("" : "+r"(left));
+                At<u64>(at2, 0) = first;
+                At<u64>(at2, 8) = second2;
+                at2 = at2 + 16;
+                if (copy2 == 16) {
                     break;
                 }
-                u64 nl0 = (u64)((u64)l0 + 0x10);  // cold
-                u64 nl2 = (u64)((u64)l2 + 0x10);  // cold
-                l0 = nl0;  // cold
-                l1 = t9;  // cold
-                l2 = nl2;  // cold
             }
-            u64 v10 = self->mUnk18;  // cold
-            u64 v11 = (u64)(s32)self->mUnk10;  // cold
-            u64 m21;  // cold
-            u64 m19;  // cold
-            if ((u32)v11 == 0) {  // cold
-                m21 = v10;  // cold
-                m19 = m6;  // cold
-            } else {
-                u64 m16;  // cold
-                u64 l3 = m6;  // cold
-                u64 l4 = v10;  // cold
-                u64 l5 = v11 << 4;  // cold
-                for (;;) {  // cold
-                    u64 r3 = Fn_710054FB5C(l4);  // cold
-                    u64 t11 = l5 - 0x10ull;  // cold
-                    if (l5 == 0x10ull) {  // cold
-                        m16 = r3;  // cold
+            at = self->mUnk18;
+            u64 field102 = (s64)(s32)self->mUnk10;
+            if ((u32)field102 != 0) {
+                u64 left2 = field102 << 4;
+                asm volatile("" : "+r"(left2));
+                for (;;) {
+                    u64 copy3 = at;
+                    Fn_710054FB5C((void*)copy3);
+                    u64 copy4 = left2;
+                    at = at + 16;
+                    left2 = left2 - 16;
+                    if (copy4 == 16) {
                         break;
                     }
-                    u64 nl4 = (u64)((u64)l4 + 0x10);  // cold
-                    l3 = r3;  // cold
-                    l4 = nl4;  // cold
-                    l5 = t11;  // cold
                 }
-                m21 = self->mUnk18;  // cold
-                m19 = m16;  // cold
+                at = self->mUnk18;
             }
-            m24 = m21;  // cold
-            m22 = m19;  // cold
-        } else {
-            m24 = v6;
-            m22 = m6;
         }
-        u64 v13 = self->mUnk08;
-        u64 m25;
-        if (v13 != m24) {
-            u64 r4 = Free(m24);  // warm 1
-            m25 = r4;  // warm 1
+        u64 field082 = self->mUnk08;
+        if (field082 == at) {
+            self->mUnk08 = (u64)self;  // count 400
         } else {
-            At<void*>(self, 0x8) = self;
-            m25 = m22;
+            u64 copy5 = at;  // warm 1
+            Fn_7100002A38(copy5);  // warm 1
         }
-        self->mUnk18 = m8;
+        self->mUnk18 = value;
         self->mUnk14 = (u32)a1;
-        m27 = m25;
     }
-    return m27;
 }

@@ -23,7 +23,7 @@ struct HandleRecordA43DC4 {
 HandleRecordA43DC4::HandleRecordA43DC4(HandleRecordA43DC4&& other) {
     __builtin_memcpy(&mUnk00, &other.mUnk00, __builtin_offsetof(HandleRecordA43DC4, mUnk18) + 1);
     mHandle = other.mHandle;
-    gNullSharedControl.AddRef();  // inline AddRef
+    gNullSharedControl.AddRefWarm();
     other.mHandle.mControl = &gNullSharedControl;
     other.mHandle.mObject = nullptr;
     mUnk30 = other.mUnk30;

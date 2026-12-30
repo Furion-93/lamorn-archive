@@ -9,17 +9,17 @@ void T_Weak_710069109C(SharedHandle*) __asm__("Fn_710069109C");
 
 void F_7100109984(SharedHandle* h) __asm__("Fn_7100109984");
 // 0x7100109984
-[[gnu::noinline]] void F_7100109984(SharedHandle* h) { SharedHandleReleaseInline<T_Weak_710008FDF0>(h); }
+[[gnu::noinline]] void F_7100109984(SharedHandle* h) { SharedHandleReleaseInline<T_Weak_710008FDF0>(h); }  // hot // inline SharedHandleReleaseInline
 
 void F_7100690F84(SharedHandle* h) __asm__("Fn_7100690F84");
 // 0x7100690F84
-[[gnu::noinline]] void F_7100690F84(SharedHandle* h) { SharedHandleReleaseInline<T_Weak_710069109C>(h); }
+[[gnu::noinline]] void F_7100690F84(SharedHandle* h) { SharedHandleReleaseInline<T_Weak_710069109C>(h); }  // hot // inline SharedHandleReleaseInline
 
 void F_7100B6C86C(SharedHandle* h) __asm__("Fn_7100B6C86C");
 // 0x7100B6C86C
-[[gnu::noinline]] void F_7100B6C86C(SharedHandle* h) { SharedHandleReleaseInline<T_Weak_71003294F4>(h); }
+[[gnu::noinline]] void F_7100B6C86C(SharedHandle* h) { SharedHandleReleaseInline<T_Weak_71003294F4>(h); }  // hot // inline SharedHandleReleaseInline
 
 void F_7100B6CBCC(SharedHandle* h) __asm__("Fn_7100B6CBCC");
 // 0x7100B6CBCC
-[[gnu::noinline]] void F_7100B6CBCC(SharedHandle* h) { SharedHandleReleaseInline<T_Weak_71003292F4>(h); }
+[[gnu::noinline]] void F_7100B6CBCC(SharedHandle* h) { SharedHandleReleaseInline<T_Weak_71003292F4>(h); }  // hot // inline SharedHandleReleaseInline
 

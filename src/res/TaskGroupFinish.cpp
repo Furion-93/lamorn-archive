@@ -7,7 +7,7 @@ void TaskGroup::FinishTask(TrackedTask* task) {
     task->mHeap->Release();
     ScheduledJob* job = Job();
     if (ManagedHeap* heap = task->mHeap) {
-        job->mLock.Lock();
+        job->mLock.LockWarm();  // inline LockWarm
         job->mHeaps.Insert(heap);
         if (!LoadFlag(&job->mSubmitted))
             job->Submit();

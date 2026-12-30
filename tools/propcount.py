@@ -141,6 +141,8 @@ def spelled(text, want):
     if 'Rare(in)' in text:
         out = [re.sub(r'\bSkipHot\(in, size\);', 'SkipRare(in, size);', x) for x in out]
         out = [numbered(re.sub(r'\b(?:ReadBoolHot\(in\)|in\.ReadBoolInline\(\))', 'ReadBoolRare(in)', x)) for x in out]
+    if 'ReadLongRare(in)' in text:  # where the swap of the id stands behind the slow read of the count
+        out += [x.replace('ReadLongRare(in)', 'ReadLongRareLast(in)') for x in out]
     if re.search(r'\bReadBool\((.*), &in\);', text) and re.search(r'& ?scope\)', text.split('\n')[0]):
         out += [re.sub(r'\bReadBool\((.*), &in\);', r'ReadBool(\1, in, scope);', x) for x in out]
     if re.search(r'^\s*(?:IdAndGuid|StreamGuid) \w+;', text, re.M):
@@ -149,6 +151,9 @@ def spelled(text, want):
             copy = re.compile(r'\b(%s (\w+);\n(?:.*\n)??.*\n\s*)(\S+) = \2;' % kind)
             if copy.search(text):
                 out += [copy.sub(r'\1CopyByWord(&\3, \2);', x) for x in out]
+    flags = re.compile(r'^( *)ReadByteFlags\(&(.*), in\);$', re.M)
+    if flags.search(text):  # through a number on the stack
+        out += [flags.sub(r'\1{\n\1    u32 tmp;\n\1    ReadByteFlags(&tmp, in);\n\1    \2 = tmp;\n\1}', x) for x in out]
     both = re.compile(r'^(\s*)(acc\.mSize = .*;)\n\s*(acc\.mAlign = .*;)$', re.M)
     if any(both.search(x) for x in out):
         out += [both.sub(r'\1\3\n\1\2', x) for x in out] + [

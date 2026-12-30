@@ -10,8 +10,8 @@ void SetHandle(u32* handle, EntityWorld* world, EntityBase* e)
     u32 cur = *handle;
     u32 next = e->mHandle;
     if ((cur != kNullHandle) & (cur != next)) {
-        EntityBase* old = world->mEntries[SlotOf(cur)].mEntity;
-        if (old && old->mHandle == cur && IsAlive(old))
+        EntityBase* old = LiveAtNonNull(world, cur);
+        if (old)
             (void)old->GetTypeId();
     }
     *handle = e->mHandle;

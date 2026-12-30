@@ -15,10 +15,10 @@ struct Unk80DA4F71 {
     bool mUnk20 = true;                    // 0x20
 };
 
-ValueRef<Unk80DA4F71> MakeDefault80DA4F71() __asm__("_Z16MakeSharedC80920v");  // 0x7100C80920
+MadeValue<Unk80DA4F71> MakeDefault80DA4F71() __asm__("_Z16MakeSharedC80920v");  // 0x7100C80920
 
 // 0x7100C80920
-ValueRef<Unk80DA4F71> MakeDefault80DA4F71() { return MakeValue<Unk80DA4F71>(kBlockVtable80DA4F71); }
+MadeValue<Unk80DA4F71> MakeDefault80DA4F71() { return MakeValue<Unk80DA4F71>(kBlockVtable80DA4F71); }
 
 extern const u8 kBlockVtable90F5E5E5[] __asm__("gVtblBlock10489B0");  // 0x71017E02B0
 extern const u8 kVtable90F5E5E5[] __asm__("gVtblObj10489B0");  // 0x71017E0248
@@ -32,10 +32,10 @@ struct Unk90F5E5E5 {
     bool mUnk14 = false;  // 0x14
 };
 
-ValueRef<Unk90F5E5E5> MakeDefault90F5E5E5() __asm__("_Z17MakeShared10489B0v");  // 0x71010489B0
+MadeValue<Unk90F5E5E5> MakeDefault90F5E5E5() __asm__("_Z17MakeShared10489B0v");  // 0x71010489B0
 
 // 0x71010489B0
-ValueRef<Unk90F5E5E5> MakeDefault90F5E5E5() { return MakeValue<Unk90F5E5E5>(kBlockVtable90F5E5E5); }
+MadeValue<Unk90F5E5E5> MakeDefault90F5E5E5() { return MakeValue<Unk90F5E5E5>(kBlockVtable90F5E5E5); }
 
 extern const u8 kBlockVtableD57C1798[] __asm__("gVtblBlock108ACB0");  // 0x71017E6C58
 extern const u8 kVtableD57C1798[] __asm__("gVtblObj108ACB0");  // 0x71017E6BA8
@@ -49,10 +49,10 @@ struct UnkD57C1798 {
     bool mUnk14 = false;  // 0x14
 };
 
-ValueRef<UnkD57C1798> MakeDefaultD57C1798() __asm__("_Z17MakeShared108ACB0v");  // 0x710108ACB0
+MadeValue<UnkD57C1798> MakeDefaultD57C1798() __asm__("_Z17MakeShared108ACB0v");  // 0x710108ACB0
 
 // 0x710108ACB0
-ValueRef<UnkD57C1798> MakeDefaultD57C1798() { return MakeValue<UnkD57C1798>(kBlockVtableD57C1798); }
+MadeValue<UnkD57C1798> MakeDefaultD57C1798() { return MakeValue<UnkD57C1798>(kBlockVtableD57C1798); }
 
 extern const u8 kBlockVtableFA3E613D[] __asm__("gVtblBlock109D940");  // 0x71017E8CB8
 extern const u8 kVtableFA3E613D[] __asm__("gVtblObj109D940");  // 0x71017E8C08
@@ -67,10 +67,10 @@ struct UnkFA3E613D {
     bool mUnk18 = false;  // 0x18
 };
 
-ValueRef<UnkFA3E613D> MakeDefaultFA3E613D() __asm__("_Z17MakeShared109D940v");  // 0x710109D940
+MadeValue<UnkFA3E613D> MakeDefaultFA3E613D() __asm__("_Z17MakeShared109D940v");  // 0x710109D940
 
 // 0x710109D940
-ValueRef<UnkFA3E613D> MakeDefaultFA3E613D() { return MakeValue<UnkFA3E613D>(kBlockVtableFA3E613D); }
+MadeValue<UnkFA3E613D> MakeDefaultFA3E613D() { return MakeValue<UnkFA3E613D>(kBlockVtableFA3E613D); }
 
 extern const u8 kBlockVtable3A66469E[] __asm__("gVtblBlock10A5C60");  // 0x71017E9988
 extern const u8 kVtable3A66469E[] __asm__("gVtblObj10A5C60");  // 0x71017E98F0
@@ -84,7 +84,7 @@ struct Unk3A66469E {
     bool mUnk1C = false;                  // 0x1C
 };
 
-ValueRef<Unk3A66469E> MakeDefault3A66469E() __asm__("_Z17MakeShared10A5C60v");  // 0x71010A5C60
+MadeValue<Unk3A66469E> MakeDefault3A66469E() __asm__("_Z17MakeShared10A5C60v");  // 0x71010A5C60
 
 // 0x71010A5C60
-ValueRef<Unk3A66469E> MakeDefault3A66469E() { return MakeValue<Unk3A66469E>(kBlockVtable3A66469E); }
+MadeValue<Unk3A66469E> MakeDefault3A66469E() { return MakeValue<Unk3A66469E>(kBlockVtable3A66469E); }

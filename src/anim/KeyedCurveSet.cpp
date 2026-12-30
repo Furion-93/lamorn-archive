@@ -47,6 +47,7 @@ struct KeyedCurveSet {
 
 void CopyKeyedCurveSet(KeyedCurveSet* dst, const KeyedCurveSet* src);  // 0x7100EF6024
 
+// 0x7100EF6024
 void CopyKeyedCurveSet(KeyedCurveSet* dst, const KeyedCurveSet* src) {
 #pragma clang loop unroll(full)
     for (int i = 0; i < 13; i++) {

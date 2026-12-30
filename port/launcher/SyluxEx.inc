@@ -1,6 +1,7 @@
 // "Sylux EX", work in progress: the last part of the finale alone, harder. Part of BossRush.cpp; a drone in Base Camp offers it (RushCamp.inc).
 //  - It begins in ct_2030, where she falls through the tunnel after him. That part is left out: the room's relay for its end is told so (begins in
-//    kBosses), as the developers' own switch "Skip Subspace Tunnel" does. The picture stays black until he stands before her.
+//    kBosses), as the developers' own switch "Skip Subspace Tunnel" does. It is black and silent until he stands before her, and
+//    only then does the clock run: nothing of the tunnel or of his scene is to be seen (Waits), after a defeat neither.
 //  - He is faster (Hastens). His figure has a pace of its own, which the game sets back in each step, and all pauses of his state machines are
 //    counted in the time of his animations, so one number makes the blows and the pauses shorter, and the warnings with them.
 //  - His scripts ask for the phase of his health wherever they choose how many blows follow each other and how long he waits. They get the next one
@@ -10,12 +11,20 @@
 // Tests: MP4X_EX_PACE=<n> his pace, MP4X_EX_LOG=1 his health and phase each second.
 constexpr Guid kFigure("f7a1ce2f92884a03b90552c300703fb1");  // of ct_2030: the component that shows him
 constexpr size_t kModel = 0x2E8, kPace = 0x7B8;              // of it, a pointer to a pointer to the model; of the model
+// The box around his model in the world (include/ui/CharacterRenderer.h): of the figure its renderer, of that the first node, of that the pointer to
+// the box when it is valid, and of what kind it is. He jumps without his entity: only the box is where he is seen
+constexpr size_t kRenderer = 0x260, kNode = 0x20, kBox = 0xA8, kBoxKind = 0x174;
+constexpr u8 kInWorld = 1;
+constexpr float kTall = 4.5f, kSpare = 1;  // meters: with his horns; the box is so much larger than he is
 constexpr size_t kPhases = 0x88, kPhase = 0x18, kMost = 0x20, kLeft = 0x24;  // of kBosses' heart, what is behind it; of that (include/ai/AiEntity.h)
 constexpr int kLastPhase = 2;
+constexpr float kHalts = 2;    // seconds: leaving out his scene takes less
+constexpr float kNoScene = 4;  // seconds: so long after he was sent for his scene can still begin
 constexpr float kPaces[] = {1.15f, 1.25f, 1.35f}, kFurious = 1.5f;
 constexpr float kHurts = 1.3f, kTough = 0.85f;
 constexpr float kFury = 0.25f;  // of the health of the last phase
 constexpr float kAuras[][3] = {{0.8f, 0.05f, 0.95f}, {1, 0.03f, 0.3f}, {1, 0.16f, 0.02f}};
+constexpr float kLeap = 6, kTrails = 0.11f, kTrail = 1.8f;  // meters in one frame; seconds of his way the flames trail behind, at most so many meters
 struct Ex {
     u32 figure = 0, heart = 0;  // handles, 0: not found
     u32 frames = 0;
@@ -26,12 +35,17 @@ struct Ex {
     bool full = false;          // his bar was made to begin full
     float shows = 0;            // 0..1: how much of the aura
     float black = 0;            // seconds the picture has been hidden
+    float halts = 0;            // seconds in a pause, while it is hidden
+    float begins = 0;           // seconds since he was sent for
+    bool covers = false, fell = false;   // the picture is hidden; she was beaten
+    bool scene = false, stands = false;  // his scene has been there; it is over, and the fight is on
     float seconds = 0;
 } gEx;
 port::nvn::Aura gAura;  // under gMoodLock
 bool gGlows = false;
 
 bool IsEx() { return On() && gRun.now < (int)Order().size() && Order()[(size_t)gRun.now] == kEx; }
+bool ExWaits() { return IsEx() && !gEx.stands; }
 bool Fights() { return IsEx() && gRun.there && !gRun.won && gRun.begun; }
 [[gnu::noinline]] float TestPace() {
     static const float pace = [] { const char* v = std::getenv("MP4X_EX_PACE"); return v ? (float)std::atof(v) : 0.0f; }();
@@ -51,29 +65,59 @@ u8* Kept(u8* world, u32* handle, const Guid& guid, bool looks) {  // the compone
     port::Log("sylux ex: phase %d, health %.0f of %.0f, pace %.2f%s", gEx.phase, health, gEx.most, gEx.set, gEx.fury ? ", furious" : "");
 }
 // The numbers on their own, without the lock: g++ 13 for Windows ends with an internal error (choose_baseaddr) otherwise
-[[gnu::noinline]] void Mixes(port::nvn::Aura* aura, const float* m, float seconds) {
-    aura->wide = 1.9f, aura->high = 4.5f;  // with his horns
-    const float step = std::min(1.0f, seconds * 2);
-    for (int i = 0; i < 3; i++) aura->place[i] = m[4 * i + 3], aura->colour[i] += (kAuras[gEx.phase][i] - aura->colour[i]) * step;
+struct Room { float place[3], wide, high; };  // where he is seen, and how much of it is his
+[[gnu::noinline]] Room RoomOf(const u8* figure, const float* m) {
+    Room room = {{m[3], m[7], m[11]}, 1.9f, kTall};
+    const u8* const renderer = At<const u8*>(figure, kRenderer);
+    const u8* const node = renderer ? At<const u8*>(renderer, kNode) : nullptr;
+    const float* const box = node && At<u8>(node, kBoxKind) == kInWorld ? At<const float*>(node, kBox) : nullptr;  // least and most x, y, z
+    if (!box) return room;
+    const float half = std::max(box[3] - box[0], box[5] - box[2]) / 2;
+    const float low = std::max(m[7], box[1] + kSpare), top = box[4] - kSpare / 2;
+    if (!(half > 0 && half < 12 && top > low && top - low < 12)) return room;
+    return {{(box[0] + box[3]) / 2, low, (box[2] + box[5]) / 2}, std::clamp(half - kSpare, 1.9f, 3.2f), top - low};
+}
+[[gnu::noinline]] void Mixes(port::nvn::Aura* aura, const Room& room, float seconds) {
+    aura->wide = room.wide, aura->high = room.high, aura->size = kTall;
+    const float step = std::min(1.0f, seconds * 2), soon = std::min(1.0f, seconds * 9);
+    float way[3], far = 0;
+    for (int i = 0; i < 3; i++) way[i] = room.place[i] - aura->place[i], far = std::max(far, std::fabs(way[i]));
+    for (int i = 0; i < 3; i++) {
+        const float to = far < kLeap && seconds > 0 ? std::clamp(-way[i] / seconds * kTrails, -kTrail, kTrail) : 0;  // he was put elsewhere: none
+        aura->trail[i] += (to - aura->trail[i]) * soon;
+        aura->place[i] = room.place[i], aura->colour[i] += (kAuras[gEx.phase][i] - aura->colour[i]) * step;
+    }
+    aura->rage += ((gEx.fury ? 1.0f : 0.25f * (float)gEx.phase) - aura->rage) * step;
     aura->seconds = gEx.seconds, aura->amount = gEx.shows * (gEx.fury ? 1.0f : 0.6f + 0.12f * (float)gEx.phase);
 }
-[[gnu::noinline]] void SetAura(const float* m, float seconds) {
+[[gnu::noinline]] void SetAura(const u8* figure, const float* m, float seconds) {
+    const Room room = m ? RoomOf(figure, m) : Room{};
     std::lock_guard lock(gMoodLock);
     gImages = 0, gGlows = m && gEx.shows > 0;
-    if (gGlows) Mixes(&gAura, m, seconds);
+    if (gGlows) Mixes(&gAura, room, seconds);
 }
 [[gnu::noinline]] void NoAura() {
     std::lock_guard lock(gMoodLock);
     gGlows = false;
 }
-void EndEx() { gEx = {}, NoAura(); }  // the next fight begins from nothing
+// Black and silent. It is asked for anew in each step, but the first image with him and the end of his scene take longer than a step, and no step runs
+// while the scene is left out: so it is asked for much longer, and taken back at once when it is over
+constexpr int kBlack = 20000;
+void Cover(bool on) {
+    if (on) port::nvn::gl::HidePicture(kBlack), port::QuietSound(kBlack);
+    else if (gEx.covers) port::nvn::gl::HidePicture(1), port::QuietSound(1);
+    gEx.covers = on;
+}
+void EndEx() { Cover(false), gEx = {}, NoAura(); }  // the next fight begins from nothing
 // The drone in Base Camp that offers him: his last colour, and the place is its middle
+[[gnu::noinline]] void Hovers(port::nvn::Aura* aura, const float* m, float seconds) {  // without the lock, as Mixes
+    aura->wide = 1.2f, aura->high = aura->size = 2.4f, aura->amount = 0.55f, aura->seconds += seconds, aura->rage = 0;
+    for (int i = 0; i < 3; i++) aura->place[i] = m[4 * i + 3] - (i == 1 ? aura->high / 2 : 0), aura->colour[i] = kAuras[kLastPhase][i], aura->trail[i] = 0;
+}
 [[gnu::noinline]] void DroneAura(const float* m, float seconds) {
     std::lock_guard lock(gMoodLock);
     gImages = 0, gGlows = m != nullptr;
-    if (!m) return;
-    gAura.wide = 1.2f, gAura.high = 2.4f, gAura.amount = 0.55f, gAura.seconds += seconds;
-    for (int i = 0; i < 3; i++) gAura.place[i] = m[4 * i + 3] - (i == 1 ? gAura.high / 2 : 0), gAura.colour[i] = kAuras[kLastPhase][i];
+    if (m) Hovers(&gAura, m, seconds);
 }
 void GAME Hastens(u8* figure) {
     u8** const to = At<u8**>(figure, kModel);
@@ -84,12 +128,33 @@ void GAME Hastens(u8* figure) {
     pace *= TestPace() > 0 ? TestPace() : gEx.fury ? kFurious : kPaces[gEx.phase];
     gEx.set = pace;
 }
+// Until the fight is on. His scene comes a few frames after he was sent for; if it does not, or something else goes wrong, the picture comes back
+bool GAME Waits(u8* world, float seconds, bool found) {
+    if (gRun.won) return false;
+    if (gRun.again || mp4x_story_amount(world, kEnergy) == 0) return gEx.fell = true, false;  // asked for in the pause menu; her end is to be seen
+    if (gEx.fell) gEx.fell = gEx.stands = gEx.scene = false, gEx.black = gEx.begins = 0;  // the room anew
+    if (gEx.stands) return false;
+    if (!gRun.lost && gRun.begun) {
+        gEx.begins += seconds, gEx.scene |= mp4x_scene_runs();
+        gEx.stands = found && !mp4x_scene_runs() && (gEx.scene ? gRun.settled >= kShows : gEx.begins > kNoScene);
+    }
+    return !gEx.stands && (gEx.black += seconds) < kCovers;
+}
 void GAME ExFrame(u8* world, float seconds) {
-    if (!IsEx() || !gRun.there || mp4x_paused(world)) return IsEx() && gRun.there ? (void)0 : EndEx();
+    if (!IsEx() || !gRun.there) {
+        const u8* const room = IsEx() ? mp4x_story_room(world) : nullptr;
+        if (room && kBosses[kEx].room.Is(room)) return Cover(true);  // the room is there, and she not yet in control: the tunnel
+        return EndEx();
+    }
+    if (mp4x_paused(world)) {  // his scene is left out, or it is the pause menu, which is to be seen
+        if (gEx.covers && (gEx.halts += seconds) > kHalts) Cover(false);
+        return;
+    }
+    gEx.halts = 0;
     gEx.seconds += seconds;
-    if (!gRun.won && (!gRun.begun || (gEx.black < kDark && !gEx.heart)) && gEx.black < kCovers) gEx.black += seconds, port::nvn::gl::HidePicture(300);
     const bool looks = ++gEx.frames % 16 == 0;  // through the whole list
     u8 *const figure = Kept(world, &gEx.figure, kFigure, looks), *const heart = Kept(world, &gEx.heart, kBosses[kEx].heart, looks);
+    Cover(Waits(world, seconds, figure && heart));
     if (!Fights() || !figure || !heart) return gRun.won ? (void)0 : NoAura();
     u8* const phases = At<u8*>(heart, kPhases);
     if (!phases) return;
@@ -103,6 +168,6 @@ void GAME ExFrame(u8* world, float seconds) {
     Hastens(figure);
     gEx.shows = std::min(1.0f, gEx.shows + seconds);
     const u8* const entity = At<u8*>(figure, 0x20);
-    SetAura(entity ? At<float*>(entity, 0x38) : nullptr, seconds);
+    SetAura(figure, entity ? At<float*>(entity, 0x38) : nullptr, seconds);
     LogEx(health);
 }

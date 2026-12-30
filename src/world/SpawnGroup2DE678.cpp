@@ -152,7 +152,7 @@ void SpawnEntities(Room* room, EntityWorld* world, SpawnEntries* entries, PlaceL
                     continue;
                 EntityBase* last = (EntityBase*)created.mData[created.mCount - 1];
                 if (last && last->GetTypeId() == kTypeEntity)
-                    PlaceSpawned(&room->mSeed, (MatrixOwner*)last, &place, params);
+                    PlaceSpawned(&room->mSeed, (MovableEntity*)last, &place, params);
             }
             if (created.mCount == 0)
                 continue;

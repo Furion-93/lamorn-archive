@@ -16,7 +16,7 @@ struct CloneObj {
     f32 mFactor;  // 0x08
     bool mFlag;  // 0x0C
 };
-SIZE_ASSERT(SharedBlock<CloneObj>, 0x20);
+SIZE_ASSERT(ValueBlock<CloneObj>, 0x20);
 
 extern u8 kBlockVtable5985296C[] __asm__("g_71017E3FB8");  // 0x71017E3FB8, block vtable (+0x10)
 extern u8 kVtable5985296C[] __asm__("g_71017E3F10");  // 0x71017E3F10, object vtable (+0x10)

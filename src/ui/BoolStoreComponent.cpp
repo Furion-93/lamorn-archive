@@ -56,7 +56,7 @@ u32 CBoolStoreComponent::GetClassType() const {
     if (handle == kNullHandle)
         return nullptr;
     LinkEntityFL* e = (LinkEntityFL*)World(ctx)->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mId != handle || !IsAlive(e))
+    if (!IsAliveAs(e, handle))
         return nullptr;
     return e;
 }

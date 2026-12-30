@@ -11,17 +11,19 @@
 // at 76 %. 0x894 vs 0x868 bytes.
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "game/PlayerComponent.h"
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
+#include "unk/ParamSet.h"
 #include "util/CString.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
 #include "world/EntityPlace.h"
 #include "world/GuidHandleMap.h"
-#include "world/NodeAlive.h"
 
 extern const u32 kNoTag __asm__("g_71013D20F8");           // 0x71013D20F8
 
@@ -66,8 +68,7 @@ struct NodeSource : VirtualSlots<18> {
 
 Matrix34 GetJointToWorld(const NodeSet* nodes, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
 
-struct Params;
-bool CanBeTarget(EntityWorld* world, Params* p) __asm__("Fn_71001CBC40");  // 0x71001CBC40
+bool CanBeTarget(EntityWorld* world, ParamSet* p) __asm__("Fn_71001CBC40");  // 0x71001CBC40
 
 struct Candidate;
 struct Filter {
@@ -88,21 +89,7 @@ bool Accepts(const Probe* probe, Candidate* c, void* arg) __asm__("Fn_710055B210
 u64 PartValue(EntityBase* part, const AudioVec3* pos, const f32* viewer) __asm__("_Z10Get12DC5A4P10Obj12DC5A4PhS1_f");
 
 // an entity's child objects by type: ids and handles side by side
-struct Comp {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-    u8 _1C[0x38 - 0x1C];
-    Matrix34* mRotation;  // 0x38
-    u8 _40[0xB0 - 0x40];
-    u32* mHandles;  // 0xB0
-    u8 _B8[0xC8 - 0xB8];
-    s32 mCountC8;   // 0xC8
-    u8 _CC[4];
-    u32* mTypesD0;  // 0xD0
-    u8 _D8[0xE8 - 0xD8];
-    s32 mCountE8;   // 0xE8
-    u8 _EC[4];
-    u32* mTypesF0;  // 0xF0
+struct Comp : ParamSet {
     s32 mUseSources;  // 0xF8
     u8 _FC[0x120 - 0xFC];
     NodeSource** mSources;  // 0x120
@@ -159,36 +146,6 @@ struct TagPart {
     u32 mTag;  // 0x38
 };
 
-struct RingEntryProps {
-    u8 _00[0x24];
-    u32 mTag;  // 0x24
-};
-
-// what the player's component keeps: a ring of handles
-struct HandleRing {
-    u8 _00[0x78];
-    u32* mItems;     // 0x78
-    u64 mPosition;   // 0x80
-    u8 _88[8];
-    s32 mCapacity;   // 0x90
-    s32 mCount;      // 0x94
-};
-
-struct Viewer {
-    u8 _00[0x38];
-    const Matrix34* mMatrix;  // 0x38, the position follows at +0x3C
-
-    const f32* GetPosition() const { return &((const EntityPlace*)mMatrix)->mPosition.x; }
-};
-
-[[gnu::always_inline]] inline const u32* ChildHandle(Comp* c, const u32* types, s32 count, u32 type) {
-    for (const u32 *it = types, *end = types + count; it != end; ++it) {
-        if (*it == type)
-            return &c->mHandles[it - types];
-    }
-    return &kInvalidHandle;
-}
-
 [[gnu::always_inline]] inline void Fill(Hit* h, u32 owner, u32 part, const AudioVec3& p, f32 radius,
                                                 u64 value, u32 tag, u8 flag) {
     h->mFlag = flag;
@@ -215,24 +172,23 @@ struct Viewer {
     heap->mCapacity = cap;
 }
 
-void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filters,
+void CollectNodes(Self* self, EntityWorld* world, ParamSet* viewer, Filters* filters,
                   void* arg, HitVec* out, u32 ring) __asm__("_Z11Init12FEF8CP10Obj12FEF8CPhmmmS1_m");
 
 // 0x71012FEF8C
-void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filters,
+void CollectNodes(Self* self, EntityWorld* world, ParamSet* viewer, Filters* filters,
                   void* arg, HitVec* out, u32 ring) {
     if (self->mNodeCount == 0)
         return;
-    EntityBase* owner = world->mEntries[SlotOf(self->mHandle)].mEntity;
-    owner->GetTypeId();
+    EntityBase* owner = GetEntityAt(world, self->mHandle);
     Comp* comp = (Comp*)owner->mParams;
-    if (!CanBeTarget(world, (Params*)comp))
+    if (!CanBeTarget(world, comp))
         return;
     NodeSource* src = nullptr;
     if (comp->mUseSources)
         src = *comp->mSources;
     if (!src) {
-        EntityBase* p = Alive(world, *ChildHandle(comp, comp->mTypesD0, comp->mCountC8, kTypeImageWidget));
+        EntityBase* p = FindLiveEntity(world, comp->FindOfClass(kTypeImageWidget));
         if (!p || p->GetTypeId() != kTypeImageWidget)
             return;
         src = ((SourcePart*)p)->mSource;
@@ -255,35 +211,35 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
 
     u32 tag;
     if (ring & 1) {
-        const HandleRing* last = (const HandleRing*)world->mPlayer;
+        const ComponentHistory* last = &PlayerOf(world)->mCharacters;
         const u32* h = &kInvalidHandle;
         if (last->mCount != 0) {
-            u32* items = last->mItems;
+            const u32* items = last->mHandles;
             u64 pos = last->mPosition;
-            u64 size = (u64)last->mCapacity;
+            u64 size = (u64)last->mOffset;
             h = &items[pos < size ? pos : pos - size];
         }
-        EntityBase* t = Alive(world, *h);
+        EntityBase* t = FindLiveEntity(world, *h);
         if (t && t->GetTypeId() == kTypePlayerCharacter)
-            tag = ((RingEntryProps*)t->mProps)->mTag;
+            tag = ((PlayerCharacterProps*)t->mProps)->mMarks;
         else
             tag = kNoTag;
     } else {
-        EntityBase* t = Alive(world, *ChildHandle(comp, comp->mTypesF0, comp->mCountE8, kTypeEntityMarks));
+        EntityBase* t = FindLiveEntity(world, comp->Find(kTypeEntityMarks));
         if (t && t->GetTypeId() == kTypeEntityMarks && t->GetTypeId() == kTypeEntityMarks)
             tag = ((TagPart*)t)->mTag;
         else
             tag = 0;
     }
     Records* records = self->mRecords;
-    const Matrix34* rot = comp->mRotation;
-    NodePart* part = (NodePart*)Alive(world, self->mHandle);
+    const Matrix34* rot = (const Matrix34*)comp->mPlace;
+    NodePart* part = (NodePart*)FindLiveEntity(world, self->mHandle);
     if (part && part->GetTypeId() != kTypeViewDistance)
         part = nullptr;
     if (self->mNodeCount == 0)
         return;
     u32 partId = part->mHandle;
-    u32 ownerId = comp->mId;
+    u32 ownerId = comp->mHandle;
     // the node's matrix and then the filters' probe share one slot, as in the original
     union {
         Matrix34 m;
@@ -302,7 +258,7 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
             p.z = p.z + (rot->m[2][0] * ox + rot->m[2][1] * oy + rot->m[2][2] * oz);
         }
         f32 limit = part->GetProps()->mMaxDistance;
-        const f32* vp = viewer->GetPosition();
+        const f32* vp = &viewer->mPlace->mPosition.x;
         if (limit > 0.0f) {
             f32 dx = p.x - vp[0], dy = p.y - vp[1], dz = p.z - vp[2];
             if (dx * dx + dy * dy + dz * dz > limit * limit)
@@ -320,7 +276,7 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
         }
         if (!accepted)
             continue;
-        u64 value = PartValue(part, &p, viewer->GetPosition());
+        u64 value = PartValue(part, &p, &viewer->mPlace->mPosition.x);
         u8 flag = part->GetFlag();
         f32 radius = recs[ri].mRadius;
         if (!out->mOnHeap) {

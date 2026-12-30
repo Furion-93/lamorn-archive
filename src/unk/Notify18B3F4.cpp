@@ -1,5 +1,6 @@
 // The ticker of the Text component (type 38acaaf1): it runs only while something of the text changes. Names are
 // guesses.
+#include "game/EntityComponent.h"
 #include "types.h"
 
 struct TextProps {
@@ -27,11 +28,9 @@ struct TextTicker {
     TickSignal* mSignal;  // 0x08, null when not added
 };
 
-struct TextComponent {
+struct TextComponent : ComponentWith<TextProps> {
     static constexpr u8 kLetterByLetter = 8;  // of mRevealFlags: how the text appears
 
-    u8 _000[0x30];
-    TextProps* mProps;    // 0x030
     u8 _038[8];
     TextTicker mTicker;   // 0x040
     u8 _050[0xC0 - 0x50];

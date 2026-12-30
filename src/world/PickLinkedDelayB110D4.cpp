@@ -9,13 +9,8 @@ void StartRetreat(VarmisMotion* self,
 // m: the original keeps world in x19 and the object in x21
 // 0x7100B110D4
 void StartRetreat(VarmisMotion* self, EntityWorld* world) {
-    u32 h = self->mVarmis;
-    if (h == kNullHandle)
-        return;
-    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e))
-        return;
-    if (e->GetTypeId() != kTypeVarmis)
+    EntityBase* e = LiveOfType(world, self->mVarmis, kTypeVarmis);
+    if (!e)
         return;
     PickRetreatDelay((Varmis*)e, world, &self->mDelay);
 }

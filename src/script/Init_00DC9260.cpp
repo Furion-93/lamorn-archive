@@ -131,7 +131,8 @@ extern Obj18 g_7101850D88;
 extern String18 g_7101850DA0;
 extern Pair16 g_7101850DB8;
 
-[[gnu::cold]] void Init_00DC9260() {  // 0x7100DC9260
+// 0x7100DC9260
+[[gnu::cold]] void Init_00DC9260() {
     g_7101832FD8 = kDefaultTypeWords;
     g_7101832FEC = kIdentityMatrix;
     g_710183301C = kIdentityMatrix;

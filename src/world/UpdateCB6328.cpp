@@ -10,6 +10,7 @@
 // (rate clamp, time step); a wrong divisor or description flag only reaches stubbed calls (weak).
 #include "audio/Curve.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
@@ -34,12 +35,7 @@ struct Linked {
     f32 mRate;   // 0x90
 };
 
-struct Owner {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-    u8 _08[0x28];
-    OwnerData* mData;         // 0x30
+struct Owner : ComponentWith<OwnerData> {
     u8 _38[0x878 - 0x38];
     Linked* mLinked;          // 0x878
 };
@@ -88,9 +84,8 @@ void Update(TimedUpdate* self, EntityWorld* world, f32 step)
 // 0x7100CB6328
 void Update(TimedUpdate* self, EntityWorld* world, f32 step) {  // hot
     EntityEntry* table = world->mEntries;
-    Owner* owner = (Owner*)table[SlotOf(self->mOwner)].mEntity;
-    owner->GetTypeId();
-    if (!owner->mData->mUseOwnStep)
+    Owner* owner = GetEntityAt<Owner>(table, self->mOwner);
+    if (!owner->mProps->mUseOwnStep)
         step = world->mClock->mStep;
     f32 rate = self->mRate;
     if (Linked* linked = owner->mLinked) {

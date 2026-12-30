@@ -15,5 +15,5 @@ SharedHandle AssetSourceOf(const SlotOwner* self) __asm__("fn_71003A7F88");
 // 0x71003A7F88
 SharedHandle AssetSourceOf(const SlotOwner* self) {
     WeakHandle source = FindAssetSource(self->mSlot);
-    return source.Lock();
-}
+    return source.Lock();  // inline Lock
+}  // inline ~WeakHandle

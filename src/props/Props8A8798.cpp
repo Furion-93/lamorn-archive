@@ -13,26 +13,27 @@ struct Props8A8798 {
 };
 
 // 0x71008A8798
-void Props8A8798::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+[[gnu::cold]] void Props8A8798::Load(CInputStream& in, const LooseDataScope& scope) {
+#pragma nounroll
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0x093A52B4:
-            ReadFloat(&mUnk14, in, scope);
+            ReadFloat(&mUnk14, in, scope);  // count 100000
             break;
         case 0x18FB42DF:
             {
                 StreamVec3 value;
                 ReadVec3(&value, in);
-                mUnk00 = value;
+                mUnk00.CopyFrom(value);
             }
             break;
-        case 0x48BEEAF0:
-            ReadFloat(&mUnk10, in, scope);
-            break;
         case 0x1D078CAC:
-            mUnk0C = ReadMapped8A88C0(in);
+            mUnk0C = ReadMapped8A88C0(in);  // count 25000
+            break;
+        case 0x48BEEAF0:
+            ReadFloat(&mUnk10, in, scope);  // count 100000
             break;
         default:
             in.Skip(size);

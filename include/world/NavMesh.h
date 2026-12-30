@@ -5,8 +5,9 @@
 // NavPlace is such a place together with the id of its mesh. What a character keeps is in world/Navigator.h. Names are
 // guesses; the original's are not known.
 #include "audio/AudioVec.h"
-#include "math/LoadVec.h"
+#include "math/Box.h"
 #include "math/Matrix34.h"
+#include "math/MatrixRows.h"
 #include "util/Heap.h"
 
 static constexpr u32 kNoNavMesh = 0xFFFFFFFF;
@@ -21,29 +22,7 @@ struct NavMeshFrame : Matrix34 {
 
     // MulPoint (0x710040C238), inlined
     [[gnu::always_inline]] AudioVec3 ToWorldInline(const AudioVec3& v) const {
-        float32x4_t r0 = vld1q_f32(m[0]);
-        float32x4_t r1 = vld1q_f32(m[1]);
-        float32x4_t r2 = vld1q_f32(m[2]);
-        float32x4_t r3 = vdupq_n_f32(0.0f);
-        float32x4_t t0 = vzip1q_f32(r0, r2);
-        float32x4_t t1 = vzip2q_f32(r0, r2);
-        float32x4_t t2 = vzip1q_f32(r1, r3);
-        float32x4_t t3 = vzip2q_f32(r1, r3);
-        float32x4_t c0 = vzip1q_f32(t0, t2);
-        float32x4_t c1 = vzip2q_f32(t0, t2);
-        float32x4_t c2 = vzip1q_f32(t1, t3);
-        float32x4_t c3 = vzip2q_f32(t1, t3);
-        float32x2_t xy = vld1_f32(&v.x);
-        float32x2_t z = LoadOne(v.z);
-        float32x4_t r = vmulq_lane_f32(c0, xy, 0);
-        r = vfmaq_lane_f32(r, c1, xy, 1);
-        r = vfmaq_lane_f32(r, c2, z, 0);
-        r = vaddq_f32(c3, r);
-        AudioVec3 out;
-        out.z = vgetq_lane_f32(r, 2);
-        out.y = vgetq_lane_f32(r, 1);
-        out.x = vgetq_lane_f32(r, 0);
-        return out;
+        return StoreXyz<AudioVec3>(MovePoint(LoadColumns(m), &v.x));
     }
 };
 AudioVec3 TransformPoint(const NavMeshFrame& m,
@@ -275,11 +254,6 @@ struct NavRegionList {
 };
 static_assert(sizeof(NavRegionList) == 0x228);
 
-struct NavBox {
-    AudioVec3 mMin;
-    AudioVec3 mMax;
-};
-
 // what a way through the regions costs
 struct NavCosts {
     u32 mValues[2];
@@ -295,7 +269,7 @@ NavRegion* FindNearestRegion(NavMesh* mesh, const AudioVec3* pos, u32 flags, u32
                              const u8* accessFlags, const u32* accessIds, u32 layers, f32 range, u32 unk0, u32 unk1,
                              u32 unk2) __asm__("Fn_71001A15E4");
 // such regions that touch a box
-u32 FindRegionsInBox(NavMesh* mesh, NavRegionList* out, const NavBox* box, u32 flags, u32 mask, u32 canFly,
+u32 FindRegionsInBox(NavMesh* mesh, NavRegionList* out, const Box* box, u32 flags, u32 mask, u32 canFly,
                      const u8* accessFlags, const u32* accessIds, u32 layers, u32 unk) __asm__("Fn_71001BA6EC");
 // 0 when there is a way from one region to the other
 u32 CheckRoute(NavMesh* mesh, NavRegion* from, NavRegion* to, u32 flags,

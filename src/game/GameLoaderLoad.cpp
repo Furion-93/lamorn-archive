@@ -46,8 +46,8 @@ INLINE void StartMusic(const AssetRef& music) {
     // the defaults of the header are those of a sound at a place
     AudioStreamParams params;
     params.mEmitterKey = (u32)-1;
-    params.mFlags = 0x100;
-    params.mFlags1C = 2;
+    params.mFlags = AudioSlot::kForListeners;
+    params.mFlags1C = AudioSlot::kUsesSends;
     params.mRadius = 0.0f;
     CopyBytes(&params.mTransform, &kIdentity, sizeof(kIdentity));
     StartAudioStream(&source, &params);  // what it returns is not kept

@@ -43,6 +43,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BASE, BUILD, ROOT, beside, load_functions, open_orig  # noqa: E402
+import fetch_sdl3  # noqa: E402
 import link as hybrid  # noqa: E402
 import nso  # noqa: E402
 
@@ -1058,8 +1059,15 @@ def ffmpeg_libs():
 def cross_dlls():
     """the DLLs mp4.exe needs besides FFmpeg's, next to it (on Windows native_update.py and MinGW's PATH do this)"""
     if CROSS:
-        for src in (os.path.join(SDL2, 'bin', 'SDL2.dll'), '/usr/x86_64-w64-mingw32/lib/libwinpthread-1.dll'):
-            shutil.copy2(src, OUT)
+        sdl_dlls()
+        shutil.copy2('/usr/x86_64-w64-mingw32/lib/libwinpthread-1.dll', OUT)
+
+
+def sdl_dlls():
+    """SDL3's DLLs next to mp4.exe if tools/fetch_sdl3.py has built them, else SDL2's"""
+    ready = fetch_sdl3.ready()
+    for src in [os.path.join(fetch_sdl3.OUT, n) for n in fetch_sdl3.DLLS] if ready else [os.path.join(SDL2, 'bin', 'SDL2.dll')]:
+        shutil.copy2(src, OUT)
 
 
 def pkg_config(*args):
@@ -1087,7 +1095,7 @@ def system_flags():
             [os.path.join(OUT, 'aliases.ld')] + vulkan_libs() + libs + ['-lGL', '-lz', '-lpthread', '-ldl', '-lm']
     cross_dlls()
     return ['-I', os.path.join(SDL2, 'include', 'SDL2'), '-D_WIN32_WINNT=0x0A00'], [], \
-        vulkan_libs() + ['-L', os.path.join(SDL2, 'lib'), '-lmingw32', '-lSDL2', '-lopengl32', '-static-libgcc', '-static-libstdc++', '-mconsole'] + ffmpeg_libs()
+        vulkan_libs() + ['-L', os.path.join(SDL2, 'lib'), '-lmingw32', '-lSDL2', '-lopengl32', '-lole32', '-static-libgcc', '-static-libstdc++', '-mconsole'] + ffmpeg_libs()
 
 
 # handlers of the menu's components, seen first by port/launcher/PcMenu.cpp
@@ -1132,7 +1140,7 @@ def link_exe(objs, data_s, port_lib, extra=()):
         print(r.stderr[-4000:])
         return 1
     launcher = []
-    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'SaveSlots'):
+    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'SaveSlots', 'Stalls'):
         launcher.append(os.path.join(OUT, f'launcher_{name}.o'))
         r = subprocess.run([gxx, *LAUNCHER_FLAGS, '-c', os.path.join(ROOT, 'port', 'launcher', name + '.cpp'),
                             '-I', os.path.join(ROOT, 'port', 'include')] + cflags + ['-o', launcher[-1]],

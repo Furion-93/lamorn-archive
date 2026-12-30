@@ -9,30 +9,21 @@ AllocSize MeasureProps4CDE38(CInputStream& in) __asm__("Fn_71004CDE38");
 AllocSize MeasureProps4CE0EC(CInputStream& in);
 
 // 0x71004CE0EC
-AllocSize MeasureProps4CE0EC(CInputStream& in) {
+AllocSize MeasureProps4CE0EC(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x83D0605C:  // CameraBlend.RotationEasing
-            r = MeasureProps4CDE38(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRare(MeasureProps4CDE38(in));  // count 100000
             break;
         case 0x6EFF91BB:
-            r = MeasureProps44C324(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRare(MeasureProps44C324(in));  // count 375
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 999
             break;
         }
     }

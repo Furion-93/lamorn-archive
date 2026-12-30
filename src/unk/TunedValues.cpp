@@ -10,7 +10,7 @@ struct TunedValues {
 
 // 0x71007F5C84
 void TunedValues::Load(const ParamSet& params) {  // hot
-    mValues[1] = params.mUnk18;
+    mValues[1] = params.mHandle;
     mValues[0] = params.Lookup(kTypeLife);
     mValues[17] = params.Lookup(kTypeAim);
     mValues[23] = params.Lookup(kTypeMoveState);

@@ -744,7 +744,7 @@ static void TestSceneClock() {
         int done = 1;
         auto image = [&](bool scene, double took) {  // GameSystem::Update's loop
             const float more = clock.Next(scene ? done : 0, took, took, step);
-            CHECK(more == 0 || more == step);
+            CHECK(more == 0 || (more >= step && more < 0.051f));
             real += took, worst = std::max(worst, real - game);
             bank += more + std::min(step, (float)took);
             for (bool last = done = 0; !last; done++) {
@@ -760,14 +760,23 @@ static void TestSceneClock() {
         CHECK(std::fabs(real - game) < 0.04);
         for (int i = 0; i < 100; i++) image(true, 1.5 / rate);  // too slow all the time
         CHECK(std::fabs(real - game) < 0.05);
+        for (int i = 0; i < 100; i++) {  // 20 images per second
+            image(true, 0.05);
+            CHECK(i < 20 || std::fabs(real - game) < 0.1);
+        }
+        for (int i = 0; i < rate; i++) image(true, 1 / rate);
+        for (int i = 0; i < 7; i++) image(true, 1.2);  // many long ones: nothing of them is lost
+        CHECK(real - game > 7);
+        for (int i = 0; i < 9 * rate; i++) image(true, 1 / rate);
+        CHECK(std::fabs(real - game) < 0.04);
         image(true, 60);  // a load: at most 3 s of it
         const double before = game, start = real;
         for (int i = 0; i < 10 * rate; i++) image(true, 1 / rate);
-        CHECK(std::fabs(game - before - (real - start) - 3) < 0.05);
+        CHECK(std::fabs(game - before - (real - start) - 3) < 0.07);
         image(true, 0.5), image(false, 1 / rate);
         CHECK(clock.Behind() == 0 && clock.Next(0, 2, 2, step) == 0);
         CHECK(clock.Next(1, 3, 0.01, step) == 0 && clock.Behind() < 0.01);  // begins at the end of a load
-        CHECK(clock.Next(1, 3, 3, step) == step);
+        CHECK(clock.Next(1, 3, 3, step) >= step);
     }
 }
 

@@ -1,6 +1,6 @@
 // The transform an entry of an object's table targets: the target is the object itself, its linked
 // entity, the first matching or the nearest of a list of id/handle references; the transform comes from
-// the target's parameter-linked entity (kTypeInteractionUser) when there is one, else from the target, and is
+// the target's component of type kTypeInteractionUser when there is one, else from the target, and is
 // optionally pushed towards the linked entity on the horizontal plane. Names are guesses.
 #include "audio/SoundShape.h"
 #include "game/ComponentState.h"
@@ -12,32 +12,18 @@
 #include "math/Normalize.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
 #include "util/Product.h"
+#include "world/EntityPlace.h"
 #include "world/GuidHandleMap.h"
-#include "world/TargetParams.h"
 
 u32 FindGuidHandle(const GuidHandleMap* map, const GuidKey* key);  // 0x710029C6A8
 
 extern u32 gTargetRefKind __asm__("g_71018BC1C0");  // 0x71018BC1C0, the reference kind that is searched
 
-// what mXform points to: the matrix, and the position again behind it
-struct Pose {
-    Matrix34 mMatrix;  // 0x00
-    u8 _30[0xC];
-    f32 mPos[3];       // 0x3C
-};
-
 Matrix34 EntityXform(EntityBase* e, EntityWorld* world) __asm__("Fn_710029C62C");  // 0x710029C62C
 
-struct Target {
-    u8 _00[0x1C];
-    u8 mFlags;      // 0x1C
-    u8 _1D[0x38 - 0x1D];
-    Pose* mXform;  // 0x38
-    // its parameters (Params) share the object's offsets
-};
-
-static inline Target* TargetOf(EntityBase* e) { return (Target*)e->mParams; }
+static inline ParamSet* TargetOf(EntityBase* e) { return e->mParams; }
 
 struct RefOwner {
     u8 _00[8];
@@ -78,7 +64,7 @@ struct Self {
     u8 _000[0x10];
     RefList* mRefs;      // 0x10
     u8 _018[8];
-    Target* mTarget;     // 0x20
+    ParamSet* mTarget;     // 0x20
     u8 _028[8];
     EntryTable* mTable;  // 0x30
     u8 _038[0x25C - 0x38];
@@ -94,7 +80,7 @@ struct Self {
 };
 
 // the target behind a reference: an alive entity whose object is active
-static inline Target* RefTarget(EntityWorld* world, const Ref* ref) {
+static inline ParamSet* RefTarget(EntityWorld* world, const Ref* ref) {
     struct {
         u32 guid[4];
         u32 handle;
@@ -107,9 +93,9 @@ static inline Target* RefTarget(EntityWorld* world, const Ref* ref) {
             return nullptr;
     }
     EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e))
+    if (!IsAliveAs(e, h))
         return nullptr;
-    Target* t = TargetOf(e);
+    ParamSet* t = TargetOf(e);
     if (!t || !IsActiveState(t->mFlags))
         return nullptr;
     return t;
@@ -128,11 +114,11 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
         return false;
     Entry* entries = table->mEntries;
     s32 mode = self->mModeSet ? self->mMode : entries[(u32)index].mMode;
-    Target* target;
+    ParamSet* target;
     if (mode == 0) {
         target = self->mTarget;
     } else if ((u32)(mode - 2) < 2) {
-        Target* from = nullptr;
+        ParamSet* from = nullptr;
         if (EntityBase* e = FindLiveEntity(world, self->mLinkHandle))
             from = TargetOf(e);
         if (!from)
@@ -155,20 +141,20 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
                     break;
             }
         } else {
-            const Pose* o = from->mXform;
-            f32 ox = o->mPos[0], oy = o->mPos[1], oz = o->mPos[2];
+            const EntityPlace* o = from->mPlace;
+            f32 ox = o->mPosition.x, oy = o->mPosition.y, oz = o->mPosition.z;
             f32 best = kMaxFloat;
             target = nullptr;
             for (; ref != end; ++ref) {
                 if (ref->mKind != kind || ref->mOwner->mId != owner)
                     continue;
-                Target* t = RefTarget(world, ref);
+                ParamSet* t = RefTarget(world, ref);
                 if (!t)
                     continue;
-                const Pose* x = t->mXform;
-                f32 dx = x->mPos[0] - ox;
-                f32 dy = x->mPos[1] - oy;
-                f32 dz = x->mPos[2] - oz;
+                const EntityPlace* x = t->mPlace;
+                f32 dx = x->mPosition.x - ox;
+                f32 dy = x->mPosition.y - oy;
+                f32 dz = x->mPosition.z - oz;
                 f32 d = dx * dx + dy * dy + dz * dz;
                 if (d < best) {
                     best = d;
@@ -186,23 +172,23 @@ bool ResolveTarget(Self* self, EntityWorld* world, s32 index, Matrix34* out) {
     }
     if (!target)
         return false;
-    EntityBase* linked = FindTypedEntity(world, ((const Params*)target)->Get(kTypeInteractionUser),
+    EntityBase* linked = FindTypedEntity(world, target->Find(kTypeInteractionUser),
                                          kTypeInteractionUser);
     if (linked) {
         Matrix34 x = EntityXform(linked, world);
         __builtin_memcpy(out, &x, sizeof(x));
     } else {
-        __builtin_memcpy(out, target->mXform, sizeof(Matrix34));
+        __builtin_memcpy(out, target->mPlace, sizeof(Matrix34));
     }
     f32 push = self->mPushSet ? self->mPush : entries[(u32)index].mPush;
     if (push > 0.0f) {
         if (EntityBase* e = FindLiveEntity(world, self->mLinkHandle)) {
-            if (Target* t = TargetOf(e)) {
-                const Pose* x = t->mXform;
+            if (ParamSet* t = TargetOf(e)) {
+                const EntityPlace* x = t->mPlace;
                 AudioVec3 v;
-                v.x = x->mPos[0] - out->m[0][3];
+                v.x = x->mPosition.x - out->m[0][3];
                 v.y = 0.0f;
-                v.z = x->mPos[2] - out->m[2][3];
+                v.z = x->mPosition.z - out->m[2][3];
                 if (CanNormalizeVec(&v)) {
                     NormalizeInPlace(&v);
                     out->m[0][3] += Product(push, v.x);

@@ -141,7 +141,38 @@ class Quick:
         self._write(tuple(blocks.lines[blocks.start:blocks.end + 1]))
         cmd = blocks.w['flags'] + builder.file_flags(self.src) + [
             '-fprofile-sample-use=' + self.prof, '-I', os.path.dirname(blocks.path), '-c', self.src, '-o', self.out, '-###']
-        self.cc1 = shlex.split(subprocess.run(cmd, capture_output=True, text=True).stderr.strip().split('\n')[-1])
+        self.cc1 = self._cc1(cmd)
+        # through IR as compile_via_ir does (NOCAPTURE, TAILCALL); it does not change with the counts, so it is kept
+        self.ll, self.kept, self.now = self.out + '.ll', {}, None
+        i = cmd.index('-c')
+        open(self.ll, 'w').close()
+        self.front = self._cc1(cmd[:i] + ['-S', '-emit-llvm', '-Xclang', '-disable-llvm-passes', self.src, '-o', self.ll, '-###'])
+        self.back = self._cc1(cmd[:i] + ['-Wno-unused-command-line-argument', '-Wno-override-module', '-c', self.ll, '-o', self.out, '-###'])
+        self.ir = builder.uses_nocapture([blocks.path] + (builder.deps(builder.obj_for(blocks.path)) or []))
+
+    @staticmethod
+    def _cc1(cmd):
+        return shlex.split(subprocess.run(cmd, capture_output=True, text=True).stderr.strip().split('\n')[-1])
+
+    def _lower(self, body):
+        """the IR of the body in self.ll; the compiler's run if it fails"""
+        key = tuple(re.sub(r'\s*//.*', '', x) for x in body)
+        if key not in self.kept:
+            run = subprocess.run(self.front, capture_output=True, text=True)
+            if run.returncode:
+                self.now = None
+                return run
+            with open(self.ll, encoding='utf-8') as f:
+                text = f.read()
+            if len(self.kept) > 60:
+                self.kept.pop(next(iter(self.kept)))
+            self.kept[key] = builder.patch_tailcall(builder.patch_nocapture(text))
+            self.now = None
+        if self.now != key:
+            with open(self.ll, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(self.kept[key])
+            self.now = key
+        return None
 
     def _write(self, body):
         with open(self.src, 'w', encoding='utf-8', newline='\n') as f:
@@ -151,7 +182,7 @@ class Quick:
     def score(self, body):
         """as blocks.score((body, ()))"""
         self._write(body)
-        run = subprocess.run(self.cc1, capture_output=True, text=True)
+        run = self.ir and self._lower(body) or subprocess.run(self.back if self.ir else self.cc1, capture_output=True, text=True)
         self.obj, self.err = None, run.stderr[:600]
         if run.returncode:
             return refit.WORST
@@ -163,7 +194,9 @@ class Quick:
         """[line of the body or None] for each instruction, from the debug information"""
         self._write(body)
         asm = self.out + '.s'
-        cmd = ['-S' if x == '-emit-obj' else asm if x == self.out else x for x in self.cc1]
+        if self.ir and self._lower(body):
+            return []
+        cmd = ['-S' if x == '-emit-obj' else asm if x == self.out else x for x in (self.back if self.ir else self.cc1)]
         if subprocess.run(cmd, capture_output=True).returncode:
             return []
         with open(asm, encoding='utf-8') as f:
@@ -188,8 +221,9 @@ class Quick:
         with open(self.src, 'w', encoding='utf-8', newline='\n') as f:
             f.write(text.replace('#pragma clang diagnostic ignored "-Weverything"', ''))  # lifted code
         first = text[:text.index('\n'.join(body))].count('\n') + 1
+        # without the others: an error by default (narrowing, a return without a value) would end the run before these
         cmd = ['-fsyntax-only' if x == '-emit-obj' else x for x in self.cc1] + [
-            '-Wuninitialized', '-Wsometimes-uninitialized', '-Wconditional-uninitialized']
+            '-Wno-everything', '-Wuninitialized', '-Wsometimes-uninitialized', '-Wconditional-uninitialized']
         found = re.findall(r':(\d+):\d+: warning: (.*uninitialized.*)',
                            subprocess.run(cmd, capture_output=True, text=True).stderr)
         self.where = [(int(k) - first, t) for k, t in found if first <= int(k) < first + len(body)]

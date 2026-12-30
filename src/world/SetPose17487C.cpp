@@ -1,32 +1,15 @@
-// Sylux_RotateToFaceTarget: sets the position and the rotation of a node. The position is relative to an origin and
-// kept in doubles; what really changed is marked, and unless only the node itself is meant, both go to its object too.
-// Names are guesses, except that of the script function.
+// Sylux_RotateToFaceTarget: puts a body at a position and a rotation. The position is relative to an origin and kept in
+// doubles; what really changed is marked, and unless keepsLast is set the pose at the start of the step becomes this
+// one too. Names are guesses, except that of the script function.
 #include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vec3d.h"
+#include "physics/Physics.h"
 
-struct NodeObject;
+using phys::MotionState;
 
-u64 SetNodePosition(NodeObject* node,
-                    const Vec3* pos) __asm__("_Z10Init1749ACP9Obj1749ACPh");  // 0x71001749AC, the node's own position
-void SetNodeRotation(NodeObject* node, const Quat* rot) __asm__("fn_7100174A50");
-
-struct PoseNode {
-    enum : u64 { kPositionChanged = 2, kRotationChanged = 4 };
-
-    u8 unk00[0x18];
-    u64 mDirty;  // 0x18
-    u8 unk20[0x8];
-    Vec3d mPosition;  // 0x28
-    Quat mRotation;   // 0x40
-    u8 unk50[0x120 - 0x50];
-    Vec3d mOrigin;  // 0x120
-
-    u8* Object() { return unk00 + 0x10; }
-};
-
-void SetPose(PoseNode* self, const Vec3* pos, const Quat* rot,
-             u32 ownOnly) __asm__("_Z13SetPose17487CP15PoseOwner17487CPK12Vec3f_17487CPK10Quat174A50j");
+// 0x71001749AC
+void SetLastPosition(MotionState* motion, const phys::Vec3* pos) __asm__("_Z10Init1749ACP9Obj1749ACPh");
 
 namespace {
 
@@ -37,25 +20,26 @@ inline bool NearlyEqual(f32 a, f32 b) { return IsNear(a, b, kFloatEpsilon); }
 
 // M: equiv finds no difference (86 %); the original sets up its frame only before the two calls
 // 0x710017487C
-void SetPose(PoseNode* self, const Vec3* pos, const Quat* rot, u32 ownOnly) {
+void phys::SetPose(Body* body, const Vec3* pos, const Quat* rot, u32 keepsLast) {
+    MotionState* now = &body->mNow;
     f64 x = pos->x, y = pos->y, z = pos->z;
-    Vec3d& p = self->mPosition;
-    const Vec3d& o = self->mOrigin;
+    Vec3d& p = (Vec3d&)now->mPos;
+    const Vec3d& o = (const Vec3d&)now->mOrigin;
     Vec3d rel = {p.x - o.x, p.y - o.y, p.z - o.z};
     if (!NearlyEqual(rel.x, x) || !NearlyEqual(rel.y, y) || !NearlyEqual(rel.z, z)) {
         p.x = o.x + x;
         p.y = o.y + y;
         p.z = o.z + z;
-        self->mDirty |= PoseNode::kPositionChanged;
+        now->mChanged |= MotionState::kPosition;
     }
-    Quat& q = self->mRotation;
+    Quat& q = now->mRot;
     if (!NearlyEqual(q.x, rot->x) || !NearlyEqual(q.y, rot->y) || !NearlyEqual(q.z, rot->z) ||
         !NearlyEqual(q.w, rot->w)) {
         q = *rot;
-        self->mDirty |= PoseNode::kRotationChanged;
+        now->mChanged |= MotionState::kRotation;
     }
-    if (ownOnly)
+    if (keepsLast)
         return;
-    SetNodePosition((NodeObject*)self->Object(), pos);  // cold
-    SetNodeRotation((NodeObject*)self->Object(), rot);  // cold
+    SetLastPosition(now, pos);  // cold
+    now->SetLastRotation(rot);  // cold
 }

@@ -6,9 +6,9 @@
 // 0x7100745D48
 [[gnu::cold]] void BuildNodeTransform(OptionalNodeTransform* out, NodeSource* source,
                                                const TransformNode* node) {  // hot
-    if (node->mMode == 0) {
+    if (node->mMode == kNoTransform) {
         out->mValid = 0;
-    } else if (node->mMode == 1) {
+    } else if (node->mMode == kSourceTransform) {
         NodeTransform t = source->GetTransform(node);
         if (out->mValid) {
             out->mValue = t;

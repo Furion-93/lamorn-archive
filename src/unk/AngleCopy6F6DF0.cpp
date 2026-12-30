@@ -22,8 +22,8 @@ struct AngleOwner {
 
 void CopyAngle(AngleOwner* self) __asm__("_Z15CopyAngle6F6DF0P16AngleOwner6F6DF0");  // 0x71006F6DF0
 
-// m: load scheduling (the original loads the target pointer first)
 // 0x71006F6DF0
 [[gnu::cold]] void CopyAngle(AngleOwner* self) {
-    (*self->mTarget)->mAngleDeg = self->mSource->mAngleDeg * kRadiansPerDegree * kDegreesPerRadian;
+    auto* target = *self->mTarget;
+    target->mAngleDeg = self->mSource->mAngleDeg * kRadiansPerDegree * kDegreesPerRadian;
 }

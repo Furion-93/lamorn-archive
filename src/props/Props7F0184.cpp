@@ -17,34 +17,37 @@ void ReadProps7F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& sco
 
 // 0x71007F0184
 void ReadProps7F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x70051659:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mAsset08 = tmp;
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x5F843598:
+                ReadString(&p->mString18, in, scope);  // count 2777777
+                break;
+            case 0x4510D848:
+                {
+                    alignas(8) IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);
+                    CopyByWord(&p->mIdGuid30, tmp);  // count 2777777
+                }
+                break;
+            case 0x70051659:
+                {
+                    alignas(8) StreamGuid tmp;
+                    ReadAssetId(&tmp, in);
+                    CopyByWord(&p->mAsset08, tmp);  // count 499999999
+                }
+                break;
+            case 0x27CD1ACF:
+                ReadSharedList61A140(&p->mList48, in, scope);  // count 1111111
+                break;
+            default:
+                in.Skip(size);
+                break;
             }
-            break;
-        case 0x5F843598:
-            ReadString(&p->mString18, in, scope);
-            break;
-        case 0x4510D848:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mIdGuid30 = tmp;
-            }
-            break;
-        case 0x27CD1ACF:
-            ReadSharedList61A140(&p->mList48, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

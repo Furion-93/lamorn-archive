@@ -3,6 +3,8 @@
 
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/RowSum.h"
+#include "util/FastMath.h"
 
 // 0x7100277CE4
 Quat QuatMul(const Quat& a, const Quat& b) {
@@ -36,13 +38,7 @@ Quat QuatSlerp(f32 t, const Quat* a, const Quat* b) {  // hot
     float32x4_t qb = vld1q_f32(&b->w);
     float32x4_t v = vmulq_n_f32(qa, t0);
     v = vmlaq_n_f32(v, qb, t1);
-    float32x4_t sq = vmulq_f32(v, v);
-    float32x2_t sum = vadd_f32(vget_high_f32(sq), vget_low_f32(sq));
-    sum = vpadd_f32(sum, sum);
-    float32x2_t e = vrsqrte_f32(sum);
-    e = vmul_f32(e, vrsqrts_f32(sum, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(sum, vmul_f32(e, e)));
-    v = vmulxq_lane_f32(v, e, 0);
+    v = vmulxq_lane_f32(v, Rsqrt2(RowSum(vmulq_f32(v, v))), 0);
     return {vgetq_lane_f32(v, 0), vgetq_lane_f32(v, 1), vgetq_lane_f32(v, 2), vgetq_lane_f32(v, 3)};
 }
 

@@ -2,6 +2,7 @@
 // The point of an entity that can be aimed at: a component of the class kTypeTargetPoints (game/PlayerAim.h, there
 // TargetPoints) knows it, from a source, or it is the place of the entity, each plus an offset. Names are guesses.
 #include "game/PlayerAim.h"
+#include "ui/Component.h"
 #include "util/VirtualSlots.h"
 #include "world/EntityPlace.h"
 
@@ -39,7 +40,7 @@ OFFSET_ASSERT(TargetPointComponent, mSource, 0x98);
     }
     Vec3 offset = points->mProps->mOffset;
     if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f) {
-        const f32(*axes)[4] = GetPlace(points->mEntity)->mToWorld;
+        const f32(*axes)[4] = GetPlace(points->mEntity)->mToWorld.m;
         pos.x += axes[0][0] * offset.x + axes[0][1] * offset.y + axes[0][2] * offset.z;
         pos.y += axes[1][0] * offset.x + axes[1][1] * offset.y + axes[1][2] * offset.z;
         pos.z += axes[2][0] * offset.x + axes[2][1] * offset.y + axes[2][2] * offset.z;

@@ -6,18 +6,26 @@
 void FillPattern(u8* dst, u64 size, const void* pattern, u64 patternSize)
     __asm__("_Z17FillPattern9EC87CPhmPKvm");  // 0x71009EC87C
 
-// M: the original keeps the short-buffer case and the loop exit after the loop
 // 0x71009EC87C
-void FillPattern(u8* dst, u64 size, const void* pattern, u64 patternSize) {
-    u8* end = dst + size;
+[[gnu::cold]] void FillPattern(u8* dst, u64 size, const void* pattern, u64 patternSize) {  // hot 100
     u8* p = dst;
     const void* src = pattern;
-    if (size >= patternSize) {
-        CopyMemory(dst, pattern, patternSize);
+    u8* end = size + dst;
+    if (size >= patternSize) {} else {
+    L_N1B:;
+    if (p < end)
+        CopyMemory(p, src, end - p);  // count 50
+    return;
+    }
+    goto L_N1;
+    L_N1:;
+    asm volatile("" : "+r"(size));
         u64 n = patternSize;
+        CopyMemory(dst, pattern, patternSize);
         p = dst + n;
         for (;;) {
-            u8* next = p + n;  // cold
+            u8* next = n + p;  // cold
+            asm("" : "+r"(next));  // cold
             if (next >= end)  // cold
                 break;
             CopyMemory(p, dst, n);  // cold
@@ -25,7 +33,5 @@ void FillPattern(u8* dst, u64 size, const void* pattern, u64 patternSize) {
             n *= 2;  // cold
         }
         src = dst;
-    }
-    if (p < end)
-        CopyMemory(p, src, end - p);
+    goto L_N1B;
 }

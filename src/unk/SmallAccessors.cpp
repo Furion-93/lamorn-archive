@@ -1,5 +1,6 @@
 // Small accessors that tools/lift_equal.py had only as register-by-register lifts (src/lifted, status M).
 // Names are guesses.
+#include "game/EntityComponent.h"
 #include "types.h"
 
 struct Pair2 {
@@ -212,9 +213,7 @@ struct LimitConfig {
     u8 _00[0x130];
     s32 mLimit;  // 0x130
 };
-struct LimitUser {
-    u8 _00[0x30];
-    LimitConfig* mConfig;  // 0x30
+struct LimitUser : ComponentWith<LimitConfig> {
     u8 _38[0xA4 - 0x38];
     s32 mValue;  // 0xA4
 };
@@ -309,7 +308,7 @@ void AddRate(RateUser* self) {
 // 0x71012F28F4
 bool Reached(LimitUser* self) {
     s32 value = self->mValue;
-    return value >= self->mConfig->mLimit;
+    return value >= self->mProps->mLimit;
 }
 
 // 0x7100D39A70

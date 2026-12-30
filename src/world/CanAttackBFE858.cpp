@@ -7,6 +7,7 @@
 // before the rest and the pre-checks last.
 #include "ai/CoverCombat.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "memory/Alloc.h"
 
 // has a state at +0x88, which is 8 when the enemy may hurry
@@ -58,23 +59,6 @@ struct SightQuery {
 };
 bool TestSight(EntityWorld* world, SightQuery* query) __asm__("Fn_71002B8AC0");
 
-[[gnu::always_inline]] inline EntityBase* FindLive(EntityEntry* table, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* e = table[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e))
-        return nullptr;
-    return e;
-}
-
-// a component that is there for sure; its type is asked and dropped, as in the original
-template <class T>
-[[gnu::always_inline]] inline T* Get(EntityEntry* table, u32 handle) {
-    EntityBase* e = table[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    return (T*)e;
-}
-
 bool ShouldAbandonCoverPoint(CoverCombat* self,
                              EntityWorld* world) __asm__("_Z15CanAttackBFE858P11AimerBFE858P11WorldBFE858");
 
@@ -83,7 +67,7 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
     if (!self->mUsesPoint)
         return true;
     EntityEntry* table = world->mEntries;
-    EntityBase* point = FindLive(table, Get<PointUser>(table, self->mPointUser)->mPoint);
+    EntityBase* point = LiveAt(table, GetEntityAt<PointUser>(table, self->mPointUser)->mPoint);
     if (!point || point->GetTypeId() != kTypeCoverPoint)
         return true;  // cold
     AiEntity* entity = self->mEntity;
@@ -103,9 +87,9 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
     if (self->mMustLeave)
         return true;  // cold
     bool hurried = false;
-    EntityBase* again = FindLive(table, Get<PointUser>(table, self->mPointUser)->mPoint);
+    EntityBase* again = LiveAt(table, GetEntityAt<PointUser>(table, self->mPointUser)->mPoint);
     if (again && again->GetTypeId() == kTypeCoverPoint) {
-        hurried = Get<StateHolder>(table, self->mUnkB8)->mState == 8 || self->mIsHurried;
+        hurried = GetEntityAt<StateHolder>(table, self->mUnkB8)->mState == 8 || self->mIsHurried;
         if (hurried && self->mTime3CC < 1.0f)
             return false;
     }
@@ -118,9 +102,9 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
         if (props->mCheck9D && self->mTime3C8 > 10.0f)
             return true;  // cold
     }
-    bool navigating = Get<NavigationState>(table, self->mNavigation)->mIsActive;
+    bool navigating = GetEntityAt<NavigationState>(table, self->mNavigation)->mIsActive;
     if ((navigating || !hurried) && self->mProps->mCheck9D) {
-        CheckData state = MakeCheckData(Get<EntityBase>(table, self->mUnk94), world);  // cold
+        CheckData state = MakeCheckData(GetEntityAt(table, self->mUnk94), world);  // cold
         if (!Check(self, world, point, &state))                                  // cold
             return true;                                                               // cold
     }

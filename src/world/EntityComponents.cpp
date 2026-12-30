@@ -4,6 +4,7 @@
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Types.h"
+#include "physics/Physics.h"
 #include "unk/ParamSet.h"
 
 EntityBase* FindComponent6AD190(EntityWorld* world, u32 handle);         // 0x71006AD190
@@ -94,23 +95,15 @@ Vec3 QueryValue(const ParamSet& params, EntityWorld* world) {
     return *(e ? &((const VectorComponent*)e)->mVectorB : &kZero);
 }
 
-u32* FindLinkedRecord(const ParamUser* user, EntityWorld* world)
+phys::Body* FindCharacterBody(const ParamUser* user, EntityWorld* world)
     __asm__("_Z22FindLinkedRecord666548PK9ParamUserP11EntityWorld");  // 0x7100666548
 
-// 0x7100666548 (the same body as FindLinkedRecord, 0x71001A9FD0)
-u32* FindLinkedRecord(const ParamUser* user, EntityWorld* world) {
-    u32 handle = user->mParams->Get(kTypeCharacterPhysics);
-    if (handle != kNullHandle) {
-        EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == kTypeCharacterPhysics &&
-            e->GetTypeId() == kTypeCharacterPhysics && world->mRecords) {
-            u32 link = e->mLinkHandle;
-            if (link != kNullHandle) {
-                u32* rec = world->mRecords->mRecords[RecordSlotOf(link)];
-                if (rec && *rec == link)
-                    return rec;
-            }
-        }
+// 0x7100666548 (the same as FindCharacterBody in game/EntityLink.cpp, 0x71001A9FD0)
+phys::Body* FindCharacterBody(const ParamUser* user, EntityWorld* world) {
+    EntityBase* e = LiveOfType(world, user->mParams->Get(kTypeCharacterPhysics), kTypeCharacterPhysics);
+    if (e && e->GetTypeId() == kTypeCharacterPhysics && world->GetPhysics()) {
+        if (phys::Body* body = world->GetPhysics()->Find(e->mLinkHandle))
+            return body;
     }
     return nullptr;
 }

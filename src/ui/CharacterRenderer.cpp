@@ -402,10 +402,11 @@ u8 CharacterRenderer::GetUnkFlag() {
     return mUnkFlag;
 }
 
-Aabb TransformAabb(const Aabb& box, const Mtx34& transform);  // 0x7100049018
+Box TransformAabb(const Box& box, const Mtx34& transform)
+    __asm__("_Z13TransformAabbRK4AabbRK5Mtx34");  // 0x7100049018
 
 // 0x7100C840D8
-Aabb CharacterRenderer::GetBounds(const Mtx34& transform) {
+Box CharacterRenderer::GetBounds(const Mtx34& transform) {
     if (mCharacter) {
         SkinnedNode* node = mCharacter->GetMainNode();  // inline GetMainNode
         if (node && node->mValidBounds) {
@@ -512,12 +513,12 @@ bool CharacterRenderer::SetUvPhase(f32 phase) {  // hot
     LockedAnimation animation;
     LockUvPhase(&animation, 0, mUvPhase);
     if (!animation.mAnimation) {
-        ReleaseAnimation(&animation);  // inline ReleaseAnimation
+        DropHandle((SharedHandle*)&animation);  // inline DropHandle
         return false;
     }
     animation.mAnimation->mValue = phase;
     SetAnimationChanged(node, mUvPhaseBit);
-    ReleaseAnimation(&animation);  // inline ReleaseAnimation
+    DropHandle((SharedHandle*)&animation);  // inline DropHandle
     return true;
 }
 
@@ -532,12 +533,12 @@ bool CharacterRenderer::SetUvRate(f32 rate) {  // hot
     LockedAnimation animation;
     LockUvRate(&animation, 0, mUvRate);
     if (!animation.mAnimation) {
-        ReleaseAnimation(&animation);  // inline ReleaseAnimation
+        DropHandle((SharedHandle*)&animation);  // inline DropHandle
         return false;
     }
     animation.mAnimation->mValue = rate;
     SetAnimationChanged(node, mUvRateBit);
-    ReleaseAnimation(&animation);  // inline ReleaseAnimation
+    DropHandle((SharedHandle*)&animation);  // inline DropHandle
     return true;
 }
 

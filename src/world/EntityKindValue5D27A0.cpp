@@ -36,10 +36,8 @@ TaggedValue GetSlotValue(HandleOwner* owner, EntityWorld* world, const Slot* slo
 TaggedValue GetSlotValue(HandleOwner* owner, EntityWorld* world, const Slot* slots, u32 index) {  // hot
     u32 value = slots[index].mValue;
     if (value == 0) {
-        u32 handle = owner->mHandle;
-        EntityBase* e;
-        if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-            !IsAlive(e) || e->GetTypeId() != kTypePosture)
+        EntityBase* e = LiveOfType(world, owner->mHandle, kTypePosture);
+        if (!e)
             value = 1;  // cold
         else
             value = kValueOfKind[((const KindComponent*)e)->mKind];

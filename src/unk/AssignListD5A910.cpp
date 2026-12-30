@@ -29,6 +29,8 @@ struct List {
 };
 
 struct Owner {
+    static constexpr u32 kHasList = 1;  // of mFlags, a guess
+
     u32 mFlags;  // 0x00
     u8 _04[0x34];
     List mList;  // 0x38
@@ -39,6 +41,6 @@ struct Owner {
 // M: the empty-list path stores the count itself instead of jumping to the shared store with 0
 // 0x7100D5A910
 void Owner::SetList(const List* list) {  // hot
-    mFlags |= 1;
+    mFlags |= kHasList;
     mList = *list;  // inline operator=
 }

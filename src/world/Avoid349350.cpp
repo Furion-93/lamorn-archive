@@ -10,7 +10,9 @@
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "world/EntityPlace.h"
 #include "world/Navigator.h"
 
 // Status M: equiv 97 %/98 % (--force 7100349628:0), 0 different; the s2 note at ParamSize2A1930 is a
@@ -19,14 +21,7 @@
 struct Params;
 f32 GetTargetSize(EntityWorld* world, const Params* params,
                   s32 mode) __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");  // 0x71002A1930
-struct ParamSet;
 bool CanBeTarget(EntityWorld* world, const ParamSet* candidate) __asm__("Fn_71001CBC40");
-
-struct Xform {
-    Matrix34 mMatrix;  // 0x00
-    u8 _30[0xC];
-    f32 mPos[3];  // 0x3C
-};
 
 struct Owner {
     u8 _00[0x18];
@@ -49,12 +44,6 @@ struct Delegate {
     void* mExtra;
 };
 typedef void (*RadiiFn)(void* obj, EntityWorld* world, EntityBase* other, f32* inner, f32* outer);
-
-// how `other` is seen here: an entity, not a component
-struct PlacedEntity {
-    u8 _00[0x38];
-    Xform* mPlace;  // 0x38
-};
 
 Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx,
                const Delegate* radii, f32 inner, f32 outer, f32 extra)
@@ -95,7 +84,7 @@ Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mt
         return none;
     if (other->mHandle == *(self->mOwner ? &self->mOwner->mHandle : &kParamDefault))
         return none;
-    const Matrix34& place = ((PlacedEntity*)other)->mPlace->mMatrix;
+    const Matrix34& place = ((ParamSet*)other)->mPlace->mToWorld;
     Vec3 pos = PositionOf(*mtx);
     Vec3 d = PositionOf(place) - pos;
     f32 size = GetTargetSize(world, (const Params*)other, 0);
@@ -110,8 +99,8 @@ Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mt
     if (!CanBeTarget(world, (const ParamSet*)other))
         return none;
 
-    const f32* from = ((PlacedEntity*)other)->mPlace->mPos;
-    Vec3 way = {mtx->m[0][3] - from[0], mtx->m[1][3] - from[1], mtx->m[2][3] - from[2]};
+    const Vec3& from = ((ParamSet*)other)->mPlace->mPosition;
+    Vec3 way = {mtx->m[0][3] - from.x, mtx->m[1][3] - from.y, mtx->m[2][3] - from.z};
     f32 length = FastSqrt(Dot(way, way));
     f32 gap = length - extra - size;
     if (0.0f - gap >= 0.0f)

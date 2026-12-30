@@ -36,6 +36,28 @@ struct SpinLock {
             Backoff(i);  // inline Backoff
     }
 
+    // the same with the thread tail in the unsigned form (`lsr`): most inline copies are laid out like this.
+    // Calls need `// inline LockWarm`, else the markers do nothing
+    void LockWarm() {
+        for (s32 i = 0;; i++) {
+            s32 expected = 0;
+            if (__atomic_compare_exchange_n(&mLocked, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
+                break;
+            s32 n = mSpinCount;
+            if (n == 0) {
+                if ((u32)i >= 10000)  // cold
+                    nn::os::YieldThread();  // cold
+            } else if (i < (n >> 2)) {
+            } else if (i < (n >> 1)) {  // warm 100
+                asm volatile("yield");  // warm 100 (an intrinsic would get no count)
+            } else if (n > i) {  // warm 30
+                nn::os::YieldThread();  // warm 30
+            } else {
+                nn::os::SleepThread({1000000});  // cold
+            }
+        }
+    }
+
     void Unlock() { StoreRelease(&mLocked, 0); }
 
     s32 mSpinCount;  // 0x00, 0 = spin 10000 times before yielding
@@ -51,6 +73,12 @@ public:
     // take a strong and a weak reference
     void AddRef() {
         mLock.Lock();  // inline Lock
+        mStrongCount++;
+        mWeakCount++;
+        mLock.Unlock();
+    }
+    void AddRefWarm() {
+        mLock.LockWarm();  // inline LockWarm
         mStrongCount++;
         mWeakCount++;
         mLock.Unlock();
@@ -71,9 +99,12 @@ public:
     SharedHandle();   // 0x7100E44FB0
     explicit SharedHandle(void* object);  // 0x7100BA5840, a new control block for object
     // copy: takes a strong and a weak reference
-    SharedHandle(const SharedHandle& other) : mControl(other.mControl) {
-        mControl->AddRef();
-        mObject = other.mObject;
+    SharedHandle(const SharedHandle& other) {
+        SharedControl* control = other.mControl;
+        control->AddRefWarm();  // inline AddRefWarm
+        void* object = other.mObject;
+        mControl = control;
+        mObject = object;
     }
     ~SharedHandle();  // 0x710001A5B0
     SharedHandle& operator=(SharedHandle&& other);  // 0x7100E450A8
@@ -88,23 +119,42 @@ public:
 };
 SIZE_ASSERT(SharedHandle, 0x10);
 
+// both references of a handle dropped, inline: calls need `// inline DropHandle`
+[[gnu::always_inline]] inline void DropHandle(SharedHandle* h) {
+    h->mControl->mLock.LockWarm();  // inline LockWarm
+    if (--h->mControl->mStrongCount == 0) {
+        h->mObject = nullptr;  // cold
+        h->mControl->mLock.Unlock();  // cold
+        h->mControl->DestroyObject();  // cold
+    } else {
+        h->mControl->mLock.Unlock();
+    }
+    h->mControl->mLock.LockWarm();  // inline LockWarm
+    if (--h->mControl->mWeakCount == 0) {
+        delete h->mControl;  // cold
+        h->mControl = nullptr;  // cold
+    } else {
+        h->mControl->mLock.Unlock();
+    }
+}
+
 // the weak half of a SharedHandle: keeps only the control block alive. The destructor's out-of-line
 // copy is 0x710014D814 (reached through a src/auto thunk).
 class WeakHandle {
 public:
     WeakHandle(const WeakHandle& other) {
         SharedControl* control = other.mControl;
-        control->mLock.Lock();
+        control->mLock.LockWarm();  // inline LockWarm
         control->mWeakCount++;
         control->mLock.Unlock();
         mControl = control;
         mObject = other.mObject;
     }
     ~WeakHandle() {
-        mControl->mLock.Lock();
+        mControl->mLock.LockWarm();  // inline LockWarm
         if (--mControl->mWeakCount == 0) {
-            delete mControl;
-            mControl = nullptr;
+            delete mControl;  // inline-cold
+            mControl = nullptr;  // inline-cold
         } else {
             mControl->mLock.Unlock();
         }
@@ -113,15 +163,16 @@ public:
     // a strong handle to the object, an empty one when the object is gone
     SharedHandle Lock() const {
         SharedControl* control = mControl;
-        control->mLock.Lock();
+        void* object = mObject;
+        control->mLock.LockWarm();  // inline LockWarm
         if (control->mStrongCount >= 1) {
             control->mWeakCount++;
             control->mStrongCount++;
             control->mLock.Unlock();
-            return SharedHandle(control, mObject);
+            return SharedHandle(control, object);
         }
-        control->mLock.Unlock();
-        return SharedHandle(gNullSharedControl.Ref(), nullptr);
+        control->mLock.Unlock();  // inline-cold
+        return SharedHandle(gNullSharedControl.Ref(), nullptr);  // inline-cold
     }
 
     SharedControl* mControl;  // 0x00

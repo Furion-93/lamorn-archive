@@ -21,53 +21,53 @@ struct ObjB5CD98 {
 void InitB5CD98(ObjB5CD98* self, u8* a1, u8* a2);
 
 // 0x7100B5CD98
-void InitB5CD98(ObjB5CD98* self, u8* a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0xB5D1EE78:  // cold
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
-                return;  // cold
-            }  // cold
-            self->mUnk38 = 1;  // cold
-            Obj58D1F8_Dispatch(self, a1, (u64)At<u32>(a2, 0x8));  // cold
-            return;  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            ActivateObject3C29A0(self);  // cold
-            return;  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            HandleACTV(self);  // cold
-            return;  // cold
-        case 0xACE4B9B5:  // cold
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // cold
-                u32 v4 = At<u32>(a2, 0x8);  // cold
-                u64 t2 = (u64)(a1) + 0x6F0268ull;  // cold
-                HandleIdle(At<u64>(At<u64>(t2, 0), 0x7A8), a1, self, (u64)v4);  // cold
-                return;  // cold
-            }  // cold
-            return;  // cold
-        case 0xEE818F45:  // cold
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
-                return;  // cold
-            }  // cold
-            self->mUnk38 = 0;  // cold
-            Obj58D1F8_Dispatch(self, a1, (u64)At<u32>(a2, 0x8));  // cold
-            return;  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            Node55868C_ClearPending(self);  // cold
-            return;  // cold
-        case 0xBF22469B:  // cold
-            Fn_7100B5CEF0(self, a1, a2);  // cold
-            return;  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            HandleICTV(self);  // cold
-            return;  // cold
-        case 0x5844454C:  // 'XDEL'
-            break;
-        default:  // cold
-            Fn_710042FD18(self);  // cold
-            return;  // cold
+void InitB5CD98(ObjB5CD98* self, u8* a1, u8* a2) {  // hot 10000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 1
+            return;  // count 1
+        case 0x5844454C:  // XDEL
+            break;  // count 9926
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 1
+            return;  // count 1
+        case 0xEE818F45:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 1
+                return;  // count 1
+            }
+            self->mUnk38 = 0;  // count 1
+            Obj58D1F8_Dispatch(self, a1, (u64)At<u32>(a2, 0x8));  // count 1
+            return;  // count 1
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 1
+            return;  // count 1
+        case 0xB5D1EE78:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 72
+                return;  // count 50
+            }
+            self->mUnk38 = 1;  // count 72
+            Obj58D1F8_Dispatch(self, a1, (u64)At<u32>(a2, 0x8));  // count 72
+            return;  // count 72
+        case 0xBF22469B:
+            Fn_7100B5CEF0(self, a1, a2);  // count 1
+            return;  // count 1
+        case 0xACE4B9B5:
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 1
+                u32 value8 = At<u32>(a2, 0x8);  // count 1
+                u64 part = (u64)(a1) + 0x6F0268ull;  // count 1
+                HandleIdle(At<u64>(At<u64>(part, 0), 0x7A8), a1, self, (u64)value8);  // count 1
+                return;  // count 1
+            }
+            return;  // count 1
+        default:
+            Fn_710042FD18(self);  // count 1
+            return;  // count 1
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 1
+            return;  // count 1
     }
-        u32 v9 = At<u32>(a2, 0x8);
-        u64 t4 = (u64)(a1) + 0x6F0268ull;
-        HandleIdle(At<u64>(At<u64>(t4, 0), 0x7A8), a1, self, (u64)v9);
+        u32 value8_2 = At<u32>(a2, 0x8);
+        u64 part_2 = (u64)(a1) + 0x6F0268ull;
+        HandleIdle(At<u64>(At<u64>(part_2, 0), 0x7A8), a1, self, (u64)value8_2);
 }

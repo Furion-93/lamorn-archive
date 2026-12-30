@@ -1,5 +1,6 @@
 // The rear end of the long shape that an entity has, or its front end, where the body of the entity is. Without a
 // body or such a shape the place of the entity. Names are guesses.
+#include "game/ComponentClasses.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/PlayerAim.h"
@@ -7,7 +8,6 @@
 #include "physics/Physics.h"
 #include "ui/ComponentLinks.h"
 #include "util/Product.h"
-#include "util/VirtualSlots.h"
 #include "world/EntityPlace.h"
 
 
@@ -17,9 +17,6 @@ struct LongShape : phys::Shape {
     phys::Vec3 mEnd;    // 0x30
 };
 
-struct MoverComponent : VirtualSlots<16> {
-    virtual phys::Body* GetBody(EntityWorld* world);  // +0x80
-};
 struct ShapeComponent : CEntityComponent {
     u8 _28[0x38 - 0x28];
     phys::Shape* mShape;  // 0x38
@@ -78,6 +75,6 @@ Vec3 GetShapeEnd(CEntityComponent* self, EntityWorld* world, bool front) {
             }
         }
     }
-    const f32(*m)[4] = GetPlace(self->mEntity)->mToWorld;
+    const f32(*m)[4] = GetPlace(self->mEntity)->mToWorld.m;
     return PositionOf(m);
 }

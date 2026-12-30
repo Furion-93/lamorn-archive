@@ -2,6 +2,7 @@
 // accept the id of the owner's parameter set: then false. Names are guesses.
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/ParamDefault.h"
 
@@ -10,11 +11,7 @@ struct Params {
     u32 mId;  // 0x18
 };
 
-struct Entity {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();      // called on the owner, result not used
-    virtual u32 GetTypeId();   // 0x18
+struct Entity : EntityHead {
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
@@ -25,10 +22,6 @@ struct Entity {
     virtual void Unk58();
     virtual void Unk60();
     virtual bool Accepts(u32 id);  // 0x68
-    u8 unk08[0x10];
-    u32 mHandle;   // 0x18
-    u8 mFlags;     // 0x1C
-    u8 unk1D[3];
     Params* mParams;  // 0x20
 };
 
@@ -47,19 +40,15 @@ bool LinkedReady(Self* self, EntityWorld* world)
 // 0x7101302378
 bool LinkedReady(Self* self, EntityWorld* world) {  // hot
     EntityEntry* entries = world->mEntries;
-    u32 handle = self->mTarget;
-    if (handle != kNullHandle) {
-        Entity* e = (Entity*)entries[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == kPointClass) {
-            if (!IsActiveState(e->mFlags))
-                return false;
-            Entity* owner = (Entity*)entries[SlotOf(self->mOwner)].mEntity;
-            owner->Unk10();
-            Params* params = owner->mParams;
-            const u32* id = params ? &params->mId : &kParamDefault;
-            if (!e->Accepts(*id))
-                return false;
-        }
+    Entity* e = LiveOfClass<Entity>(entries, self->mTarget, kPointClass);
+    if (e) {
+        if (!IsActiveState(e->mFlags))
+            return false;
+        Entity* owner = GetEntityAt<Entity>(entries, self->mOwner);
+        Params* params = owner->mParams;
+        const u32* id = params ? &params->mId : &kParamDefault;
+        if (!e->Accepts(*id))
+            return false;
     }
     return self->mReady;
 }

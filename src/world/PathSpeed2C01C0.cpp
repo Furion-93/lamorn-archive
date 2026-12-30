@@ -6,6 +6,7 @@
 // result of +0x58 is returned as an optional float. Names are guesses.
 // Status M: equiv covers 98 % / 96 % with 0 differences (only '? byte > 1' notes); ~165 lines differ in block layout.
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
@@ -55,6 +56,7 @@ struct Helper {
     ComponentSlot* mComponents;  // 0xF8
     s32 mCurrent;                // 0x100
     u8 _104[0x398 - 0x104];
+    enum Mode : s32 { kForward = 0, kDirectional = 1 };  // kForwardLocomotion, kDirectionalLocomotion
     s32 mMode;  // 0x398
     u8 _39C[0x444 - 0x39C];
     f32 mStartSpeed;  // 0x444
@@ -114,8 +116,7 @@ OptionalOf<f32> PathSpeed(Self* self, EntityWorld* world, const Vec3* from, cons
         return ret;
     }
     EntityEntry* table = world->mEntries;
-    Owner* owner = (Owner*)table[SlotOf(self->mOwner)].mEntity;
-    owner->GetTypeId();
+    Owner* owner = GetEntityAt<Owner>(table, self->mOwner);
     OwnerData* data = *owner->mData;
     u32 step = *(data->mAlt ? &data->mStep[1] : &data->mStep[0]);
     Helper* h = (Helper*)FindTypedEntityOnceIn(table, self->mHelper, kTypeNavigation);
@@ -138,9 +139,9 @@ OptionalOf<f32> PathSpeed(Self* self, EntityWorld* world, const Vec3* from, cons
         } else {
             f32 top = h->mFixedTop ? h->mTopSpeed : h->mComponents[h->mCurrent].mPtr->TopSpeed(world);
             f32 accel;
-            if (h->mMode == 0)
+            if (h->mMode == Helper::kForward)
                 accel = AccelOf(h)->mAccel[0];
-            else if (h->mMode == 1)
+            else if (h->mMode == Helper::kDirectional)
                 accel = AccelOf(h)->mAccel[1];
             else
                 accel = 0.0f;

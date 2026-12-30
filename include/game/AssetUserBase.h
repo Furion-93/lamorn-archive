@@ -2,17 +2,13 @@
 // Base of the objects that the constructors in src/game/AssetUser*.cpp make: a resource, a kind and what the object
 // does. Names are guesses.
 #include "util/RefCounted.h"
-
-struct ResourceRef {
-    u64 mData;
-    RefCounted* mOwner;
-};
+#include "util/RefPairs.h"
 
 struct AssetUserBase {
     // the resource is taken by value
-    [[gnu::always_inline]] AssetUserBase(const ResourceRef* resource, u32 kind, const void* vtable) {
-        RefCounted* owner = resource->mOwner;
-        u64 data = resource->mData;
+    [[gnu::always_inline]] AssetUserBase(const KeyedRef* resource, u32 kind, const void* vtable) {
+        RefCounted* owner = resource->mRef;
+        u64 data = resource->mKey;
         TRef<RefCounted> param(owner);
         mOwner = owner;
         mUnk10 = 0;

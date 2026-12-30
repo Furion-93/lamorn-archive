@@ -4,10 +4,7 @@
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
 
-
 enum Direction : s32 { kForward, kBack, kRight, kLeft, kUp, kDown };
-
-phys::Matrix GetMatrix(const phys::Body* body) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");  // 0x71001B7C1C
 
 struct DirectionOwner {
     u8 _00[0xC8];
@@ -22,13 +19,13 @@ phys::Vec3 GetBodyDirection(const DirectionOwner* self, EntityWorld* world, s32 
 phys::Vec3 GetBodyDirection(const DirectionOwner* self, EntityWorld* world, s32 direction) {  // hot
     EntityBase* e = FindTypedEntityOnce(world, self->mCharacter, kTypeCharacterPhysics);
     phys::Vec3 r = {0.0f, 0.0f, 1.0f};
-    RecordTable* bodies = world->mRecords;
-    if (!bodies)
+    phys::World* physics = world->GetPhysics();
+    if (!physics)
         return r;  // cold
     u32 handle = e->mLinkHandle;
     if (handle == kNullHandle)
         return r;  // cold
-    const phys::Body* body = (const phys::Body*)bodies->mRecords[RecordSlotOf(handle)];
+    const phys::Body* body = physics->mBodies[BodySlotOf(handle)];
     if (!body || body->mHandle != handle)
         return r;  // cold
     switch (direction) {

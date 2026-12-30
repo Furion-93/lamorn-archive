@@ -5,16 +5,11 @@
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
 #include "util/Opaque.h"
+#include "util/ValueBlock.h"
 
 struct InitObj {
     void* mVtbl;  // 0x00
     u64 mValue;  // 0x08
-};
-
-struct InitBlock {
-    void* mVtbl;  // 0x00
-    s32 mRefCount;  // 0x08
-    InitObj mObj;  // 0x10
 };
 
 extern u8 kBlockVtableE54547F0[] __asm__("g_71017EC210");  // 0x71017EC210, block vtable (+0x10)
@@ -27,9 +22,9 @@ void Fill11CCD80(u8* src, u64* obj) __asm__("Fn_71011CCD80");
 
 template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(u8*, u64*)>
 [[gnu::always_inline]] inline TSharedPtr<InitObj> MakeSharedInit(u8* src) {
-    InitBlock* block = AllocFor<InitBlock>();
+    ValueBlock<InitObj>* block = AllocFor<ValueBlock<InitObj>>();
     block->mRefCount = 1;
-    block->mVtbl = BlockVtbl;
+    block->mVtable = BlockVtbl;
     block->mObj.mValue = 0;
     block->mObj.mVtbl = ObjVtbl;
     RefCounted* owner = (RefCounted*)block;

@@ -2,6 +2,7 @@
 // times (+0x210 short, +0x218 long) depending on whether a gate entity (parameter kTypeJump) lets it
 // through, scaled; every listener is told until one answers 1. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
@@ -69,8 +70,7 @@ struct Gate {
 };
 
 static inline bool GateOpen(EntityWorld* world, const Gate* gate) {
-    GateOwner* owner = (GateOwner*)world->mEntries[SlotOf(gate->mOwner)].mEntity;
-    owner->GetTypeId();
+    GateOwner* owner = GetEntityAt<GateOwner>(world, gate->mOwner);
     GateState* st = *owner->mState;
     if (st->mPhase <= 3 && st->mMode != 2)
         return false;

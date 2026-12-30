@@ -14,24 +14,25 @@ struct Props8CD8AC {
 
 // 0x71008CD8AC
 void Props8CD8AC::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+#pragma nounroll
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 2152
         switch (id) {
-        case 0xD1181633:
-            ReadFloat(&mUnk08, in, scope);
-            break;
-        case 0x061F7B4A:
-            ReadBool(&mUnk12, &in);
-            break;
-        case 0xF96C2C3F:
-            ReadBool(&mUnk11, &in);
+        case 0x55418C44:
+            ReadFloat(&mUnk0C, in, scope);  // count 1500000000
             break;
         case 0x6DCC2B5A:
-            ReadBool(&mUnk10, &in);
+            ReadBool(&mUnk10, in, scope);  // count 2548828125
             break;
-        case 0x55418C44:
-            ReadFloat(&mUnk0C, in, scope);
+        case 0xD1181633:
+            ReadFloat(&mUnk08, in, scope);  // count 3000000000
+            break;
+        case 0xF96C2C3F:
+            ReadBool(&mUnk11, in, scope);  // count 5859375
+            break;
+        case 0x061F7B4A:
+            ReadBool(&mUnk12, in, scope);  // count 1500000000
             break;
         default:
             in.Skip(size);

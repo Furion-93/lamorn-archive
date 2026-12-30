@@ -32,7 +32,7 @@ void NotifyWeak(WeakList* self, void* arg) {
         for (WeakHandle *it = self->mItems, *end = it + n; it != end; ++it) {
             SharedControl* c = it->mControl;
             void* obj = it->mObject;
-            c->mLock.Lock();
+            c->mLock.LockWarm();  // inline LockWarm
             if (c->mStrongCount >= 1) {
                 c->mStrongCount++;
                 c->mWeakCount++;

@@ -15,23 +15,23 @@ struct PropsADFCD4 {
 void ReadPropsADFCD4(PropsADFCD4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ADFCD4");
 
 // 0x7100ADFCD4
-void ReadPropsADFCD4(PropsADFCD4* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadPropsADFCD4(PropsADFCD4* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 2
         switch (id) {
-        case 0x284B7D52:
-            Fn_710087A570(&p->mUnk08, in, scope);
-            break;
-        case 0x4A3B5C38:
-            ReadFloat(&p->mUnk1C, in, scope);
-            break;
         case 0x8E9F9DE9:
-            ReadBool(&p->mUnk20, in, scope);
+            ReadBool(&p->mUnk20, in, scope);  // count 3
             break;
         case 0xF62BDE06:
             ReadFloat(&p->mUnk18, in, scope);
+            break;
+        case 0x284B7D52:
+            Fn_710087A570(&p->mUnk08, in, scope);  // count 32
+            break;
+        case 0x4A3B5C38:
+            ReadFloat(&p->mUnk1C, in, scope);
             break;
         default:
             in.Skip(size);

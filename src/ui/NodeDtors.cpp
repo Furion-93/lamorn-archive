@@ -46,7 +46,7 @@ template <typename List>
 }
 
 [[gnu::always_inline]] static inline void Release(LockedAnimation* it) {
-    it->mControl->mLock.Lock();
+    it->mControl->mLock.LockWarm();  // inline LockWarm
     if (--it->mControl->mStrongCount == 0) {
         it->mAnimation = nullptr;
         it->mControl->mLock.Unlock();
@@ -139,7 +139,7 @@ void Destroy(SkinnedNodeState* state) {
 
 [[gnu::always_inline]] static inline void SetEmpty(LockedAnimation* animation) {
     SharedControl* null = &gNullSharedControl;
-    null->mLock.Lock();
+    null->mLock.LockWarm();  // inline LockWarm
     null->mStrongCount++;
     null->mWeakCount++;
     null->mLock.Unlock();

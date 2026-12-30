@@ -4,6 +4,55 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## v0.4.2 (2026-12-30)
+
+Shader des ganzen Spiels schon beim ersten Start vorbereitet, Schnellreise im normalen Spiel und Korrekturen für Vulkan: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).
+
+**Shader: weniger Ruckler ab dem ersten Start**
+- **Alle acht Gebiete werden beim ersten Start vorbereitet,** ab dem Titelbild und mit einer Prozentanzeige im Stil des Spiels. Am flüssigsten
+  läuft es, wenn du wartest, bis sie verschwindet. Du kannst auch gleich losspielen: Der Rest geht im Hintergrund weiter, dein Gebiet zuerst.
+  Nach einem neuen Grafiktreiber läuft die Vorbereitung noch einmal
+- Vorbereitet wird jetzt genau die Form, die das Spiel zeichnet. Bisher wurden viele Shader eines Gebiets beim Spielen noch einmal übersetzt
+- Auch Wetter, Spiegelungen und die anderen Effekte des Ports werden vorbereitet und nicht erst, wenn sie zum ersten Mal zu sehen sind
+- **Erste Szene eines neuen Spiels:** Das Bild konnte bis zu 12 Sekunden stehen, danach fehlte der Ton. Jetzt warten beide zusammen und nur so
+  lange wie nötig
+- In einem Test mit gebremstem Treiber und ohne Warten am Titelbild stand das Bild am längsten Stück 2,4 statt 7,2 Sekunden. Kurze Ruckler sind
+  weiter möglich, vor allem, wenn du sofort losspielst. Auf einer echten Grafikkarte konnten wir es noch nicht messen: Schreib uns gern, wie es
+  läuft, am besten mit Log
+
+**Bild**
+- Behoben mit Vulkan: Die Tiefe wurde gelesen, während sie geschrieben wurde. Im Sol-Tal geschah das in gewöhnlichen Szenen; auf manchen
+  Grafikkarten flackern dort vielleicht deshalb die Schatten. Auf einer AMD-Karte konnten wir das noch nicht prüfen
+
+**Spiel**
+- **Schnellreise:** Auf der globalen Karte auf ein Gebiet zeigen, in dem du schon warst, und den rechten Stick drücken. Ab dem Schlüssel der
+  Volt-Schmiede; aus einem Gebiet heraus erst, wenn es abgeschlossen ist. Ab Werk an („Schnellreise“ auf der Seite „Spielmodus“)
+- **Jede Reise** führt durch einen Tunnel aus Licht statt über den Ladebildschirm, auch im Freien Spiel
+- **Beste Qualität suchen** misst das Spiel und nicht mehr das Menü, aus dem es gestartet wird. Bisher konnte es eine zu hohe Stufe wählen
+
+**Auch gegen Ruckler**
+- Ein Controller oder anderes Eingabegerät, das dazukommt oder wegfällt, hält das Spiel nicht mehr kurz an
+- Mit Vulkan bleibt Grafikspeicher für den nächsten Raum erhalten, und das Zeichnen wartet seltener auf die Grafikkarte
+- Szenen mit vielen Effekten brauchen weniger vom Prozessor
+
+**Controller**
+- **Zielen mit Bewegung, das von selbst wegdriftet,** wie es mit Joy-Cons gemeldet wurde: Leg den Controller ein paar Sekunden hin. Das Spiel
+  lernt dann den Nullpunkt des Sensors und zieht ihn ab
+- **SDL 3 unter Windows:** Es nutzt den Nullpunkt, der in Switch-Controllern gespeichert ist, und kann Controller der Switch 2 am USB-Kabel
+  erkennen (nicht über Bluetooth)
+- Beides konnten wir noch nicht mit echten Controllern prüfen. Schreib uns gern, wie es läuft
+
+**Boss-Rush**
+- Behoben: In seiner letzten Phase zielte Sylux an Samus vorbei
+- **Sylux EX** (in Arbeit): eine lebendigere Aura, die bei ihm bleibt, und ein schwarzes Bild, bis er vor dir steht
+- Die Türen des Zwischenraums sind verriegelt, seine Statue lässt sich nicht mehr scannen, und das Leuchten an der Tür hat keine harte Kante
+
+**Code**
+- 580 Funktionen mehr stimmen Byte für Byte (jetzt 73.944)
+- Neue Werkzeuge, die nach der ursprünglichen Schreibweise einer Funktion suchen (`tools/rephrase.py`, `readfit.py`, `switchtree.py`, `treefit.py`)
+- Entitäten und Komponenten teilen sich Typen und Nachschlagefunktionen statt Kopien
+- Der Log nennt den Prozessor und womit ein langes Bild beschäftigt war
+
 ## v0.4.1 (2026-12-29)
 
 Vor allem Fehlerbehebungen, weniger Ruckler in allen Gebieten und ein Boss-Rush aus dem eigenen Spiel: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.1).

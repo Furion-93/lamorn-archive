@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// build-flags: -O2
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -18,33 +19,32 @@ void Fn_71009F90AC(Obj9F90AC* self, u64 a1, Arg2_9F90AC* a2) __asm__("Fn_71009F9
 
 // 0x71009F90AC
 void Fn_71009F90AC(Obj9F90AC* self, u64 a1, Arg2_9F90AC* a2) {
-    u64 v0 = self->mUnk08;
-    u64 t0 = (u64)a1 - v0;
-    u64 t1 = (s64)t0 >> 2;
-    u32 v1 = self->mUnk00;
-    u32 v2 = self->mUnk04;
-    u64 t2 = (u64)(s32)v1;
-    u32 t3 = (u32)t2 + 1;
-    if (!(t3 <= v2)) {
+    u64 part = (u64)a1 - self->mUnk08;
+    u64 step = (s64)part >> 2;
+    u64 part2 = (u64)(s32)self->mUnk00;
+    u32 part3 = 1 + (u32)part2;
+    if (part3 > self->mUnk04) {
         Fn_71009F9140(self);
     }
-    u64 t4 = ~t1;
-    if ((s64)(u64)(t4 + t2) >= 0) {
-        u64 l0 = t2;
-        for (;;) {
-            u8* t5 = (u8*)((u64)&((f32*)(self->mUnk08))[l0]);
-            At<u32>(t5, 0) = At<u32>(t5, -4);
-            if (t1 == (u64)((u8*)l0 - 1)) {
+    u64 part4 = ~step;
+    asm("" : "+r"(part4));
+    if ((s64)(u64)(part4 + part2) >= 0) {
+        u64 cursor = part2;  // count 1
+        asm volatile("" : : : "memory");  // count 1
+        for (;;) {  // count 1
+            u8* bits = (u8*)((u64)&((f32*)(self->mUnk08))[cursor]);
+            At<u32>(bits, 0) = At<u32>(bits, -4);
+            if (step == (u64)((u8*)cursor - 1)) {
                 break;
+            } else {
+                cursor = (u64)cursor - 1;  // warm 1
             }
-            l0 = (u64)l0 - 1;  // cold
         }
     }
-    u64 v5 = self->mUnk08;
-    u32 v6 = a2->mUnk00;
-    u8* t6 = (u8*)((u64)&((f32*)(v5))[t1]);
-    At<u32>(t6, 0) = v6;
-    u32 v7 = self->mUnk00;
-    u32 t7 = v7 + 1;
-    self->mUnk00 = t7;
+    u64 field08 = self->mUnk08;
+    u32 made = a2->mUnk00;
+    u8* bits2 = (u8*)((u64)&((f32*)(field08))[step]);
+    At<u32>(bits2, 0) = made;
+    u32 part5 = self->mUnk00 + 1;
+    self->mUnk00 = part5;
 }

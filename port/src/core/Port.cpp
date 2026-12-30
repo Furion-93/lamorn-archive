@@ -6,9 +6,13 @@
 #include "port/SaveCopies.h"
 #include "port/Settings.h"
 #include "nvn/nvn_port.h"
+#include "../hid/Devices.h"
 #include "../vk/VkGl.h"
 
 #include <SDL.h>
+#if defined(__x86_64__)
+#include <cpuid.h>
+#endif
 
 #include <atomic>
 #include <cmath>
@@ -325,6 +329,22 @@ static void KeepFullSpeed() {
 #endif
 }
 
+// A slow game is mostly a slow processor, and a log that somebody sends said nothing about it
+static void LogComputer() {
+    std::string name;
+#if defined(__x86_64__)
+    unsigned r[12] = {};
+    if (__get_cpuid_max(0x80000000u, nullptr) >= 0x80000004u) {
+        for (unsigned i = 0; i < 3; i++) __get_cpuid(0x80000002u + i, r + 4 * i, r + 4 * i + 1, r + 4 * i + 2, r + 4 * i + 3);
+        const char* const raw = reinterpret_cast<const char*>(r);
+        for (size_t i = 0; i < sizeof r && raw[i]; i++)  // Intel's have rows of blanks in them
+            if (raw[i] != ' ' || (!name.empty() && name.back() != ' ')) name += raw[i];
+        while (!name.empty() && name.back() == ' ') name.pop_back();
+    }
+#endif
+    Log("computer: %s, %d threads, %.0f GiB of memory", name.empty() ? "unknown processor" : name.c_str(), SDL_GetCPUCount(), SDL_GetSystemRAM() / 1024.0);
+}
+
 bool Initialize(const Config& config) {
     if (gInitialized) return true;
     gConfig = config;
@@ -350,6 +370,7 @@ bool Initialize(const Config& config) {
     if (settings::Stored(settings::WindowSize)) gConfig.windowHeight = settings::Value(settings::WindowSize), gConfig.windowWidth = gConfig.windowHeight * (settings::Value(settings::PictureFormat) == kWide ? 64.0f / 27 : 16.0f / 9);
     if (settings::Stored(settings::Renderer) && gConfig.gpu != "cpu") gConfig.gpu = settings::Value(settings::Renderer) ? "vulkan" : "gl";
     KeepFullSpeed();
+    LogComputer();
     Uint32 flags = SDL_INIT_EVENTS | SDL_INIT_GAMECONTROLLER | SDL_INIT_HAPTIC | SDL_INIT_TIMER;
     if (config.video) flags |= SDL_INIT_VIDEO;
     if (config.audio) flags |= SDL_INIT_AUDIO;
@@ -364,6 +385,7 @@ bool Initialize(const Config& config) {
     // Face buttons by position for every controller (Hid.cpp turns them into the Switch layout). SDL's default names
     // those of Nintendo controllers by their label, which would swap A / B and X / Y on a real Switch controller.
     SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");
+    devices::Hints();
     if (SDL_Init(flags) != 0) {
         Log("SDL_Init failed: %s", SDL_GetError());
         return false;

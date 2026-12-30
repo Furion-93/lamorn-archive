@@ -48,7 +48,7 @@ void UploadTile(TiledImage* self, const TilePos* pos, const u8* src) __asm__("fn
 // M: clang peels the spin loop (as in LockWeakView), so the code is twice as big
 // 0x710041DDA4
 void UploadTile(TiledImage* self, const TilePos* pos, const u8* src) {
-    self->mLock.Lock();  // inline Lock
+    self->mLock.LockWarm();  // inline LockWarm
     if (self->mFirstLevel <= 11 && pos->mLevel <= 11) {
         s32 level = pos->mLevel - (s32)self->mFirstLevel;
         if (level >= 0 && (u32)level < self->mLevelCount) {

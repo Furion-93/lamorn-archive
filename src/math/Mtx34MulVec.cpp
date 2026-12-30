@@ -1,41 +1,22 @@
 // 3x4 row-major matrix times point, through a NEON transpose. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Box.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Functions.h"
 #include "math/LoadVec.h"
+#include "math/MatrixRows.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/RowSum.h"
 #include "math/VectorMath.h"
+#include "physics/Physics.h"
 #include "util/FastMath.h"
 
 // 0x710040C238
 Vec3 TransformPoint(const Matrix34& m, const Vec3& v) {
-    float32x4_t r0 = vld1q_f32(m.m[0]);
-    float32x4_t r1 = vld1q_f32(m.m[1]);
-    float32x4_t r2 = vld1q_f32(m.m[2]);
-    float32x4_t r3 = vdupq_n_f32(0.0f);
-    float32x4_t t0 = vzip1q_f32(r0, r2);
-    float32x4_t t1 = vzip2q_f32(r0, r2);
-    float32x4_t t2 = vzip1q_f32(r1, r3);
-    float32x4_t t3 = vzip2q_f32(r1, r3);
-    float32x4_t c0 = vzip1q_f32(t0, t2);
-    float32x4_t c1 = vzip2q_f32(t0, t2);
-    float32x4_t c2 = vzip1q_f32(t1, t3);
-    float32x4_t c3 = vzip2q_f32(t1, t3);
-    float32x2_t xy = vld1_f32(&v.x);
-    float32x2_t z = LoadOne(v.z);
-    float32x4_t r = vmulq_lane_f32(c0, xy, 0);
-    r = vfmaq_lane_f32(r, c1, xy, 1);
-    r = vfmaq_lane_f32(r, c2, z, 0);
-    r = vaddq_f32(c3, r);
-    Vec3 out;
-    out.z = vgetq_lane_f32(r, 2);
-    out.y = vgetq_lane_f32(r, 1);
-    out.x = vgetq_lane_f32(r, 0);
-    return out;
+    return StoreXyz<Vec3>(MovePoint(LoadColumns(m.m), &v.x));
 }
 
 // 0x71002570A0: every component closer than eps
@@ -45,24 +26,15 @@ bool NearlyEqual(const Vec3& a, const Vec3& b, f32 eps) {
     return __builtin_fabsf(a.y - b.y) < eps && __builtin_fabsf(a.z - b.z) < eps;  // cold
 }
 
-struct DirtyVec3Owner {
-    u8 unk00[8];
-    u64 mDirty;       // 0x08, 0x4000: mVecD4 changed
-    u8 unk10[0xC4];
-    Vec3 mVecD4;     // 0xD4
-
-    void SetVecD4(const Vec3& v) __asm__("_ZN14DirtyVec3Owner8SetVecD4ERK5Vec3f");  // 0x7100269C84
-};
-
-// Status m: the first two instructions are scheduled the other way round.
 // 0x7100269C84
-void DirtyVec3Owner::SetVecD4(const Vec3& v) {
-    if (__builtin_fabsf(mVecD4.x - v.x) < kNearEpsilon) {
-        if (__builtin_fabsf(mVecD4.y - v.y) < kNearEpsilon && __builtin_fabsf(mVecD4.z - v.z) < kNearEpsilon)  // cold
+void phys::MotionState::SetVelocityB(const Vec3& v) {
+    const Vec3& old = mVelocityB;
+    if (__builtin_fabsf(old.x - v.x) < kNearEpsilon) {
+        if (__builtin_fabsf(old.y - v.y) < kNearEpsilon && __builtin_fabsf(old.z - v.z) < kNearEpsilon)  // cold
             return;  // cold
     }
-    mVecD4 = v;
-    mDirty |= 0x4000;
+    mVelocityB = v;
+    mChanged |= kVelocityB;
 }
 
 // Status M: same operations, other float registers, and the two zero blocks are in the other order.
@@ -98,12 +70,7 @@ bool NearlyEqual2D(const Vec2* a, const Vec2* b, f32 eps) {
     return __builtin_fabsf(a->x - b->x) < eps && __builtin_fabsf(a->y - b->y) < eps;
 }
 
-struct Aabb {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
-
-Aabb TransformAabb(const Aabb& box, const Matrix34& m) __asm__("_Z13TransformAabbRK4AabbRK5Mtx34");  // 0x7100049018
+Box TransformAabb(const Box& box, const Matrix34& m) __asm__("_Z13TransformAabbRK4AabbRK5Mtx34");  // 0x7100049018
 
 static inline float32x4_t LoadPoint4(const Vec3& v) {
     return LoadXyz1(&v.x);
@@ -111,7 +78,7 @@ static inline float32x4_t LoadPoint4(const Vec3& v) {
 
 // Status M: operands of commutative multiplies swapped and the sums scheduled differently.
 // 0x7100049018: the box around the transformed box (per row: sum of the smaller / larger products)
-Aabb TransformAabb(const Aabb& box, const Matrix34& m) {
+Box TransformAabb(const Box& box, const Matrix34& m) {
     float32x4_t lo = LoadPoint4(box.mMin);
     float32x4_t hi = LoadPoint4(box.mMax);
     float32x4_t r0 = vld1q_f32(m.m[0]);
@@ -129,7 +96,7 @@ Aabb TransformAabb(const Aabb& box, const Matrix34& m) {
     float32x2_t max1 = RowSum(vmaxq_f32(a1, b1));
     float32x2_t min2 = RowSum(vminq_f32(a2, b2));
     float32x2_t max2 = RowSum(vmaxq_f32(a2, b2));
-    Aabb out;
+    Box out;
     vst1_f32(&out.mMin.x, vzip1_f32(min0, min1));
     out.mMin.z = vget_lane_f32(min2, 0);
     vst1_f32(&out.mMax.x, vzip1_f32(max0, max1));
@@ -138,6 +105,7 @@ Aabb TransformAabb(const Aabb& box, const Matrix34& m) {
 }
 
 // a * b for affine 3x4 matrices (m: instruction scheduling, the zero vector is copied instead of rematerialized)
+// MultiplyRow (math/MatrixRows.h) for the three rows at once, in the order of the original
 // 0x71005712F8
 Matrix34 Multiply(const Matrix34& a, const Matrix34& b) {
     float32x4_t a0 = vld1q_f32(a.m[0]);

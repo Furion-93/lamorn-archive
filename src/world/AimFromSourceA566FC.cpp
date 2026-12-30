@@ -1,10 +1,7 @@
 // Makes a ray from the camera of the main view straight ahead. What it is for is not known. Names are guesses.
 #include "camera/View.h"
 #include "game/EntityWorld.h"
-#include "world/HandleSource.h"
 
-struct HashedObject;
-u64 GetDirector(const MainView* view) __asm__("Fn_71005DD790");  // 0x71005DD790
 
 struct CameraRay {
     u8 _00[0x1C];
@@ -25,9 +22,9 @@ void SetRayFromCamera(CameraRay* ray,
 
 // 0x7100A566FC
 void SetRayFromCamera(CameraRay* ray, EntityWorld* world) {
-    const HandleSource* director = (const HandleSource*)GetDirector(MainViewOf(world));
-    HashedObject* camera = director->Resolve(world);
-    const Matrix34* m = (const Matrix34*)((CameraEntity*)camera)->mTransform;
+    const CameraDirector* director = GetDirector(MainViewOf(world));
+    EntityBase* camera = director->FindCamera(world);
+    const Matrix34* m = &((CameraEntity*)camera)->mPlace->mToWorld;
     f32 forwardX = m->m[0][2], x = m->m[0][3];
     f32 forwardY = m->m[1][2], y = m->m[1][3];
     f32 forwardZ = m->m[2][2], z = m->m[2][3];

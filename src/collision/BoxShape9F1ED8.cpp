@@ -2,6 +2,7 @@
 // empty reference at +0x10, the middle class (0x71017F77B8) builds and drops a temporary empty
 // reference, the box (0x71017F72A8) stores the centre (+0x18) and the size (+0x24).
 // Names are guesses.
+#include "math/Box.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/Atomic.h"
@@ -11,11 +12,6 @@ extern u8 kShapeVtable[] __asm__("g_71017E3790");  // base vtable
 extern u8 kMiddleVtable[] __asm__("g_71017F77B8");  // middle vtable
 extern u8 kBoxVtable[] __asm__("g_71017F72A8");  // box vtable
 
-struct Aabb {
-    Vec3 min;  // 0x00
-    Vec3 max;  // 0x0C
-};
-
 struct BoxShape {
     void* mVtbl;            // 0x00
     void* mUnk08;           // 0x08
@@ -24,11 +20,11 @@ struct BoxShape {
     Vec3 mSize;        // 0x24
 };
 
-void ConstructBoxShape(BoxShape* o, const Aabb* box)
+void ConstructBoxShape(BoxShape* o, const Box* box)
     __asm__("_Z23ConstructBoxShape9F1ED8P14BoxShape9F1ED8PK10Aabb9F1ED8");  // 0x71009F1ED8
 
 // 0x71009F1ED8
-void ConstructBoxShape(BoxShape* o, const Aabb* box) {  // hot
+void ConstructBoxShape(BoxShape* o, const Box* box) {  // hot
     RefCounted* null = &gNullResource;
     null->AddRef();
     o->mVtbl = kShapeVtable;
@@ -39,6 +35,6 @@ void ConstructBoxShape(BoxShape* o, const Aabb* box) {  // hot
     if (DropCount(&null->mRefCount) <= 0)
         null->Destroy();  // cold
     o->mVtbl = kBoxVtable;
-    o->mCenter = (box->min + box->max) * 0.5f;
-    o->mSize = box->max - box->min;
+    o->mCenter = (box->mMin + box->mMax) * 0.5f;
+    o->mSize = box->mMax - box->mMin;
 }

@@ -20,6 +20,9 @@ struct NodeTransform {
         return *this;
     }
 };
+// TransformNode::mMode
+enum NodeTransformMode : s32 { kNoTransform = 0, kSourceTransform = 1 };
+
 struct OptionalNodeTransform {
     NodeTransform mValue;
     u8 mValid;

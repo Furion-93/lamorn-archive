@@ -175,7 +175,8 @@ struct GameState {
     class RefCounted* mRoomsOwner;  // 0x7F5E0
     void* mUnk7F5E8;                // 0x7F5E8
     GameVariableTable* mVariables;  // 0x7F5F0
-    u64 mUnk7F5F8[2];               // 0x7F5F8
+    f64 mPlayTimeAtStart;           // 0x7F5F8, seconds
+    f64 mPlayTime;                  // 0x7F600
     GameVariableRef mChosenDifficulty;  // 0x7F608, of another enum; the damage factors are for it
     GameVariableRef mDifficulty;    // 0x7F61C, of the same enum
     TextSlot mUnk7F630;             // 0x7F630
@@ -210,6 +211,8 @@ struct GameContext {
 inline GameState* GetState(StateContext* ctx) {
     return ((GameContext*)ctx)->mGame->mState;
 }
+struct EntityWorld;
+inline GameState* GetState(EntityWorld* world) { return GetState((StateContext*)world); }
 inline GameVariableTable* GetGameVariables(StateContext* ctx) {
     return ((GameContext*)ctx)->mGame->mState->mVariables;
 }

@@ -14,23 +14,23 @@ struct Props8AB398 {
 void ReadProps8AB398(Props8AB398* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71008AB398
-void ReadProps8AB398(Props8AB398* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps8AB398(Props8AB398* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xCE73C1A7:  // IntCounter.Max
-            p->mMax = ReadLongHot(in);
+            p->mMax = ReadLongRare2(in);
             break;
         case 0xC44C38AD:  // IntCounter.InitialValue
-            ReadLongValue(&p->mInitialValue, in, scope);
+            ReadLongValue(&p->mInitialValue, in, scope);  // count 75000000
             break;
         case 0x9335598B:  // IntCounter.OverflowMode
-            p->mOverflowMode = ReadEnum8AB5C0(in);
+            p->mOverflowMode = ReadEnum8AB5C0(in);  // count 5859375
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000
             break;
         }
     }

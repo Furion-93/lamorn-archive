@@ -28,11 +28,15 @@ struct Home {
         uint64_t job = 0;
     } staging[3];
     int next = 0;
+    struct Look* look = nullptr;  // this submit's comparison, begun ahead
+    uint64_t usedIn = 0, usedNow = 0;  // the submits of an image that used it, by bit: of the last one with it, of this one
     bool Overlaps(uintptr_t from, uintptr_t to) const { return host < to && from < host + size; }
 };
 std::vector<std::unique_ptr<Home>> gHomes, gDeadHomes;
 std::atomic<int> gDirtyHomes{0};
 uint64_t gSubmits = 1;
+uint64_t gSubmitInImage = 0, gSubmitPresent = 0;
+uint64_t SubmitBit() { return 1ull << std::min<uint64_t>(gSubmitInImage, 63); }
 
 void DropHome(size_t i) {  // any thread, gMutex held; the GL objects go with the next submit
     if (gHomes[i]->dirty) gDirtyHomes--;
@@ -84,7 +88,7 @@ void HomesWritten(uintptr_t from, uintptr_t to, bool later) {
     for (auto& h : gHomes) {
         if (!h->Overlaps(from, to)) continue;
         if (later) FlushHome(*h);
-        h->checked = 0;
+        h->checked = 0, h->look = nullptr;
     }
 }
 
@@ -124,32 +128,80 @@ bool Differs(const uint8_t* a, const uint8_t* b, size_t size) {
     return d != 0;
 }
 
+// The comparison of a home with the game's memory, block by block. It can begin with the submit, on the threads of CopyThreads.h, so that
+// the draw that needs the home finds it done: what the CPU wrote before the submit is there by then. Who comes to an unfinished one
+// helps with the parts nobody has taken yet
+struct Look {
+    static constexpr size_t kBlock = 4096, kPart = 64 * kBlock;
+    const uint8_t* memory = nullptr;
+    std::shared_ptr<readback::Shadow> shadow;
+    size_t size = 0;
+    std::vector<uint8_t> differs;  // by block
+    int parts = 0;
+    std::atomic<int> next{0}, done{0};
+    void Begin(const Home& h) {
+        memory = reinterpret_cast<const uint8_t*>((uintptr_t)h.host), shadow = h.shadow, size = h.size;
+        differs.assign((size + kBlock - 1) / kBlock, 0);
+        parts = (int)((size + kPart - 1) / kPart), next = 0, done = 0;
+    }
+    void Help() {
+        const uint8_t* const before = shadow->bytes.data();
+        for (int part; (part = next.fetch_add(1)) < parts; done.fetch_add(1, std::memory_order_release)) {
+            const size_t last = std::min(((size_t)part + 1) * kPart, size);
+            for (size_t at = (size_t)part * kPart; at < last; at += kBlock) differs[at / kBlock] = Differs(memory + at, before + at, std::min(kBlock, last - at));
+        }
+    }
+    void End() {
+        Help();
+        while (done.load(std::memory_order_acquire) < parts) std::this_thread::yield();
+    }
+};
+void HelpLook(int, void* look) { static_cast<Look*>(look)->Help(); }
+std::vector<std::unique_ptr<Look>> gLooks;  // of this submit the first gLooksUsed; the threads may hold them until copies::Finish
+size_t gLooksUsed = 0;
+uint64_t gLookedAhead = 0;  // comparisons a draw found begun
+
+Look* BeginLook(const Home& h, int threads) {
+    if (gLooksUsed == gLooks.size()) gLooks.push_back(std::make_unique<Look>());
+    Look* const look = gLooks[gLooksUsed++].get();
+    look->Begin(h);
+    if (threads > 0) copies::Later(std::min(threads, look->parts), HelpLook, look);
+    return look;
+}
+
+// At the begin of a submit: the homes that the same submit of the last image used
+void LookAhead() {
+    gSubmitInImage = gPresents == gSubmitPresent ? gSubmitInImage + 1 : 0, gSubmitPresent = gPresents;
+    static const bool off = EnvInt("MP4_GL_LOOK_AHEAD", 1) == 0;
+    if (off || !copies::Threads()) return;
+    for (auto& h : gHomes) {
+        if (h->lastUse + 2 < gPresents || !((h->lastUse == gPresents ? h->usedIn : h->usedNow) & SubmitBit())) continue;
+        if (!PendingRead(h->host, h->host + h->size)) h->look = BeginLook(*h, copies::Threads());
+    }
+}
+void EndLooks() {  // after copies::Finish
+    for (auto& h : gHomes) h->look = nullptr;
+    for (size_t i = 0; i < gLooksUsed; i++) gLooks[i]->shadow.reset();
+    gLooksUsed = 0;
+}
+
 // What the CPU wrote since the last use goes to the home: word by word, as the GPU may have newer content beside it. Nobody waits:
 // the copies under way leave those words alone (Shadow::written).
 void CheckHome(Home& h) {
     if (h.checked == gSubmits) return;
-    if (const uint64_t n = PendingRead(h.host, h.host + h.size)) WaitForRead(n);
+    if (const uint64_t n = PendingRead(h.host, h.host + h.size)) WaitForRead(n), h.look = nullptr;
     h.checked = gSubmits;
     const uint8_t* memory = reinterpret_cast<const uint8_t*>((uintptr_t)h.host);
     readback::Shadow& s = *h.shadow;
     uint8_t* shadow = s.bytes.data();
-    static constexpr size_t kBlock = 4096, kPart = 64 * kBlock;
-    struct Look {
-        const uint8_t *memory, *shadow;
-        size_t size;
-        std::vector<uint8_t> differs;  // by block
-    };
-    static Look look;  // gMutex held
-    look.memory = memory, look.shadow = shadow, look.size = h.size, look.differs.assign((h.size + kBlock - 1) / kBlock, 0);
-    copies::Split((int)((h.size + kPart - 1) / kPart), [](int part, void* with) {
-        Look& l = *static_cast<Look*>(with);
-        const size_t last = std::min(((size_t)part + 1) * kPart, l.size);
-        for (size_t at = (size_t)part * kPart; at < last; at += kBlock)
-            l.differs[at / kBlock] = Differs(l.memory + at, l.shadow + at, std::min(kBlock, last - at));
-    }, &look);
+    constexpr size_t kBlock = Look::kBlock;
+    gLookedAhead += h.look != nullptr;
+    Look* const look = h.look ? h.look : BeginLook(h, h.size > Look::kPart ? copies::Threads() : 0);
+    h.look = nullptr;
+    look->End();
     for (size_t at = 0; at < h.size; at += kBlock) {
         const size_t end = std::min(at + kBlock, h.size);
-        if (!look.differs[at / kBlock]) continue;
+        if (!look->differs[at / kBlock]) continue;
         std::lock_guard<std::mutex> lock(s.mutex);
         const bool newer = h.dirty || !readback::IsDone(h.job);  // the GPU has newer content than the shadow
         for (size_t i = at; i < end;) {
@@ -243,11 +295,16 @@ size_t PlaceFor(size_t size) {
     return MakePlace(size, 2);
 }
 
+void Used(Home& h) {
+    if (h.lastUse != gPresents) h.usedIn = h.usedNow, h.usedNow = 0;
+    h.lastUse = gPresents, h.usedNow |= SubmitBit();
+}
+
 Home* HomeFor(uint64_t host, size_t size) {  // null: no place left
     for (size_t i = 0; i < gHomes.size();) {
         Home& h = *gHomes[i];
         if (h.host == host && h.size == size) {
-            h.lastUse = gPresents;
+            Used(h);
             CheckHome(h);
             return &h;
         }
@@ -262,7 +319,7 @@ Home* HomeFor(uint64_t host, size_t size) {  // null: no place left
     if (!place) return nullptr;
     if (const uint64_t n = PendingRead(host, host + size)) WaitForRead(n);
     auto h = std::make_unique<Home>();
-    h->host = host, h->size = size, h->at = place, h->checked = gSubmits, h->lastUse = gPresents;
+    h->host = host, h->size = size, h->at = place, h->checked = gSubmits, h->lastUse = gPresents, h->usedNow = SubmitBit();
     const uint8_t* memory = reinterpret_cast<const uint8_t*>((uintptr_t)host);
     h->shadow = std::make_shared<readback::Shadow>();
     h->shadow->bytes.assign(memory, memory + size);

@@ -4,13 +4,10 @@
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
 
-struct PosedEntity {
-    u8 _00[0x38];
-    const Matrix34* mPlacement;  // 0x38
-};
 struct AnimatedCharacter;
+struct ParamSet;
 struct PosedModel {
-    PosedEntity* mEntity;           // 0x00
+    ParamSet* mEntity;           // 0x00
     AnimatedCharacter* mCharacter;  // 0x08, see ui/CharacterRenderer.h
     u8 _10[0x6F4 - 0x10];
     s32 mClip;                      // 0x6F4, that is played, index in the character's asset

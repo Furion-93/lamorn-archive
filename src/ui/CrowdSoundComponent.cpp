@@ -1,8 +1,9 @@
 // CCrowdSoundComponent: see include/ui/CrowdSoundComponent.h.
+#include "camera/View.h"
+#include "game/EntityLookup.h"
 #include "ui/CrowdSoundComponent.h"
 
 #include "game/EntityWorld.h"
-#include "game/PlayerSession.h"
 #include "math/Numbers.h"
 #include "ui/ComponentLinks.h"
 #include "ui/IdentityMatrix.h"
@@ -88,8 +89,7 @@ u32 CCrowdSoundComponent::GetClassType() const {
 }
 
 [[gnu::always_inline]] inline const PlacesComponent* CCrowdSoundComponent::GetPlaces(StateContext* ctx) const {
-    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[SlotOf(mPlaces)].mEntity;
-    places->GetTypeId();
+    PlacesComponent* places = GetEntityAt<PlacesComponent>((EntityWorld*)ctx, mPlaces);
     return places;
 }
 
@@ -115,23 +115,18 @@ u32 CCrowdSoundComponent::GetClassType() const {
     return CCrowdSoundComponent::kNobody;  // cold
 }
 
-// the entity that stands for the player
-// profile: _ZL15GetPlayerEntityP12StateContext
-[[gnu::always_inline]] static inline const EntityInfo* GetPlayerEntity(StateContext* ctx) {
-    const PlayerHandle* player = ((PlayerSession*)((EntityWorld*)ctx)->mView)->mPlayer;
-    const u32* handle;
-    if (player->mUnk188)
-        handle = &player->mUnk188->mHandle;  // cold
-    else
-        handle = player->mUnk190 ? &player->mUnk190->mHandle : &player->mHandle;
+// the camera that is used now
+// profile: _ZL15GetCameraEntityP12StateContext
+[[gnu::always_inline]] static inline const EntityInfo* GetCameraEntity(StateContext* ctx) {
+    const u32* handle = GetCameraHandleRare(MainViewOf(ctx)->mDirector);
     return (const EntityInfo*)((EntityWorld*)ctx)->mEntries[SlotOf(*handle)].mEntity;
 }
 
 [[gnu::always_inline]] inline u16 CCrowdSoundComponent::FindNearestPlace(StateContext* ctx) const {
-    const Mtx34& player = *(const Mtx34*)GetPlayerEntity(ctx)->ref;
-    f32 x = player.m[0][3];
-    f32 y = player.m[1][3];
-    f32 z = player.m[2][3];
+    const Mtx34& camera = *(const Mtx34*)GetCameraEntity(ctx)->ref;
+    f32 x = camera.m[0][3];
+    f32 y = camera.m[1][3];
+    f32 z = camera.m[2][3];
     const PlacesComponent* places = GetPlaces(ctx);
     f32 min = kMaxFloat;
     u16 nearest = kNoPlace;

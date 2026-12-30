@@ -9,16 +9,21 @@
 #include <arm_neon.h>
 
 #include "audio/Curve.h"
+#include "camera/View.h"
+#include "game/ComponentClasses.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/GameSession.h"
 #include "game/PlayerAim.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/CurveValue.h"
+#include "math/MatrixRows.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "physics/Physics.h"
 #include "util/Atomic.h"
 #include "util/ExitHandler.h"
 #include "util/FastMath.h"
@@ -73,15 +78,6 @@ Targetable* FindTargetable(FreeAim* self, EntityWorld* world,
                            AimEntity* target) __asm__("Fn_7100CAEC30");                              // 0x7100CAEC30
 Vec3 GetTargetPoint(Targetable* target, EntityWorld* world, u32 point) __asm__("Fn_7100194108");  // 0x7100194108
 
-[[gnu::always_inline]] inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
-    if (h == kNone)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e))
-        return nullptr;
-    return e;
-}
-
 [[gnu::always_inline]] inline void ClearTargetSpeeds(FreeAim* self) {
     s32 n = self->mTargetSpeedCount;
     Vec3* r = self->mTargetSpeeds;
@@ -109,7 +105,7 @@ TargetPosition FindTargetPosition(EntityWorld* world, AimEntity* target, u32 poi
 Vec2 GetSurfacePush(FreeAim* self, EntityWorld* world,
                        f32 dt) __asm__("_Z11Push120DC0CP13Slider120DC0CP12World120DC0Cf");
 Vec3 ReadGyro(FreeAim* self, EntityWorld* world) __asm__("Fn_7100186F30");  // 0x7100186F30
-Vec3 ProjectPoint(AimCamera* camera, EntityWorld* world, const Vec3* p, s32 unk1,
+Vec3 ProjectPoint(MainView* view, EntityWorld* world, const Vec3* p, s32 unk1,
                      s32 unk2) __asm__("_Z18ProjectPoint1B2110P10View1B2110PvPK11Vec3f1B2110i");  // 0x71001B2110
 Quat RotationToQuat(const Matrix34* m) __asm__("_Z14RotationToQuatRK8Matrix34");                  // 0x7100088B58
 
@@ -168,14 +164,6 @@ extern const f32 kSin40 __asm__("g_71013BE5D8");
         }
     }
     return has & value;
-}
-
-[[gnu::always_inline]] inline EntityBase* FindAliveOfClass(EntityWorld* world, u32 handle, u32 type) {
-    EntityBase* e;
-    if (handle == kNone || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != type)
-        e = nullptr;
-    return e;
 }
 
 // another component of the player
@@ -245,33 +233,14 @@ template <class T>
             1.0f - Product(q.x, x2) - Product(q.y, y2)};
 }
 
-[[gnu::always_inline]] inline float32x4_t TranslationOf(const f32* row) {
-    return vsetq_lane_f32(row[3], vdupq_n_f32(0.0f), 3);
-}
 // a * b of two 3x4 matrices
 [[gnu::always_inline]] inline void Multiply34(float32x4_t* out, const Matrix34& a, const f32* b) {
     float32x4_t b0 = vld1q_f32(b), b1 = vld1q_f32(b + 4), b2 = vld1q_f32(b + 8);
-    for (u32 i = 0; i < 3; i++) {
-        float32x4_t r = vmulq_n_f32(b0, a.m[i][0]);
-        r = vfmaq_n_f32(r, b1, a.m[i][1]);
-        r = vfmaq_n_f32(r, b2, a.m[i][2]);
-        out[i] = vaddq_f32(TranslationOf(a.m[i]), r);
-    }
+    for (u32 i = 0; i < 3; i++)
+        out[i] = MultiplyRow(a.m[i], b0, b1, b2);
 }
 [[gnu::always_inline]] inline Vec3 TransformPoint(const float32x4_t* rows, f32 x, f32 y, f32 z) {
-    float32x4_t r3 = vdupq_n_f32(0.0f);
-    float32x4_t t0 = vzip1q_f32(rows[0], rows[2]);
-    float32x4_t t1 = vzip2q_f32(rows[0], rows[2]);
-    float32x4_t t2 = vzip1q_f32(rows[1], r3);
-    float32x4_t t3 = vzip2q_f32(rows[1], r3);
-    float32x4_t c0 = vzip1q_f32(t0, t2);
-    float32x4_t c1 = vzip2q_f32(t0, t2);
-    float32x4_t c2 = vzip1q_f32(t1, t3);
-    float32x4_t c3 = vzip2q_f32(t1, t3);
-    float32x4_t r = vmulq_n_f32(c0, x);
-    r = vfmaq_n_f32(r, c1, y);
-    r = vfmaq_f32(r, vdupq_n_f32(z), c2);
-    r = vaddq_f32(c3, r);
+    float32x4_t r = MovePoint(ColumnsOf(rows[0], rows[1], rows[2]), x, y, z);
     return {vgetq_lane_f32(r, 0), vgetq_lane_f32(r, 1), vgetq_lane_f32(r, 2)};
 }
 // a screen point (x, y) at depth z in the world: through the camera and mScreenToCamera
@@ -279,11 +248,6 @@ template <class T>
     float32x4_t r[3];
     Multiply34(r, cam, self->mScreenToCamera.m[0]);
     return TransformPoint(r, x, y, z);
-}
-
-template <class R, class... A>
-[[gnu::always_inline]] inline R VCall(void* obj, u32 off, A... args) {
-    return (*(R(**)(void*, A...))(*(u8**)obj + off))(obj, args...);
 }
 
 // Reads the stick: its length is smoothed and gives the speed, its direction the way.
@@ -337,8 +301,8 @@ template <class R, class... A>
 }
 
 [[gnu::always_inline]] inline void UpdateScreenFrame(FreeAim* self, EntityWorld* world) {
-    AimCamera* camera = CameraOf(world);
-    f32 z = camera->mView->mAspect;
+    MainView* view = MainViewOf(world);
+    f32 z = view->mCamera->mAspect;
     f32* a = self->mScreenToCamera.m[0];
     f32* b = self->mCameraToScreen.m[0];
     for (u32 i = 0; i < 12; i++)
@@ -361,7 +325,7 @@ template <class R, class... A>
 
 // Follows the selected target: where it is and how fast it was in the last steps.
 [[gnu::always_inline]] inline void UpdateTargetSpeed(FreeAim* self, EntityWorld* world, f32 dt) {
-    EntityBase* targetEntity = FindAlive(world, self->mTarget);
+    EntityBase* targetEntity = FindLiveEntity(world, self->mTarget);
     AimEntity* target = targetEntity ? EntityOf(targetEntity) : nullptr;
     Targetable* targetable = target ? FindTargetable(self, world, target) : nullptr;
     if (!targetable) {
@@ -479,7 +443,7 @@ template <class R, class... A>
 
 // The size of a target as the camera sees it: its width by its distance, 100 at most.
 [[gnu::always_inline]] inline f32 GetSeenSize(EntityWorld* world, u32 h) {
-    if (Targetable* target = (Targetable*)FindAliveOfClass(world, h, kTypeTargetable)) {
+    if (Targetable* target = (Targetable*)FindTypedEntityEven(world, h, kTypeTargetable)) {
         Matrix34 camera = GetCameraMatrix(world);
         Vec3 pos = GetTargetPoint(target, world, kNone);
         Vec3 offset = {pos.x - camera.m[0][3], pos.y - camera.m[1][3], pos.z - camera.m[2][3]};
@@ -515,10 +479,10 @@ template <class R, class... A>
             }
             if (moverHandle != kNone) {
                 EntityBase* mover = world->mEntries[SlotOf(moverHandle)].mEntity;
-                if (mover && mover->mHandle == moverHandle && IsAlive(mover) &&
-                    VCall<u32>(mover, 0x18) == kMoverClass) {
-                    if (const u32* r = VCall<const u32*>(mover, 0x80, world))
-                        id = r;
+                if (IsAliveAs(mover, moverHandle) &&
+                    mover->GetClassType() == kMoverClass) {
+                    if (const phys::Body* body = ((MoverComponent*)mover)->GetBody(world))
+                        id = &body->mHandle;
                 }
             }
         }
@@ -533,7 +497,7 @@ template <class R, class... A>
     Vec3 lockedPos;
     {
         LockOn* e = Find<LockOn>(self, world);
-        Targetable* t = e ? (Targetable*)FindAliveOfClass(world, e->mTargetable, kTypeTargetable) : nullptr;
+        Targetable* t = e ? (Targetable*)FindTypedEntityEven(world, e->mTargetable, kTypeTargetable) : nullptr;
         if (t) {
             LockOn* lockOn = Find<LockOn>(self, world);
             lockedPos = GetTargetPoint(t, world, lockOn ? lockOn->mTargetPoint : kNone);
@@ -550,7 +514,7 @@ template <class R, class... A>
     f32 best = 180.0f;
     LockOn* lockOn = Find<LockOn>(self, world);
     TargetPoints* points =
-        lockOn ? (TargetPoints*)FindAliveOfClass(world, lockOn->mTargetPoints, kTypeTargetPoints) : nullptr;
+        lockOn ? (TargetPoints*)FindTypedEntityEven(world, lockOn->mTargetPoints, kTypeTargetPoints) : nullptr;
     if (!points)
         return;
     if (!IsInitialized(gFilterGuard)) {
@@ -570,7 +534,7 @@ template <class R, class... A>
         Vec3 ray = Subtract(end, start);
         LinkQuery q;
         q.mObjects = world->mObjectTable;
-        q.mList = LinksOf(points->mLinkOwner);
+        q.mList = LinksOf((u8*)points->mDef);
         q.mSelf = points;
         q.mObjects2 = world->mObjectTable;
         q.mKind = gTargetPointLink;
@@ -592,7 +556,7 @@ template <class R, class... A>
             FindLink(&q, &it, it.mEnd, &it.mState);
         for (; it.mCur != it.mEnd; FindLink(it.mQuery, &it, it.mEnd, &it.mState)) {
             u32 h = it.mState.mHandle;
-            Targetable* candidate = (Targetable*)FindAliveOfClass(world, h, kTypeTargetable);
+            Targetable* candidate = (Targetable*)FindTypedEntityEven(world, h, kTypeTargetable);
             if (!candidate)
                 continue;
             Vec3 pos = GetTargetPoint(candidate, world, kNone);
@@ -609,7 +573,7 @@ template <class R, class... A>
             f32 size = GetSeenSize(world, h);
             if (dist < kMinPointDistance - size || dist > size + kMaxPointDistance)
                 continue;
-            Vec3 depth = ProjectPoint(CameraOf(world), world, &pos, 0, 1);
+            Vec3 depth = ProjectPoint(MainViewOf(world), world, &pos, 0, 1);
             if (depth.z < 0.0f || !(depth.z < 1.0f))
                 continue;
             Vec3 screenPos = ToScreen(world, &nearPos);
@@ -646,12 +610,12 @@ template <class R, class... A>
 
 // The cursor goes to the selected target, without one far out in the direction of the stick.
 [[gnu::always_inline]] inline void MoveCursorToTarget(FreeAim* self, EntityWorld* world) {
-    EntityBase* targetEntity = FindAlive(world, self->mTarget);
+    EntityBase* targetEntity = FindLiveEntity(world, self->mTarget);
     AimEntity* target = targetEntity ? EntityOf(targetEntity) : nullptr;
     if (!target || !target->IsActive()) {
         self->mTarget = kNone;
         self->mTargetPoint = kNone;
-        f32 k = FastRecip(CameraOf(world)->mView->mAspect);
+        f32 k = FastRecip(MainViewOf(world)->mCamera->mAspect);
         self->mCursor.x = self->mTurn.x * k * 16.0f;
         self->mCursor.y = self->mTurn.y * 16.0f;
         return;
@@ -997,7 +961,7 @@ void UpdateFreeAim(FreeAim* self, EntityWorld* world, f32 dt) {
     if (usesStick)
         UpdateStick(self, world);
     self->mSinceStick += dt;
-    PlayerState* player = GetState((StateContext*)world)->mSession->mPlayer;
+    PlayerState* player = GetState(world)->mSession->mPlayer;
     if (player && (*(u8*)&player->mModes & 0x78))
         return;
     if (!usesStick) {
@@ -1032,7 +996,7 @@ void UpdateFreeAim(FreeAim* self, EntityWorld* world, f32 dt) {
     if (self->mPullTime > 0.0f)
         PullCursor(self, world, dt);
     OptionalOf<Vec3>& pointPos = self->mTargetPointPos;
-    if (Targetable* t = (Targetable*)FindAliveOfClass(world, self->mTarget, kTypeTargetable)) {
+    if (Targetable* t = (Targetable*)FindTypedEntityEven(world, self->mTarget, kTypeTargetable)) {
         pointPos.mValue = GetTargetPoint(t, world, self->mTargetPoint);
         if (!pointPos.mHas)
             pointPos.mHas = true;

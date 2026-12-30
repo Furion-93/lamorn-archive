@@ -1,5 +1,6 @@
 // A singly linked list of member-function delegates, invoked in order (the next node is read before
 // each call, so a delegate may unlink itself). Names are guesses.
+#include "game/MovableEntity.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Types.h"
@@ -172,42 +173,18 @@ void DelegateListPFF::Invoke(void* a, f32 b, f32 c) {
 
 // --- moving a transform: the translation and its cached copy, then the move delegates
 
-struct Mover;
-
-struct MoveNode {
-    u64 unk00[2];
-    MoveNode* mNext;                      // 0x10
-    DelegateTarget* mObj;                 // 0x18
-    void (DelegateTarget::*mFn)(Mover*);  // 0x20
-};
-
-struct TransformData {
-    f32 mRows[3][4];      // 0x00, translation in column 3
-    f32 mUnk30[3];
-    Vec3 mPos;      // 0x3C
-};
-
-struct Mover {
-    u8 mUnk000[0x38];
-    TransformData* mTransform;  // 0x38
-    u8 mUnk040[0x178 - 0x40];
-    MoveNode* mOnMove;          // 0x178
-
-    void SetPosition(const Vec3* p) __asm__("_ZN11Mover67576411SetPositionEPK10Vec3675764");  // 0x7100675764
-};
-
 // 0x7100675764
-void Mover::SetPosition(const Vec3* p) {
-    TransformData* t = mTransform;
-    if (IsNear(p->x, t->mPos.x, kFloatEpsilon) &&
-        IsNear(p->y, t->mPos.y, kFloatEpsilon) &&  // warm 300
-        IsNear(p->z, t->mPos.z, kFloatEpsilon))
+void MovableEntity::SetPosition(const Vec3* p) {
+    EntityPlace* t = mPlace;
+    if (IsNear(p->x, t->mPosition.x, kFloatEpsilon) &&
+        IsNear(p->y, t->mPosition.y, kFloatEpsilon) &&  // warm 300
+        IsNear(p->z, t->mPosition.z, kFloatEpsilon))
         return;  // warm 300
-    SetPositionOf(t->mRows, *p);
-    mTransform->mPos = *p;
+    SetPositionOf(t->mToWorld, *p);
+    mPlace->mPosition = *p;
 #pragma nounroll
-    for (MoveNode* n = mOnMove; n;) {  // warm 250
-        DelegateTarget* obj = n->mObj;  // warm 250
+    for (MoveListenerNode* n = mListeners; n;) {  // warm 250
+        MoveListener* obj = n->mObj;  // warm 250
         auto fn = n->mFn;  // warm 250
         n = n->mNext;  // warm 250
         (obj->*fn)(this);  // warm 250

@@ -10,7 +10,7 @@ struct Props7C1A144 {
     u8 _00[0xC];
 };
 void LoadProps7C1838(Props7C18384* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props7C18384LoadER12CInputStream");  // 0x71007C1838
+    __asm__("_ZN11Props7C18384LoadER12CInputStreamRK14LooseDataScope");  // 0x71007C1838
 void LoadProps7C1A14(Props7C1A144* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_ZN11Props7C1A144LoadER12CInputStreamRK14LooseDataScope");  // 0x71007C1A14
 

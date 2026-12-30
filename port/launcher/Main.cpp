@@ -110,6 +110,7 @@ void mp4x_start_resolution();  // Resolution.cpp
 void mp4x_start_randomizer();  // Randomizer.cpp
 void mp4x_start_bossrush();    // BossRush.cpp
 void mp4x_start_shaders();     // ShadersAhead.cpp
+void mp4x_start_stalls();      // Stalls.cpp
 
 // Crashes and MP4X_STACKS: addresses as in `llvm-nm` of the program (tools/x86link.py --where)
 #ifdef _WIN32
@@ -501,6 +502,7 @@ int main(int, char**) {
         return 1;
     }
     port::nvn::gl::PlayHitchLog();
+    mp4x_start_stalls();
     std::fprintf(stderr, "[mp4x] port ready\n");
     if (const char* t = std::getenv("MP4X_STACKS")) StartStackWatch(std::atoi(t));
 #ifdef _WIN32

@@ -15,9 +15,7 @@ static inline f32 Length(f32 x) {
     if (x > 0.0f) {
         float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
         v = vmax_f32(v, (float32x2_t){1e-35f, 0.0f});
-        float32x2_t e = vrsqrte_f32(v);
-        e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-        e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
+        float32x2_t e = Rsqrt2(v);
         return x * vget_lane_f32(e, 0);
     }
     return 0.0f;

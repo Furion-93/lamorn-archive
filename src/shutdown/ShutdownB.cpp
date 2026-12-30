@@ -64,7 +64,7 @@ void ShutdownStepB() {
     gAudioEngine->UpdateSounds(10.0f);
     gAudioEngine->UpdateVoices(10.0f);
     gAudioEngine->UpdateStep3();
-    gAudioEngine->mFlags &= ~1u;
+    gAudioEngine->mFlags &= ~AudioEngine::kPansAll;
     gAudioEngine->RecycleSounds();
     gAudioSettings = kDefaultAudioSettings;
     DestroyAudioUnk33068();

@@ -13,6 +13,7 @@
 #include "util/BaseVtable.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 #include "util/Heap.h"
@@ -21,25 +22,13 @@
 
 extern u8 kVtableAD4A1DEA[] __asm__("g_71017F1CC0");  // list vtable
 
-// a pointer that may own its object
-struct MaybeOwned {
-    u8 mOwned;          // 0x00
-    OwnedObject* mPtr;  // 0x08
-    MaybeOwned() = default;
-    MaybeOwned(MaybeOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
-    ~MaybeOwned() {
-        if (mOwned && mPtr)
-            mPtr->Delete();
-    }
-};
-
-void ReserveMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
+void ReserveMaybeOwned(HeapArray<MaybeOwnedObject>* a, u64 count)
     __asm__("_Z23ReserveMaybeOwned88F0D4P21MaybeOwnedArray88F0D4m");  // 0x710088F0D4
 
 struct SourceEntry;
 
 struct Maker : VirtualSlots<5> {
-    virtual MaybeOwned MakeItem(const SourceEntry* entry);  // +0x28
+    virtual MaybeOwnedObject MakeItem(const SourceEntry* entry);  // +0x28
 };
 
 struct SourceEntry {
@@ -58,7 +47,7 @@ struct List {
     void* mVtbl;                   // 0x00
     Source* mSource;               // 0x08
     RefCounted* mSourceOwner;      // 0x10
-    HeapArray<MaybeOwned> mItems;  // 0x18
+    HeapArray<MaybeOwnedObject> mItems;  // 0x18
 };
 
 struct OwnedList {
@@ -84,24 +73,24 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
     o->mItems.mCount = 0;
     o->mItems.mCapacity = 0;
     o->mItems.mData = nullptr;
-    HeapArray<MaybeOwned>* items = &o->mItems;
+    HeapArray<MaybeOwnedObject>* items = &o->mItems;
     s32 n = o->mSource->mCount;
     if (n != 0) {
-        MaybeOwned* data = (MaybeOwned*)HeapAllocArray((s64)n * sizeof(MaybeOwned));
-        MaybeOwned* old = items->mData;
+        MaybeOwnedObject* data = (MaybeOwnedObject*)HeapAllocArray((s64)n * sizeof(MaybeOwnedObject));
+        MaybeOwnedObject* old = items->mData;
         if (items->mCount != 0) {
-            MaybeOwned* s = old;  // cold
-            MaybeOwned* e = old + items->mCount;  // cold
-            MaybeOwned* d = data;  // cold
+            MaybeOwnedObject* s = old;  // cold
+            MaybeOwnedObject* e = old + items->mCount;  // cold
+            MaybeOwnedObject* d = data;  // cold
 #pragma nounroll
             do
-                new (d++) MaybeOwned(static_cast<MaybeOwned&&>(*s));  // cold
+                new (d++) MaybeOwnedObject(static_cast<MaybeOwnedObject&&>(*s));  // cold
             while (++s != e);  // cold
             old = items->mData;  // cold
             if (items->mCount != 0) {  // cold
 #pragma nounroll
-                for (MaybeOwned *it = old, *ie = old + items->mCount; it != ie; ++it)  // cold
-                    it->~MaybeOwned();  // cold
+                for (MaybeOwnedObject *it = old, *ie = old + items->mCount; it != ie; ++it)  // cold
+                    it->~MaybeOwnedObject();  // cold
                 old = items->mData;  // cold
             }
         }
@@ -119,7 +108,7 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
         for (SourceEntry *it = s2->mEntries, *end = it + s2->mCount; it != end; ++it) {
             if (!it->mMaker)
                 continue;
-            MaybeOwned item = it->mMaker->MakeItem(it);
+            MaybeOwnedObject item = it->mMaker->MakeItem(it);
             if (!item.mPtr)
                 continue;
             s32 count = items->mCount;
@@ -127,9 +116,9 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
                 ReserveMaybeOwned(items, DoubledCapacity(items->mCapacity));  // cold
                 count = items->mCount;  // cold
             }
-            MaybeOwned* slot = &items->mData[count];
+            MaybeOwnedObject* slot = &items->mData[count];
             items->mCount = count + 1;
-            new (slot) MaybeOwned(static_cast<MaybeOwned&&>(item));
+            new (slot) MaybeOwnedObject(static_cast<MaybeOwnedObject&&>(item));
         }
     }
     OwnedList r;

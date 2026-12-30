@@ -1,10 +1,12 @@
-r"""Build what lets the PC version for Windows use Switch 2 controllers (USB) into toolchains/sdl3/windows/: SDL2.dll of
-sdl2-compat (SDL2's interface on SDL3), SDL3.dll and libusb-1.0.dll, with their licenses. SDL2 itself has no driver for
-them, and SDL3's own DLL for Windows is built without libusb, which that driver needs. Needs CMake and MinGW-w64.
+r"""Build SDL3 for the PC version for Windows into toolchains/sdl3/windows/: SDL2.dll of sdl2-compat (SDL2's interface on
+SDL3), SDL3.dll and libusb-1.0.dll, with their licenses. SDL2 itself ignores the zero of the motion sensor that a Switch
+controller stores and has no driver for Switch 2 controllers; SDL3's own DLL for Windows is built without libusb, which
+that driver needs (USB only). Needs CMake and MinGW-w64.
 
     python3 tools/fetch_sdl3.py                 on Linux: MinGW cross build (port/cmake/mingw-w64.cmake)
     .venv\Scripts\python tools\fetch_sdl3.py    on Windows
-    ... tools/package.py --sdl3                 then packs mp4.exe with these three DLLs
+
+tools/package.py and tools/native_update.py take these DLLs by default and call this tool when they are missing.
 
 mp4.exe itself stays the same; the three DLLs in its folder decide.
 """
@@ -34,6 +36,7 @@ ARCHIVES = {  # folder: release archive, SHA-256
     'sdl2-compat': ('libsdl-org/sdl2-compat/releases/download/release-2.32.76/sdl2-compat-2.32.76.tar.gz',
                     '36494b2094f0db24abdc8881c00ac584dc2e2b610d32cb2ffcd6aeac61eea936'),
 }
+VERSIONS = '\n'.join(sha for _, sha in ARCHIVES.values())
 # libusb only comes with autotools and Visual Studio projects: this is what its configure does for MinGW
 LIBUSB_CMAKE = r'''cmake_minimum_required(VERSION 3.16)
 project(libusb C RC)
@@ -57,6 +60,25 @@ set_target_properties(usb PROPERTIES PREFIX "lib" OUTPUT_NAME "usb-1.0" IMPORT_P
 install(TARGETS usb RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
 install(FILES ${S}/libusb.h DESTINATION include/libusb-1.0)
 '''
+
+
+def ready():
+    return all(os.path.isfile(os.path.join(OUT, n)) for n in DLLS + LICENSES) and _is(VERSIONS)
+
+
+def _is(text):
+    try:
+        with open(os.path.join(OUT, 'versions.txt')) as f:
+            return f.read() == text
+    except OSError:
+        return False
+
+
+def dlls():
+    """paths of the three DLLs, SDL2.dll first; built now if they are missing or older than ARCHIVES"""
+    if not ready():
+        make(os.cpu_count() or 2)
+    return [os.path.join(OUT, n) for n in DLLS]
 
 
 def fetch(name):
@@ -103,19 +125,23 @@ def build(name, src, prefix, jobs, *options):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('-j', type=int, default=os.cpu_count() or 2)
-    a = ap.parse_args()
+    make(ap.parse_args().j)
+    return 0
+
+
+def make(jobs):
     src = {name: fetch(name) for name in ARCHIVES}
     prefix = os.path.join(DIR, 'prefix')
     usb = os.path.join(DIR, 'build', 'libusb-cmake')
     os.makedirs(usb, exist_ok=True)
     with open(os.path.join(usb, 'CMakeLists.txt'), 'w') as f:
         f.write(LIBUSB_CMAKE)
-    build('libusb', usb, prefix, a.j, '-DLIBUSB_SOURCE=' + src['libusb'].replace('\\', '/'))
+    build('libusb', usb, prefix, jobs, '-DLIBUSB_SOURCE=' + src['libusb'].replace('\\', '/'))
     p = prefix.replace('\\', '/')
-    build('SDL3', src['SDL3'], prefix, a.j, '-DSDL_SHARED=ON', '-DSDL_STATIC=OFF', '-DSDL_TEST_LIBRARY=OFF',
+    build('SDL3', src['SDL3'], prefix, jobs, '-DSDL_SHARED=ON', '-DSDL_STATIC=OFF', '-DSDL_TEST_LIBRARY=OFF',
           '-DSDL_HIDAPI_LIBUSB=ON', '-DSDL_HIDAPI_LIBUSB_SHARED=ON',
           f'-DLibUSB_LIBRARY={p}/lib/libusb-1.0.dll.a', f'-DLibUSB_INCLUDE_PATH={p}/include/libusb-1.0')
-    build('sdl2-compat', src['sdl2-compat'], prefix, a.j, '-DSDL2COMPAT_TESTS=OFF', f'-DSDL3_INCLUDE_DIRS={p}/include')
+    build('sdl2-compat', src['sdl2-compat'], prefix, jobs, '-DSDL2COMPAT_TESTS=OFF', f'-DSDL3_INCLUDE_DIRS={p}/include')
     with open(os.path.join(prefix, 'bin', 'SDL3.dll'), 'rb') as f:
         if b'libusb-1.0.dll' not in f.read():       # SDL's configure goes on without it
             raise SystemExit('SDL3.dll was built without libusb')
@@ -125,8 +151,9 @@ def main():
     for name, path in zip(LICENSES, (os.path.join(src['SDL3'], 'LICENSE.txt'), os.path.join(src['sdl2-compat'], 'LICENSE.txt'),
                                      os.path.join(src['libusb'], 'COPYING'))):
         shutil.copy2(path, os.path.join(OUT, name))
+    with open(os.path.join(OUT, 'versions.txt'), 'w') as f:
+        f.write(VERSIONS)
     print('SDL2.dll, SDL3.dll and libusb-1.0.dll are in', os.path.relpath(OUT, ROOT))
-    return 0
 
 
 if __name__ == '__main__':

@@ -96,6 +96,7 @@ void StartLater(std::function<void()> work);  // after everything else
 // Else the smallest, so that most of what is missing shows up soon, and the game keeps some of the cores
 void AllAtOnce(bool all);  // also in VkGl.h
 int CompileThreads();  // that may work now
+int CompilesOpen();    // also in VkGl.h
 std::string WorkOpen();  // what waits in the queues, for the log
 void StopLinks();  // work that has not begun by then never does
 Linked Link(const std::vector<ShaderSource>& sources, const std::vector<std::string>& feedback);

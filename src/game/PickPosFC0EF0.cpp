@@ -1,21 +1,13 @@
 // Picks an object's position from its matrix or its linked target, optionally with the height of
 // another source (work3). Names are guesses.
 #include "math/Types.h"
+#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 struct HeightSrc {
     u8 unk00[0x6C];
     f32 mHeight;  // 0x6C
-};
-
-struct Target {
-    u8 unk00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
-
-struct Link {
-    u8 unk00[0x38];
-    Target* mTarget;  // 0x38
 };
 
 struct PositionSource : VirtualSlots<21> {
@@ -26,7 +18,7 @@ struct PositionSource : VirtualSlots<21> {
     virtual HeightSrc* GetHeightSrc();  // +0xC8
 
     u8 unk08[0x18];
-    Link* mLink;  // 0x20
+    ParamSet* mEntity;  // 0x20
 };
 
 enum PickFlags : u64 {
@@ -43,7 +35,7 @@ Vec3 PickPos(PositionSource* o, void* unused, u64 flags) __asm__("_Z13PickPosFC0
     const f32* py;
     const f32* pz;
     if (flags & kFromLink) {
-        Vec3* pos = &o->mLink->mTarget->mPos;  // cold
+        Vec3* pos = &o->mEntity->mPlace->mPosition;  // cold
         px = &pos->x;  // cold
         py = &pos->y;  // cold
         pz = &pos->z;  // cold

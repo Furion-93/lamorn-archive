@@ -1,6 +1,7 @@
 // Destroys a range of maybe-owned pointers to maybe-owned heap buffers. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 
 struct MaybeOwnedBuffer {
@@ -39,16 +40,11 @@ void DestroyRange(MaybeOwnedBufferPtr* first, MaybeOwnedBufferPtr* last) {
     }
 }
 
-// an array of maybe-owned objects with a virtual deleting destructor
-struct MaybeOwned {
-    u8 mOwned;
-    OwnedObject* mPtr;
-};
-
+// objects with a virtual deleting destructor
 struct MaybeOwnedArray6A54C0 {
     s32 mCount;
     s32 mCapacity;
-    MaybeOwned* mData;
+    MaybeOwnedObject* mData;
 
     ~MaybeOwnedArray6A54C0();  // 0x71006A54C0
 };
@@ -56,9 +52,9 @@ struct MaybeOwnedArray6A54C0 {
 // m: the loop is placed before the return block (block layout and register choice)
 // 0x71006A54C0
 MaybeOwnedArray6A54C0::~MaybeOwnedArray6A54C0() {
-    MaybeOwned* data = mData;
+    MaybeOwnedObject* data = mData;
     if (mCount != 0) {
-        for (MaybeOwned *it = data, *end = data + mCount; it != end; ++it)
+        for (MaybeOwnedObject *it = data, *end = data + mCount; it != end; ++it)
             if (it->mOwned && it->mPtr)
                 it->mPtr->Delete();
         data = mData;

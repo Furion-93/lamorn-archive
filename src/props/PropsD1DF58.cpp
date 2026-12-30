@@ -1,6 +1,7 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
+#include "stream/ReadRare.h"
 
 struct PropsD1DF58 {
     IdAndGuid mIdGuid00;  // 0x00
@@ -11,28 +12,31 @@ struct PropsD1DF58 {
 void ReadPropsD1DF58(PropsD1DF58* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100D1DF58
-void ReadPropsD1DF58(PropsD1DF58* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsD1DF58(PropsD1DF58* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadCountRare(in);
+    if (0 == n) {} else {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0xDC9BC769:
-            {
-                IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mIdGuid00 = tmp;
+        do {
+            u32 id = ReadLongRareLast(in);  // count 1
+            u16 size = ReadShortRareLast(in);  // count 1
+            switch (id) {  // count 1
+            case 0xBC47AA6F:
+                p->mUnk14 = ReadLongRare2Last(in);  // count 3000000000
+                break;
+            case 0xDC9BC769:
+                {
+                    IdAndGuid tmp;
+                    ReadIdAndGuid(&tmp, in);  // count 3000000000
+                    p->mIdGuid00 = tmp;  // count 3000000000
+                }
+                break;
+            case 0x315FCEB4:
+                ReadBool(&p->mUnk18, in, scope);  // count 11000000
+                break;
+            default:
+                in.Skip(size);  // count 10000000
+                break;
             }
-            break;
-        case 0xBC47AA6F:
-            p->mUnk14 = ReadLongHot(in);
-            break;
-        case 0x315FCEB4:
-            ReadBool(&p->mUnk18, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (0 != --n);
     }
-}
+}  // count 100000000

@@ -1,17 +1,17 @@
-// The record that an entity's link handle (+0x140) points at (include/game/EntityWorld.h). Names are
-// guesses.
+// The body behind an entity of the type kTypeCharacterPhysics, null when there is none. Names are guesses.
 #include "game/EntityWorld.h"
+#include "physics/Physics.h"
 
-u32* FindEntityRecord(EntityBase* e, EntityWorld* world)
+phys::Body* FindBody(EntityBase* e, EntityWorld* world)
     __asm__("_Z22FindEntityRecord556F30P10EntityBaseP11EntityWorld");  // 0x7100556F30
 
 // 0x7100556F30
-[[gnu::cold]] u32* FindEntityRecord(EntityBase* e, EntityWorld* world) {  // hot
-    RecordTable* table = world->mRecords;
+[[gnu::cold]] phys::Body* FindBody(EntityBase* e, EntityWorld* world) {  // hot
+    phys::World* physics = world->GetPhysics();
     u32 link;
-    u32* rec;
-    if (!table || (link = e->mLinkHandle) == kNullHandle || !(rec = table->mRecords[RecordSlotOf(link)]) ||
-        *rec != link)
-        rec = nullptr;  // cold
-    return rec;
+    phys::Body* body;
+    if (!physics || (link = e->mLinkHandle) == kNullHandle || !(body = physics->mBodies[BodySlotOf(link)]) ||
+        body->mHandle != link)
+        body = nullptr;  // cold
+    return body;
 }

@@ -9,27 +9,26 @@ struct Props57ADB8 {
 
 void ReadProps57ADB8(Props57ADB8* p, CInputStream& in, const LooseDataScope& scope);
 
-// m: only the order of the cold stream-read blocks differs
 // 0x710057ADB8
-void ReadProps57ADB8(Props57ADB8* p, CInputStream& in, const LooseDataScope& scope) {  // hot 10000
+void ReadProps57ADB8(Props57ADB8* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3999
+        u16 size = ReadShortRare(in);
         switch (id) {
+        case 0xCF27253B:
+            ReadBool(&p->mUnk14, in, scope);  // count 3000
+            break;
         case 0x5865E2F4:
             {
                 IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
+                ReadIdAndGuid(&tmp, in);  // count 1000000
                 p->mIdGuid00 = tmp;
             }
             break;
-        case 0xCF27253B:
-            ReadBool(&p->mUnk14, in, scope);  // warm 300
-            break;  // warm 300
         default:
-            in.Skip(size);  // warm 10
-            break;  // warm 10
+            in.Skip(size);
+            break;
         }
     }
 }

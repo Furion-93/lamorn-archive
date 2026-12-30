@@ -259,26 +259,6 @@ SIZE_ASSERT(AnimatedModel, 0x38);
     }  // cold
 }
 
-// UnlockUvPhase inline: the strong reference, then the weak one
-// profile: _ZL16ReleaseAnimationP15LockedAnimation
-[[gnu::always_inline]] static inline void ReleaseAnimation(LockedAnimation* animation) {
-    SharedControl* control = animation->mControl;
-    SpinUntilLocked(&control->mLock);  // inline SpinUntilLocked
-    if (--control->mStrongCount == 0) {
-        animation->mAnimation = nullptr;
-        control->mLock.Unlock();
-        control->DestroyObject();
-    } else {
-        control->mLock.Unlock();
-    }
-    control = animation->mControl;
-    SpinUntilLocked(&control->mLock);  // inline SpinUntilLocked
-    if (--control->mWeakCount == 0)
-        delete control;
-    else
-        control->mLock.Unlock();
-}
-
 [[gnu::always_inline]] static inline void SetAnimationChanged(ModelNode* node, const u32& animations) {
     node->mChanges |= ImageNode::kChangedAnimations;
     node->mChangedAnimations |= animations;
@@ -338,7 +318,7 @@ struct ModelAsset {
     u8 _00[0x50];
     ModelMaterials* mMaterials;          // 0x50
     u8 _58[0x78 - 0x58];
-    Aabb mBounds;                        // 0x78
+    Box mBounds;                        // 0x78
     s32 mNumParts;                       // 0x90
     TSharedPtr<ModelAssetPart>* mParts;  // 0x98
 };
@@ -355,25 +335,25 @@ struct LoadedModel {
 };
 
 // loads the model (or takes it, if it is loaded) for its bounds
-[[gnu::always_inline]] static inline const Aabb* FindModelBounds(AssetLoader* loader, const AssetGuid* model,
+[[gnu::always_inline]] static inline const Box* FindModelBounds(AssetLoader* loader, const AssetGuid* model,
                                                                  const AssetGuid* sceneKey) {
     LoadedModel loaded(loader->Load(MakeRequest('CMDL', model, sceneKey)));
     return &loaded.mModel->mBounds;
 }
-const Aabb* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const AssetGuid* sceneKey);  // 0x7100A11F80
+const Box* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const AssetGuid* sceneKey);  // 0x7100A11F80
 
-[[gnu::always_inline]] static inline Aabb Scaled(const Aabb& box, const f32* scale) {
-    [[gnu::nodebug]] f32 minX = box.mMin[0] * scale[0], minY = box.mMin[1] * scale[1], minZ = box.mMin[2] * scale[2];
-    [[gnu::nodebug]] f32 maxX = box.mMax[0] * scale[0], maxY = box.mMax[1] * scale[1], maxZ = box.mMax[2] * scale[2];
+[[gnu::always_inline]] static inline Box Scaled(const Box& box, const f32* scale) {
+    [[gnu::nodebug]] f32 minX = box.mMin.x * scale[0], minY = box.mMin.y * scale[1], minZ = box.mMin.z * scale[2];
+    [[gnu::nodebug]] f32 maxX = box.mMax.x * scale[0], maxY = box.mMax.y * scale[1], maxZ = box.mMax.z * scale[2];
     return {{minX, minY, minZ}, {maxX, maxY, maxZ}};
 }
-Aabb ScaleBounds(const Aabb& box, const f32* scale);  // 0x7100A11F3C
+Box ScaleBounds(const Box& box, const f32* scale) __asm__("_Z11ScaleBoundsRK4AabbPKf");  // 0x7100A11F3C
 
 // the entity's placement with its scale
 [[gnu::always_inline]] static inline Mtx34 ScaledTransform(const EntityInfo* entity) {
-    const EntityPlacement* placement = (const EntityPlacement*)entity->ref;
-    const f32* scale = placement->mScale;
-    const f32(*m)[4] = placement->mToWorld;
+    const EntityPlace* placement = GetPlace(entity);
+    const f32* scale = &placement->mScale.x;
+    const f32(*m)[4] = placement->mToWorld.m;
     f32 x0 = scale[0] * m[0][0], x1 = scale[0] * m[1][0], x2 = scale[0] * m[2][0];
     f32 y0 = scale[1] * m[0][1], y1 = scale[1] * m[1][1], y2 = scale[1] * m[2][1];
     f32 z0 = scale[2] * m[0][2], z1 = scale[2] * m[1][2], z2 = scale[2] * m[2][2];

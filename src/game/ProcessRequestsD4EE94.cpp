@@ -18,7 +18,7 @@ void AssignWeak(WeakHandle* self, const WeakHandle* other) __asm__("fn_7100B7AF9
 // a strong handle from a weak one; an empty one (on the shared empty control block) when the object is gone
 static inline SharedHandle LockSource(const WeakHandle& weak) {
     SharedControl* control = weak.mControl;
-    control->mLock.Lock();
+    control->mLock.LockWarm();  // inline LockWarm
     if (control->mStrongCount >= 1) {
         control->mWeakCount++;
         control->mStrongCount++;
@@ -26,7 +26,7 @@ static inline SharedHandle LockSource(const WeakHandle& weak) {
         return SharedHandle(control, weak.mObject);
     }
     control->mLock.Unlock();
-    gNullSharedControl.AddRef();
+    gNullSharedControl.AddRefWarm();  // inline AddRefWarm
     return SharedHandle(&gNullSharedControl, nullptr);
 }
 

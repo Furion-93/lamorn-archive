@@ -2,6 +2,7 @@
 // the caller has the flag as a PoseValue. Names are guesses.
 #include "anim/ModelControl.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "ui/CharacterRenderer.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
@@ -12,9 +13,7 @@ struct ModelObject {
     ModelControl** mModel;  // 0x208
 };
 
-struct FlagQueryOwner {
-    u8 unk00[0x20];
-    const ParamSet* mParams;  // 0x20
+struct FlagQueryOwner : EntityComponent {
     u8 unk28[0x70];
     u32 mFlag;                // 0x98
 };
@@ -23,7 +22,7 @@ u32 IsObjectFlagSet(const FlagQueryOwner* owner, EntityWorld* world) __asm__("Fn
 
 // 0x7100295D18 (generated thunks call it by its placeholder name)
 u32 IsObjectFlagSet(const FlagQueryOwner* owner, EntityWorld* world) {
-    EntityBase* obj = world->Find(owner->mParams->Get(kTypePlayerAnimator), kTypePlayerAnimator);
+    EntityBase* obj = world->Find(owner->mEntity->Get(kTypePlayerAnimator), kTypePlayerAnimator);
     if (!obj)
         return 0;
     u32 flag = owner->mFlag;
@@ -33,9 +32,7 @@ u32 IsObjectFlagSet(const FlagQueryOwner* owner, EntityWorld* world) {
     return character->GetPose()->GetFlag(flag);
 }
 
-struct KeyedFlagOwner {
-    u8 unk0000[0x20];
-    const ParamSet* mParams;  // 0x20
+struct KeyedFlagOwner : EntityComponent {
     u8 unk0028[0x1200];
     u32 mFlag;                // 0x1228
 };
@@ -47,7 +44,7 @@ u32 IsObjectFlagSet1228(const KeyedFlagOwner* owner, EntityWorld* world)
 // 0x710014078C
 u32 IsObjectFlagSet1228(const KeyedFlagOwner* owner, EntityWorld* world) {  // hot
     u32 hash = Opaque(0xE7D5ED8Bu);
-    EntityBase* obj = world->Find(owner->mParams->Get(hash), hash);
+    EntityBase* obj = world->Find(owner->mEntity->Get(hash), hash);
     if (!obj)
         return 0;
     u32 flag = owner->mFlag;

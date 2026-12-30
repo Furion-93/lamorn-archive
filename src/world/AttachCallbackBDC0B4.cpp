@@ -43,11 +43,8 @@ void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 
 // m: the shared release tail call sits after the second slot branch in the original
 // 0x7100BDC0B4
 void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 second) {
-    u32 h = *handle;
-    if (h == kNullHandle)
-        return;
-    EntityBase* obj = world->mEntries[SlotOf(h)].mEntity;
-    if (!obj || obj->mHandle != h || !IsAlive(obj))
+    EntityBase* obj = LiveAt(world, *handle);
+    if (!obj)
         return;
     ListHolder* holder = (ListHolder*)obj->mParams;
     if (!holder)

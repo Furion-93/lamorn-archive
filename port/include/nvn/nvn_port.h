@@ -70,6 +70,7 @@ struct Mood {  // the rest room of the boss rush
     float door[3] = {1, 1, 1}, reach = 1;   // the door in this one, and so far (meters) it shines
     float place[3] = {}, side[2] = {1, 0};  // the middle of the door in the world, and the way along its wall (x, z), of length 1
     float half[3] = {};                     // half of its width, height and depth
+    float fade[3] = {0.5f, 0.5f, 0.5f};     // and so far (meters) beyond that its glow ends, each way
     float night = 0;                        // 0..1: dark but for the light on the door, which falls this far (meters):
     float pool = 1;
     float lamp[2] = {}, wide = 0;           // and a light from above in the door's colour: its place from the door, along the wall and into the room; radius, 0 none
@@ -84,10 +85,12 @@ struct Burst {  // the last blow of a fight in the boss rush: the picture runs o
     float colour[3] = {1, 1, 1};  // of a part of the sparks, and of the beam's edges
 };
 void DrawBurst(NVNcommandBuffer* commands, const WeatherView& view, const Burst& burst);
-struct Aura {  // of a boss: flames of a colour along his outline
-    float place[3] = {}, wide = 1.3f, high = 2.9f;  // in the world: where he stands, how much room he takes up (radius, height)
+struct Aura {  // of a boss: flames of a colour along his outline, embers, his light near him
+    float place[3] = {}, wide = 1.3f, high = 2.9f;  // in the world: below him, how much room he takes up (radius, height)
+    float size = 2.9f;                              // his height when he stands: what the flames are measured by
     float colour[3] = {1, 0, 0}, amount = 0;        // 0..1
     float seconds = 0;                              // for the flames
+    float trail[3] = {}, rage = 0;                  // where they are drawn to, against his way; 0..1: quicker and brighter
 };
 void DrawAura(NVNcommandBuffer* commands, const WeatherView& view, const Aura& aura);
 // "Ambient Occlusion", "Reflections": the camera of the world in this image; the next one is drawn with it
@@ -140,7 +143,11 @@ void SetNanCheck(bool on);
 // bound to a writing stage) and bytes copied into host memory (the words the draw changed)
 void GmemWriteBackBytes(uint64_t* read, uint64_t* written);
 // Draws and dispatches so far whose storage buffers were all copied to the GPU (the others leave the large ones there: Homes.inc)
+uint64_t OwnProgramsLate();  // programs of the port's own passes that a picture had to wait for
+bool OwnProgramsReady();     // all of them were begun ahead (MP4_OWN_AHEAD)
 uint64_t GmemWholeCopies();
+// Large storage buffers whose comparison with the game's memory was begun with the submit, before a draw asked for them
+uint64_t HomesLookedAhead();
 // Textures made again over memory that had not changed: what the GPU drew into them stayed there, nothing was uploaded
 uint64_t TexturesKept();
 // Tests: called after the draw / dispatch, before the write-back reads GL (a CPU thread writing in between)
@@ -180,7 +187,7 @@ std::string ProfileLine();  // the same in one line per image, and starts over
 std::string ProfileReport(bool reset);
 // buffer copies into the ring while profiling, since the last reset; `unchanged` (bytes the same as when that range was
 // copied last) only with SetProfileUnchanged / MP4_GLPROFILE_UNCHANGED=1
-enum StreamKind { kCopyUniforms, kCopyVertices, kCopyIndices, kCopyKinds };
+enum StreamKind { kCopyUniforms, kCopyVertices, kCopyIndices, kCopyStorage, kCopyKinds };
 struct StreamStats {
     uint64_t copies = 0, bytes = 0, unchanged = 0, ns = 0;
 };
@@ -208,6 +215,7 @@ struct HitchFrame {
 // Objects whose shaders are still compiled are left out of the picture (MP4_GL_ASYNC=2). At a cut of a cutscene that can be all
 // people and buildings, so the last complete picture stays on the screen for a moment instead (HoldPicture in NvnGl.cpp).
 void MenuOpen(bool open);     // the game, in every image: the pause menu or the map hides the world
+void WorldShows(bool shows);  // the game, in every image: she can play, so no menu, no title and no cutscene
 void SceneRuns();             // the game, in every image of a cutscene
 // Black for so long in place of the game's picture, which then fades in; what the port draws on it stays. softly: it fades out first, about half a second
 void HidePicture(int ms, bool softly = false);
@@ -216,13 +224,20 @@ void SetSlowCompile(int ms);  // tests: the driver takes that long for each shad
 void SetHitchLog(double ms);  // tests: 0 off; the next present starts the clock
 void PlayHitchLog();          // the game: images per second and hitches, briefly, unless MP4_HITCHLOG says otherwise
 HitchFrame LastHitchFrame();
+struct RunningFrame {  // the image the game works on
+    uint64_t frame = 0;   // its number in the log
+    double ms = -1;       // it has taken so long; -1: nobody asks (log off, loading screen, the game waits behind another window)
+    uint64_t thread = 0;  // that shows the images (SDL_ThreadID)
+};
+RunningFrame HitchRunning();
 const char* HitchCauseName(HitchCause cause);
 // Frame limit (FrameLimit.cpp): the game does one fixed step per image, more images would make it run faster.
 // The swap interval for the game's present interval; vsync, fps: Config; refreshHz: the display's, 0 unknown
 int SwapInterval(int vsync, int presentInterval, int refreshHz = 0, int fps = 60);
 // Shortest time between two presents in seconds, 0 = no limit
 double PresentPeriod(int fps, int presentInterval, int swapInterval, int refreshHz);
-// Looks for the best level of settings::Quality for some seconds and sets it (src/nvn/QualityPass.inc). Any thread
+// Looks for the best level of settings::Quality for some seconds and sets it (src/nvn/QualityPass.inc). It waits for the world: a menu
+// takes a fraction of the time. Asked for once more, it ends without a result. Any thread
 void FindQuality();
 bool FindingQuality();
 int DisplayRefreshRate();  // of the window's display, looked up every 60 calls; presenting thread
@@ -302,9 +317,12 @@ struct ReadBackStats {
     uint64_t storage = 0;               // draws and dispatches that write storage, too
     uint64_t handedOn = 0;              // a later draw needed the memory and the GPU copied it from where it has it
     uint64_t homes = 0, homeBytes = 0;  // large storage kept on the GPU: copies to the game's memory started, bytes the CPU changed
+    // of `waits`: the game changed the memory, nothing on the GPU has all of it, the game reads it, the ring is full
+    uint64_t waitsFor[4] = {};
     uint64_t waits = 0;                 // a later command needed the memory before it was there
 };
 ReadBackStats ReadBacks();
+ReadBackStats ReadWaits();  // only `waits` and `waitsFor`, without the renderer's lock
 void FinishStores(double seconds);  // ends that thread; starts no new store after `seconds`. port::Shutdown calls it
 // tests: the GL sampler object made for an NVNsampler (created on first use)
 unsigned SamplerObject(const void* nvnSampler);

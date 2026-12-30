@@ -64,21 +64,23 @@ NOINLINE void ApplyMasterVolume(f32 volume) {
     if (AudioEngine* engine = gAudioEngine)
         engine->SetMasterVolume(volume);
 }
+
+// 0x7100887F34
 NOINLINE void AudioEngine::SetMasterVolume(f32 volume) {
-    f32 fade = mFadeLevel;
     mMasterVolume = volume;
-    nn::audio::SetSubMixVolume(&mMasterMix, fade * volume);
+    nn::audio::SetSubMixVolume(&mMasterMix, mFadeLevel * volume);
 }
 void SetAudioOutputOption(u8 on);  // 0x7100887F4C
 NOINLINE void SetAudioOutputOption(u8 on) {
     if (AudioEngine* engine = gAudioEngine)
         engine->SetOutputOption(on);
 }
+// 0x7100887F64
 NOINLINE void AudioEngine::SetOutputOption(u8 on) {
     if (unk340 == on)
         return;
     unk340 = on;  // cold
-    mEventPending = 1;
+    mEventPending = 1;  // cold
 }
 void SetSettingFloat968(f32 value);  // 0x7100887FC0
 NOINLINE void SetSettingFloat968(f32 value) {
@@ -106,6 +108,7 @@ NOINLINE void CGraphicsSettingsComponent::ApplyWorldSetting(StateContext* ctx, M
     SetWorldSettingValue(target, value->f);
 }
 
+// 0x7100887CB0
 void CGraphicsSettingsComponent::HandleMessage(StateContext* ctx, Message* msg) {
     switch (msg->id) {
     case kMsgReportCurrent:

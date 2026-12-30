@@ -29,6 +29,18 @@ public:
             mOwner->Destroy();  // cold
     }
 
+    // nothing happens when it is already the same object
+    [[gnu::always_inline]] TKeyedPtr& operator=(const TKeyedPtr& other) {
+        if (mPtr != other.mPtr) {
+            if (DropCount(&mOwner->mRefCount) <= 0)
+                mOwner->Destroy();  // cold
+            mPtr = other.mPtr;
+            mOwner = other.mOwner;
+            mOwner->AddRef();
+        }
+        return *this;
+    }
+
     // move assignment, spelled out: nothing happens when it is already the same object
     [[gnu::always_inline]] void MoveFrom(TKeyedPtr&& other) {
         if (mPtr != other.mPtr) {

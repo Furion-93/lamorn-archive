@@ -1,12 +1,8 @@
 // Releasing reference members and clearing reference arrays. Names are guesses.
 #include "util/Atomic.h"
+#include "util/RefPairs.h"
 #include "util/SharedPtr.h"
 #include "util/RefCounted.h"
-
-struct RefItem16 {
-    u64 mUnk00;
-    TRef<RefCounted> mRef;  // 0x08
-};
 
 // two references at the given offsets
 template <u32 A, u32 B>
@@ -21,7 +17,7 @@ struct RefItemList {
     u8 _00[0x10];
     s32 mCount;        // 0x10
     s32 mCapacity;     // 0x14
-    RefItem16* mData;  // 0x18
+    OwnedKeyedRef* mData;  // 0x18
 };
 
 void ReleaseRefs(TwoRefs<0x98, 0xC8>* self) __asm__("Fn_71006CC398");  // 0x71006CC398
@@ -142,7 +138,7 @@ void ClearRefItems6CA6E8(RefItemList* self) __asm__("_ZN14RefItems6CA6E85ClearEv
 void ClearRefItems6CA6E8(RefItemList* self) {
     if (s32 n = self->mCount) {  // count 10
 #pragma clang loop unroll(disable)
-        for (RefItem16 *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
+        for (OwnedKeyedRef *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
             RefCounted* r = it->mRef.mPtr;  // count 10
             if (DropCount(&r->mRefCount) <= 0)  // count 10
                 it->mRef.mPtr->Destroy();  // cold
@@ -170,7 +166,7 @@ void ClearRefItems6616F8(RefItemList* self) __asm__("_ZN14RefItems6616F85ClearEv
 void ClearRefItems6616F8(RefItemList* self) {
     if (s32 n = self->mCount) {  // count 10
 #pragma clang loop unroll(disable)
-        for (RefItem16 *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
+        for (OwnedKeyedRef *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
             RefCounted* r = it->mRef.mPtr;  // count 10
             if (DropCount(&r->mRefCount) <= 0)  // count 10
                 it->mRef.mPtr->Destroy();  // cold
@@ -185,7 +181,7 @@ void ClearRefItems5E8368(RefItemList* self) __asm__("_ZN14RefItems5E83685ClearEv
 void ClearRefItems5E8368(RefItemList* self) {
     if (s32 n = self->mCount) {  // count 10
 #pragma clang loop unroll(disable)
-        for (RefItem16 *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
+        for (OwnedKeyedRef *it = self->mData, *end = it + n; it != end; ++it) {  // count 50
             RefCounted* r = it->mRef.mPtr;  // count 10
             if (DropCount(&r->mRefCount) <= 0)  // count 10
                 it->mRef.mPtr->Destroy();  // cold
@@ -198,8 +194,8 @@ void ClearRefItems6740D0(RefItemList* self) __asm__("_ZN14RefItems6740D05ClearEv
 
 // 0x71006740D0
 [[gnu::cold]] void ClearRefItems6740D0(RefItemList* self) {  // hot 1
-    for (RefItem16 *it = self->mData, *end = self->mData + self->mCount; it != end; ++it)
-        it->~RefItem16();
+    for (OwnedKeyedRef *it = self->mData, *end = self->mData + self->mCount; it != end; ++it)
+        it->~OwnedKeyedRef();
     self->mCount = 0;
 }
 
@@ -207,8 +203,8 @@ void ClearRefItems615B28(RefItemList* self) __asm__("_ZN14RefItems615B285ClearEv
 
 // 0x7100615B28
 [[gnu::cold]] void ClearRefItems615B28(RefItemList* self) {  // hot 1
-    for (RefItem16 *it = self->mData, *end = self->mData + self->mCount; it != end; ++it)
-        it->~RefItem16();
+    for (OwnedKeyedRef *it = self->mData, *end = self->mData + self->mCount; it != end; ++it)
+        it->~OwnedKeyedRef();
     self->mCount = 0;
 }
 
@@ -216,8 +212,8 @@ void ClearRefItems60DAA8(RefItemList* self) __asm__("_ZN14RefItems60DAA85ClearEv
 
 // 0x710060DAA8
 [[gnu::cold]] void ClearRefItems60DAA8(RefItemList* self) {  // hot 1
-    for (RefItem16 *it = self->mData, *end = self->mData + self->mCount; it != end; ++it)
-        it->~RefItem16();
+    for (OwnedKeyedRef *it = self->mData, *end = self->mData + self->mCount; it != end; ++it)
+        it->~OwnedKeyedRef();
     self->mCount = 0;
 }
 

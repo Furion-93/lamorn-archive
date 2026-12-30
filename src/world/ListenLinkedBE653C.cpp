@@ -30,15 +30,6 @@ struct OwnedListenerList {
     ValueListener** mData;  // 0x08
 };
 
-[[gnu::always_inline]] static inline CFloatValueComponent* FindFloatValue(EntityWorld* world, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kTypeFloatValue)
-        return nullptr;
-    return (CFloatValueComponent*)e;
-}
-
 struct FloatCompareComponent {
     void OnValueChanged(StateContext* ctx) __asm__("Fn_71002D4CB8");  // 0x71002D4CB8, compares if it is active
     void ListenTo(EntityWorld* world, const LinkQuery* values) __asm__("fn_7100BE653C");  // 0x7100BE653C
@@ -50,7 +41,7 @@ struct FloatCompareComponent {
 // 0x7100BE653C
 void FloatCompareComponent::ListenTo(EntityWorld* world, const LinkQuery* values) {  // hot 1
     for (LinkCursor it = LinkCursor::First(values); !it.IsAtEnd(); it.Next()) {
-        if (CFloatValueComponent* value = FindFloatValue(world, it.mTargets.mHandle))
+        if (CFloatValueComponent* value = LiveOfType<CFloatValueComponent>(world, it.mTargets.mHandle, kTypeFloatValue))
             mListeners.Push(value->mListeners.Add(this, &FloatCompareComponent::OnValueChanged));
     }
 }

@@ -1,4 +1,4 @@
-// A sidestep: the entity named by parameter kTypePlayerLocomotion (of that type) has a vector at 0x688; when the
+// A sidestep: the entity's component of type kTypePlayerLocomotion has a vector at 0x688; when the
 // angle between it and dir is at least the threshold, out = origin moved sideways (perpendicular to dir
 // in the ground plane, away from that vector) by a distance that grows with dir's flat length and the
 // world's time step over the angle. Returns whether out was set. Names are guesses.
@@ -9,9 +9,10 @@
 #include "math/Constants.h"
 #include "math/Near.h"
 #include "math/Types.h"
+#include "physics/Physics.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
-#include "world/TargetParams.h"
 
 // Status M (hand-made states, see below): equiv 38 %/39 % (the stubbed type check stops generated inputs); hand-made
 // states (tools/synth/Sidestep35F370.py, equiv --real --no-step-in): REAL-EQUAL 94 %/97 % in 12 states, a flipped side
@@ -27,13 +28,13 @@ struct MovingPart {
     Vec3 mVelocity;  // 0x688
 };
 
-bool Sidestep(EntityWorld* world, const Params* params, const Vec3* origin, const Vec3* dir,
+bool Sidestep(EntityWorld* world, const ParamSet* params, const Vec3* origin, const Vec3* dir,
               Vec3* out) __asm__("_Z14Sidestep35F370P11EntityWorldPK12Params35F370PK9Vec35F370S6_PS4_");
 
 // 0x710035F370
-bool Sidestep(EntityWorld* world, const Params* params, const Vec3* origin, const Vec3* dir, Vec3* out) {
+bool Sidestep(EntityWorld* world, const ParamSet* params, const Vec3* origin, const Vec3* dir, Vec3* out) {
     f32 vx = 0.0f, vy = 0.0f, vz = 0.0f;
-    if (EntityBase* e = FindTypedEntity(world, params->Get(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
+    if (EntityBase* e = FindTypedEntity(world, params->Find(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
         const Vec3& velocity = ((MovingPart*)e)->mVelocity;
         vx = velocity.x;
         vy = velocity.y;
@@ -57,9 +58,9 @@ bool Sidestep(EntityWorld* world, const Params* params, const Vec3* origin, cons
     f32 angle = acosf(c);
     if (angle < kMinAngle)
         return false;
-    if (!world->mRecords)
+    if (!world->GetPhysics())
         CreatePhysics(world);
-    f32 step = *(f32*)world->mRecords;
+    f32 step = world->GetPhysics()->mStepTime;
     f32 fx = dir->x, fz = dir->z;
     f32 flat2 = fz * fz + fx * fx;
     f32 amount = kScale / (angle / step);

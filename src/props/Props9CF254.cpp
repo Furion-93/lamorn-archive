@@ -19,24 +19,25 @@ struct Props9CF254 {
 
 // 0x71009CF254
 void Props9CF254::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+#pragma nounroll
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 3385
         switch (id) {
         case 0xF4193664:
-            mUnk00.Load(in, scope);
-            break;
-        case 0x9394936F:
-            ReadFloat(&mUnk5C, in, scope);
+            mUnk00.Load(in, scope);  // count 3000000000
             break;
         case 0xADD2625C:
-            ReadFloat(&mUnk58, in, scope);
+            ReadFloat(&mUnk58, in, scope);  // count 11857707
             break;
         case 0x6CE676C5:
-            mUnk2C.Load(in, scope);
+            mUnk2C.Load(in, scope);  // count 3000000000
+            break;
+        case 0x9394936F:
+            ReadFloat(&mUnk5C, in, scope);  // count 11857707
             break;
         case 0x3B6041B9:
-            ReadFloat(&mUnk60, in, scope);
+            ReadFloat(&mUnk60, in, scope);  // count 11857707
             break;
         default:
             in.Skip(size);

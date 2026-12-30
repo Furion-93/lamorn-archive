@@ -147,7 +147,7 @@ struct RoomRefProps {
     u64 mUnk00;
     RoomId mRoom;  // 0x08
 };
-struct RoomRef {
+struct RoomRef : EntityHead {
     static constexpr u32 kClass = kTypeRoomRef;
 
     // the handle of another RoomRef, whose room should be there before this one
@@ -161,9 +161,6 @@ struct RoomRef {
     bool IsRoomMissing(EntityWorld* world)
         __asm__("_Z21ResourceMissingA6A28CP10SelfA6A28CP11WorldA6A28C");  // 0x7100A6A28C
 
-    u8 _00[0x18];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C
     u8 _1D[0x30 - 0x1D];
     RoomRefProps* mProps;  // 0x30
     s32 mWantedCount;      // 0x38, by how many it is wanted
@@ -176,14 +173,10 @@ SIZE_ASSERT(RoomRef::Neighbor, 0x18);
 OFFSET_ASSERT(RoomRef, mNeighbors, 0xC0);
 
 // the component of a place that leads to another room (class kTypeRoomPortal)
-struct RoomPortal {
+struct RoomPortal : EntityHead {
     static constexpr u32 kClass = kTypeRoomPortal;
 
-    u8 _00[0x18];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C
-    u8 _1D[3];
-    struct PortalEntity* mEntity;  // 0x20
+    struct ParamSet* mEntity;  // 0x20
     u8 _28[0x80 - 0x28];
     u32 mRoomRef;  // 0x80, handle of the RoomRef
     u8 _84[0xE0 - 0x84];

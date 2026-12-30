@@ -2,21 +2,12 @@
 // (script nodes of the Ice Belt boss, the armored pincer and scripted paths, such as ScriptedPath_RequestTurnToPath,
 // use it). Not sound. Names are guesses.
 #include "audio/SoundShape.h"
+#include "game/EntityComponent.h"
 #include "math/Functions.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct Placement {
-    u8 unk00[0x3C];
-    AudioVec3 mPos;  // 0x3C
-};
-
-struct Body {
-    u8 unk00[0x38];
-    Placement* mPlacement;  // 0x38
-};
-
-struct TurningActor {
-    u8 unk00[0x20];
-    Body* mBody;         // 0x20
+struct TurningActor : EntityComponent {
     u8 unk28[0x4E0 - 0x28];
     AudioVec3 mTurnDir;  // 0x4E0
     u8 mHasTurnDir;      // 0x4EC
@@ -27,7 +18,7 @@ void SetFlatTurnDir(TurningActor* self, const AudioVec3* pos)
 
 // 0x7100A93CA8
 void SetFlatTurnDir(TurningActor* self, const AudioVec3* pos) {
-    AudioVec3 d = SafeDelta(pos, &self->mBody->mPlacement->mPos);
+    AudioVec3 d = SafeDelta(pos, &self->mEntity->mPlace->mPosition);
     AudioVec3 flat = {d.x, 0.0f, d.z};
     AudioVec3 n = SafeNormalized(&flat);
     if (n.x != 0.0f || n.y != 0.0f || n.z != 0.0f) {

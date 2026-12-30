@@ -12,6 +12,7 @@
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
+#include "util/ValueBlock.h"
 #include "util/VirtualSlots.h"
 
 enum ParamKind : u32 {
@@ -160,22 +161,15 @@ struct BufferOwner {
     }
 };
 
-// the control object of a shared pointer made from a raw one
-struct ObjectHolder {
-    const void* mVtable;   // 0x00
-    s32 mRefCount;         // 0x08
-    OwnedObject* mObject;  // 0x10
-};
-
 struct SharedObjectRef {
     OwnedObject* mPtr;
     RefCounted* mOwner;
 
     SharedObjectRef(OwnedObject* p) : mPtr(p), mOwner(nullptr) {
         if (p) {
-            ObjectHolder* h = AllocFor<ObjectHolder>();
+            ValueBlock<OwnedObject*>* h = AllocFor<ValueBlock<OwnedObject*>>();
             h->mRefCount = 1;
-            h->mObject = p;
+            h->mObj = p;
             h->mVtable = gObjectHolderVtable + 0x10;
             mOwner = (RefCounted*)h;
         } else {

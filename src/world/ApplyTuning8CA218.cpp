@@ -1,6 +1,7 @@
 // Copies one of two tuning values (+0x634 for modes 1, 2 and 4, else +0x638) into the linked entity of
 // type kTypeDamageShield (+0xED4), unless the owner is flagged (bit 1 of +0xDBD). Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 
 struct Tuning {
@@ -14,9 +15,7 @@ struct Linked : EntityBase {
     f32 mValue;  // 0xED4
 };
 
-struct Owner {
-    u8 _000[0x30];
-    Tuning* mTuning;  // 0x30
+struct Owner : ComponentWith<Tuning> {
     u8 _038[0xD60 - 0x38];
     u32 mMode;        // 0xD60
     u8 _D64[0xD8C - 0xD64];
@@ -37,10 +36,10 @@ void Owner::ApplyTuning(EntityWorld* world) {  // hot
     case 1:
     case 2:
     case 4:
-        value = &mTuning->mValueA;  // count 500
+        value = &mProps->mValueA;  // count 500
         break;
     default:
-        value = &mTuning->mValueB;  // count 2000
+        value = &mProps->mValueB;  // count 2000
         break;
     }
     e->mValue = *value;

@@ -12,6 +12,7 @@
 #include "audio/AudioVec.h"
 #include "audio/BeamState.h"
 #include "game/EntityWorld.h"
+#include "game/PlayerComponent.h"
 #include "math/CurveValue.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
@@ -47,33 +48,22 @@ struct OptMatrix {
     bool mValid;  // 0x30
 };
 
-// a world object the effect starts on, counted at +0x30
-struct Anchor {
-    u8 _00[0x30];
-    s32 mRefCount;  // 0x30
-};
-// the player's component as it is used here
-struct PlayerWithAnchor {
-    u8 _000[0x820];
-    Anchor* mAnchor;  // 0x820
-};
+void FreeAsset(EffectAsset* a) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 
-void DestroyAnchor(Anchor* a) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-
-struct AnchorRef {
-    Anchor* mPtr;
-    explicit AnchorRef(Anchor* p) : mPtr(p) {
+struct AssetRef {
+    EffectAsset* mPtr;
+    explicit AssetRef(EffectAsset* p) : mPtr(p) {
         if (mPtr)
             AddCount(&mPtr->mRefCount);
     }
-    ~AnchorRef() {
+    ~AssetRef() {
         if (mPtr && DropCount(&mPtr->mRefCount) <= 0)
-            DestroyAnchor(mPtr);
+            FreeAsset(mPtr);
     }
 };
 
 struct JobList : VirtualSlots<5> {
-    virtual void Start(EntityInfo* entity, StateContext* ctx, u32 one, AnchorRef* anchor, u32 one2, u32 zero,
+    virtual void Start(EntityInfo* entity, StateContext* ctx, u32 one, AssetRef* asset, u32 one2, u32 zero,
                        OptMatrix* frame);  // +0x28
     virtual void Stop(s32 arg);                  // +0x30
     virtual void V38();
@@ -293,8 +283,8 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
                     JobList* j = self->mEffect;
                     j->RunBusy();
                     if (!j->mOwner) {
-                        AnchorRef anchor(((const PlayerWithAnchor*)((EntityWorld*)ctx)->mPlayer)->mAnchor);
-                        self->mEffect->Start(self->mEntity, ctx, 1, &anchor, 1, 0, &at);
+                        AssetRef asset(PlayerOf(ctx)->mEffectAsset);
+                        self->mEffect->Start(self->mEntity, ctx, 1, &asset, 1, 0, &at);
                     } else {
                         self->mEffect->Update(ctx, &at);
                         self->mEffectPos.x = at.m[0][3];

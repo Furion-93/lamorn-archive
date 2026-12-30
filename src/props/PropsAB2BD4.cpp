@@ -8,37 +8,25 @@ AllocSize MeasureProps773CDC(CInputStream& in) __asm__("Fn_7100773CDC");
 AllocSize MeasurePropsAB2BD4(CInputStream& in) __asm__("Fn_7100AB2BD4");
 
 // 0x7100AB2BD4
-AllocSize MeasurePropsAB2BD4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsAB2BD4(CInputStream& in) {
     AllocSize acc = {1, 0};
-    AllocSize r;
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x2EDB18B9:
-            r = MeasureProps773CDC(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
         case 0x41C694BE:
-            r = MeasureProps773CDC(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarer(MeasureProps773CDC(in));
+            break;
+        case 0x2EDB18B9:
+            acc.AddPartRarer(MeasureProps773CDC(in));
             break;
         case 0x82D9CDD1:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarer(MeasureCurve(in));
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

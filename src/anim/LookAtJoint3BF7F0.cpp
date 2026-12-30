@@ -10,6 +10,7 @@
 #include "audio/AudioVec.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/MatrixRows.h"
 #include "math/QuatMath.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
@@ -81,18 +82,9 @@ static inline AudioVec3 RotateInv(const Quat& q, const AudioVec3& v) {
     return r;
 }
 
-// m * (x, y, z, 1), on the transposed rows as the original does
+// m * (x, y, z, 1)
 static inline float32x4_t MulPoint(const f32* m, f32 x, f32 y, f32 z) {
-    float32x4_t r0 = vld1q_f32(m), r1 = vld1q_f32(m + 4), r2 = vld1q_f32(m + 8);
-    float32x4_t zero = vdupq_n_f32(0.0f);
-    float32x4_t t0 = vzip1q_f32(r0, r2), t1 = vzip2q_f32(r0, r2);
-    float32x4_t t2 = vzip1q_f32(r1, zero), t3 = vzip2q_f32(r1, zero);
-    float32x4_t c0 = vzip1q_f32(t0, t2), c1 = vzip2q_f32(t0, t2);
-    float32x4_t c2 = vzip1q_f32(t1, t3), c3 = vzip2q_f32(t1, t3);
-    float32x4_t acc = vmulq_n_f32(c0, x);
-    acc = vfmaq_n_f32(acc, c1, y);
-    acc = vfmaq_n_f32(acc, c2, z);
-    return vaddq_f32(c3, acc);
+    return MovePoint(ColumnsOf(vld1q_f32(m), vld1q_f32(m + 4), vld1q_f32(m + 8)), x, y, z);
 }
 
 static inline void StoreVec3(AudioVec3* out, float32x4_t v) {
@@ -105,11 +97,11 @@ static inline void StoreVec3(AudioVec3* out, float32x4_t v) {
 static inline Matrix34 ModelToWorld(AnimatedCharacter* character) {
     AnimatedCharacter::Pose* pose = character->GetPose();
     const AnimatedCharacter::PlacementRef* ref = pose->GetPlacementRef();
-    const EntityPlacement* placement = ref->mPlacement;
-    f32 sx = placement->mScale[0], sy = placement->mScale[1], sz = placement->mScale[2];
-    float32x4_t a = vld1q_f32(placement->mToWorld[0]);
-    float32x4_t b = vld1q_f32(placement->mToWorld[1]);
-    float32x4_t c = vld1q_f32(placement->mToWorld[2]);
+    const EntityPlace* placement = ref->mPlacement;
+    f32 sx = placement->mScale.x, sy = placement->mScale.y, sz = placement->mScale.z;
+    float32x4_t a = vld1q_f32(placement->mToWorld.m[0]);
+    float32x4_t b = vld1q_f32(placement->mToWorld.m[1]);
+    float32x4_t c = vld1q_f32(placement->mToWorld.m[2]);
     a = vsetq_lane_f32(sx * vgetq_lane_f32(a, 0), a, 0);
     a = vsetq_lane_f32(sy * vgetq_lane_f32(a, 1), a, 1);
     a = vsetq_lane_f32(sz * vgetq_lane_f32(a, 2), a, 2);
@@ -131,15 +123,9 @@ static inline Matrix34 ModelToWorld(AnimatedCharacter* character) {
         float32x4_t l0 = {lsx * (1.0f - yy - zz), lsy * (xy - wz), (xz + wy) * lsz, t->pos[0]};
         float32x4_t l1 = {lsx * (xy + wz), lsy * (1.0f - xx - zz), (yz - wx) * lsz, t->pos[1]};
         float32x4_t l2 = {lsx * (xz - wy), (wx + yz) * lsy, (1.0f - xx - yy) * lsz, t->pos[2]};
-        float32x4_t ta = vsetq_lane_f32(vgetq_lane_f32(a, 3), vdupq_n_f32(0.0f), 3);
-        float32x4_t tb = vsetq_lane_f32(vgetq_lane_f32(b, 3), vdupq_n_f32(0.0f), 3);
-        float32x4_t tc = vsetq_lane_f32(vgetq_lane_f32(c, 3), vdupq_n_f32(0.0f), 3);
-        float32x4_t ra = vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(l0, a, 0), l1, a, 1), l2, a, 2);
-        float32x4_t rb = vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(l0, b, 0), l1, b, 1), l2, b, 2);
-        float32x4_t rc = vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(l0, c, 0), l1, c, 1), l2, c, 2);
-        vst1q_f32(w.m[0], vaddq_f32(ta, ra));
-        vst1q_f32(w.m[1], vaddq_f32(tb, rb));
-        vst1q_f32(w.m[2], vaddq_f32(tc, rc));
+        vst1q_f32(w.m[0], MultiplyRow(a, l0, l1, l2));
+        vst1q_f32(w.m[1], MultiplyRow(b, l0, l1, l2));
+        vst1q_f32(w.m[2], MultiplyRow(c, l0, l1, l2));
     } else {
         vst1q_f32(w.m[0], a);
         vst1q_f32(w.m[1], b);

@@ -9,13 +9,9 @@
 #include "ui/SendStateFrom.h"
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 void InitIntValue(MessageValue* value) __asm__("Fn_7100681EC4");
-
-struct EventArgs {
-    void* target;
-    RefCounted* owner;
-};
 
 void FireEventWithIntVar(
     CEntityComponent* self, StateContext* ctx, ScriptEvent* const* eventRef,
@@ -48,16 +44,16 @@ void FireEventWithIntVar(CEntityComponent* self, StateContext* ctx, ScriptEvent*
                 value.i = (s32)(number.AsFloat() + kFloatEpsilon);
                 MessageValueBlock* block =
                     AllocFor<MessageValueBlock>();
-                block->refCount = 1;
-                block->vtable = vt_IntValueBlock;
-                block->value.vtable = vt_IntValue;
-                block->value.i = value.i;
-                EventArgs args = {&block->value, (RefCounted*)block};
+                block->mRefCount = 1;
+                block->mVtable = vt_IntValueBlock;
+                block->mObj.vtable = vt_IntValue;
+                block->mObj.i = value.i;
+                SharedRef args = {&block->mObj, (RefCounted*)block};
                 RefCounted* moved = &gEmptyKeyedObject;
                 AddCount(&moved->mRefCount);
                 FireConnection(self, ctx, conn, (ConnectionArgs*)&args, &sender);
-                if (DropCount(&args.owner->mRefCount) <= 0)
-                    args.owner->Destroy();  // cold
+                if (DropCount(&args.mOwner->mRefCount) <= 0)
+                    args.mOwner->Destroy();  // cold
                 if (DropCount(&moved->mRefCount) <= 0)
                     moved->Destroy();  // cold
             }

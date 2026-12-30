@@ -12,7 +12,9 @@ void Stop();
 void Add(void* to, const void* from, size_t size);
 void Finish();                                // all copies are made; any thread
 void Finish(const void* data, size_t size);  // those that read there, before the thread that calls Add writes there
-// work(0) to work(parts - 1), some on the threads; back when all are done. The thread that calls Add
-void Split(int parts, void (*work)(int part, void* with), void* with);
+int Threads();
+// work(0, with) to work(times - 1, with) on the threads (there have to be some), a little later; `with` has to live until Finish.
+// The thread that calls Add
+void Later(int times, void (*work)(int part, void* with), void* with);
 
 }  // namespace port::nvn::copies

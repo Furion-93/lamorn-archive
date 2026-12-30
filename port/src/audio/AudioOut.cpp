@@ -14,6 +14,7 @@
 #include "OutputRing.h"
 #include "port/Port.h"
 #include "port/Settings.h"
+#include "port/Journey.h"
 #include "port/Weather.h"
 
 namespace port::audio_out {
@@ -154,10 +155,11 @@ static float Loudness() {
 void Push(const float* const ch[6]) {
     std::lock_guard lock(sLock);
     if (!sDevice || !sRing.NeedsFrame()) return;
-    // the weather of Sol Valley sounds from the front, over the game's own mix
+    // the weather of Sol Valley and a journey sound from the front, over the game's own mix
     static std::vector<float> left, right;
     left.assign(ch[0], ch[0] + sRing.Frame()), right.assign(ch[1], ch[1] + sRing.Frame());
     port::weather::AddSound(left.data(), right.data(), (int)left.size(), sRate);
+    port::journey::AddSound(left.data(), right.data(), (int)left.size(), sRate);
     const float* const with[6] = {left.data(), right.data(), ch[2], ch[3], ch[4], ch[5]};
     sRing.Push(with, Loudness());  // clipped by the callback, after a downmix
 }

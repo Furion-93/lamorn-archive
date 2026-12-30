@@ -1,4 +1,5 @@
 // Small functions of other components that work with the game variables (game/GameVariables.h). Names are guesses.
+#include "game/ComponentLookup.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
@@ -30,9 +31,6 @@ bool BikeAbility4DB::HasBikeBoostAbility(StateContext* ctx) const {
 
 // --- adding to a variable and showing the change
 struct EntityBase;
-struct KeyValueLists {
-    u32 Lookup(void* world, u32 key) const __asm__("_ZNK19KeyValueLists7036206LookupEPvj");  // 0x7100703620
-};
 struct VariableDisplay;
 
 GameVariable* FindVariable(void* map, const GameVariableRef& variable) __asm__("Fn_71006F5000");  // 0x71006F5000
@@ -44,11 +42,6 @@ void ShowVariable(VariableDisplay* display, void* world, const GameVariableRef& 
 enum class ShowChange : u32 {
     kAlways = 1,
     kBelowMaximum = 2,  // not once the variable is full
-};
-
-struct DisplayLinks {
-    u8 _00[0x20];
-    const KeyValueLists* mLinks;  // 0x20
 };
 
 void AddToVariable(GameVariableTable* variables, u8* world, const GameVariableRef& variable, ShowChange show,
@@ -66,11 +59,12 @@ void AddToVariable(GameVariableTable* variables, u8* world, const GameVariableRe
     } else if (show != ShowChange::kAlways) {
         return;
     }
-    const KeyValueLists* links = ((DisplayLinks*)((EntityWorld*)world)->mPlayer)->mLinks;  // cold
+    const ParamSet* links = ((EntityWorld*)world)->mPlayer->mParams;  // cold
     if (!links)                                                                             // cold
         return;                                                                             // cold
     void* table = world + 0x38;                                                             // cold
-    auto* display = CastToVariableDisplay(FindEntity(table, links->Lookup(table, kTypeVariableDisplay)));  // cold
+    u32 handle = GetComponentOfClass(links, table, kTypeVariableDisplay);                   // cold
+    auto* display = CastToVariableDisplay(FindEntity(table, handle));                       // cold
     if (display)                                         // cold
         ShowVariable(display, world, variable, sender);  // cold
 }

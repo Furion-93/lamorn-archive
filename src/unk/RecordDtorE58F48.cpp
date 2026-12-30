@@ -2,6 +2,7 @@
 // at +0x38 and the plain counted block at +0x10 (freed straight to its heap). Names are guesses.
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/SharedBuf.h"
 
 extern u8 kVtable[] __asm__("g_71017B3BB0");  // 0x71017B3BB0
 
@@ -12,15 +13,10 @@ struct Counted {
     s32 mRefCount;  // 0x28
 };
 
-struct Block {
-    u64 mUnk00;
-    s32 mRefCount;  // 0x08
-};
-
 struct RecordE58F48 {
     void* mVtable;     // 0x00
     u64 mUnk08;        // 0x08
-    Block* mBlock;     // 0x10
+    SharedBuf* mBlock;     // 0x10
     u8 _18[0x20];
     Counted* mObject;  // 0x38
 
@@ -35,7 +31,7 @@ RecordE58F48::~RecordE58F48() {
             o->Destroy();  // cold
         mObject = nullptr;
     }
-    if (Block* b = mBlock) {
+    if (SharedBuf* b = mBlock) {
         if (DropCount(&b->mRefCount) == 0)  // count 10
             HeapFree(mBlock);  // count 10
     }

@@ -1,31 +1,21 @@
 // World lookups through parameter sets (unk/ParamSet.h) and the world (game/EntityWorld.h).
 // Names are guesses.
+#include "camera/View.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "game/LinkedEntity.h"
 #include "shapes/ParamTypedEntity.h"
 #include "util/NameHash.h"
 #include "world/BindingValues.h"
 
-class HashedObject {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeHash();  // +0x10
-    virtual u32 GetKindHash();  // +0x18
-
-    u8 unk08[0x10];
-    u32 mId;                   // 0x18
-    u8 mFlags;                 // 0x1C, bits 1-2 = state (2 = alive)
-    u8 unk1D[3];
-    const ParamSet* mParams;   // 0x20
-};
-
-static inline HashedObject* LiveObject(EntityWorld* world, u32 handle) {
+static inline EntityBase* LiveObject(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;  // inline-cold
-    HashedObject* obj = (HashedObject*)world->mEntries[SlotOf(handle)].mEntity;
-    if (!obj || obj->mId != handle || !IsAlive(obj))
+    EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
+    if (!IsAliveAs(obj, handle))
         return nullptr;  // inline-cold
     return obj;
 }
@@ -64,8 +54,8 @@ void BlendResetOwner::ResetTargetWeight(EntityWorld* world) {
         if (t.mActive && t.mValue > 0.0f)
             return;
     }
-    HashedObject* obj = LiveObject(world, source);
-    if (!obj || obj->GetKindHash() != 0x079E2181 || obj->GetTypeHash() != 0xA36CD908)
+    EntityBase* obj = LiveObject(world, source);
+    if (!obj || obj->GetClassType() != 0x079E2181 || obj->GetTypeId() != 0xA36CD908)
         return;
     EntityBase* linked = world->Find(obj->mParams->Get(0x6B091E44), 0x6B091E44);
     if (linked && ((BlendTargetObject*)linked)->mTarget)
@@ -89,10 +79,7 @@ struct ChannelSourceInfo {
     u32 mChannel;  // 0x08
 };
 
-struct ChannelSourceObject {
-    u8 unk00[0x30];
-    ChannelSourceInfo* mInfo;  // 0x30
-};
+struct ChannelSourceObject : ComponentWith<ChannelSourceInfo> {};
 
 struct ChannelLink {
     u8 unk00[0x10];
@@ -106,12 +93,7 @@ struct ChannelOwnerObject {
     s32 mLinkCount;        // 0xD0
 };
 
-struct ChannelUser {
-    u8 unk00[0x20];
-    const ParamSet* mParams;  // 0x20
-    u8 unk28[8];
-    ChannelTable* mChannels;  // 0x30
-
+struct ChannelUser : ComponentWith<ChannelTable> {
     ChannelEntry* FindLinkedChannel(EntityWorld* world)
         __asm__("_ZN11ChannelUser17FindLinkedChannelEP11ObjectTable");  // 0x7100215620
 };
@@ -119,15 +101,15 @@ struct ChannelUser {
 // 0x7100215620
 ChannelEntry* ChannelUser::FindLinkedChannel(EntityWorld* world) {
     const u32* id = &kNoChannelId;
-    EntityBase* owner = world->Find(mParams->Get(kTypeLiquidContact), kTypeLiquidContact);
+    EntityBase* owner = world->Find(mEntity->Get(kTypeLiquidContact), kTypeLiquidContact);
     if (owner && ((ChannelOwnerObject*)owner)->mLinkCount != 0) {
-        HashedObject* source = LiveObject(world, (*((ChannelOwnerObject*)owner)->mLinks)->mHandle);
-        if (source && source->GetTypeHash() == kTypeLiquid)
-            id = &((ChannelSourceObject*)source)->mInfo->mChannel;
+        EntityBase* source = LiveObject(world, (*((ChannelOwnerObject*)owner)->mLinks)->mHandle);
+        if (source && source->GetTypeId() == kTypeLiquid)
+            id = &((ChannelSourceObject*)source)->mProps->mChannel;
     }
-    if (*id == kNoNameHash || mChannels->mCount == 0)
+    if (*id == kNoNameHash || mProps->mCount == 0)
         return nullptr;
-    for (ChannelEntry *it = mChannels->mEntries, *end = it + mChannels->mCount; it != end; ++it) {
+    for (ChannelEntry *it = mProps->mEntries, *end = it + mProps->mCount; it != end; ++it) {
         if (it->mId == *id)
             return it;
     }
@@ -146,29 +128,24 @@ struct LargeChannelTable {
     LargeChannelEntry* mEntries;  // 0x20
 };
 
-struct LargeChannelUser {
-    u8 unk00[0x20];
-    const ParamSet* mParams;      // 0x20
-    u8 unk28[8];
-    LargeChannelTable* mChannels;  // 0x30
-
+struct LargeChannelUser : ComponentWith<LargeChannelTable> {
     LargeChannelEntry* FindLinkedChannel(EntityWorld* world)
         __asm__("_ZN16LargeChannelUser17FindLinkedChannelEP11ObjectTable");  // 0x7100253FE0
 };
 
 // 0x7100253FE0
 LargeChannelEntry* LargeChannelUser::FindLinkedChannel(EntityWorld* world) {
-    EntityBase* owner = world->Find(mParams->Get(kTypeLiquidContact), kTypeLiquidContact);
+    EntityBase* owner = world->Find(mEntity->Get(kTypeLiquidContact), kTypeLiquidContact);
     if (!owner)
         return nullptr;
     const u32* id = &kNoChannelId;
     if (((ChannelOwnerObject*)owner)->mLinkCount != 0) {
-        HashedObject* source = LiveObject(world, (*((ChannelOwnerObject*)owner)->mLinks)->mHandle);
-        if (source && source->GetTypeHash() == kTypeLiquid)
-            id = &((ChannelSourceObject*)source)->mInfo->mChannel;
+        EntityBase* source = LiveObject(world, (*((ChannelOwnerObject*)owner)->mLinks)->mHandle);
+        if (source && source->GetTypeId() == kTypeLiquid)
+            id = &((ChannelSourceObject*)source)->mProps->mChannel;
     }
-    LargeChannelEntry* begin = mChannels->mEntries;
-    LargeChannelEntry* end = begin + mChannels->mCount;
+    LargeChannelEntry* begin = mProps->mEntries;
+    LargeChannelEntry* end = begin + mProps->mCount;
     LargeChannelEntry* it = begin;
     for (; it != end; ++it) {
         if (it->mId == *id)
@@ -220,7 +197,7 @@ const void* ResolveTarget(EntityWorld* world, ParamSource* source, const ParamUs
         EntityBase* obj = world->Find(params->Get(kTypeTargeting), kTypeTargeting);
         if (!obj)
             return nullptr;
-        HashedObject* linked = LiveObject(world, ((ResolveLinkObject*)obj)->mLink);
+        EntityBase* linked = LiveObject(world, ((ResolveLinkObject*)obj)->mLink);
         if (!linked)
             return nullptr;
         ResolvedEntity* entity = ((ResolveSlotTarget*)linked)->mEntity;
@@ -229,7 +206,7 @@ const void* ResolveTarget(EntityWorld* world, ParamSource* source, const ParamUs
         return nullptr;
     }
     case 2:
-        return ((ParamUser*)world->mPlayer)->mParams;
+        return world->mPlayer->mParams;
     }
     return nullptr;
 }
@@ -239,7 +216,7 @@ EntityBase* FindEntityC5CE49CA(EntityWorld* world, u32 handle)
 
 // 0x71001B3C10
 EntityBase* FindEntityC5CE49CA(EntityWorld* world, u32 handle) {
-    HashedObject* obj = LiveObject(world, handle);
+    EntityBase* obj = LiveObject(world, handle);
     if (!obj || !obj->mParams)
         return nullptr;
     return world->Find(obj->mParams->Get(kTypeEye), kTypeEye);
@@ -326,16 +303,12 @@ f32 CallTopHandler(const ParamSet* params, EntityWorld* world) {
 }
 
 // the handle comes in a 64-bit register (the low word is the id)
-HashedObject* FindKind7AA90231(EntityWorld* world, u64 handle)
+EntityBase* FindKind7AA90231(EntityWorld* world, u64 handle)
     __asm__("_Z16FindKind7AA90231P11ObjectTablem");  // 0x71004AE288
 
 // 0x71004AE288: the live object of the handle when its kind hash is kPlayerBaseClass
-HashedObject* FindKind7AA90231(EntityWorld* world, u64 handle) {
-    HashedObject* obj;
-    if ((u32)handle == kNullHandle || !(obj = (HashedObject*)world->mEntries[SlotOf(handle)].mEntity) ||
-        obj->mId != (u32)handle || !IsAlive(obj) || obj->GetKindHash() != kPlayerBaseClass)
-        obj = nullptr;  // cold
-    return obj;  // hot
+EntityBase* FindKind7AA90231(EntityWorld* world, u64 handle) {
+    return FindTypedEntityOnce18(world, handle, kPlayerBaseClass);  // hot
 }
 
 // what the linked object's +0x120 handle leads to: its part at +0x20
@@ -363,7 +336,7 @@ KindedPart* FindLinkedPart(EntityWorld* world, const ParamSet* params) {
     EntityBase* linked = world->Find(params->Get(kTypeTargeting), kTypeTargeting);  // inline Find
     if (!linked)
         return nullptr;  // cold
-    HashedObject* holder = LiveObject(world, ((LinkedHolderRef*)linked)->mHolder);  // inline LiveObject
+    EntityBase* holder = LiveObject(world, ((LinkedHolderRef*)linked)->mHolder);  // inline LiveObject
     if (!holder)
         return nullptr;  // cold
     KindedPart* part = ((PartHolder*)holder)->mPart;
@@ -374,48 +347,19 @@ KindedPart* FindLinkedPart(EntityWorld* world, const ParamSet* params) {
     return part;
 }
 
-struct HandleHolder18 {
-    u8 unk00[0x18];
-    u32 mHandle;  // 0x18
-};
-
-struct HandleSource {
-    u8 unk000[8];
-    u32 mHandle;                // 0x08, used when neither override is set
-    u8 unk00C[0x17C];
-    HandleHolder18* mOverride;  // 0x188
-    HandleHolder18* mHolder;    // 0x190
-
-    HashedObject* Resolve(EntityWorld* world) const
-        __asm__("_ZNK18HandleSource1207647ResolveEP11ObjectTable");  // 0x7100120764
-};
-
 // Status M: clang shares the ret after the `mov x0, xzr` block (see docs/compiler.md).
 // 0x7100120764
-HashedObject* HandleSource::Resolve(EntityWorld* world) const {
-    const u32* handle;
-    if (mOverride)
-        handle = &mOverride->mHandle;  // cold
-    else
-        handle = !mHolder ? &mHandle : &mHolder->mHandle;
-    u32 h = *handle;
-    HashedObject* obj;
-    if (h == kNullHandle || !(obj = (HashedObject*)world->mEntries[SlotOf(h)].mEntity) || obj->mId != h ||
-        !IsAlive(obj))
-        obj = nullptr;  // cold
-    return obj;  // hot
+EntityBase* CameraDirector::FindCamera(EntityWorld* world) const {
+    u32 h = *GetCameraHandleRare(this);
+    return FindLiveEntityRare(world, h);  // hot
 }
 
-HashedObject* FindArm(EntityWorld* world, u32 handle)
+EntityBase* FindArm(EntityWorld* world, u64 handle)
     __asm__("_Z18FindLinked77E8FA5CP11ObjectTablej");  // 0x7100764310
 
 // 0x7100764310
-// M: the key search is laid out differently (the original tests the empty set first and branches to the default)
-HashedObject* FindArm(EntityWorld* world, u32 handle) {
-    HashedObject* obj = LiveObject(world, handle);
-    if (!obj || !obj->mParams)
-        return nullptr;
-    return LiveObject(world, obj->mParams->Get(kTypeNaniteArm));
+EntityBase* FindArm(EntityWorld* world, u64 handle) {  // hot
+    return LinkedLiveEntity<kTypeNaniteArm>(world, handle);  // inline LinkedLiveEntity
 }
 
 struct FlaggedObject {
@@ -424,16 +368,16 @@ struct FlaggedObject {
     u32 mStateFlags;  // 0xDBC
 };
 
-HashedObject* FindUsableArm(EntityWorld* world, u32 handle)
+EntityBase* FindUsableArm(EntityWorld* world, u32 handle)
     __asm__("_Z25FindEnabledLinked77E8FA5CP11ObjectTablej");  // 0x710061738C
 
 // 0x710061738C
 // M: as FindLinked77E8FA5C
-HashedObject* FindUsableArm(EntityWorld* world, u32 handle) {
-    HashedObject* obj = LiveObject(world, handle);
+EntityBase* FindUsableArm(EntityWorld* world, u32 handle) {
+    EntityBase* obj = LiveObject(world, handle);
     if (!obj || !obj->mParams)
         return nullptr;
-    HashedObject* linked = LiveObject(world, obj->mParams->Get(kTypeNaniteArm));
+    EntityBase* linked = LiveObject(world, obj->mParams->Get(kTypeNaniteArm));
     if (!linked || !IsActiveState(linked->mFlags) ||
         (((FlaggedObject*)linked)->mStateFlags & FlaggedObject::kIsDisabled))
         return nullptr;

@@ -1,6 +1,7 @@
 // Sets the target id of an object; with no target (-1) it reads a scale from the entity named in its
 // parameters. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "types.h"
 #include "unk/ParamSet.h"
@@ -26,17 +27,13 @@ struct FlagTable {
     const FlagEntry* mEntries;  // 0xC0
 };
 
-struct TargetOwner {
-    u8 unk00[0x20];
-    const ParamSet* mParams;  // 0x20
-    u8 unk28[8];
-    KeyHolder* mKeys;  // 0x30
+struct TargetOwner : ComponentWith<KeyHolder> {
     u8 unk38[0x164 - 0x38];
     s32 mTargetId;  // 0x164
     u8 unk168[0x1B0 - 0x168];
     f32 mScale;  // 0x1B0
     u8 unk1B4[0x216C - 0x1B4];
-    u8 mFlags[7];  // 0x216C, pairs (enabled, active), then a flag
+    u8 mSwitches[7];  // 0x216C, pairs (enabled, active), then a flag
 };
 
 [[gnu::always_inline]] inline const u32* LowerBound(const u32* first, const u32* last, u32 key) {
@@ -62,7 +59,7 @@ struct TargetOwner {
     s32 count = table->mCount;
     const u32* keys = table->mKeys;
     const u32* end = keys + count;
-    u32 key = self->mKeys->mKey;
+    u32 key = self->mProps->mKey;
     const u32* it = LowerBound(keys, end, key);
     if (it == end || *it > key)
         return false;
@@ -80,9 +77,9 @@ void SetTargetId(TargetOwner* self, EntityWorld* world, s32 id)
 void SetTargetId(TargetOwner* self, EntityWorld* world, s32 id) {
     if (self->mTargetId == id)
         return;  // hot
-    u8* flags = self->mFlags;
+    u8* flags = self->mSwitches;
     if (id == -1) {
-        EntityBase* e = FindTypedEntity(world, self->mParams->Get(kTypePlayerInput), kTypePlayerInput);
+        EntityBase* e = FindTypedEntity(world, self->mEntity->Get(kTypePlayerInput), kTypePlayerInput);
         f32 scale;
         if (e && HasFlag(self, e))
             scale = 1.0f;

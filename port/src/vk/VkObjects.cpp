@@ -45,10 +45,10 @@ void LogMemory() {
     next = now + std::chrono::seconds(every);
     const MemoryUse u = MemoryInUse();
     auto mib = [](uint64_t n) { return (unsigned long long)(n >> 20); };
-    port::Log("gpumem: %d s: %llu MiB taken; images %llu (%llu), buffers %llu (%llu), upload %llu (%llu), read-back %llu (%llu), holes in blocks %llu",
+    port::Log("gpumem: %d s: %llu MiB taken; images %llu (%llu), buffers %llu (%llu), upload %llu (%llu), read-back %llu (%llu), holes in blocks %llu; kept %llu",
               (int)std::chrono::duration_cast<std::chrono::seconds>(now - start).count(), mib(u.blocks + u.own), mib(u.used[0]),
               (unsigned long long)u.count[0], mib(u.used[1]), (unsigned long long)u.count[1], mib(u.used[2]), (unsigned long long)u.count[2],
-              mib(u.used[3]), (unsigned long long)u.count[3], mib(u.blocks + u.own - u.used[0] - u.used[1] - u.used[2] - u.used[3]));
+              mib(u.used[3]), (unsigned long long)u.count[3], mib(u.blocks + u.own - u.used[0] - u.used[1] - u.used[2] - u.used[3]), mib(u.kept));
     std::vector<std::pair<uint64_t, const Image*>> list;
     std::lock_guard<std::mutex> lock(Images().lock);
     for (const Image* im : Images().all) list.push_back({Bytes(*im), im});

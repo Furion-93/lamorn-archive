@@ -1,12 +1,14 @@
 // What the rules of a damage handler can ask for about one entity alone: how it moves, what is left of its health, what
 // holds it. The conditions have names of four letters, see DamageHandlerConditions.cpp. Most of the components are only
 // known by the number of their type.
+#include "camera/View.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/HitSource.h"
 #include "math/Constants.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
+#include "physics/Physics.h"
 #include "ui/ComponentLinks.h"
 #include "util/FastMath.h"
 
@@ -46,17 +48,6 @@ struct MoveStatePart {
 };
 struct CharacterPhysicsPart {
     enum : u32 { kType = kTypeCharacterPhysics };
-
-    // the record in the world
-    struct Body {
-        [[gnu::always_inline]] bool IsAlmostZeroE4() const {
-            return IsSmall(mUnkE4, kNearEpsilon);
-        }
-
-        u32 mHandle;
-        u8 _04[0xE4 - 4];
-        Vec mUnkE4;
-    };
 
     u8 _000[0x140];
     u32 mBody;  // 0x140, handle
@@ -169,17 +160,12 @@ struct EntityBox {
     Vec mMin;
     Vec mMax;
 };
-struct PlaneSet;
 struct Box;
-bool IsBoxInFrustum(const PlaneSet* planes, const Box* box)
+bool IsBoxInFrustum(const ViewFrustum* frustum, const Box* box)
     __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
 
 // what the world shows, at 0x6F0298 of it
 struct WorldView {
-    struct Camera {
-        u8 _00[0x18];
-        u8 mFrustum[1];  // 0x18, a PlaneSet
-    };
     struct State {
         u8 _00[8];
         bool mSeesAll;  // 0x08
@@ -224,16 +210,16 @@ struct WorldView {
     }
     [[gnu::always_inline]] bool Sees(StateContext* ctx, const EntityInfo* entity) const {
         EntityBox box(ctx, entity);
-        const Camera* camera = mCamera;
+        const MainView* camera = mCamera;
         if (mView->SeesAll())  // inline SeesAll
             return true;  // cold
-        return IsBoxInFrustum((const PlaneSet*)camera->mFrustum, (const Box*)&box);
+        return IsBoxInFrustum(&camera->mFrustum, (const Box*)&box);
     }
 
-    const Camera* mCamera;
+    const MainView* mCamera;
     const View* mView;  // 0x08
     u8 _10[0x20 - 0x10];
-    RecordTable* mRecords;  // 0x20
+    phys::World* mPhysics;  // 0x20
 };
 
 Vec GetVelocity(StateContext* ctx, const EntityInfo* entity) __asm__("Fn_71001B9490");  // 0x71001B9490
@@ -326,10 +312,9 @@ template <typename T>
         return false;
     // the original uses the component without a test
     const CharacterPhysicsPart* owner = Find<CharacterPhysicsPart>(ctx, unk->mBody);  // cold
-    RecordTable* records = WorldView::Of(ctx)->mRecords;            // cold
-    using Body = CharacterPhysicsPart::Body;
-    const auto* body = records ? (const Body*)FindRecord(records, owner->mBody) : nullptr;  // cold
-    return !body || body->IsAlmostZeroE4();                                                              // cold
+    phys::World* physics = WorldView::Of(ctx)->mPhysics;            // cold
+    const phys::Body* body = physics ? physics->Find(owner->mBody) : nullptr;  // cold
+    return !body || IsSmall(body->mNow.mVelocityB, kNearEpsilon);  // cold
 }
 
 [[gnu::always_inline]] inline bool IsInICV(StateContext* ctx, const Unk9E73EB5D* unk) {

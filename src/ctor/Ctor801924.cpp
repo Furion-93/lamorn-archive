@@ -18,8 +18,8 @@ extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 Result Fn_71002EDCB0(void*, u32, u64) __asm__("Fn_71002EDCB0");
 u64 Fn_CInputStream_Read(void*, void*, u32, u32) __asm__("_ZN12CInputStream4ReadEPvmi");
 void Fn_CInputStream_Skip(void*, u32) __asm__("_ZN12CInputStream4SkipEm");
-void Fn_Props8020D0_Load(void*, void*, u64) __asm__("_ZN11Props8020D04LoadER12CInputStream");
-void Fn_Props804FB0_Load(void*, void*, u64) __asm__("_ZN11Props804FB04LoadER12CInputStream");
+void Fn_Props8020D0_Load(void*, void*, u64) __asm__("_ZN11Props8020D04LoadER12CInputStreamRK14LooseDataScope");
+void Fn_Props804FB0_Load(void*, void*, u64) __asm__("_ZN11Props804FB04LoadER12CInputStreamRK14LooseDataScope");
 void Fn_ReadBool(void*, void*, u64) __asm__("_Z8ReadBoolPbP12CInputStream");
 void Fn_ReadProperty(void*, void*, u64) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
 void Fn_ReadProps801E6C(void*, void*, u64) __asm__("_Z15ReadProps801E6CP11Props801E6CR12CInputStreamRK14LooseDataScope");

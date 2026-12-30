@@ -5,16 +5,14 @@
 // M: equiv EQUAL (95 %).
 #include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
-#include "math/Placement.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 static constexpr u32 kStateDropped = 0x6DAFD0FD;
-
-struct Body {
-    u8 _00[0x38];
-    Placement* mPose;  // 0x38
-};
 
 struct Params {
     u8 _00[8];
@@ -54,13 +52,7 @@ struct StateComponent {
     u32 mState;  // 0xD8
 };
 
-struct Watch {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-    u8 _1C[4];
-    Body* mOwner;  // 0x20
-    u8 _28[8];
-    Params* mParams;  // 0x30
+struct Watch : ComponentWith<Params> {
     u8 _38[0x80 - 0x38];
     u32 mTrigger;  // 0x80
     u32 mTarget;   // 0x84
@@ -86,7 +78,7 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) __asm__("fn_71002E7458")
 
 // 0x71002E7458
 void UpdateHeightWatch(Watch* self, EntityWorld* world) {
-    Params* p = self->mParams;
+    Params* p = self->mProps;
     if (!p->mForget && !p->mFall && !p->mSendState)
         return;
     EntityBase* faller;
@@ -118,25 +110,24 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
         faller = nullptr;
         noFaller = true;
     }
-    EntityBase* s = world->mEntries[SlotOf(self->mState)].mEntity;
-    s->GetTypeId();
+    EntityBase* s = GetEntityAt(world, self->mState);
     u32 state = ((StateComponent*)s)->mState;
     if (!self->mWatching) {
         if (state == 1) {
-            self->mStart = self->mOwner->mPose->mPos;
+            self->mStart = self->mEntity->mPlace->mPosition;
             self->mWatching = true;
         }
         return;
     }
-    f32 drop = self->mStart.y - self->mOwner->mPose->mPos.y;
-    p = self->mParams;
+    f32 drop = self->mStart.y - self->mEntity->mPlace->mPosition.y;
+    p = self->mProps;
     if (p->mFall && !ready && drop > p->mFallDrop) {
         if (!noFaller)
             return FallOwn(faller, world);
         u32 target = self->mTarget;
         if (target == kNullHandle)
             return;
-        DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey(self)}, &kNoHandle, 0),
+        DamageEntity(world, self, {target}, DamageSource({self->mHandle}, {*UserKey(self)}, &kNoHandle, 0),
                      DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kInstantKillSelf, GetDefaultDamageType(),
                                 DefaultHash(), DamageLists()));
         return;
@@ -145,7 +136,7 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
         SendState(self, kStateDropped, world);
     if (state - 4 > 0xFFFFFFFCu)
         return;
-    p = self->mParams;
+    p = self->mProps;
     if (done || !p->mForget || !(drop > p->mForgetDrop)) {
         self->mWatching = false;
         return;
@@ -155,13 +146,13 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
         return LandDone(faller);
     }
     u32 target = self->mTarget;
-    DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey(self)}, &kNoHandle, 0),
+    DamageEntity(world, self, {target}, DamageSource({self->mHandle}, {*UserKey(self)}, &kNoHandle, 0),
                  DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kKillSelf, GetDefaultDamageType(),
-                            DefaultHash(), self->mParams->mLists));
-    if (self->mParams->mNotify && self->mTrigger != kNullHandle) {
+                            DefaultHash(), self->mProps->mLists));
+    if (self->mProps->mNotify && self->mTrigger != kNullHandle) {
         u32 trigger = self->mTrigger;
         DamagePlace sender;
-        sender.mEntity = self->mId;
+        sender.mEntity = self->mHandle;
         sender.mPlace.mValid = false;
         Notify(world, self, trigger, &sender, 4);
     }

@@ -4,6 +4,7 @@
 // names.
 #include "game/EntityWorld.h"
 #include "game/GameSession.h"
+#include "game/PlayerComponent.h"
 #include "ui/Component.h"
 #include "util/VirtualSlots.h"
 
@@ -56,11 +57,6 @@ struct TimedWatcher : CEntityComponent {
     f32 mTimer;             // 0xB8
 };
 
-struct PlayerTime {
-    u8 unk00[0xA4];
-    f32 mNow;  // 0xA4
-};
-
 SearchResult StartSearch(u8* mgr, u32 id, StateContext* ctx, u32 kind, f32 f0, f32 f1,
                          f32 f2) __asm__("Fn_71001C4968");  // 0x71001C4968
 SearchResult RefreshSearch(u8* mgr, u32 id, StateContext* ctx,
@@ -95,7 +91,7 @@ void UpdateWatcher(TimedWatcher* self, f32 dt, StateContext* ctx) {
     } else if (!self->mHasResult) {
         return;
     }
-    if (((PlayerTime*)((EntityWorld*)ctx)->mPlayer)->mNow < self->mResult.mReadyAt)
+    if (PlayerOf(ctx)->mTime < self->mResult.mReadyAt)
         return;
     self->mHasResult = 0;
     u32 state = kStateRejected;

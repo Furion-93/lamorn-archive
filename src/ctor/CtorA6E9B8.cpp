@@ -20,38 +20,38 @@ struct ObjA6E9B8 {
 u64 InitA6E9B8(ObjA6E9B8* self, u64 a1, u8* a2);
 
 // 0x7100A6E9B8
-u64 InitA6E9B8(ObjA6E9B8* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0xEBD443ED:  // count 100
-            return Fn_7100A6EB54(self, a1);  // count 100
-        case 0x3AB5A749:  // count 100
-            return Fn_7100A6ECD4(self, a1);  // count 100
-        case 0x49435456:  // 'ICTV'  // count 100
-            return HandleICTV(self);  // count 100
-        case 0x5844454C: {  // 'XDEL'  // count 100
-            u64 v1 = self->mUnk48;  // count 100
-            u64 m0;  // count 100
-            if (v1 == 0) {  // count 100
-                m0 = v1;  // count 100
-            } else {  // count 100
-                u64 r4 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);  // count 100
-                m0 = r4;  // count 100
-            }  // count 100
-            self->mUnk48 = 0;  // count 100
-            return m0;  // count 100
-        }  // count 100
-        case 0x41435456:  // 'ACTV'  // count 100
-            return HandleACTV(self);  // count 100
-        case 0x49434D50:  // 'ICMP'  // count 100
-            return Node55868C_ClearPending(self);  // count 100
-        case 0x41434D50:  // 'ACMP'
-            return ActivateObject3C29A0(self);
-        case 0x83E20A18:  // count 100
-            return Fn_7100A6EC5C(self, a1);  // count 100
-        case 0x8674D72A:  // count 100
-            return Fn_7100A6EBD4(self, a1);  // count 100
-        default:  // count 100
-            return Fn_710042FD18(self);  // count 100
+u64 InitA6E9B8(ObjA6E9B8* self, u64 a1, u8* a2) {  // hot 10000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 10000
+        case 0x3AB5A749:
+            return Fn_7100A6ECD4(self, a1);  // count 1616
+        case 0x41435456:  // ACTV
+            return HandleACTV(self);  // count 171
+        case 0x49434D50:  // ICMP
+            return Node55868C_ClearPending(self);  // count 159
+        case 0x49435456:  // ICTV
+            return HandleICTV(self);  // count 154
+        default:
+            return Fn_710042FD18(self);  // count 258
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 352
+            u64 chosen;  // count 352
+            if (field48 == 0) {  // count 352
+                chosen = field48;  // count 35
+            } else {  // count 352
+                u64 answer = ((u64 (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 105
+                chosen = answer;  // count 105
+            }
+            self->mUnk48 = 0;  // count 352
+            return chosen;  // count 352
+        }
+        case 0x83E20A18:
+            return Fn_7100A6EC5C(self, a1);  // count 1108
+        case 0x41434D50:  // ACMP
+            return ActivateObject3C29A0(self);  // count 174
+        case 0x8674D72A:
+            return Fn_7100A6EBD4(self, a1);  // count 3028
+        case 0xEBD443ED:
+            return Fn_7100A6EB54(self, a1);  // count 2974
     }
 }

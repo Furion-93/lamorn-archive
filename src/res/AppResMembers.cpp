@@ -1,4 +1,3 @@
-// build-flags: -falign-loops=16
 // Member destructors of AppResUnk00 and AppResUnk18 (see res/AppResources.h).
 #include "util/Opaque.h"
 #include "res/AppResources.h"
@@ -31,10 +30,10 @@ AppResUnk00Unk18::~AppResUnk00Unk18() {
 
 // 0x710014D814
 AppResUnk00UnkB0::~AppResUnk00UnkB0() {
-    mControl->mLock.Lock();
+    mControl->mLock.LockWarm();  // inline LockWarm
     if (--mControl->mWeakCount == 0) {
-        delete mControl;
-        mControl = nullptr;
+        delete mControl;  // cold
+        mControl = nullptr;  // cold
     } else {
         mControl->mLock.Unlock();
     }

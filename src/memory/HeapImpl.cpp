@@ -4,20 +4,20 @@
 // 0x71009F17C8
 u32 HeapImpl::Init(void* memory, size_t size, s32 tag) {
     u8* begin = static_cast<u8*>(memory);
+    u8* first = (u8*)((kChunkSize + (uintptr_t)begin - 1) & ~(kChunkSize - 1));
     u8* end = begin + size;
-    u8* first = (u8*)(((uintptr_t)begin + kChunkSize - 1) & ~(kChunkSize - 1));
-    u8* last = (u8*)((uintptr_t)end & ~(kChunkSize - 1));
+    u8* last = (u8*)(~(kChunkSize - 1) & (uintptr_t)end);
     if (first < mBegin || mEnd < last || first + kChunkSize > last)
         return 0;
-    mPages.AddChunk(mBegin, first);
-    HeapRegion* region = static_cast<HeapRegion*>(mPages.Alloc(mBegin, sizeof(HeapRegion), 8));
-    region->mTag = tag;
-    region->mBegin = begin;
-    region->mEnd = end;
-    region->mNext = mRegions;
-    region->mCursor = first + kChunkSize;
-    mRegions = region;
-    return (size_t)(end - first) >> 20;
+    mPages.AddChunk(mBegin, first);  // count 900
+    HeapRegion* region = static_cast<HeapRegion*>(mPages.Alloc(mBegin, sizeof(HeapRegion), 8));  // count 900
+    region->mNext = mRegions;  // count 900
+    region->mBegin = begin;  // count 900
+    region->mEnd = end;  // count 900
+    region->mTag = tag;  // count 900
+    region->mCursor = first + kChunkSize;  // count 900
+    mRegions = region;  // count 900
+    return (size_t)(end - first) >> 20;  // count 900
 }
 
 // 0x7100086774

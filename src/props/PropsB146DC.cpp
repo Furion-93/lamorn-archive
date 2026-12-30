@@ -29,81 +29,81 @@ struct PropsB146DC {
 void ReadPropsB146DC(PropsB146DC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B146DC");
 
 // 0x7100B146DC
-void ReadPropsB146DC(PropsB146DC* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsB146DC(PropsB146DC* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 10000
         switch (id) {
         case 0x97E42C9B:
-            ReadCurveInto(&p->mCurve78, in, scope);
+            ReadCurveInto(&p->mCurve78, in, scope);  // count 10000
             break;
         case 0xF6A8E581:
-            ReadFloat(&p->mUnk138, in, scope);
+            ReadFloat(&p->mUnk138, in, scope);  // count 10000
             break;
         case 0x8D8A4A97:
             {
                 StreamVec3 tmp;
                 ReadVec3(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mUnk30.CopyFrom(tmp);  // count 10000
             }
             break;
         case 0x740A6DB6:
             {
                 StreamVec3 tmp;
                 ReadVec3(&tmp, in);
-                p->mUnk24 = tmp;
+                p->mUnk24.CopyFrom(tmp);  // count 10000
             }
             break;
         case 0xA7535FC9:
-            ReadCurveInto(&p->mCurveD8, in, scope);
+            ReadCurveInto(&p->mCurveD8, in, scope);  // count 10000
             break;
         case 0x2BDB08D5:
-            ReadProperties450F94(&p->mProps08, in, scope);
+            ReadProperties450F94(&p->mProps08, in, scope);  // count 10000
             break;
         case 0x8A71AE52:
             {
                 StreamVec3 tmp;
                 ReadVec3(&tmp, in);
-                p->mUnk3C = tmp;
+                p->mUnk3C.CopyFrom(tmp);  // count 10000
             }
             break;
         case 0x9116F6A8:
-            ReadProperties450F94(&p->mProps10, in, scope);
+            ReadProperties450F94(&p->mProps10, in, scope);  // count 10000
             break;
         case 0xEA894D5C:
-            ReadCurveInto(&p->mCurve108, in, scope);
+            ReadCurveInto(&p->mCurve108, in, scope);  // count 10000
             break;
         case 0x8B0615F4:
             {
                 StreamVec3 tmp;
                 ReadVec3(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mUnk18.CopyFrom(tmp);  // count 10000
             }
             break;
         case 0x39AA1B1C:
-            ReadCurveInto(&p->mCurveA8, in, scope);
+            ReadCurveInto(&p->mCurveA8, in, scope);  // count 10000
             break;
         case 0x4758973E:
-            ReadCurveInto(&p->mCurve48, in, scope);
+            ReadCurveInto(&p->mCurve48, in, scope);  // count 10000
             break;
         case 0xCB138617:
-            ReadBool(&p->mUnk14C, in, scope);
+            ReadBool(&p->mUnk14C, in, scope);  // count 3200
             break;
         case 0x230AE3A8:
-            ReadFloat(&p->mUnk140, in, scope);
+            ReadFloat(&p->mUnk140, in, scope);  // count 1900
             break;
         case 0x8ABED7FD:
             ReadFloat(&p->mUnk148, in, scope);
             break;
         case 0xB005D358:
-            ReadFloat(&p->mUnk144, in, scope);
+            ReadFloat(&p->mUnk144, in, scope);  // count 700
             break;
         case 0x1570C256:
-            ReadFloat(&p->mUnk13C, in, scope);
+            ReadFloat(&p->mUnk13C, in, scope);  // count 100
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // cold
             break;
         }
     }

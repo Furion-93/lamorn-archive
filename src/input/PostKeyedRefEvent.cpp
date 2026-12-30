@@ -5,14 +5,10 @@
 #include "util/Atomic.h"
 #include "util/Opaque.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 extern u8 gKeyedRefPayloadBlockVtbl[] __asm__("g_710180A6F0");  // control block
 extern u8 gKeyedRefPayloadVtbl[] __asm__("g_710180A720");       // the embedded object
-
-struct KeyedRefSource {
-    u64 key;
-    RefCounted* ref;
-};
 
 // control block (RefCounted) with the payload object at +0x10
 struct KeyedRefPayloadBlock {
@@ -26,20 +22,21 @@ struct KeyedRefPayloadBlock {
     RefCounted* ref;      // 0x28
 };
 
-void PostKeyedRefEvent(InputSystem* sys, const KeyedRefSource* src);  // 0x71001D21F0
+void PostKeyedRefEvent(InputSystem* sys, const KeyedRef* src)
+    __asm__("_Z17PostKeyedRefEventP11InputSystemPK14KeyedRefSource");  // 0x71001D21F0
 
 // m: only the order of the three cold Destroy blocks differs
 // 0x71001D21F0
-void PostKeyedRefEvent(InputSystem* sys, const KeyedRefSource* src) {  // hot 100000
-    if (!src->key)
+void PostKeyedRefEvent(InputSystem* sys, const KeyedRef* src) {  // hot 100000
+    if (!src->mKey)
         return;
     KeyedRefPayloadBlock* b = AllocFor<KeyedRefPayloadBlock>();
     b->refCount = 1;
     b->objVtbl = gKeyedRefPayloadVtbl;
     b->vtbl = gKeyedRefPayloadBlockVtbl;
     b->typeId = 0x30445548;
-    b->key = src->key;
-    b->ref = src->ref;
+    b->key = src->mKey;
+    b->ref = src->mRef;
     b->ref->AddRef();
     RefCounted* owner = (RefCounted*)b;
     {

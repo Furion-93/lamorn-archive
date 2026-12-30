@@ -1328,7 +1328,7 @@ void PrepareProgram(unsigned program, unsigned raster) {
         if (!p || (p->job && !p->job->Done())) return;  // the thread that links compiles the shaders, too
         parts = p->job ? p->job->parts : p->parts;
     }
-    if (parts) HurryParts(parts, raster);
+    if (parts) HurryParts(parts, gDev.clampState ? raster & ~2u : raster);
 }
 
 void Stop() {

@@ -48,7 +48,7 @@ namespace port::vk {
     X(CmdPushDescriptorSetKHR) X(CreateSwapchainKHR) X(DestroySwapchainKHR) X(GetSwapchainImagesKHR)                 \
     X(AcquireNextImageKHR) X(QueuePresentKHR) X(CmdBindTransformFeedbackBuffersEXT) X(CmdBeginTransformFeedbackEXT)  \
     X(CmdEndTransformFeedbackEXT) X(CmdBeginQueryIndexedEXT) X(CmdEndQueryIndexedEXT) X(QueueBindSparse)             \
-    X(GetImageSparseMemoryRequirements)
+    X(GetImageSparseMemoryRequirements) X(CmdSetDepthClampEnableEXT)
 
 struct Funcs {
 #define X(name) PFN_vk##name name = nullptr;
@@ -72,7 +72,7 @@ struct Device {
     uint32_t maxPushDescriptors = 0;  // 0: no VK_KHR_push_descriptor
     uint32_t maxDivisor = 1;          // 1: no divisors but 0 and 1
     bool mirrorClamp = false, minmax = false, outputLayer = false, drawParameters = false;
-    bool nullDescriptor = false, customBorder = false, clipControl = false, indexUint8 = false, listRestart = false;
+    bool nullDescriptor = false, customBorder = false, clipControl = false, clampState = false /*depth clamp is set by the draw*/, indexUint8 = false, listRestart = false;
     bool feedback = false, primitivesGenerated = false, memoryBudget = false, pointSizeInTessGeom = false;
     bool cacheControl = false, provokingLast = false, preserveNan = false, library = false, depthClampZeroOne = false, lavapipe = false;
     int slowCompile = 0;  // ms per shader (MP4_VKSLOWCOMPILE)
@@ -103,6 +103,7 @@ struct MemoryUse {
     uint64_t used[kParts] = {}, count[kParts] = {};
     uint64_t own = 0;     // of `used`: allocations without a block
     uint64_t blocks = 0;  // what the shared blocks take, their holes included
+    uint64_t kept = 0;    // free, neither in `own` nor in `blocks`: for what comes next
 };
 MemoryUse MemoryInUse();
 void MemoryBudget(uint64_t* total, uint64_t* available);  // of the device's own memory, in bytes

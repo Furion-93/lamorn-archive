@@ -46,19 +46,30 @@ void Fn_71012BDC30(Obj12BDC30* self, Arg1_12BDC30* a1) __asm__("Fn_71012BDC30");
 
 // 0x71012BDC30
 void Fn_71012BDC30(Obj12BDC30* self, Arg1_12BDC30* a1) {
-    SyncKeyed5F25BC((u8*)self + 0x8, (u8*)a1 + 0x8);
-    SyncKeyed5F25BC((u8*)self + 0x38, (u8*)a1 + 0x38);
-    SyncKeyed5F25BC((u8*)self + 0x68, (u8*)a1 + 0x68);
-    SyncKeyed5F25BC((u8*)self + 0x98, (u8*)a1 + 0x98);
-    Fn_71011CCDAC((u8*)self + 0xC8, (u8*)a1 + 0xC8);
-    Fn_71011CCDAC((u8*)self + 0x148, (u8*)a1 + 0x148);
-    At<Copy4<60>>(a1, 0x1C8) = At<Copy4<60>>(self, 0x1C8);
-    a1->mUnk204 = self->mUnk204;
-    a1->mUnk208 = self->mUnk208;
-    a1->mUnk20C = self->mUnk20C;
-    a1->mUnk210 = self->mUnk210;
-    a1->mUnk214 = self->mUnk214;
-    a1->mUnk218 = self->mUnk218;
-    a1->mUnk21C = self->mUnk21C;
-    a1->mUnk220 = self->mUnk220;
+    u8* at8 = (u8*)self + 8;
+    SyncKeyed5F25BC(at8, (u8*)a1 + 8);
+    u8* at38 = (u8*)self + 0x38;
+    SyncKeyed5F25BC(at38, (u8*)a1 + 0x38);
+    u8* at68 = (u8*)self + 0x68;
+    SyncKeyed5F25BC(at68, (u8*)a1 + 0x68);
+    u8* at98 = (u8*)self + 0x98;
+    SyncKeyed5F25BC(at98, (u8*)a1 + 0x98);
+    u8* inner = (u8*)a1 + 0xC8;
+    asm("" : "+r"(inner));
+    Fn_71011CCDAC((u8*)self + 0xC8, inner);
+    u8* at148 = (u8*)self + 0x148;
+    Fn_71011CCDAC(at148, (u8*)a1 + 0x148);
+    asm volatile("" : : : "memory");
+    At<Copy4<20>>(a1, 0x1C8) = At<Copy4<20>>(self, 0x1C8);
+    asm volatile("" : : : "memory");
+    At<Copy4<20>>(a1, 0x1DC) = At<Copy4<20>>(self, 0x1DC);
+    At<Copy4<20>>(a1, 0x1F0) = At<Copy4<20>>(self, 0x1F0);
+    At<f32>(a1, 0x204) = self->mUnk204;
+    At<f32>(a1, 0x208) = self->mUnk208;
+    At<f32>(a1, 0x20C) = self->mUnk20C;
+    At<f32>(a1, 0x210) = self->mUnk210;
+    At<f32>(a1, 0x214) = self->mUnk214;
+    At<f32>(a1, 0x218) = self->mUnk218;
+    At<f32>(a1, 0x21C) = self->mUnk21C;
+    At<f32>(a1, 0x220) = self->mUnk220;
 }

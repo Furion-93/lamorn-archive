@@ -1,6 +1,7 @@
 // A float of the entity behind a handle, relative to a stored base unless the entity says it is
 // absolute. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 
 struct TimerProps {
@@ -8,9 +9,7 @@ struct TimerProps {
     u8 mAbsolute;  // 0x40
 };
 // a component of type kTypeSplinePath, in ai/AiEntity.h kTypeSplinePath
-struct TimerComponent {
-    u8 _000[0x30];
-    TimerProps* mProps;  // 0x030
+struct TimerComponent : ComponentWith<TimerProps> {
     u8 _038[0xC8 - 0x38];
     enum Flags : u8 { kIsAbsolute = 1 << 0 };
     u8 mFlags;           // 0x0C8
@@ -30,16 +29,12 @@ struct Watcher {
 // 0x710024BF7C
 [[gnu::cold]] f32 Watcher::GetRelative(EntityWorld* world) {
     f32 r = 0.0f;
-    u32 handle = mHandle;
-    if (handle != kNullHandle) {
-        EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == kTypeSplinePath) {
-            TimerComponent* timer = (TimerComponent*)e;
-            if (!timer->mProps->mAbsolute && !(timer->mFlags & TimerComponent::kIsAbsolute))
-                r = timer->mValue - mBase;
-            else
-                r = timer->mValue;
-        }
+    if (EntityBase* e = LiveOfType(world, mHandle, kTypeSplinePath)) {
+        TimerComponent* timer = (TimerComponent*)e;
+        if (!timer->mProps->mAbsolute && !(timer->mFlags & TimerComponent::kIsAbsolute))
+            r = timer->mValue - mBase;
+        else
+            r = timer->mValue;
     }
     return r;
 }

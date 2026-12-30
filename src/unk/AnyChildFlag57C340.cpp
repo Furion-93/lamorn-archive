@@ -2,6 +2,7 @@
 // flag at +0x72, and which of two flags applies depending on a flag of the entity found by handle.
 // Names are guesses.
 #include "types.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "util/VirtualSlots.h"
 
@@ -48,8 +49,7 @@ struct Owner {
 
 // 0x710057C2D8
 bool Owner::UsesFlag(EntityWorld* world) {
-    EntityBase* e = world->mEntries[SlotOf(mEntityHandle)].mEntity;
-    e->GetTypeId();
+    EntityBase* e = GetEntityAt(world, mEntityHandle);
     EntityInfo* info = ((const EntityWithInfo*)e)->mInfo;
     return info->mAlternate ? mFlagB : mFlagA;
 }

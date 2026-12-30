@@ -71,7 +71,7 @@ struct EntityInfo {
     u8 _1D[3];
     EntityInfo* self;    // 0x20, where a component has its entity
     u8 _28[0x38 - 0x28];
-    const u8* ref;       // 0x38, 0x30 bytes
+    const u8* ref;       // 0x38, an EntityPlace; often only its matrix is copied
     u8 _40[0x8C - 0x40];
     u16 flags8C;         // 0x8C, EntityFlag
     u8 _8E[2];
@@ -83,6 +83,12 @@ struct EntityInfo {
     u32 parent;          // 0x1B8, handle of the parent's component, -1 for none
     u16 layer;           // 0x1BC
 };
+
+struct EntityPlace;  // world/EntityPlace.h
+
+[[gnu::always_inline]] inline const EntityPlace* GetPlace(const EntityInfo* entity) {
+    return (const EntityPlace*)entity->ref;
+}
 
 class CEntityComponent {
 public:

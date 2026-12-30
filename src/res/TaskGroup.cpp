@@ -33,9 +33,20 @@ bool TaskGroup::Wait(u32 mask) {
     return done;
 }
 
-// 0x71009BE4AC
-TaskGroup::~TaskGroup() {
-    Job()->WaitDone();  // inline WaitDone
+// 0x71009BE4AC: waits like Job::WaitDone, but tests for the long sleep first
+[[gnu::cold]] TaskGroup::~TaskGroup() {
+    auto* job = Job();
+    if (job->mRunning && !LoadFlag(&job->mDone)) {
+        u32 n = 0;
+        do {
+            if (++n > 1000) {
+                nn::os::SleepThread({1000000});
+                n = 0;
+            } else {
+                nn::os::YieldThread();
+            }
+        } while (!LoadFlag(&job->mDone));
+    }
 }
 
 // 0x7100375F58: the task and every task that waits for it drop their jobs

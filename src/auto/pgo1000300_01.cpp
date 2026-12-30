@@ -86,7 +86,7 @@ void C_7100A846D8(...) __asm__("Fn_7100A846D8");
 void C_7100A90548(...) __asm__("Fn_7100A90548");
 void C_7100A90608(...) __asm__("_ZN16OptRefPairA90608D1Ev");
 void C_7100A906B8(...) __asm__("Fn_7100A906B8");
-void C_7100CA1B80(...) __asm__("_ZN11PropsCA1B804LoadER12CInputStream");
+void C_7100CA1B80(...) __asm__("_ZN11PropsCA1B804LoadER12CInputStreamRK14LooseDataScope");
 void C_710138DFC0(...) __asm__("fmodf");
 
 // 0x71005E5F48 pgo1000300

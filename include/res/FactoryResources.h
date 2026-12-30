@@ -5,6 +5,7 @@
 #include "memory/ThreadAlloc.h"
 #include "shapes/MakeSharedValue.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/RefPairs.h"
 
 // a GOT vtable symbol is the start of the vtable; objects point behind its two header words
 enum { kVtableHeader = 0x10 };
@@ -26,18 +27,6 @@ struct ResourceHeader {
     u32 mUnk08;         // 0x08
 };
 SIZE_ASSERT(ResourceHeader, 0x10);
-
-// a shared pointer as a plain member: the factories fill it field by field
-struct SharedMember {
-    void* mPtr;          // 0x00
-    RefCounted* mOwner;  // 0x08
-
-    [[gnu::always_inline]] void SetEmpty(RefCounted* empty) {
-        mPtr = nullptr;
-        mOwner = empty;
-        empty->AddRef();
-    }
-};
 
 // a heap object that is only freed when mOwned is set
 struct OptionalOwned {
@@ -61,8 +50,8 @@ SIZE_ASSERT(ResourceTypeDesc, 0x20);
 struct MaterialPart {
     const u8* mVtable;     // 0x00
     u64 mUnk08;            // 0x08
-    SharedMember mUnk10;   // 0x10
-    SharedMember mUnk20;   // 0x20
+    SharedRef mUnk10;   // 0x10
+    SharedRef mUnk20;   // 0x20
     u8 mUnk30;             // 0x30
 };
 
@@ -111,8 +100,8 @@ SIZE_ASSERT(SharedBlock<MaterialResource>, 0x290);
 // what the 'MTRL' factory returns: keeps the material
 struct MaterialHolder {
     const u8* mVtable;       // 0x00
-    SharedMember mUnk08;     // 0x08
-    SharedMember mMaterial;  // 0x18
+    SharedRef mUnk08;     // 0x08
+    SharedRef mMaterial;  // 0x18
     u8 mCounted;             // 0x28, the destructor lowers the counter at 0x7101874BB8
 };
 SIZE_ASSERT(SharedBlock<MaterialHolder>, 0x40);
@@ -153,9 +142,9 @@ SIZE_ASSERT(SharedBlock<ModelResource>, 0x150);
 // what the 'CMDL' and 'SMDL' factories return: keeps the model
 struct ModelHolder {
     const u8* mVtable;    // 0x00
-    SharedMember mModel;  // 0x08
-    SharedMember mUnk18;  // 0x18
-    SharedMember mUnk28;  // 0x28
+    SharedRef mModel;  // 0x08
+    SharedRef mUnk18;  // 0x18
+    SharedRef mUnk28;  // 0x28
     void* mBuffer38;      // 0x38, owned
 };
 SIZE_ASSERT(SharedBlock<ModelHolder>, 0x50);
@@ -164,7 +153,7 @@ SIZE_ASSERT(SharedBlock<ModelHolder>, 0x50);
 struct TextureResource {
     // the destructor releases the first mEntryCount of them
     struct Entry {
-        SharedMember mUnk00;  // 0x00
+        SharedRef mUnk00;  // 0x00
         void* mBuffer10;      // 0x10, owned (freed for the first entry only)
         u64 mUnk18;           // 0x18
         u64 mUnk20;           // 0x20
@@ -190,8 +179,8 @@ SIZE_ASSERT(SharedBlock<TextureResource>, 0x100);
 struct LightProbeResource {
     const u8* mVtable;    // 0x00
     u8 mUnk08;            // 0x08
-    SharedMember mUnk10;  // 0x10
-    SharedMember mUnk20;  // 0x20
+    SharedRef mUnk10;  // 0x10
+    SharedRef mUnk20;  // 0x20
     void* mBuffer30;      // 0x30, owned
     u64 mUnk38;           // 0x38
 };
@@ -202,7 +191,7 @@ SIZE_ASSERT(SharedBlock<LightProbeResource>, 0x50);
 // ---- 'MCON'
 struct StaticMeshContainerResource : ResourceHeader {
     void* mBuffer10;      // 0x10, owned
-    SharedMember mUnk18;  // 0x18
+    SharedRef mUnk18;  // 0x18
     s32 mUnk28;           // 0x28
     void* mObject30;      // 0x30, owned, destroyed by 0x710053FF80
 };

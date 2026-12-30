@@ -20,6 +20,15 @@ public:
 
     void Start(int fps) { *this = {}, mNeed = 1000.0 / (fps > 0 ? fps : 60) / kReserve, level = 0; }
     void Stop() { level = -1; }
+    // Whether the level is to be shown. waits: a menu or a scene hides the world; the level starts again after it. asIs: the player's settings are
+    // as they were when it began; whoever changes the quality in the menu meanwhile has chosen one, and the search is over
+    enum Turn { kShow, kWait, kOver };
+    Turn Look(double now, bool waits, bool asIs) {
+        if (level < 0 || !asIs) return Stop(), kOver;
+        if (!waits) return kShow;
+        Next(now, false);
+        return kWait;
+    }
     int Percent() const { return level < 0 ? 100 : (int)((level + std::min(mPart, 1.0)) * 100 / kLevels); }
     // now: seconds, once per image. steady: false while loading or after a pause, the level starts again. true: finished, see best
     bool Next(double now, bool steady) {

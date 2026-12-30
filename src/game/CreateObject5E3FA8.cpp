@@ -5,6 +5,7 @@
 #include "util/SharedHandle.h"
 #include "util/SharedPtr.h"
 #include "memory/Alloc.h"
+#include "ui/ImageRenderer.h"
 
 extern u8 vt_ImageRenderer[] __asm__("g_71017F8DD0");
 extern u8 kVtableF8771358[] __asm__("g_71017F8918");
@@ -71,7 +72,7 @@ CreateResult CreateObject(void* self, const KeyedOwnerRef& ref)
 
 static inline SharedControl* EmptyWeakControl() {
     SharedControl* control = &gNullSharedControl;
-    control->mLock.Lock();
+    control->mLock.LockWarm();  // inline LockWarm
     control->mWeakCount++;
     control->mLock.Unlock();
     return control;
@@ -94,7 +95,7 @@ CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
     o->unk031 = 0;
     o->unk0B4 = 0;
     o->mRefD8 = &gNullResource;
-    o->mFlags = (o->mFlags & 0xC0) | 0x13;
+    o->mFlags = (o->mFlags & 0xC0) | ImageRenderer::kActive | ImageRenderer::kVisible | ImageRenderer::kUseOwnTimeStep;
     for (int i = 0; i < 5; i++)
         o->mColors[i] = kWhite;
     o->mInit = kEmptyBounds;
@@ -124,7 +125,7 @@ CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
     o->mShared198.mPtr = nullptr;
     o->mShared198.mOwner = &gNullResource;
     gNullResource.AddRef();
-    o->mFlags = (o->mFlags & ~8) | (o->mKey[0x41] << 3);
+    o->mFlags = (o->mFlags & ~ImageRenderer::kRestart) | (o->mKey[0x41] << 3);
     CreateResult result;
     result.ok = 1;
     result.object = o;

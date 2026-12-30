@@ -4,15 +4,10 @@
 #include "memory/Alloc.h"
 #include "util/Opaque.h"
 #include "util/RefCounted.h"
+#include "util/ValueBlock.h"
 
 extern ENGINE_API RefCounted gNullResource __asm__("g_7101825338");  // 0x7101825338, without the GOT
 extern u8 kOwnerVtable[] __asm__("g_71017CB318");          // 0x71017CB318
-
-struct OwnerBlock {
-    void* mVtable;  // 0x00
-    s32 mRefCount;  // 0x08
-    void* mPtr;     // 0x10
-};
 
 struct SharedRaw7BCA1C {
     void* mPtr;          // 0x00
@@ -24,8 +19,8 @@ struct SharedRaw7BCA1C {
 // 0x71007BCA1C
 [[gnu::cold]] SharedRaw7BCA1C::SharedRaw7BCA1C(void* ptr) : mPtr(ptr), mOwner(nullptr) {
     if (ptr) {
-        OwnerBlock* block = AllocFor<OwnerBlock>();
-        block->mPtr = ptr;
+        ValueBlock<void*>* block = AllocFor<ValueBlock<void*>>();
+        block->mObj = ptr;
         block->mRefCount = 1;
         asm volatile("" : : "r"(block));
         block->mVtable = kOwnerVtable;

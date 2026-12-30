@@ -16,73 +16,65 @@ struct ObjF0CE4C {
     u8 mUnk80;  // 0x80
 };
 
-u32 InitF0CE4C(ObjF0CE4C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7);
+void InitF0CE4C(ObjF0CE4C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7);
 
 // 0x7100F0CE4C
-u32 InitF0CE4C(ObjF0CE4C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x5844454C: {  // 'XDEL'
-            u64 v13 = self->mUnk48;
-            u64 m2;
-            if (v13 == 0) {
-                m2 = v13;
-            } else {
-                u64 r4 = ((u64 (*)(u64, void*))VtableEntry(v13, 0x8))(v13, (u8*)self + 0x40);
-                m2 = r4;
+void InitF0CE4C(ObjF0CE4C* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) {
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;
+            if (field48 != 0) {
+                ((u64 (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);
             }
-            u32 v16 = self->mUnk80;
+            u32 field80 = self->mUnk80;
             self->mUnk48 = 0;
-            if (v16 == 0) {
-                return m2;
-            } else {
-                return Fn_7100F0D9F0(self, a1);
+            if (field80 == 0) {
+                return;
             }
+            Fn_7100F0D9F0(self, a1);
+            return;
         }
-        case 0x49435456: {  // 'ICTV'
-            u64 v12 = At<u64>(self->mUnk00, 0x38);
-            return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v12)(self, a1, a2, v12, a4, a5, a6, a7);
+        case 0x49435456: {  // ICTV
+            u64 value38 = At<u64>(self->mUnk00, 0x38);
+            ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))value38)(self, a1, a2, value38, a4, a5, a6, a7);
+            return;
         }
-        case 0x49434D50: {  // 'ICMP'
-            u32 v7 = self->mUnk1C;
-            u32 t7 = v7 & 0xF8u;
-            self->mUnk1C = (u8)(v7 & 0xFFFFFFF7u);
-            if (!(self->mUnk20 != (u64)self)) {
-                self->mUnk1C = (u8)(v7 & 0xFFFFFFE7u);
+        case 0x49434D50: {  // ICMP
+            u32 field1C = self->mUnk1C;
+            u32 bits = field1C & 0xF8u;
+            self->mUnk1C = (u8)(field1C & 0xFFFFFFF7u);
+            if (self->mUnk20 == (u64)self) {
+                self->mUnk1C = (u8)(field1C & 0xFFFFFFE7u);
             }
-            if (t7 == 0xD8u) {
-                u64 v10 = At<u64>(self->mUnk00, 0x38);
-                return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v10)(self, a1, a2, v10, a4, a5, a6, a7);
-            } else {
-                return (u64)self;
+            if (bits == 0xD8u) {
+                u64 value38_2 = At<u64>(self->mUnk00, 0x38);
+                ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))value38_2)
+                    (self, a1, a2, value38_2, a4, a5, a6, a7);
+                return;
             }
+            return;
         }
-        case 0x41434D50: {  // 'ACMP'
-            u32 v1 = self->mUnk1C;
-            u32 t0 = v1 & 0xF8u;
-            u64 v2 = self->mUnk20;
-            u32 t1 = v1 | 8;
-            self->mUnk1C = (u8)t1;
-            u32 m0;
-            if (v2 != (u64)self) {
-                m0 = t1;
-            } else {
-                u32 t2 = v1 | 0x18u;
-                self->mUnk1C = (u8)t2;
-                m0 = t2;
+        case 0x41434D50: {  // ACMP
+            bool wasActive = (self->mUnk1C & 0xF8) == 0xD8;
+            self->mUnk1C |= 8;
+            if (self->mUnk20 == (u64)self) {
+                self->mUnk1C |= 0x10;
             }
-            if ((t0 == 0xD8u) != ((m0 & 0xF8u) == 0xD8u)) {
-                u64 v4 = At<u64>(self->mUnk00, 0x38);
-                return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v4)(self, a1, a2, v4, a4, a5, a6, a7);
-            } else {
-                return (u64)self;
+            if (wasActive ^ ((self->mUnk1C & 0xF8) == 0xD8)) {
+                u64 value38_3 = At<u64>(self->mUnk00, 0x38);
+                ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))value38_3)
+                    (self, a1, a2, value38_3, a4, a5, a6, a7);
+                return;
             }
+            return;
         }
-        case 0x41435456: {  // 'ACTV'
-            u64 v6 = At<u64>(self->mUnk00, 0x38);
-            return ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))v6)(self, a1, a2, v6, a4, a5, a6, a7);
+        case 0x41435456: {  // ACTV
+            u64 value38_4 = At<u64>(self->mUnk00, 0x38);
+            ((u32 (*)(void*, u64, void*, u64, u64, u64, u64, u64))value38_4)(self, a1, a2, value38_4, a4, a5, a6, a7);
+            return;
         }
         default:
-            return (u64)self;
+            return;
     }
 }

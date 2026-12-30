@@ -6,7 +6,7 @@ u32 ReadEnum79C590(CInputStream& in) __asm__("Fn_710079C590");
 void Fn_710079C5D0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710079C5D0");
 void ReadArray7B3BA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B3BA0");
 void LoadProps7B3C08(void* out, CInputStream& in, const LooseDataScope& scope)
-    __asm__("_ZN11Props7B3C084LoadER12CInputStream");
+    __asm__("_ZN11Props7B3C084LoadER12CInputStreamRK14LooseDataScope");
 void ReadProps5EB3D0(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadProps5EB3D0P11Props5EB3D0R12CInputStreamRK14LooseDataScope");
 

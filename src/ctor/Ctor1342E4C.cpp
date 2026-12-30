@@ -25,63 +25,65 @@ struct Obj1342E4C {
     u16 mUnkEC;  // 0xEC
 };
 
-u32 Init1342E4C(Obj1342E4C* self, u64 a1, u8* a2);
+void Init1342E4C(Obj1342E4C* self, u64 a1, u8* a2);
 
 // 0x7101342E4C
-u32 Init1342E4C(Obj1342E4C* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
+[[gnu::cold]] void Init1342E4C(Obj1342E4C* self, u64 a1, u8* a2) {  // hot 100000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
         case 0x46CBA03:
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-                return (u64)self;
-            } else {
-                return Fn_7101343D24(self, a1, 3);
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 9090
+                return;  // count 9090
             }
-        case 0x5844454C: {  // 'XDEL'
-            u64 v1 = self->mUnk48;
-            u64 m0;
-            if (v1 == 0) {
-                m0 = v1;
-            } else {
-                u64 r6 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
-                m0 = r6;
+            Fn_7101343D24(self, a1, 3);  // count 181
+            return;  // count 181
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 9090
+            if (field48 != 0) {  // count 9090
+                ((u64 (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 4545
             }
-            self->mUnk48 = 0;
-            return m0;
+            self->mUnk48 = 0;  // count 9090
+            return;  // count 9090
         }
         case 0xC1D77F3B:
-            return Fn_710134304C(self, a2);
-        case 0x41435456:  // 'ACTV'
-            return HandleACTV(self);
+            Fn_710134304C(self, a2);  // count 9090
+            return;  // count 9090
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 9090
+            return;  // count 9090
         case 0xC311BE06:
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-                return (u64)self;
-            } else {
-                return Fn_7101343D24(self, a1, 1);
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 9090
+                return;  // count 181
             }
+            Fn_7101343D24(self, a1, 1);  // count 4545
+            return;  // count 4545
         case 0xD91DDEAB:
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                self->mUnkC4 = 1;
-                self->mUnkD8 = 1;
-                self->mUnkEC = 1;
-                self->mUnk9C = 1;
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 9090
+                self->mUnkC4 = 1;  // count 8181
+                self->mUnkD8 = 1;  // count 8181
+                self->mUnkEC = 1;  // count 8181
+                self->mUnk9C = 1;  // count 8181
             }
-            return (u64)self;
-        case 0x49434D50:  // 'ICMP'
-            return Node55868C_ClearPending(self);
-        case 0x49435456:  // 'ICTV'
-            return HandleICTV(self);
+            return;  // count 9090
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 9090
+            return;  // count 9090
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 9090
+            return;  // count 9090
         case 0xB15CFB8B:
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                self->mUnk9C = 0;
-                self->mUnkC4 = 0x100;
-                self->mUnkD8 = 0x100;
-                self->mUnkEC = 0x100;
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 9090
+                self->mUnk9C = 0;  // count 4545
+                self->mUnkC4 = 0x100;  // count 4545
+                self->mUnkD8 = 0x100;  // count 4545
+                self->mUnkEC = 0x100;  // count 4545
             }
-            return (u64)self;
-        case 0x41434D50:  // 'ACMP'
-            return ActivateObject3C29A0(self);
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+            return;  // count 9090
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 9090
+            return;  // count 9090
+        default:
+            Fn_710042FD18(self);  // count 9090
+            return;  // count 9090
     }
 }

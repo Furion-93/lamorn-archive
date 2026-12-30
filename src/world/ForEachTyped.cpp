@@ -22,8 +22,8 @@ template <u32 Type, typename F>
         u32 handle = *it;
         if (handle == kNullHandle)
             continue;
-        EntityBase* e = table[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == Type)
+        EntityBase* e = LiveAtNonNull(table, handle);
+        if (e && e->GetTypeId() == Type)
             f(e);
     }
 }
@@ -97,8 +97,8 @@ struct EntityList {
         u32 handle = *it;
         if (handle == kNullHandle)
             continue;
-        EntityBase* e = table[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == kTypeOnOff && !((SwitchEntity*)e)->mOn)
+        EntityBase* e = EntityAt(table, handle);
+        if (IsAliveAs(e, handle) && e->GetTypeId() == kTypeOnOff && !((SwitchEntity*)e)->mOn)
             return true;
     }
     return false;

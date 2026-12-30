@@ -2,6 +2,7 @@
 // The bodies of the physics, what they are swept with and what a sweep gives back. The same records were found by
 // several functions, each of which sees only some of the fields; this puts them together. All names are guesses.
 #include "game/EntityHandle.h"
+#include "math/Box.h"
 #include "math/Types.h"
 #include "types.h"
 #include "util/Heap.h"
@@ -24,10 +25,7 @@ struct Pose {
     Quat mRot;  // 0x0C
 };
 
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
+using ::Box;
 
 // what a surface is made of; the type decides whether one can stand on it whatever its slope
 struct Surface {
@@ -356,16 +354,31 @@ struct BodyList {
 // where a body is and how it moves. World positions are kept in doubles; the simulation works with floats relative
 // to mOrigin.
 struct MotionState {
-    // bits of mChanged
+    // Bits of mChanged. Which part belongs to which bit is known from the function that carries over what has changed
+    // to another state (0x7100038708).
     enum : u64 {
+        kMass = 0x1,
         kPosition = 0x2,
+        kRotation = 0x4,
         kLastPosition = 0x8,
         kLastRotation = 0x10,
         kLastVelocity = 0x20,
         kVelocity = 0x40,
+        kSpin = 0x80,
+        kForce = 0x100,
+        kTorque = 0x200,
         kPush = 0x400,
         kTurn = 0x800,
+        kVelocityA = 0x1000,
+        kSpinA = 0x2000,
+        kVelocityB = 0x4000,
+        kSpinB = 0x8000,
+        kFriction = 0x100000,
         kGround = 0x200000,
+        kShape = 0x10000000,
+        kUnk178 = 0x80000000,
+        kCollidesWith = 0x100000000,
+        kBodyGroups = 0x200000000,
         kHits = 0x1000000000,
     };
 
@@ -381,13 +394,15 @@ struct MotionState {
     Vec3 mLastVelocity;  // 0x068
     Vec3 mVelocity;      // 0x074
     Vec3 mSpin;          // 0x080, the axis it turns around, by the speed
-    u8 _08C[0x18];
-    Vec3 mPush;       // 0x0A4, added to the velocity for this step
-    Vec3 mTurn;       // 0x0B0, a rotation around this axis by its length
-    Vec3 mVelocityA;  // 0x0BC, two more parts of the velocity, only their sum counts
-    u8 _0C8[0xC];
-    Vec3 mVelocityB;  // 0x0D4
-    u8 _0E0[0x2C];
+    Vec3 mForce;         // 0x08C, the mass times an acceleration
+    Vec3 mTorque;        // 0x098, the same for the spin, a guess
+    Vec3 mPush;          // 0x0A4, the mass times a velocity, which is added for this step
+    Vec3 mTurn;          // 0x0B0, a rotation around this axis by its length
+    Vec3 mVelocityA;     // 0x0BC, two more parts of the velocity, only their sum counts
+    Vec3 mSpinA;         // 0x0C8, the same for the spin, a guess
+    Vec3 mVelocityB;     // 0x0D4
+    Vec3 mSpinB;         // 0x0E0
+    u8 _0EC[0x20];
     f32 mFriction;   // 0x10C, what is left of the velocity on the ground
     f64 mOrigin[3];  // 0x110
     u32 mGround;     // 0x128, handle of the body it stands on
@@ -398,10 +413,13 @@ struct MotionState {
     s32 mIsGrounded;   // 0x13C, 1: it stands on something
     Surface mSurface;  // 0x140
     u8 _154[4];
+    // each of these is a shared pointer (util/SharedPtr.h), the owner stands behind it
     Shape* mShape;  // 0x158
     u8 _160[8];
     BodyMover* mMover;  // 0x168
-    u8 _170[0x18];
+    u8 _170[8];
+    void* mUnk178;  // 0x178
+    u8 _180[8];
     u64 mCollidesWith;  // 0x188, address of a SurfaceFilter (physics/Raycast.h)
     u8 _190[8];
     u64 mBodyGroups;  // 0x198, of the bodies it is tested against
@@ -410,16 +428,35 @@ struct MotionState {
     u8 _1B0[0x18];
     CastHits mHits;  // 0x1C8, what it touched in this step
 
+    // These change one part and note it in mChanged, unless the difference is tiny.
+    void SetSpin(const Vec3* spin) __asm__("_ZN9ObjA76A3811SetPositionEPK10Vec3A76A38");  // 0x7100A76A38
+    void SetVelocity(const Vec3& velocity) __asm__("_ZN20DirtyVecHolder53E3D46SetVecERK7EpsVec3");  // 0x710053E3D4
+    void SetVelocityB(const Vec3& velocity) __asm__("_ZN14DirtyVec3Owner8SetVecD4ERK5Vec3f");  // 0x7100269C84
+    void SetLastRotation(const Quat* rot) __asm__("fn_7100174A50");  // 0x7100174A50
+    void SetFriction(f32 friction) __asm__("_Z14SetValueA4FB44P16DirtyValueA4FB44f");  // 0x7100A4FB44
+    void SetForce(const Vec3& force) __asm__("_ZN9Obj7E62806SetPosERK11Vec3_7E6280");  // 0x71007E6280
+    void SetTorque(const Vec3& torque) __asm__("_ZN16PositionedA76AA811SetPositionERK10Vec3A76AA8");  // 0x7100A76AA8
+    void AddForce(const Vec3* force) __asm__("_ZN11Mover7273B89AddOffsetEPK11Vec3_7273B8");  // 0x71007273B8
+    void AddTorque(const Vec3* torque) __asm__("_ZN11Mover7E62109AddOffsetEPKf");  // 0x71007E6210
+    void AddPush(const Vec3* push) __asm__("_ZN11Mover8903109AddOffsetEPKf");  // 0x7100890310
+    void AddTurn(const Vec3* turn) __asm__("_Z10InitA29898P9ObjA29898Ph");  // 0x7100A29898
+    void AddVelocityA(const Vec3* velocity) __asm__("_ZN11Mover5C0F549AddOffsetEPKf");  // 0x71005C0F54
+    // clears the force, the push, the velocity A and what belongs to them for the spin
+    void ClearForces() __asm__("_ZN11MotionState12ResetVectorsEv");  // 0x7100269DB0
+
     [[gnu::always_inline]] Vec3 LocalPos() const {
         return {(f32)(mPos[0] - mOrigin[0]), (f32)(mPos[1] - mOrigin[1]), (f32)(mPos[2] - mOrigin[2])};
     }
 };
 OFFSET_ASSERT(MotionState, mVelocity, 0x74);
 OFFSET_ASSERT(MotionState, mPush, 0xA4);
+OFFSET_ASSERT(MotionState, mSpinA, 0xC8);
 OFFSET_ASSERT(MotionState, mVelocityB, 0xD4);
+OFFSET_ASSERT(MotionState, mFriction, 0x10C);
 OFFSET_ASSERT(MotionState, mOrigin, 0x110);
 OFFSET_ASSERT(MotionState, mIsGrounded, 0x13C);
 OFFSET_ASSERT(MotionState, mShape, 0x158);
+OFFSET_ASSERT(MotionState, mUnk178, 0x178);
 OFFSET_ASSERT(MotionState, mCollidesWith, 0x188);
 OFFSET_ASSERT(MotionState, mHits, 0x1C8);
 static_assert(sizeof(MotionState) == 0xDA8);
@@ -434,12 +471,14 @@ struct Body {
     u8 _0DB8[0x20];
     MotionState mNext;    // 0x0DD8
     IgnoreList mIgnored;  // 0x1B80
+
+    void Stop() __asm__("_ZN17MotionOwner269CF011ResetMotionEv");  // 0x7100269CF0
 };
 OFFSET_ASSERT(Body, mNow, 0x10);
 OFFSET_ASSERT(Body, mNext, 0xDD8);
 OFFSET_ASSERT(Body, mIgnored, 0x1B80);
 
-[[gnu::always_inline]] inline Body* World::Find(u32 handle) {
+[[gnu::always_inline, gnu::nodebug]] inline Body* World::Find(u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
     Body* body = mBodies[handle & kSlotMask];
@@ -447,6 +486,15 @@ OFFSET_ASSERT(Body, mIgnored, 0x1B80);
         return nullptr;
     return body;
 }
+
+// where a body is after the last step
+Matrix GetMatrix(const Body* body) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");  // 0x71001B7C1C
+// where its mover will have it after the time t
+BodyMover::Result PredictPose(Body* body, World* physics, f32 t)
+    __asm__("_ZN11OwnerE060787ForwardEPv");  // 0x7100E06078
+// puts it at a pose; unless keepsLast is set the pose at the start of the step becomes this one too
+void SetPose(Body* body, const Vec3* pos, const Quat* rot, u32 keepsLast)
+    __asm__("_Z13SetPose17487CP15PoseOwner17487CPK12Vec3f_17487CPK10Quat174A50j");  // 0x710017487C
 
 enum CastState : u32 {
     kFree = 0,      // nothing in the way

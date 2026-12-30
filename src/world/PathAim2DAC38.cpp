@@ -6,6 +6,7 @@
 // compared up to the 12-byte points (POINTEE / MP4_EQUIV_POINTEE_SAME = 12): REAL-EQUAL in 48 states, 98 % / 98 %
 // covered (at 64 / 16 bytes only weak notes past the point buffers remain, other frame layout).
 #include "audio/SoundShape.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
@@ -14,7 +15,9 @@
 #include "math/MatrixMath.h"
 #include "math/MinMax.h"
 #include "math/Transform.h"
+#include "unk/ParamSet.h"
 #include "util/Product.h"
+#include "world/EntityPlace.h"
 
 static constexpr u32 kUnused = 0xFFFFFFFF;  // a column of a query that is not asked for
 
@@ -41,17 +44,6 @@ struct EvadePath {
     }
 };
 
-struct Placement {
-    Matrix34 mMatrix;  // 0x00
-    u8 _30[0xC];
-    Vec3 mPos;  // 0x3C
-};
-struct Body {
-    u8 _00[0x38];
-    Placement* mPlace;  // 0x38
-};
-static inline Body* GetBody(EntityBase* e) { return (Body*)e->mParams; }
-
 struct EvadeSettings {
     u8 _000[0x141];
     bool mBesideTarget;  // 0x141
@@ -59,11 +51,7 @@ struct EvadeSettings {
     bool mAroundCenter;  // 0x143
 };
 
-struct Evader {
-    u8 _000[0x20];
-    Body* mBody;  // 0x20
-    u8 _028[8];
-    EvadeSettings* mSettings;  // 0x30
+struct Evader : ComponentWith<EvadeSettings> {
     u8 _038[0xF0 - 0x38];
     u32 mTarget;  // 0x0F0, this and the next are handles
     u32 mGround;  // 0x0F4
@@ -115,12 +103,12 @@ u8* GetTargetInfo(EntityBase* e) __asm__("Fn_7100490D3C");  // 0x7100490D3C
 OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path)
     __asm__("fn_71002DAC38");  // 0x71002DAC38
 
-static inline AudioVec3 FlatPos(Body* body) {
-    Placement* place = body->mPlace;
+static inline AudioVec3 FlatPos(const ParamSet* entity) {
+    const EntityPlace* place = entity->mPlace;
     AudioVec3 p;
-    p.x = place->mPos.x;
+    p.x = place->mPosition.x;
     p.y = 0.0f;
-    p.z = place->mPos.z;
+    p.z = place->mPosition.z;
     return p;
 }
 
@@ -135,8 +123,8 @@ static inline Vec3 PointOnCircle(const Matrix34& look, f32 angle, const AudioVec
 // adds two points of the circle around `center`; false when the evader stands in its middle
 static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center, u32 side, f32 distance, f32 height,
                             EvadePath* path, OptionalPoint* out) {
-    AudioVec3 middle = FlatPos(GetBody(center));
-    AudioVec3 me = FlatPos(self->mBody);
+    AudioVec3 middle = FlatPos(center->mParams);
+    AudioVec3 me = FlatPos(self->mEntity);
     AudioVec3 d;
     d.y = 0.0f;
     d.x = me.x - middle.x;
@@ -181,20 +169,19 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
         return out;
     }
 
-    Placement* place = self->mBody->mPlace;
+    const EntityPlace* place = self->mEntity->mPlace;
     f32 minDistance = kMinDistance;
     f32 distance = Max(minDistance, move.mDistance);
-    Vec3 origin = PositionOf(place->mMatrix);
+    Vec3 origin = PositionOf(place->mToWorld);
     bool isSideways = side - kLeft <= kRight - kLeft;
     if (self->mUnk144 == 0xFFFFFFFF && isSideways) {
-        EvadeSettings* settings = self->mSettings;
+        EvadeSettings* settings = self->mProps;
         if (settings->mBesideTarget) {
-            EntityBase* target = world->mEntries[SlotOf(self->mTarget)].mEntity;
-            target->GetTypeId();
+            EntityBase* target = GetEntityAt(world, self->mTarget);
             if (*(u32*)(GetTargetInfo(target) + 0x4E0) == 4) {
-                Placement* now = self->mBody->mPlace;
+                const EntityPlace* now = self->mEntity->mPlace;
                 f32 x = side == kLeft ? move.mOffset.x : -move.mOffset.x;
-                Vec3 beside = {x + now->mPos.x, now->mPos.y + 0.0f, move.mOffset.z + now->mPos.z};
+                Vec3 beside = {x + now->mPosition.x, now->mPosition.y + 0.0f, move.mOffset.z + now->mPosition.z};
                 path->Add(beside);
                 out.Set(beside);
                 return out;
@@ -202,13 +189,13 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
         }
         if (settings->mBesideTarget || settings->mAroundCenter) {
             EntityBase* center = FindLiveEntity(world, self->mCenter);
-            if (center && GetBody(center) && GoAround(self, world, center, side, distance, origin.y, path, &out))
+            if (center && center->mParams && GoAround(self, world, center, side, distance, origin.y, path, &out))
                 return out;
         }
     }
 
     Vec3 sideDir = kSideDirs[side];
-    Vec3 dir = RotateVector(&place->mMatrix, &sideDir);
+    Vec3 dir = RotateVector(&place->mToWorld, &sideDir);
     Vec3 end = {origin.x + Product(distance, dir.x), origin.y + Product(distance, dir.y),
                 origin.z + Product(distance, dir.z)};
     PutOnGround(world, AsMovement(FindLiveEntity(world, self->mGround)), &end, 0.0f);

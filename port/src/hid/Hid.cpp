@@ -11,14 +11,19 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <map>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "HidDevices.h"
 #include "nn/oe.h"
 #include "Battery.h"
+#include "Devices.h"
+#include "ZeroDrift.h"
 #include "port/Message.h"
+#include "port/Journey.h"
 #include "port/Pause.h"
 #include "port/Photo.h"
 #include "port/Screenshot.h"
@@ -147,11 +152,14 @@ struct Pad {
     SDL_GameController* controller = nullptr;
     SDL_JoystickID id = -1;
     bool gyro = false, accelerometer = false;
+    std::string serial;
+    ZeroDrift drift;
     BatteryWatch battery;
     bool dualSense = false, playStation = false;
     bool nintendo = false;  // label and position are the same: Buttons=xbox / playstation does not apply
     bool injected = false;
     PadState given;  // injected
+    PadState read;   // the controller's, as of the last time SDL was free
     PadState state;
     float rumble[2] = {};
     Uint16 sentRumble[2] = {};
@@ -161,6 +169,9 @@ struct Pad {
     float angle[3] = {};
 };
 Pad gPads[kPadCount];
+std::map<std::string, ZeroDrift> gZeros;  // by serial number: a Joy-Con that comes back keeps its zero
+bool gCame = false;  // a controller was plugged in
+std::vector<SDL_JoystickID> gWent;
 int64_t gPolled = 0;
 int64_t gSampling = 0;
 bool gCaptured = false;      // the mouse plays, instead of pointing in the menus
@@ -240,6 +251,9 @@ void OpenControllers(bool tell) {
         };
         slot->gyro = sensor(SDL_SENSOR_GYRO);
         slot->accelerometer = sensor(SDL_SENSOR_ACCEL);
+        const char* serial = SDL_GameControllerGetSerial(slot->controller);
+        slot->serial = serial ? serial : "";
+        if (const auto zero = gZeros.find(slot->serial); zero != gZeros.end()) slot->drift = zero->second;
         SDL_GameControllerSetPlayerIndex(slot->controller, (int)(slot - gPads));
         SDL_GameControllerType type = SDL_GameControllerGetType(slot->controller);
         slot->dualSense = type == SDL_CONTROLLER_TYPE_PS5;
@@ -262,7 +276,10 @@ void CloseController(Pad* p) {
     if (p->controller) SDL_GameControllerClose(p->controller);
     p->dualSense = p->nintendo = p->playStation = false;
     p->controller = nullptr;
+    if (p->drift.known && !p->serial.empty()) gZeros[p->serial] = p->drift;
+    p->drift = {};
     p->battery = {};
+    p->read = {};
     p->id = -1;
     p->gyro = p->accelerometer = false;
 }
@@ -475,6 +492,17 @@ void Poll() {  // gLock held
     if (elapsed < 2000000) return;
     float seconds = gPolled ? std::min((float)elapsed * 1e-9f, 0.1f) : 0.0f;
     gPolled = now;
+    {
+        const devices::Hold free;
+        for (Pad& p : gPads)
+            if (free.Ok() && p.controller) {
+                p.read = {}, ReadController(p, &p.read);
+                const bool first = !p.drift.known;
+                if (p.gyro && p.drift.Take(p.read.gyro, p.read.hasAcceleration ? p.read.acceleration : nullptr, seconds) && first)
+                    Log("hid: player %d: the motion sensor lies still at %.2f %.2f %.2f degrees per second, taken off from now on", (int)(&p - gPads) + 1,
+                        (double)p.drift.zero[0] * 360, (double)p.drift.zero[1] * 360, (double)p.drift.zero[2] * 360);
+            }
+    }
     for (Pad& p : gPads) {
         const bool first = &p == gPads;
         if (p.injected && !first) {
@@ -483,7 +511,7 @@ void Poll() {  // gLock held
         } else {
             PadState s;
             if (p.injected) s = p.given;
-            else if (p.controller) ReadController(p, &s);
+            else if (p.controller) s = p.read;
             const bool sticks = std::hypot((float)s.leftX, (float)s.leftY) > 16000 || std::hypot((float)s.rightX, (float)s.rightY) > 16000;
             if (first && (s.buttons || sticks)) pcmenu::Used(KindOf(p));
             s.buttons = pcmenu::MapPad(s.buttons, first);
@@ -492,7 +520,7 @@ void Poll() {  // gLock held
                 s.buttons |= pcmenu::PointerButtons();
                 constexpr int kLean = AnalogStickMax / 2;
                 pcmenu::Lean(s.leftY > kLean || s.rightY > kLean ? 1 : s.leftY < -kLean || s.rightY < -kLean ? -1 : 0);
-                bool blocked = photo::Input(s, seconds) || quick::Input(&s, !pcmenu::MenuOpen() && !pcmenu::Editing() && !message::Choosing());
+                bool blocked = journey::Runs() || photo::Input(s, seconds) || quick::Input(&s, !pcmenu::MenuOpen() && !pcmenu::Editing() && !message::Choosing());
                 if (blocked) s.buttons = 0, pcmenu::HoldBack();
                 else s.buttons = pcmenu::Filter(s.buttons, &blocked);
                 if (blocked) s.leftX = s.leftY = s.rightX = s.rightY = 0;
@@ -547,6 +575,8 @@ void RumblePad(int index, float low, float high) {
     // this comes every 5 ms; SDL's rumble ends by itself, so an unchanged one is renewed now and then
     bool same = l == p.sentRumble[0] && h == p.sentRumble[1];
     if (!p.controller || (same && (!(l | h) || now - p.rumbleTime < 100000000))) return;
+    const devices::Hold free;
+    if (!free.Ok()) return;  // the next one comes soon
     SDL_GameControllerRumble(p.controller, l, h, 250);
     p.sentRumble[0] = l;
     p.sentRumble[1] = h;
@@ -570,7 +600,11 @@ void PadRumble(int player, float* low, float* high) {
 void HidInitializeDevices() {
     pcmenu::ReadKeyNames();
     std::lock_guard lock(gLock);
-    OpenControllers(false);
+    {
+        const devices::Hold hold(true);
+        OpenControllers(false);
+    }
+    devices::Start();
 }
 
 // The key file says what the settings start with (port/Settings.h)
@@ -587,10 +621,22 @@ void HidReadKeyFile() {
     settings::StartValue(settings::Triggers, b.triggers);
 }
 
-// Main thread, after the events: what the settings change on the devices, and whose the mouse is
-void HidUpdate() {
-    std::lock_guard lock(gLock);
-    ReportControllers();
+// Main thread, after the events: controllers that came or went, what the settings change on them, and whose the mouse is
+static void UpdateDevices() {  // gLock held
+    const devices::Hold free;
+    if (!free.Ok()) return;  // all of it can wait
+    for (const SDL_JoystickID id : gWent)
+        for (Pad& p : gPads)
+            if (p.controller && p.id == id) {
+                if (&p == gPads && pcmenu::Current() >= pcmenu::kXbox) pause::PadGone();
+                message::Show("R_MsgPadGone", NameOf(p));
+                CloseController(&p);
+            }
+    gWent.clear();
+    if (std::exchange(gCame, false)) {
+        OpenControllers(true);
+        if (gPads[0].controller) pause::PadBack();
+    }
     static Uint64 asked = 0;
     if (const Uint64 now = SDL_GetTicks64(); now - asked > 3000) {
         asked = now;
@@ -598,7 +644,7 @@ void HidUpdate() {
             if (const int low = p.controller ? p.battery.Next(SDL_JoystickCurrentPowerLevel(SDL_GameControllerGetJoystick(p.controller))) : 0)
                 message::Show(low == 2 ? "R_MsgPadEmpty" : "R_MsgPadLow", NameOf(p));
     }
-    static int light = settings::Value(settings::LightBar), triggers = settings::Value(settings::Triggers), look = settings::Value(settings::MouseLook);
+    static int light = settings::Value(settings::LightBar), triggers = settings::Value(settings::Triggers);
     if (const int v = settings::Value(settings::LightBar); v != light) {
         light = v;
         for (Pad& p : gPads)
@@ -609,6 +655,12 @@ void HidUpdate() {
         for (Pad& p : gPads)
             if (p.controller && p.dualSense) SetTriggerEffects(p, v != 0);
     }
+}
+void HidUpdate() {
+    std::lock_guard lock(gLock);
+    UpdateDevices();
+    ReportControllers();
+    static int look = settings::Value(settings::MouseLook);
     if (const int v = settings::Value(settings::MouseLook); v != look) look = v, gWantCaptured = -1;
     const bool want = (gWantCaptured < 0 ? look != 0 && !(pcmenu::Installed() && !pcmenu::MenuSeen()) : gWantCaptured == 1) && !pcmenu::MenuOpen() && !quick::Open() && WindowInFront();
     if (want != gCaptured && GetWindow()) {
@@ -619,8 +671,13 @@ void HidUpdate() {
 }
 
 void HidShutdownDevices() {
+    devices::Stop();
     std::lock_guard lock(gLock);
-    for (Pad& p : gPads) CloseController(&p);
+    {
+        const devices::Hold hold(true);
+        for (Pad& p : gPads) CloseController(&p);
+    }
+    gCame = false, gWent.clear();
     if (gCaptured) Capture(false);
 }
 
@@ -649,16 +706,10 @@ void HidHandleEvent(const SDL_Event& event) {
     std::lock_guard lock(gLock);
     switch (event.type) {
     case SDL_CONTROLLERDEVICEADDED:
-        OpenControllers(true);
-        if (gPads[0].controller) pause::PadBack();
+        gCame = true;  // UpdateDevices, right after the events
         break;
     case SDL_CONTROLLERDEVICEREMOVED:
-        for (Pad& p : gPads)
-            if (p.controller && p.id == event.cdevice.which) {
-                if (&p == gPads && pcmenu::Current() >= pcmenu::kXbox) pause::PadGone();
-                message::Show("R_MsgPadGone", NameOf(p));
-                CloseController(&p);
-            }
+        gWent.push_back(event.cdevice.which);
         break;
     case SDL_KEYDOWN:
         if (event.key.repeat || event.key.keysym.scancode >= SDL_NUM_SCANCODES) break;

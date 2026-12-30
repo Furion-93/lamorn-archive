@@ -1,162 +1,73 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/RawMemory.h"
+// Makes the value node of one property type and reads it: a property block (u16 count, then id, size, value; unknown
+// ids are skipped) with the value as its only property. The node comes out of the scope's arena when that has room
+// and nothing was taken from it yet. Names are guesses.
+#include "game/InputStream.h"
+#include "memory/Alloc.h"
+#include "stream/ReadRare.h"
+#include "util/PlacementNew.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 Vtable_71017BB550[] __asm__("g_71017BB550");
-u64 ReadGuid(void*, void*, u64) __asm__("Fn_7100144F8C");
-u64 CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
-u64 CInputStream_ReadBuffered(void*, u64, u64) __asm__("_ZN12CInputStream12ReadBufferedEPvm");
-u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
-
-struct ObjBB5770 {
-    u8 mPad00[0x8];
-    u64 mUnk08;  // 0x08
-    u8 mPad10[0x10];
-    u64 mUnk20;  // 0x20
-    u8 mPad28[0x1];
-    u8 mUnk29;  // 0x29
-    u8 mPad2A[0x6];
-    u64 mUnk30;  // 0x30
-    u32 mUnk38;  // 0x38
+struct NodeArena {
+    u64 _00;
+    u8* mBase;      // 0x08
+    u64 mCapacity;  // 0x10
+    u64 mUsed;      // 0x18
 };
 
-u64 InitBB5770(ObjBB5770* self, u8* a1);
+struct NodeScope {
+    NodeArena* mArena;  // 0x00
+    u8* mTaken;         // 0x08
+};
+
+struct ValueGuid {
+    u64 mA;  // 0x0
+    u64 mB;  // 0x8
+} __attribute__((packed, aligned(4)));
+
+void ReadValue(ValueGuid* value, CInputStream& in) __asm__("Fn_7100144F8C");
+extern u8 kVtableBB5770[] __asm__("g_71017BB550");
+
+struct ValueNodeBB5770 {
+    void* mVtable;  // 0x00
+    u32 mType;      // 0x08
+    ValueGuid mValue;  // 0x0C
+
+    ValueNodeBB5770() {
+        mType = 0x1B05CDA6;
+        mVtable = kVtableBB5770;
+        mValue.mA = 0;
+        mValue.mB = 0;
+    }
+};
+
+ValueNodeBB5770* MakeValueNodeBB5770(CInputStream& in, NodeScope* scope) __asm__("_Z10InitBB5770P9ObjBB5770Ph");
 
 // 0x7100BB5770
-u64 InitBB5770(ObjBB5770* self, u8* a1) {
-    alignas(16) u8 frame[0x50];
-    u64 v0 = At<u64>(a1, 0x8);
-    u64 m8;
-    u64 m6;
-    if (v0 != 0) {
-        u64 r0 = AllocArrayTagged(0x20, kAllocTag, 0);  // cold
-        m8 = r0;  // cold
-        m6 = r0;  // cold
+[[gnu::cold]] ValueNodeBB5770* MakeValueNodeBB5770(CInputStream& in, NodeScope* scope) {  // hot 1000000000
+    void* place;
+    NodeArena* arena;
+    if (scope->mTaken == nullptr && (arena = scope->mArena) != nullptr &&
+        arena->mCapacity - arena->mUsed >= sizeof(ValueNodeBB5770)) {
+        u8* at = arena->mBase + arena->mUsed;
+        u8* aligned = (u8*)(((u64)at + 7) & ~(u64)7);
+        arena->mUsed = (u64)(aligned + (arena->mUsed - (u64)at)) + sizeof(ValueNodeBB5770);
+        scope->mTaken = aligned;
+        place = aligned;
     } else {
-        u8* v1 = At<u8*>(a1, 0);
-        u64 m5;
-        u64 m3;
-        if (v1 == 0) {
-            u64 r1 = AllocArrayTagged(0x20, kAllocTag, 0);  // cold
-            m5 = r1;  // cold
-            m3 = r1;  // cold
+        place = operator new[](sizeof(ValueNodeBB5770), "NA(0)", nullptr);  // count 1000000
+    }
+    ValueNodeBB5770* node = new (place) ValueNodeBB5770;
+    ValueGuid* target = &node->mValue;
+#pragma nounroll
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 2000000000
+        u16 size = ReadShortRare(in);
+        if (id == 0xBA7D9094) {
+            ValueGuid value;
+            ReadValue(&value, in);
+            *target = value;
         } else {
-            u64 v2 = At<u64>(v1, 0x10);
-            u64 v3 = At<u64>(v1, 0x18);
-            u64 m2;
-            u64 m0;
-            if ((v2 - v3) < 0x20ull) {
-                u64 r2 = AllocArrayTagged(0x20, kAllocTag, 0);  // cold
-                m2 = r2;  // cold
-                m0 = r2;  // cold
-            } else {
-                u64 t1 = At<u64>(v1, 0x8) + v3;
-                u64 t4 = (t1 + 7) & 0xFFFFFFFFFFFFFFF8ull;
-                At<u64>(v1, 0x18) = (t4 + (v3 - t1)) + 0x20ull;
-                At<u64>(a1, 0x8) = t4;
-                m2 = t4;
-                m0 = (u64)self;
-            }
-            m5 = m2;
-            m3 = m0;
-        }
-        m8 = m5;
-        m6 = m3;
-    }
-    At<u64>((void*)m8, 0x14) = 0;
-    At<u32>((void*)m8, 0x8) = 0x1B05CDA6;
-    At<void*>((void*)m8, 0) = Vtable_71017BB550;
-    At<u16>(frame, 0) = 0;
-    At<u64>((void*)m8, 0xC) = 0;
-    u32 v5 = (u32)self->mUnk29;
-    u32 m11;
-    u64 m9;
-    if (v5 == 0) {
-        u64 r3 = CInputStream_Read(self, (frame + 0), 2, 0);  // cold
-        m11 = (u32)At<u16>(frame, 0);  // cold
-        m9 = r3;  // cold
-    } else {
-        u8* v7 = (u8*)self->mUnk20;
-        u64 v8 = self->mUnk08;
-        u8* t7 = (u8*)((u64)(v7) + v8);
-        u32 v9 = (u32)At<u16>(t7, 0);
-        At<void*>(self, 0x8) = (u8*)v8 + 0x2;
-        At<void*>(self, 0x30) = ((u8*)self->mUnk30) + 0x2;
-        m11 = v9;
-        m9 = m6;
-    }
-    u32 v11 = self->mUnk38;
-    u32 t8 = (u32)(((m11 >> 8) & 0x00FF00FF) | ((m11 & 0x00FF00FF) << 8));
-    u32 t9 = (u32)((v11 != 0) ? m11 : t8);
-    if (t9 != 0) {
-        u32 l0 = m9;
-        u32 l1 = (u64)t9;
-        for (;;) {
-            u32 v12 = (u32)self->mUnk29;
-            At<u32>(frame, 0) = 0;
-            u32 m13;
-            if (v12 == 0) {
-                CInputStream_Read(self, (frame + 0), 4, 0);  // cold
-                m13 = At<u32>(frame, 0);  // cold
-            } else {
-                u8* v14 = (u8*)self->mUnk20;
-                u64 v15 = self->mUnk08;
-                u8* t10 = (u8*)((u64)(v14) + v15);
-                u32 v16 = At<u32>(t10, 0);
-                At<void*>(self, 0x8) = (u8*)v15 + 0x4;
-                At<void*>(self, 0x30) = ((u8*)self->mUnk30) + 0x4;
-                m13 = v16;
-            }
-            u32 v18 = self->mUnk38;
-            u32 m14 = v18 == 0 ? (u32)__builtin_bswap32(m13) : m13;
-            u32 v19 = (u32)self->mUnk29;
-            At<u16>(frame, 0) = 0;
-            u32 m16;
-            u32 m18;
-            u32 m17;
-            if (v19 == 0) {
-                At<u32>(frame, 0x2C) = m14;  // cold
-                CInputStream_Read(self, (frame + 0), 2, 0);  // cold
-                u32 v20 = At<u32>(frame, 0x2C);  // cold
-                u32 v21 = (u32)At<u16>(frame, 0);  // cold
-                u32 v22 = self->mUnk38;  // cold
-                m16 = v21;  // cold
-                m18 = v22;  // cold
-                m17 = v20;  // cold
-            } else {
-                u8* v23 = (u8*)self->mUnk20;
-                u64 v24 = self->mUnk08;
-                u8* t12 = (u8*)((u64)(v23) + v24);
-                u32 v25 = (u32)At<u16>(t12, 0);
-                At<void*>(self, 0x8) = (u8*)v24 + 0x2;
-                At<void*>(self, 0x30) = ((u8*)self->mUnk30) + 0x2;
-                m16 = v25;
-                m18 = v18;
-                m17 = m14;
-            }
-            u32 t13 = (u32)(((m16 >> 8) & 0x00FF00FF) | ((m16 & 0x00FF00FF) << 8));
-            u32 t14 = (u32)((m18 != 0) ? m16 : t13);
-            u64 m19;
-            if (m17 != 0xBA7D9094u) {
-                u64 r6 = CInputStream_ReadBuffered(self, 0, (u64)t14);  // warm 1
-                m19 = r6;  // warm 1
-            } else {
-                u64 r7 = ReadGuid((frame + 0), self, (u64)t14);
-                u64 v27 = At<u64>(frame, 0);
-                u64 v28 = At<u64>(frame, 0x8);
-                At<u64>((void*)m8, 0xC) = v27;
-                At<u64>((void*)m8, 0x14) = v28;
-                m19 = r7;
-            }
-            u32 t15 = (u32)((u32)l1 - 1);
-            if ((u32)l1 != 1) {
-                l0 = m19;
-                l1 = (u64)t15;
-                continue;
-            }
-            break;
+            in.ReadBuffered(nullptr, size);  // count 100000
         }
     }
-    return m8;
+    return node;
 }

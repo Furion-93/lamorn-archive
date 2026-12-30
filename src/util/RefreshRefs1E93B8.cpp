@@ -30,8 +30,8 @@ void Owner1E93B8::Refresh() {  // hot
         return;
 #pragma nounroll
     for (s64 i = 0; i < mItems.mCount; i++) {
-        if (DropCount(&mItems.mItems[i].mObj->mRefCount) <= 0)
-            mItems.mItems[i].mObj->Destroy();  // cold
+        if (DropCount(&mItems.mItems[i].mRef->mRefCount) <= 0)
+            mItems.mItems[i].mRef->Destroy();  // cold
     }
     mItems.mCount = 0;
     mItems = CollectRefs(mSource->GetList());

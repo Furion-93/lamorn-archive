@@ -4,19 +4,12 @@
 // All other names are guesses, too; angles are in radians unless the name says degrees.
 #include "audio/SoundShape.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "unk/ParamSet.h"
 #include "util/OptionalOf.h"
 
-struct FollowedPlayer {
-    virtual void V00();
-    virtual void V08();
-    virtual u32 GetTypeId();  // +0x10
-    virtual u32 GetFamily();  // +0x18
-    u8 _08[0x10];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C
-    u8 _1D[3];
+struct FollowedPlayer : EntityHead {
     ParamSet* mParams;  // 0x20
     u8 _28[0x140 - 0x28];
     f32 mSpeed;  // 0x140, from 25 on the camera starts at its wide end
@@ -93,7 +86,8 @@ struct CameraFilter {
 
 // where the camera is around the player
 struct BikeCameraView {
-    s32 mMode;          // 0x000, 1: it turns to where the player moves
+    static constexpr s32 kFollowsMove = 1;  // it turns to where the player moves
+    s32 mMode;          // 0x000
     f32 mWantedYaw;     // 0x004
     f32 mYaw;           // 0x008, follows mWantedYaw
     f32 mPitch;         // 0x00C, the sum of mHeightPitch and mSlopePitch

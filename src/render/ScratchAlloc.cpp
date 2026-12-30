@@ -28,6 +28,7 @@ void* AllocScratch(size_t size);  // 0x71000DBBE0
     return gRenderScratch.mBuffer ? gRenderScratch.mBuffer + (slot << 16) : nullptr;
 }
 
+// 0x71000DBBE0
 void* AllocScratch(size_t size) {
     if (size == 0)
         return nullptr;

@@ -20,16 +20,10 @@ struct Entry {
     void Notify() __asm__("_ZN11Entry7B85386NotifyEv");  // 0x71007B8538
 };
 
-// m: block order (the original computes the record address first and puts the null-handler ret last)
 // 0x71007B8538
 void Entry::Notify() {  // hot
     Handler* h = mHandler;
     if (!h)
         return;  // warm 1
-    bool flag;
-    if (!IsActiveState(mFlags))
-        flag = false;  // warm 10
-    else
-        flag = (mBits & 0x40) && !mBusy && mCount != 0;
-    h->Handle(mRecord, flag);
+    h->Handle(mRecord, IsActiveState(mFlags) && (mBits & 0x40) && !mBusy && mCount != 0);
 }

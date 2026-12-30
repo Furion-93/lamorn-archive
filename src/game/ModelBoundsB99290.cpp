@@ -11,6 +11,7 @@
 #include <arm_neon.h>
 
 #include "game/AssetAcquire.h"
+#include "math/Box.h"
 #include "math/RowSum.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
@@ -60,18 +61,13 @@ extern RefCounted* gNullOwner __asm__("g_7101822E08");  // 0x7101822E08, the emp
 
 struct Model {
     u8 _00[0x78];
-    f32 mMin[3];  // 0x78
-    f32 mMax[3];  // 0x84
+    Vec3 mMin;  // 0x78
+    Vec3 mMax;  // 0x84
 };
 
 struct AssetData {
     u8 _00[8];
     Model* mModel;  // 0x08
-};
-
-struct Box {
-    f32 mMin[3];  // 0x00
-    f32 mMax[3];  // 0x0C
 };
 
 struct Bounds {
@@ -179,8 +175,8 @@ void AddModelBounds(Bounds* self, Entity* entity) {
         LocalRef ref(*src);
         model = ref.Get()->mModel;
     }
-    float32x4_t lo = {model->mMin[0], model->mMin[1], model->mMin[2], 1.0f};
-    float32x4_t hi = {model->mMax[0], model->mMax[1], model->mMax[2], 1.0f};
+    float32x4_t lo = {model->mMin.x, model->mMin.y, model->mMin.z, 1.0f};
+    float32x4_t hi = {model->mMax.x, model->mMax.y, model->mMax.z, 1.0f};
     const f32(*rows)[4] = ((Comp*)comp)->mRows;
     f32 mn[3], mx[3];
     for (s32 i = 0; i < 3; i++) {
@@ -192,12 +188,12 @@ void AddModelBounds(Bounds* self, Entity* entity) {
     }
     Box* box = self->mBox;
     if (!box) {
-        self->mOwn.mMin[0] = mn[0];
-        self->mOwn.mMin[1] = mn[1];
-        self->mOwn.mMin[2] = mn[2];
-        self->mOwn.mMax[0] = mx[0];
-        self->mOwn.mMax[1] = mx[1];
-        self->mOwn.mMax[2] = mx[2];
+        self->mOwn.mMin.x = mn[0];
+        self->mOwn.mMin.y = mn[1];
+        self->mOwn.mMin.z = mn[2];
+        self->mOwn.mMax.x = mx[0];
+        self->mOwn.mMax.y = mx[1];
+        self->mOwn.mMax.z = mx[2];
         self->mBox = &self->mOwn;
         return;
     }
@@ -205,8 +201,8 @@ void AddModelBounds(Bounds* self, Entity* entity) {
     for (s32 c = 0; c < 2; c++) {
         const f32* p = c ? mx : mn;
         for (s32 i = 0; i < 3; i++) {
-            box->mMin[i] = vget_lane_f32(vmin_f32(vdup_n_f32(box->mMin[i]), vdup_n_f32(p[i])), 0);
-            box->mMax[i] = vget_lane_f32(vmax_f32(vdup_n_f32(box->mMax[i]), vdup_n_f32(p[i])), 0);
+            (&box->mMin.x)[i] = vget_lane_f32(vmin_f32(vdup_n_f32((&box->mMin.x)[i]), vdup_n_f32(p[i])), 0);
+            (&box->mMax.x)[i] = vget_lane_f32(vmax_f32(vdup_n_f32((&box->mMax.x)[i]), vdup_n_f32(p[i])), 0);
         }
     }
 }

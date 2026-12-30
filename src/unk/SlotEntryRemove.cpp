@@ -24,6 +24,7 @@ static_assert(sizeof(EntrySlot) == 0x50);
 
 void RemoveSlotEntry(EntrySlot* slots, s32 id, u64 slot);  // 0x71001DD118
 
+// 0x71001DD118
 void RemoveSlotEntry(EntrySlot* slots, s32 id, u64 slot) {
     EntrySlot* s = &slots[slot & kSlotMask];
     s32* it = s->mIds;

@@ -117,8 +117,8 @@ struct CharacterInstances {
         s32 mCharacter;      // 0x00, index in mCharacters
         JointPose* mPose;    // 0x08, shared with the nodes
         s32* mUnk10;         // 0x10, begins with a reference count
-        Aabb* mValidBounds;  // 0x18, mBounds or null
-        Aabb mBounds;        // 0x20, without the character's placement
+        Box* mValidBounds;  // 0x18, mBounds or null
+        Box mBounds;        // 0x20, without the character's placement
     };
 
     void SetActive(bool active);                // 0x71005F5BD8

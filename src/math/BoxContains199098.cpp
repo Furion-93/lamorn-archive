@@ -1,11 +1,11 @@
-// Point-in-box test against the bounds at 0x3DBC (min) / 0x3DC8 (max) of a large owner object. Names
+// Point-in-box test against the box at 0x3DBC of a large owner object. Names
 // are guesses.
+#include "math/Box.h"
 #include "math/Types.h"
 
 struct BoxOwner {
     u8 mUnk00[0x3DBC];
-    Vec3 mMin;  // 0x3DBC
-    Vec3 mMax;  // 0x3DC8
+    Box mBox;  // 0x3DBC
 };
 
 bool BoxContains(const BoxOwner* o, const Vec3* p)
@@ -14,6 +14,7 @@ bool BoxContains(const BoxOwner* o, const Vec3* p)
 // m: the original shares one "return false" block (no tail duplication)
 // 0x7100199098
 [[gnu::cold]] bool BoxContains(const BoxOwner* o, const Vec3* p) {  // hot 1
-    return ((p->x >= o->mMin.x) & (p->x <= o->mMax.x)) && ((p->y >= o->mMin.y) & (p->y <= o->mMax.y)) &&
-           p->z >= o->mMin.z && p->z <= o->mMax.z;
+    return ((p->x >= o->mBox.mMin.x) & (p->x <= o->mBox.mMax.x)) &&
+           ((p->y >= o->mBox.mMin.y) & (p->y <= o->mBox.mMax.y)) &&
+           p->z >= o->mBox.mMin.z && p->z <= o->mBox.mMax.z;
 }

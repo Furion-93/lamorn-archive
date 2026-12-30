@@ -1,24 +1,16 @@
-// A node's 3x4 matrix with its columns scaled by the node's scale. Names are guesses.
+// An entity's matrix with its scale. Names are guesses.
 #include "math/Transform.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct ScaledXform {
-    Matrix34 mMatrix;  // 0x00
-    f32 mScale[3];     // 0x30
-};
-
-struct Node {
-    u8 mUnk00[0x38];
-    ScaledXform* mXform;  // 0x38
-};
-
-Matrix34 ScaledMatrix(const Node* n) __asm__("_Z18ScaledMatrix69A9B8PK10Node69A9B8");  // 0x710069A9B8
+Matrix34 ScaledMatrix(const ParamSet* n) __asm__("_Z18ScaledMatrix69A9B8PK10Node69A9B8");  // 0x710069A9B8
 
 // m: load and store scheduling differs
 // 0x710069A9B8
-Matrix34 ScaledMatrix(const Node* n) {
-    const ScaledXform* x = n->mXform;
-    const Matrix34& m = x->mMatrix;
-    f32 sx = x->mScale[0], sy = x->mScale[1], sz = x->mScale[2];
+Matrix34 ScaledMatrix(const ParamSet* n) {
+    const EntityPlace* place = n->mPlace;
+    const Matrix34& m = place->mToWorld;
+    f32 sx = place->mScale.x, sy = place->mScale.y, sz = place->mScale.z;
     f32 v[3][4];
     for (s32 i = 0; i < 3; i++) {
         v[i][0] = sx * m.m[i][0];

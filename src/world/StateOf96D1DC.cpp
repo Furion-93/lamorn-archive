@@ -2,6 +2,7 @@
 // It is also 0 while the component behind +0xD8C is active with a positive value at +0xED4, and in the states 2 and 4
 // while the arm has a component at +0xD38. Names are guesses, except that of the script function.
 #include "ai/NaniteArms.h"
+#include "game/EntityLookup.h"
 
 struct UnkD8CComponent : AiComponent {
     u8 _30[0xED4 - 0x30];
@@ -10,8 +11,7 @@ struct UnkD8CComponent : AiComponent {
 
 // 0x710096D1DC
 s32 NaniteArm::GetStagger(EntityWorld* world) {  // hot
-    EntityBase* e = world->mEntries[SlotOf(mUnkD8C)].mEntity;
-    e->GetTypeId();
+    EntityBase* e = GetEntityAt(world, mUnkD8C);
     if (IsActive(e))
         if (((UnkD8CComponent*)e)->mValue > 0.0f)  // count 1000
             return 0;

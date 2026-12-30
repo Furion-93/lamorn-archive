@@ -4,6 +4,9 @@
 // Init3732DC and three others. Names are guesses.
 #include <arm_neon.h>
 
+#include "game/EntityComponent.h"
+#include "game/MovableEntity.h"
+#include "math/MatrixRows.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Types.h"
@@ -33,24 +36,7 @@ struct Matrix {
     float32x4_t r[3];
 };
 
-struct Placement {
-    f32 m[3][4];   // 0x00
-    u8 _30[0xC];
-    f32 mPos[3];   // 0x3C
-};
-
-struct Owner {
-    u8 _000[0x38];
-    Placement* mPose;  // 0x38
-    u8 _040[0x138 - 0x40];
-    f32 mLocal[3][4];  // 0x138
-    u8 _168[0x178 - 0x168];
-    ListenerNode* mListeners;  // 0x178
-};
-
-struct PointShape {
-    u8 _000[0x20];
-    Owner* mOwner;             // 0x20
+struct PointShape : ComponentOf<MovableEntity> {
     u8 _028[0xC8 - 0x28];
     u8 mIsClosed;              // 0xC8, bit 0: point indices wrap
     u8 _0C9[0xD8 - 0xC9];
@@ -72,19 +58,18 @@ struct PointShape {
 
 static_assert(__builtin_offsetof(PointShape, mPointsA) == 0x108);
 static_assert(__builtin_offsetof(PointShape, mListeners) == 0x220);
-static_assert(__builtin_offsetof(Owner, mListeners) == 0x178);
 
 void OnPointsMoved(PointShape* self, void* arg) __asm__("Fn_71003742FC");
 
-static inline bool Near(const Placement* p, const float32x4_t* n, f32 eps) {
+static inline bool Near(const EntityPlace* p, const float32x4_t* n, f32 eps) {
     for (int i = 0; i < 3; i++) {
-        if (!IsNear(p->m[i][0], vgetq_lane_f32(n[i], 0), eps))
+        if (!IsNear(p->mToWorld.m[i][0], vgetq_lane_f32(n[i], 0), eps))
             return false;
-        if (!IsNear(p->m[i][1], vgetq_lane_f32(n[i], 1), eps))
+        if (!IsNear(p->mToWorld.m[i][1], vgetq_lane_f32(n[i], 1), eps))
             return false;
-        if (!IsNear(p->m[i][2], vgetq_lane_f32(n[i], 2), eps))
+        if (!IsNear(p->mToWorld.m[i][2], vgetq_lane_f32(n[i], 2), eps))
             return false;
-        if (!IsNear(p->m[i][3], vgetq_lane_f32(n[i], 3), eps))
+        if (!IsNear(p->mToWorld.m[i][3], vgetq_lane_f32(n[i], 3), eps))
             return false;
     }
     return true;
@@ -97,10 +82,7 @@ static inline void TransformPoints(const Matrix* m, const Vec3* src, Vec3* dst, 
         float32x4_t c2 = {vgetq_lane_f32(m->r[0], 2), vgetq_lane_f32(m->r[1], 2), vgetq_lane_f32(m->r[2], 2), 0.0f};
         float32x4_t c3 = {vgetq_lane_f32(m->r[0], 3), vgetq_lane_f32(m->r[1], 3), vgetq_lane_f32(m->r[2], 3), 0.0f};
         Vec3 p = src[i];
-        float32x4_t v = vmulq_n_f32(c0, p.x);
-        v = vfmaq_n_f32(v, c1, p.y);
-        v = vfmaq_n_f32(v, c2, p.z);
-        v = vaddq_f32(c3, v);
+        float32x4_t v = MovePoint(MatrixColumns{c0, c1, c2, c3}, p.x, p.y, p.z);
         dst[i].x = vgetq_lane_f32(v, 0);
         dst[i].y = vgetq_lane_f32(v, 1);
         dst[i].z = vgetq_lane_f32(v, 2);
@@ -111,34 +93,28 @@ void SetTransform(PointShape* self, void* arg, const Matrix* m) __asm__("Fn_7100
 
 // 0x7100373D10
 void SetTransform(PointShape* self, void* arg, const Matrix* m) {
-    Owner* owner = self->mOwner;
+    MovableEntity* entity = self->mEntity;
     float32x4_t n[3];
-    for (int i = 0; i < 3; i++) {
-        const f32* l = owner->mLocal[i];
-        float32x4_t v = vmulq_n_f32(m->r[0], l[0]);
-        v = vfmaq_n_f32(v, m->r[1], l[1]);
-        v = vfmaq_n_f32(v, m->r[2], l[2]);
-        float32x4_t t = {0.0f, 0.0f, 0.0f, l[3]};
-        n[i] = vaddq_f32(t, v);
-    }
-    if (Near(owner->mPose, n, kPoseEpsilon))
+    for (int i = 0; i < 3; i++)
+        n[i] = MultiplyRow(entity->mStart.m[i], m->r[0], m->r[1], m->r[2]);
+    if (Near(entity->mPlace, n, kPoseEpsilon))
         return;
 
     TransformPoints(m, self->mLocalPointsA, self->mPointsA, self->mCountA);
     TransformPoints(m, self->mLocalPointsB, self->mPointsB, self->mCountB);
 
-    owner = self->mOwner;
+    entity = self->mEntity;
     self->mUnk174 = -1;
-    if (!Near(owner->mPose, n, kFloatEpsilon)) {
-        Placement* p = owner->mPose;
-        vst1q_f32(p->m[0], n[0]);
-        vst1q_f32(p->m[1], n[1]);
-        vst1q_f32(p->m[2], n[2]);
-        p = owner->mPose;
-        p->mPos[0] = vgetq_lane_f32(n[0], 3);
-        p->mPos[1] = vgetq_lane_f32(n[1], 3);
-        p->mPos[2] = vgetq_lane_f32(n[2], 3);
-        Notify(owner->mListeners, owner);
+    if (!Near(entity->mPlace, n, kFloatEpsilon)) {
+        EntityPlace* p = entity->mPlace;
+        vst1q_f32(p->mToWorld.m[0], n[0]);
+        vst1q_f32(p->mToWorld.m[1], n[1]);
+        vst1q_f32(p->mToWorld.m[2], n[2]);
+        p = entity->mPlace;
+        p->mPosition.x = vgetq_lane_f32(n[0], 3);
+        p->mPosition.y = vgetq_lane_f32(n[1], 3);
+        p->mPosition.z = vgetq_lane_f32(n[2], 3);
+        entity->NotifyListeners();
     }
     OnPointsMoved(self, arg);
     Notify(self->mListeners, arg);

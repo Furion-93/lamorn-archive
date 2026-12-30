@@ -1,20 +1,11 @@
-// True when inactive, or when the stored point is within distance 1 of the target's position.
+// True when inactive, or when the stored point is within distance 1 of the entity's position.
 // Names are guesses.
+#include "game/EntityComponent.h"
 #include "types.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
-struct Target {
-    u8 mUnk00[0x3C];
-    f32 mPos[3];  // 0x3C
-};
-
-struct TargetRef {
-    u8 mUnk00[0x38];
-    Target* mTarget;  // 0x38
-};
-
-struct Checker {
-    u8 mUnk00[0x20];
-    TargetRef* mRef;  // 0x20
+struct Checker : EntityComponent {
     u8 mUnk28[0x20];
     f32 mPoint[3];    // 0x48
     u8 mActive;       // 0x54
@@ -26,8 +17,8 @@ struct Checker {
 bool Checker::IsNear() {
     if (!mActive)
         return true;
-    const f32* p = mRef->mTarget->mPos;
-    f32 px = p[0], py = p[1], pz = p[2];
+    const Vec3& p = mEntity->mPlace->mPosition;
+    f32 px = p.x, py = p.y, pz = p.z;
     f32 dx = mPoint[0] - px;
     f32 dy = mPoint[1] - py;
     f32 dz = mPoint[2] - pz;

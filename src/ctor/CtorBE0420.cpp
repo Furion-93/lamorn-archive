@@ -26,57 +26,57 @@ struct ObjBE0420 {
 u64 InitBE0420(ObjBE0420* self, u64 a1, u8* a2);
 
 // 0x7100BE0420
-u64 InitBE0420(ObjBE0420* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x5844454C: {  // 'XDEL'
-            u64 v1 = self->mUnk48;
-            if (v1 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
+[[gnu::cold]] u64 InitBE0420(ObjBE0420* self, u64 a1, u8* a2) {  // hot 10000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        default:
+            return Fn_710042FD18(self);  // count 3
+        case 0x41434D50:  // ACMP
+            return ActivateObject3C29A0(self);  // count 2
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 9991
+            if (field48 != 0) {  // count 9991
+                ((void (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 11989
             }
-            u64 v4 = self->mUnk88;
-            self->mUnk48 = 0;
-            if (v4 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v4, 0x8))(v4, (u8*)self + 0x80);
+            u64 field88 = self->mUnk88;  // count 9991
+            self->mUnk48 = 0;  // count 9991
+            if (field88 != 0) {  // count 9991
+                ((void (*)(u64, void*))VtableEntry(field88, 0x8))(field88, (u8*)self + 0x80);  // count 8992
             }
-            u64 v7 = self->mUnkC8;
-            self->mUnk88 = 0;
-            if (v7 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v7, 0x8))(v7, (u8*)self + 0xC0);
+            u64 fieldC8 = self->mUnkC8;  // count 9991
+            self->mUnk88 = 0;  // count 9991
+            if (fieldC8 != 0) {  // count 9991
+                ((void (*)(u64, void*))VtableEntry(fieldC8, 0x8))(fieldC8, (u8*)self + 0xC0);  // count 9991
             }
-            u64 v10 = self->mUnk118;
-            self->mUnkC8 = 0;
-            if (v10 != 0) {
-                self->mUnk118 = 0;
-                ((void (*)(u64))VtableEntry(v10, 0x8))(v10);
+            u64 field118 = self->mUnk118;  // count 9991
+            self->mUnkC8 = 0;  // count 9991
+            if (field118 != 0) {  // count 9991
+                self->mUnk118 = 0;  // count 2997
+                ((void (*)(u64))VtableEntry(field118, 0x8))(field118);  // count 2997
             }
-            u64 v13 = self->mUnk120;
-            if (v13 != 0) {
-                self->mUnk120 = 0;
-                ((void (*)(u64))VtableEntry(v13, 0x8))(v13);
+            u64 field120 = self->mUnk120;  // count 9991
+            if (field120 != 0) {  // count 9991
+                self->mUnk120 = 0;  // count 199
+                ((void (*)(u64))VtableEntry(field120, 0x8))(field120);  // count 199
             }
-            u64 v16 = self->mUnk100;
-            if (v16 != 0) {
-                self->mUnk100 = 0;
-                ((void (*)(u64))VtableEntry(v16, 0x8))(v16);
+            u64 field100 = self->mUnk100;  // count 9991
+            if (field100 != 0) {  // count 9991
+                self->mUnk100 = 0;  // count 2997
+                ((void (*)(u64))VtableEntry(field100, 0x8))(field100);  // count 2997
             }
-            u64 v19 = self->mUnk108;
-            if (v19 != 0) {
-                self->mUnk108 = 0;
-                u64 v21 = At<u64>(At<u64>(v19, 0), 0x8);
-                return ((u64 (*)(u64, u64))v21)(v19, v21);
+            u64 field108 = self->mUnk108;  // count 9991
+            if (field108 != 0) {  // count 9991
+                self->mUnk108 = 0;  // count 2997
+                u64 value8 = At<u64>(At<u64>(field108, 0), 0x8);  // count 2997
+                return ((u64 (*)(u64, u64))value8)(field108, value8);  // count 2997
             }
-            return v19;
+            return field108;  // count 9991
         }
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+        case 0x49434D50:  // ICMP
+            return Node55868C_ClearPending(self);  // count 1
+        case 0x49435456:  // ICTV
+            return HandleICTV(self);  // count 1
+        case 0x41435456:  // ACTV
+            return HandleACTV(self);  // count 1
     }
 }

@@ -1,33 +1,20 @@
-// Clears the vertical part of the velocity of the record linked to a tracked entity (marking the
-// record dirty when it changes) and counts a timer down to zero. Names are guesses.
+// Takes the vertical part out of the push that the body of a tracked character gets, and counts a timer down to zero.
+// Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Types.h"
+#include "physics/Physics.h"
 
-struct Record {
-    u32 mHandle;  // 0x00
-    u8 unk04[0x14];
-    u64 mDirty;  // 0x18
-    u8 unk20[0x94];
-    Vec3 mVelocity;  // 0xB4
-};
-
-static inline Record* FindRecord(EntityWorld* world, const EntityBase* e) {
-    RecordTable* table = world->mRecords;
-    if (table == nullptr)
+static inline phys::Body* FindBody(EntityWorld* world, const EntityBase* e) {
+    phys::World* physics = world->GetPhysics();
+    if (physics == nullptr)
         return nullptr;
-    u32 handle = e->mLinkHandle;
-    if (handle == kNullHandle)
-        return nullptr;
-    Record* r = (Record*)table->mRecords[RecordSlotOf(handle)];
-    if (r == nullptr || r->mHandle != handle)
-        return nullptr;
-    return r;
+    return physics->Find(e->mLinkHandle);
 }
 
-static inline bool Near(const Vec3& a, const Vec3& b) {
+static inline bool Near(const phys::Vec3& a, const phys::Vec3& b) {
     const f32 eps = kFloatEpsilon;
     return IsNear(a, b, eps);
 }
@@ -44,12 +31,12 @@ struct Self {
 // 0x71013617C8
 void Self::Update(EntityWorld* world, f32 dt) {  // hot 1
     EntityBase* e = FindTypedEntityOnce(world, mTracked, kTypeCharacterPhysics);
-    Record* r = FindRecord(world, e);
-    if (r != nullptr) {
-        Vec3 flat = {r->mVelocity.x, 0.0f, r->mVelocity.z};
-        if (!Near(r->mVelocity, flat)) {
-            r->mVelocity = flat;
-            r->mDirty |= 0x400;
+    phys::Body* body = FindBody(world, e);
+    if (body != nullptr) {
+        phys::Vec3 flat = {body->mNow.mPush.x, 0.0f, body->mNow.mPush.z};
+        if (!Near(body->mNow.mPush, flat)) {
+            body->mNow.mPush = flat;
+            body->mNow.mChanged |= phys::MotionState::kPush;
         }
     }
     f32 t = mTimer - dt;

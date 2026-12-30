@@ -6,18 +6,7 @@
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 
-struct KeyedListPtr {
-    [[gnu::always_inline]] KeyedListPtr() : mPtr(nullptr), mOwner(&gEmptyKeyedObject) { mOwner->AddRef(); }
-    [[gnu::always_inline]] KeyedListPtr(const KeyedListPtr& other) : mPtr(other.mPtr), mOwner(other.mOwner) {
-        mOwner->AddRef();
-    }
-    [[gnu::always_inline]] ~KeyedListPtr() {
-        if (DropCount(&mOwner->mRefCount) <= 0)
-            mOwner->Destroy();  // cold
-    }
-    void* mPtr;
-    RefCounted* mOwner;
-};
+typedef TKeyedPtr<void> KeyedListPtr;
 
 struct KeyedPtrList {
     [[gnu::always_inline]] KeyedPtrList() : mUnk00(0), mFlag(0), mFixedCount(0), mHeapCount(0), mHeapCapacity(0),
@@ -26,7 +15,7 @@ struct KeyedPtrList {
         KeyedListPtr* heap = mHeap;
         if (mHeapCount != 0) {
             for (KeyedListPtr *it = heap, *end = heap + mHeapCount; it != end; ++it)  // cold
-                it->~KeyedListPtr();  // cold
+                it->~TKeyedPtr();  // cold
             heap = mHeap;  // cold
         }
         if (heap) {
@@ -47,7 +36,7 @@ struct KeyedPtrList {
     alignas(8) u8 mStorage[0x400];   // 0x010, 0x40 pointers
     s32 mHeapCount;                  // 0x410
     s32 mHeapCapacity;               // 0x414
-    KeyedListPtr* mHeap;                // 0x418
-    KeyedListPtr* mData;                // 0x420, the inline storage or the heap
+    KeyedListPtr* mHeap;             // 0x418
+    KeyedListPtr* mData;             // 0x420, the inline storage or the heap
 };
 

@@ -101,6 +101,7 @@ static void PushEvent(EventQueue& queue, const Event& event) {
 // --- input state ---------------------------------------------------------------------------------
 
 // 0x7100970580
+// 0x710096F9A8
 [[gnu::noinline]] InputState::InputState(const InputState& other)
     : mHeader(other.mHeader),
       mPoints(other.mPoints),

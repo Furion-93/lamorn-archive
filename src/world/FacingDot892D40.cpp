@@ -3,6 +3,7 @@
 // guesses, except that of the script function.
 #include "ai/NaniteArms.h"
 #include "audio/SoundShape.h"
+#include "game/EntityLookup.h"
 #include "math/Functions.h"
 #include "math/MinMax.h"
 #include "util/Opaque.h"
@@ -23,13 +24,12 @@ bool IsArmAlignedToTarget(NaniteArms* self, EntityWorld* world, u64 armEntity,
 bool IsArmAlignedToTarget(NaniteArms* self, EntityWorld* world, u64 armEntity, f32 threshold) {
     u32 selectorHandle = self->mTargetSelector;
     EntityEntry* table = world->mEntries;
-    EntityBase* selector = table[SlotOf(selectorHandle)].mEntity;
-    (void)selector->GetTypeId();
+    EntityBase* selector = GetEntityAt(table, selectorHandle);
     u32 h = ((TargetSelector*)selector)->mTarget;
     if (h == kNullHandle)
         return false;  // cold
-    EntityBase* e = table[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e))
+    EntityBase* e = EntityAt(table, h);
+    if (!IsAliveAs(e, h))
         return false;  // cold
     AiEntity* target = EntityOf(e);
     if (!target)

@@ -17,28 +17,29 @@ struct Props8FB314 {
 };
 
 // 0x71008FB314
-void Props8FB314::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+void Props8FB314::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 1
+#pragma nounroll
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 3
         switch (id) {
-        case 0x2D7DB2C6:
-            AppendList8FB460(mUnk08, &in, &scope);
-            break;
-        case 0x83334DB3:
-            ReadBool(&mUnk29, &in);
+        case 0x44466DDA:
+            ReadBool(&mUnk28, in, scope);  // count 85714285
             break;
         case 0x42544F06:
-            ReadBool(&mUnk2B, &in);
+            ReadBool(&mUnk2B, in, scope);  // count 85714285
             break;
-        case 0x44466DDA:
-            ReadBool(&mUnk28, &in);
+        case 0x2D7DB2C6:
+            AppendList8FB460(mUnk08, &in, &scope);  // count 300000000
             break;
         case 0x5A050714:
-            ReadBool(&mUnk2C, &in);
+            ReadBool(&mUnk2C, in, scope);  // count 85714285
             break;
         case 0x6DD7C5B2:
-            ReadBool(&mUnk2A, &in);
+            ReadBool(&mUnk2A, in, scope);  // count 1285714
+            break;
+        case 0x83334DB3:
+            ReadBool(&mUnk29, in, scope);  // count 85714285
             break;
         default:
             in.Skip(size);

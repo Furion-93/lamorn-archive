@@ -26,6 +26,7 @@ public:
     s32 mRotated;  // 0x44, the matrix rotates the shape (otherwise only its translation counts)
 };
 
+// 0x7100F02C74
 Vec CylinderShape::Support(const Matrix34* mtx, const Vec* dirp) const {
     Vec center;
     Vec axis;

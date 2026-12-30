@@ -23,7 +23,7 @@ struct ImageWidgetProps {
     TSharedPtr<ImageSource> mSource;  // 0x08, 948d7f67
     ImageDrawStyle mStyle;            // 0x18
     DrawTarget mDrawTarget;           // 0x54, bfa1049e
-    f32 mMaxDistance;                 // 0x58, 8c7307b4, hidden when the player is farther away; 0: never
+    f32 mMaxDistance;                 // 0x58, 8c7307b4, hidden when the camera is farther away; 0: never
     u32 mUnk5C;                       // 0x5C, bfbae144
     bool mVisible;                    // 0x60, 80ec379b
     bool mUseOwnTimeStep;             // 0x61, 9b56a30e, the scene's time step instead of the world's

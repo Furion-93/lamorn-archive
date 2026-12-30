@@ -73,15 +73,15 @@ struct Holder {
     void SetOpt(const OptionalOf<Value>& o) __asm__("_ZN12Holder65A8B86SetOptERK9Opt65A8B8");  // 0x710065A8B8
 };
 
-// m: block order (the engaged case out of line, one shared flag store)
 // 0x710065A8B8
 void Holder::SetOpt(const OptionalOf<Value>& o) {
     if (&mOpt == &o)
         return;
     if (o.mHas) {
-        mOpt.mValue = o.mValue;
-        if (!mOpt.mHas)
-            mOpt.mHas = true;
+        bool had = mOpt.mHas;  // warm 1
+        mOpt.mValue = o.mValue;  // warm 1
+        if (!had)  // warm 1
+            mOpt.mHas = true;  // warm 1
     } else {
         mOpt.mHas = false;
     }

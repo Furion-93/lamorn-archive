@@ -4,7 +4,8 @@ The package must hold nothing of the game: every file is looked through with x86
 from before 2026-12-22 (with the original data inside) stop it. The player's own dump comes in on their PC.
 
   package.py                 build/package/MP4 and build/package/MP4.zip from build/x86link (tools/x86link.py first)
-  package.py --sdl3          the same as MP4-SDL3 with SDL3 and libusb (tools/fetch_sdl3.py) for Switch 2 controllers
+                             with SDL3 and libusb (tools/fetch_sdl3.py, built the first time)
+  package.py --sdl2          the same as MP4-SDL2 with SDL2 as before 2026-12-30, should SDL3 make trouble
   package.py --target linux  on Linux: build/package/MP4-linux.tar.gz from build/x86link/linux (needs libgtk-3-dev). The libraries
                              come from the player's system: it runs where FFmpeg has the same major version as here
                              (tools/appimage.py brings them along)
@@ -59,7 +60,7 @@ If something goes wrong: "Error report" saves log and system data as a ZIP witho
 New version: when opened, the launcher looks on GitHub and asks before it downloads anything. "Updates" sets this to
 Automatic or Off and also leads back to the version before. By hand: replace the package's files, the rest stays.
 
-Uses SDL2 (zlib license) and, where its DLLs are included, FFmpeg (LGPL 2.1 or later, https://ffmpeg.org).
+Uses SDL (zlib license) and, where its DLLs are included, FFmpeg (LGPL 2.1 or later, https://ffmpeg.org).
 Holds code of or after zstd (BSD license), Ryujinx, Mesa and NVIDIA's open-gpu-doc headers (all three MIT license). The
 license texts are the files *-LICENSE.txt.
 Not affiliated with or endorsed by Nintendo.
@@ -244,26 +245,26 @@ def package_linux(launcher):
     print(f'wrote {os.path.relpath(archive, ROOT)}, {os.path.getsize(archive) / 1e6:.1f} MB: ' + ', '.join(sorted(os.listdir(folder))))
 
 
-def package(sdl3=False):
+def package(sdl3=True):
     exe = os.path.join(x86link.OUT, 'mp4.exe')
     if not os.path.isfile(exe):
         raise SystemExit(f'{exe} is missing: run tools/x86link.py first')
     module = open_orig()
     check(exe, module)      # before anything is written
-    if sdl3 and not all(os.path.isfile(os.path.join(fetch_sdl3.OUT, n)) for n in fetch_sdl3.DLLS + fetch_sdl3.LICENSES):
-        raise SystemExit('run tools/fetch_sdl3.py first')
-    folder = os.path.join(OUT, 'MP4-SDL3' if sdl3 else 'MP4')
+    sdl3_dlls = fetch_sdl3.dlls() if sdl3 else []
+    folder = os.path.join(OUT, 'MP4' if sdl3 else 'MP4-SDL2')
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(folder)
     files = [LAUNCHER, exe]
     sdl = os.path.join(x86link.SDL2, 'bin', 'SDL2.dll')
     dlls = {n.lower(): os.path.join(x86link.OUT, n) for n in os.listdir(x86link.OUT) if n.lower().endswith('.dll')}
-    if os.path.isfile(sdl):
-        dlls.setdefault('sdl2.dll', sdl)
     if sdl3:        # SDL2.dll loads SDL3.dll, that one libusb: no import names them
-        paths = [os.path.join(fetch_sdl3.OUT, n) for n in fetch_sdl3.DLLS]
-        dlls['sdl2.dll'] = paths[0]
-        files += paths
+        dlls['sdl2.dll'] = sdl3_dlls[0]
+        files += sdl3_dlls
+    elif os.path.isfile(sdl):   # the build folder may hold SDL3's
+        dlls['sdl2.dll'] = sdl
+    else:
+        raise SystemExit(f'{sdl} is missing')
     todo, system = [exe], set()
     while todo:         # what mp4.exe needs, and what those need
         for name in imports(todo.pop()):
@@ -303,11 +304,10 @@ def main():
     ap.add_argument('--launcher', action='store_true', help='only build the launcher')
     ap.add_argument('--target', choices=('windows', 'linux'), default='windows')
     ap.add_argument('--version', default='', help='of the release, e.g. 0.4.0')
-    ap.add_argument('--sdl3', action='store_true', help='Windows: with SDL3 and libusb for Switch 2 controllers, untested '
-                    'with a real one (tools/fetch_sdl3.py); written to MP4-SDL3')
+    ap.add_argument('--sdl2', action='store_true', help='Windows: with SDL2 in place of SDL3; written to MP4-SDL2')
     a = ap.parse_args()
-    if a.sdl3 and a.target != 'windows':
-        raise SystemExit('--sdl3 is for the Windows package')
+    if a.sdl2 and a.target != 'windows':
+        raise SystemExit('--sdl2 is for the Windows package')
     set_version(a.version)
     x86link.set_target(a.target)
     if a.target == 'linux':
@@ -319,7 +319,7 @@ def main():
         return
     build_launcher()
     if not a.launcher:
-        package(a.sdl3)
+        package(not a.sdl2)
 
 
 if __name__ == '__main__':

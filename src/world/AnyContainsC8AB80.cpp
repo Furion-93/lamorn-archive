@@ -2,13 +2,16 @@
 // several shapes. An object without a place counts as outside. Names are guesses.
 // Status M: loop and block layout; the original has the end of the list twice. Synth states
 // (tools/synth/AnyContainsC8AB80.py, --real --no-step-in): 0 different at 100 % / 98 %, only notes on the stack word
-// behind the position. A dropped frame field (mUnk38) would not be caught there.
+// behind the position. A dropped frame field (mScale.z) would not be caught there.
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "math/MatrixMath.h"
 #include "math/Transform.h"
+#include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 void* CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
@@ -24,24 +27,14 @@ struct PlacedObject : VirtualSlots<4> {
     OptionalMatrix34 GetMatrix() __asm__("_ZN12Source3D8CF05BlockEv");  // 0x71003D8CF0
 };
 
-// where the entity of a collider is
-struct EntityFrame {
-    Matrix34 mMatrix;  // 0x00
-    u64 mUnk30;
-    u32 mUnk38;
-};
-struct ShapeFrame {
-    explicit ShapeFrame(const EntityFrame* entity) {
-        CopyBytes(&mMatrix, &entity->mMatrix, sizeof(mMatrix));
-        mUnk30 = entity->mUnk30;
-        mUnk38 = entity->mUnk38;
-        mOffset = {0.0f, 0.0f, 0.0f};
+// the place of an entity as the frame of its shapes
+struct ShapeFrame : EntityPlace {
+    explicit ShapeFrame(const EntityPlace* place) {
+        CopyBytes(&mToWorld, &place->mToWorld, sizeof(mToWorld));
+        f32 x = place->mScale.x, y = place->mScale.y, z = place->mScale.z;
+        mScale = {x, y, z};
+        mPosition = {0.0f, 0.0f, 0.0f};
     }
-
-    Matrix34 mMatrix;  // 0x00
-    u64 mUnk30;
-    u32 mUnk38;
-    AudioVec3 mOffset;  // 0x3C
 };
 
 struct ShapeEntry {
@@ -59,13 +52,7 @@ struct Collider {
 };
 bool ShapeContains(const AudioVec3* point, void* shape, const ShapeFrame* frame) __asm__("Fn_71000F43E0");
 
-struct VolumeEntity {
-    u8 _00[0x38];
-    EntityFrame* mFrame;  // 0x38
-};
-struct Volume {
-    u8 _00[0x20];
-    VolumeEntity* mEntity;  // 0x20
+struct Volume : EntityComponent {
     u8 _28[0x10];
     u32 mCollider;  // 0x38
     u8 _3C[0xC];
@@ -105,7 +92,7 @@ struct VolumeGroups {
     const Collider* collider = (const Collider*)FindTypedEntityEven(world, volume->mCollider, kTypeCollider);
     if (!collider)
         return false;
-    ShapeFrame frame(volume->mEntity->mFrame);
+    ShapeFrame frame(volume->mEntity->mPlace);
     for (const ShapeEntry& entry : *collider) {
         if (ShapeContains(pos, entry.mShape, &frame))
             return true;

@@ -3,15 +3,11 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/Atomic.h"
-
-struct Counted {
-    u64 mUnk00;
-    s32 mRefCount;  // 0x08
-};
+#include "util/SharedBuf.h"
 
 struct RefItem {
     u64 mUnk00;
-    Counted* mRef;  // 0x08
+    SharedBuf* mRef;  // 0x08
     u64 mUnk10;
 };
 
@@ -24,7 +20,7 @@ void DestroyRefItems(RefItem* first, RefItem* last)
         return;
 #pragma nounroll
     do {
-        if (Counted* r = first->mRef) {
+        if (SharedBuf* r = first->mRef) {
             if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }
@@ -33,7 +29,7 @@ void DestroyRefItems(RefItem* first, RefItem* last)
 
 struct RefItemE29E40 {
     u64 mUnk00;
-    Counted* mRef;  // 0x08
+    SharedBuf* mRef;  // 0x08
     u8 unk10[0x18];
 };
 
@@ -46,7 +42,7 @@ void DestroyRefItems(RefItemE29E40* first, RefItemE29E40* last)
         return;
 #pragma nounroll
     do {
-        if (Counted* r = first->mRef) {
+        if (SharedBuf* r = first->mRef) {
             if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }
@@ -55,7 +51,7 @@ void DestroyRefItems(RefItemE29E40* first, RefItemE29E40* last)
 
 struct RefItemE66C50 {
     u64 mUnk00[2];
-    Counted* mRef;  // 0x10
+    SharedBuf* mRef;  // 0x10
     u64 mUnk18;
 };
 
@@ -68,7 +64,7 @@ void DestroyRefItems(RefItemE66C50* first, RefItemE66C50* last)
         return;
 #pragma nounroll
     do {
-        if (Counted* r = first->mRef) {
+        if (SharedBuf* r = first->mRef) {
             if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }

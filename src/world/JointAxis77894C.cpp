@@ -3,6 +3,7 @@
 // turned by the matrix and divided by the time of the frame. Zero for others. That it is a velocity follows from these
 // two sources and is a guess, like all names.
 // M: the cold blocks are ordered differently (EQUAL).
+#include "game/EntityComponent.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
 #include "math/VectorMath.h"
@@ -24,11 +25,9 @@ struct CrowdProps {
     bool mUsesMotions;  // 0x72
 };
 
-struct Crowd {
+struct Crowd : ComponentWith<CrowdProps> {
     static constexpr s32 kMoves = 1;  // of mKinds
 
-    u8 _00[0x30];
-    CrowdProps* mProps;  // 0x30
     u8 _38[0x190 - 0x38];
     s32 mNumPlaces;  // 0x190
     s32* mKinds;     // 0x198

@@ -1,6 +1,7 @@
 // Links entities that were created together: a link names the component it leads to by its GUID in the asset, and gets
 // the handle of the one that was made from it. A link that has a handle already keeps it, unless all are to be resolved
 // anew. Names are guesses.
+#include "game/EntityWorld.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityHandle.h"
 #include "types.h"
@@ -37,20 +38,10 @@ struct SpawnedDef {
     EntityLink* mLinks;  // 0x58
 };
 
-struct SpawnedObject {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-
-    u64 _08;
-    SpawnedDef* mDef;  // 0x10
-    u32 mHandle;       // 0x18
-};
-
 struct SpawnedObjects {
     s32 mCount;  // 0x00
     u8 _04[0xA0 - 0x4];
-    SpawnedObject** mData;  // 0xA0
+    EntityBase** mData;  // 0xA0
 };
 
 // the GUIDs of the objects, in the same order
@@ -69,7 +60,7 @@ struct GuidSpan {
     s64 mCount;
 };
 
-void ResolveInEntity(SpawnedObject* entity, SpawnedObjects* objects, GuidSpan* guids)
+void ResolveInEntity(EntityBase* entity, SpawnedObjects* objects, GuidSpan* guids)
     __asm__("_Z10Init2E06ACP9Obj2E06ACPhS1_");  // 0x71002E06AC
 
 template <class Link>
@@ -97,16 +88,16 @@ void ResolveLinks(SpawnedObjects* objects, u32 mode, u32 doesEntities) {
     s32 count = objects->mCount;  // hot
     AssetGuid ids[count];
     for (s32 i = 0; i < count; i++)
-        ids[i] = objects->mData[i]->mDef->mGuid;  // count 10000
+        ids[i] = ((SpawnedDef*)objects->mData[i]->mDef)->mGuid;  // count 10000
     GuidSpan guids = {ids, count};
     for (s64 i = 0; i < objects->mCount; i++) {
-        SpawnedObject* object = objects->mData[i];
+        EntityBase* object = objects->mData[i];
         if (!object)
             continue;
-        SpawnedDef* def = object->mDef;
+        SpawnedDef* def = (SpawnedDef*)object->mDef;
         if (def->mNumConnections != 0)
             Resolve(objects, guids, def->mConnections, def->mNumConnections, mode);
-        def = object->mDef;
+        def = (SpawnedDef*)object->mDef;
         if (def->mNumLinks != 0)
             Resolve(objects, guids, def->mLinks, def->mNumLinks, mode);
         if (doesEntities == 1 && object->GetTypeId() == kTypeEntity)

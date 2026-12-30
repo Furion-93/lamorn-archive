@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// build-flags: -mllvm -rotation-max-header-size=0
 #include "types.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
@@ -17,56 +18,59 @@ struct Obj824A8 {
     u64 mUnk38;  // 0x38
 };
 
-u64 Fn_71000824A8(Obj824A8* self, f32 f0) __asm__("Fn_71000824A8");
+void Fn_71000824A8(Obj824A8* self, f32 f0) __asm__("Fn_71000824A8");
 
 // 0x71000824A8
-u64 Fn_71000824A8(Obj824A8* self, f32 f0) {
+void Fn_71000824A8(Obj824A8* self, f32 f0) {
     alignas(16) u8 frame[0x110];
-    u64 m10;
-    f32 l0 = f0;
-    u64 l1 = (u64)self;
-    for (;;) {  // warm
-        u64 v0 = self->mUnk38;  // warm 10
-        u32 t0 = At<u32>(v0, 0x8) - 1;  // warm 10
-        if (t0 > 2) {  // warm 10
-            m10 = l1;  // warm 10
-            break;  // warm 10
+    u64 chosen;
+    f32 cursor = f0;
+    u64 cursor2 = (u64)self;
+    for (;;) {
+        u64 field38 = self->mUnk38;
+        u32 part = At<u32>(field38, 8) - 1;
+        if (part > 2) {
+            chosen = cursor2;
+            break;
         }
-        u64 v2 = At<u64>(v0, 0x10);  // warm 10
-        u64 t1 = (u64)(G_71013CF960) + ((u64)(s32)t0 << 3);  // warm 10
-        u64 v3 = At<u64>(t1, 0);  // warm 10
-        u64 t2 = (u64)((u8*)At<u64>(v2, 0x8)) + 0x7F5D0ull;  // warm 10
-        u64 v5 = At<u64>(t2, 0);  // warm 10
-        u64 t3 = (u64)((u64)((u8*)v5 + 0x2D8) + (v3 << 5));  // warm 10
-        if (At<u32>(t3, 0x1C) == 0) {  // warm 10
-            m10 = (u64)v5 + 0x2D8;  // warm 10
-            break;  // warm 10
+        asm("" : "+r"(part));
+        u64 third = At<u64>(field38, 0x10);
+        u64 step = (u64)(G_71013CF960) + ((u64)(s32)part << 3);
+        u64 first = At<u64>(step, 0);
+        asm volatile("" : "+r"(first));
+        u64 part2 = (u64)((u8*)At<u64>(third, 8)) + 0x7F5D0ull;
+        u64 first2 = At<u64>(part2, 0);
+        u64 step2 = (u64)((u64)((u8*)first2 + 0x2D8) + (first << 5));
+        if (At<u32>(step2, 0x1C) == 0) {
+            chosen = (u64)first2 + 0x2D8;
+            break;
         }
-        new (frame) Result(Init82584((u8*)v5 + 0x2D8, v0));  // warm 10
-        u64 v7 = self->mUnk38;  // warm 10
-        u64 v9 = At<u64>(At<u64>(v7, 0x30), 0x90);  // warm 10
-        if (v9 != 0) {  // warm 10
-            u64 l2 = v9;  // warm 10
-            do {  // warm 10
-                u64 v10 = At<u64>(l2, 0x18);  // warm 10
-                u64 v11 = At<u64>(l2, 0x20);  // warm 10
-                u64 v12 = At<u64>(l2, 0x28);  // warm 10
-                u64 t4 = (u64)(v10 + (u64)((s64)v12 >> 1));  // warm 10
-                u64 m0;  // warm 10
-                if ((((u32)v12 >> 0) & 1) == 0) {  // warm 10
-                    m0 = v11;  // warm 10
+        new (frame) Result(Init82584((u8*)first2 + 0x2D8, field38));  // warm 10
+        u64 field382 = self->mUnk38;  // warm 10
+        u64 made = At<u64>(At<u64>(field382, 0x30), 0x90);  // warm 10
+        if (made != 0) {  // warm 10
+            u64 cursor3 = made;
+            do {
+                u64 value18 = At<u64>(cursor3, 0x18);
+                u64 value20 = At<u64>(cursor3, 0x20);
+                u64 value28 = At<u64>(cursor3, 0x28);
+                u64 step3 = (u64)(value18 + (u64)((s64)value28 >> 1));
+                u64 chosen2;
+                if ((((u32)value28 >> 0) & 1) == 0) {
+                    chosen2 = value20;
                 } else {
-                    u64 t5 = (u64)((u8*)At<u64>(t4, 0)) + v11;  // warm 10
-                    m0 = At<u64>(t5, 0);  // warm 10
+                    u64 part3 = (u64)((u8*)At<u64>(step3, 0)) + value20;
+                    chosen2 = At<u64>(part3, 0);
                 }
-                u64 v15 = At<u64>(l2, 0x10);  // warm 10
-                ((void (*)(u64, u64, void*))m0)(t4, v7, frame);  // warm 10
-                l2 = v15;
-            } while (l2 != 0);
+                u64 third2 = At<u64>(cursor3, 0x10);
+                ((void (*)(u64, u64, void*))chosen2)(step3, field382, frame);
+                cursor3 = third2;
+            } while (cursor3 != 0);
+            asm volatile("" : : : "memory");  // warm 10
         }
-        f32 r2 = DestroyEventCF(frame + 0x38);  // warm 10
-        l0 = r2;  // warm 10
-        l1 = 0;  // warm 10
+        f32 answer = DestroyEventCF(frame + 0x38);  // warm 1
+        cursor = answer;  // warm 1
+        cursor2 = 0;  // warm 1
     }
-    return m10;
+    return;
 }

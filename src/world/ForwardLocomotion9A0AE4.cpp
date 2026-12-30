@@ -4,6 +4,7 @@
 // are guesses, except that of the script function.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "math/Functions.h"
 #include "math/MinMax.h"
 #include "util/FastMath.h"
@@ -43,11 +44,7 @@ struct LocomotionProps {
     bool mUsesCurve;           // 0x320
 };
 
-struct OmegaGriever {
-    u8 _00[0x20];
-    AiEntity* mEntity;  // 0x20
-    u8 _28[8];
-    LocomotionProps* mProps;  // 0x30
+struct OmegaGriever : ComponentWith<LocomotionProps, AiEntity> {
     u8 _38[0xD0 - 0x38];
     u32 mModel;       // 0xD0
     u32 mNavigation;  // 0xD4

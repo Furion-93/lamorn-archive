@@ -2,7 +2,7 @@
 // An entity with its renderers. Names are guesses.
 #include "types.h"
 
-class ImageRenderer;
+struct ImageRenderer;
 
 // an entity with renderers, as far as it is known
 struct RendererEntity {

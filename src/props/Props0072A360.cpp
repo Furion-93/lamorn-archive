@@ -13,32 +13,32 @@ struct Properties72A360 {
 void ReadProperties72A360(Properties72A360* props, CInputStream& in, const LooseDataScope& scope);  // 0x710072A360
 
 // 0x710072A360
-void ReadProperties72A360(Properties72A360* props, CInputStream& in, const LooseDataScope& scope) {
-    u32 count = in.ReadShortInline();  // inline ReadShortInline
+void ReadProperties72A360(Properties72A360* props, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
+    u32 count = ReadShortRare(in);
     for (; count != 0; count--) {
-        u32 tag = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+        u32 tag = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (tag) {
-        case 0x8552B168:
-            ReadFloat(&props->mUnk00, in, scope);
-            break;
-        case 0xACFBEB0C:
-            ReadFloat(&props->mUnk0C, in, scope);
-            break;
-        case 0xE4781857:
-            ReadFloat(&props->mUnk14, in, scope);
-            break;
-        case 0x34C49F3B:
-            ReadFloat(&props->mUnk10, in, scope);
+        case 0x6AE02821:
+            ReadFloat(&props->mUnk08, in, scope);  // count 148148148
             break;
         case 0x18AE2ECD:
-            ReadFloat(&props->mUnk04, in, scope);
+            ReadFloat(&props->mUnk04, in, scope);  // count 444444444
             break;
-        case 0x6AE02821:
-            ReadFloat(&props->mUnk08, in, scope);
+        case 0xE4781857:
+            ReadFloat(&props->mUnk14, in, scope);  // count 296296296
+            break;
+        case 0x8552B168:
+            ReadFloat(&props->mUnk00, in, scope);  // count 500000000
+            break;
+        case 0x34C49F3B:
+            ReadFloat(&props->mUnk10, in, scope);  // count 500000000
+            break;
+        case 0xACFBEB0C:
+            ReadFloat(&props->mUnk0C, in, scope);  // count 500000000
             break;
         default:
-            in.Skip(size);  // cold
+            in.Skip(size);  // count 1000000
             break;
         }
     }

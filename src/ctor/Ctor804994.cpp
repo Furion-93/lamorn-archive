@@ -25,7 +25,7 @@ Result Fn_71002EDCB0(void*, u32, u64) __asm__("Fn_71002EDCB0");
 u32 Fn_71002EE060(u64, void*, u64, u32) __asm__("Fn_71002EE060");
 u64 Fn_CInputStream_Read(void*, void*, u32, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
 u64 Fn_CInputStream_Skip(void*, u32) __asm__("_ZN12CInputStream4SkipEm");
-u64 Fn_Props804FB0_Load(u64, void*, u64) __asm__("_ZN11Props804FB04LoadER12CInputStream");
+u64 Fn_Props804FB0_Load(u64, void*, u64) __asm__("_ZN11Props804FB04LoadER12CInputStreamRK14LooseDataScope");
 u64 Fn_ReadBool(void*, void*) __asm__("_Z8ReadBoolPbP12CInputStream");
 u64 Fn_ReadProperties004BC00C(u64, void*) __asm__("_Z22ReadProperties004BC00CP18Properties004BC00CR12CInputStream");
 Pair2 Fn_ReserveArenaShared(u64, u64) __asm__("_Z18ReserveArenaSharedP16ArenaSharedArraym");

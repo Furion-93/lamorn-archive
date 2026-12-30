@@ -1,5 +1,6 @@
 // Constructor of the middle base class of the 0x1A8-byte object built by CreateObject5E3FA8
 // (base vtables 0x71017E3790 and 0x71017F8DD0). Names are guesses.
+#include "ui/ImageRenderer.h"
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
 
@@ -56,7 +57,7 @@ ObjectBase::ObjectBase(const KeyedRef& ref) {
     mUnk031 = 0;
     mUnk0B4 = 0;
     mRefD8 = null;
-    mFlags = (mFlags & 0xC0) | 0x13;
+    mFlags = (mFlags & 0xC0) | ImageRenderer::kActive | ImageRenderer::kVisible | ImageRenderer::kUseOwnTimeStep;
     for (int i = 0; i < 5; i++)
         mColors[i] = {1.0f, 1.0f, 1.0f, 1.0f};
     mInit = gInit;

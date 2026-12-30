@@ -1,6 +1,7 @@
 // Reads the health that a boss keeps in a component: the phase of Sylux's second form (SyluxS2_GetPhase), the phase of
 // the nanite arms and whether these have health left. Names are guesses, except that of the script function.
 #include "ai/NaniteArms.h"
+#include "game/EntityLookup.h"
 
 struct SyluxS2 : AiComponent {
     u8 _30[0x10];
@@ -12,10 +13,7 @@ u32 GetPhase(SyluxS2* self, EntityWorld* world) __asm__("_Z18LinkedHandle71B91CP
 // 0x710071B91C
 u32 GetPhase(SyluxS2* self, EntityWorld* world) {  // hot
     u32 handle = self->mHealthHolder;
-    EntityBase* holder;
-    if (handle == kNullHandle || !(holder = world->mEntries[SlotOf(handle)].mEntity) || holder->mHandle != handle ||
-        !IsAlive(holder))
-        holder = nullptr;  // cold
+    EntityBase* holder = FindLiveEntityRare(world, handle);
     return GetHealthPhase((AiHealthHolder*)CastHealthHolder(holder));
 }
 
@@ -25,10 +23,7 @@ u32 GetArmsPhase(NaniteArms* self, EntityWorld* world) __asm__("_Z18LinkedHandle
 // 0x7100829D50
 u32 GetArmsPhase(NaniteArms* self, EntityWorld* world) {  // hot
     u32 handle = self->mHealthHolder;
-    EntityBase* holder;
-    if (handle == kNullHandle || !(holder = world->mEntries[SlotOf(handle)].mEntity) || holder->mHandle != handle ||
-        !IsAlive(holder))
-        holder = nullptr;  // cold
+    EntityBase* holder = FindLiveEntityRare(world, handle);
     return GetHealthPhase((AiHealthHolder*)CastHealthHolder(holder));
 }
 
@@ -40,9 +35,6 @@ bool HasArmsHealth(NaniteArms* self, EntityWorld* world) __asm__("_Z20LinkedPosi
 // 0x710070161C
 bool HasArmsHealth(NaniteArms* self, EntityWorld* world) {  // hot
     u32 handle = self->mHealthHolder;
-    EntityBase* holder;
-    if (handle == kNullHandle || !(holder = world->mEntries[SlotOf(handle)].mEntity) || holder->mHandle != handle ||
-        !IsAlive(holder))
-        holder = nullptr;  // cold
+    EntityBase* holder = FindLiveEntityRare(world, handle);
     return GetHealth(CastHealthHolder(holder), world) > 0.0f;
 }

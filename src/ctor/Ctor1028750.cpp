@@ -3,6 +3,10 @@
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
+struct Floats3 {
+    f32 v[3];
+};
+
 struct Floats3f {
     f32 f0, f1, f2;
 };
@@ -37,82 +41,87 @@ u32 Init1028750(Obj1028750* self, u8* a1);
 
 // 0x7101028750
 u32 Init1028750(Obj1028750* self, u8* a1) {
-    alignas(16) u8 loc50[0x30];
+    alignas(8) u8 loc68[0x18];
+    alignas(16) u8 loc50[0x18];
     alignas(8) u8 loc8[0x48];
-    f32 v0 = At<f32>(a1, 0);
-    f32 v1 = At<f32>(a1, 0x4);
-    f32 v2 = At<f32>(a1, 0x8);
-    f32 v3 = At<f32>(a1, 0xC);
-    u8* v4 = (u8*)self->mUnk20;
-    f32 t0 = v3 - v0;
-    f32 v5 = At<f32>(a1, 0x10);
-    f32 v6 = At<f32>(a1, 0x14);
-    u8* v7 = At<u8*>(v4, 0x38);
-    f32 t1 = v5 - v1;
-    f32 t2 = v6 - v2;
-    f32 v8 = At<f32>(v7, 0x30);
-    f32 v9 = At<f32>(v7, 0x34);
-    f32 t3 = t0 / v8;
-    f32 v10 = At<f32>(v7, 0x38);
-    f32 t4 = t1 / v9;
-    f32 t5 = t2 / v10;
-    f32 t6 = t3 * 0.5f;
-    f32 t7 = t4 * 0.5f;
-    f32 t8 = t5 * 0.5f;
-    Floats3f r0 = BoxCenter048F28(a1);
-    f32 t9 = r0.f0 - t6;
-    f32 t10 = r0.f1 - t7;
-    f32 t11 = r0.f2 - t8;
-    Floats3f r1 = BoxCenter048F28(a1);
-    f32 t12 = t6 + r1.f0;
-    f32 t13 = t7 + r1.f1;
-    f32 t14 = t8 + r1.f2;
-    At<f32>(loc50, 0x18) = t9;
-    At<f32>(loc50, 0x1C) = t10;
-    At<f32>(loc50, 0x20) = t11;
-    At<f32>(loc50, 0x24) = t12;
-    At<f32>(loc50, 0x28) = t13;
-    At<f32>(loc50, 0x2C) = t14;
+    f32 first = At<f32>(a1, 0);
+    f32 value4 = At<f32>(a1, 4);
+    f32 valueC = At<f32>(a1, 0xC);
+    f32 second = At<f32>(a1, 8);
+    u64 field20 = self->mUnk20;
+    asm volatile("" : "+r"(field20));
+    f32 made = valueC - first;
+    f32 third = At<f32>(a1, 0x10);
+    asm volatile("" : "+w"(third));
+    f32 value14 = At<f32>(a1, 0x14);
+    u64 value38 = At<u64>(field20, 0x38);
+    f32 made2 = third - value4;
+    f32 made3 = value14 - second;
+    f32 value30 = At<f32>(value38, 0x30);
+    asm volatile("" : "+w"(value30));
+    f32 value34 = At<f32>(value38, 0x34);
+    asm volatile("" : "+w"(value34));
+    f32 made4 = made / value30;
+    f32 made5 = made2 / value34;
+    f32 made6 = made3 / At<f32>(value38, 0x38);
+    f32 made7 = 0.5f;
+    f32 part = made4;
+    f32 made8 = made7 * part;
+    f32 part2 = made5;
+    f32 made9 = part2 * made7;
+    f32 made10 = made7 * made6;
+    asm volatile("" : "+w"(made10));
+    Floats3 made11 = __builtin_bit_cast(Floats3, BoxCenter048F28(a1));
+    f32 made12 = made11.v[0];
+    f32 made13 = made11.v[1];
+    f32 made14 = made11.v[2];
+    f32 made15 = made12 - made8;
+    f32 made16 = made13 - made9;
+    f32 made17 = made14 - made10;
+    Floats3 made18 = __builtin_bit_cast(Floats3, BoxCenter048F28(a1));
+    f32 made19 = made18.v[0];
+    f32 made20 = made18.v[1];
+    f32 made21 = made18.v[2];
+    f32 inner = made8 + made19;
+    f32 inner2 = made9 + made20;
+    At<f32>(loc68, 0) = made15;
+    f32 inner3 = made21 + made10;
+    At<f32>(loc68, 4) = made16;
+    At<f32>(loc68, 8) = made17;
+    At<f32>(loc68, 0xC) = inner;
+    At<f32>(loc68, 0x10) = inner2;
+    At<f32>(loc68, 0x14) = inner3;
     KeyRefSet541A50_Clear((u8*)self + 0x70);
     Fn_710033BB38((u8*)self + 0x70, 1);
-    u64 r4 = AllocTagged(0x30, kAllocTag, 0);
-    ConstructBoxShape9F1ED8(r4, loc50 + 0x18);
-    At<u64>(loc8, 0) = r4;
-    u64 r6 = AllocTagged(0x18, kAllocTag, 0);
-    At<u32>(r6, 0x8) = 1;
-    At<void*>(r6, 0) = Vtable_71017BDFD8;
-    At<u64>(r6, 0x10) = r4;
-    At<u64>(loc8, 0x8) = r6;
+    u8* copy = (u8*)kAllocTag;
+    u64 made22 = AllocTagged(0x30, copy, 0);
+    ConstructBoxShape9F1ED8(made22, loc68);
+    At<u64>(loc8, 0) = made22;
+    u64 made23 = AllocTagged(0x18, copy, 0);
+    At<u32>(made23, 8) = 1;
+    At<u64>(made23, 0) = (u64)((u8*)Vtable_71017BDFD8);
+    At<u64>(made23, 0x10) = made22;
+    At<u64>(loc8, 8) = made23;
     Fn_7100379748((u8*)self + 0x70, loc8);
-    u8* v11 = At<u8*>(loc8, 0x8);
-    u32 m1;
-    for (;;) {
-        u32 t15 = __atomic_load_n(&At<u32>(v11, 0x8), __ATOMIC_ACQUIRE);
-        u32 t16 = t15 - 1;
-        u32 t17 = t15;
-        u32 t18 = (u32)!__atomic_compare_exchange_n(&At<u32>(v11, 0x8), &t17, t16, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-        if (t18 == 0) {
-            m1 = t16;
-            break;
-        }
+    u64 inner4 = 8 + At<u64>(loc8, 8);
+    u32 made24 = __atomic_sub_fetch((u32*)(inner4), 1, __ATOMIC_ACQ_REL);
+    if ((s32)made24 <= 0) {
+        u64 second2 = At<u64>(loc8, 8);  // warm 10
+        u64 method = At<u64>(At<u64>(second2, 0), 8);  // warm 10
+        ((void (*)(u64))method)(second2);  // warm 10
     }
-    if ((s32)m1 <= 0) {
-        u64 v12 = At<u64>(loc8, 0x8);
-        ((void (*)(u64))VtableEntry(v12, 0x8))(v12);
-    }
-    u64 v15 = At<u64>(v4, 0x38);
-    RawMemcpy(loc8, v15, 0x30);
-    u32 v16 = At<u32>(v15, 0x38);
-    u64 v17 = At<u64>(v15, 0x30);
+    u64 value382 = At<u64>(field20, 0x38);
+    RawMemcpy(loc8, value382, 0x30);
+    u32 value383 = At<u32>(value382, 0x38);
+    u64 value302 = At<u64>(value382, 0x30);
     At<u64>(loc8, 0x3C) = 0;
     At<u32>(loc8, 0x44) = 0;
-    At<u32>(loc8, 0x38) = v16;
-    At<u64>(loc8, 0x30) = v17;
+    At<u32>(loc8, 0x38) = value383;
+    At<u64>(loc8, 0x30) = value302;
     new (loc50) Result(Fn_71001960E0((u8*)self + 0x70, loc8));
-    u64 v18 = At<u64>(loc50, 0);
-    u64 v19 = At<u64>(loc50, 0x8);
-    self->mUnkA8 = v18;
-    self->mUnkB0 = v19;
+    u64 first2 = At<u64>(loc50, 0);
+    self->mUnkA8 = first2;
+    self->mUnkB0 = At<u64>(loc50, 8);
     self->mUnkB8 = At<u64>(loc50, 0x10);
     self->mUnkC0 = 1;
     return 1;

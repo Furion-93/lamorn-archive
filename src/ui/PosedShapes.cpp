@@ -1,6 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // How the shapes that follow a character's pose are made and moved (ui/PosedShapes.h). Names are guesses.
-#include "math/LoadVec.h"
+#include "math/MatrixRows.h"
 #include "memory/Alloc.h"
 #include "memory/GameMemory.h"
 #include "ui/PosedShapes.h"
@@ -263,15 +263,7 @@ struct PoseMatrix {
 }
 
 [[gnu::always_inline]] static inline float32x4_t Transform(const float32x4_t* rows, const Point& point) {
-    float32x4_t zero = vdupq_n_f32(0.0f);
-    float32x4_t even = vzip1q_f32(rows[0], rows[2]), evenHigh = vzip2q_f32(rows[0], rows[2]);
-    float32x4_t odd = vzip1q_f32(rows[1], zero), oddHigh = vzip2q_f32(rows[1], zero);
-    float32x2_t xy = vld1_f32(&point.x);
-    float32x2_t z = LoadOne(point.z);
-    float32x4_t sum = vmulq_lane_f32(vzip1q_f32(even, odd), xy, 0);
-    sum = vfmaq_lane_f32(sum, vzip2q_f32(even, odd), xy, 1);
-    sum = vfmaq_lane_f32(sum, vzip1q_f32(evenHigh, oddHigh), z, 0);
-    return vaddq_f32(vzip2q_f32(evenHigh, oddHigh), sum);
+    return MovePoint(ColumnsOf(rows[0], rows[1], rows[2]), &point.x);
 }
 
 [[gnu::always_inline]] static inline Point Scale(const Point& point, const Point& scale) {
@@ -463,7 +455,7 @@ typedef CharacterAsset::Shapes Shapes;
 // the asset as far as it is known here
 struct ShapeAsset {
     u8 _00[8];
-    Aabb mBounds;  // 0x08
+    Box mBounds;  // 0x08
 };
 
 [[gnu::always_inline]] static inline const Shapes::Node* FindAsset(const Shapes* shapes, const Shapes::Key& key) {

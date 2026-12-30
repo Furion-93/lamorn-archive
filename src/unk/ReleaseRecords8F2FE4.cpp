@@ -1,5 +1,6 @@
 // Takes back the positions that a component has added to sets of positions: one, or two in different sets when its
 // properties say so. Names are guesses.
+#include "game/EntityComponent.h"
 #include "world/PositionSet.h"
 #include "world/RoomManager.h"
 
@@ -10,11 +11,9 @@ struct AddedPositionsProps {
     u8 mHasSecond;  // 0x32
 };
 
-struct AddedPositions {
+struct AddedPositions : ComponentWith<AddedPositionsProps> {
     void Remove(EntityWorld* world) __asm__("_ZN16Registrant8F2FE410UnregisterEP11World8F2FE4");  // 0x71008F2FE4
 
-    u8 _00[0x30];
-    AddedPositionsProps* mProps;  // 0x30
     u8 _38[0x94 - 0x38];
     u32 mFirstSet;   // 0x94, PositionSet::mKey, -1 for none
     u8 _98[4];

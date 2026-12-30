@@ -1,5 +1,6 @@
 // A cached handle resolver: a fixed value, else the newest delegate that answers (not -1), else the
 // field mResolved of the entity behind the own handle. Names are guesses.
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 
 class ResolveTarget;
@@ -42,7 +43,6 @@ s32 HandleResolver::Resolve(EntityWorld* world) {  // hot 10000
                 return r;
         }
     }
-    EntityBase* e = world->mEntries[SlotOf(mHandle)].mEntity;
-    (void)e->GetTypeId();
+    EntityBase* e = GetEntityAt(world, mHandle);
     return ((const ResolvedEntity*)e)->mResolved;
 }

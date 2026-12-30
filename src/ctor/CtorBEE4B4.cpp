@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-u64 Fn_7100351AFC(void*, u64, u64) __asm__("Fn_7100351AFC");
+u64 Fn_7100351AFC(void*, u64, s32) __asm__("Fn_7100351AFC");
 u64 Fn_710042FD18() __asm__("Fn_710042FD18");
 u64 HandleICTV(void*) __asm__("Fn_71005072C4");
 u64 HandleACTV(void*) __asm__("Fn_7100507A34");
@@ -17,44 +17,51 @@ struct ObjBEE4B4 {
     u8 mUnk6C;  // 0x6C
 };
 
-u64 InitBEE4B4(ObjBEE4B4* self, u64 a1, u8* a2);
+void InitBEE4B4(ObjBEE4B4* self, u64 a1, u8* a2);
 
 // 0x7100BEE4B4
-u64 InitBEE4B4(ObjBEE4B4* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x5844454C:  // 'XDEL'  // cold
-            return (u64)self;  // cold
-        case 0x38CA1C8B:
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-                return (u64)self;
+void InitBEE4B4(ObjBEE4B4* self, u64 a1, u8* a2) {  // hot 1000000000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        default:
+            Fn_710042FD18();  // count 34
+            return;  // count 34
+        case 0x738B9536:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 34
+                return;  // count 41
             }
-            return Fn_7100351AFC(self, a1, 0);
-        case 0xA561D74:  // cold
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // cold
-                self->mUnk6C = 0;  // cold
-            }  // cold
-            return (u64)self;  // cold
-        case 0x738B9536:  // cold
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
-                return (u64)self;  // cold
-            }  // cold
-            return Fn_7100717018(self, a1);  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x92BFAA88:  // cold
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
-                return (u64)self;  // cold
-            }  // cold
-            self->mUnk6C = 1;  // cold
-            return (u64)self;  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        default:  // cold
-            return Fn_710042FD18();  // cold
+            Fn_7100717018(self, a1);  // count 34
+            return;  // count 34
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 34
+            return;  // count 34
+        case 0x38CA1C8B:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 384
+                return;  // count 269
+            }
+            Fn_7100351AFC(self, a1, 0);  // count 384
+            return;  // count 384
+        case 0x5844454C:  // XDEL
+            return;  // count 999998985
+        case 0x92BFAA88:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 34
+                return;  // count 3
+            }
+            self->mUnk6C = 1;  // count 34
+            return;  // count 34
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 34
+            return;  // count 34
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 34
+            return;  // count 34
+        case 0xA561D74:
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 384
+                self->mUnk6C = 0;  // count 38
+            }
+            return;  // count 384
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 34
+            return;  // count 34
     }
 }

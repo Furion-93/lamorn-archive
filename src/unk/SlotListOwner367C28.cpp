@@ -40,8 +40,8 @@ struct SlotListOwner367C28 : SlotListOwnerBase {
     SlotListOwner367C28(SlotGroupSource* source, const u32* value);  // 0x7100367C28
 };
 
-// m: the buffer address is computed after the 0x294 store in the original (scheduling); volatile
-// keeps that store after the value store
+// volatile keeps the 0x294 store after the value store; the empty asm statements only set the scheduling
+// (the buffer address is computed before that store)
 // 0x7100367C28
 SlotListOwner367C28::SlotListOwner367C28(SlotGroupSource* source, const u32* value) {
     u32 v = *value;
@@ -57,7 +57,11 @@ SlotListOwner367C28::SlotListOwner367C28(SlotGroupSource* source, const u32* val
     list->m288 = 0;
     list->m290 = 0;
     list->m008 = v;
+    asm volatile("" : : "r"(list));
     list->m294 = 1;
     list->m270 = list->m020;
+    asm volatile("" : : "r"(list));
+    asm volatile("" : : "r"(list));
+    asm volatile("" : : "r"(list));
     list->Rebuild();
 }

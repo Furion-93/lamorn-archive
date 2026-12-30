@@ -8,9 +8,11 @@
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Directions.h"
+#include "math/LoadVec.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
+#include "util/FastMath.h"
 #include "util/OptionalOf.h"
 
 extern "C" f64 floor(f64);
@@ -48,16 +50,7 @@ INLINE bool CanNormalize(const Vec3& v) {
            !(Dot(v, v) < kMinLengthSq);
 }
 INLINE Vec3 Normalized(const Vec3& v) {
-    float32x4_t q = vcombine_f32(vset_lane_f32(v.y, vdup_n_f32(v.x), 1), vset_lane_f32(v.z, vdup_n_f32(0.0f), 0));
-    float32x2_t lo = vget_low_f32(q);
-    float32x2_t hi = vget_high_f32(q);
-    float32x2_t sq = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    sq = vpadd_f32(sq, sq);
-    float32x2_t r = vrsqrte_f32(sq);
-    r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
-    r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
-    q = vmulxq_lane_f32(q, r, 0);
-    return {vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)};
+    return StoreXyz<Vec3>(FastNormalize(v.x, v.y, v.z));
 }
 INLINE Vec3 Cross(const Vec3& u, const Vec3& v) {
     return {u.y * v.z - v.y * u.z, u.z * v.x - v.z * u.x, u.x * v.y - v.x * u.y};

@@ -134,10 +134,10 @@ void ScanView::Update(EntityWorld* world) {
         return;
 
     u32 camera = MainViewOf(world)->mDirector->mHandle;
-    const EntityPlace* place = GetPlace((const EntityInfo*)world->mEntries[SlotOf(camera)].mEntity);
-    memcpy(mPlace, place->mToWorld, sizeof(mPlace));
+    const EntityPlace* place = GetPlace((const EntityInfo*)EntityAt(world, camera));
+    memcpy(mPlace, &place->mToWorld, sizeof(mPlace));
     bool hadPlace = finder->mHasPlace;
-    memmove(finder->mPlace, place->mToWorld, sizeof(finder->mPlace));
+    memmove(finder->mPlace, &place->mToWorld, sizeof(finder->mPlace));
     if (!hadPlace)
         finder->mHasPlace = true;
 

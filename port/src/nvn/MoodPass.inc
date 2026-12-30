@@ -31,8 +31,7 @@ struct Before {
         return true;
     }
 };
-void Mood(GpuState& g, const MoodCmd& c) {
-    static const char* const kFragment = R"(#version 450
+PassShader kMood{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
@@ -46,6 +45,7 @@ layout(location = 22) uniform float doorG; layout(location = 23) uniform float d
 layout(location = 25) uniform float halfX; layout(location = 26) uniform float halfY; layout(location = 27) uniform float halfZ;
 layout(location = 28) uniform float night; layout(location = 29) uniform float pool;
 layout(location = 30) uniform float lampX; layout(location = 31) uniform float lampZ; layout(location = 32) uniform float wide;
+layout(location = 33) uniform float fadeX; layout(location = 34) uniform float fadeY; layout(location = 35) uniform float fadeZ;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
 void main() {
@@ -63,7 +63,8 @@ void main() {
     vec3 beside = max(abs(p) - vec3(halfX, halfY, halfZ), vec3(0.0));  // how far from the door
     float away = length(beside);
     float shine = gun ? 0.0 : exp(-away * away / (reach * reach));
-    float is = gun ? 0.0 : 1.0 - smoothstep(0.0, 0.5, away);
+    vec3 inside = 1.0 - smoothstep(vec3(0.0), vec3(fadeX, fadeY, fadeZ), beside);
+    float is = gun ? 0.0 : inside.x * inside.y * inside.z;
     lit += door * shine * (0.1 + 0.9 * grey) * (1.0 - is);
     float lamp = gun || wide <= 0.0 ? 0.0 : night * (1.0 - smoothstep(0.55, 1.0, length(p.xz - vec2(lampX, lampZ)) / wide));
     lit = mix(lit * mix(1.0, 0.01 + 0.03 * grey, smoothstep(0.2, 1.0, away / pool) * (gun ? 0.75 * night : night)), mix(vec3(1.0), door, 0.6) * (grey * (0.22 + 0.45 * grey)), lamp);  // the door alone has light, and what is near it
@@ -71,7 +72,8 @@ void main() {
     lit = pow(max(lit, vec3(0.0)), vec3(1.0 / 2.2));
     lit += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;  // no bands
     color = vec4(clamp(lit, 0.0, 1.0), was.a);
-})";
+})"};
+void Mood(GpuState& g, const MoodCmd& c) {
     static GLuint program = 0;
     static Before before;
     static bool failed = false;
@@ -82,16 +84,16 @@ void main() {
     const GLuint depth = world ? world->id : 0;
     const float* const part = world ? world->part : nullptr;
     if (!depth || !glf.IsTexture(depth)) return port::LogOnce("mood", "gl: no depth for the light of the rest room"), (void)0;
-    if (!program && !(program = PassProgram(kFragment, "the rest room keeps its light"))) return failed = true, (void)0;
+    if (!program && !(program = PassProgram(kMood, "the rest room keeps its light"))) return failed = true, (void)0;
     if (!before.Take(g, "mood", "no picture for the light of the rest room")) return;
     glf.ProgramUniform1i(program, 0, 0);
     // the camera measured from the door: x along the wall, z into the room
     const auto& m = c.mood;
     const auto turned = [&](const float* a, float* to) { to[0] = a[0] * m.side[0] + a[2] * m.side[1], to[1] = a[1], to[2] = a[2] * m.side[0] - a[0] * m.side[1]; };
     const float from[3] = {c.view.eye[0] - m.place[0], c.view.eye[1] - m.place[1], c.view.eye[2] - m.place[2]};
-    float values[32];
+    float values[35];
     turned(c.view.right, values), turned(c.view.up, values + 3), turned(c.view.back, values + 6), turned(from, values + 9);
-    const float rest[] = {c.view.depthA, c.view.depthB, part[0], part[1], m.room[0], m.room[1], m.room[2], m.amount, m.door[0], m.door[1], m.door[2], m.reach, m.half[0], m.half[1], m.half[2], m.night, m.pool, m.lamp[0], m.lamp[1], m.wide};
+    const float rest[] = {c.view.depthA, c.view.depthB, part[0], part[1], m.room[0], m.room[1], m.room[2], m.amount, m.door[0], m.door[1], m.door[2], m.reach, m.half[0], m.half[1], m.half[2], m.night, m.pool, m.lamp[0], m.lamp[1], m.wide, m.fade[0], m.fade[1], m.fade[2]};
     std::copy(std::begin(rest), std::end(rest), values + 12);
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
     PassDraw(program, before.copy, before.at, depth);

@@ -5,33 +5,29 @@
 // swapped); a loop over a byte count makes LSR count up from -bytes instead.
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 
-struct OwnedPtr {
-    u8 mOwned;          // 0x00
-    OwnedObject* mObj;  // 0x08
-};
-
-void ReserveOwnedPtrs(HeapArray<OwnedPtr>* v, u64 n) __asm__("Fn_7100547DB0");
+void ReserveOwnedPtrs(HeapArray<MaybeOwnedObject>* v, u64 n) __asm__("Fn_7100547DB0");
 // 0x7100547DB0
-void ReserveOwnedPtrs(HeapArray<OwnedPtr>* v, u64 n) {
+void ReserveOwnedPtrs(HeapArray<MaybeOwnedObject>* v, u64 n) {
     if (n <= (u64)v->mCapacity)
         return;
-    OwnedPtr* buf = (OwnedPtr*)HeapAllocArray(n * sizeof(OwnedPtr));
-    OwnedPtr* data = v->mData;
+    MaybeOwnedObject* buf = (MaybeOwnedObject*)HeapAllocArray(n * sizeof(MaybeOwnedObject));
+    MaybeOwnedObject* data = v->mData;
     if (s32 count = v->mCount) {
-        OwnedPtr* dst = buf;  // cold
+        MaybeOwnedObject* dst = buf;  // cold
 #pragma nounroll
-        for (OwnedPtr *src = data, *end = data + count; src != end; ++src, ++dst) {  // cold
+        for (MaybeOwnedObject *src = data, *end = data + count; src != end; ++src, ++dst) {  // cold
             dst->mOwned = src->mOwned;  // cold
-            dst->mObj = src->mObj;  // cold
+            dst->mPtr = src->mPtr;  // cold
             src->mOwned = 0;  // cold
         }
         data = v->mData;  // cold
         if (s32 count2 = v->mCount) {  // cold
-            for (OwnedPtr* it = data; it != data + count2; ++it) {  // count 10000
-                if (it->mOwned && it->mObj)  // count 10000
-                    it->mObj->Delete();  // count 10000
+            for (MaybeOwnedObject* it = data; it != data + count2; ++it) {  // count 10000
+                if (it->mOwned && it->mPtr)  // count 10000
+                    it->mPtr->Delete();  // count 10000
             }
             data = v->mData;  // cold
         }

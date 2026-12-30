@@ -12,32 +12,32 @@ struct Props956D28 {
     bool mUnk0F;  // 0x0F
     bool mUnk10;  // 0x10
 
-    void Load(CInputStream& in) __asm__("Fn_7100956D28");  // 0x7100956D28
+    void Load(CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100956D28");  // 0x7100956D28
 };
 
 // 0x7100956D28
-void Props956D28::Load(CInputStream& in) {
+void Props956D28::Load(CInputStream& in, const LooseDataScope& scope) {
     for (u32 count = in.ReadShort(); count != 0; count--) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0xBE44AEFF:
-            ReadBool(&mUnk0F, &in);
+            ReadBool(&mUnk0F, in, scope);
             break;
         case 0xAA2DA8E1:
-            ReadBool(&mUnk0C, &in);
+            ReadBool(&mUnk0C, in, scope);
             break;
         case 0xC50E4F4D:
             mUnk08 = ReadMapped956E60(in);
             break;
         case 0x345BC6AA:
-            ReadBool(&mUnk0E, &in);
+            ReadBool(&mUnk0E, in, scope);
             break;
         case 0x569F5020:
-            ReadBool(&mUnk10, &in);
+            ReadBool(&mUnk10, in, scope);
             break;
         case 0xCBEACA46:
-            ReadBool(&mUnk0D, &in);
+            ReadBool(&mUnk0D, in, scope);
             break;
         default:
             in.Skip(size);

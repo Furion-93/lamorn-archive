@@ -9,6 +9,7 @@
 // --max-calls 800 with MP4_EQUIV_POINTEE_AT as given there): REAL-EQUAL at 100 % / 100 % in 64 states,
 // 20/24 mutations noticed. Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2 as in the original.
 #include "audio/AudioVec.h"
+#include "math/Box.h"
 #include "math/Functions.h"
 #include "math/LoadVec.h"
 #include "math/Near.h"
@@ -39,12 +40,6 @@ void CtorMesh(void* self, void* verts, void* out, void* parts, void* materials) 
 
 extern const f32 kSweepEps __asm__("g_71013BEEAC");  // 1e-5
 
-// the bounds before any vertex: min +1e12, max -1e12
-struct Bounds {
-    AudioVec3 mMin;
-    f32 mMax[2];
-};
-extern const Bounds kEmptyBounds __asm__("g_71013C2E70");
 
 template <class T, void (*Grow)(void*, s64)>
 struct Array {
@@ -75,7 +70,7 @@ struct RawArray {
 // what the parts builder gets: an array it fills and the bounds (only max x / y are kept)
 struct Out {
     RawArray mArray;
-    Bounds mBounds;
+    BoxWithoutMaxZ mBounds;
 };
 
 static inline bool Finite(const AudioVec3& v) {
@@ -213,7 +208,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
     }
 
     Out out;
-    out.mBounds = kEmptyBounds;
+    out.mBounds = kEmptyBoxWithoutMaxZ;
     if (verts.mCount != 0) {
         // max x / y in two lanes, the max with z in four (only x / y are kept), the min in four
         float32x2_t maxXY = vdup_n_f32(-1e12f);

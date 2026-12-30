@@ -4,14 +4,12 @@
 #include "game/EntityWorld.h"
 #include "unk/Params58C930.h"
 #include "util/OptionalOf.h"
-#include "util/VirtualSlots.h"
 
 struct Value {
     u64 mWords[3];
 };
 
-struct Source : VirtualSlots<3> {
-    virtual u32 GetTypeId();  // +0x18
+struct Source : EntityHead {
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
@@ -23,9 +21,6 @@ struct Source : VirtualSlots<3> {
     virtual void Unk60();
     virtual void Unk68();
     virtual Value GetValue(EntityWorld* world);  // +0x70
-    u8 mUnk08[0x10];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
 };
 
 OptionalOf<Value> LinkedValue(const Params58C930* params, EntityWorld* world)
@@ -37,8 +32,8 @@ OptionalOf<Value> LinkedValue(const Params58C930* params, EntityWorld* world) { 
     OptionalOf<Value> r;
     Source* e;
     if (handle == kNullHandle ||
-        !(e = (Source*)world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != kColliderClass) {
+        !(e = EntityAt<Source>(world, handle)) || e->mHandle != handle ||
+        !IsAlive(e) || e->GetClassType() != kColliderClass) {
         r.mHas = false;
     } else {
         r.mValue = e->GetValue(world);

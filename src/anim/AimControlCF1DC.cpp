@@ -10,11 +10,13 @@
 #include "audio/Curve.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "main/FrameRate.h"
 #include "math/CMath.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "ui/CharacterRenderer.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/OptionalOf.h"
 #include "util/SharedHandle.h"
@@ -23,7 +25,6 @@
 
 static constexpr u32 kNameOwner = 0x640E91F1;
 
-extern const u32 kNoHandle __asm__("g_71013CE3C0");
 extern const f32 kShareToTurn __asm__("g_71013BED94");  // times kTwoPi: the angle in the properties to radians
 extern const s32 gFrameRateMode __asm__("g_7101826D70");
 
@@ -69,15 +70,6 @@ struct KindOwner {
     u32 mKind;  // 0x38
 };
 
-// an entity with the handles of its components
-struct ArmEntity {
-    u8 _00[0xB0];
-    u32* mComponents;  // 0xB0, parallel to mClasses
-    u8 _B8[0xE8 - 0xB8];
-    s32 mClassCount;  // 0xE8
-    u32* mClasses;    // 0xF0
-};
-
 struct ArmProps {
     u8 _000[0x240];
     s32 mKindCount;  // 0x240
@@ -106,13 +98,7 @@ struct ArmWorld {
     const FrameTimes* mTimes;    // 0x6F02E0
 };
 
-struct ArmPullBack {
-    u8 _000[0x1C];
-    u8 mFlags;  // 0x1C
-    u8 _01D[0x20 - 0x1D];
-    ArmEntity* mEntity;  // 0x20
-    u8 _028[8];
-    ArmProps* mProps;  // 0x30
+struct ArmPullBack : ComponentWith<ArmProps> {
     u8 _038[0x60 - 0x38];
     WeakView mWorld;      // 0x60
     Smoother* mSmoother;  // 0x70, can be missing
@@ -187,19 +173,6 @@ void ReportDistance(ArmPullBack* self, ArmWorld* world,
 void PullBack(ArmPullBack* self, ArmSkeleton* skeleton, f32 distance) __asm__("Fn_71001D00D8");
 
 bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_71001CF1DC");
-
-[[gnu::always_inline]] static inline const u32* FindComponent(ArmEntity* entity, u32 type) {
-    s32 n = entity->mClassCount;
-    u32* classes = entity->mClasses;
-    u32* it = classes;
-    for (; it != classes + n; it++) {
-        if (*it == type)
-            break;
-    }
-    if (it == classes + n)
-        return &kNoHandle;
-    return (u32*)((u8*)entity->mComponents + ((u8*)it - (u8*)classes));
-}
 
 [[gnu::always_inline]] static inline void LeaveArm(ArmPullBack* self, ArmWorld* world, ArmSkeleton* skeleton) {
     if (TryFallback(self, world, skeleton))
@@ -326,8 +299,8 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
     const u32* kind = nullptr;
     s32 owner = FindByName(self, world->mNames, kNameOwner, kKindOwner);
     if (owner != -1) {
-        EntityBase* object = objects->mEntries[SlotOf(owner)].mEntity;
-        if (object && object->mHandle == (u32)owner && IsAlive(object) && object->GetTypeId() == kKindOwner)
+        EntityBase* object = LiveAtNonNull(objects, owner);
+        if (object && object->GetTypeId() == kKindOwner)
             kind = &((KindOwner*)object)->mKind;
     }
     if (!kind)
@@ -337,12 +310,12 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
         return true;
     }
 
-    ArmEntity* entity = self->mEntity;
+    ParamSet* entity = self->mEntity;
     AnimatedCharacter* character = skeleton->mCharacter;
     OptionalOf<f32> distance;
     distance.mHas = false;
     bool hasHit = false;
-    if (EntityBase* object = objects->Find(*FindComponent(entity, kTypeCharacterPhysics), kTypeCharacterPhysics)) {
+    if (EntityBase* object = objects->Find(entity->Find(kTypeCharacterPhysics), kTypeCharacterPhysics)) {
         CharacterPhysics* physics = (CharacterPhysics*)object;
         void* surfaceFilter = self->mSurfaceFilter;
         if (!surfaceFilter)
@@ -365,7 +338,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
             }
             // less when the player looks up or down
             f32 pitch = 0.0f;
-            u32 handle = *FindComponent(self->mEntity, kTypeFirstPersonView);
+            u32 handle = self->mEntity->Find(kTypeFirstPersonView);
             if (EntityBase* view = objects->Find(handle, kTypeFirstPersonView))
                 pitch = ClampSigned(__builtin_fabsf(((FirstPersonView*)view)->mPitch->GetValue()));
             f32 y = self->mProps->mPitchCurve.Evaluate(pitch, nullptr);

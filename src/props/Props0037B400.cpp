@@ -8,21 +8,21 @@ struct Properties37B400 {
 void ReadProperties37B400(Properties37B400* props, CInputStream& in);  // 0x710037B400
 
 // 0x710037B400
-void ReadProperties37B400(Properties37B400* props, CInputStream& in) {
-    u32 count = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void ReadProperties37B400(Properties37B400* props, CInputStream& in) {
+    u32 count = ReadShortRare(in);
     for (; count != 0; count--) {
-        u32 tag = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+        u32 tag = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (tag) {
         case 0x82DDE61C:
             {
-                StreamGuid value;
+                alignas(8) StreamGuid value;
                 ReadGuid(&value, &in);
-                props->mUnk00 = value;
+                CopyByWord(&props->mUnk00, value);  // count 123456788
             }
             break;
         default:
-            in.Skip(size);  // cold
+            in.Skip(size);
             break;
         }
     }

@@ -15,9 +15,7 @@ void WeakLock(SharedHandle* out, WeakPair weak) __asm__("fn_71004DEAFC");
 // 0x71004DEAFC
 void WeakLock(SharedHandle* out, WeakPair weak) {
     SharedControl* control = weak.mControl;
-#pragma clang loop unroll(disable)
-    for (s32 i = 0; !control->mLock.TryLock(); i++)  // inline TryLock
-        control->mLock.Backoff(i);  // inline Backoff
+    control->mLock.LockWarm();  // inline LockWarm
     if (control->mStrongCount >= 1) {
         control->mWeakCount++;
         control->mStrongCount++;
@@ -26,9 +24,9 @@ void WeakLock(SharedHandle* out, WeakPair weak) {
         out->mObject = weak.mObject;
         return;
     }
-    control->mLock.Unlock();
-    out->mControl = nullptr;
-    out->mObject = weak.mObject;
-    out->mControl = gNullSharedControl.Ref();
-    out->mObject = nullptr;
+    control->mLock.Unlock();  // cold
+    out->mControl = nullptr;  // cold
+    out->mObject = weak.mObject;  // cold
+    out->mControl = gNullSharedControl.Ref();  // cold
+    out->mObject = nullptr;  // cold
 }

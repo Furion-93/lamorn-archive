@@ -1,5 +1,6 @@
 // The place of the entity that a component follows, or of its own entity without one. Names are guesses.
 #include "game/EntityWorld.h"
+#include "ui/Component.h"
 #include "world/EntityPlace.h"
 
 struct FollowingComponent : CEntityComponent {

@@ -10,6 +10,7 @@
 #include <arm_neon.h>
 
 #include "math/CMath.h"
+#include "math/LoadVec.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
@@ -159,16 +160,9 @@ struct Direction {
     f32 mLength;
 };
 [[gnu::always_inline]] inline Direction Normalized(const Vec3& v) {
-    float32x4_t q = vcombine_f32(vset_lane_f32(v.y, vdup_n_f32(v.x), 1), vset_lane_f32(v.z, vdup_n_f32(0.0f), 0));
-    float32x2_t lo = vget_low_f32(q);
-    float32x2_t hi = vget_high_f32(q);
-    float32x2_t sq = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    sq = vpadd_f32(sq, sq);
-    float32x2_t r = vrsqrte_f32(sq);
-    r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
-    r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
-    q = vmulxq_lane_f32(q, r, 0);
-    return {{vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)}, vget_lane_f32(vmul_f32(sq, r), 0)};
+    Direction r;
+    r.mDir = StoreXyz<Vec3>(FastNormalize(v.x, v.y, v.z, &r.mLength));
+    return r;
 }
 
 [[gnu::always_inline]] inline void AddHits(CastHits* from, CastHits* to) {

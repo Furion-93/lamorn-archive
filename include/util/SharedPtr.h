@@ -27,6 +27,12 @@ public:
             mOwner->Destroy();  // cold
     }
 
+    // the destructor's release, spelled out for loops whose elements were all released
+    [[gnu::always_inline]] void Release() {
+        if (DropCount(&mOwner->mRefCount) <= 0)
+            mOwner->Destroy();
+    }
+
     // share other's object (nothing happens when it is already the same)
     [[gnu::always_inline]] TSharedPtr& operator=(const TSharedPtr& other) {
         if (mPtr != other.mPtr) {

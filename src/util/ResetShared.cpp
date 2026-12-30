@@ -5,12 +5,7 @@
 #include "util/Heap.h"
 #include "util/NullBytes.h"
 #include "util/RefCounted.h"
-
-struct PointerBlock {
-    void* mVtbl;    // 0x00
-    s32 mRefCount;  // 0x08
-    void* mObject;  // 0x10
-};
+#include "util/ValueBlock.h"
 
 struct AnyShared {
     void* mObject;       // 0x00
@@ -24,10 +19,10 @@ struct AnyShared {
             mOwner->Destroy();  // count 100
         mObject = object;
         if (object) {
-            PointerBlock* block = AllocFor<PointerBlock>();
+            ValueBlock<void*>* block = AllocFor<ValueBlock<void*>>();
             block->mRefCount = 1;
-            block->mObject = object;
-            block->mVtbl = Vtbl;
+            block->mObj = object;
+            block->mVtable = Vtbl;
             mOwner = (RefCounted*)block;
         } else {
             mOwner = (RefCounted*)gNullBytes;  // cold

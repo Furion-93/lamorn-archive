@@ -6,36 +6,27 @@
 // Status M: REAL-EQUAL at 99 % / 92 % with tools/synth/NeighborScan98A578.py; 15 of 17 executed mutations
 // and a broken listener argument are caught. Registers and block order differ.
 #include "game/ComponentState.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "game/WorkListener.h"
 #include "main/TickInfo.h"
 #include "math/Types.h"
 #include "nn/os.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 #include "world/RoomManager.h"
 
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 
-// placement of an entity: a matrix, then two vectors (the second is the position)
-struct Placement {
-    u8 mMatrix[0x30];  // 0x00
-    Vec3 mUnk30;       // 0x30
-    Vec3 mPosition;    // 0x3C
-};
-
-struct PortalEntity {
-    u8 mUnk00[0x38];
-    Placement* mPlacement;  // 0x38
-};
-
-void UpdateShape(PortalShape* shape, Placement* placement) __asm__("Fn_710038E750");
-void ClosestPoint(Placement* placement, PortalShape* shape, const Vec3* point, Vec3* out)
+void UpdateShape(PortalShape* shape, EntityPlace* placement) __asm__("Fn_710038E750");
+void ClosestPoint(EntityPlace* placement, PortalShape* shape, const Vec3* point, Vec3* out)
     __asm__("Fn_71000931D0");
 
-// the placement with the second vector cleared
-[[gnu::always_inline]] inline void CopyPlacement(Placement* dst, const Placement* src) {
-    CopyBytes(dst->mMatrix, src->mMatrix, sizeof(dst->mMatrix));
+// the place with the position cleared
+[[gnu::always_inline]] inline void CopyPlace(EntityPlace* dst, const EntityPlace* src) {
+    CopyBytes(&dst->mToWorld, &src->mToWorld, sizeof(dst->mToWorld));
     dst->mPosition = {};
-    dst->mUnk30 = src->mUnk30;
+    dst->mScale = src->mScale;
 }
 
 struct OptionalPoint {
@@ -46,8 +37,8 @@ struct OptionalPoint {
 // the entity's shape updated to its placement
 [[gnu::always_inline]] inline void UpdatePortalShape(RoomPortal* portal) {
     if (PortalShape* shape = portal->mShape) {
-        Placement p;
-        CopyPlacement(&p, portal->mEntity->mPlacement);
+        EntityPlace p;
+        CopyPlace(&p, portal->mEntity->mPlace);
         UpdateShape(shape, &p);
     }
 }
@@ -60,8 +51,8 @@ struct OptionalPoint {
         r.has = false;
         return r;
     }
-    Placement p;
-    CopyPlacement(&p, portal->mEntity->mPlacement);
+    EntityPlace p;
+    CopyPlace(&p, portal->mEntity->mPlace);
     Vec3 out = {};
     ClosestPoint(&p, shape, point, &out);
     r.v = out;
@@ -74,8 +65,8 @@ struct OptionalPoint {
     PortalShape* shape = portal->mShape;
     if (!shape)
         return;
-    Placement p;
-    CopyPlacement(&p, portal->mEntity->mPlacement);
+    EntityPlace p;
+    CopyPlace(&p, portal->mEntity->mPlace);
     Vec3 out = {};
     ClosestPoint(&p, shape, point, &out);
     *c = out;
@@ -141,11 +132,7 @@ struct WorldRooms {
     s32 mPhase;  // 0x6D4
 };
 
-struct PortalNeighbors {
-    u8 mUnk00[0x1C];
-    u8 mFlags;  // 0x1C
-    u8 mUnk1D[0x13];
-    NeighborProps* mProps;  // 0x30
+struct PortalNeighbors : ComponentWith<NeighborProps> {
     u8 mUnk38[8];
     u8 mSource[8];            // 0x40
     WorkListener* mListener;  // 0x48
@@ -184,7 +171,7 @@ extern const f32 kTimeLimit __asm__("g_71013BE7F0");  // 0x71013BE7F0, 0.0005 se
     if (!portal)
         return;
     UpdatePortalShape(portal);
-    Vec3 pos = portal->mEntity->mPlacement->mPosition;
+    Vec3 pos = portal->mEntity->mPlace->mPosition;
     f32 r2 = radius * radius;
     OptionalPoint q;
     for (PortalNode* o = self->mPortals.mFirst; o; o = NextNode(o)) {

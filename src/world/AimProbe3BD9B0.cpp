@@ -5,8 +5,8 @@
 // next to mWallNormal. All names are guesses.
 // Status M (tools/synth/AimProbe3BD9B0.py). Block layout and register choice differ.
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/ParamDefault.h"
 #include "game/RangedCurve.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
@@ -14,6 +14,7 @@
 #include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
+#include "unk/ParamSet.h"
 #include "util/FastTrig.h"
 #include "util/Product.h"
 
@@ -27,34 +28,6 @@ using phys::TestSphere;
 
 static constexpr f32 kTurnDegreesPerSecond = 300.0f;
 
-struct Entity {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
-    u8 _08[0x10];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
-};
-
-// a ParamSet (unk/ParamSet.h): keys and values
-struct Params {
-    const u32& Get(u32 key) const {
-        const u32* it = mKeys;
-        const u32* end = mKeys + mCount;
-        while (it != end && *it != key)
-            ++it;
-        if (it == end)
-            return kParamDefault;  // cold
-        return mValues[it - mKeys];
-    }
-
-    u8 _00[0xB0];
-    u32* mValues;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mCount;   // 0xE8
-    u32* mKeys;   // 0xF0
-};
-
 struct WallSettings {
     u8 _000[0x158];
     RangedCurve mByDistance;  // 0x158, for the part of the way that is free
@@ -64,11 +37,7 @@ struct WallSettings {
     f32 mContactRadius;  // 0x1EC
 };
 
-struct WallHandling {
-    u8 _000[0x20];
-    const Params* mParams;  // 0x020
-    u8 _028[8];
-    const WallSettings* mSettings;  // 0x030
+struct WallHandling : ComponentWith<const WallSettings> {
     u8 _038[0x1A0 - 0x38];
     RangedCurve mByDistance;  // 0x1A0, these and the two radii are what the settings are blended to
     RangedCurve mByAngle;     // 0x1D0
@@ -109,13 +78,13 @@ u32 MoveShape(phys::World* world, TestSphere* shape, const Matrix* from, u64 col
               const AudioVec3* dir, f32* distance) __asm__("Fn_71001E1B30");  // 0x71001E1B30
 u32 FindContacts(phys::World* world, TestSphere* shape, const Matrix* at, u64 collidesWith, u64 bodyGroups,
                  CastResult* result) __asm__("_Z10Init383750P9Obj383750Phmmmm");  // 0x7100383750
-bool IsIgnored(EntityWorld* world, const Params* params, Contact* contact)
+bool IsIgnored(EntityWorld* world, const ParamSet* params, Contact* contact)
     __asm__("_Z9Get28F250P9Obj28F250PhS1_");  // 0x710028F250
 Vec3 GetAim(WallHandling* self, EntityWorld* world, const AudioVec3* view, AudioVec3* wallNormal, u64 unk)
     __asm__("_Z10Init28F504P9Obj28F504PhS1_S1_j");  // 0x710028F504
 Vec3 RotateToward(AudioVec3* from, AudioVec3* to, f32* maxAngle)
     __asm__("_Z9Get3BED10P9Obj3BED10PhS1_");                                    // 0x71003BED10
-Input GetMoveInput(Entity* bike, EntityWorld* world) __asm__("Fn_71002526BC");    // 0x71002526BC
+Input GetMoveInput(EntityBase* bike, EntityWorld* world) __asm__("Fn_71002526BC");    // 0x71002526BC
 f32 EvaluateRanged(const RangedCurve* curve, f32 x, const void* cache) __asm__("_Z15EvaluateCurveAtPKvfS0_");
 
 WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* view, const AudioVec3* from,
@@ -175,7 +144,7 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
         Contact* contact = pair.Other(kNullHandle);
         phys::Vec3 point = result.mPoints.mData[contact->mFirstPoint];
         phys::Vec3 n = contact->mHasFaceNormal ? contact->mFaceNormal : contact->mNormal;
-        bool isIgnored = IsIgnored(world, self->mParams, contact);
+        bool isIgnored = IsIgnored(world, self->mEntity, contact);
         AudioVec3 normal = n;
         AudioVec3 back = SafeNormalized(*from - point);
         if (!isIgnored && !(Dot(normal, back) < 0.0f)) {
@@ -204,12 +173,11 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
 
 // how far the player steers to the side, 0 without a bike
 [[gnu::always_inline]] inline f32 GetSideInput(WallHandling* self, EntityWorld* world) {
-    u32 handle = self->mParams->Get(kTypeBike);
+    u32 handle = self->mEntity->Find(kTypeBike);
     if (handle == kNullHandle)
         return 0.0f;
-    Entity* bike = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
-    if (bike && bike->mHandle == handle && IsAlive(bike) && bike->GetTypeId() == kTypeBike &&
-        bike->GetTypeId() == kTypeBike)
+    EntityBase* bike = LiveAtNonNull(world, handle);
+    if (bike && bike->GetTypeId() == kTypeBike && bike->GetTypeId() == kTypeBike)
         return GetMoveInput(bike, world).mSide;
     return 0.0f;
 }
@@ -233,7 +201,7 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
 WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* view, const AudioVec3* from,
                     const AudioVec3* to, u64 bodyGroups, u64 collidesWith, f32 dt) {
     WallProbe out;
-    f32 probeRadius = self->mSettings->mProbeRadius;
+    f32 probeRadius = self->mProps->mProbeRadius;
     if (self->mIsBlending)
         probeRadius = Blend(self, probeRadius, self->mProbeRadius);  // inline Blend
     CastResult result;
@@ -251,7 +219,7 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
     probe.Init(kNullHandle, {from->x, from->y, from->z}, probeRadius);
     u32 isBlocked = MoveShape(physics, &probe, &phys::kIdentity, collidesWith, bodyGroups, kNullHandle, &dir,
                               &distance);
-    f32 contactRadius = self->mSettings->mContactRadius;
+    f32 contactRadius = self->mProps->mContactRadius;
     if (self->mIsBlending)
         contactRadius = Blend(self, contactRadius, self->mContactRadius);  // inline Blend
     if (!(isBlocked & 1)) {
@@ -290,7 +258,7 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
         return out;
     }
 
-    const WallSettings* settings = self->mSettings;
+    const WallSettings* settings = self->mProps;
     f32 freePart = distance / length;
     f32 byDistance;
     if (self->mIsBlending)
@@ -301,7 +269,7 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
     AudioVec3 flatView = SafeNormalized({view->x, 0.0f, view->z});
     AudioVec3 intoWall = -normal;
     f32 angle = AngleBetweenInline(intoWall, flatView) * kRadToDeg;
-    settings = self->mSettings;
+    settings = self->mProps;
     bool isBlending = self->mIsBlending;
     f32 byAngle = settings->mByAngle.Evaluate(angle);
     if (isBlending)

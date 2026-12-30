@@ -4,6 +4,7 @@
 #include "res/AppResources.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/SharedBuf.h"
 
 struct Owned {
     virtual void V0();
@@ -17,17 +18,12 @@ struct Counted {
     s32 mRefCount;  // 0x30
 };
 
-struct SharedCount {
-    u64 unk00;
-    s32 mCount;  // 0x08
-};
-
 struct Object {
     Owned* mOwned00;     // 0x00
     u8 pad08[0x68];
     Counted* mCounted;   // 0x70
     u8 pad78[0x28];
-    SharedCount* mShared;  // 0xA0
+    SharedBuf* mShared;  // 0xA0
     u8 padA8[0x10];
     AppResUnk90 mOptional;     // 0xB8
     u8 padC8[8];
@@ -45,8 +41,8 @@ void DestroyMembers(Object* o) {  // hot
     }
     if (o->mHasOptional)
         o->mOptional.~AppResUnk90();
-    if (SharedCount* s = o->mShared) {
-        if (DropCount(&s->mCount) == 0)  // cold
+    if (SharedBuf* s = o->mShared) {
+        if (DropCount(&s->mRefCount) == 0)  // cold
             HeapFree(o->mShared);  // cold
     }
     if (o->mCounted)

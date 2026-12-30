@@ -42,12 +42,12 @@ void FireEventWithRealVar(CEntityComponent* self, StateContext* ctx, ScriptEvent
                 value.f = number.AsFloat();
                 MessageValueBlock* block =
                     AllocFor<MessageValueBlock>();
-                block->refCount = 1;
-                block->vtable = vt_FloatValueBlock;
-                block->value.vtable = vt_FloatValue;
-                block->value.f = value.f;
+                block->mRefCount = 1;
+                block->mVtable = vt_FloatValueBlock;
+                block->mObj.vtable = vt_FloatValue;
+                block->mObj.f = value.f;
                 TRef<RefCounted> ref((RefCounted*)block, TRef<RefCounted>::Adopt());
-                EventArgs args = {&block->value, static_cast<TRef<RefCounted>&&>(ref)};
+                EventArgs args = {&block->mObj, static_cast<TRef<RefCounted>&&>(ref)};
                 FireConnection(self, ctx, conn, (ConnectionArgs*)&args, &sender);
             }
         }

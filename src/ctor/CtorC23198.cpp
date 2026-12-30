@@ -23,54 +23,52 @@ struct ObjC23198 {
 void InitC23198(ObjC23198* self, u64 a1, u8* a2);
 
 // 0x7100C23198
-void InitC23198(ObjC23198* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x5844454C: {  // 'XDEL'  // count 100
-            u64 v6 = self->mUnk48;  // count 100
-            if (v6 != 0) {  // count 100
-                ((void (*)(u64, void*))VtableEntry(v6, 0x8))(v6, (u8*)self + 0x40);  // count 100
-            }  // count 100
-            u64 v9 = self->mUnk80;  // count 100
-            self->mUnk48 = 0;  // count 100
-            u64 v11 = At<u64>(At<u64>(v9, 0), 0x10);  // count 100
-            ((u64 (*)(u64, u64))v11)(v9, v11);  // count 100
-            return;  // count 100
-        }  // count 100
-        case 0x49435456:  // 'ICTV'  // count 100
-            HandleICTV(self);  // count 100
-            return;  // count 100
-        case 0x79AE7726:  // count 100
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
-                u32 v5 = self->mUnk148;  // count 100
-                self->mUnk148 = v5 - 1;  // count 100
-            }  // count 100
-            return;  // count 100
-        case 0x41434D50:  // 'ACMP'  // count 100
-            ActivateObject3C29A0(self);  // count 100
-            return;  // count 100
-        case 0x41435456:  // 'ACTV'  // count 100
-            HandleACTV(self);  // count 100
-            return;  // count 100
-        case 0x49434D50:  // 'ICMP'  // count 100
-            Node55868C_ClearPending(self);  // count 100
-            return;  // count 100
-        case 0x9CBA55DB:  // count 100
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
-                u32 v2 = self->mUnk148;  // count 100
-                self->mUnk148 = v2 + 1;  // count 100
-            }  // count 100
-            return;  // count 100
-        case 0x67045848:  // count 100
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
-                self->mUnk14C = 1;  // count 100
-            }  // count 100
-            return;  // count 100
+[[gnu::cold]] void InitC23198(ObjC23198* self, u64 a1, u8* a2) {  // hot 100000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 100000
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 1
+            return;  // count 1
+        case 0x67045848:
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 1
+                self->mUnk14C = 1;  // count 2
+            }
+            return;  // count 1
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 15
+            if (field48 != 0) {  // count 15
+                ((void (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 15
+            }
+            u64 field80 = self->mUnk80;  // count 15
+            self->mUnk48 = 0;  // count 15
+            u64 value10 = At<u64>(At<u64>(field80, 0), 0x10);  // count 15
+            ((u64 (*)(u64, u64))value10)(field80, value10);  // count 15
+            return;  // count 15
+        }
+        default:
+            Fn_710042FD18(self);  // count 1
+            return;  // count 1
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 1
+            return;  // count 1
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 1
+            return;  // count 1
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 1
+            return;  // count 1
+        case 0x79AE7726:
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 1
+                self->mUnk148 = self->mUnk148 - 1;  // count 1
+            }
+            return;  // count 1
         case 0x8C6BCBB:
-            break;
-        default:  // count 100
-            Fn_710042FD18(self);  // count 100
-            return;  // count 100
+            break;  // count 99974
+        case 0x9CBA55DB:
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 1
+                self->mUnk148 = self->mUnk148 + 1;  // count 1
+            }
+            return;  // count 1
     }
     if ((self->mUnk1C & 0xF8u) == 0xD8u) {
         self->mUnk14C = 0;

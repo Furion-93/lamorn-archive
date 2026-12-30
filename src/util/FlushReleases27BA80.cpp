@@ -57,7 +57,7 @@ void FlushReleases(s32 limited) __asm__("fn_710027BA80");
 // 0x710027BA80
 void FlushReleases(s32 limited) {
     u64 start = nn::os::GetSystemTick().value;
-    gRegistry->mLock.Lock();
+    gRegistry->mLock.LockWarm();  // inline LockWarm
     while (gRegistry->mFirst.mCount != 0) {
         if (limited && gTickToSeconds * (f32)(s64)(nn::os::GetSystemTick().value - start) >= kTotalBudget)
             break;
@@ -66,12 +66,12 @@ void FlushReleases(s32 limited) {
         r->mLock.Unlock();
         if (item)
             item->Release();
-        gRegistry->mLock.Lock();
+        gRegistry->mLock.LockWarm();  // inline LockWarm
     }
     gRegistry->mLock.Unlock();
     u64 mid = nn::os::GetSystemTick().value;
     f32 scale = gTickToSeconds;
-    gRegistry->mLock.Lock();
+    gRegistry->mLock.LockWarm();  // inline LockWarm
     f32 first = scale * (f32)(s64)(mid - start);
     f32 second = 0.0f;
     f32 total = first;
@@ -85,7 +85,7 @@ void FlushReleases(s32 limited) {
             item->Release();
         u64 now = nn::os::GetSystemTick().value;
         f32 s = gTickToSeconds;
-        gRegistry->mLock.Lock();
+        gRegistry->mLock.LockWarm();  // inline LockWarm
         total = s * (f32)(s64)(now - start);
         second = total - first;
     }

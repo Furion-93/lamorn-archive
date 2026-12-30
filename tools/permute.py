@@ -11,7 +11,7 @@ the same distance:
     blocks of lifted code in another place of the source, which decides between `cmp x, #2; b.le` and `cmp x, #3; b.lt`
     a condition turned round (`c ? a : b`, `if (c) goto A; goto B;`), operands of a nested expression swapped
     the integer types a call through a cast passes and returns, arguments the callee never reads
-    another integer type for a variable, a variable of its own for one value of a reused one
+    another integer type for a variable, a variable of its own for one value of a reused one, one without debug information
 
 About 30 variants a second (quickscore.py). A variant that reads a value before it is set is no match, even when the
 bytes are equal. A match then loses every change it does not need, and is checked once more the way the other tools do it.
@@ -50,7 +50,7 @@ from common import BASE, ROOT, load_functions, open_orig  # noqa: E402
 
 BARRIER = re.compile(r'^\s*asm(?: volatile)?\(')
 JUMP = re.compile(r'\bgoto\b|^\s*L_\w+:|\breturn\b|[{}]\s*$')
-DECLARATION = re.compile(r'\s*(?:bool|[usf]\d+) \w+(?:, \w+)*;$')
+DECLARATION = re.compile(r'\s*(?:\[\[gnu::nodebug\]\] )?(?:bool|[usf]\d+) \w+(?:, \w+)*;$')
 FIXED = re.compile(r'\s*(?:L_\w+:|(?:goto|return|if|else|case|default|break|continue)\b)')
 OPERANDS = re.compile(r'(\([^()]*\)\w*|\b\w+\b|\([us]\d+\)\w+) (\+|\*|&|\||\^|==|!=|<|>|<=|>=) (\([^()]*\)\w*|\w+\b)')
 MIRROR = {'<': '>', '>': '<', '<=': '>=', '>=': '<='}
@@ -217,6 +217,11 @@ def code_of(lines):
     return [split(x)[0] for x in lines]
 
 
+def length(body):
+    """of the code: among equal variants the plainer one is the better start"""
+    return sum(len(x.strip()) for x in body)
+
+
 def arguments(code, a):
     """([argument], place of the closing bracket) of the call whose '(' is code[a]"""
     e, out, now, depth = closing(code, a), [], '', 0
@@ -266,8 +271,8 @@ def signatures(code):
     for i, x in enumerate(kinds):
         r = sum(y in WHOLE or y.endswith('*') for y in kinds[:i])
         for new in OTHER.get(x, ()):
-            if x in ('u64', 's64', 'u8*') and new in ('u32', 's32') and m[3] and wide(int(m[3], 16), r):
-                continue
+            if x in ('u64', 's64', 'u8*') and new in ('u32', 's32') and (not m[3] or wide(int(m[3], 16), r)):
+                continue  # a pointer would be cut short on x86; nobody knows what an indirect call reads
             plain = re.sub(r'^(?:\((?:u8\*|u32|s32|u64|s64)\))+(?=\(*\w+\)*$)', '', args[i])
             yield line(m[1], kinds[:i] + [new] + kinds[i + 1:], args[:i] + [plain] + args[i + 1:])
     if m[1] in WHOLE:
@@ -278,6 +283,20 @@ def signatures(code):
     if whole and m[3] and not READS.get(int(m[3], 16), 0xFF) >> (len(whole) - 1):
         i = whole[-1]
         yield line(m[1], kinds[:i] + kinds[i + 1:], args[:i] + args[i + 1:])
+
+
+def target(word, i):
+    """the instruction that the jump `word` at place i goes to"""
+    if word >> 26 == 5:
+        at, bits = 0, 26
+    elif word >> 24 in (0x54, 0x34, 0x35, 0xB4, 0xB5):
+        at, bits = 5, 19
+    elif word >> 24 in (0x36, 0x37, 0xB6, 0xB7):
+        at, bits = 5, 14
+    else:
+        return None
+    v = word >> at & (1 << bits) - 1
+    return i + v - (v >> bits - 1 << bits)
 
 
 def far(want, have):
@@ -304,6 +323,8 @@ class Walk:
         if self.head is None:
             raise ValueError('nothing to change in a body of one line')
         self.seen, self.words = {}, {}
+        fn = self.b.fn
+        self.original = bytes(refit._W['m'].image[fn.addr - BASE:fn.addr - BASE + fn.size])
 
     def cost(self, body):
         """(score, far()); (WORST, 0) when it does not compile"""
@@ -313,9 +334,48 @@ class Walk:
                 s = 1  # equal by chance: it reads a value that is not set
             if s and s < refit.WORST:
                 self.words[body] = propfit.words(self.quick.obj.code, {})
-                d = far(self.b.want, self.words[body])
+                d = far(self.b.want, self.words[body]) or len(self.jumps())
             self.seen[body] = s, d
         return self.seen[body]
+
+    def jumps(self):
+        """[(our target, the original's)] of the jumps that go elsewhere, as instruction numbers, when the last body has
+        the original's instructions: only blocks that look the same stand in another order"""
+        mine, want, out = self.quick.obj, self.original, []
+        if not mine or len(mine.code) != len(want):
+            return out
+        for i in range(0, len(want), 4):
+            a, b = (int.from_bytes(x[i:i + 4], 'little') for x in (mine.code, want))
+            if a != b and i not in mine.relocs:
+                x, y = target(a, i // 4), target(b, i // 4)
+                if x is not None and y is not None:
+                    out.append((x, y))
+        return out
+
+    def ranked(self, body):
+        """variants in which these blocks have changed counts so that they follow the original's order"""
+        self.quick.score(body)
+        pairs = sorted(set(self.jumps()), key=lambda x: x[1])
+        rows = self.quick.lines(body) if pairs else ()
+        lines = {x: rows[x] for x, _y in pairs if 0 <= x < len(rows) and rows[x] is not None and self.head < rows[x] < len(body) - 1}
+        pairs = [x for x, _y in pairs if x in lines]
+        have = {x: self.counted(body[lines[x]]) for x in pairs}
+        for k in range(len(pairs) - 1):
+            want = pairs[k:]
+            counts = [have[x] for x in sorted(want)]  # as they stand now
+            low = min(counts)
+            for given in (counts, [c + low + n for n, c in zip(range(len(counts), 0, -1), counts)],
+                          [low + n for n in range(len(counts) - 1, -1, -1)], [low + 10 * n for n in range(1, len(counts) + 1)]):
+                t = list(body)
+                for x, c in zip(want, given):
+                    self.count(t, lines[x], c)
+                yield tuple(t)
+
+    def counted(self, line):
+        """the count that the markers of a line give it"""
+        mark, m = split(line)[1], re.search(r'// hot (\d+)', self.start[self.head])
+        q = re.search(r'// (?:count|warm) (\d+)', mark)
+        return 0 if 'cold' in mark else int(q[1]) if q else int(m[1]) if m else 1000
 
     def weights(self, body):
         """how often to change each line"""
@@ -326,6 +386,9 @@ class Walk:
                 for near, more in ((0, 30), (1, 12), (-1, 12), (2, 5), (-2, 5)):
                     if rows[k] is not None and 0 <= rows[k] + near < len(body):
                         w[rows[k] + near] += more
+        for x, _y in self.jumps() if self.seen.get(body, (0,))[0] == 1 == self.quick.score(body) else ():
+            if 0 <= x < len(rows) and rows[x] is not None and 0 <= rows[x] < len(body):
+                w[rows[x]] += 30
         return w
 
     def used(self, code):
@@ -337,8 +400,8 @@ class Walk:
         k = min(max(k, self.head + 1), len(body) - 2)
         kind = self.rng.choices((self.barrier, self.unbarrier, self.move, self.swap, self.cast, self.halve, self.count,
                                  self.entry, self.commute, self.flip, self.branch, self.retype, self.fresh,
-                                 self.turn, self.widen, self.place, self.sign),
-                                (24, 10, 24, 5, 8, 4, 6, 2, 8, 6, 6, 5, 8, 6, 4, 6, 8))[0]
+                                 self.turn, self.widen, self.place, self.sign, self.quiet),
+                                (24, 10, 24, 5, 8, 4, 6, 2, 8, 6, 6, 5, 8, 6, 4, 6, 8, 3))[0]
         t = list(body)
         return tuple(t) if kind(t, k) and tuple(t) != body else None
 
@@ -515,6 +578,23 @@ class Walk:
                 return True
         return False
 
+    def quiet(self, t, k):
+        """a variable without debug information, as when the original had none there"""
+        names = [v for v in self.used(split(t[k])[0]) if self.names.kind(v) == 'w' or self.rng.random() < .1]
+        if not names:
+            return False
+        v = self.rng.choice(names)
+        for i in range(self.head + 1, len(t)):
+            code, mark = split(t[i])
+            m = re.match(r'(\s*)(\[\[gnu::nodebug\]\] )?(\w+) (.*);$', code) if DECLARATION.match(code) else None
+            if m and v in m[4].split(', '):
+                rest = [x for x in m[4].split(', ') if x != v]
+                other = '' if m[2] else '[[gnu::nodebug]] '
+                t[i:i + 1] = (['%s%s%s %s;%s' % (m[1], m[2] or '', m[3], ', '.join(rest), mark)] if rest else []) + [
+                    '%s%s%s %s;' % (m[1], other, m[3], v)]
+                return True
+        return False
+
     def fresh(self, t, k):
         """a variable of its own for the value set in the line, up to the next one in the same block"""
         code, mark = split(t[k])
@@ -522,7 +602,7 @@ class Walk:
         if not m or not self.names.any.fullmatch(m[2]):
             return False
         v, name = m[2], 'x%d' % self.rng.randrange(100, 1000)
-        found = [re.match(r'\s*(\w+) (.*);$', y) for y in code_of(t[self.head + 1:]) if DECLARATION.match(y)]
+        found = [re.match(r'\s*(?:\[\[gnu::nodebug\]\] )?(\w+) (.*);$', y) for y in code_of(t[self.head + 1:]) if DECLARATION.match(y)]
         kind = next((x for x in found if v in x[2].split(', ')), None)
         if not kind or any(re.search(r'\b%s\b' % name, y) for y in t):
             return False
@@ -548,7 +628,10 @@ class Walk:
             m = list(re.finditer(r'(?<![\w.])%s\b' % v, code))[-1]
             if re.match(r'\s*=[^=]', code[m.end():]):
                 return False
-            new = self.rng.choice(('Opaque(%s)', '(u32)%s', '(u64)(u32)%s', '(u64)(s64)(s32)%s', '(s64)%s')) % v
+            new = self.rng.choice(('%s', 'Opaque(%s)', '(u32)%s', '(u64)(u32)%s', '(u64)(s64)(s32)%s', '(s64)%s')) % v
+            before = re.sub(r'(?:\((?:u32|s32|s64|u64)\))+$', '', code[:m.start()])  # instead of its casts, not on top
+            t[k] = before + new + code[m.end():] + mark
+            return True
         else:
             found = list(re.finditer(r'\((?:u32|s32|s64|u64)\)(?!\()', code))
             if not found:
@@ -565,7 +648,7 @@ class Walk:
         t[k:k + 1] = ['%s%s = %s;%s' % (m[1], m[2], m[3], mark), '%s%s = %s %s %s;%s' % (m[1], m[2], m[2], m[4], m[5], mark)]
         return True
 
-    def count(self, t, k):
+    def count(self, t, k, n=None):
         def edge(i):
             return JUMP.search(split(t[i])[0])
         a = e = k
@@ -575,7 +658,7 @@ class Walk:
             e += 1
         m = re.search(r'// hot (\d+)', t[self.head])
         whole = int(m[1]) if m else 1000
-        n = int(whole * self.rng.choice(SHARES))
+        n = int(whole * self.rng.choice(SHARES)) if n is None else n
         mark = '  // cold' if n == 0 else '' if n == whole else '  // count %d' % n
         for i in range(a, e + 1):
             code = split(t[i])[0]
@@ -635,15 +718,24 @@ class Walk:
         if order:
             now, c = self.signed(now, c, time.time() + seconds / 3)
             now, c = self.ordered(now, c, end)
-        best, w = (c, now), self.weights(now)
+        best, w, tried = (c, now), self.weights(now), set()
         while time.time() < end and best[0][0]:
+            if c[0] == 1 and now not in tried:
+                tried.add(now)
+                for t in self.ranked(now):
+                    if self.cost(t) < best[0]:
+                        best = self.cost(t), t
+                if best[0] < c:
+                    c, now = best
+                    w = self.weights(now)
+                    continue
             t = self.change(now, w)
             if t and self.rng.random() < .3:
                 t = self.change(t, (w + [1] * len(t))[:len(t)]) or t
             if t is None:
                 continue
             x = self.cost(t)
-            if x < c or x == c and len(t) <= len(now) or x[0] <= c[0] + 1 and self.rng.random() < .04:
+            if x < c or x == c and (length(t) <= length(now) or self.rng.random() < .3) or x[0] <= c[0] + 1 and self.rng.random() < .04:
                 still = 0 if x < c else still
                 now, c = t, x
                 best = min(best, (x, t))

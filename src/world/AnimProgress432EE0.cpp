@@ -6,8 +6,8 @@
 // the kPlace tail and puts the call for kind 3 after the search of kClock).
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "game/ParamDefault.h"
 #include "math/Types.h"
+#include "unk/ParamSet.h"
 #include "util/FastMath.h"
 #include "util/VirtualSlots.h"
 #include <arm_neon.h>
@@ -18,10 +18,12 @@ struct alignas(16) Range {
 
 f32 FindNearest(void* curve, const Vec3* p, u32 first, u32 last, const Range* range,
                 f32 lastWay) __asm__("Fn_710009D860");
-f32 FindNearestOfKind3(void* curve, const Vec3* p, u32 first, u32 last, const Range* range,
+f32 FindNearestOnSpline(void* curve, const Vec3* p, u32 first, u32 last, const Range* range,
                        f32 lastWay) __asm__("Fn_71001A11A0");
 
 struct Path {
+    static constexpr s32 kSpline = 3;  // mKind, as in RoughPath12C0638.cpp
+
     u8 _00[0xC0];
     u8 mCurve[0x40];  // 0xC0
     s32 mPointCount;  // 0x100
@@ -40,35 +42,13 @@ struct Place {
     f32 z;  // 0x74
 };
 
-struct Params {
-    u8 _00[0xB0];
-    u32* mValues;  // 0xB0
-    u8 _B8[0xC8 - 0xB8];
-    s32 mLinkCount;  // 0xC8
-    u32* mLinkKeys;  // 0xD0
-
-    static const u32& Find(const u32* values, const u32* begin, s32 n, u32 key) {
-        const u32* result = &kParamDefault;
-        const u32* end = begin + n;
-        const u32* it = begin;
-        for (; it != end; ++it)
-            if (*it == key)
-                break;
-        if (it != end)
-            result = &values[it - begin];
-        return *result;
-    }
-    const u32& GetLink(u32 key) const { return Find(mValues, mLinkKeys, mLinkCount, key); }
-};
-
 struct PathObject : VirtualSlots<17> {
     virtual Vec3 GetPosition(EntityWorld* world, void* context);  // 0x88
     u8 _08[0x18];
-    Params* mParams;  // 0x20
+    ParamSet* mParams;  // 0x20
 };
 
-struct ClockComponent : VirtualSlots<3> {
-    virtual u32 GetTypeId();  // 0x18
+struct ClockComponent : EntityHead {
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
@@ -94,8 +74,8 @@ static inline void Measure(void* curve, Path* path, const Vec3& at, f32 lastProg
     Vec3 p = at;
     f32 lastWay = *length * lastProgress;
     f32 way;
-    if (path->mKind == 3)
-        way = FindNearestOfKind3(curve, &p, 0, path->mPointCount - 1, &range, lastWay);
+    if (path->mKind == Path::kSpline)
+        way = FindNearestOnSpline(curve, &p, 0, path->mPointCount - 1, &range, lastWay);
     else
         way = FindNearest(curve, &p, 0, path->mPointCount - 1, &range, lastWay);
     *progress = way * FastRecip(*length);
@@ -123,14 +103,14 @@ void MeasureProgress(EntityWorld* world, void* context, const Place* place, Path
         if (!obj)
             return;
         u32 type = kTypeElapsedTime;
-        u32 handle = obj->mParams->GetLink(type);
+        u32 handle = obj->mParams->FindOfClass(type);
         if (handle == kNullHandle)
             return;
         EntityBase* e = FindAliveEntity(world, handle);
         if (!e)
             return;
         ClockComponent* clock = (ClockComponent*)e;
-        if (clock->GetTypeId() != type)
+        if (clock->GetClassType() != type)
             return;
         *progress = clock->GetProgress();
         *length = clock->GetLength();

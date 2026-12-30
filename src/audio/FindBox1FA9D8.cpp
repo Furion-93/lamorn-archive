@@ -3,6 +3,8 @@
 #include <arm_neon.h>
 
 #include "audio/SoundShape.h"
+#include "math/Box.h"
+#include "util/FastMath.h"
 #include "util/Product.h"
 
 struct BoxNode {
@@ -13,16 +15,11 @@ struct BoxNode {
     u16 mLeaf;    // 0x1E
 };
 
-struct BoxItem {
-    f32 mMin[3];  // 0x00
-    f32 mMax[3];  // 0x0C
-};
-
 struct BoxTree {
     u8 _00[0x10];
     BoxNode* mNodes;  // 0x10
     u8 _18[8];
-    BoxItem* mItems;  // 0x20
+    Box* mItems;  // 0x20
 };
 
 struct NodeStack {
@@ -32,15 +29,6 @@ struct NodeStack {
 
 static inline f32 FSel(f32 a, f32 b, f32 c) {
     return a >= 0.0f ? b : c;
-}
-
-// x / sqrt(x) with one Newton step, 0 for x <= 0
-static inline f32 SqrtApprox(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t e = vrsqrte_f32(v);
-    e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-    e = vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), vclez_f32(v)));
-    return x * vget_lane_f32(e, 0);
 }
 
 static inline f32 CenterDistSq(const BoxNode& n, const AudioVec3* p) {
@@ -55,7 +43,7 @@ s32 FindBox(BoxTree* tree, const AudioVec3* p) __asm__("Fn_71001FA9D8");  // 0x7
 // 0x71001FA9D8
 s32 FindBox(BoxTree* tree, const AudioVec3* p) {
     BoxNode* nodes = tree->mNodes;
-    BoxItem* items = tree->mItems;
+    Box* items = tree->mItems;
 
     NodeStack stack;
     stack.mCount = 1;
@@ -113,16 +101,16 @@ s32 FindBox(BoxTree* tree, const AudioVec3* p) {
             }
         } else if (n.mCount >= 1) {
             for (s64 i = n.mFirst; i < n.mFirst + (s64)(u16)n.mCount; i++) {
-                const BoxItem& it = items[i];
-                if (p->x >= it.mMin[0] && p->x <= it.mMax[0] && p->y >= it.mMin[1] &&
-                    p->y <= it.mMax[1] && p->z >= it.mMin[2] && p->z <= it.mMax[2])
+                const Box& it = items[i];
+                if (p->x >= it.mMin.x && p->x <= it.mMax.x && p->y >= it.mMin.y &&
+                    p->y <= it.mMax.y && p->z >= it.mMin.z && p->z <= it.mMax.z)
                     return (s32)i;
-                f32 dx = __builtin_fabsf(p->x - Product(it.mMin[0] + it.mMax[0], 0.5f)) -
-                         Product(it.mMax[0] - it.mMin[0], 0.5f);
-                f32 dy = __builtin_fabsf(p->y - Product(it.mMin[1] + it.mMax[1], 0.5f)) -
-                         Product(it.mMax[1] - it.mMin[1], 0.5f);
-                f32 dz = __builtin_fabsf(p->z - Product(it.mMin[2] + it.mMax[2], 0.5f)) -
-                         Product(it.mMax[2] - it.mMin[2], 0.5f);
+                f32 dx = __builtin_fabsf(p->x - Product(it.mMin.x + it.mMax.x, 0.5f)) -
+                         Product(it.mMax.x - it.mMin.x, 0.5f);
+                f32 dy = __builtin_fabsf(p->y - Product(it.mMin.y + it.mMax.y, 0.5f)) -
+                         Product(it.mMax.y - it.mMin.y, 0.5f);
+                f32 dz = __builtin_fabsf(p->z - Product(it.mMin.z + it.mMax.z, 0.5f)) -
+                         Product(it.mMax.z - it.mMin.z, 0.5f);
                 dx = FSel(0.0f - dx, 0.0f, dx);
                 dy = FSel(0.0f - dy, 0.0f, dy);
                 dz = FSel(0.0f - dz, 0.0f, dz);
@@ -130,7 +118,7 @@ s32 FindBox(BoxTree* tree, const AudioVec3* p) {
                 if (d < best) {
                     found = (s32)i;
                     best = d;
-                    f32 r = SqrtApprox(d);
+                    f32 r = RoughSqrt(d);
                     bmin[0] = p->x - r;
                     bmin[1] = p->y - r;
                     bmin[2] = p->z - r;

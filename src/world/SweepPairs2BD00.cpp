@@ -9,7 +9,6 @@
 #include "game/EntityWorld.h"
 #include "util/Bits.h"
 #include "util/Heap.h"
-#include "util/VirtualSlots.h"
 #include "world/SweepBroadphase.h"
 
 struct ColliderGroup {
@@ -19,8 +18,7 @@ struct ColliderGroup {
 
 extern const u32 kNoGroup __asm__("g_71013CE3C0");  // the id without a group
 
-struct Collider : VirtualSlots<3> {
-    virtual u32 GetTypeHash();  // 0x18
+struct Collider : EntityHead {
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
@@ -31,7 +29,7 @@ struct Collider : VirtualSlots<3> {
     virtual void Unk58();
     virtual void Unk60();
     virtual void Unk68();
-    virtual SweepAabb GetBox(EntityWorld* world);  // 0x70
+    virtual Box GetBox(EntityWorld* world);  // 0x70
     virtual void Unk78();
     virtual void Unk80();
     virtual void OnContact(EntityWorld* world, Collider* other);  // 0x88
@@ -44,10 +42,6 @@ struct Collider : VirtualSlots<3> {
     virtual bool WantsContact(EntityWorld* world, Collider* other);  // 0xC0
     virtual bool AlwaysActive();  // 0xC8
 
-    u8 _08[0x10];
-    u32 mId;               // 0x18
-    u8 mFlags;             // 0x1C, bits 1-2 = state (2 = alive)
-    u8 _1D[3];
     ColliderGroup* mGroup;    // 0x20
     u8 _28[0x18];
     Collider* mNext;  // 0x40
@@ -317,35 +311,35 @@ void FindContacts(PairSet* self, EntityWorld* world) {
                 if (collider->AlwaysActive() || (*collider->GetLayers() & self->mLayers)) {
                     SweepResult hits;
                     hits.mCount = 0;
-                    SweepAabb box = collider->GetBox(world);
+                    Box box = collider->GetBox(world);
                     self->Query(world, &hits, (const SweepQueryOwner*)collider, &box);
                     if (hits.mCount != 0) {
                         u32 group = collider->GroupId();
                         for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount;) {
                             Collider* other = FindAlive(world, *it);
-                            if (!other || other->GetTypeHash() != kColliderClass) {
+                            if (!other || other->GetClassType() != kColliderClass) {
                                 ++it;
                                 continue;
                             }
-                            if (other->GroupId() == group || processed.Test(other->mId)) {
+                            if (other->GroupId() == group || processed.Test(other->mHandle)) {
                                 hits.Erase(it);
                                 continue;
                             }
                             ++it;
                         }
                     }
-                    u32 id = collider->mId;
+                    u32 id = collider->mHandle;
                     for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount; ++it) {
                         Collider* other = FindAlive(world, *it);
-                        if (!other || other->GetTypeHash() != kColliderClass)
+                        if (!other || other->GetClassType() != kColliderClass)
                             continue;
-                        u32 oid = other->mId;
+                        u32 oid = other->mHandle;
                         u32 lo = oid < id ? oid : id;
                         u32 hi = id > oid ? id : oid;
                         if (self->HasPair(lo, hi))
                             continue;
-                        bool tellOther = other->WantsContact(world, collider) && !processed.Test(other->mId);
-                        bool tellCur = collider->WantsContact(world, other) && !processed.Test(collider->mId);
+                        bool tellOther = other->WantsContact(world, collider) && !processed.Test(other->mHandle);
+                        bool tellCur = collider->WantsContact(world, other) && !processed.Test(collider->mHandle);
                         if ((tellOther || tellCur) && AreTouching(world, collider, other)) {
                             if (tellOther)
                                 other->OnContact(world, collider);
@@ -355,7 +349,7 @@ void FindContacts(PairSet* self, EntityWorld* world) {
                         if (self->mPairCount < 0x1FA0)
                             self->AddPair(lo, hi);
                     }
-                    processed.Set(collider->mId);
+                    processed.Set(collider->mHandle);
                 }
                 if (last)
                     break;

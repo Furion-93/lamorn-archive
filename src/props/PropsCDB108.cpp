@@ -12,28 +12,29 @@ struct PropsCDB108 {
 };
 
 // 0x7100CDB108
-void PropsCDB108::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void PropsCDB108::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
+#pragma nounroll
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xF8226D69:
-            ReadFloat(&mUnk08, in, scope);
-            break;
-        case 0x32B7DA32:
-            ReadFloat(&mUnk00, in, scope);
-            break;
-        case 0xF0C0C6FC:
-            ReadFloat(&mUnk04, in, scope);
+            ReadFloat(&mUnk08, in, scope);  // count 78125000
             break;
         case 0x4F81FBFD:
-            mUnk10 = in.ReadLongInline();  // inline ReadLongInline
+            mUnk10 = ReadLongRare2(in);  // count 300000000
             break;
         case 0x5DB841B6:
-            ReadFloat(&mUnk0C, in, scope);
+            ReadFloat(&mUnk0C, in, scope);  // count 1562500
+            break;
+        case 0xF0C0C6FC:
+            ReadFloat(&mUnk04, in, scope);  // count 2343750
+            break;
+        case 0x32B7DA32:
+            ReadFloat(&mUnk00, in, scope);  // count 78125000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 781250
             break;
         }
     }

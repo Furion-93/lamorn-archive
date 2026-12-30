@@ -26,22 +26,27 @@ void InitE00B1C(ObjE00B1C* self);
 
 // 0x7100E00B1C
 void InitE00B1C(ObjE00B1C* self) {
+    u8* copy = (u8*)kEmptyBoundsC;
     At<u64>(self, 0x3C) = 0;
-    u64 v0 = At<u64>(kEmptyBoundsC, 0);
-    u64 v1 = At<u64>(kEmptyBoundsC, 0x8);
-    u32 v2 = At<u32>(kNoRef, 0);
-    self->mUnk30 = v2;
-    self->mUnk34 = v2;
-    self->mUnk00 = 0xFFFFFFFFFFFFFFFF;
-    self->mUnk08 = v0;
-    u64 v3 = At<u64>(kEmptyBoundsC, 0x10);
+    u32 first = At<u32>(kNoRef, 0);
+    asm("" : "+r"(first));
+    u64 none = 0xFFFFFFFFFFFFFFFF;
+    asm("" : "+r"(none));
+    u64 first2 = At<u64>(copy, 0);
+    u64 second = At<u64>(copy, 8);
+    self->mUnk30 = first;
+    self->mUnk34 = first;
+    self->mUnk00 = none;
+    self->mUnk08 = first2;
+    u64 third = At<u64>(copy, 0x10);
+    asm volatile("" : : : "memory");
     self->mUnk20 = 0;
     self->mUnk28 = 0;
-    self->mUnk38 = v2;
+    self->mUnk38 = first;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
     self->mUnk58 = 0;
     self->mUnk60 = 0;
-    self->mUnk10 = v1;
-    self->mUnk18 = v3;
+    self->mUnk10 = second;
+    self->mUnk18 = third;
 }

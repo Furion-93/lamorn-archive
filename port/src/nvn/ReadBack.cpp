@@ -35,6 +35,8 @@ struct State {
     std::thread thread;
     std::atomic<uint64_t> added{0}, done{0};
     std::atomic<size_t> ringFree{0};
+    std::mutex expect;  // the game's memory and what later jobs expect there change together under it
+    std::function<void()> beforeStore;
     std::atomic<uint64_t> changedRead{0}, changedWritten{0};
 };
 State& g = *new State;  // never destroyed: the game may exit without port::Shutdown
@@ -103,6 +105,43 @@ void Store(const Job& j) {
     }
 }
 
+// `j` and what it does to the expectation of the jobs behind it
+void StoreFor(const Job& j, const std::vector<Job>& batch) {
+    struct Later {
+        std::shared_ptr<std::vector<uint8_t>> expect;
+        uintptr_t to;
+    };
+    std::vector<Later> later;
+    const uintptr_t from = (uintptr_t)j.to, to = from + j.size;
+    if (j.kind == Job::kChanged || j.kind == Job::kCopy) {
+        const auto look = [&](const std::vector<Job>& jobs) {
+            for (const Job& o : jobs)
+                if (o.expect && o.number > j.number && (uintptr_t)o.to < to && from < (uintptr_t)o.to + o.size) later.push_back({o.expect, (uintptr_t)o.to});
+        };
+        look(batch);
+        std::lock_guard<std::mutex> lock(g.mutex);
+        for (const Batch& b : g.batches) look(b.jobs);
+        look(g.open);
+    }
+    if (later.empty()) return Store(j);
+    std::lock_guard<std::mutex> lock(g.expect);
+    Store(j);
+    size_t lo = 0, hi = j.size;
+    if (j.kind == Job::kChanged) {
+        lo = std::max((size_t)j.written[0] * 4, j.offset) - j.offset;
+        hi = std::min((size_t)j.written[1] * 4, j.offset + j.size);
+        hi -= std::min(hi, j.offset);
+    }
+    for (const Later& l : later) {
+        const uintptr_t a = std::max(from + lo, l.to), b = std::min(from + hi, l.to + l.expect->size());
+        if (a >= b) continue;
+        uint8_t* expect = l.expect->data() + (a - l.to);
+        const uint8_t* now = static_cast<const uint8_t*>(j.from) + (a - from);
+        if (j.kind == Job::kCopy) std::memcpy(expect, now, b - a);
+        else StoreChanged(expect, now, static_cast<const uint8_t*>(j.before) + (a - from), b - a);
+    }
+}
+
 void Run() {
     const bool ok = g.current(true);
     std::unique_lock<std::mutex> lock(g.mutex);
@@ -115,7 +154,8 @@ void Run() {
         g.batches.pop_front();
         lock.unlock();
         g.wait(batch.fence);
-        for (const Job& j : batch.jobs) Store(j);
+        if (g.beforeStore) g.beforeStore();
+        for (const Job& j : batch.jobs) StoreFor(j, batch.jobs);
         lock.lock();
         const uint64_t done = g.done.load(std::memory_order_relaxed) + batch.jobs.size();
         while (!g.ranges.empty() && g.ranges.front().number <= done) g.ranges.pop_front();
@@ -150,6 +190,13 @@ size_t StoreChanged(uint8_t* to, const uint8_t* now, const uint8_t* before, size
     }
     return stored;
 }
+
+bool SameAsExpected(const uint8_t* memory, const std::vector<uint8_t>& expect, size_t at, size_t size) {
+    std::lock_guard<std::mutex> lock(g.expect);
+    return std::memcmp(memory, expect.data() + at, size) == 0;
+}
+
+void SetBeforeStore(std::function<void()> hook) { g.beforeStore = std::move(hook); }
 
 void ChangedBytes(uint64_t* read, uint64_t* written) {
     if (read) *read = g.changedRead;

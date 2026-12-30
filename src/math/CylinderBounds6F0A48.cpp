@@ -1,5 +1,6 @@
 // Axis-aligned box around an upright cylinder (center, radius, height). Names are guesses.
 #include "graph/FloatNode.h"
+#include "math/Box.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 
@@ -11,19 +12,19 @@ struct Cylinder {
     f32 mHeight;  // 0x24
 };
 
-struct Aabb {
-    Vec3 mMin;    // 0x00
-    Vec3 mMax;    // 0x0C
+// std::optional<Box>
+struct OptBox {
+    Box mBox;     // 0x00
     bool mValid;  // 0x18
 };
 
 struct Shape {
-    Aabb Bounds(const Cylinder& c) const __asm__("_ZNK11Shape6F0A486BoundsERK14Cylinder6F0A48");  // 0x71006F0A48
+    OptBox Bounds(const Cylinder& c) const __asm__("_ZNK11Shape6F0A486BoundsERK14Cylinder6F0A48");  // 0x71006F0A48
 };
 
 // m: same operations; the original swaps the fadd operands and computes all six values before storing.
 // 0x71006F0A48
-Aabb Shape::Bounds(const Cylinder& c) const {
+OptBox Shape::Bounds(const Cylinder& c) const {
     Vec3 ext = {c.mRadius, c.mHeight * 0.5f, c.mRadius};
-    return {c.mCenter - ext, ext + c.mCenter, true};
+    return {{c.mCenter - ext, ext + c.mCenter}, true};
 }

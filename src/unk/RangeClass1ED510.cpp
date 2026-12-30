@@ -26,8 +26,6 @@ struct Classifier {
         __asm__("_ZNK16Classifier1ED5108ClassifyEfPK11Range1ED510");  // 0x71001ED510
 };
 
-// M: same instructions, but the original orders the blocks differently and shares the return blocks
-// (mov w0, #1 before the compare)
 // 0x71001ED510
 [[gnu::cold]] s32 Classifier::Classify(f32 v, const Range* r) const {
     const f32 eps = 1e-5f;
@@ -36,7 +34,7 @@ struct Classifier {
     if (!(r->mLower <= v) && !IsNear(r->mLower, v, eps))
         return 0;
     f32 t1 = r->mLimit1 * r->mScale1;
-    if (t1 >= v || IsNear(t1, v, eps))
+    if ((t1 >= v) | IsNear(t1, v, eps))
         return 1;
     if (r->mHasLimit2) {
         f32 t2 = r->mLimit2 * r->mScale2;

@@ -8,39 +8,36 @@
 AllocSize MeasurePropsC8D1D0(CInputStream& in) __asm__("fn_7100C8D1D0");
 
 // 0x7100C8D1D0
-AllocSize MeasurePropsC8D1D0(CInputStream& in) {
-    AllocSize acc = {1, 0};  // hot
-    AllocSize r;
+[[gnu::cold]] AllocSize MeasurePropsC8D1D0(CInputStream& in) {  // hot 1000000000
+    AllocSize acc = {1, 0};
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x64CF8935:
         {
-            u32 count = ReadLongHot(in);
+            u32 count = ReadLongRare2(in);
             if (count != 0) {
-                acc.mAlign = acc.mAlign > 8 ? acc.mAlign : 8;  // cold
-                acc.mSize = ((acc.mSize + 7) & ~u64(7)) + u64(count) * 16;  // cold
+                acc.mAlign = acc.mAlign > 8 ? acc.mAlign : 8;  // count 1999
+                acc.mSize = ((acc.mSize + 7) & ~u64(7)) + u64(count) * 16;  // count 1999
                 do {
-                    r = MeasureTypedObject(in);  // cold
-                    if (r.mSize != 0) {
-                        acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
-                        acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold
-                    }
+                    acc.AddPartRarer(MeasureTypedObject(in));  // count 100000
                 } while (--count != 0);
             }
             break;
         }
         default:
-            in.Skip(size);  // cold
+            in.Skip(size);  // count 100000
             break;
         }
     }
-    if (acc.mSize == 0)
-        return {0x8, 0x58};
-    AllocSize res;
-    res.mAlign = acc.mAlign > 0x8 ? acc.mAlign : 0x8;
-    res.mSize = ((0x58 + acc.mAlign - 1) & -acc.mAlign) + acc.mSize;
-    return res;
+    u64 size = 0x58;
+    u64 align = 0x8;
+    if (acc.mSize != 0) {
+        align = acc.mAlign > 0x8 ? acc.mAlign : 0x8;
+        size = ((0x58 + acc.mAlign - 1) & -acc.mAlign) + acc.mSize;
+    }
+    return {align, size};
 }

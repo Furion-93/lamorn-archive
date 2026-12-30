@@ -38,8 +38,8 @@ EntityBase* FindFilteredEntity(const ParamSet* params, EntityWorld* world, Entit
     if (handle == kNullHandle) {
         e = nullptr;
     } else {
-        e = world->mEntries[SlotOf(handle)].mEntity;  // cold
-        if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kTypeImageWidget ||  // cold
+        e = EntityAt(world, handle);  // cold
+        if (!IsAliveAs(e, handle) || e->GetTypeId() != kTypeImageWidget ||  // cold
             e->GetTypeId() != kTypeImageWidget)  // cold
             e = nullptr;  // cold
     }

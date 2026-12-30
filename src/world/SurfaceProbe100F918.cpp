@@ -10,6 +10,7 @@
 // 16/24 mutations noticed (the others only through values passed on the stack).
 #include <arm_neon.h>
 
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Box.h"
 #include "math/LoadVec.h"
@@ -110,13 +111,6 @@ void ScaleMatrix(ScaledMtx34* out, const Matrix34* m, const Vec3* s) __asm__("Fn
 Box GetMatrixBox(const ScaledMtx34* m) __asm__("Fn_7100DB9364");
 
 extern const Matrix34 kIdentity __asm__("g_71013C0168");
-extern const Box kEmptyBox __asm__("g_71013C2E70");
-// the same bounds without the max z
-struct BoxWithoutMaxZ {
-    Vec3 mMin;
-    f32 mMax[2];
-};
-extern const BoxWithoutMaxZ kEmptyBoxWithoutMaxZ __asm__("g_71013C2E70");
 
 // grows a box by a point (NEON min / max: a NaN coordinate wins, as in the original)
 static inline void Extend(Box* b, const Vec3* v) {
@@ -133,9 +127,7 @@ static inline void Extend(Box* b, const Vec3* v) {
 extern const f32 kSamePlaneTolerance __asm__("g_71013BEF18");
 extern const f32 kLowest __asm__("g_71013BE848");  // -1e12
 
-struct GroundDecals {
-    u8 _00[0x30];
-    GroundDecalSettings* mSettings;   // 0x30
+struct GroundDecals : ComponentWith<GroundDecalSettings> {
     u8 _38[0x84];
     Curve mAlphaByHeight;             // 0xBC
     Curve mScaleByHeight;             // 0xE0
@@ -302,7 +294,7 @@ INLINE void PlaceDecals(GroundDecals* self, f32 alpha) {
         memcpy(&frame, &kIdentity, sizeof(Matrix34));
         if (!PlaceOnPlane(&self->mDecalBounds, &patch->mPlane, &frame))
             continue;
-        frame.m[1][3] = self->mSettings->mLift + frame.m[1][3];
+        frame.m[1][3] = self->mProps->mLift + frame.m[1][3];
         SetDrawn(decals[i].mDecal, 1);
         SetDecalAlpha(decals[i].mDecal, alpha);
         Decal* decal = decals[i].mDecal;
@@ -327,10 +319,10 @@ void UpdateGroundDecals(GroundDecals* self, EntityWorld* world) {
         return;
     Box grown = GrowBounds(self, &bounds);
     self->mGrownBounds = grown;
-    GroundDecalSettings* settings = self->mSettings;
+    GroundDecalSettings* settings = self->mProps;
     Vec3 margin = {(settings->mUnk5C - settings->mUnk54) * 0.5f, 0.0f, (settings->mUnk58 - settings->mUnk50) * 0.5f};
     self->mDecalBounds = GrowBox(&self->mGrownBounds, &margin);
-    if (self->mSettings->mIsOff)
+    if (self->mProps->mIsOff)
         return;
     if (!IsBoxInView(world, &self->mDecalBounds, 1))
         return;
@@ -378,11 +370,11 @@ void UpdateGroundDecals(GroundDecals* self, EntityWorld* world) {
     f32 alphaShare = EvaluateCurve(&self->mAlphaByHeight, heightAbove);
     if (alphaShare <= 0.0f)
         return;
-    f32 alpha = self->mSettings->mAlpha * alphaShare + 0.0f;
+    f32 alpha = self->mProps->mAlpha * alphaShare + 0.0f;
     if (alpha <= 0.0f)
         return;
     f32 scaleShare = EvaluateCurve(&self->mScaleByHeight, heightAbove);
-    f32 minScale = self->mSettings->mMinScale;
+    f32 minScale = self->mProps->mMinScale;
     f32 scale = (1.0f - minScale) * scaleShare + minScale;
     if (scale <= 0.0f)
         return;
@@ -393,7 +385,7 @@ void UpdateGroundDecals(GroundDecals* self, EntityWorld* world) {
     Box area;
     {
         Box frameBox = GetMatrixBox(&placed);
-        Vec3 thickness = {0.0f, self->mSettings->mThickness, 0.0f};
+        Vec3 thickness = {0.0f, self->mProps->mThickness, 0.0f};
         area = GrowBox(&frameBox, &thickness);
     }
     KeepSide(&area, offsets[probe], pos);
@@ -405,7 +397,7 @@ void UpdateGroundDecals(GroundDecals* self, EntityWorld* world) {
         FreeHits(&hits);
         return;
     }
-    settings = self->mSettings;
+    settings = self->mProps;
     self->mPatches.mCount = 0;
     if (settings->mMode > 1)
         AddPatchOfEverySurface(self, &hits, pos);

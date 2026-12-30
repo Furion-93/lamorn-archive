@@ -17,6 +17,7 @@
 #include "nvn/nvn_port.h"
 #include "port/BikeLog.h"
 #include "port/BikeRadio.h"
+#include "port/FreeGame.h"
 #include "port/Message.h"
 #include "port/PcMenu.h"
 namespace port::message {
@@ -39,6 +40,10 @@ namespace port::bikeradio {
 static bool sRides = false;
 static bool Rides2() { return sRides || Rides(); }
 }  // namespace port::bikeradio
+namespace port::freegame {
+static bool sNormal;  // the game without Free Roam
+static bool Active2() { return !sNormal && Active(); }
+}  // namespace port::freegame
 namespace port::pcmenu {
 bool HasThem();
 static bool sPress, sOffered;
@@ -56,6 +61,7 @@ static void CloseMap2() { sClosed++; }
 #define Show Tell2
 #define HasFoundTexts HasThem
 #define Rides Rides2
+#define Active Active2
 #include "../launcher/FreeGame.cpp"
 #undef Choose
 #undef Answer
@@ -66,6 +72,7 @@ static void CloseMap2() { sClosed++; }
 #undef Show
 #undef HasFoundTexts
 #undef Rides
+#undef Active
 #include "../src/pcmenu/Font.h"
 #include "../src/pcmenu/Pages.h"
 #include "Check.h"
@@ -1622,31 +1629,106 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 9; i++) Travel(w);
     CHECK(freegame::Waiting() == ice && !sRequest.count);  // not with the menu open
     g.Pause(false);
-    for (int i = 0; i < 3; i++) Travel(w);
-    CHECK(freegame::Waiting() == -1 && sRequest.count == 1);
+    // the picture closes first; she stays until then
+    const auto covered = [&] {
+        for (int i = 0; i < 3; i++) Travel(w);
+        CHECK(freegame::Waiting() == -1 && port::journey::Runs() && !port::journey::Dark());
+        const int before = sRequest.count;
+        port::journey::Shown s;
+        float hole = 0;
+        while (!port::journey::Dark()) {
+            Travel(w);
+            CHECK(sRequest.count == before && port::journey::Current(&s, false) && (s.arrives || s.hole >= hole));
+            hole = s.arrives ? 0 : s.hole;
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+        CHECK(port::journey::Covers());
+        Travel(w);
+    };
+    const auto opens = [&] {  // true: it did, and by itself
+        port::journey::Shown s;
+        for (int i = 0; i < 400 && port::journey::Current(&s, false); i++) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        return !port::journey::Runs();
+    };
+    covered();
+    CHECK(sRequest.count == 1);
     // first in front of Fury Green
-    CHECK(kZones[freegame::kFury].front.Is(sRequest.bytes + 0x14) && kStations[1].Is(sRequest.bytes + 4) && At<u32>(sRequest.bytes, 0x38) == kToZone && gVia == ice);
+    CHECK(kZones[freegame::kFury].front.Is(sRequest.bytes + 0x14) && kStations[1].Is(sRequest.bytes + 4) && At<u32>(sRequest.bytes, 0x38) == kToZone && gRide.next == freegame::kFury && gRide.to == ice);
     CHECK(sRequest.bytes[0x5C] == 77 && sRequest.bytes[0x65] == 1);
     CHECK(fs::exists(dir / "save_backup") && !fs::is_empty(dir / "save_backup"));
     At<int>(g.change.data(), kChangeStep) = 0;
     for (int i = 0; i < 9; i++) Travel(w);
     CHECK(sRequest.count == 1);  // not there yet
     g.Enter(kZones[freegame::kFury].front);
-    for (int i = 0; i < 5; i++) Travel(w);
+    for (int i = 0; i < 29; i++) Travel(w);
     CHECK(sRequest.count == 1);
     Travel(w);
-    CHECK(sRequest.count == 2 && kZones[ice].front.Is(sRequest.bytes + 0x14) && gVia == -1);
+    CHECK(sRequest.count == 2 && kZones[ice].front.Is(sRequest.bytes + 0x14) && gRide.stage == kOnTheWay);
+    At<int>(g.change.data(), kChangeStep) = 0;
+    for (int i = 0; i < 9; i++) Travel(w);
+    CHECK(gRide.stage == kOnTheWay && port::journey::Covers());  // still in front of Fury Green
+    g.Enter(kZones[ice].front);
+    for (int i = 0; i < 5; i++) Travel(w);
+    CHECK(gRide.stage == kStays && opens());
     // Fury Green itself: one change
     At<int>(g.change.data(), kChangeStep) = 0;
     g.Enter(kStations[1]);
     freegame::SetWaiting(freegame::kFury);
-    for (int i = 0; i < 3; i++) Travel(w);
-    CHECK(sRequest.count == 3 && kZones[freegame::kFury].front.Is(sRequest.bytes + 0x14) && gVia == -1);
+    covered();
+    CHECK(sRequest.count == 3 && kZones[freegame::kFury].front.Is(sRequest.bytes + 0x14) && gRide.next == gRide.to);
+    port::journey::Stop(), gRide.stage = kStays;
     // a change that never ends: given up
     freegame::SetWaiting(ice);
     port::message::sTold.clear();
-    for (int i = 0; i < 80; i++) Travel(w);
+    for (int i = 0; i < 320; i++) Travel(w);
     CHECK(sRequest.count == 3 && freegame::Waiting() == -1 && Told(Line("R_TravelNow")));
+    {  // the normal game: from the key of the Volt Forge on, and out of a zone only when it is finished and she has left it once
+        using namespace port::settings;
+        const auto start = [&](const char* text) {
+            std::ofstream(dir / "settings.ini") << text;  // closed before it is read
+            Load();
+        };
+        freegame::sNormal = true;
+        CHECK(!NormalTravel());  // Free Roam is on, its packages failed
+        start("");
+        CHECK(NormalTravel() && Enabled(FastTravel));
+        for (const char* other : {"FreeGame", "Randomizer", "BossRush"}) {
+            start((std::string(other) + " = 1\n").c_str());
+            CHECK(!NormalTravel() && !Enabled(FastTravel));
+        }
+        start("FastTravel = 0\n");
+        CHECK(!NormalTravel());
+        SetPosition(FastTravel, 1);
+        CHECK(NormalTravel());  // at once
+        g.Item(kBoost, 0), g.Item(kLasso, 0);
+        g.Var(kMark) = 1 << 27, g.Var(kVoltKey) = 0, g.Var(kFuryKey) = 1, g.Var(kFlareKey) = g.Var(kIceKey) = g.Var(kMineKey) = 0;
+        CHECK(!CanTravel(w));
+        g.Var(kVoltKey) = 1, g.Var(kZoneNow) = freegame::kVolt + 1;
+        CHECK(CanTravel(w) && !MayLeave(w));  // the scenes after the key are still to come
+        NoteLeft(w);
+        CHECK(!MayLeave(w) && g.Var(kMark) == 1 << 27);
+        CHECK(std::string(Refusal(w, freegame::kFury)) == "R_TravelLeave");
+        g.Var(kZoneNow) = 7;
+        NoteLeft(w);
+        CHECK(MayLeave(w) && !Refusal(w, freegame::kFury) && g.Var(kMark) == (1 << 27 | 1 << 19 | 1 << 20));
+        g.Var(kZoneNow) = freegame::kVolt + 1;
+        CHECK(MayLeave(w));
+        g.Var(kZoneNow) = freegame::kIce + 1;
+        CHECK(!MayLeave(w));
+        g.Var(kMark) |= kAfterFinale;
+        CHECK(MayLeave(w));  // nothing is left to come
+        g.Var(kMark) &= ~kAfterFinale;
+        g.Var(kZoneNow) = freegame::kTower + 1;
+        CHECK(!MayLeave(w));
+        g.Var(kZoneNow) = 0;  // before she came to the planet
+        CHECK(!MayLeave(w));
+        g.Var(kZoneNow) = 7;
+        port::message::sTold.clear(), gTold = -20000;
+        for (int i = 0; i < 300; i++) TellNormal(w);
+        CHECK(port::message::sTold.size() == 1 && Told(Line("R_TravelHere")) && g.Var(kMark) & kToldTravel);
+        freegame::sNormal = false, start("FreeGame = 1\n");
+        g.Item(kBoost, 1), g.Item(kLasso, 1);
+    }
 
     // crystals: twice, only those of the valley, never the message itself
     std::vector<u8> component(0x40), message(0x50), payload(0x30);

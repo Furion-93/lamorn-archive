@@ -37,6 +37,9 @@ struct Job {
     const void* before = nullptr;
     const uint32_t* written = nullptr;
     size_t offset = 0;
+    // The game's memory at `to` as it was when the shader's commands were made. An older job that stores there later changes
+    // this too, so that a difference is the CPU's writing (SameAsExpected)
+    std::shared_ptr<std::vector<uint8_t>> expect;
     std::shared_ptr<const std::vector<uint8_t>> keep;  // holds `before` when it is not in the mapped buffer
     // kShadowed: the words that differ from `shadow`, which is changed along with the game's memory
     std::shared_ptr<Shadow> shadow;
@@ -67,6 +70,9 @@ void WaitFor(const void* p, size_t size);           // jobs that store into this
 
 // Stores the words of now[0, size) that differ from before[0, size): a word with any changed byte is copied whole.
 // Returns the bytes stored; what the CPU wrote elsewhere meanwhile stays.
+// Whether memory[0, size) still is expect[at, at + size) of a job
+bool SameAsExpected(const uint8_t* memory, const std::vector<uint8_t>& expect, size_t at, size_t size);
+void SetBeforeStore(std::function<void()> hook);  // tests: the thread calls it for each batch the GPU has done
 size_t StoreChanged(uint8_t* to, const uint8_t* now, const uint8_t* before, size_t size);
 void ChangedBytes(uint64_t* read, uint64_t* written);  // totals of the kChanged jobs
 

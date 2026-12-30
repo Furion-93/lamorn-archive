@@ -24,11 +24,11 @@ void ReserveHandles(AreaContent* handles, u64 capacity)
 
 
 struct TextComponent;
-bool GetTextBounds(TextComponent* text, Aabb* bounds) __asm__("Fn_71000F5874");  // 0x71000F5874
+bool GetTextBounds(TextComponent* text, Box* bounds) __asm__("Fn_71000F5874");  // 0x71000F5874
 
 // where the entity is on the screen
 [[gnu::always_inline]] static inline const CMenuItemArea::Point& GetPosition(const EntityInfo* entity) {
-    return *(const CMenuItemArea::Point*)((const EntityPlacement*)entity->ref)->mPosition;
+    return *(const CMenuItemArea::Point*)&GetPlace(entity)->mPosition;
 }
 
 // 0x71005BE3DC
@@ -140,18 +140,18 @@ void CMenuItemArea::OnLinksResolved(StateContext* ctx) {  // hot
 }
 
 // the bounds in the world, worked out again when the local ones have changed
-[[gnu::always_inline]] inline const Aabb* QuadRenderer::GetWorldBounds() {
-    Aabb* bounds = &mWorldBounds;
+[[gnu::always_inline]] inline const Box* QuadRenderer::GetWorldBounds() {
+    Box* bounds = &mWorldBounds;
     if (mQuad->mChanges & ImageNode::kChangedPosition) {
         *bounds = mQuad->mLocalBounds;  // cold
         mQuad->mChanges &= ~ImageNode::kChangedPosition;  // cold
-        float32x4_t min = LoadPoint(bounds->mMin);  // cold
-        float32x4_t max = LoadPoint(bounds->mMax);  // cold
+        float32x4_t min = LoadPoint(&bounds->mMin.x);  // cold
+        float32x4_t max = LoadPoint(&bounds->mMax.x);  // cold
         const float32x4_t* rows = (const float32x4_t*)mQuad->mToWorld;  // cold
-        Aabb world;  // cold
-        GetRange(min, max, rows[0], &world.mMin[0], &world.mMax[0]);  // cold
-        GetRange(min, max, rows[1], &world.mMin[1], &world.mMax[1]);  // cold
-        GetRange(min, max, rows[2], &world.mMin[2], &world.mMax[2]);  // cold
+        Box world;  // cold
+        GetRange(min, max, rows[0], &world.mMin.x, &world.mMax.x);  // cold
+        GetRange(min, max, rows[1], &world.mMin.y, &world.mMax.y);  // cold
+        GetRange(min, max, rows[2], &world.mMin.z, &world.mMax.z);  // cold
         *bounds = world;  // cold
     }
     return bounds;
@@ -184,7 +184,7 @@ void CMenuItemArea::Tick(StateContext* ctx, f32 dt) {  // hot 2
     mMin = {kMaxFloat, kMaxFloat};
     mMax = {-kMaxFloat, -kMaxFloat};
     EntityEntry* entries = ((EntityWorld*)ctx)->mEntries;
-    Aabb bounds;  // not set before the first text or image that is there
+    Box bounds;  // not set before the first text or image that is there
     for (u32 *it = mContent.mData, *end = it + mContent.mCount; it != end; it++) {
         u32 handle = *it;  // count 10000
         EntityBase* text = FindTypedEntityOnceIn(entries, handle, kTypeText);  // count 10000
@@ -198,10 +198,10 @@ void CMenuItemArea::Tick(StateContext* ctx, f32 dt) {  // hot 2
                     bounds = *renderer->GetWorldBounds();  // count 10000
             }
         }
-        mMin.x = Min(mMin.x, bounds.mMin[0]);  // count 10000
-        mMin.y = Min(mMin.y, bounds.mMin[1]);  // count 10000
-        mMax.x = Max(mMax.x, bounds.mMax[0]);  // count 10000
-        mMax.y = Max(mMax.y, bounds.mMax[1]);  // count 10000
+        mMin.x = Min(mMin.x, bounds.mMin.x);  // count 10000
+        mMin.y = Min(mMin.y, bounds.mMin.y);  // count 10000
+        mMax.x = Max(mMax.x, bounds.mMax.x);  // count 10000
+        mMax.y = Max(mMax.y, bounds.mMax.y);  // count 10000
     }
 }
 

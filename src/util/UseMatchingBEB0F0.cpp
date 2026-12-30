@@ -3,14 +3,13 @@
 // still reports the entry's id for it (vtable +0x20), the listener gets the object (vtable +0x10).
 // Names are guesses.
 #include "util/SharedHandle.h"
-#include "util/TrySpinLock.h"
 
 struct Handle {
     SharedControl* mControl;  // 0x00
     void* mObject;            // 0x08
 };
 
-void LockWeakView(Handle* out, void* unused, Handle view) __asm__(
+void LockWeakView(Handle* out, u32 unused, Handle view) __asm__(
     "_Z12LockWeakViewP12SharedHandlePv8WeakView");  // 0x71001CFD70
 
 struct Entry {
@@ -58,24 +57,13 @@ void UseMatching(Self* self, const Key* key) {  // hot
     }
     if (entry == self->mEntries + count)
         return;
-    Handle h;
-    LockWeakView(&h, nullptr, self->mWeak);
-    void* object = h.mObject;
-    SharedControl* control = h.mControl;
-    LockSpin(&control->mLock);
-    if (--control->mStrongCount == 0) {
-        h.mObject = nullptr;
-        control->mLock.Unlock();
-        control->DestroyObject();
-    } else {
-        control->mLock.Unlock();
+    void* object;
+    {
+        Handle h;
+        LockWeakView(&h, 0, self->mWeak);
+        object = h.mObject;
+        DropHandle((SharedHandle*)&h);  // inline DropHandle
     }
-    control = h.mControl;
-    LockSpin(&control->mLock);
-    if (--control->mWeakCount == 0)
-        delete control;
-    else
-        control->mLock.Unlock();
     if (object && self->mListener->IdOf(object, entry) == entry->mId)
         self->mListener->Use(object);
 }

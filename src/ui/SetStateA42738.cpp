@@ -6,10 +6,13 @@
 // code has no data without an original address.)
 #include "audio/SoundShape.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "ui/Component.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 struct CVarmisComponent;
 void UnloadRooms(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53CB4");
@@ -59,9 +62,7 @@ struct GateProps {
     u8 _00[0x88];
     f32 mValue;  // 0x88
 };
-struct Gates {
-    u8 _000[0x30];
-    GateProps* mParams;  // 0x30
+struct Gates : ComponentWith<GateProps> {
     u8 _038[0xC8 - 0x38];
     s32 mCount;          // 0xC8
     GateSlot mSlots[2];  // 0xCC
@@ -81,15 +82,6 @@ struct VarmisProps {
 struct EffectSource : CEntityComponent {
     u8 _28[0x80 - 0x28];
     u32 mSender;  // 0x80, in whose name it sends its states
-};
-
-// the player's entity
-struct Player {
-    u8 _00[0x38];
-    struct {
-        u8 _00[0x3C];
-        AudioVec3 mPos;  // 0x3C
-    }* mPlacement;       // 0x38
 };
 
 struct CVarmisComponent : CEntityComponent {
@@ -185,7 +177,7 @@ static_assert(__builtin_offsetof(CVarmisComponent, mPrevState) == 0x2A2);
     if ((u32)(kind - 1) < 3) {
         s->mOn = true;
         s->mTime = 5.0f;
-        s->mValue = e->mParams->mValue;
+        s->mValue = e->mProps->mValue;
     } else if (kind == 4) {
         s->mPartRuns = true;
         s->mTime = 5.0f;
@@ -263,9 +255,9 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         if (EntityBase* t = FindTypedEntityOnce(ctx, self->mFirstEffect, kTypePlacedEffect)) {
             self->mUnk270 = self->mUnk274;
             if (self->mPhase >= 1) {
-                Player* v = (Player*)ctx->mPlayer->mParams;
+                ParamSet* v = ctx->mPlayer->mParams;
                 if (v) {
-                    Matrix34 m = LookAt(&self->mPlace, &v->mPlacement->mPos, &kUnitY);
+                    Matrix34 m = LookAt(&self->mPlace, &v->mPlace->mPosition, &kUnitY);
                     memcpy(self->mTransform, &m, 0x30);
                 }
             }

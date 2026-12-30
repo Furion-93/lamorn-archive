@@ -9,6 +9,7 @@
 // only touch the parameter default). The handle loop is kept rolled as in the original.
 #include "game/ComponentCallbacks.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "unk/ParamSet.h"
 #include "util/VirtualSlots.h"
@@ -30,7 +31,7 @@ void AddCallback62EE50(EntityBase* e, const CB* cb, u32 id) __asm__("Fn_710062EE
 struct Obj62ECA4;
 u64 Init(Obj62ECA4* self, u8* cb) __asm__("_Z10Init62ECA4P9Obj62ECA4Ph");  // 0x710062ECA4
 struct Obj62DEAC;
-void Init(Obj62DEAC* self, u8* cb, u64 id) __asm__("_Z10Init62DEACP9Obj62DEACPhm");  // 0x710062DEAC
+void Init(Obj62DEAC* self, u8* cb, u64 id) __asm__("_Z10Init62DEACP9Obj62DEACPhj");  // 0x710062DEAC
 struct Obj62E958;
 u64 Init(Obj62E958* self, u8* cb) __asm__("_Z10Init62E958P9Obj62E958Ph");  // 0x710062E958
 struct NavigateToTargetComponent;
@@ -118,12 +119,7 @@ struct HandleRead {
     }
 }
 
-struct NavigateToTargetComponent {
-    u8 _00[0x10];
-    ComponentDef* mDef;         // 0x10
-    u32 mId;                    // 0x18
-    u8 _1C[0x20 - 0x1C];
-    const ParamSet* mEntity;    // 0x20
+struct NavigateToTargetComponent : EntityComponent {
     u8 _28[0xC0 - 0x28];
     CallbackNode* mNode;        // 0xC0
     u32 mModel;                 // 0xC8
@@ -176,7 +172,7 @@ void Activate(NavigateToTargetComponent* self, EntityWorld* world) __asm__("fn_7
     }
     for (s32 i = 0; i < self->mPartCount; i++) {
         Part* part = self->mParts[i].mPart;
-        if (part && !part->IsReady(world, self->mId))
+        if (part && !part->IsReady(world, self->mHandle))
             return false;
     }
     const ParamSet* entity = self->mEntity;

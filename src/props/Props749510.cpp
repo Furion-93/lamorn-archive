@@ -6,26 +6,27 @@ struct Props749510 {
     bool mUnk01;  // 0x01
     bool mUnk02;  // 0x02
 
-    void Load(CInputStream& in);  // 0x7100749510
+    void Load(CInputStream& in, const LooseDataScope& scope);  // 0x7100749510
 };
 
 // 0x7100749510
-void Props749510::Load(CInputStream& in) {
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void Props749510::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
+#pragma nounroll
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x8E9A9C30:
-            mUnk00 = in.ReadBoolInline();  // inline ReadBoolInline
+            mUnk00 = ReadBoolRare(in);  // count 300000000
             break;
         case 0x8CF26C66:
-            mUnk01 = in.ReadBoolInline();  // inline ReadBoolInline
+            mUnk01 = ReadBoolRare2(in);  // count 225000000
             break;
         case 0xFCD68C75:
-            ReadBool(&mUnk02, &in);
+            ReadBool(&mUnk02, in, scope);  // count 50000000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10000000
             break;
         }
     }

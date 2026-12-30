@@ -48,8 +48,8 @@ void VisitLinked(HandleList* list, EntityWorld* world, void* arg) {  // hot
         u32 handle = *it;
         if (handle == kNullHandle)
             continue;
-        EntityBase* e = entries[SlotOf(handle)].mEntity;
-        if (!e || e->mHandle != handle || !IsAlive(e))
+        EntityBase* e = EntityAt(entries, handle);
+        if (!IsAliveAs(e, handle))
             continue;
         ItemOwner* c = (ItemOwner*)e->mParams;
         if (!c)

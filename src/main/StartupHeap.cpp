@@ -9,7 +9,7 @@ StartupHeap::StartupHeap(size_t size) {
         return;
     size_t rounded = (size + 0xFFFFF) & ~(size_t)0xFFFFF;
     u8* memory = static_cast<u8*>(AllocTagged(rounded, 3, 1, 0x100000, "NA(0)", "uint8"));
-    u8* end = memory + rounded;
+    u8* end = (u8*)((size_t)memory + rounded);
     HeapImpl* impl = new ("NA(0)", nullptr) HeapImpl(memory, end);
     mImpl = impl;
     impl->Init(memory, rounded, -1);

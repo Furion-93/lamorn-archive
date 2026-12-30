@@ -1056,7 +1056,7 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
         slot = mSlot;
         u32 panListener = hidden ? gVoiceListener.mId.mId : listenerId;
         if (((gVoiceListener.mId.mId == panListener || panListener == kAnyListener) && (gAudioListenerEnabled & 1)) ||
-            (slot->mFlags & AudioSlot::kVoiceStarted) || (EngineFlags(engine) & 1))
+            (slot->mFlags & AudioSlot::kVoiceStarted) || (EngineFlags(engine) & AudioEngine::kPansAll))
             PanVoice(this, slot, mix, routed, panListener);
         slot = mSlot;
 

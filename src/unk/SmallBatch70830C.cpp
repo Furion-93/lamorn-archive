@@ -1,8 +1,8 @@
 // Small functions with several callers from the next.py list. Names are guesses.
 #include "game/ComponentState.h"
 #include "math/FloatBits.h"
+#include "physics/Physics.h"
 #include "types.h"
-#include "util/VirtualSlots.h"
 
 struct Listener {
     virtual void Unk00();
@@ -74,27 +74,11 @@ bool IsKind(u32 kind) {
     return kind < 6 && ((0x25 >> kind) & 1);
 }
 
-struct PoseState {  // in memory (x8)
-    f32 v[13];
-};
-
-struct Target : VirtualSlots<4> {
-    virtual PoseState Handle(void* arg, void* data, s32 kind, f32 t);  // 0x20
-};
-
-struct Owner {
-    u8 _00[0x10];
-    u8 mData[0x168];  // 0x10
-    Target* mTarget;  // 0x178
-
-    PoseState Forward(void* arg, f32 t) __asm__("_ZN11OwnerE060787ForwardEPv");  // 0x7100E06078
-};
-
 // m: the original loads the target straight into x0 after computing the data address
 // 0x7100E06078
-PoseState Owner::Forward(void* arg, f32 t) {
-    void* data = mData;
-    return mTarget->Handle(arg, data, 3, t);
+phys::BodyMover::Result phys::PredictPose(Body* body, World* physics, f32 t) {
+    MotionState* now = &body->mNow;
+    return now->mMover->GetNextPose(physics, now, 3, t);
 }
 
 u16 FloatToHalf(f32 v) __asm__("_Z17FloatToHalf8E6CA0f");  // 0x71008E6CA0

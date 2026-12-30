@@ -55,7 +55,7 @@ void AudioSlot::Stop() {
 void StopAudioSlots() {
     UpdateAudioSlots();
     for (AudioSlot *slot = gAudioSlots, *end = gAudioSlots + gAudioSlotCount; slot != end; slot++) {
-        if (slot->mId != -1 && slot->mActive && slot->mState != 4)
+        if (slot->mId != -1 && slot->mActive && slot->mState != AudioSlot::kKeepsPlaying)
             [[clang::noinline]] slot->Stop();
     }
 }

@@ -13,24 +13,24 @@ struct Props3F4C04 {
 void ReadProps3F4C04(Props3F4C04* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71003F4C04
-void ReadProps3F4C04(Props3F4C04* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps3F4C04(Props3F4C04* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xFF5B4D77:
             {
                 IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
+                ReadIdAndGuid(&tmp, in);  // count 123456789
                 p->mIdGuid00 = tmp;
             }
             break;
         case 0x4C92E504:
-            Fn_7100428BB0(&p->mUnk18, in, scope);
+            Fn_7100428BB0(&p->mUnk18, in, scope);  // count 123456789
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10999
             break;
         }
     }

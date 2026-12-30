@@ -87,7 +87,7 @@ struct SlotB {
 // 0x7100DB90A0
 Item* SlotB::Find(u32 a, u32 b) {
     Item* item = &mItem;
-    return mB == b && mA == a ? item : nullptr;
+    return (mA == a) & (mB == b) ? item : nullptr;
 }
 
 // --- 0x7100DAB470: store a 9-byte value at +0x124

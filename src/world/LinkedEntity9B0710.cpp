@@ -8,10 +8,8 @@ EntityBase* LinkedEntity(EntityWorld* world, u64 handle)
 // 0x71009B0710
 EntityBase* LinkedEntity(EntityWorld* world, u64 handle) {  // hot
     EntityEntry* entries = world->mEntries;
-    if ((u32)handle == kNullHandle)
-        return nullptr;
-    EntityBase* e = entries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != (u32)handle || !IsAlive(e))
+    EntityBase* e = LiveAt(entries, handle);
+    if (!e)
         return nullptr;
     const ParamSet* params = e->mParams;
     if (!params)
@@ -19,8 +17,8 @@ EntityBase* LinkedEntity(EntityWorld* world, u64 handle) {  // hot
     u64 h = params->GetCounted(kTypeCollider);  // inline GetCounted
     if ((u32)h == kNullHandle)
         return nullptr;
-    EntityBase* l = entries[SlotOf(h)].mEntity;
-    if (!l || l->mHandle != (u32)h || !IsAlive(l)) {
+    EntityBase* l = EntityAt(entries, h);
+    if (!IsAliveAs(l, (u32)h)) {
         asm volatile("" : "+r"(l));  // count 300
         l = nullptr;
     }

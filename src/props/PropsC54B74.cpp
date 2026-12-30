@@ -1,5 +1,6 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
 #include "game/InputStream.h"
+#include "stream/ReadRare.h"
 
 struct PropsC54B74 {
     u8 _00[0x8];
@@ -9,13 +10,14 @@ struct PropsC54B74 {
 };
 
 // 0x7100C54B74
-void PropsC54B74::Load(CInputStream& in) {
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void PropsC54B74::Load(CInputStream& in) {  // hot 1000000000
+#pragma nounroll
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xA4CE0997:
-            mUnk08 = in.ReadLongInline();  // inline ReadLongInline
+            mUnk08 = ReadLongRare2(in);  // count 3000000000
             break;
         default:
             in.Skip(size);

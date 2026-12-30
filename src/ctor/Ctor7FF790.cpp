@@ -2,76 +2,100 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-struct Obj7FF790;
-
-struct Arg2_7FF790 {
-    u32 mUnk00;  // 0x00
+struct Item {
+    struct Pair {
+        u64 a, b;
+    };
+    u64 mFirst;
+    Pair mUnk08;
+    u64 mUnk18;
+    u32 mKey;
 };
 
-u64 Fn_71007FF790(Obj7FF790* self, u64 a1, Arg2_7FF790* a2) __asm__("Fn_71007FF790");
+template <class T>
+[[gnu::always_inline]] inline void MOVE(T& to, T& from) {
+    if (&to != &from) {
+        to.mFirst = from.mFirst;
+        to.mUnk08 = from.mUnk08;
+        to.mUnk18 = from.mUnk18;
+        if (from.mUnk18 != 0)
+            to.mFirst = (u64)&to;
+    }
+    to.mKey = from.mKey;
+}
+
+template <class T, class F>
+[[gnu::always_inline]] inline bool SeekIf(T*& first, T* last, F match) {
+    for (; first != last; ++first)
+        if (match(*first))
+            return true;
+    return false;
+}
+
+template <class T, class F>
+[[gnu::always_inline]] inline T* RemoveIf(T* first, T* last, F match) {
+    if (!SeekIf(first, last, match) || first == last)
+        return last;
+    for (T* from = first; ++from != last;)
+        if (!match(*from))
+            MOVE(*first++, *from);
+    return first;
+}
+
+Item* Fn_71007FF790(Item* first, Item* last, const u32& value) __asm__("Fn_71007FF790");
 
 // 0x71007FF790
-u64 Fn_71007FF790(Obj7FF790* self, u64 a1, Arg2_7FF790* a2) {
-    u64 m7;
-    if ((u64)self != (u64)a1) {
-        u64 m5;
-        u64 l0 = a1;
-        u64 l1 = (u64)self + 0x28;
-        for (;;) {
-            if (a2->mUnk00 != At<u32>(l1, -8)) {
-                if (l1 == (u64)a1) {  // cold
-                    m5 = a1;
+[[gnu::cold]] Item* Fn_71007FF790(Item* first, Item* last, const u32& value) {
+    u64 at = (u64)(u8*)last;
+    if (((u64)first) != (u64)last) {
+        u64 at2 = (u64)((u8*)first + 0x28);  // cold
+        for (;;) {  // cold
+            u32 made = At<u32>((u8*)&value, 0);
+            if (made != At<u32>(at2, -8)) {
+                u64 copy = at2;  // warm 1
+                at2 = at2 + 40;  // warm 1
+                asm volatile("" : "+r"(at2));  // warm 1
+                at = (u64)(u8*)last;  // warm 1
+                asm volatile("" : "+r"(at));  // warm 1
+                if (copy == (u64)last) {  // warm 1
+                    asm("" : "+r"(copy));
                     break;
-                } else {  // cold
-                    l0 = a1;
-                    l1 = (u64)l1 + 0x28;
-                    continue;
                 }
-            } else {
-                if ((u64)((u64)l1 - 0x28) == (u64)a1) {
-                    m5 = a1;
+                continue;
+            }
+            at = at2 - 40;
+            if (at == (u64)last) {
+                at = (u64)(u8*)last;  // warm 1
+                asm volatile("" : : : "memory");  // warm 1
+                break;  // warm 1
+            }
+            for (;;) {
+                if (at2 == (u64)last) {
                     break;
-                } else {
-                    u64 l2 = (u64)l1 - 0x28;
-                    u64 l3 = l1;
-                    for (;;) {
-                        if (l3 == (u64)a1) {
-                            break;
-                        } else {
-                            u32 v2 = At<u32>(l3, 0x20);
-                            u32 v3 = a2->mUnk00;
-                            u64 m2;
-                            if (v3 == v2) {
-                                m2 = l2;
-                            } else {
-                                if (l3 != l2) {
-                                    At<u64>(l2, 0) = At<u64>(l3, 0);
-                                    u64 v5 = At<u64>(l3, 0x8);
-                                    u64 v6 = At<u64>(l3, 0x10);
-                                    At<u64>(l2, 0x8) = v5;
-                                    At<u64>(l2, 0x10) = v6;
-                                    u64 v7 = At<u64>(l3, 0x18);
-                                    At<u64>(l2, 0x18) = v7;
-                                    if (v7 != 0) {
-                                        At<u64>(l2, 0) = l2;
-                                    }
-                                }
-                                At<u32>(l2, 0x20) = At<u32>(l3, 0x20);
-                                m2 = (u64)((u64)l2 + 0x28);
-                            }
-                            l2 = m2;
-                            l3 = (u64)l3 + 0x28;
-                            continue;
+                }
+                u32 value20 = At<u32>(at2, 0x20);
+                u32 made2 = At<u32>((u8*)&value, 0);
+                if (made2 != value20) {
+                    if (at2 != at) {
+                        At<u64>(at, 0) = At<u64>(at2, 0);
+                        u64 second = At<u64>(at2, 8);
+                        u64 third = At<u64>(at2, 0x10);
+                        At<u64>(at, 8) = second;
+                        At<u64>(at, 0x10) = third;
+                        u64 value18 = At<u64>(at2, 0x18);
+                        At<u64>(at, 0x18) = value18;
+                        if (value18 != 0) {
+                            At<u64>(at, 0) = at;
                         }
                     }
-                    m5 = l2;
-                    break;
+                    At<u32>(at, 0x20) = At<u32>(at2, 0x20);
+                    at = at + 40;
                 }
+                at2 = at2 + 40;
+                asm("" : "+r"(at2));
             }
+            break;
         }
-        m7 = m5;
-    } else {
-        m7 = a1;
     }
-    return m7;
+    return (Item*)at;
 }

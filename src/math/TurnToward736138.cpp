@@ -1,6 +1,7 @@
 // Turns the stored angle (+0xF78) toward a target angle by at most the turn speed (degrees per
 // second, from the settings at +0x30) times the time step; the difference is wrapped to [-pi, pi].
 // Names are guesses.
+#include "game/EntityComponent.h"
 #include "graph/GraphMath.h"
 
 struct Settings {
@@ -8,9 +9,7 @@ struct Settings {
     f32 mTurnSpeed;  // 0xCC, degrees per second
 };
 
-struct Turner {
-    u8 _00[0x30];
-    Settings* mSettings;  // 0x30
+struct Turner : ComponentWith<Settings> {
     u8 _38[0xF78 - 0x38];
     f32 mAngle;           // 0xF78
 
@@ -27,7 +26,7 @@ void Turner::TurnToward(f32 target, f32 dt) {  // hot
         d = d + kNegTwoPi;  // warm 1
     else if (d < kNegPi)
         d = d + kTwoPi;  // warm 1
-    f32 step = mSettings->mTurnSpeed * kDegToRad * dt;
+    f32 step = mProps->mTurnSpeed * kDegToRad * dt;
     if (d > step)
         target = cur + step;  // warm 1
     else if (d < -step)

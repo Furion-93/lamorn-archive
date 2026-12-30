@@ -28,6 +28,7 @@ add_library(mp4port STATIC
     src/os/Os.cpp
     src/applet/Applet.cpp
     src/fs/Fs.cpp
+    src/hid/Devices.cpp
     src/hid/Hid.cpp
     src/hid/Vibration.cpp
     src/hid/Nfp.cpp
@@ -35,6 +36,7 @@ add_library(mp4port STATIC
     src/mem/StandardAllocator.cpp
     src/audio/Audio.cpp src/audio/AudioDsp.cpp src/audio/AudioOut.cpp src/audio/AudioDump.cpp src/audio/BikeRadio.cpp
     src/nvn/NvnObjects.cpp
+    src/nvn/IntegerUse.cpp
     src/nvn/ShaderCacheFiles.cpp
     src/nvn/NvnCommands.cpp
     src/nvn/NvnState.cpp src/nvn/Ramps.cpp
@@ -46,7 +48,7 @@ add_library(mp4port STATIC
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
     src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/TabBar.cpp src/pcmenu/PagePaths.cpp src/pcmenu/Restart.cpp src/pcmenu/ChipScenes.cpp src/pcmenu/CampDrone.cpp src/pcmenu/FreeGame.cpp
-    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/core/Achievements.cpp src/core/RecompLauncher.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
+    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/Journey.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/core/Achievements.cpp src/core/RecompLauncher.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
 # what makes the GLSL: a change of one of these files makes the translations on disk void
@@ -208,6 +210,12 @@ if(MP4PORT_TESTS)
     target_link_libraries(mp4port_places_test PRIVATE Threads::Threads)
     add_test(NAME mp4port_places_test COMMAND mp4port_places_test)
 
+    # the watch over slow images names functions
+    add_executable(mp4port_stall_test test/StallTest.cpp)
+    target_include_directories(mp4port_stall_test PRIVATE include)
+    target_link_libraries(mp4port_stall_test PRIVATE Threads::Threads)
+    add_test(NAME mp4port_stall_test COMMAND mp4port_stall_test)
+
     # bit audit of the shader translator over dumped game shaders (no GL needed; docs/claude/port.md)
     add_executable(mp4port_shaderbits tools/shaderbits/ShaderBits.cpp)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
@@ -299,16 +307,16 @@ if(MP4PORT_TESTS)
             endif()
         endif()
         # the same with the Vulkan renderer in OpenGL's place (needs a Vulkan driver, such as Mesa's lavapipe); every
-        # message of the validation layer, if it is installed, is a failure
+        # message of the validation layer, if it is installed, is a failure; VK_LAYER_ENABLES: also of its check of barriers
         if(MP4PORT_GLSLANG_LIBS)
             foreach(name gl texture thread shader)
                 add_test(NAME mp4port_vk_${name}_test COMMAND mp4port_${name}_test)
                 set_tests_properties(mp4port_vk_${name}_test PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                     ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;SDL_AUDIODRIVER=dummy;MP4_VKLIBRARY=1")
+                                     ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_VKLIBRARY=1")
             endforeach()
             add_test(NAME mp4port_vk_gl_test_link_thread COMMAND mp4port_gl_test)
             set_tests_properties(mp4port_vk_gl_test_link_thread PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;SDL_AUDIODRIVER=dummy;MP4_TEST_LINK_THREAD=1")
+                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_TEST_LINK_THREAD=1;MP4_VK_KEEP=256")
             if(gl_test_egl AND NOT MP4PORT_SANITIZE STREQUAL "address")
                 add_test(NAME mp4port_vk_capture_replay
                          COMMAND ${CMAKE_COMMAND} -DCAPTURE_TEST=$<TARGET_FILE:mp4port_capture_test>
@@ -341,7 +349,7 @@ if(MP4PORT_TESTS)
         if(MP4PORT_GLSLANG_LIBS)
             add_test(NAME mp4port_vk_gl_test_small_arena COMMAND mp4port_gl_test)
             set_tests_properties(mp4port_vk_gl_test_small_arena PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;SDL_AUDIODRIVER=dummy;MP4_GL_ARENA_MB=10")
+                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_GL_ARENA_MB=10;MP4_VKCLAMPPIPELINE=1")  # the last one: drivers without the dynamic state
         endif()
         # shader caches across starts: reused by the next process, not after a change of the translator
         # (cold fills the folder, the others start from copies of it, so ctest -j runs them side by side)

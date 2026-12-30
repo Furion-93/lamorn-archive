@@ -2,11 +2,11 @@
 #include "camera/View.h"
 
 bool IsBoxInView(const void* world,
-                 const ViewBox* box) __asm__("_Z18BoxInFrustum67ACD0PK11World67ACD0PK9Box67ACD0");  // 0x710067ACD0
+                 const Box* box) __asm__("_Z18BoxInFrustum67ACD0PK11World67ACD0PK9Box67ACD0");  // 0x710067ACD0
 
 // M: the original keeps `i >= count` as a flag updated in the loop and rotates the loop differently
 // 0x710067ACD0
-bool IsBoxInView(const void* world, const ViewBox* box) {
+bool IsBoxInView(const void* world, const Box* box) {
     const MainView* view = MainViewOf(world);  // hot
     u64 count = view->mFrustum.mPlaneCount;
     u64 i = 0;

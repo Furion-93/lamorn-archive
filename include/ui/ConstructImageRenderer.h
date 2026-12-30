@@ -4,7 +4,7 @@
 #include "util/VectorInsert.h"
 
 extern const ImageColor kWhite __asm__("g_71013D47EC");         // 0x71013D47EC
-extern const Aabb kEmptyBounds __asm__("g_710199BAD4");         // 0x710199BAD4
+extern const Box kEmptyBounds __asm__("g_710199BAD4");         // 0x710199BAD4
 
 // The constructors, written out: those of the language would set the vtables of this build, not the game's.
 [[gnu::always_inline]] static inline void ConstructBase(ImageRenderer* self, const TSharedPtr<ImageSource>& source) {

@@ -9,6 +9,7 @@
 // covered; wrong push, turn, side and cone tests are caught): ~540 lines differ.
 #include "ai/Carvex.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "math/CMath.h"
 #include "math/Numbers.h"
 #include "ui/ComponentLinks.h"
@@ -67,8 +68,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     EntityBase* core = FindLiveEntityIn(table, coreHandle);
     if (!core || core->GetTypeId() != kTypeCarvexCore || core->GetTypeId() != kTypeCarvexCore)
         return;
-    EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
-    targeting->GetTypeId();
+    EntityBase* targeting = GetEntityAt(table, self->mTargeting);
     EntityBase* target = FindLiveEntityIn(table, ((Targeting*)targeting)->mTarget);
     if (!target)
         return;
@@ -179,8 +179,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
         body->mTurn.z += direction[2];
     }
 
-    EntityBase* turner = table[SlotOf(self->mTurnNode)].mEntity;
-    turner->GetTypeId();
+    EntityBase* turner = GetEntityAt(table, self->mTurnNode);
     const TurnNodeProps* props = ((TurnNodeHolder*)turner)->mProps;
     TurnNode* node = *((TurnNodeHolder*)turner)->mNode;
     node->mDegrees = props->mIdleDegrees * kDegToRad * kRadToDeg;

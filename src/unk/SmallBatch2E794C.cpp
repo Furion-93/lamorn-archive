@@ -1,4 +1,5 @@
 // Small accessors and helpers found together in the next.py list. Names are guesses.
+#include "math/Box.h"
 #include "math/Constants.h"
 #include "math/Directions.h"
 #include "math/Transform.h"
@@ -42,16 +43,11 @@ const Matrix34* GetMatrix(const Pose* p, u16 index) {
     return index < n ? m : &kIdentityMatrix;
 }
 
-struct Box {
-    f32 min[3];
-    f32 max[3];
-};
-
 Vec3 BoxCenter(const Box* b) __asm__("_Z15BoxCenter048F28PK9Box048F28");  // 0x7100048F28
 
 // 0x7100048F28
 Vec3 BoxCenter(const Box* b) {
-    Vec3 s = {b->min[0] + b->max[0], b->min[1] + b->max[1], b->min[2] + b->max[2]};
+    Vec3 s = {b->mMin.x + b->mMax.x, b->mMin.y + b->mMax.y, b->mMin.z + b->mMax.z};
     return s * 0.5f;
 }
 

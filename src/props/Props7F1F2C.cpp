@@ -9,26 +9,27 @@ struct Props7F1F2C {
     u32 mUnk14;         // 0x14
     bool mUnk18;        // 0x18
 
-    void Load(CInputStream& in);  // 0x71007F1F2C
+    void Load(CInputStream& in, const LooseDataScope& scope);  // 0x71007F1F2C
 };
 
 // 0x71007F1F2C
-void Props7F1F2C::Load(CInputStream& in) {
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+[[gnu::cold]] void Props7F1F2C::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
+#pragma nounroll
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x27DD99DC:
-            mUnk14 = ReadMapped7F2110(in);
-            break;
         case 0x704B3668:
-            ReadBool(&mUnk18, &in);
+            ReadBool(&mUnk18, in, scope);  // count 3000000000
+            break;
+        case 0x27DD99DC:
+            mUnk14 = ReadMapped7F2110(in);  // count 3000000000
             break;
         case 0xBDB3085D:
             {
                 StreamVec3 value;
                 ReadVec3(&value, in);
-                mUnk08 = value;
+                mUnk08.CopyFrom(value);
             }
             break;
         default:

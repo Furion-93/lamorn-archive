@@ -6,10 +6,6 @@
 static constexpr u32 kNoIndex = 0xFFFFFFFF;
 
 phys::Matrix MatrixOfPose(const phys::Pose* pose) __asm__("_Z16PoseMatrixE05BB0PK10PoseE05BB0");  // 0x7100E05BB0
-phys::Matrix GetMatrix(const phys::Body* body) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");           // 0x71001B7C1C
-// asks the mover of the body
-phys::BodyMover::Result PredictPose(phys::Body* body, phys::World* physics,
-                                    f32 t) __asm__("_ZN11OwnerE060787ForwardEPv");  // 0x7100E06078
 
 phys::Body* FindBodyOf(EntityWorld* world, void* params, u32 index) __asm__("Fn_710058CB20");  // 0x710058CB20
 
@@ -28,8 +24,8 @@ phys::Matrix GetLinkedMatrix(MatrixOwner* self, EntityWorld* world, f32 t) __asm
     u32 handle = self->mEntity;
     if (handle == kNullHandle)
         return r;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e))
+    EntityBase* e = EntityAt(world, handle);
+    if (!IsAliveAs(e, handle))
         return r;  // warm 300
     if (!e->mParams)
         return r;

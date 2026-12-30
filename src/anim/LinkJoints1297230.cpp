@@ -6,6 +6,7 @@
 // Status M: the original is 0x22C bytes smaller (block layout, merged copies of the map code). Hand-made states
 // (tools/synth/LinkJoints1297230.py, equiv --real --no-step-in): REAL-EQUAL 87 %/67 % in 48 states; a wrong count
 // update and a broken erase are caught (DIFFERENT).
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 
 #include "math/Box.h"
@@ -124,9 +125,7 @@ struct SpreadProps {
     bool mEnabled;  // 0x2C
 };
 
-struct CrowdSpread {
-    u8 _00[0x30];
-    SpreadProps* mProps;  // 0x30
+struct CrowdSpread : ComponentWith<SpreadProps> {
     u32 mPlaces;          // 0x38
     u8 _3C[0xD0 - 0x3C];
     f32* mValues;  // 0xD0

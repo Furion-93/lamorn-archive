@@ -1,7 +1,9 @@
 // build-flags: -fno-builtin-memcpy -fno-builtin-memset -mllvm -sink-common-insts=false
 // CImageWidget: see include/ui/ImageWidget.h.
+#include "camera/View.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "memory/HeapAlloc.h"
 #include "ui/ImageWidget.h"
@@ -13,8 +15,8 @@
 #include "ui/SpriteRenderer.h"
 #include "ui/ComponentLinks.h"
 #include "ui/SendStateFrom.h"
-#include "game/PlayerSession.h"
 #include "util/CString.h"
+#include "world/EntityPlace.h"
 
 extern u8 vt_CImageWidget[] __asm__("g_71017DA1B0");  // 0x71017DA1B0
 
@@ -31,18 +33,6 @@ struct SpriteAnimationValue {
     };
     bool mUnk30;      // 0x30
 };
-
-struct ImagePosition {
-    f32 x, y, z;
-};
-struct EntityTransform {
-    f32 mToWorld[3][4];  // 0x00
-    u8 _30[0xC];
-    ImagePosition mPosition;  // 0x3C
-};
-[[gnu::always_inline]] static inline const EntityTransform* GetTransform(const EntityInfo* entity) {
-    return (const EntityTransform*)entity->ref;
-}
 
 struct SceneVolumes;
 u32 FindVolume(SceneVolumes* volumes, u8 layer, const void* box, bool plain, bool flagged)
@@ -68,16 +58,14 @@ struct ProximityGroupProps {
 };
 struct ProximitySlot {
     u32 mEntity;         // 0x00, -1 for none
-    ImagePosition mPosition;  // 0x04
+    Vec3 mPosition;  // 0x04
     f32 mRadiusSquared;  // 0x10
     bool mActive;        // 0x14
     bool mNear;          // 0x15
 };
-struct ProximityGroup {
+struct ProximityGroup : ComponentWith<ProximityGroupProps> {
     static constexpr u32 kType = kTypeProximityGroup;
 
-    u8 _00[0x30];
-    ProximityGroupProps* mProps;  // 0x30
     u8 _38[0x80 - 0x38];
     SlotBitmap mBitmap;           // 0x80
     ProximitySlot mSlots[1];      // 0x98
@@ -307,13 +295,13 @@ void CImageWidget::Activate(StateContext* ctx) {
     bool flagged = flaggedByte != 0;
     bool plain = plainByte != 0;
     u8 layer = GetScene(this)->mPtr->mLayer;
-    const Aabb* bounds = mImage.mRenderer->GetLocalBounds();
+    const Box* bounds = mImage.mRenderer->GetLocalBounds();
     struct {
         f32 mToWorld[12];
         f32 mSize[3];
     } box;
-    f32 x = bounds->mMax[0] - bounds->mMin[0], y = bounds->mMax[1] - bounds->mMin[1],
-        z = bounds->mMax[2] - bounds->mMin[2];
+    f32 x = bounds->mMax.x - bounds->mMin.x, y = bounds->mMax.y - bounds->mMin.y,
+        z = bounds->mMax.z - bounds->mMin.z;
     memcpy(box.mToWorld, mEntity->ref, sizeof(box.mToWorld));
     box.mSize[0] = x;
     box.mSize[1] = y;
@@ -341,7 +329,7 @@ void CImageWidget::OnLinksResolved(StateContext* ctx) {
         bool active = IsActive();
         f32 distance = radius;
         entry.mEntity = mEntity->id;
-        entry.mPosition = GetTransform(mEntity)->mPosition;
+        entry.mPosition = GetPlace(mEntity)->mPosition;
         entry.mRadiusSquared = distance * distance;
         entry.mActive = active;
         entry.mNear = active;
@@ -519,7 +507,7 @@ struct EntityFilter {
     const void* vtable;
 };
 extern u8 vt_ActiveFilter[] __asm__("g_71017BDB50");       // 0x71017BDB50
-extern const ImagePosition kNoPosition __asm__("g_71013D1CA8");      // 0x71013D1CA8, the greatest number three times
+extern const Vec3 kNoPosition __asm__("g_71013D1CA8");      // 0x71013D1CA8, the greatest number three times
 u32 FindLinkedEntity(CEntityComponent* self, void* table, u32 kind, const EntityFilter* filter)
     __asm__("Fn_710008307C");  // 0x710008307C
 
@@ -553,16 +541,11 @@ void CImageWidget::TickPlacement(StateContext* ctx, f32 dt) {
     mImage.mRenderer->UpdatePlacement(ctx);
     f32 maxDistance = mProps->mMaxDistance;
     if (maxDistance > 0.0f) {
-        const f32(*at)[4] = GetTransform(mEntity)->mToWorld;  // warm
+        const f32(*at)[4] = GetPlace(mEntity)->mToWorld.m;  // warm
         f32 x = at[0][3], y = at[1][3], z = at[2][3];  // warm
-        const PlayerHandle* player = ((PlayerSession*)WorldOf(ctx)->mView)->mPlayer;  // warm
-        const u32* handle;
-        if (player->mUnk188)  // warm
-            handle = &player->mUnk188->mHandle;  // cold
-        else
-            handle = player->mUnk190 ? &player->mUnk190->mHandle : &player->mHandle;  // warm
+        const u32* handle = GetCameraHandleRare(MainViewOf(ctx)->mDirector);  // warm
         const EntityInfo* entity = (const EntityInfo*)((EntityWorld*)ctx)->mEntries[SlotOf(*handle)].mEntity;  // warm
-        const f32(*to)[4] = GetTransform(entity)->mToWorld;  // warm
+        const f32(*to)[4] = GetPlace(entity)->mToWorld.m;  // warm
         x -= to[0][3];  // warm
         y -= to[1][3];  // warm
         z -= to[2][3];  // warm
@@ -574,9 +557,9 @@ void CImageWidget::TickPlacement(StateContext* ctx, f32 dt) {
         const CEntityComponent* component = nullptr;
         if (handle != (u32)-1)  // warm
             component = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, handle);  // warm
-        const ImagePosition* position;
+        const Vec3* position;
         if (component && component->mEntity)  // warm
-            position = &GetTransform(component->mEntity)->mPosition;  // warm
+            position = &GetPlace(component->mEntity)->mPosition;  // warm
         else
             position = &kNoPosition;  // cold
         mImage.mRenderer->SetPosition(&position->x);  // warm

@@ -1,26 +1,9 @@
 // From an object's 16-byte id (+0x80) through the world's id map to its entity, and from there by the
 // 0xA10BAA67 value to the linked object. Names are guesses.
+#include "game/EntityComponent.h"
 #include "world/GuidHandleMap.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
-
-struct EntityParams {
-    u8 unk00[0xB0];
-    u32* mValues;  // 0xB0, parallel to mKeys
-    u8 unkB8[0x10];
-    s32 mCount;    // 0xC8
-    u8 unkCC[4];
-    u32* mKeys;    // 0xD0
-
-    const u32& Get(u32 key) const {
-        const u32* begin = mKeys;
-        const u32* end = begin + mCount;
-        const u32* it = FindKey(begin, end, key);
-        if (it == end)
-            return kParamDefault;
-        return mValues[it - begin];
-    }
-};
 
 struct IdWorld {
     u8 unk00[0x38];
@@ -32,16 +15,11 @@ struct IdLinkOwner {
     GuidKey mId;  // 0x80
 };
 
-struct EntitySlotObject {
-    u8 unk00[0x20];
-    const EntityParams* mEntity;  // 0x20
-};
-
 static inline EntityBase* LiveWorldObject(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
-    if (!obj || obj->mHandle != handle || !IsAlive(obj))
+    if (!IsAliveAs(obj, handle))
         return nullptr;
     return obj;
 }
@@ -51,10 +29,10 @@ static inline EntityBase* LiveWorldObject(EntityWorld* world, u32 handle) {
     EntityBase* obj = LiveWorldObject(world, handle);
     if (!obj)
         return nullptr;
-    const EntityParams* entity = ((EntitySlotObject*)obj)->mEntity;
+    const ParamSet* entity = ((EntityComponent*)obj)->mEntity;
     if (!entity)
         return nullptr;
-    return LiveWorldObject(world, entity->Get(0xA10BAA67));
+    return LiveWorldObject(world, entity->FindOfClass(0xA10BAA67));
 }
 
 EntityBase* FindIdLinkedObject232D0C(const IdLinkOwner* owner, EntityWorld* world)

@@ -13,22 +13,22 @@ void ReadPropsBDE058(PropsBDE058* p, CInputStream& in, const LooseDataScope& sco
 // 0x7100BDE058
 void ReadPropsBDE058(PropsBDE058* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xF50ECFA4:  // 40f9629d.EnumSlot
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mEnumSlot = tmp;
+                p->mEnumSlot = tmp;  // count 500000000
             }
             break;
         case 0xBF86350A:  // ControlParamSetter.InitialValue
-            ReadFloat(&p->mInitialValue, in, scope);
+            ReadFloat(&p->mInitialValue, in, scope);  // count 90187
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10999
             break;
         }
     }

@@ -29,8 +29,7 @@ struct Link {
     if (!id) {
         u32 handle = mHandle;  // cold
         EntityBase* e;  // cold
-        if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) ||  // cold
-            e->mHandle != handle || !IsAlive(e))  // cold
+        if (handle == kNullHandle || !(e = LiveAtNonNull(world, handle)))  // cold
             e = nullptr;  // cold
         IdComponent* c = CastEntity(e);  // cold
         id = c ? c->mId : 0;  // cold

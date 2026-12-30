@@ -9,29 +9,30 @@ struct Props9BB358 {
     bool mUnk0B;  // 0x0B
     bool mUnk0C;  // 0x0C
 
-    void Load(CInputStream& in) __asm__("Fn_71009BB358");  // 0x71009BB358
+    void Load(CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009BB358");  // 0x71009BB358
 };
 
 // 0x71009BB358
-void Props9BB358::Load(CInputStream& in) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+[[gnu::cold]] void Props9BB358::Load(CInputStream& in, const LooseDataScope& scope) {
+#pragma nounroll
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0xBEF6F382:
-            ReadBool(&mUnk09, &in);
-            break;
-        case 0x02336DA8:
-            ReadBool(&mUnk0B, &in);
-            break;
         case 0x28328FC7:
-            ReadBool(&mUnk08, &in);
+            ReadBool(&mUnk08, in, scope);  // count 1000000
             break;
-        case 0x0E5672BC:
-            ReadBool(&mUnk0A, &in);
+        case 0xBEF6F382:
+            ReadBool(&mUnk09, in, scope);  // count 1000000
             break;
         case 0x2369C435:
-            ReadBool(&mUnk0C, &in);
+            ReadBool(&mUnk0C, in, scope);  // count 30000
+            break;
+        case 0x02336DA8:
+            ReadBool(&mUnk0B, in, scope);  // count 30000
+            break;
+        case 0x0E5672BC:
+            ReadBool(&mUnk0A, in, scope);  // count 30000
             break;
         default:
             in.Skip(size);

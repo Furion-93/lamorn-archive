@@ -9,6 +9,7 @@
 #include "util/Bytes.h"
 #include "util/OwnedObject.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 #include "util/VectorInsert.h"  // placement new
 
 extern u8 kTextureValueVtable[] __asm__("g_71017779F8");  // 0x71017779F8 (read through GOT entry 0x7101822F98)
@@ -48,17 +49,12 @@ struct OptionalTextureValue {
     bool mIsSet;          // 0x60
 };
 
-struct SharedParam {
-    u64 mKey;            // 0x00
-    RefCounted* mOwner;  // 0x08
-};
-
 struct TextureView {
     u8 _000[0x38];
     OptionalTextureValue mTexture;  // 0x038
     TextureValue* mShown;           // 0x0A0
     s32 mParamCount;                // 0x0A8
-    SharedParam mParams[0x12];      // 0x0B0, how many there can be is not known
+    KeyedRef mParams[0x12];      // 0x0B0, how many there can be is not known
     u8 _1D0[0x1DC - 0x1D0];
     TextureSettings mSettings;      // 0x1DC
     f32 mShownUnk224;               // 0x224
@@ -141,7 +137,7 @@ void UpdateTextureView(TextureView* self) {
     self->mShownUnk224 = self->mUnk27C;
     self->mShownUnk228 = self->mUnk280;
     for (s64 i = 0; i < self->mParamCount; i++) {
-        RefCounted* owner = self->mParams[i].mOwner;
+        RefCounted* owner = self->mParams[i].mRef;
         if (DropCount(&owner->mRefCount) <= 0)
             owner->Destroy();
     }

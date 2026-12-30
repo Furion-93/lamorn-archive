@@ -28,7 +28,8 @@ namespace {
 
 struct OptionalRecordBuilder {
     u32 mPrevFlags;                 // 0x00
-    u32 mFlags;                     // 0x04, bit 0: a record is open
+    static constexpr u32 kIsOpen = 1;  // a record is
+    u32 mFlags;                     // 0x04, kIsOpen and a bit for each value that is set
     OptionalRecordVector mRecords;  // 0x08
     OptionalRecordD8 mCurrent;      // 0x18
     u8 unkF0[0x14];
@@ -46,7 +47,7 @@ struct OptionalRecordBuilder {
 
 // 0x7100159B34
 void OptionalRecordBuilder::Begin(const optrec::Vec3f& value) {
-    if (mFlags & 1) {
+    if (mFlags & kIsOpen) {
         u64 count = (s64)mRecords.mCount + 1;
         if (count > (u64)mRecords.mCapacity) {
             u32 doubled = (u32)mRecords.mCapacity * 2;              // cold
@@ -64,9 +65,9 @@ void OptionalRecordBuilder::Begin(const optrec::Vec3f& value) {
         unk108 = -1;
         unk110 = -1;
         mPrevFlags = mFlags;
-        mFlags = 1;
+        mFlags = kIsOpen;
     } else {
-        mFlags |= 1;  // cold
+        mFlags |= kIsOpen;  // cold
     }
     mCurrent.mVec3[0] = value;
 }

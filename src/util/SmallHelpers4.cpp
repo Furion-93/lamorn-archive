@@ -1,7 +1,9 @@
 // Small helpers, batch 4. Names are guesses.
+#include "game/EntityComponent.h"
 #include "math/Functions.h"
 #include "math/MatrixMath.h"
 #include "math/Numbers.h"
+#include "unk/ParamSet.h"
 #include "util/AnimKeys.h"
 
 // ---- the duration of an animation (like Anim11830DC, its data keeps the flag at 0xD4)
@@ -31,6 +33,7 @@ public:
 };
 
 // 0x7101192720
+// 0x7101192798
 float Anim1192720::GetDuration() {
     AnimData* data = mData;
     if (data->mUseData) {
@@ -54,6 +57,7 @@ float Anim1192720::GetDuration() {
 #include "audio/AudioEngine.h"
 #include "util/Atomic.h"
 #include "util/VirtualSlots.h"
+#include "world/EntityPlace.h"
 
 namespace nn {
 namespace audio {
@@ -95,17 +99,9 @@ void* PoolSlice::Write(size_t offset, const void* src, size_t size) {
     return dst;
 }
 
-// ---- one axis of an object's transform, picked by a mode (1/2: +-z, 3/4: +-x)
-struct Transform {
-    float m[3][4];  // rows; column 0 is x, column 2 is z
-};
-struct TransformNode {
-    u8 unk00[0x38];
-    Transform* mTransform;  // 0x38
-};
-struct AxisSource {
-    u8 unk00[0x20];
-    TransformNode* mNode;  // 0x20
+struct AxisSource : EntityComponent {
+    enum Axis : s32 { kForward = 1, kBack, kLeft, kRight };
+
     u8 unk28[0x2140];
     s32 mAxisMode;       // 0x2168
 };
@@ -113,19 +109,19 @@ Vec3 GetAxis(const AxisSource* obj) __asm__("Fn_7101200C38");
 
 // 0x7101200C38
 Vec3 GetAxis(const AxisSource* obj) {
-    const Transform* t;
+    const Matrix34* t;
     switch (obj->mAxisMode) {
-    case 1:
-        t = obj->mNode->mTransform;
+    case AxisSource::kForward:
+        t = &obj->mEntity->mPlace->mToWorld;
         return ForwardOf(*t);
-    case 2:
-        t = obj->mNode->mTransform;
+    case AxisSource::kBack:
+        t = &obj->mEntity->mPlace->mToWorld;
         return -ForwardOf(*t);
-    case 3:
-        t = obj->mNode->mTransform;
+    case AxisSource::kLeft:
+        t = &obj->mEntity->mPlace->mToWorld;
         return LeftOf(*t);
-    case 4:
-        t = obj->mNode->mTransform;
+    case AxisSource::kRight:
+        t = &obj->mEntity->mPlace->mToWorld;
         return -LeftOf(*t);
     default:
         return {0.0f, 0.0f, 0.0f};
@@ -241,11 +237,6 @@ struct ChildPosition {
     return {x, y};
 }
 
-// ---- the rotation that turns an object's z axis onto a target direction (identity when disabled)
-struct AxisNode {
-    u8 unk00[0x38];
-    const Matrix34* mTransform;  // 0x38
-};
 struct Cfg {
     u8 unk00[8];
     bool mEnabled;  // 0x08
@@ -254,25 +245,20 @@ struct TurnToTarget;
 Vec3 TargetDir(TurnToTarget* self, const Vec3* dir) __asm__("Fn_7100F19D00");             // 0x7100F19D00
 // as RotationBetween, but also for (nearly) equal and opposite directions
 Quat RotationBetweenAny(const Vec3* from, const Vec3* to) __asm__("Fn_71001B8A40");  // 0x71001B8A40
-struct TurnToTarget {
-    u8 unk00[0x20];
-    AxisNode* mNode;  // 0x20
-    u8 unk28[8];
-    Cfg* mCfg;          // 0x30
-
+struct TurnToTarget : ComponentWith<Cfg> {
     Quat GetTurn(const Matrix34* frame) __asm__("Fn_7100F19B98");
 };
 
 // 0x7100F19B98
 Quat TurnToTarget::GetTurn(const Matrix34* frame) {
-    if (!mCfg->mEnabled)
+    if (!mProps->mEnabled)
         return {1.0f, 0.0f, 0.0f, 0.0f};
     Vec3 target;
     {
         Vec3 dir = ForwardOf(*frame);
         target = TargetDir(this, &dir);
     }
-    const Matrix34* own = mNode->mTransform;
+    const Matrix34* own = &mEntity->mPlace->mToWorld;
     Vec3 axis = ForwardOf(*own);
     return RotationBetweenAny(&axis, &target);
 }

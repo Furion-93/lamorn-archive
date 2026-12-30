@@ -102,7 +102,7 @@ console; what changes is up to you.
 - Size of subtitles, messages and HUD, and the opacity of the HUD
 
 **New ways to play** (optional; Free Roam, Randomizer and boss rush one at a time)
-- **Free Roam:** after the Volt Forge you choose the order of the areas. It adds fast travel on the global map, a list of
+- **Free Roam:** after the Volt Forge you choose the order of the areas. It adds freer fast travel on the global map, a list of
   open goals, a shot of your choice and bounties in Sol Valley
 - **Randomizer:** swaps suits, beams, abilities and expansions by a seed. With logic on, nothing you need comes later than in the original.
   Hints when you save, a page with your finds, and the game's own window for what you get
@@ -157,14 +157,15 @@ function it checks only that one.
 
 ## Known problems
 
-State of v0.4.1:
+State of v0.4.2:
 
-- **First start and new areas:** the picture can stutter while shaders are compiled. Most are prepared ahead now, and later visits are smoother
+- **First start:** shaders are prepared from the title on. Wait until the percentage is gone, else the picture can stutter meanwhile. A few
+  shaders are not known ahead and can still cause a short stutter in a new area
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
 - **Linux in WSL** (inside Windows): the game crashes on the way into the first level, in Mesa's graphics driver for WSL. Use the Windows
   version there
 - **Vulkan** is not fully checked. If something looks wrong, go back to OpenGL in the launcher
-- **Controllers:** those of the Switch 2 are not supported yet. Switch controllers and the DualSense still need tests with real ones
+- **Controllers:** those of the Switch 2 may work on Windows with a USB cable, which is untested, but not over Bluetooth. Switch controllers and the DualSense still need tests with real ones
 - **Tested on little hardware:** mostly one PC with an NVIDIA card. Reports from AMD, Intel and real Linux PCs help a lot
 
 Something else? Open an [issue](https://github.com/Furion-93/lamorn-archive/issues) and attach the launcher's "Error report". It holds no

@@ -10,14 +10,13 @@ extern u8 vt_SceneNode[] __asm__("g_7101784070");  // 0x7101784070
 TSharedPtr<void> AddPart(ImageScene* scene, ImageNode* node,
                          OwnedNodePart* part) __asm__("Fn_71001C0D7C");  // 0x71001C0D7C
 
-// M: the order of the blocks; equiv EQUAL (100 %)
 // 0x71001C0968
-void ConstructSceneNode(ImageNode* self, const TSharedPtr<ImageScene>* scene, OwnedNodePart* part, bool isDrawn) {
+[[gnu::cold]] void ConstructSceneNode(ImageNode* self, const TSharedPtr<ImageScene>* scene, OwnedNodePart* part, bool isDrawn) {
     self->mPreviousNode = nullptr;
-    self->mNextNode = nullptr;
-    self->mPrevious = nullptr;
-    self->mNext = nullptr;
     self->mVtable = vt_SceneNode;
+    self->mNextNode = nullptr;
+    self->mNext = nullptr;
+    self->mPrevious = nullptr;
     new (&self->mScene) TSharedPtr<ImageScene>(*scene);
     new (&self->mHandle) TSharedPtr<void>();
     u8 flags = (self->mFlags & ~(ImageNode::kSceneDrawn | ImageNode::kDrawn | ImageNode::kAdded)) |

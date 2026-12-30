@@ -10,20 +10,27 @@ namespace phys {
 struct World;
 }
 
-struct EntityBase {
+// what every entity and every component of one begins with
+struct EntityHead {
     virtual void Unk00();
     virtual void Unk08();
-    virtual u32 GetTypeId();  // +0x10
+    virtual u32 GetTypeId();     // +0x10, a kType... of game/ComponentTypes.h
+    virtual u32 GetClassType();  // +0x18, the class the type belongs to (ComponentClassId there)
     u8 mUnk08[8];
     struct ComponentDef* mDef;  // 0x10, see ui/Component.h
-    u32 mHandle;              // 0x18
-    u8 mFlags;                // 0x1C, bits 1..2 hold the state (2 = alive)
+    u32 mHandle;                // 0x18
+    u8 mFlags;                  // 0x1C, bits 1..2 hold the state (2 = alive), see game/EntityHandle.h
+};
+
+// A component. For an entity itself, and for a component whose own fields are known, the parts after the head differ:
+// those are structs of their own that begin with EntityHead.
+struct EntityBase : EntityHead {
     u8 mUnk1D[3];
     struct ParamSet* mParams;  // 0x20, of the entity that the component belongs to
     u8 mUnk28[8];
     void* mProps;             // 0x30, the properties from the game's data
     u8 mUnk38[0x140 - 0x38];
-    u32 mLinkHandle;          // 0x140, handle of the entity's record
+    u32 mLinkHandle;          // 0x140, handle of the entity's body in the physics
 };
 
 struct EntityEntry {
@@ -34,6 +41,7 @@ struct EntityEntry {
     u32 mNext;  // 0x0C
 };
 
+// phys::World (physics/Physics.h) for code that only wants to know whether a body is there: each begins with its handle
 struct RecordTable {
     u8 mUnk00[0x10];
     u32* mRecords[1];  // 0x10, indexed by the low 11 bits of a handle
@@ -103,7 +111,7 @@ struct EntityWorld {
         if (handle == kNullHandle)
             return nullptr;  // inline-cold
         EntityBase* e = mEntries[SlotOf(handle)].mEntity;
-        if (!e || e->mHandle != handle || !IsAlive(e))
+        if (!IsAliveAs(e, handle))
             return nullptr;  // inline-cold
         if (e->GetTypeId() != type || e->GetTypeId() != type)
             return nullptr;  // inline-cold
@@ -133,13 +141,65 @@ struct WorldClock {
     Value mValues[1];  // 0x10
 };
 
+// The lookups by handle, in a world, a table or its entries. T is what the caller knows the entity or component to be.
+[[gnu::always_inline, gnu::nodebug]] inline const EntityEntry* EntriesOf(const EntityEntry* entries) {
+    return entries;
+}
+[[gnu::always_inline, gnu::nodebug]] inline const EntityEntry* EntriesOf(const EntityTable* table) {
+    return table->mEntries;
+}
+[[gnu::always_inline, gnu::nodebug]] inline const EntityEntry* EntriesOf(const EntityWorld* world) {
+    return world->mEntries;
+}
+
+// what stands in the place of a handle, without a check that it is still the one meant
+template <class T = EntityBase, class Table>
+[[gnu::always_inline, gnu::nodebug]] inline T* EntityAt(Table* table, u32 handle) {
+    return (T*)EntriesOf(table)[SlotOf(handle)].mEntity;
+}
+
+// the one with this handle when it is alive, null otherwise; for a handle that is known not to be kNullHandle
+template <class T = EntityBase, class Table>
+[[gnu::always_inline, gnu::nodebug]] inline T* LiveAtNonNull(Table* table, u32 handle) {
+    EntityBase* e = EntriesOf(table)[SlotOf(handle)].mEntity;
+    if (!IsAliveAs(e, handle))
+        return nullptr;
+    return (T*)e;
+}
+
+// the same, also null for kNullHandle
+template <class T = EntityBase, class Table>
+[[gnu::always_inline, gnu::nodebug]] inline T* LiveAt(Table* table, u32 handle) {
+    if (handle == kNullHandle)
+        return nullptr;
+    return LiveAtNonNull<T>(table, handle);
+}
+
+// the same when it also is of the type (a kType... of game/ComponentTypes.h)
+template <class T = EntityBase, class Table>
+[[gnu::always_inline, gnu::nodebug]] inline T* LiveOfType(Table* table, u32 handle, u32 type) {
+    EntityBase* e = LiveAt(table, handle);
+    if (!e || e->GetTypeId() != type)
+        return nullptr;
+    return (T*)e;
+}
+
+// the same when its type belongs to the class (ComponentClassId there)
+template <class T = EntityBase, class Table>
+[[gnu::always_inline, gnu::nodebug]] inline T* LiveOfClass(Table* table, u32 handle, u32 type) {
+    EntityBase* e = LiveAt(table, handle);
+    if (!e || e->GetClassType() != type)
+        return nullptr;
+    return (T*)e;
+}
+
 // the entity behind a handle when it is alive and of the given type (the type is asked twice, as in
 // the original), null otherwise
 inline EntityBase* FindTypedEntity(EntityWorld* world, u32 handle, u32 type) {
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == type && e->GetTypeId() == type)
+    if (IsAliveAs(e, handle) && e->GetTypeId() == type && e->GetTypeId() == type)
         return e;
     return nullptr;
 }
@@ -153,19 +213,12 @@ inline EntityBase* FindTypedEntityOnce(EntityWorld* world, u32 handle, u32 type)
     return e;
 }
 
-// asked for its class (ComponentClassId in game/ComponentTypes.h), vtable slot +0x18, instead of its type (+0x10)
-struct EntityWithClass {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual u32 Unk10();
-    virtual u32 GetClassType();  // +0x18
-};
-
+// asked for its class instead of its type
 // profile: _Z21FindTypedEntityOnce18P11EntityWorldjj
 inline EntityBase* FindTypedEntityOnce18(EntityWorld* world, u32 handle, u32 type) {
     EntityBase* e;
     if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || ((EntityWithClass*)e)->GetClassType() != type)
+        !IsAlive(e) || e->GetClassType() != type)
         e = nullptr;  // cold
     return e;
 }

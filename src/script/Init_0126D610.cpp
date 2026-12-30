@@ -2,7 +2,6 @@
 // Written by tools/gen_init.py, in the original's order.
 // order matters: tags
 #include "InitTags.h"
-#include "util/Opaque.h"
 
 extern u64a4 gInvalid __asm__("g_7101A35C90");
 extern u32 gLinkNone __asm__("g_7101A35C98"), gLinkThka __asm__("g_7101A35C9C"), gLinkComp __asm__("g_7101A35CA0"),
@@ -15,9 +14,8 @@ extern Guid g_7101A35CD8, g_7101A35CE8;
 extern TypedRef g_7101A35CF8;  // 0x7101A35CF8
 ENGINE_API void Destroy_71009FC994(void*) __asm__("Fn_71009FC994");
 
-void Init_0126D610() {  // 0x710126D610
-    // The original keeps the length in a callee-saved register across all calls.
-    size_t len = Opaque<size_t>(0x24);
+// 0x710126D610
+void Init_0126D610() {
     gLinkNone = 0;
     gLinkThka = FourCC("THKA");
     gInvalid = 0xFFFFFFFFFFFFFFFF;
@@ -34,8 +32,8 @@ void Init_0126D610() {  // 0x710126D610
     gMessageTact = FourCC("TACT");
     gMessageAcmp = FourCC("ACMP");
     gMessageIcmp = FourCC("ICMP");
-    g_7101A35CD8 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", len);
-    g_7101A35CE8 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", len);
+    g_7101A35CD8 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
+    g_7101A35CE8 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", 0x24);
     g_7101A35CF8.mType = *GetDefaultType();
     g_7101A35CF8.mValue = 0;
     DestroyAtExit(Destroy_71009FC994, &g_7101A35CF8);

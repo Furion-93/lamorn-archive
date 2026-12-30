@@ -1,36 +1,18 @@
 // Where a message comes from, as an entity's handle with its matrix (DamagePlace in game/DamageInfo.h has the same
 // form): from the component's own entity, from another entity as long as it is alive, or as it was written down in the
 // source. Names are guesses.
+#include "game/EntityComponent.h"
 #include "math/Transform.h"
+#include "unk/ParamSet.h"
+#include "world/EntityPlace.h"
 
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0") NOCAPTURE;  // memcpy (PLT)
-
-struct EntityTable;
-
-struct EntityPlace {
-    u8 unk00[0x38];
-    const Matrix34* mMatrix;  // 0x38
-};
-
-struct PlacedEntity {
-    u8 unk00[0x18];
-    u32 mId;              // 0x18
-    EntityPlace* mPlace;  // 0x20
-};
-
-PlacedEntity* FindAliveEntity(EntityTable* table,
-                              u64 handle) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");  // 0x710031DF70
 
 struct PlaceProps {
     enum Mode : s32 { kOwn = 1, kOther = 2 };  // else: as written down
 
     u8 unk00[0x10];
     s32 mMode;  // 0x10
-};
-
-struct PlaceComponent : PlacedEntity {
-    u8 unk28[0x30 - 0x28];
-    PlaceProps* mProps;  // 0x30
 };
 
 struct PlaceSource {
@@ -40,32 +22,32 @@ struct PlaceSource {
     OptionalMatrix34 mMatrix;  // 0x0C, valid at 0x3C
 };
 
-struct EntityPlacement {
+struct SourcePlace {
     u32 mId;                   // 0x00
     OptionalMatrix34 mMatrix;  // 0x04, valid at 0x34
 };
 
-EntityPlacement ResolvePlace(
-    const PlaceComponent* self, u8* world,
+SourcePlace ResolvePlace(
+    const ComponentWith<PlaceProps>* self, u8* world,
     const PlaceSource*
         src) __asm__("_Z18ResolvePose1025140PK16PoseOwner1025140PhPK17PoseSource1025140");  // 0x7101025140
 
 // M: scheduling only: the original sets up the memcpy destination before storing the valid flag
 // (and the source before the destination on the stored-matrix path)
 // 0x7101025140
-EntityPlacement ResolvePlace(const PlaceComponent* self, u8* world,
+SourcePlace ResolvePlace(const ComponentWith<PlaceProps>* self, u8* world,
                              const PlaceSource* src) {  // hot
-    EntityPlacement r;
+    SourcePlace r;
     u32 id;
-    const PlacedEntity* obj = nullptr;
+    const EntityComponent* obj = nullptr;
     switch (self->mProps->mMode) {
     case PlaceProps::kOwn:
-        id = self->mId;
+        id = self->mHandle;
         __asm__("" : "+r"(id));
         obj = self;
         break;
     case PlaceProps::kOther:
-        obj = FindAliveEntity((EntityTable*)(world + 0x38), src->mHandle);  // cold
+        obj = (const EntityComponent*)FindAliveEntity((EntityTable*)(world + 0x38), src->mHandle);  // cold
         id = src->mHandle;  // cold
         __asm__("" : "+r"(id));  // cold
         break;  // cold
@@ -73,10 +55,10 @@ EntityPlacement ResolvePlace(const PlaceComponent* self, u8* world,
         break;
     }
     if (obj) {
-        const EntityPlace* h = obj->mPlace;
+        const ParamSet* entity = obj->mEntity;
         r.mId = id;
         r.mMatrix.mValid = 1;
-        CopyBytes(&r.mMatrix.mMatrix, h->mMatrix, sizeof(Matrix34));
+        CopyBytes(&r.mMatrix.mMatrix, &entity->mPlace->mToWorld, sizeof(Matrix34));
         return r;
     }
     r.mId = src->mId;                                                            // cold

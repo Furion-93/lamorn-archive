@@ -2,6 +2,7 @@
 // Where a character stands. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/MatrixRows.h"
 #include "ui/CharacterRenderer.h"
 #include "util/AtOffset.h"
 
@@ -29,26 +30,18 @@
     out->m[2][3] = place.mPosition[2];
 }
 
-// row * matrix, the fourth row of the matrix is 0 0 0 1
-[[gnu::always_inline]] static inline float32x4_t MultiplyRow(float32x4_t row, const float32x4_t* matrix) {
-    float32x4_t sum = vmulq_laneq_f32(matrix[0], row, 0);
-    sum = vfmaq_laneq_f32(sum, matrix[1], row, 1);
-    sum = vfmaq_laneq_f32(sum, matrix[2], row, 2);
-    return vaddq_f32(vsetq_lane_f32(vgetq_lane_f32(row, 3), vdupq_n_f32(0.0f), 3), sum);
-}
-
 // where the character stands, with its scale and what the animation has moved it
 [[gnu::always_inline]] static inline void GetToWorld(AnimatedCharacter* character, Mtx34* out) {
     AnimatedCharacter::Pose* pose = character->GetPose();
     const AnimatedCharacter::PlacementRef* ref = pose->GetPlacementRef();
-    const EntityPlacement* placement = ref->mPlacement;
+    const EntityPlace* placement = ref->mPlacement;
     float32x4_t rows[3];
 #pragma unroll
     for (s32 i = 0; i < 3; i++) {
-        rows[i] = vld1q_f32(placement->mToWorld[i]);
-        rows[i] = vsetq_lane_f32(placement->mScale[0] * vgetq_lane_f32(rows[i], 0), rows[i], 0);
-        rows[i] = vsetq_lane_f32(placement->mScale[1] * vgetq_lane_f32(rows[i], 1), rows[i], 1);
-        rows[i] = vsetq_lane_f32(placement->mScale[2] * vgetq_lane_f32(rows[i], 2), rows[i], 2);
+        rows[i] = vld1q_f32(placement->mToWorld.m[i]);
+        rows[i] = vsetq_lane_f32(placement->mScale.x * vgetq_lane_f32(rows[i], 0), rows[i], 0);
+        rows[i] = vsetq_lane_f32(placement->mScale.y * vgetq_lane_f32(rows[i], 1), rows[i], 1);
+        rows[i] = vsetq_lane_f32(placement->mScale.z * vgetq_lane_f32(rows[i], 2), rows[i], 2);
     }
     if (pose->mHasRoot) {
         Mtx34 root;

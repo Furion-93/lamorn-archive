@@ -4,6 +4,7 @@
 #include "util/Atomic.h"
 #include "util/InlineBuffer.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 struct SlotEntryRef {
     void* mSlots;  // 0x00
@@ -20,12 +21,6 @@ struct OptionalSlotEntry {
     }
     SlotEntryRef mRef;  // 0x00
     bool mHas;          // 0x18
-};
-
-// shared pointer: {object, owner}, the owner is released
-struct SharedRef {
-    void* mPtr;
-    RefCounted* mOwner;  // 0x08
 };
 
 // shared pointers: one inline, the rest on the heap

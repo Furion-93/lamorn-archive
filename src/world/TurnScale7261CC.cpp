@@ -8,6 +8,8 @@
 // is caught. The original keeps the uncommon paths (mode 1, no scale, zero offset) at the end.
 #include <arm_neon.h>
 
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
@@ -15,9 +17,11 @@
 #include "math/MatrixMath.h"
 #include "math/Numbers.h"
 #include "math/Vectors.h"
+#include "unk/ParamSet.h"
 #include "util/Bytes.h"
 #include "util/FastMath.h"
 #include "world/AnimatedModel.h"
+#include "world/EntityPlace.h"
 
 struct Obj;
 struct OptPoint {
@@ -39,16 +43,9 @@ struct Motion {
 Motion* GetClipMotion(AnimatedCharacter* character, s32 clip, Motion* out,
                       const Vec2* angle) __asm__("_Z16AcceptedBy72669CP12Parent72669CiPv");
 
-struct Owner {
-    u8 _00[0x38];
-    const Matrix34* mMatrix;  // 0x38
-};
-
-struct Self {
-    u8 _00[0x20];
-    Owner* mOwner;  // 0x20
+struct Self : EntityComponent {
     u8 _28[0xC8 - 0x28];
-    u32 mEntity;  // 0xC8
+    u32 mModel;  // 0xC8
     u8 _CC[0x398 - 0xCC];
     s32 mMode;  // 0x398
     u8 _39C[0x561 - 0x39C];
@@ -65,19 +62,11 @@ static inline Vec3 Flatten(const Vec3& a, const Vec3& n) { return a - n * vec::D
 // normalizes v in place (zero when not finite or too short) and returns its length
 static inline f32 Normalize(Vec3& v) {
     if (IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && Dot(v, v) >= kMinLengthSq) {
-        float32x2_t lo = vld1_f32(&v.x);
-        float32x2_t hi = LoadOne(v.z);
-        float32x4_t q = vcombine_f32(lo, hi);
-        float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-        s = vpadd_f32(s, s);
-        float32x2_t e = vrsqrte_f32(s);
-        e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-        e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-        f32 len = vget_lane_f32(vmul_f32(s, e), 0);
-        q = vmulxq_lane_f32(q, e, 0);
-        vst1_f32(&v.x, vget_low_f32(q));
-        v.z = vgetq_lane_f32(q, 2);
-        return len;
+        float32x4_t q = LoadXyz(&v.x);
+        float32x2_t s = LengthSq2(q);
+        float32x2_t e = Rsqrt2(s);
+        v = StoreXyz<Vec3>(vmulxq_lane_f32(q, e, 0));
+        return vget_lane_f32(vmul_f32(s, e), 0);
     }
     v = {0.0f, 0.0f, 0.0f};
     return 0.0f;
@@ -85,11 +74,10 @@ static inline f32 Normalize(Vec3& v) {
 
 // 0x71007261CC
 void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, bool* aligned) {
-    EntityBase* e = world->mEntries[SlotOf(self->mEntity)].mEntity;
-    e->GetTypeId();
+    EntityBase* e = GetEntityAt(world, self->mModel);
     AnimatedCharacter* character = (*AnimatedModelComponent::Of(e)->mModel)->mCharacter;
     Matrix34 m;
-    CopyBytes(&m, self->mOwner->mMatrix, sizeof(m));
+    CopyBytes(&m, &self->mEntity->mPlace->mToWorld, sizeof(m));
     Vec3 pos = PositionOf(m);
     Vec3 target = Target((ActorSelf*)self, world);
     Vec3 up = UpOf(m);

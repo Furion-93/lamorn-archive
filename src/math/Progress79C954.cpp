@@ -5,8 +5,10 @@
 #include "util/FastMath.h"
 
 struct Progress {
+    enum Kind : u32 { kNoLength = 0, kNoProgress = 0x1000000 };
+
     u32 _00;
-    u32 mKind;        // 0x04
+    u32 mKind;        // 0x04, Kind
     f32 mLength;      // 0x08
     s32 mPercent;     // 0x0C
     f32 mProgress;    // 0x10
@@ -18,11 +20,11 @@ struct Progress {
 // 0x710079C954
 void Progress::Update(s32 frames, f32 fraction) {
     f32 t;
-    if (mKind == 0x1000000) {
+    if (mKind == kNoProgress) {
         mProgress = 0.0f;  // warm 600
         t = 0.0f;  // warm 600
     } else {
-        f32 len = mKind != 0 ? mLength : 1.0f;
+        f32 len = mKind != kNoLength ? mLength : 1.0f;
         t = Clamp01(((f32)frames + fraction) * FastRecip(len));
         mProgress = t;
     }

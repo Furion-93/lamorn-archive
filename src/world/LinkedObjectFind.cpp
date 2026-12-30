@@ -29,11 +29,8 @@ EntityBase* FindLinkedObject(const LinkingObject* self, EntityWorld* world) {
     EntityBase* first = world->Find(globals->Get(kTypeControlBeam), kTypeControlBeam);
     if (!first)
         return nullptr;
-    u32 link = ((const LinkedWorldObject*)first)->mLink;
-    if (link == kNullHandle)
-        return nullptr;
-    EntityBase* next = world->mEntries[SlotOf(link)].mEntity;
-    if (!next || next->mHandle != link || !IsAlive(next))
+    EntityBase* next = LiveAt(world, ((const LinkedWorldObject*)first)->mLink);
+    if (!next)
         return nullptr;
     const ParamSet* params = ((const ParamUser*)next)->mParams;
     if (!params)

@@ -7,6 +7,8 @@
 // lookup key in a register and lays the loop over the links out after the first lookup.
 #include "game/ComponentCallbacks.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
+#include "game/EntityLookup.h"
 #include "math/Numbers.h"
 #include "unk/ParamSet.h"
 
@@ -29,13 +31,7 @@ void OnRestart() __asm__("Fn_7100F5E8D8");
 void MayAvoid() __asm__("Fn_7100F5E918");  // not while the flag +0x1A8 is set
 extern const f32 kValueFactor __asm__("g_71013BE790");
 
-struct AttackPathComponent {
-    u8 _00[0x10];
-    ComponentDef* mDef;    // 0x10
-    u8 _18[0x20 - 0x18];
-    const ParamSet* mEntity;  // 0x20
-    u8 _28[0x30 - 0x28];
-    Config* mConfig;  // 0x30
+struct AttackPathComponent : ComponentWith<Config> {
     u8 _38[0x58 - 0x38];
     u8 mSetup[0x148 - 0x58];  // 0x58
     f32 mValueA;            // 0x148
@@ -95,12 +91,11 @@ void Activate(AttackPathComponent* self, EntityWorld* world) {  // hot
         BoundCallback cb = {self, (void*)&MayAvoid, 0, 0};
         AddAvoiderCallback(e, cb);
     }
-    u8 mode = self->mConfig->mMode;
+    u8 mode = self->mProps->mMode;
     const ParamSet* p = self->mEntity;
-    const u32* id = p ? &p->mUnk18 : &kParamDefault;
+    const u32* id = p ? &p->mHandle : &kParamDefault;
     Setup(self->mSetup, world, *id, -1, mode, 0.0f, kMaxFloat);
-    EntityBase* e = world->mEntries[SlotOf(self->mNavigation)].mEntity;
-    e->GetTypeId();
+    EntityBase* e = GetEntityAt(world, self->mNavigation);
     f32 v = ((Data*)e->mProps)->mValue * kValueFactor;
     self->mValueB = v;
     self->mValueA = v;

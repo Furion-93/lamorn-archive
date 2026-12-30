@@ -5,6 +5,7 @@
 // and aligns the loop. M: register choice and load pairing differ; generated equiv 96 % / 96 %, 0 different
 // (only weak notes on the float registers s2/s3, which the u32 result does not use); earlier: 100 % covered, no
 // difference. Names are guesses.
+#include "math/Box.h"
 #include "types.h"
 
 struct Plane {
@@ -18,17 +19,12 @@ struct PlaneSet {
     u8 mMask;           // 0xC8
 };
 
-struct Box {
-    f32 minX, minY, minZ;
-    f32 maxX, maxY, maxZ;
-};
-
 u32 ClassifyBox(const PlaneSet* set, const Box* box) __asm__("fn_71005C2AE0");
 
 // 0x71005C2AE0
 u32 ClassifyBox(const PlaneSet* set, const Box* box) {
-    f32 minX = box->minX, minY = box->minY, minZ = box->minZ;
-    f32 maxX = box->maxX, maxY = box->maxY, maxZ = box->maxZ;
+    f32 minX = box->mMin.x, minY = box->mMin.y, minZ = box->mMin.z;
+    f32 maxX = box->mMax.x, maxY = box->mMax.y, maxZ = box->mMax.z;
     u8 mask = set->mMask;
     u32 result = 1;  // hot
     for (u32 i = 0; i < set->mCount; i++) {

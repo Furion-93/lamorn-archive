@@ -2,17 +2,11 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/Atomic.h"
-
-class Counted {
-public:
-    virtual void Unk00();
-    virtual void Destroy();  // 0x08
-    s32 mRefCount;           // 0x08
-};
+#include "util/RefCounted.h"
 
 struct Buffers {
     u8 _00[0x10];
-    Counted* mRef;     // 0x10
+    RefCounted* mRef;     // 0x10
     u8 _18[0x8];
     void* mBuffer20;   // 0x20
     u8 _28[0x468 - 0x28];
@@ -28,7 +22,7 @@ void Buffers::Destroy() {
     Free(mBuffer478);
     Free(mBuffer468);
     Free(mBuffer20);
-    if (Counted* r = mRef) {
+    if (RefCounted* r = mRef) {
         if (DropCount(&r->mRefCount) == 0)
             r->Destroy();
         mRef = nullptr;

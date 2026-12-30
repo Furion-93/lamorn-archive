@@ -5,12 +5,12 @@
 // Status M: hand-made states (tools/synth/BoxRibbonE03CD0.py, equiv --real --no-step-in with the options given
 // there): no difference at 100 % / 99 % in 64 states, 17/24 mutations noticed (the rest only in the bounds and a
 // vertex passed on the stack, weak). Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2.
+#include "math/Box.h"
 #include "math/Functions.h"
 #include "math/VectorMath.h"
 #include "memory/HeapAlloc.h"
 #include "world/PathMesh.h"
 
-extern const MeshBounds kEmptyBounds __asm__("g_71013C2E70");  // min 1e12, max -1e12
 
 void* BuildPipeMesh(PathMover* mover, const AudioVec3* firstUp, void* material, f32 step, f32 width, f32 height,
                     f32 thickness) __asm__("Fn_7100E03CD0");
@@ -126,7 +126,7 @@ void* BuildPipeMesh(PathMover* mover, const AudioVec3* firstUp, void* material, 
     }
 
     MeshBuffers buffers;
-    buffers.mBounds = kEmptyBounds;
+    buffers.mBounds = kEmptyBoxWithoutMaxZ;
     f32 maxZ = 0.0f;  // (with no vertex the original has the 0.0 of the loop over the pipes in s2)
     if (vertices.mCount != 0) {
         BoundsBuilder builder;

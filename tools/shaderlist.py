@@ -1,6 +1,7 @@
 """Which programs a level needs, for compiling them before the first play (port/launcher/ShadersAhead.cpp).
 
   shaderlist.py <romfs> 'Gal Fed' <run> [<run> ...] ['Volt Forge' <run> ...]   writes port/launcher/ShadersAhead.inc
+  shaderlist.py --add <romfs> 'Gal Fed' <run> [<run> ...]   puts what these runs need and the level's list lacks at the end of that list
 
 One list per level (folder of Worlds/Suits) with the runs that were in it. The first list is prepared with every start; another one, which
 leaves out what the first one has, when she comes into the level or one that leads there (BEFORE).
@@ -17,6 +18,7 @@ import ctypes.util
 import glob
 import hashlib
 import os
+import re
 import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -30,6 +32,7 @@ BEFORE = {'Chrono Tower': ['Gal Fed', 'Sol Valley'], 'Fury Green': ['Chrono Towe
 BEFORE.update({level: ['Sol Valley'] for level in ('Volt Forge', 'Flare Pool', 'Ice Belt', 'Great Mine')})
 OUT = os.path.join(ROOT, 'port', 'launcher', 'ShadersAhead.inc')
 SIG = slice(0x80, 0xC0)  # code behind the header: tells most shaders apart
+EMPTY, EMPTY_ID = '9c5daf7643bc6a16', 0xFFFF  # the pixel shader of draws that only write depth: in no file, ShadersAhead.cpp has it (kEmptyPixel)
 MARGIN = 0x50  # a dumped shader holds so much of what stood behind it in memory (NvnObjects.cpp DumpedBytes)
 
 
@@ -155,7 +158,77 @@ def find_places(romfs, levels, wanted):
     return assets, places
 
 
+def add(romfs, level, runs):
+    """More programs for one list of the present file; the runs behind the rest of it are not needed"""
+    text = open(OUT, encoding='utf-8').read()
+    tables = {m[1]: m[2].split('\n') for m in re.finditer(r'^constexpr [^\n=]*?(\w+)\[\] = \{\n(.*?)\n\};', text, re.S | re.M)}
+    numbers = lambda line: [int(n, 0) for n in re.findall(r'0x[0-9a-f]+|\d+', re.sub(r'"[^"]*"|ull', '', line))]  # noqa: E731
+    lists = [(numbers(line), line.split('"')[1]) for line in tables['kLists']]
+    number = [name for _, name in lists].index(level)
+    sizes = [numbers(line)[4] for line in tables['kAssets']]
+    hashes = [line.rstrip('},').split(',')[-1][2:] for line in tables['kShaders']]
+    begins = [sum(sizes[:l[1]]) for l, _ in lists]  # of kPrograms
+
+    def known(n):
+        for line in tables['kPrograms'][begins[n]:begins[n] + lists[n][0][3]]:
+            stages, state = re.match(r'\{\{([\d,]+)\},(.*)\},', line).groups()
+            yield tuple(EMPTY if int(i) == EMPTY_ID else hashes[int(i) - 1] for i in stages.split(',') if i != '0'), state
+    had = set(known(0)) | set(known(number))
+    seen = {stages for stages, _ in had}
+    programs, wanted, guessed = read_runs(runs, {})
+    length = {h: len(code) for l in wanted.values() for h, code in l}
+    assets, places = find_places(romfs, {level}, wanted)
+    taken, lost, ids = {}, 0, {}
+    for stages, how in programs.items():
+        new = [s for s in ('%d,0x%x,0x%x' % (r, v, t) for v, t, r in how) if (stages, s) not in had]
+        if not new or stages in seen and stages in guessed:
+            continue
+        both = set.intersection(*(set(places.get(h, ())) for h in stages if h != EMPTY))
+        if not both or len(stages) > 3:
+            lost += 1
+            continue
+        asset = min(both, key=lambda a: (a not in taken, a))
+        taken.setdefault(asset, []).extend((stages, s) for s in new)
+    asset_lines, program_lines = [], []
+    for a, wants in taken.items():
+        name, at, size, plain, frames = assets[a]
+        if '"%s",' % name not in tables['kFiles']:
+            tables['kFiles'].append('"%s",' % name)
+        asset_lines.append('{%d,%d,%d,%d,%d},' % (at, size, plain, tables['kFiles'].index('"%s",' % name), len(wants)))
+        for stages, state in wants:
+            use = []
+            for h in stages:
+                if h == EMPTY:
+                    use.append(str(EMPTY_ID))
+                    continue
+                frame = places[h][a]
+                packed, found = frames[frame]
+                if (a, h) not in ids:
+                    tables['kShaders'].append('{%d,%d,%d,%d,%d,0x%s},' % (frame, packed, *found[h], length[h], h))
+                    ids[a, h] = len(tables['kShaders'])
+                use.append(str(ids[a, h]))
+            program_lines.append('{{%s},%s},' % (','.join(use), state))
+    if len(tables['kShaders']) > 0xFFFE:
+        sys.exit('too many shaders for 16 bit numbers')
+    end, last = lists[number][0][1] + lists[number][0][2], begins[number] + lists[number][0][3]
+    tables['kAssets'][end:end] = asset_lines
+    tables['kPrograms'][last:last] = program_lines
+    for n, (l, name) in enumerate(lists):
+        if n == number:  # another id: players who have prepared the shorter list get the rest
+            l[0] = int(hashlib.sha256(('%x' % l[0] + '\n'.join(asset_lines + program_lines)).encode()).hexdigest()[:16], 16)
+            l[2] += len(asset_lines)
+            l[3] += len(program_lines)
+        elif l[1] >= end:
+            l[1] += len(asset_lines)
+        tables['kLists'][n] = '{0x%016xull,"%s",%d,%d,%d},' % (l[0], name, *l[1:])
+    with open(OUT, 'w', newline='\n') as f:
+        f.write(re.sub(r'^(constexpr [^\n=]*?(\w+)\[\] = \{\n).*?(\n\};)', lambda m: m[1] + '\n'.join(tables[m[2]]) + m[3], text, flags=re.S | re.M))
+    print('%s: %d programs more in %d materials, %d not found' % (level, len(program_lines), len(asset_lines), lost))
+
+
 def main():
+    if len(sys.argv) > 4 and sys.argv[1] == '--add':
+        return add(sys.argv[2], sys.argv[3], sys.argv[4:])
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     romfs, jobs = sys.argv[1], []  # [(level, runs)]
@@ -178,7 +251,7 @@ def main():
             if not new:
                 known += 1
                 continue
-            both = set.intersection(*(set(places.get(h, ())) for h in stages))
+            both = set.intersection(*(set(places.get(h, ())) for h in stages if h != EMPTY))
             if not both or len(stages) > 3:
                 lost.append(stages)
                 continue
@@ -196,6 +269,9 @@ def main():
             for stages, (variant, textures, raster) in taken[a]:
                 ids = []
                 for h in stages:
+                    if h == EMPTY:
+                        ids.append(EMPTY_ID)
+                        continue
                     frame = places[h][a]
                     packed, found = frames[frame]
                     entry = '{%d,%d,%d,%d,%d,0x%s},' % (frame, packed, *found[h], length[h], h)
@@ -209,7 +285,7 @@ def main():
                 room[0] |= 1 << number if number else 0
                 room[1] = number if l == level else room[1]
         print('%s: %d programs in %d states in %d materials; %d are in the first list, %d not found' % (level, len(programs) - len(lost) - known, states, len(order), known, len(lost)))
-        missing = {h for s in lost for h in s if h not in places}
+        missing = {h for s in lost for h in s if h not in places and h != EMPTY}
         print('  shaders in no file: %d of %d' % (len(missing), len({h for s in programs for h in s})))
     if len(shaders) > 0xFFFE:
         sys.exit('too many shaders for 16 bit numbers')

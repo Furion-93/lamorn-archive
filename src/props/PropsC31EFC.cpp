@@ -17,36 +17,36 @@ struct PropsC31EFC {
 void ReadPropsC31EFC(PropsC31EFC* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C31EFC
-void ReadPropsC31EFC(PropsC31EFC* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC31EFC(PropsC31EFC* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
         case 0xB11580E1:
             {
                 StreamGuid tmp;
-                ReadGuid(&tmp, &in);
-                p->mGuid08 = tmp;
+                ReadGuid(&tmp, &in);  // count 100000
+                CopyByWord(&p->mGuid08, tmp);  // count 100000
             }
             break;
         case 0x6BDEF762:
-            p->mUnk38 = ReadBoolHot(in);
+            p->mUnk38 = ReadBoolRare(in);  // count 53872
             break;
         case 0xDBE12B90:
-            ReadBool(&p->mUnk3A, in, scope);
-            break;
-        case 0x7600C5BB:
-            ReadBool(&p->mUnk3B, in, scope);
-            break;
-        case 0x9F9862D7:
-            ReadBool(&p->mUnk39, in, scope);
+            ReadBool(&p->mUnk3A, in, scope);  // count 7575
             break;
         case 0x14585F6C:
-            Fn_71007B6390(&p->mUnk18, in, scope);
+            Fn_71007B6390(&p->mUnk18, in, scope);  // count 1010
+            break;
+        case 0x7600C5BB:
+            ReadBool(&p->mUnk3B, in, scope);  // count 3872
+            break;
+        case 0x9F9862D7:
+            ReadBool(&p->mUnk39, in, scope);  // count 3872
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 999
             break;
         }
     }

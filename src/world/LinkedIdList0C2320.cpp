@@ -9,6 +9,7 @@
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
+#include "util/ValueBlock.h"
 #include "world/ComponentTable.h"
 
 void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity);  // 0x71005659DC
@@ -24,12 +25,6 @@ struct MoverSet {
 struct EmptyMoverSet {
     void* mVtable;
 };
-struct MoverSetOwner {
-    void* mVtable;
-    s32 mRefCount;  // 0x08
-    void* mObject;  // 0x10
-};
-
 // takes over the object
 void ResetTo(TSharedPtr<void>* ptr, void* object) __asm__("Fn_71000C33F4");  // 0x71000C33F4
 
@@ -95,8 +90,8 @@ void MoverList::Build(EntityWorld* world) {
             if (DropCount(&mResult.mOwner->mRefCount) <= 0)
                 mResult.mOwner->Destroy();
             mResult.mPtr = set;
-            auto* owner = AllocFor<MoverSetOwner>();
-            owner->mObject = set;
+            auto* owner = AllocFor<ValueBlock<void*>>();
+            owner->mObj = set;
             owner->mRefCount = 1;
             owner->mVtable = vt_MoverSetOwner;
             mResult.mOwner = (RefCounted*)owner;

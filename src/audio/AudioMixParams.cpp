@@ -93,11 +93,12 @@ void ApplyMixParams(f32 level, void* out, const void* in) {
 
 // 0x710019F2F8
 void OnTimedFadesRemoved(TimedFades* fades) {
-    ChannelMask mask = {};
+    ChannelMask mask;
+    mask = {};
     fades->mAll = mask;
     for (TimedFade* e = fades->mData; e != fades->mData + fades->mCount; e++) {
         for (s32 j = 0; j < 8; j++)
-            fades->mAll.mBits[j] = mask.mBits[j] = e->mMask.mBits[j] | mask.mBits[j];
+            fades->mAll.mBits[j] = mask.mBits[j] = mask.mBits[j] | e->mMask.mBits[j];
     }
 }
 

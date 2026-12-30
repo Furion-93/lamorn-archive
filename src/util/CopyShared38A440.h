@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/KeyedSharedPtr.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 
@@ -11,38 +12,16 @@ struct RecordGuid {
 };
 extern const RecordGuid kNullRecordGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
-struct SharedKeyRef {
-    void* mKey;        // 0x00
-    RefCounted* mRef;  // 0x08
-
-    SharedKeyRef() : mKey(nullptr), mRef(&gEmptyKeyedObject) { mRef->AddRef(); }
-    SharedKeyRef(const SharedKeyRef& other) : mKey(other.mKey), mRef(other.mRef) { mRef->AddRef(); }
-    ~SharedKeyRef() {
-        if (DropCount(&mRef->mRefCount) <= 0)
-            mRef->Destroy();  // cold
-    }
-    SharedKeyRef& operator=(const SharedKeyRef& other) {
-        if (mKey != other.mKey) {
-            if (DropCount(&mRef->mRefCount) <= 0)
-                mRef->Destroy();  // cold
-            mKey = other.mKey;
-            mRef = other.mRef;
-            mRef->AddRef();
-        }
-        return *this;
-    }
-};
-
 struct TwoRefElem {
     u8 _00[0x1F];
-    SharedKeyRef mFirst;   // 0x20
-    SharedKeyRef mSecond;  // 0x30
+    TKeyedPtr<void> mFirst;   // 0x20
+    TKeyedPtr<void> mSecond;  // 0x30
 };
 static_assert(sizeof(TwoRefElem) == 0x40);
 
 struct OneRefElem {
     u64 _00[3];
-    SharedKeyRef mRef;  // 0x18
+    TKeyedPtr<void> mRef;  // 0x18
     u8 mFlag;           // 0x28
 };
 static_assert(sizeof(OneRefElem) == 0x30);
@@ -121,7 +100,7 @@ struct RecordList {
 };
 
 struct TwoListRecord {
-    SharedKeyRef mKey;              // 0x00
+    TKeyedPtr<void> mKey;              // 0x00
     RecordGuid mId = kNullRecordGuid;  // 0x10
     RecordList<TwoRefElem> mFirst;    // 0x20
     RecordList<OneRefElem> mSecond;   // 0x40

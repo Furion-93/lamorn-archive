@@ -25,8 +25,8 @@ struct SkinnedNode : ImageNode {
 
     u8 _9A[0xA0 - 0x9A];
     JointPose* mPose;                         // 0xA0
-    Aabb* mValidBounds;                       // 0xA8, mBounds or null
-    Aabb mBounds;                             // 0xB0
+    Box* mValidBounds;                       // 0xA8, mBounds or null
+    Box mBounds;                             // 0xB0
     u8 mSkinnedChanges;                       // 0xC8, Changes; mChanges is not used
     ModelColors mColors;                      // 0xCC
     u32 mChangedAnimations;                   // 0x114, a bit for each of mAnimations with another value
@@ -218,8 +218,8 @@ struct CharacterAsset {
         u8 _20[0x30 - 0x20];
         u32 mKind;            // 0x30, 'SMDL' or 'CMDL', without a skeleton
         AssetGuid mModel;     // 0x34
-        const Aabb* mBounds;  // 0x48, mOwnBounds once they are known, see SetModelBounds
-        Aabb mOwnBounds;      // 0x50
+        const Box* mBounds;  // 0x48, mOwnBounds once they are known, see SetModelBounds
+        Box mOwnBounds;      // 0x50
         AssetRef* mAsset;     // 0x68, null until the first node is made
     };
     // models that take turns: which of them is shown is a value of the pose
@@ -406,10 +406,10 @@ struct AnimatedCharacter {
     struct BoundsSource {
         virtual void V00();
         virtual void Delete();                                        // +0x08
-        virtual const Aabb* GetBounds(AnimatedCharacter* character);  // +0x10
-        virtual const Aabb* GetLastBounds();                          // +0x18
+        virtual const Box* GetBounds(AnimatedCharacter* character);  // +0x10
+        virtual const Box* GetLastBounds();                          // +0x18
 
-        Aabb mBounds;  // 0x08, what GetBounds has found
+        Box mBounds;  // 0x08, what GetBounds has found
     };
 
     // the nodes that show one of the asset's ModelSets, one in each slot
@@ -455,7 +455,7 @@ struct AnimatedCharacter {
             AnimatedCharacter* mCharacter;  // 0x00
             const Mtx34* mToWorld;          // 0x08, set by Update
             JointPose* const* mPose;        // 0x10
-            const Aabb* mBounds;            // 0x18, null: not known
+            const Box* mBounds;            // 0x18, null: not known
             bool mIsDrawn;                  // 0x20
         };
         // 0x7100E6447C, brings the nodes up to date with the pose, false: none is drawn
@@ -545,7 +545,7 @@ struct AnimatedCharacter {
         // how a pose is made: steps, each begins with a byte for its kind and returns the next one
         const u8* mJointSteps;              // 0x00
         const u8* mMatrixSteps;             // 0x08
-        const EntityPlacement* mPlacement;  // 0x10
+        const EntityPlace* mPlacement;  // 0x10
         ValueBlock* const* mOwnBlocks;      // 0x18, for the values that no animation has set
         PoseListener* mListeners;           // 0x20
         u16 mVersion;                       // 0x28, the Pose::mVersion that the listeners know
@@ -561,7 +561,7 @@ struct AnimatedCharacter {
         };
 
         const PlacementRef* GetPlacementRef() const { return (const PlacementRef*)((const u8*)this + mPlacement); }
-        const EntityPlacement* GetPlacement() const { return GetPlacementRef()->mPlacement; }
+        const EntityPlace* GetPlacement() const { return GetPlacementRef()->mPlacement; }
 
         // what has to be done before the pose can be shown
         enum Flags : u32 {
@@ -686,7 +686,7 @@ struct CharacterPart {
 SIZE_ASSERT(CharacterPart, 0x20);
 
 // the placement of an entity while it is that of a character
-struct SharedPlacement : EntityPlacement {
+struct SharedPlacement : EntityPlace {
     s32 mRefCount;  // 0x48
 };
 SIZE_ASSERT(SharedPlacement, 0x4C);
@@ -827,7 +827,7 @@ struct CharacterRenderer : ImageRenderer {
     void SetParam(u32 param, const ImageColor* value) override;
     void SetUnkFlag(u8 flag) override;
     u8 GetUnkFlag() override;
-    Aabb GetBounds(const Mtx34& transform) override;
+    Box GetBounds(const Mtx34& transform) override;
     AnimatedCharacter* GetCharacter() override;
     const AnimatedCharacter* GetCharacterConst() override;
     void Advance(f32 dt) override;

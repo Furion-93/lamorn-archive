@@ -1,4 +1,6 @@
 // Small list helpers and accessors (work3, round 4). Names are guesses.
+#include "camera/TrackedPoints.h"
+#include "camera/View.h"
 #include "game/EntityWorld.h"
 #include "math/CMath.h"
 #include "math/Types.h"
@@ -141,18 +143,14 @@ Obj12E39F4::Obj12E39F4() {
     mB = 3.0f;
 }
 
-struct Handler : VirtualSlots<3> {
-    virtual void Handle(void* owner, u32 arg);  // 0x18
-};
+CameraDirector* GetDirectorOf(MainView* view) __asm__("Fn_710069D914");                 // 0x710069D914
+TrackedPointRegistry* GetTrackedPoints(CameraDirector* director) __asm__("Fn_7100A83474");  // 0x7100A83474
 
-u64 GetInner(void* p) __asm__("Fn_710069D914");
-Handler* GetHandler(u64 obj) __asm__("Fn_7100A83474");
-
-void Dispatch(EntityWorld* world, u32 arg) __asm__("_Z14DispatchA83430P11OwnerA83430j");  // 0x7100A83430
+void RemoveTrackedPoint(EntityWorld* world, u32 id) __asm__("_Z14DispatchA83430P11OwnerA83430j");  // 0x7100A83430
 
 // 0x7100A83430
-void Dispatch(EntityWorld* world, u32 arg) {
-    GetHandler(GetInner(world->mView))->Handle(world, arg);
+void RemoveTrackedPoint(EntityWorld* world, u32 id) {
+    GetTrackedPoints(GetDirectorOf(MainViewOf(world)))->Remove(world, id);
 }
 
 void PushFront(OffsetList<0x128>* self, Link<0x128>* node)

@@ -23,12 +23,7 @@ void PassInto(const PassTarget& t, GLuint program, GLuint texture, GLuint second
     PassDraw(program, texture, {0, 0, t.w, t.h}, second);
 }
 
-// Edge smoothing as SMAA does it (Jimenez et al. 2012, the part for one image without diagonals): find the edges, find for each the shape it
-// belongs to and how much of a pixel lies beyond the line that shape stands for, then mix each pixel with its neighbours by that much. The
-// original looks the areas up in a texture; here they are computed. Written from the paper's description.
-// Of the rectangle x, y, w, h of a texture; the result has only that and stays until the next call. null: not possible
-const PassTarget* SmoothEdges(GLuint image, GLenum format, int x, int y, int w, int h) {
-    static const char* const kEdges = R"(#version 450
+PassShader kCleanEdges{R"(#version 450
 layout(binding = 0) uniform sampler2D image;
 layout(location = 1) uniform int uX; layout(location = 2) uniform int uY; layout(location = 3) uniform int uW; layout(location = 4) uniform int uH;
 layout(location = 0) in vec2 pos;
@@ -44,8 +39,8 @@ void main() {  // red: an edge to the left of the pixel, green: above it (toward
         found *= step(vec2(max(most.x, most.y)), 2.0 * d);
     }
     color = vec4(found, 0, 1);
-})";
-    static const char* const kAreas = R"(#version 450
+})"};
+PassShader kCleanAreas{R"(#version 450
 layout(binding = 0) uniform sampler2D edges;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
@@ -88,8 +83,8 @@ void main() {
     color = vec4(0);
     if (e.g > 0.5) color.rg = Areas(p, ivec2(1, 0), ivec2(0, 1), vec2(0, 1), vec2(1, 0));
     if (e.r > 0.5) color.ba = Areas(p, ivec2(0, 1), ivec2(1, 0), vec2(1, 0), vec2(0, 1));
-})";
-    static const char* const kMix = R"(#version 450
+})"};
+PassShader kCleanMix{R"(#version 450
 layout(binding = 0) uniform sampler2D image;
 layout(binding = 1) uniform sampler2D areas;
 layout(location = 1) uniform int uX; layout(location = 2) uniform int uY; layout(location = 3) uniform int uW; layout(location = 4) uniform int uH;
@@ -108,14 +103,19 @@ void main() {
     ivec2 step = sides ? ivec2(1, 0) : ivec2(0, 1);
     vec3 c = color.rgb * color.rgb, a = At(p - step).rgb, b = At(p + step).rgb;  // light adds up, stored values do not
     color.rgb = sqrt(mix(c, (a * a * w.x * w.x + b * b * w.y * w.y) / dot(w, w), dot(w, w) / (w.x + w.y)));
-})";
+})"};
+// Edge smoothing as SMAA does it (Jimenez et al. 2012, the part for one image without diagonals): find the edges, find for each the shape it
+// belongs to and how much of a pixel lies beyond the line that shape stands for, then mix each pixel with its neighbours by that much. The
+// original looks the areas up in a texture; here they are computed. Written from the paper's description.
+// Of the rectangle x, y, w, h of a texture; the result has only that and stays until the next call. null: not possible
+const PassTarget* SmoothEdges(GLuint image, GLenum format, int x, int y, int w, int h) {
     static GLuint find = 0, measure = 0, blend = 0;
     static bool failed = false;
     static PassTarget edges, areas, out;
     if (failed) return nullptr;
     if (!blend) {
         const char* const problem = "SMAA has no effect";
-        failed = !(find = PassProgram(kEdges, problem)) || !(measure = PassProgram(kAreas, problem)) || !(blend = PassProgram(kMix, problem));
+        failed = !(find = PassProgram(kCleanEdges, problem)) || !(measure = PassProgram(kCleanAreas, problem)) || !(blend = PassProgram(kCleanMix, problem));
         if (failed) return nullptr;
     }
     if (!Prepare(edges, 0x822B /*RG8*/, w, h) || !Prepare(areas, GL_RGBA8, w, h) || !Prepare(out, format, w, h)) return nullptr;
@@ -126,10 +126,7 @@ void main() {
     return &out;
 }
 
-// "Upscaling": the first half of AMD FidelityFX Super Resolution 1 (EASU), which enlarges along the edges it finds. After ffx_fsr1.h,
-// Copyright (c) 2021 Advanced Micro Devices, Inc., MIT: licenses/AMD-FSR-MIT.txt. The second half (RCAS) is in PicturePass.inc
-const PassTarget* Enlarge(GLuint image, int x, int y, int w, int h, int toW, int toH) {
-    static const char* const kFragment = R"(#version 450
+PassShader kFsr{R"(#version 450
 layout(binding = 0) uniform sampler2D image;
 layout(location = 1) uniform int uX; layout(location = 2) uniform int uY; layout(location = 3) uniform int uW; layout(location = 4) uniform int uH;
 layout(location = 0) in vec2 pos;
@@ -176,11 +173,14 @@ void main() {
     Tap(vec2(-1, 1) - f, stretch, lobe, k0), Tap(vec2(0, 1) - f, stretch, lobe, j), Tap(vec2(1, 1) - f, stretch, lobe, k), Tap(vec2(2, 1) - f, stretch, lobe, l);
     Tap(vec2(0, 2) - f, stretch, lobe, n), Tap(vec2(1, 2) - f, stretch, lobe, o);
     color = vec4(clamp(sum / weights, min(min(g0, g), min(j, k)), max(max(g0, g), max(j, k))), 1);  // no rings
-})";
+})"};
+// "Upscaling": the first half of AMD FidelityFX Super Resolution 1 (EASU), which enlarges along the edges it finds. After ffx_fsr1.h,
+// Copyright (c) 2021 Advanced Micro Devices, Inc., MIT: licenses/AMD-FSR-MIT.txt. The second half (RCAS) is in PicturePass.inc
+const PassTarget* Enlarge(GLuint image, int x, int y, int w, int h, int toW, int toH) {
     static GLuint program = 0;
     static bool failed = false;
     static PassTarget out;
-    if (failed || (!program && (failed = !(program = PassProgram(kFragment, "FSR has no effect")))) || !Prepare(out, GL_RGBA8, toW, toH)) return nullptr;
+    if (failed || (!program && (failed = !(program = PassProgram(kFsr, "FSR has no effect")))) || !Prepare(out, GL_RGBA8, toW, toH)) return nullptr;
     PassState();
     PassInto(out, program, image, 0, {x, y, w, h});
     return &out;

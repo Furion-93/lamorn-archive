@@ -1,6 +1,7 @@
 // Reads two parameters (kTypeNavigation, 0x46085B39) of the owner object's parameter set; true when both
 // are present. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -17,8 +18,7 @@ bool LoadTwoParams(TwoParams* p, EntityWorld* world)
 // M: the key search loops (see ResolveTargetDF31EC16)
 // 0x71007ED5C8
 bool LoadTwoParams(TwoParams* p, EntityWorld* world) {
-    EntityBase* owner = world->mEntries[SlotOf(p->mOwner)].mEntity;
-    (void)owner->GetTypeId();
+    EntityBase* owner = GetEntityAt(world, p->mOwner);
     const ParamSet* params = owner->mParams;
     p->mFirst = params->GetSel(kTypeNavigation);
     bool ok = p->mFirst != kNullHandle;

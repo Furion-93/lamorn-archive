@@ -7,10 +7,8 @@ bool IsActiveHandle(void* self, EntityTable* table, u64 handle)
 
 // 0x7100ECB84C
 bool IsActiveHandle(void* self, EntityTable* table, u64 handle) {
-    if ((u32)handle == kNullHandle)
-        return false;
-    EntityBase* obj = table->mEntries[SlotOf(handle)].mEntity;
-    if (!obj || obj->mHandle != (u32)handle || !IsAlive(obj))
+    EntityBase* obj = LiveAt(table, handle);
+    if (!obj)
         return false;
     return IsActiveState(obj->mFlags);
 }

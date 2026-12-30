@@ -57,7 +57,6 @@ struct EffectPart {
 
 bool BeginStep(EffectPart* self, StepContext* ctx) __asm__("_Z14Progress12C134P10Anim12C134P11State12C134");
 
-// M: the denominator is a csel (a branch in the original) and the progress stores are merged
 // 0x710012C134
 bool BeginStep(EffectPart* self, StepContext* ctx) {  // hot 2
     s32 length = self->mLength;
@@ -68,10 +67,12 @@ bool BeginStep(EffectPart* self, StepContext* ctx) {  // hot 2
     ctx->mLengthF = (f32)length;
     f32 percent;
     if (length == kEndless) {
-        ctx->mProgress = 0.0f;
-        percent = 0.0f;
+        ctx->mProgress = 0.0f;  // warm 1
+        percent = 0.0f;  // warm 1
     } else {
-        f32 denom = length != 0 ? (f32)length : 1.0f;
+        f32 denom = 1.0f;
+        if (length != 0)
+            denom = (f32)length;
         f32 progress = (fraction + (f32)frame) * FastRecip(denom);
         progress = Clamp01(progress);
         ctx->mProgress = progress;

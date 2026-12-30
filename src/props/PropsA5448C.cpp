@@ -14,26 +14,26 @@ struct PropsA5448C {
 void ReadPropsA5448C(PropsA5448C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A5448C");
 
 // 0x7100A5448C
-void ReadPropsA5448C(PropsA5448C* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadPropsA5448C(PropsA5448C* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 2
         switch (id) {
         case 0x7D7B39FB:
-            ReadFloat(&p->mUnk14, in, scope);
+            ReadFloat(&p->mUnk14, in, scope);  // count 500
             break;
         case 0xD76667A6:
-            ReadFloat(&p->mUnk10, in, scope);
+            ReadFloat(&p->mUnk10, in, scope);  // count 12
             break;
         case 0x0BE422AC:
-            ReadLongValue(&p->mUnk18, in, scope);
+            ReadLongValue(&p->mUnk18, in, scope);  // count 12
             break;
         case 0xD618C99F:
-            ReadFloat(&p->mUnk08, in, scope);
+            ReadFloat(&p->mUnk08, in, scope);  // count 12
             break;
         case 0xED33625F:
-            ReadFloat(&p->mUnk0C, in, scope);
+            ReadFloat(&p->mUnk0C, in, scope);  // count 12
             break;
         default:
             in.Skip(size);

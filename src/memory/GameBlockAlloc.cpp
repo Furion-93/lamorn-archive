@@ -11,7 +11,7 @@ GameBlock* AllocGameBlock(s32 wanted, s32 minData) {
     size = (u32)size <= 0x10000 ? size : 0x10000;
     s32 need = minData + 0x10;
     size = need > size ? need : size;
-    size = (size + 0x3F) & ~0x3F;
+    size = (s32)(((u32)size + 0x3F) & ~0x3Fu);
     GameBlock* b = (GameBlock*)AllocGameMemory(size, kZeroed, 10, nullptr);
     b->mNext = nullptr;
     b->mUsed = 0;

@@ -3,7 +3,8 @@
 //
 // Cutscenes keep pace with their sound: sound runs in real time, the game does one step per image, at most 1/60 s, so an image that takes longer (a scene's
 // first ones: textures, programs) leaves the picture and the subtitles behind the voices until the scene ends. SceneClock counts that time and hands it
-// to the time bank of GameSystem::Update, one more step per image until it is made up. MP4X_SCENESYNC=0 switches it off, 2 logs it.
+// to the time bank of GameSystem::Update, up to three more steps per image until it is made up. While the picture
+// waits for programs, scene and sound both stand still (HoldPicture). MP4X_SCENESYNC=0 switches it off, 2 logs it.
 #include <chrono>
 #include <cstdlib>
 
@@ -44,9 +45,10 @@ static void TakeStep(float step) {
     static const int mode = [] { const char* s = std::getenv("MP4X_SCENESYNC"); return s ? std::atoi(s) : 1; }();
     static SceneClock scene;
     static Clock::time_point last = Clock::now();
-    static double paused = port::pause::Seconds();
+    const auto stood = [] { return port::pause::Seconds() + port::pause::SceneWaited(); };  // the sound too
+    static double paused = stood();
     const Clock::time_point now = Clock::now();
-    const double pause = port::pause::Seconds() - paused, took = std::chrono::duration<double>(now - last).count() - pause;
+    const double pause = stood() - paused, took = std::chrono::duration<double>(now - last).count() - pause;
     last = now, paused += pause;
     double since;
     const int steps = mp4x_scene_steps(&since);

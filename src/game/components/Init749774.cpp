@@ -9,6 +9,7 @@
 // with a note.
 #include "game/ComponentCallbacks.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityComponent.h"
 #include "unk/ParamSet.h"
 #include "world/AnimatedModel.h"
 
@@ -44,11 +45,7 @@ struct TargetingCallbacks {
     CallbackList mCallbacks;  // 0x158
 };
 
-struct DeployActionComponent {
-    u8 _00[0x10];
-    ComponentDef* mDef;       // 0x10
-    u8 _18[0x20 - 0x18];
-    const ParamSet* mEntity;  // 0x20
+struct DeployActionComponent : EntityComponent {
     u8 _28[0xD8 - 0x28];
     CallbackNode* mNode;      // 0xD8
     u32 mTargeting;           // 0xE0

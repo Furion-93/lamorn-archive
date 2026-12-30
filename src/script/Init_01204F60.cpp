@@ -1,7 +1,6 @@
 // Static initializer: the constants and ids of one source file.
 // Written by tools/gen_init.py, in the original's order.
 #include "InitTags.h"
-#include "util/Opaque.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Obj_71019E09B0 {
     const void* f_0;
@@ -24,9 +23,8 @@ extern u32 g_71019DED48, g_71019E096C, g_71019E0970, g_71019E0974, g_71019E0978,
 extern Obj_71019E09B0 g_71019E09B0;  // 0x71019E09B0
 void DestroyString_710097F080(void*) __asm__("_ZN6StringD2Ev");
 
-void Init_01204F60() {  // 0x7101204F60
-    // The original keeps the length in a callee-saved register across all calls.
-    size_t len = Opaque<size_t>(0x24);
+// 0x7101204F60
+void Init_01204F60() {
     SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
     SetStates(gStateNone, gStateActv, gStateIctv);
     SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
@@ -37,9 +35,11 @@ void Init_01204F60() {  // 0x7101204F60
     g_71019DECD4.Set(0xF1735348);
     g_71019DECE8.Set(0x8E3F9FA5);
     g_71019DECFC.Set(0x12D934F4);
-    g_71019DED10.Set(0x69D08E75);
-    g_71019DED28 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", len);
-    g_71019DED38 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", len);
+    g_71019DED10.mHash = 0x69D08E75;
+    g_71019DED10.mIdLo = 0;
+    g_71019DED10.mIdHi = 0;
+    g_71019DED28 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
+    g_71019DED38 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", 0x24);
     g_71019E096C = 0xF057029A;
     g_71019E0970 = 0xCD96DFBA;
     g_71019E0974 = 0x2418FB47;
@@ -50,13 +50,13 @@ void Init_01204F60() {  // 0x7101204F60
     g_71019E0988 = 0x9833EA94;
     g_71019E098C = HashAsFloat(0xBC3659AF);
     g_71019E0990 = 0x263A7014;
+    g_71019DED48 = 0;
     g_71019E0994 = 0x5177616D;
     g_71019E0998 = 0xE2CCDC9B;
     g_71019E099C = HashAsFloat(0x42BC51D5);
     g_71019E09A0 = 0xCE8C3887;
     g_71019E09A4 = 0x7DADCF8D;
     g_71019E09A8 = HashAsFloat(0xC42DB4B8);
-    g_71019DED48 = 0;
     g_71019E09B0 = Obj_71019E09B0{"fps_grip_jnt", 0, 0xC};
     DestroyAtExit(DestroyString_710097F080, &g_71019E09B0);
 }

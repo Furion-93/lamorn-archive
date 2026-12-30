@@ -22,7 +22,8 @@ from common import BUILD, FUNCTIONS_CSV, ROOT  # noqa: E402
 
 MAX_SIZE = 5 << 20
 IGNORED = ('orig/', 'build/', 'toolchains/', '.venv/')
-PICTURES = ('docs/cover.png', 'docs/logo.png')    # self-drawn, no game graphics: the cover from data/functions.csv (.decompbuddy.json shows it), the logo of the READMEs
+# self-drawn, no game graphics: the cover from data/functions.csv (.decompbuddy.json shows it), the logo of the READMEs, the web page's picture for shared links (from site/scene.svg)
+PICTURES = ('docs/cover.png', 'docs/logo.png', 'site/preview.png')
 PRIVATE = [    # what, a quick test, the test
     ('a path of a machine', re.compile(r'Users|/home/'), re.compile(r'[A-Za-z]:[\\/]+Users[\\/]+(?!<|Anna)\w[\w.~-]*[\\/]|/(?:home|Users)/(?!<|anna)[a-z][\w.-]*/')),
     ('an e-mail address', re.compile('@'), re.compile(r'(?<=[\w.+-])@(?!users\.noreply\.github\.com|anthropic\.com|example\.)[\w-]+(?:\.[\w-]+)*\.(?:com|de|net|org|at|ch|io|eu)\b')),

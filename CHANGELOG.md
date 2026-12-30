@@ -4,6 +4,36 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## v0.4.2 (2026-12-30)
+
+Fast travel in the normal game, fixes for Vulkan and less work for the processor: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).
+
+**Picture**
+- Fixed with Vulkan: depth was read while it was written. In Sol Valley this happened in ordinary scenes, and on some graphics cards it may
+  be why shadows flicker there. We could not check that on an AMD card yet
+
+**Game**
+- **Fast travel:** on the world map, point at an area you have been to and press the right stick. From the key of the Volt Forge on; out of an
+  area only once it is finished. On by default ("Fast Travel" on the page "Game Mode")
+- **Every journey** leads through a tunnel of light in place of the loading screen, in Free Roam too
+- **Find Best Quality** measures the game and no longer the menu it is started from. Until now it could choose a level that is too high
+
+**Fewer stutters**
+- Connecting or removing a controller or another input device no longer stops the game for a moment
+- With Vulkan, graphics memory is kept for the next room, and draws wait for the graphics card less often
+- Scenes with many effects need less of the processor
+
+**Boss rush**
+- Fixed: in his last phase Sylux aimed past Samus
+- **Sylux EX** (work in progress): a livelier aura that stays with him, and a black picture until he stands before you
+- The rest room's doors are locked, its statue can no longer be scanned, and the glow on the door has no hard edge
+
+**Code**
+- 439 more functions match byte for byte (73,803 now)
+- New tools that search for the original's way of writing a function (`tools/rephrase.py`, `readfit.py`, `switchtree.py`, `treefit.py`)
+- Entities and components share types and lookups instead of copies
+- The log names the processor and what a long image was busy with
+
 ## v0.4.1 (2026-12-29)
 
 Mostly fixes, fewer stutters in every area and a boss rush out of your own game: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.1).

@@ -4,6 +4,36 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## v0.4.2 (2026-12-30)
+
+Schnellreise im normalen Spiel, Korrekturen für Vulkan und weniger Arbeit für den Prozessor: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).
+
+**Bild**
+- Behoben mit Vulkan: Die Tiefe wurde gelesen, während sie geschrieben wurde. Im Sol-Tal geschah das in gewöhnlichen Szenen; auf manchen
+  Grafikkarten flackern dort vielleicht deshalb die Schatten. Auf einer AMD-Karte konnten wir das noch nicht prüfen
+
+**Spiel**
+- **Schnellreise:** Auf der globalen Karte auf ein Gebiet zeigen, in dem du schon warst, und den rechten Stick drücken. Ab dem Schlüssel der
+  Volt-Schmiede; aus einem Gebiet heraus erst, wenn es abgeschlossen ist. Ab Werk an („Schnellreise“ auf der Seite „Spielmodus“)
+- **Jede Reise** führt durch einen Tunnel aus Licht statt über den Ladebildschirm, auch im Freien Spiel
+- **Beste Qualität suchen** misst das Spiel und nicht mehr das Menü, aus dem es gestartet wird. Bisher konnte es eine zu hohe Stufe wählen
+
+**Weniger Ruckler**
+- Ein Controller oder anderes Eingabegerät, das dazukommt oder wegfällt, hält das Spiel nicht mehr kurz an
+- Mit Vulkan bleibt Grafikspeicher für den nächsten Raum erhalten, und das Zeichnen wartet seltener auf die Grafikkarte
+- Szenen mit vielen Effekten brauchen weniger vom Prozessor
+
+**Boss-Rush**
+- Behoben: In seiner letzten Phase zielte Sylux an Samus vorbei
+- **Sylux EX** (in Arbeit): eine lebendigere Aura, die bei ihm bleibt, und ein schwarzes Bild, bis er vor dir steht
+- Die Türen des Zwischenraums sind verriegelt, seine Statue lässt sich nicht mehr scannen, und das Leuchten an der Tür hat keine harte Kante
+
+**Code**
+- 439 Funktionen mehr stimmen Byte für Byte (jetzt 73.803)
+- Neue Werkzeuge, die nach der ursprünglichen Schreibweise einer Funktion suchen (`tools/rephrase.py`, `readfit.py`, `switchtree.py`, `treefit.py`)
+- Entitäten und Komponenten teilen sich Typen und Nachschlagefunktionen statt Kopien
+- Der Log nennt den Prozessor und womit ein langes Bild beschäftigt war
+
 ## v0.4.1 (2026-12-29)
 
 Vor allem Fehlerbehebungen, weniger Ruckler in allen Gebieten und ein Boss-Rush aus dem eigenen Spiel: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.1).

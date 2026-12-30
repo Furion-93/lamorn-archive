@@ -102,7 +102,7 @@ console; what changes is up to you.
 - Size of subtitles, messages and HUD, and the opacity of the HUD
 
 **New ways to play** (optional; Free Roam, Randomizer and boss rush one at a time)
-- **Free Roam:** after the Volt Forge you choose the order of the areas. It adds fast travel on the global map, a list of
+- **Free Roam:** after the Volt Forge you choose the order of the areas. It adds freer fast travel on the global map, a list of
   open goals, a shot of your choice and bounties in Sol Valley
 - **Randomizer:** swaps suits, beams, abilities and expansions by a seed. With logic on, nothing you need comes later than in the original.
   Hints when you save, a page with your finds, and the game's own window for what you get
@@ -157,7 +157,7 @@ function it checks only that one.
 
 ## Known problems
 
-State of v0.4.1:
+State of v0.4.2:
 
 - **First start and new areas:** the picture can stutter while shaders are compiled. Most are prepared ahead now, and later visits are smoother
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves

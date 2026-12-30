@@ -104,7 +104,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Größe von Untertiteln, Meldungen und HUD, dazu die Deckkraft des HUDs
 
 **Neue Spielweisen** (freiwillig; von Freiem Spiel, Randomizer und Boss-Rush immer nur eins)
-- **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen Schnellreise auf der
+- **Freies Spiel:** Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete. Dazu kommen freiere Schnellreise auf der
   globalen Karte, eine Liste offener Ziele, ein Schuss nach Wahl und Kopfgelder im Sol-Tal
 - **Randomizer:** vertauscht Anzüge, Strahlen, Fähigkeiten und Erweiterungen nach einem Seed. Mit Logik kommt nichts Nötiges später als im
   Original. Dazu Hinweise beim Speichern, eine Seite mit deinen Funden und das Fenster des Spiels für das, was du bekommst
@@ -158,7 +158,7 @@ einer Funktion prüft es nur diese.
 
 ## Bekannte Probleme
 
-Stand v0.4.1:
+Stand v0.4.2:
 
 - **Erster Start und neue Gebiete:** Das Bild kann ruckeln, solange Shader übersetzt werden. Die meisten werden jetzt im Voraus übersetzt, später läuft es
   flüssiger

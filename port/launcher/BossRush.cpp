@@ -91,6 +91,7 @@ GAME void mp4x_story_keep(u8* world, bool back);  // there: remembers what she h
 GAME double* mp4x_story_position(const u8* world);  // there: in the world, null: none
 GAME bool mp4x_story_spot(const u8* world, double* at);  // there: where she is in her room, three numbers
 bool mp4x_scene_runs();  // SkipScenes.cpp
+const u8* mp4x_scene_name(int* steps);  // the scene that runs, and its steps
 GAME u64 __real_Fn_71009B9730(u8* change, u8* world, u8* request);  // starts a change of rooms, as a door does
 GAME u64 __wrap_Fn_71009B9730(u8* change, u8* world, u8* request);
 struct Health {  // CDamageComponent::Health of include/game/DamageComponent.h: before a damage and after it
@@ -111,6 +112,7 @@ float mp4x_bossrush_force();
 float mp4x_bossrush_harder(bool player);     // for FreeGame.cpp: what a hit counts, on her or on others
 bool mp4x_bossrush_on();
 bool mp4x_bossrush_skips();                  // for SkipScenes.cpp: no scene is to be seen now
+bool mp4x_bossrush_shows(const u8* scene);   // the same: but this one is (SyluxEx.inc)
 void mp4x_bossrush_again(bool run);          // for FreeGame.cpp: once the pause menu is closed, the run or this fight begins anew
 bool mp4x_bossrush_can(bool run);            // it can
 bool mp4x_bossrush_visits();                 // the run came out of a game of the story, and can go back there
@@ -986,6 +988,7 @@ BossPlace mp4x_boss_place(int n) {
     return {b.room.bytes, b.next.bytes, b.leaves.bytes, variable ? b.beaten.bytes : nullptr, b.value, b.roams};
 }
 bool mp4x_bossrush_skips() { return On() && (gRun.now < (int)Order().size() || (gRun.rests && !gRun.told)); }
+bool mp4x_bossrush_shows(const u8* scene) { return Enters(scene); }
 bool mp4x_bossrush_can(bool run) { return On() && (run ? !gRunSave.empty() : gRun.there && !gRun.won && gRun.now < (int)Order().size() && !gFightSave.empty()); }
 void mp4x_bossrush_again(bool run) { gRun.again = true, gRun.againRun = run; }
 bool mp4x_bossrush_visits() { return gVisits && !gHome.empty(); }

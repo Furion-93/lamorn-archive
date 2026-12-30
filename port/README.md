@@ -183,7 +183,7 @@ Sylux (Finale), kommt dazu, sobald der Spielstand abgeschlossen ist und nach dem
 Platte schreibt ein solcher Lauf keinen Spielstand; nur seine Bestzeiten kommen zu den anderen in `save_bossrush/best.txt`. Wer zum Titelbild geht oder das Spiel beendet, macht beim letzten Speichern weiter. `launcher/RushCamp.inc` und `src/pcmenu/CampDrone.cpp`, geprüft von `test/BossRushTest.cpp`, `test/CampDroneTest.cpp` und `test/StoryStartTest.cpp`.
 
 **Sylux EX (WIP):** Neben dem Wächter schwebt ein zweiter mit roter Aura. Er bietet, sobald die Geschichte abgeschlossen ist, eine schwerere Fassung vom letzten Teil des Endkampfs an. Der Kampf beginnt sofort in der Arena und mit vollem Lebensbalken. Sylux ist 15, 25 und 35 % schneller (Phase 1 bis 3), am
-Ende 50 %, auch die Pausen zwischen seinen Angriffen werden so kürzer. Seine Angriffsfolgen sind jeweils die der nächsten Phase. Er trifft 30 % härter und nimmt 15 % weniger Schaden. Seine Aura zeigt die Phase: Violett, Purpurrot, Orangerot. Ihre Flammen ziehen bei schnellen Angriffen hinter ihm her, und ihr Licht fällt auf Boden und Wände. Bis er vor ihr steht, bleibt das Bild schwarz und still. Nach dem Sieg geht es direkt zurück ins Basislager, mit eigener Bestzeit (`ex`). `launcher/SyluxEx.inc`,
+Ende 50 %, auch die Pausen zwischen seinen Angriffen werden so kürzer. Seine Angriffsfolgen sind jeweils die der nächsten Phase. Er trifft 30 % härter und nimmt 15 % weniger Schaden. Seine Aura zeigt die Phase: Violett, Purpurrot, Orangerot; auch seine Angriffe leuchten in dieser Farbe statt in Grün. Ihre Flammen ziehen bei schnellen Angriffen hinter ihm her, und ihr Licht fällt auf Boden und Wände. Er hat einen eigenen Auftritt: die Szene der Geschichte in dieser Arena, ab dem Riss, aus dem er kommt. Als er die Faust ballt, schlägt sein grünes Licht in die Farbe von EX um, und mit dem Schlag bricht die Aura aus. Der Auftritt kommt einmal je Herausforderung, lässt sich überspringen und entfällt nach einer Niederlage; davor bleibt das Bild schwarz und still. Nach dem Sieg geht es direkt zurück ins Basislager, mit eigener Bestzeit (`ex`). `launcher/SyluxEx.inc`,
 `src/nvn/AuraPass.inc`; zum Testen: `MP4X_BOSSRUSH=ex`, `MP4X_EX_PACE=<x>`, `MP4X_EX_LOG=1`.
 
 ## Grüne Kristalle
@@ -540,8 +540,10 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   der Prozessor und nicht die Grafikkarte: Dann zählt sie auch als schnell genug. Bis zum Ergebnis wird nichts gespeichert.
 - **Objektdetails** (Seite Grafik): Original, Hoch, Ultra. Das Spiel hat von vielen Modellen gröbere Fassungen für die Ferne; bei Hoch wechselt es
   erst in der doppelten, bei Ultra in der vierfachen Entfernung (`launcher/Detail.cpp`). Gilt sofort. Gehört nicht zur Bildqualität.
-- **Hochskalieren (FSR 1)** (Seite Grafik): zeichnet mit 77, 67, 59 oder 50 % der Auflösung je Seite und vergrößert mit AMDs FSR 1. Das entlastet die
-  Grafikkarte; HUD und Menüs werden mitvergrößert. Supersampling ist dabei aus.
+- **Hochskalieren** (Seite Grafik): zeichnet mit 77, 67, 59 oder 50 % der Auflösung je Seite und vergrößert mit AMDs FSR. Das entlastet die
+  Grafikkarte. Supersampling ist dabei aus. 100 % zeichnet in voller Größe und wirkt nur mit FSR 3.1: glatte Kanten, kein Tempogewinn. **Verfahren** (gilt sofort): FSR 1 (Voreinstellung) vergrößert das fertige Bild samt HUD und Menüs.
+  FSR 3.1 (`nvn/Fsr3Pass.inc`, nur mit Vulkan) setzt die 3D-Welt aus mehreren Bildern zusammen, HUD und Menüs behalten die volle Größe; es braucht
+  mehr Leistung, glättet Kanten selbst und ersetzt damit FXAA und SMAA. **Nachschärfen** wirkt dann nur auf die 3D-Welt (AMDs RCAS), nicht auf HUD und Menüs. Mit OpenGL läuft an seiner Stelle FSR 1.
 - **Kantenglättung** (Seite Grafik): FXAA glättet das fertige Bild und macht es etwas weich. SMAA (`nvn/CleanPass.inc`) ist genauer und läuft im Spiel, bevor die
   Anzeigen des Helms gezeichnet werden: Die bleiben scharf.
 - **Glatte Farbverläufe** (Seite Grafik): entfernt die Streifen, die 256 Stufen je Farbe in Nebel, Himmel und dunklen Räumen hinterlassen. Muster von Texturen bleiben.

@@ -55,7 +55,7 @@ std::vector<Category> Make() {
                       {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
         {"System", {Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
     };
-    c.push_back({"PicturePage", {Set(FieldOfView), Set(Upscaling), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening), Set(Smoothing), Set(Gradients),
+    c.push_back({"PicturePage", {Set(FieldOfView), Set(Upscaling), Set(Upscaler), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening), Set(Smoothing), Set(Gradients),
                                  Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(ObjectDetail)}, "Graphics"});
     c.push_back({"LightPage", {Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges)}, "Graphics"});
     c.push_back({"SolPage", {Set(Weather), Set(WeatherOften), Set(WeatherStrength), Set(DayTime), Set(DayLength)}, "Graphics"});
@@ -207,7 +207,7 @@ bool ValueOf(const std::string& key, Row* row, int* n) {
     return true;
 }
 bool Greyable(int id) {
-    return id == WindowSize || id == FilterStrength || id == LoadRate || id == Layout || id == Vibration || id == DeadZone || id == LightBar || id == Triggers ||
+    return id == WindowSize || id == Upscaler || id == Supersampling || id == FullScale || id == Smoothing || id == FilterStrength || id == LoadRate || id == Layout || id == Vibration || id == DeadZone || id == LightBar || id == Triggers ||
            (id > ControlType && OfGame((Id)id));
 }
 

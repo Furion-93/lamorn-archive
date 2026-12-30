@@ -180,6 +180,21 @@ float WiderAngle(float vertical, int degrees) {
     return std::min(2.0f * std::atan(std::tan(vertical * 0.5f) * factor), 150.0f * kRadians);
 }
 
+static std::atomic<bool> gFsr3Failed{false}, gVulkanRuns{false};
+bool Fsr3Possible() { return gVulkanRuns && !gFsr3Failed; }
+int Fsr3Share() {
+    static const int share = [] {
+        const char* const v = Env("MP4_FSR3");
+        const int n = v ? std::atoi(v) : 0;
+        return n > 0 ? std::clamp(n, 33, 100) : 0;
+    }();
+    if (gFsr3Failed) return 0;
+    if (share) return share;
+    const int side = settings::Value(settings::Upscaling);
+    return side != 100 && settings::Value(settings::Upscaler) == 3 && gVulkanRuns ? std::min(side, 100) : 0;
+}
+void Fsr3Failed() { gFsr3Failed = true; }
+
 void PictureSize(int* width, int* height) {
     const uint64_t size = gPicture;
     *width = (int)(uint32_t)size, *height = (int)(size >> 32);
@@ -190,8 +205,9 @@ static void FollowWindow(bool now) {  // main thread
     if (gWindow && !(SDL_GetWindowFlags(gWindow) & SDL_WINDOW_MINIMIZED)) SDL_GL_GetDrawableSize(gWindow, &w, &h);
     const int setting = settings::Value(settings::Resolution);
     if (setting <= 0 && (w <= 0 || h <= 0)) return;
-    const int smaller = settings::Value(settings::Upscaling);
-    PictureSizeFor(setting, w, h, &w, &h, smaller < 100 ? smaller : settings::Value(settings::Supersampling), settings::Value(settings::PictureFormat));
+    const int upscaling = settings::Value(settings::Upscaling);
+    const int percent = Fsr3Share() ? 100 : upscaling < 100 ? upscaling : settings::Value(settings::Supersampling);
+    PictureSizeFor(setting, w, h, &w, &h, percent, settings::Value(settings::PictureFormat));
     const uint64_t size = (uint32_t)w | (uint64_t)h << 32;
     if (size == gPicture) {
         gNextPicture = 0;
@@ -417,6 +433,8 @@ bool Initialize(const Config& config) {
                 settings::Corrected(settings::Renderer, 0);
                 if (failed || !picked) message::Show("R_MsgNoVulkan");  // a new player asked for nothing
                 VulkanWorks();  // the program goes on: nothing to guard
+            } else {
+                gVulkanRuns = true;
             }
         }
         if (gConfig.gpu == "gl") {

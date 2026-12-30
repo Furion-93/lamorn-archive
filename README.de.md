@@ -45,7 +45,7 @@ AVX2, FMA, glibc 2.38 und Vulkan 1.3 oder OpenGL 4.5 sind fest: Ohne sie läuft 
 und wo es nicht startet, nimmt das Spiel OpenGL. **Der Rest ist geschätzt**, und die genannten Prozessoren und
 Grafikkarten sind nicht ausprobiert. Getestet wurde vor allem auf einem PC mit Windows 11, Ryzen 7 9800X3D, 64 GB und GeForce RTX 4080 SUPER.
 In Fury Green brauchte das Spiel dort etwa 6 GB Arbeitsspeicher und 4,5 GB Grafikspeicher und lief in 4K mit etwa 140 FPS. Auf einer
-langsameren Karte helfen eine kleinere Auflösung, FSR 1 oder eine niedrigere Qualitätsstufe. Läuft es bei dir?
+langsameren Karte helfen eine kleinere Auflösung, FSR oder eine niedrigere Qualitätsstufe. Läuft es bei dir?
 [Schreib es uns](https://github.com/Furion-93/lamorn-archive/issues/new?template=hardware_report.yml).
 
 ## Stand
@@ -70,7 +70,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Bildformat 16:9, 21:9 oder passend zum Fenster (bis 32:9): mehr Bild an den Seiten statt gestreckt
 - Sichtfeld von 70 bis 120 Grad
 - Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA
-- Hochskalieren mit AMD FSR 1 für langsamere Grafikkarten
+- Hochskalieren mit AMD FSR 1 oder, mit Vulkan, FSR 3.1
 - Spiegelungen, Umgebungsverdeckung, weiche Schattenränder, glatte Farbverläufe und einstellbares Leuchten, jedes für sich
 - Sol-Tal mit wechselndem Wetter: Wolken, Sandstürme und Gewitter, die durch die Wüste ziehen, nasser Boden, dazu Sonnenstrahlen
 - Tageszeit im Sol-Tal: Tag, Abend, Nacht, Morgen oder ein wechselnder Tag, mit Sternen, Mond und Schatten, die mitwandern
@@ -295,7 +295,7 @@ Byte, der Rest kann noch Fehler enthalten.
 - **[Ryujinx](https://git.ryujinx.app), [Mesa](https://gitlab.freedesktop.org/mesa/mesa), [tegra_swizzle](https://github.com/ScanMountGoat/tegra_swizzle) und [NVIDIAs open-gpu-doc](https://github.com/NVIDIA/open-gpu-doc):**
   Vorlagen für Ton, Shader und Texturen der PC-Version
 - **yuzu, envytools und deko3d:** Nachschlagewerke zum Verhalten der Hardware, ohne übernommenen Code
-- **[AMD FSR 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR)** für die Hochskalierung und das Verfahren **SMAA** (Jimenez et al.) für die Kantenglättung
+- **[AMD FSR 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR)**, **[FSR 3.1](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK)** für die Hochskalierung und das Verfahren **SMAA** (Jimenez et al.) für die Kantenglättung
 - **[zstd](https://github.com/facebook/zstd), SDL, FFmpeg und LLVM:** Bibliotheken und Compiler
 - **Ghidra, Capstone und Unicorn:** Werkzeuge zum Untersuchen und Vergleichen des Codes
 

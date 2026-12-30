@@ -105,7 +105,7 @@ void GAME Depart(u8* world) {
     Fn_710082AF84(state, kCamp.bytes);
     _ZN6CWorld11RequestSaveEjPK12SaveLocation(world, 1 | 4, kNowhere);
     KeepHome(state);
-    gCamp.visit = Visit::Runs, gVisits = true, gVisitsEx = gCamp.which == 1, EndEx();
+    gCamp.visit = Visit::Runs, gVisits = true, gVisitsEx = gCamp.which == 1, gEntered = false, EndEx();
     for (int k = 0; k < kDrones; k++) gCamp.drone[k] = 0, gCamp.ready[k] = false;
     mp4x_story_anew(world);
     const bool goes = GoTo(world, StartRoom().bytes);

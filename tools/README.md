@@ -110,6 +110,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `gen_ctor.py` | Write the C++ source of a straight-line function: constructors, destructors, reset functions |
 | `regen_ctor.py` | Generate src/ctor files again with the current tools/gen_ctor.py and keep only what then matches |
 | `gen_props.py` | Write the C++ source of a property block loader (u16 count, then u32 id, u16 size, value; unknown ids are skipped) from the original's machine code |
+| `fsr3_shaders.py` | Write `port/src/nvn/Fsr3Shaders.inc` (the FSR 3.1 passes as plain GLSL) from an unpacked FidelityFX SDK 1.1.4 |
 | `gen_params.py` | Write the C++ source of a ParamSet loader (src/unk/ParamSet.h) |
 | `gen_init.py` | Write the C++ source of a static initializer that only stores constants and ParseGuid results |
 | `initstyle.py` | The readable spelling of those initializers (src/script/InitTags.h): named header constants, registered types, component types. gen_init.py runs it |

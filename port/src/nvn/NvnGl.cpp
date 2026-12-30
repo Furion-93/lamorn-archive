@@ -85,6 +85,7 @@ namespace {
     X(void, TextureParameteriv, (GLuint, GLenum, const GLint*))                                                  \
     X(void, ProgramUniform1f, (GLuint, GLint, GLfloat))                                                          \
     X(void, ProgramUniform2f, (GLuint, GLint, GLfloat, GLfloat))                                                 \
+    X(void, ProgramUniform4f, (GLuint, GLint, GLfloat, GLfloat, GLfloat, GLfloat))                               \
     X(void, TextureStorage1D, (GLuint, GLsizei, GLenum, GLsizei))                                                \
     X(void, TextureStorage2D, (GLuint, GLsizei, GLenum, GLsizei, GLsizei))                                       \
     X(void, TextureStorage2DMultisample, (GLuint, GLsizei, GLenum, GLsizei, GLsizei, GLboolean))                 \
@@ -2123,14 +2124,15 @@ struct SamplerKey {  // SamplerDescState without the device and the padding
 std::unordered_map<SamplerKey, GLuint, BytesHash<SamplerKey>, BytesEqual<SamplerKey>> gSamplers;
 
 // what the player chose for the textures of the world: samplers with mip levels, not those of shadows and effects
+float gFinerMips = 0;  // Fsr3Finer, for the texture that is being bound
 SamplerDescState WithTextureSettings(SamplerDescState s) {
     using namespace port::settings;
     const int aniso = Value(Anisotropy), detail = Value(TextureDetail);
-    if (!aniso && !detail) return s;
+    if (!aniso && !detail && !gFinerMips) return s;
     const GLenum filter = (GLenum)NvnEnums::MinFilter(s.minFilter);
     if ((filter != GL_LINEAR_MIPMAP_LINEAR && filter != GL_LINEAR_MIPMAP_NEAREST) || !s.magFilter || s.compareMode || s.reductionFilter || s.lodMax < 1) return s;
     if (aniso) s.maxAnisotropy = (float)aniso;
-    s.lodBias += (float)detail * 0.1f;
+    s.lodBias += (float)detail * 0.1f + gFinerMips;
     return s;
 }
 
@@ -2730,6 +2732,7 @@ struct GlProgram {
         port::shader::TextureBinding binding;
         GLuint unit;
         int global;  // index over all stages' TextureBinding lists (IntegerTextures, PatchIntegerTextures)
+        bool surface = false;  // SurfaceTexture
     };
     std::vector<Ubo> ubos;
     std::vector<Tex> textures;
@@ -3757,6 +3760,13 @@ GlProgram* FinishLink(ProgramImpl* impl, GlProgram* p) {
     return SetUpLinked(impl, p);
 }
 
+// A picture on a surface, whose mip level follows from its size on the screen. With a level that the shader chose (how rough a reflection is)
+// or as a cube it is something else
+bool SurfaceTexture(const port::shader::Translation& t, const port::shader::TextureBinding& b) {
+    if (t.stage != port::shader::Stage::Fragment || b.dim != 2 || b.shadow || b.multisample) return false;
+    const auto called = [&](const char* how) { return t.glsl.find(how + b.name + ",") != std::string::npos; };
+    return (called("texture(") || called("textureGrad(")) && !called("textureLod(");
+}
 // Bindings and uniforms after a link or a cached binary (a binary brings none of them back)
 GlProgram* SetUpLinked(ProgramImpl* impl, GlProgram* p) {
     GLuint point = 0, unit = 0;
@@ -3793,7 +3803,7 @@ GlProgram* SetUpLinked(ProgramImpl* impl, GlProgram* p) {
             GLint loc = lookUp(tb.name, false);
             if (loc < 0) continue;
             if (!setUp) glf.ProgramUniform1i(p->id, loc, (GLint)unit);
-            p->textures.push_back({stage, tb, unit++, g});
+            p->textures.push_back({stage, tb, unit++, g, SurfaceTexture(t, tb)});
         }
         for (const auto& ib : t.images) {
             GLint loc = lookUp(ib.name, false);
@@ -4487,12 +4497,15 @@ bool Unchanged(StateBlob& last, bool& valid, const StateBlob& now) {
 // SetDepthRanges past index 0, for shaders that write gl_ViewportIndex) each through the indexed ones.
 HudCmd gHudPlace{HudCmd::kPlace, 0, 0, 1, 0}, gHudMask{HudCmd::kPlaceMask, 0, 0, 1, 0};
 float gSourcePart[2] = {1, 1};
+#include "Fsr3State.inc"
 
 void ApplyViewportScissor(GpuState& g) {
     const int count = std::clamp(g.viewportCount, 1, kViewports);
     const bool mask = gHudMask.scale != 1 && (g.depthStencil.flags & 4) && g.stencilWriteMask[0] == 8 && (g.depthStencil.ops[2] & 0xF) == 3;  // replace
     const HudCmd& place = mask ? gHudMask : gHudPlace;
     StateBlob now;
+    const bool shifted = (gJitter[0] != 0 || gJitter[1] != 0) && Fsr3World(g);
+    now.Add(shifted ? gJitter[0] : 0.0f), now.Add(shifted ? gJitter[1] : 0.0f);
     now.Add(place), now.Add(gSourcePart), now.Add(count), now.Add(g.viewportsSet), now.Add(gTargetWidth), now.Add(gTargetHeight);
     for (int i = 0; i < count; i++) now.Add(g.viewports[i]), now.Add(g.depthRanges[i]), now.Add(g.scissors[i]);
     if (Unchanged(gLastViewport, gViewportValid, now)) return;
@@ -4508,7 +4521,8 @@ void ApplyViewportScissor(GpuState& g) {
     if (count == 1) {
         float r[4];
         rect(0, r);
-        glf.Viewport((int)r[0], (int)r[1], (int)r[2], (int)r[3]);
+        if (shifted) glf.ViewportIndexedf(0, r[0] + gJitter[0], r[1] + gJitter[1], r[2], r[3]);
+        else glf.Viewport((int)r[0], (int)r[1], (int)r[2], (int)r[3]);
         glf.DepthRangef(g.depthRanges[0][0], g.depthRanges[0][1]);
         if (g.scissors[0][2] >= (1 << 29)) {
             glf.Disable(GL_SCISSOR_TEST);
@@ -5319,6 +5333,7 @@ bool BindResources(GpuState& g, GlProgram* p) {
     const auto* texPool = g.texturePool ? State<PoolObjectState>(g.texturePool) : nullptr;
     const auto* smpPool = g.samplerPool ? State<PoolObjectState>(g.samplerPool) : nullptr;
     if (!p->compute) PhaseTo(kPhTextures);
+    const float finer = p->compute ? 0.0f : Fsr3Finer(g);
     for (const auto& t : p->textures) {
         int slot = -1;
         uint32_t smpId = 0;
@@ -5376,7 +5391,7 @@ bool BindResources(GpuState& g, GlProgram* p) {
             const int id = (int)(te - static_cast<std::vector<TextureEntry>*>(texPool->table)->data());
             stand = OverrideTexture(id, gt, IntegerKind(te, gt));
         }
-        const GLuint sampled = stand ? stand : SampledAs(gt, te->hasView ? &te->view : nullptr, t.binding.dim, t.binding.array);
+        const GLuint sampled = stand ? stand : gFsr3.small && gt->id == gFsr3.small ? gFsr3.large : SampledAs(gt, te->hasView ? &te->view : nullptr, t.binding.dim, t.binding.array);
         if (TracingValues())
             port::Log("gltrace:     as dim %d%s, view mask %X format %X target %d levels %d+%d -> GL %u%s", t.binding.dim,
                       t.binding.array ? " array" : "", te->hasView ? te->view.setMask : 0, te->hasView ? te->view.format : 0,
@@ -5398,7 +5413,9 @@ bool BindResources(GpuState& g, GlProgram* p) {
                     nearest.maxAnisotropy = 1.0f;
                     glf.BindSampler(t.unit, SamplerFor(nearest));
                 } else {
+                    gFinerMips = t.surface ? finer : 0.0f;
                     glf.BindSampler(t.unit, SamplerFor(sd));
+                    gFinerMips = 0;
                 }
             }
         }
@@ -5532,6 +5549,7 @@ std::pair<uint64_t, uint64_t> DrawnVertices(const GpuState& g, const DrawCmd& d)
     return from < 0 || to < from ? all : std::pair<uint64_t, uint64_t>{(uint64_t)from, (uint64_t)to};
 }
 
+size_t gVertexAt[kVertexSlots] = {};  // where it put the streams of the draw, in the ring
 void BindVertexInput(GpuState& g, const DrawCmd& d) {
     StateBlob now;
     now.Add(g.numAttribs);
@@ -5588,6 +5606,7 @@ void BindVertexInput(GpuState& g, const DrawCmd& d) {
         const size_t off = StreamVertices(r.address, (size_t)size, (size_t)std::min(read.first * step, size),
                                           (size_t)std::min(read.second * step + (uint64_t)ends[s], size));
         glf.VertexArrayVertexBuffer(gVao, (GLuint)s, gRing, (GLintptr)off, stride);
+        gVertexAt[s] = off;
         glf.VertexArrayBindingDivisor(gVao, (GLuint)s, s < g.numStreams ? (GLuint)g.streams[s].divisor : 0);
     }
 }
@@ -6859,6 +6878,9 @@ void DebugOverride(GpuState& g) {
 }
 
 void AmbientBefore(GpuState& g);
+void Fsr3Before(GpuState& g, GlProgram* p);
+void Fsr3Present();
+void MoveNote(GpuState& g, const DrawCmd& d, size_t indices, uint32_t integers);
 void MirrorBind(GpuState& g, GLuint unit);
 void Draw(GpuState& g, const DrawCmd& d) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
@@ -6920,6 +6942,7 @@ void Draw(GpuState& g, const DrawCmd& d) {
     }
     PhaseTo(kPhTargets);
     AmbientBefore(g);
+    Fsr3Before(g, p);
     GLuint fbo = BindTargets(g, p->writesLayer, dualSource);
     TraceMarkTargets(fbo);
     if (Skipped()) {
@@ -7020,6 +7043,7 @@ void Draw(GpuState& g, const DrawCmd& d) {
         InvalidateState();
     }
     capture.End();
+    MoveNote(g, d, off, (uint32_t)p->variant);
     gGlDraws++;
     PhaseTo(kPhPost);
     if (!g.rasterizerDiscard) TargetsWritten(&g);
@@ -7222,11 +7246,14 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "AuraPass.inc"
 #include "MirrorPass.inc"
 #include "AmbientPass.inc"
+#include "MovePass.inc"
+#include "Fsr3Pass.inc"
 
 bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     std::unique_lock<std::recursive_mutex> lock(gMutex);
     if (!Ensure()) return false;
     gPresents++;
+    Fsr3Present();
     gAmbient = {};
     gMirror.target = nullptr, gMirror.light = gMirrorOn = false;
     MeasureRing();

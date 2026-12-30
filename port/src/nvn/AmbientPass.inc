@@ -75,6 +75,7 @@ void main() {
     }
     color = vec4(vec3(pow(sum / all, strength)), 1);
 })"};
+void Fsr3Begin(const GpuState& g);  // Fsr3Pass.inc
 void AmbientPass(GpuState& g) {
     static GLuint cover = 0, mean = 0;
     static bool failed = false;
@@ -113,14 +114,17 @@ bool WorldLight(const void* target) {  // the world is drawn with its full range
 void AmbientBefore(GpuState& g) {
     const bool cover = port::settings::Value(port::settings::Occlusion) != 0;
     if (gAmbient.done || g.targets.numColors != 1 || !g.targets.colors[0].texture || !g.targets.depth.texture || !g.world.depthB) return;
-    if (!cover && !port::settings::Value(port::settings::Reflections)) return;
+    if (!cover && !port::settings::Value(port::settings::Reflections) && !Fsr3On()) return;
     const void* const target = g.targets.colors[0].texture;
     const float* const v = g.viewports[0];
     if (!(g.viewportsSet & 1) || v[0] != 0 || v[1] != 0 || v[2] < 320 || v[3] < 180) return;
     if (target != gAmbient.target) gAmbient.target = target, gAmbient.solid = 0;
     if (!(g.color.blendEnable & 1)) {
         const bool solid = (g.depthStencil.flags & 1) && g.depthRanges[0][1] > g.depthRanges[0][0];
-        if (solid && !gAmbient.solid && WorldLight(target)) MirrorBefore(g, target, true, false);
+        if (solid && !gAmbient.solid && WorldLight(target)) {
+            if (Fsr3On()) Fsr3Begin(g);
+            MirrorBefore(g, target, true, false);
+        }
         gAmbient.solid += solid;
     } else if (gAmbient.solid >= 8 && (g.depthStencil.flags & 3) == 3 && g.depthRanges[0][0] >= 0.046f) {
         if (!WorldLight(target)) return;

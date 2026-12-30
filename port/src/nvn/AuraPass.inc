@@ -15,7 +15,7 @@ layout(location = 19) uniform float middleX; layout(location = 20) uniform float
 layout(location = 22) uniform float sizeY; layout(location = 23) uniform float away; layout(location = 24) uniform float wide;
 layout(location = 25) uniform float high; layout(location = 26) uniform float colR; layout(location = 27) uniform float colG;
 layout(location = 28) uniform float colB; layout(location = 29) uniform float trailX; layout(location = 30) uniform float trailY;
-layout(location = 31) uniform float rage;
+layout(location = 31) uniform float rage; layout(location = 32) uniform float turned; layout(location = 33) uniform float strict;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
 float Hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -45,6 +45,15 @@ float Him(vec2 p) {  // 0..1
     vec3 w = Place(p);
     return (1.0 - smoothstep(0.85, 1.0, length(w.xz) / wide)) * smoothstep(0.1, 0.2, w.y) * (1.0 - step(high, w.y));
 }
+vec3 Turned(vec3 c) {  // what is green by far, his light, gets the colour, as bright and as white as it was. Blue and gold stay
+    float most = max(c.g, c.b), least = min(c.r, min(c.g, c.b));
+    float dull = strict * smoothstep(0.35, 0.12, c.g);  // her cannon is dark green metal
+    float green = smoothstep(mix(0.35, 0.72, dull), mix(0.75, 0.9, dull), (c.g - c.r) / max(c.g, 1e-4)) *
+                  smoothstep(mix(0.65, 0.8, strict), mix(0.9, 0.95, strict), c.g / max(c.b, 1e-4)) * smoothstep(0.0005, 0.004, c.g);
+    most = max(c.r, most);  // what goes over into gold: by far not grey, and still more green than red
+    green = max(green, smoothstep(0.04, 0.22, (c.g - c.r) / max(c.g, 1e-4)) * smoothstep(0.55, 0.75, (most - least) / max(most, 1e-4)) * smoothstep(1.2, 1.8, c.g / max(c.b, 1e-4)) * (1.0 - strict));
+    return mix(c, vec3(least) + (most - least) * 1.15 * vec3(colR, colG, colB), green * turned);
+}
 float Embers(vec2 d, float size, float speed) {  // small lights that rise, sway and go out
     vec2 q = vec2(d.x + 0.03 * sin(d.y * 9.0 + seconds * 2.0), d.y - seconds * speed) / size, cell = floor(q);
     float own = Hash(cell), life = fract(seconds * (0.5 + own) + own * 7.0);
@@ -56,8 +65,10 @@ void main() {
     vec2 d = (pos - vec2(middleX, middleY)) / vec2(sizeX, sizeY);  // 1 is his height
     float here = Far(pos), edge = smoothstep(1.7, 1.2, abs(d.x)) * smoothstep(1.7, 1.2, abs(d.y));
     color = was;
-    if (here <= 0.0 || edge <= 0.0) return;
-    vec3 c = pow(was.rgb, vec3(2.2)), own = vec3(colR, colG, colB), hot = mix(own, vec3(1.0), 0.55);
+    vec3 c = pow(was.rgb, vec3(2.2));
+    if (turned > 0.0) c = Turned(c), color.rgb = pow(c, vec3(1.0 / 2.2));
+    if (amount <= 0.0 || here <= 0.0 || edge <= 0.0) return;
+    vec3 own = vec3(colR, colG, colB), hot = mix(own, vec3(1.0), 0.55);
     float body = Him(pos), beat = 0.9 + 0.1 * sin(seconds * (5.0 + 5.0 * rage)) * (0.5 + 0.5 * rage);
     vec3 w = Place(pos), n = here < 1e5 ? Normal(pos, w) : vec3(0.0);
     if (body < 1.0 && here < 1e5) {  // his light on what is near him, as strong as that is bright itself
@@ -86,7 +97,7 @@ void main() {
         c *= 1.0 - 0.55 * over;  // also before a bright sky
         c += (own * (0.55 + 1.5 * heat) + hot * 1.5 * smoothstep(0.65, 1.3, heat)) * over * beat;
         float around = smoothstep(0.62, 0.15, abs(d.x - trailX * 0.5)) * smoothstep(-0.55, -0.2, d.y) * smoothstep(1.25, 0.3, d.y);
-        c += mix(own, hot, 0.5) * 3.2 * (Embers(d, 0.11, 0.17) + 0.8 * Embers(d + 4.3, 0.07, 0.26)) * around * amount * (1.0 - body);
+        c += mix(own, hot, 0.5) * 3.2 * (Embers(d, 0.11, 0.17) + 0.8 * Embers(d + 4.3, 0.07, 0.26)) * around * amount * (1.0 - body) * smoothstep(1.1, 0.5, sizeY);  // from close by they are blots
     }
     if (body > 0.0) {  // what is dark on him stays dark, his edges glow
         float grey = dot(c, vec3(0.2126, 0.7152, 0.0722)), rim = 1.0 - max(dot(n, normalize(vec3(ex, ey, ez) - w)), 0.0);
@@ -108,10 +119,11 @@ void Aura(GpuState& g, const AuraCmd& c) {
     const float from[3] = {v.eye[0] - a.place[0], v.eye[1] - a.place[1], v.eye[2] - a.place[2]};
     const float middle[3] = {from[0], from[1] - a.high / 2, from[2]};  // from half his height
     const float ahead = dot(middle, v.back);
-    if (a.amount <= 0 || ahead < 0.3f) return;
+    bool flames = a.amount > 0 && ahead >= 0.3f;
     const float x = -dot(middle, v.right) / (dot(v.right, v.right) * ahead), y = -dot(middle, v.up) / (dot(v.up, v.up) * ahead);
     const float sizeX = 0.5f * a.size / (std::sqrt(dot(v.right, v.right)) * ahead), sizeY = 0.5f * a.size / (std::sqrt(dot(v.up, v.up)) * ahead);  // parts of the picture
-    if (std::abs(x) > 1 + 3.4f * sizeX || std::abs(y) > 1 + 3.4f * sizeY) return;
+    if (std::abs(x) > 1 + 3.4f * sizeX || std::abs(y) > 1 + 3.4f * sizeY) flames = false;
+    if (!flames && a.turned <= 0) return;
     BindTargets(g);
     const SceneDepth::Seen* const world = WorldDepth(g);
     if (!world || !glf.IsTexture(world->id)) return;
@@ -121,8 +133,8 @@ void Aura(GpuState& g, const AuraCmd& c) {
     // his way in the picture, in his height
     const float trail[2] = {dot(a.trail, v.right) / (std::sqrt(dot(v.right, v.right)) * a.size), dot(a.trail, v.up) / (std::sqrt(dot(v.up, v.up)) * a.size)};
     const float values[] = {v.right[0], v.right[1], v.right[2], v.up[0], v.up[1], v.up[2], v.back[0], v.back[1], v.back[2], from[0], from[1], from[2], v.depthA, v.depthB,
-                            world->part[0], world->part[1], a.amount, a.seconds, 0.5f + 0.5f * x, 0.5f + 0.5f * y, sizeX, sizeY, ahead, a.wide, a.high, a.colour[0], a.colour[1], a.colour[2],
-                            trail[0], trail[1], a.rage};
+                            world->part[0], world->part[1], flames ? a.amount : 0, a.seconds, 0.5f + 0.5f * x, 0.5f + 0.5f * y, sizeX, sizeY, ahead, a.wide, a.high, a.colour[0], a.colour[1], a.colour[2],
+                            trail[0], trail[1], a.rage, a.turned, a.strict};
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
     PassDraw(program, before.copy, before.at, world->id);
     glf.Enable(GL_FRAMEBUFFER_SRGB);

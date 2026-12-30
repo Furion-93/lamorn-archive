@@ -189,7 +189,7 @@ const PassTarget* Enlarge(GLuint image, int x, int y, int w, int h, int toW, int
 // Edge smoothing of the scene alone, before the displays of the helmet are drawn over it: their letters stay as they are (nvn_port.h: SmoothScene)
 bool gSceneSmooth = false;  // of the image being made; Present does it for those without displays
 void SmoothTheScene(GpuState& g) {
-    if (gSceneSmooth || !gScreenDraws /* the picture of before */ || port::settings::Value(port::settings::Smoothing) != 2) return;
+    if (gSceneSmooth || !gScreenDraws /* the picture of before */ || EdgeSmoothing() != 2) return;
     BindTargets(g);
     GlTexture* const t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
     if (!t || t->target != GL_TEXTURE_2D || gBoundLevels[0] != 0 || !glr.CopyImageSubData || !(g.viewportsSet & 1)) return;

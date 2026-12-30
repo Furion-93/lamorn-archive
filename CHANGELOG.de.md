@@ -16,6 +16,12 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes
 - **Maus als Bewegungssensor:** Der Zeiger hält am Bildrand an und kommt sofort zurück, und keine Bewegung geht verloren. Bisher verschob sich das
   Zielen mit der Zeit
+- **FSR 3.1 (Vulkan):** In den PC-Einstellungen steht es unter „Verfahren“ neben FSR 1 zur Wahl. Es nutzt auch die Bilder davor, für
+  ruhigere und feinere Kanten, braucht aber mehr Leistung. Bei 100 % glättet es nur die Kanten. Vorgabe bleibt FSR 1, das mit OpenGL auch für
+  FSR 3.1 einspringt. Wie schnell FSR 3.1 auf einer echten Grafikkarte ist, wissen wir noch nicht
+- **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase
+- **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels
+  ein Zeichen fehlt
 - Die zwei Drohnen im Basislager geben beim Benutzen einen Ton von sich
 
 ## v0.4.2 (2026-12-30)

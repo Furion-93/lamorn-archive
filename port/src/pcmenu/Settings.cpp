@@ -26,7 +26,8 @@ const Info kInfo[kIds] = {
     {"PictureFormat", Kind::Named, kStandard, 0, 0, 0, {kStandard, kWide, kAsWindow}, {"=16:9", "=21:9", "V_Window"}},
     {"Resolution", Kind::Named, 0, 0, 0, 0, {0, 720, 900, 1080, 1440, 2160},
      {"V_Window", "=1280 x 720", "=1600 x 900", "=1920 x 1080", "=2560 x 1440", "=3840 x 2160"}},
-    {"Upscaling", Kind::Named, 100, 0, 0, 0, {100, 77, 67, 59, 50}, {"V_Off", "=77 %", "=67 %", "=59 %", "=50 %"}},
+    {"Upscaling", Kind::Named, 100, 0, 0, 0, {100, 101, 77, 67, 59, 50}, {"V_Off", "=100 %", "=77 %", "=67 %", "=59 %", "=50 %"}},
+    {"Upscaler", Kind::Named, 1, 0, 0, 0, {1, 3}, {"=FSR 1", "=FSR 3.1"}},
     {"Supersampling", Kind::Named, 100, 0, 0, 0, {100, 125, 150, 200}, {"V_Off", "=125 %", "=150 %", "=200 %"}},
     {"FullScale", Kind::Switch, 1},
     {"VSync", Kind::Named, -1, 0, 0, 0, {-1, 0, 1}, {"V_Game", "V_Off", "V_On"}},
@@ -161,7 +162,7 @@ constexpr struct {
     {TextureDetail, {5, 0, 0, -5}},
 };
 // What Compare shows as in the original
-constexpr Id kCompared[] = {PictureFormat, Resolution, Upscaling, Supersampling, FullScale, Gamma, Contrast, Saturation, ColorFilter, Anisotropy, TextureDetail,
+constexpr Id kCompared[] = {PictureFormat, Resolution, Upscaling, Upscaler, Supersampling, FullScale, Gamma, Contrast, Saturation, ColorFilter, Anisotropy, TextureDetail,
                             Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView};
 // one per position of Language
 const char* const kLanguages[] = {"", "en-US", "en-GB", "de", "fr", "fr-CA", "it", "es", "es-MX", "nl", "ja", "zh-CN", "zh-TW", "ko"};
@@ -388,10 +389,13 @@ void Observed(Id id, int value) {
     Changed();
 }
 
+static bool Fsr3Chosen() { return Own(Upscaler) == 3 && Fsr3Possible(); }
 bool Enabled(Id id) {
     switch (id) {
     case WindowSize: return !Value(Fullscreen);
-    case Supersampling: return Own(Resolution) < 2160 && Own(Upscaling) == 100;  // the largest size already; smaller, not larger
+    case Upscaler: return Own(Upscaling) != 100 && Fsr3Possible();
+    case FullScale: case Smoothing: return Own(Upscaling) == 100 || !Fsr3Chosen();  // it has a size of its own for the scene and smooth edges
+    case Supersampling: return Own(Resolution) < 2160 && (Own(Upscaling) == 100 || (Own(Upscaling) == kFullShare && !Fsr3Chosen()));  // the largest size already; smaller, not larger
     case FilterStrength: return Own(ColorFilter) != 0;
     case LoadRate: return Value(FrameRate) != 0;
     case WeatherOften: return Own(Weather) == 1;  // only while it changes

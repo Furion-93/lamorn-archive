@@ -80,7 +80,7 @@ struct Device {
 };
 extern Device gDev;
 
-bool CreateDevice(SDL_Window* window);
+bool CreateDevice(SDL_Window* window, bool noSoftware);
 bool Ok(VkResult r, const char* what);  // logs failures; a lost device ends the program
 void StorePipelineCache();
 

@@ -140,7 +140,7 @@ bool Ok(VkResult r, const char* what) {
     return false;
 }
 
-bool CreateDevice(SDL_Window* window) {
+bool CreateDevice(SDL_Window* window, bool noSoftware) {
     const auto getInstanceProc = LoadLoader(window);
     if (!getInstanceProc) return false;
     const auto enumerateVersion = (PFN_vkEnumerateInstanceVersion)getInstanceProc(nullptr, "vkEnumerateInstanceVersion");
@@ -240,6 +240,10 @@ bool CreateDevice(SDL_Window* window) {
     }
     if (best < 0) {
         port::Log("vk: no device with Vulkan 1.3");
+        return false;
+    }
+    if (noSoftware && best == 0) {
+        port::Log("vk: only a software renderer (%s)", gDev.props.deviceName);
         return false;
     }
     VkPhysicalDeviceMemoryProperties2 mem{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2};

@@ -35,10 +35,11 @@ instead, see [Getting started](#getting-started).
 | System | Windows 10 (64-bit), or Linux with glibc 2.38 (such as Ubuntu 24.04) and GTK 3 | Windows 11 |
 | Processor | 4 cores with AVX2 and FMA, such as Intel Core i5-4590 or AMD Ryzen 3 1200 | 6 cores or more, such as Intel Core i5-10400 or AMD Ryzen 5 3600 |
 | Memory | 16 GB | 32 GB |
-| Graphics card | OpenGL 4.5 and 4 GB of video memory, such as GeForce GTX 1650 or Radeon RX 570 | 8 GB of video memory, such as GeForce RTX 2060 SUPER or Radeon RX 6600 |
+| Graphics card | Vulkan 1.3 (or OpenGL 4.5) with a current driver and 4 GB of video memory, such as GeForce GTX 1650 or Radeon RX 570 | Vulkan 1.3 and 8 GB of video memory, such as GeForce RTX 2060 SUPER or Radeon RX 6600 |
 | Storage | about 27 GB if the launcher has to copy the game | the same on an SSD |
 
-AVX2, FMA, OpenGL 4.5 and glibc 2.38 are fixed: the game does not run without them. **The rest is an estimate**, and the processors and
+AVX2, FMA, glibc 2.38 and Vulkan 1.3 or OpenGL 4.5 are fixed: the game does not run without them. Vulkan is the default,
+and where it does not start the game takes OpenGL. **The rest is an estimate**, and the processors and
 graphics cards named have not been tried. The game has mainly been tested on one PC with Windows 11, a Ryzen 7 9800X3D, 64 GB and a GeForce
 RTX 4080 SUPER. In Fury Green it used about 6 GB of memory and 4.5 GB of video memory there and ran at about 140 FPS in 4K. On a slower
 card a lower resolution, FSR 1 or a lower quality level helps. Does it run on yours? [Tell us](https://github.com/Furion-93/lamorn-archive/issues).
@@ -49,7 +50,7 @@ card a lower resolution, FSR 1 or a lower quality level helps. Does it run on yo
 |---|---|
 | Decompilation | Every function has source or is an exact duplicate of one that has. Only a part matches so far, see the picture above. The others are meant to do the same, but are not equal byte for byte and may still contain errors |
 | PC version | Test version. The first level, Chrono Tower, Fury Green and Volt Forge have been played to their end, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley and Flare Pool have been played in part. 40 rooms across all areas have had a short look, about two minutes each. In the boss rush all ten bosses have appeared, but not every fight was won. Not played yet: Ice Belt and Great Mines |
-| Graphics | OpenGL is the default. Vulkan can be chosen and has run on a real graphics card (RTX 4080 SUPER), but is not fully checked there yet |
+| Graphics | Vulkan is the default for new players, OpenGL can be chosen and takes over if Vulkan does not start. So far Vulkan has run on one real graphics card only (RTX 4080 SUPER) and is not fully checked yet |
 | Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): test versions for Windows and Linux, not signed, without game data. You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
 
 What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
@@ -164,7 +165,7 @@ State of v0.4.2:
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
 - **Linux in WSL** (inside Windows): the game crashes on the way into the first level, in Mesa's graphics driver for WSL. Use the Windows
   version there
-- **Vulkan** is not fully checked. If something looks wrong, go back to OpenGL in the launcher
+- **Vulkan** is not fully checked. If something looks wrong, switch to OpenGL in the launcher
 - **Controllers:** those of the Switch 2 may work on Windows with a USB cable, which is untested, but not over Bluetooth. Switch controllers and the DualSense still need tests with real ones
 - **Tested on little hardware:** mostly one PC with an NVIDIA card. Reports from AMD, Intel and real Linux PCs help a lot
 

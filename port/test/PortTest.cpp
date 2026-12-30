@@ -627,6 +627,11 @@ static void TestFitRectAndConfig() {
     c = port::ConfigFromEnvironment();
     CHECK(std::filesystem::path(c.shaderCachePath) == std::filesystem::path("saves/shadercache"));
     SetEnv("MP4_SAVE", nullptr);
+    SetEnv("MP4_GPU", nullptr);  // who asks for a renderer gets it, the others may get Vulkan
+    CHECK(port::ConfigFromEnvironment().pickGpu && port::ConfigFromEnvironment().gpu == "gl");
+    SetEnv("MP4_GPU", "gl");
+    CHECK(!port::ConfigFromEnvironment().pickGpu);
+    SetEnv("MP4_GPU", nullptr);
     // MP4_VSYNC over the game's present interval
     SetEnv("MP4_VSYNC", nullptr);
     CHECK(port::ConfigFromEnvironment().vsync == -1);

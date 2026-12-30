@@ -31,6 +31,7 @@ struct Config {
     bool video = true;                  // false: no window, NVN presents into nothing
     std::string keysPath;               // key bindings (port/README.md), empty = defaults
     std::string gpu = "gl";             // "gl": OpenGL 4.5 backend, "cpu": CPU backend (no draws)
+    bool pickGpu = false;               // gpu was not asked for: a player who has not chosen either gets the one of FirstRenderer.h
     std::string language;               // "de", "en-US", ...; empty: from the host's locale
     bool switch2 = false;               // nn::pl::IsRunningOnOunce (Switch 2 features)
     bool handheld = false;              // nn::oe operation mode

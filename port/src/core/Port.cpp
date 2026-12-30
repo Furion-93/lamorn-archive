@@ -1,3 +1,4 @@
+#include "port/FirstRenderer.h"
 #include "port/Message.h"
 #include "port/Pause.h"
 #include "port/Screenshot.h"
@@ -284,12 +285,13 @@ Config ConfigFromEnvironment() {
     if (Env("MP4_SWITCH2")) c.switch2 = true;
     if (Env("MP4_HANDHELD")) c.handheld = true;
     if (const char* v = Env("MP4_GPU")) c.gpu = v;
+    else c.pickGpu = true;
     const char* settingsFile = Env("MP4_SETTINGS");
     c.settingsPath = !settingsFile ? SiblingFolder(c.savePath, "pc_settings.ini") : std::strcmp(settingsFile, "-") ? settingsFile : "";
     return c;
 }
 
-// Vulkan chosen in the menu, but the driver ends the program before the title: the player could never take it back there. A
+// Vulkan chosen in the menu or for a new player, but the driver ends the program before the title: the player could never take it back there. A
 // file says that a start is under way; still there at the next start, OpenGL runs again.
 static std::string gVulkanMark;
 static bool VulkanFailedBefore() {
@@ -368,6 +370,12 @@ bool Initialize(const Config& config) {
     gConfig.handheld = settings::Value(settings::Mode) != 0;
     gConfig.fullscreen = settings::Value(settings::Fullscreen) != 0;
     if (settings::Stored(settings::WindowSize)) gConfig.windowHeight = settings::Value(settings::WindowSize), gConfig.windowWidth = gConfig.windowHeight * (settings::Value(settings::PictureFormat) == kWide ? 64.0f / 27 : 16.0f / 9);
+    const bool picked = gConfig.pickGpu && gConfig.video && !gConfig.settingsPath.empty() && !settings::Stored(settings::Renderer);
+    if (picked) {
+        const int first = FirstRenderer(HostPath(gConfig.shaderCachePath));
+        Log("no renderer chosen: %s", first == kVulkan ? "Vulkan, as for every new player" : "OpenGL, which has shaders here from before");
+        settings::Decided(settings::Renderer, first);
+    }
     if (settings::Stored(settings::Renderer) && gConfig.gpu != "cpu") gConfig.gpu = settings::Value(settings::Renderer) ? "vulkan" : "gl";
     KeepFullSpeed();
     LogComputer();
@@ -401,13 +409,13 @@ bool Initialize(const Config& config) {
             const bool failed = VulkanFailedBefore();
             if (failed) Log("the last start with Vulkan ended before the title");
             else if (!(gWindow = open(SDL_WINDOW_VULKAN))) Log("no Vulkan window: %s", SDL_GetError());
-            if (!gWindow || !vk::Start(gWindow)) {
+            if (!gWindow || !vk::Start(gWindow, picked)) {
                 Log("the Vulkan renderer does not work here, using OpenGL");
                 if (gWindow) SDL_DestroyWindow(gWindow);
                 gWindow = nullptr;
                 gConfig.gpu = "gl";
                 settings::Corrected(settings::Renderer, 0);
-                message::Show("R_MsgNoVulkan");
+                if (failed || !picked) message::Show("R_MsgNoVulkan");  // a new player asked for nothing
                 VulkanWorks();  // the program goes on: nothing to guard
             }
         }

@@ -4,6 +4,14 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## Not released yet
+
+- **New players start with Vulkan:** with OpenGL and an NVIDIA card, the very first start could run at about 20 images per second for minutes,
+  because the driver holds up the game while it prepares shaders. With Vulkan the same start ran at about 60, up to and including the first
+  scene (measured on an RTX 4080 SUPER, not yet on AMD or Intel)
+- If you have chosen a renderer or already played with OpenGL, nothing changes. You can switch in the launcher or under "PC Settings". If
+  Vulkan does not start, the game takes OpenGL by itself
+
 ## v0.4.2 (2026-12-30)
 
 Shaders of the whole game prepared at the first start, fast travel in the normal game and fixes for Vulkan: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).

@@ -1267,9 +1267,9 @@ void SetError(GLenum e) {
     if (gError == GL_NO_ERROR) gError = e;
 }
 
-bool Start(SDL_Window* window) {
+bool Start(SDL_Window* window, bool noSoftware) {
     if (gRunning) return true;
-    if (!CreateDevice(window)) return false;
+    if (!CreateDevice(window, noSoftware)) return false;
     EndWithProgram();
     EveryBatch(StartDrawing);
     BeforeSubmit(DrawingDone);

@@ -6,6 +6,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Pausenmenü:** Die Optionen öffnen beim Wiederkommen nicht mehr von selbst einen Eintrag, L und R wechseln also sofort die Seite. Das geschah
+  mit „Letzte Seite merken“, das ab Werk an ist
+- **Der Erfolg „Long Distance“** zählt nur noch, was du in Spielen fährst, die für Erfolge zählen, und keine Kilometer mehr zum Beispiel aus dem
+  Randomizer oder dem Freien Spiel. Gibt es Spielstände aus solchen Modi, beginnt er einmal wieder bei 0. Freigeschaltet bleibt freigeschaltet
 - **Neue Spieler starten mit Vulkan:** Mit OpenGL und einer NVIDIA-Karte konnte der allererste Start minutenlang mit nur etwa 20 Bildern pro
   Sekunde laufen, weil der Treiber das Spiel anhält, während er Shader vorbereitet. Mit Vulkan lief derselbe Start mit etwa 60, bis
   einschließlich der ersten Szene (gemessen auf einer RTX 4080 SUPER, noch nicht auf AMD oder Intel)

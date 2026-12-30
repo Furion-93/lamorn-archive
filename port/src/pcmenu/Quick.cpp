@@ -21,8 +21,8 @@ using namespace nn::hid;
 using namespace settings;
 using pcmenu::GameLanguage;
 
-constexpr int kProfile = -1, kPhoto = -2;
-constexpr int kRows[] = {Volume, Quality, FrameRate, Radio, HudOpacity, Overlay, kProfile, kPhoto};
+constexpr int kProfile = -1, kPhoto = -2, kQuit = -3;
+constexpr int kRows[] = {Volume, Quality, FrameRate, Radio, HudOpacity, Overlay, kProfile, kPhoto, kQuit};
 constexpr int kCount = (int)std::size(kRows);
 constexpr Uint64 kHold = 400, kTap = 80;  // ms: "-" opens the panel after this; a shorter press reaches the game this long
 
@@ -46,14 +46,28 @@ int Neighbour(int row, int way) {  // the position there, or the present one
     return Enabled(id) ? to : Position(id);
 }
 
+bool Opens(int row) { return row == kPhoto || row == kQuit; }  // it has no value: A closes the panel and does it
+
+// "No" comes first: what was not saved would be lost
+void AskQuit() {
+    const std::string about = Text("R_QuitTip");
+    message::Choose(Text("R_QuitAsk"), {{Text("R_RushStay"), about}, {Text("R_Quit"), about}}, {{ButtonName(NpadButton_B), Text("R_Close")}, {ButtonName(NpadButton_A), Text("R_ChoiceTake")}}, {},
+                    [](int row) {
+                        if (row != 1) return;
+                        Log("quick menu: quit");
+                        Quit(false);
+                    });
+}
+
 void Change(int row, int way) {
-    if (row == kPhoto) return;
+    if (Opens(row)) return;
     if (row != kProfile) return SetPosition((Id)row, Neighbour(row, way));
     const int now = profiles::Current(), to = profiles::Next(now, way);
     if (to != now && profiles::Load(to)) message::Show("R_MsgProfile", ProfileName(to));
 }
 void Press(int row) {
     if (row == kPhoto) return gOpen = false, photo::Ask();
+    if (row == kQuit) return gOpen = false, AskQuit();
     // the next value, after the last one the first
     if (row == kProfile) {
         if (profiles::Next(profiles::Current(), 1) != profiles::Current()) Change(row, 1);
@@ -92,8 +106,8 @@ Panel Now() {
     Panel p;
     p.title = Text("QuickMenu"), p.at = gAt;
     for (int row : kRows) {
-        if (row == kPhoto) {
-            p.rows.push_back({Text("PhotoMode"), "", false, false});
+        if (Opens(row)) {
+            p.rows.push_back({Text(row == kPhoto ? "PhotoMode" : "R_Quit"), "", false, false});
         } else if (row == kProfile) {
             const int now = profiles::Current();
             p.rows.push_back({Text("Profile"), ProfileName(now), profiles::Next(now, -1) != now, profiles::Next(now, 1) != now});
@@ -102,7 +116,7 @@ Panel Now() {
             p.rows.push_back({Text(Of((Id)row).key), ValueText((Id)row), Neighbour(row, -1) != now, Neighbour(row, 1) != now});
         }
     }
-    p.help = kRows[p.at] == kPhoto ? ButtonName(NpadButton_A) + "  " + Text("R_ChoiceTake") + "     " : "";
+    p.help = Opens(kRows[p.at]) ? ButtonName(NpadButton_A) + "  " + Text("R_ChoiceTake") + "     " : "";
     p.help += ButtonName(NpadButton_B) + "  " + Text("R_Close");
     return p;
 }

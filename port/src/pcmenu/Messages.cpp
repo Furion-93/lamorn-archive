@@ -313,6 +313,7 @@ struct : Window {
     int step = 0;                 // direction held: -1, 1
     double next = 0;              // when it steps again
     double since = 0;             // it is seen; 0: not yet
+    void (*taken)(int) = nullptr;  // gets the answer
 } gChoice;
 std::atomic<bool> gOpen{false};
 std::atomic<double> gDrawn{-10};  // when it was last given to whoever presents
@@ -611,10 +612,10 @@ bool NextProgress(int width, int height, bool free, double now, const Picture** 
 
 }  // namespace
 
-void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts, const std::vector<Fact>& facts) {
+void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts, const std::vector<Fact>& facts, void (*taken)(int)) {
     std::lock_guard lock(gChoice.lock);
     gChoice.title = title, gChoice.prompts = prompts, gChoice.rows = rows, gChoice.facts = facts, gChoice.at = 0, gChoice.answer = kNoAnswer, gChoice.number++;
-    gChoice.ready = false, gChoice.step = 0, gChoice.since = 0;
+    gChoice.ready = false, gChoice.step = 0, gChoice.since = 0, gChoice.taken = taken;
     gDrawn = -10.0, gOpen = !rows.empty();
 }
 int Answer() {
@@ -625,7 +626,7 @@ bool Choosing() { return gOpen; }
 bool ChoiceShows() { return gOpen && Now() - gDrawn < 0.5; }
 bool ChoiceInput(bool up, bool down, bool take, bool later) {
     if (!ChoiceShows()) return false;
-    std::lock_guard lock(gChoice.lock);
+    std::unique_lock lock(gChoice.lock);
     const int step = (int)down - (int)up, count = (int)gChoice.rows.size();
     if (!gChoice.ready) {  // she may be running or shooting when it opens, and a press meant for something else must take nothing
         gChoice.ready = !step && !take && !later && Now() - gChoice.since > 0.6;
@@ -638,7 +639,13 @@ bool ChoiceInput(bool up, bool down, bool take, bool later) {
     }
     gChoice.step = step;
     if (take && !later && gChoice.at < count && gChoice.rows[(size_t)gChoice.at].stays) return true;
-    if (take || later) gChoice.answer = take ? gChoice.at : kLater, gOpen = false;
+    if (!take && !later) return true;
+    const int answer = take ? gChoice.at : kLater;
+    void (*const taken)(int) = std::exchange(gChoice.taken, nullptr);
+    if (!taken) gChoice.answer = answer;
+    gOpen = false;
+    lock.unlock();
+    if (taken) taken(answer);
     return true;
 }
 

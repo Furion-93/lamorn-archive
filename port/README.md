@@ -575,7 +575,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   das Fenster vorn ist, auch ohne diese Pause (`SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` hebt das auf).
 - **F12** speichert das Bild als PNG in `screenshots` neben dem Save-Ordner, ohne Meldungen und Leistungsanzeige.
 - **Schnellmenü**: F2 oder die gehaltene Minus-Taste öffnet links eine kleine Leiste, während das Spiel weiterläuft: Lautstärke, Qualität, Bildrate,
-  Funksprüche, Anzeigen, Leistungsanzeige, Profil und Fotomodus. Eine kurz gedrückte Minus-Taste öffnet wie immer die Karte, nur erst beim Loslassen;
+  Funksprüche, Anzeigen, Leistungsanzeige, Profil, Fotomodus und „Spiel beenden“ (fragt nach, „Nein“ ist vorgewählt). Eine kurz gedrückte Minus-Taste öffnet wie immer die Karte, nur erst beim Loslassen;
   „Taste für Schnellmenü“ (Seite Steuerung) schaltet das ab. `src/pcmenu/Quick.cpp`.
 - **Schneller blättern**: In langen Listen läuft eine gehaltene Richtung weiter, auch in denen des Spiels (Optionen im Pausemenü, Logbuch), und schnelle Tastendrücke gehen dort
   nicht mehr verloren. In den Optionen führt „Hoch“ auf dem ersten Eintrag gleich zu „PC-Einstellungen“ (`UpdateList` in `launcher/PcMenu.cpp`).

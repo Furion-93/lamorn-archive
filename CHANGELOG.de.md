@@ -23,6 +23,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels
   ein Zeichen fehlt
 - Die zwei Drohnen im Basislager geben beim Benutzen einen Ton von sich
+- **Schnellmenü:** „Spiel beenden“ ist der letzte Eintrag. Es fragt vorher nach, weil der Fortschritt seit dem letzten Speichern verloren geht
 
 ## v0.4.2 (2026-12-30)
 

@@ -695,6 +695,42 @@ static void TestAchievements() {
     CHECK(step().empty() && !book.Counts(3) && !book.Has(port::achievements::kShots));
     s.seconds = 5, s.shots = 0, step();
     CHECK(book.Counts(3));
+    // metres on the bike: only those of games that count, the game's own number has all of them
+    {
+        Book b;
+        Snapshot n;
+        n.slot = 1, n.seconds = 5, n.energy = 99, n.metres = 937929, n.mixed = true;
+        const auto go = [&](double metres, double t = 1) { n.seconds += t, n.metres += metres; return b.Step(n, t); };
+        const auto km = [](const Book& of) { return of.How(kRide).now; };
+        go(0);
+        CHECK(!b.Has(kRide) && !km(b));  // from other modes
+        for (int i = 0; i < 100; i++) go(100);
+        CHECK(km(b) == 10);
+        go(5000), go(-3000), go(0);  // no ride
+        CHECK(km(b) == 10);
+        b.Other(1), b.Other(1), n.slot = 2, go(400), go(400);  // ridden in the other mode, then a game that counts
+        CHECK(km(b) == 10);
+        n.seconds += 600, go(300), go(300);  // hordes were on
+        for (int i = 0; i < 2; i++) go(200);
+        CHECK(km(b) == 11);
+        std::stringstream file;
+        b.Write(file);
+        Book c;
+        c.Read(file);
+        CHECK(km(c) == 11);
+        n.slot = 4, n.metres = 0;
+        c.Step(n, 1);
+        CHECK(km(c) == 11 && !c.Has(kRide));  // another save.bin
+        bool won = false;
+        for (int i = 0; i < 900; i++) n.seconds++, n.metres += 100, won |= has(c.Step(n, 1), kRide);
+        CHECK(won && c.Has(kRide));
+        Book d;  // no other mode anywhere: what was ridden so far is hers
+        Snapshot o;
+        o.slot = 1, o.seconds = 9000, o.energy = 99, d.Step(o, 1);
+        CHECK(!d.Has(kRide) && !km(d));  // not known yet
+        o.seconds++, o.metres = 150000;
+        CHECK(has(d.Step(o, 1), kRide) && km(d) == 100);
+    }
     // what RecompLauncher is told: a save's at the load, what follows as won now, also what was reached in another game before
     {
         const auto told = [&](Book& b) { std::vector<std::pair<int, bool>> out; for (const auto& t : b.Tell()) out.push_back({t.id, t.earlier}); return out; };

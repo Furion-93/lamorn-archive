@@ -1,4 +1,6 @@
-<h1 align="center"><img alt="lamorn-archive" src="docs/logo.png" width="400"></h1>
+<p align="center"><img alt="lamorn-archive" src="docs/logo.png" width="400"></p>
+
+<h1 align="center">Metroid Prime 4: Beyond – PC-Port und Dekompilierung</h1>
 
 ![Fortschritt der Dekompilierung](/../progress/progress.de.svg)
 
@@ -6,9 +8,9 @@
 
 <a href="https://recomplauncher.com/game/lamorn-archive"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-Dekompilierung von **Metroid Prime 4: Beyond** (Switch 1): C++-Quellcode, der zu Code kompiliert, der dem Original
-entspricht, am besten Byte für Byte (matching). Aus demselben Quellcode entsteht auch eine **PC-Version für Windows und
-Linux** mit eigenem Launcher.
+Inoffizieller nativer **PC-Port von Metroid Prime 4: Beyond** für Windows und Linux, mit eigenem Launcher. Er entsteht aus einer
+**Dekompilierung** der Switch-1-Version: C++-Quellcode, der zu Code kompiliert, der dem Original entspricht, am besten Byte für
+Byte (matching).
 
 > **Hier sind keine Spieldaten.** Du brauchst deinen eigenen Dump des Spiels, zum Dekompilieren und zum Spielen.
 > Fragen nach Dumps, Schlüsseln oder Downloads des Spiels werden nicht beantwortet. Das Projekt ist inoffiziell und hat
@@ -44,7 +46,7 @@ und wo es nicht startet, nimmt das Spiel OpenGL. **Der Rest ist geschätzt**, un
 Grafikkarten sind nicht ausprobiert. Getestet wurde vor allem auf einem PC mit Windows 11, Ryzen 7 9800X3D, 64 GB und GeForce RTX 4080 SUPER.
 In Fury Green brauchte das Spiel dort etwa 6 GB Arbeitsspeicher und 4,5 GB Grafikspeicher und lief in 4K mit etwa 140 FPS. Auf einer
 langsameren Karte helfen eine kleinere Auflösung, FSR 1 oder eine niedrigere Qualitätsstufe. Läuft es bei dir?
-[Schreib es uns](https://github.com/Furion-93/lamorn-archive/issues).
+[Schreib es uns](https://github.com/Furion-93/lamorn-archive/issues/new?template=hardware_report.yml).
 
 ## Stand
 
@@ -172,7 +174,7 @@ Stand v0.4.2:
 - **Controller:** Die der Switch 2 gehen unter Windows vielleicht am USB-Kabel, das ist ungeprüft, aber nicht über Bluetooth. Switch-Controller und DualSense brauchen noch Tests mit echten Geräten
 - **Wenig Hardware getestet:** meist ein PC mit NVIDIA-Karte. Berichte von AMD, Intel und echten Linux-PCs helfen sehr
 
-Etwas anderes? Öffne ein [Issue](https://github.com/Furion-93/lamorn-archive/issues) und häng den „Fehlerbericht“ des Launchers an. Er enthält
+Etwas anderes? Öffne ein [Issue](https://github.com/Furion-93/lamorn-archive/issues/new/choose) und häng den „Fehlerbericht“ des Launchers an. Er enthält
 keine Spieldateien, schau ihn aber vorher durch.
 
 ## FAQ

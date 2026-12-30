@@ -1,0 +1,74 @@
+name: Does it run on your PC? / Läuft es bei dir?
+description: Tell us how the PC version runs on your hardware, good or bad. / Wie läuft die PC-Version auf deiner Hardware?
+title: "[Hardware] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! The game has mostly been tested on one PC with an NVIDIA card, so reports from AMD, Intel and real Linux PCs help a lot.
+        English or German. **No game files, and no questions about dumps, keys or downloads of the game.**
+
+        Danke! Getestet wurde meist auf einem PC mit NVIDIA-Karte. Berichte von AMD, Intel und echten Linux-PCs helfen sehr.
+        Englisch oder Deutsch. **Keine Spieldateien und keine Fragen nach Dumps, Schlüsseln oder Downloads des Spiels.**
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does it run? / Läuft es?
+      options:
+        - Runs well / Läuft gut
+        - Runs, with problems / Läuft, mit Problemen
+        - Starts, but is not playable / Startet, ist aber nicht spielbar
+        - Does not start / Startet nicht
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the port / Version des Ports
+      placeholder: v0.4.2
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Windows 11, Ubuntu 24.04, SteamOS 3 ...
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card and driver / Grafikkarte und Treiber
+      placeholder: Radeon RX 6600, Mesa 25.2
+    validations:
+      required: true
+  - type: input
+    id: cpu
+    attributes:
+      label: Processor and memory / Prozessor und Arbeitsspeicher
+      placeholder: Ryzen 5 3600, 16 GB
+    validations:
+      required: true
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer
+      description: It is set in the launcher. / Er steht im Launcher.
+      options:
+        - Vulkan
+        - OpenGL
+        - Both tried / Beide ausprobiert
+        - I don't know / Weiß ich nicht
+    validations:
+      required: true
+  - type: input
+    id: speed
+    attributes:
+      label: Resolution, quality level and FPS / Auflösung, Qualitätsstufe und FPS
+      description: F3 shows the frame rate in the game. / F3 zeigt die Bildrate im Spiel.
+      placeholder: 2560 x 1440, High, about 90 FPS in Fury Green
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else / Sonst noch etwas
+      description: Where you played and for how long, controller, stutters, wrong picture or sound. / Wo und wie lange gespielt, Controller, Ruckler, falsches Bild oder falscher Ton.

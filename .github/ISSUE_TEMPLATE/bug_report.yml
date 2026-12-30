@@ -1,0 +1,59 @@
+name: Bug report / Fehler melden
+description: Something in the PC version or the launcher does not work. / Etwas in der PC-Version oder im Launcher geht nicht.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look at the [known problems](https://github.com/Furion-93/lamorn-archive#known-problems) first. One bug per issue, English or German.
+        **No game files, and no questions about dumps, keys or downloads of the game.**
+
+        Schau bitte zuerst in die [bekannten Probleme](https://github.com/Furion-93/lamorn-archive/blob/master/README.de.md#bekannte-probleme). Ein Fehler pro Issue, Englisch oder Deutsch.
+        **Keine Spieldateien und keine Fragen nach Dumps, Schlüsseln oder Downloads des Spiels.**
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens? / Was passiert?
+      description: And what did you expect? / Und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Where, and how to get there / Wo, und wie kommt man hin
+      description: Area or menu, what you did before, and whether it happens every time. / Gebiet oder Menü, was du vorher getan hast und ob es jedes Mal passiert.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the port / Version des Ports
+      placeholder: v0.4.2
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: System and graphics card / System und Grafikkarte
+      placeholder: Windows 11, GeForce RTX 2060 SUPER
+    validations:
+      required: true
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer
+      description: It is set in the launcher. If the picture is wrong, please try the other one too. / Er steht im Launcher. Ist das Bild falsch, probier bitte auch den anderen.
+      options:
+        - Vulkan
+        - OpenGL
+        - Both, same problem / Beide, gleiches Problem
+        - I don't know / Weiß ich nicht
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Error report / Fehlerbericht
+      description: >-
+        "Error report" in the launcher saves a ZIP with logs, settings and data about your PC, without game files. Look through it, then drag it in here.
+        / „Fehlerbericht“ im Launcher speichert ein ZIP mit Logs, Einstellungen und Daten zum PC, ohne Spieldateien. Schau es durch und zieh es dann hier herein.

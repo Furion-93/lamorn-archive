@@ -50,7 +50,7 @@ card a lower resolution, FSR 1 or a lower quality level helps. Does it run on yo
 |---|---|
 | Decompilation | Every function has source or is an exact duplicate of one that has. Only a part matches so far, see the picture above. The others are meant to do the same, but are not equal byte for byte and may still contain errors |
 | PC version | Test version. The first level, Chrono Tower, Fury Green and Volt Forge have been played to their end, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley and Flare Pool have been played in part. 40 rooms across all areas have had a short look, about two minutes each. In the boss rush all ten bosses have appeared, but not every fight was won. Not played yet: Ice Belt and Great Mines |
-| Graphics | Vulkan is the default for new players, OpenGL can be chosen and takes over if Vulkan does not start. Vulkan is not fully checked yet |
+| Graphics | Vulkan is the default for new players, OpenGL can be chosen and takes over if Vulkan does not start. So far Vulkan has run on one real graphics card only (RTX 4080 SUPER) and is not fully checked yet |
 | Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): test versions for Windows and Linux, not signed, without game data. You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
 
 What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
@@ -165,7 +165,7 @@ State of v0.4.2:
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
 - **Linux in WSL** (inside Windows): the game crashes on the way into the first level, in Mesa's graphics driver for WSL. Use the Windows
   version there
-- **Vulkan** is not fully checked. If something looks wrong, choose OpenGL in the launcher
+- **Vulkan** is not fully checked. If something looks wrong, switch to OpenGL in the launcher
 - **Controllers:** those of the Switch 2 may work on Windows with a USB cable, which is untested, but not over Bluetooth. Switch controllers and the DualSense still need tests with real ones
 - **Tested on little hardware:** mostly one PC with an NVIDIA card. Reports from AMD, Intel and real Linux PCs help a lot
 

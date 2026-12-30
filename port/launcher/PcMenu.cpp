@@ -136,7 +136,6 @@ bool Overview() { return gTab == kTabOverview; }  // else the state that both sh
 Ref gTabList, gLeftList, gFigure;
 struct {
     int tab = -1, left = -1;           // place in the bar, entry on the left of the options
-    bool inside = false;               // the rows of an entry had the input, not the entries
     int pages[3] = {-1, -1, -1};       // of our pages: "PC Settings", bike, overview
 } gLeft;
 i64 gTabsAt = 0, gLeftAt = 0, gOpened = 0;  // last update with input; when a menu opened at a place other than the first
@@ -994,7 +993,8 @@ bool FocusRow(u8* list, u8* world, int row) {
     if (now != row && to && At<int>(to, 0x80)) FocusOn(ItemOf(list, world, now), to, world);
     return true;
 }
-// The bar and the entries of the options: they get back what they had when the menu was closed. What was inside an entry opens with a press of A
+// The bar and the entries of the options: they get back what they had when the menu was closed. An entry is not opened by itself: with its rows
+// taking the input, L and R do not lead on to the other places of the bar
 void Remember(u8* list, u8* world) {
     const i64 now = Ms();
     if (list == gTabList.Get(world)) {
@@ -1011,18 +1011,9 @@ void Remember(u8* list, u8* world) {
     } else if (list == gLeftList.Get(world)) {
         const int focus = FocusOf(list, world);
         if (focus < 0) return;
-        static int enter = 0;  // updates since the entry takes input
-        if (now - gLeftAt > 500 && now - gOpened < 3000 && Remembers()) {
-            enter = gLeft.inside ? 1 : 0;
-            if (gLeft.left >= 0 && gLeft.left != focus) FocusRow(list, world, gLeft.left);
-        } else if (enter) {
-            if (At<float>(list, 0x100) <= 0 && ++enter > 6) enter = 0, PressForGame(0);
-        } else {
-            gLeft.left = focus, gLeft.inside = false;
-        }
+        if (now - gLeftAt > 500 && now - gOpened < 3000 && Remembers() && gLeft.left >= 0 && gLeft.left != focus) FocusRow(list, world, gLeft.left);
+        else gLeft.left = focus;
         gLeftAt = now;
-    } else if (now - gLeftAt < 1500 && gLeft.tab == kTabSettings) {
-        gLeft.inside = true;
     }
 }
 

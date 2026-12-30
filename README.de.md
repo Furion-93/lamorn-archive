@@ -52,7 +52,7 @@ langsameren Karte helfen eine kleinere Auflösung, FSR 1 oder eine niedrigere Qu
 |---|---|
 | Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
 | PC-Version | Testversion. Das erste Level, Chrono Tower, Fury Green und Volt Forge sind bis zum Ende gespielt, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley und Flare Pool sind zum Teil gespielt. 40 Räume aus allen Gebieten sind je etwa zwei Minuten angesehen. Im Boss-Rush sind alle zehn Bosse erschienen, aber nicht jeder Kampf wurde gewonnen. Noch nicht gespielt: Ice Belt und Great Mines |
-| Grafik | Vulkan ist Standard für neue Spieler, OpenGL ist wählbar und springt ein, wenn Vulkan nicht startet. Vulkan ist noch nicht vollständig geprüft |
+| Grafik | Vulkan ist Standard für neue Spieler, OpenGL ist wählbar und springt ein, wenn Vulkan nicht startet. Vulkan lief bisher nur auf einer echten Grafikkarte (RTX 4080 SUPER) und ist noch nicht vollständig geprüft |
 | Fertige Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): Testversionen für Windows und Linux, nicht signiert, ohne Spieldaten. Selbst bauen geht auch, siehe [docs/spielen.md](docs/spielen.md) |
 
 Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
@@ -167,7 +167,7 @@ Stand v0.4.2:
   Spielstände auf
 - **Linux in WSL** (unter Windows): Das Spiel stürzt auf dem Weg ins erste Level ab, in Mesas Grafiktreiber für WSL. Nimm dort die
   Windows-Version
-- **Vulkan** ist nicht vollständig geprüft. Sieht etwas falsch aus, wähle im Launcher OpenGL
+- **Vulkan** ist nicht vollständig geprüft. Sieht etwas falsch aus, stell im Launcher auf OpenGL um
 - **Controller:** Die der Switch 2 gehen unter Windows vielleicht am USB-Kabel, das ist ungeprüft, aber nicht über Bluetooth. Switch-Controller und DualSense brauchen noch Tests mit echten Geräten
 - **Wenig Hardware getestet:** meist ein PC mit NVIDIA-Karte. Berichte von AMD, Intel und echten Linux-PCs helfen sehr
 

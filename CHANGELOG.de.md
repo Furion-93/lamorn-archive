@@ -4,25 +4,37 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## Noch nicht veröffentlicht
+
+- **Neue Spieler starten mit Vulkan:** Mit OpenGL und einer NVIDIA-Karte konnte der allererste Start minutenlang mit nur etwa 20 Bildern pro
+  Sekunde laufen, weil der Treiber das Spiel anhält, während er Shader vorbereitet. Mit Vulkan lief derselbe Start mit etwa 60, bis
+  einschließlich der ersten Szene (gemessen auf einer RTX 4080 SUPER, noch nicht auf AMD oder Intel)
+- Wer schon einen Renderer gewählt oder mit OpenGL gespielt hat, behält ihn. Umstellen geht im Launcher oder unter „PC Settings“. Startet
+  Vulkan nicht, nimmt das Spiel von selbst OpenGL
+- **Gleich losspielen ohne Ruckler durch Shader:** Betrittst du ein Gebiet zum ersten Mal, bleibt sein Ladebildschirm jetzt stehen, bis dessen
+  Shader fertig sind, mit Prozentanzeige und höchstens 60 Sekunden. In einem Test mit gebremstem Treiber, vom Titelbild direkt ins Sol-Tal,
+  wartete das Spiel danach 0 statt 0,4 Sekunden auf Shader. Reichen die 60 Sekunden nicht, kann ein Rest bleiben. Auf einer echten Grafikkarte
+  konnten wir es noch nicht messen
+- **Weniger Ruckler in neuen Räumen:** Mit Vulkan wird Grafikspeicher im Voraus geholt. Texturen bereiten mehrere Prozessorkerne vor, und ein
+  Puffer, der bisher beim Spielen wuchs, ist gleich groß genug
+
 ## v0.4.2 (2026-12-30)
 
 Shader des ganzen Spiels schon beim ersten Start vorbereitet, Schnellreise im normalen Spiel und Korrekturen für Vulkan: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.2).
 
 **Shader: weniger Ruckler ab dem ersten Start**
 - **Alle acht Gebiete werden beim ersten Start vorbereitet,** ab dem Titelbild und mit einer Prozentanzeige im Stil des Spiels. Am flüssigsten
-  läuft es, wenn du wartest, bis sie verschwindet. Nach einem neuen Grafiktreiber läuft die Vorbereitung noch einmal
-- **Du kannst auch gleich losspielen:** Betrittst du ein Gebiet zum ersten Mal, bleibt sein Ladebildschirm stehen, bis dessen Shader fertig
-  sind, mit Prozentanzeige und höchstens 60 Sekunden. Der Rest geht im Hintergrund weiter
+  läuft es, wenn du wartest, bis sie verschwindet. Du kannst auch gleich losspielen: Der Rest geht im Hintergrund weiter, dein Gebiet zuerst.
+  Nach einem neuen Grafiktreiber läuft die Vorbereitung noch einmal
 - Vorbereitet wird jetzt genau die Form, die das Spiel zeichnet. Bisher wurden viele Shader eines Gebiets beim Spielen noch einmal übersetzt
 - Auch Wetter, Spiegelungen und die anderen Effekte des Ports werden vorbereitet und nicht erst, wenn sie zum ersten Mal zu sehen sind
 - **Erste Szene eines neuen Spiels:** Das Bild konnte bis zu 12 Sekunden stehen, danach fehlte der Ton. Jetzt warten beide zusammen und nur so
   lange wie nötig
-- In einem Test mit gebremstem Treiber, vom Titelbild direkt ins Sol-Tal, wartete das Spiel nach dem Ladebildschirm nicht mehr auf Shader.
-  Kurze Ruckler aus anderen Gründen sind weiter möglich. Auf einer echten Grafikkarte konnten wir es noch nicht messen: Schreib uns gern, wie
-  es läuft, am besten mit Log
+- In einem Test mit gebremstem Treiber und ohne Warten am Titelbild stand das Bild am längsten Stück 2,4 statt 7,2 Sekunden. Kurze Ruckler sind
+  weiter möglich, vor allem, wenn du sofort losspielst. Auf einer echten Grafikkarte konnten wir es noch nicht messen: Schreib uns gern, wie es
+  läuft, am besten mit Log
 
 **Bild**
-- **Vulkan ist Standard für neue Spieler.** Startet es nicht, nimmt das Spiel OpenGL. Deine eigene Wahl bleibt, wie sie ist
 - Behoben mit Vulkan: Die Tiefe wurde gelesen, während sie geschrieben wurde. Im Sol-Tal geschah das in gewöhnlichen Szenen; auf manchen
   Grafikkarten flackern dort vielleicht deshalb die Schatten. Auf einer AMD-Karte konnten wir das noch nicht prüfen
 
@@ -34,8 +46,7 @@ Shader des ganzen Spiels schon beim ersten Start vorbereitet, Schnellreise im no
 
 **Auch gegen Ruckler**
 - Ein Controller oder anderes Eingabegerät, das dazukommt oder wegfällt, hält das Spiel nicht mehr kurz an
-- Mit Vulkan bleibt Grafikspeicher für den nächsten Raum erhalten und wird im Voraus geholt, und das Zeichnen wartet seltener auf die Grafikkarte
-- Die Texturen eines neuen Raums bereiten mehrere Prozessorkerne vor, und ein Puffer, der bisher beim Spielen wuchs, ist gleich groß genug
+- Mit Vulkan bleibt Grafikspeicher für den nächsten Raum erhalten, und das Zeichnen wartet seltener auf die Grafikkarte
 - Szenen mit vielen Effekten brauchen weniger vom Prozessor
 
 **Controller**

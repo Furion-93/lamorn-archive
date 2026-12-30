@@ -47,7 +47,8 @@ struct Fact {
     std::string name, value;  // a line between the title and the list
     int tone = 0;             // of the value: 1 good, -1 bad
 };
-void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts, const std::vector<Fact>& facts = {});
+// taken: gets the answer in place of Answer(), on the input's thread; it goes with its window when another one takes that one's place
+void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts, const std::vector<Fact>& facts = {}, void (*taken)(int) = nullptr);
 constexpr int kNoAnswer = -1, kLater = -2;
 int Answer();         // the row that was taken or kLater, once; kNoAnswer: none (yet)
 bool Choosing();      // it is open, or about to be

@@ -22,6 +22,7 @@ What changed for players and for people who work on the code. The newest changes
 - **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
 - The two drones in Base Camp make a sound when you use them
+- **Quick menu:** "Quit Game" is the last entry. It asks first, because the progress since the last save is lost
 
 ## v0.4.2 (2026-12-30)
 

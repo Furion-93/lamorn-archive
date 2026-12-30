@@ -1,5 +1,5 @@
 #pragma once
-// The quick menu: a small panel at the left over the running game with the settings one changes most, the profiles and the photo mode.
+// The quick menu: a small panel at the left over the running game with the settings one changes most, the profiles, the photo mode and the way out of the game.
 // F2, or the button "-" held for a moment. While it is open the game goes on but gets no input. src/pcmenu/Quick.cpp; drawn by Messages.cpp.
 #include <string>
 #include <vector>

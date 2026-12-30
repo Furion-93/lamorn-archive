@@ -71,6 +71,26 @@ void Press(uint64_t buttons, int lx = 0) {
 }
 }  // namespace
 
+// "Quit Game", the last row of the quick menu, up to its question; the pictures have to go on for that
+void Images(int count) {
+    const message::Picture* picture;
+    float alpha;
+    for (int i = 0; i < count; i++) message::Next(1280, 720, &picture, &alpha), Buttons(), Wait(10);
+}
+void Tap(int action) { Images(2), Press(Bit(PadButton(action))), Images(4), Press(0), Images(4); }
+void AskQuit() {
+    quick::Toggle();
+    for (int i = 0; i < 9 && quick::Now().at != 8; i++) Images(4), Press(Bit(NpadButton_Up)), Images(4), Press(0);
+    Images(4);
+    CHECK(quick::Open() && quick::Now().at == 8 && quick::Now().rows[8].name == "Quit Game" && quick::Now().rows[8].value.empty());
+    Press(Bit(PadButton(NpadButton_A)));
+    CHECK(Buttons() == 0 && !quick::Open() && message::Choosing() && !QuitRequested());
+    Press(0);
+    for (int i = 0; i < 500 && !message::ChoiceShows(); i++) Images(1);
+    Images(90);  // presses count only after a moment
+    CHECK(message::Choosing());
+}
+
 int main(int, char**) {
     const std::string path = (std::filesystem::temp_directory_path() / "mp4port_pcmenu_test.ini").string();
     std::filesystem::remove(path);
@@ -527,7 +547,7 @@ int main(int, char**) {
         CHECK(hold(0, 40) == kMinus);                    // let go early: the game gets it now
         CHECK(hold(0, 200) >= 0 && Buttons() == 0 && !quick::Open());
         CHECK(hold(kMinus, 600) == 0 && quick::Open());
-        CHECK(hold(0, 60) == 0 && quick::Open() && quick::Now().at == 0 && quick::Now().rows.size() == 8);
+        CHECK(hold(0, 60) == 0 && quick::Open() && quick::Now().at == 0 && quick::Now().rows.size() == 9);
         CHECK(hold(Bit(NpadButton_Right), 60) == 0 && Position(Volume) == 6);
         CHECK(hold(Bit(NpadButton_Right), 700) == 0 && Position(Volume) > 7);  // goes on while held
         hold(0, 40), hold(Bit(NpadButton_Left), 60), hold(0, 40);
@@ -535,7 +555,7 @@ int main(int, char**) {
         hold(Bit(NpadButton_Down), 60), hold(0, 40);
         CHECK(quick::Now().at == 1 && Position(Volume) == at);
         hold(Bit(NpadButton_Up), 60), hold(0, 40), hold(Bit(NpadButton_Up), 60), hold(0, 40);
-        CHECK(quick::Now().at == 7);  // from the first to the last
+        CHECK(quick::Now().at == 8);  // from the first to the last
         for (const quick::Row& r : quick::Now().rows) CHECK(!r.name.empty());
         CHECK(!quick::Now().help.empty());
         CHECK(hold(Bit(PadButton(NpadButton_B)), 60) == 0 && !quick::Open());
@@ -544,6 +564,15 @@ int main(int, char**) {
         CHECK(quick::Open());
         Key(SDL_SCANCODE_F2, true), Key(SDL_SCANCODE_F2, false);
         CHECK(!quick::Open());
+        // "Quit Game", the last row, asks first; "No" is chosen
+        AskQuit(), Tap(NpadButton_B);
+        CHECK(!message::Choosing() && !QuitRequested() && message::Answer() == message::kNoAnswer);  // nobody else gets the answer
+        AskQuit(), Tap(NpadButton_A);
+        CHECK(!message::Choosing() && !QuitRequested());
+        AskQuit();
+        message::Choose("", {}, {});  // another one takes its place
+        CHECK(!message::Choosing() && !QuitRequested());
+        hold(0, 60);
         SetPosition(QuickButton, 0);
         CHECK(hold(kMinus, 600) == kMinus && !quick::Open());  // as before
         hold(0, 60);
@@ -849,9 +878,15 @@ int main(int, char**) {
     AtQuit([](bool restart) { ends++, again = restart; });
     PumpEvents();
     CHECK(ends == 0);
+    Wait(250);  // the quick menu stays shut while a menu of the game is open
+    AskQuit(), Tap(NpadButton_Down);  // "Quit Game" in the quick menu, and "yes"
+    CHECK(message::Choosing() && !QuitRequested() && ends == 0);
+    Tap(NpadButton_A);
+    CHECK(!message::Choosing() && QuitRequested() && ends > 0 && !again);
     SetPosition(Sharpening, 3);
+    const int before = ends;
     Quit(true);
-    CHECK(!PumpEvents() && ends == 1 && again);
+    CHECK(!PumpEvents() && ends == before + 1 && again);
     CHECK(File(path).find("Sharpening = 3") != std::string::npos);
     Shutdown();
     std::filesystem::remove(path);

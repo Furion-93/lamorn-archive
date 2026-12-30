@@ -147,7 +147,7 @@ void CallbackB() __asm__("Fn_71001BBF68");
 // SharedHandle's destructor, inline: the strong reference, then the weak one
 [[gnu::always_inline]] inline void DropHandle(Handle* h) {
     SharedControl* c = h->mControl;
-    c->mLock.Lock();
+    c->mLock.LockWarm();  // inline LockWarm
     c = h->mControl;
     if (--c->mStrongCount == 0) {
         h->mObject = nullptr;
@@ -157,7 +157,7 @@ void CallbackB() __asm__("Fn_71001BBF68");
         c->mLock.Unlock();
     }
     c = h->mControl;
-    c->mLock.Lock();
+    c->mLock.LockWarm();  // inline LockWarm
     c = h->mControl;
     if (--c->mWeakCount == 0)
         delete c;
@@ -195,7 +195,7 @@ SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* wo
         u8 kind = 3;
         Handle h = MakeShared(&kind);
         {
-            gNullSharedControl.AddRef();
+            gNullSharedControl.AddRefWarm();  // inline AddRefWarm
             Handle empty = {&gNullSharedControl, nullptr};
             ReleaseHandle(&empty);
         }
@@ -222,6 +222,6 @@ SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* wo
             l.mItems[i].mPart->mDirty = 0;
     }
     SharedControl* c = self->mHandle.mControl;
-    c->AddRef();
+    c->AddRefWarm();  // inline AddRefWarm
     return SharedHandle(c, self->mHandle.mObject);
 }

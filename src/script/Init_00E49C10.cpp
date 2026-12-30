@@ -171,7 +171,8 @@ void Destroy_710041D920(void*) __asm__("Fn_710041D920");
 void DestroyDestroySpacePirateGridAimBones_7100E48FB0(void*) __asm__("_Z30DestroySpacePirateGridAimBonesv");
 void Destroy_7100E49C00(void*) __asm__("Fn_7100E49C00");
 
-void Init_00E49C10() {  // 0x7100E49C10
+// 0x7100E49C10
+void Init_00E49C10() {
     g_7101874E30.f_0 = "SpacePirateGridAim";
     g_7101874E30.f_8 = 0;
     u64 k0 = Opaque<u64>(0x12);

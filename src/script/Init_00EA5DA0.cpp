@@ -55,7 +55,8 @@ extern Obj_71018821E0 g_71018821E0;  // 0x71018821E0
 extern Obj_71018821F8 g_71018821F8;  // 0x71018821F8
 void DestroyString_710097F080(void*) __asm__("_ZN6StringD2Ev");
 
-void Init_00EA5DA0() {  // 0x7100EA5DA0
+// 0x7100EA5DA0
+void Init_00EA5DA0() {
     SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
     SetStates(gStateNone, gStateActv, gStateIctv);
     SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,

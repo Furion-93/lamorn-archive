@@ -1,8 +1,7 @@
 // The last blow of a fight in the boss rush (launcher/BossRush.cpp): the picture of the world runs outward from where it hit, sparks fly from there,
 // a streak of light goes through it, and what is near that place in the world, the boss, glows red. Part of NvnGl.cpp, inside gl; before the
 // displays, like Mood. Without the world's depth only the red is missing.
-void Burst(GpuState& g, const BurstCmd& c) {
-    static const char* const kFragment = R"(#version 450
+PassShader kBurst{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
@@ -60,7 +59,8 @@ void main() {
     lit += vec3(1.0, 0.95, 0.9) * (flash * (0.08 + 1.1 * exp(-far * far * 22.0)));
     lit = mix(lit, lit * (1.0 - 0.55 * smoothstep(0.35, 1.1, length((pos - 0.5) * vec2(aspect, 1.0)))), amount);
     color = vec4(clamp(pow(lit, vec3(1.0 / 2.2)), 0.0, 1.0), was.a);
-})";
+})"};
+void Burst(GpuState& g, const BurstCmd& c) {
     static GLuint program = 0;
     static Before before;
     static bool failed = false;
@@ -71,7 +71,7 @@ void main() {
     const auto& v = c.view;
     const SceneDepth::Seen* const world = b.red > 0 && b.placed > 0 ? WorldDepth(g) : nullptr;
     const GLuint depth = world && glf.IsTexture(world->id) ? world->id : 0;
-    if (!program && !(program = PassProgram(kFragment, "the last blow is an ordinary one"))) return failed = true, (void)0;
+    if (!program && !(program = PassProgram(kBurst, "the last blow is an ordinary one"))) return failed = true, (void)0;
     if (!before.Take(g, "burst", "no picture for the last blow")) return;
     glf.ProgramUniform1i(program, 0, 0);
     // where the place is in the picture: at its edge when it lies beside it, in the middle when it is behind her

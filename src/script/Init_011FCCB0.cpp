@@ -35,7 +35,8 @@ extern Obj_71019DB118 g_71019DB118;  // 0x71019DB118
 extern Obj_71019DB154 g_71019DB154;  // 0x71019DB154
 ENGINE_API void Destroy_71009FC994(void*) __asm__("Fn_71009FC994");
 
-void Init_011FCCB0() {  // 0x71011FCCB0
+// 0x71011FCCB0
+void Init_011FCCB0() {
     gLinkNone = 0;
     gLinkThka = FourCC("THKA");
     u64 k0 = Opaque<u64>(0xFFFFFFFFFFFFFFFF);

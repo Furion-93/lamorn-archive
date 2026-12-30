@@ -148,6 +148,16 @@ int main(int, char**) {
         for (std::thread& t : threads) t.join();
         CHECK(!back);
     }
+    {  // a scene that waits for its shaders: the time belongs to neither the scene nor its sound
+        const double before = pause::SceneWaited();
+        pause::SceneWaits(true), pause::SceneWaits(true);
+        std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        CHECK(pause::SceneWaited() >= before + 0.029);  // counts while it lasts
+        pause::SceneWaits(false);
+        const double after = pause::SceneWaited();
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        CHECK(std::abs(pause::SceneWaited() - after) < 0.001 && !pause::Held());
+    }
 #ifdef MP4PORT_HAVE_ZLIB
     for (const auto& [w, h, kind] : {std::array{1, 1, 0}, {3, 2, 1}, {640, 360, 0}, {640, 360, 1}, {701, 333, 2}, {1920, 270, 3}}) {
         std::vector<uint8_t> rgb((size_t)w * h * 3);

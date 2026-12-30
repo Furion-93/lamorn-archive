@@ -1558,6 +1558,7 @@ static inline bool RegisterGroup36() {
 
 bool RegisterAllTypes();  // 0x71002EE600
 
+// 0x71002EE600
 bool RegisterAllTypes() {
     bool ok = true;
     ok &= RegisterGroup0();

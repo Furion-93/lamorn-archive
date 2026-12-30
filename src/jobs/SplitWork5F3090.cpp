@@ -158,14 +158,14 @@ static inline u32 Work(Worker* w, u64 type) {
 }
 
 [[gnu::always_inline]] inline void Release(SharedControl* control) {
-    control->mLock.Lock();
+    control->mLock.LockWarm();  // inline LockWarm
     if (--control->mStrongCount == 0) {
         control->mLock.Unlock();
         control->DestroyObject();  // cold
     } else {
         control->mLock.Unlock();
     }
-    control->mLock.Lock();
+    control->mLock.LockWarm();  // inline LockWarm
     if (--control->mWeakCount == 0)
         delete control;  // cold
     else
@@ -225,7 +225,7 @@ void SplitWork(Scheduler* self) {
         }
         SharedHandle* handles = list->mHandles;
         SharedControl* control = handles->mControl;
-        control->AddRef();
+        control->AddRefWarm();  // inline AddRefWarm
         if (n != 0) {
             Batch* batch = (Batch*)handles->mObject;
             u32 share = (total + batches - 1) / batches;
@@ -254,7 +254,7 @@ void SplitWork(Scheduler* self) {
                         if (h->mControl != control) {
                             Release(control);
                             control = h->mControl;
-                            control->AddRef();
+                            control->AddRefWarm();  // inline AddRefWarm
                             batch = (Batch*)h->mObject;
                         }
                     }

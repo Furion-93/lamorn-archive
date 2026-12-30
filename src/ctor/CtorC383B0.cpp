@@ -30,75 +30,66 @@ struct ObjC383B0 {
 u64 InitC383B0(ObjC383B0* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2);
 
 // 0x7100C383B0
-u64 InitC383B0(ObjC383B0* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x41435456:  // 'ACTV'  // count 100
-            return HandleACTV(self);  // count 100
-        case 0x66A440C8:  // count 100
-            return Fn_71004A2AE4(self, a1, f0, f1, f2);  // count 100
-        case 0xB1E0E07C:  // count 100
-            return Fn_71004A2FF8(self, a1, f0, f1, f2);  // count 100
-        case 0x41434D50:  // 'ACMP'  // count 100
-            return ActivateObject3C29A0(self);  // count 100
-        case 0x49434D50:  // 'ICMP'  // count 100
-            return Node55868C_ClearPending(self);  // count 100
-        case 0x49435456:  // 'ICTV'  // count 100
-            return HandleICTV(self);  // count 100
-        case 0x5844454C: {  // 'XDEL'
-            u32 v1 = self->mUnkB1;
-            self->mUnkB0 = 0;
-            if (v1 != 0) {
-                u32 v2 = self->mUnk98;
-                if (!((u32)(v2 + 1) == 0)) {
-                    u8* t0 = (u8*)((u64)(a1) + 0x6F0260ull);
-                    u8* v3 = At<u8*>(t0, 0);
-                    u64 v4 = (u64)(s32)At<u32>(v3, 0x1068);
-                    if ((u32)v4 != 0) {
-                        u64 l0 = (u64)self;
-                        u64 l1 = v4 << 3;
-                        u64 l2 = At<u64>(v3, 0x1070);
-                        for (;;) {
-                            u64 v6 = At<u64>(l2, 0);
-                            u8* t2 = (u8*)((u64)((u8*)v6) + 0x23624ull);
-                            if (At<u32>(t2, 0) == v2) {
-                                EraseRecord506F94(v6, (u64)self->mUnkA4);
-                                break;
+u64 InitC383B0(ObjC383B0* self, u8* a1, u8* a2, f32 f0, f32 f1, f32 f2) {  // hot 100000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        case 0xB1E0E07C:
+            return Fn_71004A2FF8(self, a1, f0, f1, f2);  // count 298
+        case 0x66A440C8:
+            return Fn_71004A2AE4(self, a1, f0, f1, f2);  // count 144
+        case 0x5844454C: {  // XDEL
+            u32 fieldB1 = self->mUnkB1;  // count 98664
+            self->mUnkB0 = 0;  // count 98664
+            if (fieldB1 != 0) {  // count 98664
+                u32 field98 = self->mUnk98;  // count 49332
+                if (!((u32)(field98 + 1) == 0)) {  // count 49332
+                    u8* part = (u8*)((u64)(a1) + 0x6F0260ull);  // count 88797
+                    u8* value0 = At<u8*>(part, 0);  // count 88797
+                    u64 value1068 = (u64)(s32)At<u32>(value0, 0x1068);  // count 88797
+                    if ((u32)value1068 != 0) {  // count 88797
+                        u64* cursor = At<u64*>(value0, 0x1070);  // count 49332
+                        u64* end = cursor + value1068;  // count 49332
+                        for (; cursor != end; cursor++) {  // count 29599
+                            u64 part_2 = *cursor;  // count 29599
+                            if (At<u32>(part_2, 0x23624) == field98) {  // count 29599
+                                EraseRecord506F94(part_2, (u64)self->mUnkA4);  // count 9866
+                                break;  // count 9866
                             }
-                            u64 t3 = l1 - 8;
-                            if (l1 == 8) {
-                                break;
-                            }
-                            l0 = v6;
-                            l1 = t3;
-                            l2 = (u64)l2 + 0x8;
                         }
                     }
                 }
-                self->mUnkA4 = 0xFFFFFFFF;
-                self->mUnkB1 = 0;
-                self->mUnkAC = 0;
+                self->mUnkA4 = 0xFFFFFFFF;  // count 49332
+                self->mUnkB1 = 0;  // count 49332
+                self->mUnkAC = 0;  // count 49332
             }
-            u64 v9 = self->mUnk80;
-            self->mUnk98 = 0xFFFFFFFF;
-            if (v9 != 0) {
-                self->mUnk80 = 0;
-                ((void (*)(u64))VtableEntry(v9, 0x8))(v9);
+            u64 field80 = self->mUnk80;  // count 98664
+            self->mUnk98 = 0xFFFFFFFF;  // count 98664
+            if (field80 != 0) {  // count 98664
+                self->mUnk80 = 0;  // count 9866
+                ((void (*)(u64))VtableEntry(field80, 0x8))(field80);  // count 9866
             }
-            u64 v12 = self->mUnk48;
-            if (v12 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v12, 0x8))(v12, (u8*)self + 0x40);
+            u64 field48 = self->mUnk48;  // count 98664
+            if (field48 != 0) {  // count 98664
+                ((void (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 98664
             }
-            u64 v15 = self->mUnk80;
-            self->mUnk48 = 0;
-            if (v15 != 0) {
-                self->mUnk80 = 0;
-                u64 v17 = (u64)VtableEntry(v15, 0x8);
-                return ((u64 (*)(u64, u64))v17)(v15, v17);
+            u64 field80_2 = self->mUnk80;  // count 98664
+            self->mUnk48 = 0;  // count 98664
+            if (field80_2 != 0) {  // count 98664
+                self->mUnk80 = 0;  // count 9866
+                u64 part_3 = (u64)VtableEntry(field80_2, 0x8);  // count 9866
+                return ((u64 (*)(u64, u64))part_3)(field80_2, part_3);  // count 9866
             }
-            return v15;
+            return field80_2;  // count 98664
         }
-        default:  // count 100
-            return Fn_710042FD18(self);  // count 100
+        case 0x49435456:  // ICTV
+            return HandleICTV(self);  // count 164
+        case 0x41434D50:  // ACMP
+            return ActivateObject3C29A0(self);  // count 209
+        case 0x41435456:  // ACTV
+            return HandleACTV(self);  // count 163
+        case 0x49434D50:  // ICMP
+            return Node55868C_ClearPending(self);  // count 209
+        default:
+            return Fn_710042FD18(self);  // count 146
     }
 }

@@ -2,6 +2,7 @@
 // syncs, windows and programs. Command buffers, queues and presenting are in NvnCommands.cpp.
 #include "Capture.h"
 #include "Hitch.h"
+#include "IntegerUse.h"
 #include "NvnInternal.h"
 #include "ReadBack.h"
 
@@ -21,6 +22,7 @@
 #include <set>
 #include <new>
 #include <thread>
+#include <unordered_map>
 
 namespace port::nvn {
 
@@ -1091,6 +1093,18 @@ void OverrideGlsl(uint64_t hash, port::shader::Translation& t) {
     port::Log("nvn: GLSL of shader %016llx replaced from %s", (unsigned long long)hash, dir);
 }
 
+IntegerUse IntegersOf(uint64_t hash, const port::shader::Translation& t) {  // the game makes new programs of the same shaders for every room
+    static std::mutex mutex;
+    static std::unordered_map<uint64_t, IntegerUse> known;
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        if (const auto it = known.find(hash); it != known.end()) return it->second;
+    }
+    const IntegerUse use = FindIntegers(t);
+    std::lock_guard<std::mutex> lock(mutex);
+    return known.emplace(hash, use).first->second;
+}
+
 // sizes: readable bytes of each stage's code, null: up to the end of its pool
 void SetStages(ProgramImpl* impl, int count, const ShaderData* stages, const size_t* sizes) {
     impl->stages.clear();
@@ -1099,7 +1113,8 @@ void SetStages(ProgramImpl* impl, int count, const ShaderData* stages, const siz
     impl->sources.clear();
     impl->feedback = {};
     impl->feedbackNote.clear();
-    int lastStage = -1;
+    impl->integerInputs = 0, impl->integerTextures = 0;
+    int lastStage = -1, firstTexture = 0;
     impl->generation++;
     for (int i = 0; i < count; i++) impl->sources.push_back(ShaderSource{stages[i].data, stages[i].control});
     for (int i = 0; i < count; i++) {
@@ -1135,6 +1150,13 @@ void SetStages(ProgramImpl* impl, int count, const ShaderData* stages, const siz
             impl->feedbackNote = DescribeFeedback(impl->feedback, control, 0x800, t.outputMask);
         }
         OverrideGlsl(impl->hashes.back(), t);
+        if (t.ok) {
+            const IntegerUse use = IntegersOf(impl->hashes.back(), t);
+            impl->integerInputs |= use.inputs;
+            for (size_t n = 0; n < t.textures.size() && firstTexture + n < 32; n++)
+                if (use.textures >> n & 1) impl->integerTextures |= 1ull << 2 * (firstTexture + n);
+        }
+        firstTexture += (int)t.textures.size();
         impl->stages.push_back(std::move(t));
         impl->constants.push_back(std::move(options.constants));
     }

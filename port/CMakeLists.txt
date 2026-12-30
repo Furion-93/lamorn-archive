@@ -36,6 +36,7 @@ add_library(mp4port STATIC
     src/mem/StandardAllocator.cpp
     src/audio/Audio.cpp src/audio/AudioDsp.cpp src/audio/AudioOut.cpp src/audio/AudioDump.cpp src/audio/BikeRadio.cpp
     src/nvn/NvnObjects.cpp
+    src/nvn/IntegerUse.cpp
     src/nvn/ShaderCacheFiles.cpp
     src/nvn/NvnCommands.cpp
     src/nvn/NvnState.cpp src/nvn/Ramps.cpp
@@ -348,7 +349,7 @@ if(MP4PORT_TESTS)
         if(MP4PORT_GLSLANG_LIBS)
             add_test(NAME mp4port_vk_gl_test_small_arena COMMAND mp4port_gl_test)
             set_tests_properties(mp4port_vk_gl_test_small_arena PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_GL_ARENA_MB=10")
+                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_GL_ARENA_MB=10;MP4_VKCLAMPPIPELINE=1")  # the last one: drivers without the dynamic state
         endif()
         # shader caches across starts: reused by the next process, not after a change of the translator
         # (cold fills the folder, the others start from copies of it, so ctest -j runs them side by side)

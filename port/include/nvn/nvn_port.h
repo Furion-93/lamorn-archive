@@ -143,6 +143,8 @@ void SetNanCheck(bool on);
 // bound to a writing stage) and bytes copied into host memory (the words the draw changed)
 void GmemWriteBackBytes(uint64_t* read, uint64_t* written);
 // Draws and dispatches so far whose storage buffers were all copied to the GPU (the others leave the large ones there: Homes.inc)
+uint64_t OwnProgramsLate();  // programs of the port's own passes that a picture had to wait for
+bool OwnProgramsReady();     // all of them were begun ahead (MP4_OWN_AHEAD)
 uint64_t GmemWholeCopies();
 // Large storage buffers whose comparison with the game's memory was begun with the submit, before a draw asked for them
 uint64_t HomesLookedAhead();

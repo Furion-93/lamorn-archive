@@ -4,6 +4,7 @@
 #include "util/CString.h"
 #include "util/Product.h"
 
+// 0x71000AE6D4
 void BuildNodeMatrix(OptionalMatrix34* out, TransformSource* source, const TransformNode* node) {
     if (node->mMode == TransformNode::kIdentity) {
         bool wasValid = out->mValid;

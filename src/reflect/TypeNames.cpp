@@ -66,7 +66,8 @@ static const TypeNameInit kInit[44] = {
     {"Length", 6, 0xcc5e1935},
 };
 
-void InitTypeNames() {  // 0x7100E52770
+// 0x7100E52770
+void InitTypeNames() {
 #pragma clang loop unroll(full)
     for (int i = 0; i < 44; i++) {
         TypeName& e = gTypeNames[i];

@@ -35,6 +35,7 @@ void CSystemStateWatcher::SendSystemByteState(StateContext* ctx) {
     SendState(*state, ctx);
 }
 
+// 0x71007BFD68
 void CSystemStateWatcher::SendGraphicsModeState(StateContext* ctx) {
     SendState(GetDisplayMode(gDisplayConfig) == CurrentDisplayMode() ? kStateGraphicsEqual : kStateGraphicsDiffer, ctx);
     if (mGraphicsMode == 0)

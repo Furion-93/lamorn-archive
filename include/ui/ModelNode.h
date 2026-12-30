@@ -259,26 +259,6 @@ SIZE_ASSERT(AnimatedModel, 0x38);
     }  // cold
 }
 
-// UnlockUvPhase inline: the strong reference, then the weak one
-// profile: _ZL16ReleaseAnimationP15LockedAnimation
-[[gnu::always_inline]] static inline void ReleaseAnimation(LockedAnimation* animation) {
-    SharedControl* control = animation->mControl;
-    SpinUntilLocked(&control->mLock);  // inline SpinUntilLocked
-    if (--control->mStrongCount == 0) {
-        animation->mAnimation = nullptr;
-        control->mLock.Unlock();
-        control->DestroyObject();
-    } else {
-        control->mLock.Unlock();
-    }
-    control = animation->mControl;
-    SpinUntilLocked(&control->mLock);  // inline SpinUntilLocked
-    if (--control->mWeakCount == 0)
-        delete control;
-    else
-        control->mLock.Unlock();
-}
-
 [[gnu::always_inline]] static inline void SetAnimationChanged(ModelNode* node, const u32& animations) {
     node->mChanges |= ImageNode::kChangedAnimations;
     node->mChangedAnimations |= animations;

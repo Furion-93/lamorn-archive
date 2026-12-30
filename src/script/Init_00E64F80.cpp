@@ -19,7 +19,8 @@ extern Obj_7101875E68 g_7101875E68;  // 0x7101875E68
 extern Obj_7101875E88 g_7101875E88;  // 0x7101875E88
 void Destroy_710041D920(void*) __asm__("Fn_710041D920");
 
-void Init_00E64F80() {  // 0x7100E64F80
+// 0x7100E64F80
+void Init_00E64F80() {
     g_7101875E68 = Obj_7101875E68{"Primary", 0, 7, -66814.9453125f};
     DestroyAtExit(Destroy_710041D920, &g_7101875E68);
     g_7101875E88 = Obj_7101875E88{"Secondary", 0, 9, 0x19CDA071};

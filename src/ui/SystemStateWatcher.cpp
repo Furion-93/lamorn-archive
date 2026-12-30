@@ -9,6 +9,7 @@
 
 static constexpr u32 kStateSelection = 0x48B77599;
 
+// 0x71008DAFD8
 void CSystemStateWatcher::Activate(StateContext* ctx) {
     ActivateComponent(this, ctx);
     if (!IsActiveState(mFlags) || !mProps->mEnabled)
@@ -24,6 +25,7 @@ void CSystemStateWatcher::Activate(StateContext* ctx) {
     FireSelection(ctx);
 }
 
+// 0x71008DB094
 void CSystemStateWatcher::SendPlatformState(StateContext* ctx) {
     u8 platform = gApp->mPlatform;
     if (mPlatform != platform)
@@ -34,6 +36,7 @@ void CSystemStateWatcher::SendPlatformState(StateContext* ctx) {
         SendState(kPlatformState0, ctx);
 }
 
+// 0x71008DB0EC
 void CSystemStateWatcher::FireSelection(StateContext* ctx) {
     SenderInfo sender;
     sender.sender = mId;

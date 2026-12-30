@@ -19,6 +19,7 @@ int CompileThreads();
 
 #include "MaxwellAsm.h"
 #include "FeedbackLayout.h"
+#include "IntegerUse.h"
 #include "ReadBack.h"
 #include "StatusBox.h"
 #include "../pcmenu/Font.h"
@@ -56,6 +57,7 @@ static int gFailures = 0;
         }                                                                     \
     } while (0)
 
+static uint64_t gOwnLate = 0;  // OwnProgramsLate once all were ready
 static void SetEnv(const char* name, const char* value) {
 #ifdef _WIN32
     _putenv_s(name, value ? value : "");
@@ -372,6 +374,50 @@ static std::vector<uint8_t> PixelShaderEightTextures() {
     p.Add(Mov32I(3, 0x3F800000));
     p.Add(Exit());
     return p.Build(ps.w);
+}
+
+// What a first draw will bind, from the shader's own code (src/nvn/IntegerUse.h)
+static void TestIntegerUse() {
+    port::shader::Translation t;
+    t.ok = true, t.stage = port::shader::Stage::Vertex;
+    for (const char* name : {"vs_tex8", "vs_tex10", "vs_tex12"}) {
+        port::shader::TextureBinding b{};
+        b.name = name, b.shadow = !std::strcmp(name, "vs_tex12");
+        t.textures.push_back(b);
+    }
+    t.glsl = R"(uint UA(float x) { return floatBitsToUint(x); }
+void main() {
+    r0 = UA(in_attr6.x);
+    // 0008: r0 is an index
+    r1 = F(UA(in_attr0.x));
+    r2 = UA(in_attr5.w);
+    r3 = F(UA(in_attr4.x));
+    r10 = (r0 << 4u);
+    if (p0) r1 = r1 * 2.0;
+    r4 = F(r2) + 1.0;
+    r5 = (U(r3) & 0xFFu);
+    r6 = UA(in_attr7.x);
+    r6 = 0u;
+    { vec4 t = texelFetch(vs_tex8, ivec2(int(U(r1)), 0), 0);
+    r7 = F(UA(t.x));
+    }
+    r8 = (U(r7) >> 3u);
+    { vec4 t = texture(vs_tex10, vec2(r1, r3));
+    r7 = F(UA(t.x));
+    r17 = F(UA(t.y));
+    }
+    r9 = r7 + r17;
+    { vec4 t = texelFetch(vs_tex12, ivec2(0, 0), 0);
+    r10 = UA(t.x);
+    }
+    r11 = r10 + 1u;
+}
+)";
+    const port::nvn::IntegerUse use = port::nvn::FindIntegers(t);
+    CHECK(use.inputs == (1u << 12 | 1u << 8));  // 5: a number in a uint register; 7: never used
+    CHECK(use.textures == 1);                   // the third one is compared with a depth
+    t.stage = port::shader::Stage::Fragment;    // its inputs come from the vertex shader
+    CHECK(port::nvn::FindIntegers(t).inputs == 0);
 }
 
 // pixel shader inputs the vertex stage does not write become constants: NVIDIA refuses such a link
@@ -3154,6 +3200,17 @@ static void Run() {
         CHECK(w(r.x, 33) == 0xFF00008Fu && w(r.x + r.w - 1, 33) == 0xFF00008Fu);   // top: red, edge to edge
         CHECK(w(50, 3) == 0xFFFF0000u);                                            // bottom: blue
 
+        // the port's own passes get their programs in the background, one per picture; none of the checks from here on may wait for one
+        SetEnv("MP4_OWN_AHEAD", "1");
+        port::nvn::gl::SetPresentTarget(fbo, 16, 16);
+        for (int i = 0; i < 4000 && !port::nvn::gl::OwnProgramsReady(); i++) {
+            nvnQueuePresentTexture(&queue, &window, 0);
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        port::nvn::gl::SetPresentTarget(0, 0, 0);
+        CHECK(port::nvn::gl::OwnProgramsReady());
+        gOwnLate = port::nvn::gl::OwnProgramsLate();
+
         // four times as large as shown (supersampling): every pixel is the average of all its 16 texels
         std::vector<uint32_t> before(64 * 64), lines(64 * 64);
         nvnTextureReadTexels(&rt, nullptr, &full, before.data());
@@ -4693,7 +4750,8 @@ static void Run() {
                     added = false;
                     std::thread more([&] {
                         for (uint64_t id : {0x54657375, 0x54657376}) {
-                            if (!port::ahead::Begin(id, 5, true)) break;
+                            port::ahead::InPlay();
+                            if (!port::ahead::Begin(id, 5)) break;
                             for (int i = 0; i < 4; i++) port::ahead::Add(good, 2, 0, 0, 2 << 2);
                             port::ahead::Add(bad, 2, 0, 0, 2 << 2), port::ahead::End();
                             lists++;
@@ -4708,6 +4766,24 @@ static void Run() {
                     more.join();
                     const port::ahead::Progress last = port::ahead::Now();
                     CHECK(lists == 2 && pictures >= 8 && !last.active && last.done == 5 && last.compiled == 0 && last.wrong == 1);
+                    // one that ends because another is wanted first is still open, a done one is not; the message counts over all of them
+                    added = false;
+                    bool open[3] = {};
+                    std::thread third([&] {
+                        port::ahead::Plan(12);
+                        open[0] = port::ahead::Open(0x54657377);
+                        if (port::ahead::Begin(0x54657377, 5)) port::ahead::Add(good, 2, 0, 0, 2 << 2), port::ahead::Cancel();
+                        if (port::ahead::Begin(0x54657378, 2)) port::ahead::Add(good, 2, 0, 0, 2 << 2), port::ahead::Add(good, 2, 0, 0, 2 << 2), port::ahead::End();
+                        added = true;
+                    });
+                    for (int i = 0; i < 2000 && (!added || port::ahead::Now().active); i++) {
+                        frame();
+                        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                    }
+                    third.join();
+                    open[1] = port::ahead::Open(0x54657377), open[2] = port::ahead::Open(0x54657378);
+                    const port::ahead::Progress all = port::ahead::Now();
+                    CHECK(open[0] && open[1] && !open[2] && all.planned == 12 && all.plannedDone >= 2 && all.plannedDone <= 3 && all.done == 2);
                     const uint64_t left = DrawsLeftOut(), hits = SharedPrograms();
                     ShaderData both[2] = {{base + 0x1000, nullptr}, {base + 0x3F100 + 5 * 0x100, nullptr}};
                     HoldLinks(true), SetAsyncDraws(0);  // Vulkan without parts of pipelines makes the rest now
@@ -6054,10 +6130,14 @@ int main() {
     }
     gGetProc = reinterpret_cast<decltype(gGetProc)>(nvnBootstrapLoader("nvnDeviceGetProcAddress"));
     TestMissingInputs();
+    TestIntegerUse();
     TestBufferOrder();
     Run();
     TestReadBackQueue();
     TestFeedbackLayout();
+    std::printf("passes of our own that a picture waited for: %llu before they were made ahead, %llu after\n", (unsigned long long)gOwnLate,
+                (unsigned long long)(port::nvn::gl::OwnProgramsLate() - gOwnLate));
+    CHECK(port::nvn::gl::OwnProgramsLate() == gOwnLate);
     port::Shutdown();
     std::printf("shader caches: programs %llu linked %llu cached, translations %llu made %llu cached\n",
                 (unsigned long long)port::nvn::gl::ProgramCacheStores(), (unsigned long long)port::nvn::gl::ProgramCacheHits(),

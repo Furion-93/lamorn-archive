@@ -7,8 +7,7 @@ struct Ambient {
     const void* target = nullptr;
     int solid = 0;        // draws with light into `target` so far
 } gAmbient;
-void AmbientPass(GpuState& g) {
-    static const char* const kCover = R"(#version 450
+PassShader kAmbientCover{R"(#version 450
 layout(binding = 0) uniform sampler2D depths;
 layout(location = 1) uniform int uStep; layout(location = 2) uniform int uW; layout(location = 3) uniform int uH;
 layout(location = 4) uniform float tanX; layout(location = 5) uniform float tanY;
@@ -54,8 +53,8 @@ void main() {
         if (there && l > 0.0) sum += max(dot(v, n) / l - 0.12, 0.0) * max(1.0 - l * l / (radius * radius), 0.0);
     }
     color = vec4(1.0 - min(sum / max(seen, 1.0) * 3.0 * smoothstep(2.0, 6.0, reach), 1.0));
-})";
-    static const char* const kMean = R"(#version 450
+})"};
+PassShader kAmbientMean{R"(#version 450
 layout(binding = 0) uniform sampler2D covers;
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 1) uniform int uStep; layout(location = 2) uniform int uW; layout(location = 3) uniform int uH;
@@ -75,12 +74,13 @@ void main() {
         sum += w * texelFetch(covers, o, 0).r, all += w;
     }
     color = vec4(vec3(pow(sum / all, strength)), 1);
-})";
+})"};
+void AmbientPass(GpuState& g) {
     static GLuint cover = 0, mean = 0;
     static bool failed = false;
     static PassTarget part;
     if (failed) return;
-    if (!cover && !((cover = PassProgram(kCover, "Ambient Occlusion has no effect")) && (mean = PassProgram(kMean, "Ambient Occlusion has no effect")))) return failed = true, (void)0;
+    if (!cover && !((cover = PassProgram(kAmbientCover, "Ambient Occlusion has no effect")) && (mean = PassProgram(kAmbientMean, "Ambient Occlusion has no effect")))) return failed = true, (void)0;
     const GLuint fbo = BindTargets(g);
     if (gBoundTargets.size() != 2) return;
     const GlTexture &color = *gBoundTargets[0], &depth = *gBoundTargets[1];

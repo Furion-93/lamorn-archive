@@ -91,6 +91,7 @@ PFN_vkGetInstanceProcAddr LoadLoader(SDL_Window* window) {
 
 std::string CacheFile() { return port::Utf8Path(port::HostPath(port::GetConfig().shaderCachePath) / "vkpipelines.bin"); }
 
+bool gFresh = true;
 void LoadPipelineCache() {
     std::vector<char> data;
     if (std::FILE* f = std::fopen(CacheFile().c_str(), "rb")) {
@@ -107,10 +108,13 @@ void LoadPipelineCache() {
         ci.initialDataSize = 0;
         vk.CreatePipelineCache(gDev.device, &ci, nullptr, &gDev.cache);
     }
+    size_t taken = 0;
+    gFresh = !gDev.cache || vk.GetPipelineCacheData(gDev.device, gDev.cache, &taken, nullptr) != VK_SUCCESS || taken < 4096;  // little more than its header
 }
 
 }  // namespace
 
+bool DriverFresh() { return gFresh; }
 void StorePipelineCache() {
     size_t size = 0;
     if (!gDev.cache || vk.GetPipelineCacheData(gDev.device, gDev.cache, &size, nullptr) != VK_SUCCESS || !size) return;
@@ -281,6 +285,10 @@ bool CreateDevice(SDL_Window* window) {
     if (use(VK_EXT_PRIMITIVE_TOPOLOGY_LIST_RESTART_EXTENSION_NAME)) chain(restart);
     VkPhysicalDeviceProvokingVertexFeaturesEXT provoking{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROVOKING_VERTEX_FEATURES_EXT};
     if (use(VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME)) chain(provoking);
+    // Depth clamp as state of the draw: the game draws a program with and without it, and the driver would compile the vertex shader for each.
+    // MP4_VKCLAMPPIPELINE=1: it does
+    VkPhysicalDeviceExtendedDynamicState3FeaturesEXT dynamic3{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT};
+    if (!EnvOn("MP4_VKCLAMPPIPELINE") && use(VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME)) chain(dynamic3);
     VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT library{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_FEATURES_EXT};
     // MP4_VKNOLIBRARY=1: whole pipelines only. So on a software renderer (but MP4_VKLIBRARY=1, tests): it keeps the machine code of all
     // parts in this process, and a level needs 12 GB as it is
@@ -298,6 +306,12 @@ bool CreateDevice(SDL_Window* window) {
     f11.protectedMemory = VK_FALSE, f12.bufferDeviceAddressCaptureReplay = f12.bufferDeviceAddressMultiDevice = VK_FALSE;
     f12.bufferDeviceAddress = VK_FALSE;
     gDev.features = f.features;
+    gDev.clampState = dynamic3.extendedDynamicState3DepthClampEnable && f.features.depthClamp;
+    {
+        void* const after = dynamic3.pNext;  // nothing else of it is used
+        dynamic3 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT, after};
+        dynamic3.extendedDynamicState3DepthClampEnable = gDev.clampState;
+    }
     gDev.mirrorClamp = f12.samplerMirrorClampToEdge, gDev.minmax = f12.samplerFilterMinmax, gDev.outputLayer = f12.shaderOutputLayer;
     gDev.drawParameters = f11.shaderDrawParameters;
     gDev.nullDescriptor = robust.nullDescriptor;
@@ -360,6 +374,7 @@ bool CreateDevice(SDL_Window* window) {
     VK_OPTIONAL_FUNCS(X)
 #undef X
     if (!all) return false;
+    if (!vk.CmdSetDepthClampEnableEXT) gDev.clampState = false;
     if (!vk.QueueBindSparse || !vk.GetImageSparseMemoryRequirements) gDev.sparse3D = false;
     vk.GetDeviceQueue(gDev.device, gDev.family, 0, &gDev.queue);
     LoadPipelineCache();

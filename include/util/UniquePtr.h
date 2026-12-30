@@ -25,6 +25,7 @@ UNIQUE_PTR_COLD_DELETE(struct, LightEvent)
 UNIQUE_PTR_COLD_DELETE(struct, BiquadFilter)
 UNIQUE_PTR_COLD_DELETE(class, InputSystem)
 UNIQUE_PTR_COLD_DELETE(class, UnkObjectC)
+UNIQUE_PTR_COLD_DELETE(struct, AudioGroupSet)
 #undef UNIQUE_PTR_COLD_DELETE
 
 template <typename T>
@@ -49,10 +50,18 @@ public:
 
     [[gnu::noinline]] TUniquePtr& Reset(T* ptr) {
         T* old = mPtr;
-        if (old != ptr) {
-            mPtr = ptr;
-            if (old)
-                delete old;
+        if constexpr (UniquePtrColdDelete<T>::value) {
+            if (old != ptr) {
+                mPtr = ptr;  // cold
+                if (old)  // cold
+                    delete old;  // cold
+            }
+        } else {
+            if (old != ptr) {
+                mPtr = ptr;
+                if (old)
+                    delete old;
+            }
         }
         return *this;
     }

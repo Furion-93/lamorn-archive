@@ -1,7 +1,6 @@
 // The light at the front of the bike at night and in storms (port/BikeTune.h, launcher/Weather.cpp) over the picture of the world. Part of NvnGl.cpp, inside gl.
 // Where its cone meets the land, the land gets back the light the time of day took from it; in between, the beam shows in the air.
-void Lamp(GpuState& g, const LampCmd& c) {
-    static const char* const kFragment = R"(#version 450
+PassShader kLamp{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
@@ -66,7 +65,8 @@ void main() {
     c += strength * vec3(1.0, 0.87, 0.68) * (1.0 - exp(-seen * (0.006 + 0.085 * dusty)));
     c = pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)) + (Hash(gl_FragCoord.xy + 17.0) - 0.5) / 255.0;  // no bands
     color = vec4(clamp(c, 0.0, 1.0), was.a);
-})";
+})"};
+void Lamp(GpuState& g, const LampCmd& c) {
     static GLuint program = 0, copy = 0;
     static bool failed = false;
     static GLenum format = 0;
@@ -86,7 +86,7 @@ void main() {
     port::Rect r{std::max((int)v[0], 0), std::max((int)v[1], 0), 0, 0};
     r.w = std::min((int)v[2], t->desc.width - r.x), r.h = std::min((int)v[3], t->desc.height - r.y);
     if (r.w < 64 || r.h < 64) return;
-    if (!program && !(program = PassProgram(kFragment, "no light at the bike"))) return failed = true, (void)0;
+    if (!program && !(program = PassProgram(kLamp, "no light at the bike"))) return failed = true, (void)0;
     if (w != r.w || h != r.h || format != t->format.internal) {
         if (copy) glf.DeleteTextures(1, &copy);
         glf.CreateTextures(GL_TEXTURE_2D, 1, &copy);

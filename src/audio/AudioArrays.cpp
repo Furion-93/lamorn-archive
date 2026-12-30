@@ -7,11 +7,12 @@
 #include "util/TaggedAlloc.h"
 
 // destroy every element, keep the buffer (0x7100579DE8 for AudioGroup)
+// profile: _ZN12TSharedArrayI10AudioGroupE5ClearEv
 template <typename T> void TSharedArray<T>::Clear() {  // hot
     if (mCount != 0) {
-        #pragma nounroll
-        for (TSharedPtr<T>*it = mData, *end = mData + mCount; it != end; ++it)
-            it->~TSharedPtr();
+#pragma nounroll
+        for (TSharedPtr<T>*it = mData, *end = mData + mCount; it != end; ++it)  // warm 100
+            it->Release();  // count 50 // inline hot Release
     }
     mCount = 0;
 }

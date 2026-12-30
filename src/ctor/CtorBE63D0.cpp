@@ -15,82 +15,43 @@ struct ObjBE63D0 {
     u64 mUnk40;  // 0x40
 };
 
-u64 InitBE63D0(ObjBE63D0* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
+void InitBE63D0(ObjBE63D0* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
                f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
 
 // 0x7100BE63D0
-u64 InitBE63D0(ObjBE63D0* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-               f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
-    u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
-        if ((s32)v0 > (s32)0x49434D4Fu) {
-            if (v0 == 0x49434D50u) {
-                return Node55868C_ClearPending(self);
+[[gnu::cold]] void InitBE63D0(ObjBE63D0* self, u64 a1, u8* a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1,
+    f32 f2,
+               f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {  // hot 1000000000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 7397226
+            return;  // count 7397226
+        case 0x5844454C: {  // XDEL
+            s64 n = (s32)self->mUnk38;  // count 967075091
+            u64* it = (u64*)self->mUnk40;  // count 967075091
+            u64* end = it + n;  // count 967075091
+            for (; it != end; it++) {  // count 287208371
+                u64 part = *it;  // count 287208371
+                if (part != 0) {  // count 287208371
+                    *it = 0;  // count 19147224
+                    ((void (*)(u64))VtableEntry(part, 0x8))(part);  // count 19147224
+                }
             }
-            if (v0 != 0x49435456u) {
-                return Fn_710042FD18(self);
-            }
-            return HandleICTV(self);
+            self->mUnk38 = 0;  // count 967075091
+            return;  // count 967075091
         }
-        if (v0 == 0x41434D50u) {
-            return ActivateObject3C29A0(self);
-        }
-        if (v0 != 0x41435456u) {
-            return Fn_710042FD18(self);
-        }
-        return HandleACTV(self);
+        default:
+            Fn_710042FD18(self);  // count 6223063
+            return;  // count 6223063
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 5684329
+            return;  // count 5684329
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 7397226
+            return;  // count 7397226
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 6223063
+            return;  // count 6223063
     }
-    u64 v1 = (u64)(s32)self->mUnk38;
-    u64 m5;
-    if ((u32)v1 != 0) {
-        u64 v2 = self->mUnk40;
-        u64 m2;
-        f32 l0 = f0;
-        f32 l1 = f1;
-        f32 l2 = f2;
-        f32 l3 = f3;
-        f32 l4 = f4;
-        f32 l5 = f5;
-        f32 l6 = f6;
-        f32 l7 = f7;
-        u64 l8 = (u64)self;
-        u64 l9 = a1;
-        u64 l10 = (u64)a2;
-        u64 l11 = v2;
-        u64 l12 = v1 << 3;
-        u64 l13 = a3;
-        u64 l14 = a4;
-        u64 l15 = a5;
-        u64 l16 = a6;
-        u64 l17 = a7;
-        for (;;) {
-            u64 nl11 = (u64)l11 + 0x8;
-            u64 v3 = At<u64>(l11, 0);
-            u64 m0;
-            u64 m1;
-            if (v3 != 0) {
-                At<u64>(l11, 0) = 0;
-                Pair2 p6 = ((Pair2 (*)(u64))VtableEntry(v3, 0x8))(v3);
-                m0 = p6.x;
-                m1 = p6.y;
-            } else {
-                m0 = v3;
-                m1 = l9;
-            }
-            u64 t1 = l12 - 8;
-            if (l12 == 8) {
-                m2 = m0;
-                break;
-            }
-            l8 = m0;
-            l9 = m1;
-            l11 = nl11;
-            l12 = t1;
-        }
-        m5 = m2;
-    } else {
-        m5 = (u64)self;
-    }
-    self->mUnk38 = 0;
-    return m5;
 }

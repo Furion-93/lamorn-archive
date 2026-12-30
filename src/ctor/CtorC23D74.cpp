@@ -14,35 +14,41 @@ struct ObjC23D74 {
     u64 mUnk40;  // 0x40
 };
 
-u64 InitC23D74(ObjC23D74* self, u64 a1, u8* a2);
+void InitC23D74(ObjC23D74* self, u64 a1, u8* a2);
 
 // 0x7100C23D74
-u64 InitC23D74(ObjC23D74* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x49435456:  // 'ICTV'
-            return HandleICTV(self);
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x5844454C: {  // 'XDEL'  // cold
-            u64 v1 = self->mUnk38;  // cold
-            if (v1 != 0) {  // cold
-                self->mUnk38 = 0;  // cold
-                ((void (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
-            }  // cold
-            u64 v4 = self->mUnk40;  // cold
-            if (v4 != 0) {  // cold
-                self->mUnk40 = 0;  // cold
-                u64 v6 = At<u64>(At<u64>(v4, 0), 0x8);  // cold
-                return ((u64 (*)(u64, u64))v6)(v4, v6);  // cold
-            }  // cold
-            return v4;  // cold
-        }  // cold
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+void InitC23D74(ObjC23D74* self, u64 a1, u8* a2) {  // hot 10000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        default:
+            Fn_710042FD18(self);  // count 523
+            return;  // count 523
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 456
+            return;  // count 456
+        case 0x5844454C: {  // XDEL
+            u64 field38 = self->mUnk38;  // count 7951
+            if (field38 != 0) {  // count 7951
+                self->mUnk38 = 0;  // count 795
+                ((void (*)(u64))VtableEntry(field38, 0x8))(field38);  // count 795
+            }
+            u64 field40 = self->mUnk40;  // count 7951
+            if (field40 != 0) {  // count 7951
+                self->mUnk40 = 0;  // count 795
+                u64 value8 = At<u64>(At<u64>(field40, 0), 0x8);  // count 795
+                ((u64 (*)(u64, u64))value8)(field40, value8);  // count 795
+                return;  // count 795
+            }
+            return;  // count 7951
+        }
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 306
+            return;  // count 306
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 472
+            return;  // count 472
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 289
+            return;  // count 289
     }
 }

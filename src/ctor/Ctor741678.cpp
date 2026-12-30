@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// __builtin_assume gives an empty case a block of its own, so that its count is not lost.
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -16,63 +17,45 @@ struct Obj741678 {
     u32 mUnk13C;  // 0x13C
 };
 
-u64 Init741678(Obj741678* self, u64 a1, u8* a2);
+void Init741678(Obj741678* self, u64 a1, u8* a2);
 
 // 0x7100741678
-u64 Init741678(Obj741678* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    if ((s32)v0 <= (s32)0x36CE4FF0u) {
-        if (v0 != 0xA9A6017u) {
-            return Fn_710042FD18();
-        }
-        u64 v1 = (u64)(s32)self->mUnk38;
-        if ((u32)v1 == 0) {
-            return (u64)self;
-        }
-        u32 v2 = At<u32>(a2, 0);
-        u64 l0 = v1 << 3;
-        u64 l1 = (u64)self + 0x40;
-        for (;;) {
-            u32 v3 = At<u32>(l1, 0);
-            if (v3 == v2) {
-                u32 v4 = self->mUnk13C;
-                self->mUnk13C = v4 - 1;
-                At<u32>(l1, 0) = 0xFFFFFFFF;
-                return (u64)self;
-            }
-            u64 t2 = l0 - 8;
-            if (l0 != 8) {
-                l0 = t2;
-                l1 = (u64)l1 + 0x8;
-                continue;
-            }
-            return (u64)self;
-        }
-    } else {
-        if ((s32)v0 > (s32)0x41435455u) {
-            if ((s32)v0 <= (s32)0x5844454Bu) {
-                if (v0 == 0x41435456u) {
-                    return HandleACTV(self);
+[[gnu::cold]] void Init741678(Obj741678* self, u64 a1, u8* a2) {  // hot 1000000000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 999999999
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 16426932
+            return;  // count 16426932
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 9370881
+            return;  // count 9370881
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 32853865
+            return;  // count 32853865
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 9370881
+            return;  // count 9370881
+        case 0x36CE4FF1:
+            Fn_7100741780(self, a1);  // count 414159514
+            return;  // count 414159514
+        case 0x5844454C:  // XDEL
+            __builtin_assume(message != 0);  // count 81660542
+            return;  // count 81660542
+        case 0xA9A6017: {
+            u32 sender = At<u32>(a2, 0);  // count 435209136
+            u32* it = (u32*)((u8*)self + 0x40);  // count 435209136
+            u32* end = it + (s64)(s32)self->mUnk38 * 2;  // count 435209136
+            for (; it != end; it += 2) {  // count 435209136
+                if (*it == sender) {  // count 522250963
+                    self->mUnk13C--;  // count 435209136
+                    *it = 0xFFFFFFFF;  // count 435209136
+                    return;  // count 435209136
                 }
-                if (v0 == 0x49434D50u) {
-                    return Node55868C_ClearPending(self);
-                }
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18();
-                }
-                return HandleICTV(self);
             }
-            if (v0 != 0x5844454Cu) {
-                return Fn_710042FD18();
-            }
-            return (u64)self;
+            return;  // count 435209136
         }
-        if (v0 != 0x36CE4FF1u) {
-            if (v0 != 0x41434D50u) {
-                return Fn_710042FD18();
-            }
-            return ActivateObject3C29A0(self);
-        }
-        return Fn_7100741780(self, a1);
+        default:
+            Fn_710042FD18();  // count 948244
+            return;  // count 948244
     }
 }

@@ -261,8 +261,8 @@ SIZE_ASSERT(GameQueries, 0x68);
     LockedAnimation moved = {&gNullSharedControl, nullptr};
     AddNullReferences();
     u32 bit = AddAnimation(node, &handle);
-    ReleaseAnimation(&handle);  // inline ReleaseAnimation
-    ReleaseAnimation(&moved);   // inline ReleaseAnimation
+    DropHandle((SharedHandle*)&handle);  // inline DropHandle
+    DropHandle((SharedHandle*)&moved);  // inline DropHandle
     return bit;
 }
 

@@ -91,12 +91,12 @@ struct PassJob {
 // an empty handle on the static control block, released inline
 struct LocalHandle {
     [[gnu::always_inline]] LocalHandle() {
-        gNullSharedControl.AddRef();  // inline AddRef
+        gNullSharedControl.AddRefWarm();  // inline AddRefWarm
         mControl = &gNullSharedControl;
         mObject = nullptr;
     }
     [[gnu::always_inline]] ~LocalHandle() {
-        mControl->mLock.Lock();
+        mControl->mLock.LockWarm();  // inline LockWarm
         if (--mControl->mStrongCount == 0) {
             mObject = nullptr;
             mControl->mLock.Unlock();
@@ -104,7 +104,7 @@ struct LocalHandle {
         } else {
             mControl->mLock.Unlock();
         }
-        mControl->mLock.Lock();
+        mControl->mLock.LockWarm();  // inline LockWarm
         if (--mControl->mWeakCount == 0)
             delete mControl;
         else
@@ -118,7 +118,7 @@ struct LocalHandle {
 // an empty job handle, released out of line
 struct LocalJobHandle {
     [[gnu::always_inline]] LocalJobHandle() {
-        gNullSharedControl.AddRef();  // inline AddRef
+        gNullSharedControl.AddRefWarm();  // inline AddRefWarm
         mControl = &gNullSharedControl;
         mJob = nullptr;
     }

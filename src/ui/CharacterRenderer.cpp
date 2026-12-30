@@ -513,12 +513,12 @@ bool CharacterRenderer::SetUvPhase(f32 phase) {  // hot
     LockedAnimation animation;
     LockUvPhase(&animation, 0, mUvPhase);
     if (!animation.mAnimation) {
-        ReleaseAnimation(&animation);  // inline ReleaseAnimation
+        DropHandle((SharedHandle*)&animation);  // inline DropHandle
         return false;
     }
     animation.mAnimation->mValue = phase;
     SetAnimationChanged(node, mUvPhaseBit);
-    ReleaseAnimation(&animation);  // inline ReleaseAnimation
+    DropHandle((SharedHandle*)&animation);  // inline DropHandle
     return true;
 }
 
@@ -533,12 +533,12 @@ bool CharacterRenderer::SetUvRate(f32 rate) {  // hot
     LockedAnimation animation;
     LockUvRate(&animation, 0, mUvRate);
     if (!animation.mAnimation) {
-        ReleaseAnimation(&animation);  // inline ReleaseAnimation
+        DropHandle((SharedHandle*)&animation);  // inline DropHandle
         return false;
     }
     animation.mAnimation->mValue = rate;
     SetAnimationChanged(node, mUvRateBit);
-    ReleaseAnimation(&animation);  // inline ReleaseAnimation
+    DropHandle((SharedHandle*)&animation);  // inline DropHandle
     return true;
 }
 

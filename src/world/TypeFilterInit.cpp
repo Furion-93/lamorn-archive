@@ -64,14 +64,17 @@ extern u32 gTypeFilterWordsB[2] __asm__("g_7101832A60");  // 0x7101832A60
 extern TypeFilter gTypeFilterC __asm__("g_7101874710");  // 0x7101874710
 extern u32 gTypeFilterWordsC[2] __asm__("g_7101874704");  // 0x7101874704
 
-void Init_00DA1B10() {  // 0x7100DA1B10
+// 0x7100DA1B10
+void Init_00DA1B10() {
     InitTypeFilter(&gTypeFilterA, gTypeFilterWordsA);
 }
 
-void Init_00DB2CB0() {  // 0x7100DB2CB0
+// 0x7100DB2CB0
+void Init_00DB2CB0() {
     InitTypeFilter(&gTypeFilterB, gTypeFilterWordsB);
 }
 
-void Init_00E13530() {  // 0x7100E13530
+// 0x7100E13530
+void Init_00E13530() {
     InitTypeFilter(&gTypeFilterC, gTypeFilterWordsC);
 }

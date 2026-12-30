@@ -15,7 +15,8 @@ extern Guid g_71019D2120;
 extern u32 g_71019D2130;
 void Destroy_71011F4F78(void*) __asm__("Fn_71011F4F78");
 
-void Init_011F5470() {  // 0x71011F5470
+// 0x71011F5470
+void Init_011F5470() {
     SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
     SetStates(gStateNone, gStateActv, gStateIctv);
     SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,

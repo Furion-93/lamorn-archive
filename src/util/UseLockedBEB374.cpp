@@ -2,14 +2,13 @@
 // release inline: strong, then weak reference) and, when the object was still alive, hands it to the
 // listener at +0x08 (vtable +0x10). Names are guesses.
 #include "util/SharedHandle.h"
-#include "util/TrySpinLock.h"
 
 struct Handle {
     SharedControl* mControl;  // 0x00
     void* mObject;            // 0x08
 };
 
-void LockWeakView(Handle* out, void* unused, Handle view) __asm__(
+void LockWeakView(Handle* out, u32 unused, Handle view) __asm__(
     "_Z12LockWeakViewP12SharedHandlePv8WeakView");  // 0x71001CFD70
 
 struct Listener {
@@ -26,28 +25,15 @@ struct Self {
 
 void UseLocked(Self* self) __asm__("fn_7100BEB374");
 
-// M: the back-off blocks are laid out differently; equiv EQUAL (90 %/93 % in 99 inputs with --seeds 20
-// --runs 800 --seconds 60 --max-insns 40000 --max-calls 1000)
 // 0x7100BEB374
 void UseLocked(Self* self) {  // hot
-    Handle h;
-    LockWeakView(&h, nullptr, self->mWeak);
-    void* object = h.mObject;
-    SharedControl* control = h.mControl;
-    LockSpin(&control->mLock);
-    if (--control->mStrongCount == 0) {
-        h.mObject = nullptr;
-        control->mLock.Unlock();
-        control->DestroyObject();
-    } else {
-        control->mLock.Unlock();
+    void* object;
+    {
+        Handle h;
+        LockWeakView(&h, 0, self->mWeak);
+        object = h.mObject;
+        DropHandle((SharedHandle*)&h);  // inline DropHandle
     }
-    control = h.mControl;
-    LockSpin(&control->mLock);
-    if (--control->mWeakCount == 0)
-        delete control;
-    else
-        control->mLock.Unlock();
     if (object)
         self->mListener->Use(object);
 }

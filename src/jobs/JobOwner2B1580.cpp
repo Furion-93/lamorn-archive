@@ -2,7 +2,7 @@
 // (control vtable 0x71017B83B8, job vtable 0x71017B83E0), then the member at +0x68 (0x71002B1AF4) that
 // the job works on. Names are guesses.
 #include "jobs/Job.h"
-#include "SpinLockWarm.h"
+#include "util/SharedHandle.h"
 
 class Job2B1580 : public JobBase {
 public:
@@ -86,20 +86,20 @@ void InitJobOwner(JobOwner* self, s32 id, const Key& key, u64 a, u64 b, u64 c, u
     {
         JobControl2B1580* control = new ("NA(0)", nullptr) JobControl2B1580(work);
         new (&self->mJob) JobRef(control, &control->mJob);
-        LockWarm(&gNullSharedControl.mLock);
+        gNullSharedControl.mLock.LockWarm();
         gNullSharedControl.mStrongCount++;
         gNullSharedControl.mWeakCount++;
         gNullSharedControl.mLock.Unlock();
         // the moved-from temporary goes away
         SharedControl* control2 = &gNullSharedControl;
-        LockWarm(&control2->mLock);
+        control2->mLock.LockWarm();
         if (--control2->mStrongCount == 0) {
             control2->mLock.Unlock();  // cold
             control2->DestroyObject();  // cold
         } else {
             control2->mLock.Unlock();
         }
-        LockWarm(&control2->mLock);
+        control2->mLock.LockWarm();
         if (--control2->mWeakCount == 0)
             delete control2;  // cold
         else

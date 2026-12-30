@@ -8,6 +8,12 @@ struct HudFade {
     port::Rect used;
 } gHudFade;
 
+PassShader kHud{R"(#version 450
+layout(binding = 0) uniform sampler2D before;
+layout(location = 1) uniform int uPercent;
+layout(location = 0) in vec2 pos;
+layout(location = 0) out vec4 color;
+void main() { color = vec4(textureLod(before, pos, 0).rgb, 1 - float(uPercent) * 0.01); })"};
 void Hud(GpuState& g, const HudCmd& c) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     if (!Ensure()) return;
@@ -41,15 +47,9 @@ void Hud(GpuState& g, const HudCmd& c) {
         glf.CopyImageSubData(t->id, GL_TEXTURE_2D, 0, r.x, r.y, 0, f.copy, GL_TEXTURE_2D, 0, 0, 0, 0, r.w, r.h, 1);
         f.fbo = fbo, f.used = r;
     } else if (f.fbo) {
-        static const char* const kFragment = R"(#version 450
-layout(binding = 0) uniform sampler2D before;
-layout(location = 1) uniform int uPercent;
-layout(location = 0) in vec2 pos;
-layout(location = 0) out vec4 color;
-void main() { color = vec4(textureLod(before, pos, 0).rgb, 1 - float(uPercent) * 0.01); })";
         static GLuint program = 0;
         static bool failed = false;
-        if (!program && !failed) failed = !(program = PassProgram(kFragment, "the opacity of the displays has no effect"));
+        if (!program && !failed) failed = !(program = PassProgram(kHud, "the opacity of the displays has no effect"));
         const GLuint fbo = f.fbo;
         f.fbo = 0;
         if (failed || BindTargets(g) != fbo) return;  // the game went on to another target: leave them as they are

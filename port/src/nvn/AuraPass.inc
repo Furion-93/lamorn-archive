@@ -2,8 +2,7 @@
 // bright edge and a gleam on him, and his light on the ground and the walls near him. What he is, the depth of the world tells: all that is near an
 // upright line over the place below him, as wide and high as the game's own box around his model. Part of NvnGl.cpp, inside gl; before the displays, like Mood.
 // Without the world's depth, or when he is not in the picture, there is nothing to draw.
-void Aura(GpuState& g, const AuraCmd& c) {
-    static const char* const kFragment = R"(#version 450
+PassShader kAura{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
@@ -96,7 +95,8 @@ void main() {
         c += mix(own, hot, 0.25) * pow(rim, 2.6) * run * body * amount * beat * (0.75 + 0.5 * rage);
     }
     color = vec4(clamp(pow(c, vec3(1.0 / 2.2)), 0.0, 1.0), was.a);
-})";
+})"};
+void Aura(GpuState& g, const AuraCmd& c) {
     static GLuint program = 0;
     static Before before;
     static bool failed = false;
@@ -115,7 +115,7 @@ void main() {
     BindTargets(g);
     const SceneDepth::Seen* const world = WorldDepth(g);
     if (!world || !glf.IsTexture(world->id)) return;
-    if (!program && !(program = PassProgram(kFragment, "no aura"))) return failed = true, (void)0;
+    if (!program && !(program = PassProgram(kAura, "no aura"))) return failed = true, (void)0;
     if (!before.Take(g, "aura", "no picture for the aura")) return;
     glf.ProgramUniform1i(program, 0, 0);
     // his way in the picture, in his height

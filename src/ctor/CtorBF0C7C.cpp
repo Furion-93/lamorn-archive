@@ -37,86 +37,86 @@ struct ObjBF0C7C {
 u64 InitBF0C7C(ObjBF0C7C* self, u8* a1, u8* a2, f32 f0, f32 f1);
 
 // 0x7100BF0C7C
-u64 InitBF0C7C(ObjBF0C7C* self, u8* a1, u8* a2, f32 f0, f32 f1) {
+u64 InitBF0C7C(ObjBF0C7C* self, u8* a1, u8* a2, f32 f0, f32 f1) {  // hot 100000
     alignas(8) u8 loc8[0x8];
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x6D074448:  // cold
-            return Fn_71007E7364(self, f0, f1);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self, a1);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self, a1);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self, a1);  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self, a1);  // cold
-        case 0x5844454C: {  // 'XDEL'
-            u64 v1 = self->mUnk48;
-            if (v1 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 100000
+        case 0x49434D50:  // ICMP
+            return Node55868C_ClearPending(self, a1);  // count 1993
+        case 0x49435456:  // ICTV
+            return HandleICTV(self, a1);  // count 3826
+        case 0x41434D50:  // ACMP
+            return ActivateObject3C29A0(self, a1);  // count 2917
+        case 0x41435456:  // ACTV
+            return HandleACTV(self, a1);  // count 2055
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 81398
+            if (field48 != 0) {  // count 81398
+                ((void (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 40699
             }
-            u64 v4 = self->mUnk88;
-            self->mUnk48 = 0;
-            if (v4 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v4, 0x8))(v4, (u8*)self + 0x80);
+            u64 field88 = self->mUnk88;  // count 81398
+            self->mUnk48 = 0;  // count 81398
+            if (field88 != 0) {  // count 81398
+                ((void (*)(u64, void*))VtableEntry(field88, 0x8))(field88, (u8*)self + 0x80);  // count 73258
             }
-            u64 v7 = self->mUnkC8;
-            self->mUnk88 = 0;
-            if (v7 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v7, 0x8))(v7, (u8*)self + 0xC0);
+            u64 fieldC8 = self->mUnkC8;  // count 81398
+            self->mUnk88 = 0;  // count 81398
+            if (fieldC8 != 0) {  // count 81398
+                ((void (*)(u64, void*))VtableEntry(fieldC8, 0x8))(fieldC8, (u8*)self + 0xC0);  // count 97678
             }
-            u64 v10 = self->mUnk100;
-            self->mUnkC8 = 0;
-            if (v10 != 0) {
-                self->mUnk100 = 0;
-                ((void (*)(u64))VtableEntry(v10, 0x8))(v10);
+            u64 field100 = self->mUnk100;  // count 81398
+            self->mUnkC8 = 0;  // count 81398
+            if (field100 != 0) {  // count 81398
+                self->mUnk100 = 0;  // count 40699
+                ((void (*)(u64))VtableEntry(field100, 0x8))(field100);  // count 40699
             }
-            u64 v13 = self->mUnk108;
-            if (v13 != 0) {
-                self->mUnk108 = 0;
-                ((void (*)(u64))VtableEntry(v13, 0x8))(v13);
+            u64 field108 = self->mUnk108;  // count 81398
+            if (field108 != 0) {  // count 81398
+                self->mUnk108 = 0;  // count 40699
+                ((void (*)(u64))VtableEntry(field108, 0x8))(field108);  // count 40699
             }
-            u64 v16 = self->mUnk110;
-            u64 m10;
-            if (v16 != 0) {
-                self->mUnk110 = 0;
-                u64 r12 = ((u64 (*)(u64))VtableEntry(v16, 0x8))(v16);
-                m10 = r12;
-            } else {
-                m10 = v16;
+            u64 field110 = self->mUnk110;  // count 81398
+            u64 chosen;  // count 81398
+            if (field110 != 0) {  // count 81398
+                self->mUnk110 = 0;  // count 40699
+                u64 answer = ((u64 (*)(u64))VtableEntry(field110, 0x8))(field110);  // count 40699
+                chosen = answer;  // count 40699
+            } else {  // count 81398
+                chosen = field110;  // count 24419
             }
-            u32 v19 = self->mUnk19C;
-            u64 m18;
-            if ((u32)(v19 + 1) == 0) {
-                m18 = m10;
-            } else {
-                u8* t0 = (u8*)((u64)(a1) + 0x6F0268ull);
-                u8* v20 = At<u8*>(t0, 0);
-                u64 v21 = At<u64>(v20, 0x788);
-                u64 m15;
-                if (v21 == 0) {
-                    new (loc8) Result(Fn_7100069CE0(m10));
-                    Fn_7100069D94(v20 + 0x788, loc8);
-                    Fn_7100069D1C(loc8);
-                    m15 = At<u64>(v20, 0x788);
-                } else {
-                    m15 = v21;
+            u32 field19C = self->mUnk19C;  // count 81398
+            u64 chosen_2;  // count 81398
+            if ((u32)(field19C + 1) == 0) {  // count 81398
+                chosen_2 = chosen;  // count 81398
+            } else {  // count 81398
+                u8* part = (u8*)((u64)(a1) + 0x6F0268ull);  // count 73258
+                u8* value0 = At<u8*>(part, 0);  // count 73258
+                u64 value788 = At<u64>(value0, 0x788);  // count 73258
+                u64 chosen_3;  // count 73258
+                if (value788 == 0) {  // count 73258
+                    new (loc8) Result(Fn_7100069CE0(chosen));  // count 1627
+                    Fn_7100069D94(value0 + 0x788, loc8);  // count 1627
+                    Fn_7100069D1C(loc8);  // count 1627
+                    chosen_3 = At<u64>(value0, 0x788);  // count 1627
+                } else {  // count 73258
+                    chosen_3 = value788;  // count 56978
                 }
-                u64 v23 = At<u64>(m15, 0x910);
-                u64 m16;
-                if (v23 == 0) {
-                    m16 = v23;
-                } else {
-                    u64 r16 = Fn_7100314820(v23, (u64)self->mUnk19C);
-                    m16 = r16;
+                u64 value910 = At<u64>(chosen_3, 0x910);  // count 73258
+                u64 chosen_4;  // count 73258
+                if (value910 == 0) {  // count 73258
+                    chosen_4 = value910;  // count 24419
+                } else {  // count 73258
+                    u64 answer_2 = Fn_7100314820(value910, (u64)self->mUnk19C);  // count 81398
+                    chosen_4 = answer_2;  // count 81398
                 }
-                self->mUnk19C = 0xFFFFFFFF;
-                m18 = m16;
+                self->mUnk19C = 0xFFFFFFFF;  // count 73258
+                chosen_2 = chosen_4;  // count 73258
             }
-            return m18;
+            return chosen_2;  // count 81398
         }
-        default:  // cold
-            return Fn_710042FD18(self, a1);  // cold
+        case 0x6D074448:
+            return Fn_71007E7364(self, f0, f1);  // count 5814
+        default:
+            return Fn_710042FD18(self, a1);  // count 1993
     }
 }

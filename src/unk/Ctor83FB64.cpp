@@ -17,9 +17,9 @@ struct Block {
     Block() {
         u8* p = inl24;
         FillBytes(this, 0, 0xF8);
-        dataCC = inlCC;
         data24 = p;
         f0F0 = {};
+        dataCC = inlCC;
     }
 };
 
@@ -46,10 +46,10 @@ struct Obj83FB64 {
     Obj83FB64();  // 0x710083FB64
 };
 
-// m: the 0xF8 zero store pairs with dataCC instead of 0xF0 (store pairing only)
 // 0x710083FB64
 Obj83FB64::Obj83FB64()
-    : id(*GetEmptyObjId()), id120(*GetEmptyObjId()), id134(*GetEmptyObjId()), id188(*GetEmptyObjId()) {}
+    : id(*GetEmptyObjId()), id120(*GetEmptyObjId()), id134(*GetEmptyObjId()), id188(*GetEmptyObjId()) {
+}
 
 // three shared pointers, 0x40 zero bytes and a flag set to 1
 struct SharedTriple {

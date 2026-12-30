@@ -37,7 +37,8 @@ extern Obj_7101875B38 g_7101875B38;  // 0x7101875B38
 extern Obj_7101875B68 g_7101875B68;  // 0x7101875B68
 void Destroy_7100E533AC(void*) __asm__("Fn_7100E533AC");
 
-void Init_00E532C0() {  // 0x7100E532C0
+// 0x7100E532C0
+void Init_00E532C0() {
     const void* k0 = Opaque<const void*>(&g_71013CF1D8);
     g_7101875B08.f_8 = k0;
     g_7101875B08.f_10 = "CRotationConstEval";

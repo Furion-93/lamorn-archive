@@ -207,6 +207,7 @@ public:
 };
 
 // 0x71011830DC
+// 0x7101183154
 float Anim11830DC::GetDuration() {
     AnimData* data = mData;
     if (data->mUseData) {

@@ -7,27 +7,10 @@
 struct Handle {
     Handle(const Handle& other) {
         SharedControl* control = other.mControl;
-        SpinLock* lock = &control->mLock;
-        for (s32 i = 0;; i++) {
-            s32 expected = 0;
-            if (__atomic_compare_exchange_n(&lock->mLocked, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
-                break;
-            s32 n = lock->mSpinCount;
-            if (n == 0) {
-                if ((u32)i >= 10000)  // cold
-                    nn::os::YieldThread();  // cold
-            } else if (i < (n >> 2)) {
-            } else if (i < (n >> 1)) {  // warm 100
-                asm volatile("yield");  // warm 100 (an intrinsic would get no count)
-            } else if (n > i) {  // warm 100
-                nn::os::YieldThread();  // warm 100
-            } else {
-                nn::os::SleepThread({1000000});  // cold
-            }
-        }
+        control->mLock.LockWarm();
         control->mStrongCount++;
         control->mWeakCount++;
-        lock->Unlock();
+        control->mLock.Unlock();
         mControl = control;
         mObject = other.mObject;
     }
@@ -43,8 +26,8 @@ extern u8 kVtable[] __asm__("g_710180A228");
 
 void Init(void** self, void* a, const Handle& handle, void* b, u32 flags) __asm__("fn_7100A4C2A0");
 // 0x7100A4C2A0
-void Init(void** self, void* a, const Handle& handle, void* b, u32 flags) {  // hot
-    InitBase(self, a, b, handle, flags);  // inline Handle
+void Init(void** self, void* a, const Handle& handle, void* b, u32 flags) {
+    InitBase(self, a, b, handle, flags);
     *self = kVtable;
     Register(self);
 }

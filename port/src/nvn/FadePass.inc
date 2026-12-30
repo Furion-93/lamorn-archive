@@ -18,15 +18,15 @@ float NextDark() {  // 0-1, for this image
     else dark = std::max(dark - step, 0.0f);
     return dark;
 }
-void DrawFade(GLuint target, GLuint any, const port::Rect& to, float dark) {
-    static const char* const kFragment = R"(#version 450
+PassShader kFade{R"(#version 450
 layout(location = 1) uniform int uAlpha;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
-void main() { color = vec4(0.0, 0.0, 0.0, float(uAlpha) / 255.0); })";
+void main() { color = vec4(0.0, 0.0, 0.0, float(uAlpha) / 255.0); })"};
+void DrawFade(GLuint target, GLuint any, const port::Rect& to, float dark) {
     static GLuint program = 0;
     static bool failed = false;
-    if (failed || (!program && (failed = !(program = PassProgram(kFragment, "the picture does not fade"))))) return;
+    if (failed || (!program && (failed = !(program = PassProgram(kFade, "the picture does not fade"))))) return;
     glf.ProgramUniform1i(program, 1, (int)(dark * dark * (3 - 2 * dark) * 255 + 0.5f));
     PassState();
     glf.Enable(GL_BLEND);

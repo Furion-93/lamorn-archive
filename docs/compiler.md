@@ -3017,6 +3017,42 @@ Weitere 72 Funktionen aus `src/ctor/`:
 Offen bleiben acht Schleifenenden mit umgedrehter Bedingung (etwa `0x71002982B0`, `0x71004D9CCC`, `0x710085F568`) und
 fünf Funktionen, deren Sprungziele am Ende in anderer Reihenfolge liegen (etwa `0x7100ABB254`, `0x71005902C0`).
 
+### Siebenundzwanzigste Runde
+
+Weitere 86 Funktionen aus `src/ctor/`, die meisten davon Nachrichten-Handler:
+
+- **Der Vergleichsbaum eines `switch` verrät die Zähler.** clang legt den Baum nach den Gewichten der Fälle an. Rechnet man
+  das nach, lassen sich Zähler finden, die den Baum des Originals ergeben, ohne einmal zu übersetzen. Erst danach lohnt es,
+  Blockreihenfolge und innere Zähler zu suchen. Das löste in Sekunden, was in Stunden blinder Suche offen blieb
+  (`0x7100ABB254`, `0x71005902C0`, `0x7100C23D74`). Die Regeln von LLVM 17:
+  - Ein Fall mit mehr als 66 % aller Zähler steht vor dem Baum (bei Handlern meist `XDEL`).
+  - Bis zu drei Fälle werden der Reihe nach verglichen, der häufigste zuerst, bei Gleichstand der kleinere Wert (mit
+    Vorzeichen).
+  - Mehr Fälle werden so geteilt, dass beide Hälften gleich viel wiegen. `default` zählt auf jeder Seite zur Hälfte. Hat eine
+    Hälfte weniger als drei Fälle und die andere mehr als drei, wandern Fälle hinüber, solange ihr Rang das zulässt.
+  - Der Teilungswert K erscheint als `cmp K-1` mit `b.gt` oder `b.le`.
+- **In einem Handler braucht jede Zeile einen Zähler.** Eine Zeile ohne Marke zählt so oft wie die ganze Funktion.
+- **Ein Fall, der nur zurückkehrt, verliert seinen Zähler.** Der Block verschwindet, bevor clang das Profil liest, und der Fall
+  wiegt 0. `__builtin_assume(message != 0);` mit der Zählermarke hält ihn bis dahin und erzeugt keinen Befehl
+  (`0x7100D2B63C`, `0x7100F36B54`). Jeder Fall braucht seine eigene Zeile.
+- **Handler sind meist `void`.** Mit Rückgabewert liegen die Blöcke am Ende anders.
+- **Eingesetztes Aktivieren (`ACMP`):** vorher merken, ob das Objekt aktiv ist, dann `mFlags |= 8;`, bei Bedarf `|= 0x10;`. Der
+  Vergleich danach heißt `wasActive ^ (jetzt aktiv)`, nicht `!=`. Das ergibt `cset eq`, `cmp`, `b.ne` statt `eor`, `tbz`
+  (`0x7100F0CE4C`, `0x7101361514`).
+- **Schleife mit `lsl #3` und `subs #8`:** ein Zeiger bis zum Endzeiger (`it != end`). Ein von Hand gezählter Rest in Byte wird zu
+  `neg` und `adds` (`0x7100C383B0`, `0x71009968A4`, `0x7100BE63D0`).
+- **`mov w2, wzr` statt `mov x2, xzr`:** Der Parameter ist 32 Bit breit. Umgekehrt zeigt ein `csel` mit `x`-Registern einen
+  64-Bit-Parameter (`0x7100B42174`, `0x7100A06040`).
+- **Listen aus Werten kopieren** (`WithSlotValues…`): eine Schleife über einen Byte-Versatz mit ganzzahligen Adressen, dazu die
+  Anzahl in einer eigenen Variablen (`0x71007FAA20`, `0x7100F14758`).
+- **Wertknoten anlegen und lesen** (`MakeValueNode…`): Der Leser füllt eine lokale Variable, der Konstruktor setzt den Typ vor der
+  Tabelle (`0x7100BB8410`, `0x71004CE590`).
+- **Reihenfolge der Vergleiche und der Blöcke trennen:** Eine Kette aus `if` macht clang wieder zum `switch`. `Held(id) == X` in
+  einem Glied verhindert das (`0x7100487AD4`, `0x7100477240`).
+
+Offen bleiben Handler, bei denen am Ende nur `default` und ein seltener Fall vertauscht liegen (etwa `0x7100BD2E1C`,
+`0x71009163A4`), und solche mit fünfzehn und mehr Fällen.
+
 ## Form und Zähler gemeinsam suchen (`tools/formfit.py`, 28.12.2026)
 
 Kleine allgemeine Funktionen (`Reserve`, `InsertElements`, `MeasureList`) blieben lange bei 2 bis 40 Abweichungen, weil

@@ -184,20 +184,20 @@ void SpriteRenderer::Load(LoadRequest* request, CEntityComponent* owner, const I
 // M: the spin loop's blocks differ. No difference on 12 hand-made states (92 %, tools/synth/
 // SpriteUpdatePlacement4DE5D8.py, --real --no-step-in --max-insns 400000)
 // 0x71004DE5D8
-void SpriteRenderer::UpdatePlacement(StateContext* ctx) {  // hot
+void SpriteRenderer::UpdatePlacement(StateContext* ctx) {
     ImageRenderer::UpdatePlacement(ctx);
     if ((mPlayer.mNumPlaying | mPlayer.mNumPlaying2) == 0)
         return;
-    if (!mModel.mNode.mPtr)                                         // warm 10
-        return;                                                     // warm 10
-    f32 time = mPlayer.mTime;                                       // warm 10
-    LockedAnimation animation;                                      // warm 10
-    LockClipAnimation(&animation, mClipAnimation);                  // warm 10
-    if (animation.mAnimation) {                                     // warm 10
-        animation.mAnimation->mValue = time;                        // warm 10
-        SetAnimationChanged(mModel.mNode.mPtr, mClipAnimationBit);  // warm 10
+    if (!mModel.mNode.mPtr)
+        return;
+    f32 time = mPlayer.mTime;
+    LockedAnimation animation;
+    LockClipAnimation(&animation, mClipAnimation);
+    if (animation.mAnimation) {
+        animation.mAnimation->mValue = time;
+        SetAnimationChanged(mModel.mNode.mPtr, mClipAnimationBit);
     }
-    ReleaseAnimation(&animation);  // inline ReleaseAnimation
+    DropHandle((SharedHandle*)&animation);  // inline DropHandle
 }
 
 // 0x7100C85874
@@ -210,38 +210,36 @@ void SpriteRenderer::SetParam(u32 param, const ImageColor* value) {
     SetModelColors(this, &node->mColors);
 }
 
-// M: the original has the calls of UnlockUvPhase apart; equiv EQUAL (100 %)
 // 0x710115580C
 bool SpriteRenderer::SetUvPhase(f32 phase) {
-    if (!mModel.mNode.mPtr)
-        return false;  // cold
-    LockedAnimation animation;
-    LockUvPhase(&animation, 0, mModel.mUvPhase);
-    if (!animation.mAnimation) {
+    if (mModel.mNode.mPtr) {
+        LockedAnimation animation;
+        LockUvPhase(&animation, 0, mModel.mUvPhase);
+        if (animation.mAnimation) {
+            animation.mAnimation->mValue = phase;
+            SetAnimationChanged(mModel.mNode.mPtr, mModel.mUvPhaseBit);
+            UnlockUvPhase(&animation);
+            return true;
+        }
         UnlockUvPhase(&animation);  // cold
-        return false;               // cold
     }
-    animation.mAnimation->mValue = phase;
-    SetAnimationChanged(mModel.mNode.mPtr, mModel.mUvPhaseBit);
-    UnlockUvPhase(&animation);
-    return true;
+    return false;  // cold
 }
 
-// M: like SetUvPhase; equiv EQUAL (100 %)
 // 0x71011558A4
 bool SpriteRenderer::SetUvRate(f32 rate) {
-    if (!mModel.mNode.mPtr)
-        return false;  // cold
-    LockedAnimation animation;
-    LockUvRate(&animation, 0, mModel.mUvRate);
-    if (!animation.mAnimation) {
+    if (mModel.mNode.mPtr) {
+        LockedAnimation animation;
+        LockUvRate(&animation, 0, mModel.mUvRate);
+        if (animation.mAnimation) {
+            animation.mAnimation->mValue = rate;
+            SetAnimationChanged(mModel.mNode.mPtr, mModel.mUvRateBit);
+            UnlockUvRate(&animation);
+            return true;
+        }
         UnlockUvRate(&animation);  // cold
-        return false;              // cold
     }
-    animation.mAnimation->mValue = rate;
-    SetAnimationChanged(mModel.mNode.mPtr, mModel.mUvRateBit);
-    UnlockUvRate(&animation);
-    return true;
+    return false;  // cold
 }
 
 // 0x710115593C

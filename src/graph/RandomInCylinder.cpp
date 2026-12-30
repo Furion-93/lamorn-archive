@@ -26,6 +26,7 @@ public:
     GraphNode* mOnSurface; // 0x40
 };
 
+// 0x7100E22364
 bool RandomInCylinderNode::Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outDir) {
     f32 radius = 1.0f;
     f32 height = 1.0f;

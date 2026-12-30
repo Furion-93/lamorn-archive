@@ -23,41 +23,40 @@ struct Obj5902C0 {
 u64 Init5902C0(Obj5902C0* self, u64 a1, u8* a2);
 
 // 0x71005902C0
-u64 Init5902C0(Obj5902C0* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0xD1B7262D: {
-            f32 v4 = self->mUnk3C;
-            f32 v5 = self->mUnk40;
-            u64 v6 = At<u64>(self->mUnk20, 0x90);
-            f32 t0 = v5 - v4;
-            u32 t1 = 0x3039u + At<u32>(v6, 0) * 0x41C64E6Du;
-            At<u32>(v6, 0) = t1;
-            f32 t3 = (f32)(u32)(t1 & 0xFFFFFFFu);
-            f32 t4 = t3 * 3.725290298461914e-09f;
-            f32 t5 = __builtin_elementwise_fma(t4, t0, v4);
-            self->mUnk38 = t5;
-            return Fn_7100590400(self, a1, (u8*)a2 + 0x8, 0xD242F2CF);
+u64 Init5902C0(Obj5902C0* self, u64 a1, u8* a2) {  // hot 10000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 10000
+        case 0xFF9F15C0: {
+            return Fn_71005905CC(self, a1, a2, At<u64>(a2, 0x48));  // count 2
         }
-        case 0x5844454C:  // 'XDEL'  // cold
-            return (u64)self;  // cold
-        case 0xDFA76F2:  // cold
-            return Fn_7100590400(self, a1, (u8*)a2 + 0x8, 0x41B80947);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x674F0E5A:  // cold
-            return Fn_7100590560(self, a1, a2, At<u64>(a2, 0x48));  // cold
-        case 0xFF9F15C0: {  // cold
-            u64 v1 = At<u64>(a2, 0x48);  // cold
-            return Fn_71005905CC(self, a1, a2, v1);  // cold
-        }  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        default:  // cold
-            return Fn_710042FD18();  // cold
+        case 0x674F0E5A:
+            return Fn_7100590560(self, a1, a2, At<u64>(a2, 0x48));  // count 1
+        case 0xD1B7262D: {
+            f32 field3C = self->mUnk3C;  // count 9940
+            f32 field40 = self->mUnk40;  // count 9940
+            u64 value90 = At<u64>(self->mUnk20, 0x90);  // count 9940
+            f32 part = field40 - field3C;  // count 9940
+            u32 part_2 = 0x3039u + At<u32>(value90, 0) * 0x41C64E6Du;  // count 9940
+            At<u32>(value90, 0) = part_2;  // count 9940
+            f32 bits = (f32)(u32)(part_2 & 0xFFFFFFFu);  // count 9940
+            f32 part_3 = bits * 3.725290298461914e-09f;  // count 9940
+            f32 part_4 = __builtin_elementwise_fma(part_3, part, field3C);  // count 9940
+            self->mUnk38 = part_4;  // count 9940
+            return Fn_7100590400(self, a1, (u8*)a2 + 0x8, 0xD242F2CF);  // count 9940
+        }
+        case 0x41435456:  // ACTV
+            return HandleACTV(self);  // count 1
+        case 0x49434D50:  // ICMP
+            return Node55868C_ClearPending(self);  // count 1
+        case 0x5844454C:  // XDEL
+            return (u64)self;  // count 48
+        case 0xDFA76F2:
+            return Fn_7100590400(self, a1, (u8*)a2 + 0x8, 0x41B80947);  // count 3
+        case 0x49435456:  // ICTV
+            return HandleICTV(self);  // count 1
+        default:
+            return Fn_710042FD18();  // count 1
+        case 0x41434D50:  // ACMP
+            return ActivateObject3C29A0(self);  // count 1
     }
 }

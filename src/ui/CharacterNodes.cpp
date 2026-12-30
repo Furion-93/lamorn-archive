@@ -238,7 +238,7 @@ union WeakSlot {
 [[gnu::noinline]] void Nodes::MakeNode(AnimatedCharacter* character, s32 index, u32 slot) {
     CharacterAsset* asset = character->mAsset;
     const Maker* maker = GetMaker();
-    gNullSharedControl.AddRef();
+    gNullSharedControl.AddRefWarm();  // inline AddRefWarm
     SharedHandle source(&gNullSharedControl, nullptr);
     CharacterAsset::Model* model = &asset->mModels[index];
     AssetRef* loaded = model->mAsset;

@@ -78,7 +78,8 @@ extern Obj_7101875DF0 g_7101875DF0;  // 0x7101875DF0
 extern Obj_7101875E10 g_7101875E10;  // 0x7101875E10
 ENGINE_API void Destroy_710041D920(void*) __asm__("Fn_710041D920");
 
-void Init_00E594E0() {  // 0x7100E594E0
+// 0x7100E594E0
+void Init_00E594E0() {
     // The original keeps the length in a callee-saved register across all calls.
     size_t len = Opaque<size_t>(0x24);
     g_7101875C60 = ParseGuid("C2D19AFE-0CC3-4B70-B82C-630B6B2E0946", len);

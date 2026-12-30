@@ -10,7 +10,7 @@ struct Handle {
     void* mObject;            // 0x08
 };
 
-void LockWeakView(Handle* out, void* unused, Handle view) __asm__(
+void LockWeakView(Handle* out, u32 unused, Handle view) __asm__(
     "_Z12LockWeakViewP12SharedHandlePv8WeakView");  // 0x71001CFD70
 
 struct [[gnu::packed]] Key {
@@ -63,7 +63,7 @@ void Notify(Self* self, Key* key, u32 mode) {
     if (!(id->mId0 == 0 && id->mId1 == 0) && !(key->mId0 == id->mId0 && key->mId1 == id->mId1))
         return;  // hot
     Handle h;  // cold
-    LockWeakView(&h, nullptr, self->mWeak);
+    LockWeakView(&h, 0, self->mWeak);
     if (void* object = h.mObject) {
         Settings* settings = self->mSettings;
         const u32* tag = settings ? &settings->mTag : &kParamDefault;
@@ -73,19 +73,5 @@ void Notify(Self* self, Key* key, u32 mode) {
         args.mValid = true;
         Apply(self, object, &args, key, mode);
     }
-    SharedControl* control = h.mControl;
-    control->mLock.Lock();
-    if (--control->mStrongCount == 0) {
-        h.mObject = nullptr;
-        control->mLock.Unlock();
-        control->DestroyObject();
-    } else {
-        control->mLock.Unlock();
-    }
-    control = h.mControl;
-    control->mLock.Lock();
-    if (--control->mWeakCount == 0)
-        delete control;
-    else
-        control->mLock.Unlock();
+    DropHandle((SharedHandle*)&h);  // inline DropHandle
 }

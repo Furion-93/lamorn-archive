@@ -2696,7 +2696,12 @@ struct LinkJob {
     std::atomic<bool> wanted{false}, effect{false};  // HurryLink
     std::atomic<bool> urgent{false};                 // a draw waits
     std::atomic<bool> ahead{false};                  // of a list, the game has not asked for it (AheadPrograms.inc)
-    std::atomic<uint32_t> raster{2 << 2};            // vk::PrepareProgram
+    std::atomic<uint32_t> rasters{0};                // bits: for these values of vk::PrepareProgram; none: the usual one
+    void Prepare() const {
+        const uint32_t all = rasters ? rasters.load() : 1u << (2 << 2);
+        for (uint32_t r = 0; r < 32; r++)
+            if (all >> r & 1) vk::PrepareProgram(id, r);
+    }
     std::atomic<bool> done{false};
 };
 
@@ -2927,6 +2932,7 @@ bool LinkReady(const GlProgram* p);
 void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect);
 size_t LinksOpen();
 void CollectLinks(bool present);
+void LinkWithoutLimit();
 bool StoreThenDelete(GLuint id);
 void ReleaseShared(SharedProgram* s);
 
@@ -2972,7 +2978,8 @@ GlProgram* VariantsOf(ProgramImpl* impl) {
 
 // The integer vertex inputs last drawn with a program and with a vertex shader, by their hashes. The mesh format decides them, not the
 // program, so a new program with a known vertex shader most likely needs the same: Prewarm links that variant.
-std::unordered_map<uint64_t, uint32_t> gInputsOf;
+// For the program itself the whole variant (integer targets, two blend sources).
+std::unordered_map<uint64_t, uint64_t> gInputsOf;
 uint64_t gAnnounced = 0, gAnnounceMissed = 0;  // tests
 uint64_t Fnv(uint64_t h, const void* data, size_t n);
 uint64_t VertexShaderHash(const ProgramImpl* impl) {  // of its GLSL: the same from a list (AheadPrograms.inc) and from the game's memory
@@ -2985,11 +2992,14 @@ uint64_t StagesHash(const ProgramImpl* impl) {
     for (const auto& t : impl->stages) h = Fnv(h, t.glsl.data(), t.glsl.size());
     return h;
 }
-void DrawnWith(const ProgramImpl* impl, uint64_t variant) { gInputsOf[VertexShaderHash(impl)] = gInputsOf[StagesHash(impl)] = (uint32_t)variant; }
+void DrawnWith(const ProgramImpl* impl, uint64_t variant) {
+    gInputsOf[VertexShaderHash(impl)] = (uint32_t)variant;
+    gInputsOf[StagesHash(impl)] = variant & ~kFeedbackVariant;
+}
 uint64_t LikelyVariant(const ProgramImpl* impl) {
     for (const uint64_t h : {StagesHash(impl), VertexShaderHash(impl)})
         if (const auto known = gInputsOf.find(h); known != gInputsOf.end()) return known->second;
-    return 0;
+    return impl->integerInputs;
 }
 
 // While MP4_HITCHLOG is on: which program a draw waited for, and whether its link had been started before
@@ -3120,7 +3130,7 @@ void Prewarm() {
         gPrewarming = impl;
         lock.unlock();
         const uint64_t variant = LikelyVariant(impl);
-        VariantsOf(impl)->variants[{variant, 0}] = Link(impl, variant, 0, true);
+        VariantsOf(impl)->variants[{variant, impl->integerTextures}] = Link(impl, variant, impl->integerTextures, true);
         gPrewarmed++;
         const double took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
         spent += took, gPrewarmMs += took;
@@ -3151,10 +3161,9 @@ void TellShaders() {
     const double now = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     progress.Next(now, (int)(queued + gLinking.size() + LinksOpen()), gLinksDone, gLinksMade, LoadingScreen());
     const ahead::Progress list = ahead::Now();
-    const bool title = gLinksDone < (uint64_t)ShaderProgress::kTitle * 11 / 10;
-    if (list.active && !list.inPlay && list.compiled >= ShaderProgress::kFew && (title || !progress.visible)) {  // before a level: how much of all; in one only that it goes on
-        const int percent = std::min(100 * list.done / std::max(list.programs, 1), 99);
-        port::message::Progress("R_MsgShaders", std::to_string(percent) + " %", title ? percent : -1);
+    if ((list.active || list.plannedDone < list.planned) && !list.inPlay && list.plannedCompiled >= ShaderProgress::kFew) {  // how much of all; who does not want to wait just plays
+        const int percent = std::min(100 * list.plannedDone / std::max(list.planned, 1), 99);
+        port::message::Progress("R_MsgPrepare", std::to_string(percent) + " %", percent);
     } else if (!progress.visible) port::message::Progress(nullptr);
     else if (progress.percent < 0) port::message::Progress("R_MsgShaders", std::to_string(progress.count));
     else port::message::Progress("R_MsgShaders", std::to_string(progress.percent) + " %", progress.percent);
@@ -3342,6 +3351,7 @@ void Share(GlProgram* p, const std::string& key) {
 std::function<bool(bool)> MakeSharedContext(SDL_Window* window);
 void QueueStore(GLuint id, const std::string& file);
 bool gLinkingAhead = false;        // Link is called for a list (AheadPrograms.inc)
+uint32_t gAheadRaster = 2 << 2;    // the raster of that program (vk::PrepareProgram)
 int gAheadOpen = 0;                // jobs with LinkJob::ahead that are not done
 void AheadFinished(bool compiled);
 #include "Linker.inc"
@@ -3624,6 +3634,9 @@ GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool 
     std::string key;
     if (compiled) key = ProgramCacheKey(variant, p->feedbackWords.size() && p->feedbackWords.back() < 0x20, sources);
     if (gLinkingAhead && (!compiled || gShared.count(key) || gLinkJobs.count(key))) {
+        // known, but perhaps not for this raster
+        if (const auto there = gShared.find(key); gVulkan && there != gShared.end()) vk::PrepareProgram(there->second.id, gAheadRaster);
+        if (const auto runs = gLinkJobs.find(key); runs != gLinkJobs.end()) runs->second->rasters |= 1u << (gAheadRaster & 31);
         delete p;
         return nullptr;
     }
@@ -6296,7 +6309,7 @@ void Announce(std::vector<ComingProgram> programs) {
         linking += p->pending;
         if (p->pending && p->job && p->job->done && !gHoldLinks) FinishLink(impl, p);  // also so that DropIdlePrograms leaves it
         if (p->pending && p->job) {
-            p->job->raster = c.raster;
+            p->job->rasters |= 1u << (c.raster & 31);
             HurryLink(p->job, c.needed);
         } else if (p->pending) {
             vk::HurryProgram(p->id, c.needed);
@@ -6351,10 +6364,10 @@ int64_t SteadyMs() {
 }
 
 // At a present: should the picture before stay on the screen, since this one lacks objects? Waits for their programs and pipelines, but
-// for each new view no longer than kSceneMs in all (kPlayMs while the player is in control, and only for many objects). In steps, so that
-// a scene goes on with its sound meanwhile; it must not run ahead of the compilers, or the picture jumps and the rest pops up in it.
+// for each new view no longer than kSceneMs in all (kPlayMs while the player is in control, and only for many objects). A scene waits as
+// a whole, picture and sound: it used to go on in steps of 60 ms, one step of the game each, four times too slow for its sound.
 bool HoldPicture() {
-    constexpr double kSceneMs = 3000, kPlayMs = 250, kStepMs = 60;
+    constexpr double kSceneMs = 3000, kPlayMs = 250, kStepMs = 60, kSceneStepMs = 1000;
     constexpr int64_t kNewSceneViewMs = 400, kNewViewMs = 2000;  // without a missing object: what comes then is another view
     constexpr int kManyDraws = 8, kMaxLines = 100;
     static double spent = 0;
@@ -6384,6 +6397,7 @@ bool HoldPicture() {
     HitchTimer hitch(kHitchHold, (uint64_t)missing.draws);
     if (!since) since = now;
     if (gVulkan) vk::AllAtOnce(true);
+    else LinkWithoutLimit();
     most = std::max(most, missing.draws);
     const auto start = std::chrono::steady_clock::now();
     double ms = 0;
@@ -6392,12 +6406,16 @@ bool HoldPicture() {
         glf.GetProgramiv(id, 0x91B1 /*GL_COMPLETION_STATUS_KHR*/, &done);
         return !done;
     };
+    const double longest = scene ? std::min(kSceneStepMs, std::max(kSceneMs - spent, kStepMs)) : kStepMs;
     do {
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
         ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-    } while (ms < kStepMs && ((gVulkan && !vk::MissingReady()) ||
+        if (scene && ms >= kStepMs) port::pause::SceneWaits(true);  // SceneClock makes up a shorter wait
+    } while (ms < longest && ((gVulkan && !vk::MissingReady()) ||
                               std::any_of(missing.jobs.begin(), missing.jobs.end(), [](const LinkJobRef& j) { return !j->done.load(); }) ||
                               std::any_of(missing.links.begin(), missing.links.end(), links)));
+    port::pause::SceneWaits(false);
+    CollectLinks(true);
     spent += ms + std::clamp((double)(now - lastMissing), 0.0, 50.0);  // the image itself takes time too
     lastMissing = SteadyMs();
     gPicturesHeld++;
@@ -7255,6 +7273,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     WatchCompileStall();
     CollectLinks(true);
     TakeAhead();
+    OwnPrograms();
     PreloadPrograms();
     MarkGpu("present: textures ahead");
     UploadAhead();
@@ -7341,6 +7360,8 @@ uint64_t HomesLookedAhead() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     return gLookedAhead;
 }
+uint64_t OwnProgramsLate() { return gOwnLate; }
+bool OwnProgramsReady() { return gOwnDone; }
 uint64_t GmemWholeCopies() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     return gGmemWhole;
@@ -7678,29 +7699,56 @@ uint64_t TextureCopies() { return gTextureCopies; }
 
 namespace port::ahead {
 using nvn::gAheadList;
-bool Begin(uint64_t list, int programs, bool inPlay) {
-    std::unique_lock<std::mutex> lock(gAheadList.mutex);
-    gAheadList.asked = true;
-    gAheadList.changed.wait(lock, [] { return gAheadList.state < 0 || (gAheadList.state > 0 && !gAheadList.now.active); });
-    if (gAheadList.state < 0) return false;
+static std::string MarkOf(uint64_t list) {  // gAheadList.mutex held, the renderer runs
     const std::string& build = port::shader::TranslatorBuildId();
-    uint64_t h = nvn::Fnv(list ^ 0xCBF29CE484222325ull, gAheadList.driver.data(), gAheadList.driver.size());
+    uint64_t h = nvn::Fnv(list ^ 0xCBF29CE484222326ull, gAheadList.driver.data(), gAheadList.driver.size());
     h = nvn::Fnv(h, build.data(), build.size());
     char name[40];
     std::snprintf(name, sizeof(name), "prepared_%016llx.txt", (unsigned long long)h);
-    gAheadList.mark = port::Utf8Path(port::HostPath(port::GetConfig().shaderCachePath) / name);
+    return port::Utf8Path(port::HostPath(port::GetConfig().shaderCachePath) / name);
+}
+bool Open(uint64_t list) {
+    std::unique_lock<std::mutex> lock(gAheadList.mutex);
+    gAheadList.asked = true;
+    gAheadList.changed.wait(lock, [] { return gAheadList.state; });
     std::error_code ec;
-    if (std::filesystem::exists(port::HostPath(gAheadList.mark), ec)) return false;
-    gAheadList.now = {}, gAheadList.now.programs = programs, gAheadList.now.active = true, gAheadList.now.inPlay = inPlay;
-    gAheadList.ended = false, gAheadList.since = std::chrono::steady_clock::now();
+    return gAheadList.state > 0 && !std::filesystem::exists(port::HostPath(MarkOf(list)), ec);
+}
+void Plan(int programs) {
+    std::lock_guard<std::mutex> lock(gAheadList.mutex);
+    gAheadList.now.planned = programs, gAheadList.now.plannedDone = gAheadList.now.plannedCompiled = 0;
+}
+bool Begin(uint64_t list, int programs) {
+    if (!Open(list)) return false;
+    std::unique_lock<std::mutex> lock(gAheadList.mutex);
+    gAheadList.changed.wait(lock, [] { return gAheadList.state < 0 || !gAheadList.now.active; });
+    if (gAheadList.state < 0) return false;
+    gAheadList.mark = MarkOf(list);
+    Progress& p = gAheadList.now;
+    p.programs = programs, p.done = p.compiled = p.wrong = 0, p.active = true;
+    gAheadList.ended = gAheadList.cancelled = false, gAheadList.since = std::chrono::steady_clock::now();
     return true;
+}
+void InPlay() {
+    std::lock_guard<std::mutex> lock(gAheadList.mutex);
+    gAheadList.now.inPlay = true;
+}
+void Cancel() {
+    std::lock_guard<std::mutex> lock(gAheadList.mutex);
+    gAheadList.queue.clear();
+    gAheadList.ended = gAheadList.cancelled = true;
+    gAheadList.changed.notify_all();
 }
 bool Add(const Stage* stages, int count, uint64_t variant, uint64_t intTextures, uint32_t raster) {
     std::unique_ptr<nvn::ProgramImpl> impl;
     if (!(variant & nvn::kFeedbackVariant)) impl = nvn::ProgramOf(stages, count);
+    if (impl) {  // most programs were not drawn in the runs the lists come from, so their state there is a guess
+        variant = (variant & ~0xFFFFFFFFull) | impl->integerInputs;
+        if (!intTextures) intTextures = impl->integerTextures;
+    }
     std::unique_lock<std::mutex> lock(gAheadList.mutex);
     if (!impl) {
-        gAheadList.now.wrong++, gAheadList.now.done++;
+        gAheadList.now.wrong++, gAheadList.now.done++, gAheadList.now.plannedDone++;
         return gAheadList.state > 0;
     }
     gAheadList.changed.wait(lock, [] { return gAheadList.state < 0 || gAheadList.queue.size() < nvn::kAheadQueue; });

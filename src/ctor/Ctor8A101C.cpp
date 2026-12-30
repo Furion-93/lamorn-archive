@@ -17,52 +17,50 @@ struct Obj8A101C {
     u64 mUnk48;  // 0x48
 };
 
-u64 Init8A101C(Obj8A101C* self, u64 a1, u8* a2);
+void Init8A101C(Obj8A101C* self, u64 a1, u8* a2);
 
 // 0x71008A101C
-u64 Init8A101C(Obj8A101C* self, u64 a1, u8* a2) {
+void Init8A101C(Obj8A101C* self, u64 a1, u8* a2) {  // hot 10000
     alignas(4) u8 loc1C[4];
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x5844454C: {  // 'XDEL'
-            u64 v3 = self->mUnk48;
-            u64 m2;
-            if (v3 == 0) {
-                m2 = v3;
-            } else {
-                u64 r8 = ((u64 (*)(u64, void*))VtableEntry(v3, 0x8))(v3, (u8*)self + 0x40);
-                m2 = r8;
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 94
+            if (field48 != 0) {  // count 94
+                ((u64 (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 94
             }
-            self->mUnk48 = 0;
-            return m2;
+            self->mUnk48 = 0;  // count 94
+            return;  // count 94
         }
-        case 0x923BABB6:  // cold
-        case 0xB9F6E589:  // cold
-            return (u64)self;  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        case 0xCC953A1F: {  // cold
-            u32 t0 = self->mUnk1C & 0xF8u;  // cold
-            u64 m0;  // cold
-            if (t0 != 0xD8u) {  // cold
-                m0 = (u64)self;  // cold
-            } else {  // cold
-                u64 v2 = At<u64>(a2, 0x48);  // cold
-                At<u8>(loc1C, 0) = 0;  // cold
-                u64 r1 = Fn_71008A1360(self, a1, (u8*)a2 + 0x8, v2, loc1C);  // cold
-                m0 = r1;  // cold
-            }  // cold
-            return m0;  // cold
-        }  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0xEADA60AA:  // cold
-            return Fn_71008A119C(self, a1, a2, At<u64>(a2, 0x48));  // cold
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+        default:
+            Fn_710042FD18(self);  // count 1
+            return;  // count 1
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 1
+            return;  // count 1
+        case 0xEADA60AA:
+            Fn_71008A119C(self, a1, a2, At<u64>(a2, 0x48));  // count 9898
+            return;  // count 9898
+        case 0x923BABB6:
+        case 0xB9F6E589:
+            return;  // count 1
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 1
+            return;  // count 1
+        case 0xCC953A1F: {
+            u32 bits = self->mUnk1C & 0xF8u;  // count 2
+            if (bits == 0xD8u) {  // count 2
+                u64 value48 = At<u64>(a2, 0x48);  // count 1
+                At<u8>(loc1C, 0) = 0;  // count 1
+                Fn_71008A1360(self, a1, (u8*)a2 + 0x8, value48, loc1C);  // count 1
+            }
+            return;  // count 2
+        }
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 1
+            return;  // count 1
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 1
+            return;  // count 1
     }
 }

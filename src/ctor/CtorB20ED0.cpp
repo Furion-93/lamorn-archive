@@ -18,78 +18,79 @@ struct ObjB20ED0 {
     u8 mUnkDC;  // 0xDC
 };
 
-u64 InitB20ED0(ObjB20ED0* self, u64 a1, u8* a2);
+void InitB20ED0(ObjB20ED0* self, u64 a1, u8* a2);
 
 // 0x7100B20ED0
-u64 InitB20ED0(ObjB20ED0* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0xA1CF902F: {
-            u32 v12 = self->mUnk1C;
-            if ((v12 & 0xF8u) == 0xD8u) {
-                u32 t15 = self->mUnkDC & 0xC0u;
-                u32 t16 = t15 | 1;
-                self->mUnkDC = (u8)t16;
-            }
-            return (u64)self;
-        }
-        case 0x5844454C:  // 'XDEL'
-            return Fn_7100B210B0(self, a1);
-        case 0x49434D50:  // 'ICMP'
-            return Node55868C_ClearPending(self);
-        case 0xF4AE6A33: {
-            u32 t8 = self->mUnk1C & 0xF8u;
-            if (t8 == 0xD8u) {
-                self->mUnkDC = (u8)(self->mUnkDC & 0xC0u);
-            }
-            return (u64)self;
-        }
-        case 0x41434D50:  // 'ACMP'
-            return ActivateObject3C29A0(self);
+void InitB20ED0(ObjB20ED0* self, u64 a1, u8* a2) {  // hot 100000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 100000
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 10920
+            return;  // count 10920
         case 0x4AEB52CA: {
-            u32 t0 = self->mUnk1C & 0xF8u;
-            if (t0 != 0xD8u) {
-                return (u64)self;
+            u32 bits = self->mUnk1C & 0xF8u;  // count 3544
+            if (bits != 0xD8u) {  // count 3544
+                return;  // count 3190
             }
-            self->mUnkC8 = 0;
-            return (u64)self;
-        }
-        case 0x838333AC: {
-            u32 v8 = self->mUnk1C;
-            if ((v8 & 0xF8u) == 0xD8u) {
-                self->mUnkC8 = 0;
-                u32 v9 = self->mUnkDC;
-                self->mUnkDC = (u8)(v9 | 0x40u);
-            }
-            return (u64)self;
-        }
-        case 0x88A46462: {
-            u32 t12 = self->mUnk1C & 0xF8u;
-            if (t12 == 0xD8u) {
-                u32 v11 = self->mUnkDC;
-                self->mUnkDC = (u8)(v11 | 0x40u);
-            }
-            return (u64)self;
+            self->mUnkC8 = 0;  // count 3544
+            return;  // count 3544
         }
         case 0xABA5F5BE:
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-                self->mUnkDC = (u8)(self->mUnkDC & 0xFFFFFFBFu);
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 4170
+                self->mUnkDC = (u8)(self->mUnkDC & 0xFFFFFFBFu);  // count 4170
             }
-            return (u64)self;
-        case 0xD2E5CF42: {
-            u32 v4 = self->mUnk1C;
-            if ((v4 & 0xF8u) == 0xD8u) {
-                u32 v5 = self->mUnkDC;
-                u32 t4 = v5 & 0x3Fu;
-                self->mUnkDC = (u8)((v5 & 0xC0u) | (t4 != 1));
+            return;  // count 4170
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 4602
+            return;  // count 4602
+        default:
+            Fn_710042FD18();  // count 3972
+            return;  // count 3972
+        case 0xA1CF902F: {
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 3707
+                u32 bits_2 = self->mUnkDC & 0xC0u;  // count 1112
+                u32 part = bits_2 | 1;  // count 1112
+                self->mUnkDC = (u8)part;  // count 1112
             }
-            return (u64)self;
+            return;  // count 3707
         }
-        case 0x49435456:  // 'ICTV'
-            return HandleICTV(self);
-        case 0x41435456:  // 'ACTV'
-            return HandleACTV(self);
-        default:  // cold
-            return Fn_710042FD18();  // cold
+        case 0x88A46462: {
+            u32 bits_3 = self->mUnk1C & 0xF8u;  // count 4139
+            if (bits_3 == 0xD8u) {  // count 4139
+                self->mUnkDC = (u8)(self->mUnkDC | 0x40u);  // count 2897
+            }
+            return;  // count 4139
+        }
+        case 0xF4AE6A33: {
+            u32 bits_4 = self->mUnk1C & 0xF8u;  // count 3644
+            if (bits_4 == 0xD8u) {  // count 3644
+                self->mUnkDC = (u8)(self->mUnkDC & 0xC0u);  // count 2551
+            }
+            return;  // count 3644
+        }
+        case 0x838333AC: {
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 4184
+                self->mUnkC8 = 0;  // count 2092
+                self->mUnkDC = (u8)(self->mUnkDC | 0x40u);  // count 2092
+            }
+            return;  // count 4184
+        }
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 1205
+            return;  // count 1205
+        case 0xD2E5CF42: {
+            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 3813
+                u32 fieldDC = self->mUnkDC;  // count 4576
+                u32 bits_5 = fieldDC & 0x3Fu;  // count 4576
+                self->mUnkDC = (u8)((fieldDC & 0xC0u) | (bits_5 != 1));  // count 4576
+            }
+            return;  // count 3813
+        }
+        case 0x5844454C:  // XDEL
+            Fn_7100B210B0(self, a1);  // count 42811
+            return;  // count 42811
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 9282
+            return;  // count 9282
     }
 }

@@ -674,8 +674,8 @@ VkPipeline Create(const Stages& from, const PipelineKey& k, uint32_t part, bool 
     VkPipelineColorBlendStateCreateInfo cb{VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};
     cb.logicOpEnable = k.logicOp != 255, cb.logicOp = k.logicOp != 255 ? (VkLogicOp)k.logicOp : VK_LOGIC_OP_COPY;
     cb.attachmentCount = ri.colorAttachmentCount, cb.pAttachments = blends;
-    static const VkDynamicState dynamic[] = {
-        VK_DYNAMIC_STATE_VIEWPORT_WITH_COUNT, VK_DYNAMIC_STATE_SCISSOR_WITH_COUNT, VK_DYNAMIC_STATE_LINE_WIDTH, VK_DYNAMIC_STATE_DEPTH_BIAS,
+    static const VkDynamicState kDynamic[] = {
+        VK_DYNAMIC_STATE_DEPTH_CLAMP_ENABLE_EXT /*first: not with every driver*/, VK_DYNAMIC_STATE_VIEWPORT_WITH_COUNT, VK_DYNAMIC_STATE_SCISSOR_WITH_COUNT, VK_DYNAMIC_STATE_LINE_WIDTH, VK_DYNAMIC_STATE_DEPTH_BIAS,
         VK_DYNAMIC_STATE_BLEND_CONSTANTS, VK_DYNAMIC_STATE_DEPTH_BOUNDS, VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK, VK_DYNAMIC_STATE_STENCIL_WRITE_MASK,
         VK_DYNAMIC_STATE_STENCIL_REFERENCE, VK_DYNAMIC_STATE_CULL_MODE, VK_DYNAMIC_STATE_FRONT_FACE, VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY,
         VK_DYNAMIC_STATE_DEPTH_TEST_ENABLE, VK_DYNAMIC_STATE_DEPTH_WRITE_ENABLE,
@@ -683,7 +683,8 @@ VkPipeline Create(const Stages& from, const PipelineKey& k, uint32_t part, bool 
         VK_DYNAMIC_STATE_STENCIL_OP, VK_DYNAMIC_STATE_RASTERIZER_DISCARD_ENABLE, VK_DYNAMIC_STATE_DEPTH_BIAS_ENABLE,
         VK_DYNAMIC_STATE_PRIMITIVE_RESTART_ENABLE, VK_DYNAMIC_STATE_VERTEX_INPUT_BINDING_STRIDE /*last: not without a binding*/};
     VkPipelineDynamicStateCreateInfo dy{VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO};
-    dy.dynamicStateCount = (uint32_t)std::size(dynamic) - (nb ? 0 : 1), dy.pDynamicStates = dynamic;
+    const uint32_t dynamics = (uint32_t)std::size(kDynamic) - !gDev.clampState;
+    dy.dynamicStateCount = dynamics - (nb ? 0 : 1), dy.pDynamicStates = kDynamic + !gDev.clampState;
     VkGraphicsPipelineCreateInfo ci{VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO, &ri};
     ci.stageCount = (uint32_t)stages.size(), ci.pStages = stages.data();
     ci.pVertexInputState = &vi, ci.pInputAssemblyState = &ia, ci.pViewportState = &vp, ci.pRasterizationState = &rs;
@@ -693,7 +694,7 @@ VkPipeline Create(const Stages& from, const PipelineKey& k, uint32_t part, bool 
     VkGraphicsPipelineLibraryCreateInfoEXT li{VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT};
     if (part) {
         li.flags = part, ri.pNext = &li, ci.flags |= VK_PIPELINE_CREATE_LIBRARY_BIT_KHR;
-        if (part != kInputPart) ci.pVertexInputState = nullptr, ci.pInputAssemblyState = nullptr, dy.dynamicStateCount = (uint32_t)std::size(dynamic) - 1;
+        if (part != kInputPart) ci.pVertexInputState = nullptr, ci.pInputAssemblyState = nullptr, dy.dynamicStateCount = dynamics - 1;
         if (part != kFrontPart) ci.pViewportState = nullptr, ci.pRasterizationState = nullptr, ci.pTessellationState = nullptr;
         if (part != kPixelPart) ci.pDepthStencilState = nullptr;
         if (part != kOutputPart) ci.pMultisampleState = nullptr, ci.pColorBlendState = nullptr;
@@ -847,7 +848,7 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
     k.polygon = g.polygonMode == GL_FILL ? 2 : g.polygonMode == GL_LINE ? 1 : 0;
     k.logicOp = g.logicOn && gDev.features.logicOp ? (uint8_t)Logic(g.logicOp) : 255;
     k.alphaToCoverage = g.alphaToCoverage && t.samples > 1 && !whole;
-    k.depthClamp = g.depthClamp, k.zeroToOne = g.zeroToOne;
+    k.depthClamp = g.depthClamp && !gDev.clampState, k.zeroToOne = g.zeroToOne;
     k.attribs = prog.p.inputs & 0xFFFF;
     const VertexArray& va = *g.vao;
     for (uint32_t i = 0; i < 16; i++) {
@@ -982,7 +983,7 @@ void SetDynamic(const Targets& t, VkPrimitiveTopology topology, bool restart, bo
     }
     const bool depth = t.depth && (t.depth->aspects & VK_IMAGE_ASPECT_DEPTH_BIT), stencil = t.depth && (t.depth->aspects & VK_IMAGE_ASPECT_STENCIL_BIT);
     r.flags = (g.discard ? 1 : 0) | (bias ? 2 : 0) | (restart ? 4 : 0) | (depth && g.depthTest ? 8 : 0) | (depth && g.depthTest && g.depthMask ? 16 : 0) |
-              (depth && g.depthBoundsOn && gDev.features.depthBounds ? 32 : 0) | (stencil && g.stencilTest ? 64 : 0);
+              (depth && g.depthBoundsOn && gDev.features.depthBounds ? 32 : 0) | (stencil && g.stencilTest ? 64 : 0) | (g.depthClamp ? 128 : 0);
     const BoundState::Raster& o = gBound.raster;
     const bool fresh = !gBound.dynamic;
     if (!fresh && !std::memcmp(&r, &o, sizeof(r))) return;
@@ -1002,6 +1003,7 @@ void SetDynamic(const Targets& t, VkPrimitiveTopology topology, bool restart, bo
     if (changed & 16) vk.CmdSetDepthWriteEnable(cmd, r.flags >> 4 & 1);
     if (changed & 32) vk.CmdSetDepthBoundsTestEnable(cmd, r.flags >> 5 & 1);
     if (changed & 64) vk.CmdSetStencilTestEnable(cmd, r.flags >> 6 & 1);
+    if ((changed & 128) && gDev.clampState) vk.CmdSetDepthClampEnableEXT(cmd, r.flags >> 7 & 1);
     for (int i = 0; i < 2; i++) {
         const VkStencilFaceFlags face = i ? VK_STENCIL_FACE_BACK_BIT : VK_STENCIL_FACE_FRONT_BIT;
         if (fresh || r.reference[i] != o.reference[i]) vk.CmdSetStencilReference(cmd, face, r.reference[i]);

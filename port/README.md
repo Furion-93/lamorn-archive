@@ -848,9 +848,11 @@ Command Buffer werden damit ausgeführt.
 - **Vorbereiten beim ersten Start:** Titel und erstes Level brauchen immer dieselben Programme. `launcher/ShadersAhead.inc` sagt, welche das
   sind und an welcher Stelle der eigenen Spieldateien ihre Shader liegen (nur Stellen und Prüfsummen, erzeugt von `tools/shaderlist.py`).
   `launcher/ShadersAhead.cpp` holt sie ab dem Start aus dem RomFS, der Port übersetzt sie im Hintergrund, hinter allem, was das Spiel selbst gerade
-  braucht. Das läuft, während Logos, Titel und Vorspann zu sehen sind; die Meldung „Shader werden übersetzt“ zeigt den Anteil. Jedes weitere
-  Gebiet hat eine eigene Liste mit dem, was noch fehlt: Sie beginnt, sobald man im Gebiet oder in einem Nachbargebiet ist (das eigene zuerst), während des
-  Spielens nur mit wenigen Programmen auf einmal und ohne Meldung. Das letzte Gebiet merkt sich `last_level.txt`, beim nächsten Start ist es gleich dran. Je Treiber
+  braucht. Jedes weitere Gebiet hat eine eigene Liste mit dem, was noch fehlt. Alle Listen laufen
+  nacheinander, während Logos, Titel und Vorspann zu sehen sind; die Meldung „Flüssiges Spielen wird vorbereitet“ zeigt den Anteil an allem. Wer nicht warten
+  will, spielt einfach los: Dann geht es nur für das eigene Gebiet und seine Nachbarn weiter, mit wenigen Programmen auf einmal und ohne Meldung, der Rest
+  folgt beim nächsten Start. Das letzte Gebiet merkt sich `last_level.txt`, es ist dann früh dran. Auch die eigenen Effekte des Ports (Wetter, Lichtstrahlen,
+  Spiegelungen …) entstehen gleich nach dem Start im Hintergrund (`MP4_OWN_AHEAD=0`: erst beim ersten Gebrauch). Je Treiber
   geschieht es je Liste einmal (`prepared_<Schlüssel>.txt` im Ordner `MP4_SHADERCACHE`). `MP4_SHADERS_AHEAD=0` schaltet es ab.
 - **Linken im Hintergrund:** Mit `GL_KHR_parallel_shader_compile` (NVIDIA, AMD, Mesa) startet der nächste
   Draw nach `nvnProgramSetShaders` das Kompilieren und Linken, ohne darauf zu warten; die Compiler-Threads

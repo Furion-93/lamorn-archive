@@ -3,6 +3,8 @@
 #include <SDL.h>
 
 #include <atomic>
+#include <chrono>
+#include <mutex>
 
 #include "../audio/AudioOut.h"
 #include "../nvn/Hitch.h"
@@ -16,8 +18,14 @@ namespace {
 std::atomic<bool> gHeld{false}, gNever{false}, gPadGone{false};
 std::atomic<double> gSeconds{0};
 
-std::atomic<bool> gSilent{false};
-void Sound() { audio_out::Pause(gHeld || gSilent); }
+std::atomic<bool> gSilent{false}, gWaits{false};
+void Sound() {
+    static std::mutex mutex;  // several threads: the last one to come has to see what the others set
+    std::lock_guard<std::mutex> lock(mutex);
+    audio_out::Pause(gHeld || gSilent || gWaits);
+}
+int64_t Now() { return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+Clock gScene;  // runs while no scene waits
 
 void Hold(bool on) {
     gHeld = on;
@@ -42,6 +50,15 @@ const char* Wanted() {
 void SoundToo(bool on) {
     gSilent = on;
     Sound();
+}
+void SceneWaits(bool on) {
+    if (gWaits.exchange(on) == on) return;
+    gScene.Hold(on, Now);
+    Sound();
+}
+double SceneWaited() {
+    const int64_t runs = gScene.Now(Now);  // first: the wait must not come out below zero
+    return (double)(Now() - runs) / 1e9;
 }
 bool Held() { return gHeld; }
 void Never() { gNever = true; }

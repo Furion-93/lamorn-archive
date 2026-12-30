@@ -32,8 +32,8 @@ inline void Lock(SpinLock* lock) {
         } else if (i < (n >> 2)) {
         } else if (i < (n >> 1)) {  // warm 100
             SpinPause((FrameTiming*)lock);  // warm 100
-        } else if (n > i) {  // warm 100
-            YieldSpin((FrameTiming*)lock);  // warm 100
+        } else if (n > i) {  // warm 30
+            YieldSpin((FrameTiming*)lock);  // warm 30
         } else {
             WaitForLock((FrameTiming*)lock);  // inline-cold
         }

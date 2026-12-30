@@ -32,8 +32,7 @@ bool MirrorSet(GpuState& g) {  // the table for draws with the camera of now
     return true;
 }
 bool gMirrorOn = false;  // the draws into gMirror.target may read the table
-void MirrorPass(GpuState& g, bool light) {
-    static const char* const kDepth = R"(#version 450
+PassShader kMirrorDepth{R"(#version 450
 layout(binding = 0) uniform sampler2D depths;
 layout(location = 1) uniform float depthA; layout(location = 2) uniform float depthB;
 layout(location = 0) in vec2 pos;
@@ -41,8 +40,8 @@ layout(location = 0) out vec4 color;
 void main() {
     float d = texelFetch(depths, ivec2(gl_FragCoord.xy), 0).r;  // the arm cannon and the sky: nothing there
     color = vec4(d < 0.046875 || d > 0.999999 ? 0.0 : depthB / (depthA + (d - 0.046875) / 0.953125 * 2.0 - 1.0));
-})";
-    static const char* const kLight = R"(#version 450
+})"};
+PassShader kMirrorLight{R"(#version 450
 layout(binding = 0) uniform sampler2D image;
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 0) in vec2 pos;
@@ -52,8 +51,8 @@ void main() {
     vec3 c = texelFetch(image, p, 0).rgb;
     bool there = texelFetch(depths, p, 0).r > 0.0 && !any(isnan(c)) && !any(isinf(c));
     color = there ? vec4(min(c, vec3(500.0)), 1.0) : vec4(0.0);
-})";
-    static const char* const kHalf = R"(#version 450
+})"};
+PassShader kMirrorHalf{R"(#version 450
 layout(binding = 0) uniform sampler2D image;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
@@ -65,8 +64,8 @@ void main() {
         sum += c / (1.0 + max(c.r, max(c.g, c.b)));  // one bright spark does not fill the whole blur
     }
     color = sum;
-})";
-    static const char* const kSoft = R"(#version 450
+})"};
+PassShader kMirrorSoft{R"(#version 450
 layout(binding = 0) uniform sampler2D image;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
@@ -76,12 +75,13 @@ void main() {
     for (int y = -3; y <= 3; y++)
         for (int x = -3; x <= 3; x++) sum += textureLod(image, pos + vec2(x, y) * one, 0.0) * exp(-float(x * x + y * y) / 6.0);
     color = sum.a > 0.0 ? sum / max(sum.a, 1e-4) * clamp(sum.a, 0.0, 1.0) : vec4(0.0);
-})";
+})"};
+void MirrorPass(GpuState& g, bool light) {
     static GLuint depths = 0, lights = 0, half = 0, soft = 0;
     static bool failed = false;
     const char* const problem = "Reflections has no effect";
     if (failed) return;
-    if (!depths && !((depths = PassProgram(kDepth, problem)) && (lights = PassProgram(kLight, problem)) && (half = PassProgram(kHalf, problem)) && (soft = PassProgram(kSoft, problem))))
+    if (!depths && !((depths = PassProgram(kMirrorDepth, problem)) && (lights = PassProgram(kMirrorLight, problem)) && (half = PassProgram(kMirrorHalf, problem)) && (soft = PassProgram(kMirrorSoft, problem))))
         return failed = true, (void)0;
     if (!gMirror.set) {
         glf.CreateTextures(GL_TEXTURE_2D, 1, &gMirror.set);

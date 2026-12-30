@@ -190,7 +190,7 @@ SourceInfo StreamedSource::MakeInfo() {
     // WeakHandle::Lock with the object read before the lock is taken
     SharedControl* control = weak.mControl;
     void* object = weak.mObject;
-    control->mLock.Lock();
+    control->mLock.LockWarm();  // inline LockWarm
     if (control->mStrongCount >= 1) {
         control->mWeakCount++;
         control->mStrongCount++;

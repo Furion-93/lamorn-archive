@@ -26,6 +26,8 @@ void HurryProgram(unsigned program, bool effect);
 // A draw with this linked program comes soon: its shaders are compiled before what can wait. raster: what the vertex shader is
 // compiled for: depth 0..1 (else -1..1) | depth clamp << 1 | polygon mode (0 points, 1 lines, 2 filled) << 2
 void PrepareProgram(unsigned program, unsigned raster);
+int CompilesOpen();   // shaders and pipelines the threads have not finished, whoever asked for them
+bool DriverFresh();   // the driver took nothing over from an earlier start: the first one, or a new driver
 void DrawableSize(int* w, int* h);  // of the window; the picture framebuffer 0 holds follows it
 void Swap(int interval);            // shows framebuffer 0; interval as SDL_GL_SetSwapInterval
 bool KeepAwake(bool menu, uint64_t draws);  // after each picture shown, draws: since the start; did the card get work? (Awake.h)

@@ -1,7 +1,21 @@
 // The steps of our own on the way into the window. Part of NvnGl.cpp.
 // ---- a step of our own over the window: one triangle over a rectangle, with the texture in it
 // uniform 0 (int): row 0 of the texture is at the top. The fragment shader gets `pos`, 0..1 over the rectangle
-GLuint PassProgram(const char* fragment, const char* problem, const char* vertex = nullptr) {  // 0: it does not work, the log says `problem`
+std::atomic<uint64_t> gOwnLate{0};  // begun by the picture that needed them
+std::atomic<bool> gOwnDone{false};
+// All of them are known from the start and get their programs in the background (OwnPrograms), else the first storm, say, would wait for the driver
+struct PassShader {
+    const char* fragment;
+    const char* vertex;
+    GLuint program = 0;  // begun, for PassProgram
+    bool begun = false, there = false;
+    PassShader(const char* f, const char* v = nullptr) : fragment(f), vertex(v) { All().push_back(this); }
+    static std::vector<PassShader*>& All() {
+        static std::vector<PassShader*> all;
+        return all;
+    }
+};
+void BeginPassProgram(PassShader& s) {
     static const char* const kVertex = R"(#version 450
 layout(location = 0) uniform int uFlip;
 layout(location = 0) out vec2 pos;
@@ -10,16 +24,22 @@ void main() {
     gl_Position = vec4(p * 2 - 1, 0, 1);
     pos = vec2(p.x, uFlip != 0 ? 1 - p.y : p.y);
 })";
-    const GLuint program = glf.CreateProgram();
-    GLint ok = 0;
-    for (const auto& [stage, source] : {std::pair{(GLenum)GL_VERTEX_SHADER, vertex ? vertex : kVertex}, std::pair{(GLenum)GL_FRAGMENT_SHADER, fragment}}) {
-        const GLuint s = glf.CreateShader(stage);
-        glf.ShaderSource(s, 1, &source, nullptr);
-        glf.CompileShader(s);
-        glf.AttachShader(program, s);
-        glf.DeleteShader(s);
+    s.begun = true;
+    s.program = glf.CreateProgram();
+    for (const auto& [stage, source] : {std::pair{(GLenum)GL_VERTEX_SHADER, s.vertex ? s.vertex : kVertex}, std::pair{(GLenum)GL_FRAGMENT_SHADER, s.fragment}}) {
+        const GLuint shader = glf.CreateShader(stage);
+        glf.ShaderSource(shader, 1, &source, nullptr);
+        glf.CompileShader(shader);
+        glf.AttachShader(s.program, shader);
+        glf.DeleteShader(shader);
     }
-    glf.LinkProgram(program);
+    glf.LinkProgram(s.program);
+}
+GLuint PassProgram(PassShader& s, const char* problem) {  // 0: it does not work, the log says `problem`
+    if (!s.begun) BeginPassProgram(s), gOwnLate++;
+    const GLuint program = std::exchange(s.program, 0);
+    s.begun = false, s.there = true;
+    GLint ok = 0;
     glf.GetProgramiv(program, GL_LINK_STATUS, &ok);
     if (ok) return program;
     char log[800] = "";
@@ -27,6 +47,28 @@ void main() {
     port::Log("gl: %s: %s", problem, log);
     glf.DeleteProgram(program);
     return 0;
+}
+// Once per present, unless the renderer is software (its programs are machine code in this process) or MP4_OWN_AHEAD=0 (1: always): one more
+// begins, and with Vulkan the driver gets the shaders of those that are linked, for the state PassState sets
+void OwnPrograms() {
+    static std::vector<PassShader*> linking;
+    if (gOwnDone) return;
+    if (const int set = EnvInt("MP4_OWN_AHEAD", -1); !set || (set < 0 && (gMode != Mode::Sdl || gSoftwareRenderer || !gParallelCompile))) return;
+    for (size_t i = 0; i < linking.size(); i++) {
+        PassShader& s = *linking[i];
+        GLint complete = GL_TRUE;
+        if (s.program) glf.GetProgramiv(s.program, 0x91B1 /*GL_COMPLETION_STATUS_KHR*/, &complete);
+        if (!complete) continue;
+        if (gVulkan && s.program) vk::PrepareProgram(s.program, 2 << 2);
+        linking.erase(linking.begin() + (ptrdiff_t)i--);
+    }
+    for (PassShader* s : PassShader::All()) {
+        if (s->begun || s->there) continue;
+        BeginPassProgram(*s);
+        linking.push_back(s);
+        return;
+    }
+    gOwnDone = linking.empty();
 }
 void PassState() {  // state the game set: InvalidateState (Present) has every draw set its own again
     for (GLenum cap : {GL_DEPTH_TEST, GL_STENCIL_TEST, GL_CULL_FACE, GL_BLEND, GL_COLOR_LOGIC_OP, GL_RASTERIZER_DISCARD, GL_SAMPLE_MASK,
@@ -92,9 +134,7 @@ bool PictureChanged() {
     return Value(Scaling) || Value(Sharpening) || Value(Smoothing) || Value(Gradients) || Value(Upscaling) != 100 || Value(Gamma) != 100 || Value(Contrast) != 100 || Value(Saturation) != 100 || Value(ColorFilter);
 }
 
-// false: not possible, nothing drawn. `flip`: memory row 0 is the top of the image
-bool DrawPicture(const GlTexture& t, GLuint target, int cx, int cy, int cw, int ch, const port::Rect& to, bool flip) {
-    static const char* const kFragment = R"(#version 450
+PassShader kPicture{R"(#version 450
 layout(binding = 0) uniform sampler2D image;
 layout(location = 1) uniform int uX; layout(location = 2) uniform int uY; layout(location = 3) uniform int uW; layout(location = 4) uniform int uH;
 layout(location = 5) uniform int uScaling; layout(location = 6) uniform int uSharp; layout(location = 7) uniform int uSmooth;
@@ -193,12 +233,14 @@ void main() {
     if (uFilter != 0) c = Shifted(c);
     if (uGradients != 0) c += (Noise(floor(p / texels)) - 0.5) * 0.96 / 255.0;
     color = vec4(c, 1);
-})";
+})"};
+// false: not possible, nothing drawn. `flip`: memory row 0 is the top of the image
+bool DrawPicture(const GlTexture& t, GLuint target, int cx, int cy, int cw, int ch, const port::Rect& to, bool flip) {
     if (t.target != GL_TEXTURE_2D) return false;
     static GLuint program = 0;
     static bool failed = false;
     if (failed) return false;
-    if (!program && !(program = PassProgram(kFragment, "the picture settings have no effect"))) {
+    if (!program && !(program = PassProgram(kPicture, "the picture settings have no effect"))) {
         failed = true;
         return false;
     }

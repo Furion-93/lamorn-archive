@@ -19,4 +19,4 @@ void AudioPlayerList::Update(f32 dt) {
 }
 
 // 0x71008B6560
-AudioPlayerList::~AudioPlayerList() {}
+AudioPlayerList::~AudioPlayerList() {}  // hot // inline ~OptionalHeapBuffer

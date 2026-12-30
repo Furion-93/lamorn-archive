@@ -1,8 +1,7 @@
 // The picture of fast travel (port/Journey.h): a rift that draws her in, the tunnel, and the new place in its end. Over the finished picture, displays and
 // all, since there is no world to draw into while rooms are loaded. Part of NvnGl.cpp, inside gl; the draw framebuffer's sRGB conversion is off here.
 // The look is that of the tunnel in the game's finale (ct_2030): a dark tube, walls of torn blue light, a bright end, glowing dust.
-void DrawJourney(GLuint target, const port::Rect& to, const port::journey::Shown& s) {
-    static const char* const kFragment = R"(#version 450
+PassShader kJourney{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(location = 1) uniform float gather; layout(location = 2) uniform float hole; layout(location = 3) uniform float near;
 layout(location = 4) uniform float flash; layout(location = 5) uniform float seconds; layout(location = 6) uniform float aspect;
@@ -102,11 +101,12 @@ vec3 Journey(vec2 pos) {
 void main() {
     vec3 c = clamp(pow(clamp(Journey(pos), 0.0, 1.0), vec3(1.0 / 2.2)), 0.0, 1.0);
     color = vec4(c + (Hash(vec3(gl_FragCoord.xy, seconds)) - 0.5) / 255.0, 1.0);  // no steps in the dark blue
-})";
+})"};
+void DrawJourney(GLuint target, const port::Rect& to, const port::journey::Shown& s) {
     static GLuint program = 0;
     static PassTarget copy;
     static bool failed = false;
-    if (failed || to.w <= 0 || to.h <= 0 || (!program && (failed = !(program = PassProgram(kFragment, "a journey has no picture of its own"))))) return;
+    if (failed || to.w <= 0 || to.h <= 0 || (!program && (failed = !(program = PassProgram(kJourney, "a journey has no picture of its own"))))) return;
     if (!Prepare(copy, GL_RGBA8, to.w, to.h)) return failed = true, (void)0;
     PassState();
     glf.Disable(GL_SCISSOR_TEST);

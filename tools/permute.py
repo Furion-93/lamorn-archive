@@ -285,6 +285,20 @@ def signatures(code):
         yield line(m[1], kinds[:i] + kinds[i + 1:], args[:i] + args[i + 1:])
 
 
+def target(word, i):
+    """the instruction that the jump `word` at place i goes to"""
+    if word >> 26 == 5:
+        at, bits = 0, 26
+    elif word >> 24 in (0x54, 0x34, 0x35, 0xB4, 0xB5):
+        at, bits = 5, 19
+    elif word >> 24 in (0x36, 0x37, 0xB6, 0xB7):
+        at, bits = 5, 14
+    else:
+        return None
+    v = word >> at & (1 << bits) - 1
+    return i + v - (v >> bits - 1 << bits)
+
+
 def far(want, have):
     """how far the differing instructions are from their places: tells variants of the same score apart"""
     left, right, out = [], [], 0
@@ -309,6 +323,8 @@ class Walk:
         if self.head is None:
             raise ValueError('nothing to change in a body of one line')
         self.seen, self.words = {}, {}
+        fn = self.b.fn
+        self.original = bytes(refit._W['m'].image[fn.addr - BASE:fn.addr - BASE + fn.size])
 
     def cost(self, body):
         """(score, far()); (WORST, 0) when it does not compile"""
@@ -318,9 +334,48 @@ class Walk:
                 s = 1  # equal by chance: it reads a value that is not set
             if s and s < refit.WORST:
                 self.words[body] = propfit.words(self.quick.obj.code, {})
-                d = far(self.b.want, self.words[body])
+                d = far(self.b.want, self.words[body]) or len(self.jumps())
             self.seen[body] = s, d
         return self.seen[body]
+
+    def jumps(self):
+        """[(our target, the original's)] of the jumps that go elsewhere, as instruction numbers, when the last body has
+        the original's instructions: only blocks that look the same stand in another order"""
+        mine, want, out = self.quick.obj, self.original, []
+        if not mine or len(mine.code) != len(want):
+            return out
+        for i in range(0, len(want), 4):
+            a, b = (int.from_bytes(x[i:i + 4], 'little') for x in (mine.code, want))
+            if a != b and i not in mine.relocs:
+                x, y = target(a, i // 4), target(b, i // 4)
+                if x is not None and y is not None:
+                    out.append((x, y))
+        return out
+
+    def ranked(self, body):
+        """variants in which these blocks have changed counts so that they follow the original's order"""
+        self.quick.score(body)
+        pairs = sorted(set(self.jumps()), key=lambda x: x[1])
+        rows = self.quick.lines(body) if pairs else ()
+        lines = {x: rows[x] for x, _y in pairs if 0 <= x < len(rows) and rows[x] is not None and self.head < rows[x] < len(body) - 1}
+        pairs = [x for x, _y in pairs if x in lines]
+        have = {x: self.counted(body[lines[x]]) for x in pairs}
+        for k in range(len(pairs) - 1):
+            want = pairs[k:]
+            counts = [have[x] for x in sorted(want)]  # as they stand now
+            low = min(counts)
+            for given in (counts, [c + low + n for n, c in zip(range(len(counts), 0, -1), counts)],
+                          [low + n for n in range(len(counts) - 1, -1, -1)], [low + 10 * n for n in range(1, len(counts) + 1)]):
+                t = list(body)
+                for x, c in zip(want, given):
+                    self.count(t, lines[x], c)
+                yield tuple(t)
+
+    def counted(self, line):
+        """the count that the markers of a line give it"""
+        mark, m = split(line)[1], re.search(r'// hot (\d+)', self.start[self.head])
+        q = re.search(r'// (?:count|warm) (\d+)', mark)
+        return 0 if 'cold' in mark else int(q[1]) if q else int(m[1]) if m else 1000
 
     def weights(self, body):
         """how often to change each line"""
@@ -331,6 +386,9 @@ class Walk:
                 for near, more in ((0, 30), (1, 12), (-1, 12), (2, 5), (-2, 5)):
                     if rows[k] is not None and 0 <= rows[k] + near < len(body):
                         w[rows[k] + near] += more
+        for x, _y in self.jumps() if self.seen.get(body, (0,))[0] == 1 == self.quick.score(body) else ():
+            if 0 <= x < len(rows) and rows[x] is not None and 0 <= rows[x] < len(body):
+                w[rows[x]] += 30
         return w
 
     def used(self, code):
@@ -590,7 +648,7 @@ class Walk:
         t[k:k + 1] = ['%s%s = %s;%s' % (m[1], m[2], m[3], mark), '%s%s = %s %s %s;%s' % (m[1], m[2], m[2], m[4], m[5], mark)]
         return True
 
-    def count(self, t, k):
+    def count(self, t, k, n=None):
         def edge(i):
             return JUMP.search(split(t[i])[0])
         a = e = k
@@ -600,7 +658,7 @@ class Walk:
             e += 1
         m = re.search(r'// hot (\d+)', t[self.head])
         whole = int(m[1]) if m else 1000
-        n = int(whole * self.rng.choice(SHARES))
+        n = int(whole * self.rng.choice(SHARES)) if n is None else n
         mark = '  // cold' if n == 0 else '' if n == whole else '  // count %d' % n
         for i in range(a, e + 1):
             code = split(t[i])[0]
@@ -660,8 +718,17 @@ class Walk:
         if order:
             now, c = self.signed(now, c, time.time() + seconds / 3)
             now, c = self.ordered(now, c, end)
-        best, w = (c, now), self.weights(now)
+        best, w, tried = (c, now), self.weights(now), set()
         while time.time() < end and best[0][0]:
+            if c[0] == 1 and now not in tried:
+                tried.add(now)
+                for t in self.ranked(now):
+                    if self.cost(t) < best[0]:
+                        best = self.cost(t), t
+                if best[0] < c:
+                    c, now = best
+                    w = self.weights(now)
+                    continue
             t = self.change(now, w)
             if t and self.rng.random() < .3:
                 t = self.change(t, (w + [1] * len(t))[:len(t)]) or t

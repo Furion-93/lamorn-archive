@@ -21,53 +21,49 @@ struct Obj966FAC {
     u32 mUnkA8;  // 0xA8
 };
 
-u64 Init966FAC(Obj966FAC* self, u64 a1, u8* a2);
+void Init966FAC(Obj966FAC* self, u64 a1, u8* a2);
 
 // 0x7100966FAC
-u64 Init966FAC(Obj966FAC* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x9EE5208C:  // count 100
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 100
-                return (u64)self;  // count 100
-            } else {  // count 100
-                return Fn_7100967110(self, a1);  // count 100
-            }  // count 100
-        case 0x41435456:  // 'ACTV'  // count 100
-            return HandleACTV(self);  // count 100
-        case 0x49435456:  // 'ICTV'  // count 100
-            return HandleICTV(self);  // count 100
-        case 0x41434D50:  // 'ACMP'  // count 100
-            return ActivateObject3C29A0(self);  // count 100
-        case 0x49434D50:  // 'ICMP'  // count 100
-            return Node55868C_ClearPending(self);  // count 100
-        case 0x5844454C: {  // 'XDEL'
-            u64 v2 = self->mUnk48;
-            if (v2 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v2, 0x8))(v2, (u8*)self + 0x40);
+void Init966FAC(Obj966FAC* self, u64 a1, u8* a2) {  // hot 10000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 10000
+        case 0x9EE5208C:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 1295
+                return;  // count 1165
             }
-            u64 v5 = self->mUnk80;
-            self->mUnk48 = 0;
-            u64 m2;
-            if (v5 != 0) {
-                self->mUnk80 = 0;
-                u64 r9 = ((u64 (*)(u64))VtableEntry(v5, 0x8))(v5);
-                m2 = r9;
-            } else {
-                m2 = v5;
+            Fn_7100967110(self, a1);  // count 906
+            return;  // count 906
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 8210
+            if (field48 != 0) {  // count 8210
+                ((void (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 8210
             }
-            u32 v8 = self->mUnkA8;
-            u64 m4;
-            if ((u32)(v8 + 1) == 0) {
-                m4 = m2;
-            } else {
-                u64 r10 = FinishAudioSlot((u8*)self + 0xA8);
-                self->mUnkA8 = 0xFFFFFFFF;
-                m4 = r10;
+            u64 field80 = self->mUnk80;  // count 8210
+            self->mUnk48 = 0;  // count 8210
+            if (field80 != 0) {  // count 8210
+                self->mUnk80 = 0;  // count 821
+                ((u64 (*)(u64))VtableEntry(field80, 0x8))(field80);  // count 821
             }
-            return m4;
+            if (!((u32)(self->mUnkA8 + 1) == 0)) {  // count 8210
+                FinishAudioSlot((u8*)self + 0xA8);  // count 9852
+                self->mUnkA8 = 0xFFFFFFFF;  // count 9852
+            }
+            return;  // count 8210
         }
-        default:  // count 100
-            return Fn_710042FD18(self);  // count 100
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 104
+            return;  // count 104
+        default:
+            Fn_710042FD18(self);  // count 98
+            return;  // count 98
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 104
+            return;  // count 104
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 97
+            return;  // count 97
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 88
+            return;  // count 88
     }
 }

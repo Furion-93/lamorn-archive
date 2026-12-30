@@ -18,52 +18,59 @@ struct Obj64F724 {
     u64 mUnkF0;  // 0xF0
 };
 
-u64 Init64F724(Obj64F724* self, u64 a1, u8* a2);
+void Init64F724(Obj64F724* self, u64 a1, u8* a2);
 
 // 0x710064F724
-u64 Init64F724(Obj64F724* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x5844454C: {  // 'XDEL'
-            u64 v2 = self->mUnkD0;
-            if (v2 != 0) {
-                self->mUnkD0 = 0;
-                ((void (*)(u64))VtableEntry(v2, 0x8))(v2);
-            }
-            u64 v5 = self->mUnkD8;
-            if (v5 != 0) {
-                self->mUnkD8 = 0;
-                ((void (*)(u64))VtableEntry(v5, 0x8))(v5);
-            }
-            u64 v8 = self->mUnkE8;
-            if (v8 != 0) {
-                self->mUnkE8 = 0;
-                ((void (*)(u64))VtableEntry(v8, 0x8))(v8);
-            }
-            u64 v11 = self->mUnkF0;
-            if (v11 != 0) {
-                self->mUnkF0 = 0;
-                ((void (*)(u64))VtableEntry(v11, 0x8))(v11);
-            }
-            u64 v14 = self->mUnkE0;
-            if (v14 != 0) {
-                self->mUnkE0 = 0;
-                u64 v16 = At<u64>(At<u64>(v14, 0), 0x8);
-                return ((u64 (*)(u64, u64))v16)(v14, v16);
-            }
-            return v14;
-        }
-        case 0xC6E50F54:  // cold
-            return Fn_710064F8A8(self, At<u64>(a2, 0x48));  // cold
-        case 0x41435456:  // 'ACTV'
-            return HandleACTV(self);
-        case 0x49435456:  // 'ICTV'
-            return HandleICTV(self);
-        case 0x41434D50:  // 'ACMP'
-            return ActivateObject3C29A0(self);
-        case 0x49434D50:  // 'ICMP'
-            return Node55868C_ClearPending(self);
+void Init64F724(Obj64F724* self, u64 a1, u8* a2) {  // hot 100000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {  // count 99999
+        case 0xC6E50F54:
+            Fn_710064F8A8(self, At<u64>(a2, 0x48));  // count 41343
+            return;  // count 41343
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 2648
+            return;  // count 2648
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 2353
+            return;  // count 2353
         default:
-            return Fn_710042FD18(self);
+            Fn_710042FD18(self);  // count 2522
+            return;  // count 2522
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 3701
+            return;  // count 3701
+        case 0x5844454C: {  // XDEL
+            u64 fieldD0 = self->mUnkD0;  // count 44907
+            if (fieldD0 != 0) {  // count 44907
+                self->mUnkD0 = 0;  // count 22453
+                ((void (*)(u64))VtableEntry(fieldD0, 0x8))(fieldD0);  // count 22453
+            }
+            u64 fieldD8 = self->mUnkD8;  // count 44907
+            if (fieldD8 != 0) {  // count 44907
+                self->mUnkD8 = 0;  // count 22453
+                ((void (*)(u64))VtableEntry(fieldD8, 0x8))(fieldD8);  // count 22453
+            }
+            u64 fieldE8 = self->mUnkE8;  // count 44907
+            if (fieldE8 != 0) {  // count 44907
+                self->mUnkE8 = 0;  // count 22453
+                ((void (*)(u64))VtableEntry(fieldE8, 0x8))(fieldE8);  // count 22453
+            }
+            u64 fieldF0 = self->mUnkF0;  // count 44907
+            if (fieldF0 != 0) {  // count 44907
+                self->mUnkF0 = 0;  // count 22453
+                ((void (*)(u64))VtableEntry(fieldF0, 0x8))(fieldF0);  // count 22453
+            }
+            u64 fieldE0 = self->mUnkE0;  // count 44907
+            if (fieldE0 != 0) {  // count 44907
+                self->mUnkE0 = 0;  // count 22453
+                u64 value8 = At<u64>(At<u64>(fieldE0, 0), 0x8);  // count 22453
+                ((u64 (*)(u64, u64))value8)(fieldE0, value8);  // count 22453
+                return;  // count 22453
+            }
+            return;  // count 44907
+        }
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 2522
+            return;  // count 2522
     }
 }

@@ -39,7 +39,7 @@ void DestroyPose(JointPose* pose) {
 // M: the order of rare blocks; equiv EQUAL (93 %)
 // 0x7100084AB0
 void ReleaseData(JointData** data) {
-    Release<Free>(*data);
+    Release<Free>(*data);  // inline Release
 }
 
 // profile: _ZL8InitPoseP9JointPoseP9BlockPoolP9JointDataiii

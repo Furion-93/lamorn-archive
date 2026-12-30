@@ -27,7 +27,7 @@ u32 ModelSource::GetType() {
 }
 
 [[gnu::always_inline]] static inline SharedControl* NoAnimation() {
-    gNullSharedControl.mLock.Lock();
+    gNullSharedControl.mLock.LockWarm();  // inline LockWarm
     gNullSharedControl.mWeakCount++;
     gNullSharedControl.mLock.Unlock();
     return &gNullSharedControl;
@@ -282,38 +282,36 @@ u8 ModelRenderer::GetUnkFlag() {
     return mUnkFlag;
 }
 
-// M: the back-off blocks lie elsewhere; equiv EQUAL (90 %, --max-insns 400000 --seeds 12 --runs 900)
 // 0x7100B6C624
 bool ModelRenderer::SetUvPhase(f32 phase) {  // hot
-    if (!mModel.mNode.mPtr)
-        return false;
-    LockedAnimation animation;
-    LockUvPhase(&animation, 0, mModel.mUvPhase);
-    if (!animation.mAnimation) {
-        UnlockUvPhase(&animation);
-        return false;
+    if (mModel.mNode.mPtr) {
+        LockedAnimation animation;
+        LockUvPhase(&animation, 0, mModel.mUvPhase);
+        if (animation.mAnimation) {
+            animation.mAnimation->mValue = phase;
+            SetAnimationChanged(mModel.mNode.mPtr, mModel.mUvPhaseBit);
+            DropHandle((SharedHandle*)&animation);  // inline DropHandle
+            return true;
+        }
+        UnlockUvPhase(&animation);  // cold
     }
-    animation.mAnimation->mValue = phase;
-    SetAnimationChanged(mModel.mNode.mPtr, mModel.mUvPhaseBit);
-    ReleaseAnimation(&animation);  // inline ReleaseAnimation
-    return true;
+    return false;
 }
 
-// M: like SetUvPhase; equiv EQUAL (90 %)
 // 0x7100B6C984
 bool ModelRenderer::SetUvRate(f32 rate) {  // hot
-    if (!mModel.mNode.mPtr)
-        return false;
-    LockedAnimation animation;
-    LockUvRate(&animation, 0, mModel.mUvRate);
-    if (!animation.mAnimation) {
-        UnlockUvRate(&animation);
-        return false;
+    if (mModel.mNode.mPtr) {
+        LockedAnimation animation;
+        LockUvRate(&animation, 0, mModel.mUvRate);
+        if (animation.mAnimation) {
+            animation.mAnimation->mValue = rate;
+            SetAnimationChanged(mModel.mNode.mPtr, mModel.mUvRateBit);
+            DropHandle((SharedHandle*)&animation);  // inline DropHandle
+            return true;
+        }
+        UnlockUvRate(&animation);  // cold
     }
-    animation.mAnimation->mValue = rate;
-    SetAnimationChanged(mModel.mNode.mPtr, mModel.mUvRateBit);
-    ReleaseAnimation(&animation);  // inline ReleaseAnimation
-    return true;
+    return false;
 }
 
 // 0x71011513F4

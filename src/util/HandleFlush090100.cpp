@@ -48,9 +48,9 @@ SharedHandle FlushHandle(Obj* self, u64 jobOwner, u64 owner, u64 view) {
             p->mListener->Notify();
         holder = self->mHolder;
         SharedControl* c = holder->mHandle.mControl;
-        c->AddRef();
+        c->AddRefWarm();  // inline AddRefWarm
         return SharedHandle(c, holder->mHandle.mObject);
     }
-    gNullSharedControl.AddRef();
+    gNullSharedControl.AddRefWarm();  // inline AddRefWarm
     return SharedHandle(&gNullSharedControl, nullptr);
 }

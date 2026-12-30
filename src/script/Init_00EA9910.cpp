@@ -11,7 +11,8 @@ extern u32 gMessageNone __asm__("g_7101882618"), gMessageActv __asm__("g_7101882
 extern f32 g_71018825F4, g_71018825F8;
 extern u64 g_7101882638, g_7101882640;
 
-void Init_00EA9910() {  // 0x7100EA9910
+// 0x7100EA9910
+void Init_00EA9910() {
     g_71018825F4 = 0.17453292f;  // 10 degrees
     g_71018825F8 = 0.0872664601f;  // 5 degrees
     SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);

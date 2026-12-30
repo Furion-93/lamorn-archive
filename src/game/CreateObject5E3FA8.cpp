@@ -72,7 +72,7 @@ CreateResult CreateObject(void* self, const KeyedOwnerRef& ref)
 
 static inline SharedControl* EmptyWeakControl() {
     SharedControl* control = &gNullSharedControl;
-    control->mLock.Lock();
+    control->mLock.LockWarm();  // inline LockWarm
     control->mWeakCount++;
     control->mLock.Unlock();
     return control;

@@ -37,7 +37,7 @@ void RegisterPtr(void* p) __asm__("fn_71002D3914");
 // 0x71002D3914
 void RegisterPtr(void* p) {
     Registry* r = gRegistry;
-    r->mLock.Lock();
+    r->mLock.LockWarm();  // inline LockWarm
     PtrList* l = &gRegistry->mList;
     u32 cap = l->mOnHeap ? l->mHeap.mCapacity : 0x400;
     if ((u32)(l->mCount + 1) > cap) {

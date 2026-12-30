@@ -67,7 +67,7 @@ void DrainQueue(Owner* self) {
             if (item) {
                 TakeItem(self, item);
                 PushIndex(self, item->mIndex);
-                self->mShared->mLock.Lock();
+                self->mShared->mLock.LockWarm();  // inline LockWarm
                 PushBack(&self->mShared->mDeque, item);
                 self->mShared->mLock.Unlock();
             }
@@ -88,7 +88,7 @@ void DrainQueue(Owner* self) {
         }
     }
     if (self->mJob->IsDone()) {
-        self->mShared->mLock.Lock();
+        self->mShared->mLock.LockWarm();  // inline LockWarm
         Trim(&self->mShared->mDeque);
         self->mShared->mLock.Unlock();
     }

@@ -122,7 +122,7 @@ void LinkThread() {
             HitchTimer hitch(kHitchLink, next ? 1 : 0);
             if (next && (FromCache(*next) || next->sources.empty())) {
                 done.push_back(next);
-                if (gVulkan && next->id && (next->urgent || next->effect || next->wanted)) vk::PrepareProgram(next->id, next->raster);
+                if (gVulkan && next->id && (next->urgent || next->effect || next->wanted || next->ahead)) next->Prepare();
             }
             else if (next) {
                 StartLink(*next), running.push_back(next);
@@ -136,7 +136,7 @@ void LinkThread() {
                     continue;
                 }
                 EndLink(*running[i]);
-                if (gVulkan && (running[i]->wanted || running[i]->ahead)) vk::PrepareProgram(running[i]->id, running[i]->raster);
+                if (gVulkan && (running[i]->wanted || running[i]->ahead)) running[i]->Prepare();
                 done.push_back(std::move(running[i]));
                 running.erase(running.begin() + (ptrdiff_t)i);
             }
@@ -236,7 +236,7 @@ void CollectLinks(bool present) {  // GL thread
             if (job->cached) gCacheHits++;
             if (job->ahead) {
                 gAheadOpen--;
-                AheadFinished(!job->cached);
+                AheadFinished(!job->cached || (gVulkan && vk::DriverFresh()));
             } else {
                 gLinksDone++;
                 gLinksMade += !job->cached;
@@ -254,6 +254,14 @@ void CollectLinks(bool present) {  // GL thread
         gPreloaded += job->sources.empty() || job->ahead;  // stays until something else asks for the room
         if (!job->cached && !job->file.empty()) QueueStore(job->id, job->file);
     }
+}
+
+// The picture waits for programs (HoldPicture), so nothing can stutter: until the next present the thread works as much as it can. With its few ms
+// per image, and no images, it did one program every 50 ms: 57 objects of the first scene took 10 s
+void LinkWithoutLimit() {
+    std::lock_guard<std::mutex> lock(gLinker.mutex);
+    gLinker.budget = -1;
+    gLinker.wake.notify_all();
 }
 
 // A draw was left out because this job is not done (MP4_GL_ASYNC): it goes before those nothing has asked for yet, or it would

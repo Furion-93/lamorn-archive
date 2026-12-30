@@ -1,10 +1,6 @@
 // The message of port/Message.h over the finished picture, at the top in the middle or in the lower right corner, faded in and out. Part of NvnGl.cpp; the
 // draw framebuffer's sRGB conversion is off here.
-void DrawMessage(GLuint target, const port::Rect& to) {
-    const port::message::Picture* p = nullptr;
-    float alpha = 0;
-    if (!port::message::Next(to.w, to.h, &p, &alpha) || alpha <= 0) return;
-    static const char* const kFragment = R"(#version 450
+PassShader kMessage{R"(#version 450
 layout(binding = 0) uniform sampler2D image;
 layout(location = 1) uniform int uAlpha;
 layout(location = 0) in vec2 pos;
@@ -12,12 +8,16 @@ layout(location = 0) out vec4 color;
 void main() {
     vec4 c = textureLod(image, pos, 0);
     color = vec4(c.rgb, c.a * float(uAlpha) / 255.0);
-})";
+})"};
+void DrawMessage(GLuint target, const port::Rect& to) {
+    const port::message::Picture* p = nullptr;
+    float alpha = 0;
+    if (!port::message::Next(to.w, to.h, &p, &alpha) || alpha <= 0) return;
     static GLuint program = 0, texture = 0;
     static uint32_t number = 0;
     static bool failed = false;
     if (failed) return;
-    if (!program && !(program = PassProgram(kFragment, "messages do not show"))) {
+    if (!program && !(program = PassProgram(kMessage, "messages do not show"))) {
         failed = true;
         return;
     }

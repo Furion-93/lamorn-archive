@@ -16,7 +16,8 @@ extern f32 g_7101A2AC60;
 extern TypedRef g_7101A2AC34;  // 0x7101A2AC34
 void Destroy_71009FC994(void*) __asm__("Fn_71009FC994");
 
-void Init_012642D0() {  // 0x71012642D0
+// 0x71012642D0
+void Init_012642D0() {
     SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
     SetStates(gStateNone, gStateActv, gStateIctv);
     SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,

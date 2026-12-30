@@ -1,7 +1,6 @@
 // Static initializer: the constants and ids of one source file.
 // Written by tools/gen_init.py, in the original's order.
 #include "InitTags.h"
-#include "util/Opaque.h"
 
 extern u64a4 gInvalid __asm__("g_71019F674C");
 extern u32 gLinkNone __asm__("g_71019F6710"), gLinkThka __asm__("g_71019F6714"), gLinkComp __asm__("g_71019F6718"),
@@ -16,9 +15,8 @@ extern u32 g_71019F67C8, g_71019F83EC, g_71019F83F0, g_71019F83F4, g_71019F83F8,
     g_71019F840C, g_71019F8410;
 extern f32 g_71019F83FC, g_71019F8400;
 
-void Init_0122F200() {  // 0x710122F200
-    // The original keeps the length in a callee-saved register across all calls.
-    size_t len = Opaque<size_t>(0x24);
+// 0x710122F200
+void Init_0122F200() {
     SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
     SetStates(gStateNone, gStateActv, gStateIctv);
     SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
@@ -26,10 +24,12 @@ void Init_0122F200() {  // 0x710122F200
     gInvalid = 0xFFFFFFFFFFFFFFFF;
     g_71019F6754.Set(0xF1735348);
     g_71019F6768.Set(0x8E3F9FA5);
-    g_71019F677C.Set(0x12D934F4);
-    g_71019F6790 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", len);
+    g_71019F677C.mHash = 0x12D934F4;
+    g_71019F677C.mIdHi = 0;
+    g_71019F677C.mIdLo = 0;
+    g_71019F6790 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
     g_71019F67A0.Set(0x69D08E75);
-    g_71019F67B8 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", len);
+    g_71019F67B8 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", 0x24);
     g_71019F67C8 = 0;
     g_71019F83EC = 0xF8396F04;
     g_71019F83F0 = 0xA9D2696E;

@@ -31,8 +31,7 @@ struct Before {
         return true;
     }
 };
-void Mood(GpuState& g, const MoodCmd& c) {
-    static const char* const kFragment = R"(#version 450
+PassShader kMood{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
@@ -73,7 +72,8 @@ void main() {
     lit = pow(max(lit, vec3(0.0)), vec3(1.0 / 2.2));
     lit += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;  // no bands
     color = vec4(clamp(lit, 0.0, 1.0), was.a);
-})";
+})"};
+void Mood(GpuState& g, const MoodCmd& c) {
     static GLuint program = 0;
     static Before before;
     static bool failed = false;
@@ -84,7 +84,7 @@ void main() {
     const GLuint depth = world ? world->id : 0;
     const float* const part = world ? world->part : nullptr;
     if (!depth || !glf.IsTexture(depth)) return port::LogOnce("mood", "gl: no depth for the light of the rest room"), (void)0;
-    if (!program && !(program = PassProgram(kFragment, "the rest room keeps its light"))) return failed = true, (void)0;
+    if (!program && !(program = PassProgram(kMood, "the rest room keeps its light"))) return failed = true, (void)0;
     if (!before.Take(g, "mood", "no picture for the light of the rest room")) return;
     glf.ProgramUniform1i(program, 0, 0);
     // the camera measured from the door: x along the wall, z into the room

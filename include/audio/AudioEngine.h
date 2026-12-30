@@ -803,6 +803,6 @@ struct AudioPlayerList : HeapObject {
     void Release();       // 0x7100DD1E14
 
     TUniquePtr<AudioDevice> mDevice;       // 0x00, ~ 0x71008B85BC
-    HeapBuffer mBuffer;                    // 0x08
+    OptionalHeapBuffer mBuffer;            // 0x08
     TSharedArray<AudioPlayer> mPlayers;    // 0x10, ~ 0x7100DD1D58
 };

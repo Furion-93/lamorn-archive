@@ -3,7 +3,6 @@
 // (Fn_710033B5A0, tail call). Names are guesses.
 #include "ui/ComponentLinks.h"
 #include "util/SharedHandle.h"
-#include "util/TrySpinLock.h"
 
 struct Source {
     u8 unk00[0x20];
@@ -28,11 +27,12 @@ void Refresh(Self* self, Source* src) {  // hot
     if (src->mHandle.mControl != self->mHandle.mControl) {
         ReleaseWeak(&self->mHandle);
         SharedControl* control = src->mHandle.mControl;
-        LockSpin(&control->mLock);
+        control->mLock.LockWarm();  // inline LockWarm
         control->mWeakCount++;
         control->mLock.Unlock();
+        void* object = src->mHandle.mObject;
         self->mHandle.mControl = control;
-        self->mHandle.mObject = src->mHandle.mObject;
+        self->mHandle.mObject = object;
     }
     Apply(self->mProps + 0x18, self->mEntity, self->mEntity->ref + 0x30, self->mKeys);
 }

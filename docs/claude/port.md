@@ -387,18 +387,31 @@ Read this before changing anything under port/.
   (once per present) gives them to Link with gLinkingAhead; LinkJob::ahead keeps them behind all other jobs, AskedFor makes one normal when the game
   wants it. Not counted in gLinksDone (the title's percentage). End writes prepared_<list, driver, translator>.txt.
   New list: runs with MP4_GPU=vulkan MP4_SHADER_LIST=<run>/list.txt MP4_SHADER_DUMP=<run>/dump, then tools/shaderlist.py <romfs> '<level>' <run>... ['<level>' <run>...] (20 s per level).
-  Lists: the first with every start; the others hold what the first lacks (not what the ones between hold: the order of the levels is the player's; Link
-  passes over what is there) and begin when mp4x_shaders_room (FreeGame.cpp, every frame) sees a room of the level or of one that leads there (BEFORE in
-  shaderlist.py), her own level first, with inPlay: two open jobs, one program per picture, no message. last_level.txt in the
-  shader cache: at the next start they come right after the first list. A program sets its shaders when its room loads, so a run that only visits
+  Lists: the others hold what the first lacks (not what the ones between hold: the order of the levels is the player's; Link passes over what is
+  there). All that are open come one after the other from the start on (the first, those of last_level.txt, the others) with the message R_MsgPrepare,
+  the percentage of all (ahead::Plan). Once mp4x_shaders_room (FreeGame.cpp, every frame) has seen a room, ahead::InPlay: two open jobs, one program per
+  picture, no message (but full speed in loading screens), and only the lists of the room and of levels that lead there (BEFORE in shaderlist.py) and
+  the first, her own level before all. A list that runs and is not the most wanted one ends with ahead::Cancel: no mark, so it goes on where it is wanted
+  or at the next start. With Vulkan TakeAhead hands out no more than the driver keeps up with (vk::CompilesOpen), and a list is done when that is 0.
+  A program may stand in a list twice, with two raster states (64 do): LinkJob::rasters, both vertex shaders are compiled.
+  The port's own passes (*Pass.inc: PassShader) come the same way, one per picture from the start on (OwnPrograms; MP4_OWN_AHEAD=0 off, 1 also with a
+  software renderer). Before, the first thunderstorm waited 0.3 s for them. A new pass only has to declare its text as a PassShader.
+  A program sets its shaders when its room loads, so a run that only visits
   each room for some seconds (BossRush.cpp GoTo) finds nearly all.
   The runs of 2026-12-29: 241 rooms and the 35 scenes sv_5000_* of Sol Valley one by one, 4 s each, no crash. The scenes hold the desert's encounters: gullbats called
   one by one brought 12 programs more, walking through the open desert 166. Riders come only when she rides, so theirs are from the scenes. Varmis in the boss
   rush (MP4X_BOSSRUSH=varmis) starts on the bike; his first blow throws her off after 5 s, as it should.
-  inputs.txt in the shader cache keeps gInputsOf (vertex inputs per program and per vertex shader) for the next start: Prewarm must link the variant the list
+  Integer inputs and textures (IntegerUse.cpp): most programs of the lists were loaded but never drawn in those runs, so their variant there was a guess
+  (0). In Sol Valley 44 of 140 drawn programs were in the list with a wrong one and compiled again in play. Now the port finds it in the shader's code, for
+  the lists (ahead::Add) and for Prewarm. Check: MP4_SHADER_LIST + MP4_SHADER_DUMP, compare the `drawn` lines (2026-12-30: all 195 right).
+  Still missing: depth-only programs of the other levels (115 of 860 vertex shaders in Sol Valley go with the empty pixel shader, kEmptyPixel). The lists
+  were made before that one was known; `shaderlist.py --add` with new runs puts them in.
+  vertexinputs.txt in the shader cache keeps gInputsOf (vertex inputs per program and per vertex shader) for the next start: Prewarm must link the variant the list
   made, else the driver compiles both (Volt Forge: 113 instead of 190 programs left, 343 without the list).
   Found 2026-12-29: 1324 programs of one way into the first level, all but 3 known from two other ways; a depth-only pixel shader of 0x90 bytes is in no
-  file, its programs are left to the game. All programs in the materials are some 48000, so without a list it does not work.
+  file; it does nothing, so ShadersAhead.cpp has it as kEmptyPixel (number 65535 in the list).
+  `shaderlist.py --add <romfs> '<level>' <run>...` puts more programs at the end of one list, without the runs behind the rest. 2026-12-30: 182 more for the
+  first level (door and scene of gf_1020). All programs in the materials are some 48000, so without a list it does not work.
   Link thread (Linker.inc; needs parallel compile and shared programs; with Vulkan without a limit and a wait, src/vk has no driver lock): links, loads from the binary cache and asks for
   the places of all uniforms and blocks (AskNames; each question waits for the driver) in a context of its own
   (port::GetLinkWindow). Link(background) queues a LinkJob, CollectLinks takes the finished ones into gShared once per present, WaitForLink
@@ -814,7 +827,8 @@ Read this before changing anything under port/.
   A wrapped function whose src/ signature hides a float (WorldUpdateTaskA: the time step in xmm0) has to pass it on.
 - Cutscenes keep pace with their sound (launcher/FrameStep.cpp, SceneClock.h): the game does one step per image, at most 1/60 s, while sound runs in real
   time. A long image (0.2-2 s at the start of a scene: textures, programs) left the picture and the subtitles, whose time is counted in steps, behind the voices until the scene
-  ended. The scene's real steps are counted (SkipScenes.cpp) and the time bank of GameSystem::Update gets one more per image until they fit.
+  ended. The scene's real steps are counted (SkipScenes.cpp) and the time bank of GameSystem::Update gets one more per image until they fit, after long images
+  up to 0.05 s more (below 30 images per second one was never enough). Of one image at most 3 s count, in all 10.
   MP4X_SCENESYNC=0 off, 2 logs. Lines of a talk (Radio.cpp) start text and voice within 3 ms of each other, these were never apart.
 - "Glow" (NvnGl.cpp, kGlowTaken / kGlowShown): the game's bloom is found by its pixel shaders. c699dfbe9c55f1a9 takes what exceeds a threshold (constant buffer 0,
   second float, 0.4 after exposure) into 1/4 of the size, 3b3530f8189a5107 adds the blurred result to the picture (ONE, ONE). The setting is a factor in the last step
@@ -1343,6 +1357,9 @@ Read this before changing anything under port/.
   - Parts (VK_EXT_graphics_pipeline_library, VkState.h): the vertex and pixel shaders of a program are compiled as soon as it is
     linked, a draw only adds formats and blending (FromParts); a thread makes the whole pipeline afterwards, the next draw takes that.
     Only vertex and pixel shaders. Off on software renderers (memory) but with MP4_VKLIBRARY=1 (tests); MP4_VKNOLIBRARY=1: off.
+    Depth clamp is state of the draw where the driver can (VK_EXT_extended_dynamic_state3, gDev.clampState): the game draws many programs with and
+    without it, the lists know only the first of both, and a vertex shader was compiled again in the middle of the game. MP4_VKCLAMPPIPELINE=1: part
+    of the pipeline as before (the test with the small arena runs so).
   - Look ahead (AnnouncePrograms in NvnCommands.cpp, gl::Announce): before a submit runs, a scan of its commands looks for programs
     never seen; only if there are some, Execute runs once more on a copy of the state (LookAhead) and lists each new program with the
     variant, integer textures and raster state its draws will ask for. All go to the threads at once, those whose draws cannot be
@@ -1350,7 +1367,10 @@ Read this before changing anything under port/.
     With MP4_HITCHLOG and details the log has `a submit has N new programs` and `drawing waited N ms for ...`, with what was missing, how
     long ago it was hurried (-1: never) and the open work of the threads (now + links + later).
   - HoldPicture (NvnGl.cpp, both renderers): at a cut of a scene the picture before stays while objects have no program, at most 3 s per view, then
-    what is there is shown. Its log line: `the picture stood still for N ms`. It waits in steps of up to 60 ms, for links and for pipelines
+    what is there is shown. A scene waits as a whole: port::pause::SceneWaits stops the sound after 60 ms, SceneClock leaves the time out. Until 2026-12-30 the scene
+    went on by one step per 60 ms, and with OpenGL the link thread had 1 ms of work per 50 ms meanwhile (its budget comes with the shown images; now
+    LinkWithoutLimit): the first scene of a new game stood 12 s in four pieces and lost its sound for good. MaxShaderCompilerThreadsKHR is no help in it: the
+    call waits for the driver's queue, 3.7 s. Its log line: `the picture stood still for N ms`. It waits in steps of up to 60 ms (a scene: 1 s), for links and for pipelines
     (vk::MissingReady: what PipelineReady said no to). Until 2026-12-27 it did not look at the pipelines: every image came back after 2 ms, the
     scene ran 1.2 s unseen, jumped and was shown with holes (Fury Green, the plant boss of fg_3080, RTX card, first time seen). In the hitch log
     these waits were `program link 60 ms`, now `picture held for programs`; saving has its own name as well.

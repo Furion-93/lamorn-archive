@@ -78,7 +78,7 @@ void JobGroupB7B3A0::Notify(JobQueue* queue) { // hot
             for (JobWeakHandle *it = mWaiters.mItems, *end = it + n; it != end; ++it) {
                 SharedControl* c = it->mControl;
                 JobBase* obj = it->mJob;
-                c->mLock.Lock();
+                c->mLock.LockWarm();  // inline LockWarm
                 if (c->mStrongCount >= 1) {
                     c->mStrongCount++;
                     c->mWeakCount++;

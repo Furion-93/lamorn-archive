@@ -18,36 +18,44 @@ struct ObjB3D990 {
     u64 mUnk48;  // 0x48
 };
 
-u64 InitB3D990(ObjB3D990* self, u64 a1, u8* a2);
+void InitB3D990(ObjB3D990* self, u64 a1, u8* a2);
 
 // 0x7100B3D990
-u64 InitB3D990(ObjB3D990* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0xC3C0CE3A:  // cold
-            return Fn_7100B3DADC(self, a1);  // cold
-        case 0x625A8A2C:  // cold
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // cold
-                return (u64)self;  // cold
-            }  // cold
-            return Fn_7100B3DC48(self, a1);  // cold
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x5844454C: {  // 'XDEL'
-            u64 v2 = self->mUnk48;
-            if (v2 != 0) {
-                ((void (*)(u64, void*))VtableEntry(v2, 0x8))(v2, (u8*)self + 0x40);
+[[gnu::cold]] void InitB3D990(ObjB3D990* self, u64 a1, u8* a2) {  // hot 100000
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        case 0xC3C0CE3A:
+            Fn_7100B3DADC(self, a1);  // count 1488
+            return;  // count 1488
+        case 0x625A8A2C:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {  // count 1488
+                return;  // count 744
             }
-            self->mUnk48 = 0;
-            return Sound5EA7AC_Stop(self);
+            Fn_7100B3DC48(self, a1);  // count 1488
+            return;  // count 1488
+        case 0x41435456:  // ACTV
+            HandleACTV(self);  // count 420
+            return;  // count 420
+        case 0x49435456:  // ICTV
+            HandleICTV(self);  // count 344
+            return;  // count 344
+        case 0x41434D50:  // ACMP
+            ActivateObject3C29A0(self);  // count 420
+            return;  // count 420
+        case 0x49434D50:  // ICMP
+            Node55868C_ClearPending(self);  // count 367
+            return;  // count 367
+        case 0x5844454C: {  // XDEL
+            u64 field48 = self->mUnk48;  // count 95416
+            if (field48 != 0) {  // count 95416
+                ((void (*)(u64, void*))VtableEntry(field48, 0x8))(field48, (u8*)self + 0x40);  // count 85875
+            }
+            self->mUnk48 = 0;  // count 95416
+            Sound5EA7AC_Stop(self);  // count 95416
+            return;  // count 95416
         }
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+        default:
+            Fn_710042FD18(self);  // count 53
+            return;  // count 53
     }
 }

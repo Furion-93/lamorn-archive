@@ -116,6 +116,21 @@ void Book::Fight(const Snapshot& s, double passed) {
     mFight = boss, mHurt = mShot = false, mClock = 0;
 }
 
+// The game's count of metres goes on through all slots and modes, so only what is added while a game counts is taken. What was ridden before
+// this was noted for the first time counts too if no save of another mode is there
+void Book::Ride(const Snapshot& s, bool goesOn) {
+    if (s.metres < 0) return;
+    const double before = mRidden, more = s.metres - mMetres;
+    if (mRidden < 0) {
+        const bool other = s.mixed || std::any_of(mSlots.begin(), mSlots.end(), [](const auto& slot) { return slot.second.other; });
+        mRidden = other ? 0 : s.metres;
+    } else if (goesOn && mMetres >= 0 && more > 0 && more <= kStride) {
+        mRidden += more;
+    }
+    mMetres = s.metres;
+    mChanged |= before < 0 || (int)(mRidden / kStride) != (int)(before / kStride);
+}
+
 std::vector<int> Book::Step(const Snapshot& s, double passed) {
     mNew.clear(), mLoaded = false;
     if (s.slot < 0) return {};
@@ -133,7 +148,9 @@ std::vector<int> Book::Step(const Snapshot& s, double passed) {
     if (slot.other) return mHave = false, mFight = -1, std::vector<int>();
 
     // far ahead without a step in between: a later save of this slot, or what happened while nothing counted
-    if (jump || s.seconds > mLast.seconds + passed + kGap) mSaid.clear(), mChained = false, mLoaded = !(slot.whole && s.seconds < kBegins);
+    const bool far = jump || s.seconds > mLast.seconds + passed + kGap;
+    Ride(s, !far);
+    if (far) mSaid.clear(), mChained = false, mLoaded = !(slot.whole && s.seconds < kBegins);
     if (jump) mFight = -1, mZero = 0, mDown = false, mLast = s;
     if (s.energy <= 0 && (mZero > 0 || mLast.energy > 0)) {  // 0 for a moment: a game that is being loaded
         mZero += std::max(passed, 1e-6);
@@ -154,7 +171,7 @@ std::vector<int> Book::Step(const Snapshot& s, double passed) {
     const bool items = s.items >= 99.999, scans = s.scansOf > 0 && s.scans >= s.scansOf;
     Reach(kItems, items), Reach(kScansHalf, s.scansOf > 0 && 2 * s.scans >= s.scansOf), Reach(kScans, scans);
     Reach(kCreatures, s.creaturesOf > 0 && s.creatures >= s.creaturesOf), Reach(kLore, s.loreOf > 0 && s.lore >= s.loreOf);
-    Reach(kRide, s.metres >= kRideOf * 1000.0);
+    Reach(kRide, mRidden >= kRideOf * 1000.0);
     Reach(kChain, mChained), Reach(kHunter, mFoes >= kHunt);
     if (mission && s.seconds > 0) {
         Reach(kUndefeated, slot.whole && !slot.defeats);
@@ -171,6 +188,7 @@ Progress Book::How(int id) const {
     switch (id) {
     case kUntouchable: return {Bits(mClean), kNoDamage};
     case kHunter: return {std::min(mFoes, (int)kHunt), kHunt};
+    case kRide: return {std::clamp((int)(mRidden / 1000), 0, (int)kRideOf), kRideOf, Progress::kKilometres};
     default: break;
     }
     if (!mHave) return {};
@@ -186,7 +204,6 @@ Progress Book::How(int id) const {
     case kScans: case kScansHalf: return s.scansOf ? percent(100.0 * s.scans / s.scansOf) : Progress{};
     case kCreatures: return {s.creatures, s.creaturesOf};
     case kLore: return {s.lore, s.loreOf};
-    case kRide: return {(int)(s.metres / 1000), kRideOf, Progress::kKilometres};
     default: return {};
     }
 }
@@ -224,6 +241,8 @@ void Book::Read(std::istream& in) {
         } else if (what == "enemies") {
             words >> mFoes;
             mFoes = std::max(mFoes, 0);
+        } else if (what == "metres") {
+            if (!(words >> mRidden) || !(mRidden >= 0)) mRidden = 0;
         } else if (what == "slot") {
             int n = -1;
             Slot s;
@@ -235,6 +254,7 @@ void Book::Write(std::ostream& out) const {
     for (const auto& [id, when] : mDone) out << "done " << kInfos[id].key << ' ' << when << '\n';
     for (const std::string& line : mStrange) out << line << '\n';
     out << "clean " << mClean << "\nenemies " << mFoes << '\n';
+    if (mRidden >= 0) out << "metres " << (long long)mRidden << '\n';
     for (const auto& [n, s] : mSlots) out << "slot " << n << ' ' << s.other << ' ' << s.whole << ' ' << s.defeats << ' ' << (long long)s.seconds << '\n';
 }
 

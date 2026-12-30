@@ -903,6 +903,7 @@ Read this before changing anything under port/.
   with a change of the boss's room. Numbers of the game found here: "SCANS" is known entries (value 1 in the table at +0x148) / 127 of the logbook's tabs 0-9, the 1328 of tab 10 are never shown;
   "ITEMS" is a list of 46 items with weights in the pause menu's room 87d3f1d9 (property 5dedc36a), capacity / limit * weight over 126. Difficulty ids at the state's 0x7F608 (now) and 0x7F61C (the
   one rewards go by): f67bff7f normal, 269a4475 casual, 1844b328 hard. The page is a list of rows like RandoList (PcMenu.cpp, AchText), kAchRow; a new one: Id, kInfos, Step, two texts R_Ach_, R_AchT_, a line in port/recomplauncher/achievements.json (ctest recomplauncher_files checks it).
+  Metres on the bike are one number for all slots of save.bin and go on in other modes too: Book::Ride adds only what is ridden while a game counts (`metres` in achievements.txt).
   Book::Tell is for RecompLauncher (src/core/RecompLauncher.cpp, a client of our own for its pipe or socket): after each load all that the save has, as earlier, then what is won, also what achievements.txt
   has from another game, so that there it can still count for the ranking. It says "quiet" to every game, also without a list for it, so our message only stays away when a list came, too.
   A ray from above her meets the bike, so the height for jumps comes from two rays 3 m beside it. The courses were laid on a scan of the ground (rays down every 4 m); a new one

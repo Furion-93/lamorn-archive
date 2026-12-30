@@ -120,7 +120,9 @@ void LookAtAll(const u8* world, const u8* state, const u8* inventory) {  // what
         CountScans(log, kViewros, &s.creatures, &s.creaturesOf);
         CountScans(log, kLamorn, &s.lore, &s.loreOf), CountScans(log, kLamornLogs, &s.lore, &s.loreOf);
     }
-    s.metres = port::bikelog::Now().metres;
+    s.metres = port::bikelog::MetresOf(world);
+    s.mixed = false;
+    for (u32 save = 0; save < (u32)port::slots::kStates; save++) s.mixed |= port::slots::MarkOf(save) != nullptr;
 }
 
 [[gnu::noinline]] void CountFoe() {

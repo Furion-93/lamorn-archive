@@ -10,6 +10,7 @@ struct Log {
     double top = 0;      // metres per second
 };
 Log Now();        // of the save she plays, as of the last moment before the pause
+int MetresOf(const void* world);  // the game's own count, of all slots together; -1: not known. The game's thread
 int Design();     // 0-7 in the order of the game's list: Menu_amiiboViola_Customization_00 ...; -1: not known
 
 void SetDesign(int n);  // the game's thread

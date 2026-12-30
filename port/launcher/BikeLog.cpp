@@ -121,6 +121,11 @@ Log Now() {
     std::lock_guard lock(gLock);
     return gNow;
 }
+int MetresOf(const void* world) {
+    const u8* const options = Options(static_cast<const u8*>(world));
+    const u8* const metres = options ? Find(options, kNumbers, 8, kMetres) : nullptr;
+    return metres ? At<int>(metres, 0) : -1;
+}
 int Design() { return DesignOf(gOptions); }
 void SetDesign(int n) {
     if (gOptions && n >= 0 && n < kCount) Fn_71008C84A4(gOptions, &kDesign, &kDesigns[n]);

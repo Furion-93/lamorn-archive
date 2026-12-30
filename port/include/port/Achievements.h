@@ -61,7 +61,8 @@ struct Snapshot {
     Part tanks, missileRoom, ammoRoom, powerBombs, boosts;
     double items = 0;    // percent
     int scans = 0, scansOf = 0, creatures = 0, creaturesOf = 0, lore = 0, loreOf = 0;
-    double metres = 0;   // on the bike
+    double metres = -1;  // on the bike, as the game counts them: one number for all slots, other modes too. -1: not known
+    bool mixed = false;  // a save of another mode is there: some of those metres may be from it
     bool scene = false;  // one runs
 };
 
@@ -75,6 +76,7 @@ public:
     static constexpr int kChainOf = 5, kHunt = 500, kNoDamage = 5, kRideOf = 100;
     static constexpr double kChainTime = 5, kFastTime = 180, kNarrowEnergy = 30;
     static constexpr double kEarly = 600;  // s: a game that is seen that early was watched from its start
+    static constexpr double kStride = 500;  // m: more than she rides between two looks at the count
     static constexpr double kBegins = 30, kGap = 60;  // s: a new game; more than any scene or loading takes between two steps
 
     std::vector<int> Step(const Snapshot& s, double passed);  // what was reached now
@@ -108,15 +110,18 @@ private:
     void Reach(int id, bool yes);
     void Won(int boss);
     void Fight(const Snapshot& s, double passed);
+    void Ride(const Snapshot& s, bool goesOn);
 
     std::map<int, long long> mDone;  // when, seconds since 1970
     std::vector<std::string> mStrange;  // lines of a newer version
     std::map<int, Slot> mSlots;
     unsigned mClean = 0;  // bosses beaten without damage
     int mFoes = 0;
+    double mRidden = -1;  // m, in games that count; -1: not begun
     bool mChanged = false;
 
     Snapshot mLast;
+    double mMetres = -1;  // the game's count at the step before
     bool mHave = false;
     std::vector<int> mNew;
     std::vector<Told> mTell;

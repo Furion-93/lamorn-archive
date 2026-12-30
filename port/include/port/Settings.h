@@ -9,7 +9,7 @@
 namespace port::settings {
 
 enum Id {
-    Fullscreen, WindowSize, PictureFormat, Resolution, Upscaling, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
+    Fullscreen, WindowSize, PictureFormat, Resolution, Upscaling, Upscaler /* 1: FSR 1, 3: FSR 3.1, see port::Fsr3Share */, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
     Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather, WeatherOften, WeatherStrength, DayTime, DayLength /* minutes */,
     FrameRate, LoadRate, Overlay, Shaders, Ahead,
     Volume, Background, BikeRadio, RadioOwn, RadioShuffle, BikeDesign, BikePaint, BikeGlow, BikeTrail, BikeDrive, BikeLimit, BikeCamera, BikeBefore /* the design under BikePaint + 1 */, Radio, SubtitleSize, Speakers,
@@ -33,6 +33,7 @@ enum Id {
     ControlType, LookX, LookY, LookInvertX, LookInvertY, GyroAim, LockX, LockY, LockInvertX, LockInvertY,  // OfGame
     kIds
 };
+constexpr int kFullShare = 101;  // Upscaling "100 %": the full size, FSR 3.1 only smooths the edges; nothing with FSR 1. 100: off
 enum class Kind { Switch, Named, Slider, Number /* 0..last, 0: none yet; set by a row of its own */ };
 
 struct Info {

@@ -1,13 +1,16 @@
 // "Sylux EX", work in progress: the last part of the finale alone, harder. Part of BossRush.cpp; a drone in Base Camp offers it (RushCamp.inc).
 //  - It begins in ct_2030, where she falls through the tunnel after him. That part is left out: the room's relay for its end is told so (begins in
-//    kBosses), as the developers' own switch "Skip Subspace Tunnel" does. It is black and silent until he stands before her, and
-//    only then does the clock run: nothing of the tunnel or of his scene is to be seen (Waits), after a defeat neither.
+//    kBosses), as the developers' own switch "Skip Subspace Tunnel" does. It is black and silent until his entrance.
+//  - His entrance is the story's own scene of him in this arena (Enters), from where the rift opens: he comes out of it, lands, and as he clenches his
+//    fist ("Just you and me, Samus") his green light turns into the colour of EX, his aura breaks out, and with the ring of fire it is at its highest
+//    (Ignites). It comes once for each time the drone is asked, any button that skips scenes ends it, and after a defeat he stands there at once.
+//    The clock runs from the fight on.
 //  - He is faster (Hastens). His figure has a pace of its own, which the game sets back in each step, and all pauses of his state machines are
 //    counted in the time of his animations, so one number makes the blows and the pauses shorter, and the warnings with them.
 //  - His scripts ask for the phase of his health wherever they choose how many blows follow each other and how long he waits. They get the next one
 //    (wrap of HealthPhases_GetPhase): he has the attacks of the second phase in the first and those of the last from the second on.
 //  - What hits her hurts more, what hits him less (kHurts, kTough; FreeGame.cpp asks).
-//  - An aura (nvn::DrawAura) of another colour in each phase tells how far it is. In the last quarter of the last one he gets furious.
+//  - An aura (nvn::DrawAura) of another colour in each phase tells how far it is, and his blows, green in the story, have it too. In the last quarter of the last one he gets furious.
 // Tests: MP4X_EX_PACE=<n> his pace, MP4X_EX_LOG=1 his health and phase each second.
 constexpr Guid kFigure("f7a1ce2f92884a03b90552c300703fb1");  // of ct_2030: the component that shows him
 constexpr size_t kModel = 0x2E8, kPace = 0x7B8;              // of it, a pointer to a pointer to the model; of the model
@@ -15,6 +18,10 @@ constexpr size_t kModel = 0x2E8, kPace = 0x7B8;              // of it, a pointer
 // the box when it is valid, and of what kind it is. He jumps without his entity: only the box is where he is seen
 constexpr size_t kRenderer = 0x260, kNode = 0x20, kBox = 0xA8, kBoxKind = 0x174;
 constexpr u8 kInWorld = 1;
+// His entrance: the scene, he in it (another component than in the fight, with its renderer elsewhere), and its steps, 60 a second
+constexpr Guid kEntrance("ab2cd3ec3ca0f809b008b8bc62d04d8d"), kActor("4886eca610184f03b6017829a79345f3");
+constexpr size_t kActorRenderer = 0x148;
+constexpr int kRift = 170, kClenches = 905, kBurns = 1005, kStrikes = 1033, kCalms = 1200;  // white before the rift; his fist; all is turned; the blow, seen from further off; over
 constexpr float kTall = 4.5f, kSpare = 1;  // meters: with his horns; the box is so much larger than he is
 constexpr size_t kPhases = 0x88, kPhase = 0x18, kMost = 0x20, kLeft = 0x24;  // of kBosses' heart, what is behind it; of that (include/ai/AiEntity.h)
 constexpr int kLastPhase = 2;
@@ -40,7 +47,11 @@ struct Ex {
     bool covers = false, fell = false;   // the picture is hidden; she was beaten
     bool scene = false, stands = false;  // his scene has been there; it is over, and the fight is on
     float seconds = 0;
+    u32 actor = 0;       // a handle
+    bool enters = false;  // his entrance is to be seen, or was
+    int step = 0;         // of it
 } gEx;
+bool gEntered = false;  // he had his entrance, for this visit
 port::nvn::Aura gAura;  // under gMoodLock
 bool gGlows = false;
 
@@ -66,16 +77,27 @@ u8* Kept(u8* world, u32* handle, const Guid& guid, bool looks) {  // the compone
 }
 // The numbers on their own, without the lock: g++ 13 for Windows ends with an internal error (choose_baseaddr) otherwise
 struct Room { float place[3], wide, high; };  // where he is seen, and how much of it is his
-[[gnu::noinline]] Room RoomOf(const u8* figure, const float* m) {
-    Room room = {{m[3], m[7], m[11]}, 1.9f, kTall};
-    const u8* const renderer = At<const u8*>(figure, kRenderer);
+[[gnu::noinline]] Room RoomOf(const u8* renderer, const float* m) {  // m: where his entity is, null: not known, and wide 0 if the box is not either
+    Room room = {{m ? m[3] : 0, m ? m[7] : 0, m ? m[11] : 0}, m ? 1.9f : 0, kTall};
     const u8* const node = renderer ? At<const u8*>(renderer, kNode) : nullptr;
     const float* const box = node && At<u8>(node, kBoxKind) == kInWorld ? At<const float*>(node, kBox) : nullptr;  // least and most x, y, z
     if (!box) return room;
     const float half = std::max(box[3] - box[0], box[5] - box[2]) / 2;
-    const float low = std::max(m[7], box[1] + kSpare), top = box[4] - kSpare / 2;
+    const float low = std::max(m ? m[7] : -1e9f, box[1] + kSpare), top = box[4] - kSpare / 2;
     if (!(half > 0 && half < 12 && top > low && top - low < 12)) return room;
     return {{(box[0] + box[3]) / 2, low, (box[2] + box[5]) / 2}, std::clamp(half - kSpare, 1.9f, 3.2f), top - low};
+}
+float Rises(float at, float from, float to) {
+    const float x = std::clamp((at - from) / (to - from), 0.0f, 1.0f);
+    return x * x * (3 - 2 * x);
+}
+// How far his entrance is: how much of the aura there is, how wild it is, and how much of his green light has turned
+struct Flames { float amount, rage, turned; };
+[[gnu::noinline]] Flames Ignites(int step) {
+    const float at = (float)step, wild = Rises(at, kClenches, kStrikes) * (1 - Rises(at, kStrikes + 40, kCalms));
+    // from close by only a little of it, which flickers: his face is to be seen. With the blow all of it breaks out
+    const float first = Rises(at, kClenches, kBurns) * (0.24f + 0.08f * std::sin(at * 0.9f) * std::sin(at * 0.37f));
+    return {step < kStrikes ? first : 0.6f + 0.4f * wild, wild, Rises(at, kClenches, kBurns)};
 }
 [[gnu::noinline]] void Mixes(port::nvn::Aura* aura, const Room& room, float seconds) {
     aura->wide = room.wide, aura->high = room.high, aura->size = kTall;
@@ -88,13 +110,26 @@ struct Room { float place[3], wide, high; };  // where he is seen, and how much 
         aura->place[i] = room.place[i], aura->colour[i] += (kAuras[gEx.phase][i] - aura->colour[i]) * step;
     }
     aura->rage += ((gEx.fury ? 1.0f : 0.25f * (float)gEx.phase) - aura->rage) * step;
+    aura->turned = gEx.shows, aura->strict = 1;  // his blows too
     aura->seconds = gEx.seconds, aura->amount = gEx.shows * (gEx.fury ? 1.0f : 0.6f + 0.12f * (float)gEx.phase);
 }
 [[gnu::noinline]] void SetAura(const u8* figure, const float* m, float seconds) {
-    const Room room = m ? RoomOf(figure, m) : Room{};
+    const Room room = m ? RoomOf(At<const u8*>(figure, kRenderer), m) : Room{};
     std::lock_guard lock(gMoodLock);
     gImages = 0, gGlows = m && gEx.shows > 0;
     if (gGlows) Mixes(&gAura, room, seconds);
+}
+[[gnu::noinline]] void Entering(port::nvn::Aura* aura, const Room& room, float seconds) {
+    const Flames flames = Ignites(gEx.step);
+    if (room.wide > 0) Mixes(aura, room, seconds);
+    for (int i = 0; i < 3; i++) aura->colour[i] = kAuras[0][i];
+    aura->rage = flames.rage, aura->turned = flames.turned, aura->strict = 0, aura->amount = room.wide > 0 ? flames.amount : 0, aura->seconds = gEx.seconds;
+}
+[[gnu::noinline]] void EntranceAura(const u8* actor, float seconds) {
+    const Room room = RoomOf(actor ? At<const u8*>(actor, kActorRenderer) : nullptr, nullptr);
+    std::lock_guard lock(gMoodLock);
+    gImages = 0, gGlows = gEx.step >= kClenches;
+    Entering(&gAura, room, seconds);
 }
 [[gnu::noinline]] void NoAura() {
     std::lock_guard lock(gMoodLock);
@@ -111,7 +146,7 @@ void Cover(bool on) {
 void EndEx() { Cover(false), gEx = {}, NoAura(); }  // the next fight begins from nothing
 // The drone in Base Camp that offers him: his last colour, and the place is its middle
 [[gnu::noinline]] void Hovers(port::nvn::Aura* aura, const float* m, float seconds) {  // without the lock, as Mixes
-    aura->wide = 1.2f, aura->high = aura->size = 2.4f, aura->amount = 0.55f, aura->seconds += seconds, aura->rage = 0;
+    aura->wide = 1.2f, aura->high = aura->size = 2.4f, aura->amount = 0.55f, aura->seconds += seconds, aura->rage = aura->turned = 0;
     for (int i = 0; i < 3; i++) aura->place[i] = m[4 * i + 3] - (i == 1 ? aura->high / 2 : 0), aura->colour[i] = kAuras[kLastPhase][i], aura->trail[i] = 0;
 }
 [[gnu::noinline]] void DroneAura(const float* m, float seconds) {
@@ -128,17 +163,29 @@ void GAME Hastens(u8* figure) {
     pace *= TestPace() > 0 ? TestPace() : gEx.fury ? kFurious : kPaces[gEx.phase];
     gEx.set = pace;
 }
+bool Enters(const u8* scene) { return IsEx() && gEx.enters && scene && kEntrance.Is(scene); }
+bool GAME Entrance(u8* world, float seconds) {  // true while it is to be seen
+    int step = 0;
+    const u8* const scene = mp4x_scene_name(&step);
+    if (!gEntered && !gRun.defeats && !gRun.lost && !gEx.stands) gEx.enters = true;
+    if (!Enters(scene) || gEx.stands) return false;
+    gEx.step = step;
+    if (step < kRift) return false;
+    gEntered = true, gEx.shows = step >= kStrikes ? 1.0f : 0.0f;  // the fight goes on with all of it
+    EntranceAura(Kept(world, &gEx.actor, kActor, gEx.frames % 8 == 0), seconds);
+    return true;
+}
 // Until the fight is on. His scene comes a few frames after he was sent for; if it does not, or something else goes wrong, the picture comes back
 bool GAME Waits(u8* world, float seconds, bool found) {
     if (gRun.won) return false;
     if (gRun.again || mp4x_story_amount(world, kEnergy) == 0) return gEx.fell = true, false;  // asked for in the pause menu; her end is to be seen
-    if (gEx.fell) gEx.fell = gEx.stands = gEx.scene = false, gEx.black = gEx.begins = 0;  // the room anew
+    if (gEx.fell) gEx.fell = gEx.stands = gEx.scene = gEx.enters = false, gEx.black = gEx.begins = 0, gEx.step = 0;  // the room anew
     if (gEx.stands) return false;
     if (!gRun.lost && gRun.begun) {
         gEx.begins += seconds, gEx.scene |= mp4x_scene_runs();
         gEx.stands = found && !mp4x_scene_runs() && (gEx.scene ? gRun.settled >= kShows : gEx.begins > kNoScene);
     }
-    return !gEx.stands && (gEx.black += seconds) < kCovers;
+    return !gEx.stands && gEx.step < kRift && (gEx.black += seconds) < kCovers;
 }
 void GAME ExFrame(u8* world, float seconds) {
     if (!IsEx() || !gRun.there) {
@@ -154,7 +201,9 @@ void GAME ExFrame(u8* world, float seconds) {
     gEx.seconds += seconds;
     const bool looks = ++gEx.frames % 16 == 0;  // through the whole list
     u8 *const figure = Kept(world, &gEx.figure, kFigure, looks), *const heart = Kept(world, &gEx.heart, kBosses[kEx].heart, looks);
-    Cover(Waits(world, seconds, figure && heart));
+    const bool enters = Entrance(world, seconds), waits = Waits(world, seconds, figure && heart);
+    Cover(waits);
+    if (enters) return;
     if (!Fights() || !figure || !heart) return gRun.won ? (void)0 : NoAura();
     u8* const phases = At<u8*>(heart, kPhases);
     if (!phases) return;

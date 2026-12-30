@@ -16,6 +16,11 @@ What changed for players and for people who work on the code. The newest changes
 - **Wide field of view:** rooms and objects no longer pop in and out at the sides of the picture
 - **Mouse as motion sensor:** the pointer stops at the edge of the picture and comes back at once, and no movement is lost. Before, aiming drifted
   away over time
+- **FSR 3.1 (Vulkan):** "Upscaling Method" in the PC settings offers it next to FSR 1. It also uses the images before, for calmer and finer
+  edges, but needs more power. At 100 % it only smooths the edges. FSR 1 stays the standard, and with OpenGL it takes the place of FSR 3.1. How
+  fast FSR 3.1 is on a real graphics card we do not know yet
+- **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase
+- **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
 - The two drones in Base Camp make a sound when you use them
 
 ## v0.4.2 (2026-12-30)

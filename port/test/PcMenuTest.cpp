@@ -103,6 +103,12 @@ int main(int, char**) {
     SetPosition(Resolution, LastPosition(Resolution));
     CHECK(Value(Supersampling) == 150 && !Enabled(Supersampling));  // 3840x2160 is the largest size
     Reset(Supersampling), Reset(Resolution);
+    CHECK(Value(Upscaler) == 1 && !Enabled(Upscaler) && Enabled(Smoothing) && Fsr3Share() == 0);
+    SetPosition(Upscaling, 1);  // 100 %: for FSR 3.1 alone, everything else stays as it is
+    CHECK(Value(Upscaling) == kFullShare && Enabled(Supersampling) && Enabled(FullScale) && Enabled(Smoothing) && Fsr3Share() == 0);
+    SetPosition(Upscaling, 3), SetPosition(Upscaler, 1);
+    CHECK(Value(Upscaler) == 3 && !Fsr3Possible() && !Enabled(Upscaler) && Fsr3Share() == 0);  // only with Vulkan: FSR 1 takes its place
+    Reset(Upscaling), Reset(Upscaler);
     CHECK(Value(FieldOfView) == 86 && Position(FieldOfView) == 3 && Value(Shadows) == 1);  // the game's own values are in reach
     SetPosition(FieldOfView, LastPosition(FieldOfView)), SetPosition(Shadows, 2);
     CHECK(Value(FieldOfView) == 120 && Value(Shadows) == 4 && !Pending(FieldOfView) && !Pending(Shadows));

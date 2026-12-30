@@ -3428,7 +3428,7 @@ static void Run() {
                     else CHECK(apart(smooth, ideal) < apart(hard, ideal) * 0.5);
                     if (slope == 0) continue;
                     const std::vector<uint32_t> large = line(160, slope, turned, true), soft = shownAt(smooth, 160);
-                    SetPosition(Smoothing, 2), SetPosition(Upscaling, 1);
+                    SetPosition(Smoothing, 2), SetPosition(Upscaling, 2);
                     const std::vector<uint32_t> enlarged = shownAt(hard, 160);
                     Reset(Smoothing), Reset(Upscaling);
                     std::printf("  FSR to 160: %.0f instead of %.0f\n", apart(enlarged, large), apart(soft, large));
@@ -3483,7 +3483,7 @@ static void Run() {
                 for (int i = 0; i < 64 * 64; i++) two[(size_t)i] = i % 64 < 32 ? 0xFF404040u : 0xFFB0B0B0u;
                 for (int k = 0; k < 4; k++) {
                     SetPosition(Smoothing, k & 1 ? 2 : 0);
-                    SetPosition(Upscaling, k >> 1 ? 2 : 0);
+                    SetPosition(Upscaling, k >> 1 ? 3 : 0);
                     const int size = k >> 1 ? 160 : 64;
                     const std::vector<uint32_t> p = shownAt(two, size);
                     const int dark = (int)(p[(size_t)(size / 2 * size + size / 8)] & 0xFF), light = (int)(p[(size_t)(size / 2 * size + size * 7 / 8)] & 0xFF);
@@ -5827,6 +5827,33 @@ static void Run() {
             std::printf("aura%s: on him %d, beside %d, far %d\n", stands ? "" : " behind a wall", more[0], more[1], more[2]);
             if (stands) CHECK(more[0] > 15 && more[1] > 40 && more[2] == 0);
             else CHECK(!more[0] && !more[1] && !more[2]);
+        }
+        // his green light turns into the colour, with him out of the picture too; grey and blue stay
+        for (const int turns : {2, 1, 0}) {  // 2: in the fight, where her green metal stays too
+            const float colours[3][4] = {{0.05f, 0.8f, 0.5f, 1}, {0.5f, 0.5f, 0.5f, 1}, {turns == 2 ? 0.24f : 0.1f, turns == 2 ? 0.39f : 0.3f, turns == 2 ? 0.31f : 0.8f, 1}};
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+            for (int i = 0; i < 3; i++) nvnCommandBufferSetScissor(&cb, 256 * i, 0, 256, 432), nvnCommandBufferClearColor(&cb, 0, colours[i], 0xF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            port::nvn::Aura aura;
+            aura.place[2] = 50, aura.colour[0] = 0.8f, aura.colour[1] = 0.05f, aura.colour[2] = 0.95f, aura.turned = turns ? 1.0f : 0.0f, aura.strict = turns == 2 ? 1.0f : 0.0f;
+            port::nvn::DrawAura(reinterpret_cast<NVNcommandBuffer*>(&cb), view, aura);
+            cmds = nvnCommandBufferEndRecording(&cb), nvnQueueSubmitCommands(&queue, 1, &cmds);
+            int rgb[3][3];
+            for (int i = 0; i < 3; i++) {
+                uint32_t texel = 0;
+                const CopyRegion where{128 + 256 * i, 216, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &where, &texel);
+                for (int k = 0; k < 3; k++) rgb[i][k] = (int)(texel >> 8 * k & 0xFF);
+            }
+            std::printf("his light%s: %d %d %d, grey %d %d %d, blue %d %d %d\n", turns == 2 ? " turned, in the fight" : turns ? " turned" : "", rgb[0][0], rgb[0][1], rgb[0][2], rgb[1][0], rgb[1][1], rgb[1][2], rgb[2][0], rgb[2][1], rgb[2][2]);
+            CHECK(turns ? rgb[0][0] > rgb[0][1] + 60 && rgb[0][2] > rgb[0][1] + 60 : rgb[0][1] > rgb[0][0] + 60);
+            CHECK(std::abs(rgb[1][0] - 127) <= 2 && std::abs(rgb[1][1] - 127) <= 2 && (turns == 2 ? std::abs(rgb[2][0] - 61) < 4 && std::abs(rgb[2][1] - 99) < 4 : rgb[2][2] > rgb[2][0] + 100));
         }
         // few things in that room: the displays, whose own depth comes after such a pass, had more draws in the image before than the world has by now
         for (int image = 0; image < 2; image++) {

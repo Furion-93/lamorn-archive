@@ -79,6 +79,11 @@ void FormatRatio(int format, int windowWidth, int windowHeight, int* width, int*
 // The size the game shall draw at in TV mode, any thread: Config::resolution or what the window shows, times Config::supersampling. Follows the window once
 // its size has stayed the same for a moment.
 void PictureSize(int* width, int* height);
+// The world in this share of its size per side, put together by FSR 3.1 (nvn/Fsr3Pass.inc); 0: not. The settings
+// Upscaling and Upscaler, or MP4_FSR3=<33..100>. Any thread
+int Fsr3Share();
+bool Fsr3Possible();  // with this renderer
+void Fsr3Failed();    // the driver cannot
 void PictureSizeFor(int setting, int windowWidth, int windowHeight, int* width, int* height, int percent = 100, int format = kStandard);
 // A camera's vertical angle (radians) for the wanted view from left to right on 16:9 (degrees): about 86 for the
 // game's 55. Other angles, zoom included, change by the same factor of their tangent.

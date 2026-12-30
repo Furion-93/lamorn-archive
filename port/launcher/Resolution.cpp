@@ -69,6 +69,8 @@ struct SceneScale {
 };
 static_assert(sizeof(SceneScale) == 0x20);
 GAME void HandOverScale(uint8_t* layer) __asm__("Fn_71011DD400");
+// The least share Init3312B8 takes (port/tools/x86_src.py): the game's is 0.71 of each side, and every smaller step of FSR 3.1 ended there
+GAME float mp4x_least_share() { return port::Fsr3Share() ? 0.1f : 0x1.02e85cp-1f; }
 GAME void HandOverScale(uint8_t* layer) {
     const uint8_t flags = layer[0x48];
     uint8_t* const out = *reinterpret_cast<uint8_t**>(layer + 0x50);
@@ -84,7 +86,8 @@ GAME void HandOverScale(uint8_t* layer) {
     static constexpr float kWhole = 1.0f - 0x1p-15f;
     SceneScale s;
     std::memcpy(&s, layer + 0x64, sizeof(s));
-    if (s.kind == 0 || port::settings::Value(port::settings::FullScale)) s = {2, {}, 0, {}, kWhole, {0.0f, 1.0f, 0x1.02e85cp-1f, 1.0f, 0.2f}};
+    if (s.kind == 0 || port::settings::Value(port::settings::FullScale) || port::Fsr3Share()) s = {2, {}, 0, {}, kWhole, {0.0f, 1.0f, 0x1.02e85cp-1f, 1.0f, 0.2f}};
+    if (const int side = port::Fsr3Share()) s.share = (float)(side * side) / 10000.0f;  // of the pixels
     s.share = std::min(s.share, kWhole);
     s.limits[1] = std::min(s.limits[1], kWhole);  // the most kind 1 takes
     std::memcpy(out + 0xC, &s, sizeof(s));

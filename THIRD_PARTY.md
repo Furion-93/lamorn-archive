@@ -15,6 +15,7 @@ The same goes for the font of the web page, [Saira](https://github.com/Omnibus-T
 | `port/src/nvn/TextureLayout.cpp`, `port/test/TextureTest.cpp` | block linear layout (block height and depth, layer alignment, GOB swizzle) and expected values from [tegra_swizzle](https://github.com/ScanMountGoat/tegra_swizzle), which ported these rules from Ryujinx | MIT: [tegra_swizzle](licenses/tegra_swizzle-MIT.txt), [Ryujinx](licenses/Ryujinx-MIT.txt) |
 | `port/test/TextureTest.cpp` | port of [Ryujinx](https://git.ryujinx.app)'s `SizeCalculator.cs` and `BlockLinearLayout.cs`, for comparison only | MIT: [text](licenses/Ryujinx-MIT.txt) |
 | `port/src/nvn/CleanPass.inc`, `PicturePass.inc` | EASU and RCAS after `ffx_fsr1.h` of [AMD FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR) | MIT: [text](licenses/AMD-FSR-MIT.txt) |
+| `port/src/nvn/Fsr3Shaders.inc` (written by `tools/fsr3_shaders.py`), constants and order of the passes in `Fsr3Pass.inc` | FSR 3.1 of the [AMD FidelityFX SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK) 1.1.4 | MIT: [text](licenses/AMD-FidelityFX-MIT.txt) |
 | `port/src/nvn/CleanPass.inc` | edge smoothing after the paper "SMAA: Enhanced Subpixel Morphological Antialiasing" (Jimenez et al. 2012); own code, no part of theirs | nothing included |
 | `port/src/nvn/` | otherwise: values and layouts compared with deko3d, Ryujinx, yuzu and Mesa | see those projects |
 

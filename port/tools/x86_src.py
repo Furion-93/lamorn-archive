@@ -391,6 +391,10 @@ PORT = {
          'extern "C" void mp4x_read_picture(void* context, void* target, void* view);\n'),
         ('        new ((frame + 0x938)) Result(((Result (*)(void*, u64))v5)(a1, 0x0));\n',
          '        new ((frame + 0x938)) Result(((Result (*)(void*, u64))v5)(a1, 0x0)); mp4x_read_picture(self, a1, frame + 0x938);\n')],
+    'src/ctor/Ctor3312B8.cpp': [
+        ('extern const f32 G_71013BEC6C __asm__("g_71013BEC6C");\n',
+         'extern const f32 G_71013BEC6C __asm__("g_71013BEC6C"); extern "C" f32 mp4x_least_share();\n'),
+        ('          f32 v67 = G_71013BEC6C;  // warm 1\n', '          f32 v67 = mp4x_least_share();  // warm 1\n')],
     'src/ctor/CtorDA2870.cpp': [
         ('void Fn_71000A2CA0(u64, u64, u64) __asm__("Fn_71000A2CA0");\n',
          'void Fn_71000A2CA0(u64, u64, u64) __asm__("Fn_71000A2CA0"); '

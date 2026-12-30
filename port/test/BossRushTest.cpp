@@ -44,6 +44,8 @@ bool mp4x_story_been(u8*, const u8*) { return sBeen; }
 void mp4x_story_move(u8*, const double* at) { sMoved++, std::copy(at, at + 3, sAt); }
 bool mp4x_paused(const u8*) { return sPaused; }
 bool mp4x_scene_runs() { return sScene; }
+int sStep = 0;  // of his entrance
+const u8* mp4x_scene_name(int* steps) { return *steps = sStep, sScene && sStep ? kEntrance.bytes : nullptr; }
 const u8* mp4x_story_room(const u8*) { return sInRoom ? sRoom.bytes : nullptr; }
 constexpr int kVarmis = [] { int i = 0; while (!kBosses[i].roams) i++; return i; }();
 int& sStory = sBeaten[kVarmis];  // his stage of the story: 4 or more, he is dead
@@ -697,6 +699,23 @@ int main() {
     const int started = sBegun;
     Arrive(), Pass(4);
     CHECK(sBegun == started + 1 && Fights() && !mp4x_bossrush_aura(&aura));  // he is not found yet
+    // his entrance: only that scene is to be seen, first black, then he, and his light turns as he clenches his fist
+    static u8 sActor[0x150], sActorInfo[0x20], sLook[0x30], sNode[0x180];
+    static float sBox[6] = {20, 5, 30, 26, 12, 36};
+    part(0x712, sActor, sActorInfo, kActor);
+    At<u8*>(sActor, kActorRenderer) = sLook, At<u8*>(sLook, kNode) = sNode, At<u8>(sNode, kBoxKind) = kInWorld, At<float*>(sNode, kBox) = sBox;
+    CHECK(mp4x_bossrush_shows(kEntrance.bytes) && !mp4x_bossrush_shows(kRest.bytes) && mp4x_bossrush_skips());
+    sScene = true, sStep = kRift - 1, Pass(0.05);
+    CHECK(gEx.covers && !mp4x_bossrush_aura(&aura) && !gEntered);
+    sStep = kClenches - 1, Pass(0.4);
+    CHECK(!gEx.covers && !mp4x_bossrush_aura(&aura) && gEntered);
+    sStep = (kClenches + kBurns) / 2, Pass(0.05);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.turned > 0.3f && aura.turned < 0.7f && aura.place[0] == 23 && aura.place[1] == 6 && aura.place[2] == 33);
+    sStep = kStrikes, Pass(0.05);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.turned == 1 && !aura.strict && Near(aura.amount, 1) && Near(aura.rage, 1) && !gEx.stands);
+    sStep = kCalms, sBox[0] = 0, sBox[3] = 100, Pass(0.05);  // no box to go by: his light stays turned
+    CHECK(mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount == 0);
+    sScene = false, sStep = 0;
     part(0x710, sFigure, sFigureInfo, kFigure), part(0x711, sHeart, sHeartInfo, kBosses[kEx].heart);
     At<u8*>(sFigure, 0x20) = sBody, At<float*>(sBody, 0x38) = sPose, At<u8**>(sFigure, kModel) = &sModels, At<float>(sModel, kPace) = 1, At<u8*>(sHeart, kPhases) = sPhases, At<float>(sPhases, kMost) = 3500, At<float>(sPhases, kLeft) = 1900;
     Pass(2);
@@ -714,8 +733,10 @@ int main() {
     CHECK(gEx.phase == 2 && !gEx.fury && aura.amount < 1);
     sHealthNow = 100, At<float>(sModel, kPace) = 1, Pass(0.05);
     CHECK(gEx.fury && Near(At<float>(sModel, kPace) * 10, kFurious * 10) && mp4x_bossrush_aura(&aura) && aura.amount == 1);
-    // a defeat, and on from the "last checkpoint": the room begins with the tunnel again
+    CHECK(!gEx.covers && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.strict == 1);
+    // a defeat, and on from the "last checkpoint": the room begins with the tunnel again, and he has no entrance
     sEnergy = 0, Pass(1), sEnergy = 99, Pass(3);
+    CHECK(!mp4x_bossrush_shows(kEntrance.bytes));
     CHECK(sBegun == started + 2 && Fights() && !gEx.fury);
     mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), slowly(kBlow + kFades + 1);
     CHECK(!On() && !gVisitsEx);

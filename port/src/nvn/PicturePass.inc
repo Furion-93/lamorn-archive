@@ -131,7 +131,7 @@ void PassMore(GLuint* texture, const float* values, int count) {
 // Only used while one of the settings differs from the standard or for that; otherwise Present copies as before.
 bool PictureChanged() {
     using namespace port::settings;
-    return Value(Scaling) || Value(Sharpening) || Value(Smoothing) || Value(Gradients) || Value(Upscaling) != 100 || Value(Gamma) != 100 || Value(Contrast) != 100 || Value(Saturation) != 100 || Value(ColorFilter);
+    return Value(Scaling) || PictureSharpening() || EdgeSmoothing() || Value(Gradients) || Value(Upscaling) < 100 || Value(Gamma) != 100 || Value(Contrast) != 100 || Value(Saturation) != 100 || Value(ColorFilter);
 }
 
 PassShader kPicture{R"(#version 450
@@ -246,13 +246,13 @@ bool DrawPicture(const GlTexture& t, GLuint target, int cx, int cy, int cw, int 
     }
     using namespace port::settings;
     GLuint image = t.id;
-    if (Value(Smoothing) == 2 && !gSceneSmooth)
+    if (EdgeSmoothing() == 2 && !gSceneSmooth)
         if (const PassTarget* s = SmoothEdges(image, GL_RGBA8, cx, cy, cw, ch)) image = s->texture, cx = cy = 0;
     bool enlarged = false;
-    if (Value(Upscaling) != 100 && cw < to.w)
+    if (Value(Upscaling) < 100 && cw < to.w)
         if (const PassTarget* s = Enlarge(image, cx, cy, cw, ch, to.w, to.h)) image = s->texture, cx = cy = 0, cw = to.w, ch = to.h, enlarged = true;
     if (image != t.id) glf.BindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
-    const int values[] = {flip, cx, cy, cw, ch, Value(Scaling), Value(Sharpening), Value(Smoothing), Value(Gamma), Value(Contrast), Value(Saturation),
+    const int values[] = {flip, cx, cy, cw, ch, Value(Scaling), PictureSharpening(), EdgeSmoothing(), Value(Gamma), Value(Contrast), Value(Saturation),
                           Value(ColorFilter), Value(FilterStrength), Value(Gradients), enlarged};
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1i(program, i, values[i]);
     PassState();

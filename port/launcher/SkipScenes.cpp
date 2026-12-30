@@ -4,6 +4,7 @@
 // All that look at the marks: Fn_710003A208 takes the button, Fn_7100602134 shows the prompt, Init147764 counts how long the scene
 // runs (the button works after 2 seconds) and Fn_710003D7A8 starts that count again at a cut, unless the scene is marked.
 // In a boss rush (BossRush.cpp) every scene is skipped by itself: the marks are the same, and the button is taken as pressed (Fn_71001103A4).
+// The entrance of Sylux EX runs there too, until the button (mp4x_bossrush_shows).
 // Left alone: what a boss does to her within a fight (kFights). One lift has to be under her after it (kRide).
 // The camera has the mark "always" only while they run: nothing gets into the save.
 #include <algorithm>
@@ -41,8 +42,10 @@ bool GAME mp4x_story_spot(const u8* world, double* at);
 void GAME mp4x_story_move(u8* world, const double* at);
 GAME const u8* mp4x_story_room(const u8* world);  // StoryStart.cpp: the room she is in, null: it changes
 bool mp4x_bossrush_skips();  // BossRush.cpp
+bool mp4x_bossrush_shows(const u8* scene);  // this one is to be seen, and only the button skips it
 GAME void mp4x_scene_after(u8* world);  // for FreeGame.cpp: each step of the world
 bool mp4x_scene_runs();  // for FreeGame.cpp: a cutscene is on the screen
+const u8* mp4x_scene_name(int* steps);  // for SyluxEx.inc: the scene that runs (its GUID in the room's file), and the steps it has done; null: none, or not known
 int mp4x_scene_steps(double* since);  // for FrameStep.cpp: steps a cutscene did since the last call, seconds since the first of them
 }
 
@@ -64,7 +67,10 @@ u8* Camera(u8* player) {
 }
 
 std::chrono::steady_clock::time_point gScene{}, gFirstStep{};
-int gSteps = 0;
+constexpr int kApart = 30;
+int gSteps = 0, gOfScene = 0, gApart = 0;  // since the last call; of the scene that runs; without a scene since then: more than kApart, and it is over
+u8 gName[16] = {};
+bool gNamed = false;
 
 constexpr float kRunsFirst = 0.3f, kLongEnough = 1000;  // seconds a scene runs before it is skipped by itself; and what the game takes for more than its 2
 bool gPresses = false;  // the skip button, for the call that asks for it
@@ -144,6 +150,10 @@ bool Asked(u8* player) { return At<u32>(player, kPlayerSkipTo) != ~0u || At<u8>(
 }  // namespace
 
 bool mp4x_scene_runs() { return std::chrono::steady_clock::now() - gScene < std::chrono::milliseconds(700); }
+const u8* mp4x_scene_name(int* steps) {
+    *steps = gOfScene;
+    return gNamed ? gName : nullptr;
+}
 int mp4x_scene_steps(double* since) {
     *since = std::chrono::duration<double>(std::chrono::steady_clock::now() - gFirstStep).count();
     return std::exchange(gSteps, 0);
@@ -153,17 +163,21 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     u8* const camera = Camera(player);
     static const bool log = std::getenv("MP4X_SCENES") != nullptr;  // for tests: names the mark of each scene that starts
     static u8* last = nullptr;
-    if (log && camera != last) TellStart(Scene(world, camera), camera);
     const u8* const scene = Scene(world, camera);
     if (camera) {
+        if (scene && (!gNamed || std::memcmp(gName, scene, 16))) std::memcpy(gName, scene, 16), gNamed = true, gOfScene = 0;
+        gOfScene++, gApart = 0;
         port::nvn::gl::SceneRuns(), gScene = std::chrono::steady_clock::now();
         if (!gSteps++) gFirstStep = gScene;
+    } else if (gNamed && ++gApart > kApart) {
+        gNamed = false, gOfScene = 0;
     }
+    if (log && camera != last) TellStart(scene, camera);
     const bool before = Asked(player);
     u64 result;
     {
         Always always(world, camera);
-        const bool skips = !before && mp4x_bossrush_skips() && !Fights(world, camera) && At<float>(player, kPlayerTime) >= kRunsFirst;
+        const bool skips = !before && mp4x_bossrush_skips() && !(gNamed && mp4x_bossrush_shows(gName)) && !Fights(world, camera) && At<float>(player, kPlayerTime) >= kRunsFirst;
         const float time = At<float>(player, kPlayerTime);
         if (skips) gPresses = true, At<float>(player, kPlayerTime) = kLongEnough;
         result = __real_Fn_710003A208(player, world, input);

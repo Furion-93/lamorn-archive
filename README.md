@@ -44,7 +44,7 @@ AVX2, FMA, glibc 2.38 and Vulkan 1.3 or OpenGL 4.5 are fixed: the game does not 
 and where it does not start the game takes OpenGL. **The rest is an estimate**, and the processors and
 graphics cards named have not been tried. The game has mainly been tested on one PC with Windows 11, a Ryzen 7 9800X3D, 64 GB and a GeForce
 RTX 4080 SUPER. In Fury Green it used about 6 GB of memory and 4.5 GB of video memory there and ran at about 140 FPS in 4K. On a slower
-card a lower resolution, FSR 1 or a lower quality level helps. Does it run on yours? [Tell us](https://github.com/Furion-93/lamorn-archive/issues/new?template=hardware_report.yml).
+card a lower resolution, FSR or a lower quality level helps. Does it run on yours? [Tell us](https://github.com/Furion-93/lamorn-archive/issues/new?template=hardware_report.yml).
 
 ## State
 
@@ -68,7 +68,7 @@ console; what changes is up to you.
 - Aspect ratio 16:9, 21:9 or that of the window (up to 32:9): more picture at the sides, not stretched
 - Field of view from 70 to 120 degrees
 - Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA
-- Upscaling with AMD FSR 1 for slower graphics cards
+- Upscaling with AMD FSR 1 or, with Vulkan, FSR 3.1
 - Reflections, ambient occlusion, soft shadow edges, smooth gradients and adjustable glow, each on its own
 - Sol Valley with changing weather: clouds, and storms of sand or thunder that cross the desert; wet ground, and light shafts of the sun
 - Time of day in Sol Valley: day, evening, night, morning or a changing day, with stars, a moon and shadows that move along

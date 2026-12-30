@@ -11,12 +11,20 @@ namespace settings = port::settings;
 namespace {
 std::string sDone;
 struct Game {
-    std::vector<u8> state = std::vector<u8>(0x81C40), directory = std::vector<u8>(16);
+    std::vector<u8> state = std::vector<u8>(0x81C40), directory = std::vector<u8>(0x170), scans = std::vector<u8>(3 * 8);
+    std::vector<u8> inventory = std::vector<u8>(0x70), keys = std::vector<u8>(2 * 20), values = std::vector<u8>(2 * 24);
     int story;  // -1: rooms are missing, else mp4x_story_finished
     explicit Game(int kind, bool finished = false) : story(kind) {
         At<u8*>(state.data(), kStory) = (u8*)&story, At<u8*>(state.data(), kDirectory) = directory.data();
         directory[kFinished] = finished;
+        At<int>(directory.data(), kKnown + 16) = 3, At<u8*>(directory.data(), kKnown + 24) = scans.data();
+        for (int i = 0; i < 3; i++) Scan(i) = i == 0, At<u32>(scans.data(), 8 * i + 4) = i == 2 ? 10 : i;  // the last one is in the tab that does not count
+        At<u8*>(state.data(), kInventory) = inventory.data(), At<double>(state.data(), kTime) = 100;
+        At<int>(inventory.data(), 0x48) = 2, At<u8*>(inventory.data(), 0x50) = keys.data(), At<u8*>(inventory.data(), 0x60) = values.data();
+        for (int i = 0; i < 2; i++) At<u32>(keys.data(), 20 * i) = 0x10 + i, Most(i) = 5.f + i;
     }
+    float& Scan(int i) { return At<float>(scans.data(), 8 * i); }
+    float& Most(int i) { return At<float>(values.data(), 24 * i + 12); }
     u8* get() { return state.data(); }
     bool Flag() const { return directory[kFinished]; }
 };
@@ -36,6 +44,7 @@ Game sReduced(-1);
 u8 sMade[0x7F570];
 int sKept = 7;
 bool sRush = false;
+Game* sWhole = nullptr;  // what is read from the slot's other save
 void Choose(bool on) { settings::SetPosition(settings::AfterFinish, on); }
 }  // namespace
 
@@ -49,6 +58,7 @@ u64 __real__Z10Init8F7564P9Obj8F7564Phjj(u8* saves, u8* state, u32 entry, u32 he
     return 0;
 }
 u64 __real_Fn_7100978FEC(u8* saves, u64 entry, u8* game) {
+    if (sWhole) return sDone += "w" + std::to_string(entry), At<u8*>(game, 8) = sWhole->get(), 0;
     sDone += At<u8*>(saves, kEntries + 16 * entry + 8) == sMade ? "L" : "?";
     At<u8*>(game, 8) = sReduced.get();
     return 0;
@@ -56,6 +66,12 @@ u64 __real_Fn_7100978FEC(u8* saves, u64 entry, u8* game) {
 u32 __real_Fn_7100C43F7C(u8*, u8* state, u8*) { return !state ? 0 : *Finished(state) ? 1 : 2; }
 void Fn_710082AF84(u8*, const u8* room) { sDone += room == kStart ? "B" : std::memcmp(room, kStation, 16) ? "?" : "S"; }
 void Fn_71002CA574(u8*) { sDone += "W"; }
+void Fn_71008F76EC(u8* state, u64 entry) { sDone += sWhole && state == sWhole->get() ? "e" + std::to_string(entry) : "?"; }
+u64 _Z9Get8F7EDCP9Obj8F7EDCPh(u8* save, u8* state) {  // the end is among what it copies
+    sDone += *Finished(state) ? "g" : "?";
+    return *Finished(At<u8*>(save, kGameOf)) = true, 0;
+}
+bool mp4x_story_whole(const u8* table) { return At<int>(table, 0) >= 0; }
 bool mp4x_bossrush_on() { return sRush; }
 void Fn_71008F77B4(u8* save, u8* state) { sDone += save == sMade && state == sReduced.get() ? "b" : "?"; }
 void Fn_71000410C8(void* entry) { sDone += At<u8*>(entry, 8) == sMade ? "F" : "?"; }
@@ -112,6 +128,45 @@ int main() {
         CHECK(loads(&before, &state).empty() && state == before.get() && loads(&after, &state).empty() && state == after.get() && after.story == 1);
         CHECK(loads(&just, &state) == (on ? "SW" : "BRbLF") && state == (on ? just.get() : sReduced.get()) && just.story == (on ? 1 : 2));
         CHECK(loads(&old, &state) == (on ? "rSW" : "") && state == old.get() && old.Flag() == !on);
+    }
+    // a finished game of the game itself: the slot's other save has the world, if it is the same game before the finale
+    for (u32 entry : {0u, 5u}) {
+        const u32 beside = (entry + 3) % 6;
+        int scanned = 0;  // percent, in the finished one
+        float scans[3];
+        const auto loads = [&](Game& before) {
+            Choose(true);
+            Saves both;
+            Game old(-1, true), read(-1, true), whole(0);  // in the slot, read from it, and read from the other one
+            At<int>(old.directory.data(), kScanned) = scanned;
+            both.Hold(entry, &old), both.Hold(beside, &before);
+            alignas(8) u8 game[16] = {1};
+            At<u8*>(game, 8) = read.get(), sWhole = &whole;
+            mp4x_finish_loaded(both.bytes.data(), entry, game);
+            sWhole = nullptr;
+            Game* const now = At<u8*>(game, 8) == whole.get() ? &whole : &read;
+            CHECK(At<u8*>(game, 8) == now->get() && !now->Flag() && now->story == 1 && old.Flag() && old.story == -1 && before.story != 2);
+            for (int i = 0; i < 3; i++) scans[i] = now->Scan(i);
+            return Done1();
+        };
+        const std::string restored = "w" + std::to_string(beside) + "g" + "e" + std::to_string(entry) + "SW";
+        Game before(0);
+        CHECK(loads(before) == restored);
+        CHECK(scans[0] == 1 && scans[1] == 0 && scans[2] == 0);
+        scanned = 99;
+        CHECK(loads(before) == restored && scans[0] == 1 && scans[1] == 0);
+        scanned = 100;  // the two of the tower as well
+        CHECK(loads(before) == restored && scans[1] == 1 && scans[2] == 0);
+        At<double>(before.state.data(), kTime) = 101;  // later than the end: another game
+        CHECK(loads(before) == "rSW");
+        At<double>(before.state.data(), kTime) = 99;
+        CHECK(loads(before) == restored);
+        std::swap(At<u32>(before.keys.data(), 0), At<u32>(before.keys.data(), 20)), std::swap(before.Most(0), before.Most(1));
+        CHECK(loads(before) == restored);
+        before.Most(1) = 4;  // she had less there
+        CHECK(loads(before) == "rSW");
+        Game after(1), early(-1), over(-1, true);
+        CHECK(loads(after) == "rSW" && loads(early) == "rSW" && loads(over) == "rSW");
     }
     CHECK(mp4x_finish_is(Game(1).get()) && mp4x_finish_is(Game(2).get()) && !mp4x_finish_is(Game(0).get()) && !mp4x_finish_is(nullptr));
     return Done();

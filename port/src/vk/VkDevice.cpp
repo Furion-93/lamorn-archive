@@ -334,6 +334,7 @@ bool CreateDevice(SDL_Window* window, bool noSoftware) {
     // MP4_VKNOCACHECONTROL=1: every pipeline a draw may do without for a moment goes to a thread (lavapipe has all at once)
     if (const char* slow = std::getenv("MP4_VKSLOWCOMPILE")) gDev.slowCompile = std::atoi(slow);
     gDev.cacheControl = f13.pipelineCreationCacheControl && !EnvOn("MP4_VKNOCACHECONTROL") && !gDev.slowCompile;
+    gDev.allCached = EnvOn("MP4_VKALLCACHED");
     gDev.provokingLast = provoking.provokingVertexLast;
     {
         VkPhysicalDeviceVulkan12Properties p12{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_PROPERTIES};

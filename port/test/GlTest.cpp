@@ -2726,6 +2726,7 @@ static void Run() {
     {
         PROC(void (*)(void*, int, int, int), nvnCommandBufferDrawArrays);
         PROC(void (*)(void*, int, int, int, int, int), nvnCommandBufferDrawArraysInstanced);
+        PROC(void (*)(void*, uint8_t, int), nvnCommandBufferSetPrimitiveRestart);
         const uint64_t out = base + 0x70000;
         uint8_t* mem = bufMem.data() + 0x70000;
         const float own[12] = {-1, -1, 0, 0, 0, -1, 1, 0, -1, 0, 0, 1};  // a triangle of the game, lower left
@@ -2737,6 +2738,8 @@ static void Run() {
             std::memset(mem, 0xEE, 0x10000);
             std::memset(counters, 0, 64);
             std::memcpy(mem + 0xF000, own, 48);
+            const uint16_t restarts[10] = {0, 1, 2, 0xFFFF, 3, 0xFFFF, 1, 2, 3, 0};
+            std::memcpy(mem + 0xE000, restarts, sizeof(restarts));
             nvnCommandBufferBeginRecording(&cb);
             nvnCommandBufferSetRasterizerDiscard(&cb, 1);
             nvnCommandBufferResetCounter(&cb, 14);
@@ -2750,6 +2753,17 @@ static void Run() {
                     nvnCommandBufferDrawElements(&cb, primitive, 1, 4, base + 0x100);
                     nvnCommandBufferEndTransformFeedback(&cb, at + 0x3F0);
                 }
+            // primitive restart, with the index in it and without
+            nvnCommandBufferSetPrimitiveRestart(&cb, 1, 0xFFFF);
+            for (int primitive : {3, 4, 5, 6}) {
+                const uint64_t at = out + 0xD800 + 0x100 * (uint64_t)primitive;
+                nvnCommandBufferBindTransformFeedbackBuffer(&cb, 0, at, 0x100);
+                nvnCommandBufferBeginTransformFeedback(&cb, base + 0xB800);
+                if (primitive == 4) nvnCommandBufferDrawElements(&cb, primitive, 1, 6, base + 0x100);
+                else nvnCommandBufferDrawElements(&cb, primitive, 1, 10, base + 0x7E000);
+                nvnCommandBufferEndTransformFeedback(&cb, base + 0xB820);
+            }
+            nvnCommandBufferSetPrimitiveRestart(&cb, 0, 0xFFFF);
             nvnCommandBufferReportCounter(&cb, 14, base + 0xB000);
             // 6 vertices behind the 3 of the game: (u, v, 0, 1) as position and uv, the upper right quarter
             nvnCommandBufferBindTransformFeedbackBuffer(&cb, 0, base + 0x7F030, 0x60);
@@ -4822,6 +4836,61 @@ static void Run() {
                     reinterpret_cast<void (*)(unsigned, int, unsigned, int, int)>(GlProc("glTextureStorage2D"))(color, 1, 0x8058, 8, 8);
                     reinterpret_cast<void (*)(unsigned, unsigned, unsigned, int)>(GlProc("glNamedFramebufferTexture"))(fbo, 0x8CE0, color, 0);
                     SetPresentTarget(fbo, 8, 8);
+                    {  // a program that comes again: threads make the pipelines it was drawn with before, the draw finds them
+                        const auto proc = [](auto* f, const char* name) { return reinterpret_cast<decltype(f)>(GlProc(name)); };
+                        const auto glCreateShader = proc((unsigned (*)(unsigned))nullptr, "glCreateShader");
+                        const auto glShaderSource = proc((void (*)(unsigned, int, const char* const*, const int*))nullptr, "glShaderSource");
+                        const auto glCompileShader = proc((void (*)(unsigned))nullptr, "glCompileShader");
+                        const auto glCreateProgram = proc((unsigned (*)())nullptr, "glCreateProgram");
+                        const auto glAttachShader = proc((void (*)(unsigned, unsigned))nullptr, "glAttachShader");
+                        const auto glLinkProgram = proc((void (*)(unsigned))nullptr, "glLinkProgram");
+                        const auto glGetProgramiv = proc((void (*)(unsigned, unsigned, int*))nullptr, "glGetProgramiv");
+                        const auto glUseProgram = proc((void (*)(unsigned))nullptr, "glUseProgram");
+                        const auto glBindFramebuffer = proc((void (*)(unsigned, unsigned))nullptr, "glBindFramebuffer");
+                        const auto draw = proc((void (*)(unsigned, int, int, int, unsigned))nullptr, "glDrawArraysInstancedBaseInstance");
+                        const auto glReadPixels = proc((void (*)(int, int, int, int, unsigned, unsigned, void*))nullptr, "glReadPixels");
+                        const auto glCreateVertexArrays = proc((void (*)(int, unsigned*))nullptr, "glCreateVertexArrays");
+                        const auto glBindVertexArray = proc((void (*)(unsigned))nullptr, "glBindVertexArray");
+                        const auto glViewportIndexedf = proc((void (*)(unsigned, float, float, float, float))nullptr, "glViewportIndexedf");
+                        const auto glDisable = proc((void (*)(unsigned))nullptr, "glDisable");
+                        const auto glColorMaski = proc((void (*)(unsigned, unsigned char, unsigned char, unsigned char, unsigned char))nullptr, "glColorMaski");
+                        unsigned vao = 0;
+                        glCreateVertexArrays(1, &vao);
+                        const auto once = [&](bool wait) {
+                            const char* const text[2] = {
+                                "#version 450\nvoid main() { gl_Position = vec4(gl_VertexIndex == 1 ? 3.0 : -1.0, gl_VertexIndex == 2 ? 3.0 : -1.0, 0.5, 1.0); }\n",
+                                "#version 450\nlayout(location = 0) out vec4 c;\nvoid main() { c = vec4(0.25, 0.5, 0.75, 1.0); }\n"};
+                            const unsigned program = glCreateProgram();
+                            for (int i = 0; i < 2; i++) {
+                                const unsigned s = glCreateShader(i ? 0x8B30 : 0x8B31);
+                                glShaderSource(s, 1, &text[i], nullptr), glCompileShader(s), glAttachShader(program, s);
+                            }
+                            int linked = 0;
+                            glLinkProgram(program), glGetProgramiv(program, 0x8B82, &linked);
+                            CHECK(linked);
+                            port::vk::PrepareStates(program, 0x1234);
+                            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+                            while (wait && port::vk::CompilesOpen() && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                            glUseProgram(program), glBindVertexArray(vao), glBindFramebuffer(0x8D40, fbo);
+                            glViewportIndexedf(0, 0, 0, 8, 8);
+                            for (unsigned what : {0x0B71u, 0x0BE2u, 0x0C11u, 0x0B44u, 0x0B90u, 0x8C89u}) glDisable(what);
+                            glColorMaski(0, 1, 1, 1, 1);
+                            draw(4, 0, 3, 1, 0);
+                            uint8_t pixel[4] = {};
+                            glReadPixels(4, 4, 1, 1, 0x1908, 0x1401, pixel);
+                            glUseProgram(0), glBindVertexArray(0), glBindFramebuffer(0x8D40, 0);
+                            reinterpret_cast<void (*)(unsigned)>(GlProc("glDeleteProgram"))(program);
+                            CHECK(pixel[0] == 64 && pixel[1] == 128 && pixel[2] == 191);
+                        };
+                        const uint64_t taken = port::vk::StatesTaken();
+                        once(false);
+                        CHECK(port::vk::StatesTaken() == taken);
+                        once(true);
+                        std::printf("a program that comes again: %d pipeline made ahead\n", (int)(port::vk::StatesTaken() - taken));
+                        CHECK(port::vk::StatesTaken() == taken + (std::getenv("MP4_VKALLCACHED") ? 1 : 0));
+                        once(false);  // no time for a thread: right all the same
+                        ForgetGlState();
+                    }
                     SetSlowCompile(100);
                     shader(7, 0.5625f);
                     const uint64_t held = PicturesHeld();

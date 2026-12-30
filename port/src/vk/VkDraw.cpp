@@ -5,9 +5,12 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <cstdio>
+#include <filesystem>
 #include <limits>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 #include "Hitch.h"
 #include "port/Port.h"
@@ -699,7 +702,7 @@ VkPipeline Create(const Stages& from, const PipelineKey& k, uint32_t part, bool 
         if (part != kPixelPart) ci.pDepthStencilState = nullptr;
         if (part != kOutputPart) ci.pMultisampleState = nullptr, ci.pColorBlendState = nullptr;
     }
-    if (quick) ci.flags |= VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT;
+    if (quick && !gDev.allCached) ci.flags |= VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT;
     nvn::HitchTimer hitch(nvn::gl::kHitchPipeline);
     VkPipeline line = VK_NULL_HANDLE;
     SlowCompile(part == 0 ? 2 : part == kFrontPart || part == kPixelPart ? 1 : 0);
@@ -816,6 +819,8 @@ void StoreNowAndThen() {
 // What the draws left out since ForgetMissing wait for
 std::vector<std::shared_ptr<Line>> gMissing;
 
+#include "States.inc"
+
 // wait false: one the driver has to compile is made by a thread; *ready says whether it is there
 VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topology, bool wait = true, bool* ready = nullptr) {
     const State& g = gState;
@@ -869,6 +874,17 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
     if (fresh) it = prog.pipelines.emplace(k, std::make_shared<Line>()).first;
     const std::shared_ptr<Line> held = it->second;
     Line& l = *held;
+    Made ahead = Made::No;
+    if (fresh) {
+        Remember(prog, k);
+        ahead = TakeAhead(prog, k, l, wait);
+        if (ahead == Made::Yes || ahead == Made::Late) {
+            const VkPipeline line = l.line;
+            if (ahead == Made::Late) prog.pipelines.erase(it);
+            if (ready) *ready = ahead == Made::Yes;
+            return line;
+        }
+    }
     if (l.state == Line::kDone) {
         if (l.whole.load(std::memory_order_relaxed)) {  // the better one is there
             Later([old = l.line] { vk.DestroyPipeline(gDev.device, old, nullptr); });
@@ -877,7 +893,16 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
         if (ready) *ready = true;
         return l.line;
     }
-    if (fresh && gDev.cacheControl) {
+    if (fresh && gDev.cacheControl && ahead != Made::MustCompile) {
+        if (!wait && QuickSpent()) {  // the rest of a new room's in the next pictures, made by threads
+            prog.pipelines.erase(it);
+            const std::shared_ptr<Line> later = Ahead(prog, k);
+            StartWork([later, &prog, k] { MakeQuick(prog, k, *later); }, 1);  // ~Program waits for it
+            gMissing.push_back(later);
+            if (ready) *ready = false;
+            return VK_NULL_HANDLE;
+        }
+        QuickTimer timer;
         bool compile = true;
         const VkPipeline line = MakePipeline(prog, k, true, &compile);
         if (!compile) {
@@ -1307,6 +1332,79 @@ bool Prepared(GLenum mode) {
     bool ready = true;
     if (t.w && t.h) PipelineFor(*g.program, t, Topology(mode), false, &ready);
     return ready;
+}
+
+// ---- States.inc for the others
+void MakeAhead(const std::shared_ptr<Program>& p, uint64_t name) {
+    if (p->name || !Remembers() || !Ready(*p) || p->compute) return;
+    p->name = name;
+    std::vector<PipelineKey> known;
+    {
+        std::lock_guard<std::mutex> lock(gKnown.mutex);
+        if (const auto it = gKnown.of.find(name); it != gKnown.of.end()) known = it->second;
+    }
+    std::vector<std::pair<PipelineKey, std::shared_ptr<Line>>> all;
+    for (const PipelineKey& k : known)
+        if (!p->pipelines.count(k)) all.push_back({k, Ahead(*p, k)});
+    if (all.empty()) return;
+    // ~Program ends all lines, and with them this
+    StartWork([all = std::move(all), prog = p.get()] {
+        for (const auto& [k, l] : all) MakeQuick(*prog, k, *l);
+    }, 1);
+}
+uint64_t StatesTaken() { return gStatesTaken; }
+
+void LoadStates() {
+    std::lock_guard<std::mutex> lock(gKnown.mutex);
+    gKnown.of.clear(), gKnown.changed = false;
+    std::FILE* f = std::fopen(StatesFile().c_str(), "rb");
+    if (!f) return;
+    StatesHeader h{};
+    const StatesHeader now = HeaderNow();
+    if (std::fread(&h, sizeof(h), 1, f) == 1 && !std::memcmp(&h, &now, sizeof(h))) {
+        struct { uint64_t name; PipelineKey k; } e;
+        while (std::fread(&e, sizeof(e), 1, f) == 1) {
+            auto& all = gKnown.of[e.name];
+            if (all.size() < kStatesPerProgram) all.push_back(e.k);
+        }
+    }
+    std::fclose(f);
+    port::Log("vk: the states of %zu programs are known from earlier", gKnown.of.size());
+}
+void StoreStates() {
+    static std::mutex writing;
+    std::lock_guard<std::mutex> one(writing);
+    std::vector<uint8_t> data;
+    const StatesHeader h = HeaderNow();
+    const auto put = [&](const void* p, size_t n) { data.insert(data.end(), static_cast<const uint8_t*>(p), static_cast<const uint8_t*>(p) + n); };
+    {
+        std::lock_guard<std::mutex> lock(gKnown.mutex);
+        if (!std::exchange(gKnown.changed, false)) return;
+        put(&h, sizeof(h));
+        for (const auto& [name, all] : gKnown.of)
+            for (const PipelineKey& k : all) put(&name, sizeof(name)), put(&k, sizeof(k));
+    }
+    std::error_code ec;
+    std::filesystem::create_directories(port::HostPath(port::GetConfig().shaderCachePath), ec);
+    const std::string file = StatesFile(), made = file + ".new";  // whole or not at all
+    std::FILE* f = std::fopen(made.c_str(), "wb");
+    if (!f) return;
+    const bool ok = std::fwrite(data.data(), 1, data.size(), f) == data.size();
+    if (std::fclose(f) == 0 && ok) std::filesystem::rename(port::HostPath(made), port::HostPath(file), ec);
+}
+void StatesNextPicture() {
+    gQuickMs = 0;
+    using Clock = std::chrono::steady_clock;
+    static Clock::time_point last = Clock::now();
+    if (Clock::now() - last < std::chrono::seconds(60)) return;
+    last = Clock::now();
+    if (!Remembers()) return;
+    StartLater(StoreStates);
+    static uint64_t told = 0;
+    const uint64_t all = gStatesTaken + gStatesLate + gStatesNew;
+    if (all == std::exchange(told, all)) return;
+    port::Log("vk: pipelines for draws so far: %llu made before the first draw, %llu known but not in time, %llu new", (unsigned long long)gStatesTaken,
+              (unsigned long long)gStatesLate, (unsigned long long)gStatesNew);
 }
 
 bool LeftOutReady() {

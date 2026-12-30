@@ -3582,6 +3582,7 @@ bool UseShared(ProgramImpl* impl, GlProgram* p, const std::string& key) {
     if (!s.users++) gSharedIdle--;
     p->id = s.id, p->shared = &s;
     SetUpLinked(impl, p);
+    if (gVulkan) vk::PrepareStates(p->id, std::strtoull(key.c_str(), nullptr, 16));
     return true;
 }
 
@@ -3752,6 +3753,7 @@ GlProgram* FinishLink(ProgramImpl* impl, GlProgram* p) {
     if (!p->pendingCache.empty()) QueueStore(p->id, p->pendingCache);
     p->pendingCache.clear();
     Share(p, p->shareKey);
+    if (gVulkan && !p->shareKey.empty()) vk::PrepareStates(p->id, std::strtoull(p->shareKey.c_str(), nullptr, 16));
     return SetUpLinked(impl, p);
 }
 
@@ -6642,23 +6644,41 @@ void ReportCounter(int counter, uint64_t address, uint64_t time) {
 }
 
 // How many points, lines or triangles a draw without tessellation and geometry shader makes; -1: not known here
-int64_t PrimitivesOf(const GpuState& g, const DrawCmd& d) {
-    if (d.indexType >= 0 && g.primitiveRestart) return -1;
-    const int64_t n = std::max(0, d.count);
-    int64_t each;
-    switch (d.primitive) {
-    case 0: each = n; break;
-    case 1: each = n / 2; break;
-    case 2: each = n >= 2 ? n : 0; break;
-    case 3: each = n - 1; break;
-    case 4: each = n / 3; break;
+int64_t PrimitivesOf(int primitive, int64_t n) {  // of n vertices in a row
+    switch (primitive) {
+    case 0: return n;
+    case 1: return n / 2;
+    case 2: return n >= 2 ? n : 0;
+    case 3: return std::max<int64_t>(0, n - 1);
+    case 4: return n / 3;
     case 5:
-    case 6: each = n - 2; break;
-    case 7: each = n / 4 * 2; break;        // as ExpandQuads makes them
-    case 8: each = (n - 2) / 2 * 2; break;
+    case 6: return std::max<int64_t>(0, n - 2);
+    case 7: return n / 4 * 2;        // as ExpandQuads makes them
+    case 8: return std::max<int64_t>(0, (n - 2) / 2 * 2);
     default: return -1;
     }
-    return std::max<int64_t>(0, each) * std::max(1, d.instanceCount);
+}
+template <typename T>
+int64_t PrimitivesBetween(int primitive, const T* index, int64_t n, uint32_t restart) {
+    int64_t all = 0, from = 0;
+    for (int64_t i = 0; i < n; i++)
+        if (index[i] == restart) all += PrimitivesOf(primitive, i - from), from = i + 1;
+    return all + PrimitivesOf(primitive, n - from);
+}
+int64_t PrimitivesOf(const GpuState& g, const DrawCmd& d) {
+    const int64_t n = std::max(0, d.count), copies = std::max(1, d.instanceCount);
+    int64_t each = PrimitivesOf(d.primitive, n);
+    if (each < 0) return -1;
+    if (d.indexType >= 0 && g.primitiveRestart && n) {
+        // The game leaves restart on for whole groups of meshes. Not looking meant waiting for the GPU twice per mesh, 20 ms per picture
+        if (d.primitive >= 7) return -1;
+        const void* const index = reinterpret_cast<const void*>((uintptr_t)d.indexAddress);
+        FinishReads(index, (size_t)n * (size_t)NvnEnums::IndexSize(d.indexType));
+        each = d.indexType == 0   ? PrimitivesBetween(d.primitive, static_cast<const uint8_t*>(index), n, g.restartIndex)
+               : d.indexType == 1 ? PrimitivesBetween(d.primitive, static_cast<const uint16_t*>(index), n, g.restartIndex)
+                                  : PrimitivesBetween(d.primitive, static_cast<const uint32_t*>(index), n, g.restartIndex);
+    }
+    return each * copies;
 }
 
 // Captures one draw: the outputs go to a GL buffer and from there into the game's memory. Behind the GPU (ReadBack.h)
@@ -6715,6 +6735,9 @@ struct FeedbackScope {
             glf.BeginTransformFeedback(mode);  // counter 14's query goes on
             return;
         }
+        const char* const why = !p->feedbackVertex ? "not the vertex shader's outputs" : primitives < 0 ? "quads with restart" : mapped ? "into mapped pages"
+                                : bytes > kReadRing / 4 ? "too large" : "read-backs wait";
+        port::LogOnce(why, "gl: a vertex capture waits for the GPU: %s (primitive %d, %d vertices, %d times)", why, d.primitive, d.count, d.instanceCount);
         static GLuint buffer = 0, written = 0;
         if (!buffer) glf.CreateBuffers(1, &buffer);
         if (!written) glf.CreateQueries(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, 1, &written);
@@ -7627,6 +7650,10 @@ void HidePicture(int ms, bool softly) {
 void SceneRuns() { gSceneRuns.fetch_add(1, std::memory_order_relaxed); }
 uint64_t PicturesHeld() { return gPicturesHeld; }
 void SetSlowCompile(int ms) { vk::SetSlowCompile(ms); }
+void ForgetGlState() {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    InvalidateGlCache();
+}
 uint64_t DepthDrawsLeftOut() { return gDepthLeftOut; }
 void SetStoreContext(std::function<bool(bool)> current) {
     std::lock_guard<std::mutex> lock(gStore.mutex);

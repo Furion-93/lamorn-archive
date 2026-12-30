@@ -23,6 +23,7 @@
 #include "Devices.h"
 #include "ZeroDrift.h"
 #include "port/Message.h"
+#include "port/MouseMotion.h"
 #include "port/Journey.h"
 #include "port/Pause.h"
 #include "port/Photo.h"
@@ -167,6 +168,7 @@ struct Pad {
     // motion: the axes of the controller in the world (z is up)
     float axes[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
     float angle[3] = {};
+    float mouse[3] = {};  // what of state.gyro is the mouse: it turns the axes above not (port/MouseMotion.h)
 };
 Pad gPads[kPadCount];
 std::map<std::string, ZeroDrift> gZeros;  // by serial number: a Joy-Con that comes back keeps its zero
@@ -187,7 +189,8 @@ struct Latch {
     int64_t since;
 };
 Latch gLatched[SDL_NUM_SCANCODES] = {};
-float gMouseRate[2] = {};
+MouseSmoother gMouseSmoother;
+float gMouseTurned[2] = {};  // right and up, in turns, since MouseTurn
 
 struct Touch {
     bool down = false;
@@ -390,7 +393,8 @@ void ReadController(const Pad& pad, PadState* s) {
     }
 }
 
-void ReadKeyboard(PadState* s, const Pad& pad, float seconds) {
+void ReadKeyboard(PadState* s, Pad* pad, float seconds) {
+    for (float& v : pad->mouse) v = 0;
     std::vector<int> keys[kActions];
     for (int i = 0; i < kActions; i++) keys[i] = settings::Keys(i);
     const float speed = (float)settings::Value(settings::MouseSpeed) * 0.01f, up = settings::Value(settings::MouseInvert) ? -1.0f : 1.0f;
@@ -416,18 +420,20 @@ void ReadKeyboard(PadState* s, const Pad& pad, float seconds) {
     stick(kRStick, &s->rightX, &s->rightY);
     if (gCaptured) {
         float t = std::clamp(seconds, 0.001f, 0.1f);
-        float mix = std::min(1.0f, t / 0.02f);  // counts per second, smoothed over about 20 ms
-        for (int i = 0; i < 2; i++) gMouseRate[i] += ((float)gMouseMotion[i] / t - gMouseRate[i]) * mix;
-        if (settings::Value(settings::MouseSteers)) {  // yaw turns around the world's axis, whatever the pitch is
-            float yaw = -gMouseRate[0] * speed / 4000;
-            for (int i = 0; i < 3; i++) s->gyro[i] += yaw * pad.axes[i][2];
-            s->gyro[0] -= gMouseRate[1] * speed * up / 4000;
+        float rate[2];
+        gMouseSmoother.Take(gMouseMotion, t, rate);
+        if (settings::Value(settings::MouseSteers)) {
+            const float right = rate[0] * speed / 4000, high = -rate[1] * speed * up / 4000;
+            s->gyro[0] += pad->mouse[0] = high;
+            s->gyro[2] += pad->mouse[2] = -right;
+            gMouseTurned[0] += right * t;
+            gMouseTurned[1] += high * t;
         } else {
-            add(&s->rightX, gMouseRate[0] * speed * 16);
-            add(&s->rightY, -gMouseRate[1] * speed * up * 16);
+            add(&s->rightX, rate[0] * speed * 16);
+            add(&s->rightY, -rate[1] * speed * up * 16);
         }
     } else {
-        gMouseRate[0] = gMouseRate[1] = 0;
+        gMouseSmoother.Clear();
     }
     gMouseMotion[0] = gMouseMotion[1] = 0;
     int64_t now = NowNs();
@@ -452,8 +458,9 @@ void IntegrateMotion(Pad* p, float seconds) {
     };
     float rate[3];
     for (int i = 0; i < 3; i++) {
-        p->angle[i] += p->state.gyro[i] * seconds;
-        rate[i] = p->state.gyro[i] * kTau;
+        const float turn = p->state.gyro[i] - p->mouse[i];
+        p->angle[i] += turn * seconds;
+        rate[i] = turn * kTau;
     }
     const float* a = p->state.acceleration;
     float g = std::sqrt(dot(a, a));
@@ -516,7 +523,7 @@ void Poll() {  // gLock held
             if (first && (s.buttons || sticks)) pcmenu::Used(KindOf(p));
             s.buttons = pcmenu::MapPad(s.buttons, first);
             if (first) {
-                ReadKeyboard(&s, p, seconds);
+                ReadKeyboard(&s, &p, seconds);
                 s.buttons |= pcmenu::PointerButtons();
                 constexpr int kLean = AnalogStickMax / 2;
                 pcmenu::Lean(s.leftY > kLean || s.rightY > kLean ? 1 : s.leftY < -kLean || s.rightY < -kLean ? -1 : 0);
@@ -668,6 +675,12 @@ void HidUpdate() {
         if (gTellCapture && want == gCaptured) message::Show(gCaptured ? "R_MsgMouse" : "R_MsgMouseFree");
     }
     gTellCapture = false;
+}
+
+bool MouseTurn(float* turned) {
+    std::lock_guard lock(gLock);
+    for (int i = 0; i < 2; i++) turned[i] = std::exchange(gMouseTurned[i], 0.0f);
+    return gCaptured && settings::Value(settings::MouseSteers) != 0;
 }
 
 void HidShutdownDevices() {

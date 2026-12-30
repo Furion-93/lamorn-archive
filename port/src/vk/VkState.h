@@ -232,6 +232,8 @@ struct Program {
     uint64_t askedFront = ~0ull;  // the last FrontKey whose parts were given to the threads
     bool partsFail = false;       // whole pipelines only
     std::unordered_map<PipelineKey, std::shared_ptr<Line>, BytesHash, BytesHash> pipelines;
+    uint64_t name = 0;  // the same in every start (PrepareStates); 0: its states are not remembered
+    std::unordered_map<PipelineKey, std::shared_ptr<Line>, BytesHash, BytesHash> ahead;  // from States.inc: a draw moves them to `pipelines`
     std::shared_ptr<Line> compute;  // a compute program's only pipeline: a thread begins with it when the link is done
     void Finish();  // waits for the link; gLock held
     ~Program();
@@ -348,6 +350,10 @@ void Used(Track& t, bool write);
 void StartCompute(Program& prog);
 bool Prepared(GLenum mode);  // see PipelineReady
 bool LeftOutReady();         // MissingReady
+void MakeAhead(const std::shared_ptr<Program>& p, uint64_t name);  // PrepareStates
+void LoadStates();           // with the pipeline cache
+void StoreStates();
+void StatesNextPicture();
 void ForgetLeftOut();
 void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint baseVertex, GLuint baseInstance, GLenum indexType, size_t indices);
 void Dispatch(GLuint x, GLuint y, GLuint z);

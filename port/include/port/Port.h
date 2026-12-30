@@ -108,6 +108,7 @@ struct PadState {
     bool hasAcceleration = false;
     int kind = -1;               // injected: port/PcMenu.h Device, for the prompts; -1: a Switch controller
 };
+bool MouseTurn(float* turned);                       // right and up since the last call, in whole turns; false: the mouse is no motion sensor now
 void InjectPad(int player, const PadState* state);    // player 0..3; nullptr = back to the devices
 void PadRumble(int player, float* low, float* high);  // the last strengths sent, 0..1
 

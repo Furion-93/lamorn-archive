@@ -8,6 +8,15 @@ What changed for players and for people who work on the code. The newest changes
 
 - **Linux:** if the game's folder `MP4` is a link to another drive, the launcher no longer removes that link when it closes. The game files
   themselves were never touched. If the link is gone, create it again
+- **After the finale the world stays as it was:** a finished game keeps its world, its map and all scans as before the Chrono Tower, those of the
+  tower included. Until now the world was reset and the map was gone. Games that were already reset are not repaired
+- **Fewer stutters at doors (Vulkan):** the port remembers what a room needed for drawing and prepares it in the background while the room
+  loads. This helps from the second visit on; on the first one the work is spread over several pictures. We could not measure it on a real
+  graphics card yet
+- **Wide field of view:** rooms and objects no longer pop in and out at the sides of the picture
+- **Mouse as motion sensor:** the pointer stops at the edge of the picture and comes back at once, and no movement is lost. Before, aiming drifted
+  away over time
+- The two drones in Base Camp make a sound when you use them
 
 ## v0.4.2 (2026-12-30)
 

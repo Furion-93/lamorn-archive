@@ -3200,6 +3200,7 @@ static void Run() {
                 nvnCommandBufferBindStorageBuffer(&cb, 1, 1, b, sizeB);
                 nvnCommandBufferDrawElements(&cb, 4, 1, 6, base + 0x100);
             };
+            PROC(void (*)(void*), nvnQueueFinish);
             const auto submit = [&] {
                 cmds = nvnCommandBufferEndRecording(&cb);
                 nvnQueueSubmitCommands(&queue, 1, &cmds);
@@ -3252,6 +3253,7 @@ static void Run() {
                 const uint32_t want = (uint32_t)g << 8 | (uint32_t)r;  // blue lies outside of the small one
                 if ((at(4, 4) & 0xFFFF) != want) std::printf("storage in the ring: round %d is %08X, not %04X\n", round, at(4, 4), want);
                 same &= (at(4, 4) & 0xFFFF) == want;
+                if (gpu) nvnQueueFinish(&queue);  // the next round writes where the dispatch did: only once that has reached the memory
                 nvnQueuePresentTexture(&queue, &window, 0);
             }
             port::nvn::gl::SetPresentTarget(0, 0, 0);

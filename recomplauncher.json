@@ -368,7 +368,7 @@
     "minimum": {
       "cpu": "A processor with AVX2 and FMA (x86-64-v3)",
       "cpu_features": ["avx2"],
-      "gpu": "A graphics card with OpenGL 4.5",
+      "gpu": "A graphics card with Vulkan 1.3 or OpenGL 4.5",
       "storage": "27 GB"
     },
     "recommended": { "ram": "16 GB" }

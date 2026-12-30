@@ -36,10 +36,11 @@ du am Code arbeiten, geht es [hier](#loslegen) weiter.
 | System | Windows 10 (64 Bit) oder Linux mit glibc 2.38 (zum Beispiel Ubuntu 24.04) und GTK 3 | Windows 11 |
 | Prozessor | 4 Kerne mit AVX2 und FMA, zum Beispiel Intel Core i5-4590 oder AMD Ryzen 3 1200 | 6 Kerne oder mehr, zum Beispiel Intel Core i5-10400 oder AMD Ryzen 5 3600 |
 | Arbeitsspeicher | 16 GB | 32 GB |
-| Grafikkarte | OpenGL 4.5 und 4 GB Grafikspeicher, zum Beispiel GeForce GTX 1650 oder Radeon RX 570 | 8 GB Grafikspeicher, zum Beispiel GeForce RTX 2060 SUPER oder Radeon RX 6600 |
+| Grafikkarte | Vulkan 1.3 (oder OpenGL 4.5) mit aktuellem Treiber und 4 GB Grafikspeicher, zum Beispiel GeForce GTX 1650 oder Radeon RX 570 | Vulkan 1.3 und 8 GB Grafikspeicher, zum Beispiel GeForce RTX 2060 SUPER oder Radeon RX 6600 |
 | Speicherplatz | etwa 27 GB, falls der Launcher das Spiel kopieren muss | dasselbe auf einer SSD |
 
-AVX2, FMA, OpenGL 4.5 und glibc 2.38 sind fest: Ohne sie läuft das Spiel nicht. **Der Rest ist geschätzt**, und die genannten Prozessoren und
+AVX2, FMA, glibc 2.38 und Vulkan 1.3 oder OpenGL 4.5 sind fest: Ohne sie läuft das Spiel nicht. Vulkan ist Standard,
+und wo es nicht startet, nimmt das Spiel OpenGL. **Der Rest ist geschätzt**, und die genannten Prozessoren und
 Grafikkarten sind nicht ausprobiert. Getestet wurde vor allem auf einem PC mit Windows 11, Ryzen 7 9800X3D, 64 GB und GeForce RTX 4080 SUPER.
 In Fury Green brauchte das Spiel dort etwa 6 GB Arbeitsspeicher und 4,5 GB Grafikspeicher und lief in 4K mit etwa 140 FPS. Auf einer
 langsameren Karte helfen eine kleinere Auflösung, FSR 1 oder eine niedrigere Qualitätsstufe. Läuft es bei dir?

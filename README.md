@@ -35,10 +35,11 @@ instead, see [Getting started](#getting-started).
 | System | Windows 10 (64-bit), or Linux with glibc 2.38 (such as Ubuntu 24.04) and GTK 3 | Windows 11 |
 | Processor | 4 cores with AVX2 and FMA, such as Intel Core i5-4590 or AMD Ryzen 3 1200 | 6 cores or more, such as Intel Core i5-10400 or AMD Ryzen 5 3600 |
 | Memory | 16 GB | 32 GB |
-| Graphics card | OpenGL 4.5 and 4 GB of video memory, such as GeForce GTX 1650 or Radeon RX 570 | 8 GB of video memory, such as GeForce RTX 2060 SUPER or Radeon RX 6600 |
+| Graphics card | Vulkan 1.3 (or OpenGL 4.5) with a current driver and 4 GB of video memory, such as GeForce GTX 1650 or Radeon RX 570 | Vulkan 1.3 and 8 GB of video memory, such as GeForce RTX 2060 SUPER or Radeon RX 6600 |
 | Storage | about 27 GB if the launcher has to copy the game | the same on an SSD |
 
-AVX2, FMA, OpenGL 4.5 and glibc 2.38 are fixed: the game does not run without them. **The rest is an estimate**, and the processors and
+AVX2, FMA, glibc 2.38 and Vulkan 1.3 or OpenGL 4.5 are fixed: the game does not run without them. Vulkan is the default,
+and where it does not start the game takes OpenGL. **The rest is an estimate**, and the processors and
 graphics cards named have not been tried. The game has mainly been tested on one PC with Windows 11, a Ryzen 7 9800X3D, 64 GB and a GeForce
 RTX 4080 SUPER. In Fury Green it used about 6 GB of memory and 4.5 GB of video memory there and ran at about 140 FPS in 4K. On a slower
 card a lower resolution, FSR 1 or a lower quality level helps. Does it run on yours? [Tell us](https://github.com/Furion-93/lamorn-archive/issues).

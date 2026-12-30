@@ -6,6 +6,10 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Pause menu:** the options no longer open an entry by themselves when you come back to them, so L and R change the page at once. This happened
+  with "Remember Last Page", which is on by default
+- **The achievement "Long Distance"** counts only what you ride in games that count for achievements, no longer kilometres from the randomizer or
+  Free Roam, for example. If there are saves of such modes, it begins again at 0 once. What is unlocked stays unlocked
 - **New players start with Vulkan:** with OpenGL and an NVIDIA card, the very first start could run at about 20 images per second for minutes,
   because the driver holds up the game while it prepares shaders. With Vulkan the same start ran at about 60, up to and including the first
   scene (measured on an RTX 4080 SUPER, not yet on AMD or Intel)

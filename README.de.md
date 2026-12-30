@@ -24,7 +24,7 @@ Linux** mit eigenem Launcher.
 
 Was dein PC braucht: [Systemanforderungen](#systemanforderungen).
 
-Die Pakete enthalten auch, was [RecompLauncher](https://recomplauncher.com) zum Einrichten braucht. Dort ist das Projekt noch nicht gelistet.
+Die Pakete enthalten auch, was [RecompLauncher](https://recomplauncher.com) zum Einrichten braucht. Das Projekt ist [dort gelistet](https://recomplauncher.com/game/lamorn-archive).
 
 Das ist eine Testversion. Schau zuerst in die [bekannten Probleme](#bekannte-probleme), häufige Fragen stehen in der [FAQ](#faq). Willst
 du am Code arbeiten, geht es [hier](#loslegen) weiter.

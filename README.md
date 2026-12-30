@@ -23,7 +23,7 @@ for byte (matching). The same source also builds a **PC version for Windows and 
 
 What your PC needs: [System requirements](#system-requirements).
 
-The packages also carry what [RecompLauncher](https://recomplauncher.com) needs to set the game up. The project is not listed there yet.
+The packages also carry what [RecompLauncher](https://recomplauncher.com) needs to set the game up. The project is [listed there](https://recomplauncher.com/game/lamorn-archive).
 
 This is a test version. Look at the [known problems](#known-problems) first; common questions are in the [FAQ](#faq). To work on the code
 instead, see [Getting started](#getting-started).

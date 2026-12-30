@@ -135,8 +135,8 @@ text {{ fill: #f0f6fc }}
 </style>
 <rect class="card" x="0.5" y="0.5" width="799" height="539" rx="8"/>
 <text class="h" x="24" y="54">{pct}</text>
-<text x="166" y="36">{done}</text>
-<text class="s" x="166" y="55">{n} {of} {total} {functions}</text>
+<text x="184" y="36">{done}</text>
+<text class="s" x="184" y="55">{n} {of} {total} {functions}</text>
 <clipPath id="c"><rect x="24" y="84" width="752" height="18" rx="6"/></clipPath>
 <g clip-path="url(#c)"><rect class="rest" x="24" y="84" width="752" height="18"/>{bar}</g>
 {legend}

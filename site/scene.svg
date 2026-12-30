@@ -1,0 +1,35 @@
+<svg viewBox="0 0 1600 450" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="scene-title">
+  <title id="scene-title">@SCENE@</title>
+  <defs>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop class="sky-top" offset="0"/><stop class="sky-mid" offset=".55"/><stop class="sky-low" offset="1"/></linearGradient>
+    <linearGradient id="g-trail" gradientUnits="userSpaceOnUse" x1="250" y1="450" x2="872" y2="300"><stop offset="0" stop-color="#8a3df0" stop-opacity="0"/><stop offset=".35" stop-color="#a44dff"/><stop offset="1" stop-color="#ffd9ff"/></linearGradient>
+    <radialGradient id="g-glow"><stop class="glow" offset="0" stop-opacity=".75"/><stop class="glow" offset="1" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g-haze" x1="0" y1="0" x2="0" y2="1"><stop class="haze" offset="0" stop-opacity="0"/><stop class="haze" offset=".65" stop-opacity=".4"/><stop class="haze" offset="1" stop-opacity="0"/></linearGradient>
+    <filter id="f-soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <rect width="1600" height="330" fill="url(#g-sky)"/>
+  <g class="stars" fill="#fff">
+    <circle cx="62" cy="58" r="1.6"/><circle cx="140" cy="128" r="1"/><circle cx="214" cy="34" r="1.2"/><circle cx="301" cy="92" r="1.8"/><circle cx="352" cy="22" r="1"/><circle cx="428" cy="140" r="1.1"/><circle cx="486" cy="61" r="1.5"/><circle cx="557" cy="24" r="1"/><circle cx="604" cy="112" r="1.2"/><circle cx="668" cy="49" r="1.9"/><circle cx="733" cy="151" r="1"/><circle cx="781" cy="27" r="1.2"/><circle cx="846" cy="84" r="1.1"/><circle cx="905" cy="38" r="1.6"/><circle cx="1120" cy="30" r="1.1"/><circle cx="1163" cy="118" r="1.7"/><circle cx="1229" cy="58" r="1"/><circle cx="1292" cy="101" r="1.3"/><circle cx="1347" cy="29" r="1.7"/><circle cx="1411" cy="76" r="1"/><circle cx="1478" cy="40" r="1.3"/><circle cx="1543" cy="112" r="1.7"/>
+  </g>
+  <g class="light"><circle cx="1010" cy="0" r="210" fill="url(#g-glow)"/><circle class="disc" cx="1010" cy="0" r="36"/></g>
+  <g class="far">
+    <path d="M0 262h70l18-34h96l14 20h58l22 26h150l30-22h84l12 14h70l40 14h190l26-30h44l10-16h74l16 28h40l24 16h150l34-40h30l8-18h92l22 40h60l18-12h118v90H0z"/>
+  </g>
+  <rect y="200" width="1600" height="150" fill="url(#g-haze)"/>
+  <g class="rock">
+    <path d="M150 340c6-60 2-120 26-172 12-26 48-42 92-38 58 4 104 30 122 76 14 38 12 86 26 134h-62c-6-36-2-74-16-104-14-28-40-44-70-44-32 0-46 22-50 52-4 34 2 64-4 96z"/>
+    <path class="rock-lit" d="M390 206c14 38 12 86 26 134h-22c-12-44-8-92-24-128-16-38-54-62-102-72 58 4 104 22 122 66z"/>
+    <path d="M1280 372l6-42 14-96 18-60 12-88 14-26 12 30 8 92 22 54 16 94 8 42z"/>
+    <path class="rock-lit" d="M1280 372l6-42 14-96 18-60 12-88 14-26-8 60-8 92-12 62-6 56-4 42z"/>
+    <path d="M1434 372l6-42 10-50 16-24 8-40 12-10 12 34 16 40 12 50 6 42z"/>
+    <path class="rock-lit" d="M1434 372l6-42 10-50 16-24 8-40 12-10-8 48-10 34-4 42-2 42z"/>
+  </g>
+  <path class="dune-a" d="M0 318c120-40 250-52 390-20 130 30 240 22 360-6 150-34 300-18 440 14 150 34 290 0 410-22v170H0z"/>
+  <path class="dune-a-dark" d="M390 298c130 30 240 22 360-6-70 40-130 74-120 158H440c40-60 20-110-50-152zM1190 306c150 34 290 0 410-22v96c-140-40-280-20-410-74z"/>
+  <path class="dune-b" d="M0 372c170-44 330-30 480 4 180 42 330 22 520-20 200-44 400-6 600 22v72H0z"/>
+  <path class="dune-b-dark" d="M480 376c180 42 330 22 520-20-120 46-230 60-300 94H300c80-10 160-34 180-74zM1240 338c120 4 240 24 360 40v72h-200c-20-50-80-86-160-112z"/>
+  <path d="M250 470c150-52 330-40 440-78 80-28 100-66 182-88" fill="none" stroke="#a44dff" stroke-width="16" opacity=".55" filter="url(#f-soft)"/>
+  <path d="M250 474c150-58 330-44 440-80 78-26 100-66 182-90-80 26-98 66-176 94-110 40-290 26-420 84z" fill="url(#g-trail)"/>
+  <circle cx="874" cy="303" r="16" fill="#e9a8ff" opacity=".6" filter="url(#f-soft)"/>
+  <path d="M866 306l8-7 7 1 5 5-4 3h-13z" fill="#fff"/>
+</svg>

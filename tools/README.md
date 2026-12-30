@@ -186,6 +186,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `fetch_zstd.py` | Gets zstd's decompressor into toolchains/zstd/: the launcher unpacks .nup packages with it; `package.py` calls it |
 | `appimage.py` | Makes the AppImage of the Linux build for players: launcher (port/setup), mp4, SDL2 and FFmpeg in one file |
 | `flatpak.py` | Makes the Flatpak of the Linux build for players: launcher (port/setup), mp4, SDL2 and FFmpeg in one bundle |
+| `make_site.py` | Puts the web page (`site/`, English and German) together in build/site; `.github/workflows/pages.yml` publishes it. Its texts repeat parts of the READMEs (steps, state, FAQ): keep them in step |
 
 ## Folders
 

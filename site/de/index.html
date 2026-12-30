@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metroid Prime 4: Beyond PC-Port für Windows und Linux (lamorn-archive)</title>
+<meta name="description" content="Inoffizieller nativer PC-Port von Metroid Prime 4: Beyond für Windows und Linux: 4K, 120+ FPS, Ultrawide, Maus und Tastatur, Randomizer. Kostenlos, ohne Spieldaten, eigener Dump nötig.">
+<link rel="canonical" href="@URL@de/">
+<link rel="alternate" hreflang="en" href="@URL@">
+<link rel="alternate" hreflang="de" href="@URL@de/">
+<link rel="alternate" hreflang="x-default" href="@URL@">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Metroid Prime 4: Beyond PC-Port">
+<meta property="og:description" content="Inoffizieller nativer Port für Windows und Linux, entstanden aus einer Dekompilierung. Du brauchst deinen eigenen Dump des Spiels.">
+<meta property="og:url" content="@URL@de/">
+<meta property="og:image" content="@URL@preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="wrap top">
+  <img src="../logo.png" alt="lamorn-archive" width="800" height="407">
+  <nav aria-label="Seite">
+    <a href="#play">Spielen</a>
+    <a href="#adds">Was er mitbringt</a>
+    <a href="#state">Stand</a>
+    <a href="#faq">FAQ</a>
+    <a href="../" lang="en" hreflang="en">English</a>
+  </nav>
+</header>
+<main>
+<div class="wrap intro">
+  <h1>Metroid Prime&nbsp;4: Beyond als nativer PC-Port</h1>
+  <div>
+    <p>Eine inoffizielle Testversion für Windows und Linux, entstanden aus einer Dekompilierung des Switch-1-Spiels. Sie ist kostenlos und enthält keine Spieldaten: Du brauchst deinen eigenen Dump.</p>
+    <div class="actions">
+      <a class="button" href="@REPO@/releases/latest">Neueste Version herunterladen</a>
+      <a href="@REPO@">Quellcode auf GitHub</a>
+    </div>
+  </div>
+</div>
+<div class="scene">
+  <div class="view">
+@SVG@
+  </div>
+  <div class="wrap">
+    <div class="controls">
+      <fieldset>
+        <legend>Bild</legend>
+        <input type="radio" name="ratio" id="r-16"><label for="r-16">16:9</label>
+        <input type="radio" name="ratio" id="r-21"><label for="r-21">21:9</label>
+        <input type="radio" name="ratio" id="r-32" checked><label for="r-32">32:9</label>
+      </fieldset>
+      <fieldset>
+        <legend>Tageszeit</legend>
+        <input type="radio" name="time" id="t-morning"><label for="t-morning">Morgen</label>
+        <input type="radio" name="time" id="t-day"><label for="t-day">Tag</label>
+        <input type="radio" name="time" id="t-evening" checked><label for="t-evening">Abend</label>
+        <input type="radio" name="time" id="t-night"><label for="t-night">Nacht</label>
+      </fieldset>
+    </div>
+    <p class="caption">Ein breiteres Bild zeigt mehr an den Seiten, nichts wird gestreckt. Im Sol-Tal wählst du auch die Tageszeit. Das ist eine Zeichnung für diese Seite, kein Bild aus dem Spiel.</p>
+  </div>
+</div>
+
+<section id="play" class="wrap">
+  <h2>So spielst du am PC</h2>
+  <div class="two">
+    <div>
+      <ol class="steps">
+        <li><a href="@REPO@/releases/latest">Lade</a> das Paket für Windows oder Linux herunter und leg es in einen eigenen Ordner.</li>
+        <li>Starte <b>Launcher.exe</b>, oder mach unter Linux das AppImage ausführbar und starte es. Wähle dann den Ordner deines eigenen, entpackten Spiels.</li>
+        <li>Klick auf <b>Installieren</b>, dann auf <b>Spielen</b>.</li>
+      </ol>
+      <p class="note">Der Dump muss die Switch-1-Version mit ihrem Update sein, zusammengeführt und als exefs und romfs entpackt, oder ein .nup-Paket. Der Launcher prüft ihn. Fragen nach Dumps, Schlüsseln oder Downloads des Spiels werden nicht beantwortet.</p>
+    </div>
+    <table>
+      <tr><th scope="row">System</th><td>Windows 10 (64 Bit) oder Linux mit glibc 2.38 und GTK 3</td></tr>
+      <tr><th scope="row">Prozessor</th><td>4 Kerne mit AVX2 und FMA</td></tr>
+      <tr><th scope="row">Arbeitsspeicher</th><td>16 GB, besser 32 GB</td></tr>
+      <tr><th scope="row">Grafikkarte</th><td>Vulkan 1.3 oder OpenGL 4.5, mit 4 GB Grafikspeicher, besser 8 GB</td></tr>
+      <tr><th scope="row">Speicherplatz</th><td>Etwa 27 GB, falls der Launcher das Spiel kopieren muss</td></tr>
+      <tr><th scope="row">Getestet</th><td>Vor allem auf einem PC mit GeForce RTX 4080 SUPER, Kerne und Speicher sind deshalb geschätzt</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="adds" class="wrap">
+  <h2>Was der Port mitbringt</h2>
+  <p class="lead">Ab Werk läuft das Spiel weitgehend wie auf der Konsole. Was du änderst, bestimmst du selbst in den Menüs des Spiels.</p>
+  <div class="modes">
+    <div><h3>Randomizer</h3><p>Vertauscht Anzüge, Strahlen, Fähigkeiten und Erweiterungen nach einem Seed. Mit Logik kommt nichts Nötiges später als im Original.</p></div>
+    <div><h3>Boss-Rush</h3><p>Bis zu zehn Bosse deiner Wahl nacheinander, mit voller Ausrüstung, gegen die Uhr und deine Bestzeit.</p></div>
+    <div><h3>Freies Spiel</h3><p>Nach der Volt-Schmiede bestimmst du die Reihenfolge der Gebiete, mit freierer Schnellreise und einer Liste offener Ziele.</p></div>
+    <div><h3>Wüstenhorden</h3><p>Bis zu 50 Gegner gleichzeitig im Sol-Tal, mit jeder anderen Spielweise kombinierbar.</p></div>
+  </div>
+  <dl class="adds">
+    <div><dt>Bild</dt><dd>Bis 3840 × 2160 und Supersampling, 60 bis 144 FPS oder unbegrenzt, 21:9 bis 32:9, Sichtfeld von 70 bis 120 Grad, FSR 1, Wetter und Tageszeit im Sol-Tal</dd></div>
+    <div><dt>Steuerung</dt><dd>Maus und Tastatur auch in den Menüs, jede Taste lässt sich ändern. Controller von Switch, Xbox und PlayStation mit passenden Symbolen, Zielen per Bewegungssensor</dd></div>
+    <div><dt>Komfort</dt><dd>Jede Zwischensequenz überspringen, zehn Speicherplätze mit automatischen Sicherungen, Fotomodus mit freier Kamera, 40 Erfolge, dein Spielstand von der Switch geht weiter</dd></div>
+    <div><dt>Vi-O-La</dt><dd>Alle acht Designs ohne amiibo, eigene Farben, Radio mit eigener Musik, fünf Strecken mit Geist und Medaillen</dd></div>
+    <div><dt>Barrierefreiheit</dt><dd>Filter für drei Arten von Farbenblindheit, Kontrast und Gamma, Größe von Untertiteln, Meldungen und HUD</dd></div>
+  </dl>
+</section>
+
+<section id="state" class="wrap">
+  <h2>Wie weit du spielen kannst</h2>
+  <p class="lead">Das ist eine Testversion. In Gebieten, die noch niemand gespielt hat, kannst du hängen bleiben. Heb deshalb Kopien deiner Spielstände auf.</p>
+  <ul class="areas">
+    <li>Erstes Level<span class="done">Bis zum Ende gespielt</span></li>
+    <li>Chrono-Turm<span class="done">Bis zum Ende gespielt</span></li>
+    <li>Fury Green<span class="done">Bis zum Ende gespielt</span></li>
+    <li>Volt-Schmiede<span class="done">Bis zum Ende gespielt</span></li>
+    <li>Sol-Tal<span class="part">Zum Teil gespielt</span></li>
+    <li>Flare Pool<span class="part">Zum Teil gespielt</span></li>
+    <li>Ice Belt<span class="open">Noch nicht gespielt</span></li>
+    <li>Great Mines<span class="open">Noch nicht gespielt</span></li>
+  </ul>
+  <p class="lead">Die <a href="@REPO@/blob/master/README.de.md#bekannte-probleme">bekannten Probleme</a> stehen auf GitHub. Am meisten helfen Berichte von AMD, Intel und echten Linux-PCs: <a href="@REPO@/issues/new?template=hardware_report.yml">Schreib uns, wie es bei dir läuft</a>.</p>
+</section>
+
+<section id="code" class="wrap">
+  <h2>Das Spiel als lesbarer Code</h2>
+  <p class="lead">Unter dem Port liegt eine Dekompilierung: C++-Quellcode, der zu Code kompiliert, der dem Original entspricht, am besten Byte für Byte. Jede Funktion hat inzwischen Quellcode. So viel davon stimmt schon überein:</p>
+  <img class="progress" src="../progress.de.svg" alt="Fortschritt der Dekompilierung nach Größe der Funktionen" width="800" height="540" loading="lazy">
+  <p class="lead">Willst du mithelfen? Fang mit der <a href="@REPO@/blob/master/CONTRIBUTING.md">Anleitung zum Beitragen</a> an (Englisch).</p>
+</section>
+
+<section id="faq" class="wrap">
+  <h2>Fragen</h2>
+  <details><summary>Geht die Switch-2-Version?</summary><p>Nein. Ihr Code und ihre Shader wurden anders gebaut, ein großer Teil der Arbeit wäre also noch einmal nötig. Hinweise auf neue Spielinhalte haben wir nicht gefunden, und höhere Bildraten, 4K und Maussteuerung hat dieser Port schon. HDR noch nicht.</p></details>
+  <details><summary>Kann ich meinen Spielstand von der Switch verwenden?</summary><p>Ja. Beende das Spiel und kopiere deine save.bin in den Ordner save des Spiels. Sie ersetzt die Plätze 1 bis 3; sichere deshalb vorher eine save.bin, die dort schon liegt.</p></details>
+  <details><summary>Warum warnt Windows vor dem Launcher?</summary><p>Die Programme sind nicht signiert, und Windows kennt sie noch nicht. Vergleiche deinen Download mit SHA256SUMS.txt im Release und entscheide dann selbst. Du kannst auch alles aus dem Quellcode bauen.</p></details>
+  <details><summary>Was ist anders als bei einer Recompilation?</summary><p>Eine statische Recompilation übersetzt den Maschinencode des Spiels automatisch. Hier liegt das Spiel als C++-Quellcode vor, den man lesen, mit dem Original vergleichen und ändern kann. Teile davon haben Werkzeuge geschrieben, sie sind noch schwer lesbar.</p></details>
+  <details><summary>Wurde KI benutzt?</summary><p>Ja. Ein großer Teil des Codes entstand mit Claude Code. Jede Funktion wird mit dem Original verglichen. Was nicht Byte für Byte stimmt, kann noch Fehler enthalten.</p></details>
+  <p class="lead">Mehr Antworten stehen in der <a href="@REPO@/blob/master/README.de.md#faq">FAQ auf GitHub</a>.</p>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Dieses Projekt ist inoffiziell und hat nichts mit Nintendo oder Retro Studios zu tun. Metroid Prime 4: Beyond gehört seinen Rechteinhabern. Spieldaten gibt es hier nicht.</p>
+    <nav aria-label="Projekt">
+      <a href="@REPO@/blob/master/CHANGELOG.de.md">Was sich geändert hat</a>
+      <a href="@REPO@/issues/new/choose">Fehler melden</a>
+      <a href="@REPO@/blob/master/LICENSE.md">Lizenz</a>
+      <a href="https://recomplauncher.com/game/lamorn-archive">Bei RecompLauncher</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

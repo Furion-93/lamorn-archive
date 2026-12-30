@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metroid Prime 4: Beyond PC port for Windows and Linux (lamorn-archive)</title>
+<meta name="description" content="Unofficial native PC port of Metroid Prime 4: Beyond for Windows and Linux: 4K, 120+ FPS, ultrawide, mouse and keyboard, randomizer. Free, no game data, your own dump required.">
+<link rel="canonical" href="@URL@">
+<link rel="alternate" hreflang="en" href="@URL@">
+<link rel="alternate" hreflang="de" href="@URL@de/">
+<link rel="alternate" hreflang="x-default" href="@URL@">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Metroid Prime 4: Beyond PC port">
+<meta property="og:description" content="Unofficial native port for Windows and Linux, built from a decompilation. You need your own dump of the game.">
+<meta property="og:url" content="@URL@">
+<meta property="og:image" content="@URL@preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top">
+  <img src="logo.png" alt="lamorn-archive" width="800" height="407">
+  <nav aria-label="Page">
+    <a href="#play">Play</a>
+    <a href="#adds">What it adds</a>
+    <a href="#state">State</a>
+    <a href="#faq">FAQ</a>
+    <a href="de/" lang="de" hreflang="de">Deutsch</a>
+  </nav>
+</header>
+<main>
+<div class="wrap intro">
+  <h1>Metroid Prime&nbsp;4: Beyond as a native PC port</h1>
+  <div>
+    <p>An unofficial test version for Windows and Linux, built from a decompilation of the Switch 1 game. It is free and holds no game data: you need your own dump.</p>
+    <div class="actions">
+      <a class="button" href="@REPO@/releases/latest">Download the newest version</a>
+      <a href="@REPO@">Source on GitHub</a>
+    </div>
+  </div>
+</div>
+<div class="scene">
+  <div class="view">
+@SVG@
+  </div>
+  <div class="wrap">
+    <div class="controls">
+      <fieldset>
+        <legend>Picture</legend>
+        <input type="radio" name="ratio" id="r-16"><label for="r-16">16:9</label>
+        <input type="radio" name="ratio" id="r-21"><label for="r-21">21:9</label>
+        <input type="radio" name="ratio" id="r-32" checked><label for="r-32">32:9</label>
+      </fieldset>
+      <fieldset>
+        <legend>Time of day</legend>
+        <input type="radio" name="time" id="t-morning"><label for="t-morning">Morning</label>
+        <input type="radio" name="time" id="t-day"><label for="t-day">Day</label>
+        <input type="radio" name="time" id="t-evening" checked><label for="t-evening">Evening</label>
+        <input type="radio" name="time" id="t-night"><label for="t-night">Night</label>
+      </fieldset>
+    </div>
+    <p class="caption">A wider picture shows more at the sides, nothing is stretched. In Sol Valley you also choose the time of day. This is a drawing made for this page, not a picture from the game.</p>
+  </div>
+</div>
+
+<section id="play" class="wrap">
+  <h2>Play it on your PC</h2>
+  <div class="two">
+    <div>
+      <ol class="steps">
+        <li><a href="@REPO@/releases/latest">Download</a> the package for Windows or Linux and put it into a folder of its own.</li>
+        <li>Start <b>Launcher.exe</b>, or on Linux make the AppImage executable and start it. Then choose the folder of your own extracted game.</li>
+        <li>Press <b>Install</b>, then <b>Play</b>.</li>
+      </ol>
+      <p class="note">The dump must be the Switch 1 version with its update, extracted as exefs and romfs with both merged, or a .nup package. The launcher checks it. Questions about dumps, keys or downloads of the game are not answered.</p>
+    </div>
+    <table>
+      <tr><th scope="row">System</th><td>Windows 10 (64-bit), or Linux with glibc 2.38 and GTK 3</td></tr>
+      <tr><th scope="row">Processor</th><td>4 cores with AVX2 and FMA</td></tr>
+      <tr><th scope="row">Memory</th><td>16 GB, better 32 GB</td></tr>
+      <tr><th scope="row">Graphics</th><td>Vulkan 1.3 or OpenGL 4.5, with 4 GB of video memory, better 8 GB</td></tr>
+      <tr><th scope="row">Storage</th><td>About 27 GB if the launcher has to copy the game</td></tr>
+      <tr><th scope="row">Tested on</th><td>Mainly one PC with a GeForce RTX 4080 SUPER, so cores, memory and storage are estimates</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="adds" class="wrap">
+  <h2>What the port adds</h2>
+  <p class="lead">Out of the box the game runs much like on the console. What changes is up to you, in the game's own menus.</p>
+  <div class="modes">
+    <div><h3>Randomizer</h3><p>Swaps suits, beams, abilities and expansions by a seed. With logic on, nothing you need comes later than in the original.</p></div>
+    <div><h3>Boss rush</h3><p>Up to ten bosses of your choice one after another, with full equipment, against the clock and your best time.</p></div>
+    <div><h3>Free Roam</h3><p>After the Volt Forge you choose the order of the areas, with freer fast travel and a list of open goals.</p></div>
+    <div><h3>Desert hordes</h3><p>Up to 50 enemies at once in Sol Valley, together with any other way to play.</p></div>
+  </div>
+  <dl class="adds">
+    <div><dt>Picture</dt><dd>Up to 3840 × 2160 and supersampling, 60 to 144 FPS or unlimited, 21:9 to 32:9, field of view from 70 to 120 degrees, FSR 1, weather and time of day in Sol Valley</dd></div>
+    <div><dt>Controls</dt><dd>Mouse and keyboard in the menus too, every key can be changed. Switch, Xbox and PlayStation controllers with matching symbols, aiming by motion sensor</dd></div>
+    <div><dt>Quality of life</dt><dd>Skip every cutscene, ten save slots with automatic backups, photo mode with a free camera, 40 achievements, your save from the Switch works</dd></div>
+    <div><dt>Vi-O-La</dt><dd>All eight designs without amiibo, your own colors, radio with your own music, five courses with a ghost and medals</dd></div>
+    <div><dt>Accessibility</dt><dd>Filters for three kinds of color blindness, contrast and gamma, size of subtitles, messages and HUD</dd></div>
+  </dl>
+</section>
+
+<section id="state" class="wrap">
+  <h2>How far you can play</h2>
+  <p class="lead">This is a test version. In areas nobody has played yet you may get stuck, so keep copies of your saves.</p>
+  <ul class="areas">
+    <li>First level<span class="done">Played to the end</span></li>
+    <li>Chrono Tower<span class="done">Played to the end</span></li>
+    <li>Fury Green<span class="done">Played to the end</span></li>
+    <li>Volt Forge<span class="done">Played to the end</span></li>
+    <li>Sol Valley<span class="part">Played in part</span></li>
+    <li>Flare Pool<span class="part">Played in part</span></li>
+    <li>Ice Belt<span class="open">Not played yet</span></li>
+    <li>Great Mines<span class="open">Not played yet</span></li>
+  </ul>
+  <p class="lead">The <a href="@REPO@#known-problems">known problems</a> are listed on GitHub. Reports from AMD, Intel and real Linux PCs help most: <a href="@REPO@/issues/new?template=hardware_report.yml">tell us how it runs on yours</a>.</p>
+</section>
+
+<section id="code" class="wrap">
+  <h2>The game as readable code</h2>
+  <p class="lead">Under the port lies a decompilation: C++ source that compiles to the code of the original, ideally byte for byte. Every function has source by now. This is how much of it already matches:</p>
+  <img class="progress" src="progress.svg" alt="Decompilation progress by size of the functions" width="800" height="540" loading="lazy">
+  <p class="lead">Want to help? Start with <a href="@REPO@/blob/master/CONTRIBUTING.md">how to contribute</a>.</p>
+</section>
+
+<section id="faq" class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Does the Switch 2 version work?</summary><p>No. Its code and shaders were built differently, so much of the work would have to be done again. We found no sign of new game content in it, and higher frame rates, 4K and mouse control are in this port already. HDR is not.</p></details>
+  <details><summary>Can I use my save from the Switch?</summary><p>Yes. Close the game and copy your save.bin into the folder save of the game. It replaces slots 1 to 3, so keep a copy of a save.bin that is already there.</p></details>
+  <details><summary>Why does Windows warn me about the launcher?</summary><p>The programs are not signed, and Windows does not know them yet. Compare your download with SHA256SUMS.txt in the release, then decide for yourself. You can also build everything from the source.</p></details>
+  <details><summary>How is this different from a recompilation?</summary><p>A static recompilation translates the machine code of the game automatically. Here the game exists as C++ source that people can read, compare with the original and change. Parts of it were written by tools and are still hard to read.</p></details>
+  <details><summary>Was AI used?</summary><p>Yes. A large part of the code was written with Claude Code. Every function is compared with the original; those that do not match byte for byte can still contain errors.</p></details>
+  <p class="lead">More answers are in the <a href="@REPO@#faq">FAQ on GitHub</a>.</p>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>This project is unofficial and not connected to Nintendo or Retro Studios. Metroid Prime 4: Beyond belongs to its owners. No game data is offered here.</p>
+    <nav aria-label="Project">
+      <a href="@REPO@/blob/master/CHANGELOG.md">Changelog</a>
+      <a href="@REPO@/issues/new/choose">Report a bug</a>
+      <a href="@REPO@/blob/master/LICENSE.md">License</a>
+      <a href="https://recomplauncher.com/game/lamorn-archive">On RecompLauncher</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

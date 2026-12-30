@@ -2,6 +2,7 @@
 
 What this repository contains or follows, as far as the sources name it. Libraries that are only downloaded or linked when
 building (LLVM, SDL2, SDL3, sdl2-compat, libusb, FFmpeg, GTK, Vulkan headers, glslang, zstd's decompressor for the launcher) are not part of it.
+The same goes for the font of the web page, [Saira](https://github.com/Omnibus-Type/Saira) (SIL Open Font License 1.1): `tools/make_site.py` downloads it and puts its license beside it.
 
 | Where | Source | License |
 |---|---|---|

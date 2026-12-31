@@ -49,6 +49,25 @@ extern u8* mp4x_films __asm__("g_7101882698");  // the game's films, the first o
 extern void* g_7101832A20;  // what makes the parts the module has of its own, set while the world of a level is made
 }
 
+// a maker of worlds gives its result by the place in r10 (tools/x86_ir.py: x8 on the console), so all of it has to pass
+__asm__(R"(
+    .text
+    .globl __wrap_Fn_7100975930
+__wrap_Fn_7100975930:
+    pushq %rdi
+    pushq %rsi
+    pushq %rdx
+    pushq %rcx
+    pushq %r10
+    call mp4x_title_level
+    popq %r10
+    popq %rcx
+    popq %rdx
+    popq %rsi
+    popq %rdi
+    jmp __real_Fn_7100975930
+)");
+
 namespace {
 
 template <class T>
@@ -95,7 +114,8 @@ float gBefore, gStick[2];
 int gSteps;
 bool gTitleStarts;
 
-bool ReadRoom() {  // the setting, or a room for tests
+// the setting, or a room for tests. Apart and noexcept: a function of the game's ABI with something to clean up does not get through MinGW's assembler
+[[gnu::noinline]] bool ReadRoom() noexcept {
     const char* const test = std::getenv("MP4X_TITLE3D");
     const char* const text = test && strlen(test) >= 32 ? test : port::settings::AtStart(port::settings::TitlePlace) ? kSolValley : nullptr;
     if (!text) return false;
@@ -161,23 +181,6 @@ void mp4x_title_level(const u32* id, const void*, u8* game) {
     ReleaseStrongHandle_710027AE84(&world);
     Drop(services);
 }
-
-__asm__(R"(
-    .globl __wrap_Fn_7100975930
-__wrap_Fn_7100975930:
-    pushq %rdi
-    pushq %rsi
-    pushq %rdx
-    pushq %rcx
-    pushq %r10
-    call mp4x_title_level
-    popq %r10
-    popq %rcx
-    popq %rdx
-    popq %rsi
-    popq %rdi
-    jmp __real_Fn_7100975930
-)");
 
 u32 __wrap__Z11Init11DE168P10Obj11DE168f(u8* world, float seconds) {
     if (world != gWorld || !Lives()) {

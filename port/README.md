@@ -494,6 +494,13 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Reiter neben den sechs des Spiels. Dessen Bild hat nur sechs Plätze: `src/pcmenu/TabBar.cpp` macht daraus im Speicher eines mit sieben und
   zeichnet das Symbol. Geht das nicht, nimmt der Reiter die Bilder des Spiels.
   Das Menü des Spiels lässt nur Wechsel zu möglichen Nachbarn zu; `src/pcmenu/PagePaths.cpp` ergänzt die fehlenden Wege zwischen allen Seiten.
+- **Extras (Galerie) im Titelmenü**: Die 140 Einträge des Spiels stehen in sechs Reitern statt in einem langen Raster: Figuren, Technik, Kreaturen,
+  Orte, Storyboards und Zwischensequenzen. L und R (oder ein Klick auf den Namen) blättern. Jeder Eintrag behält Bild, Sperre und Hinweis des Spiels.
+  Im Reiter **Zwischensequenzen** stehen alle Szenen, die das Spiel als Film hat, in der Reihenfolge der Handlung und mit einem Namen: die 17 der
+  Galerie und zehn weitere aus den Paketen der Gebiete. Diese zehn gehen auf, sobald die Szene im Spiel gelaufen ist; das steht in der Liste
+  gesehener Szenen, die das Spiel selbst in `save.bin` führt. Ihre Vorschaubilder entstehen beim ersten Start aus den Filmen und liegen dann im
+  Ordner des Shader-Caches unter `gallery`. Szenen, die das Spiel selbst zeichnet, fehlen: Sie brauchen ihr Gebiet und den Stand der Handlung.
+  `src/pcmenu/Gallery.cpp` (Szene), `src/pcmenu/Films.cpp` (Filme, Bilder). Geht etwas nicht, bleibt die Galerie, wie sie im Original ist.
 - **Letzte Seite merken** (Seite System, ab Werk an): Das Pausemenü öffnet sich dort, wo es verlassen wurde, mit derselben Zeile, auch in den
   PC-Einstellungen. Das gilt, solange das Spiel läuft. „Zurück“ führt zu der Zeile, aus der man kam. Aus: immer mit der Karte.
 - **Zeichen hinter dem Namen:** Eine Raute heißt, dass der Wert nicht der ab Werk ist; „Y“ setzt dann nur diese Zeile zurück. Ein Kreispfeil heißt, dass

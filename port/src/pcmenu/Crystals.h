@@ -23,5 +23,7 @@ void Recolour(Bytes* texture, Bytes* about, uint32_t colour, bool veins, const u
 // Any texture with its pixels changed: paint gets each level as RGBA8, the lowest row of what the game shows first where its models have it so
 using Paint = std::function<void(uint8_t* rgba, int width, int height)>;
 void Repaint(Bytes* texture, Bytes* about, const Paint& paint, const uint8_t* tables);
+// Puts all levels, as the console lays them out in memory, into a texture of the game; its sizes stay
+void Store(Bytes* texture, Bytes* about, int format, const Bytes& levels, const uint8_t* tables);
 
 }  // namespace port::pcmenu

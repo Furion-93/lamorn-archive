@@ -67,6 +67,9 @@ void OfferPress();            // for a moment the presses of the right stick are
 bool TakePress();             // there was one
 void OfferReset();            // for a moment Y is ours: it sets the row with the focus back
 bool TakeReset();             // it was pressed
+void OfferTabs();             // for a moment L and R are ours: they turn the tabs of the gallery
+constexpr int kTabAt = 100;
+int TakeTabs();               // -1 L, 1 R, kTabAt + number: a click on it, 0 nothing
 void AskRestart();            // the player leaves the pages: a window, if changes wait for a restart it has not asked about
 bool RestartChosen();         // its answer was "restart now", once
 void CloseMap();              // presses "-" for the game, which closes the map
@@ -77,8 +80,8 @@ struct Pointer {
     uint32_t moves;
 };
 Pointer Where();
-enum class Hit { None, Press, Left, Right, Back };
-void SetHit(Hit hit, uint32_t moves);
+enum class Hit { None, Press, Left, Right, Back, Tab };
+void SetHit(Hit hit, uint32_t moves, int tab = 0);
 int GameLanguageNumber();                       // the game's language as lang: Texts.h
 std::string NameOfKey(int key, int lang);        // UTF-8; lang: Texts.h
 std::string NameOfButton(int place, Device device, int lang);  // empty: the letter has a picture, LetterOfButton

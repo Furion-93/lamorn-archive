@@ -156,9 +156,15 @@ void Repaint(Bytes* texture, Bytes* about, const Paint& paint, const uint8_t* ta
         nvn::CopyLevel(b, picture.data(), true);
         Set(t, 84 + 4 * (size_t)i, (uint32_t)(lw * lh * 4));
     }
+    Store(texture, about, (int)kRgba8Srgb, out, tables);
+}
+
+void Store(Bytes* texture, Bytes* about, int format, const Bytes& levels, const uint8_t* tables) {
+    Bytes& t = *texture;
+    const size_t gpu = 56 + Get<uint64_t>(t, 36);
     uint32_t margin = 0;
-    const Bytes packed = Repack(out, tables, &margin);
-    Set(t, 60, kRgba8Srgb);
+    const Bytes packed = Repack(levels, tables, &margin);
+    Set(t, 60, format);
     t.resize(gpu + 24);
     Set(t, gpu + 4, (uint64_t)packed.size());
     t += packed;
@@ -166,9 +172,9 @@ void Repaint(Bytes* texture, Bytes* about, const Paint& paint, const uint8_t* ta
     // all levels in one part, as the game's own textures without streaming have it
     const uint32_t head = (uint32_t)gpu + 24, size = (uint32_t)packed.size();
     Bytes is = about->substr(4, 28);
-    Set(is, 4, (uint32_t)1), Set(is, 8, (uint32_t)0), Set(is, 20, (uint32_t)out.size()), Set(is, 24, (uint32_t)2);
+    Set(is, 4, (uint32_t)1), Set(is, 8, (uint32_t)0), Set(is, 20, (uint32_t)levels.size()), Set(is, 24, (uint32_t)2);
     is += Pack((uint8_t)0, (uint32_t)0, head) + Pack((uint8_t)0, head, size);
-    is += Pack((uint32_t)1, size, (uint32_t)0, (uint32_t)out.size(), margin) + Bytes(28, '\0');
+    is += Pack((uint32_t)1, size, (uint32_t)0, (uint32_t)levels.size(), margin) + Bytes(28, '\0');
     *about = Pack((uint32_t)is.size()) + is;
 }
 

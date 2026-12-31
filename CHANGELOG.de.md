@@ -32,6 +32,9 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   Ferne, und darunter gibt es die neue Stufe „Handheld-PC“ mit 40 Bildern pro Sekunde. Schattenauflösung und Objektdetails haben auch einzeln
   „Niedrig“. Mit einem Software-Renderer brauchte „Niedrig“ rund 30 % weniger Zeit pro Bild als „Original“; auf einer echten Grafikkarte haben
   wir es noch nicht gemessen
+- **Texturspeicher:** „Sparsam“ packt die Texturen auf der Grafikkarte neu, für Karten mit 4 GB und weniger. Die Bilder in ihrem Speicher brauchten
+  weniger als halb so viel Platz (395 statt 972 MiB und 344 statt 726 MiB in zwei Räumen), ohne sichtbaren Unterschied. Teil von „Niedrig“ und
+  „Handheld-PC“, sonst bleibt „Voll“ die Vorgabe. Wie viel Zeit es beim Laden auf einer echten Grafikkarte kostet, wissen wir noch nicht
 - **30 und 40 Bilder pro Sekunde:** Mit diesen Grenzen behält das Spiel sein normales Tempo bis hinunter zu 20 Bildern pro Sekunde. Mit 60 läuft
   es in Zeitlupe, wenn der PC nicht mitkommt, wie auf der Konsole
 - **Texturdetails und Licht:** „Weich“ (Teil von „Niedrig“) machte bewegliche Dinge im Schatten zu hell, „Scharf“ (Teil von „Ultra“) fast schwarz.

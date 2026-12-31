@@ -402,10 +402,16 @@ void DecodeAstc(const uint8_t* blocks, int width, int height, int layers, int bl
                 uint8_t* rgba);
 // The same decoder as a compute shader (GLSL 4.50) and the contents of its table buffer. One work group in x and y
 // decodes kAstcGroup blocks, one in z is a layer. Uniforms: 0 = width, height; 1 = block width | block height << 8 |
-// sRGB << 16, first block in the buffer. Writes the image (RGBA8UI, layered) at kAstcImageUnit.
+// sRGB << 16, first block in the buffer. Writes the image (RGBA8UI, layered) at kAstcImageUnit, or (toBuffer) the texels,
+// packed as RGBA8, into the buffer at kTexelsBinding from uniform 2 on.
 constexpr int kAstcBlocksBinding = 13, kAstcTablesBinding = 14, kAstcImageUnit = 7, kAstcGroup = 8;
-const char* AstcShader();
+constexpr int kTexelsBinding = 12;
+const char* AstcShader(bool toBuffer = false);
 std::vector<uint32_t> AstcShaderTables();
+// Those texels to BC7 or BC5 (BcPack.cpp): groups as above, of 4x4 blocks. Uniforms: 0 = width, height; 1 = 7 or 5, first block in the
+// buffer at kPackedBinding; 2 = first texel. BC5 takes red and alpha.
+constexpr int kPackedBinding = 13;
+const char* BcShader();
 
 // GL texture mirrors: the CPU wrote / is about to read texture memory (NvnGl.cpp; no-ops while
 // the GL backend is inactive)

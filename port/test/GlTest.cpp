@@ -1033,6 +1033,65 @@ static void Run() {
         }
     }
 
+    // "Texture Memory: Saving": decoded ASTC is packed again as BC7, or as BC5 where only red and alpha are read. The pictures stay
+    {
+        PROC(void (*)(void*, int, int, int, int), nvnTextureBuilderSetSwizzle);
+        static Obj packed[3];
+        constexpr int kSide = 512, kBlocks = kSide / 8;
+        static uint8_t halves[kBlocks * kBlocks * 16];
+        for (int b = 0; b < kBlocks * kBlocks; b++) {
+            if (b % kBlocks < kBlocks / 2) voidExtent(halves + 16 * b, 0x4040, 0x8080, 0xC0C0, 0xFFFF);
+            else voidExtent(halves + 16 * b, 0xE0E0, 0xE0E0, 0xE0E0, 0x2020);
+        }
+        const uint64_t before = port::nvn::gl::TexturesPacked();
+        const struct { int memory, format; bool normal; uint32_t left, right; } cases[3] = {
+            {0, 0x80, false, 0xFFC04040u, 0x20E070E0u}, {1, 0x80, false, 0xFFC04040u, 0x20E070E0u}, {1, 0x80, true, 0xFF008040u, 0xFF0010E0u}};  // the shader halves green
+        std::vector<uint32_t> seen;
+        for (int i = 0; i < 3; i++) {
+            port::settings::SetPosition(port::settings::TextureMemory, cases[i].memory);
+            static std::vector<uint8_t> own[3];
+            static Obj pools[3];
+            nvnTextureBuilderSetDefaults(&builder);
+            nvnTextureBuilderSetDevice(&builder, &device);
+            nvnTextureBuilderSetTarget(&builder, 1);
+            nvnTextureBuilderSetSize2D(&builder, kSide, kSide);
+            nvnTextureBuilderSetFormat(&builder, cases[i].format);
+            const size_t bytes = nvnTextureBuilderGetStorageSize(&builder);
+            own[i].resize((bytes + 0xFFF) & ~(size_t)0xFFF);
+            pool(&pools[i], own[i]);
+            nvnTextureBuilderSetDefaults(&builder);
+            nvnTextureBuilderSetDevice(&builder, &device);
+            nvnTextureBuilderSetTarget(&builder, 1);
+            nvnTextureBuilderSetSize2D(&builder, kSide, kSide);
+            nvnTextureBuilderSetFormat(&builder, cases[i].format);
+            if (cases[i].normal) nvnTextureBuilderSetSwizzle(&builder, 2, 5, 0, 1);  // R, A, 0, 1
+            nvnTextureBuilderSetStorage(&builder, &pools[i], 0);
+            CHECK(nvnTextureInitialize(&packed[i], &builder));
+            CopyRegion whole{0, 0, 0, kSide, kSide, 1};
+            nvnTextureWriteTexels(&packed[i], nullptr, &whole, halves);
+            nvnTexturePoolRegisterTexture(&texPool, 304 + i, &packed[i], nullptr);
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferClearColor(&cb, 0, blue, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+            nvnCommandBufferBindTexture(&cb, 1, 0, nvnDeviceGetTextureHandle(&device, 304 + i, 300));
+            nvnCommandBufferDrawElements(&cb, 4, 1, 6, base + 0x100);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            nvnTextureReadTexels(&rt, nullptr, &full, px.data());
+            std::printf("texture memory %d%s: left %08X right %08X\n", cases[i].memory, cases[i].normal ? ", red and alpha" : "", at(4, 4), at(60, 4));
+            seen.push_back(at(4, 4)), seen.push_back(at(60, 4));
+        }
+        port::settings::Reset(port::settings::TextureMemory);
+        auto close = [](uint32_t a, uint32_t b) {  // by one step per channel: BC7's ends have 7 bits and one that all channels share
+            for (int k = 0; k < 32; k += 8)
+                if (std::abs((int)(a >> k & 255) - (int)(b >> k & 255)) > 1) return false;
+            return true;
+        };
+        for (int i = 0; i < 3; i++) CHECK(close(seen[2 * i], cases[i].left) && close(seen[2 * i + 1], cases[i].right));
+        const char* how = std::getenv("MP4_ASTC");
+        CHECK(port::nvn::gl::TexturesPacked() - before == (how && !std::strcmp(how, "gpu") ? 2u : 0u));
+    }
+
     // Indirect draws: the quad through DrawElementsIndirect; a multi draw whose count buffer says 0
     uint32_t* indirect = reinterpret_cast<uint32_t*>(bufMem.data() + 0x400);
     const uint32_t params[5] = {6, 1, 0, 0, 0};  // count, instances, first index, base vertex, base instance

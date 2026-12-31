@@ -534,9 +534,21 @@ void APIENTRY TextureSubImage3D(GLuint id, GLint l, GLint x, GLint y, GLint z, G
 void APIENTRY CompressedTextureSubImage3D(GLuint id, GLint level, GLint x, GLint y, GLint z, GLsizei w, GLsizei h, GLsizei d, GLenum, GLsizei size, const void* data) {
     const std::shared_ptr<Texture> t = gTextures.Get(id);
     Region r;
-    if (!t || w == 0 || h == 0 || d == 0 || !data) return;
+    const auto& from = gState.unpack;
+    if (!t || w == 0 || h == 0 || d == 0 || (!data && !from)) return;
     if (!RegionOf(*t, level, x, y, z, w, h, d, &r)) return SetError(GL_INVALID_VALUE);
     if (t->format->kind != Kind::Block) return SetError(GL_INVALID_OPERATION);
+    if (from) {  // what a shader packed: the card copies it, in order with that shader
+        const size_t at = reinterpret_cast<size_t>(data);
+        Image& im = *t->image;
+        if (!from->store || at + (size_t)size > from->size) return SetError(GL_INVALID_OPERATION);
+        VkBufferImageCopy c{};
+        c.bufferOffset = at, c.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, r.level, r.layer, r.layers}, c.imageOffset = r.offset, c.imageExtent = r.extent;
+        im.upBatch = 0;
+        if (r.offset.x || r.offset.y || r.extent.width < std::max(1u, im.w >> r.level) || r.extent.height < std::max(1u, im.h >> r.level)) Wipe(im);
+        im.fresh = false;
+        return vk.CmdCopyBufferToImage(CopyTo(im.track, &from->store->track), from->store->buffer, im.image, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
+    }
     const Staging s = Stage((size_t)size);
     CopyNow(s.map, data, (size_t)size);
     VkBufferImageCopy c{};

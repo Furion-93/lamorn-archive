@@ -402,6 +402,9 @@ const std::vector<Option> kOptions = {
      {{0, "wie das Spiel", "like the game"}, {2, "2x", "2x"}, {4, "4x", "4x"}, {8, "8x", "8x"}, {16, "16x", "16x"}}},
     {"TextureDetail", "Texturdetails", "Texture detail", "Scharf zeigt mehr Details, kann aber in Bewegung flimmern.", "Sharp shows more detail, but can flicker while moving.", 0,
      {{5, "weich", "soft"}, {0, "wie das Spiel", "like the game"}, {-5, "scharf", "sharp"}}},
+    {"TextureMemory", "Texturspeicher", "Texture memory", "Sparsam packt die Texturen neu: ein Viertel des Grafikspeichers, kaum ein Unterschied im Bild. Für Grafikkarten bis 4 GB.",
+     "Saving packs the textures again: a quarter of the video memory, with hardly any difference. For graphics cards with 4 GB or less.", 0,
+     {{0, "voll", "full"}, {1, "sparsam", "saving"}}},
     {"Smoothing", "Kantenglättung", "Edge smoothing", "Glättet Treppenkanten im fertigen Bild.", "Smooths jagged edges in the finished picture.", 0,
      {{0, "aus", "off"}, {1, "FXAA (schnell)", "FXAA (fast)"}, {2, "SMAA (genauer)", "SMAA (more exact)"}}},
     {"Gradients", "Glatte Farbverläufe", "Smooth gradients", "Entfernt Streifen in Nebel, Himmel und dunklen Räumen.", "Removes bands in fog, sky and dark rooms.", 0,
@@ -456,6 +459,7 @@ static const struct {
     {"FullScale", 1, {1, 1, 1, 1, 1}},
     {"Anisotropy", 0, {2, 2, 0, 8, 16}},
     {"TextureDetail", 0, {5, 5, 0, 0, -5}},
+    {"TextureMemory", 0, {1, 1, 0, 0, 0}},
     {"Shadows", 1, {0, 0, 1, 1, 1}},
     {"ObjectDetail", 1, {0, 0, 1, 1, 1}},
 };

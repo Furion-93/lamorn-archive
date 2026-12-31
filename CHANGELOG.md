@@ -31,6 +31,9 @@ What changed for players and for people who work on the code. The newest changes
 - **Savings for slow PCs:** picture quality "Low" now saves more, with upscaling, simpler shadows and coarser distant models, and there is a new
   level "Handheld PC" below it, with 40 pictures per second. Shadow resolution and object detail have "Low" on their own, too. With a software
   renderer "Low" took about 30 % less time per picture than "Original"; on a real graphics card we have not measured it yet
+- **Texture memory:** "Saving" packs the textures again on the graphics card, for cards with 4 GB and less. The pictures in its memory took less than
+  half the space (395 instead of 972 MiB and 344 instead of 726 MiB in two rooms), without a visible difference. Part of "Low" and "Handheld PC",
+  otherwise "Full" stays the standard. How much time it costs while loading on a real graphics card we do not know yet
 - **30 and 40 pictures per second:** with these limits the game keeps its normal speed down to 20 pictures per second. With 60 it runs in slow
   motion when the PC cannot keep up, as on the console
 - **Texture detail and light:** "Soft" (part of "Low") made movable things in the shade too bright, "Sharp" (part of "Ultra") almost black. Now their

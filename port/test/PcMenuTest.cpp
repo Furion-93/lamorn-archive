@@ -908,14 +908,14 @@ int main(int, char**) {
     CHECK(File(path).find("Quality") == std::string::npos && File(path).find("Supersampling = 200") != std::string::npos);
     Load();
     CHECK(Value(Quality) == kCustomQuality && Value(Anisotropy) == 8);
-    for (Id id : {Resolution, Supersampling, FullScale, Anisotropy, TextureDetail}) Reset(id);
+    for (Id id : {Resolution, Supersampling, FullScale, Anisotropy, TextureDetail, TextureMemory}) Reset(id);
     CHECK(Value(Quality) == 2);
     // "Handheld PC" sets a frame rate; the next level gives back the one before, a rate chosen meanwhile stays
     SetPosition(FrameRate, 4);
     SetPosition(Quality, 0);
     CHECK(Value(FrameRate) == 40 && UsualFrameRate() == 120);
     SetPosition(Quality, 1);
-    CHECK(Value(FrameRate) == 120 && Value(Quality) == 1 && Value(Shadows) == 0);
+    CHECK(Value(FrameRate) == 120 && Value(Quality) == 1 && Value(Shadows) == 0 && Value(TextureMemory) == 1);
     SetPosition(Quality, 0), SetPosition(FrameRate, 0);
     CHECK(Value(Quality) == 0 && Value(FrameRate) == 30 && UsualFrameRate() == 30);
     SetPosition(Quality, 2);

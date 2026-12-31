@@ -10,6 +10,7 @@
 #include <cstring>
 #include <mutex>
 #include <thread>
+#include <string>
 #include <vector>
 
 namespace port::nvn {
@@ -726,14 +727,22 @@ std::vector<uint32_t> AstcShaderTables() {
     return out;
 }
 
-const char* AstcShader() {
-    return R"(#version 450 core
-layout(local_size_x = 8, local_size_y = 8) in;
+const char* AstcShader(bool toBuffer) {
+    static const char* const source = R"(layout(local_size_x = 8, local_size_y = 8) in;
 layout(std430, binding = 13) readonly buffer Blocks { uvec4 blocks[]; };
 layout(std430, binding = 14) readonly buffer TableData { uint table[]; };
-layout(binding = 7, rgba8ui) uniform writeonly uimage2DArray image;
 layout(location = 0) uniform uvec2 size;
 layout(location = 1) uniform uvec2 format;
+#ifdef TO_BUFFER
+layout(std430, binding = 12) writeonly buffer Texels { uint texels[]; };
+layout(location = 2) uniform uint firstTexel;
+void Store(ivec3 p, uvec4 c) {
+    texels[int(firstTexel) + (p.z * int(size.y) + p.y) * int(size.x) + p.x] = c.r | c.g << 8 | c.b << 16 | c.a << 24;
+}
+#else
+layout(binding = 7, rgba8ui) uniform writeonly uimage2DArray image;
+void Store(ivec3 p, uvec4 c) { imageStore(image, p, c); }
+#endif
 
 const int kColor = 0, kWeight = 5376, kTrits = 5760, kQuints = 6016, kColorRange = 6144, kModes = 7434, kRanges = 9482;
 const uvec4 kError = uvec4(255u, 0u, 255u, 255u);
@@ -918,7 +927,7 @@ void main() {
     }
     if (flat_) {
         for (int y = 0; y < end.y; y++)
-            for (int x = 0; x < end.x; x++) imageStore(image, ivec3(origin + ivec2(x, y), layer), colour);
+            for (int x = 0; x < end.x; x++) Store(ivec3(origin + ivec2(x, y), layer), colour);
         return;
     }
 
@@ -965,10 +974,12 @@ void main() {
             if (dual) at4[ccs] = w.y;
             ivec4 s = (e0[p] & 255) * (64 - at4) + (e1[p] & 255) * at4;
             s += srgb ? ivec4(32) : (s + 32) >> 8;
-            imageStore(image, ivec3(origin + ivec2(x, y), layer), uvec4(s >> 6) & 255u);
+            Store(ivec3(origin + ivec2(x, y), layer), uvec4(s >> 6) & 255u);
         }
 }
 )";
+    static const std::string image = std::string("#version 450 core\n") + source, buffer = std::string("#version 450 core\n#define TO_BUFFER\n") + source;
+    return (toBuffer ? buffer : image).c_str();
 }
 
 }  // namespace port::nvn

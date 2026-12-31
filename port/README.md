@@ -534,7 +534,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   die Zahl der fertigen Programme da, klein und unten rechts, weil das Spiel seine Hinweise oben in die Mitte schreibt. Ist der Akku eines Controllers schwach oder fast leer, kommt das je
   einmal, sofern der Controller den Stand meldet.
 - **Bildqualität** (Seite Grafik): Handheld-PC, Niedrig, Original, Hoch, Ultra stellen Auflösung, Hochskalieren, Supersampling, volle 3D-Auflösung,
-  Texturfilter, Texturdetails, Schatten und Objektdetails zusammen ein, mit denselben Werten wie im Launcher. Weicht ein Wert ab, steht dort „Eigene“; die eigenen Werte kommen mit
+  Texturfilter, Texturdetails, Texturspeicher, Schatten und Objektdetails zusammen ein, mit denselben Werten wie im Launcher. Weicht ein Wert ab, steht dort „Eigene“; die eigenen Werte kommen mit
   dieser Stufe zurück. Die Stufe selbst steht nicht in der Einstellungsdatei.
   Niedrig zeichnet mit 77 % von 720p und FSR 1, Handheld-PC mit 67 %; beide mit halb so feinen Schatten und gröberen Modellen in der halben Entfernung.
   Gemessen mit dem Software-Renderer im Vorhof des Eisgürtels (1280 x 720): Niedrig braucht rund 30 % weniger Zeit pro Bild als Original, die gröberen Modelle
@@ -547,6 +547,11 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   der Prozessor und nicht die Grafikkarte: Dann zählt sie auch als schnell genug. Bis zum Ergebnis wird nichts gespeichert.
 - **Objektdetails** (Seite Grafik): Niedrig, Original, Hoch, Ultra. Das Spiel hat von vielen Modellen gröbere Fassungen für die Ferne; bei Hoch wechselt es
   erst in der doppelten, bei Ultra in der vierfachen Entfernung, bei Niedrig schon in der halben (`launcher/Detail.cpp`). Gilt sofort.
+- **Texturspeicher** (Seite Grafik, `MP4_TEXMEM=1`): Voll (Voreinstellung) oder Sparsam. Die Texturen des Spiels sind in ASTC gepackt, das Grafikkarten
+  für PCs nicht lesen können; der Port legt sie deshalb ungepackt ab. Sparsam packt sie auf der Grafikkarte neu, als BC7 oder BC5 (`nvn/BcPack.cpp`). Alle Bilder im
+  Grafikspeicher nahmen damit im Hof der Volta-Schmiede 395 statt 972 MiB, an der Lagune in Fury Green 344 statt 726 MiB. Die Abweichung ist im Mittel 48 dB, also nicht zu sehen;
+  wenige Texturen mit viel Rauschen kommen auf 31 dB. Gilt sofort; der frei gewordene Speicher geht nach und nach zurück. Niedrig und Handheld-PC schalten es ein. Mit einem
+  Software-Renderer wirkt es nicht. Wie lange eine echte Grafikkarte dafür beim Laden braucht, ist nicht gemessen.
 - **Hochskalieren** (Seite Grafik): zeichnet mit 77, 67, 59 oder 50 % der Auflösung je Seite und vergrößert mit AMDs FSR. Das entlastet die
   Grafikkarte. Supersampling ist dabei aus. 100 % zeichnet in voller Größe und wirkt nur mit FSR 3.1: glatte Kanten, kein Tempogewinn. **Verfahren** (gilt sofort): FSR 1 (Voreinstellung) vergrößert das fertige Bild samt HUD und Menüs.
   FSR 3.1 (`nvn/Fsr3Pass.inc`, nur mit Vulkan) setzt die 3D-Welt aus mehreren Bildern zusammen, HUD und Menüs behalten die volle Größe; es braucht

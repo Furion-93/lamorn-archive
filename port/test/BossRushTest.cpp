@@ -1,4 +1,5 @@
 // port/launcher/BossRush.cpp: a whole run with stand-ins for the game: the way to each boss, wins, a defeat, the clock, the best time.
+#include "port/SaveShared.h"
 #include "../launcher/BossRush.cpp"
 #include "Check.h"
 #include "../src/pcmenu/Font.h"
@@ -121,9 +122,36 @@ int main() {
     settings::StartValue(settings::RushRest, 0);  // but for the part about it
     const auto own = folder / "save_bossrush";  // with a game from the last time, and the options from before it
     std::filesystem::create_directories(own);
-    std::ofstream(own / "save.bin") << std::string(0x9000, 'g'), std::ofstream(own / "options.bin") << "options", std::ofstream(own / "slots_4_to_10.bin") << "slots";
+    const auto made = [](char option, size_t games) {  // a save.bin
+        std::string f(port::saves::kSharedEnd + games, option);
+        const u32 head[] = {0, (u32)f.size() - 8, port::saves::kSaveVersion, port::saves::kSaveSign, 2, 6, 0x01010101, 0x01010101};
+        std::memcpy(f.data(), head, 30);
+        const u32 crc = port::saves::SaveCrc(f);
+        return std::memcpy(f.data(), &crc, 4), f;
+    };
+    {   // the player's options go along, those changed in the mode stay until the player's are other ones again
+        using namespace port::saves;
+        const auto player = folder / "p.bin", mode = folder / "m.bin", taken = folder / "t.bin";
+        const auto takes = [&] { return TakeShared(player, mode, taken), ReadAll(mode); };
+        const auto a = SharedOnly(made('a', 0x9000)), b = SharedOnly(made('b', 0)), c = SharedOnly(made('c', 0));
+        CHECK(a.size() == kSharedEnd && a == SharedOnly(a) && a[0x1E] == 'a' && !a[0x10] && !a[0x18] && !a[0x1D] && a != b);
+        CHECK(takes().empty() && !std::filesystem::exists(mode));
+        WriteAll(player, made('a', 0x9000)), WriteAll(mode, made('c', 0x9000));  // from before there was this
+        CHECK(takes() == a && takes() == a);
+        WriteAll(mode, made('c', 0x9000));
+        CHECK(takes() == c && takes() == c);
+        WriteAll(player, made('b', 0x100));
+        CHECK(takes() == b);
+        std::string bad = made('a', 0x9000);
+        bad[0x5000] ^= 1, WriteAll(player, bad);
+        CHECK(takes() == b);
+        std::filesystem::remove(player), WriteAll(mode, bad);
+        CHECK(takes() == b);
+    }
+    std::filesystem::create_directories(folder / "save"), port::saves::WriteAll(folder / "save" / "save.bin", made('o', 0x9000));
+    port::saves::WriteAll(own / "save.bin", made('g', 0x9000)), std::ofstream(own / "options.bin") << "options", std::ofstream(own / "slots_4_to_10.bin") << "slots";
     CHECK(port::Initialize(config));
-    CHECK(std::filesystem::file_size(own / "save.bin") == 7 && !std::filesystem::exists(own / "slots_4_to_10.bin"));
+    CHECK(port::saves::ReadAll(own / "save.bin") == port::saves::SharedOnly(made('o', 0)) && !std::filesystem::exists(own / "slots_4_to_10.bin"));
     CHECK(settings::StoryStarts() && !settings::Value(settings::Randomizer));  // one of them at a time
     CHECK(port::HostPath(port::GetConfig().savePath) == own);
     settings::SetPosition(settings::FreeGame, 1);
@@ -707,10 +735,26 @@ int main() {
     CHECK(mp4x_bossrush_shows(kEntrance.bytes) && !mp4x_bossrush_shows(kRest.bytes) && mp4x_bossrush_skips());
     sScene = true, sStep = kRift - 1, Pass(0.05);
     CHECK(gEx.covers && !mp4x_bossrush_aura(&aura) && !gEntered);
-    sStep = kClenches - 1, Pass(0.4);
-    CHECK(!gEx.covers && !mp4x_bossrush_aura(&aura) && gEntered);
-    sStep = (kClenches + kBurns) / 2, Pass(0.05);
-    CHECK(mp4x_bossrush_aura(&aura) && aura.turned > 0.3f && aura.turned < 0.7f && aura.place[0] == 23 && aura.place[1] == 6 && aura.place[2] == 33);
+    // what is left out runs ahead unseen, and a camera of ours is there only in a shot of ours
+    static float sEye[3][4];
+    float angle = 1;
+    sStep = 400, Pass(0.05);
+    CHECK(gEx.covers && gEntered && mp4x_bossrush_speed() == kAhead && mp4x_bossrush_pace() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));
+    CHECK(gEx.time == 400 && (sStep++, Pass(0.05), Near(gEx.time, 403)));  // a step of 0.05 s
+    At<u32>(sWorld, 8) = 1, sStep = 546, Pass(0.4);  // the world that is played
+    CHECK(!gEx.covers && mp4x_bossrush_speed() == 1 && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount < 0.6f);
+    CHECK(mp4x_bossrush_eye(sWorld, sEye, &angle) && Near(angle, 0.9) && sEye[1][3] > kHisPlace.y && std::fabs(sEye[0][3] - kHisPlace.x) < 12);
+    for (const Cut& cut : kShots)
+        for (int i = 0; i < 2; i++) CHECK(cut.shot == Shot::Hidden || (cut.eye[i].z > 0.3f && cut.eye[i].y > 3));  // over the floor, not within him
+    sStep = kStrikes + 10, Pass(0.05);
+    CHECK(mp4x_bossrush_speed() == kSlowly && mp4x_bossrush_pace() == 1);
+    sActorInfo[0x10] ^= 0xFF, gEx.actor = 0, Pass(0.05);  // left out by a button: nothing of it stays
+    CHECK(mp4x_bossrush_speed() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));
+    sActorInfo[0x10] ^= 0xFF, Pass(0.4);
+    sStep = kCalms, Pass(0.05);
+    CHECK(mp4x_bossrush_speed() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));  // the game's own shot
+    gEx.first = false, sStep = kClenches + 50, Pass(0.05);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.place[0] == 23 && aura.place[1] == 6 && aura.place[2] == 33);
     sStep = kStrikes, Pass(0.05);
     CHECK(mp4x_bossrush_aura(&aura) && aura.turned == 1 && !aura.strict && Near(aura.amount, 1) && Near(aura.rage, 1) && !gEx.stands);
     CHECK(aura.wavy > 0.8f && aura.wave > 0.5f);  // the wave of his blow
@@ -727,6 +771,7 @@ int main() {
     CHECK(mp4x_bossrush_aura(&aura) && aura.amount > 0.5f && aura.place[0] == 11 && At<float>(sPhases, kMost) == 1900);
     sActorInfo[0x10] ^= 0xFF, sNode[kBoxKind] = kind, sScene = false, sStep = 0;
     Pass(2);
+    CHECK(mp4x_bossrush_speed() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));
     CHECK(Near(At<float>(sModel, kPace) * 10, kPaces[0] * 10) && mp4x_bossrush_aura(&aura) && aura.place[0] == 11 && aura.place[2] == 13 && aura.colour[2] > 0.9f && At<float>(sPhases, kMost) == 1900);  // the pace: once until the game sets it back
     At<float>(sModel, kPace) = 0.5f, Pass(0.05);
     CHECK(Near(At<float>(sModel, kPace) * 10, 5 * kPaces[0]));

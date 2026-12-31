@@ -5,6 +5,7 @@
 #include "port/Port.h"
 #include "port/Profiles.h"
 #include "port/SaveCopies.h"
+#include "port/SaveShared.h"
 #include "port/Settings.h"
 #include "nvn/nvn_port.h"
 #include "../hid/Devices.h"
@@ -377,15 +378,12 @@ bool Initialize(const Config& config) {
     settings::Load();
     profiles::Start();
     if (settings::AtStart(settings::BossRush)) {  // its games are over with the run: they get a folder of their own, without a game at each start
+        const auto player = HostPath(gConfig.savePath) / "save.bin";
         gConfig.savePath = SiblingFolder(gConfig.savePath, "save_bossrush");
         std::error_code ec;
         const auto folder = HostPath(gConfig.savePath);
-        const auto save = folder / "save.bin", options = folder / "options.bin";
-        // the game's own options are in the same file. Without a game it is short, and stays
-        constexpr uintmax_t kGameIsIn = 0x8000;
-        const auto size = std::filesystem::file_size(save, ec);
-        if (!ec && size < kGameIsIn) saves::CopyOver(save, options, ec);
-        else if (!saves::CopyOver(options, save, ec)) std::filesystem::remove(save, ec);
+        std::filesystem::create_directories(folder, ec);
+        saves::TakeShared(player, folder / "save.bin", folder / "options.bin");  // the game keeps its own options in the same file
         std::filesystem::remove(folder / "slots_4_to_10.bin", ec);
     }
     if (settings::Stored(settings::Language)) gConfig.language = settings::LanguageCode();

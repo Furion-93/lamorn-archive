@@ -119,8 +119,8 @@ bool AcceptsAny329870(IdArg id, const Filters329870* self) __asm__("Fn_710032987
     return false;
 }
 
-void LockMutex138D600(void* mutex) __asm__("Fn_710138D600");
-void UnlockMutex138D620(void* mutex) __asm__("Fn_710138D620");
+void LockMutex138D600(void* mutex) __asm__("_ZN2nn2os15AcquireReadLockEPNS0_20ReaderWriterLockTypeE");
+void UnlockMutex138D620(void* mutex) __asm__("_ZN2nn2os15ReleaseReadLockEPNS0_20ReaderWriterLockTypeE");
 struct Shared8EFD78 {
     u8 unk00[0x30];
     void* mValues[11];  // 0x30

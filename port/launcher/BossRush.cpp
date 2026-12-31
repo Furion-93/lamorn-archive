@@ -41,6 +41,7 @@
 #include <vector>
 
 #include "Bosses.h"
+#include "Shots.h"
 #include "nvn/nvn_port.h"
 #include "port/CampDrone.h"
 #include "port/Challenges.h"
@@ -119,7 +120,9 @@ bool mp4x_bossrush_visits();                 // the run came out of a game of th
 void mp4x_bossrush_left();                   // for StoryStart.cpp: the title screen, or a save is read from the file
 void mp4x_bossrush_home();                   // as again: back there
 bool mp4x_bossrush_fallen(const u8* name, const float* hit, u32 who);   // for FreeGame.cpp: the health in that component is gone; where the hit was, null: not known, and on whom (handle). true: the boss, who keeps kLeast of it
-float mp4x_bossrush_pace();                  // for FrameStep.cpp and Hud.cpp: how fast the game runs, 1 but for the last hit
+float mp4x_bossrush_pace();                  // for Hud.cpp and View.cpp: how fast the game runs, 1 but for the last hit
+float mp4x_bossrush_speed();                 // for FrameStep.cpp: the same, and that of the entrance of Sylux EX
+GAME bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle);  // for Photo.cpp: the camera of that entrance; false: the game's
 }
 
 namespace {
@@ -1018,6 +1021,8 @@ Health __wrap__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInf
     return health;
 }
 float mp4x_bossrush_pace() { return gPace; }
+float mp4x_bossrush_speed() { return gPace * gEx.pace; }
+bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle) { return IsEx() && At<u32>(world, 8) == 1 && IntroEye(gEx, matrix, angle); }
 float mp4x_bossrush_harder(bool player) { return Fights() ? player ? kHurts : kTough : 1; }
 // He is a phase ahead of his health; but when it has just changed the script that chooses his attacks asks first, and gets the true one
 void __wrap_Fn_710060B754(u8* self, u8* world, void* variable, u64 a) {
@@ -1093,7 +1098,7 @@ bool mp4x_bossrush_burst(port::nvn::Burst* burst) {
 bool mp4x_bossrush_aura(port::nvn::Aura* aura) {
     std::lock_guard lock(gMoodLock);
     *aura = gAura;
-    return gGlows && ++gImages < 60;
+    return gGlows && ++gImages < gStays;
 }
 // for Weather.cpp, once per image: the fence, lines of light one above the other
 int mp4x_bossrush_fence(port::challenges::Light* lines, int most) {

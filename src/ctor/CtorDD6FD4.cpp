@@ -13,7 +13,7 @@ struct ObjDD6FD4 {
 };
 static constexpr f32 kPerDecibel = 0.0500000007f;
 
-f32 Pow(f32 base, f32 exponent) __asm__("Fn_710138DB80");
+f32 Pow(f32 base, f32 exponent) __asm__("powf");
 void Fn_7100DD6FD4(ObjDD6FD4* self, f32 decibel) __asm__("Fn_7100DD6FD4");
 
 // 0x7100DD6FD4

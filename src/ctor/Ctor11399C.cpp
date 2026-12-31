@@ -7,7 +7,7 @@
 struct Floats4 {
     f32 v[4];
 };
-f64 Fn_710138DE70(f64) __asm__("Fn_710138DE70");
+f64 Acos(f64) __asm__("acos");
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -39,7 +39,7 @@ Floats3f Get11399C(Obj11399C* self) {
     f64 made7 = 1.0;
     f64 made8 = (made6 - copy) >= 0.0 ? made6 : copy;
     f64 inner = (made6 + made8) >= 0.0 ? made7 : made8;
-    f64 made9 = Fn_710138DE70(inner);
+    f64 made9 = Acos(inner);
     f64 copy2 = made9;
     f32 made10 = made3 * made3;
     f32 inner2 = made5 * made5 + made10;

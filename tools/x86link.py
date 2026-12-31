@@ -891,6 +891,8 @@ def main():
             continue
         if BASE <= addr < text_end:
             if addr in orig.plt.values():
+                if name not in orig.plt:  # it would become a stub that returns 0: acos() and a read lock did for a long time
+                    sys.exit(f'{name} is an import of the game: call it ' + ' or '.join(n for n, at in orig.plt.items() if at == addr))
                 unresolved.append(name)  # an SDK import the port lacks
                 continue
             sym = function_symbol(addr)

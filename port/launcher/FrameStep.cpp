@@ -14,7 +14,7 @@
 
 void mp4x_follow_resolution();     // Resolution.cpp
 extern "C" int mp4x_scene_steps(double* since);  // SkipScenes.cpp
-extern "C" float mp4x_bossrush_pace();            // BossRush.cpp: 1, or slower for a moment
+extern "C" float mp4x_bossrush_speed();           // BossRush.cpp: 1, slower for a moment, or a scene that is let run ahead
 
 #define GAME __attribute__((sysv_abi))
 
@@ -62,8 +62,8 @@ static void TakeStep(float step, int steps) {
 // at the start of GameSystem::Update, so that the length stays the same within one image
 extern "C" GAME float mp4x_take_frame_step() {
     mp4x_follow_resolution();
-    const float pace = mp4x_bossrush_pace(), step = port::GameStep() * pace;
+    const float pace = mp4x_bossrush_speed(), step = port::GameStep() * pace;
     const int steps = port::GameSteps();
     TakeStep(step, steps);
-    return step * (float)(steps - 1) + MakeUp(step, pace < 1);
+    return step * (float)(steps - 1) + MakeUp(step, pace != 1);
 }

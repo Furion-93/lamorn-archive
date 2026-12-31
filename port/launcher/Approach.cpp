@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstring>
 
+#include "Shots.h"
 #include "nvn/nvn_port.h"
 #include "port/FilmRest.h"
 #include "port/Port.h"
@@ -34,6 +35,7 @@ bool mp4x_approach_light(port::nvn::ShipLight* light);                   // Weat
 bool mp4x_approach_blast(port::nvn::Blast* blast, port::nvn::ShipLight* other);
 
 namespace {
+using namespace port::shots;
 constexpr u8 kLanding[8] = {0xc0, 0xd6, 0xdf, 0x09, 0xf8, 0x41, 0xda, 0x0c};  // the scene's GUID in gf_1010_landingPad
 constexpr u8 kActors[3][8] = {{0x31, 0xdc, 0x68, 0xdd, 0x61, 0xc6, 0x4b, 0x01},   // her ship
                               {0xfe, 0x20, 0xd3, 0xb9, 0x61, 0x5d, 0x80, 0x0f},   // herself
@@ -72,30 +74,6 @@ struct Flight {
     bool moved = false;             // that one is where we want it
 } gFlight;
 int gWaits = 0;  // images between the film and the flight
-
-struct V3 { float x, y, z; };
-V3 operator+(V3 a, V3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
-V3 operator-(V3 a, V3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
-V3 operator*(V3 a, float f) { return {a.x * f, a.y * f, a.z * f}; }
-float Dot(V3 a, V3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-V3 Cross(V3 a, V3 b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
-V3 Unit(V3 a) { return a * (1 / std::sqrt(std::max(Dot(a, a), 1e-12f))); }
-float Ease(float t) { return t = std::clamp(t, 0.0f, 1.0f), t * t * (3 - 2 * t); }
-template <int N>
-V3 Curve(const V3 (&p)[N], float t) {  // through all points, t 0..1 (Catmull-Rom)
-    t = std::clamp(t, 0.0f, 1.0f) * (N - 1);
-    const int i = std::min((int)t, N - 2);
-    const float f = t - (float)i;
-    const V3 a = i ? p[i - 1] : p[0] * 2 - p[1], b = p[i], c = p[i + 1], d = i + 2 < N ? p[i + 2] : p[N - 1] * 2 - p[N - 2];
-    return (b * 2 + (c - a) * f + (a * 2 - b * 5 + c * 4 - d) * (f * f) + (b * 3 - a - c * 3 + d) * (f * f * f)) * 0.5f;
-}
-// A matrix of the game: its first column is on the left when one looks along the third. y is up
-void Put(float (*m)[4], V3 at, V3 ahead, float roll) {
-    const V3 f = Unit(ahead), side = Unit(Cross({0, 1, 0}, f)), up = Cross(f, side);
-    const float c = std::cos(roll), s = std::sin(roll);
-    const V3 column[4] = {side * c + up * s, up * c - side * s, f, at};
-    for (int k = 0; k < 4; k++) m[0][k] = column[k].x, m[1][k] = column[k].y, m[2][k] = column[k].z;
-}
 
 V3 Pirate(float t) {  // until it is hit
     static constexpr V3 kFlees[] = {{105, 232, -720}, {62, 210, -640}, {70, 188, -570}, {42, 171, -502}};

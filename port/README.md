@@ -449,8 +449,8 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Szenen überspringen** (Seite System, ab Werk an): Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal: zweimal A, wie im
   Original frühestens nach zwei Sekunden und nicht, solange das Spiel noch lädt. Aus gilt die Regel des Spiels: nur gesehene Szenen, 173 von 531
   nie. `launcher/SkipScenes.cpp`; der Spielstand bleibt, wie er ist. `MP4X_SCENES=1` schreibt zu jeder Szene ins Log, wie das Spiel sie einstuft.
-- **Anflug in Echtzeit (WIP)** (Seite System, ab Werk aus): Die letzten 8,5 Sekunden vom Introvideo zeigt das Spiel selbst: Samus’ Schiff kommt aus der
-  Schlacht am Himmel, zieht an der Basis vorbei und geht direkt in die Landung über. Der Ton vom Video läuft dabei weiter. Auch der Flug lässt sich überspringen. Wer schon das Video überspringt, sieht die Landung wie im Original.
+- **Anflug in Echtzeit (WIP)** (Seite System, ab Werk aus): Die letzten 12,8 Sekunden vom Introvideo zeigt das Spiel selbst: Samus schießt über der Basis
+  einen Piratenjäger ab, ihr Schiff bricht durch Feuer und Rauch, zieht an der Basis vorbei und geht direkt in die Landung über. Der Ton vom Video läuft dabei weiter. Auch der Flug lässt sich überspringen. Wer schon das Video überspringt, sieht die Landung wie im Original.
 - **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original hat die Wüste immer dasselbe Wetter. „Wechselnd“ lässt nach und nach Wolken mit
   Schatten, Staubdunst, Sandstürme und Gewitter mit Regen und Blitzen aufziehen; Bewölkt, Staubdunst, Sandsturm und Gewitter bleiben stehen. Wind, Regen
   und Donner sind zu hören. Unter einem Dach ist nichts davon zu sehen, in Szenen weniger. Nur Bild und Ton: Gegner, Fahrverhalten und Spielstand

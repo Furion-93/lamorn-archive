@@ -92,6 +92,15 @@ struct ShipLight {  // on her ship, and the fire of its engines, while it flies 
     float seconds = 0;                     // for the flames
 };
 void DrawShipLight(NVNcommandBuffer* commands, const WeatherView& view, const ShipLight& light);
+struct Blast {  // a ship that is shot down there: a ball of fire that turns to smoke, and the shots that fly to it
+    float place[3] = {}, size = 0;         // in the world; its radius, 0: none yet
+    float heat = 0, thick = 0;             // 1 fire .. 0 smoke; how much of it is left, 0..1
+    float seconds = 0;                     // since it began
+    float way[3] = {0, 0, 1};              // of the shots, of length 1
+    float shot[2][3] = {};                 // the front ends of the first pair of shots and of the next one
+    int shots = 0;                         // how many pairs, up to 2
+};
+void DrawBlast(NVNcommandBuffer* commands, const WeatherView& view, const Blast& blast);
 struct Aura {  // of a boss: flames of a colour along his outline, embers, his light near him
     float place[3] = {}, wide = 1.3f, high = 2.9f;  // in the world: below him, how much room he takes up (radius, height)
     float size = 2.9f;                              // his height when he stands: what the flames are measured by

@@ -937,12 +937,15 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   Storm() in WeatherPass.inc walks through it: 18 steps through the front of dust, and for thunder a veil without steps and 12 steps through the cloud. It ends 3 km behind her or after 8 minutes. A chosen kind has no ellipse.
   Weight() is the choice by the sun's angle. Lightning strikes a place (Shown::strike): direction, reach, shadows (Lit and Near towards it) and the delay of the thunder come from there; the heights are kept for rain without a time of day too.
 - The flight before the landing in real time (setting IntroFlight, off at first, WIP; launcher/Approach.cpp, port/FilmRest.h, ApproachTest): the opening film
-  (known by its length, 77.184 s) stops at 68.65 s, before its last two shots; Movie.cpp drops the later packets and FilmRest.cpp keeps their sound, which Audio.cpp
+  (known by its length, 77.184 s) stops at 64.34 s, before its last three shots; Movie.cpp drops the later packets and FilmRest.cpp keeps their sound, which Audio.cpp
   adds to the output while the flight runs, as loud as the film was (Heard: its voice is the only one with more than one channel). The room gf_1010_landingPad has all that is needed: her ship, the base, the battle in the sky. Its scene
-  c0d6df09 (gf_1000_gameIntro_shot15) is held at its first step for 512 steps: AnimationLayers::mRate of its three actors is 0 (component +0x148 renderer, +0xF8
+  c0d6df09 (gf_1000_gameIntro_shot15) is held at its first step for 770 steps: AnimationLayers::mRate of its three actors is 0 (component +0x148 renderer, +0xF8
   character, +0x14 u16 offset of the layers, +0x18 rate), Init147764 gets 0 seconds, which holds the camera (the skip button waits for 2 s of that time, so SkipScenes.cpp shows it the flight's: mp4x_approach_held), and five clocks are set back each step (kClocks: the scene +0x148, two
   046fad23 lists of timed events +0xD8, the TimelinePlayer of the black bars +0x88, a df95ac1a +0x80). The animation moves the entity of the ship by steps from where it is
   (from 700 m away to the pad in about 2 s), so its real matrix is put back when it goes on (while it runs, the model is drawn a step ahead of a matrix set after the step). Third column of an entity's and of the camera's matrix: ahead; first: LEFT.
+  First shot (steps 0..kWide): an air fight in place of the film's battle on the ground (giant and soldiers are not in the room). The other ship of the scene (kActors[2]) is
+  the pirate: moved by Other() until it is hit, then put back. It has few faces, all of them seen in our light: it stays dark.
+  BlastPass.inc (OpBlast, nvn::Blast) draws shots, fire and smoke: a noise cloud walked through against the world's depth. The times of kFire/kHit are those of the film's sound.
   Behind the base there is no ground: a camera that looks down from high up, or to the west, sees black. The lights of the room end at about 45 m height:
   ShipPass.inc (OpShip, nvn::ShipLight) lights the ship by the world's depth, and burns its engines; 31 plain uniforms, 32 is the most (push constants).
 - The light of the bike (LampPass.inc, command OpLamp, biketune::Lamp): after the sky, before the weather. The way it shines is that of her entity (third column of its matrix, on the bike that of the bike; biketune::Heading): guessed from her movement it shone backward after a turn. It ends softly past the angle of no light: the normals are those of whole triangles, single ones were black.

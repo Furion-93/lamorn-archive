@@ -69,26 +69,35 @@ void main() {
     }
     color = vec4(clamp(pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)) + (Hash(gl_FragCoord.xy) - 0.5) / 255.0, 0.0, 1.0), was.a);
 })"};
-void Ship(GpuState& g, const ShipCmd& c) {
-    static GLuint program = 0, copy = 0;
-    static bool failed = false;
-    static GLenum format = 0;
-    static int w = 0, h = 0;
+// The picture of the world once more through a shader that knows the view and the depth: uniforms 1..13 are these, the rest are its own
+struct OverWorld {
+    PassShader& shader;
+    const char* without;  // for the log
+    GLuint program = 0, copy = 0;
+    bool failed = false;
+    GLenum format = 0;
+    int w = 0, h = 0;
+    template <size_t N>
+    void Draw(GpuState& g, const WeatherView& e, const float (&own)[N]);
+};
+template <size_t N>
+void OverWorld::Draw(GpuState& g, const WeatherView& e, const float (&own)[N]) {
+    static_assert(13 + N <= 32);  // they are push constants with Vulkan
     std::lock_guard<std::recursive_mutex> lock(gMutex);
-    if (failed || (c.light.amount <= 0 && c.light.burn <= 0) || !Ensure() || ScreenSkipped(g)) return;
+    if (failed || !Ensure() || ScreenSkipped(g)) return;
     BindTargets(g);
     GlTexture* const t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
     const SceneDepth::Seen* const world = WorldDepth(g);
     const GLuint depth = world ? world->id : 0;
     if (!t || t->target != GL_TEXTURE_2D || gBoundLevels[0] != 0 || t->format.compressed || !glr.CopyImageSubData || !(g.viewportsSet & 1) || !depth || !glf.IsTexture(depth)) {
-        port::LogOnce("shiplight", "gl: no picture for the light on her ship");
+        port::LogOnce(without, "gl: no picture for it: %s", without);
         return;
     }
     const float* const v = g.viewports[0];
     port::Rect r{std::max((int)v[0], 0), std::max((int)v[1], 0), 0, 0};
     r.w = std::min((int)v[2], t->desc.width - r.x), r.h = std::min((int)v[3], t->desc.height - r.y);
     if (r.w < 64 || r.h < 64) return;
-    if (!program && !(program = PassProgram(kShip, "no light on her ship"))) return failed = true, (void)0;
+    if (!program && !(program = PassProgram(shader, without))) return failed = true, (void)0;
     if (w != r.w || h != r.h || format != t->format.internal) {
         if (copy) glf.DeleteTextures(1, &copy);
         glf.CreateTextures(GL_TEXTURE_2D, 1, &copy);
@@ -101,15 +110,20 @@ void Ship(GpuState& g, const ShipCmd& c) {
     glf.Disable(GL_SCISSOR_TEST);
     glf.Disable(GL_FRAMEBUFFER_SRGB);
     glf.ProgramUniform1i(program, 0, 0);
-    const auto& e = c.view;
-    const auto& l = c.light;
-    const auto& m = l.ship;
-    const float values[] = {e.right[0], e.right[1], e.right[2], e.up[0], e.up[1], e.up[2], e.back[0], e.back[1], e.back[2], e.depthA, e.depthB, world->part[0], world->part[1],
-                            m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2],
-                            m[0][3] - e.eye[0], m[1][3] - e.eye[1], m[2][3] - e.eye[2], l.engine[0], l.engine[1], l.engine[2], l.amount, l.burn, l.seconds};
-    for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
+    const float view[] = {e.right[0], e.right[1], e.right[2], e.up[0], e.up[1], e.up[2], e.back[0], e.back[1], e.back[2], e.depthA, e.depthB, world->part[0], world->part[1]};
+    for (int i = 0; i < 13; i++) glf.ProgramUniform1f(program, i + 1, view[i]);
+    for (int i = 0; i < (int)N; i++) glf.ProgramUniform1f(program, i + 14, own[i]);
     PassDraw(program, copy, r, depth);
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     TargetsWritten();
     DrawDone();
+}
+void Ship(GpuState& g, const ShipCmd& c) {
+    static OverWorld pass{kShip, "no light on her ship"};
+    const auto& l = c.light;
+    const auto& m = l.ship;
+    const auto& e = c.view;
+    if (l.amount <= 0 && l.burn <= 0) return;
+    pass.Draw(g, e, {m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2], m[0][3] - e.eye[0], m[1][3] - e.eye[1], m[2][3] - e.eye[2],
+                     l.engine[0], l.engine[1], l.engine[2], l.amount, l.burn, l.seconds});
 }

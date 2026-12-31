@@ -6100,6 +6100,32 @@ static void Run() {
             std::printf("her ship: %08X, beside it %08X, engine %08X\n", texel[0], texel[1], texel[2]);
             CHECK((texel[0] & 0xFF) > (texel[1] & 0xFF) + 25 && (texel[1] & 0xFF) < 50 && (texel[2] & 0xFF) > (texel[0] & 0xFF) + 60 && (texel[2] & 0xFF) >= (texel[2] >> 16 & 0xFF));
         }
+        // the ship that is shot down: fire before the wall, none beside it, nothing of it behind the wall, and a shot on its way
+        {
+            uint32_t texel[3] = {};
+            for (int k = 0; k < 2; k++) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                const float dim[4] = {0.02f, 0.02f, 0.02f, 1};
+                nvnCommandBufferClearColor(&cb, 0, dim, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 0.997f, 1, 0, 0xFF);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {0, 2, 0}, -1.0f, -0.2f};
+                port::nvn::Blast blast;
+                blast.place[1] = 2, blast.place[2] = k ? -60 : -20, blast.size = 5, blast.heat = k ? 0 : 1, blast.thick = 1, blast.seconds = 0.3f;
+                blast.way[0] = 1, blast.way[2] = 0, blast.shot[0][0] = -10, blast.shot[0][1] = 2, blast.shot[0][2] = -15, blast.shots = !k;
+                port::nvn::DrawBlast(reinterpret_cast<NVNcommandBuffer*>(&cb), view, blast);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                for (int i = 0; i < 2; i++) {
+                    const CopyRegion at{i ? 760 : 384, i ? 20 : 216, 0, 1, 1, 1};
+                    nvnTextureReadTexels(&wide, nullptr, &at, &texel[k ? 2 : i]);
+                    if (k) break;
+                }
+            }
+            std::printf("a ship shot down: %08X, beside it %08X, behind the wall %08X\n", texel[0], texel[1], texel[2]);
+            CHECK((texel[0] & 0xFF) > 150 && (texel[0] & 0xFF) > (texel[0] >> 16 & 0xFF) + 30 && (texel[1] & 0xFF) < 60 && (texel[2] & 0xFF) < 20);
+        }
         // rain does not fall under a roof: with one over x > 10, the right half of the view, only that half of the picture changes
         {
             std::vector<uint32_t> all[2];

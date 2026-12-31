@@ -189,6 +189,10 @@ struct ShipCmd {
     WeatherView view;
     nvn::ShipLight light;
 };
+struct BlastCmd {
+    WeatherView view;
+    nvn::Blast blast;
+};
 struct AuraCmd {
     WeatherView view;
     nvn::Aura aura;
@@ -223,6 +227,7 @@ void Mood(GpuState& g, const MoodCmd& c);
 void Burst(GpuState& g, const BurstCmd& c);
 void Aura(GpuState& g, const AuraCmd& c);
 void Ship(GpuState& g, const ShipCmd& c);
+void Blast(GpuState& g, const BlastCmd& c);
 void Trail(GpuState& g, const TrailCmd& c);
 void Lamp(GpuState& g, const LampCmd& c);
 bool CopyTexture(const ViewRef& src, const CopyRegion& srcRegion, const ViewRef& dst, const CopyRegion& dstRegion);

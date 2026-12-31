@@ -25,6 +25,7 @@ using u64 = uint64_t;
 bool mp4x_in_displays();  // Hud.cpp
 bool mp4x_bossrush_mood(port::nvn::Mood* mood);     // BossRush.cpp
 bool mp4x_approach_light(port::nvn::ShipLight* light);  // Approach.cpp
+bool mp4x_approach_blast(port::nvn::Blast* blast, port::nvn::ShipLight* other);
 bool mp4x_bossrush_burst(port::nvn::Burst* burst);  // there
 bool mp4x_bossrush_aura(port::nvn::Aura* aura);     // there
 int mp4x_bossrush_fence(port::challenges::Light* lines, int most);  // there
@@ -111,6 +112,9 @@ struct {
     bool glows = false;
     port::nvn::ShipLight ship;  // while she flies in at the start of the game
     bool flies = false;
+    port::nvn::ShipLight other;  // and the one she shoots down
+    port::nvn::Blast blast;
+    bool blasts = false;
     port::biketune::Lamp lamp;  // the light at its front; strength 0: off
     int trail = 0;  // points of the light behind the bike
     uint32_t trailColour = 0;
@@ -127,7 +131,9 @@ void Draw(u8* context) {
     if (!buffer) return;
     auto* const commands = reinterpret_cast<NVNcommandBuffer*>(buffer + 0x28);
     if (gNext.day) port::nvn::DrawSky(commands, gNext.view, gNext.sky);  // first: a trail shines at night too
+    if (gNext.blasts) port::nvn::DrawShipLight(commands, gNext.view, gNext.other);
     if (gNext.flies) port::nvn::DrawShipLight(commands, gNext.view, gNext.ship);
+    if (gNext.blasts) port::nvn::DrawBlast(commands, gNext.view, gNext.blast);
     if (gNext.lamp.strength > 0) port::nvn::DrawLamp(commands, gNext.view, gNext.lamp);
     if (gNext.trail) port::nvn::DrawTrail(commands, gNext.view, gNext.points, gNext.trail, gNext.trailColour);
     for (int i = 0; i < gNext.lights; i++) {
@@ -221,12 +227,12 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             gNext.lamp = gNext.weather || gNext.day ? LampFor(gNext.weather ? shown.look : port::weather::Look{}, gNext.day ? gNext.sky : port::daytime::Sky{}) : port::biketune::Lamp{};
             shown.lampLight = gNext.lamp.strength;
             for (int i = 0; i < 3; i++) shown.lamp[i] = gNext.lamp.at[i], shown.lampWay[i] = gNext.lamp.way[i];
-            gNext.moody = mp4x_bossrush_mood(&gNext.mood), gNext.bursts = mp4x_bossrush_burst(&gNext.burst), gNext.glows = mp4x_bossrush_aura(&gNext.aura), gNext.flies = mp4x_approach_light(&gNext.ship);
+            gNext.moody = mp4x_bossrush_mood(&gNext.mood), gNext.bursts = mp4x_bossrush_burst(&gNext.burst), gNext.glows = mp4x_bossrush_aura(&gNext.aura), gNext.flies = mp4x_approach_light(&gNext.ship), gNext.blasts = mp4x_approach_blast(&gNext.blast, &gNext.other);
             gNext.trail = port::biketune::TrailNow(gNext.points, &gNext.trailColour);
             port::challenges::Light (&own)[port::challenges::kLights] = reinterpret_cast<port::challenges::Light (&)[port::challenges::kLights]>(gNext.light);
             gNext.lights = port::challenges::Lights(own);
             gNext.lights += mp4x_bossrush_fence(gNext.light + gNext.lights, 4);
-            draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.lights || gNext.moody || gNext.bursts || gNext.glows || gNext.flies;
+            draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.lights || gNext.moody || gNext.bursts || gNext.glows || gNext.flies || gNext.blasts;
         }
     }
     gNext.context = draw ? context : nullptr;

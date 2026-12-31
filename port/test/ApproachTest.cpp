@@ -126,11 +126,18 @@ int main() {
         Step();
         const V3 at{gShip[0][3], gShip[1][3], gShip[2][3]}, way = at - last, nose{gShip[0][2], gShip[1][2], gShip[2][2]};
         const float far = std::sqrt(Dot(way, way));
-        if (i != kNear) CHECK(far > 0.1f && far < 6 && Dot(way, nose) > far * 0.9f);  // smoothly, its nose ahead
+        if (i != kNear && i != kWide) CHECK(far > 0.1f && far < 6 && Dot(way, nose) > far * 0.9f);  // smoothly, its nose ahead
         CHECK(mp4x_approach_eye(gWorld.data(), eye, &angle));
         const V3 from{eye[0][3], eye[1][3], eye[2][3]}, to = at - from, sight{eye[0][2], eye[1][2], eye[2][2]};
-        CHECK(std::abs(Dot(sight, sight) - 1) < 1e-3f && Dot(Unit(to), sight) > 0.6f);  // in the picture
+        CHECK(std::abs(Dot(sight, sight) - 1) < 1e-3f && (Dot(Unit(to), sight) > 0.6f || (i > kWide - 25 && i < kWide)));  // in the picture, or just past the camera
         last = at;
+        port::nvn::Blast blast;
+        port::nvn::ShipLight other;
+        CHECK(mp4x_approach_blast(&blast, &other) == (i < kHit[1] + 240) && (blast.size > 0) == (i >= kHit[0] && i < kHit[1] + 240));
+        const V3 fire = V3{blast.place[0], blast.place[1], blast.place[2]} - from, pirate = V3{other.ship[0][3], other.ship[1][3], other.ship[2][3]} - from;
+        if (i < kHit[1]) CHECK(Dot(Unit(pirate), sight) > 0.9f && other.amount > 0);
+        else if (i < kWide) CHECK(Dot(Unit(fire), sight) > 0.9f && other.amount == 0);
+        CHECK(blast.shots == (i >= kFire[0] && i < kHit[0]) + (i >= kFire[1] && i < kHit[1]));
         if (gFailed) return printf("at step %d\n", i), 1;
     }
     Step();

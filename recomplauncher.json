@@ -93,6 +93,14 @@
       "group": "Picture"
     },
     {
+      "id": "titleplace",
+      "label": "Real-time title screen (WIP)",
+      "help": "Samus rides through Sol Valley behind the title's menu, drawn by the game itself. Needs more memory and graphics power.",
+      "choices": [{"label": "Off", "set": {"TitlePlace": "0"}}, {"label": "On", "set": {"TitlePlace": "1"}}],
+      "defaults": { "TitlePlace": "0" },
+      "group": "Picture"
+    },
+    {
       "id": "framerate",
       "label": "Frame rate",
       "help": "Frames per second at most. The game keeps its normal speed.",

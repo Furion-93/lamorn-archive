@@ -60,7 +60,7 @@ void main() {
     vec3 p = eye + ray * ahead, door = vec3(doorR, doorG, doorB);
     vec3 c = pow(was.rgb, vec3(2.2));
     float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    float most = roomPart * (gun ? 0.6 : 1.0);
+    float most = roomPart * (gun && roomR + roomG + roomB > 0.0 ? 0.6 : 1.0);  // black is black for all
     vec3 lit = mix(c, mix(c, vec3(grey), 0.5) * vec3(roomR, roomG, roomB), most) * (1.0 - 0.35 * most);
     vec3 beside = max(abs(p) - vec3(halfX, halfY, halfZ), vec3(0.0));  // how far from the door
     float away = length(beside);

@@ -15,6 +15,7 @@ void SetBuilt(size_t i) { gBuilt[i] = true; }
 namespace port::pcmenu {
 using namespace world;
 constexpr uint32_t kFirstShot = 0x834166A9, kNextShot = 0xF8FCA7BC;  // links
+constexpr uint32_t kRuns = 0xD432447E;                               // message to a relay
 constexpr uint32_t kItems = 0x7A38CC26, kArrival = 0xEA30E0B1;       // component types: sets every item she has; a place where she comes into the room
 
 const std::vector<LiveScene>& LiveScenes() {
@@ -28,6 +29,8 @@ const std::vector<LiveScene>& LiveScenes() {
          .cuts = {},
          .around = {},
          .asleep = {},
+         .before = {},
+         .less = {},
          .packages = {"Chrono Tower/ct_3010_vestibule.pak", "Chrono Tower/zone_chronoTower.pak"},
          .far = {"Chrono Tower/ct_2020_bossArena.pak", "Fury Green/fg_3040_baseCamp.pak", "Sol Valley/sv_1080_greatMineExterior.pak"},
          .without = {"c7173e443cbfc4419a1d744ac5fe0498"}},
@@ -42,8 +45,23 @@ const std::vector<LiveScene>& LiveScenes() {
          .aroundCount = 11851,  // the desert: its sky, fog and light follow what the shots send
          .around = {Hex("ffe73c6990d23149b09b158aa8f38586"), {Hex("0df0371334122143123400000000001a"), Hex("0df0371334122143123400000000001e"), Hex("0df0371334122143123400000000001f")}},
          .asleep = {11826},  // a second sun beside the desert's own
+         .before = {},
+         .less = {},
          .packages = {"Sol Valley/sv_1030_furyGreenExterior.pak", "Sol Valley/zone_solValley.pak"},
          .far = {},
+         .without = {}},
+        // Samus and the squad before the bridge of the Great Mine: 10 shots, 32.8 s. The film plays in the room before
+        {.count = 7345,
+         .loads = {{Hex("060cdea3fd92f940b8998397d219d142"), {Hex("0df03713341221431234000000000006")}}},
+         .from = -1, .film = -1, .starts = 6554,
+         .also = {},
+         .cuts = {},
+         .around = {},
+         .asleep = {},
+         .before = {.count = 1650, .from = 404, .scene = 469, .begin = 405, .end = 406, .film = 371},
+         .less = {{6557, 6623}},  // a state of the world that the film leaves alone
+         .packages = {"Sol Valley/sv_1080_greatMineExterior.pak", "Sol Valley/zone_solValley.pak"},
+         .far = {"Ice Belt/zone_iceBelt.pak"},  // a rock with three pictures of there
          .without = {}},
     };
     return scenes;
@@ -71,24 +89,30 @@ static void KeepHer(World& room, const std::vector<Bytes>& layers) {
     }
 }
 
+static std::vector<Bytes>::iterator Connection(std::vector<Bytes>& conns, const Part* target) {
+    const auto c = std::find_if(conns.begin(), conns.end(), [&](const Bytes& x) { return To(x) == target->guid; });
+    Require(c != conns.end(), "a connection of the film's scene");
+    return c;
+}
+static Bytes Turned(Bytes c, const Part* target, uint8_t own) {
+    c.replace(8, 16, target->guid), c.replace(39, 4, OwnGuid(target->guid, own).substr(0, 4));
+    return c;
+}
+
 Bytes AddLiveScene(const Bytes& file, const LiveScene& of, const std::vector<Bytes>& variables, AssetLibrary* library, const std::set<Bytes>& resident, std::set<Bytes>* far) {
     World room(file);
     Require((int)room.all.size() == of.count, "a room of another version");
     Require(!of.loads.empty() && of.loads.size() <= variables.size(), "what its parts ask for");
     for (size_t i = 0; i < of.loads.size(); i++) LoadLayer(room, of.loads[i].unit, variables[i], of.loads[i].layers, library, resident, far), KeepHer(room, of.loads[i].layers);
-    const auto to = [](std::vector<Bytes>& conns, const Part* target) {
-        const auto c = std::find_if(conns.begin(), conns.end(), [&](const Bytes& x) { return To(x) == target->guid; });
-        Require(c != conns.end(), "a connection of the film's scene");
-        return c;
-    };
+    const auto to = Connection;
     uint8_t own = 50;
-    const auto turned = [&](Bytes c, const Part* target) {
-        c.replace(8, 16, target->guid), c.replace(39, 4, OwnGuid(target->guid, own++).substr(0, 4));
-        return c;
-    };
-    std::vector<Bytes>& from = room.At(of.from)->conns;
-    Bytes& start = *to(from, room.At(of.film));
-    start = turned(start, room.At(of.starts));
+    const auto turned = [&](Bytes c, const Part* target) { return Turned(std::move(c), target, own++); };
+    if (!of.before.count) {  // else the launcher starts it when she is there
+        std::vector<Bytes>& from = room.At(of.from)->conns;
+        Bytes& start = *to(from, room.At(of.film));
+        start = turned(start, room.At(of.starts));
+    }
+    for (const auto& [a, b] : of.less) room.At(a)->conns.erase(to(room.At(a)->conns, room.At(b)));
     for (const LiveScene::Also& a : of.also) Send(room.At(a.scene), turned(*to(room.At(a.film)->conns, room.At(a.to)), room.At(a.as < 0 ? a.to : a.as)));
     if (of.second >= 0) {
         Part *const all = room.At(of.scene), *const some = room.At(of.second);
@@ -103,6 +127,21 @@ Bytes AddLiveScene(const Bytes& file, const LiveScene& of, const std::vector<Byt
         if (next(shot) == shot->links.end()) shot->links.push_back(*next(like));  // the last one
         next(shot)->replace(4, 16, after->guid);
     }
+    return room.Write();
+}
+
+// The film's scene does not run: what follows it comes at once, and the game waits for the other room by itself
+Bytes AddBefore(const Bytes& file, const LiveScene& of) {
+    World room(file);
+    const LiveScene::Before& b = of.before;
+    Require((int)room.all.size() == b.count, "a room of another version");
+    Part *const from = room.At(b.from), *const begin = room.At(b.begin);
+    Bytes& start = *Connection(from->conns, room.At(b.scene));
+    const Bytes was = start;
+    Require(MessageOf(was) == kRuns && !was[26] && !was[31], "what starts the film's scene");
+    start = Turned(was, begin, 50);
+    Send(from, Turned(was, room.At(b.end), 51));
+    begin->conns.erase(Connection(begin->conns, room.At(b.film)));
     return room.Write();
 }
 
@@ -162,6 +201,10 @@ LiveRooms RoomsWithScenes(std::ifstream& package, const Bytes& contents, const s
                 const Bytes variable = Hex(which.around.variable);
                 units.push_back(NeverUnit(contents, of.around.unit, variable));
                 rooms.emplace_back(b.entry, AddAround(ReadPart(package, b.offset, b.size), of, variable, &library, stay, &far));
+            }
+            if (which.before.room) {
+                const Asset& b = stored(Hex(which.before.room));
+                rooms.emplace_back(b.entry, AddBefore(ReadPart(package, b.offset, b.size), of));
             }
             std::vector<NewAsset> files;
             size_t bytes = 0;

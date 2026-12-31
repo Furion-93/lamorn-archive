@@ -1164,6 +1164,10 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   A scene can be spread over two of them (the green energy's rain): shots (89f426f2) wake their own actors, so the next-shot links (bca7fcf8) alone make one cut; the first scene also gets the other one's links
   and runs its begin and end relays. The suit: CCharacterVariantComponent (fc6f9a0c) takes the first item above 0 of Legacy suit, fb46b8f5, Vi-O-La IC, Vi-O-La, psychic glove, crystal, in every scene
   with Samus and for the player herself, and listens for changes, so a real-time scene always shows the active one.
+  The scene can be in the room after the film's (the Great Mines: 79eb9067 plays d05a95c9, 157157c2 has C6653; live::Scene::before, AddBefore): the film's relay runs the begin (without the film) and the end at once, 47567095 to
+  7fae7590 (another room) waits for that room by itself. No part of that room says that she has arrived, so StoryStart.cpp runs the scene's start relay (C6554) once she is there. The film sets
+  the first room's variable (GUID of its 91c301a5) before the second room loads, and closes with its room. So StoryStart.cpp remembers that she was in the first room while it was 0 (mp4x_live_ending_goes), and LiveEnding.cpp
+  opens the film once more on the way (Fn_710093E1C8, with the order the room had given) with its gate shut; it is dark until the scene begins.
   Left over from its makers, who played such a part alone (KeepHer takes it out): connections to 7a38cc26, which sets all 70 items of the inventory, and to ea30e0b1, which puts her somewhere; and c108a141 in the latter, the place
   for all who come into the room without one. The sky: rooms listen to a state of the world (3e9f6170; a482e214 sends 93e048cb with an enum and its value). Of f9a8f6b8 the shots send dcc4462a (it turns green slowly), dbe84d64 (at once),
   0663b4e3 / 96abe792 (the clouds come and go), 68f59081 (over), and only a part of the desert 1946abd6 that never loads hears them (ffe73c69: dome 5112a065, fog 1b9cd84f, colours 6b091e44): live::Scene::around loads it while the

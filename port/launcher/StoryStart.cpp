@@ -61,6 +61,7 @@ GAME void mp4x_bossrush_beaten(u8* table);              // there: all of them, a
 bool mp4x_bossrush_on();                                      // there
 void mp4x_bossrush_left();                                    // there: the title screen, or a save is read from the file
 bool mp4x_story_keys(const u8* world, u32* keys, int* goal);
+GAME void mp4x_live_ending_goes(u8* world);  // for SkipScenes.cpp: each step of the world
 GAME const u8* mp4x_story_room(const u8* world);  // these four for BossRush.cpp
 GAME int* mp4x_story_variable(u8* world, const u8* variable);
 GAME int* mp4x_story_variable_in(const u8* table, const u8* variable);
@@ -536,6 +537,51 @@ static u32 GAME HeraldUnit(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, 
     std::memcpy(stream, begin, sizeof begin);
     return UnitWithVarmis(stream, a1, tables, rooms, room, a5, true);
 }
+void mp4x_live_ending_travels(size_t scene);  // LiveEnding.cpp: she is on the way from the room with the film to the one with the scene
+namespace {
+// A scene in the room after the one that plays its film (port::live::Scene::before): only for who comes from there, the first time. That film sets
+// the variable as it begins, and the second room loads after that: so what counts is that she has been in the first one while it was 0
+struct Way { Guid room, variable, scenes, starts; };
+const Way* Ways() {
+    static const auto ways = [] {
+        std::array<Way, port::live::kCount> all{};
+        for (size_t i = 0; i < port::live::kCount; i++)
+            if (const auto& b = port::live::kScenes[i].before; b.room) all[i] = {Guid(b.room), Guid(b.variable), Guid(port::live::kScenes[i].room), Guid(b.starts)};
+        return all;
+    }();
+    return ways.data();
+}
+std::atomic<unsigned> gWaits{0}, gLeft{0};  // bits: she is in that first room, or on the way from it; the film has begun
+bool GAME Comes(const u8* table, size_t i) {
+    if (gWaits >> i & 1) return true;
+    const int* const shown = table && RoomIn(table, Ways()[i].room) ? VariableIn(table, Ways()[i].variable, Ways()[i].room) : nullptr;
+    return shown && !*shown;  // that room was got ready before she came to the first
+}
+constexpr u32 kSent = 0xB4A0C8C1;  // a relay does what it is there for
+bool GAME Starts(u8* world, const Guid& relay) {
+    for (size_t i = 0; i < 0x18000; i++) {
+        u8* const c = At<u8*>(world, 0x570160 + 16 * i);
+        if (!c || (At<u32>(c, 0x18) & 0x1FFFF) != i || (At<u8>(c, 0x1C) & 0xF8) != 0xD8) continue;  // there, and awake
+        const u8* const info = At<u8*>(c, 0x10);
+        if (info && relay.Is(info + 0x10)) return _ZN16CEntityComponent9SendStateEjP12StateContext(c, kSent, world), true;
+    }
+    return false;
+}
+}  // namespace
+void mp4x_live_ending_goes(u8* world) {
+    const u8* const room = world ? Room(world) : nullptr;
+    const u8* const table = room || gWaits ? TableOf(Shared(world)) : nullptr;
+    for (size_t i = 0; table && i < port::live::kCount; i++) {
+        const auto& scene = port::live::kScenes[i];
+        if (!scene.before.room || !port::live::Built(i)) continue;
+        const unsigned bit = 1u << i;
+        const int* const shown = VariableIn(table, Ways()[i].variable, Ways()[i].room);
+        if (room && gLeft & bit && Ways()[i].scenes.Is(room + 0x10) && !Starts(world, Ways()[i].starts)) continue;  // not awake yet
+        if (room && !Ways()[i].room.Is(room + 0x10)) gWaits &= ~bit, gLeft &= ~bit;
+        else if (room && (!shown || !*shown)) gWaits |= bit, gLeft &= ~bit;
+        else if (gWaits & ~gLeft & bit && shown && *shown) gLeft |= bit, mp4x_live_ending_travels(i);
+    }
+}
 // The setting LiveEnding: the hangar of the first boss loads the scene of his end if the room has been built for it (port/LiveEnding.h)
 constexpr Guid kHangar("371e8cbc0e2b7342b9678d08ee437008"), kEnding[2] = {Guid(port::ending::kUnitVariable), Guid(port::ending::kUnitVariable)};
 // Of any room: `variables` are the two that the parts with the scene ask for
@@ -569,6 +615,7 @@ u32 __wrap__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8* stream, u64 a1, u8* tables, u
     }();
     for (size_t i = 0; stream && i < port::live::kCount; i++) {
         if (!port::live::Built(i) || mp4x_bossrush_on()) continue;
+        if (live[i].room.Is(room) && port::live::kScenes[i].before.room && !Comes(At<u8*>(tables, 0x10), i)) continue;
         if (live[i].room.Is(room)) return WithScene(stream, a1, tables, rooms, room, a5, live[i].variables);
         if (!live[i].around || !live[i].sky.Is(room) || !stream[0x29] || !At<u8*>(stream, 0x20) || !live[i].skies[0].Is(At<u8*>(stream, 0x20) + At<u64>(stream, 0x08) + 8)) continue;  // only that part: guests come here
         const u8* const all = At<u8*>(tables, 0x10);

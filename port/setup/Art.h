@@ -5,7 +5,7 @@
 
 namespace setup::art {
 
-constexpr int kWidth = 760, kHeight = 480;     // the window, in units
+constexpr int kWidth = 760, kHeight = 504;     // the window, in units
 
 // 0xRRGGBB. The style sheet of LauncherGtk.cpp repeats them
 constexpr uint32_t kLight = 0xE6EEF9, kQuiet = 0xA9B8D0, kVisor = 0x7FD8F0, kSuit = 0xFFB254, kSuitText = 0x231405, kGood = 0x7BE0B0, kBad = 0xFF9384,

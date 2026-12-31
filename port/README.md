@@ -238,6 +238,7 @@ in einem Teil des Raums, der nie lädt. Mit der Einstellung laufen sie dort in E
 
 - die Tore des Chrono-Turms (23 Sekunden)
 - der Regen der grünen Energie über dem Sol-Tal (45 Sekunden), im Level auf zwei Szenen verteilt und hier wie im Video geschnitten
+- die Ankunft an den Großen Minen (33 Sekunden): Im Original überdeckt das Video den Wechsel in den nächsten Raum, hier läuft die Szene gleich nach der Ankunft dort
 
 Samus trägt darin den Anzug, der im Inventar gerade aktiv ist; das Spiel wählt ihn nach derselben Regel wie für die Spielfigur. Der Ton kommt aus dem Video, das unsichtbar mitläuft. Überspringen geht
 wie gewohnt. Nur im gewöhnlichen Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Das Spiel baut die Räume beim Start aus den eigenen Dateien des Nutzers; passt etwas nicht, läuft das Video.
@@ -472,8 +473,8 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Szenen überspringen** (Seite System, ab Werk an): Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal: zweimal A, wie im
   Original frühestens nach zwei Sekunden und nicht, solange das Spiel noch lädt. Aus gilt die Regel des Spiels: nur gesehene Szenen, 173 von 531
   nie. `launcher/SkipScenes.cpp`; der Spielstand bleibt, wie er ist. `MP4X_SCENES=1` schreibt zu jeder Szene ins Log, wie das Spiel sie einstuft.
-- **Titelbild in Echtzeit (WIP)** (Seite System, ab Werk aus, `MP4_TITLEPLACE`, gilt nach einem Neustart): Hinter dem Titelmenü fährt Samus auf ihrem Motorrad durch das Sol-Tal, vom Spiel selbst
-  gezeichnet statt als Film; dessen Musik läuft weiter. Sechs Einstellungen mit Überblendungen, vom Nachmittag bis zum Sonnenuntergang, etwa 72 Sekunden je Runde. Alles kommt aus den Spieldaten des
+- **Titelbild in Echtzeit (WIP)** (Seite System, auch unter „Erweitert“ im Launcher und in RecompLauncher, ab Werk aus, `MP4_TITLEPLACE`, gilt nach einem Neustart): Hinter dem Titelmenü fährt Samus auf ihrem Motorrad durch das Sol-Tal, vom Spiel selbst
+  gezeichnet statt als Film; dessen Musik läuft weiter. Nach dem Logofilm taucht die Wüste aus dem Schwarz auf. Sechs Einstellungen mit Überblendungen, vom Nachmittag bis zum Sonnenuntergang, etwa 72 Sekunden je Runde. Alles kommt aus den Spieldaten des
   Nutzers. Braucht mehr Speicher und Grafikleistung als der Film (`launcher/TitleWorld.cpp`, Strecke und Kamera: `src/core/TitleRide.cpp`).
 - **Anflug in Echtzeit (WIP)** (Seite System, ab Werk aus): Die letzten 12,8 Sekunden vom Introvideo zeigt das Spiel selbst: Samus schießt über der Basis
   einen Piratenjäger ab, ihr Schiff bricht durch Feuer und Rauch, zieht an der Basis vorbei und geht direkt in die Landung über. Der Ton vom Video läuft dabei weiter. Auch der Flug lässt sich überspringen. Wer schon das Video überspringt, sieht die Landung wie im Original.

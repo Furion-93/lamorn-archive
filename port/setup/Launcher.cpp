@@ -300,7 +300,7 @@ void MakeBackground() {
         gScene[i] = new Picture(S(kWidth), S(kHeight));
         BitBlt(gScene[i]->dc, 0, 0, S(kWidth), S(kHeight), scene.dc, 0, 0, SRCCOPY);
         GdiFlush();
-        Lens(gScene[i]->canvas, i ? 28 : 396, 76, i ? 704 : 336, i == 2 ? 316 : 260, 18, {kPanel, .82f}, {kVisor, .45f});
+        Lens(gScene[i]->canvas, i ? 28 : 396, 76, i ? 704 : 336, i == 2 ? 362 : 260, 18, {kPanel, .82f}, {kVisor, .45f});
     }
     for (int i = 0; i < 3; i++) gSceneBrush[i] = CreatePatternBrush(gScene[i]->bitmap);
 }
@@ -435,6 +435,7 @@ void Show(Page page) {
     ShowWindow(Item(kBack), page == Page::Setup && setup::Installed(gGame) ? SW_SHOW : SW_HIDE);
     EnableWindow(Item(kCancel), TRUE);
     SetWindowTextW(Item(kPlay), run ? T(L"Spiel läuft", L"Running") : T(L"Spielen", L"Play"));
+    SetWindowPos(Item(kStatus), nullptr, S(32), S(more ? 446 : 404), 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);    // below the higher panel
     if (page == Page::Ready || more) ShowSettings();
     if (saves) ShowSaves();
     // a hidden or disabled control must not keep the keyboard
@@ -802,16 +803,16 @@ void Create() {
     const int half = ((int)setup::kOptions.size() + 1) / 2;
     for (int i = 0; i < (int)setup::kOptions.size(); i++) {
         const setup::Option& o = setup::kOptions[i];
-        const int x = i < half ? 52 : 392, y = 88 + i % half * 29;
+        const int x = i < half ? 52 : 392, y = 86 + i % half * 26;  // room for 12 rows above the buttons
         Add(kOptionLabel + i, L"STATIC", W(setup::T(o.de, o.en)).c_str(), 0, x, y + 3, 140, 20);
         AddChoice(kOption + i, x + 144, y, 172);
         SendMessageW(Item(kOption + i), CB_SETITEMHEIGHT, (WPARAM)-1, S(19));
         for (const setup::Choice& c : o.choices) SendMessageW(Item(kOption + i), CB_ADDSTRING, 0, (LPARAM)W(setup::T(c.de, c.en)).c_str());
     }
-    Add(kDone, L"BUTTON", T(L"&Zurück", L"&Back"), button, 52, 354, 112, 30);
-    Add(kStandard, L"BUTTON", T(L"&Standard wiederherstellen", L"Restore &defaults"), button, 172, 354, 200, 30);
-    Add(kVerify, L"BUTTON", T(L"Dateien &prüfen", L"&Check files"), button, 440, 354, 130, 30);
-    Add(kChange, L"BUTTON", T(L"&Neu installieren", L"&Install again"), button, 578, 354, 130, 30);
+    Add(kDone, L"BUTTON", T(L"&Zurück", L"&Back"), button, 52, 402, 112, 28);
+    Add(kStandard, L"BUTTON", T(L"&Standard wiederherstellen", L"Restore &defaults"), button, 172, 402, 200, 28);
+    Add(kVerify, L"BUTTON", T(L"Dateien &prüfen", L"&Check files"), button, 440, 402, 130, 28);
+    Add(kChange, L"BUTTON", T(L"&Neu installieren", L"&Install again"), button, 578, 402, 130, 28);
     Add(kSavesText, L"STATIC", T(L"Vor der ersten Änderung eines Spielstarts wird der Spielstand kopiert. Hier kommst du zu einem früheren Stand zurück. Der jetzige wird vorher kopiert.",
                                  L"The save is copied before a run of the game first changes it. Here you go back to an earlier one. The present save is copied first."), 0, 52, 96, 656, 40);
     Add(kSavesNow, L"STATIC", L"", 0, 52, 156, 656, 20);
@@ -1052,7 +1053,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     RECT r = {0, 0, S(setup::art::kWidth), S(setup::art::kHeight)};
     AdjustWindowRect(&r, style, FALSE);
     const int w = r.right - r.left, h = r.bottom - r.top;
-    if (!CreateWindowW(wc.lpszClassName, kTitle, style, (GetSystemMetrics(SM_CXSCREEN) - w) / 2, (GetSystemMetrics(SM_CYSCREEN) - h) / 2, w, h,
+    RECT screen = {0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
+    SystemParametersInfoW(SPI_GETWORKAREA, 0, &screen, 0);  // without the taskbar
+    const int above = (screen.bottom - screen.top - h) / 2;
+    if (!CreateWindowW(wc.lpszClassName, kTitle, style, (screen.left + screen.right - w) / 2, screen.top + (above > 0 ? above : 0), w, h,
                        nullptr, nullptr, instance, nullptr))
         return 1;
     const BOOL dark = TRUE;

@@ -765,7 +765,7 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gMore = Button(T("_Erweitert …", "Ad_vanced …"), G_CALLBACK(+[](GtkWidget*, gpointer) { Say("", Tone::Plain); Show(Page::Advanced); }));
 
     GtkWidget* options = gtk_grid_new();
-    gtk_grid_set_row_spacing(GTK_GRID(options), 10);
+    gtk_grid_set_row_spacing(GTK_GRID(options), 3);
     gtk_grid_set_column_spacing(GTK_GRID(options), 12);
     const int rows = ((int)setup::kOptions.size() + 1) / 2;
     for (int i = 0; i < (int)setup::kOptions.size(); i++) {

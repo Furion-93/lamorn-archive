@@ -12,6 +12,7 @@
 #include "Check.h"
 #include "nvn/nvn_port.h"
 #include "port/LiveEnding.h"
+#include "port/LiveScenes.h"
 
 #define GAME __attribute__((sysv_abi))
 using namespace port::ending;
@@ -22,6 +23,7 @@ using u64 = uint64_t;
 extern "C" {
 GAME u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1);
 GAME void __wrap_Fn_7100EB0D64(void* window, u64 a1);
+GAME u64 __wrap_Fn_710093E1C8(void* world, const u8* order);
 GAME u8* __wrap__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose(u8* asset, u8* pose, u8* matrices, u8** last);
 void mp4x_live_ending_step(const u8* scene, bool skipped);
 bool mp4x_live_ending_skips();
@@ -29,6 +31,7 @@ void mp4x_live_shot_cut(u8* world, u32 camera);
 GAME float mp4x_live_shot_time(const u8* world, float seconds);
 GAME void mp4x_live_shot_step(u8* world);
 }
+void mp4x_live_ending_travels(size_t scene);
 bool mp4x_live_shot_seconds(float* seconds);
 bool mp4x_live_shot_lamps(float (&chest)[3][4], float (&gun)[3][4]);
 
@@ -327,6 +330,43 @@ void TestShown() {
     CHECK(!__wrap_Fn_7100EB0BE8(nullptr, 0) && !mp4x_live_shot_seconds(&since));
     mp4x_live_ending_step(nullptr, false), mp4x_live_ending_step(nullptr, false);
 }
+
+// ---- port/LiveScenes.h: the scene is in the room after the one with the film, which closes with its room
+int gOrdered = 0;  // how often it was opened
+u8 gOrder[0x28];
+void TestWay() {
+    size_t way = 0;
+    while (way < port::live::kCount && !port::live::kScenes[way].before.room) way++;
+    CHECK(way < port::live::kCount);
+    port::live::SetBuilt(way);
+    const auto name = [](const char* hex, u8* to) {
+        for (int i = 0; i < 16; i++) to[i] = (u8)std::stoi(std::string(hex + 2 * i, 2), nullptr, 16);
+    };
+    u8 order[0x28] = {}, scene[16];
+    name(port::live::kScenes[way].film, order), name(port::live::kScenes[way].scene, scene);
+    order[0x14] = 1, order[0x18] = 77;
+    __wrap_Fn_710093E1C8(nullptr, order);  // the first room opens it
+    CHECK(gOrdered == 1);
+    gOpen = false, At<u8*>(gFilms, 0x30) = nullptr;
+    mp4x_live_ending_travels(way);
+    for (int i = 0; i < 40; i++) mp4x_live_ending_step(nullptr, false);
+    CHECK(gOrdered == 2 && !std::memcmp(gOrder, order, sizeof order) && port::nvn::gl::PictureHidden());  // as that room did
+    At<u8>(gFilms, 0x78) = 1;
+    for (int i = 0; i < 100; i++) mp4x_live_ending_step(nullptr, false);
+    CHECK(gOrdered == 2 && !At<u8>(gFilms, 0x78) && !__wrap_Fn_7100EB0BE8(nullptr, 0));  // once; it waits, and does not cover the world
+    mp4x_live_ending_step(scene, false);
+    CHECK(At<u8>(gFilms, 0x78) == 1 && !At<u8>(gFilm, 0xf4) && !__wrap_Fn_7100EB0BE8(nullptr, 0));  // it runs along unseen
+    for (int i = 0; i < 3; i++) mp4x_live_ending_step(nullptr, false);
+    CHECK(At<u8>(gFilm, 0xf4) == 1);
+    gOpen = false, At<u8*>(gFilms, 0x30) = nullptr, At<u8>(gFilm, 0xf4) = 0;
+    mp4x_live_ending_step(nullptr, false);
+    mp4x_live_ending_travels(way);  // the scene never comes: the picture is back in the end, and the film closed
+    for (int i = 0; i < 3700; i++) mp4x_live_ending_step(nullptr, false);
+    CHECK(At<u8>(gFilm, 0xf4) == 1 && __wrap_Fn_7100EB0BE8(nullptr, 0));
+    std::this_thread::sleep_for(std::chrono::milliseconds(150));
+    CHECK(!port::nvn::gl::PictureHidden());
+    gOpen = false, At<u8*>(gFilms, 0x30) = nullptr, At<u8>(gFilm, 0xf4) = 0;
+}
 }  // namespace
 
 bool mp4x_title_place() { return false; }  // TitleWorld.cpp
@@ -336,6 +376,11 @@ u8* gTheFilms __asm__("g_7101882698") = gFilms;
 GAME u8* Opened(u8*, const u8*) __asm__("Fn_71009417C4");
 GAME u8* Opened(u8*, const u8*) { return gOpen ? gFilm : nullptr; }
 GAME u32 __real_Fn_7100EB0BE8(void*, u64) { return gOpen; }
+GAME u64 __real_Fn_710093E1C8(void*, const u8* order) {
+    std::memcpy(gOrder, order, sizeof gOrder);
+    Open(0), At<int>(gFilm, 0x5c) = 3;
+    return (u64)++gOrdered;
+}
 GAME void __real_Fn_7100EB0D64(void*, u64) {
     if (gOpen) Hand(nullptr, gFilm);
 }
@@ -349,6 +394,6 @@ GAME u8* __real__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8M
 }
 
 int main() {
-    TestCuts(), TestDebt(), TestCurve(), TestPose(), TestShown();
+    TestCuts(), TestDebt(), TestCurve(), TestPose(), TestShown(), TestWay();
     return Done();
 }

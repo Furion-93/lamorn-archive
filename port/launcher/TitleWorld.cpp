@@ -107,6 +107,8 @@ u8* gLoader;
 u8* gWorld;  // the level's
 u8* gHandler;
 float gSeconds;  // of the menu
+float gSeen;     // and how long it has been seen now
+constexpr float kFade = 1.4f;  // seconds the desert takes to come out of the black
 port::titleride::Ride gRide;
 bool gMounted, gRides;
 int gCut;
@@ -131,7 +133,7 @@ bool Lives() { return gControl && __atomic_load_n(&At<int>(gControl, kStrong), _
 void Forget() {
     if (Handle weak{gControl, gWorld}; gControl) Fn_710014D814(&weak);
     gControl = gWorld = gLoader = gHandler = nullptr;
-    gSteps = 0, gSeconds = 0, gMounted = gRides = false, gRide = {};
+    gSteps = 0, gSeconds = gSeen = 0, gMounted = gRides = false, gRide = {};
     gStick[0] = gStick[1] = 0;
     port::daytime::Show(port::titleride::kNoSun, 0);
 }
@@ -219,7 +221,8 @@ u64 __wrap__Z10InitEAFF1CP9ObjEAFF1CPhm(u8* handler, u8* event, u64 commands) {
     if (what == kStep) {
         const float seconds = At<float>(At<u8*>(event, 8), 8), *const her = gMounted ? mp4x_her_matrix(gWorld) : nullptr;
         gSeconds += seconds;
-        gRides |= mp4x_title_place();  // the menu is seen: she sets off
+        gSeen = mp4x_title_place() ? gSeen + seconds : 0;
+        gRides |= gSeen > 0;  // the menu is seen: she sets off
         if (her && gRides) {
             const float place[3] = {her[3], her[7], her[11]}, faces[2] = {her[2], her[10]};
             gRide.Step(seconds, place, faces, GroundAt, gWorld);
@@ -271,10 +274,15 @@ bool mp4x_title_eye(u8* world, float (*matrix)[4], float* angle) {
 }
 
 bool mp4x_title_mood(port::nvn::Mood* mood) {  // darker where the menu stands, and from one shot to the next
-    if (!mp4x_title_place()) return false;
+    const bool menu = mp4x_title_place();
+    if (!menu && (gRides || !Lives())) return false;
     *mood = {};
-    mood->place[1] = -100000, mood->wide = -0.65f;
-    mood->cut = gCut, mood->lamp[0] = gBefore;
+    mood->place[1] = -100000;
+    // Before the menu comes the level may be ready while no film covers it: black. The film before it ends in black too, and out of that the desert comes
+    const float seen = menu ? std::min(gSeen / kFade, 1.0f) : 0.0f;
+    mood->room[0] = mood->room[1] = mood->room[2] = 0;
+    mood->amount = 1 - seen * seen * (3 - 2 * seen);
+    if (menu) mood->wide = -0.65f, mood->cut = gCut, mood->lamp[0] = gBefore;
     return true;
 }
 

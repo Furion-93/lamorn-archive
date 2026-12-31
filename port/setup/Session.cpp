@@ -429,6 +429,8 @@ const std::vector<Option> kOptions = {
      {{30, "30", "30"}, {40, "40", "40"}, {60, "60", "60"}, {90, "90", "90"}, {120, "120", "120"}, {144, "144", "144"}, {0, "unbegrenzt", "unlimited"}}},
     {"VSync", "V-Sync", "V-Sync", "Zeigt jedes Bild im Takt des Bildschirms, ohne Risse im Bild.", "Shows each image together with the display, without torn images.", -1,
      {{-1, "wie das Spiel", "like the game"}, {0, "aus", "off"}, {1, "an", "on"}}},
+    {"TitlePlace", "Titel in Echtzeit", "Real-time title", "In Arbeit: Hinter dem Titelmenü fährt Samus durch das Sol-Tal, vom Spiel selbst gezeichnet statt als Film. Braucht mehr Speicher und Grafikleistung.",
+     "Work in progress: behind the title's menu Samus rides through Sol Valley, drawn by the game itself, not the film. Needs more memory and graphics power.", 0, {{0, "aus", "off"}, {1, "an", "on"}}},
 };
 
 const char* RendererTip() {

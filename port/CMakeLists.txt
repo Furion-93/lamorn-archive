@@ -41,7 +41,7 @@ add_library(mp4port STATIC
     src/nvn/ShaderCacheFiles.cpp
     src/nvn/NvnCommands.cpp
     src/nvn/NvnState.cpp src/nvn/Ramps.cpp
-    src/nvn/NvnGl.cpp src/nvn/TextureLayout.cpp src/nvn/Astc.cpp
+    src/nvn/NvnGl.cpp src/nvn/TextureLayout.cpp src/nvn/Astc.cpp src/nvn/BcPack.cpp
     src/nvn/Vi.cpp
     src/nvn/NvGraphics.cpp
     src/nvn/Capture.cpp
@@ -320,7 +320,7 @@ if(MP4PORT_TESTS)
             set_property(TEST mp4port_vk_shader_test APPEND PROPERTY ENVIRONMENT "MP4_VKTIMES=0")
             add_test(NAME mp4port_vk_gl_test_link_thread COMMAND mp4port_gl_test)
             set_tests_properties(mp4port_vk_gl_test_link_thread PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_TEST_LINK_THREAD=1;MP4_VK_KEEP=256;MP4_VK_RESERVE=0;MP4_VKSIDEQUEUE=1")
+                                 ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_TEST_LINK_THREAD=1;MP4_VK_KEEP=256;MP4_VK_RESERVE=0;MP4_VKSIDEQUEUE=1;MP4_ASTC=gpu")
             if(gl_test_egl AND NOT MP4PORT_SANITIZE STREQUAL "address")
                 add_test(NAME mp4port_vk_capture_replay
                          COMMAND ${CMAKE_COMMAND} -DCAPTURE_TEST=$<TARGET_FILE:mp4port_capture_test>

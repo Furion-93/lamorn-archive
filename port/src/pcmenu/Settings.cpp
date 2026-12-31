@@ -49,6 +49,7 @@ const Info kInfo[kIds] = {
     {"Renderer", Kind::Named, 1, 0, 0, 0, {0, 1}, {"=OpenGL", "=Vulkan"}, true},
     {"Anisotropy", Kind::Named, 0, 0, 0, 0, {0, 2, 4, 8, 16}, {"V_Game", "=2x", "=4x", "=8x", "=16x"}},
     {"TextureDetail", Kind::Named, 0, 0, 0, 0, {5, 0, -5}, {"V_Soft", "V_Game", "V_Sharp"}},
+    {"TextureMemory", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Full", "V_Saving"}},
     {"Scaling", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Soft", "V_Sharp", "V_Pixels"}},
     {"Sharpening", Kind::Slider, 0, 0, 10, 10},
     {"Smoothing", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "=FXAA", "=SMAA"}},
@@ -166,6 +167,7 @@ constexpr struct {
     {FullScale, {1, 1, 1, 1, 1}},
     {Anisotropy, {2, 2, 0, 8, 16}},
     {TextureDetail, {5, 5, 0, 0, -5}},
+    {TextureMemory, {1, 1, 0, 0, 0}},
     {Shadows, {0, 0, 1, 1, 1}},
     {ObjectDetail, {0, 0, 1, 1, 1}},
 };
@@ -311,7 +313,7 @@ const Info& Of(Id id) { return kInfo[id]; }
 int Value(Id id) {
     const int instead = gInstead.load(std::memory_order_relaxed);
     if (instead == kOriginal && IsCompared(id)) return kInfo[id].standard;
-    if (instead >= 0 && instead < kCustomQuality)
+    if (instead >= 0 && instead < kCustomQuality && id != TextureMemory)  // a trial of a level would pack every texture again
         if (const int v = QualityValue(id, instead); v != -1000) return v;
     return Own(id);
 }
@@ -594,6 +596,7 @@ void Load() {
         for (const int n : Of(CrystalCount).values)
             if (std::atoi(v) == n) gValue[CrystalCount] = n;
     if (const char* v = std::getenv("MP4_CHIPSHOTS"); v && *v) gValue[ChipShots] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_TEXMEM"); v && *v) gValue[TextureMemory] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_GL_ASYNC"); v && *v) gValue[Shaders] = std::atoi(v);
     if (const char* v = std::getenv("MP4_GL_AHEAD"); v && *v) gValue[Ahead] = std::atoi(v) > 0;
 

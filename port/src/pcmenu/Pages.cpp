@@ -56,7 +56,7 @@ std::vector<Category> Make() {
         {"System", {Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(IntroFlight), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
     };
     c.push_back({"PicturePage", {Set(FieldOfView), Set(Upscaling), Set(Upscaler), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening), Set(Smoothing), Set(Gradients),
-                                 Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(ObjectDetail)}, "Graphics"});
+                                 Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(TextureMemory), Set(ObjectDetail)}, "Graphics"});
     c.push_back({"LightPage", {Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges)}, "Graphics"});
     c.push_back({"SolPage", {Set(Weather), Set(WeatherOften), Set(WeatherStrength), Set(DayTime), Set(DayLength)}, "Graphics"});
     c.push_back({"RushPage", {Set(RushCamp), Set(RushRest), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale), kRestart}, "GameMode"});

@@ -97,6 +97,10 @@ Read this before changing anything under port/.
   that lies over the memory of both sides, written last first.
   Video memory (NVX_gpu_memory_info, Vulkan's budget): below 1/8 free (512 MiB to 2 GiB, MP4_GL_KEEP_MB) textures unused for
   600 images are given back and none is loaded ahead (FreeIdleTextures). MP4_GPUMEM_MAX=<MiB> plays a small card (Vulkan).
+  Setting TextureMemory (MP4_TEXMEM=1; Low and Handheld PC): decoded ASTC was 500 to 770 of 700 to 970 MiB of images per room. PackAstc picks BC7, or BC5 where
+  the descriptor's swizzle shows red and alpha only (normal maps); PackLevels: ASTC -> texel buffer (AstcShader(true)) -> BcShader (BcPack.cpp) -> CompressedTextureSubImage
+  from the unpack buffer (Vulkan: CmdCopyBufferToImage). Only 2D / cubes of 256 KiB to 96 MiB of texels, only where the GPU decodes ASTC (lavapipe: MP4_ASTC=gpu). A change of
+  the setting drops the mirrors it concerns (RepackTextures). MP4_GLTEXSTATS lists packed, decoded and other textures; MP4_GPUMEM=<s> what the images take.
   Mem::Upload (stream ring, staging) lies in the PC's memory, MP4_VK_UPLOAD=video puts it into the card's: slow to write while the card saves power.
   hitch summary: "large buffers kept on the GPU".
   A small storage buffer that shaders change in place in every image (the game's particles, 80 KiB): the next draw takes it from the

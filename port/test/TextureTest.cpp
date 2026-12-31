@@ -193,6 +193,9 @@ GLX(void, BindBufferBase, (GLenum, GLuint, GLuint))
 GLX(void, BindImageTexture, (GLuint, GLuint, GLint, GLboolean, GLint, GLenum, GLenum))
 GLX(void, DispatchCompute, (GLuint, GLuint, GLuint))
 GLX(void, MemoryBarrier, (GLbitfield))
+GLX(void, ProgramUniform1ui, (GLuint, GLint, GLuint))
+GLX(void, BindBuffer, (GLenum, GLuint))
+GLX(void, CompressedTextureSubImage3D, (GLuint, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei, GLenum, GLsizei, const void*))
 #undef GLX
 
 bool LoadGl() {
@@ -202,7 +205,7 @@ bool LoadGl() {
     L(GetError) L(GetString) L(GetStringi) L(GetIntegerv) L(TextureStorage3D) L(GenTextures) L(TextureView) L(CreateShader)
     L(ShaderSource) L(CompileShader) L(CreateProgram) L(AttachShader) L(LinkProgram) L(GetProgramiv) L(GetProgramInfoLog)
     L(UseProgram) L(ProgramUniform2ui) L(CreateBuffers) L(NamedBufferData) L(BindBufferBase) L(BindImageTexture)
-    L(TextureSubImage2D) L(DispatchCompute) L(MemoryBarrier)
+    L(TextureSubImage2D) L(DispatchCompute) L(MemoryBarrier) L(ProgramUniform1ui) L(BindBuffer) L(CompressedTextureSubImage3D)
 #undef L
     return ok;
 }
@@ -370,6 +373,79 @@ void AstcShaderAgainstCpu() {
     std::printf("astc shader (%s): %d blocks (%d legal), %d differ from the CPU decoder\n", (const char*)glGetString(GL_RENDERER),
                 total, legal, differ);
     CHECK(differ == 0 && legal > total / 5);
+}
+
+// Packs an image as BC7 and BC5 with the shader of "Texture Memory" and has the driver unpack it: slopes, edges, noise, a channel
+// that goes its own way, a size that ends inside a block, two layers, neither the first texel nor the first block at the buffer's start
+void PackedAgainstDriver() {
+    if (TestVulkan()) return;  // the renderer does not unpack textures for the CPU
+    const GLuint shader = glCreateShader(GL_COMPUTE_SHADER), program = glCreateProgram();
+    const char* source = BcShader();
+    glShaderSource(shader, 1, &source, nullptr);
+    glCompileShader(shader);
+    glAttachShader(program, shader);
+    glLinkProgram(program);
+    GLint ok = 0;
+    glGetProgramiv(program, GL_LINK_STATUS, &ok);
+    if (!ok) {
+        char log[2000] = "";
+        glGetProgramInfoLog(program, sizeof(log), nullptr, log);
+        std::printf("bc shader: %s\n", log);
+    }
+    CHECK(ok);
+    if (!ok) return;
+    constexpr int w = 125, h = 62, layers = 2, before = 7, bx = (w + 3) / 4, by = (h + 3) / 4;
+    GLuint buffers[2];
+    glCreateBuffers(2, buffers);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glUseProgram(program);
+    Lcg rng{99};
+    // picture, format, the largest mean squared error of a texel's channels
+    const struct { const char* what; int kind; double most; } cases[] = {{"one colour", 7, 0.3}, {"slopes", 7, 1}, {"edges without alpha", 7, 3}, {"alpha on its own", 7, 12},
+                                                                           {"red and alpha", 5, 3}};
+    for (int c = 0; c < 5; c++) {
+        std::vector<uint8_t> in((size_t)4 * (before + w * h * layers)), out(in.size() - 4 * before);
+        for (int i = 0; i < w * h * layers; i++) {
+            const int x = i % w, y = i / w % h, z = i / (w * h);
+            uint8_t* p = &in[4 * (size_t)(before + i)];
+            const int noise = (int)(rng.Next() >> 8 & 3), edge = x + y > 90 ? 120 : 0;
+            const int v[5][4] = {{17, 200, 91, 255},
+                                 {x * 2, 40 + y, 250 - x, 255 - y},
+                                 {20 + edge + noise, 200 - edge + noise, 60 + z * 50 + noise, 255},
+                                 {60 + x + noise, 50 + x + noise, 40 + x + noise, y * 4},
+                                 {x + y, x + y, x + y, 255 - 2 * y + noise}};
+            for (int k = 0; k < 4; k++) p[k] = (uint8_t)std::clamp(v[c][k], 0, 255);
+        }
+        glNamedBufferData(buffers[0], (GLsizeiptr)in.size(), in.data(), GL_STREAM_DRAW);
+        glNamedBufferData(buffers[1], 16 * (before + bx * by * layers), nullptr, GL_STREAM_DRAW);
+        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, kTexelsBinding, buffers[0]);
+        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, kPackedBinding, buffers[1]);
+        glProgramUniform2ui(program, 0, w, h);
+        glProgramUniform2ui(program, 1, (GLuint)cases[c].kind, before);
+        glProgramUniform1ui(program, 2, before);
+        glDispatchCompute((bx + kAstcGroup - 1) / kAstcGroup, (by + kAstcGroup - 1) / kAstcGroup, layers);
+        glMemoryBarrier(GL_PIXEL_BUFFER_BARRIER_BIT);
+        GLuint tex;
+        glCreateTextures(GL_TEXTURE_2D_ARRAY, 1, &tex);
+        const GLenum format = cases[c].kind == 5 ? GL_COMPRESSED_RG_RGTC2 : GL_COMPRESSED_RGBA_BPTC_UNORM;
+        glTextureStorage3D(tex, 1, format, w, h, layers);
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, buffers[1]);
+        glCompressedTextureSubImage3D(tex, 0, 0, 0, 0, w, h, layers, format, 16 * bx * by * layers, reinterpret_cast<const void*>((size_t)16 * before));
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+        glGetTextureImage(tex, 0, GL_RGBA, GL_UNSIGNED_BYTE, (GLsizei)out.size(), out.data());
+        glDeleteTextures(1, &tex);
+        CHECK(glGetError() == GL_NO_ERROR);
+        double sum = 0;
+        bool solid = true;
+        for (size_t i = 0; i < out.size(); i++) {
+            const size_t k = i % 4, from = cases[c].kind == 5 ? i - k + (k == 3) : i;
+            const double e = (double)in[4 * before + i] - out[from];
+            sum += e * e;
+            solid &= k != 3 || in[4 * before + i] != 255 || cases[c].kind == 5 || out[i] == 255 || c == 1 || c == 3;
+        }
+        std::printf("packed, %s: mean squared error %.2f\n", cases[c].what, sum / (double)out.size());
+        CHECK(sum / (double)out.size() <= cases[c].most && solid);  // solid: without alpha it stays exactly 255
+    }
 }
 
 // ---------------------------------------------------------------------------- Ryujinx reference
@@ -582,7 +658,7 @@ int main() {
     RowCopies();
     AgainstRyujinx();
     if (!MakeGlContext() || !LoadGl()) std::printf("no GL 4.5: ASTC comparisons skipped\n");
-    else UploadsInARow(), AstcAgainstMesa(), AstcShaderAgainstCpu();
+    else UploadsInARow(), AstcAgainstMesa(), AstcShaderAgainstCpu(), PackedAgainstDriver();
     std::printf(gFailures ? "%d check(s) failed\n" : "all checks passed\n", gFailures);
     return gFailures ? 1 : 0;
 }

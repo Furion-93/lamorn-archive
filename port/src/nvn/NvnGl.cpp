@@ -1004,6 +1004,7 @@ struct GlFormat {
     bool normalized;
     bool opaque = false;       // X formats: alpha reads as one
     bool astcDecode = false;   // ASTC decoded to RGBA8 on upload
+    int packed = 0;            // and then packed again: 7 = BC7, 5 = BC5 (PackAstc)
 };
 
 GlFormat FormatOf(int f) {
@@ -1172,6 +1173,7 @@ std::map<std::tuple<const uint8_t*, std::string>, GlTexture*> gTextures;
 std::multimap<const uint8_t*, GlTexture*> gTexturesByData;
 
 uint64_t gPresents = 0;  // gl::Present calls, the clock of GlTexture::lastUse
+uint64_t gTexturesPacked = 0;  // PackLevels
 uint64_t gTexturesKept = 0;  // made again over memory that did not change
 uint64_t gTexturesMade = 0, gTexturesFreed = 0, gTextureInits = 0, gTextureFinalizes = 0, gPoolFinalizes = 0;
 
@@ -1183,7 +1185,8 @@ size_t EstimateBytes(const GlTexture& t) {
     for (int lv = 0; lv < std::max(1, d.levels); lv++) {
         const size_t w = (size_t)LevelWidth(d, lv), h = (size_t)LevelHeight(d, lv), n = (size_t)LayerCount(d, lv);
         const FormatInfo fi = GetFormatInfo(d.format);
-        if (t.format.astcDecode || !t.data) bytes += w * h * n * 4;
+        if (t.format.packed) bytes += (w + 3) / 4 * ((h + 3) / 4) * n * 16;
+        else if (t.format.astcDecode || !t.data) bytes += w * h * n * 4;
         else bytes += ((w + fi.blockWidth - 1) / fi.blockWidth) * ((h + fi.blockHeight - 1) / fi.blockHeight) * n * fi.blockBytes;
     }
     return bytes * (size_t)std::max(1, d.samples) + (t.staging ? kSparsePage : 0);
@@ -1320,14 +1323,12 @@ GLuint LayersOf(GlTexture& t) {
 // only copies the blocks, a quarter to a 36th of the RGBA8 texels, instead of decoding and uploading those.
 GLuint gAstcProgram = 0, gAstcTables = 0, gAstcBlocks = 0;  // program 0: the CPU decodes
 constexpr size_t kAstcMaxBytes = 64 << 20;  // of blocks in one buffer; GL guarantees 128 MiB
+// The setting "Texture Memory": the texels go through a buffer and are packed as BC7 or BC5 (BcPack.cpp), a quarter of RGBA8
+GLuint gAstcToBuffer = 0, gBcProgram = 0, gBcTexels = 0, gBcPacked = 0;
+size_t gBcTexelsSize = 0, gBcPackedSize = 0;
+constexpr size_t kPackLeast = 256 << 10, kPackMost = 96 << 20;  // of texels, in bytes: small ones are not worth it
 
-void SetupAstc() {
-    gAstcProgram = 0;
-    const char* v = std::getenv("MP4_ASTC");
-    const bool forced = v && !std::strcmp(v, "gpu");
-    if (gAstcNative || (v && !std::strcmp(v, "decode"))) return;
-    if (!forced && gSoftwareRenderer) return;  // it would run the shader slower than DecodeAstc
-    const char* source = AstcShader();
+GLuint ComputeProgram(const char* source, const char* what) {
     const GLuint shader = glf.CreateShader(GL_COMPUTE_SHADER);
     glf.ShaderSource(shader, 1, &source, nullptr);
     glf.CompileShader(shader);
@@ -1338,19 +1339,113 @@ void SetupAstc() {
     glf.DeleteShader(shader);
     GLint ok = 0;
     glf.GetProgramiv(program, GL_LINK_STATUS, &ok);
-    if (!ok) {
-        char log[1000] = "";
-        glf.GetProgramInfoLog(program, sizeof(log), nullptr, log);
-        port::Log("gl: the ASTC shader does not link, textures are decoded on the CPU: %s", log);
-        glf.DeleteProgram(program);
-        return;
+    if (ok) return program;
+    char log[1000] = "";
+    glf.GetProgramInfoLog(program, sizeof(log), nullptr, log);
+    port::Log("gl: the %s shader does not link: %s", what, log);
+    glf.DeleteProgram(program);
+    return 0;
+}
+
+// Which format a decoded texture is packed into, 0: none. Only made when first asked for: most players never need the programs
+int PackAstc(const TextureDesc& d, GLenum target) {
+    static bool tried = false;
+    if (!gAstcProgram || !port::settings::Value(port::settings::TextureMemory)) return 0;
+    if (target != GL_TEXTURE_2D && target != GL_TEXTURE_2D_ARRAY && target != GL_TEXTURE_CUBE_MAP && target != GL_TEXTURE_CUBE_MAP_ARRAY) return 0;
+    size_t bytes = 0;
+    for (int lv = 0; lv < std::max(1, d.levels); lv++) bytes += (size_t)LevelWidth(d, lv) * (size_t)LevelHeight(d, lv) * (size_t)LayerCount(d, lv) * 4;
+    if (bytes < kPackLeast || bytes > kPackMost) return 0;
+    if (!tried) {
+        tried = true;
+        gAstcToBuffer = ComputeProgram(AstcShader(true), "ASTC to buffer"), gBcProgram = ComputeProgram(BcShader(), "BC7");
+        if (gAstcToBuffer && gBcProgram) port::Log("gl: ASTC textures are packed as BC7 and BC5 (setting TextureMemory)");
     }
+    if (!gAstcToBuffer || !gBcProgram) return 0;
+    for (const uint8_t c : d.swizzle)  // a normal map shows red and alpha only
+        if (const GLint k = NvnEnums::Swizzle(c); k == GL_GREEN || k == GL_BLUE) return 7;
+    return 5;
+}
+GLenum PackedFormat(int packed, bool srgb) {
+    return packed == 5 ? GL_COMPRESSED_RG_RGTC2 : srgb ? GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM : GL_COMPRESSED_RGBA_BPTC_UNORM;
+}
+void AtLeast(GLuint& buffer, size_t& size, size_t want) {
+    if (size >= want) return;
+    if (buffer) glf.DeleteBuffers(1, &buffer);
+    size = (want + (4 << 20) - 1) / (4 << 20) * (4 << 20);
+    glf.CreateBuffers(1, &buffer);
+    glf.NamedBufferStorage(buffer, (GLsizeiptr)size, nullptr, 0);
+}
+
+void SetupAstc() {
+    gAstcProgram = 0;
+    const char* v = std::getenv("MP4_ASTC");
+    const bool forced = v && !std::strcmp(v, "gpu");
+    if (gAstcNative || (v && !std::strcmp(v, "decode"))) return;
+    if (!forced && gSoftwareRenderer) return;  // it would run the shader slower than DecodeAstc
+    const GLuint program = ComputeProgram(AstcShader(), "ASTC");
+    if (!program) return port::Log("gl: ASTC textures are decoded on the CPU");
     const std::vector<uint32_t> tables = AstcShaderTables();
     glf.CreateBuffers(1, &gAstcTables);
     glf.NamedBufferData(gAstcTables, (GLsizeiptr)(tables.size() * 4), tables.data(), GL_STATIC_DRAW);
     glf.CreateBuffers(1, &gAstcBlocks);
     gAstcProgram = program;
     port::Log("gl: ASTC textures are decoded on the GPU (MP4_ASTC=decode: on the CPU)");
+}
+
+GLuint LayersOf(GlTexture& t);
+
+// The blocks in gAstcBlocks -> texels -> BC7 or BC5 -> the mirror: all levels in one go each, with a barrier between the steps
+void PackLevels(GlTexture& t, int levels, size_t texels) {
+    const TextureDesc& d = t.desc;
+    auto blocks4 = [&](int lv) { return (size_t)((LevelWidth(d, lv) + 3) / 4) * (size_t)((LevelHeight(d, lv) + 3) / 4) * (size_t)LayerCount(d, lv); };
+    auto groups = [](int blocks) { return (GLuint)(blocks + kAstcGroup - 1) / kAstcGroup; };
+    gTexturesPacked++;
+    size_t packed = 0;
+    for (int lv = 0; lv < levels; lv++) packed += blocks4(lv);
+    AtLeast(gBcTexels, gBcTexelsSize, texels * 4);
+    AtLeast(gBcPacked, gBcPackedSize, packed * 16);
+    glf.MemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT | GL_PIXEL_BUFFER_BARRIER_BIT);  // the texture before this one
+    glf.UseProgram(gAstcToBuffer);
+    glf.BindBufferBase(GL_SHADER_STORAGE_BUFFER, kAstcBlocksBinding, gAstcBlocks);
+    glf.BindBufferBase(GL_SHADER_STORAGE_BUFFER, kAstcTablesBinding, gAstcTables);
+    glf.BindBufferBase(GL_SHADER_STORAGE_BUFFER, kTexelsBinding, gBcTexels);
+    int bw, bh;
+    bool srgb;
+    IsAstc(d.format, &bw, &bh, &srgb);
+    size_t block = 0, texel = 0;
+    for (int lv = 0; lv < levels; lv++) {
+        const LevelLayout l = LayoutOf(d, t.data, lv);
+        glf.ProgramUniform2ui(gAstcToBuffer, 0, (GLuint)LevelWidth(d, lv), (GLuint)LevelHeight(d, lv));
+        glf.ProgramUniform2ui(gAstcToBuffer, 1, (GLuint)(bw | bh << 8 | (srgb ? 1 << 16 : 0)), (GLuint)block);
+        glf.ProgramUniform1ui(gAstcToBuffer, 2, (GLuint)texel);
+        glf.DispatchCompute(groups(l.widthBlocks), groups(l.heightBlocks), (GLuint)LayerCount(d, lv));
+        block += (size_t)l.widthBlocks * l.heightBlocks * l.layers;
+        texel += (size_t)LevelWidth(d, lv) * LevelHeight(d, lv) * LayerCount(d, lv);
+    }
+    glf.MemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+    glf.UseProgram(gBcProgram);
+    glf.BindBufferBase(GL_SHADER_STORAGE_BUFFER, kPackedBinding, gBcPacked);
+    block = texel = 0;
+    for (int lv = 0; lv < levels; lv++) {
+        glf.ProgramUniform2ui(gBcProgram, 0, (GLuint)LevelWidth(d, lv), (GLuint)LevelHeight(d, lv));
+        glf.ProgramUniform2ui(gBcProgram, 1, (GLuint)t.format.packed, (GLuint)block);
+        glf.ProgramUniform1ui(gBcProgram, 2, (GLuint)texel);
+        glf.DispatchCompute(groups((LevelWidth(d, lv) + 3) / 4), groups((LevelHeight(d, lv) + 3) / 4), (GLuint)LayerCount(d, lv));
+        block += blocks4(lv);
+        texel += (size_t)LevelWidth(d, lv) * LevelHeight(d, lv) * LayerCount(d, lv);
+    }
+    glf.MemoryBarrier(GL_PIXEL_BUFFER_BARRIER_BIT);
+    glf.BindBuffer(GL_PIXEL_UNPACK_BUFFER, gBcPacked);
+    block = 0;
+    for (int lv = 0; lv < levels; lv++) {
+        const void* at = reinterpret_cast<const void*>(block * 16);
+        const int w = LevelWidth(d, lv), h = LevelHeight(d, lv);
+        const GLsizei size = (GLsizei)(blocks4(lv) * 16);
+        if (t.target == GL_TEXTURE_2D) glf.CompressedTextureSubImage2D(t.id, lv, 0, 0, w, h, t.format.internal, size, at);
+        else glf.CompressedTextureSubImage3D(LayersOf(t), lv, 0, 0, 0, w, h, LayerCount(d, lv), t.format.internal, size, at);
+        block += blocks4(lv);
+    }
+    glf.BindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 }
 
 // false: not a case for the shader, nothing done. Runs between the bindings of a draw (Upload comes from
@@ -1380,6 +1475,11 @@ bool UploadAstc(GlTexture& t) {
     glf.NamedBufferData(gAstcBlocks, (GLsizeiptr)bytes, gStaging.data(), GL_STREAM_DRAW);  // new storage each time
 
     const Slot<1> program = gCache.program;
+    if (t.format.packed) {
+        PackLevels(t, levels, (size_t)texels);
+        if (program.valid) glf.UseProgram((GLuint)program.w[0]);
+        return true;
+    }
     const Slot<6> image = gCache.images[kAstcImageUnit];
     // sRGB textures cannot be bound as images, their view can
     GLuint view = 0;
@@ -1814,6 +1914,7 @@ void ApplySwizzle(GLuint id, const uint8_t swizzle[4], const GlFormat& f, int de
         if (c == GL_ALPHA && (f.opaque || depth)) c = GL_ONE;
         else if ((depth || stencil) && c != GL_ZERO && c != GL_ONE) c = GL_RED;
         else if (swapRb && (c == GL_RED || c == GL_BLUE)) c = c == GL_RED ? GL_BLUE : GL_RED;
+        if (f.packed == 5 && c != GL_ZERO && c != GL_ONE) c = c == GL_ALPHA ? GL_GREEN : GL_RED;  // BC5 holds red and alpha
         k[i] = c;
     }
     if (k[0] == GL_RED && k[1] == GL_GREEN && k[2] == GL_BLUE && k[3] == GL_ALPHA) return;
@@ -1863,6 +1964,8 @@ GlTexture* TextureFor(const TextureState* ts, bool upload = true) {
         }
         const TextureDesc& d = ts->desc;
         int levels = std::max(1, d.levels);
+        if (t->data && t->format.astcDecode)
+            if (const int packed = PackAstc(d, t->target)) t->format.packed = packed, t->format.internal = PackedFormat(packed, t->format.internal == GL_SRGB8_ALPHA8);
         glf.CreateTextures(t->target, 1, &t->id);
         ApplySwizzle(t->id, d.swizzle, t->format, d.depthStencilMode);
         if (d.depthStencilMode == 1) glf.TextureParameteri(t->id, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_STENCIL_INDEX);
@@ -1955,7 +2058,7 @@ void UploadAhead() {  // GL thread, once per present
         t->ahead = true;
         gAheadCount.uploaded++;
         gAheadCount.uploadedBytes += t->bytes;
-        bytes += t->bytes;
+        bytes += t->format.packed ? 12 * t->bytes : t->bytes;  // packing: three times the work of a texel that is only decoded
         if (bytes >= kAheadFrameBytes || std::chrono::steady_clock::now() >= end) break;
     }
     gAheadRunning = false;
@@ -1999,11 +2102,11 @@ GLuint ViewFor(GlTexture* t, const TextureViewState& v) {
     if (m & 4) {
         GlFormat f = FormatOf(v.format);
         if (f.internal) vf = f;
-        if (t->format.astcDecode) {  // the mirror holds RGBA8: only the sRGB-ness can change
+        if (t->format.astcDecode) {  // the mirror holds RGBA8, BC7 or BC5: only the sRGB-ness can change
             bool srgb = false;
             IsAstc(v.format, nullptr, nullptr, &srgb);
             vf = t->format;
-            vf.internal = srgb ? GL_SRGB8_ALPHA8 : GL_RGBA8;
+            vf.internal = vf.packed ? PackedFormat(vf.packed, srgb) : srgb ? GL_SRGB8_ALPHA8 : GL_RGBA8;
         }
     }
     int levels = std::max(1, d.levels);
@@ -5819,7 +5922,25 @@ void FreeIdleTextures() {  // GL thread
     ForgetTextures(idle);
 }
 
+// The player changed "Texture Memory": the textures it concerns are made again by their next draw
+void RepackTextures() {
+    static int now = -1;
+    const int want = port::settings::Value(port::settings::TextureMemory);
+    if (want == now) return;
+    const bool first = std::exchange(now, want) < 0;
+    if (first || !gAstcProgram) return;
+    std::vector<GlTexture*> gone;
+    for (const auto& [key, t] : gTextures)
+        if (t->format.astcDecode && !t->gpuNewer && (want ? !t->format.packed && PackAstc(t->desc, t->target) : t->format.packed)) gone.push_back(t);
+    ForgetTextures(gone);
+    if (!want && gBcTexels) {
+        glf.DeleteBuffers(1, &gBcTexels), glf.DeleteBuffers(1, &gBcPacked);
+        gBcTexels = gBcPacked = 0, gBcTexelsSize = gBcPackedSize = 0;
+    }
+}
+
 void CollectTextures() {  // GL thread, once per present
+    RepackTextures();
     if (FreeingTextures() && gPresents % 30 == 0) {
         std::vector<GlTexture*> gone;
         for (const auto& [key, t] : gTextures)
@@ -6204,6 +6325,24 @@ void LogTextures() {
         if (t->lastUse + 600 < gPresents) idle++, idleBytes += b, newer += t->gpuNewer;
         if (t->retired) retired++, retiredBytes += b;
     }
+    // by kind: ASTC decoded to RGBA8, other block formats, targets (the GPU drew into them), the rest; the largest formats
+    struct Sum { size_t n = 0, bytes = 0; } kinds[5];
+    std::map<int, Sum> formats;
+    for (const auto& [key, t] : gTextures) {
+        const size_t b = TextureBytes(*t);
+        Sum& k = kinds[t->format.packed ? 4 : t->format.astcDecode ? 0 : t->format.compressed ? 1 : t->gpuNewer || t->wrote ? 2 : 3];
+        k.n++, k.bytes += b;
+        Sum& f = formats[(int)t->desc.format];
+        f.n++, f.bytes += b;
+    }
+    std::vector<std::pair<int, Sum>> largest(formats.begin(), formats.end());
+    std::sort(largest.begin(), largest.end(), [](const auto& x, const auto& y) { return x.second.bytes > y.second.bytes; });
+    std::string list;
+    for (size_t i = 0; i < largest.size() && i < 8; i++)
+        list += (i ? ", " : "") + std::to_string(largest[i].first) + ": " + std::to_string(largest[i].second.n) + "/" + std::to_string(largest[i].second.bytes >> 20);
+    port::Log("gltex: packed ASTC %zu, %zu MiB; decoded ASTC %zu, %zu MiB; other block formats %zu, %zu MiB; drawn into %zu, %zu MiB; other %zu, %zu MiB; by format (number/MiB) %s",
+              kinds[4].n, kinds[4].bytes >> 20, kinds[0].n, kinds[0].bytes >> 20, kinds[1].n, kinds[1].bytes >> 20, kinds[2].n, kinds[2].bytes >> 20, kinds[3].n, kinds[3].bytes >> 20,
+              list.c_str());
     GLint free = 0;
     glf.GetError();
     glf.GetIntegerv(0x9049 /*GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX*/, &free);
@@ -7439,6 +7578,7 @@ void SetBeforeGmemWriteBack(std::function<void()> hook) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     gBeforeGmemWriteBack = std::move(hook);
 }
+uint64_t TexturesPacked() { return gTexturesPacked; }
 uint64_t TexturesKept() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     return gTexturesKept;

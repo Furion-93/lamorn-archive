@@ -64,7 +64,7 @@ Already in the code, not in the download yet:
 - **Vulkan:** FSR 3.1, HDR and a dynamic resolution that follows the speed of the graphics card
 - **Slower PCs:** a "Handheld PC" quality level, less texture memory, and frame rates of 30 and 40
 - **Gallery** in the title menu with tabs, and a page to watch the film cutscenes you have seen again
-- **Work in progress:** some story films in real time, off by default
+- **Work in progress:** some story films in real time, with one switch for all of them, off by default
 
 Everything: [CHANGELOG.md](CHANGELOG.md#not-released-yet).
 

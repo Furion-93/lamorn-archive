@@ -128,6 +128,7 @@ const Info kInfo[kIds] = {
     {"VarmisWon", Kind::Number, 0, 0, 1, 1},
     {"MenuMemory", Kind::Switch, 1},
     {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"LiveAll", Kind::Named, 0, 0, 0, 0, {0, 1, kCustomScenes}, {"V_Off", "V_On", "V_Custom"}, true},
     {"LiveEnding", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"LiveScenes", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"AfterFinish", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_NewGame", "V_GoesOn"}},
@@ -173,6 +174,9 @@ constexpr struct {
     {Shadows, {0, 0, 1, 1, 1}},
     {ObjectDetail, {0, 0, 1, 1, 1}},
 };
+// What LiveAll switches: every scene in real time with a switch of its own
+constexpr Id kLiveParts[] = {IntroFlight, LiveEnding, LiveScenes};
+bool IsLivePart(Id id) { return std::find(std::begin(kLiveParts), std::end(kLiveParts), id) != std::end(kLiveParts); }
 // What Compare shows as in the original
 constexpr Id kCompared[] = {PictureFormat, Resolution, Upscaling, Upscaler, Supersampling, FullScale, DynamicScale, Gamma, Contrast, Saturation, ColorFilter, Hdr, Anisotropy, TextureDetail,
                             Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView};
@@ -227,6 +231,8 @@ int ValueAt(Id id, int position) {
 std::mutex gLevelLock;
 int gCustom[std::size(kLevels)];  // the player's own values, for the way back to "custom"
 bool gHasCustom = false;
+int gCustomScenes[std::size(kLiveParts)];  // likewise for LiveAll
+bool gHasCustomScenes = false;
 constexpr int kHandheldRate = 40;
 int gRateBefore = -1;  // the frame rate before "Handheld PC" set its own; -1: it did not, in this run
 
@@ -238,6 +244,15 @@ void ReadQuality() {  // after a change of one of its settings
     if (level < kCustomQuality) return;
     for (size_t i = 0; i < std::size(kLevels); i++) gCustom[i] = gValue[kLevels[i].id];
     gHasCustom = true;
+}
+
+void ReadScenes() {  // likewise for LiveAll
+    std::lock_guard lock(gLevelLock);
+    const auto on = std::count_if(std::begin(kLiveParts), std::end(kLiveParts), [](Id id) { return gValue[id] != 0; });
+    gValue[LiveAll] = !on ? 0 : on == (int)std::size(kLiveParts) ? 1 : kCustomScenes;
+    if (gValue[LiveAll] != kCustomScenes) return;
+    for (size_t i = 0; i < std::size(kLiveParts); i++) gCustomScenes[i] = gValue[kLiveParts[i]];
+    gHasCustomScenes = true;
 }
 
 void KeysOfSet() {  // gives up the player's own keys
@@ -284,7 +299,7 @@ void Write() {
         std::ofstream out(fresh, std::ios::trunc);
         out << "# Settings of the PC version, written by the menu \"PC Settings\". Only what differs from the start options\n";
         for (int i = 0; i < kIds; i++) {
-            if (!gStored[i] || i == Quality || OfGame((Id)i)) continue;
+            if (!gStored[i] || Follows((Id)i) || OfGame((Id)i)) continue;
             out << kInfo[i].key << " = ";
             if (i == Language) out << (Value(Language) ? kLanguages[Value(Language)] : "auto") << "\n";
             else out << Own((Id)i) << "\n";
@@ -349,11 +364,25 @@ void SetPosition(Id id, int position) {
         Log("settings: Quality = %d", v);
         return Changed();
     }
+    if (id == LiveAll) {
+        {
+            std::lock_guard lock(gLevelLock);
+            for (size_t i = 0; i < std::size(kLiveParts); i++) {
+                const Id part = kLiveParts[i];
+                const int to = v != kCustomScenes ? v : gHasCustomScenes ? gCustomScenes[i] : gValue[part].load();
+                if (gValue[part].exchange(to) != to) gStored[part] = true;
+            }
+            gValue[LiveAll] = v;  // custom without values from before: as with Quality
+        }
+        Log("settings: LiveAll = %d", v);
+        return Changed();
+    }
     gValue[id] = v;
     gStored[id] = true;
     if (id == FrameRate) gRateBefore = -1;
     Log("settings: %s = %d", kInfo[id].key, v);
     if (QualityValue(id, 0) != -1000) ReadQuality();
+    if (IsLivePart(id)) ReadScenes();
     Apply(id);
     Changed();
     if (id == Randomizer && v && !Seed()) NewSeed();  // switched on for the first time
@@ -372,12 +401,13 @@ void NewSeed() {
 }
 
 void Reset(Id id) {
-    if (id == Quality || id == VarmisWon || !(Own(id) != kInfo[id].standard || (id == KeySet && Differs(id)))) return;  // the first follows from the others, the second is won
+    if (Follows(id) || id == VarmisWon || !(Own(id) != kInfo[id].standard || (id == KeySet && Differs(id)))) return;  // some follow from others, this one is won
     OwnAgain(id);
     gValue[id] = kInfo[id].standard;
     gStored[id] = true;
     Log("settings: %s back to %d", kInfo[id].key, Own(id));
     if (QualityValue(id, 0) != -1000) ReadQuality();
+    if (IsLivePart(id)) ReadScenes();
     Apply(id);
     Changed();
 }
@@ -387,7 +417,7 @@ bool Differs(Id id) {
         std::lock_guard lock(gLock);
         if (gKeysStored) return true;
     }
-    return id != Quality && !OfGame(id) && kInfo[id].kind != Kind::Number && Own(id) != kInfo[id].standard;
+    return !Follows(id) && !OfGame(id) && kInfo[id].kind != Kind::Number && Own(id) != kInfo[id].standard;
 }
 
 void Mirror(Id id, int value) {
@@ -455,7 +485,10 @@ bool DroneInCamp() { return AtStart(RushCamp) && !AtStart(Randomizer) && !AtStar
 bool ChipsAtOnce() { return AtStart(ChipShots) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool LiveEndings() { return AtStart(LiveEnding) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool ScenesInGame() { return AtStart(LiveScenes) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
-bool Pending(Id id) { return kInfo[id].restart && Value(id) != gStart[id]; }
+bool Pending(Id id) {
+    if (id == LiveAll) return std::any_of(std::begin(kLiveParts), std::end(kLiveParts), Pending);  // IntroFlight needs no restart
+    return kInfo[id].restart && Value(id) != gStart[id];
+}
 
 bool Compare() {
     if (gInstead == kOriginal) return gInstead = kNothing, true;
@@ -642,7 +675,7 @@ void Load() {
             if ((ok = action < kKeyActions && std::find(keys.begin(), keys.end(), 0) == keys.end())) gKeys[action] = keys, own[action] = gKeysStored = true;
         } else {
             for (int i = 0; i < kIds && !ok; i++) {
-                if (key != kInfo[i].key || i == Quality) continue;
+                if (key != kInfo[i].key || Follows((Id)i)) continue;
                 int v = std::atoi(value.c_str());
                 if (i == Language) {
                     const auto at = std::find(std::begin(kLanguages), std::end(kLanguages), value);
@@ -662,6 +695,7 @@ void Load() {
     for (int a = 0; a < kKeyActions; a++)
         if (!own[a]) gKeys[a] = gDefaultKeys[Own(KeySet)][a];
     ReadQuality();
+    ReadScenes();
     if (count) Log("settings: %d from %s", count, gPath.c_str());
     if (gStored[Shaders]) Apply(Shaders);
     if (gStored[Ahead]) Apply(Ahead);

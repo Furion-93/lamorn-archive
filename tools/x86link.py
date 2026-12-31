@@ -1128,7 +1128,7 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 'Fn_710092CD64', 'Fn_710092C954', 'Fn_710092D73C', 'Fn_710092D830', 'Fn_7100EC88F4', 'Fn_7100EC8D6C',
                 '_Z10Init978E2CP9Obj978E2CPhS1_',   # these seven: SaveSlots.cpp
                 'Fn_7100C43F7C',   # AfterFinish.cpp
-                'Fn_7100EB0BE8', 'Fn_7100EB0D64',   # LiveEnding.cpp
+                'Fn_7100EB0BE8', 'Fn_7100EB0D64', 'Fn_710093E1C8',   # LiveEnding.cpp
                 '_Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose')   # LiveShots.cpp
 
 

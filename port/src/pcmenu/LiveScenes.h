@@ -23,11 +23,19 @@ struct LiveScene {
     int aroundCount = 0;           // the same for the room of live::Scene::around
     Load around;
     std::vector<int> asleep;       // entities of it that do not wake up
+    struct Before {                // the room of live::Scene::before. There is no `film` then, and `from` is where she comes in
+        int count = 0;
+        int from = -1, scene = -1;     // relays: what starts the film's scene, and that scene's first one
+        int begin = -1, end = -1;      // what its begin and its end run: the one gets the other room ready, the other one goes there
+        int film = -1;                 // what the begin plays
+    } before;
+    std::vector<std::pair<int, int>> less;  // connections the scene's part goes without: from, to
     std::vector<const char*> packages;  // below Worlds/Suits: open whenever the room is
     std::vector<const char*> far;       // others with files the scene needs: those come into the patch package
     std::vector<const char*> without;   // models of a character's other looks, with textures in none of these: the room would wait for them for ever
 };
 Bytes AddAround(const Bytes& room, const LiveScene& scene, const Bytes& variable, AssetLibrary* library, const std::set<Bytes>& resident = {}, std::set<Bytes>* far = nullptr);
+Bytes AddBefore(const Bytes& room, const LiveScene& scene);
 const std::vector<LiveScene>& LiveScenes();  // in the order of live::kScenes
 Bytes AddLiveScene(const Bytes& room, const LiveScene& scene, const std::vector<Bytes>& variables, AssetLibrary* library, const std::set<Bytes>& resident = {}, std::set<Bytes>* far = nullptr);
 

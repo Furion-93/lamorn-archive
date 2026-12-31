@@ -238,6 +238,7 @@ in einem Teil des Raums, der nie lädt. Mit der Einstellung laufen sie dort in E
 
 - die Tore des Chrono-Turms (23 Sekunden)
 - der Regen der grünen Energie über dem Sol-Tal (45 Sekunden), im Level auf zwei Szenen verteilt und hier wie im Video geschnitten
+- die Ankunft an den Großen Minen (33 Sekunden): Im Original überdeckt das Video den Wechsel in den nächsten Raum, hier läuft die Szene gleich nach der Ankunft dort
 
 Samus trägt darin den Anzug, der im Inventar gerade aktiv ist; das Spiel wählt ihn nach derselben Regel wie für die Spielfigur. Der Ton kommt aus dem Video, das unsichtbar mitläuft. Überspringen geht
 wie gewohnt. Nur im gewöhnlichen Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Das Spiel baut die Räume beim Start aus den eigenen Dateien des Nutzers; passt etwas nicht, läuft das Video.

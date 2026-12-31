@@ -104,6 +104,35 @@ void Rooms() {
         CHECK(Stops([&] { AddAround(two.Make(), both, variable, &library); }));
     }
 
+    // the film plays in the room before: that one goes on at once, and the launcher starts the scene
+    {
+        using world::To;
+        Place first, second;
+        first.NewFloor('F');
+        const auto id = [](const Place& p, int i) { return p.parts[(size_t)i].guid; };
+        const int walks = first.Add(kRelay, G('b', 1)), shows = first.Add(kRelay, G('b', 2)), begin = first.Add(kRelay, G('b', 3)), end = first.Add(kRelay, G('b', 4)), film_ = first.Add(kPlain, G('b', 5)),
+                  door_ = first.Add(kPlain, G('b', 6));
+        first.Send(walks, kRun, id(first, shows)), first.Send(begin, 0x55, id(first, door_)), first.Send(begin, 0x56, id(first, film_)), first.Send(end, 0x57, id(first, door_));
+        second.NewFloor('F');
+        second.Add(kPlain, G('x', 1));
+        second.NewFloor('F');
+        const int one = second.Add(kRelay, G('z', 1), actor), two = second.Add(kPlain, G('z', 2)), state = second.Add(kPlain, G('z', 3));
+        second.Send(one, kRun, id(second, two)), second.Send(one, 0x58, id(second, state));
+        second.units = {{head, {1}}};
+        LiveScene way{.count = (int)second.parts.size(), .loads = {{unit, {second.floors[1].guid}}}, .from = -1, .film = -1, .starts = second.Number(one), .also = {}, .cuts = {}, .around = {}, .asleep = {},
+                      .before = {.count = (int)first.parts.size(), .from = first.Number(walks), .scene = first.Number(shows), .begin = first.Number(begin), .end = first.Number(end), .film = first.Number(film_)},
+                      .less = {{second.Number(one), second.Number(state)}}, .packages = {}, .far = {}, .without = {}};
+        const Seen there(AddLiveScene(second.Make(), way, {variable}, &library)), here(AddBefore(first.Make(), way));
+        CHECK(there.parts.at(id(second, one)).conns.size() == 1 && To(there.parts.at(id(second, one)).conns[0]) == id(second, two));
+        const auto &goes = here.parts.at(id(first, walks)).conns, &readies = here.parts.at(id(first, begin)).conns;
+        CHECK(goes.size() == 2 && Get<uint32_t>(goes[0], 4) == kRun && To(goes[0]) == id(first, begin) && To(goes[1]) == id(first, end) && Get<uint32_t>(goes[1], 4) == kRun);
+        CHECK(readies.size() == 1 && To(readies[0]) == id(first, door_) && here.parts.at(id(first, end)).conns == first.parts[(size_t)end].conns);
+        way.before.count++;
+        CHECK(Stops([&] { AddBefore(first.Make(), way); }));
+        way.before.count--, way.before.film = way.before.end;
+        CHECK(Stops([&] { AddBefore(first.Make(), way); }));
+    }
+
     // another version of the game: as it is
     for (int i = 0; i < 5; i++) {
         LiveScene wrong = what;

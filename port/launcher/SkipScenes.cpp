@@ -44,6 +44,7 @@ GAME const u8* mp4x_story_room(const u8* world);  // StoryStart.cpp: the room sh
 bool mp4x_bossrush_skips();  // BossRush.cpp
 bool mp4x_live_ending_skips();  // LiveEnding.cpp: as in a boss rush, for the scene that runs
 void mp4x_live_ending_step(const u8* scene, bool skipped);
+GAME void mp4x_live_ending_goes(u8* world);  // StoryStart.cpp: has she left for a room with a scene
 bool mp4x_live_ending_loaded(const u8* scene);  // the game takes no skip while it says "loading": not for this scene
 bool mp4x_bossrush_shows(const u8* scene);  // this one is to be seen, and only the button skips it
 GAME float mp4x_approach_time(float seconds);  // Approach.cpp
@@ -239,5 +240,6 @@ u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot) {
 
 GAME void mp4x_scene_after(u8* world) {
     StandOnLift(world);
+    mp4x_live_ending_goes(world);
     if (!std::exchange(gStepped, false) && !mp4x_paused(world)) mp4x_live_ending_step(nullptr, false);  // the game asks for the button only while a scene runs
 }

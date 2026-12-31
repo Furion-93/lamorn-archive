@@ -4,6 +4,7 @@
 // film that is open already: so the film is seen from that cut on, and its sound has no gap.
 // With the part outside (port::ending::Outside()) the scene goes on behind the film, and one shot out there is the game's again: LiveShots.cpp says when.
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 
@@ -27,10 +28,13 @@ GAME u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1);
 GAME void __real_Fn_7100EB0D64(void* window, u64 a1);  // UpdateFrame: hands on sound and picture
 GAME void __wrap_Fn_7100EB0D64(void* window, u64 a1);
 GAME u8* mp4x_film(u8* films, const u8* guid) __asm__("Fn_71009417C4");  // one that is open
+GAME u64 __real_Fn_710093E1C8(void* world, const u8* order);  // opens a film
+GAME u64 __wrap_Fn_710093E1C8(void* world, const u8* order);
 void mp4x_live_ending_step(const u8* scene, bool skipped);  // from SkipScenes.cpp: each step of the world, with the scene that runs; null: none
 bool mp4x_live_ending_skips();                              // for it: this one is to be skipped
 bool mp4x_live_ending_loaded(const u8* scene);              // and whatever the game says, nothing is still loading that this one waits for
 }
+void mp4x_live_ending_travels(size_t scene);  // for StoryStart.cpp: she is on the way to the room with the scene
 double mp4x_live_ending_played();  // for LiveShots.cpp: seconds of the film while the scene goes on outside, else -1
 Seen mp4x_live_shot_show(int64_t picture, double played);  // LiveShots.cpp
 void mp4x_live_shot_end();
@@ -95,6 +99,29 @@ struct State {
     bool outside;        // it goes on outside: until the film is closed it keeps up with its sound
     Seen seen;           // of this image
 } gNow;
+
+// The scene is in the room after the one that has the film (live::Scene::before), and the film goes with its room: it is opened once more on the way,
+// as that room had opened it
+constexpr size_t kOrder = 0x28;  // how a film is opened: its name, how loud it is, whether it starts anew, two names
+struct Order { bool known; alignas(8) u8 bytes[kOrder]; } gOrders[port::live::kCount];
+std::atomic<int> gTravels{-1};     // she is on the way to that scene
+constexpr int kTravels = 60 * 60;  // steps: then something else has happened
+constexpr int kAgain = 30;         // steps between two tries to open it
+
+void Travel(int show) {  // it is dark until the scene begins
+    static int steps = 0;
+    const int to = gTravels;
+    if (to < 0) return steps = 0, (void)0;
+    u8* const film = mp4x_films ? mp4x_film(mp4x_films, ShowOf((size_t)to + 1).film.bytes) : nullptr;
+    if (show == to + 1 || ++steps > kTravels) {
+        if (show != to + 1 && film) At<u8>(film, kClose) = 1;
+        gTravels = -1;
+        return port::Log("ending: scene %d after %d steps on the way%s", to + 1, steps, show == to + 1 ? "" : ", it did not begin");
+    }
+    if (film) At<u8>(mp4x_films, kGate) = 0;
+    else if (gOrders[to].known && steps % kAgain == 0) port::Log("ending: the film of scene %d opens again: %d", to + 1, (int)__real_Fn_710093E1C8(nullptr, gOrders[to].bytes));
+    port::nvn::gl::HidePicture(100);
+}
 
 u8* Film() {
     u8* const film = mp4x_films ? mp4x_film(mp4x_films, ShowOf((size_t)gNow.show).film.bytes) : nullptr;
@@ -168,6 +195,7 @@ Seen Shows() {
 
 void mp4x_live_ending_step(const u8* scene, bool skipped) {
     const int show = Find(scene);
+    Travel(show);
     if (gNow.closes && show < 0) {
         if (!Film()) gNow = {}, port::Log("ending: the film is closed");
         return;
@@ -193,6 +221,7 @@ void mp4x_live_ending_step(const u8* scene, bool skipped) {
     if (gNow.skip && !film) gNow = {};
     else if (film) gNow.skip = true, port::nvn::gl::HidePicture(kBlack);
 }
+void mp4x_live_ending_travels(size_t scene) { gTravels = (int)scene; }
 bool mp4x_live_ending_skips() { return gNow.skip; }
 // Both scenes lock the skip button until a relay of their room says that the way on is loaded. In the hangar nothing asks that relay, and the one of
 // the film's room never answered in a test of the original either. The room with the film is there already, the one after it the game waits for itself
@@ -200,11 +229,21 @@ bool mp4x_live_ending_loaded(const u8* scene) {
     return Find(scene) >= 0 || (port::ending::Built() && scene && gNow.skip && !std::memcmp(scene, kFilmScene, 16));
 }
 
+[[gnu::noinline]] static void KeepOrder(const u8* order) {  // on its own: MinGW's GCC fails on the copy in a GAME function
+    for (size_t i = 0; i < port::live::kCount; i++)
+        if (port::live::kScenes[i].before.room && ShowOf(i + 1).film.Is(order)) std::memcpy(gOrders[i].bytes, order, kOrder), gOrders[i].known = true;
+}
+u64 __wrap_Fn_710093E1C8(void* world, const u8* order) {
+    if (order) KeepOrder(order);
+    return __real_Fn_710093E1C8(world, order);
+}
+
 double mp4x_live_ending_played() { return gNow.outside && gNow.hidden && !gNow.skipped ? Played(Film()) : -1; }
 
 u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1) {
     if (gNow.runs && gNow.dark) port::nvn::gl::HidePicture(kBlack);  // each image: the world does no step while the game fades out what was skipped
     gNow.seen = Shows();  // decided here for the whole image: the other one comes later in it. Without the 1 the world is drawn, and the film on it if it is asked to
+    if (gTravels >= 0) return 0;  // on the way, the film would keep the world from going on
     return gNow.seen == Seen::Film ? __real_Fn_7100EB0BE8(window, a1) : 0;
 }
 

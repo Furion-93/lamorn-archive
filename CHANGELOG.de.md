@@ -42,6 +42,11 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Anflug in Echtzeit** (in Arbeit, ab Werk aus): Die letzten 12,8 Sekunden des Introvideos zeigt das Spiel selbst. Samus schießt über der
   Basis einen Piratenjäger ab, ihr Schiff bricht durch den Rauch und geht direkt in die Landung über. Der Ton des Videos läuft weiter, und der Flug lässt sich überspringen. Bisher nur mit einem
   Software-Renderer gesehen. PC-Einstellungen, Seite System; zu sehen beim Start eines neuen Spiels
+- **Videos der Handlung in Echtzeit** (ab Werk aus, PC-Einstellungen, Seite Spielmodus, nach einem Neustart): „Szenen im Spiel (WIP)“ zeigt die
+  Tore des Chrono-Turms und den Regen der grünen Energie über dem Sol-Tal direkt im Level, „Aberax' Ende im Spiel“ die Szene nach dem ersten
+  Boss bis zu den Außenaufnahmen. Samus trägt den Anzug, der im Inventar gerade aktiv ist. Der Ton kommt aus dem Video. Nur im gewöhnlichen
+  Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Der Regen ist noch etwas heller als im Video, und alles wurde bisher nur mit einem
+  Software-Renderer gesehen
 - **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels
   ein Zeichen fehlt

@@ -25,6 +25,8 @@ enum Id {
     VarmisGuest, VarmisWon,  // launcher/Varmis.inc, work in progress: he comes back to Sol Valley; he was beaten there, which gives a paint
     MenuMemory,  // the pause menu opens where it was left
     ChipShots,  // the shot of a chip where the chip is found (src/pcmenu/ChipScenes.h); see ChipsAtOnce
+    LiveEnding,  // what follows the fight with Aberax plays in the hangar, not as a film (src/pcmenu/LiveEnding.h); see LiveEndings
+    LiveScenes,  // other films of the story whose scene is still in the level (port/LiveScenes.h); see ScenesInGame
     AfterFinish,  // launcher/AfterFinish.cpp: a finished game goes on in Sol Valley, 0: a new one with its logbook, as in the original
     FastTravel,  // in the normal game, from the world map (launcher/FreeGame.cpp); Free Roam always has it
     Dares,     // races and feats on the bike (port/Challenges.h); Free Roam always has them
@@ -66,6 +68,8 @@ int AtStart(Id id);                     // the value this run started with, for 
 bool StoryStarts();                    // a new game of this run begins after the story (launcher/StoryStart.cpp)
 bool DroneInCamp();                    // RushCamp counts in this run: only in the normal game
 bool ChipsAtOnce();                    // ChipShots counts in this run: not beside Randomizer, FreeGame and BossRush, which hand out the shots themselves
+bool LiveEndings();                    // LiveEnding counts in this run: only in the normal game (Overlay.cpp asks whether films can be played; ending::Built(): the room was made)
+bool ScenesInGame();                    // LiveScenes, likewise
 bool Pending(Id id);                    // changed, but the running game still uses the old value
 void Reset(Id id);
 bool Differs(Id id);                    // the player's choice is not what Reset sets

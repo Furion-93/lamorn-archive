@@ -101,7 +101,7 @@ bleiben, wie sie sind), `MP4_SHADOWS` (`1` Standard, `0` halb so viele, `2`, `4`
 `MP4_FPS` (`60` Standard; `90`, `120` wie auf der Switch 2, `144`; `0` ohne Grenze), `MP4_LOAD_FPS` (Grenze in Ladebildschirmen: `240` Standard, `120`, `0` wie `MP4_FPS`), `MP4_NOAUDIO`, `MP4_VOLUME` (0…1), `MP4_NOVIDEO`, `MP4_KEYS` (Datei mit der Tastenbelegung), `MP4_ASTC` (`gpu` erzwingt den Decoder auf der Grafikkarte, Standard ohne eigene ASTC-Unterstützung; `decode` den CPU-Decoder, `native`
 den des Treibers), `MP4_LANGUAGE` (z. B. `de`, `en-GB`; sonst die
 Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HANDHELD` (Handheld-Modus),
-`MP4_HORDE=0…50`, `MP4_CHIPSHOTS=1` (siehe [Schüsse direkt beim Chip](#schüsse-direkt-beim-chip)), `MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SHOTS=1`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)), `MP4_BOSSRUSH=1` (siehe [Boss-Rush](#boss-rush)),
+`MP4_HORDE=0…50`, `MP4_CHIPSHOTS=1` (siehe [Schüsse direkt beim Chip](#schüsse-direkt-beim-chip)), `MP4_LIVEENDING=1` (siehe [Aberax' Ende im Spiel](#aberax-ende-im-spiel)), `MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SHOTS=1`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)), `MP4_BOSSRUSH=1` (siehe [Boss-Rush](#boss-rush)),
 `MP4_GLCACHE=0` (Programm-Cache des OpenGL-Backends aus), `MP4_GLSLCACHE=0` (Übersetzungs-Cache aus),
 `MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
 (jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
@@ -219,6 +219,27 @@ Fire, Ice oder Thunder Chips noch keinen Schuss: Den baut Myles im Basislager ei
 Myles, und der Schuss ist danach da (beim ersten auch die 30 Schuss Munition). Den Thunder Shot gibt es nach dem Kampf im Energiekern. Wer die Szene verpasst, bekommt
 den Schuss weiter im Basislager. Dort läuft Myles' Szene auch danach noch, weil die Handlung sie braucht; sie nimmt nichts weg. Nur im gewöhnlichen Spiel: Randomizer, Freies Spiel und Boss-Rush verteilen die
 Schüsse selbst. Das Spiel baut die drei Räume beim Start aus den eigenen Dateien des Nutzers. `src/pcmenu/ChipScenes.cpp`, geprüft von `test/ChipScenesTest.cpp`.
+
+## Aberax' Ende im Spiel
+
+Seite „Spielmodus“ der PC-Einstellungen (`LiveEnding`, Anfangswert `MP4_LIVEENDING`), ab Werk aus, gilt nach einem Neustart. Was nach dem Kampf gegen Aberax kommt, ist im Original ein
+Video. Das Spiel enthält den größten Teil davon aber auch als Szene im Hangar, die es nie startet. Mit der Einstellung läuft sie dort in Echtzeit, rund 53 Sekunden lang, mit dem Anzug, den Samus
+gerade trägt. Der Ton kommt aus dem Video, das unsichtbar mitläuft; ab den Außenaufnahmen zeigt es auch wieder sein Bild.
+Wer die Szene überspringt, überspringt auch den Rest des Videos.
+Ist das Video nicht bereit, läuft es allein wie im Original. Nur im gewöhnlichen Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Das Spiel baut den Raum beim Start aus den eigenen Dateien
+des Nutzers. `src/pcmenu/LiveEnding.cpp`, geprüft von `test/LiveEndingTest.cpp`, und `launcher/LiveEnding.cpp`.
+
+## Szenen im Spiel (WIP)
+
+Seite „Spielmodus“ der PC-Einstellungen (`LiveScenes`, Anfangswert `MP4_LIVESCENES`), ab Werk aus, gilt nach einem Neustart. Auch andere Videos der Handlung stecken noch als Szene im Level,
+in einem Teil des Raums, der nie lädt. Mit der Einstellung laufen sie dort in Echtzeit:
+
+- die Tore des Chrono-Turms (23 Sekunden)
+- der Regen der grünen Energie über dem Sol-Tal (45 Sekunden), im Level auf zwei Szenen verteilt und hier wie im Video geschnitten
+
+Samus trägt darin den Anzug, der im Inventar gerade aktiv ist; das Spiel wählt ihn nach derselben Regel wie für die Spielfigur. Der Ton kommt aus dem Video, das unsichtbar mitläuft. Überspringen geht
+wie gewohnt. Nur im gewöhnlichen Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Das Spiel baut die Räume beim Start aus den eigenen Dateien des Nutzers; passt etwas nicht, läuft das Video.
+`src/pcmenu/LiveScenes.cpp`, geprüft von `test/LiveScenesTest.cpp`, Tabelle in `include/port/LiveScenes.h`.
 
 ## Schnellreise
 

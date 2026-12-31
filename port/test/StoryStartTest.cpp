@@ -61,7 +61,8 @@ void __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8*, const u
 void _ZN17GameVariableTable8SetValueERK15GameVariableRefi(u8*, const u8*, u64 n) { if (sValue) At<float>(sValue, 0) = (float)n; }
 void mp4x_give_place(u8*, u32) { sGiven++; }
 void mp4x_give_prologue(u8*) {}
-bool mp4x_bossrush_on() { return false; }
+static bool sRush = false;
+bool mp4x_bossrush_on() { return sRush; }
 GAME void mp4x_bossrush_loaded(bool, const u8*) {}
 GAME void mp4x_bossrush_beaten(u8*) {}
 static bool sRoom = false;
@@ -171,6 +172,48 @@ int main() {
         *mine = mineHad;
         gOn = on, sGuest = false, *stage = had;
         if (At<u8*>(table.Entry(kDesert.bytes), 0x20) == own.data()) At<int>(table.Entry(kDesert.bytes), 0x18) = 0, At<u8*>(table.Entry(kDesert.bytes), 0x20) = nullptr;
+    }
+
+    // ---- the scene after Aberax: its part of the hangar asks for a variable nobody sets, and loads once the room has been built for it
+    {
+        u8 data[0x100] = {}, stream[0x40] = {};
+        const auto loads = [&](const Guid& room, const Guid& variable) {
+            std::memset(data, 0, sizeof data), std::memcpy(data + 0x18, variable.bytes, 16);
+            At<u64>(stream, 8) = 0x10, At<u8*>(stream, 0x20) = data, stream[0x29] = 1, sUnits = 0, sLoads = 4;
+            u8 tables[0x18] = {};
+            At<u8*>(tables, 0x10) = table.bytes;
+            Guid g = room;
+            const u32 answer = __wrap__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(stream, 0, tables, nullptr, g.bytes, 0);
+            CHECK(sUnits == 1 && At<u64>(stream, 8) == 0x40);
+            return answer;
+        };
+        const bool on = gOn;
+        gOn = false;
+        CHECK(loads(kHangar, kEnding[0]) == 4);
+        port::ending::SetBuilt();
+        CHECK(loads(kHangar, kEnding[0]) == 5 && loads(kHangar, kMineKey) == 4 && loads(kDesert, kEnding[0]) == 4);
+        sRush = true;
+        CHECK(loads(kHangar, kEnding[0]) == 4);
+        sRush = false;
+        // the same for the other scenes, some of them in two parts that ask for one variable each
+        for (size_t i = 0; i < port::live::kCount; i++) {
+            const port::live::Scene& s = port::live::kScenes[i];
+            CHECK(loads(Guid(s.room), Guid(s.variables[0])) == 4);
+            port::live::SetBuilt(i);
+            for (const char* v : s.variables) CHECK(!v || loads(Guid(s.room), Guid(v)) == 5);
+            CHECK(loads(Guid(s.room), kMineKey) == 4 && loads(kDesert, Guid(s.variables[0])) == 4);
+            if (!s.around.room) continue;
+            // the sky of the scene, in the desert: only while the film is still to come
+            int *const item = VariableIn(table.bytes, Guid(s.around.item), kEverywhere), *const over = VariableIn(table.bytes, Guid(s.around.over), kDesert);
+            CHECK(item && over && kDesert.Is(Guid(s.around.room).bytes));
+            const int hadItem = *item, hadOver = *over;
+            for (int k = 0; k < 6; k++) {
+                *item = k % 3, *over = k / 3;
+                CHECK(loads(kDesert, Guid(s.around.variable)) == (k == 2 ? 5u : 4u) && loads(kDesert, kMineKey) == 4);
+            }
+            *item = hadItem, *over = hadOver;
+        }
+        gOn = on, sLoads = 1;
     }
 
     // ---- games from before: open once, the core only while its item is there

@@ -14,6 +14,8 @@
 #include "CampDrone.h"
 #include "ChipScenes.h"
 #include "Font.h"
+#include "LiveEnding.h"
+#include "LiveScenes.h"
 #include "Package.h"
 #include "PagePaths.h"
 #include "Pages.h"
@@ -23,6 +25,9 @@
 #include "port/PcMenu.h"
 #include "port/Port.h"
 
+namespace port::movie {
+bool HasBackend();  // movie/Movie.h
+}
 namespace port::pcmenu {
 
 struct Overlay {
@@ -253,6 +258,25 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
             Log("drone: nobody offers the Boss Rush in Base Camp: %s", e.what());
         }
     }
+    size_t unit = 0;  // of the scene after Aberax: how it loads, in the table of contents
+    if (settings::LiveEndings()) {
+        try {
+            Require(port::movie::HasBackend(), "this build plays no films");  // the scene has the film's sound, and the film goes on behind it
+            HangarRoom hangar = HangarWithEnding(f, toc, path);
+            rooms.emplace_back(hangar.entry, std::move(hangar.room)), unit = hangar.unit;
+        } catch (const std::exception& e) {
+            Log("ending: the film of Aberax' end plays as in the original: %s", e.what());
+        }
+    }
+    LiveRooms live;
+    if (settings::ScenesInGame() && port::movie::HasBackend()) {
+        live = RoomsWithScenes(f, toc, path, &added);
+        for (auto& room : live.rooms) rooms.push_back(std::move(room));
+    }
+    const auto mended = [&] {
+        if (unit) ending::SetBuilt();
+        for (const size_t i : live.scenes) live::SetBuilt(i);
+    };
     std::vector<NewAsset> tabs;  // the scene of the pause menu names them, so they come in whatever else fails
     if (menus) {
         const auto start = std::chrono::steady_clock::now();
@@ -274,6 +298,8 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
     auto changes = freegame::Changes("z_198_nxpatch.pak.patch", f);
     const bool changed = !changes.empty();
     o->parts.insert(o->parts.begin(), std::make_move_iterator(changes.begin()), std::make_move_iterator(changes.end()));
+    if (unit) o->parts.emplace_back((int64_t)unit, Bytes(1, kLoads));  // alone it does nothing: nobody says yes when the unit asks
+    for (const size_t at : live.units) o->parts.emplace_back((int64_t)at, Bytes(1, kLoads));
     if (!changed && rooms.empty()) {  // the chips' rooms, or the drone's, and the randomizer's looks: never both
         try {
             rooms = ChangedRooms(f, toc, path, &added);
@@ -290,12 +316,18 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
             auto both = rooms;
             for (auto& room : more) {
                 std::erase_if(both, [&](const auto& r) { return r.first == room.first; });
+                if (toc.compare(room.first + 4, 16, TheEnding().room) == 0) unit = 0;  // the mod's own hangar
+                std::erase_if(live.scenes, [&](size_t i) {
+                    const live::Scene& s = live::kScenes[i];
+                    return toc.compare(room.first + 4, 16, world::Hex(s.room)) == 0 || (s.around.room && toc.compare(room.first + 4, 16, world::Hex(s.around.room)) == 0);
+                });
                 both.push_back(std::move(room));
             }
             const size_t count = extras.size();
             for (const NewAsset& a : added) extras.push_back(a);
             extras.insert(extras.end(), tabs.begin(), tabs.end());
             AddRooms(f, toc, std::move(both), extras, o.get(), &at);
+            mended();
             Log("mods: %zu rooms and %zu assets are in the game", mods.rooms.size(), count);
             rooms.clear(), added.clear(), tabs.clear();
         } catch (const std::exception& e) {
@@ -306,6 +338,7 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
         if (!rooms.empty()) {
             added.insert(added.end(), tabs.begin(), tabs.end());
             AddRooms(f, toc, std::move(rooms), added, o.get(), &at);
+            mended();
             tabs.clear();
         }
     } catch (const std::exception& e) {

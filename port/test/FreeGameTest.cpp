@@ -1273,6 +1273,18 @@ int main(int argc, char** argv) {
     std::ofstream(dir / "settings.ini") << "\n";
     Load();
     CHECK(!ChipsAtOnce() && Enabled(ChipShots));
+    // the scene after Aberax: off at first, and only in the normal game as well
+    CHECK(!LiveEndings() && Enabled(LiveEnding) && !Differs(LiveEnding));
+    std::ofstream(dir / "settings.ini") << "LiveEnding = 1\n";
+    Load();
+    CHECK(LiveEndings());
+    for (const char* other : {"Randomizer", "FreeGame", "BossRush"}) {
+        std::ofstream(dir / "settings.ini") << "LiveEnding = 1\n" << other << " = 1\n";
+        Load();
+        CHECK(!LiveEndings() && !Enabled(LiveEnding));
+    }
+    std::ofstream(dir / "settings.ini") << "\n";
+    Load();
     // one of the two switches at a time; this run keeps what it started with
     SetPosition(Randomizer, 1), SetPosition(FreeGame, 1);
     CHECK(Value(FreeGame) && !Value(Randomizer) && Pending(FreeGame) && !freegame::On());

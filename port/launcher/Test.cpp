@@ -47,6 +47,7 @@
 #include "port/Settings.h"
 
 extern "C" void __real_SDL_GL_SwapWindow(SDL_Window* window);
+extern "C" const uint8_t* mp4x_scene_name(int* steps);  // SkipScenes.cpp
 
 namespace {
 
@@ -221,7 +222,9 @@ void Shot(const std::string& dir, SDL_Window* window, const std::string& file, c
     const std::string name = "/shot_" + file + ".bmp";
     if (s) SDL_SaveBMP(s, (dir + name).c_str());
     SDL_FreeSurface(s);
-    std::fprintf(stderr, "[mp4x] test: shot %s, %dx%d, mean %.1f\n", what.c_str(), w, h, (double)sum / ((double)w * h * 3));
+    int step = 0;
+    mp4x_scene_name(&step);  // of the cutscene that runs
+    std::fprintf(stderr, "[mp4x] test: shot %s, %dx%d, mean %.1f, step %d\n", what.c_str(), w, h, (double)sum / ((double)w * h * 3), step);
 }
 
 // numbered as tools/native_update.py reads it from the log

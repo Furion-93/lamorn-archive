@@ -32,6 +32,7 @@ add_library(mp4port STATIC
     src/hid/Hid.cpp
     src/hid/Vibration.cpp
     src/hid/Nfp.cpp
+    src/movie/FilmRest.cpp
     src/movie/Movie.cpp
     src/mem/StandardAllocator.cpp
     src/audio/Audio.cpp src/audio/AudioDsp.cpp src/audio/AudioOut.cpp src/audio/AudioDump.cpp src/audio/BikeRadio.cpp
@@ -221,7 +222,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart AfterFinish BossRush SaveSlots Looks ChipScenes CampDrone Mods BikeRadio RecompLauncher)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart AfterFinish BossRush SaveSlots Looks ChipScenes CampDrone Mods BikeRadio RecompLauncher Approach)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)

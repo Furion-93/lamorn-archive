@@ -89,6 +89,7 @@ bool mp4x_story_on();                                         // there
 GAME bool mp4x_paused(const u8* world);                       // for BossRush.cpp
 GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
 GAME void mp4x_scene_after(u8* world);  // SkipScenes.cpp
+GAME void mp4x_approach_step(u8* world);  // Approach.cpp
 float mp4x_bossrush_force();
 float mp4x_bossrush_harder(bool player);  // what a hit counts, on her or on others
 bool mp4x_bossrush_fallen(const u8* name, const float* hit, u32 who);  // somebody's health is gone: the GUID of the component, the place of the hit or null, whom it hit. true: a boss, who keeps 0.05 of it
@@ -1632,6 +1633,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         mp4x_bossrush_frame(world, seconds);
         mp4x_shaders_room(mp4x_story_room(world));
         mp4x_scene_after(world);
+        mp4x_approach_step(world);
         if (!freegame::Active()) MarkCrystals(world);
         Challenges(world, seconds);
         Achievements(world, seconds);

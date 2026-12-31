@@ -7,7 +7,9 @@
 #include "nn/fs.h"
 #include "nn/os.h"
 #include "nvn/nvn_port.h"
+#include "port/FilmRest.h"
 #include "port/Port.h"
+#include "port/Settings.h"
 
 #include <algorithm>
 #include <atomic>
@@ -455,6 +457,10 @@ public:
         Status s = Status_Success;
         mDemuxer = host::OpenDemuxer(std::move(source), &s);
         if (!mDemuxer) return s;
+        const int64_t length = mDemuxer->DurationUs();
+        mCut = std::abs(length - port::filmrest::kFilmUs) < 20000 && port::settings::Value(port::settings::IntroFlight);
+        if (mCut) port::filmrest::Begin();
+        port::Log("film: %.3f s%s", (double)length / 1e6, mCut ? ", without its end" : "");
         size_t n = (size_t)mDemuxer->TrackCount();
         mSelected.assign(n, false);
         mQueues.assign(n, {});
@@ -607,7 +613,12 @@ private:
             host::Packet p;
             if (!mDemuxer->ReadPacket(&p)) {
                 mEnd = true;
+                if (mCut) KeepRest();
                 break;
+            }
+            if (mCut && p.timeUs >= port::filmrest::kCutUs) {  // the flight in real time comes in its place (port/FilmRest.h)
+                if (p.track >= 0 && mDemuxer->Track(p.track).audio) mRest.push_back(std::move(p));
+                continue;
             }
             if (p.track >= 0 && (size_t)p.track < mSelected.size() && mSelected[(size_t)p.track])
                 mQueues[(size_t)p.track].push_back(std::move(p));
@@ -620,6 +631,22 @@ private:
         *out = best;
         return Status_Success;
     }
+    void KeepRest() {
+        mCut = false;
+        std::unique_ptr<host::Codec> codec;
+        if (!mRest.empty()) {
+            const host::TrackInfo& t = mDemuxer->Track(mRest[0].track);
+            MediaData format;
+            format.SetInt32("channel-count", t.channels), format.SetInt32("sample-rate", t.sampleRate);
+            Buffer setup(const_cast<uint8_t*>(t.codecSetup.data()), t.codecSetup.size());
+            setup.SetRange(0, (int)t.codecSetup.size());
+            if (!t.codecSetup.empty()) format.SetBuffer("csd-0", &setup);
+            Status s = Status_Success;
+            if (t.mime == "audio/mp4a-latm") codec = host::CreateCodec(DecoderType_AudioAac, format, &s);
+        }
+        port::filmrest::Decode(std::move(codec), mRest.data(), mRest.size());
+        mRest.clear();
+    }
     void CloseReader() {
         if (mReader && mReaderHandle) mReader->Close(mReaderHandle);
         mReader = nullptr;
@@ -630,7 +657,8 @@ private:
     std::unique_ptr<host::Demuxer> mDemuxer;
     std::vector<bool> mSelected;
     std::vector<std::deque<host::Packet>> mQueues;
-    bool mEnd = false;
+    bool mEnd = false, mCut = false;
+    std::vector<host::Packet> mRest;  // the sound after the cut
     ClientStreamReader* mReader = nullptr;
     void* mReaderHandle = nullptr;
 };

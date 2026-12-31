@@ -35,6 +35,9 @@ What changed for players and for people who work on the code. The newest changes
   motion when the PC cannot keep up, as on the console
 - **Texture detail and light:** "Soft" (part of "Low") made movable things in the shade too bright, "Sharp" (part of "Ultra") almost black. Now their
   light is the same at every level
+- **Approach to the base in real time** (work in progress, off by default): the game itself shows the last 8.5 seconds of the opening film. Samus'
+  ship comes out of the battle and goes straight into the landing, without a cut. The film's sound runs on, and the flight can be skipped. Seen on a
+  software renderer only so far. PC settings, page System; it shows when a new game starts
 - **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
 - The two drones in Base Camp make a sound when you use them

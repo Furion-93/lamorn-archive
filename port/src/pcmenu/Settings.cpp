@@ -108,6 +108,7 @@ const Info kInfo[kIds] = {
      {"V_Auto", "=English (US)", "=English (UK)", "=Deutsch", "=Français", "=Français (CA)", "=Italiano", "=Español", "=Español (LA)",
       "=Nederlands", "=Japanese", "=Chinese (S)", "=Chinese (T)", "=Korean"}, true},
     {"SkipScenes", Kind::Switch, 1},
+    {"IntroFlight", Kind::Switch, 0},
     {"Switch2", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Randomizer", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RandoSeed", Kind::Number, 0, 0, 1, 9999999, {}, {}, true},

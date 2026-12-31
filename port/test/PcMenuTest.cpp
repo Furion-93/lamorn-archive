@@ -926,6 +926,46 @@ int main(int, char**) {
     CHECK(Value(FrameRate) == 40);  // the player's own 40
     Reset(FrameRate), SetPosition(Quality, 2);
     CHECK(Value(FrameRate) == 60 && Value(Shadows) == 1);
+    // all scenes in real time with one switch: sets its settings, follows them, keeps the player's own choice, and is not in the file
+    {
+        const auto are = [](int all, int flight, int ending, int scenes) {
+            return Value(LiveAll) == all && Value(IntroFlight) == flight && Value(LiveEnding) == ending && Value(LiveScenes) == scenes;
+        };
+        CHECK(are(0, 0, 0, 0) && !Pending(LiveAll) && Enabled(LiveAll));
+        SetPosition(LiveAll, 1);
+        CHECK(are(1, 1, 1, 1) && Pending(LiveAll) && Pending(LiveEnding) && Pending(LiveScenes) && !Differs(LiveAll) && Differs(LiveScenes));
+        SetPosition(LiveEnding, 0);
+        CHECK(are(kCustomScenes, 1, 0, 1));
+        SetPosition(LiveAll, 0);
+        CHECK(are(0, 0, 0, 0) && !Pending(LiveAll));
+        SetPosition(LiveAll, 2);
+        CHECK(are(kCustomScenes, 1, 0, 1));
+        Reset(LiveAll);
+        CHECK(are(kCustomScenes, 1, 0, 1));
+        Flush();
+        CHECK(File(path).find("LiveAll") == std::string::npos && File(path).find("IntroFlight = 1") != std::string::npos && File(path).find("LiveScenes = 1") != std::string::npos);
+        Load();
+        CHECK(are(kCustomScenes, 1, 0, 1) && !Pending(LiveAll));
+        SetPosition(IntroFlight, 0);
+        CHECK(are(kCustomScenes, 0, 0, 1) && !Pending(LiveAll));  // the flight needs no restart
+        SetPosition(IntroFlight, 1), SetPosition(LiveEnding, 1);
+        CHECK(are(1, 1, 1, 1) && Pending(LiveAll));
+        // one page has all of them, the switch first
+        const auto& all = pcmenu::Categories();
+        const auto page = std::find_if(all.begin(), all.end(), [](const auto& c) { return c.key == "GameMode"; });
+        const auto row = std::find_if(page->entries.begin(), page->entries.end(), [](const auto& e) { return e.row == pcmenu::Row::Setting && e.n == LiveAll; });
+        CHECK(page->entries.end() - row > 3 && row[1].n == IntroFlight && row[2].n == LiveEnding && row[3].n == LiveScenes);
+        for (Id id : {IntroFlight, LiveEnding, LiveScenes}) Reset(id);
+        CHECK(are(0, 0, 0, 0));
+        // a profile leaves them alone, as all of this page
+        profiles::Save(3, "Scenes");
+        SetPosition(LiveAll, 1);
+        CHECK(profiles::Current() == 3);
+        profiles::Load(3);
+        CHECK(are(1, 1, 1, 1));
+        profiles::Delete(3);
+        SetPosition(LiveAll, 0);
+    }
     // the end: after the settings are written, once, and it says whether to start again
     static int ends = 0;
     static bool again = false;

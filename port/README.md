@@ -220,6 +220,13 @@ Myles, und der Schuss ist danach da (beim ersten auch die 30 Schuss Munition). D
 den Schuss weiter im Basislager. Dort läuft Myles' Szene auch danach noch, weil die Handlung sie braucht; sie nimmt nichts weg. Nur im gewöhnlichen Spiel: Randomizer, Freies Spiel und Boss-Rush verteilen die
 Schüsse selbst. Das Spiel baut die drei Räume beim Start aus den eigenen Dateien des Nutzers. `src/pcmenu/ChipScenes.cpp`, geprüft von `test/ChipScenesTest.cpp`.
 
+## Echtzeit-Szenen (WIP)
+
+Seite „Spielmodus“ der PC-Einstellungen (`LiveAll`), ab Werk aus. Ein Schalter für alle Szenen, die das Spiel selbst statt als Video zeigen kann: Anflug in Echtzeit (`IntroFlight`),
+[Aberax' Ende im Spiel](#aberax-ende-im-spiel) (`LiveEnding`) und [Szenen im Spiel](#szenen-im-spiel-wip) (`LiveScenes`). „Ein“ und „Aus“ stellen alle drei, „Eigene“ steht da, wenn nur einzelne an sind,
+und holt die letzte eigene Auswahl zurück. Wie die Bildqualität folgt er aus den anderen und steht nicht in `pc_settings.ini`. Der Anflug wirkt ab dem nächsten neuen Spiel, die anderen zwei nach einem
+Neustart und nur im gewöhnlichen Spiel. Eine neue Szene mit eigenem Schalter kommt in `kLiveParts` (`src/pcmenu/Settings.cpp`). Geprüft von `test/PcMenuTest.cpp`.
+
 ## Aberax' Ende im Spiel
 
 Seite „Spielmodus“ der PC-Einstellungen (`LiveEnding`, Anfangswert `MP4_LIVEENDING`), ab Werk aus, gilt nach einem Neustart. Was nach dem Kampf gegen Aberax kommt, ist im Original ein
@@ -473,7 +480,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Szenen überspringen** (Seite System, ab Werk an): Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal: zweimal A, wie im
   Original frühestens nach zwei Sekunden und nicht, solange das Spiel noch lädt. Aus gilt die Regel des Spiels: nur gesehene Szenen, 173 von 531
   nie. `launcher/SkipScenes.cpp`; der Spielstand bleibt, wie er ist. `MP4X_SCENES=1` schreibt zu jeder Szene ins Log, wie das Spiel sie einstuft.
-- **Anflug in Echtzeit (WIP)** (Seite System, ab Werk aus): Die letzten 12,8 Sekunden vom Introvideo zeigt das Spiel selbst: Samus schießt über der Basis
+- **Anflug in Echtzeit (WIP)** (Seite Spielmodus, ab Werk aus): Die letzten 12,8 Sekunden vom Introvideo zeigt das Spiel selbst: Samus schießt über der Basis
   einen Piratenjäger ab, ihr Schiff bricht durch Feuer und Rauch, zieht an der Basis vorbei und geht direkt in die Landung über. Der Ton vom Video läuft dabei weiter. Auch der Flug lässt sich überspringen. Wer schon das Video überspringt, sieht die Landung wie im Original.
 - **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original hat die Wüste immer dasselbe Wetter. „Wechselnd“ lässt nach und nach Wolken mit
   Schatten, Staubdunst, Sandstürme und Gewitter mit Regen und Blitzen aufziehen; Bewölkt, Staubdunst, Sandsturm und Gewitter bleiben stehen. Wind, Regen

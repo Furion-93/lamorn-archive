@@ -109,6 +109,9 @@ struct Aura {  // of a boss: flames of a colour along his outline, embers, his l
     float trail[3] = {}, rage = 0;                  // where they are drawn to, against his way; 0..1: quicker and brighter
     float turned = 0;                               // 0..1: all that shines green in the picture (his own light) is of the colour instead; without the rest too
     float strict = 0;                               // 1: only what is as green as his blows; her cannon and her ice stay as they are
+    float tip[3] = {0.5f, 0, 0}, core[3] = {1, 0.75f, 0.6f};  // the flames where they go out, and where they are hottest
+    float arcs = 0;                                 // 0..1: small lightnings around him
+    float wave = 0, wavy = 0;                       // meters from him where a wave runs over the ground; 0..1: how much of it
 };
 void DrawAura(NVNcommandBuffer* commands, const WeatherView& view, const Aura& aura);
 // "Ambient Occlusion", "Reflections": the camera of the world in this image; the next one is drawn with it

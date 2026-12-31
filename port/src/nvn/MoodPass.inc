@@ -36,7 +36,6 @@ layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
 layout(location = 4) uniform float ux; layout(location = 5) uniform float uy; layout(location = 6) uniform float uz;
-layout(location = 7) uniform float bx; layout(location = 8) uniform float by; layout(location = 9) uniform float bz;
 layout(location = 10) uniform float ex; layout(location = 11) uniform float ey; layout(location = 12) uniform float ez;
 layout(location = 13) uniform float depthA; layout(location = 14) uniform float depthB; layout(location = 15) uniform float partX;
 layout(location = 16) uniform float partY; layout(location = 17) uniform float roomR; layout(location = 18) uniform float roomG;
@@ -52,7 +51,8 @@ void main() {
     vec4 was = textureLod(before, pos, 0);
     float d = textureLod(depths, pos * vec2(partX, partY), 0).r;
     vec2 at = pos * 2.0 - 1.0;
-    vec3 ray = vec3(rx, ry, rz) * at.x + vec3(ux, uy, uz) * at.y - vec3(bx, by, bz), eye = vec3(ex, ey, ez);  // measured from the door
+    vec3 right = vec3(rx, ry, rz), up = vec3(ux, uy, uz), back = cross(right, up) / (length(right) * length(up));  // not a number more than Vulkan promises (32)
+    vec3 ray = right * at.x + up * at.y - back, eye = vec3(ex, ey, ez);  // measured from the door
     bool gun = d < 0.0469;  // the front is the arm cannon's
     float ahead = d > 0.999999 ? 1000.0 : depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0);
     vec3 p = eye + ray * ahead, door = vec3(doorR, doorG, doorB);
@@ -95,7 +95,8 @@ void Mood(GpuState& g, const MoodCmd& c) {
     turned(c.view.right, values), turned(c.view.up, values + 3), turned(c.view.back, values + 6), turned(from, values + 9);
     const float rest[] = {c.view.depthA, c.view.depthB, part[0], part[1], m.room[0], m.room[1], m.room[2], m.amount, m.door[0], m.door[1], m.door[2], m.reach, m.half[0], m.half[1], m.half[2], m.night, m.pool, m.lamp[0], m.lamp[1], m.wide, m.fade[0], m.fade[1], m.fade[2]};
     std::copy(std::begin(rest), std::end(rest), values + 12);
-    for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
+    for (int i = 0; i < (int)std::size(values); i++)
+        if (i < 6 || i > 8) glf.ProgramUniform1f(program, i + 1, values[i]);
     PassDraw(program, before.copy, before.at, depth);
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     TargetsWritten();

@@ -45,7 +45,11 @@ What changed for players and for people who work on the code. The newest changes
   Chrono Tower and the green energy's rain over Sol Valley in the level itself, "Aberax' End in the Game" the scene after the first boss, up to
   the shots outside. Samus wears the suit that is active in the inventory. The sound comes from the film. Only in the normal game, not with the
   randomizer, free roam or boss rush. The rain is still a little brighter than in the film, and all this was seen on a software renderer only
-- **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase
+- **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase.
+  His aura has better flames, small lightnings and embers, and flares up with a wave over the ground when a phase begins. It no longer goes out for a
+  moment between the entrance and the fight, and his health bar is full from the start
+- **Vulkan on some graphics drivers:** the weather, the time of day, the light in the rest room of the boss rush and other effects of the port were
+  missing where the driver has very little room for the values of a shader. We could recreate this and fix it, but not test on such a card
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
 - The two drones in Base Camp make a sound when you use them
 - **Quick menu:** "Quit Game" is the last entry. It asks first, because the progress since the last save is lost

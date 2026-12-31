@@ -244,6 +244,7 @@ bool CreateDevice(SDL_Window* window, bool noSoftware) {
             if (score > best) {
                 best = score;
                 gDev.physical = d, gDev.family = f, gDev.props = p.properties;
+                if (const char* v = std::getenv("MP4_VKPUSH"); v && *v) gDev.props.limits.maxPushConstantsSize = (uint32_t)std::atoi(v);  // tests: 128, all that is promised
                 std::snprintf(gDev.driver, sizeof(gDev.driver), "%s %s", driver.driverName, driver.driverInfo);
                 gDev.lavapipe = driver.driverID == VK_DRIVER_ID_MESA_LLVMPIPE;
             }

@@ -5913,11 +5913,11 @@ static void Run() {
                 more[i] = (int)(texel & 0xFF) - (int)(texel >> 8 & 0xFF);
             }
             std::printf("aura%s: on him %d, beside %d, far %d\n", stands ? "" : " behind a wall", more[0], more[1], more[2]);
-            if (stands) CHECK(more[0] > 15 && more[1] > 40 && more[2] == 0);
+            if (stands) CHECK(more[0] > 15 && more[1] > 30 && more[2] == 0);
             else CHECK(!more[0] && !more[1] && !more[2]);
         }
         // his green light turns into the colour, with him out of the picture too; grey and blue stay
-        for (const int turns : {2, 1, 0}) {  // 2: in the fight, where her green metal stays too
+        for (const int turns : {2, 1, 0}) {  // 2: in the fight, where the green metal of her cannon stays too
             const float colours[3][4] = {{0.05f, 0.8f, 0.5f, 1}, {0.5f, 0.5f, 0.5f, 1}, {turns == 2 ? 0.24f : 0.1f, turns == 2 ? 0.39f : 0.3f, turns == 2 ? 0.31f : 0.8f, 1}};
             nvnCommandBufferBeginRecording(&cb);
             nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
@@ -5925,6 +5925,7 @@ static void Run() {
             nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
             nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
             for (int i = 0; i < 3; i++) nvnCommandBufferSetScissor(&cb, 256 * i, 0, 256, 432), nvnCommandBufferClearColor(&cb, 0, colours[i], 0xF);
+            if (turns == 2) nvnCommandBufferClearDepthStencil(&cb, 0.02f, 1, 0, 0xFF);
             nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
             nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
             const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
@@ -5942,6 +5943,44 @@ static void Run() {
             std::printf("his light%s: %d %d %d, grey %d %d %d, blue %d %d %d\n", turns == 2 ? " turned, in the fight" : turns ? " turned" : "", rgb[0][0], rgb[0][1], rgb[0][2], rgb[1][0], rgb[1][1], rgb[1][2], rgb[2][0], rgb[2][1], rgb[2][2]);
             CHECK(turns ? rgb[0][0] > rgb[0][1] + 60 && rgb[0][2] > rgb[0][1] + 60 : rgb[0][1] > rgb[0][0] + 60);
             CHECK(std::abs(rgb[1][0] - 127) <= 2 && std::abs(rgb[1][1] - 127) <= 2 && (turns == 2 ? std::abs(rgb[2][0] - 61) < 4 && std::abs(rgb[2][1] - 99) < 4 : rgb[2][2] > rgb[2][0] + 100));
+        }
+        // the wall of his ring touches the eye: at the start of the world's depth, not the arm cannon, so it turns too. And the wave: its ring on the ground
+        for (const bool wall : {true, false}) {
+            const float colour[4] = {wall ? 0.0f : 0.3f, 0.3f, wall ? 0.12f : 0.3f, 1};
+            int with[2] = {}, wide_ = 0;
+            for (const bool waves : {false, true}) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferClearColor(&cb, 0, colour, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, wall ? 0.046875f : 1.0f, 1, 0, 0xFF);
+                if (!wall)  // the ground: flat, 2 meters under the eye, a row at a time
+                    for (int y = 0; y < 216; y++) {
+                        const float down = 0.56f * (1 - (y + 0.5f) / 216), meters = 2 / down;
+                        nvnCommandBufferSetScissor(&cb, 0, y, 768, 1);
+                        nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / meters + 1.0f) / 2, 1, 0, 0xFF);
+                    }
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+                port::nvn::Aura aura;
+                aura.place[0] = 10, aura.place[1] = 0, aura.place[2] = 2, aura.colour[0] = 1, aura.colour[1] = 0.05f, aura.colour[2] = 0.1f;
+                aura.turned = aura.strict = wall ? 1.0f : 0.0f, aura.amount = wall ? 0.0f : 1.0f, aura.wave = 4, aura.wavy = waves ? 1.0f : 0.0f;
+                port::nvn::DrawAura(reinterpret_cast<NVNcommandBuffer*>(&cb), view, aura);
+                cmds = nvnCommandBufferEndRecording(&cb), nvnQueueSubmitCommands(&queue, 1, &cmds);
+                for (int y = 20; y < 210; y++) {  // the column through him, before his feet
+                    uint32_t texel = 0;
+                    const CopyRegion where{384, y, 0, 1, 1, 1};
+                    nvnTextureReadTexels(&wide, nullptr, &where, &texel);
+                    const int red = (int)(texel & 0xFF) - (int)(texel >> 8 & 0xFF);
+                    with[waves] = std::max(with[waves], red), wide_ += waves && red > 60;
+                }
+            }
+            if (wall) std::printf("the wall at the eye: red over green %d\n", with[0]);
+            else std::printf("the wave: %d, without it %d, on %d rows\n", with[1], with[0], wide_);
+            if (wall) CHECK(with[0] > 40);
+            else CHECK(with[1] > with[0] + 40 && wide_ > 0 && wide_ < 150);
         }
         // few things in that room: the displays, whose own depth comes after such a pass, had more draws in the image before than the world has by now
         for (int image = 0; image < 2; image++) {

@@ -30,7 +30,7 @@ struct Slot {  // a descriptor
     bool shadow = false;
     bool writes = false;     // Image, Storage: may write
 };
-struct Uniform {  // a plain one: in the push constants
+struct Uniform {  // a plain one: in the push constants, or in the slot kSpill when a card has too little room for them
     std::string name;
     int32_t location = 0;
     uint32_t offset = 0, size = 0;
@@ -61,6 +61,8 @@ struct Linked {
     bool viewports = false;     // writes gl_ViewportIndex
     bool feedback = false;
 };
+constexpr int32_t kSpill = -1;             // Slot::point: the plain uniforms, always the last slot
+inline bool Spills(const Linked& p) { return !p.slots.empty() && p.slots.back().point == kSpill; }
 constexpr int kSamplerLocations = 0x4000;  // uniform locations of slots: this + the index
 
 // Runs on a thread of its own pool, or on the one that waits for it. feedback: names of the outputs transform feedback captures,

@@ -9,6 +9,7 @@
 #include <cstring>
 #include <memory>
 #include <mutex>
+#include <numeric>
 #include <thread>
 #include <vector>
 
@@ -25,8 +26,10 @@ using nn::TimeSpan;
 static std::mutex gOutLock;
 static std::vector<float> gOut[6];
 static bool gRecord;
+static size_t gHeard = 0;  // frames
 static void Tap(const float* const ch[6], int n) {
     std::lock_guard<std::mutex> lock(gOutLock);
+    gHeard++;
     if (gRecord)
         for (int c = 0; c < 6; ++c)
             gOut[c].insert(gOut[c].end(), ch[c], ch[c] + n);
@@ -849,6 +852,57 @@ int main(int, char**) {
     frames(150);
     Record();
     frames(10);
+    CHECK_NEAR(Peak(Out(0)), loud, 1e-3);
+
+    // a scene that is let run ahead: silent, and the sound is where it is asked for; not beyond it either; then heard again at once
+    auto later = [&](int n) {  // so many frames of the device, however many are mixed
+        size_t begun;
+        { std::lock_guard<std::mutex> lock(gOutLock); begun = gHeard; }
+        for (int i = 0; i < 2000; i++, std::this_thread::sleep_for(std::chrono::milliseconds(2))) {
+            RequestUpdateAudioRenderer(renderer, &config);
+            std::lock_guard<std::mutex> lock(gOutLock);
+            if (gHeard >= begun + (size_t)n) return;
+        }
+        CHECK(!"no sound");
+    };
+    double at = port::SoundSeconds();
+    port::SoundGoesTo(at + 3);
+    for (int i = 0; i < 20 && port::SoundSeconds() < at + 3; i++) later(40);
+    CHECK(port::SoundSeconds() >= at + 3 && port::SoundSeconds() < at + 3.02);
+    Record();
+    later(20);
+    CHECK(Peak(Out(0)) == 0 && port::SoundSeconds() < at + 3.02);
+    port::SoundGoesTo(-1);
+    later(30);
+    Record();
+    later(10);
+    CHECK_NEAR(Peak(Out(0)), loud, 1e-3);
+    // let go before it is there: it still gets there
+    at = port::SoundSeconds();
+    port::SoundGoesTo(at + 3), port::SoundGoesTo(-1);
+    for (int i = 0; i < 20 && port::SoundSeconds() < at + 3; i++) later(40);
+    CHECK(port::SoundSeconds() >= at + 3 && port::SoundSeconds() < at + 4);
+    // slowly, and lower
+    Record();
+    later(60);
+    const float usual = Frequency(Out(0), 2400, 9600);
+    port::SoundPace(0.4f);
+    later(60);
+    const auto place = [] { std::lock_guard<std::mutex> lock(gOutLock); return std::pair(gHeard, port::SoundSeconds()); };
+    const auto before = place();
+    Record();
+    later(100);
+    const auto after = place();
+    CHECK_NEAR(after.second - before.second, (double)(after.first - before.first) * 0.005 * 0.4, 0.03);
+    std::vector<float> smooth = Out(0);  // the tone is a rough one: smoothed, or its noise crosses zero too
+    for (size_t i = 0; i + 24 < smooth.size(); i++) smooth[i] = std::accumulate(smooth.begin() + (long)i, smooth.begin() + (long)i + 24, 0.0f);
+    CHECK_NEAR(Frequency(smooth, 2400, 21600) / usual, 0.4, 0.02);
+    CHECK_NEAR(Peak(Out(0)), loud, 0.02);
+    port::SoundPace(1);
+    later(60);
+    Record();
+    later(40);
+    CHECK_NEAR(Frequency(Out(0), 0, 7200) / usual, 1, 0.02);
     CHECK_NEAR(Peak(Out(0)), loud, 1e-3);
     CHECK(IsBiquadFilterRemovable(&filter));
     RemoveBiquadFilter(&config, &filter, &master);

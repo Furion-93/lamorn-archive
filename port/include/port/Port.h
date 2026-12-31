@@ -126,6 +126,10 @@ void PadRumble(int player, float* low, float* high);  // the last strengths sent
 
 // One-time log line per key (unimplemented calls, unsupported formats ...).
 void QuietSound(int ms);  // the sound fades out, stays away that long from now and fades in again; any thread (audio/Audio.cpp)
+// For a scene that does not run at its own pace, whose sound is one long track. Any thread
+double SoundSeconds();             // of the game's sound mixed so far
+void SoundGoesTo(double seconds);  // silent and fast to there, or waiting there; -1: heard again, once it is there
+void SoundPace(float pace);        // 0.1..1: slower, and lower with it
 
 void LogOnce(const char* key, const char* fmt, ...);
 void Log(const char* fmt, ...);

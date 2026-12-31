@@ -22,8 +22,13 @@ struct Place {
         std::vector<std::pair<Bytes, std::vector<int>>> groups;
         std::vector<int> parts;
     };
+    struct Unit {  // a part of the room with floors of its own, which the room does not always load
+        Bytes head;    // its GUID first
+        std::vector<int> floors;
+    };
     std::vector<Part> parts;
     std::vector<Floor> floors;
+    std::vector<Unit> units;
     std::vector<Bytes> conditions, values, loads;
     Bytes strings;
 
@@ -72,7 +77,7 @@ struct Place {
             Bytes groups;
             for (const auto& [guid, in] : f.groups) groups += Leaf("GGOB", guid + Pack((uint16_t)in.size()) + list(in));
             layers += FormOf("LAYR", Leaf("LHED", f.guid + Bytes(8, '\0')) + FormOf("GSRP", groups) + Leaf("COMP", list(f.parts)));
-            guids += f.guid;
+            if (std::none_of(units.begin(), units.end(), [&](const Unit& u) { return std::count(u.floors.begin(), u.floors.end(), (int)(&f - floors.data())); })) guids += f.guid;
         }
         for (const int i : order) {
             const Part& p = parts[(size_t)i];
@@ -91,8 +96,14 @@ struct Place {
         Bytes loading = Pack((uint32_t)loads.size());
         for (const Bytes& l : loads) loading += l;
         const Bytes text = strings.empty() ? Bytes("none\0", 5) : strings;
+        Bytes others;
+        for (const Unit& u : units) {
+            Bytes in;
+            for (const int i : u.floors) in += floors[(size_t)i].guid;
+            others += FormOf("LUNT", Leaf("LUHD", u.head) + Leaf("LLYR", in) + Leaf("LRES", Pack(0u)));
+        }
         const Bytes unit = FormOf("LUNT", Leaf("LUHD", Bytes(16, '\0') + "head") + Leaf("LLYR", guids) + Leaf("LRES", loading));
-        return FormOf("ROOM", FormOf("HEAD", unit) + Leaf("LGEN", Pack((uint16_t)0)) + Leaf("STRP", Pack(0u, 1u, (uint32_t)text.size()) + text) + layers +
+        return FormOf("ROOM", FormOf("HEAD", unit + others) + Leaf("LGEN", Pack((uint16_t)0)) + Leaf("STRP", Pack(0u, 1u, (uint32_t)text.size()) + text) + layers +
                                   FormOf("SDTA", Leaf("SDHR", header) + data + Leaf("SDEC", pool(conditions)) + Leaf("SDAP", pool(values)) + ids)) + "tail";
     }
     int Number(int part) const {

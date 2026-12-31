@@ -41,6 +41,10 @@ What changed for players and for people who work on the code. The newest changes
 - **Approach to the base in real time** (work in progress, off by default): the game itself shows the last 12.8 seconds of the opening film. Samus
   shoots down a pirate fighter over the base, her ship bursts through the smoke and goes straight into the landing. The film's sound runs on, and the flight can be skipped. Seen on a
   software renderer only so far. PC settings, page System; it shows when a new game starts
+- **Story films in real time** (off by default, PC settings, page Game Mode, after a restart): "Scenes in the Game (WIP)" plays the doors of the
+  Chrono Tower and the green energy's rain over Sol Valley in the level itself, "Aberax' End in the Game" the scene after the first boss, up to
+  the shots outside. Samus wears the suit that is active in the inventory. The sound comes from the film. Only in the normal game, not with the
+  randomizer, free roam or boss rush. The rain is still a little brighter than in the film, and all this was seen on a software renderer only
 - **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
 - The two drones in Base Camp make a sound when you use them

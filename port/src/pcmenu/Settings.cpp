@@ -128,6 +128,8 @@ const Info kInfo[kIds] = {
     {"VarmisWon", Kind::Number, 0, 0, 1, 1},
     {"MenuMemory", Kind::Switch, 1},
     {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"LiveEnding", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"LiveScenes", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"AfterFinish", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_NewGame", "V_GoesOn"}},
     {"FastTravel", Kind::Switch, 1},
     {"Dares", Kind::Switch, 0},
@@ -437,7 +439,7 @@ bool Enabled(Id id) {
     case Dares: return !AtStart(FreeGame);
     case FastTravel: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
     case AfterFinish: return !AtStart(BossRush);
-    case RushCamp: case ChipShots: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
+    case RushCamp: case ChipShots: case LiveEnding: case LiveScenes: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
     default: return true;
     }
 }
@@ -451,6 +453,8 @@ int AtStart(Id id) { return gStart[id]; }
 bool StoryStarts() { return AtStart(BossRush) || (AtStart(Randomizer) && AtStart(RandoStory)); }
 bool DroneInCamp() { return AtStart(RushCamp) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool ChipsAtOnce() { return AtStart(ChipShots) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
+bool LiveEndings() { return AtStart(LiveEnding) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
+bool ScenesInGame() { return AtStart(LiveScenes) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool Pending(Id id) { return kInfo[id].restart && Value(id) != gStart[id]; }
 
 bool Compare() {
@@ -596,6 +600,8 @@ void Load() {
         for (const int n : Of(CrystalCount).values)
             if (std::atoi(v) == n) gValue[CrystalCount] = n;
     if (const char* v = std::getenv("MP4_CHIPSHOTS"); v && *v) gValue[ChipShots] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_LIVESCENES"); v && *v) gValue[LiveScenes] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_LIVEENDING"); v && *v) gValue[LiveEnding] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_TEXMEM"); v && *v) gValue[TextureMemory] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_GL_ASYNC"); v && *v) gValue[Shaders] = std::atoi(v);
     if (const char* v = std::getenv("MP4_GL_AHEAD"); v && *v) gValue[Ahead] = std::atoi(v) > 0;

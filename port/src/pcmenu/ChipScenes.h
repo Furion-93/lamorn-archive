@@ -47,7 +47,7 @@ public:
     Bytes Entry(const Bytes& guid) const;
     Bytes About(const Bytes& guid) const;  // Package.h: FindAbout, with its size; empty: nothing
     std::vector<Bytes> Named(const Bytes& data) const;  // the assets whose GUID stands somewhere in it
-    std::set<Bytes> Closure(const std::set<Bytes>& from);  // and all that they use; no rooms
+    std::set<Bytes> Closure(const std::set<Bytes>& from, const std::set<Bytes>& ends = {}, bool skins = false);  // and all that they use, but not what `ends` use; no rooms, nor the list of all characters (CABH), which is always there and names thousands. `skins`: of a character (CHPR) only its models, as in the game's own lists: the sounds and effects of all its movements are hundreds
 
 private:
     struct Source {

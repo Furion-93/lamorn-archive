@@ -42,9 +42,13 @@ bool GAME mp4x_story_spot(const u8* world, double* at);
 void GAME mp4x_story_move(u8* world, const double* at);
 GAME const u8* mp4x_story_room(const u8* world);  // StoryStart.cpp: the room she is in, null: it changes
 bool mp4x_bossrush_skips();  // BossRush.cpp
+bool mp4x_live_ending_skips();  // LiveEnding.cpp: as in a boss rush, for the scene that runs
+void mp4x_live_ending_step(const u8* scene, bool skipped);
+bool mp4x_live_ending_loaded(const u8* scene);  // the game takes no skip while it says "loading": not for this scene
 bool mp4x_bossrush_shows(const u8* scene);  // this one is to be seen, and only the button skips it
 GAME float mp4x_approach_time(float seconds);  // Approach.cpp
 GAME float mp4x_approach_held();
+GAME bool mp4x_paused(const u8* world);  // FreeGame.cpp
 GAME void mp4x_scene_after(u8* world);  // for FreeGame.cpp: each step of the world
 bool mp4x_scene_runs();  // for FreeGame.cpp: a cutscene is on the screen
 const u8* mp4x_scene_name(int* steps);  // for SyluxEx.inc: the scene that runs (its GUID in the room's file), and the steps it has done; null: none, or not known
@@ -60,6 +64,7 @@ enum : size_t {
     kPlayerSkipTo = 112, kPlayerSkip = 116,  // of the player: skip to this one / to the end
     kPlayerTime = 132, kPlayerCamera = 400, kPlayerShot = 464,
     kInfo = 16, kHandle = 24, kComponents = 0x570160,
+    kConfig = 0x6F0268, kLoading = 0x264,  // of the world, and of that: 2, the game loads
     kCameraScene = 1712, kCameraSeen = 1740, kCameraAlways = 1772, kCameraOnceSeen = 1773,
 };
 
@@ -75,8 +80,9 @@ u8 gName[16] = {};
 bool gNamed = false;
 
 constexpr float kRunsFirst = 0.3f, kLongEnough = 1000;  // seconds a scene runs before it is skipped by itself; and what the game takes for more than its 2
+bool gStepped = false;  // a scene did a step since the last look
 bool gPresses = false;  // the skip button, for the call that asks for it
-bool On() { return port::settings::Value(port::settings::SkipScenes) != 0 || mp4x_bossrush_skips(); }
+bool On() { return port::settings::Value(port::settings::SkipScenes) != 0 || mp4x_bossrush_skips() || mp4x_live_ending_skips(); }
 
 // the scene's component of the room: its camera is made for it and has no name of its own. Its GUID is the one in the room's file
 const u8* Scene(u8* world, u8* camera) {
@@ -179,17 +185,22 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     u64 result;
     {
         Always always(world, camera);
-        const bool skips = !before && mp4x_bossrush_skips() && !(gNamed && mp4x_bossrush_shows(gName)) && !Fights(world, camera) && At<float>(player, kPlayerTime) >= kRunsFirst;
+        const bool skips = !before && (mp4x_bossrush_skips() || mp4x_live_ending_skips()) && !(gNamed && mp4x_bossrush_shows(gName)) && !Fights(world, camera) && At<float>(player, kPlayerTime) >= kRunsFirst;
         const float time = At<float>(player, kPlayerTime), held = mp4x_approach_held();
         gPresses = skips;
         if (skips || held > 0) At<float>(player, kPlayerTime) = skips ? kLongEnough : held;
+        u8* const config = mp4x_live_ending_loaded(scene) ? At<u8*>(world, kConfig) : nullptr;
+        const u32 loading = config ? At<u32>(config, kLoading) : 0;
+        if (loading == 2) At<u32>(config, kLoading) = 1;
         result = __real_Fn_710003A208(player, world, input);
+        if (loading == 2) At<u32>(config, kLoading) = 2;
         gPresses = false;
         if (skips || held > 0) At<float>(player, kPlayerTime) = time;
         always.End();
     }
     if (!before && Asked(player)) port::Log("cutscene skipped (the game's own rule: %s)", Marks(camera));
     if (!before && Asked(player) && scene && !std::memcmp(scene, kRide, 16)) gLift = 300;
+    mp4x_live_ending_step(scene, Asked(player)), gStepped = true;
     last = camera;
     return result;
 }
@@ -223,4 +234,7 @@ u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot) {
     return result;
 }
 
-GAME void mp4x_scene_after(u8* world) { StandOnLift(world); }
+GAME void mp4x_scene_after(u8* world) {
+    StandOnLift(world);
+    if (!std::exchange(gStepped, false) && !mp4x_paused(world)) mp4x_live_ending_step(nullptr, false);  // the game asks for the button only while a scene runs
+}

@@ -1,0 +1,188 @@
+// "Aberax' End in the Game" of the PC settings (settings::LiveEnding): what follows the fight with Aberax plays in the hangar and not as a film
+// (src/pcmenu/LiveEnding.h has the room's part). The original film gives the sound: it runs along from the first step of the scene, unseen. The
+// scene lasts until the film's cut to the outside. There the game changes the room as it always did, and the scene in the next one takes over a
+// film that is open already: so the film is seen from that cut on, and its sound has no gap.
+#include <array>
+#include <cstdint>
+#include <cstring>
+
+#include "nvn/nvn_port.h"
+#include "port/LiveEnding.h"
+#include "port/LiveScenes.h"
+#include "port/Port.h"
+
+#define GAME __attribute__((sysv_abi))
+
+using u8 = uint8_t;
+using u32 = uint32_t;
+using u64 = uint64_t;
+
+extern "C" {
+extern u8* mp4x_films __asm__("g_7101882698");         // the game's films, and the window that shows the first one
+GAME u32 __real_Fn_7100EB0BE8(void* window, u64 a1);  // HandleFrame: 1, the film covers the world, which is not drawn then
+GAME u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1);
+GAME void __real_Fn_7100EB0D64(void* window, u64 a1);  // UpdateFrame: hands on sound and picture
+GAME void __wrap_Fn_7100EB0D64(void* window, u64 a1);
+GAME u8* mp4x_film(u8* films, const u8* guid) __asm__("Fn_71009417C4");  // one that is open
+void mp4x_live_ending_step(const u8* scene, bool skipped);  // from SkipScenes.cpp: each step of the world, with the scene that runs; null: none
+bool mp4x_live_ending_skips();                              // for it: this one is to be skipped
+bool mp4x_live_ending_loaded(const u8* scene);              // and whatever the game says, nothing is still loading that this one waits for
+}
+
+namespace {
+
+template <class T>
+T& At(void* p, size_t offset) { return *reinterpret_cast<T*>(static_cast<u8*>(p) + offset); }
+
+constexpr u8 kFilmScene[16] = {0xde, 0x2a, 0x96, 0x58, 0xc4, 0xf6, 0x68, 0x0b, 0xb6, 0x04, 0x8f, 0x5c, 0xb9, 0xa9, 0x2d, 0x80};  // the one with the film, a room later
+struct Guid {
+    u8 bytes[16];
+    constexpr Guid() : bytes() {}
+    constexpr Guid(const char* hex) : bytes() {
+        auto digit = [](char c) { return (u8)(c <= '9' ? c - '0' : c - 'a' + 10); };
+        for (int i = 0; i < 16; i++) bytes[i] = (u8)(digit(hex[2 * i]) << 4 | digit(hex[2 * i + 1]));
+    }
+    bool Is(const void* p) const { return !std::memcmp(bytes, p, 16); }
+};
+// Each scene with its film. The ones of port/LiveScenes.h are the whole of theirs, and the film is closed behind them
+struct Show {
+    Guid scene, film;
+    float level;      // how loud the game plays this film; opened ahead of its scene it has 1
+    double cut;       // seconds: the film's cut to what the scene no longer has; 0: none
+};
+const Show& ShowOf(size_t i) {  // 0: Aberax' end
+    static const auto shows = [] {
+        std::array<Show, 1 + port::live::kCount> all{};
+        all[0] = {Guid("14fd52eef6f4920e820cd578c92caf99"), Guid("00b7402c22cdb347b8489062e5bdb6c7"), 0.35481f, 53.53};  // -9 dB
+        for (size_t k = 0; k < port::live::kCount; k++) all[k + 1] = {Guid(port::live::kScenes[k].scene), Guid(port::live::kScenes[k].film), port::live::kScenes[k].level, 0};
+        return all;
+    }();
+    return shows[i];
+}
+bool Has(size_t i) { return i ? port::live::Built(i - 1) : port::ending::Built(); }  // off, or the room is a mod's own
+int Find(const u8* scene) {
+    for (size_t i = 0; scene && i <= port::live::kCount; i++)
+        if (Has(i) && ShowOf(i).scene.Is(scene)) return (int)i;
+    return -1;
+}
+enum : size_t {
+    kClose = 0xf4,                // of a film: the game takes it out
+    kFirst = 0x30, kGate = 0x78,  // of the films: the one that runs, and whether it may; shut, sound and picture stand still
+    kVolume = 0x40, kState = 0x5c, kPlayed = 0x88, kSound = 0xc8, kSpeaker = 0xd0, kPicture = 0xe0,  // of a film; played: microseconds
+    kDue = 0x60, kTime = 0x50,  // of its pictures: the first whose time has come; of that one: its time, microseconds
+};
+constexpr int kReady = 3, kPlays = 4, kApart = 1;  // so many steps without the scene, and it is over: between two shots there can be one
+constexpr int kPictures = 6, kPictureTime = 16667;  // a film has so many pictures at a time, and one lasts so long, microseconds
+constexpr int kWaits = 120;  // so many steps the scene stays dark until its film is there
+constexpr double kLate = 1;  // seconds: what the scene may be behind the film
+
+struct State {
+    bool runs, hidden;   // the scene; the film is not to be seen
+    bool skip, skipped;         // the scene of now is to be skipped; she skipped the one in the hangar
+    int apart;
+    int show;            // of ShowOf
+    int waits;           // steps without its film
+    bool closes;         // the scene is over, and the film is on its way out
+} gNow;
+
+u8* Film() {
+    u8* const film = mp4x_films ? mp4x_film(mp4x_films, ShowOf((size_t)gNow.show).film.bytes) : nullptr;
+    return film && film == At<u8*>(mp4x_films, kFirst) ? film : nullptr;
+}
+int64_t Behind(u8* film) {  // how long ago the next picture's time was, microseconds
+    u8* const picture = At<u8*>(film, kPicture);
+    u8* const next = picture ? At<u8*>(picture, kDue) : nullptr;
+    return next ? At<int64_t>(film, kPlayed) - At<int64_t>(next, kTime) : 0;
+}
+double Played(u8* film) { return film ? (double)At<int64_t>(film, kPlayed) / 1e6 : -1; }
+
+void Louder(u8* film, float level) {  // as the film's own scene does it, 0x710047CF74
+    using Set = void (GAME*)(u8*, float);
+    if (u8* const speaker = At<u8*>(film, kSpeaker)) At<Set>(At<void*>(speaker, 0), 0x48)(speaker, level);
+    At<float>(film, kVolume) = level;
+}
+
+bool Along() {  // the film runs unseen beside the scene
+    u8* const film = Film();
+    if (!film || (At<int>(film, kState) != kReady && At<int>(film, kState) != kPlays)) return false;  // plays: the scene was away for a moment
+    gNow.hidden = true;
+    Louder(film, ShowOf((size_t)gNow.show).level);
+    At<u8>(mp4x_films, kGate) = 1;
+    port::Log("ending: scene %d of the level begins, the film runs along", gNow.show);
+    return true;
+}
+void Begins(int show) {
+    gNow = {}, gNow.runs = true, gNow.show = show;
+    if (Along()) return;
+    u8* const film = Film();
+    if (show) {  // nothing would show the film: it joins when it can
+        port::Log("ending: scene %d of the level begins, the film is not ready (%s)", show, film ? "no picture yet" : "not open");
+        port::nvn::gl::HidePicture(100);
+    } else {  // it would be silent: then rather the film alone
+        gNow.skip = true;
+        port::Log("ending: the film is not ready (%s), it plays alone", film ? "no picture yet" : "not open");
+    }
+}
+void Ends() {
+    u8* const film = Film();
+    port::Log("ending: the scene of the level is over%s, the film is at %.2f s, its picture %.2f s behind", gNow.skipped ? ", skipped" : "", Played(film),
+              film ? (double)Behind(film) / 1e6 : 0);
+    gNow.runs = gNow.skip = false;
+    if (gNow.show) {
+        if (film) At<u8>(film, kClose) = 1, gNow.closes = true;
+        else gNow = {};
+    } else if (!gNow.skipped) {
+        gNow.hidden = false;
+    }
+}
+
+}  // namespace
+
+void mp4x_live_ending_step(const u8* scene, bool skipped) {
+    const int show = Find(scene);
+    if (gNow.closes && show < 0) {
+        if (!Film()) gNow = {}, port::Log("ending: the film is closed");
+        return;
+    }
+    if (show >= 0) {
+        gNow.apart = 0;
+        if (!gNow.runs || gNow.show != show) Begins(show);
+        else if (show && !gNow.hidden && !Along() && ++gNow.waits < kWaits) port::nvn::gl::HidePicture(100);  // the makers' empty lead-in
+        if (skipped && !gNow.skip && !gNow.skipped) {
+            gNow.skipped = true;
+            if (mp4x_films) At<u8>(mp4x_films, kGate) = 0;  // its scene opens it again: then it is mute, and the picture dark
+        }
+        const double cut = ShowOf((size_t)show).cut;
+        if (cut > 0 && gNow.hidden && !gNow.skip && !gNow.skipped && Played(Film()) > cut + kLate) gNow.skip = true, port::Log("ending: the scene is late, the film goes on");
+        return;
+    }
+    if (gNow.runs && (scene || ++gNow.apart > kApart)) Ends();
+    if (gNow.show || !gNow.skipped || gNow.runs || !scene) return;
+    // whoever skipped the scene does not get the rest of the film
+    const bool film = !std::memcmp(scene, kFilmScene, 16);
+    if (gNow.skip && !film) gNow = {};
+    else if (film) gNow.skip = true, port::nvn::gl::HidePicture(300);
+}
+bool mp4x_live_ending_skips() { return gNow.skip; }
+// Both scenes lock the skip button until a relay of their room says that the way on is loaded. In the hangar nothing asks that relay, and the one of
+// the film's room never answered in a test of the original either. The room with the film is there already, the one after it the game waits for itself
+bool mp4x_live_ending_loaded(const u8* scene) {
+    return Find(scene) >= 0 || (port::ending::Built() && scene && gNow.skip && !std::memcmp(scene, kFilmScene, 16));
+}
+
+u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1) { return gNow.hidden && Film() ? 0 : __real_Fn_7100EB0BE8(window, a1); }
+
+void __wrap_Fn_7100EB0D64(void* window, u64 a1) {
+    u8* const film = gNow.hidden ? Film() : nullptr;
+    if (!film) return __real_Fn_7100EB0D64(window, a1);
+    if (gNow.skipped) Louder(film, 0);
+    using Hand = void (GAME*)(u8*, void*);
+    if (u8* const sound = At<u8*>(film, kSound)) At<Hand>(At<void*>(sound, 0), 0x38)(sound, At<void*>(film, kSpeaker));
+    u8* const picture = At<u8*>(film, kPicture);
+    if (!picture) return;
+    // It goes on, and nobody draws it. The game takes one picture of 60 a second for each image and lets none out: with fewer images the film would fall
+    // behind its sound for the whole scene, and be seen so after it
+    int left = kPictures;
+    do At<Hand>(At<void*>(picture, 0), 0x38)(picture, nullptr);
+    while (--left && Behind(film) > kPictureTime);
+}

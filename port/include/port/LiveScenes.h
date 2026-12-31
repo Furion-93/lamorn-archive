@@ -1,0 +1,27 @@
+#pragma once
+// Scenes of the story that the game shows as films although their level still has them, in a part that never loads. src/pcmenu/LiveScenes.cpp builds
+// them into their rooms, launcher/LiveEnding.cpp plays each one's film unseen beside it, for the sound
+#include <cstddef>
+
+namespace port::live {
+
+struct Scene {
+    const char* name;
+    const char *room, *variables[2];  // the parts of the room with the scene ask for these, and nothing in the game sets them; the second can be null
+    const char *scene, *film;     // GUID of the scene's component, and of the film
+    float level;                  // how loud the game plays the film
+    struct Around {               // a second room that has the sky of the scene in such a part, for as long as the film is still to come
+        const char *room = nullptr, *variable = nullptr;
+        const char *item = nullptr, *over = nullptr;  // variables: that one of the whole world has to be 2 (she has it and it is built in), this one of the room 0
+    } around{};
+};
+inline constexpr Scene kScenes[] = {
+    {"the doors of the Chrono Tower", "47687b94cda52042a014779a2c3f699c", {"ab9389840361714d8ca0bbd5f2f959ae", nullptr}, "536631f1d2817b03ac0a9660c52b987f", "9dc042246c208d479a0a42f0efb3cc94", 1, {}},
+    {"the green energy's rain", "c6d01128297c8a4fbb20d353dde35266", {"3f4f58e8a345824486094fa03dcc04be", "c62d43ab8e9d124e98fa1521e04a75c6"}, "e4a24986f4a8ae03b106213485f033f7", "f27d82f7368fb343a9c3c1d68e9421af", 0.5623f,
+     {"1946abd6ef907f4db53bbf78739e35bc", "2da71b427dc44046b05891651ec75042", "d6ba66ffe1a35040ba90fe1d23039363", "d56d0d17cfc86744879708639fa838f6"}},
+};
+inline constexpr size_t kCount = sizeof kScenes / sizeof *kScenes;
+bool Built(size_t i);  // the room of this run has all it needs
+void SetBuilt(size_t i);
+
+}  // namespace port::live

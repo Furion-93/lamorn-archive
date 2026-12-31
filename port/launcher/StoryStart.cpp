@@ -21,6 +21,8 @@
 #include <vector>
 
 #include "SaveSlots.h"
+#include "port/LiveEnding.h"
+#include "port/LiveScenes.h"
 #include "port/Looks.h"
 #include "port/Message.h"
 #include "port/Port.h"
@@ -93,6 +95,7 @@ long long Ms() { return std::chrono::duration_cast<std::chrono::milliseconds>(st
 
 struct Guid {
     u8 bytes[16];
+    constexpr Guid() : bytes() {}
     constexpr Guid(const char* hex) : bytes() {
         auto digit = [](char c) { return (u8)(c <= '9' ? c - '0' : c - 'a' + 10); };
         for (int i = 0; i < 16; i++) bytes[i] = (u8)(digit(hex[2 * i]) << 4 | digit(hex[2 * i + 1]));
@@ -533,7 +536,45 @@ static u32 GAME HeraldUnit(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, 
     std::memcpy(stream, begin, sizeof begin);
     return UnitWithVarmis(stream, a1, tables, rooms, room, a5, true);
 }
+// The setting LiveEnding: the hangar of the first boss loads the scene of his end if the room has been built for it (port/LiveEnding.h)
+constexpr Guid kHangar("371e8cbc0e2b7342b9678d08ee437008"), kEnding[2] = {Guid(port::ending::kUnitVariable), Guid(port::ending::kUnitVariable)};
+// Of any room: `variables` are the two that the parts with the scene ask for
+static u32 GAME WithScene(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u64 a5, const Guid* variables) {
+    u8 begin[0x40];
+    std::memcpy(begin, stream, sizeof begin);
+    const u32 loads = __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(stream, a1, tables, rooms, room, a5);
+    const u8* data = At<u8*>(begin, 0x20);
+    const u64 from = At<u64>(begin, 0x08), to = At<u64>(stream, 0x08);
+    if ((loads & 1) || !begin[0x29] || !data || to <= from || to - from > 0x1000) return loads;
+    const auto asks = [&](const Guid& v) { return std::search(data + from, data + to, std::begin(v.bytes), std::end(v.bytes)) != data + to; };
+    if (!asks(variables[0]) && !asks(variables[1])) return loads;
+    port::Log("ending: the scene loads with its room");
+    return loads | 1;
+}
 u32 __wrap__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u64 a5) {
+    if (port::ending::Built() && stream && kHangar.Is(room) && !mp4x_bossrush_on()) return WithScene(stream, a1, tables, rooms, room, a5, kEnding);
+    struct Live {
+        Guid room, variables[2];
+        bool around;
+        Guid sky, skies[2], item, over;
+    };
+    static const Live* const live = [] {
+        static std::array<Live, port::live::kCount> scenes{};
+        for (size_t i = 0; i < port::live::kCount; i++) {
+            const port::live::Scene& s = port::live::kScenes[i];
+            scenes[i] = {Guid(s.room), {Guid(s.variables[0]), Guid(s.variables[s.variables[1] ? 1 : 0])}, s.around.room != nullptr, {}, {}, {}, {}};
+            if (s.around.room) scenes[i].sky = Guid(s.around.room), scenes[i].skies[0] = scenes[i].skies[1] = Guid(s.around.variable), scenes[i].item = Guid(s.around.item), scenes[i].over = Guid(s.around.over);
+        }
+        return scenes.data();
+    }();
+    for (size_t i = 0; stream && i < port::live::kCount; i++) {
+        if (!port::live::Built(i) || mp4x_bossrush_on()) continue;
+        if (live[i].room.Is(room)) return WithScene(stream, a1, tables, rooms, room, a5, live[i].variables);
+        if (!live[i].around || !live[i].sky.Is(room) || !stream[0x29] || !At<u8*>(stream, 0x20) || !live[i].skies[0].Is(At<u8*>(stream, 0x20) + At<u64>(stream, 0x08) + 8)) continue;  // only that part: guests come here
+        const u8* const all = At<u8*>(tables, 0x10);
+        const int *const item = all ? VariableIn(all, live[i].item, kEverywhere) : nullptr, *const over = all ? VariableIn(all, live[i].over, live[i].sky) : nullptr;
+        if (item && *item == 2 && (!over || !*over)) return WithScene(stream, a1, tables, rooms, room, a5, live[i].skies);
+    }
     const u8* table = At<u8*>(tables, 0x10);
     const int varmis = table ? WithVarmis(table, room) : 0;
     if (varmis == 2 && stream) return HeraldUnit(stream, a1, tables, rooms, room, a5);

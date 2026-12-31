@@ -86,17 +86,17 @@ std::vector<Bytes> AssetLibrary::Named(const Bytes& data) const {
     }
     return out;
 }
-std::set<Bytes> AssetLibrary::Closure(const std::set<Bytes>& from) {
+std::set<Bytes> AssetLibrary::Closure(const std::set<Bytes>& from, const std::set<Bytes>& ends, bool skins) {
     std::set<Bytes> out;
     for (std::vector<Bytes> todo(from.begin(), from.end()); !todo.empty();) {
         const Bytes guid = std::move(todo.back());
         todo.pop_back();
         const Asset* const a = Find(guid);
-        if (!a || a->type == "ROOM" || !out.insert(guid).second) continue;
-        if (a->type == "TXTR" || a->type == "ENUM" || a->type == "CSMP") continue;  // name no others
+        if (!a || a->type == "ROOM" || a->type == "CABH" || !out.insert(guid).second) continue;
+        if (a->type == "TXTR" || a->type == "ENUM" || a->type == "CSMP" || ends.count(guid)) continue;  // name no others
         auto [it, first] = mUses.try_emplace(guid);
         if (first) it->second = Named(Content(guid));
-        todo.insert(todo.end(), it->second.begin(), it->second.end());
+        std::copy_if(it->second.begin(), it->second.end(), std::back_inserter(todo), [&](const Bytes& u) { return !skins || a->type != "CHPR" || Find(u)->type == "SMDL"; });
     }
     return out;
 }

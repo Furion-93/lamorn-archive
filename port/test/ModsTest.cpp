@@ -93,6 +93,7 @@ int main() {
     const size_t about = FindAbout(made, fresh);
     CHECK(about && made.substr(about + 4, Get<uint32_t>(made, about)) == "its sizes");
     Shutdown();
-    std::filesystem::remove_all(dir);
+    std::error_code busy;  // Windows removes no file that is still open
+    std::filesystem::remove_all(dir, busy);
     return Done();
 }

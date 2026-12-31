@@ -161,7 +161,8 @@ void Rooms() {
         }
         CHECK(stopped);
     }
-    std::filesystem::remove_all(dir);
+    std::error_code busy;  // Windows removes no file that is still open
+    std::filesystem::remove_all(dir, busy);
 }
 
 int Real(const std::string& romfs, const std::filesystem::path& out) {

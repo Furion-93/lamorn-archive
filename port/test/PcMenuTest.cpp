@@ -370,7 +370,13 @@ int main(int, char**) {
         const std::string file = File(path);
         CHECK(file.find("Randomizer = 1") != std::string::npos && file.find("RandoSeed = 9000582") != std::string::npos && file.find("RandoLogic = 0") != std::string::npos && file.find("RandoFree = 1") != std::string::npos && file.find("RandoSmall = 1") != std::string::npos && file.find("RandoColours = 1") != std::string::npos);
         // the variables are where it starts, the menu wins
-        const auto env = [](const char* name, const char* value) { SDL_setenv(name, value, 1); };
+        const auto env = [](const char* name, const char* value) {
+#ifdef _WIN32
+            _putenv_s(name, value);  // SDL_setenv does not reach getenv there
+#else
+            setenv(name, value, 1);
+#endif
+        };
         env("MP4_RANDOMIZER", "4000000000"), env("MP4_RANDOMIZER_LOGIC", "1"), env("MP4_RANDOMIZER_FREE", "0");
         Load();
         CHECK(Value(Randomizer) == 1 && Seed() == 9000582 && !Value(RandoLogic) && Value(RandoFree) == 1 && !Pending(RandoSeed));

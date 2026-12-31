@@ -2530,7 +2530,8 @@ static void Run() {
             nvnQueueFinish(&queue);
             static std::atomic<int> let{0}, late{0};  // batches the read-back thread may store; how often it did without
             port::nvn::readback::SetBeforeStore([] {
-                for (int i = 0; i < 5000 && let.load() <= 0; i++) std::this_thread::sleep_for(std::chrono::microseconds(200));  // who waits gets on
+                const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(1);  // who waits gets on; Windows sleeps 0 ms for 0.2
+                while (let.load() <= 0 && std::chrono::steady_clock::now() < end) std::this_thread::sleep_for(std::chrono::microseconds(200));
                 if (let.load() <= 0) late++;
                 let--;
             });

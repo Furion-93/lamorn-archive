@@ -21,7 +21,10 @@ bool DriverFresh() { return false; }
 void HurryProgram(unsigned, bool) {}
 void PrepareProgram(unsigned, unsigned) {}
 void DrawableSize(int* w, int* h) { *w = *h = 0; }
-void Swap(int) {}
+void Swap(int, unsigned) {}
+int HdrKind() { return 0; }
+void MeterWork(bool) {}
+double WorkTaken() { return 0; }
 bool KeepAwake(bool, uint64_t) { return false; }
 void LogClocks(const char*) {}
 void MemoryTaken(uint64_t* kept, uint64_t* asked) { *kept = *asked = 0; }

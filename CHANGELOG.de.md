@@ -16,6 +16,13 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes
 - **Maus als Bewegungssensor:** Der Zeiger hält am Bildrand an und kommt sofort zurück, und keine Bewegung geht verloren. Bisher verschob sich das
   Zielen mit der Zeit
+- **Weiße Lichtflecken (Vulkan, mit AMD-Karten gemeldet):** Ein einziger kaputter Pixel konnte einen großen Teil des Bildes weiß färben, zum
+  Beispiel im Sol-Tal. Solche Pixel kommen nicht mehr ins Bild. Wir konnten die Flecken nachstellen und beheben, aber nicht auf einer AMD-Karte
+  testen ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
+- **HDR (Vulkan):** Auf einem HDR-Bildschirm leuchten Lampen, Sonnenkanten und der helle Himmel stärker; Anzeigen und Menüs bleiben, wie sie sind.
+  Weißwert und Spitzenhelligkeit sind einstellbar. Ab Werk aus und noch nicht auf einem echten HDR-Bildschirm getestet
+- **Dynamische Auflösung (Vulkan):** Wird die Grafikkarte zu langsam, wird die 3D-Welt für eine Weile kleiner gezeichnet, bis 50 % pro Seite.
+  Anzeigen und Menüs bleiben scharf. Ab Werk aus und noch nicht auf einer echten Grafikkarte gemessen
 - **FSR 3.1 (Vulkan):** In den PC-Einstellungen steht es unter „Verfahren“ neben FSR 1 zur Wahl. Es nutzt auch die Bilder davor, für
   ruhigere und feinere Kanten, braucht aber mehr Leistung. Bei 100 % glättet es nur die Kanten. Vorgabe bleibt FSR 1, das mit OpenGL auch für
   FSR 3.1 einspringt. Wie schnell FSR 3.1 auf einer echten Grafikkarte ist, wissen wir noch nicht

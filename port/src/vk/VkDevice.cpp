@@ -23,6 +23,7 @@
 #include <system_error>
 #include <thread>
 #include <tuple>
+#include <utility>
 
 #include "Hitch.h"
 #include "port/Port.h"
@@ -164,6 +165,12 @@ bool CreateDevice(SDL_Window* window, bool noSoftware) {
             port::Log("vk: %s", SDL_GetError());
             return false;
         }
+        const auto enumerate = (PFN_vkEnumerateInstanceExtensionProperties)getInstanceProc(nullptr, "vkEnumerateInstanceExtensionProperties");
+        if (enumerate) enumerate(nullptr, &n, nullptr);
+        std::vector<VkExtensionProperties> there(enumerate ? n : 0);
+        if (!there.empty()) enumerate(nullptr, &n, there.data());
+        for (const auto& e : there)
+            if (!std::strcmp(e.extensionName, VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME) && !gDev.colorSpaces) instanceExt.push_back(VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME), gDev.colorSpaces = true;
     }
     // MP4_VKVALIDATE=1: the validation layer, each kind of message up to five times in the log
     bool validate = EnvOn("MP4_VKVALIDATE");
@@ -305,6 +312,7 @@ bool CreateDevice(SDL_Window* window, bool noSoftware) {
     if (!EnvOn("MP4_VKNOLIBRARY") && (!software || EnvOn("MP4_VKLIBRARY")) && use(VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME) && use(VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME)) chain(library);
     use(VK_EXT_DEPTH_RANGE_UNRESTRICTED_EXTENSION_NAME);
     gDev.memoryBudget = use(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);
+    gDev.hdrMetadata = window && gDev.colorSpaces && use(VK_EXT_HDR_METADATA_EXTENSION_NAME);
     const bool push = use(VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME);
     vk.GetPhysicalDeviceFeatures2(gDev.physical, &f);
     if (!f12.timelineSemaphore || !f12.hostQueryReset || !f13.dynamicRendering || !f13.synchronization2 || !f.features.independentBlend) {
@@ -827,6 +835,7 @@ struct Batch {
     std::vector<Chunk> chunks;
     std::vector<VkDescriptorPool> sets;
     size_t setPool = 0;  // the one in use
+    int clock = -1;      // of gClocks
 };
 constexpr size_t kChunk = 8 << 20;
 VkSemaphore gTimeline = VK_NULL_HANDLE;
@@ -846,6 +855,33 @@ std::vector<PageBind> gPageBinds;          // for the batch being recorded
 VkSemaphore gBound = VK_NULL_HANDLE;       // timeline: the calls of vkQueueBindSparse that are done
 uint64_t gBinds = 0;
 void (*gEnd)() = nullptr;
+
+// ---- "Dynamic Resolution": how long the card works on the batches. Each has three times: the start of Early, of Main, and the end. A time is
+// taken when all before it is done, so the waiting between two batches is in none of them
+constexpr int kClocks = 128;
+VkQueryPool gClocks = VK_NULL_HANDLE;
+bool gClockOn = false;
+int gNextClock = 0;
+uint64_t gLastEnd = 0;
+double gWorked = 0;
+void ClockAt(Batch& b, VkCommandBuffer cmd, int which) {
+    if (b.clock < 0) {
+        if (!gClockOn || which == 2 || gRunning.size() + 8 > kClocks) return;
+        b.clock = gNextClock++ % kClocks;
+        vk.ResetQueryPool(gDev.device, gClocks, (uint32_t)b.clock * 3, 3);
+    }
+    vk.CmdWriteTimestamp2(cmd, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, gClocks, (uint32_t)(b.clock * 3 + which));
+}
+void ReadClock(Batch& b) {  // done
+    const int c = std::exchange(b.clock, -1);
+    if (c < 0) return;
+    uint64_t at[3][2] = {};
+    vk.GetQueryPoolResults(gDev.device, gClocks, (uint32_t)c * 3, 3, sizeof(at), at, 16, VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WITH_AVAILABILITY_BIT);
+    if (!at[2][1] || !(at[0][1] | at[1][1])) return;
+    const uint64_t start = std::max(at[0][1] ? at[0][0] : at[1][0], gLastEnd), end = at[2][0];
+    if (end > start) gWorked += (double)(end - start) * gDev.props.limits.timestampPeriod / 1e6;
+    gLastEnd = end;
+}
 
 Batch& Now() {
     if (Batch* b = gBatch.load(std::memory_order_acquire)) return *b;
@@ -886,6 +922,7 @@ void Retire() {  // gLock held
     while (!gRunning.empty() && gRunning.front()->number <= done) {
         std::unique_ptr<Batch> b = std::move(gRunning.front());
         gRunning.pop_front();
+        ReadClock(*b);
         for (auto& f : b->later) f();
         b->later.clear();
         for (Chunk& c : b->chunks)
@@ -918,6 +955,7 @@ VkCommandBuffer Main() {
     if (!b.begun[1]) {
         b.begun[1] = true;
         Begin(b.cmd[1]);
+        ClockAt(b, b.cmd[1], 1);
         if (gBegin) gBegin();
     }
     return b.cmd[1];
@@ -928,6 +966,7 @@ VkCommandBuffer Early() {
     if (!b.begun[0]) {
         b.begun[0] = true;
         Begin(b.cmd[0]);
+        ClockAt(b, b.cmd[0], 0);
         Barrier(b.cmd[0]);
     }
     return b.cmd[0];
@@ -939,6 +978,19 @@ bool Recording() {
     return b && (b->begun[0] || b->begun[1] || !b->later.empty());
 }
 uint64_t BatchNumber() { return gNumber; }
+void MeterWork(bool on) {
+    std::lock_guard<std::recursive_mutex> lock(gLock);
+    if (on && !gClocks) {
+        VkQueryPoolCreateInfo ci{VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO};
+        ci.queryType = VK_QUERY_TYPE_TIMESTAMP, ci.queryCount = kClocks * 3;
+        if (!Ok(vk.CreateQueryPool(gDev.device, &ci, nullptr, &gClocks), "vkCreateQueryPool")) return;
+    }
+    gClockOn = on, gWorked = 0;
+}
+double WorkTaken() {
+    std::lock_guard<std::recursive_mutex> lock(gLock);
+    return std::exchange(gWorked, 0);
+}
 void EveryBatch(void (*begin)()) { gBegin = begin; }
 void BeforeSubmit(void (*end)()) { gEnd = end; }
 
@@ -1003,6 +1055,7 @@ void Submit(VkSemaphore wait, VkSemaphore signal) {
         VkDependencyInfo d{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
         d.memoryBarrierCount = 1, d.pMemoryBarriers = &m;
         vk.CmdPipelineBarrier2(b.cmd[i], &d);
+        if (i || !b.begun[1]) ClockAt(b, b.cmd[i], 2);
         if (i) gEpoch++;
         Ok(vk.EndCommandBuffer(b.cmd[i]), "vkEndCommandBuffer");
         cmds[n] = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO};

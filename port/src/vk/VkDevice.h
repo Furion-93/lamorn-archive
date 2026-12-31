@@ -48,7 +48,7 @@ namespace port::vk {
     X(CmdPushDescriptorSetKHR) X(CreateSwapchainKHR) X(DestroySwapchainKHR) X(GetSwapchainImagesKHR)                 \
     X(AcquireNextImageKHR) X(QueuePresentKHR) X(CmdBindTransformFeedbackBuffersEXT) X(CmdBeginTransformFeedbackEXT)  \
     X(CmdEndTransformFeedbackEXT) X(CmdBeginQueryIndexedEXT) X(CmdEndQueryIndexedEXT) X(QueueBindSparse)             \
-    X(GetImageSparseMemoryRequirements) X(CmdSetDepthClampEnableEXT)
+    X(GetImageSparseMemoryRequirements) X(CmdSetDepthClampEnableEXT) X(SetHdrMetadataEXT)
 
 struct Funcs {
 #define X(name) PFN_vk##name name = nullptr;
@@ -78,6 +78,7 @@ struct Device {
     bool feedback = false, primitivesGenerated = false, memoryBudget = false, pointSizeInTessGeom = false;
     bool cacheControl = false, provokingLast = false, preserveNan = false, library = false, depthClampZeroOne = false, lavapipe = false;
     bool allCached = false;  // MP4_VKALLCACHED=1: as if the driver had every pipeline in its cache (lavapipe always says no)
+    bool colorSpaces = false, hdrMetadata = false;  // the window may have others than sRGB; may tell the screen what comes
     int slowCompile = 0;  // ms per shader (MP4_VKSLOWCOMPILE)
     bool sparse3D = false;  // volumes with memory only where it is bound, the rest reads 0
 };
@@ -168,7 +169,7 @@ Staging Stage(size_t size);  // for writing; lives as long as the batch
 void Barrier(VkCommandBuffer cmd);  // everything before it is done and visible for everything after it
 
 // the window's pictures. image: in the layout GENERAL, its first row at the bottom of the window. False: no window to show it in
-bool Show(VkImage image, int width, int height, int interval);
+bool Show(VkImage image, int width, int height, int interval, bool hdr = false);
 void WindowSize(int* w, int* h);
 
 extern std::recursive_mutex gLock;  // batches, memory, programs

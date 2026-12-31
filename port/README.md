@@ -544,6 +544,10 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Grafikkarte. Supersampling ist dabei aus. 100 % zeichnet in voller Größe und wirkt nur mit FSR 3.1: glatte Kanten, kein Tempogewinn. **Verfahren** (gilt sofort): FSR 1 (Voreinstellung) vergrößert das fertige Bild samt HUD und Menüs.
   FSR 3.1 (`nvn/Fsr3Pass.inc`, nur mit Vulkan) setzt die 3D-Welt aus mehreren Bildern zusammen, HUD und Menüs behalten die volle Größe; es braucht
   mehr Leistung, glättet Kanten selbst und ersetzt damit FXAA und SMAA. **Nachschärfen** wirkt dann nur auf die 3D-Welt (AMDs RCAS), nicht auf HUD und Menüs. Mit OpenGL läuft an seiner Stelle FSR 1.
+- **Dynamische Auflösung** (Seite Grafik, nur mit Vulkan): Schafft die Grafikkarte die gewählte Bildrate nicht, wird die 3D-Welt kleiner gezeichnet (bis 50 % je Seite)
+  und später wieder größer. HUD und Menüs bleiben scharf. Ohne Bildratenlimit zählt die Bildrate des Bildschirms. Am schönsten mit FSR 3.1. Voreinstellung: aus.
+- **HDR** (Seite Anzeige, nur mit Vulkan und einem HDR-Bildschirm, HDR im System eingeschaltet): Lampen, Schüsse und Sonnenlicht leuchten heller als Weiß, HUD und Menüs
+  bleiben bei der **Helligkeit von Weiß** (100 bis 400 cd/m²). **Größte Helligkeit** ist, was der Bildschirm höchstens schafft (`nvn/HdrPass.inc`). Bildschirmfotos bleiben normal. Voreinstellung: aus.
 - **Kantenglättung** (Seite Grafik): FXAA glättet das fertige Bild und macht es etwas weich. SMAA (`nvn/CleanPass.inc`) ist genauer und läuft im Spiel, bevor die
   Anzeigen des Helms gezeichnet werden: Die bleiben scharf.
 - **Glatte Farbverläufe** (Seite Grafik): entfernt die Streifen, die 256 Stufen je Farbe in Nebel, Himmel und dunklen Räumen hinterlassen. Muster von Texturen bleiben.

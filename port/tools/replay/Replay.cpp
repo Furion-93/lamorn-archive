@@ -27,7 +27,7 @@
 //                   changed before each submit (changed words marked *), "constant over the capture" if none.
 //                   Repeatable. --against <b.cap>: also the same range in another capture at its frame 0 start,
 //                   differing words marked; exit code 3 when it differs.
-//   --repeat n      afterwards the last captured frame n more times with the memory it left: the drawing thread's CPU time per
+//   --repeat n      afterwards the last captured frame n more times with the memory it left (<dir>/repeat.ppm: the last of them): the drawing thread's CPU time per
 //                   round (median, least) and the time with its waiting for the GPU and other threads. With LP_NO_RAST=1 Mesa's software renderers draw nothing: what is left is the
 //                   backend and the driver's front. MP4_GLPROFILE splits it by phase.
 // When an address the capture needs is already in use here (a library or the stack, by address randomization),
@@ -475,6 +475,7 @@ int main(int argc, char** argv) {
     if (repeat > 0) {
         port::nvn::gl::SetReadBackContext(MakeSharedContext());  // as in the game: nobody waits for what shaders write
         std::vector<double> ms, wall;
+        struct { int w = 0, h = 0; } rounds;
         const auto now = [] {
             timespec t;
             clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
@@ -486,10 +487,11 @@ int main(int argc, char** argv) {
             finish();  // a software renderer that still works takes the cores and the memory's time from this thread
             const double from = now();
             const auto start = std::chrono::steady_clock::now();
-            port::nvn::capture::ReplayAgain([&](const port::nvn::capture::ReplayPresent& p) { Target(windowW ? windowW : p.width, windowW ? windowH : p.height); });
+            port::nvn::capture::ReplayAgain([&](const port::nvn::capture::ReplayPresent& p) { Target(rounds.w = windowW ? windowW : p.width, rounds.h = windowW ? windowH : p.height); });
             ms.push_back(now() - from);
             wall.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
         }
+        if (rounds.w > 0) WritePpm(out / "repeat.ppm", rounds.w, rounds.h);  // effects that read the image before have built up by now
         std::sort(ms.begin(), ms.end()), std::sort(wall.begin(), wall.end());
         std::printf("replay: %d more rounds of %llu draws: %.2f ms of CPU time per round (least %.2f), %.2f ms with waiting (least %.2f)\n", repeat,
                     ((unsigned long long)port::nvn::gl::DrawCount() - drawn) / (unsigned)repeat, ms[ms.size() / 2], ms[0], wall[wall.size() / 2], wall[0]);

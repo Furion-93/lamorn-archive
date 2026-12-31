@@ -69,6 +69,7 @@ console; what changes is up to you.
 - Field of view from 70 to 120 degrees
 - Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA
 - Upscaling with AMD FSR 1 or, with Vulkan, FSR 3.1
+- With Vulkan also HDR and a dynamic resolution that follows the speed of the graphics card
 - Reflections, ambient occlusion, soft shadow edges, smooth gradients and adjustable glow, each on its own
 - Sol Valley with changing weather: clouds, and storms of sand or thunder that cross the desert; wet ground, and light shafts of the sun
 - Time of day in Sol Valley: day, evening, night, morning or a changing day, with stars, a moon and shadows that move along

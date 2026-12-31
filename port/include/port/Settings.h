@@ -9,7 +9,7 @@
 namespace port::settings {
 
 enum Id {
-    Fullscreen, WindowSize, PictureFormat, Resolution, Upscaling, Upscaler /* 1: FSR 1, 3: FSR 3.1, see port::Fsr3Share */, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
+    Fullscreen, WindowSize, PictureFormat, Resolution, Upscaling, Upscaler /* 1: FSR 1, 3: FSR 3.1, see port::Fsr3Share */, Supersampling, FullScale, DynamicScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength, Hdr, HdrWhite, HdrPeak /* cd/m2 */,
     Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather, WeatherOften, WeatherStrength, DayTime, DayLength /* minutes */,
     FrameRate, LoadRate, Overlay, Shaders, Ahead,
     Volume, Background, BikeRadio, RadioOwn, RadioShuffle, BikeDesign, BikePaint, BikeGlow, BikeTrail, BikeDrive, BikeLimit, BikeCamera, BikeBefore /* the design under BikePaint + 1 */, Radio, SubtitleSize, Speakers,

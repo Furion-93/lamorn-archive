@@ -84,6 +84,12 @@ void PictureSize(int* width, int* height);
 int Fsr3Share();
 bool Fsr3Possible();  // with this renderer
 void Fsr3Failed();    // the driver cannot
+// "Dynamic Resolution": how much of the usual size of the world per side, percent (nvn/Fsr3Pass.inc). Any thread
+int DynamicSide();
+void SetDynamicSide(int percent);
+bool VulkanRuns();
+bool HdrPossible();  // the screen takes it; known once there is a window
+void SetHdrPossible(bool can);
 void PictureSizeFor(int setting, int windowWidth, int windowHeight, int* width, int* height, int percent = 100, int format = kStandard);
 // A camera's vertical angle (radians) for the wanted view from left to right on 16:9 (degrees): about 86 for the
 // game's 55. Other angles, zoom included, change by the same factor of their tangent.

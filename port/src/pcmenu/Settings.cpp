@@ -30,6 +30,7 @@ const Info kInfo[kIds] = {
     {"Upscaler", Kind::Named, 1, 0, 0, 0, {1, 3}, {"=FSR 1", "=FSR 3.1"}},
     {"Supersampling", Kind::Named, 100, 0, 0, 0, {100, 125, 150, 200}, {"V_Off", "=125 %", "=150 %", "=200 %"}},
     {"FullScale", Kind::Switch, 1},
+    {"DynamicScale", Kind::Switch, 0},
     {"VSync", Kind::Named, -1, 0, 0, 0, {-1, 0, 1}, {"V_Game", "V_Off", "V_On"}},
     {"Mode", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Tv", "V_Handheld"}},
     {"HudSize", Kind::Slider, 100, 70, 10, 8},
@@ -41,6 +42,9 @@ const Info kInfo[kIds] = {
     {"Saturation", Kind::Slider, 100, 0, 10, 20},
     {"ColorFilter", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3}, {"V_Off", "V_Protan", "V_Deutan", "V_Tritan"}},
     {"FilterStrength", Kind::Slider, 100, 10, 10, 9},
+    {"Hdr", Kind::Switch, 0},
+    {"HdrWhite", Kind::Slider, 200, 100, 20, 15},
+    {"HdrPeak", Kind::Named, 1000, 0, 0, 0, {400, 600, 800, 1000, 1500, 2000, 4000}, {"=400", "=600", "=800", "=1000", "=1500", "=2000", "=4000"}},
     {"Quality", Kind::Named, 1, 0, 0, 0, {0, 1, 2, 3, 4}, {"V_Low", "V_Original", "V_High", "V_Ultra", "V_Custom"}},
     {"Renderer", Kind::Named, 1, 0, 0, 0, {0, 1}, {"=OpenGL", "=Vulkan"}, true},
     {"Anisotropy", Kind::Named, 0, 0, 0, 0, {0, 2, 4, 8, 16}, {"V_Game", "=2x", "=4x", "=8x", "=16x"}},
@@ -162,7 +166,7 @@ constexpr struct {
     {TextureDetail, {5, 0, 0, -5}},
 };
 // What Compare shows as in the original
-constexpr Id kCompared[] = {PictureFormat, Resolution, Upscaling, Upscaler, Supersampling, FullScale, Gamma, Contrast, Saturation, ColorFilter, Anisotropy, TextureDetail,
+constexpr Id kCompared[] = {PictureFormat, Resolution, Upscaling, Upscaler, Supersampling, FullScale, DynamicScale, Gamma, Contrast, Saturation, ColorFilter, Hdr, Anisotropy, TextureDetail,
                             Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView};
 // one per position of Language
 const char* const kLanguages[] = {"", "en-US", "en-GB", "de", "fr", "fr-CA", "it", "es", "es-MX", "nl", "ja", "zh-CN", "zh-TW", "ko"};
@@ -396,6 +400,9 @@ bool Enabled(Id id) {
     case Upscaler: return Own(Upscaling) != 100 && Fsr3Possible();
     case FullScale: case Smoothing: return Own(Upscaling) == 100 || !Fsr3Chosen();  // it has a size of its own for the scene and smooth edges
     case Supersampling: return Own(Resolution) < 2160 && (Own(Upscaling) == 100 || (Own(Upscaling) == kFullShare && !Fsr3Chosen()));  // the largest size already; smaller, not larger
+    case DynamicScale: return VulkanRuns();
+    case Hdr: return HdrPossible();
+    case HdrWhite: case HdrPeak: return HdrPossible() && Own(Hdr);
     case FilterStrength: return Own(ColorFilter) != 0;
     case LoadRate: return Value(FrameRate) != 0;
     case WeatherOften: return Own(Weather) == 1;  // only while it changes

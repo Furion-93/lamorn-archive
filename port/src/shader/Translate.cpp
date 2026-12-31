@@ -1637,6 +1637,7 @@ struct Translator {
             }
             Line(Fmt("frag_color%d = vec4(F(%s), F(%s), F(%s), F(%s));", t, R(reg).c_str(), R(reg + 1).c_str(),
                      R(reg + 2).c_str(), R(reg + 3).c_str()));
+            Line(Fmt("sound(frag_color%d);", t));
             reg += 4;
         }
         if (sph.PsWritesSampleMask() || sph.PsWritesDepth()) {
@@ -3319,6 +3320,11 @@ float fmz_mul(float a, float b) { return (a == 0.0 || b == 0.0) ? 0.0 : a * b; }
 float fmz_fma(float a, float b, float c) { return (a == 0.0 || b == 0.0) ? (c == 0.0 ? 0.0 : c) : fma(a, b, c); }  // +0 + c (NIR ffmaz); "0.0 + c" folds to c
 float fmin_nn(float a, float b) { return isnan(a) ? b : isnan(b) ? a : min(a, b); }
 float fmax_nn(float a, float b) { return isnan(a) ? b : isnan(b) ? a : max(a, b); }
+// What is no number would stay in the picture, and the game's glow makes a white patch of one such pixel (issue #48). By bits: a driver may leave isnan out
+float sound(float x) { uint b = floatBitsToUint(x); return (b & 0x7F800000u) != 0x7F800000u ? x : (b & 0x7FFFFFu) != 0u ? 0.0 : (b >> 31) != 0u ? -65000.0 : 65000.0; }
+void sound(inout vec4 c) { c = vec4(sound(c.x), sound(c.y), sound(c.z), sound(c.w)); }
+void sound(inout uvec4 c) {}  // integer targets (PatchIntegerOutputs)
+void sound(inout ivec4 c) {}
 uint f2i_s(float f, bool h) {
     if (isnan(f)) return 0u;
     float lo = h ? -32768.0 : -2147483648.0;

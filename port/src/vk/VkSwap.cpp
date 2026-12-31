@@ -1,4 +1,5 @@
 // The window's pictures. See VkDevice.h.
+#include <cstdlib>
 #include <SDL.h>
 #include <SDL_vulkan.h>
 
@@ -6,7 +7,9 @@
 #include <vector>
 
 #include "VkDevice.h"
+#include "VkGl.h"
 #include "port/Port.h"
+#include "port/Settings.h"
 
 namespace port::vk {
 namespace {
@@ -16,6 +19,8 @@ std::vector<VkSemaphore> gReady;  // per picture: drawn, may be shown
 std::vector<VkSemaphore> gAcquired;
 size_t gTurn = 0;
 int gWidth = 0, gHeight = 0, gInterval = -100;
+bool gHdr = false;  // the chain
+int gKind = -1;     // HdrKind, -1: not asked yet
 uint64_t gShown[2] = {};  // batches of the last two pictures: the CPU stays at most that far ahead
 
 VkPresentModeKHR PresentMode(int interval) {
@@ -32,7 +37,33 @@ VkPresentModeKHR PresentMode(int interval) {
     return VK_PRESENT_MODE_FIFO_KHR;
 }
 
-bool MakeChain(int interval) {
+std::vector<VkSurfaceFormatKHR> Formats() {
+    uint32_t n = 0;
+    vk.GetPhysicalDeviceSurfaceFormatsKHR(gDev.physical, gDev.surface, &n, nullptr);
+    std::vector<VkSurfaceFormatKHR> formats(n);
+    vk.GetPhysicalDeviceSurfaceFormatsKHR(gDev.physical, gDev.surface, &n, formats.data());
+    formats.resize(n);
+    return formats;
+}
+bool CopiesInto(VkFormat f) {
+    VkFormatProperties2 p{VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2};
+    vk.GetPhysicalDeviceFormatProperties2(gDev.physical, f, &p);
+    return p.formatProperties.optimalTilingFeatures & VK_FORMAT_FEATURE_BLIT_DST_BIT;
+}
+int HdrFormat(const std::vector<VkSurfaceFormatKHR>& formats, VkSurfaceFormatKHR* out) {
+    static constexpr struct {
+        int kind;
+        VkFormat format;
+        VkColorSpaceKHR space;
+    } kWanted[] = {{1, VK_FORMAT_A2B10G10R10_UNORM_PACK32, VK_COLOR_SPACE_HDR10_ST2084_EXT}, {1, VK_FORMAT_A2R10G10B10_UNORM_PACK32, VK_COLOR_SPACE_HDR10_ST2084_EXT},
+                   {2, VK_FORMAT_R16G16B16A16_SFLOAT, VK_COLOR_SPACE_EXTENDED_SRGB_LINEAR_EXT}};
+    for (const auto& w : kWanted)
+        for (const auto& f : formats)
+            if (f.format == w.format && f.colorSpace == w.space && CopiesInto(f.format)) return *out = f, w.kind;
+    return 0;
+}
+
+bool MakeChain(int interval, bool hdr) {
     WaitForGpu();
     vk.QueueWaitIdle(gDev.queue);  // presents have no fence
     VkSurfaceCapabilitiesKHR caps;
@@ -43,11 +74,9 @@ bool MakeChain(int interval) {
         size = {std::clamp((uint32_t)gWidth, caps.minImageExtent.width, caps.maxImageExtent.width),
                 std::clamp((uint32_t)gHeight, caps.minImageExtent.height, caps.maxImageExtent.height)};
     if (!size.width || !size.height) return false;  // minimized
-    gWidth = (int)size.width, gHeight = (int)size.height, gInterval = interval;
+    gWidth = (int)size.width, gHeight = (int)size.height, gInterval = interval, gHdr = hdr;
     uint32_t n = 0;
-    vk.GetPhysicalDeviceSurfaceFormatsKHR(gDev.physical, gDev.surface, &n, nullptr);
-    std::vector<VkSurfaceFormatKHR> formats(n);
-    vk.GetPhysicalDeviceSurfaceFormatsKHR(gDev.physical, gDev.surface, &n, formats.data());
+    const std::vector<VkSurfaceFormatKHR> formats = Formats();
     if (formats.empty()) return false;
     VkSurfaceFormatKHR format = formats[0];
     for (const auto& f : formats)  // the picture holds the values as the screen wants them
@@ -55,6 +84,12 @@ bool MakeChain(int interval) {
             format = f;
             break;
         }
+    // The screen may have changed since: then this image has the wrong values, the next one the right ones
+    VkSurfaceFormatKHR other;
+    const int kind = gDev.colorSpaces ? HdrFormat(formats, &other) : 0;
+    if (gKind != kind) port::SetHdrPossible(kind > 0);
+    gKind = kind;
+    if (hdr && kind) format = other;
     VkSwapchainCreateInfoKHR ci{VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR};
     ci.surface = gDev.surface;
     ci.minImageCount = std::max(caps.minImageCount, 3u);
@@ -69,6 +104,14 @@ bool MakeChain(int interval) {
     if (gChain) vk.DestroySwapchainKHR(gDev.device, gChain, nullptr);
     gChain = chain;
     if (!ok) return false;
+    if (hdr && kind && gDev.hdrMetadata && vk.SetHdrMetadataEXT) {
+        VkHdrMetadataEXT m{VK_STRUCTURE_TYPE_HDR_METADATA_EXT};
+        m.displayPrimaryRed = {0.708f, 0.292f}, m.displayPrimaryGreen = {0.170f, 0.797f}, m.displayPrimaryBlue = {0.131f, 0.046f}, m.whitePoint = {0.3127f, 0.3290f};
+        m.maxLuminance = m.maxContentLightLevel = (float)port::settings::Value(port::settings::HdrPeak);
+        m.maxFrameAverageLightLevel = (float)port::settings::Value(port::settings::HdrWhite);
+        vk.SetHdrMetadataEXT(gDev.device, 1, &gChain, &m);
+    }
+    if (static int last = -1; last != (hdr ? kind : 0)) last = hdr ? kind : 0, port::Log("vk: the window shows %s", last == 1 ? "HDR10" : last == 2 ? "HDR (scRGB)" : "the usual colors");
     vk.GetSwapchainImagesKHR(gDev.device, gChain, &n, nullptr);
     gImages.resize(n);
     vk.GetSwapchainImagesKHR(gDev.device, gChain, &n, gImages.data());
@@ -96,17 +139,29 @@ void Layout(VkCommandBuffer cmd, VkImage image, VkImageLayout from, VkImageLayou
 }
 }  // namespace
 
+int HdrKind() {
+    static const char* const as = std::getenv("MP4_HDRKIND");  // as if the screen took it: the way to the window, with wrong colors
+    if (as && *as) return std::atoi(as);
+    if (gKind < 0) {
+        VkSurfaceFormatKHR format;
+        gKind = gDev.surface && gDev.colorSpaces ? HdrFormat(Formats(), &format) : 0;
+        port::SetHdrPossible(gKind > 0);
+        if (gKind) port::Log("vk: the screen takes %s", gKind == 1 ? "HDR10" : "HDR (scRGB)");
+    }
+    return gKind;
+}
+
 void WindowSize(int* w, int* h) {
     *w = *h = 0;
     if (gDev.surface) SDL_Vulkan_GetDrawableSize(port::GetWindow(), w, h);
 }
 
-bool Show(VkImage image, int width, int height, int interval) {
+bool Show(VkImage image, int width, int height, int interval, bool hdr) {
     if (!gDev.surface) return false;
     int w, h;
     WindowSize(&w, &h);
     if (w <= 0 || h <= 0) return false;
-    if ((!gChain || w != gWidth || h != gHeight || interval != gInterval) && !MakeChain(interval)) return false;
+    if ((!gChain || w != gWidth || h != gHeight || interval != gInterval || hdr != gHdr) && !MakeChain(interval, hdr)) return false;
     // The picture itself goes to the GPU now and only the copy into the window's picture waits for one that is free: with both in
     // one batch the GPU stood still until the screen had let go of an old picture
     if (Recording()) Submit();
@@ -115,7 +170,7 @@ bool Show(VkImage image, int width, int height, int interval) {
     VkSemaphore acquired = gAcquired[gTurn];
     VkResult r = vk.AcquireNextImageKHR(gDev.device, gChain, ~0ull, acquired, VK_NULL_HANDLE, &i);
     if (r == VK_ERROR_OUT_OF_DATE_KHR) {
-        if (!MakeChain(interval)) return false;
+        if (!MakeChain(interval, hdr)) return false;
         acquired = gAcquired[gTurn];
         r = vk.AcquireNextImageKHR(gDev.device, gChain, ~0ull, acquired, VK_NULL_HANDLE, &i);
     }

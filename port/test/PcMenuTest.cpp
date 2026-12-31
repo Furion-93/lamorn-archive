@@ -19,6 +19,7 @@
 #include "../src/pcmenu/TabBar.h"
 #include "Check.h"
 #include "nn/hid.h"
+#include "port/DynamicScale.h"
 #include "port/Message.h"
 #include "port/PcMenu.h"
 #include "port/Photo.h"
@@ -129,6 +130,35 @@ int main(int, char**) {
     SetPosition(Upscaling, 3), SetPosition(Upscaler, 1);
     CHECK(Value(Upscaler) == 3 && !Fsr3Possible() && !Enabled(Upscaler) && Fsr3Share() == 0);  // only with Vulkan: FSR 1 takes its place
     Reset(Upscaling), Reset(Upscaler);
+    CHECK(!Value(DynamicScale) && !Enabled(DynamicScale) && DynamicSide() == 100);  // Vulkan only
+    CHECK(!Value(Hdr) && !Enabled(Hdr) && !Enabled(HdrWhite) && Value(HdrWhite) == 200 && Value(HdrPeak) == 1000);
+    SetHdrPossible(true);
+    CHECK(Enabled(Hdr) && !Enabled(HdrPeak));
+    SetPosition(Hdr, 1), SetPosition(HdrWhite, LastPosition(HdrWhite)), SetPosition(HdrPeak, 0);
+    CHECK(Enabled(HdrWhite) && Enabled(HdrPeak) && Value(HdrWhite) == 400 && Value(HdrPeak) == 400);
+    Reset(Hdr), Reset(HdrWhite), Reset(HdrPeak), SetHdrPossible(false);
+    {  // "Dynamic Resolution": a card that needs `work` ms for the full size, and a fifth of it whatever the size
+        ScaleRule rule;
+        double now = 0;
+        int changes = 0, last = 100;
+        const auto run = [&](double work, double seconds) {
+            changes = 0;
+            for (const double end = now + seconds; now < end; now += 1 / 60.0) {
+                const double side = last / 100.0;
+                const int next = rule.Next(work * (0.2 + 0.8 * side * side), 1000 / 60.0, now);
+                changes += next != last, last = next;
+            }
+            return last;
+        };
+        CHECK(run(12, 20) == 100 && !changes);                // fast enough
+        CHECK(run(16.5, 20) < 100 && last >= 80);             // a little too slow
+        CHECK(run(30, 5) <= 70 && last >= 60);                // twice as slow: within seconds
+        CHECK(run(30, 120) >= 60 && changes <= 4);            // and then it stays
+        CHECK(run(100, 5) == 50);                             // no less than half
+        CHECK(run(8, 1) == 50 && run(8, 40) == 100);          // back up step by step, not at once
+        for (int i = 0; i < 8; i++) rule.Next(60, 1000 / 60.0, now), now += 1 / 60.0;  // one slow moment changes nothing
+        CHECK(run(8, 5) == 100 && !changes);
+    }
     CHECK(Value(FieldOfView) == 86 && Position(FieldOfView) == 3 && Value(Shadows) == 1);  // the game's own values are in reach
     SetPosition(FieldOfView, LastPosition(FieldOfView)), SetPosition(Shadows, 2);
     CHECK(Value(FieldOfView) == 120 && Value(Shadows) == 4 && !Pending(FieldOfView) && !Pending(Shadows));

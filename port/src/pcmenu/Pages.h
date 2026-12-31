@@ -87,6 +87,7 @@ struct GalleryFilm;  // Gallery.h
 struct Built {
     Bytes title, pause;
 };
-Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs = true, const std::vector<GalleryFilm>& films = {});  // ownTabs: the bar with seven places (TabBar.h) will be there; films: those too
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs, const std::vector<GalleryFilm>& films);  // ownTabs: the bar with seven places (TabBar.h) will be there; films: those too
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs = true);
 
 }  // namespace port::pcmenu

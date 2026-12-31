@@ -952,6 +952,7 @@ Bytes BuildPause(const Bytes& file, bool ownTabs, Bytes* scrollingLayout) {
 
 }  // namespace
 
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs) { return BuildMenus(title, pause, ownTabs, {}); }
 Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs, const std::vector<GalleryFilm>& films) {
     Built out;
     Bytes scrolling;

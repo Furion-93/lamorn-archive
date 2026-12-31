@@ -1174,6 +1174,7 @@ std::multimap<const uint8_t*, GlTexture*> gTexturesByData;
 
 uint64_t gPresents = 0;  // gl::Present calls, the clock of GlTexture::lastUse
 uint64_t gTexturesPacked = 0;  // PackLevels
+uint64_t gClearsAhead = 0;   // ClearsAhead
 uint64_t gTexturesKept = 0;  // made again over memory that did not change
 uint64_t gTexturesMade = 0, gTexturesFreed = 0, gTextureInits = 0, gTextureFinalizes = 0, gPoolFinalizes = 0;
 
@@ -6666,9 +6667,25 @@ void ClearColor(GpuState& g, const ClearColorCmd& c) {
     DrawDone();
 }
 
+// A clear that leaves nothing of what a depth target held: a mirror that would only be filled from memory for it stays empty. The game makes a new
+// shadow map for a light that comes into view, with a clear first: up to 128 MiB of leftovers went to the card for one, twice in a row (each of its
+// images has its own), and a scene stood still for 0.1 s at such a cut
+void NothingLeft(const GpuState& g, const ClearDepthCmd& c) {
+    GlTexture* const t = TextureFor(TextureOf(g.targets.depth.texture), false);
+    if (!t || !t->cpuDirty || !c.depthMask || t->format.format != GL_DEPTH_COMPONENT || Multisampled(*t) || !t->pages.empty()) return;
+    const TextureDesc& d = t->desc;
+    if (d.levels > 1 || LayerCount(d, 0) != 1) return;
+    const int* const s = g.scissors[0];
+    if (s[2] < 1 << 29 && (s[0] > 0 || s[1] > 0 || s[0] + s[2] < d.width || s[1] + s[3] < d.height)) return;
+    t->cpuDirty = false;
+    gClearsAhead++;
+    gAhead.erase({t->key ? t->key : t->data, DescKey(d)});
+}
+
 void ClearDepthStencil(GpuState& g, const ClearDepthCmd& c) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     if (!Ensure() || !g.targets.depth.texture || ScreenSkipped(g)) return;
+    NothingLeft(g, c);
     GLuint fbo = BindTargets(g);
     ApplyViewportScissor(g);
     InvalidateState();
@@ -7583,6 +7600,10 @@ uint64_t TexturesPacked() { return gTexturesPacked; }
 uint64_t TexturesKept() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     return gTexturesKept;
+}
+uint64_t ClearsAhead() {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    return gClearsAhead;
 }
 uint64_t HomesLookedAhead() {
     std::lock_guard<std::recursive_mutex> lock(gMutex);

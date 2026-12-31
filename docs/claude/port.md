@@ -380,6 +380,8 @@ Read this before changing anything under port/.
   as before. A write after the upload puts the texture in line again; the first draw also compares 64 words of the memory
   (`gl: a texture ... was written without a flush`), which can miss a small change. The MP4_HITCHLOG summary has a line with
   the counts and why the others were uploaded by a draw. How often the game's textures qualify is not known yet.
+  A depth target the game has just made is not filled from memory when a clear of all of it comes first (NothingLeft, gl::ClearsAhead; one level, one layer, depth only). Each light with a shadow
+  that comes into view gets a new map, one for each of the game's two images: up to 128 MiB of leftovers (8192x8192, the highest shadow setting), 30 to 110 ms per image at such a cut in a scene.
   Background links (GL_KHR/ARB_parallel_shader_compile): Link compiles + links without reading any status and
   FinishLink reads it (pending fields of GlProgram). nvnProgramSetShaders queues the impl (GlProgramShadersSet,
   any thread; nvnProgramFinalize and the next SetShaders remove it under gPrewarmMutex: GlProgramChanging), Prewarm() at the next Draw/Dispatch starts up
@@ -1120,6 +1122,9 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   A preloaded film plays at full volume until its scene gives it its own, -9 dB: speaker (film +0xd0) vtable +0x48, then the film's +0x40; the field alone is only read when the sound starts anew.
   A film hands on one picture for each image (0x7100E6E424 takes the first of the due ones, list +0x60) and drops one only 42.7 ms after it came from the decoder (frame +0x88 is that moment, not its end), however old
   its time (+0x50) is: with fewer than 60 images a second it falls behind its sound for good. Hidden, LiveEnding.cpp takes all that are overdue; a film that is seen still does as the game does.
+  The music of the fight (C647, piece 0e23b0eb, started by C805 when the fight's first scene is over) goes on until something ends it. In the original the film's scene does so as it begins (its C35); that
+  is 53 s later here. So C4079 also sends a0bbdb1b to C647. In a test by hand wait until the first scene (C1268) is over: its end starts the music, also when another scene has cut it off.
+  The scene's programs stand in the list "Gal Fed" (tools/shaderlist.py --add, 199 more, 2026-12-31). They only draw while the setting is on, and the runs behind the list never had it on.
   Skipping: both scenes lock the button while the config (world +0x6F0268) has 2 at +0x264. C3918, the skip component of the scene in the hangar (not the film), waits for C4012, which nobody runs; that of the
   film's scene waits for C68, which did not answer in a test of the original either. So SkipScenes.cpp shows the game 1 there (mp4x_live_ending_loaded); who skips the hangar gets the film's scene skipped too, dark and mute.
   Other films with their scene still in the level (settings::LiveScenes, ScenesInGame(), MP4_LIVESCENES; port/LiveScenes.h has the table, src/pcmenu/LiveScenes.cpp builds, the launcher side is LiveEnding.cpp's): the relay

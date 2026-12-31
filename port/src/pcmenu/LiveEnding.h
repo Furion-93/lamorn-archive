@@ -16,6 +16,7 @@ struct Ending {
     int over, leaves, leaving;  // the fight is over: the condition that asks for more, the relay it goes to, the entity with that relay
     int wakes, sleeps;          // the relay that runs when the layer wakes, and the entity it puts to sleep: what starts the fight's own first scene
     int starts, ends;           // in the layer: the relays that start the scene and end it
+    int music;                  // the component that plays the music of the fight
 };
 const Ending& TheEnding();
 Bytes AddEnding(const Bytes& room, const Ending& ending, AssetLibrary* library);

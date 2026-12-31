@@ -45,8 +45,12 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Videos der Handlung in Echtzeit** (ab Werk aus, PC-Einstellungen, Seite Spielmodus, nach einem Neustart): „Szenen im Spiel (WIP)“ zeigt die
   Tore des Chrono-Turms und den Regen der grünen Energie über dem Sol-Tal direkt im Level, „Aberax' Ende im Spiel“ die Szene nach dem ersten
   Boss bis zu den Außenaufnahmen. Samus trägt den Anzug, der im Inventar gerade aktiv ist. Der Ton kommt aus dem Video. Nur im gewöhnlichen
-  Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Der Regen ist noch etwas heller als im Video, und alles wurde bisher nur mit einem
-  Software-Renderer gesehen
+  Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Die Kampfmusik endet, wenn die Szene nach dem ersten Boss beginnt. Der Regen
+  ist noch etwas heller als im Video. Auf einer echten Grafikkarte wurde bisher nur die Szene nach dem ersten Boss gesehen, die anderen mit
+  einem Software-Renderer
+- **Weniger Ruckler bei neuen Lichtern:** Eine neue Schattenkarte wird nicht mehr mit alten Daten gefüllt, die das Spiel sofort löscht, bei
+  höchster Schatteneinstellung bis zu 128 MiB jedes Mal. In der Szene nach dem ersten Boss, deren Shader jetzt auch vorab vorbereitet werden,
+  sank der längste Ruckler in einem Vergleich von 63 auf 29 ms (Vulkan, NVIDIA-Karte); ein späterer Lauf hatte einen von 57 ms
 - **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase.
   Seine Aura hat schönere Flammen, kleine Blitze und Funken und lodert mit einer Welle über den Boden auf, wenn eine Phase beginnt. Sie geht
   zwischen Auftritt und Kampf nicht mehr kurz aus, und sein Lebensbalken ist von Anfang an voll

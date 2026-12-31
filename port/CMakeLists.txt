@@ -48,7 +48,7 @@ add_library(mp4port STATIC
     src/nvn/Hitch.cpp src/nvn/FrameLimit.cpp src/nvn/ReadBack.cpp src/nvn/CopyThreads.cpp src/nvn/FeedbackLayout.cpp
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
-    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/TabBar.cpp src/pcmenu/Gallery.cpp src/pcmenu/Films.cpp src/pcmenu/PagePaths.cpp src/pcmenu/Restart.cpp src/pcmenu/ChipScenes.cpp src/pcmenu/CampDrone.cpp src/pcmenu/LiveEnding.cpp src/pcmenu/LiveScenes.cpp src/pcmenu/FreeGame.cpp
+    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/TabBar.cpp src/pcmenu/Gallery.cpp src/pcmenu/Films.cpp src/pcmenu/PagePaths.cpp src/pcmenu/Restart.cpp src/pcmenu/ChipScenes.cpp src/pcmenu/CampDrone.cpp src/pcmenu/LiveEnding.cpp src/pcmenu/LiveOutside.cpp src/pcmenu/LiveScenes.cpp src/pcmenu/FreeGame.cpp
     src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/Journey.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/core/Achievements.cpp src/core/RecompLauncher.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -222,7 +222,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart AfterFinish BossRush SaveSlots Looks ChipScenes CampDrone LiveEnding LiveScenes Mods BikeRadio RecompLauncher Approach)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart AfterFinish BossRush SaveSlots Looks ChipScenes CampDrone LiveEnding LiveOutside LiveScenes Mods BikeRadio RecompLauncher Approach EndingParts)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)
@@ -230,6 +230,7 @@ if(MP4PORT_TESTS)
         set_tests_properties(mp4port_${name}_test PROPERTIES
                              ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy")
     endforeach()
+    target_sources(mp4port_endingparts_test PRIVATE launcher/LiveEnding.cpp launcher/LiveShots.cpp)
     target_sources(mp4port_freegame_test PRIVATE launcher/BikeRadio.cpp launcher/BikeLog.cpp launcher/BikeTune.cpp launcher/Weather.cpp launcher/Encounters.cpp)
     add_test(NAME mp4port_looks_models_test COMMAND mp4port_looks_test models)
     add_test(NAME mp4port_looks_crystals_test COMMAND mp4port_looks_test crystals)
@@ -313,7 +314,7 @@ if(MP4PORT_TESTS)
             foreach(name gl texture thread shader)
                 add_test(NAME mp4port_vk_${name}_test COMMAND mp4port_${name}_test)
                 set_tests_properties(mp4port_vk_${name}_test PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                     ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_VKLIBRARY=1")
+                                     ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;MP4_VKPUSH=128;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_VKLIBRARY=1")
             endforeach()
             # TestGeometry has a geometry shader that emits nothing: lavapipe (Mesa 25.2) then reads a list of lengths it never filled,
             # and what the time stamps leave on its stack is not 0. So no time stamps there; GlTest checks them

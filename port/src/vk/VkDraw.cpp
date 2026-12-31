@@ -278,7 +278,8 @@ const PipelineLayout* LayoutFor(const Linked& p) {
     std::vector<VkDescriptorSetLayoutBinding> bindings;
     VkShaderStageFlags stages = 0;
     for (const auto& s : p.stages) stages |= s.stage;
-    key.push_back(p.pushSize), key.push_back(stages);
+    const uint32_t pushed = Spills(p) ? 0 : p.pushSize;
+    key.push_back(pushed), key.push_back(stages);
     for (const Slot& s : p.slots) {
         key.push_back((uint32_t)s.type << 16 | s.stages);
         bindings.push_back({s.binding, types[s.type], 1, s.stages, nullptr});
@@ -291,9 +292,9 @@ const PipelineLayout* LayoutFor(const Linked& p) {
     si.flags = l.push ? VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR : 0;
     si.bindingCount = (uint32_t)bindings.size(), si.pBindings = bindings.data();
     if (!Ok(vk.CreateDescriptorSetLayout(gDev.device, &si, nullptr, &l.set), "vkCreateDescriptorSetLayout")) return nullptr;
-    VkPushConstantRange range{stages, 0, p.pushSize};
+    VkPushConstantRange range{stages, 0, pushed};
     VkPipelineLayoutCreateInfo ci{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
-    ci.setLayoutCount = 1, ci.pSetLayouts = &l.set, ci.pushConstantRangeCount = p.pushSize ? 1 : 0, ci.pPushConstantRanges = &range;
+    ci.setLayoutCount = 1, ci.pSetLayouts = &l.set, ci.pushConstantRangeCount = pushed ? 1 : 0, ci.pPushConstantRanges = &range;
     return Ok(vk.CreatePipelineLayout(gDev.device, &ci, nullptr, &l.layout), "vkCreatePipelineLayout") ? &l : nullptr;
 }
 
@@ -365,7 +366,8 @@ VkImageView ViewOfCopy(const Texture& t, bool plain) {
 }
 
 // Collects what the program reads and writes into gUses and gWrites. written: the draw's depth attachment and the aspects of it that it writes
-void Collect(const Linked& p, const Image* target = nullptr, VkImageAspectFlags written = 0) {
+void Collect(const Program& prog, const Image* target = nullptr, VkImageAspectFlags written = 0) {
+    const Linked& p = prog.p;
     gUses.clear(), gWrites.clear();
     gDepthCopy.reads = false;
     gBufferInfos.resize(p.slots.size()), gImageInfos.resize(p.slots.size());  // stay in place below
@@ -376,6 +378,16 @@ void Collect(const Linked& p, const Image* target = nullptr, VkImageAspectFlags 
         if (s.type == Slot::Uniforms || s.type == Slot::Storage) {
             VkDescriptorBufferInfo& info = gBufferInfos[n];
             const bool uniforms = s.type == Slot::Uniforms;
+            if (s.point == kSpill) {
+                const VkDeviceSize step = std::max<VkDeviceSize>(gDev.props.limits.minUniformBufferOffsetAlignment, 1);
+                const Staging at = Stage(prog.push.size() + (size_t)step);
+                const VkDeviceSize start = (at.offset + step - 1) / step * step;
+                std::memcpy(at.map + (start - at.offset), prog.push.data(), prog.push.size());
+                info = {at.buffer, start, prog.push.size()};
+                w.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, w.pBufferInfo = &info;
+                gWrites.push_back(w), n++;
+                continue;
+            }
             const auto& points = uniforms ? gState.uniforms : gState.storage;
             const BufferRange& r = points[(size_t)s.point % points.size()];
             info = {VK_NULL_HANDLE, 0, VK_WHOLE_SIZE};
@@ -462,7 +474,7 @@ void BindDescriptors(const Program& prog, bool compute) {
             }
         }
     }
-    if (!prog.push.empty() && (gBound.pushedFor != l || gBound.pushed != prog.push)) {
+    if (!prog.push.empty() && !Spills(prog.p) && (gBound.pushedFor != l || gBound.pushed != prog.push)) {
         gBound.pushedFor = l, gBound.pushed = prog.push;
         vk.CmdPushConstants(Main(), l->layout, l->stages, 0, (uint32_t)prog.push.size(), prog.push.data());
     }
@@ -1275,7 +1287,7 @@ void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint base
     if (g.depthTest && g.depthMask) writes |= VK_IMAGE_ASPECT_DEPTH_BIT;
     if (g.stencilTest && (g.face[0].writeMask | g.face[1].writeMask)) writes |= VK_IMAGE_ASPECT_STENCIL_BIT;
     writes &= t.depth ? t.depth->aspects : 0;
-    Collect(p, t.depth.get(), writes);
+    Collect(prog, t.depth.get(), writes);
     if (elements && ix.buffer == elements->buffer) gUses.push_back({&elements->track, Use::Read});
     for (uint32_t i = 0; i < 16; i++)
         if ((p.inputs & va.enabled) >> i & 1)
@@ -1450,7 +1462,7 @@ void Dispatch(GLuint x, GLuint y, GLuint z) {
     }
     const VkPipeline line = prog.compute->line;
     if (!line) return;
-    Collect(prog.p);
+    Collect(prog);
     EndPass();
     bool sync = false;
     for (auto& [track, use] : gUses) sync |= Conflict(*track, use);

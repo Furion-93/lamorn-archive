@@ -113,6 +113,7 @@ enum Op : uint32_t {
     OpAura,                  // AuraCmd: also
     OpShip,                  // ShipCmd: also
     OpBlast,                 // BlastCmd: also
+    OpOutside,               // OutsideCmd: also
 };
 
 // names for MP4_GLTRACE, in the order of the enum
@@ -128,9 +129,9 @@ const char* const kOpNames[] = {
     "SetDepthClamp", "SetPolygonOffset", "BindFeedbackBuffer", "BeginFeedback", "EndFeedback",
     "BindImages", "SetAlphaRef", "SetViewportArray", "SetDepthBounds", "BindSeparateTextures", "BindSeparateSamplers",
     "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky", "Lamp",
-    "Burst", "Aura", "Ship", "Blast",
+    "Burst", "Aura", "Ship", "Blast", "Outside",
 };
-static_assert(std::size(kOpNames) == OpBlast + 1);
+static_assert(std::size(kOpNames) == OpOutside + 1);
 
 struct PatchCmd {
     int size, which;
@@ -1019,6 +1020,12 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             BlastCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (gl::Active()) gl::Blast(g, c);
+            break;
+        }
+        case OpOutside: {
+            OutsideCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Outside(g, c);
             break;
         }
         case OpAura: {
@@ -2054,6 +2061,10 @@ void DrawShipLight(NVNcommandBuffer* commands, const WeatherView& view, const Sh
 void DrawBlast(NVNcommandBuffer* commands, const WeatherView& view, const Blast& blast) {
     const BlastCmd c{view, blast};
     Emit(commands, OpBlast, &c, sizeof(c));
+}
+void DrawOutside(NVNcommandBuffer* commands, const WeatherView& view, const Outside& outside) {
+    const OutsideCmd c{view, outside};
+    Emit(commands, OpOutside, &c, sizeof(c));
 }
 void DrawAura(NVNcommandBuffer* commands, const WeatherView& view, const Aura& aura) {
     const AuraCmd c{view, aura};

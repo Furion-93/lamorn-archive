@@ -278,11 +278,13 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
         }
     }
     size_t unit = 0;  // of the scene after Aberax: how it loads, in the table of contents
+    std::optional<ending::OutsideParts> outside;  // and what of it stands outside
     if (settings::LiveEndings()) {
         try {
             Require(port::movie::HasBackend(), "this build plays no films");  // the scene has the film's sound, and the film goes on behind it
             HangarRoom hangar = HangarWithEnding(f, toc, path);
-            rooms.emplace_back(hangar.entry, std::move(hangar.room)), unit = hangar.unit;
+            rooms.emplace_back(hangar.entry, std::move(hangar.room)), unit = hangar.unit, outside = hangar.outside;
+            for (NewAsset& a : hangar.added) added.push_back(std::move(a));
         } catch (const std::exception& e) {
             Log("ending: the film of Aberax' end plays as in the original: %s", e.what());
         }
@@ -293,6 +295,7 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
         for (auto& room : live.rooms) rooms.push_back(std::move(room));
     }
     const auto mended = [&] {
+        if (unit && outside) ending::SetOutside(*outside);
         if (unit) ending::SetBuilt();
         for (const size_t i : live.scenes) live::SetBuilt(i);
     };

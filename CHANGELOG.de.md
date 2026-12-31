@@ -49,9 +49,20 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Videos der Handlung in Echtzeit** (ab Werk aus, PC-Einstellungen, Seite Spielmodus, nach einem Neustart): „Szenen im Spiel (WIP)“ zeigt die
   Tore des Chrono-Turms und den Regen der grünen Energie über dem Sol-Tal direkt im Level, „Aberax' Ende im Spiel“ die Szene nach dem ersten
   Boss bis zu den Außenaufnahmen. Samus trägt den Anzug, der im Inventar gerade aktiv ist. Der Ton kommt aus dem Video. Nur im gewöhnlichen
-  Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Der Regen ist noch etwas heller als im Video, und alles wurde bisher nur mit einem
+  Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Die Kampfmusik endet, wenn die Szene nach dem ersten Boss beginnt. Der Regen
+  ist noch etwas heller als im Video. Auf einer echten Grafikkarte wurde bisher nur die Szene nach dem ersten Boss gesehen, die anderen mit
+  einem Software-Renderer. Neu in der Szene nach dem ersten Boss: Eine der Außenaufnahmen läuft ebenfalls in Echtzeit, rund 1,5 Sekunden. Sie ist
+  dem Video so nah wie möglich nachgebaut, aber nicht gleich. Ist der PC zu langsam oder in dem Moment nicht alles geladen, zeigt das Video die
+  Stelle, beim ersten Mal ist das wahrscheinlich. Das kostet in diesem Raum rund 160 MB mehr Speicher und wurde bisher nur mit einem
   Software-Renderer gesehen
-- **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase
+- **Weniger Ruckler bei neuen Lichtern:** Eine neue Schattenkarte wird nicht mehr mit alten Daten gefüllt, die das Spiel sofort löscht, bei
+  höchster Schatteneinstellung bis zu 128 MiB jedes Mal. In der Szene nach dem ersten Boss, deren Shader jetzt auch vorab vorbereitet werden,
+  sank der längste Ruckler in einem Vergleich von 63 auf 29 ms (Vulkan, NVIDIA-Karte); ein späterer Lauf hatte einen von 57 ms
+- **Die schwerere Herausforderung** der zweiten Drohne (in Arbeit): Der Boss hat einen eigenen Auftritt, und sein Licht und seine Schläge haben
+  die Farbe der Phase. Seine Aura hat schönere Flammen, kleine Blitze und Funken und lodert mit einer Welle über den Boden auf, wenn eine Phase beginnt. Sie geht
+  zwischen Auftritt und Kampf nicht mehr kurz aus, und sein Lebensbalken ist von Anfang an voll
+- **Vulkan mit manchen Grafiktreibern:** Das Wetter, die Tageszeit, das Licht im Zwischenraum des Boss-Rush und andere Effekte des Ports fehlten,
+  wenn der Treiber sehr wenig Platz für die Werte eines Shaders bietet. Wir konnten das nachstellen und beheben, aber nicht auf so einer Karte testen
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels
   ein Zeichen fehlt
 - Die zwei Drohnen im Basislager geben beim Benutzen einen Ton von sich

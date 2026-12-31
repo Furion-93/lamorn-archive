@@ -3,11 +3,17 @@
 // that scene in a layer of its own, which never loads, and nothing starts it. Here the layer gets what it needs, from the player's own packages
 // when the game opens the patch package, and the end of the fight starts the scene; its end leads on to where the fight's end did. Whether the
 // layer loads is asked each time the room does (launcher/StoryStart.cpp, port/LiveEnding.h): if not, everything is as in the original.
+#include <optional>
+
 #include "ChipScenes.h"
 #include "World.h"
 #include "port/LiveEnding.h"
 
 namespace port::pcmenu {
+
+namespace world {
+class World;
+}
 
 struct Ending {
     Bytes room;
@@ -16,8 +22,10 @@ struct Ending {
     int over, leaves, leaving;  // the fight is over: the condition that asks for more, the relay it goes to, the entity with that relay
     int wakes, sleeps;          // the relay that runs when the layer wakes, and the entity it puts to sleep: what starts the fight's own first scene
     int starts, ends;           // in the layer: the relays that start the scene and end it
+    int music;                  // the component that plays the music of the fight
 };
 const Ending& TheEnding();
+Chunk* UnitOf(const world::World& room, const Ending& ending);  // that part of the room
 Bytes AddEnding(const Bytes& room, const Ending& ending, AssetLibrary* library);
 // Where the table of contents says how the unit loads: the byte that has to be kLoads
 size_t EndingUnit(const Bytes& contents, const Ending& ending);
@@ -30,6 +38,8 @@ struct HangarRoom {
     size_t entry;  // place in the table of contents
     Bytes room;
     size_t unit;
+    std::vector<NewAsset> added = {};                    // for the shot outside (LiveOutside.h)
+    std::optional<ending::OutsideParts> outside = {};    // empty: that one stays the film
 };
 HangarRoom HangarWithEnding(std::ifstream& package, const Bytes& contents, const std::string& path);
 

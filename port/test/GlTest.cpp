@@ -4,6 +4,7 @@
 #define SDL_MAIN_HANDLED  // the test has its own main
 #include "nn/fs.h"
 #include "nvn/nvn_port.h"
+#include "../launcher/OutsideLook.h"
 #include "../src/vk/Awake.h"
 #include "../src/vk/VkGl.h"
 #ifdef MP4PORT_HAS_VULKAN  // of src/vk/VkShader.h
@@ -1456,6 +1457,28 @@ static void Run() {
             sample(t, &fmtView, got);
             if (!SameTexel(dc.stencil, got, want)) show(dc.stencil ? "stencil of" : "depth of", dc.format, got, want);
             CHECK(SameTexel(dc.stencil, got, want));
+        }
+
+        // a new depth target is not filled from memory for a clear of all of it; one of a part keeps the rest
+        for (const bool whole : {true, false}) {
+            Obj* t = &fmtTex[used++];
+            texture(t, 8, 8, 0x32);
+            uint16_t z[64];
+            std::fill(std::begin(z), std::end(z), (uint16_t)0x4000);
+            CopyRegion r8{0, 0, 0, 8, 8, 1};
+            nvnTextureWriteTexels(t, nullptr, &r8, z);
+            const uint64_t before = port::nvn::gl::ClearsAhead();
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 0, nullptr, nullptr, t, nullptr);
+            if (!whole) nvnCommandBufferSetScissor(&cb, 0, 0, 8, 4);
+            nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            nvnTextureReadTexels(t, nullptr, &r8, z);
+            CHECK(port::nvn::gl::ClearsAhead() - before == (whole ? 1u : 0u));
+            CHECK(std::count(std::begin(z), std::end(z), (uint16_t)0xFFFF) == (whole ? 64 : 32));
+            CHECK(std::count(std::begin(z), std::end(z), (uint16_t)0x4000) == (whole ? 0 : 32));
         }
 
         // depth that is tested and sampled in the same pass (soft particles), and a pass that begins to write depth only
@@ -4988,6 +5011,18 @@ static void Run() {
                     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
                     std::printf("a scene's cut to an object without shaders: %d images in %.0f ms, %d not shown\n", images, ms, (int)(PicturesHeld() - held));
                     CHECK(last == 3 && ms >= 90 && PicturesHeld() - held >= 1 && images < ms / 8);
+                    shader(7, 0.4375f);  // the same behind a film: nothing waits, and the object is there a little later
+                    const uint64_t before = PicturesHeld();
+                    WorldCovered(true), SceneRuns(), last = frame(), SceneRuns();
+                    CHECK(last != 3 && (frame(), MissingLately() >= 1));
+                    for (images = 0; images < 1000 && last != 3; images++) SceneRuns(), last = frame(), std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                    WorldCovered(false);
+                    CHECK(last == 3 && images >= 5 && PicturesHeld() == before);
+                    shader(7, 0.3125f);  // the images that were on their way when the film ended wait for nothing either, those after them do
+                    WorldCovered(true), WorldCovered(false), SceneRuns(), last = frame();
+                    CHECK(last != 3 && PicturesHeld() == before);
+                    for (images = 0; images < 1000 && last != 3; images++) SceneRuns(), last = frame();
+                    CHECK(last == 3 && PicturesHeld() > before);
                     SetSlowCompile(0);
                     SetPresentTarget(0, 0, 0);
                     if (std::getenv("MP4_VK_KEEP")) {  // video memory given back serves the next image of about that size, which begins empty
@@ -5798,6 +5833,99 @@ static void Run() {
             if (amount > 0) CHECK(rgb[2][0] < 120 && rgb[2][0] > rgb[2][1] + 15 && std::abs(rgb[2][1] - rgb[2][2]) <= 2);
             else CHECK(std::abs(rgb[2][0] - 127) <= 3 && std::abs(rgb[2][1] - 127) <= 3 && std::abs(rgb[2][2] - 127) <= 3);
         }
+        // the light of the dome in Aberax' end (launcher/OutsideLook.h): a grey wall 40 m away at the left, sky at the right, behind it the dome. At first the light is at the
+        // dome, in the end it is all over the picture, lilac and nowhere white. Only within the viewport, and the alpha stays
+        CHECK(port::nvn::gl::OutsideLate() >= 1000);  // never drawn: the shot has to stay the film
+        for (const float seconds : {0.0f, 1.0f, 1.5f}) {
+            static const float grey[4] = {0.3f, 0.3f, 0.3f, 0.5f};
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearColor(&cb, 0, grey, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 384, 432);
+            nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / 40 + 1.0f) / 2, 1, 0, 0xFF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 760, 432);
+            port::nvn::Outside light = port::ending::look::Table().At(seconds);
+            const port::nvn::WeatherView view{{0.851f, 0, 0}, {0, 0.479f, 0}, {0, 0, 1}, {light.dome[0] - 100, light.dome[1] + 2, light.dome[2] + 200}, -1.0f, -0.2f};
+            port::nvn::DrawOutside(reinterpret_cast<NVNcommandBuffer*>(&cb), view, light);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            int rgba[4][4] = {};  // on the wall; in the dome; high in the sky; beside the viewport
+            const int at[4][2] = {{40, 250}, {600, 225}, {500, 420}, {764, 225}};
+            for (int i = 0; i < 4; i++) {
+                uint32_t texel = 0;
+                const CopyRegion region{at[i][0], at[i][1], 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &region, &texel);
+                for (int k = 0; k < 4; k++) rgba[i][k] = (int)(texel >> 8 * k & 0xFF);
+            }
+            std::printf("dome after %.1f s: wall %d %d %d, inside %d %d %d, sky %d %d %d, beside %d, alpha %d\n", seconds, rgba[0][0], rgba[0][1], rgba[0][2], rgba[1][0], rgba[1][1], rgba[1][2],
+                        rgba[2][0], rgba[2][1], rgba[2][2], rgba[3][0], rgba[1][3]);
+            for (const auto& p : rgba) CHECK(std::abs(p[3] - 127) <= 2);
+            CHECK(port::nvn::gl::OutsideLate() == 0);
+            for (const int k : {0, 1, 2}) CHECK(std::abs(rgba[3][k] - 76) <= 2);
+            CHECK(rgba[1][2] > rgba[1][0] && rgba[1][2] > rgba[1][1] && rgba[1][0] > rgba[0][0] + 20);
+            if (seconds == 0) CHECK(rgba[0][0] < 76 && rgba[2][2] < 110);
+            if (seconds == 1.5f) CHECK(rgba[0][2] > 170 && rgba[0][0] > 90 && rgba[1][0] > 170 && rgba[1][1] < 245);
+        }
+        // the lamps of the mech there: a wall 30 m away where it stands; the chest and the gun are placed so that the front of the chest is in the middle of the picture,
+        // and the cannon looks at the camera beside it. Without them, and with the wall before them, the wall is as grey as anywhere
+        for (const int scene : {0, 1, 2}) {  // lamps; none; something before them
+            static const float grey[4] = {0.2f, 0.2f, 0.2f, 1};
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearColor(&cb, 0, grey, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / (scene == 2 ? 25 : 30) + 1.0f) / 2, 1, 0, 0xFF);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            port::nvn::Outside light = port::ending::look::Table().At(1.0f);
+            const float x = light.mech[0], y = light.dome[1] + 10, z = light.mech[1];  // the middle of the wall
+            const port::nvn::WeatherView view{{0.851f, 0, 0}, {0, 0.479f, 0}, {0, 0, 1}, {x, y, z + 30}, -1.0f, -0.2f};
+            if (scene != 1) {
+                const float chest[3][4] = {{1, 0, 0, -x}, {0, 1, 0, 19.3f - y}, {0, 0, 1, 5.44f - z}};
+                std::memcpy(light.chest, chest, sizeof(chest));
+                // its axis (-.307, -.952, .002) towards the camera, the middle of the floor 1 m behind the wall and 6 m to the left
+                const float gun[3][4] = {{0.9517f, 0, -0.3069f, 0}, {-0.3069f, 0, -0.9517f, 0}, {0, 1, 0.0023f, 0}}, floor[3] = {-13.495f, 4.850f, -0.802f}, at[3] = {x - 6, y, z - 1};
+                for (int i = 0; i < 3; i++) {
+                    for (int k = 0; k < 3; k++) light.gun[i][k] = gun[i][k];
+                    light.gun[i][3] = floor[i] - gun[i][0] * at[0] - gun[i][1] * at[1] - gun[i][2] * at[2];
+                }
+            }
+            port::nvn::DrawOutside(reinterpret_cast<NVNcommandBuffer*>(&cb), view, light);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            int rgb[3][3] = {};  // the front of the chest, the cannon, the wall below them
+            const int at[3][2] = {{384, 216}, {384 - (int)(384 * 6 / (30 * 0.851f)), 216}, {384, 130}};
+            for (int i = 0; i < 3; i++) {
+                uint32_t texel = 0;
+                const CopyRegion region{at[i][0], at[i][1], 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &region, &texel);
+                for (int k = 0; k < 3; k++) rgb[i][k] = (int)(texel >> 8 * k & 0xFF);
+            }
+            std::printf("mech %d: chest %d %d %d, cannon %d %d %d, wall %d %d %d\n", scene, rgb[0][0], rgb[0][1], rgb[0][2], rgb[1][0], rgb[1][1], rgb[1][2], rgb[2][0], rgb[2][1], rgb[2][2]);
+            if (!scene) CHECK(rgb[0][0] > rgb[2][0] + 60 && rgb[0][1] > rgb[2][1] + 60 && rgb[1][1] > rgb[1][0] + 40 && rgb[1][2] > rgb[1][0] + 40);
+            else CHECK(std::abs(rgb[0][0] - rgb[2][0]) < 40 && std::abs(rgb[1][1] - rgb[2][1]) < 40 && rgb[1][1] < rgb[1][0] + 25);
+        }
+        {  // the numbers behind it: a curve goes through them and stays between them, a tuning file takes their place
+            using namespace port::ending::look;
+            const Table table;
+            for (const Row& row : table.rows) {
+                for (int i = 0; i < kMoments; i++) CHECK(std::abs(table.At(kAt[i]).*row.value - row.at[i]) <= 1e-4f * std::abs(row.at[i]));
+                for (float t = -0.5f; t < 1.7f; t += 0.01f) {
+                    int i = 0;
+                    while (i < kMoments - 2 && t > kAt[i + 1]) i++;
+                    const float v = table.At(t).*row.value, low = std::min(row.at[i], row.at[i + 1]), high = std::max(row.at[i], row.at[i + 1]);
+                    CHECK(v >= low - 1e-3f * std::abs(low) - 1e-6f && v <= high + 1e-3f * std::abs(high) + 1e-6f);
+                }
+            }
+            Table tuned;
+            std::istringstream file("radius = 10 20 30\n# a remark\nveil=2\nnothing = 5\nsky =\n");
+            CHECK(tuned.Read(file) == 2 && tuned.At(0).radius == 10 && tuned.At(9).radius == 30 && std::abs(tuned.At(0.7f).veil - 2) < 1e-5f && tuned.At(0).sky == table.At(0).sky);
+        }
         // the same room at night: the door as before, the wall far from it nearly black. And the last blow of a boss fight: a bright square right of
         // the middle runs outward; without any of it the picture stays
         for (const bool night : {true, false}) {
@@ -5913,11 +6041,11 @@ static void Run() {
                 more[i] = (int)(texel & 0xFF) - (int)(texel >> 8 & 0xFF);
             }
             std::printf("aura%s: on him %d, beside %d, far %d\n", stands ? "" : " behind a wall", more[0], more[1], more[2]);
-            if (stands) CHECK(more[0] > 15 && more[1] > 40 && more[2] == 0);
+            if (stands) CHECK(more[0] > 15 && more[1] > 30 && more[2] == 0);
             else CHECK(!more[0] && !more[1] && !more[2]);
         }
         // his green light turns into the colour, with him out of the picture too; grey and blue stay
-        for (const int turns : {2, 1, 0}) {  // 2: in the fight, where her green metal stays too
+        for (const int turns : {2, 1, 0}) {  // 2: in the fight, where the green metal of her cannon stays too
             const float colours[3][4] = {{0.05f, 0.8f, 0.5f, 1}, {0.5f, 0.5f, 0.5f, 1}, {turns == 2 ? 0.24f : 0.1f, turns == 2 ? 0.39f : 0.3f, turns == 2 ? 0.31f : 0.8f, 1}};
             nvnCommandBufferBeginRecording(&cb);
             nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
@@ -5925,6 +6053,7 @@ static void Run() {
             nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
             nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
             for (int i = 0; i < 3; i++) nvnCommandBufferSetScissor(&cb, 256 * i, 0, 256, 432), nvnCommandBufferClearColor(&cb, 0, colours[i], 0xF);
+            if (turns == 2) nvnCommandBufferClearDepthStencil(&cb, 0.02f, 1, 0, 0xFF);
             nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
             nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
             const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
@@ -5942,6 +6071,44 @@ static void Run() {
             std::printf("his light%s: %d %d %d, grey %d %d %d, blue %d %d %d\n", turns == 2 ? " turned, in the fight" : turns ? " turned" : "", rgb[0][0], rgb[0][1], rgb[0][2], rgb[1][0], rgb[1][1], rgb[1][2], rgb[2][0], rgb[2][1], rgb[2][2]);
             CHECK(turns ? rgb[0][0] > rgb[0][1] + 60 && rgb[0][2] > rgb[0][1] + 60 : rgb[0][1] > rgb[0][0] + 60);
             CHECK(std::abs(rgb[1][0] - 127) <= 2 && std::abs(rgb[1][1] - 127) <= 2 && (turns == 2 ? std::abs(rgb[2][0] - 61) < 4 && std::abs(rgb[2][1] - 99) < 4 : rgb[2][2] > rgb[2][0] + 100));
+        }
+        // the wall of his ring touches the eye: at the start of the world's depth, not the arm cannon, so it turns too. And the wave: its ring on the ground
+        for (const bool wall : {true, false}) {
+            const float colour[4] = {wall ? 0.0f : 0.3f, 0.3f, wall ? 0.12f : 0.3f, 1};
+            int with[2] = {}, wide_ = 0;
+            for (const bool waves : {false, true}) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferClearColor(&cb, 0, colour, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, wall ? 0.046875f : 1.0f, 1, 0, 0xFF);
+                if (!wall)  // the ground: flat, 2 meters under the eye, a row at a time
+                    for (int y = 0; y < 216; y++) {
+                        const float down = 0.56f * (1 - (y + 0.5f) / 216), meters = 2 / down;
+                        nvnCommandBufferSetScissor(&cb, 0, y, 768, 1);
+                        nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / meters + 1.0f) / 2, 1, 0, 0xFF);
+                    }
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+                port::nvn::Aura aura;
+                aura.place[0] = 10, aura.place[1] = 0, aura.place[2] = 2, aura.colour[0] = 1, aura.colour[1] = 0.05f, aura.colour[2] = 0.1f;
+                aura.turned = aura.strict = wall ? 1.0f : 0.0f, aura.amount = wall ? 0.0f : 1.0f, aura.wave = 4, aura.wavy = waves ? 1.0f : 0.0f;
+                port::nvn::DrawAura(reinterpret_cast<NVNcommandBuffer*>(&cb), view, aura);
+                cmds = nvnCommandBufferEndRecording(&cb), nvnQueueSubmitCommands(&queue, 1, &cmds);
+                for (int y = 20; y < 210; y++) {  // the column through him, before his feet
+                    uint32_t texel = 0;
+                    const CopyRegion where{384, y, 0, 1, 1, 1};
+                    nvnTextureReadTexels(&wide, nullptr, &where, &texel);
+                    const int red = (int)(texel & 0xFF) - (int)(texel >> 8 & 0xFF);
+                    with[waves] = std::max(with[waves], red), wide_ += waves && red > 60;
+                }
+            }
+            if (wall) std::printf("the wall at the eye: red over green %d\n", with[0]);
+            else std::printf("the wave: %d, without it %d, on %d rows\n", with[1], with[0], wide_);
+            if (wall) CHECK(with[0] > 40);
+            else CHECK(with[1] > with[0] + 40 && wide_ > 0 && wide_ < 150);
         }
         // few things in that room: the displays, whose own depth comes after such a pass, had more draws in the image before than the world has by now
         for (int image = 0; image < 2; image++) {

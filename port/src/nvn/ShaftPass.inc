@@ -60,8 +60,8 @@ void Shafts(GpuState& g, const ShaftsCmd& c) {
     static bool failed = false;
     static PassTarget a, b;
     std::lock_guard<std::recursive_mutex> lock(gMutex);
-    const int percent = port::settings::Value(port::settings::LightShafts);
-    if (!percent || c.strength <= 0.0f || failed || !Ensure() || ScreenSkipped(g)) return;
+    const float strength = c.strength < 0 ? -c.strength : c.strength * (float)port::settings::Value(port::settings::LightShafts) * 0.01f;  // below 0: whatever the setting is
+    if (strength <= 0.0f || failed || !Ensure() || ScreenSkipped(g)) return;
     const GLuint fbo = BindTargets(g);
     GlTexture* const t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
     const SceneDepth::Seen* const world = WorldDepth(g);
@@ -98,7 +98,7 @@ void Shafts(GpuState& g, const ShaftsCmd& c) {
     glf.Enablei(GL_BLEND, 0);
     glf.BlendEquationSeparatei(0, GL_FUNC_ADD, GL_FUNC_ADD);
     glf.BlendFuncSeparatei(0, GL_ONE, GL_ONE_MINUS_SRC_COLOR, GL_ZERO, GL_ONE);  // over white nothing gets brighter
-    values(show, {part[0], part[1], c.depthA, c.depthB, c.strength * (float)percent * 0.01f});
+    values(show, {part[0], part[1], c.depthA, c.depthB, strength});
     glf.ProgramUniform1i(show, 0, 0);
     PassDraw(show, a.texture, r, depth);
     glf.Enable(GL_FRAMEBUFFER_SRGB);

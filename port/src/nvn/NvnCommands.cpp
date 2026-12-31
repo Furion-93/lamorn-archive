@@ -2080,7 +2080,7 @@ void DrawLightShafts(NVNcommandBuffer* commands, const WeatherView& view, const 
     const auto dot = [&](const float* a) { return a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]; };
     const auto square = [](const float* a) { return a[0] * a[0] + a[1] * a[1] + a[2] * a[2]; };  // right and up are as long as half the picture at distance 1
     const float ahead = -dot(view.back);
-    if (ahead < 0.1f || strength <= 0.0f) return;
+    if (ahead < 0.1f || strength == 0.0f) return;
     const float near = std::min((ahead - 0.1f) / 0.4f, 1.0f);  // gone before the sun is beside her
     const float x = dot(view.right) / square(view.right), y = dot(view.up) / square(view.up);
     const ShaftsCmd c{x / ahead, y / ahead, strength * near * near * (3.0f - 2.0f * near), view.depthA, view.depthB};

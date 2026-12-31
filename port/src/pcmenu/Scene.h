@@ -97,6 +97,7 @@ public:
     void Move(int entity, float dy);  // one entity, not its children
     void Shrink(int entity, float factor);
 
+    Bytes Prop(int i, uint32_t prop) const;                  // empty: none
     void SetProp(int i, uint32_t prop, const Bytes& value);  // same size as before
     void AddProp(int i, uint32_t prop, const Bytes& value);
     Bytes TextRef(const Bytes& key);                         // in the string pool, added if new

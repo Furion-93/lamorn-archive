@@ -1,5 +1,6 @@
 // The ride behind the title's menu (port/TitleRide.h): a bike that only follows the stick has to stay on the course over dunes, and in each picture she
-// must stand where the shot wants her, beside the menu and over the ground.
+// must stand where the shot wants her, beside the menu and over the ground. The sunset has to be seen: the sun is in the picture, not behind the menu.
+#include "port/DayTime.h"
 #include "port/TitleRide.h"
 
 #include <algorithm>
@@ -24,6 +25,22 @@ int main() {
 
     Ride ride;
     CHECK(ride.Now().shot < 0);
+    float before = 90;
+    for (size_t i = 0; i < kNumShots; i++)
+        for (const float t : {0.0f, 0.5f, 1.0f}) {
+            const View v = ride.Look(kShots[i].begin, kShots[i].end, t);
+            if (v.sun == kNoSun) continue;
+            CHECK(v.sun <= before), before = v.sun;  // it only goes down
+            if (i != 3 && i != 5) continue;  // the one between them looks the other way
+            port::daytime::Clock clock;
+            clock.Set(v.sun, 0);
+            const port::daytime::Sky sky = clock.Now();
+            const float* const sun = sky.sun;
+            const auto along = [&](const float* w) { return sun[0] * w[0] + sun[1] * w[1] + sun[2] * w[2]; };
+            const float ahead = along(v.ahead), high = std::tan(v.angle / 2), x = -along(v.left) / ahead / high * 9 / 16, y = along(v.up) / ahead / high;
+            CHECK(ahead > 0 && std::abs(x) < (i == 5 ? 0.25f : 0.6f) && y > -0.2f && y < 0.7f);
+        }
+    CHECK(before < 6 && before > 0);
     float place[3] = {1682, 0, 625}, way = 254 * 3.14159265f / 180, speed = 0, off = 0, out = 0, low = 1e9f, shake = 0, last[3] = {}, turned = 0, held = 0;
     constexpr float kStep = 1 / 60.0f;
     int shots = 0, shot = -1;

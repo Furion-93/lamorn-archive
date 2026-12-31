@@ -157,7 +157,7 @@ void Draw(u8* context) {
         port::nvn::DrawTrail(commands, gNext.view, l.points, l.count, l.rgb, l.wide);
     }
     if (gNext.weather) port::nvn::DrawWeather(commands, gNext.view, gNext.shown);
-    if (gNext.sun > 0) port::nvn::DrawLightShafts(commands, gNext.view, gNext.day ? gNext.sky.sun : kSun, gNext.sun);
+    if (gNext.sun != 0) port::nvn::DrawLightShafts(commands, gNext.view, gNext.day ? gNext.sky.sun : kSun, gNext.sun);
     if (gNext.outsides) port::nvn::DrawOutside(commands, gNext.view, gNext.outside);
     if (gNext.moody) port::nvn::DrawMood(commands, gNext.view, gNext.mood);
     if (gNext.glows) port::nvn::DrawAura(commands, gNext.view, gNext.aura);
@@ -233,7 +233,7 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             if (u8* const buffer = At<u8*>(context, 0x978))
                 port::nvn::SetWorldCamera(reinterpret_cast<NVNcommandBuffer*>(buffer + 0x28), view);
             gNext.weather = port::weather::Current(&shown);
-            gNext.sun = (!gValley && !mp4x_title_place()) || !port::settings::Value(port::settings::LightShafts) ? 0.0f : gNext.weather ? SunThrough(shown.look) : 1.0f;
+            gNext.sun = mp4x_title_place() ? -0.55f : !gValley || !port::settings::Value(port::settings::LightShafts) ? 0.0f : gNext.weather ? SunThrough(shown.look) : 1.0f;
             gNext.day = port::daytime::Current(&gNext.sky);
             if (gNext.day) {
                 gNext.sun *= std::clamp(gNext.sky.sun[1] / 0.08f, 0.0f, 1.0f);

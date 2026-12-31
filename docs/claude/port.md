@@ -952,7 +952,10 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   stretch of the course and says from where to where: distance, her place in the picture, the way the camera looks in the world, angle, the sun. So tower, clouds and volcano always stand behind her as planned.
   The camera follows softly without staying behind, and looks down a little where the land lifts it. The matrix of the camera has the columns left, up, ahead, place. The sun is daytime::Show, without the setting; the
   heights for its shadows are gathered in the other shots too. The ride begins with the menu, so its first shot is always the first thing seen.
-  Mood with wide < 0: darker behind the menu and its button, and the dissolve: `cut` counts up, the pass keeps the last picture before it, lamp[0] is how much of it is left.
+  Mood with wide < 0: bright sand is held down behind the menu and its button (-wide: how hard; what is dark stays), `pool` above 1 makes the evening deeper (gDepth), and the dissolve: `cut` counts up, the pass
+  keeps the last picture before it, lamp[0] is how much of it is left. BrightMenu (pcmenu/Build.cpp) makes the menu's texts lighter, with the setting only: C3502..C3509 are the texts of the buttons on all pages of the title.
+  The light shafts are always there (DrawLightShafts with a strength below 0). The sun has to be in the picture in the shots 4 and 6, over the ridge (4 to 5 degrees high there): TitleRideTest asks for it. Its disc is
+  seen below about 17 degrees only (SkyPass.inc). Near() there: four pixels of a quad start at different steps and Shared() takes their mean, else thin parts of the bike throw a comb or grain.
   To find shots: MP4X_TITLEVIEW=<file> with one End (far x y yaw pitch angle sun), read again while the game runs. From the start of the course (1682, 625) the tower is at 254 degrees, the game's sun at 262, clouds like a
   mountain at 324, a volcano at 34, cliffs at 104.
 - The flight before the landing in real time (setting IntroFlight, off at first, WIP; launcher/Approach.cpp, port/FilmRest.h, ApproachTest): the opening film

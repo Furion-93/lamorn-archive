@@ -70,9 +70,11 @@ void main() {
     lit += door * shine * (0.1 + 0.9 * grey) * (1.0 - is);
     float lamp = gun || wide <= 0.0 ? 0.0 : night * (1.0 - smoothstep(0.55, 1.0, length(p.xz - vec2(lampX, lampZ)) / wide));
     lit = mix(lit * mix(1.0, 0.01 + 0.03 * grey, smoothstep(0.2, 1.0, away / pool) * (gun ? 0.75 * night : night)), mix(vec3(1.0), door, 0.6) * (grey * (0.22 + 0.45 * grey)), lamp);  // the door alone has light, and what is near it
-    if (wide < 0.0) {  // behind the title's menu, at the lower left, and its button at the right: darker, in its colours
-        float low = 1.0 - smoothstep(0.26, 0.5, pos.y), menu = (1.0 - smoothstep(0.06, 0.46, pos.x)) * low, button = smoothstep(0.7, 0.92, pos.x) * (1.0 - smoothstep(0.04, 0.22, pos.y));
-        lit *= mix(vec3(1.0), vec3(0.62, 0.5, 0.95) * (1.0 + wide), max(menu, button));
+    if (wide < 0.0) {  // the title's menu at the lower left, and its button at the lower right: bright sand is held down there, what is dark stays
+        lit = pow(max(lit, vec3(0.0)), vec3(pool));  // deeper in the evening: only the sun stays as light as it is
+        float left = pos.x / 0.32, right = (1.0 - pos.x) / 0.20, bright = dot(lit, vec3(0.2126, 0.7152, 0.0722));
+        float open = (1.0 - exp(-left * left) * (1.0 - smoothstep(0.32, 0.52, pos.y))) * (1.0 - exp(-right * right) * (1.0 - smoothstep(0.03, 0.26, pos.y)));
+        lit *= mix(vec3(0.84, 0.76, 1.20) / (1.0 - wide * bright), vec3(1.0), open * (0.7 + 0.3 * smoothstep(0.0, 0.22, pos.y)));
     }
     lit = mix(lit, door * (0.07 + 2.2 * grey) + vec3(0.6 * grey * grey), is);  // brighter than it was: it glows
     lit = pow(max(lit, vec3(0.0)), vec3(1.0 / 2.2));

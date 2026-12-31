@@ -113,6 +113,7 @@ port::titleride::Ride gRide;
 bool gMounted, gRides;
 int gCut;
 float gBefore, gStick[2];
+float gDepth = 1, gDepthBefore = 1;  // of the evening's colours, and before the last cut
 int gSteps;
 bool gTitleStarts;
 
@@ -134,7 +135,7 @@ void Forget() {
     if (Handle weak{gControl, gWorld}; gControl) Fn_710014D814(&weak);
     gControl = gWorld = gLoader = gHandler = nullptr;
     gSteps = 0, gSeconds = gSeen = 0, gMounted = gRides = false, gRide = {};
-    gStick[0] = gStick[1] = 0;
+    gStick[0] = gStick[1] = 0, gDepth = gDepthBefore = 1;
     port::daytime::Show(port::titleride::kNoSun, 0);
 }
 
@@ -269,11 +270,13 @@ bool mp4x_title_eye(u8* world, float (*matrix)[4], float* angle) {
     *angle = view.angle;
     port::daytime::Show(view.sun, gSeconds);
     mp4x_weather_land(world, view.place);  // also in the light of the game: the next shot has a sun that needs it
+    if (gCut != view.shot) gDepthBefore = gDepth;
+    gDepth = view.sun == port::titleride::kNoSun ? 1.0f : 1.15f + 0.55f * std::clamp((20 - view.sun) / 15, 0.0f, 1.0f);
     gCut = view.shot, gBefore = view.before;
     return true;
 }
 
-bool mp4x_title_mood(port::nvn::Mood* mood) {  // darker where the menu stands, and from one shot to the next
+bool mp4x_title_mood(port::nvn::Mood* mood) {  // bright sand is held down where the menu stands, and from one shot to the next
     const bool menu = mp4x_title_place();
     if (!menu && (gRides || !Lives())) return false;
     *mood = {};
@@ -282,7 +285,7 @@ bool mp4x_title_mood(port::nvn::Mood* mood) {  // darker where the menu stands, 
     const float seen = menu ? std::min(gSeen / kFade, 1.0f) : 0.0f;
     mood->room[0] = mood->room[1] = mood->room[2] = 0;
     mood->amount = 1 - seen * seen * (3 - 2 * seen);
-    if (menu) mood->wide = -0.65f, mood->cut = gCut, mood->lamp[0] = gBefore;
+    if (menu) mood->wide = -16, mood->cut = gCut, mood->lamp[0] = gBefore, mood->pool = gDepth + (gDepthBefore - gDepth) * gBefore;
     return true;
 }
 

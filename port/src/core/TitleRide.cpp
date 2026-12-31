@@ -25,12 +25,12 @@ const float Ride::kRound = 2 * kStraight + 2 * kPi * kBend;
 
 // The tower stands at 254 degrees from there, the sun of the game over it; a volcano at 34, clouds like a mountain at 324
 const Shot kShots[] = {
-    {0, {22, 0.40f, -0.70f, 252, 14, 50, kNoSun}, {12, 0.36f, -0.46f, 262, 7, 50, kNoSun}},       // the tower, then she before it
-    {360, {8, 0.28f, -0.20f, 48, 3, 42, kNoSun}, {10, 0.44f, -0.26f, 22, 5, 42, kNoSun}},         // in front of her
-    {690, {13, 0.34f, -0.34f, 292, 3, 44, kNoSun}, {10, 0.36f, -0.30f, 382, 4, 44, kNoSun}},       // round her while she takes the bend
-    {1080, {17, 0.34f, -0.42f, 264, 9, 48, 12}, {9.5f, 0.38f, -0.34f, 246, 6, 48, 8}},            // towards us, evening
-    {1480, {7.5f, 0.38f, -0.16f, 322, 4, 42, 7}, {10, 0.24f, -0.24f, 336, 6, 42, 4}},             // beside her
-    {1810, {64, 0.14f, -0.40f, 262, 5, 46, 4}, {34, 0.34f, -0.50f, 252, 8, 46, 0}},               // far away, the sun goes
+    {0, {19, 0.40f, -0.62f, 252, 10, 56, kNoSun}, {11, 0.36f, -0.46f, 260, 9, 58, kNoSun}},      // the tower, then she before it
+    {360, {8, 0.28f, -0.20f, 48, 3, 42, kNoSun}, {10, 0.44f, -0.26f, 22, 5, 42, kNoSun}},        // in front of her
+    {690, {13, 0.34f, -0.34f, 292, 3, 44, kNoSun}, {12, 0.28f, -0.30f, 382, 4, 44, kNoSun}},      // round her while she takes the bend
+    {1080, {17, 0.34f, -0.42f, 272, 9, 48, 23}, {10, 0.38f, -0.34f, 266, 7, 48, 18}},           // towards us, evening: the sun left of the tower
+    {1480, {8.5f, 0.34f, -0.20f, 322, 4, 42, 17}, {10, 0.24f, -0.24f, 336, 6, 42, 14}},           // beside her
+    {1810, {46, 0.18f, -0.40f, 280, 5, 40, 14}, {22, 0.28f, -0.46f, 281, 5, 40, 4.5f}},  // she before the sun, which sinks to the ridge
 };
 const size_t kNumShots = std::size(kShots);
 

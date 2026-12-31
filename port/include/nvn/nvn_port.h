@@ -63,7 +63,7 @@ void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketu
 void DrawLamp(NVNcommandBuffer* commands, const WeatherView& view, const biketune::Lamp& lamp);
 // The gradients the bike glows with (src/nvn/Ramps.cpp): in this colour, 0..1 each; null: as the game has it. How many of its textures are there
 int PaintRamps(const float* rgb);
-// "Light Shafts" over the same picture. sun: the direction to it, of length 1
+// "Light Shafts" over the same picture. sun: the direction to it, of length 1. strength: below 0 it is so strong whatever the player's setting is
 void DrawLightShafts(NVNcommandBuffer* commands, const WeatherView& view, const float sun[3], float strength);
 struct Mood {  // the rest room of the boss rush
     float room[3] = {1, 1, 1}, amount = 0;  // all of it towards this colour, 0..1
@@ -74,8 +74,8 @@ struct Mood {  // the rest room of the boss rush
     float night = 0;                        // 0..1: dark but for the light on the door, which falls this far (meters):
     float pool = 1;
     float lamp[2] = {}, wide = 0;           // and a light from above in the door's colour: its place from the door, along the wall and into the room; radius, 0 none
-                                            // (below 0: the title's menu stands on the left, and so much darker is it there. Then lamp[0] is how much of
-                                            // the last picture before a cut is still seen, 0..1, and `cut` counts these)
+                                            // (below 0: the title's menu stands on the left, and so hard is bright sand held down there. Then lamp[0] is how much of
+                                            // the last picture before a cut is still seen, 0..1, and `cut` counts these. pool: above 1 what is not bright gets darker)
     int cut = 0;
 };
 void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& mood);

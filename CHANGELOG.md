@@ -63,7 +63,7 @@ What changed for players and for people who work on the code. The newest changes
 - **The harder challenge** of the second drone (work in progress): the boss has an entrance of his own, and his light and blows take the colour
   of the phase. His aura has better flames, small lightnings and embers, and flares up with a wave over the ground when a phase begins. It no longer goes out for a
   moment between the entrance and the fight, and his health bar is full from the start. The entrance
-  now has cameras of its own in the arena and takes some 17 instead of 27 seconds. Not yet seen on a real graphics card
+  now has cameras of its own in the arena and takes some 17 instead of 27 seconds; his voice, the music and the noises go with it. Not yet seen on a real graphics card
 - **Vulkan on some graphics drivers:** the weather, the time of day, the light in the rest room of the boss rush and other effects of the port were
   missing where the driver has very little room for the values of a shader. We could recreate this and fix it, but not test on such a card
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign

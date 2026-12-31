@@ -64,7 +64,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Die schwerere Herausforderung** der zweiten Drohne (in Arbeit): Der Boss hat einen eigenen Auftritt, und sein Licht und seine Schläge haben
   die Farbe der Phase. Seine Aura hat schönere Flammen, kleine Blitze und Funken und lodert mit einer Welle über den Boden auf, wenn eine Phase beginnt. Sie geht
   zwischen Auftritt und Kampf nicht mehr kurz aus, und sein Lebensbalken ist von Anfang an voll. Der Auftritt hat jetzt
-  eigene Kameras in der Arena und dauert rund 17 statt 27 Sekunden. Auf einer echten Grafikkarte wurde er noch nicht gesehen
+  eigene Kameras in der Arena und dauert rund 17 statt 27 Sekunden; Stimme, Musik und Geräusche passen dazu. Auf einer echten Grafikkarte wurde er noch nicht gesehen
 - **Vulkan mit manchen Grafiktreibern:** Das Wetter, die Tageszeit, das Licht im Zwischenraum des Boss-Rush und andere Effekte des Ports fehlten,
   wenn der Treiber sehr wenig Platz für die Werte eines Shaders bietet. Wir konnten das nachstellen und beheben, aber nicht auf so einer Karte testen
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels

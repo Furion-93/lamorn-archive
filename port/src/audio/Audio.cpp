@@ -18,6 +18,7 @@
 
 #include "AudioDsp.h"
 #include "AudioDump.h"
+#include "Slowed.h"
 #include "AudioOut.h"
 #include "nn/audio.h"
 #include "nn/oe.h"
@@ -184,6 +185,9 @@ template <typename T>
 Effect* E(const T* e) { return (Effect*)e->info; }
 
 std::atomic<int64_t> sQuietTill{0};  // port::QuietSound, ns of the steady clock
+std::atomic<double> sMixed{0}, sGoal{-1};  // port::SoundSeconds; port::SoundGoesTo, -1: nowhere
+std::atomic<bool> sGoalLasts{false};       // it is still asked for
+std::atomic<float> sPace{1};               // port::SoundPace
 void (*sTap)(const float* const ch[6], int samples);
 os::SystemEventType* sDeviceEvent;
 
@@ -568,11 +572,14 @@ void LogFrame(Renderer* r, const Block* out, int n) {
     peak = 0;
 }
 
-void Hush(Block* out, int n, int rate) {
-    static float loud = 1;
-    const float from = loud, step = (float)n / ((float)rate * 0.4f);
+// cut: out within this frame; the sound comes back quicker after it too
+void Hush(Block* out, int n, int rate, bool cut) {
+    static float loud = 1, lasts = 0.4f;
+    if (cut) lasts = 0.05f;
+    else if (loud == 1) lasts = 0.4f;
+    const float from = loud, step = cut ? 1 : (float)n / ((float)rate * lasts);
     const bool quiet = std::chrono::steady_clock::now().time_since_epoch() < std::chrono::nanoseconds(sQuietTill.load(std::memory_order_relaxed));
-    loud = std::clamp(from + (quiet ? -step : step), 0.0f, 1.0f);
+    loud = std::clamp(from + (quiet || cut ? -step : step), 0.0f, 1.0f);
     if (from == 1 && loud == 1) return;
     for (int c = 0; c < 6; c++)
         for (int i = 0; i < n; i++) out[c][i] *= from + (loud - from) * (float)(i + 1) / (float)n;
@@ -595,10 +602,20 @@ float Heard(const Voice* v) {
     return 0;
 }
 
-void RenderFrame(Renderer* r) {
+void WaitForAux(Renderer* r);
+bool sTold = true;  // the game knows of the last frame and has had its time for it
+
+void AfterFrame(Renderer* r) {
+    if (std::exchange(sTold, true)) return;
+    if (r->event) os::SignalSystemEvent(r->event);
+    WaitForAux(r);
+}
+
+void MixFrame(Renderer* r, Block* out) {
+    AfterFrame(r);  // of the one before, when several are made in a row
+    sTold = false;
     int n = r->param.sampleCount, rate = r->param.sampleRate;
-    static Block out[6];
-    memset(out, 0, sizeof(out));
+    memset(out, 0, sizeof(Block) * 6);
     {
         std::lock_guard lock(sLock);
         if (Graph* g = r->graph) {
@@ -636,7 +653,33 @@ void RenderFrame(Renderer* r) {
         float* rest[6] = {out[0], out[1], out[2], out[3], out[4], out[5]};
         port::filmrest::Mix(rest, 6, n, rate);
     }
-    Hush(out, n, rate);
+    sMixed.store(sMixed.load(std::memory_order_relaxed) + (double)n / rate, std::memory_order_relaxed);
+}
+
+// Silent on the way to sGoal: ahead as fast as the game can follow with its streams, or it waits there. false: there is no such place
+bool GoesOn(Renderer* r, Block* out) {
+    constexpr int kMostFrames = 12;  // at once, so 12 times as fast
+    double goal = sGoal.load();
+    if (goal < 0) return false;
+    memset(out, 0, sizeof(Block) * 6);
+    int made = 0;
+    static Block unheard[6];
+    const auto till = std::chrono::steady_clock::now() + std::chrono::milliseconds(4);  // the device waits for this frame
+    while (made < kMostFrames && sMixed.load(std::memory_order_relaxed) < goal && (!made || std::chrono::steady_clock::now() < till)) MixFrame(r, made++ ? unheard : out);
+    if (!sGoalLasts && sMixed.load(std::memory_order_relaxed) >= goal) sGoal.compare_exchange_strong(goal, -1);  // unless there is a new one
+    return true;
+}
+
+void RenderFrame(Renderer* r) {
+    int n = r->param.sampleCount, rate = r->param.sampleRate;
+    static Block out[6];
+    static port::audio_out::Slowed slowed;
+    const float pace = sPace.load(std::memory_order_relaxed);
+    const bool goes = GoesOn(r, out);
+    if (goes) slowed.Clear();
+    else if (pace == 1 && slowed.Empty()) MixFrame(r, out);
+    else slowed.Next(out, n, pace, [&](Block* in) { MixFrame(r, in); });
+    Hush(out, n, rate, goes);
     LogFrame(r, out, n);
     const float* ch[6] = {out[0], out[1], out[2], out[3], out[4], out[5]};
     port::audio_dump::Write(ch, n, rate);
@@ -756,9 +799,7 @@ void ThreadMain(Renderer* r) {
     SDL_SetThreadPriority(SDL_THREAD_PRIORITY_TIME_CRITICAL);
     while (r->run && port::audio_out::WaitForFrame()) {
         RenderFrame(r);
-        if (r->event)
-            os::SignalSystemEvent(r->event);
-        WaitForAux(r);
+        AfterFrame(r);
     }
 }
 
@@ -1522,6 +1563,13 @@ void port::QuietSound(int ms) {
     const auto till = std::chrono::steady_clock::now().time_since_epoch() + std::chrono::milliseconds(ms);
     nn::audio::sQuietTill = std::chrono::duration_cast<std::chrono::nanoseconds>(till).count();
 }
+double port::SoundSeconds() { return nn::audio::sMixed; }
+void port::SoundGoesTo(double seconds) {
+    nn::audio::sGoalLasts = seconds >= 0;
+    if (seconds >= 0) nn::audio::sGoal = seconds;
+    else if (nn::audio::sGoal >= 0 && nn::audio::sMixed >= nn::audio::sGoal) nn::audio::sGoal = -1;  // else the mixer does, when it is there
+}
+void port::SoundPace(float pace) { nn::audio::sPace = std::clamp(pace, 0.1f, 1.0f); }
 void port::NotifyAudioDevice() {
     if (nn::audio::sDeviceEvent)
         nn::os::SignalSystemEvent(nn::audio::sDeviceEvent);

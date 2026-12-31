@@ -47,7 +47,11 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   Boss bis zu den Außenaufnahmen. Samus trägt den Anzug, der im Inventar gerade aktiv ist. Der Ton kommt aus dem Video. Nur im gewöhnlichen
   Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Der Regen ist noch etwas heller als im Video, und alles wurde bisher nur mit einem
   Software-Renderer gesehen
-- **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase
+- **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase.
+  Seine Aura hat schönere Flammen, kleine Blitze und Funken und lodert mit einer Welle über den Boden auf, wenn eine Phase beginnt. Sie geht
+  zwischen Auftritt und Kampf nicht mehr kurz aus, und sein Lebensbalken ist von Anfang an voll
+- **Vulkan mit manchen Grafiktreibern:** Das Wetter, die Tageszeit, das Licht im Zwischenraum des Boss-Rush und andere Effekte des Ports fehlten,
+  wenn der Treiber sehr wenig Platz für die Werte eines Shaders bietet. Wir konnten das nachstellen und beheben, aber nicht auf so einer Karte testen
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels
   ein Zeichen fehlt
 - Die zwei Drohnen im Basislager geben beim Benutzen einen Ton von sich

@@ -713,11 +713,19 @@ int main() {
     CHECK(mp4x_bossrush_aura(&aura) && aura.turned > 0.3f && aura.turned < 0.7f && aura.place[0] == 23 && aura.place[1] == 6 && aura.place[2] == 33);
     sStep = kStrikes, Pass(0.05);
     CHECK(mp4x_bossrush_aura(&aura) && aura.turned == 1 && !aura.strict && Near(aura.amount, 1) && Near(aura.rage, 1) && !gEx.stands);
+    CHECK(aura.wavy > 0.8f && aura.wave > 0.5f);  // the wave of his blow
+    const float first = aura.wave;
+    sStep = kStrikes + 20, Pass(0.4);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.wave > first + 5 && aura.wavy > 0 && aura.wavy < 0.8f);
     sStep = kCalms, sBox[0] = 0, sBox[3] = 100, Pass(0.05);  // no box to go by: his light stays turned
     CHECK(mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount == 0);
-    sScene = false, sStep = 0;
     part(0x710, sFigure, sFigureInfo, kFigure), part(0x711, sHeart, sHeartInfo, kBosses[kEx].heart);
     At<u8*>(sFigure, 0x20) = sBody, At<float*>(sBody, 0x38) = sPose, At<u8**>(sFigure, kModel) = &sModels, At<float>(sModel, kPace) = 1, At<u8*>(sHeart, kPhases) = sPhases, At<float>(sPhases, kMost) = 3500, At<float>(sPhases, kLeft) = 1900;
+    // the scene stands at its end, its actor is gone, and he of the fight there: no moment without his aura, and his bar is full before it is seen
+    const u8 kind = sNode[kBoxKind];
+    sActorInfo[0x10] ^= 0xFF, gEx.actor = 0, Pass(0.4);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.amount > 0.5f && aura.place[0] == 11 && At<float>(sPhases, kMost) == 1900);
+    sActorInfo[0x10] ^= 0xFF, sNode[kBoxKind] = kind, sScene = false, sStep = 0;
     Pass(2);
     CHECK(Near(At<float>(sModel, kPace) * 10, kPaces[0] * 10) && mp4x_bossrush_aura(&aura) && aura.place[0] == 11 && aura.place[2] == 13 && aura.colour[2] > 0.9f && At<float>(sPhases, kMost) == 1900);  // the pace: once until the game sets it back
     At<float>(sModel, kPace) = 0.5f, Pass(0.05);
@@ -729,7 +737,10 @@ int main() {
         return sTold;
     };
     CHECK(phase(0) == 1 && phase(1) == 1 && phase(1) == 2 && phase(2) == 2 && phase(2) == 2);
-    At<int>(sPhases, kPhase) = 2, At<float>(sModel, kPace) = 1, Pass(3);
+    At<int>(sPhases, kPhase) = 2, At<float>(sModel, kPace) = 1, Pass(0.1);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.wavy > 0.2f && aura.arcs == 1);  // a wave as it begins, and wild for a moment
+    Pass(3);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.wavy == 0 && aura.arcs < 1 && aura.core[1] > 0.8f && aura.tip[0] > 0.8f);
     CHECK(gEx.phase == 2 && !gEx.fury && aura.amount < 1);
     sHealthNow = 100, At<float>(sModel, kPace) = 1, Pass(0.05);
     CHECK(gEx.fury && Near(At<float>(sModel, kPace) * 10, kFurious * 10) && mp4x_bossrush_aura(&aura) && aura.amount == 1);
@@ -738,7 +749,9 @@ int main() {
     sEnergy = 0, Pass(1), sEnergy = 99, Pass(3);
     CHECK(!mp4x_bossrush_shows(kEntrance.bytes));
     CHECK(sBegun == started + 2 && Fights() && !gEx.fury);
-    mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), slowly(kBlow + kFades + 1);
+    mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), slowly(0.5);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.amount > 0 && aura.amount < 0.95f);  // it goes out with him
+    slowly(kBlow + kFades + 0.5);
     CHECK(!On() && !gVisitsEx);
     CHECK(kCamp.Is(sTo) && !gNews.empty());
     CHECK(!mp4x_bossrush_aura(&aura));

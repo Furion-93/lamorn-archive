@@ -222,6 +222,7 @@ struct Linker {
 
     std::string PushBlock() const {
         std::string s = "layout(push_constant) uniform VkPush {";
+        if (Spills(p)) s = "layout(std140, set = 0, binding = " + std::to_string(p.slots.back().binding) + ") uniform VkPush {";
         for (size_t i = 0; i < p.uniforms.size(); i++)
             s += " layout(offset = " + std::to_string(p.uniforms[i].offset) + ") " + plain[i].first + " " + plain[i].second + ";";
         return s + " };\n";
@@ -510,7 +511,11 @@ Linked Link(const std::vector<ShaderSource>& given, const std::vector<std::strin
         linker.Plain("vec2", "vk_inner", -1);
     }
     p.pushSize = (p.pushSize + 3) & ~3u;
-    if (p.pushSize > gDev.props.limits.maxPushConstantsSize) p.log += "too many uniforms\n";
+    if (p.pushSize > gDev.props.limits.maxPushConstantsSize) {  // no more than 128 bytes are promised, and some drivers have just that
+        Slot& s = linker.SlotFor("VkPush", Slot::Uniforms, 0);
+        s.point = kSpill;
+        for (const ShaderSource& source : sources) s.stages |= StageBit(source.stage);
+    }
     p.ok = p.log.empty();
     static const char* const dump = std::getenv("MP4_VKSHADERS");  // a folder for the changed sources
     for (ShaderSource& s : sources) {

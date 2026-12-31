@@ -313,7 +313,7 @@ if(MP4PORT_TESTS)
             foreach(name gl texture thread shader)
                 add_test(NAME mp4port_vk_${name}_test COMMAND mp4port_${name}_test)
                 set_tests_properties(mp4port_vk_${name}_test PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
-                                     ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_VKLIBRARY=1")
+                                     ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;MP4_VKPUSH=128;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_VKLIBRARY=1")
             endforeach()
             # TestGeometry has a geometry shader that emits nothing: lavapipe (Mesa 25.2) then reads a list of lengths it never filled,
             # and what the time stamps leave on its stack is not 0. So no time stamps there; GlTest checks them

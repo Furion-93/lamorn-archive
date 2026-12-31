@@ -1,4 +1,4 @@
-# Entry states for ControlTagState::ParseTag (0x7100503264), hand-made: the known tags (gKnownControlTags) and the
+# Entry states for HitConditionSet::Add (0x7100503264), hand-made: the known names (gKnownHitConditions) and the
 # seen ones (+0x10) as hash sets over one circular list each (generated pointers never form a list whose end is
 # reached); every tag of the switch, an unknown one, a known one without a case and one already seen.
 #   tools/synthsnap.py 0x7100503264 tools/synth/ParseTag503264.py
@@ -16,7 +16,7 @@ def key(tag):
 
 
 def hash_set(at, nodes, tags, buckets):
-    """-> [chunks] of a TagHashSet at `at` whose blocks lie at `nodes`"""
+    """-> [chunks] of a HitConditionNames (from +0x08 on) at `at` whose blocks lie at `nodes`"""
     n = buckets - 1
     order = sorted(tags, key=lambda t: (key(t) & (1 << 64) - 1) % n)
     end = nodes

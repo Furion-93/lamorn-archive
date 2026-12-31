@@ -2,8 +2,8 @@
 // A component that is taken into use and let go of again (messages 1, 2, 5 and 6, only while it is active). It belongs
 // to a target of type 0xC9EEBC83.
 //   begin: starts the target anew, says so, sends the name of what set it off (without its last part, "a_b_c" becomes
-//     "a_b_") to all entities that this one lists, updates the session and tells the listener.
-//   end: says so and stops the target unless it is idle already, lets go of it and tells the listener.
+//     "a_b_") to all entities that this one lists, updates the session and switches the signal link on.
+//   end: says so and stops the target unless it is idle already, lets go of it and switches the signal link off.
 //   release: lets go of the target; before that an entity may get the event 0x01AD64DF.
 // What it is in the game is not known; all names are guesses.
 // (Jump tables are off so that the compiled code has no data without an original address.)
@@ -21,6 +21,7 @@
 #include "ui/Component.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/SignalLink.h"
 #include "util/String.h"
 #include "world/Room.h"
 
@@ -38,12 +39,6 @@ extern const u32 kNameEvent __asm__("g_71013D1724");  // 0xE4BB2385
 extern u8 gStringBlockVtbl[] __asm__("g_71017D3BF0");
 extern u8 gStringValueVtbl[] __asm__("g_71017E0378");
 
-struct ValueListener {
-    virtual void V00();
-    virtual void V08();
-    virtual void Notify(void* ctx, bool on);  // +0x10
-};
-
 struct UsableProps {
     u8 _00[8];
     u8 mKey[0x28];  // 0x08
@@ -59,9 +54,8 @@ struct UsableComponent : CEntityComponent {
     u8 _28[8];
     UsableProps* mProps;  // 0x30
     u8 _38[8];
-    u8 mListenerSource[8];     // 0x40
-    ValueListener* mListener;  // 0x48
-    u8 _50[0x88 - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 _80[0x88 - 0x80];
     u32 mTarget;   // 0x88
     u32 mUnk8C;    // 0x8C
     bool mIsIdle;  // 0x90
@@ -266,8 +260,7 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
         }
         self->mTarget = kNullHandle;
         self->mUnk8C = 0xFFFFFFFF;
-        if (ValueListener* listener = self->mListener)
-            listener->Notify(self->mListenerSource, false);
+        self->mLink.SetActive(false);
         return;
     }
     case kBegin: {
@@ -304,8 +297,7 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
         self->mIsIdle = false;
         self->mUnk91 = 0;
         self->mUnk92 = 0;
-        if (ValueListener* listener = self->mListener)
-            listener->Notify(self->mListenerSource, true);
+        self->mLink.SetActive(true);
         return;
     }
     case kTellAndRelease: {

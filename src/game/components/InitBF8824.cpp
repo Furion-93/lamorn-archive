@@ -80,15 +80,15 @@ void Activate(AttackPathComponent* self, EntityWorld* world) {  // hot
     }
     entity = self->mEntity;
     if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeScript), kTypeScript)) {
-        BoundCallback cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+        BoundCallback cb = {self, (void*)&RegisterScriptFunctions};
         AddScriptCallback(e, cb, 1);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeRestarter), kTypeRestarter)) {
-        BoundCallback cb = {self, (void*)&OnRestart, 0, 0};
+        BoundCallback cb = {self, (void*)&OnRestart};
         AddRestartCallback(e, cb);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeAvoider), kTypeAvoider)) {
-        BoundCallback cb = {self, (void*)&MayAvoid, 0, 0};
+        BoundCallback cb = {self, (void*)&MayAvoid};
         AddAvoiderCallback(e, cb);
     }
     u8 mode = self->mProps->mMode;

@@ -1,7 +1,7 @@
-// Erase from a ring queue of u32 (the layout of EventQueue in main/GameSystem.h): the shorter side
+// Erase from a ring queue of u32 (IndexRing in util/Ring.h): the shorter side
 // moves over the hole. Near match (index arithmetic and the shared count decrement differ). Names are
 // guesses.
-#include "types.h"
+#include "util/Ring.h"
 
 struct RingQueueU32;
 
@@ -10,18 +10,12 @@ struct RingQueueU32Iter {
     u64 mIndex;
 };
 
-struct RingQueueU32 {
+struct RingQueueU32 : IndexRing<u32> {
     void Erase(RingQueueU32Iter it);  // 0x7100DB91D8
 
     u64 Wrap(u64 i) const { return i < (u64)mCapacity ? i : i - mCapacity; }
     // for an index that may also have gone below the start
     s64 WrapSigned(s64 i) const { return i + (i < 0 ? (s64)mCapacity : -(i < mCapacity ? 0 : (s64)mCapacity)); }
-
-    u32* mData;
-    u64 mHead;
-    u64 mTail;
-    s32 mCapacity;
-    s32 mCount;
 };
 
 // 0x7100DB91D8

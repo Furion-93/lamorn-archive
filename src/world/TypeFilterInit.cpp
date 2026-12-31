@@ -47,9 +47,9 @@ void SortTypeFilterItems(TypeFilterItem** first, TypeFilterItem** last) __asm__(
     SortTypeFilterItems(f->mList.mItems, f->mList.mItems + f->mList.mCount);
     f->mMask = TypeMask128{};
     for (TypeFilterItem** it = f->mList.mItems; it != f->mList.mItems + f->mList.mCount; ++it) {
-        TypeMask128 m{};
         u64 key = (*it)->mKey;
-        m.mWords[key >> 6] = (1ull << key) | m.mWords[key >> 6];
+        TypeMask128 m{};
+        m.mWords[key >> 6] |= 1ull << key;
         f->mMask.mWords[0] |= m.mWords[0];
         f->mMask.mWords[1] |= m.mWords[1];
     }

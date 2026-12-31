@@ -3,8 +3,9 @@
 // not alive or of another type. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "util/CallbackGrow.h"
+#include "util/CallbackReserve.h"
 #include "util/LinkedList.h"
+#include "util/MadePtrs.h"
 
 extern u8 kCallbackNodeVtable[] __asm__("g_71017C1878");
 
@@ -17,12 +18,12 @@ struct Handle {
 };
 
 struct ListenerNode {
-    ListenerNode(const InlineCallback463130& cb)
+    ListenerNode(const InlineCallback& cb)
         : mVtable(kCallbackNodeVtable), mPrev(nullptr), mNext(nullptr), mCallback(cb) {}
     void* mVtable;                   // 0x00
     ListenerNode* mPrev;             // 0x08
     ListenerNode* mNext;             // 0x10
-    InlineCallback463130 mCallback;  // 0x18
+    InlineCallback mCallback;        // 0x18
     ListenerList* mList;             // 0x38
 };
 
@@ -31,18 +32,13 @@ struct Listened {
     ListenerList mListeners;  // 0x8B0
 };
 
-struct ListenerRef {
-    ~ListenerRef();
-    ListenerNode* mNode;
-};
-
-ListenerRef SubscribeCallback(EntityWorld* world, void* unused, Handle handle,
-                              const InlineCallback463130* cb)
+MadeUnique<ListenerNode> SubscribeCallback(EntityWorld* world, void* unused, Handle handle,
+                                           const InlineCallback* cb)
     __asm__("_Z23SubscribeCallback5F55E0P11EntityWorldPv12Handle5F55E0PK20InlineCallback463130");  // 0x71005F55E0
 
 // 0x71005F55E0
-ListenerRef SubscribeCallback(EntityWorld* world, void* unused, Handle handle,
-                              const InlineCallback463130* cb) {  // hot
+MadeUnique<ListenerNode> SubscribeCallback(EntityWorld* world, void* unused, Handle handle,
+                                           const InlineCallback* cb) {  // hot
     EntityBase* e = FindTypedEntityOnce(world, handle.mId, kTypeDamage);
     if (!e)
         return {nullptr};  // count 5

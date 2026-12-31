@@ -20,6 +20,7 @@
 #include "util/CString.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/SpillArray.h"
 #include "util/VirtualSlots.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
@@ -47,15 +48,7 @@ struct HitHeap {
     Hit* mData;     // 0x08
 };
 
-struct HitVec {
-    s32 mCount;        // 0x000
-    bool mOnHeap;      // 0x004
-    u8 _005[3];
-    s32 mInlineCount;  // 0x008
-    Hit mInline[16];   // 0x00C
-    HitHeap mHeap;     // 0x310
-    Hit* mData;        // 0x320
-};
+using HitVec = SpillArray<Hit, 16, HitHeap>;
 static_assert(__builtin_offsetof(HitVec, mHeap) == 0x310);
 
 void Reserve(HitVec* v, s64 n) __asm__("_Z10Init2064B4P9Obj2064B4m");          // 0x71002064B4
@@ -178,8 +171,8 @@ void CollectNodes(Self* self, EntityWorld* world, Entity* viewer, Filters* filte
     if (!CanBeTarget(world, entity))
         return;
     NodeSource* src = nullptr;
-    if (entity->mRendererCount)
-        src = (NodeSource*)*entity->mRenderers;
+    if (entity->mRenderers.mCount)
+        src = (NodeSource*)*entity->mRenderers.mData;
     if (!src) {
         EntityBase* p = FindLiveEntity(world, entity->FindOfClass(kTypeImageWidget));
         if (!p || p->GetTypeId() != kTypeImageWidget)
@@ -193,7 +186,7 @@ void CollectNodes(Self* self, EntityWorld* world, Entity* viewer, Filters* filte
         return;
 
     s64 needed = (s64)out->mCount + self->mNodeCount;
-    s32 cap = out->mOnHeap ? (s32)out->mHeap.mCapacity : 16;
+    s32 cap = out->mIsOnHeap ? (s32)out->mHeap.mCapacity : 16;
     if ((u64)needed > (u64)cap) {
         u32 twice = (u32)cap << 1;
         s64 c = (s32)((u32)self->mNodeCount > twice ? (u32)self->mNodeCount : twice);
@@ -272,10 +265,10 @@ void CollectNodes(Self* self, EntityWorld* world, Entity* viewer, Filters* filte
         u64 value = PartValue(part, &p, &viewer->mPlace->mPosition.x);
         u8 flag = part->GetFlag();
         f32 radius = recs[ri].mRadius;
-        if (!out->mOnHeap) {
+        if (!out->mIsOnHeap) {
             s64 n = (s64)out->mCount + 1;
             if ((u32)n >= 0x11) {
-                out->mOnHeap = true;
+                out->mIsOnHeap = true;
                 if (out->mHeap.mCapacity < (u32)n)
                     GrowHeap(&out->mHeap, n);
                 for (s64 i = 0, k = out->mInlineCount; i < k; i++)
@@ -283,7 +276,7 @@ void CollectNodes(Self* self, EntityWorld* world, Entity* viewer, Filters* filte
                 out->mData = out->mHeap.mData;
             }
         }
-        if (out->mOnHeap) {
+        if (out->mIsOnHeap) {
             HitHeap* heap = &out->mHeap;
             if (heap->mCount >= (s32)heap->mCapacity) {
                 u32 c = heap->mCapacity;

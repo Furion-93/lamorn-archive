@@ -2,6 +2,7 @@
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Types.h"
+#include "unk/DelegateListPP.h"
 #include "util/DelegateList.h"
 #include "util/Opaque.h"
 #include "world/Entity.h"
@@ -37,10 +38,6 @@ struct DelegateListPU : DelegateList<void(void*, u32)> {
     }
 }
 
-struct DelegateListPP : DelegateList<void(void*, void*)> {
-    void Invoke(void* a, void* b);  // 0x71001C9320
-};
-
 // 0x71001C9320
 [[gnu::cold]] void DelegateListPP::Invoke(void* a, void* b) {
     CallAll(mHead, a, b);
@@ -61,10 +58,6 @@ void StateNotifier::SetState(void* ctx, u32 state) {
     mState = state;
     CallAllHot(mListeners.mHead, ctx, state);  // hot
 }
-
-struct DelegateListUUP : DelegateList<void(u32, u32, void*)> {
-    void Invoke(u32 a, u32 b, void* c);  // 0x7100B707A4
-};
 
 // 0x7100B707A4
 void DelegateListUUP::Invoke(u32 a, u32 b, void* c) {
@@ -98,10 +91,6 @@ void Entity::SetPosition(const Vec3* p) {
         node = next;  // warm 250
     }
 }
-
-struct DelegateListB : DelegateList<void(u32)> {
-    void Invoke(bool b) __asm__("_ZN19DelegateListB5966C86InvokeEb");  // 0x71005966C8
-};
 
 // 0x71005966C8
 [[gnu::cold]] void DelegateListB::Invoke(bool b) {  // hot 1

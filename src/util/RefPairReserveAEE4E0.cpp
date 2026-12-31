@@ -21,11 +21,7 @@ void ReserveRefPairsAEE4E0(HeapArray<KeyedRef>* a, u64 count) {
         KeyedRef* dst = data;
 #pragma nounroll
         for (KeyedRef* end = src + a->mCount; src != end; ++src, ++dst) {  // hot
-            dst->mKey = src->mKey;  // count 100000
-            dst->mRef = src->mRef;  // count 100000
-            src->mKey = 0;  // count 100000
-            src->mRef = &gNullResource;  // count 100000
-            gNullResource.AddRef();  // count 100000
+            MoveKeyedRef(dst, src, &gNullResource);  // count 100000
         }
         src = a->mData;
         if (a->mCount != 0) {
@@ -58,11 +54,7 @@ void ReserveRefPairsE7444C(HeapArray<KeyedRef>* a, u64 count) {
         KeyedRef* dst = data;
 #pragma nounroll
         for (KeyedRef* end = src + a->mCount; src != end; ++src, ++dst) {  // hot
-            dst->mKey = src->mKey;
-            dst->mRef = src->mRef;
-            src->mKey = 0;
-            src->mRef = &gNullResource;
-            gNullResource.AddRef();
+            MoveKeyedRef(dst, src, &gNullResource);
         }
         src = a->mData;
         if (a->mCount != 0) {
@@ -95,11 +87,7 @@ void ReserveRefPairsAF2C50(HeapArray<KeyedRef>* a, u64 count) {  // hot 100000
         KeyedRef* dst = data;  // cold
 #pragma nounroll
         for (KeyedRef* end = src + a->mCount; src != end; ++src, ++dst) {  // cold
-            dst->mKey = src->mKey;  // cold
-            dst->mRef = src->mRef;  // cold
-            src->mKey = 0;  // cold
-            src->mRef = &gNullResource;  // cold
-            gNullResource.AddRef();  // cold
+            MoveKeyedRef(dst, src, &gNullResource);  // cold
         }
         src = a->mData;  // cold
         if (a->mCount != 0) {  // warm 10

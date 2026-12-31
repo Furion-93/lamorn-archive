@@ -47,7 +47,6 @@ struct OwnerD44D44 {
     Node* mHead;  // 0x50
 };
 
-// M: the stores of the empty result are scheduled differently (equiv: no difference)
 // 0x7100D44D44
 Result OwnerD44D44::Find(const void* key) {  // hot
     for (Node* n = mHead; n != nullptr; n = n->mNext) {
@@ -60,7 +59,13 @@ Result OwnerD44D44::Find(const void* key) {  // hot
         if (n->mComponent->Accepts(key))
             return iface->Get(key);  // cold
     }
-    Result none = {};
+    Result none;
+    none.unk00[2] = 0;
+    none.unk00[3] = 0;
+    none.unk00[0] = 0;
+    none.unk00[1] = 0;
+    __builtin_memset(&none.unk20, 0, 8);
     none.mIndex = 0xFF;
+    none.unk28 = 0;
     return none;
 }

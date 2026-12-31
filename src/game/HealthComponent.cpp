@@ -147,8 +147,7 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
         return;
 
     SenderInfo sender;
-    sender.sender = last;
-    sender.valid = false;
+    FillSender(sender, last);
     SendStateFrom(this, {kStateOverTimeEnded}, ctx, &sender);
     if (!IsActive() || ((!mRecent.mPtr || mRecent->mCount <= 0) && mOverTime.mCount <= 0))
         mTicker.SetActive(false);
@@ -164,7 +163,7 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
         const DamageRate* rate = (const DamageRate*)connection->filter;
         if (recent->SumUntil(rate->mTime) > rate->mAmount) {
             SenderInfo sender;
-            FillSender(sender);
+            FillOwnSender(sender);
             FirePlainTo(ctx, connection, &sender);
         }
     }

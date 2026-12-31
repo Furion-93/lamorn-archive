@@ -1,6 +1,7 @@
 // Small functions with several identical copies (D) each. Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
+#include "util/SignalLink.h"
 #include "world/Entity.h"
 #include "world/Room.h"
 
@@ -23,27 +24,19 @@ s32 CheckBit(void* self, const BitMaskOwner* owner, const BitObj* obj, const u32
     return (s32)(f & 1) - 1;
 }
 
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify(void* source, bool kind);  // 0x10
-};
-
-struct ListenedSource {
+struct SecondLinkComponent {
     u8 unk00[0x1C];
     u8 mKindLow : 3;  // 0x1C
     u8 mKind : 5;
     u8 unk1D[0x80 - 0x1D];
-    u8 mPayload[8];  // 0x80
-    Listener* mListener;  // 0x88
+    SignalLink mLink;  // 0x80
 };
 
-void Notify(ListenedSource* self) __asm__("Fn_7100F092AC");
-// m: the original takes the payload address before it loads the kind byte
+void UpdateLink(SecondLinkComponent* self) __asm__("Fn_7100F092AC");
+// m: the original takes the address of the link before it loads the kind byte
 // 0x7100F092AC
-void Notify(ListenedSource* self) {
-    if (Listener* l = self->mListener)
-        l->Notify(self->mPayload, self->mKind == 0x1B);
+void UpdateLink(SecondLinkComponent* self) {
+    self->mLink.SetActive(self->mKind == 0x1B);
 }
 
 struct KeyRefSet {
@@ -73,45 +66,42 @@ void Update(Self* self) {
         self->mKeys.Clear();
 }
 
-void Register(void* registry, void* entry) __asm__("Fn_71001C2404");
-
-struct WorldSource {
+struct LinkedComponent {
     u8 unk00[0x1C];
     u8 mKindLow : 3;  // 0x1C
     u8 mKind : 5;
     u8 unk1D[0x20 - 0x1D];
     Entity* mEntity;  // 0x20
     u8 unk28[0x18];
-    u8 mPayload[8];  // 0x40
-    Listener* mListener;  // 0x48
+    SignalLink mLink;  // 0x40
 };
 
-// registers the payload with the world's system (+0x6C0), then tells the listener like Notify
-void RegisterCCBE70(WorldSource* self) __asm__("Fn_7100CCBE70");
+// adds the link to a signal of the room; it is on while the component is active
+void AddLinkCCBE70(LinkedComponent* self) __asm__("Fn_7100CCBE70");
 // 0x7100CCBE70
-void RegisterCCBE70(WorldSource* self) {
-    u8* payload = self->mPayload;
-    Register(self->mEntity->mRoom->mUnk06C0, payload);
-    if (Listener* l = self->mListener)
-        l->Notify(payload, self->mKind == 0x1B);
+void AddLinkCCBE70(LinkedComponent* self) {
+    SignalLink* link = &self->mLink;
+    AddLink(self->mEntity->mRoom->mUnk06C0, link);
+    if (SignalBase* signal = self->mLink.mSignal)
+        signal->SetActive(link, self->mKind == 0x1B);
 }
 
-void RegisterC03CE4(WorldSource* self) __asm__("Fn_7100C03CE4");
-// the same with the system at +0x1C0
+void AddLinkC03CE4(LinkedComponent* self) __asm__("Fn_7100C03CE4");
+// the same with another signal
 // 0x7100C03CE4
-void RegisterC03CE4(WorldSource* self) {
-    u8* payload = self->mPayload;
-    Register(self->mEntity->mRoom->mInputTickSignal, payload);
-    if (Listener* l = self->mListener)
-        l->Notify(payload, self->mKind == 0x1B);
+void AddLinkC03CE4(LinkedComponent* self) {
+    SignalLink* link = &self->mLink;
+    AddLink(self->mEntity->mRoom->mInputTickSignal, link);
+    if (SignalBase* signal = self->mLink.mSignal)
+        signal->SetActive(link, self->mKind == 0x1B);
 }
 
-void RegisterBD8268(WorldSource* self) __asm__("Fn_7100BD8268");
-// the same with the system at +0x3C0 (tail call)
+void AddLinkBD8268(LinkedComponent* self) __asm__("Fn_7100BD8268");
+// the same with a third signal (tail call)
 // 0x7100BD8268
-void RegisterBD8268(WorldSource* self) {
-    u8* payload = self->mPayload;
-    Register(self->mEntity->mRoom->mSyncTickSignal, payload);
-    if (Listener* l = self->mListener)
-        l->Notify(payload, self->mKind == 0x1B);
+void AddLinkBD8268(LinkedComponent* self) {
+    SignalLink* link = &self->mLink;
+    AddLink(self->mEntity->mRoom->mSyncTickSignal, link);
+    if (SignalBase* signal = self->mLink.mSignal)
+        signal->SetActive(link, self->mKind == 0x1B);
 }

@@ -14,7 +14,7 @@ void SendStateId(CEntityComponent* self, StateId state, StateContext* ctx)
 u32 FindLinkOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 type)
     __asm__("Fn_7100321464");                                                // 0x7100321464
 CIntCounterComponent* CastToIntCounter(EntityBase* e) __asm__("fn_7100B05CBC");  // 0x7100B05CBC
-void QueueSignalRequest(SignalDeque* queue, SignalRequest* request) __asm__("Fn_7100B24E0C");  // 0x7100B24E0C
+void QueueSignalRequest(SignalDeque* queue, const SignalRequest* request) __asm__("Fn_7100B24E0C");  // 0x7100B24E0C
 
 // constants of the original, for the states it chooses by address
 extern const u32 kIncreased __asm__("g_71013BE7C0");  // 0x71013BE7C0, kStateIncreased
@@ -57,7 +57,7 @@ u32 CVariableReaderComponent::GetClassType() const {
         if (((MessageValue*)conn->filter)->i == value) {
             ConnectionArgs args(ConnectionArgs::Direct{});
             SenderInfo sender;
-            FillSender(sender);
+            FillOwnSender(sender);
             FireConnection(this, ctx, conn, &args, &sender);
         }
     }
@@ -201,37 +201,11 @@ void CVariableReaderComponent::SetOwnMaximum(StateContext* ctx, s32 value) {
         GetGameVariables(ctx)->SetMaximum(mProps->mVariable, value);  // hot
 }
 
-// AddTicker (0x71001C2404), inline and for another signal
-[[gnu::always_inline]] static inline void AddListener(DeferredSignal* signal, Ticker* listener) {
-    if (listener->mSignal == (TickSignal*)signal)
-        return;
-    if (listener->mSignal)
-        listener->mSignal->Remove(listener);
-    SignalNode* node = (SignalNode*)listener;
-    listener->mSignal = (TickSignal*)signal;
-    SignalList* list = &signal->mList;
-    listener->mAllLinks[0] = list;
-    listener->mAllLinks[1] = list->mLastOwned;
-    list->mLastOwned = listener;
-    ((Ticker*)listener->mAllLinks[1])->mAllLinks[0] = listener;
-    if (signal->mBusy) {
-        SignalRequest request;
-        request.mNode = node;
-        request.mKind = SignalRequest::kLink;
-        QueueSignalRequest(&signal->mQueue, &request);
-    } else {
-        node->mNext = (SignalNode*)&signal->mList;
-        node->mPrev = signal->mList.mLast;
-        signal->mList.mLast = node;
-        node->mPrev->mNext = node;
-    }
-}
-
 // a listener without a connection that needs it stays switched off
 // 0x7100FDDAA0
 void CVariableReaderComponent::RegisterListeners() {
-    AddListener((DeferredSignal*)mEntity->mRoom->mVariableChanged, &mValueListener);
-    AddListener((DeferredSignal*)mEntity->mRoom->mMaximumChanged, &mMaximumListener);
+    AddLinkTo((DeferredSignal*)mEntity->mRoom->mVariableChanged, &mValueListener, QueueSignalRequest);
+    AddLinkTo((DeferredSignal*)mEntity->mRoom->mMaximumChanged, &mMaximumListener, QueueSignalRequest);
     if (mProps->mVariable.IsNone()) {
         mValueListener.SetActive(false);
         mMaximumListener.SetActive(false);

@@ -1,5 +1,4 @@
 // Small helpers found bottom-up (work2, round 13). Names are guesses.
-#include "audio/SoundSmallBuffer.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
@@ -10,6 +9,7 @@
 #include "math/Box.h"
 #include "math/CMath.h"
 #include "math/MinMax.h"
+#include "math/OwnedCurve.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "memory/Alloc.h"
@@ -20,7 +20,9 @@
 #include "util/FastMath.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
+#include "util/SignalLink.h"
 #include "util/String.h"
+#include "util/TreePool.h"
 #include "util/VirtualSlots.h"
 
 bool MapEnumValue(u32* out, u32 value, const void* table, s32 count) __asm__("_Z12MapEnumValuePjjPK12EnumMapEntryi");
@@ -225,39 +227,21 @@ SizeRecip GetSizeRecip(const Size* s) {
 }
 
 // --- 0x71007874CC: float stored under a u32 key in a binary tree, 0 when missing
-struct Node {
-    Node* mLeft;   // 0x00
-    Node* mRight;  // 0x08
-    u8 _pad10[0x1C - 0x10];
-    u32 mKey;      // 0x1C
-    f32 mValue;    // 0x20
+struct FloatMapOwner {
+    u8 _00[0xA8];
+    AnyTreePool mValues;  // 0xA8
 };
 
-struct KeyTreeOwner {
-    u8 _pad0[0xD0];
-    Node* mRoot;  // 0xD0
-};
-
-f32 FindValue(const KeyTreeOwner* o, u32 key) __asm__("_Z15FindValue7874CCPK11Owner7874CCj");  // 0x71007874CC
+f32 FindValue(const FloatMapOwner* o, u32 key) __asm__("_Z15FindValue7874CCPK11Owner7874CCj");  // 0x71007874CC
 
 // 0x71007874CC
-f32 FindValue(const KeyTreeOwner* o, u32 key) {
-    Node* node = o->mRoot;
+f32 FindValue(const FloatMapOwner* o, u32 key) {
+    RBNode* node = o->mValues.mMap.mTree.root;
     if (!node)
         return 0.0f;  // hot
-    Node* found = nullptr;  // warm 10
-#pragma nounroll
-    do {
-        u32 k = node->mKey;  // warm 20
-        Node** next = Opaque(&node->mRight);  // warm 20
-        if (!(k < key)) {  // warm 20
-            found = node;  // warm 20
-            next = &node->mLeft;  // warm 20
-        }  // warm 20
-        node = *next;  // warm 20
-    } while (node);  // warm 20
-    if (found && !(key < found->mKey))  // warm 10
-        return found->mValue;  // warm 10
+    RBNode* found = FirstNotLess(node, key);  // warm 20
+    if (found && !(key < KeyOf<u32>(found)))  // warm 10
+        return *(const f32*)((const u8*)found + 0x20);  // warm 10
     return 0.0f;  // warm 10
 }
 
@@ -361,89 +345,35 @@ u64 SizeClass(u64 size, u64 align) {
     return s > 8 ? (u64)1 << (32 - __builtin_clz((u32)s - 1)) : 8;
 }
 
-// --- 0x7100555CB0 / 0x710071896C: find in a binary tree keyed by u32 / s32, returns {node, tree}
-struct NodeU {
-    NodeU* mLeft;   // 0x00
-    NodeU* mRight;  // 0x08
-    u8 _pad10[0x1C - 0x10];
-    u32 mKey;       // 0x1C
-};
-
-struct TreeU {
-    u8 _pad0[0x18];
-    u8 mHeader[0x10];  // 0x18
-    NodeU* mRoot;      // 0x28
-};
-
-struct IterU {
-    NodeU* mNode;
-    void* mTree;
-};
-
-IterU Find(TreeU* t, u32 key) __asm__("_Z10Find555CB0P11TreeU555CB0j");  // 0x7100555CB0
+// --- 0x7100555CB0 / 0x710071896C: look up a node by its u32 / s32 key in a map over a pool (util/TreePool.h)
+RBTreeIter Find(AnyTreePool* pool, u32 key) __asm__("_Z10Find555CB0P11TreeU555CB0j");  // 0x7100555CB0
 
 // 0x7100555CB0
-[[gnu::cold]] IterU Find(TreeU* t, u32 key) {
-    NodeU* node = t->mRoot;
-    NodeU* found = nullptr;
+[[gnu::cold]] RBTreeIter Find(AnyTreePool* pool, u32 key) {
+    RBNode* node = pool->mMap.mTree.root;
+    RBNode* found = nullptr;
     if (!node)
         __asm__ volatile("");  // cold
     else {  // hot
-#pragma nounroll
-        do {
-            u32 k = node->mKey;
-            NodeU** next = Opaque(&node->mRight);
-            if (!(k < key)) {
-                found = node;
-                next = &node->mLeft;
-            }
-            node = *next;
-        } while (node);
+        found = FirstNotLess(node, key);
         if (found)
-            found = key < found->mKey ? nullptr : found;
+            found = key < KeyOf<u32>(found) ? nullptr : found;
     }
-    return {found, t->mHeader};
+    return {found, &pool->mMap.mTree};
 }
 
-struct NodeS {
-    NodeS* mLeft;   // 0x00
-    NodeS* mRight;  // 0x08
-    u8 _pad10[0x1C - 0x10];
-    s32 mKey;       // 0x1C
-};
-
-struct TreeS {
-    u8 _pad0[0x18];
-    u8 mHeader[0x10];  // 0x18
-    NodeS* mRoot;      // 0x28
-};
-
-struct IterS {
-    NodeS* mNode;
-    void* mTree;
-};
-
-IterS Find(TreeS* t, s32 key) __asm__("_Z10Find71896CP11TreeS71896Ci");  // 0x710071896C
+RBTreeIter Find(AnyTreePool* pool, s32 key) __asm__("_Z10Find71896CP11TreeS71896Ci");  // 0x710071896C
 
 // 0x710071896C
-[[gnu::cold]] IterS Find(TreeS* t, s32 key) {
-    NodeS* node = t->mRoot;
-    NodeS* found = nullptr;
+[[gnu::cold]] RBTreeIter Find(AnyTreePool* pool, s32 key) {
+    RBNode* node = pool->mMap.mTree.root;
+    RBNode* found = nullptr;
     if (node) {
-#pragma nounroll
-        do {
-            s32 k = node->mKey;
-            NodeS** next = Opaque(&node->mRight);
-            if (!(k < key)) {
-                found = node;
-                next = &node->mLeft;
-            }
-            node = *next;
-        } while (node);
+        found = FirstNotLess(node, key);
         if (found)
-            found = key < found->mKey ? nullptr : found;
+            found = key < KeyOf<s32>(found) ? nullptr : found;
     }
-    return {found, t->mHeader};
+    return {found, &pool->mMap.mTree};
 }
 
 // --- 0x71005DABE8: two value ranges, a convergence parameter and defaults
@@ -521,20 +451,13 @@ bool Check7015D0Fn(const Check* o) {
     return i > o->mMinIndex;
 }
 
-// --- 0x710077BFAC: sets a mode and tells the listener
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void OnMode(void* src, bool special);  // +0x10
-};
-
+// --- 0x710077BFAC: sets a mode; the signal link is on while the component is active and has one
 struct ModeOwner {
     u8 _pad0[0x1C];
     u8 mFlags;             // 0x1C
     u8 _pad1D[0x80 - 0x1D];
-    u8 mSource[8];        // 0x80
-    Listener* mListener;  // 0x88
-    u8 _pad90[0xF0 - 0x90];
+    SignalLink mLink;  // 0x80
+    u8 _C0[0xF0 - 0xC0];
     s32 mMode;            // 0xF0
 };
 
@@ -545,10 +468,10 @@ void SetMode(ModeOwner* o, s32 mode) {
     if (o->mMode == mode)
         return;
     o->mMode = mode;
-    Listener* l = o->mListener;
-    if (!l)
+    SignalBase* signal = o->mLink.mSignal;
+    if (!signal)
         return;
-    l->OnMode(Opaque((void*)o->mSource), (mode != -1) & IsActiveState(o->mFlags));
+    signal->SetActive(Opaque(&o->mLink), (mode != -1) & IsActiveState(o->mFlags));
 }
 
 // --- 0x71008ADC54: calls every member-function delegate in a list
@@ -777,23 +700,23 @@ void Add(IdListOwner* o, s32 id, bool flag) {
     PushBack(list, &v);
 }
 
-// --- 0x71007B9B60: destroys seven sound buffers
-struct Buffers {
+// --- 0x71007B9B60: destroys the seven curves of a rumble track of kind 2 (Rebuild7B8990.cpp)
+struct RumbleTrack2 {
     u8 _pad0[0x28];
-    u8 mBuffers[7][0x30];  // 0x28
+    KeyedCurve mCurves[7];  // 0x28
 };
 
-void Destroy(Buffers* o) __asm__("_Z13Destroy7B9B60P13Buffers7B9B60");  // 0x71007B9B60
+void Destroy(RumbleTrack2* o) __asm__("_Z13Destroy7B9B60P13Buffers7B9B60");  // 0x71007B9B60
 
 // 0x71007B9B60
-void Destroy(Buffers* o) {
-    DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[6]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[5]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[4]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[3]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[2]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)o->mBuffers[1]);
-    DestroySoundSmallBuffer((SoundSmallBuffer*)Opaque(o)->mBuffers[0]);
+void Destroy(RumbleTrack2* o) {
+    DestroyCurve(&o->mCurves[6]);
+    DestroyCurve(&o->mCurves[5]);
+    DestroyCurve(&o->mCurves[4]);
+    DestroyCurve(&o->mCurves[3]);
+    DestroyCurve(&o->mCurves[2]);
+    DestroyCurve(&o->mCurves[1]);
+    DestroyCurve(&Opaque(o)->mCurves[0]);
 }
 
 // --- 0x71007C6C34: derived object with an id and a 16-byte key

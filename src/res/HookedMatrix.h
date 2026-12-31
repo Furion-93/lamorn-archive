@@ -2,6 +2,7 @@
 // A shared matrix and its source for a hooked resource. Names are guesses.
 #include "types.h"
 #include "util/MaybeOwned.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 
 struct SharedMatrix {
@@ -12,11 +13,7 @@ struct SharedMatrix {
     ~SharedMatrix() { mOwner->Release(); }
 };
 
-class KeptSource {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+struct KeptSource : OwnedObject {};
 
 struct NoAllocator {};
 

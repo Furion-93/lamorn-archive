@@ -6,6 +6,14 @@
 
 class RefCounted;
 
+// an object that belongs to the one who gets the pointer (OwnedPtr in util/OwnedObject.h, InlineUnique)
+template <typename T>
+struct MadeUnique {
+    ~MadeUnique();
+
+    T* mPtr;
+};
+
 // a new shared object with the block that counts its references, for a TSharedPtr (util/SharedPtr.h) or TKeyedPtr
 // (util/KeyedSharedPtr.h) to take over. Block is the type of the block where it is known.
 template <typename T, typename Block = RefCounted>

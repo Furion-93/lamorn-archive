@@ -1,16 +1,12 @@
 // Takes the position with that key out of a set of positions; the later ones move up. Names are guesses.
+#include "util/HeapArray.h"
 #include "world/PositionSet.h"
-
-struct PositionList {
-    s32 mCount;
-    Position* mData;
-};
 
 // M: the original addresses the array through one base register and strength-reduces the copy loop
 // into a byte offset
 // 0x7100506F94
 void PositionSetOwner::RemovePosition(u32 key) {
-    PositionList& positions = *(PositionList*)&mSet.mPositionCount;
+    HeapArray<Position>& positions = *(HeapArray<Position>*)&mSet.mPositionCount;
     if (positions.mCount == 0)
         return;
     Position* data = positions.mData;

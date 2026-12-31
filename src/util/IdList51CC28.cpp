@@ -2,14 +2,9 @@
 // capacity is the span's count: inline from +0x14 unless the reserve at 0x71002DBFFC moved them to the
 // heap (byte at +0xC), where the heap list at +0x18 takes them. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 extern u8 kIdListVtable[] __asm__("g_71017BEA00");
-
-struct Span {
-    s32 mCount;
-    u8 _04[4];
-    const u32* mData;  // 0x08
-};
 
 struct HeapList {
     u64 mUnk00;
@@ -34,12 +29,12 @@ struct IdList {
 void Reserve(Array* array, s64 count) __asm__("Fn_71002DBFFC");
 void Insert(HeapList* list, u32* pos, s64 count, const u32* src) __asm__("Fn_710051CD10");
 
-void InitIdList(IdList* self, const Span* ids) __asm__("Fn_710051CC28");
+void InitIdList(IdList* self, const HeapArray<const u32>* ids) __asm__("Fn_710051CC28");
 
 // M: the original sign-extends the size before the shift loop and swaps two of its registers.
 // equiv INCONCLUSIVE without notes (72 % / 71 %).
 // 0x710051CC28
-void InitIdList(IdList* self, const Span* ids) {
+void InitIdList(IdList* self, const HeapArray<const u32>* ids) {
     self->mVtable = kIdListVtable;
     s64 n = ids->mCount;
     const u32* src = ids->mData;

@@ -13,13 +13,9 @@ extern const u16 kSidesAround __asm__("g_71013D0322");           // 0x71013D0322
 extern const u16 kFrontAndBackOnly __asm__("g_71013D0E2E");      // 0x71013D0E2E, 0x18
 extern const u16 kFrontAndBackOfDamage __asm__("g_71013D0324");  // 0x71013D0324, the same
 
-struct MaskOwner;
-struct MaskEntry;
-u64 BuildEntryMask(MaskOwner* self, const MaskEntry* entries, u64 count, bool checkKeys);  // 0x7100324D00
-
 // the bits of HitHalf::mFlags and the conditions that set them
-extern const MaskEntry kHitFlags[] __asm__("g_71018FFD68");       // 0x71018FFD68, for HitPair::mSecond
-extern const MaskEntry kFirstHitFlags[] __asm__("g_71018FFAF8");  // 0x71018FFAF8, for HitPair::mFirst
+extern const HitFlag kHitFlags[] __asm__("g_71018FFD68");       // 0x71018FFD68, for HitPair::mSecond
+extern const HitFlag kFirstHitFlags[] __asm__("g_71018FFAF8");  // 0x71018FFAF8, for HitPair::mFirst
 extern const DamageInfo kNoDamage __asm__("g_71018FF5D8");        // 0x71018FF5D8
 
 // for entities with two of the flags
@@ -86,8 +82,8 @@ inline void DamageHandler::ApplyRule(StateContext* ctx, const HitRules* rules, c
     if (mSelector.mIndex == -1)
         return;
 
-    u64 flags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kHitFlags, 39, true);
-    u64 firstFlags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kFirstHitFlags, 26, true);
+    u64 flags = CollectHitFlags(&mConditions.mConditions, kHitFlags, 39, true);
+    u64 firstFlags = CollectHitFlags(&mConditions.mConditions, kFirstHitFlags, 26, true);
     if (flags == 1) {
         if (mConditions.mReaction.mMakesHalves)
             Copy(second, MakeHitHalf({GetIdOf(source->mEntity)}, 1, {source->mOtherComponent}));
@@ -261,8 +257,8 @@ HitPair DamageHandler::HitByDamage(StateContext* ctx, const HitRules* rules, con
         FireHitConnections(ctx, mConditions.mReaction.mHitNumber);
         TellListeners(ctx);
     }
-    u64 allFlags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kHitFlags, 39, true);
-    u64 allFirstFlags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kFirstHitFlags, 26, true);
+    u64 allFlags = CollectHitFlags(&mConditions.mConditions, kHitFlags, 39, true);
+    u64 allFirstFlags = CollectHitFlags(&mConditions.mConditions, kFirstHitFlags, 26, true);
     if (allFlags == 1 && allFirstFlags == 1)
         return HitPair();
 

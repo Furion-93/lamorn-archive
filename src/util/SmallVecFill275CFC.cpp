@@ -3,22 +3,14 @@
 // first. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/SpillArray.h"
 
 struct List {
     s32 mCount;      // 0x00
     u64 mItems[6];   // 0x08
 };
 
-struct SmallVec {
-    s32 mSize;          // 0x00
-    bool mOnHeap;       // 0x04
-    s32 mInlineCount;   // 0x08
-    List mInline[8];    // 0x10
-    s32 mHeapCount;     // 0x1D0
-    s32 mHeapCapacity;  // 0x1D4
-    List* mHeap;        // 0x1D8
-    List* mData;        // 0x1E0
-};
+using SmallVec = SpillArray<List, 8>;
 
 void Reserve(SmallVec* self, u64 count) __asm__("_Z10Init275F28P9Obj275F28m");
 
@@ -29,16 +21,16 @@ void SmallVecFill(SmallVec* self, u64 count, const List* value) __asm__("fn_7100
 // the list moves of the grow path out of line.
 // 0x7100275CFC
 void SmallVecFill(SmallVec* self, u64 count, const List* value) {
-    self->mSize = 0;
-    self->mOnHeap = false;
+    self->mCount = 0;
+    self->mIsOnHeap = false;
     self->mInlineCount = 0;
     List* inl = self->mInline;
-    self->mHeapCount = 0;
-    self->mHeapCapacity = 0;
-    self->mHeap = nullptr;
+    self->mHeap.mCount = 0;
+    self->mHeap.mCapacity = 0;
+    self->mHeap.mData = nullptr;
     self->mData = inl;
     Reserve(self, count);
-    if (!self->mOnHeap) {
+    if (!self->mIsOnHeap) {
         s64 cur = self->mInlineCount;
         if (count != (u64)cur) {
             if (count > (u64)cur) {
@@ -59,13 +51,13 @@ void SmallVecFill(SmallVec* self, u64 count, const List* value) {
             }
         }
     } else {
-        s64 cur = self->mHeapCount;
+        s64 cur = self->mHeap.mCount;
         if (count != (u64)cur) {
             if (count > (u64)cur) {
-                if ((u64)self->mHeapCapacity < count) {
+                if ((u64)self->mHeap.mCapacity < count) {
                     List* block = (List*)AllocArray(count * sizeof(List));  // warm 1
-                    List* old = self->mHeap;  // warm 1
-                    if (s32 n = self->mHeapCount) {  // warm 1
+                    List* old = self->mHeap.mData;  // warm 1
+                    if (s32 n = self->mHeap.mCount) {  // warm 1
                         List* d = block;  // cold
                         for (List *s = old, *end = old + n; s != end; s++, d++) {  // cold
                             s32 m = s->mCount;  // cold
@@ -75,15 +67,15 @@ void SmallVecFill(SmallVec* self, u64 count, const List* value) {
                                 d->mItems[k] = s->mItems[k];  // cold
                             s->mCount = 0;  // cold
                         }
-                        old = self->mHeap;  // cold
+                        old = self->mHeap.mData;  // cold
                     }
                     HeapFree(old);  // warm 1
-                    cur = self->mHeapCount;  // warm 1
-                    self->mHeap = block;  // warm 1
-                    self->mHeapCapacity = (s32)count;  // warm 1
+                    cur = self->mHeap.mCount;  // warm 1
+                    self->mHeap.mData = block;  // warm 1
+                    self->mHeap.mCapacity = (s32)count;  // warm 1
                 }
                 s64 n = count - cur;
-                List* d = &self->mHeap[cur];
+                List* d = &self->mHeap.mData[cur];
                 for (s64 i = 0; i < n; i++, d++) {
                     s64 m = value->mCount;
                     d->mCount = (s32)m;
@@ -93,12 +85,12 @@ void SmallVecFill(SmallVec* self, u64 count, const List* value) {
                     for (; m != 0; m--)
                         *dst++ = *src++;  // cold
                 }
-                self->mHeapCount = (s32)count;
+                self->mHeap.mCount = (s32)count;
             } else {
-                self->mHeapCount = (s32)count;
+                self->mHeap.mCount = (s32)count;
             }
         }
-        self->mData = self->mHeap;
+        self->mData = self->mHeap.mData;
     }
-    self->mSize = (s32)count;
+    self->mCount = (s32)count;
 }

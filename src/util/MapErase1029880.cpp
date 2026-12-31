@@ -1,25 +1,19 @@
-// Erases one node of a map whose values hold a shared buffer (the iterator's successor is computed
-// and dropped, as an erase(iterator) returning the next one). Names are guesses.
+// Removes a node from a map whose values begin with a string (the names of the choices of a selector, see
+// ui/EnumSelectorComponent.h, are one). The next node is looked for, but not used. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/RBTree.h"
 
-struct BufHolder;
-void ReleaseString(BufHolder* h) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00");  // 0x71005B5E00
+struct String;
+void ReleaseString(String* string) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00");  // 0x71005B5E00
 
-struct BufMap {
-    u32 unk00;
-    s32 mCount;            // 0x04
-    RBTreeAnchor mTree;    // 0x08
-};
-
-void EraseNode(BufMap* map, RBNode* node, RBTreeAnchor* itTree)
+void EraseNode(RBTreeMap* map, RBTreeIter it)
     __asm__("_Z16EraseNode1029880P13BufMap1029880P6RBNodeP12RBTreeAnchor");  // 0x7101029880
 
 // 0x7101029880
-void EraseNode(BufMap* map, RBNode* node, RBTreeAnchor* itTree) {
-    RBTreeNext(itTree, node);
-    RBNode* n = RBTreeErase(&map->mTree, node);
-    ReleaseString((BufHolder*)((u8*)n + 0x24));
-    Free(n);
+void EraseNode(RBTreeMap* map, RBTreeIter it) {
+    RBTreeNext(it.mTree, it.mNode);
+    RBNode* node = RBTreeErase(&map->mTree, it.mNode);
+    ReleaseString((String*)((u8*)node + 0x24));
+    Free(node);
     --map->mCount;
 }

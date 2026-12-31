@@ -1,13 +1,8 @@
-// Pushes an event onto a fixed stack of 8 (overwriting the top when full) and notifies the listener.
-// Names are guesses.
+// Pushes an event onto a fixed stack of 8 (overwriting the top when full) and switches the signal link of the
+// component on, so that it is called to handle it. Names are guesses.
 #include "types.h"
 #include "unk/InlineVec.h"
-
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify(void* source, u32 kind);  // 0x10
-};
+#include "util/SignalLink.h"
 
 struct Event {
     U64Align4 mValue;  // 0x00
@@ -19,18 +14,17 @@ struct EventStack {
     Event mEvents[8];  // 0x04
 };
 
-struct Queue {
+struct EventComponent {
     u8 unk00[0x40];
-    u8 mSource[8];        // 0x40
-    Listener* mListener;  // 0x48
-    u8 unk50[0xA4];
+    SignalLink mLink;  // 0x40
+    u8 _80[0xF4 - 0x80];
     EventStack mStack;    // 0xF4
 };
 
-void PushEvent(Queue* self, u64 value) __asm__("_Z15PushEventF5C720P11QueueF5C720m");  // 0x7100F5C720
+void PushEvent(EventComponent* self, u64 value) __asm__("_Z15PushEventF5C720P11QueueF5C720m");  // 0x7100F5C720
 
 // 0x7100F5C720
-void PushEvent(Queue* self, u64 value) {
+void PushEvent(EventComponent* self, u64 value) {
     if (self->mStack.mCount == 8)
         self->mStack.mCount = 7;
     s32 count = self->mStack.mCount;
@@ -38,6 +32,5 @@ void PushEvent(Queue* self, u64 value) {
     e->mState = 0;
     e->mValue = value;
     ++self->mStack.mCount;
-    if (self->mListener)
-        self->mListener->Notify(self->mSource, 1);
+    self->mLink.SetActive(true);
 }

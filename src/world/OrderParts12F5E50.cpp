@@ -23,6 +23,8 @@
 #include "util/Heap.h"
 
 #include "b5/RingU32Insert.h"
+#include "util/Ring.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 #include "world/Room.h"
 
@@ -39,18 +41,7 @@ struct KeyHeap {
     u32* mData;
 };
 
-struct KeyVec {
-    s32 mCount;          // 0x00
-    bool mOnHeap;        // 0x04
-    s32 mInlineCount;    // 0x08
-    u32 mInline[16];     // 0x0C
-    KeyHeap mHeap;  // 0x50
-    u32* mData;          // 0x60
-
-    [[gnu::always_inline]] KeyVec()
-        : mCount(0), mOnHeap(false), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}
-    [[gnu::always_inline]] ~KeyVec() { HeapFree(mHeap.mData); }
-
+struct KeyVec : OwnedSpillArray<u32, 16, KeyHeap> {
     [[gnu::always_inline]] void HeapReserve(s64 n) {
         if (mHeap.mCapacity < (u32)n) {
             u32* data = (u32*)HeapAllocArray(n * 4);
@@ -77,25 +68,25 @@ struct KeyVec {
         mHeap.mData[mHeap.mCount++] = v;
     }
     [[gnu::always_inline]] void ToHeap(s64 n) {
-        mOnHeap = true;
+        mIsOnHeap = true;
         HeapReserve(n);
         for (u32 *p = mInline, *end = mInline + mInlineCount; p != end; p++)
             HeapPush(*p);
         mData = mHeap.mData;
     }
     [[gnu::always_inline]] void Reserve(s64 n) {
-        if ((u32)n > 16 && !mOnHeap)
+        if ((u32)n > 16 && !mIsOnHeap)
             ToHeap(n);
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             HeapReserve(n);
             mData = mHeap.mData;
         }
     }
     [[gnu::always_inline]] void Push(u32 v) {
         s64 n = (s64)mCount + 1;
-        if ((u32)n > 16 && !mOnHeap)
+        if ((u32)n > 16 && !mIsOnHeap)
             ToHeap(n);
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             HeapPush(v);
             mData = mHeap.mData;
         } else {
@@ -106,14 +97,8 @@ struct KeyVec {
 };
 static_assert(sizeof(KeyVec) == 0x68);
 
-// a ring of up to 16 u32 inline (begin and end pointers wrap at the end of the inline part)
-struct InlineRing {
-    u32 mCount;       // 0x00
-    u32 mInline[16];  // 0x04
-    u32* mBegin;      // 0x48
-    u32* mEnd;        // 0x50
-};
-static_assert(sizeof(InlineRing) == 0x58);
+typedef InlineRing<u32, 16> KeyRing;
+static_assert(sizeof(KeyRing) == 0x58);
 
 struct Ptrs {
     u64 m00;
@@ -180,11 +165,11 @@ struct PartObject {
 void ResetState(void* state) __asm__("Fn_71012613B4");  // 0x71012613B4
 void Prepare(Self* self, EntityWorld* world, const u32* start, Out* out)
     __asm__("_Z10Init9E7728P9Obj9E7728PhS1_m");                                 // 0x71009E7728
-InlineRing OrderKeys(EntityWorld* world, EntityBase* owner, KeyVec* keys, u32 key)
+KeyRing OrderKeys(EntityWorld* world, EntityBase* owner, KeyVec* keys, u32 key)
     __asm__("Fn_7100985770");                                                   // 0x7100985770
 void ReservePtrs(Ptrs* v, s64 n) __asm__("Fn_71009E82A8");         // 0x71009E82A8
-void CopyRing(InlineRing* dst, const InlineRing* src) __asm__("Fn_71012F676C");  // 0x71012F676C
-void SortParts(Part* first, Part* last, InlineRing* order)
+void CopyRing(KeyRing* dst, const KeyRing* src) __asm__("Fn_71012F676C");  // 0x71012F676C
+void SortParts(Part* first, Part* last, KeyRing* order)
     __asm__("_Z10Init83D380P9Obj83D380Phmf");                                   // 0x710083D380
 void FireTypedConnections(EntityBase* self, EntityWorld* ctx, const Id* type, StateId state)
     __asm__("_Z26FireTypedConnections886C5CP16CEntityComponentP12StateContextPKj7StateId");  // 0x7100886C5C
@@ -232,11 +217,11 @@ void OrderParts(Self* self, EntityWorld* world, const u32* start, Out* out) {
                 keys.Push(p->mKey);
         }
         EntityBase* o = Owner(world, self);
-        InlineRing order = OrderKeys(world, o, &keys, self->mDef->mOrderKey);
+        KeyRing order = OrderKeys(world, o, &keys, self->mDef->mOrderKey);
         Ptrs tmp = {0, nullptr};
         ReservePtrs(&tmp, self->mPartCount);
         Part* first = self->mParts;
-        InlineRing copy;
+        KeyRing copy;
         CopyRing(&copy, &order);
         SortParts(first, first + self->mPartCount, &copy);
     }

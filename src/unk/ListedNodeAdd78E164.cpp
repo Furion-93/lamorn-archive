@@ -32,13 +32,7 @@ NodeIter AddNode(NodeListOwner<0x90>* self, const BoundCallback* cb) {
     n->SetVtable(kNodeVtableA);
     n->mPrev = nullptr;
     n->mNext = nullptr;
-    n->mCallback = {};
-    n->mCallback.mSelf = cb->mSelf;
-    void* function = cb->mFn;
-    u64 adjust = cb->mUnk10;
-    n->mCallback.mFn = function;
-    n->mCallback.mUnk10 = adjust;
-    n->mCallback.mPlain = cb->mPlain;
+    n->mCallback.CopyFrom(*cb);
     if (n->mCallback.mPlain)
         n->mCallback.mSelf = &n->mCallback;  // cold
     n->mList = list;
@@ -69,13 +63,7 @@ NodeIter AddNode(NodeListOwner<0x8F8>* self, const BoundCallback* cb) {
     n->SetVtable(kNodeVtableB);
     n->mPrev = nullptr;
     n->mNext = nullptr;
-    n->mCallback = {};
-    n->mCallback.mSelf = cb->mSelf;
-    void* function = cb->mFn;
-    u64 adjust = cb->mUnk10;
-    n->mCallback.mFn = function;
-    n->mCallback.mUnk10 = adjust;
-    n->mCallback.mPlain = cb->mPlain;
+    n->mCallback.CopyFrom(*cb);
     if (n->mCallback.mPlain)
         n->mCallback.mSelf = &n->mCallback;  // cold
     n->mList = list;
@@ -106,13 +94,7 @@ NodeIter AddNode(NodeListOwner<0x50>* self, const BoundCallback* cb) {
     n->SetVtable(kNodeVtableC);
     n->mPrev = nullptr;
     n->mNext = nullptr;
-    n->mCallback = {};
-    n->mCallback.mSelf = cb->mSelf;
-    void* function = cb->mFn;
-    u64 adjust = cb->mUnk10;
-    n->mCallback.mFn = function;
-    n->mCallback.mUnk10 = adjust;
-    n->mCallback.mPlain = cb->mPlain;
+    n->mCallback.CopyFrom(*cb);
     if (n->mCallback.mPlain)
         n->mCallback.mSelf = &n->mCallback;  // cold
     n->mList = list;
@@ -143,13 +125,7 @@ NodeIter AddNode(NodeListOwner<0x98>* self, const BoundCallback* cb) {
     n->SetVtable(kNodeVtableD);
     n->mPrev = nullptr;
     n->mNext = nullptr;
-    n->mCallback = {};
-    n->mCallback.mSelf = cb->mSelf;
-    void* function = cb->mFn;
-    u64 adjust = cb->mUnk10;
-    n->mCallback.mFn = function;
-    n->mCallback.mUnk10 = adjust;
-    n->mCallback.mPlain = cb->mPlain;
+    n->mCallback.CopyFrom(*cb);
     if (n->mCallback.mPlain)
         n->mCallback.mSelf = &n->mCallback;  // cold
     n->mList = list;
@@ -180,13 +156,7 @@ NodeIter AddNode(NodeListOwner<0x268>* self, const BoundCallback* cb) {
     n->SetVtable(kNodeVtableE);
     n->mPrev = nullptr;
     n->mNext = nullptr;
-    n->mCallback = {};
-    n->mCallback.mSelf = cb->mSelf;
-    void* function = cb->mFn;
-    u64 adjust = cb->mUnk10;
-    n->mCallback.mFn = function;
-    n->mCallback.mUnk10 = adjust;
-    n->mCallback.mPlain = cb->mPlain;
+    n->mCallback.CopyFrom(*cb);
     if (n->mCallback.mPlain)
         n->mCallback.mSelf = &n->mCallback;  // cold
     n->mList = list;
@@ -217,13 +187,7 @@ NodeIter AddNode(NodeListOwner<0x88>* self, const BoundCallback* cb) {
     n->SetVtable(kNodeVtableC);
     n->mPrev = nullptr;
     n->mNext = nullptr;
-    n->mCallback = {};
-    n->mCallback.mSelf = cb->mSelf;
-    void* function = cb->mFn;
-    u64 adjust = cb->mUnk10;
-    n->mCallback.mFn = function;
-    n->mCallback.mUnk10 = adjust;
-    n->mCallback.mPlain = cb->mPlain;
+    n->mCallback.CopyFrom(*cb);
     if (n->mCallback.mPlain)
         n->mCallback.mSelf = &n->mCallback;  // cold
     n->mList = list;

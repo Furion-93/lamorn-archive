@@ -1,9 +1,9 @@
 // Latches a block of eight values and scales the maxima of two curves over a list of inputs by the
 // current weight (all zero when the weight is ~0). Names are guesses.
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "types.h"
-#include "math/CurveValue.h"
 #include "util/Opaque.h"
 
 struct Block {
@@ -17,8 +17,8 @@ struct CurveMax {
     f32 mInputs[4];    // 0x0C
     Block mBlock;      // 0x1C
     u8 unk3C[4];
-    u8 mCurveA[0x30];  // 0x40
-    u8 mCurveB[0x30];  // 0x70
+    KeyedCurve mCurveA;  // 0x40
+    KeyedCurve mCurveB;  // 0x70
     f32 mScaleBX;      // 0xA0
     f32 mScaleBY;      // 0xA4
     u8 mUseA;          // 0xA8
@@ -48,7 +48,7 @@ void UpdateCurveMax(CurveMax* c) {  // hot
         f32 max = 0.0f;  // warm 300
         s64 left = c->mCount * (s32)4;  // warm 300
         f32* it = Opaque(c->mInputs);  // warm 300
-        const u8* curve = Opaque(c->mCurveA);  // warm 300
+        const KeyedCurve* curve = Opaque(&c->mCurveA);  // warm 300
 #pragma nounroll
         for (; left != 0; left -= 4) {  // warm 300
             f32 v = EvaluateCurveAt(curve, *it++, nullptr);
@@ -60,7 +60,7 @@ void UpdateCurveMax(CurveMax* c) {  // hot
         f32 max = 0.0f;  // warm 500
         s64 left = c->mCount * (s32)4;  // warm 500
         f32* it = Opaque(c->mInputs);  // warm 500
-        const u8* curve = Opaque(c->mCurveB);  // warm 500
+        const KeyedCurve* curve = Opaque(&c->mCurveB);  // warm 500
 #pragma nounroll
         for (; left != 0; left -= 4) {  // warm 500
             f32 v = EvaluateCurveAt(curve, *it++, nullptr);  // warm 500

@@ -1,15 +1,10 @@
 // Buckets of 0x14-byte records keyed by their first word: removing one record. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct IdRecord14 {
     u32 mId;
     u32 mData[4];
-};
-
-struct IdRecordBucket {
-    s32 mCount;         // 0x00
-    s32 mCapacity;      // 0x04
-    IdRecord14* mData;  // 0x08
 };
 
 // which bucket holds a record, and its id
@@ -18,12 +13,13 @@ struct IdBucketKey {
     s32 mBucket;  // 0x04
 };
 
-void RemoveIdRecord(IdRecordBucket* buckets, const IdBucketKey* key);  // 0x71002BF45C
+void RemoveIdRecord(HeapArray<IdRecord14>* buckets, const IdBucketKey* key)
+    __asm__("_Z14RemoveIdRecordP14IdRecordBucketPK11IdBucketKey");  // 0x71002BF45C
 
 // M: the original indexes the move loop by byte offset from the data field's address
 // 0x71002BF45C
-void RemoveIdRecord(IdRecordBucket* buckets, const IdBucketKey* key) {
-    IdRecordBucket* bucket = &buckets[key->mBucket];
+void RemoveIdRecord(HeapArray<IdRecord14>* buckets, const IdBucketKey* key) {
+    HeapArray<IdRecord14>* bucket = &buckets[key->mBucket];
     s32 count = bucket->mCount;
     if (count == 0)
         return;

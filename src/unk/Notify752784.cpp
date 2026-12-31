@@ -1,9 +1,8 @@
-// Passes the object's value at +0x40 to its target (vtable +0x10) together with a flag: set when the
-// object is active and its linked record reports it (directly when its index
-// is set, otherwise only together with a second flag). Names are guesses.
+// Switches the signal link of a component: it is on while the component is active and so is its record; a record
+// without an index also needs a second flag. Names are guesses.
 #include "game/ComponentState.h"
 #include "types.h"
-#include "unk/NotifyTarget.h"
+#include "util/SignalLink.h"
 
 struct Record {
     u8 _00[0x6C];
@@ -14,20 +13,18 @@ struct Record {
     u8 mActive;     // 0xB9
 };
 
-struct Object {
+struct LinkedComponent {
     u8 _00[0x1C];
     u8 mFlags;         // 0x1C
     u8 _1D[0x40 - 0x1D];
-    u8 mValue[8];     // 0x40
-    Target* mTarget;  // 0x48
-    u8 _50[0x80 - 0x50];
+    SignalLink mLink;  // 0x40
     Record* mRecord;  // 0x80
 
-    void Notify() __asm__("_ZN9Obj7527846NotifyEv");  // 0x7100752784
+    void UpdateLink() __asm__("_ZN9Obj7527846NotifyEv");  // 0x7100752784
 };
 
 // 0x7100752784
-void Object::Notify() {
+void LinkedComponent::UpdateLink() {
     bool active = false;
     if (Record* r = mRecord) {
         if (r->mIndex != -1)
@@ -35,6 +32,6 @@ void Object::Notify() {
         else
             active = (r->mUnset != 0) & (r->mActive != 0);  // warm 100
     }
-    if (Target* t = mTarget)
-        t->Set(mValue, IsActiveState(mFlags) && active);
+    if (SignalBase* signal = mLink.mSignal)
+        signal->SetActive(&mLink, IsActiveState(mFlags) && active);
 }

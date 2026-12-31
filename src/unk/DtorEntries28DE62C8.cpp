@@ -6,17 +6,13 @@
 // latch (ldrsw after the increment).
 #include "memory/GameMemory.h"
 #include "types.h"
+#include "util/OwnedObject.h"
 
 extern u8 kVtable[] __asm__("g_710178EA40");
 
-struct EntryObj {
-    virtual void Unk00();
-    virtual void Release();  // +0x08
-};
-
 struct Entry {
     u64 mUnk00;
-    EntryObj* mObj;  // 0x08
+    OwnedObject* mObj;  // 0x08
     u8 _10[0x18];
 };
 
@@ -42,8 +38,8 @@ void Dtor(Self* self) { // hot
         if (self->mCount >= 1) {  // warm 400
             s64 i = 0;  // warm 400
             do {
-                if (EntryObj* obj = self->mEntries[i].mObj) {  // warm 400
-                    obj->Release();  // warm 400
+                if (OwnedObject* obj = self->mEntries[i].mObj) {  // warm 400
+                    obj->Delete();  // warm 400
                     self->mEntries[i].mObj = nullptr;  // warm 400
                 }
             } while (++i < self->mCount);  // warm 400

@@ -4,15 +4,12 @@
 #include "util/Heap.h"
 #include "util/HeapPtr.h"
 #include "util/MaybeOwned.h"
+#include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
 
 namespace {
 
-class BoundObject {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08, deleting destructor
-};
+struct BoundObject : OwnedObject {};
 
 }  // namespace
 

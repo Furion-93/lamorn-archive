@@ -9,21 +9,13 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
+#include "util/BoundCallback.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 
-struct SmallBuf {
-    u32 mUnk00;        // 0x00
-    u8 mUnk04;         // 0x04
-    u32 mUnk08;        // 0x08
-    u8 mInline[0x64];  // 0x0C
-    u64 mUnk70;        // 0x70
-    void* mHeap;       // 0x78
-    u8* mData;         // 0x80
-
-    SmallBuf() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk70(0), mHeap(nullptr), mData(mInline) {}
-    ~SmallBuf() { HeapFree(mHeap); }
-};
+using SmallBuf = OwnedSpillArray<u32, 25>;
 
 struct Opt {
     u32 mData[0xC];
@@ -57,18 +49,6 @@ struct Result {
     }
 };
 
-struct Callback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mUnk18;
-};
-
-struct IdList {
-    s32 mCount;
-    u32* mData;  // 0x08
-};
-
 struct Config {
     u8 _00[0x10DC];
     f32 mA;  // 0x10DC
@@ -99,7 +79,7 @@ struct HandleLinker {
     u8 _928[0x9D0 - 0x928];
     u8 mHasSecond;           // 0x9D0
     u8 _9D1[0xCA8 - 0x9D1];
-    IdList mExcluded;  // 0xCA8
+    HeapArray<u32> mExcluded;  // 0xCA8
     u8 _CB8[0xD28 - 0xCB8];
     u32 mFound;              // 0xD28
     u8 _D2C[0xEA4 - 0xD2C];
@@ -115,9 +95,9 @@ struct HandleList {
 
 NOCAPTURE Result Query1235A20Fn(EntityBase* e, EntityWorld* world, Query* q, u8* setup, u32 one)
     __asm__("_ZN16CDamageComponent13PredictDamageEP12StateContextRK12DamageSourceRK10DamageInfob");  // 0x7100383CE0
-void UpdateExcluded(EntityWorld* world, const u32* id, IdList* list) __asm__("Fn_710026DCD0");
+void UpdateExcluded(EntityWorld* world, const u32* id, HeapArray<u32>* list) __asm__("Fn_710026DCD0");
 void Setup(u8* setup, EntityWorld* world, const u32* id, const u32* handle, SmallBuf* buf,
-           const u32* def, Opt* b, Opt* a, Callback* empty, Callback* cb)
+           const u32* def, Opt* b, Opt* a, BoundCallback* empty, BoundCallback* cb)
     __asm__("Fn_7100572CA0");  // 0x7100572CA0
 void FinishA(HandleLinker* self, EntityWorld* world) __asm__("_Z10InitCC7A20P9ObjCC7A20Ph");
 void FinishB(HandleLinker* self, EntityWorld* world) __asm__("_Z10InitCC7C1CP9ObjCC7C1Cmfff");
@@ -195,8 +175,8 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
                 Opt b;
                 b.mHas = false;
                 self->mUnk47C = 0xFFFFFFFF;
-                Callback cb = {self, (void*)&OnHitEntity, 0, 0};
-                Callback empty = {nullptr, nullptr, 0, 0};
+                BoundCallback cb = {self, (void*)&OnHitEntity};
+                BoundCallback empty = {};
                 if (self->mHasSecond)
                     self->mUnk924 = 0xFFFFFFFF;
                 {

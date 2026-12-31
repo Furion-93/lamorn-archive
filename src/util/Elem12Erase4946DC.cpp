@@ -1,13 +1,14 @@
 // erase(first, last) on a {count, data} vector of 12-byte plain elements. Names are guesses.
 #include "types.h"
 #include "util/Elem12.h"
+#include "util/HeapArray.h"
 
-Elem12* EraseElem12(Elem12Vector* v, Elem12* first, Elem12* last)
+Elem12* EraseElem12(HeapArray<Elem12>* v, Elem12* first, Elem12* last)
     __asm__("_Z18EraseElem12_4946DCP18Elem12Vector4946DCP13Elem12_4946DCS2_");  // 0x71004946DC
 
 // m: LLVM 19 materializes the 1/12 multiplier with an eor instead of a second movk.
 // 0x71004946DC
-Elem12* EraseElem12(Elem12Vector* v, Elem12* first, Elem12* last) {
+Elem12* EraseElem12(HeapArray<Elem12>* v, Elem12* first, Elem12* last) {
     if (first == last)
         return first;
     s64 index = ((char*)first - (char*)v->mData) / (s64)sizeof(Elem12);
@@ -22,11 +23,11 @@ Elem12* EraseElem12(Elem12Vector* v, Elem12* first, Elem12* last) {
     return first;
 }
 
-Elem12* EraseElem12_1CED24(Elem12Vector* v, Elem12* first, Elem12* last)
+Elem12* EraseElem12_1CED24(HeapArray<Elem12>* v, Elem12* first, Elem12* last)
     __asm__("_Z18EraseElem12_1CED24P18Elem12Vector4946DCP13Elem12_4946DCS2_");  // 0x71001CED24
 
 // 0x71001CED24
-Elem12* EraseElem12_1CED24(Elem12Vector* v, Elem12* first, Elem12* last) {  // hot 10000
+Elem12* EraseElem12_1CED24(HeapArray<Elem12>* v, Elem12* first, Elem12* last) {  // hot 10000
     if (first == last)
         return first;
     s64 index = ((char*)first - (char*)v->mData) / (s64)sizeof(Elem12);

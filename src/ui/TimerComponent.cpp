@@ -9,7 +9,7 @@
 #include "util/Random.h"
 #include "world/Room.h"
 
-void ResetTargetsTo(BlendTargets** slot, BlendTargets* targets) __asm__("Fn_71003F068C");  // 0x71003F068C
+void ResetTargetsTo(OwnedBlendTargets** slot, OwnedBlendTargets* targets) __asm__("Fn_71003F068C");  // 0x71003F068C
 void SetSenderOutline(OptionalSender* self, const SenderInfo* sender) __asm__("Fn_7100B4CAC8");  // 0x7100B4CAC8
 
 CEntityComponent* ResolveActivator(StateContext* ctx, ActivatorHandle* activator)
@@ -43,10 +43,10 @@ f32 CTimerComponent::GetDuration() const {
 
 // passes the elapsed part of the duration on to the linked components
 [[gnu::always_inline]] inline void CTimerComponent::ShowProgress(StateContext* ctx) {
-    BlendTargets* targets = mTargets;
+    BlendTargetList* targets = mTargets;
     f32 blend = GetProgress();
     SenderInfo self;
-    FillSender(self);
+    FillOwnSender(self);
     SenderInfo sender;
     mSender.GetOr(sender, self);
     ApplyBlend(targets, ctx, this, &sender, blend);
@@ -111,7 +111,7 @@ void CTimerComponent::Activate(StateContext* ctx) {
         return;
     }
     if (!mTargets) {  // cold
-        BlendTargets* targets = new ("NA(0)", nullptr) BlendTargets;  // cold
+        OwnedBlendTargets* targets = new ("NA(0)", nullptr) OwnedBlendTargets;  // cold
         MoveTargets(&mTargets, &targets);  // cold
         ResetTargets(&targets);  // cold
     }
@@ -121,9 +121,9 @@ void CTimerComponent::Activate(StateContext* ctx) {
         ActivateTargets(mTargets, ctx, this, true);  // cold
         PrepareTargets(mTargets, ctx, this);  // cold
         f32 blend = GetProgress();  // cold
-        BlendTargets* targets = mTargets;  // cold
+        BlendTargetList* targets = mTargets;  // cold
         SenderInfo sender;  // cold
-        FillSender(sender);  // cold
+        FillOwnSender(sender);  // cold
         ApplyBlend(targets, ctx, this, &sender, blend);  // cold
     }
 }
@@ -157,15 +157,14 @@ void CTimerComponent::RememberActivator(StateContext* ctx, ActivatorHandle* acti
     u32 handle = activator->mHandle;  // cold
     if (handle == kNullHandle)        // cold
         return;  // cold
-    sender.sender = handle;  // cold
-    sender.valid = false;  // cold
+    FillSender(sender, handle);  // cold
     SetSenderOutline(&mSender, &sender);  // cold
     if (CEntityComponent* component = ResolveActivator(ctx, activator)) {  // cold
-        const EntityPlace* ref = component->mEntity->mPlace;  // cold
-        bool had = mSender.mValue.valid;  // cold
-        memcpy(mSender.mValue.ref, ref, sizeof(mSender.mValue.ref));  // cold
+        const EntityPlace* place = component->mEntity->mPlace;  // cold
+        bool had = mSender.mValue.mPlace.mValid;  // cold
+        memcpy(&mSender.mValue.mPlace.mMatrix, &place->mToWorld, sizeof(Matrix34));  // cold
         if (!had)  // cold
-            mSender.mValue.valid = true;  // cold
+            mSender.mValue.mPlace.mValid = true;  // cold
     }
 }
 
@@ -206,7 +205,7 @@ void CTimerComponent::Tick(StateContext* ctx, f32 dt) {
             if (mRemaining >= mark->f && remaining < mark->f) {
                 ConnectionArgs args(ConnectionArgs::Direct{});  // cold
                 SenderInfo self;  // cold
-                FillSender(self);  // cold
+                FillOwnSender(self);  // cold
                 SenderInfo sender;  // cold
                 mSender.GetOr(sender, self);  // cold
                 FireConnection(this, ctx, conn, &args, &sender);  // cold
@@ -221,7 +220,7 @@ void CTimerComponent::Tick(StateContext* ctx, f32 dt) {
     }
     {
         SenderInfo self;
-        FillSender(self);
+        FillOwnSender(self);
         SenderInfo sender;
         mSender.GetOr(sender, self);
         FirePlain(ctx, kStateElapsed, &sender);

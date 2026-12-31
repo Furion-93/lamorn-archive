@@ -3,29 +3,21 @@
 // hold two fixed arrays of 0x68-byte entries (32 at 0x000, 2 at 0xD08); the constructor zeroes them
 // as one block, so they stay raw bytes here and the destructor views them typed. Names are guesses.
 #include "main/MainLoop.h"
+#include "util/OwnedObject.h"
 
 // an object deleted through its vtable (slot 1: deleting destructor)
-class IOwnedObject {
-public:
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
-};
-
 // an entry: a resource handle and an optionally owned object
 struct ShaderEntry {
     ~ShaderEntry() {
         if (mHasObject) {
-            if (IOwnedObject* object = mObject) {
-                mObject = nullptr;
-                object->Destroy();
-            }
+            DeleteObject(mObject);
         }
     }
 
     ResHandle mRes;          // 0x00
     u8 unk10[0x20];
-    IOwnedObject* mObject;   // 0x30
-    u8 mHasObject;           // 0x38
+    OwnedObject* mObject;  // 0x30
+    u8 mHasObject;         // 0x38
     u8 unk39[0x2F];
 };
 SIZE_ASSERT(ShaderEntry, 0x68);

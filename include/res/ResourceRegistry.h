@@ -5,6 +5,7 @@
 // after the FourCCs they register.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/HeapArray.h"
 
 namespace nn::os {
 struct ReaderWriterLockType {
@@ -84,23 +85,12 @@ void* AllocTagged(size_t size, s32 unk1, s32 unk2, s32 align, const char* tag, c
 // move-constructs [first, last) to dest
 void MoveFactoryEntries(FactoryEntry* first, FactoryEntry* last, FactoryEntry* dest);  // 0x7100855A00
 
-// growable array {count, capacity, data}
-template <typename T>
-struct TArray {
-    T* begin() { return mData; }
-    T* end() { return mData + mCount; }
-
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-};
-
 // the out-of-line members of the two arrays
-struct ResourceTypeArray : TArray<ResourceType> {
+struct ResourceTypeArray : HeapArray<ResourceType> {
     void Reserve(u64 count);  // 0x7100855184
     void Insert(ResourceType* pos, s64 n, const ResourceType& value, void* unk);  // 0x7100855220
 };
-struct FactoryArray : TArray<FactoryEntry> {
+struct FactoryArray : HeapArray<FactoryEntry> {
     void Reserve(u64 count);                                       // 0x7100855964
     void Grow();                                                   // 0x7100855D50, room for one more
     FactoryEntry* Insert(FactoryEntry* pos, FactoryEntry* value);  // 0x7100855A58

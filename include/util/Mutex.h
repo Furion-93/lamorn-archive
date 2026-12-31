@@ -1,5 +1,5 @@
 #pragma once
-// Engine mutex: an nn::os::MutexType, zeroed and then initialized. Names are guesses.
+// Engine mutex: an nn::os::MutexType, zeroed and then initialized, and what holds it. Names are guesses.
 #include "nn/os.h"
 #include "types.h"
 
@@ -11,6 +11,22 @@ public:
     nn::os::MutexType mMutex;  // 0x00
 };
 SIZE_ASSERT(Mutex, 0x20);
+
+// nn::os::LockMutex and UnlockMutex as functions of their own that only jump there; some callers use these
+void CallLockMutex(nn::os::MutexType* mutex) __asm__("Fn_710008676C");    // 0x710008676C
+void CallUnlockMutex(nn::os::MutexType* mutex) __asm__("Fn_7100086770");  // 0x7100086770
+
+// holds the mutex until the end of the block
+class ScopedLock {
+public:
+    [[gnu::always_inline, gnu::nodebug]] explicit ScopedLock(nn::os::MutexType* mutex) : mMutex(mutex) {
+        nn::os::LockMutex(mMutex);
+    }
+    [[gnu::always_inline, gnu::nodebug]] ~ScopedLock() { nn::os::UnlockMutex(mMutex); }
+
+private:
+    nn::os::MutexType* mMutex;
+};
 
 class ConditionVariable {
 public:

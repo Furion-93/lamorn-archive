@@ -1,5 +1,5 @@
-// JobLaneRef::TryPush (render/RenderDevice.h).
-#include "render/RenderDevice.h"
+// JobLaneRef::TryPush (jobs/JobQueue.h).
+#include "jobs/JobQueue.h"
 
 // 0x710011B150
 bool JobLaneRef::TryPush(JobBase* job) {

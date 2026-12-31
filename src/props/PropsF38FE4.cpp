@@ -10,55 +10,40 @@ NOCAPTURE AllocSize MeasureArrayF3ADC0(AllocSize* acc, CInputStream& in) __asm__
 AllocSize MeasurePropsF38FE4(CInputStream& in) __asm__("Fn_7100F38FE4");
 
 // 0x7100F38FE4
-AllocSize MeasurePropsF38FE4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsF38FE4(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
     AllocSize r;
+    AllocSize sum;
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
+        u32 id = in.ReadLong();  // count 250000000
         u16 size = in.ReadShort();
         switch (id) {
+        case 0x18B5F28F:
+        case 0xA3719997:
+        case 0x62CD8B22:
         case 0xC0027C6C:
             r = Fn_710050CC94(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
+            } else {
+                sum.mSize = acc.mSize;  // count 3000000000
             }
-            break;
-        case 0x18B5F28F:
-            r = Fn_710050CC94(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold
-            }
-            break;
-        case 0xA3719997:
-            r = Fn_710050CC94(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold
-            }
-            break;
-        case 0x62CD8B22:
-            r = Fn_710050CC94(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold
-            }
-            break;
-        case 0x20A004A8:
-            acc = MeasureArrayF3ADC0(&acc, in);
+            acc = sum;  // count 3000000000
             break;
         case 0x3366E4F4:
-            acc = MeasureArrayF3ADC0(&acc, in);
-            break;
         case 0xC8564518:
-            acc = MeasureArrayF3ADC0(&acc, in);
-            break;
         case 0x15D2834B:
-            acc = MeasureArrayF3ADC0(&acc, in);
+        case 0x20A004A8:
+            acc = MeasureArrayF3ADC0(&acc, in);  // count 3000000000
             break;
         case 0x9E801393:
-            acc = MeasureArrayF3AD00(&acc, in);
+            acc = MeasureArrayF3AD00(&acc, in);  // count 3000000000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 2000
             break;
         }
     }

@@ -2,6 +2,7 @@
 // frees two heap buffers. Names are guesses.
 #include "util/Atomic.h"
 #include "util/FreeToHeap.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 
 class HandleTarget {
@@ -14,12 +15,6 @@ public:
     virtual void Stop();    // +0x28
 };
 
-class Owned {
-public:
-    virtual void _00();
-    virtual void Delete();  // +0x08
-};
-
 struct HandleOwnerE3C530 {
     const void* mVtable;
     u8 unk08[0x98];
@@ -27,7 +22,7 @@ struct HandleOwnerE3C530 {
     u8 unkA8[0x50];
     void* mBufferF8;           // 0xF8
     u8 unk100[8];
-    Owned* mOwned;             // 0x108
+    OwnedObject* mOwned;       // 0x108
     HandleTarget* mHandle;     // 0x110
     RefCounted* mHandleOwner;  // 0x118
 
@@ -58,10 +53,7 @@ HandleOwnerE3C530::~HandleOwnerE3C530() {
     }
     if (DropCount(&mHandleOwner->mRefCount) <= 0)
         mHandleOwner->Destroy();  // warm 2
-    if (Owned* owned = mOwned) {
-        mOwned = nullptr;
-        owned->Delete();
-    }
+    DeleteObject(mOwned);
     if (void* buf = mBufferF8)
         FreeToHeap(buf);  // warm 3
     if (void* buf = mBufferA0)

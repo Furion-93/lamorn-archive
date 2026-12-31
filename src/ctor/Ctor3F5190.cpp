@@ -1,90 +1,91 @@
-// ReadCountResetShared (src/shapes/ReadCountResetShared.h) for a vector of u32 with the reserve inline
-// too: the count is read, and when it differs from the current one the vector is move-assigned an empty
-// one on the same arena (its buffer freed unless it is the arena one) and reserved for the new count (a
-// 4-byte aligned block from the arena while the vector has none from it yet, else the heap; the old
-// elements are copied over). Returns the count. Names are guesses.
-#include "game/InputStream.h"
-#include "shapes/ReadCountReset.h"
-#include "util/ArenaAllocAligned.h"
+// Reads the number of elements of a vector; when it differs from the one so far, the vector is emptied and gets
+// room for that many. Names are guesses.
+#include "stream/ReadRare.h"
+#include "util/AllocTag.h"
+#include "util/ArenaVec.h"
 #include "util/Heap.h"
+#include "util/RawMemory.h"
 
-struct U32Vec3F5190 {
-    ArenaAllocArena* mArena;  // 0x00
-    void* mArenaBuf;          // 0x08
-    s32 mCount;               // 0x10
-    s32 mCapacity;            // 0x14
-    u32* mData;               // 0x18
-};
+using Element = u32;
+using ArenaVec = ArenaVecOf<Element>;
 
-u32 ReadCountReset3F5190(U32Vec3F5190* v, CInputStream& in, void** alloc, u32 current) __asm__("fn_71003F5190");
+u32 ReadItemCount(ArenaVec* vec, CInputStream& in, ArenaScope* scope, u32 current) __asm__("fn_71003F5190");
 
-// M (equiv: no difference, 77 % / 77 %): the original tests for a null buffer before its first free
-// (the free is out of line), clang inside it; the rare blocks are in a slightly different order.
 // 0x71003F5190
-[[gnu::cold]] u32 ReadCountReset3F5190(U32Vec3F5190* v, CInputStream& in, void** alloc, u32 current) {  // hot 10000
-    u32 n = in.ReadLongInline();  // inline ReadLongInline
-    if (n != current) {
-        U32Vec3F5190 tmp;
-        ResetAllocRef ref;
-        void* a = *alloc;
-        tmp.mArena = (ArenaAllocArena*)a;
-        tmp.mArenaBuf = nullptr;
-        tmp.mCount = 0;
-        tmp.mCapacity = 0;
-        tmp.mData = nullptr;
-        ref.mAlloc = a;
-        ref.mSelf = &ref;
-        u32* data = v->mData;
-        if (&tmp != v) {
-            v->mCount = 0;
-            if (v->mArenaBuf == data)
-                v->mArenaBuf = v;
-            else
-                HeapFree(data);  // warm 4
-            v->mArena = tmp.mArena;
-            v->mArenaBuf = nullptr;
-            if (!tmp.mArenaBuf) {
-                tmp.mArenaBuf = &tmp;
-            } else if (tmp.mArenaBuf == &tmp) {
-                v->mArenaBuf = v;  // warm 1
-            } else {
-                void* buf = tmp.mArenaBuf;  // warm 3
-                tmp.mArenaBuf = &tmp;  // warm 3
-                v->mArenaBuf = buf;  // warm 3
-            }
-            v->mCount = tmp.mCount;
-            v->mCapacity = tmp.mCapacity;
-            data = tmp.mData;
-            v->mData = data;
+[[gnu::cold]] u32 ReadItemCount(ArenaVec* vec, CInputStream& in, ArenaScope* scope, u32 current) {  // hot 10000000
+    u32 number = ReadLongRare(in);
+    if (number == current)
+        return number;
+    Arena* arena = scope->mArena;
+    ArenaVec empty;
+    ArenaRef ref;
+    empty.mArena = arena;
+    ref.mArena = arena;
+    empty.mBuffer = nullptr;
+    ref.mSelf = &ref;
+    empty.mCount = 0;
+    empty.mCapacity = 0;
+    empty.mData = nullptr;
+    s32 capacity;
+    if (&empty != vec) {
+        Element* data = vec->mData;
+        vec->mCount = 0;
+        if (vec->mBuffer == data)
+            vec->mBuffer = vec;
+        else if (data)  // count 1000000
+            HeapFree(data);
+        vec->mArena = empty.mArena;
+        vec->mBuffer = nullptr;
+        void* buffer = empty.mBuffer;
+        if (!buffer) {
+            empty.mBuffer = &empty;
+        } else if (buffer == &empty) {
+            vec->mBuffer = vec;  // count 3000000
+        } else {
+            empty.mBuffer = &empty;
+            vec->mBuffer = buffer;
         }
-        v->mCount = 0;
-        if ((u64)(s64)v->mCapacity < n) {
-            size_t size = (size_t)n * 4;
-            u32* p;
-            ArenaAllocArena* arena;
-            if (!v->mArenaBuf && (arena = v->mArena) && arena->capacity - arena->used >= size) {
-                u8* cur = arena->base + arena->used;
-                u8* q = __builtin_align_up(cur, 4);
-                arena->used = (uintptr_t)(q + (arena->used - (uintptr_t)cur + size));
-                p = (u32*)q;
-                v->mArenaBuf = p;
-            } else {
-                p = (u32*)operator new[](size, "NA(0)", nullptr);  // warm 2
-            }
-            u32* old = v->mData;
-            if (s32 count = v->mCount) {
-                u32* d = p;
-                for (u32 *s = old, *end = old + count; s != end; s++, d++)  // warm 1
-                    *d = *s;  // warm 1
-                old = v->mData;  // warm 1
-            }
-            if (v->mArenaBuf == old)
-                v->mArenaBuf = v;
-            else
-                HeapFree(old);  // warm 5
-            v->mData = p;
-            v->mCapacity = (s32)n;
-        }
+        vec->mCount = empty.mCount;
+        capacity = empty.mCapacity;
+        vec->mCapacity = capacity;
+        vec->mData = empty.mData;
+    } else {
+        capacity = vec->mCapacity;  // count 1000
     }
-    return n;
+    vec->mCount = 0;
+    if ((u64)(s64)capacity < number) {
+        u64 size = (u64)number * sizeof(Element);
+        Element* items;
+        if (vec->mBuffer) {
+            items = (Element*)AllocArrayTagged(size, kAllocTag, nullptr);  // count 10000
+        } else {
+            Arena* source = vec->mArena;
+            if (source && source->mSize - source->mUsed >= size) {
+                u8* next = source->mBase + source->mUsed;
+                items = (Element*)(((u64)next + 3) & ~(u64)3);
+                source->mUsed = (u64)((u8*)items + size) + (source->mUsed - (u64)next);
+                vec->mBuffer = items;
+            } else {
+                items = (Element*)AllocArrayTagged(size, kAllocTag, nullptr);  // count 10000
+            }
+        }
+        Element* old = vec->mData;
+        if (vec->mCount != 0) {
+            const Element* from = old;
+            const Element* last = old + vec->mCount;  // count 1000
+            Element* to = items;
+#pragma clang loop unroll(disable) vectorize(disable)
+            do {
+                *to++ = *from++;
+            } while (from != last);
+            old = vec->mData;  // count 1000
+        }
+        if (vec->mBuffer == old)
+            vec->mBuffer = vec;  // count 100000
+        else if (old)  // count 80750
+            HeapFree(old);
+        vec->mData = items;
+        vec->mCapacity = number;
+    }
+    return number;
 }

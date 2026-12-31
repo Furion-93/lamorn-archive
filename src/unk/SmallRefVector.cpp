@@ -2,6 +2,7 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -40,15 +41,10 @@ void ClearSmallRefVector(SmallRefVector* v) {  // hot
 }
 
 // --- 0x71009F8F5C: free an array of 16-byte entries holding a reference at +8
-struct RefArray10 {
-    s32 mCount;         // 0x00
-    SharedRef* mData;  // 0x08
-};
-
-void FreeRefArray10(RefArray10* a);  // 0x71009F8F5C
+void FreeRefArray10(HeapArray<SharedRef>* a) __asm__("_Z14FreeRefArray10P10RefArray10");  // 0x71009F8F5C
 
 // 0x71009F8F5C
-void FreeRefArray10(RefArray10* a) {  // hot
+void FreeRefArray10(HeapArray<SharedRef>* a) {  // hot
     SharedRef* data = a->mData;
     SharedRef* end = data + a->mCount;
 #pragma nounroll

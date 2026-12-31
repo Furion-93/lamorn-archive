@@ -5,6 +5,7 @@
 #include "util/Heap.h"
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
+#include "util/CopyItems.h"
 
 struct SpanRecord {
     u32 mWords[6];  // 0x00
@@ -34,13 +35,8 @@ template <class T>
         return;
     T* data = (T*)HeapAllocArray((s64)capacity * sizeof(T));
     T* old = array->mData;
-    if (array->mCount != 0) {
-        T* to = data;
-#pragma clang loop unroll(disable)
-        for (T *from = old, *end = old + array->mCount; from != end; from++, to++)
-            *to = *from;
-        old = array->mData;
-    }
+    if (array->mCount != 0)
+        old = CopyItemRangeTo(array, data);
     HeapFree(old);
     array->mData = data;
     array->mCapacity = capacity;

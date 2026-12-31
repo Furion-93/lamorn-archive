@@ -2,94 +2,73 @@
 // and the source is cleared. Names are guesses.
 #include "types.h"
 #include "util/Bytes.h"
+#include "util/KeyFlagSet.h"
 #include "util/Opaque.h"
 
-template <typename T, int N>
-struct SmallArray {
-    u32 mUnk00;
-    u8 mOnHeap;       // 0x04
-    s32 mCount;       // 0x08
-    T mInline[N];
-    u32 mUnkA;
-    u32 mUnkB;
-    T* mHeap;
-    T* mData;         // mHeap or mInline
-};
-
-struct SmallArrayPair90BB78 {
-    SmallArray<u32, 0x21> mA;  // 0x00
-    SmallArray<u8, 0x24> mB;   // 0xA8
-    u64 mUnkF0;
-    struct { u64 a, b; } mUnkF8;
-
+struct SmallArrayPair90BB78 : KeyFlags {
     SmallArrayPair90BB78(SmallArrayPair90BB78& o);  // 0x710090BB78
 };
 
 // m: the copy loops keep source and destination pointers in swapped registers
 // 0x710090BB78
 SmallArrayPair90BB78::SmallArrayPair90BB78(SmallArrayPair90BB78& o) {  // hot
-    mA.mUnk00 = o.mA.mUnk00;
-    mA.mOnHeap = o.mA.mOnHeap;
-    o.mA.mUnk00 = 0;
-    o.mA.mOnHeap = 0;
-    s32 count = o.mA.mCount;
-    mA.mCount = count;
+    mKeys.mCount = o.mKeys.mCount;
+    mKeys.mIsOnHeap = o.mKeys.mIsOnHeap;
+    o.mKeys.mCount = 0;
+    o.mKeys.mIsOnHeap = 0;
+    s32 count = o.mKeys.mInlineCount;
+    mKeys.mInlineCount = count;
 #pragma nounroll
     for (s64 i = 0; i < count; i++)
-        mA.mInline[i] = o.mA.mInline[i];
-    o.mA.mCount = 0;
-    mA.mUnkA = o.mA.mUnkA;
-    mA.mUnkB = o.mA.mUnkB;
-    mA.mHeap = o.mA.mHeap;
-    o.mA.mUnkA = 0;
-    o.mA.mUnkB = 0;
-    o.mA.mHeap = nullptr;
-    if (mA.mOnHeap)
-        mA.mData = mA.mHeap;  // cold
+        mKeys.mInline[i] = o.mKeys.mInline[i];
+    o.mKeys.mInlineCount = 0;
+    mKeys.mHeap.mCount = o.mKeys.mHeap.mCount;
+    mKeys.mHeap.mCapacity = o.mKeys.mHeap.mCapacity;
+    mKeys.mHeap.mData = o.mKeys.mHeap.mData;
+    o.mKeys.mHeap.mCount = 0;
+    o.mKeys.mHeap.mCapacity = 0;
+    o.mKeys.mHeap.mData = nullptr;
+    if (mKeys.mIsOnHeap)
+        mKeys.mData = mKeys.mHeap.mData;  // cold
     else
-        mA.mData = mA.mInline;
+        mKeys.mData = mKeys.mInline;
 
-    mB.mUnk00 = o.mB.mUnk00;
-    mB.mOnHeap = o.mB.mOnHeap;
-    o.mB.mUnk00 = 0;
-    o.mB.mOnHeap = 0;
-    count = o.mB.mCount;
-    mB.mCount = count;
+    mFlags.mCount = o.mFlags.mCount;
+    mFlags.mIsOnHeap = o.mFlags.mIsOnHeap;
+    o.mFlags.mCount = 0;
+    o.mFlags.mIsOnHeap = 0;
+    count = o.mFlags.mInlineCount;
+    mFlags.mInlineCount = count;
 #pragma nounroll
     for (s64 i = 0; i < count; i++)
-        mB.mInline[i] = o.mB.mInline[i];
-    o.mB.mCount = 0;
-    mB.mUnkA = o.mB.mUnkA;
-    mB.mUnkB = o.mB.mUnkB;
-    mB.mHeap = o.mB.mHeap;
-    o.mB.mUnkA = 0;
-    o.mB.mUnkB = 0;
-    o.mB.mHeap = nullptr;
-    if (mB.mOnHeap)
-        mB.mData = mB.mHeap;  // cold
+        mFlags.mInline[i] = o.mFlags.mInline[i];
+    o.mFlags.mInlineCount = 0;
+    mFlags.mHeap.mCount = o.mFlags.mHeap.mCount;
+    mFlags.mHeap.mCapacity = o.mFlags.mHeap.mCapacity;
+    mFlags.mHeap.mData = o.mFlags.mHeap.mData;
+    o.mFlags.mHeap.mCount = 0;
+    o.mFlags.mHeap.mCapacity = 0;
+    o.mFlags.mHeap.mData = nullptr;
+    if (mFlags.mIsOnHeap)
+        mFlags.mData = mFlags.mHeap.mData;  // cold
     else
-        mB.mData = mB.mInline;
+        mFlags.mData = mFlags.mInline;
 
-    mUnkF8 = o.mUnkF8;
+    mLayout = o.mLayout;
 }
 
-struct SmallArrayPairInit5FB1EC {
-    SmallArray<u32, 0x21> mA;  // 0x00
-    SmallArray<u8, 0x24> mB;   // 0xA8
-    u64 mUnkF0;
-    struct { u64 a, b; } mUnkF8;
-
+struct SmallArrayPairInit5FB1EC : KeyFlags {
     SmallArrayPairInit5FB1EC();  // 0x71005FB1EC
 };
 
 // the default state of SmallArrayPair90BB78: cleared, both arrays on their inline storage
 // 0x71005FB1EC
 SmallArrayPairInit5FB1EC::SmallArrayPairInit5FB1EC() {
-    u32* inlineA = Opaque(mA.mInline);
+    u32* inlineA = Opaque(mKeys.mInline);
     FillBytes(this, 0, 0xF8);
-    mA.mData = inlineA;
-    __builtin_memset(&mB.mUnkA, 0, 0x10);
-    mB.mData = mB.mInline;
-    mUnkF8.a = 0;
-    mUnkF8.b = 0;
+    mKeys.mData = inlineA;
+    __builtin_memset(&mFlags.mHeap.mCount, 0, 0x10);
+    mFlags.mData = mFlags.mInline;
+    mLayout.a = 0;
+    mLayout.b = 0;
 }

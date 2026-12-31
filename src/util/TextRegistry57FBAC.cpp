@@ -289,7 +289,7 @@ struct TextRegistry {
 
 // 0x710057FBAC
 void TextRegistry::Add(TextFile* file) {
-    nn::os::LockMutex(&mMutex);
+    ScopedLock lock(&mMutex);
     TextFileId id = file->mId;
     TextFileId* it = mFiles.mData;
     TextFileId* end = it + mFiles.mCount;
@@ -346,5 +346,4 @@ void TextRegistry::Add(TextFile* file) {
             }
         }
     }
-    nn::os::UnlockMutex(&mMutex);
 }

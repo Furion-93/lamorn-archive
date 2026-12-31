@@ -5,7 +5,7 @@
 // leaves an old name buffer and heap keys in the fresh object to reach the paths a fresh object cannot);
 // breaks of the buffer header, an id source, the release test and the first count are DIFFERENT. The
 // original keeps the field addresses from construction in registers and on the stack (frame 0xa0).
-#include "math/Numbers.h"
+#include "math/OwnedCurve.h"
 #include "memory/Alloc.h"
 #include "util/DefaultId20.h"
 #include "util/EmptyText.h"
@@ -18,38 +18,10 @@
 extern u8 vt_Block[] __asm__("g_7101802EE8");
 extern u8 vt_CurveParams[] __asm__("g_7101802E48");
 
-struct Curve;
-void CopyCurve(Curve* dst, const Curve* src) __asm__("Fn_710013FF44");  // 0x710013FF44
-
-// the curve of CopyCurvePair323390.cpp (keys with a small inline buffer, value range)
-struct Curve {
-    u64 m00;        // 0x00
-    void* mInline;  // 0x08, this when the keys use the inline buffer
-    u32 mCount;     // 0x10
-    s32 mCapacity;  // 0x14
-    void* mKeys;    // 0x18
-    f32 mMin;       // 0x20
-    f32 mMax;       // 0x24
-    u16 mFlags;     // 0x28
-    u8 mMode;       // 0x2A
-
-    Curve()
-        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-kMaxFloat),
-          mMax(kMaxFloat), mFlags(0), mMode(0) {}
-    Curve& operator=(const Curve& other) {
-        if (mInline != mKeys)
-            HeapFree(mKeys);  // cold
-        mInline = this;
-        CopyCurve(this, &other);
-        return *this;
-    }
-};
-static_assert(sizeof(Curve) == 0x30);
-
 struct Record {
     DefaultId20 mId;  // 0x00
     u8 _14[4];
-    Curve mCurve;     // 0x18
+    OwnedCurve mCurve;  // 0x18
 
     Record() : mId(kDefaultId20) {}
 };
@@ -109,12 +81,12 @@ TSharedPtr<void> Clone(const CurveParams* src) {
 
     for (int i = 0; i < 4; i++) {
         o->mRecords[i].mId = src->mRecords[i].mId;
-        Curve& c = o->mRecords[i].mCurve;
-        // the original stores the inline pointer only when the keys were inline
-        if (c.mInline != c.mKeys)
+        OwnedCurve& c = o->mRecords[i].mCurve;
+        // the original stores the pointer to the arena's buffer only when the keys were there
+        if (c.mArenaBuffer != c.mKeys)
             HeapFree(c.mKeys);  // cold
         else
-            c.mInline = &c;
+            c.mArenaBuffer = &c;
         CopyCurve(&c, &src->mRecords[i].mCurve);
     }
     TSharedPtr<CurveParams> sp(o, (RefCounted*)b, TSharedPtr<CurveParams>::AdoptTag());

@@ -1,26 +1,24 @@
-// Passes the record at +0x40 to the handler at +0x48 with a flag set for active entries whose value at
-// +0x1EC is below 2 or whose handle at +0x9C is set. Same layout as Entry (0x71007B8538); names are
-// guesses.
+// Switches the signal link of a component: it is on while the component is active and its value is below 2 or it has
+// a handle. Names are guesses.
 #include "game/ComponentState.h"
 #include "types.h"
-#include "unk/RecordHandler.h"
+#include "util/SignalLink.h"
 
-struct Entry {
+struct LinkedComponent {
     u8 _00[0x1C];
     u8 mFlags;  // 0x1C
     u8 _1D[0x40 - 0x1D];
-    u8 mRecord[8];             // 0x40
-    Handler* mHandler;   // 0x48
-    u8 _50[0x9C - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 _80[0x9C - 0x80];
     s32 mHandle;  // 0x9C
     u8 _A0[0x1EC - 0xA0];
     f32 mValue;  // 0x1EC
 
-    void Notify() __asm__("_ZN11Entry7E809C6NotifyEv");  // 0x71007E809C
+    void UpdateLink() __asm__("_ZN11Entry7E809C6NotifyEv");  // 0x71007E809C
 };
 
 // 0x71007E809C
-void Entry::Notify() {  // hot
+void LinkedComponent::UpdateLink() {  // hot
     bool flag;
     if (!IsActiveState(mFlags))
         flag = false;  // warm 2
@@ -28,8 +26,8 @@ void Entry::Notify() {  // hot
         flag = true;
     else
         flag = mHandle != -1;  // warm 3
-    Handler* h = mHandler;
-    if (!h)
+    SignalBase* signal = mLink.mSignal;
+    if (!signal)
         return;  // warm 1
-    h->Handle(mRecord, flag);
+    signal->SetActive(&mLink, flag);
 }

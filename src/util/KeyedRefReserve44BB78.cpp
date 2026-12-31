@@ -18,11 +18,7 @@ void ReserveKeyedRefs(HeapArray<KeyedRef>* v, u64 count) {  // hot
         KeyedRef* d = data;  // warm 300
 #pragma nounroll
         for (KeyedRef *s = old, *end = old + v->mCount; s != end; ++s, ++d) {  // warm 300
-            d->mKey = s->mKey;  // warm 300
-            d->mRef = s->mRef;  // warm 300
-            s->mKey = 0;  // warm 300
-            s->mRef = &gEmptyKeyedObject;  // warm 300
-            s->mRef->AddRef();  // warm 300
+            MoveKeyedRef(d, s, &gEmptyKeyedObject);  // warm 300
         }
         old = v->mData;  // warm 300
         if (v->mCount != 0) {  // warm 300
@@ -51,11 +47,7 @@ void ReserveKeyedRefs70664C(HeapArray<KeyedRef>* v, u64 count) {  // hot
         KeyedRef* d = data;  // warm 300
 #pragma nounroll
         for (KeyedRef *s = old, *end = old + v->mCount; s != end; ++s, ++d) {  // warm 300
-            d->mKey = s->mKey;  // warm 300
-            d->mRef = s->mRef;  // warm 300
-            s->mKey = 0;  // warm 300
-            s->mRef = &gEmptyKeyedObject;  // warm 300
-            s->mRef->AddRef();  // warm 300
+            MoveKeyedRef(d, s, &gEmptyKeyedObject);  // warm 300
         }
         old = v->mData;  // warm 300
         if (v->mCount != 0) {  // warm 300
@@ -83,11 +75,7 @@ void ReserveKeyedRefsDAE364(HeapArray<KeyedRef>* v, u64 count) {  // hot
         KeyedRef* d = data;
 #pragma nounroll
         for (KeyedRef *s = old, *end = old + v->mCount; s != end; ++s, ++d) {
-            d->mKey = s->mKey;
-            d->mRef = s->mRef;
-            s->mKey = 0;
-            s->mRef = &gEmptyKeyedObject;
-            s->mRef->AddRef();
+            MoveKeyedRef(d, s, &gEmptyKeyedObject);
         }
         old = v->mData;
         if (v->mCount != 0) {

@@ -25,6 +25,7 @@
 #include "util/FastMath.h"
 #include "util/FreeToHeap.h"
 #include "util/Product.h"
+#include "util/SpillArray.h"
 
 static constexpr u32 kNoBody = 0xFFFFFFFF;  // as HitSide::mId
 
@@ -48,25 +49,14 @@ struct Hit {
     HitSide mSecond;  // 0x48
 };
 
-template <typename T, int N, int Pad>
-struct InlineArray {
-    s32 mCount;    // 0x00
-    bool mFlag;    // 0x04
-    u32 mUnk08;    // 0x08
-    T mInline[N];  // 0x0C
-    u8 _pad[Pad];
-    u64 mArena;
-    void* mBuffer;
-    T* mData;
-};
 struct QueryEntry {
     u32 mWords[9];
 };
 
 struct alignas(16) SweepResult {
-    InlineArray<QueryEntry, 1, 0> mA;       // 0x000
-    InlineArray<Hit, 16, 4> mHits;          // 0x048
-    InlineArray<AudioVec3, 48, 4> mPoints;  // 0x970
+    SpillArray<QueryEntry, 1> mA;      // 0x000
+    SpillArray<Hit, 16> mHits;             // 0x048
+    SpillArray<AudioVec3, 48> mPoints; // 0x970
     u32 mUnkBD8;                            // 0xBD8
 };
 static_assert(__builtin_offsetof(SweepResult, mHits) == 0x48);
@@ -148,24 +138,9 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
         if (!CanNormalize(way))
             break;
         SweepResult result;
-        result.mA.mCount = 0;
-        result.mA.mFlag = false;
-        result.mA.mUnk08 = 0;
-        result.mA.mArena = 0;
-        result.mA.mBuffer = nullptr;
-        result.mA.mData = result.mA.mInline;
-        result.mHits.mCount = 0;
-        result.mHits.mFlag = false;
-        result.mHits.mUnk08 = 0;
-        result.mHits.mArena = 0;
-        result.mHits.mBuffer = nullptr;
-        result.mHits.mData = result.mHits.mInline;
-        result.mPoints.mCount = 0;
-        result.mPoints.mFlag = false;
-        result.mPoints.mUnk08 = 0;
-        result.mPoints.mArena = 0;
-        result.mPoints.mBuffer = nullptr;
-        result.mPoints.mData = result.mPoints.mInline;
+        result.mA.Init();
+        result.mHits.Init();
+        result.mPoints.Init();
         result.mUnkBD8 = 0xFFFFFFFF;
         float32x4_t q = ToVec4(way);
         float32x2_t sq = LengthSq2(q);
@@ -298,9 +273,9 @@ AudioVec3 SweepCamera(SweepFilter* filter, void* world, const AudioVec3* target,
                 goal = {place.x + move.x, place.y + move.y, place.z + move.z};
             }
         }
-        FreeBuffer(result.mPoints.mBuffer);
-        FreeBuffer(result.mHits.mBuffer);
-        FreeBuffer(result.mA.mBuffer);
+        FreeBuffer(result.mPoints.mHeap.mData);
+        FreeBuffer(result.mHits.mHeap.mData);
+        FreeBuffer(result.mA.mHeap.mData);
         ++sweeps;
     } while (again);
     return reached;

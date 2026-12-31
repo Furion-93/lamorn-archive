@@ -1,6 +1,7 @@
 // Two small functions, both forwarding to a larger one. Names are guesses.
 #include "game/EntityComponent.h"
 #include "types.h"
+#include "util/SignalLink.h"
 #include "world/Room.h"
 
 struct Keyed {
@@ -18,41 +19,27 @@ void ApplyInt(Keyed* key, void* self, s32 value) {
     Apply(self, key, key->mData, (f32)value);
 }
 
-struct Startable {
-    virtual void _v0();
-    virtual void _v1();
-    virtual void Start(void* slot, u32 unk);  // vtable +0x10
-};
-
-struct Slot {
-    u8 _00[0x8];
-    Startable* mObject;  // 0x08
-};
-
-struct Self : EntityComponent {
+struct RestartedComponent : EntityComponent {
     u8 _28[0x40 - 0x28];
-    Slot mSlot;  // 0x40
-    u8 _50[0x80 - 0x50];
+    SignalLink mTicker;  // 0x40
     u32 mUnk80;  // 0x80
     u8 _84[0x2];
     u8 mUnk86;  // 0x86
 };
 
-void FillSlot(void* pool, Slot* slot) __asm__("Fn_71001C2404");
-
-void Restart(Self* self)
+void Restart(RestartedComponent* self)
     __asm__("_Z13Restart74C470P10Self74C470");
 
-// Clears the state and starts the slot's object, which is taken from the owner's pool when there is none.
+// clears the state and switches the ticker on, which is added to the tick signal of the room when it is not yet
 // 0x710074C470
-void Restart(Self* self) {
+void Restart(RestartedComponent* self) {
     self->mUnk80 = 0;
-    Slot* slot = &self->mSlot;
+    SignalLink* ticker = &self->mTicker;
     self->mUnk86 = 0;
-    if (self->mSlot.mObject == nullptr) {
-        FillSlot(self->mEntity->mRoom->mTickSignal, slot);
-        if (self->mSlot.mObject == nullptr)
+    if (self->mTicker.mSignal == nullptr) {
+        AddLink(self->mEntity->mRoom->mTickSignal, ticker);
+        if (self->mTicker.mSignal == nullptr)
             return;
     }
-    self->mSlot.mObject->Start(slot, 1);
+    self->mTicker.mSignal->SetActive(ticker, true);
 }

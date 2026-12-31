@@ -12,94 +12,155 @@ AllocSize MeasurePropsADA6CC(CInputStream& in) __asm__("Fn_7100ADA6CC");
 AllocSize MeasurePropsADA294(CInputStream& in) __asm__("Fn_7100ADA294");
 
 // 0x7100ADA294
-AllocSize MeasurePropsADA294(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsADA294(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
+    AllocSize sum;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
-        switch (id) {
-        case 0x72036594:
-            r = Fn_7100ADA4F0(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold
-            }
-            break;
-        case 0xC2BD6D92:
-            r = Fn_7100ADA4F0(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold
-            }
-            break;
+        switch (id) {  // count 10000000
         case 0x82F18301:
             r = Fn_7100ADA4F0(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
             }
+            acc = sum;  // count 1000000
             break;
         case 0x929BC18E:
             r = Fn_7100ADA4F0(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
             }
-            break;
-        case 0xECE5B1BC:
-            r = Fn_7100ADA4F0(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold
-            }
+            acc = sum;  // count 1000000
             break;
         case 0x0F266685:
             r = Fn_7100ADA4F0(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
             }
+            acc = sum;  // count 1000000
+            break;
+        case 0xC2BD6D92:
+            r = Fn_7100ADA4F0(in);
+            sum.mAlign = acc.mAlign;
+            if (r.mSize != 0) {
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
+            }
+            acc = sum;  // count 1000000
+            break;
+        case 0xECE5B1BC:
+            r = Fn_7100ADA4F0(in);
+            sum.mAlign = acc.mAlign;
+            if (r.mSize != 0) {
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
+            }
+            acc = sum;  // count 1000000
             break;
         case 0xE12E451B:
             r = Fn_710054C6A4(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
             }
+            acc = sum;  // count 1000000
+            break;
+        case 0x72036594:
+            r = Fn_7100ADA4F0(in);
+            sum.mAlign = acc.mAlign;
+            if (r.mSize != 0) {
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
+            }
+            acc = sum;  // count 1000000
             break;
         case 0x7ACDCACD:
             r = MeasurePropsADA6CC(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
             }
-            break;
-        case 0x419B149A:
-            r = MeasureNothing41DBE0(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold
-            }
+            acc = sum;  // count 1000000
             break;
         case 0xBCFEE74D:
             r = MeasureNothing41DBE0(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
             }
+            acc = sum;  // count 1000000
             break;
         case 0xC2DC264A:
             r = MeasureNothing41DBE0(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
             }
+            acc = sum;  // count 1000000
+            break;
+        case 0x419B149A:
+            r = MeasureNothing41DBE0(in);
+            sum.mAlign = acc.mAlign;
+            if (r.mSize != 0) {
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
+            }
+            acc = sum;  // count 1000000
             break;
         case 0x6EDCC1AF:
-            acc = MeasureArrayADA550(&acc, in);
+            acc = MeasureArrayADA550(&acc, in);  // count 1000000
             break;
         case 0xCF76EB43:
-            acc = MeasureArrayADA610(&acc, in);
+            acc = MeasureArrayADA610(&acc, in);  // count 1000000
             break;
         case 0x75EB8540:
             r = MeasureCurve(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 1000000
             }
+            acc = sum;  // count 1000000
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10000000
             break;
         }
     }

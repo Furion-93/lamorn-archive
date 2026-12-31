@@ -14,5 +14,5 @@ EngineServices::~EngineServices() {
     const u8* busy = &mJobs->mRunning;
     while (LoadFlag(busy))
         nn::os::YieldThread();
-    mReleases.Reset();
+    mReleases.Reset(nullptr);
 }

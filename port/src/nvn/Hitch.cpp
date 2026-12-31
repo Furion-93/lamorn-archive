@@ -14,6 +14,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 
 #include <SDL.h>
 
@@ -76,6 +77,7 @@ double gPaused = 0;  // port::pause::Seconds() at the last frame
 uint64_t gPresentingId = 0;
 AheadStats gAheadLast;
 ReadBackStats gReadsLast;
+vk::WorkTimes gWorkLast, gWork;  // of the image before; of the images in gSum
 uint64_t gLeftOutLast = 0;
 uint64_t gHeldLast = 0;
 
@@ -109,7 +111,7 @@ bool Any(const HitchPart (&parts)[kHitchCauses]) {
 double Seconds(Clock::time_point a, Clock::time_point b) { return std::chrono::duration<double>(b - a).count(); }
 
 void NextSummary(Clock::time_point now) {
-    gSum = {};
+    gSum = {}, gWork = {};
     gSlow = gLinesHere = 0;
     gWorstMs = gPlayed = 0;
     gSummaryStart = now;
@@ -131,9 +133,14 @@ void Summary(Clock::time_point now) {
                           (unsigned long long)(r.waitsFor[0] - gReadsLast.waitsFor[0]), (unsigned long long)(r.waitsFor[1] - gReadsLast.waitsFor[1]),
                           (unsigned long long)(r.waitsFor[2] - gReadsLast.waitsFor[2]), (unsigned long long)(r.waitsFor[3] - gReadsLast.waitsFor[3]));
         gReadsLast = r;
-        port::Log("fps: at %.0f s: %.1f images per second, %llu over %.0f ms, longest %.1f ms; average: %s%s%s", Seconds(gLogStart, now),
+        char card[120] = "";
+        if (gWork.busy)
+            std::snprintf(card, sizeof(card), "; the graphics card worked %.1f ms", (double)gWork.busy / 1e6 / (double)gSum.frame);
+        if (gWork.upscale)
+            std::snprintf(card + std::strlen(card), sizeof(card) - std::strlen(card), ", %.2f of them for FSR", (double)gWork.upscale / 1e6 / (double)gSum.frame);
+        port::Log("fps: at %.0f s: %.1f images per second, %llu over %.0f ms, longest %.1f ms; average: %s%s%s%s", Seconds(gLogStart, now),
                   (double)gSum.frame / gPlayed, (unsigned long long)gSlow, gLimitMs, gWorstMs,
-                  Parts(gSum.own, (double)gSum.frame).c_str(), memory, waits);
+                  Parts(gSum.own, (double)gSum.frame).c_str(), card, memory, waits);
         return NextSummary(now);
     }
     const double seconds = Seconds(gSummaryStart, now);
@@ -242,6 +249,7 @@ static void EndFrame(bool* begin, bool* end) {
     f.ns = (uint64_t)std::chrono::duration_cast<std::chrono::nanoseconds>(now - gFrameStart).count();
     f.own[kHitchGame].ns = f.ns - std::min(f.ns, known);
     gLast = f;
+    const vk::WorkTimes work = vk::Times(), workBefore = std::exchange(gWorkLast, work);
     const bool details = gHitchDetails.load(std::memory_order_relaxed);
     if (!details && LoadingScreen()) {  // nobody sees those, there can be 1000 a second, and WatchLoading has a line for them
         gFrameStart = Clock::now();
@@ -249,6 +257,7 @@ static void EndFrame(bool* begin, bool* end) {
     }
     gSum.frame++;
     gSum.ns += f.ns;
+    gWork.busy += work.busy - workBefore.busy, gWork.upscale += work.upscale - workBefore.upscale;
     gPlayed += shown;
     for (int c = 0; c < kHitchCauses; c++) gSum.own[c] += f.own[c], gSum.other[c] += f.other[c];
     gWorstMs = std::max(gWorstMs, Ms(f.ns));

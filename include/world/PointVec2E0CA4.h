@@ -5,6 +5,7 @@
 #include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 
 struct PlaceHeap : HeapArray<Matrix34> {};
 
@@ -14,46 +15,29 @@ void PushToHeap(PlaceHeap* a, const Matrix34* v) __asm__("Fn_710095A5F4");
 void MoveToHeap(PlaceHeap* a, Matrix34* v) __asm__("Fn_71002E3DE8");
 
 // placements that live inline up to 16 entries and move to the heap past that
-struct PlaceList {
-    s32 mCount;          // 0x000
-    bool mOnHeap;        // 0x004
-    s32 mInlineCount;    // 0x008
-    Matrix34 mInline[16];  // 0x00C
-    u8 _30C[4];
-    PlaceHeap mHeap;  // 0x310
-    Matrix34* mData;        // 0x320
-
-    [[gnu::always_inline]] void Init() {
-        mCount = 0;
-        mOnHeap = false;
-        mInlineCount = 0;
-        mHeap.mCount = 0;
-        mHeap.mCapacity = 0;
-        mHeap.mData = nullptr;
-        mData = mInline;
-    }
+struct PlaceList : SpillArray<Matrix34, 16, PlaceHeap> {
     [[gnu::always_inline]] void Reserve(s32 n) {
-        if ((u32)n > 16 && !mOnHeap) {
-            mOnHeap = true;  // cold
+        if ((u32)n > 16 && !mIsOnHeap) {
+            mIsOnHeap = true;  // cold
             ReserveHeap(&mHeap, n);  // cold
             for (Matrix34 *p = mInline, *end = mInline + mInlineCount; p != end; p++)  // cold
                 MoveToHeap(&mHeap, p);  // cold
             mData = mHeap.mData;  // cold
         }
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             ReserveHeap(&mHeap, n);  // cold
             mData = mHeap.mData;  // cold
         }
     }
     [[gnu::always_inline]] void Push(const Matrix34* v) {
-        if ((u32)(mCount + 1) > 16 && !mOnHeap) {
-            mOnHeap = true;  // cold
+        if ((u32)(mCount + 1) > 16 && !mIsOnHeap) {
+            mIsOnHeap = true;  // cold
             ReserveHeap(&mHeap, (s64)mCount + 1);  // cold
             for (Matrix34 *p = mInline, *end = mInline + mInlineCount; p != end; p++)  // cold
                 MoveToHeap(&mHeap, p);  // cold
             mData = mHeap.mData;  // cold
         }
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             PushToHeap(&mHeap, v);  // cold
             mData = mHeap.mData;  // cold
         } else {
@@ -63,14 +47,14 @@ struct PlaceList {
         mCount++;
     }
     [[gnu::always_inline]] void PushMove(Matrix34* v) {
-        if ((u32)(mCount + 1) > 16 && !mOnHeap) {
-            mOnHeap = true;  // cold
+        if ((u32)(mCount + 1) > 16 && !mIsOnHeap) {
+            mIsOnHeap = true;  // cold
             ReserveHeap(&mHeap, (s64)mCount + 1);  // cold
             for (Matrix34 *p = mInline, *end = mInline + mInlineCount; p != end; p++)  // cold
                 MoveToHeap(&mHeap, p);  // cold
             mData = mHeap.mData;  // cold
         }
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             MoveToHeap(&mHeap, v);  // cold
             mData = mHeap.mData;  // cold
         } else {

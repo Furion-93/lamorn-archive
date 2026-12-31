@@ -1,17 +1,6 @@
 // Hands an address to interface 0x17 of a given allocator, or to the heap that owns the address
 // when there is no allocator or it lacks the interface. Names are guesses.
-#include "types.h"
-#include "util/VirtualSlots.h"
-
-void NotifyOwningHeap(void* ptr);  // 0x7100579E60
-
-struct PtrHandler : VirtualSlots<3> {
-    virtual void Handle(void* ptr);  // +0x18
-};
-
-struct QueryAllocator : VirtualSlots<12> {
-    virtual bool Query(u32 id, PtrHandler** out);  // +0x60
-};
+#include "memory/HeapPtrHandler.h"
 
 void NotifyAllocator(void* ptr, QueryAllocator* alloc)
     __asm__("_Z21NotifyAllocator579D80PvP20QueryAllocator579D80");  // 0x7100579D80
@@ -21,8 +10,8 @@ void NotifyAllocator(void* ptr, QueryAllocator* alloc)
 void NotifyAllocator(void* ptr, QueryAllocator* alloc) {  // hot
     if (!ptr)
         return;
-    PtrHandler* handler = nullptr;
-    if (alloc && alloc->Query(0x17, &handler)) {
+    HeapPtrHandler* handler = nullptr;
+    if (alloc && alloc->Query(kHeapPtrHandlerInterface, &handler)) {
         handler->Handle(ptr);
         return;
     }

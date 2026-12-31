@@ -1,14 +1,13 @@
 // Destroys the four curves of an object, last one first. Names are guesses.
-#include "types.h"
-
-struct Curve;
-void DestroyCurve(Curve* curve) __asm__("Fn_710029F348");  // 0x710029F348
+#include "math/OwnedCurve.h"
 
 struct FourCurves {
-    u8 mFirst[0x48];   // 0x00, a curve (0x30) and something else
-    u8 mSecond[0x30];  // 0x48
-    u8 mThird[0x48];   // 0x78, the same
-    u8 mFourth[0x30];  // 0xC0
+    KeyedCurve mFirst;   // 0x00
+    u8 _30[0x18];
+    KeyedCurve mSecond;  // 0x48
+    KeyedCurve mThird;   // 0x78
+    u8 _A8[0x18];
+    KeyedCurve mFourth;  // 0xC0
 };
 
 void DestroyFourCurves(FourCurves* self)
@@ -16,8 +15,8 @@ void DestroyFourCurves(FourCurves* self)
 
 // 0x71011D2340
 void DestroyFourCurves(FourCurves* self) {
-    DestroyCurve((Curve*)self->mFourth);
-    DestroyCurve((Curve*)self->mThird);
-    DestroyCurve((Curve*)self->mSecond);
-    DestroyCurve((Curve*)self->mFirst);
+    DestroyCurve(&self->mFourth);
+    DestroyCurve(&self->mThird);
+    DestroyCurve(&self->mSecond);
+    DestroyCurve(&self->mFirst);
 }

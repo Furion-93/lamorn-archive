@@ -4,12 +4,6 @@
 #include "util/CallbackList.h"
 #include "util/Heap.h"
 
-// the handle is returned in memory (it has a destructor)
-struct CallbackHandle {
-    ~CallbackHandle();
-    CallbackNode* mNode;
-};
-
 // the self pointer fix-up is cold
 [[gnu::always_inline]] inline CallbackHandle AddNode(CallbackList* list, const BoundCallback& cb,
                                                      const void* vtable) {
@@ -17,14 +11,7 @@ struct CallbackHandle {
     node->SetVtable(vtable);
     node->mNext = nullptr;
     node->mPrev = nullptr;
-    node->mCallback.mSelf = nullptr;
-    node->mCallback.mPlain = 0;
-    node->mCallback.mFn = nullptr;
-    node->mCallback.mUnk10 = 0;
-    node->mCallback.mSelf = cb.mSelf;
-    struct Pair { u64 a, b; };
-    *(Pair*)&node->mCallback.mFn = *(const Pair*)&cb.mFn;
-    node->mCallback.mPlain = cb.mPlain;
+    node->mCallback.CopyFrom(cb);
     if (node->mCallback.mPlain)
         node->mCallback.mSelf = &node->mCallback;  // cold
     node->mList = list;
@@ -39,14 +26,7 @@ struct CallbackHandle {
     node->SetVtable(vtable);
     node->mNext = nullptr;
     node->mPrev = nullptr;
-    node->mCallback.mSelf = nullptr;
-    node->mCallback.mPlain = 0;
-    node->mCallback.mFn = nullptr;
-    node->mCallback.mUnk10 = 0;
-    node->mCallback.mSelf = cb.mSelf;
-    struct Pair { u64 a, b; };
-    *(Pair*)&node->mCallback.mFn = *(const Pair*)&cb.mFn;
-    node->mCallback.mPlain = cb.mPlain;
+    node->mCallback.CopyFrom(cb);
     if (node->mCallback.mPlain)
         node->mCallback.mSelf = &node->mCallback;
     node->mList = list;
@@ -61,14 +41,7 @@ struct CallbackHandle {
     node->SetVtable(vtable);
     node->mNext = nullptr;
     node->mPrev = nullptr;
-    node->mCallback.mSelf = nullptr;
-    node->mCallback.mPlain = 0;
-    node->mCallback.mFn = nullptr;
-    node->mCallback.mUnk10 = 0;
-    node->mCallback.mSelf = cb.mSelf;
-    struct Pair { u64 a, b; };
-    *(Pair*)&node->mCallback.mFn = *(const Pair*)&cb.mFn;
-    node->mCallback.mPlain = cb.mPlain;
+    node->mCallback.CopyFrom(cb);
     if (node->mCallback.mPlain)
         node->mCallback.mSelf = &node->mCallback;  // cold
     node->mList = list;
@@ -92,14 +65,7 @@ struct CallbackHandle {
     node->SetVtable(vtable);
     node->mNext = nullptr;
     node->mPrev = nullptr;
-    node->mCallback.mSelf = nullptr;
-    node->mCallback.mPlain = 0;
-    node->mCallback.mFn = nullptr;
-    node->mCallback.mUnk10 = 0;
-    node->mCallback.mSelf = cb.mSelf;
-    struct Pair { u64 a, b; };
-    *(Pair*)&node->mCallback.mFn = *(const Pair*)&cb.mFn;
-    node->mCallback.mPlain = cb.mPlain;
+    node->mCallback.CopyFrom(cb);
     if (node->mCallback.mPlain)
         node->mCallback.mSelf = &node->mCallback;  // cold
     node->mList = list;

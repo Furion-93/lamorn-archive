@@ -2,94 +2,18 @@
 // The player's morph ball as far as it is known. The class name is not known. Members marked "script" are proven by a
 // script function of the original (table made next to 0x7101232938): it reads or writes just them. All other names are
 // guesses.
-#include "effect/ValuePlace.h"
+#include "game/EffectGroup.h"
 #include "game/GameVariables.h"
 #include "game/PlayerAim.h"
 #include "math/Types.h"
+#include "util/DelegateList.h"
 #include "util/OptionalOf.h"
-#include "util/VirtualSlots.h"
 
-struct Listener;
-// a bound member function in a list
-struct ListenerNode {
-    u8 _00[0x10];
-    ListenerNode* mNext;  // 0x10
-    Listener* mObj;       // 0x18
-    u64 mFn;              // 0x20, a member function pointer: address or offset in the vtable
-    s64 mAdj;             // 0x28
+// the trail that a listener wants to show instead of the own one
+struct TrailOverride {
+    EffectGroup* mTrail;
+    bool mIsWanted;
 };
-
-// the functions of EffectModel that the ball uses, each group with its place in the vtable
-struct UpdatedModel : VirtualSlots<6> {
-    virtual void Update(f64 dt, s32 unk);  // +0x30
-};
-struct PlacedModel : VirtualSlots<32> {
-    virtual void SetPosition(const Vec3* pos);  // +0x100
-    virtual void Unk108();
-    virtual void Unk110();
-    virtual void Unk118();
-    virtual void SetMovement(const OptionalOf<Vec3>* movement);  // +0x120
-    virtual void ClearMovement();                          // +0x128
-};
-// the values of a model's parameters lie one after the other; the layout tells where each begins
-struct EffectParamLayout {
-    struct Param {
-        u8 _00[4];
-        u32 mPlace;  // 0x04, the low 11 bits: index of its first word
-    };
-    u8 _00[0x18];
-    Param* mParams;  // 0x18
-};
-struct EffectModel {
-    enum : u8 { kHasJobs = 1 };
-
-    // of the parameter with this index
-    [[gnu::always_inline]] u32* GetParam(s16 index) {
-        return mParamValues + ValueIndexOf(mParamLayout->mParams[index].mPlace);
-    }
-    // it is carried along with what the ball stands on
-    [[gnu::always_inline]] void SetMovement(const OptionalOf<Vec3>* movement) {
-        if (movement->mHas)
-            ((PlacedModel*)this)->SetMovement(movement);
-        else if (mHasMovement)
-            ((PlacedModel*)this)->ClearMovement();
-    }
-    [[gnu::always_inline]] void SetPosition(const Vec3* pos) { ((PlacedModel*)this)->SetPosition(pos); }
-    [[gnu::always_inline]] void Update(f64 dt, s32 unk) { ((UpdatedModel*)this)->Update(dt, unk); }
-
-    const void* mVtable;               // 0x000
-    u8 _008[0xAC - 8];
-    bool mHasMovement;                 // 0x0AC
-    u8 _0AD[0x120 - 0xAD];
-    EffectParamLayout* mParamLayout;   // 0x120, null: it has none
-    u32* mParamValues;                 // 0x128
-    u8 _130[0x178 - 0x130];
-    u8 mJobFlags;                      // 0x178
-};
-OFFSET_ASSERT(EffectModel, mJobFlags, 0x178);
-
-// several models that make up one effect, such as the trail
-struct EffectAsset;
-struct NoPlacement {
-    u8 _00[0x30];
-    bool mHas;  // 0x30
-};
-struct EffectGroup : VirtualSlots<4> {
-    virtual void Update(f32 dt, const Matrix34* pose, EntityWorld* world, s32 unk);  // +0x20
-    virtual void Start(Entity* entity, EntityWorld* world, s32 unk, EffectAsset** asset, s32 unk2, s32 unk3,
-                       const NoPlacement* place);  // +0x28
-    virtual void Stop(s32 unk);                    // +0x30
-
-    struct ModelHolder {
-        EffectModel* mModel;
-    };
-    u8 _008[0x28 - 8];
-    s32 mModelCount;                   // 0x028
-    ModelHolder** mModels;             // 0x030
-    u8 _038[0x108 - 0x38];
-    f32 mColor[4];                     // 0x108, the last one is how much of it shows
-};
-OFFSET_ASSERT(EffectGroup, mColor, 0x108);
 
 struct MorphBallProps {
     u8 _000[0xBC];
@@ -119,14 +43,13 @@ struct MorphBall : AimComponent {
 
     MorphBallProps* mProps;         // 0x0030
     u8 _0038[0x1A0 - 0x38];
-    ListenerNode* mBeforeUpdate;    // 0x01A0
-    u8 _01A8[0x1B8 - 0x1A8];
-    ListenerNode* mAfterUpdate;     // 0x01B8
-    u8 _01C0[0x1E8 - 0x1C0];
-    ListenerNode* mAllowsTrail;     // 0x01E8, one of them is enough
-    u8 _01F0[0x200 - 0x1F0];
-    ListenerNode* mTrailOverrides;  // 0x0200 (script: CancelMorphBallTrailOverride), the last one gives the trail
-    u8 _0208[0xCE0 - 0x208];
+    DelegateList<void(EntityWorld* world, f32 step)> mBeforeUpdate;  // 0x01A0
+    DelegateList<void(EntityWorld* world, f32 step)> mAfterUpdate;   // 0x01B8
+    u8 _01D0[0x1E8 - 0x1D0];
+    DelegateList<bool(EntityWorld* world)> mAllowsTrail;  // 0x01E8, one of them is enough
+    // 0x0200 (script: CancelMorphBallTrailOverride), the last one gives the trail
+    DelegateList<TrailOverride(EntityWorld* world)> mTrailOverrides;
+    u8 _0218[0xCE0 - 0x218];
     s32 mBoostState;                // 0x0CE0 (script), 3: should boost, 5: boosts on
     u8 _0CE4[4];
     f32 mBoostTime;                 // 0x0CE8 (script: IsMorphBallBoostOver)

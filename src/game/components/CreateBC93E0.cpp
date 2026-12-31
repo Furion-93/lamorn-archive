@@ -9,7 +9,7 @@ struct alignas(64) SoundTimeline : Component {
 
     u8 _38[0x40 - 0x38];
     ComponentListener mListener;  // 0x40
-    ComponentArray mUnk80;        // 0x80
+    PodArray mUnk80;              // 0x80
     u64 mUnk90 = 0;               // 0x90
     f32 mTime = 0.0f;             // 0x98
     bool mIsRunning = false;      // 0x9C

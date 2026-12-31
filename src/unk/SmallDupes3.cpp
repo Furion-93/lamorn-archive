@@ -2,6 +2,7 @@
 #include "types.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
+#include "util/SignalLink.h"
 #include "util/VirtualSlots.h"
 
 // --- 0x7101083D7C: calls virtual +0x20 on every set object of a {key, object} array
@@ -33,34 +34,28 @@ void ResetAll(OwnerD7C* self) {  // hot
     }
 }
 
-// --- 0x7100069860: tells the listener about the payload, flagged when the object is enabled and
-// active, bit 6 of +0xA4 is set and +0xA8 is clear
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify(void* source, bool flag);  // 0x10
-};
-struct Source {
+// --- 0x7100069860: switches the signal link of a component: on while the component is active, bit 6 of +0xA4 is set
+// and +0xA8 is clear
+struct LinkedComponent {
     u8 unk00[0x1C];
     u8 mKindLow : 3;  // 0x1C
     u8 mKind : 5;
     u8 unk1D[0x40 - 0x1D];
-    u8 mPayload[8];              // 0x40
-    Listener* mListener;   // 0x48
-    u8 unk50[0xA4 - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 _80[0xA4 - 0x80];
     u8 mFlagsA4;                 // 0xA4
     u8 unkA5[3];
     u8 mA8;                      // 0xA8
 };
 
-void Notify(Source* self) __asm__("Fn_7100069860");
+void UpdateLink(LinkedComponent* self) __asm__("Fn_7100069860");
 // 0x7100069860
-void Notify(Source* self) {  // hot
-    Listener* l = self->mListener;
-    if (!l)
+void UpdateLink(LinkedComponent* self) {  // hot
+    SignalBase* signal = self->mLink.mSignal;
+    if (!signal)
         return;  // cold
-    u8* payload = Opaque(self->mPayload);  // computed before the flag tests in the original
-    l->Notify(payload, self->mKind == 0x1B && (self->mFlagsA4 & 0x40) && !self->mA8);
+    SignalLink* link = Opaque(&self->mLink);  // before the flag tests, as in the original
+    signal->SetActive(link, self->mKind == 0x1B && (self->mFlagsA4 & 0x40) && !self->mA8);
 }
 
 // --- 0x710091E550: a copy of the default 0x14-byte block, then 0x40 zeroed bytes from +0x18

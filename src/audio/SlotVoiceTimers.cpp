@@ -3,6 +3,7 @@
 #include "audio/SlotVoice.h"
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/String.h"
@@ -27,10 +28,7 @@ void ReserveTimerHeap(void* heapArg, s64 capacity) {
     if ((u64)heap->mCapacity >= (u64)capacity)
         return;
     SlotEvent* data = AllocItems<SlotEvent>(capacity);  // cold
-    SlotEvent* dst = data;
-#pragma nounroll
-    for (SlotEvent *it = heap->mData, *end = it + heap->mCount; it != end; it++)
-        *dst++ = *it;
+    CopyAllItemsTo(heap, data);
     Free(heap->mData);
     heap->mData = data;
     heap->mCapacity = capacity;

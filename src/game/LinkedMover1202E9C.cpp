@@ -17,6 +17,8 @@
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
 #include "ui/Component.h"
+#include "util/BoundCallback.h"
+#include "util/SignalLink.h"
 #include "world/Entity.h"
 
 // what a script flow tells its component
@@ -41,12 +43,7 @@ phys::Body* OwnerBody(StateContext* ctx, const Entity* params) __asm__("Fn_7100C
 void* FindParamLinked(const Entity* params,
                       StateContext* ctx) __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");
 void PrepareList(void* list) __asm__("Fn_7100B58154");
-struct Callback {
-    void* mSelf;
-    void (*mFn)(void*);
-    u64 mUnk10, mUnk18;
-};
-void AddCallback(void* list, Callback* cb) __asm__("Fn_7100A907A8");
+void AddCallback(void* list, BoundCallback* cb) __asm__("Fn_7100A907A8");
 void OnLinked(void* self) __asm__("Fn_7101204D88");
 
 extern const f32 kReadyDelay __asm__("g_71013BE4A8");
@@ -55,11 +52,6 @@ extern u32 gStartState __asm__("g_71019E0980");
 
 constexpr u32 kTargetType = 0xB207AB0E;
 
-struct Watched {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify(void* from, u32 a);  // 0x10
-};
 struct LinkedOwner {
     u8 _00[0x98];
     u8 mList[1];  // 0x98, of callbacks
@@ -68,9 +60,8 @@ struct GrappleHand : CEntityComponent {
     u8 _28[0x10];
     s32 mUnk38;  // 0x38
     u8 _3C[0x44];
-    u8 mUnk80[8];       // 0x80
-    Watched* mWatched;  // 0x88
-    u8 _90[0x40];
+    SignalLink mLink;  // 0x80
+    u8 _C0[0xD0 - 0xC0];
     u32 mState;   // 0xD0
     u32 mTarget;  // 0xD4
     u8 _D8[8];
@@ -133,9 +124,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
                 ClearVelocityA(&body->mNow);
         }
         SenderInfo sender;
-        sender.sender = self->mId;
-        sender.valid = true;
-        memcpy(sender.ref, self->mEntity->mPlace, sizeof(sender.ref));
+        FillSender(sender, self->mId, self->mEntity);
         {
             u8 xform[0x30];
             TargetTransform(xform, ctx, self->mTarget);
@@ -194,7 +183,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
             Wake(e, ctx, 1);
         if (void* linked = FindParamLinked(self->mEntity, ctx)) {
             void* list = ((LinkedOwner*)linked)->mList;
-            Callback cb = {self, OnLinked, 0, 0};
+            BoundCallback cb = {self, (void*)OnLinked};
             PrepareList(list);
             AddCallback(list, &cb);
             self->mListening = 1;
@@ -232,8 +221,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
             }
         }
     }
-    if (Watched* w = self->mWatched)
-        w->Notify(self->mUnk80, 1);
+    self->mLink.SetActive(true);
     if (self->mState != kStateDelay)
         self->mState = kStateDelay;
     void* mover = self->mMover;

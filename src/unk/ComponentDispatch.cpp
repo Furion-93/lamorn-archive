@@ -1,9 +1,11 @@
-// Small helpers that many component types share (each is an exact copy in dozens of places): a
-// dispatch on a four-character type tag, and two variants of "unregister and notify the listener".
-// Names are guesses.
+// Small helpers that many component types share (each is an exact copy in dozens of places): a dispatch on a
+// four-character type tag, and variants of adding the component's ticker to the tick signal of its room. Names are
+// guesses.
 #include "game/ComponentState.h"
 #include "game/EntityComponent.h"
 #include "types.h"
+#include "util/OwnedObject.h"
+#include "util/SignalLink.h"
 #include "world/Room.h"
 
 #pragma clang diagnostic ignored "-Wfour-char-constants"
@@ -81,15 +83,9 @@ void DispatchByTagC(void* a, void* b, TaggedObject* obj) {  // hot
     }
 }
 
-class IDetachable {
-public:
-    virtual void Unk00();
-    virtual void Detach();  // +0x08
-};
-
 struct DetachOwner {
     u8 unk00[0x38];
-    IDetachable* mAttached;  // 0x38
+    OwnedObject* mAttached;  // 0x38
 };
 
 void DispatchByTagDetach(DetachOwner* a, void* b, TaggedObject* obj);  // 0x7100BCC948 (7 exact copies)
@@ -99,10 +95,7 @@ void DispatchByTagDetach(DetachOwner* a, void* b, TaggedObject* obj);  // 0x7100
 void DispatchByTagDetach(DetachOwner* a, void* b, TaggedObject* obj) {  // hot
     switch (obj->mTag) {
     case 'XDEL':
-        if (IDetachable* d = a->mAttached) {
-            a->mAttached = nullptr;  // cold
-            d->Detach();  // cold
-        }
+        DeleteRareObject(a->mAttached);
         return;
     case 'ACMP':
         return HandleActivateComponent(a, b, obj);  // warm 2
@@ -124,9 +117,9 @@ void DispatchByTagDetachB(DetachOwner* a, void* b, TaggedObject* obj);  // 0x710
 void DispatchByTagDetachB(DetachOwner* a, void* b, TaggedObject* obj) {  // hot
     switch (obj->mTag) {
     case 'XDEL':
-        if (IDetachable* d = a->mAttached) {
+        if (OwnedObject* d = a->mAttached) {
             a->mAttached = nullptr;  // warm 50
-            d->Detach();  // warm 50
+            d->Delete();  // warm 50
         }
         return;
     case 'ACMP':
@@ -144,8 +137,8 @@ void DispatchByTagDetachB(DetachOwner* a, void* b, TaggedObject* obj) {  // hot
 
 struct DetachTwoOwner {
     u8 unk00[0x38];
-    IDetachable* mAttached;  // 0x38
-    IDetachable* mAttached2; // 0x40
+    OwnedObject* mAttached;   // 0x38
+    OwnedObject* mAttached2;  // 0x40
 };
 
 void DispatchByTagDetachTwo(DetachTwoOwner* a, void* b, TaggedObject* obj);  // 0x7100CB7E00 (4 exact copies)
@@ -156,14 +149,8 @@ void DispatchByTagDetachTwo(DetachTwoOwner* a, void* b, TaggedObject* obj);  // 
 void DispatchByTagDetachTwo(DetachTwoOwner* a, void* b, TaggedObject* obj) {  // hot
     switch (obj->mTag) {
     case 'XDEL':
-        if (IDetachable* d = a->mAttached) {
-            a->mAttached = nullptr;  // cold
-            d->Detach();  // cold
-        }
-        if (IDetachable* d = a->mAttached2) {
-            a->mAttached2 = nullptr;  // cold
-            d->Detach();  // cold
-        }
+        DeleteRareObject(a->mAttached);
+        DeleteRareObject(a->mAttached2);
         return;
     case 'ACMP':
         return HandleActivateComponent(a, b, obj);  // warm 2
@@ -178,66 +165,62 @@ void DispatchByTagDetachTwo(DetachTwoOwner* a, void* b, TaggedObject* obj) {  //
     }
 }
 
-class IRegistryListener {
-public:
-    virtual void Unk00();
-    virtual void OnDetached(void* entry);  // +0x08
-    virtual void OnRemoved(void* entry, bool flag);  // +0x10
-};
-
-void RemoveRegistryEntry(void* list, void* entry) __asm__("Fn_71001C2404");
-
-struct RegisteredEntry : EntityComponent {
+struct TickedComponent : EntityComponent {
     u8 unk28[0x18];
-    u8 mEntry[0x8];                 // 0x40
-    IRegistryListener* mListener;   // 0x48
+    SignalLink mTicker;  // 0x40
 
-    void UnregisterFlagged();  // 0x7100BCA8F0 (43 exact copies)
-    void Unregister();         // 0x7100BCCA8C (39 exact copies)
-    void UnregisterFlaggedEarly();  // 0x7100C27A70 (14 exact copies)
-    void DispatchByTag(void* b, TaggedObject* obj);  // 0x7100BCA7C8 (14 exact copies)
+    // 0x7100BCA8F0 (43 exact copies)
+    void AddTicker() __asm__("_ZN15RegisteredEntry17UnregisterFlaggedEv");
+    // 0x7100BCCA8C (39 exact copies)
+    void AddTickerOff() __asm__("_ZN15RegisteredEntry10UnregisterEv");
+    // 0x7100C27A70 (14 exact copies)
+    void AddTickerEarly() __asm__("_ZN15RegisteredEntry22UnregisterFlaggedEarlyEv");
+    // 0x7100BCA7C8 (14 exact copies)
+    void DispatchByTag(void* b, TaggedObject* obj) __asm__("_ZN15RegisteredEntry13DispatchByTagEPvP12TaggedObject");
 };
 
-void HandleActivateComponent(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_71003C29A0");
-void HandleActivate(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_7100507A34");
-void HandleDeactivateComponent(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_710055868C");
-void HandleDeactivate(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_71005072C4");
-void BaseHandleMessage(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_710042FD18");
+void HandleActivateComponent(TickedComponent* a, void* b, TaggedObject* obj) __asm__("Fn_71003C29A0");
+void HandleActivate(TickedComponent* a, void* b, TaggedObject* obj) __asm__("Fn_7100507A34");
+void HandleDeactivateComponent(TickedComponent* a, void* b, TaggedObject* obj) __asm__("Fn_710055868C");
+void HandleDeactivate(TickedComponent* a, void* b, TaggedObject* obj) __asm__("Fn_71005072C4");
+void BaseHandleMessage(TickedComponent* a, void* b, TaggedObject* obj) __asm__("Fn_710042FD18");
 
+// adds the ticker to the tick signal of the room; it is on while the component is active
 // 0x7100BCA8F0
-void RegisteredEntry::UnregisterFlagged() {  // hot
-    void* entry = mEntry;
-    RemoveRegistryEntry(mEntity->mRoom->mTickSignal, entry);
-    if (mListener)
-        mListener->OnRemoved(entry, IsActiveState(mFlags));
+void TickedComponent::AddTicker() {  // hot
+    SignalLink* ticker = &mTicker;
+    AddLink(mEntity->mRoom->mTickSignal, ticker);
+    if (mTicker.mSignal)
+        mTicker.mSignal->SetActive(ticker, IsActiveState(mFlags));
 }
 
-// UnregisterFlagged with the flags read before the removal (M like the others: clang rematerializes
-// the entry address instead of keeping it in x19)
+// AddTicker with the flags read before the ticker is added (M like the others: clang rematerializes
+// the ticker's address instead of keeping it in x19)
 // 0x7100C27A70
-void RegisteredEntry::UnregisterFlaggedEarly() {  // hot
+void TickedComponent::AddTickerEarly() {  // hot
     u8 flags = mFlags;
-    void* entry = mEntry;
-    RemoveRegistryEntry(mEntity->mRoom->mTickSignal, entry);
-    if (mListener)
-        mListener->OnRemoved(entry, IsActiveState(flags));
+    SignalLink* ticker = &mTicker;
+    AddLink(mEntity->mRoom->mTickSignal, ticker);
+    if (mTicker.mSignal)
+        mTicker.mSignal->SetActive(ticker, IsActiveState(flags));
 }
 
+// AddTicker for a component that switches the ticker on later
 // 0x7100BCCA8C
-void RegisteredEntry::Unregister() {  // hot
-    void* entry = mEntry;
-    RemoveRegistryEntry(mEntity->mRoom->mTickSignal, entry);
-    if (mListener)
-        mListener->OnRemoved(entry, false);
+void TickedComponent::AddTickerOff() {  // hot
+    SignalLink* ticker = &mTicker;
+    AddLink(mEntity->mRoom->mTickSignal, ticker);
+    if (mTicker.mSignal)
+        mTicker.mSignal->SetActive(ticker, false);
 }
 
-// 0x7100BCA7C8: DispatchByTag, but 'XDEL' detaches the listener
-void RegisteredEntry::DispatchByTag(void* b, TaggedObject* obj) {  // hot
+// 0x7100BCA7C8: DispatchByTag, but 'XDEL' takes the ticker out of its signal
+void TickedComponent::DispatchByTag(void* b, TaggedObject* obj) {  // hot
     switch (obj->mTag) {
     case 'XDEL':
-        if (mListener)
-            mListener->OnDetached(mEntry);
-        mListener = nullptr;
+        if (mTicker.mSignal)
+            mTicker.mSignal->Remove(&mTicker);
+        mTicker.mSignal = nullptr;
         return;
     case 'ACMP':
         return HandleActivateComponent(this, b, obj);  // warm 1
@@ -252,28 +235,22 @@ void RegisteredEntry::DispatchByTag(void* b, TaggedObject* obj) {  // hot
     }
 }
 
-class IReleasable {
-public:
-    virtual void Unk00();
-    virtual void Release(void* owner);  // +0x08
-};
-
-struct ReleaseOwner {
+struct LinkedComponent {
     u8 unk00[0x40];
-    u8 mHandle[8];          // 0x40
-    IReleasable* mObject;   // 0x48
+    SignalLink mLink;  // 0x40
 };
 
-void DispatchByTagRelease(ReleaseOwner* a, void* b, TaggedObject* obj);  // 0x7100BD6B60 (9 exact copies)
+void DispatchByTagRelease(LinkedComponent* a, void* b, TaggedObject* obj)
+    __asm__("_Z20DispatchByTagReleaseP12ReleaseOwnerPvP12TaggedObject");  // 0x7100BD6B60 (9 exact copies)
 
-// DispatchByTag where 'XDEL' releases the object at +0x48 (passing the handle at +0x40) and clears it
+// DispatchByTag where 'XDEL' takes the link out of its signal
 // 0x7100BD6B60
-void DispatchByTagRelease(ReleaseOwner* a, void* b, TaggedObject* obj) {  // hot
+void DispatchByTagRelease(LinkedComponent* a, void* b, TaggedObject* obj) {  // hot
     switch (obj->mTag) {
     case 'XDEL':
-        if (IReleasable* r = a->mObject)
-            r->Release(a->mHandle);
-        a->mObject = nullptr;
+        if (SignalBase* signal = a->mLink.mSignal)
+            signal->Remove(&a->mLink);
+        a->mLink.mSignal = nullptr;
         return;
     case 'ACMP':
         return HandleActivateComponent(a, b, obj);  // warm 1

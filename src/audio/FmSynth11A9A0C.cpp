@@ -4,8 +4,8 @@
 // the sine of its phase) offsets the carrier's phase, and both phases advance by their
 // curve-shaped frequency. Returns the voice's position in samples. Names are guesses.
 #include "math/CMath.h"
-#include "math/CurveValue.h"
 #include "types.h"
+#include "math/KeyedCurve.h"
 
 extern const f32 gSineTable[512] __asm__("g_71019AC3CC");  // 0x71019AC3CC, one period
 
@@ -16,10 +16,10 @@ struct FmOperator {
     f32 mFreqTarget;      // 0x0C
     f32 mPhase;           // 0x10, [0, 1)
     u8 unk14[4];
-    u8 mAmpCurve[0x30];   // 0x18
-    u8 mFreqCurve[0x30];  // 0x48
-    u8 mAmpCache[0x1C];   // 0x78
-    u8 mFreqCache[0x1C];  // 0x94
+    KeyedCurve mAmpCurve;   // 0x18
+    KeyedCurve mFreqCurve;  // 0x48
+    CurveCache mAmpCache;   // 0x78
+    CurveCache mFreqCache;  // 0x94
 };
 static_assert(sizeof(FmOperator) == 0xB0);
 
@@ -57,12 +57,12 @@ u32 RenderFm(FmVoice* self, SampleBuffer* out) {
             f32 modAmp = mod->mAmp + (mod->mAmpTarget - mod->mAmp) * blend;
             mod->mAmp = modAmp;
             mod->mFreq = mod->mFreq + (mod->mFreqTarget - mod->mFreq) * blend;
-            f32 amp = EvaluateCurveAt(mod->mAmpCurve, self->mTime, mod->mAmpCache);
+            f32 amp = EvaluateCurveAt(&mod->mAmpCurve, self->mTime, &mod->mAmpCache);
             f32 phase = mod->mPhase;
             while (phase < 0.0f)
                 phase += 1.0f;
             f32 modulation = modAmp * amp * gSineTable[(s64)(phase * 512.0f) & 0x1FF];
-            f32 freq = EvaluateCurveAt(mod->mFreqCurve, self->mTime, mod->mFreqCache);
+            f32 freq = EvaluateCurveAt(&mod->mFreqCurve, self->mTime, &mod->mFreqCache);
             f32 modStep = mod->mFreq * freq * self->mPitch * self->mStep;
             mod->mPhase = fmodf(mod->mPhase + modStep, 1.0f);
 
@@ -70,12 +70,12 @@ u32 RenderFm(FmVoice* self, SampleBuffer* out) {
             f32 carAmp = car->mAmp + (car->mAmpTarget - car->mAmp) * blend;
             car->mAmp = carAmp;
             car->mFreq = car->mFreq + (car->mFreqTarget - car->mFreq) * blend;
-            amp = EvaluateCurveAt(car->mAmpCurve, self->mTime, car->mAmpCache);
+            amp = EvaluateCurveAt(&car->mAmpCurve, self->mTime, &car->mAmpCache);
             phase = modulation + car->mPhase;
             while (phase < 0.0f)
                 phase += 1.0f;
             f32 sample = carAmp * amp * gSineTable[(s64)(phase * 512.0f) & 0x1FF];
-            freq = EvaluateCurveAt(car->mFreqCurve, self->mTime, car->mFreqCache);
+            freq = EvaluateCurveAt(&car->mFreqCurve, self->mTime, &car->mFreqCache);
             f32 carStep = car->mFreq * freq * self->mPitch * self->mStep;
             car->mPhase = fmodf(car->mPhase + carStep, 1.0f);
             *data++ = (s16)(s32)(sample * 16384.0f);

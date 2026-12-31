@@ -10,6 +10,7 @@
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
+#include "util/OwnedObject.h"
 #include "world/Entity.h"
 
 struct SlotParams;
@@ -18,26 +19,11 @@ void SetUpPoints(ObjB164C0* self, EntityWorld* world) __asm__("_Z10InitB164C0P9O
 u32 PointCountOf(EntityBase* e) __asm__("Fn_71002B7BF8");                                  // 0x71002B7BF8
 void ResizeFlags(void* array, s64 count, bool value) __asm__("Fn_7100636738");        // 0x7100636738
 
-struct ShapeData {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+struct ShapeData : OwnedObject {};
 
-// owning pointer passed by value (cleared, then deleted)
-struct OwnedShapeData {
-    OwnedShapeData(OwnedShapeData&& other) : mPtr(other.mPtr) { other.mPtr = nullptr; }
-    ~OwnedShapeData() {
-        if (ShapeData* data = mPtr) {
-            mPtr = nullptr;
-            data->Delete();
-        }
-    }
-    ShapeData* mPtr;
-};
-
-NOCAPTURE OwnedShapeData MakeShapeData(const u32* pointCount, const bool* flag)
+NOCAPTURE OwnedPtr<ShapeData> MakeShapeData(const u32* pointCount, const bool* flag)
     __asm__("Fn_7100B161A0");                                                     // 0x7100B161A0
-void GiveShapeData(EntityBase* user, OwnedShapeData data) __asm__("Fn_71004416C0");  // 0x71004416C0
+void GiveShapeData(EntityBase* user, OwnedPtr<ShapeData> data) __asm__("Fn_71004416C0");  // 0x71004416C0
 
 struct ComponentSpan {
     EntityBase** mData;
@@ -90,8 +76,8 @@ struct PointsComponent : EntityComponent {
     if (!user)
         return false;
     bool flag = IsActiveState(self->mFlags);
-    OwnedShapeData data = MakeShapeData(&countArg, &flag);
-    GiveShapeData(user, static_cast<OwnedShapeData&&>(data));
+    OwnedPtr<ShapeData> data = MakeShapeData(&countArg, &flag);
+    GiveShapeData(user, static_cast<OwnedPtr<ShapeData>&&>(data));
 
     s64 n = (s32)count;
     ResizeSlotParams(0.0f, (SlotParams*)self->mValuesA, n);

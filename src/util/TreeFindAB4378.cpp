@@ -1,47 +1,29 @@
-// Finds a u32 key in a binary tree (root at +0x18, header at +0x08); returns {node or null, header}.
-// Same pattern as Find (0x7100555CB0, src/unk/SmallW2r13.cpp). Names are guesses.
-#include "types.h"
-#include "util/Opaque.h"
+// Looks up a node by its u32 key in a map (util/RBTree.h). The same for the map of a pool: 0x7100555CB0 in
+// src/unk/SmallW2r13.cpp. Names are guesses.
+#include "util/RBTree.h"
 
-struct Node {
-    Node* mLeft;   // 0x00
-    Node* mRight;  // 0x08
-    u8 _pad10[0x1C - 0x10];
-    u32 mKey;      // 0x1C
-};
-
-struct Tree {
-    u8 _pad0[0x08];
-    u8 mHeader[0x10];  // 0x08
-    Node* mRoot;       // 0x18
-};
-
-struct Iter {
-    Node* mNode;
-    void* mTree;
-};
-
-Iter Find(Tree* t, u32 key) __asm__("_Z10FindAB4378P10TreeAB4378j");  // 0x7100AB4378
+RBTreeIter Find(RBTreeMap* map, u32 key) __asm__("_Z10FindAB4378P10TreeAB4378j");  // 0x7100AB4378
 
 // 0x7100AB4378
-[[gnu::cold]] Iter Find(Tree* t, u32 key) {
-    Node* node = t->mRoot;
-    Node* found = nullptr;
+[[gnu::cold]] RBTreeIter Find(RBTreeMap* map, u32 key) {
+    RBNode* node = map->mTree.root;
+    RBNode* found = nullptr;
     if (!node)
         __asm__ volatile("");  // hot
     else {  // warm 10
+        // FirstNotLess, written out: the weights of the lines count here
 #pragma nounroll
         do {
-            u32 k = node->mKey;
-            Node** next = Opaque(&node->mRight);
+            u32 k = KeyOf<u32>(node);
+            RBNode** next = Opaque(&node->right);
             if (!(k < key)) {
                 found = node;
-                next = &node->mLeft;
+                next = &node->left;
             }
             node = *next;
         } while (node);
         if (found)
-            found = key < found->mKey ? nullptr : found;
+            found = key < KeyOf<u32>(found) ? nullptr : found;
     }
-    return {found, t->mHeader};
+    return {found, &map->mTree};
 }

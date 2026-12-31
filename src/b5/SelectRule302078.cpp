@@ -5,6 +5,7 @@
 // M (equiv --real over tools/synth/SelectRule302078.py, --native 0x71002EFC10: REAL-EQUAL, 90 %/82 % covered;
 // wrong type-mismatch, bool or tester tests are caught): ~400 lines differ.
 #include "game/ProcessedDamage.h"
+#include "util/HeapArray.h"
 #include "util/SortedSearch.h"
 #include "util/VirtualSlots.h"
 
@@ -121,15 +122,9 @@ struct RuleResult {
     u8 _00[0x18];
 };
 
-template <class T>
-struct Items {
-    s32 mCount;
-    T* mItems;
-};
-
 struct Rule {
-    Items<Condition> mConditions;  // 0x00
-    Items<RuleResult> mResults;    // 0x10
+    HeapArray<Condition> mConditions;  // 0x00
+    HeapArray<RuleResult> mResults;    // 0x10
 
     [[gnu::always_inline]] bool HasResultsIf(s64 numHolding) const {
         return mConditions.mCount >= 1 && mConditions.mCount == numHolding && mResults.mCount >= 1;
@@ -145,23 +140,23 @@ struct ConditionSink : VirtualSlots<3> {
 // 0x7100302078
 void DamageHandler::RuleSelector::Select(void* unk, const HitRules* hitRules, const HitVariables* hitVariables,
                                          const DamageSource* unk2, HitConditionSet* conditions) {  // hot
-    const Items<Rule>* rules = (const Items<Rule>*)hitRules;
+    const HeapArray<Rule>* rules = (const HeapArray<Rule>*)hitRules;
     const Variables* variables = (const Variables*)hitVariables;
     if (!conditions) {
         if (!mSet)
             return;
         mIndex = -1;
         for (s64 r = 0; r < rules->mCount; r++) {
-            const Rule& rule = rules->mItems[r];
+            const Rule& rule = rules->mData[r];
             s64 numHolding = 0;
             for (; numHolding < rule.mConditions.mCount; numHolding++)
-                if (!TestInline(&rule.mConditions.mItems[numHolding], variables))
+                if (!TestInline(&rule.mConditions.mData[numHolding], variables))
                     break;
             if (!rule.HasResultsIf(numHolding))
                 continue;
             bool allHeld = true;
             for (s64 i = 0; i < rule.mResults.mCount; i++)
-                allHeld &= mSet(&rule.mResults.mItems[i]) == 1;
+                allHeld &= mSet(&rule.mResults.mData[i]) == 1;
             if (!allHeld) {
                 mIndex = r;
                 return;
@@ -171,16 +166,16 @@ void DamageHandler::RuleSelector::Select(void* unk, const HitRules* hitRules, co
     }
     mIndex = -1;
     for (s64 r = 0; r < rules->mCount; r++) {
-        const Rule& rule = rules->mItems[r];
+        const Rule& rule = rules->mData[r];
         s64 numHolding = 0;
         for (; numHolding < rule.mConditions.mCount; numHolding++)
-            if (!rule.mConditions.mItems[numHolding].Test(variables))
+            if (!rule.mConditions.mData[numHolding].Test(variables))
                 break;
         if (!rule.HasResultsIf(numHolding))
             continue;
         bool allHeld = true;
         for (s64 i = 0; i < rule.mResults.mCount; i++)
-            allHeld &= ((ConditionSink*)conditions)->Set(&rule.mResults.mItems[i]) == 1;
+            allHeld &= ((ConditionSink*)conditions)->Set(&rule.mResults.mData[i]) == 1;
         if (!allHeld) {
             mIndex = r;
             return;

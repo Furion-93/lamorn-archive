@@ -6,7 +6,3 @@ struct Elem12 {
     u32 a, b, c;
 };
 
-struct Elem12Vector {
-    s32 mCount;     // 0x00
-    Elem12* mData;  // 0x08
-};

@@ -28,8 +28,7 @@ void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, 
                     if (GetReference(conn) == msg->mFirstReference) {
                         ConnectionArgs args(&gEmptyKeyedObject);
                         SenderInfo sender;
-                        sender.sender = self->mId;
-                        sender.valid = false;
+                        FillSender(sender, self->mId);
                         FireConnection(self, ctx, conn, &args, &sender);
                     }
                     it.Next();
@@ -45,8 +44,7 @@ void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, 
             if (GetReference(conn) == msg->mSecondReference) {
                 ConnectionArgs args(&gEmptyKeyedObject);
                 SenderInfo sender;
-                sender.sender = self->mId;
-                sender.valid = false;
+                FillSender(sender, self->mId);
                 FireConnection(self, ctx, conn, &args, &sender);
             }
             it.Next();

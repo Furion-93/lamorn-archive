@@ -13,14 +13,7 @@
     node->SetVtable(vtable);
     node->mNext = nullptr;
     node->mPrev = nullptr;
-    node->mCallback.mSelf = nullptr;
-    node->mCallback.mPlain = 0;
-    node->mCallback.mFn = nullptr;
-    node->mCallback.mUnk10 = 0;
-    node->mCallback.mSelf = cb.mSelf;
-    node->mCallback.mFn = cb.mFn;
-    node->mCallback.mUnk10 = cb.mUnk10;
-    node->mCallback.mPlain = cb.mPlain;
+    node->mCallback.CopyFrom(cb);
     if (node->mCallback.mPlain)
         node->mCallback.mSelf = &node->mCallback;
     node->mList = list;

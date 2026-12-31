@@ -1,6 +1,7 @@
 // Tells every item of the owner's list whether it is the selected one, twice: once with a zero state
 // pair and once with {1, 1}. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 #include "util/VirtualSlots.h"
 
 struct StatePair {
@@ -24,14 +25,9 @@ struct ItemEntry {
     Item* mItem;  // 0x08
 };
 
-struct ItemList {
-    s32 mCount;           // 0x00
-    ItemEntry* mEntries;  // 0x08
-};
-
 class ItemSource : public VirtualSlots<11> {
 public:
-    virtual ItemList* GetList();  // 0x58
+    virtual HeapArray<ItemEntry>* GetList();  // 0x58
 };
 
 class Menu : public VirtualSlots<21> {
@@ -50,10 +46,10 @@ public:
 // swap and the {1, 1} constant rematerialized in the cold block.
 // 0x7100AD5B84
 void Menu::NotifyItems(void* ctx) {
-    ItemList* list = mSource->GetList();
+    HeapArray<ItemEntry>* list = mSource->GetList();
 #pragma nounroll
     for (s64 i = 0; i < list->mCount; i++) {
-        ItemEntry* entries = list->mEntries;
+        ItemEntry* entries = list->mData;
         bool show = ShowSelection();
         u32 selected = mSelected;
         ItemView* view = entries[i].mItem->GetView();

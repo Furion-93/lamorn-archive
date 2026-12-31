@@ -11,24 +11,15 @@
 #include "shapes/PushPod12.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
+#include "util/SpillArray.h"
 
 void GrowNormals(PodArray12* a, u64 n) __asm__("Fn_7101234708");  // 0x7101234708
 void PushNormal(PodArray12* a, const Pod12* value) __asm__("Fn_7100385B2C");  // 0x7100385B2C
 
 // the walls so far: 20 of them inside, more on the heap (phys::SmallVec in another order of steps)
-struct WallNormals {
-    s32 mCount;         // 0x00
-    u8 mSpilled;        // 0x04
-    s32 mInlineCount;   // 0x08
-    Pod12 mInline[20];  // 0x0C
-    PodArray12 mHeap;   // 0x100
-    Pod12* mCursor;     // 0x110
-
-    WallNormals() : mCount(0), mSpilled(0), mInlineCount(0), mHeap{0, 0, nullptr}, mCursor(mInline) {}
-    ~WallNormals() { HeapFree(mHeap.mData); }
-
+struct WallNormals : OwnedSpillArray<Pod12, 20, PodArray12> {
     [[gnu::always_inline]] void Spill(u64 n) {
-        mSpilled = 1;
+        mIsOnHeap = 1;
         if ((u64)mHeap.mCapacity < n) {
             Pod12* p = (Pod12*)HeapAllocArray(n * sizeof(Pod12));
             for (s32 i = 0, c = mHeap.mCount; i < c; i++)
@@ -39,14 +30,14 @@ struct WallNormals {
         }
         for (Pod12 *it = mInline, *end = it + mInlineCount; it != end; ++it)
             PushNormal(&mHeap, it);
-        mCursor = mHeap.mData;
+        mData = mHeap.mData;
     }
     [[gnu::always_inline]] void Reserve(u64 n) {
-        if (!mSpilled) {
+        if (!mIsOnHeap) {
             if (n <= 20)
                 return;
             Spill(n);
-            if (!mSpilled)
+            if (!mIsOnHeap)
                 return;
         }
         if ((u64)mHeap.mCapacity < n) {
@@ -58,10 +49,10 @@ struct WallNormals {
             mHeap.mData = p;
             mHeap.mCapacity = (s32)n;
         }
-        mCursor = mHeap.mData;
+        mData = mHeap.mData;
     }
     [[gnu::always_inline]] void Push(const Pod12& v) {
-        if (!mSpilled) {
+        if (!mIsOnHeap) {
             if ((u64)mCount + 1 < 21) {
                 mInline[mInlineCount++] = v;
                 mCount++;
@@ -69,9 +60,9 @@ struct WallNormals {
             }
             Spill((u64)mCount + 1);
         }
-        if (mSpilled) {
+        if (mIsOnHeap) {
             PushPod12<GrowNormals>(&mHeap, &v);
-            mCursor = mHeap.mData;
+            mData = mHeap.mData;
         } else {
             mInline[mInlineCount++] = v;
         }
@@ -119,7 +110,7 @@ bool FindSteepestContact(void* unused, const EntityBody* body, const phys::CastH
         f32 y = other->mNormal.y;
         if (y > kMaxUp || !(y >= kMinUp))
             continue;
-        const phys::Vec3* wall = (const phys::Vec3*)walls.mCursor;
+        const phys::Vec3* wall = (const phys::Vec3*)walls.mData;
         bool isParallel = true;
         for (s32 i = 0; i < walls.mCount; i++) {
             f32 x = other->mNormal.x, z = other->mNormal.z;

@@ -5,12 +5,11 @@
 // from its position (plus the entity's base point in mode 0) at that target. Once the state has a
 // target, only the pose is rebuilt. Names are guesses.
 #include "audio/AudioVec.h"
-#include "audio/Curve.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "math/CurveValue.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Transform.h"
@@ -66,20 +65,15 @@ struct Driver : VirtualSlots<4> {
     virtual void Update(f32 distance);  // +0x38
 };
 
-struct Curve {
+struct Settings {
     u8 _00[0xF8];
-    u8 mCurve[0x20];  // 0xF8
-    f32 mMin;         // 0x118
-    f32 mMax;         // 0x11C
-    u8 _120[2];
-    s8 mRangeMode;  // 0x122, SoundCurve::RangeMode
-    u8 _123[5];
-    u32 mPointMode;  // 0x128
+    KeyedCurve mSpeed;  // 0xF8
+    u32 mPointMode;     // 0x128
 };
 
 struct Self {
     u8 _00[0x10];
-    Curve* mCurve;      // 0x10
+    Settings* mSettings;  // 0x10
     u32 mHandle;        // 0x18
     AudioVec3 mPos;     // 0x1C
     AudioVec3 mOffset;  // 0x28
@@ -136,36 +130,15 @@ void FollowCurve(Self* self, EntityWorld* world, Context* ctx, State* st, f32 dt
         dist = Normalize(&d);
     self->mDriver->Update(dist);
     Base* b = e->Base();
-    Curve* c = self->mCurve;
-    f32 v = EvaluateCurveRaw(c->mCurve, mode == 0 ? b->mValue0 : b->mValue1, nullptr);
-    if (c->mRangeMode == SoundCurve::kClamp) {
-        f32 lo = c->mMin, hi = c->mMax;
-        if (lo - v >= 0.0f)
-            v = lo;
-        if (v - hi >= 0.0f)
-            v = hi;
-    } else if (c->mRangeMode == SoundCurve::kWrap) {
-        f32 lo = c->mMin, hi = c->mMax;
-        f32 range = hi - lo;
-        if (!(range > 0.0f)) {
-            v = lo;
-        } else if (v > hi + kFloatEpsilon) {
-            s32 k = (s32)((v - hi) / range) + 1;
-            v = v - range * (f32)k;
-        } else if (v < lo + -kFloatEpsilon) {
-            s32 k = (s32)((v - lo) / range);
-            if (k < 0)
-                k = -k;
-            v = range * (f32)(k + 1) + v;
-        }
-    }
+    Settings* settings = self->mSettings;
+    f32 v = settings->mSpeed.EvaluateInline(mode == 0 ? b->mValue0 : b->mValue1);
     f32 speed = self->mDriver->Speed(v * dt);
     f32 mx = speed * d.x, my = speed * d.y, mz = speed * d.z;
     f32 nx = p.x - mx, ny = p.y - my, nz = p.z - mz;
     self->mPos.x = nx;
     self->mPos.y = ny;
     self->mPos.z = nz;
-    AudioVec3 off = EntityPoint(world, ctx, h, self->mCurve->mPointMode);
+    AudioVec3 off = EntityPoint(world, ctx, h, self->mSettings->mPointMode);
     self->mOffset = off;
     st->mTarget.x = nx + off.x;
     st->mTarget.y = ny + off.y;

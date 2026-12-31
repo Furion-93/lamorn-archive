@@ -8,7 +8,8 @@
 #include "math/Box.h"
 #include "math/Matrix34.h"
 #include "math/MatrixRows.h"
-#include "util/Heap.h"
+#include "util/SpillArray.h"
+#include "util/TreePool.h"
 
 static constexpr u32 kNoNavMesh = 0xFFFFFFFF;
 
@@ -142,10 +143,10 @@ struct NavReach {
 
 // a region that was added while the game runs, in a tree sorted by its key
 struct NavAddedRegion {
-    NavAddedRegion* mLess;     // 0x00
-    NavAddedRegion* mGreater;  // 0x08
+    RBNode* mLess;     // 0x00
+    RBNode* mGreater;  // 0x08
     u8 _10[0xC];
-    s32 mKey;  // 0x1C, negative
+    s32 mKey;  // 0x1C, kLastAddedKey or less
     u8 _20[4];
     typedef NavRegion* UnalignedRegion __attribute__((aligned(4)));
     UnalignedRegion mRegion;  // 0x24
@@ -158,6 +159,11 @@ struct NavMesh {
         __asm__("_ZNK11Owner506DAC7ToLocalERK11Vec3_506DAC");  // 0x7100506DAC
     bool AreNodesLinked(s32 a, s32 b) const __asm__("_ZNK15PairOwner51AE586LinkedEii");  // 0x710051AE58
 
+    // a region by its index, or by its key when it was added while the game runs
+    NavRegion* FindRegion(s32 id) __asm__("_ZN10IdRegistry4FindEi");  // 0x710022CBB8
+
+    static constexpr s32 kLastAddedKey = -10000;  // the keys go down from here
+
     u8 _00000[0x14AD0];
     s32 mRegionCount;     // 0x14AD0
     NavRegion* mRegions;  // 0x14AD8
@@ -166,11 +172,9 @@ struct NavMesh {
     NavReach* mReachC;  // 0x14B10
     u8 _14B18[0x14B34 - 0x14B18];
     f32 mEdgeMargin;  // 0x14B34
-    u8 _14B38[0x1558C - 0x14B38];
-    s32 mAddedRegionCount;  // 0x1558C
-    u8 _15590[0x155A0 - 0x15590];
-    NavAddedRegion* mAddedRegions;  // 0x155A0, the top of the tree
-    u8 _155A8[0x235F0 - 0x155A8];
+    u8 _14B38[0x15578 - 0x14B38];
+    TreePoolWithRoom<0x38, 1024> mAddedRegions;  // 0x15578, of NavAddedRegion
+    u8 _235A8[0x235F0 - 0x235A8];
     NavMeshFrame mFrame;  // 0x235F0
     f32 mTime;            // 0x23620
     u32 mId;              // 0x23624, also PositionSet::mKey
@@ -183,7 +187,7 @@ struct NavMesh {
 OFFSET_ASSERT(NavMesh, mRegions, 0x14AD8);
 OFFSET_ASSERT(NavMesh, mReachC, 0x14B10);
 OFFSET_ASSERT(NavMesh, mEdgeMargin, 0x14B34);
-OFFSET_ASSERT(NavMesh, mAddedRegions, 0x155A0);
+OFFSET_ASSERT(NavMesh, mAddedRegions, 0x15578);
 OFFSET_ASSERT(NavMesh, mFrame, 0x235F0);
 OFFSET_ASSERT(NavMesh, mId, 0x23624);
 OFFSET_ASSERT(NavMesh, mNodes, 0x23690);
@@ -231,27 +235,7 @@ struct NavPlace {
 static_assert(sizeof(NavPlace) == 0x18);
 
 // some regions of a mesh; up to 64 without memory from the heap
-struct NavRegionList {
-    s32 mCount;              // 0x000
-    bool mIsOnHeap;          // 0x004
-    s32 mInlineCount;        // 0x008
-    NavRegion* mInline[64];  // 0x010
-    s32 mHeapCount;          // 0x210
-    u32 mHeapCapacity;       // 0x214
-    NavRegion** mHeap;       // 0x218
-    NavRegion** mItems;      // 0x220
-
-    [[gnu::always_inline]] NavRegionList() {
-        mCount = 0;
-        mIsOnHeap = false;
-        mInlineCount = 0;
-        mHeapCount = 0;
-        mHeapCapacity = 0;
-        mHeap = nullptr;
-        mItems = mInline;
-    }
-    [[gnu::always_inline]] ~NavRegionList() { HeapFree(mHeap); }
-};
+using NavRegionList = OwnedSpillArray<NavRegion*, 64>;
 static_assert(sizeof(NavRegionList) == 0x228);
 
 // what a way through the regions costs

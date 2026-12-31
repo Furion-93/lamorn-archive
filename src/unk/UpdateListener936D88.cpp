@@ -1,53 +1,34 @@
-// Tells the port's listener whether the owner is on: enabled and active, and either forced
-// (+0x1C8) or its condition set (+0x88, Fn_7100936E18) holds. Names are guesses.
+// The component's signal link is on while the component is active and either forced or all of its conditions hold.
+// Names are guesses.
 #include "game/ComponentState.h"
 #include "types.h"
-
-struct Port;
-
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void SetOn(Port* port, bool on);  // 0x10
-};
-
-struct Port {
-    u8 _00[0x8];
-    Listener* mListener;  // 0x08
-
-    void Notify(bool on) {
-        if (mListener)
-            mListener->SetOn(this, on);
-    }
-};
+#include "util/SignalLink.h"
 
 struct Conditions;
+bool AllHold(Conditions* conditions) __asm__("Fn_7100936E18");  // 0x7100936E18
 
-// 0x7100936E18
-bool AllHold(Conditions* c) __asm__("Fn_7100936E18");
-
-struct Owner {
+struct ConditionalComponent {
     u8 _00[0x1C];
     u8 mFlags;                // 0x1C
     u8 _1D[0x40 - 0x1D];
-    Port mPort;               // 0x40
-    u8 _50[0x88 - 0x50];
+    SignalLink mLink;         // 0x40
+    u8 _80[0x88 - 0x80];
     Conditions* mConditions;  // 0x88
     u8 _90[0x1C8 - 0x90];
     bool mForced;             // 0x1C8
 
-    void UpdateListener() __asm__("_ZN11Owner936D8814UpdateListenerEv");  // 0x7100936D88
+    void UpdateLink() __asm__("_ZN11Owner936D8814UpdateListenerEv");  // 0x7100936D88
 };
 
 // 0x7100936D88
-void Owner::UpdateListener() {
-    Port* port = &mPort;
-    if (!port->mListener)
+void ConditionalComponent::UpdateLink() {
+    SignalLink* link = &mLink;
+    if (!link->mSignal)
         return;
     if (IsActiveState(mFlags) &&
         (mForced ||
          (mConditions && AllHold(mConditions))))
-        port->Notify(true);  // cold
+        link->SetActive(true);  // cold
     else
-        port->Notify(false);
+        link->SetActive(false);
 }

@@ -152,16 +152,14 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
 }
 
 [[gnu::always_inline]] static inline void SpawnCopy(SplineSpawner* self, EntityWorld* world, const Matrix34& m) {
-    LinkEntityFL* spawner = FindFirstLinked(self, world, SplineSpawner::kLinkSpawner, Spawner::kClass,
-                                            Spawner::kClass);
+    LinkEntityFL* spawner = FindFirstLinked(self, world, SplineSpawner::kLinkSpawner, ObjectSpawner::kClass,
+                                            ObjectSpawner::kClass);
     if (!spawner)
         return;
-    ActionSource place;
-    place.mId = self->mHandle;
-    CopyBytes(&place.mMatrix, &m, sizeof(place.mMatrix));
-    place.mHasMatrix = true;
+    SenderInfo place;
+    FillSender(place, self->mHandle, &m);
     SpawnedHandles spawned;
-    Spawn((Spawner*)spawner, world, &place, &spawned, -1);
+    Spawn((ObjectSpawner*)spawner, world, &place, &spawned, -1);
 }
 
 // 0x7100988948

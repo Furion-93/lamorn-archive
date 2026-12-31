@@ -1,5 +1,5 @@
 // Switches all objects of a list on or off, those that are still there. Names are guesses.
-#include "world/TargetList.h"
+#include "world/HandleList.h"
 
 void SetEnabled(EntityWorld* world, EntityBase* entity, bool isEnabled) __asm__("Fn_7100755D90");  // 0x7100755D90
 

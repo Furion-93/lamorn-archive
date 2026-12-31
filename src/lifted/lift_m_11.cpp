@@ -8781,39 +8781,6 @@ void F_7100B5EEEC(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     return;
 }
 
-// 0x7100B5F168 equal
-void F_7100B5F168(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100B5F168");
-void F_7100B5F168(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    u64 x8, x9, x11, x10, x19;
-    u32 t0, t1, t2;
-    x8 = (u32)(*(u32*)((u8*)x0 + 352));
-    t0 = (u32)((u32)x8);
-    if (((u32)t0 == (u32)(u32)-1LL)) goto L_64;
-    x9 = x8 & 0x7FULL;
-    asm volatile("" : "+r"(x9));
-    x11 = (u32)(0x3B8ULL);
-    x10 = (u64)G_7101833118;
-    asm volatile("" : "+r"(x10));
-    x11 = x10 + (u64)(u32)(u32)x9 * (u64)(u32)(u32)x11;
-    asm volatile("" : "+r"(x11));
-    x11 = (u32)(*(u32*)((u8*)x11 + 8));
-    x19 = Opaque(x0 + 0x160ULL);
-    t1 = (u32)((u32)x11);
-    t2 = (u32)((u32)x8);
-    if (((u32)t1 != (u32)t2)) goto L_54;
-    x8 = (u32)(0x3B8ULL);
-    x8 = x10 + (u64)(u32)(u32)x9 * (u64)(u32)(u32)x8;
-    x8 = (u32)(*(u16*)((u8*)x8 + 98));
-    if ((((u32)x8 >> 4 & 1))) goto L_54;
-    x0 = x19;
-    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_71000A3E40)(x0, x1, x2, x3, x4, x5, x6, x7);
-    L_54:;
-    x8 = (u32)(0xFFFFFFFFFFFFFFFFULL);
-    *(u32*)((u8*)x19) = (u32)(u32)x8;
-    L_64:;
-    return;
-}
-
 // 0x7100B5F9E0 equal
 void F_7100B5F9E0(u8* p0, u8* p1, u8* p2) __asm__("Fn_7100B5F9E0");
 void F_7100B5F9E0(u8* p0, u8* p1, u8* p2) {
@@ -22068,38 +22035,6 @@ void F_7100B99EE0(u8* p0) __asm__("Fn_7100B99EE0");
     L_AC:;
     x0 = x19;
     ((void (*)(u8*))C_7100214C3C)((u8*)x0); return;
-}
-
-// 0x7100B9A000 equal
-u32 F_7100B9A000(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100B9A000");
-u32 F_7100B9A000(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    u64 x8, x9, x19;
-    u32 t0, t1;
-    x8 = (u32)(*(u32*)((u8*)x0 + 204));
-    t0 = (u32)((u32)x8) & 0x10ULL;
-    asm volatile("" : "+r"(t0));
-    x9 = (u32)((u32)((u32)t0 == (u32)0));
-    asm volatile("" : : "r"(x9));
-    x19 = (u32)((u32)((u32)x9) ^ (u32)((u32)x1));
-    asm volatile("" : : "r"(x19));
-    if ((((u32)x19 >> 0 & 1))) goto L_3C;
-    t1 = (u32)((u32)x1) & 0x1ULL;
-    x1 = (u32)((u32)((u32)x1) & 0x1ULL);
-    x9 = Opaque((u32)(0x10ULL));
-    x8 = (u32)((u32)((u32)x8) & 0xFFFFFFEFULL);
-    { u32 v_ = (u32)(u32)(0);
-    if (((u32)t1 != (u32)0))
-        v_ = (u32)(u32)((u32)x9);  // cold
-    x9 = v_; }
-    x8 = (u32)(Opaque((u32)((u32)x8)) | (u32)((u32)x9));
-    *(u32*)((u8*)x0 + 204) = (u32)(u32)x8;
-    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_71003E6004)(x0, x1, x2, x3, x4, x5, x6, x7);
-    L_3C:;
-    x8 = (u32)(0x1ULL);
-    asm volatile("" : : "r"(x8));
-    asm volatile("" : "+r"(x19));
-    x0 = (u32)((u32)((u32)x8) & ~ (u32)((u32)x19));
-    return x0;
 }
 
 struct S_B9A050 { u8 pad[0x210]; u8 a : 4, on : 1, r : 3; };

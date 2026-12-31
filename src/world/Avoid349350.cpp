@@ -10,6 +10,7 @@
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "util/Delegate.h"
 #include "util/FastMath.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
@@ -29,31 +30,11 @@ struct Self {
     u32 mMovement;  // 0x94, handle
 };
 
-// a bound member function: object, function (or vtable offset with kIsVirtual), adjustment * 2
-struct RadiiDelegate {
-    u8* mObj;
-    u64 mFn;
-    static constexpr s64 kIsVirtual = 1;  // of mAdj
-    s64 mAdj;
-    void* mExtra;
-};
-typedef void (*RadiiFn)(void* obj, EntityWorld* world, EntityBase* other, f32* inner, f32* outer);
+using RadiiDelegate = Delegate<void(EntityWorld* world, EntityBase* other, f32* inner, f32* outer)>;
 
 Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx,
                const RadiiDelegate* radii, f32 inner, f32 outer, f32 extra)
     __asm__("_Z11Avoid349350P10Self349350P11EntityWorldP10EntityBasePK15Matrix34_349350PK14Delegate349350fff");
-
-static inline bool IsSet(const RadiiDelegate* d) {
-    return d->mObj || d->mFn || (d->mAdj & RadiiDelegate::kIsVirtual) || d->mExtra;
-}
-
-static inline void ChangeRadii(const RadiiDelegate* d, EntityWorld* world, EntityBase* other, f32* inner, f32* outer) {
-    u8* obj = d->mObj + (d->mAdj >> 1);
-    u64 fn = d->mFn;
-    if (d->mAdj & RadiiDelegate::kIsVirtual)
-        fn = *(u64*)(*(u8**)obj + fn);
-    ((RadiiFn)fn)(obj, world, other, inner, outer);
-}
 
 static inline bool IsExcluded(const Self* self, EntityWorld* world, const EntityBase* other) {
     MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
@@ -83,8 +64,8 @@ Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mt
     Vec3 d = PositionOf(place) - pos;
     f32 size = GetTargetSize(world, (const Entity*)other, 0);
     f32 near = inner, far = outer;
-    if (IsSet(radii))
-        ChangeRadii(radii, world, other, &near, &far);
+    if (*radii)
+        (*radii)(world, other, &near, &far);
     else if (IsExcluded(self, world, other))
         return none;
     f32 reach = size + (far + extra);

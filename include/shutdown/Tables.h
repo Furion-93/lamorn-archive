@@ -6,8 +6,12 @@
 
 // array whose move assignment checks for self-assignment
 template <typename T>
-struct TMovableArray {
-    TMovableArray() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct TMovableArray : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
+
+    TMovableArray() : HeapArray<T>{0, 0, nullptr} {}
     ~TMovableArray() { Free(mData); }
 
     TMovableArray& operator=(TMovableArray&& other) {
@@ -23,10 +27,6 @@ struct TMovableArray {
         }
         return *this;
     }
-
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
 };
 
 // the same with one more word that a move leaves alone

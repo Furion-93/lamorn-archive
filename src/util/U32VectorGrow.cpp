@@ -2,18 +2,20 @@
 // the same code (different users). Names are guesses.
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
+#include "util/CopyItems.h"
 #include "util/FreeToHeap.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
 struct U32GrowVector : HeapArray<u32> {
+    [[gnu::always_inline]] void MakeRoomFor(u64 n);
     void Grow(u64 n);   // 0x7100004820
     void Grow2(u64 n);  // 0x7100059E90
     void GrowTagged(u64 n) __asm__("_ZN13U32GrowVector16GrowTagged382260Em");  // 0x7100382260
 };
 
-// 0x7100004820
-void U32GrowVector::Grow(u64 n) {
+// profile: _ZN13U32GrowVector11MakeRoomForEm
+inline void U32GrowVector::MakeRoomFor(u64 n) {
     u64 need = (s64)mCount + n;
     u64 cap = (u64)mCapacity;
     if (need <= cap)
@@ -24,42 +26,22 @@ void U32GrowVector::Grow(u64 n) {
         next <<= 1;                        // warm
     } while (cap < need);
     u32* data = HeapAllocItems<u32>(cap);  // warm
-    u32* old = mData;                                                             // warm
-    if (mCount != 0) {                                                            // warm
-        u32* dst = data;                                                          // warm
-#pragma nounroll
-        for (s64 i = (s64)mCount * 4; i != 0; i -= 4)  // warm
-            *dst++ = *old++;                           // warm
-        old = mData;                                   // warm
-    }
+    u32* old = mData;  // warm
+    if (mCount != 0)  // warm
+        old = CopyItemsTo(this, data);  // warm
     HeapFree(old);         // warm
     mData = data;          // warm
     mCapacity = (s32)cap;  // warm
 }
 
+// 0x7100004820
+void U32GrowVector::Grow(u64 n) {
+    MakeRoomFor(n);  // inline MakeRoomFor
+}
+
 // 0x7100059E90
 void U32GrowVector::Grow2(u64 n) {
-    u64 need = (s64)mCount + n;
-    u64 cap = (u64)mCapacity;
-    if (need <= cap)
-        return;
-    u64 next = n > cap * 2 ? n : cap * 2;  // warm
-    do {                                   // warm
-        cap = next;                        // warm
-        next <<= 1;                        // warm
-    } while (cap < need);
-    u32* data = HeapAllocItems<u32>(cap);  // warm
-    u32* old = mData;                                                             // warm
-    if (mCount != 0) {                                                            // warm
-        u32* dst = data;                                                          // warm
-#pragma nounroll
-        for (s64 i = (s64)mCount * 4; i != 0; i -= 4)  // warm
-            *dst++ = *old++;                           // warm
-        old = mData;                                   // warm
-    }
-    HeapFree(old);         // warm
-    mData = data;          // warm
-    mCapacity = (s32)cap;  // warm
+    MakeRoomFor(n);  // inline MakeRoomFor
 }
 
 // M: the original loads count and capacity with ldp + separate sxtw and branches back to the early ret

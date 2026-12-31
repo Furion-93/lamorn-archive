@@ -3,6 +3,7 @@
 // +0x298); +0x2A0 points at whichever holds the items. Names are guesses.
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 
 struct Item {
     u64 mA;
@@ -14,34 +15,26 @@ using HeapVec = HeapArray<Item>;
 
 HeapVec* MoveHeapVec(HeapVec* self, HeapVec* other) __asm__("Fn_71008E06D8");  // 0x71008E06D8
 
-struct SboVec {
-    u32 mUnk00;       // 0x000
-    bool mOnHeap;     // 0x004
-    s32 mCount;       // 0x008
-    Item mItems[32];  // 0x00C
-    u8 unk28C[4];
-    HeapVec mHeap;    // 0x290
-    Item* mBegin;     // 0x2A0
-
+struct SboVec : SpillArray<Item, 32> {
     SboVec& operator=(SboVec&& other) __asm__("_ZN12SboVec8E061CaSEOS_");  // 0x71008E061C
 };
 
-static_assert(__builtin_offsetof(SboVec, mBegin) == 0x2A0, "");
+static_assert(__builtin_offsetof(SboVec, mData) == 0x2A0, "");
 
 // M: registers only: the copy loop has the byte counter and the destination in x8 / x9 swapped, and
 // the two heap vector arguments are set up in the other order
 // 0x71008E061C
 SboVec& SboVec::operator=(SboVec&& other) {  // hot 2
     if (this != &other) {
-        mUnk00 = other.mUnk00;
-        mOnHeap = other.mOnHeap;
-        other.mUnk00 = 0;
-        other.mOnHeap = false;
-        s32 n = other.mCount;
-        mCount = n;
-        Item* src = other.mItems;
+        mCount = other.mCount;
+        mIsOnHeap = other.mIsOnHeap;
+        other.mCount = 0;
+        other.mIsOnHeap = false;
+        s32 n = other.mInlineCount;
+        mInlineCount = n;
+        Item* src = other.mInline;
         if (n != 0) {
-            Item* dst = mItems;
+            Item* dst = mInline;
             Item* end = src + n;
             Item* it = src;
 #pragma nounroll
@@ -49,11 +42,11 @@ SboVec& SboVec::operator=(SboVec&& other) {  // hot 2
                 *dst++ = *it++;  // count 10000
             } while (it != end);  // count 10000
         }
-        other.mCount = 0;
+        other.mInlineCount = 0;
         MoveHeapVec(&mHeap, &other.mHeap);
-        mBegin = mOnHeap ? mHeap.mData : mItems;
-        other.mBegin = other.mItems;
-        other.mOnHeap = false;
+        mData = mIsOnHeap ? mHeap.mData : mInline;
+        other.mData = other.mInline;
+        other.mIsOnHeap = false;
     }
     return *this;
 }

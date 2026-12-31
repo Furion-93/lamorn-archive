@@ -1,40 +1,26 @@
-// Releases an item holding a tree (TreeFreeE7264C.cpp): the tree is freed and cleared, and an item
-// that lives in the pool's 0xA00-byte block goes back to its free list (link 8 bytes before it).
-// Names are guesses.
-#include "types.h"
+// Gives a node that holds a map itself back to a pool of 0xA00 bytes (util/TreePool.h): the nodes of the inner map go
+// back to the heap, then it is empty. Names are guesses.
+#include "util/TreePool.h"
 
-struct TreeNode;
-void FreeTree(void* unused, TreeNode* node) __asm__("_Z14FreeTreeE7264CPvP14TreeNodeE7264C");  // 0x7100E7264C
+struct [[gnu::packed, gnu::aligned(4)]] InnerMap {
+    u32 _00;
+    s32 mCount;          // 0x04
+    RBTreeAnchor mTree;  // 0x08
+};
+static_assert(sizeof(InnerMap) == sizeof(RBTreeMap));
 
-typedef TreeNode* TreeRoot __attribute__((aligned(4)));
-
-struct Item {
-    u8 mUnk00[0x24];
-    u32 mTree;        // 0x24, the tree object starts here
-    u8 mState[0x14];  // 0x28
-    TreeRoot mRoot;   // 0x3C
+struct MapNode {
+    u8 _00[0x24];
+    InnerMap mMap;  // 0x24
 };
 
-struct PoolSlot {
-    PoolSlot* mNext;
-};
-
-struct Pool {
-    u8* mBase;        // 0x00
-    PoolSlot* mFree;  // 0x08
-};
-
-void ReleaseItem(Pool* pool, Item* item) __asm__("_Z17ReleaseItem51A9ACP10Pool51A9ACP10Item51A9AC");  // 0x710051A9AC
+void FreeMapNode(TreePool<0xA00>* pool, MapNode* node)
+    __asm__("_Z17ReleaseItem51A9ACP10Pool51A9ACP10Item51A9AC");  // 0x710051A9AC
 
 // 0x710051A9AC
-[[gnu::cold]] void ReleaseItem(Pool* pool, Item* item) {  // hot 10000
-    if (item->mRoot)
-        FreeTree(&item->mTree, item->mRoot);  // warm 300
-    __builtin_memset(item->mState, 0, 0x1C);
-    u8* base = pool->mBase;
-    if (base <= (u8*)item && (u8*)item < base + 0xA00) {
-        PoolSlot* slot = (PoolSlot*)((u8*)item - 8);
-        slot->mNext = pool->mFree;
-        pool->mFree = slot;
-    }
+[[gnu::cold]] void FreeMapNode(TreePool<0xA00>* pool, MapNode* node) {  // hot 10000
+    if (node->mMap.mTree.root)
+        FreeTree((RBTreeMap*)&node->mMap, node->mMap.mTree.root);  // warm 300
+    __builtin_memset(&node->mMap.mCount, 0, 0x1C);
+    pool->GiveBack(node);
 }

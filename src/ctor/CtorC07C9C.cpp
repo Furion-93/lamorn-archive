@@ -1,74 +1,91 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
+// Wraps the data of an event in a shared message and hands it to the receivers of the object. Names are guesses.
+#include "util/AllocTag.h"
 #include "util/RawMemory.h"
+#include "util/SharedPtr.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 extern ENGINE_API u8 Got_7101823DE8[];  // GOT entry 0x7101823DE8
 extern ENGINE_API u8 Got_7101823DF0[];  // GOT entry 0x7101823DF0
-void Fn_710004E470(u64, void*, void*) __asm__("Fn_710004E470");
-u64 AllocTagged(u64, void*, u64) __asm__("_ZnwmPKcPv");
-void RawMemcpy(void*, void*, u64) __asm__("memcpy");
+void* AllocTagged(u64 size, void* tag, void* arena) __asm__("_ZnwmPKcPv");
 
-struct ObjC07C9C {
-    u8 mPad00[0x28];
-    u64 mUnk28;  // 0x28
-    u8 mPad30[0x194];
-    u8 mUnk1C4;  // 0x1C4
+struct SharedBlock {
+    u64 mUnk00;
+    s32 mRefCount;  // 0x08
 };
 
-u32 InitC07C9C(ObjC07C9C* self, u8* a1);
+struct Pair {
+    u64 mUnk00;
+    u64 mUnk08;
+};
+
+struct EventData {
+    u8 mBytes[0x21];
+    u64 mUnk28;           // 0x28
+    SharedBlock* mOwner;  // 0x30
+    u64 mUnk38;           // 0x38
+    Pair mPair;           // 0x40
+    bool mHasPair;        // 0x50
+};
+
+struct Message {
+    void* mVtable;
+    u32 mKind;        // 0x08, 'DISS'
+    EventData mData;  // 0x10
+};
+
+struct MessageBlock : RefCounted {
+    Message mMessage;  // 0x10
+};
+
+struct MessageRef {
+    u32 mUnk00;
+    Message* mMessage;     // 0x08
+    MessageBlock* mOwner;  // 0x10
+};
+
+struct Sender {
+    u8 mPad00[0x28];
+    void* mReceivers;  // 0x28
+    u8 mPad30[0x8];
+    u8 mUnk38[0x18C];  // 0x38
+    bool mSent;        // 0x1C4
+};
+
+void CopyBytes(void* to, const void* from, u64 size) __asm__("memcpy");
+void SendMessage(void* receivers, void* from, MessageRef* message) __asm__("Fn_710004E470");
+u32 SendEvent(Sender* self, const EventData* data) __asm__("_Z10InitC07C9CP9ObjC07C9CPh");
 
 // 0x7100C07C9C
-u32 InitC07C9C(ObjC07C9C* self, u8* a1) {
-    alignas(8) u8 loc8[0x18];
-    self->mUnk1C4 = 1;
-    u64 r0 = AllocTagged(0x78, kAllocTag, 0);
-    At<u32>((void*)r0, 0x8) = 1;
-    At<void*>((void*)r0, 0) = ((u8*)((u64)Got_7101823DE8)) + 0x10;
-    At<u32>((void*)r0, 0x18) = 0x53534944;
-    At<void*>((void*)r0, 0x10) = ((u8*)((u64)Got_7101823DF0)) + 0x10;
-    RawMemcpy((u8*)r0 + 0x20, a1, 0x21);
-    At<u64>((void*)r0, 0x48) = At<u64>(a1, 0x28);
-    u64 v3 = At<u64>(a1, 0x30);
-    At<u64>((void*)r0, 0x50) = v3;
-    At<u64>((void*)r0, 0x58) = At<u64>(a1, 0x38);
-    if (v3 != 0) {
-        __atomic_add_fetch((u32*)((u8*)v3 + 0x8), 1, __ATOMIC_ACQ_REL);  // warm 10
-    }
-    At<u8>((void*)r0, 0x70) = (u8)((u32)At<u8>(a1, 0x50));
-    if (((u32)At<u8>(a1, 0x50)) != 0) {
-        u64 v7 = At<u64>(a1, 0x40);  // warm 1
-        u64 v8 = At<u64>(a1, 0x48);  // warm 1
-        At<u64>((void*)r0, 0x60) = v7;  // warm 1
-        At<u64>((void*)r0, 0x68) = v8;  // warm 1
-    }
-    u64 v9 = (u64)Got_7101822E08;
-    __atomic_add_fetch((u32*)((u8*)v9 + 0x8), 1, __ATOMIC_ACQ_REL);
-    u32 m9;
-    u32 t9 = __atomic_sub_fetch((u32*)((u8*)v9 + 0x8), 1, __ATOMIC_ACQ_REL);
-    m9 = t9;
-    if ((s32)m9 <= 0) {
-        ((void (*)(u64))(At<u64>(At<u8*>((void*)v9, 0), 0x8)))(v9);  // warm 2
-    }
-    At<void*>(loc8, 0x8) = (u8*)r0 + 0x10;
-    At<u64>(loc8, 0x10) = r0;
-    At<u32>(loc8, 0) = 0x102;
-    __atomic_add_fetch((u32*)((u8*)r0 + 0x8), 1, __ATOMIC_ACQ_REL);
-    u32 m18;
-    u32 t17 = __atomic_sub_fetch((u32*)((u8*)r0 + 0x8), 1, __ATOMIC_ACQ_REL);
-    m18 = t17;
-    if ((s32)m18 <= 0) {
-        ((void (*)(u64))(At<u64>(At<u8*>((void*)r0, 0), 0x8)))(r0);  // warm 3
-    }
-    Fn_710004E470(self->mUnk28, (u8*)self + 0x38, (loc8 + 0));
-    u8* v15 = At<u8*>(loc8, 0x10);
-    u32 m27;
-    u32 t21 = __atomic_sub_fetch((u32*)(v15 + 0x8), 1, __ATOMIC_ACQ_REL);
-    m27 = t21;
-    if ((s32)m27 <= 0) {
-        u64 v16 = At<u64>(loc8, 0x10);  // cold
-        ((void (*)(u64))(At<u64>(At<u8*>((void*)v16, 0), 0x8)))(v16);  // cold
-    }
+[[gnu::cold]] u32 SendEvent(Sender* self, const EventData* data) {  // hot 100000000
+    MessageRef ref;
+    self->mSent = true;
+    MessageBlock* block = (MessageBlock*)AllocTagged(sizeof(MessageBlock), kAllocTag, nullptr);
+    block->mRefCount = 1;
+    *(void**)block = Got_7101823DE8 + 0x10;
+    Message* message = &block->mMessage;
+    message->mKind = 0x53534944;
+    message->mVtable = Got_7101823DF0 + 0x10;
+    CopyBytes(message->mData.mBytes, data->mBytes, sizeof(data->mBytes));
+    message->mData.mUnk28 = data->mUnk28;
+    SharedBlock* owner = data->mOwner;
+    message->mData.mOwner = owner;
+    message->mData.mUnk38 = data->mUnk38;
+    if (owner)
+        AddCount(&owner->mRefCount);  // count 1000000
+    message->mData.mHasPair = data->mHasPair;
+    if (data->mHasPair)
+        message->mData.mPair = data->mPair;  // count 15
+    RefCounted* none = &gEmptyKeyedObject;
+    none->AddRef();
+    if (DropCount(&none->mRefCount) <= 0)
+        none->Destroy();  // count 2
+    ref.mMessage = message;
+    ref.mOwner = block;
+    ref.mUnk00 = 0x102;
+    block->AddRef();
+    if (DropCount(&block->mRefCount) <= 0)
+        block->Destroy();  // count 1000000
+    SendMessage(self->mReceivers, self->mUnk38, &ref);
+    if (DropCount(&ref.mOwner->mRefCount) <= 0)
+        ref.mOwner->Destroy();  // count 30000
     return 1;
 }

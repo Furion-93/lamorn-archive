@@ -66,18 +66,18 @@ void Activate(DeployActionComponent* self, EntityWorld* world) {  // hot
     self->mNavigation = entity->GetCounted(kTypeNavigation);
     self->mPositioning = entity->GetCounted(kTypePositioning);
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
-        BoundCallback cb = {self, (void*)&OnRestart, 0, 0};
+        BoundCallback cb = {self, (void*)&OnRestart};
         AddRestartCallback(t, cb);
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
-        BoundCallback cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+        BoundCallback cb = {self, (void*)&RegisterScriptFunctions};
         AddScriptCallback(t, cb, 4);
     }
     {
         u32 h = entity->GetCounted(kTypeGesture);
         if (h != kNullHandle) {
             if (EntityBase* t = AsGesture(FindAliveEntity(world, h))) {
-                BoundCallback cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+                BoundCallback cb = {self, (void*)&RegisterScriptFunctions};
                 AddCallback622D80(t, &cb, 4);
             }
         }
@@ -86,25 +86,25 @@ void Activate(DeployActionComponent* self, EntityWorld* world) {  // hot
         u32 h = entity->GetCounted(kTypeMoveState);
         if (h != kNullHandle) {
             if (EntityBase* t = AsMoveState2(FindAliveEntity(world, h))) {
-                BoundCallback cb = {self, (void*)&OnMoveState, 0, 0};
+                BoundCallback cb = {self, (void*)&OnMoveState};
                 AddHeldCallback(t, cb);
             }
         }
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeDamageHandler), kTypeDamageHandler)) {
-        BoundCallback cb = {self, (void*)&OnDamage, 0, 0};
+        BoundCallback cb = {self, (void*)&OnDamage};
         Init((Obj74A544*)t, (u8*)&cb);
     }
     {
         EntityBase* e = FindTypedEntityOnce(world, self->mTargeting, kTypeTargeting);
-        BoundCallback cb = {self, (void*)&MayChangeTarget, 0, 0};
+        BoundCallback cb = {self, (void*)&MayChangeTarget};
         AddCallback(e, &cb);
-        BoundCallback cb2 = {self, (void*)&OnTargetChange, 0, 0};
+        BoundCallback cb2 = {self, (void*)&OnTargetChange};
         CallbackNode* node = AddNode(&((TargetingCallbacks*)e)->mCallbacks, cb2, gNodeVtbl);
         SetNode(&self->mNode, node);
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeDamageHandler), kTypeDamageHandler)) {
-        BoundCallback cb = {self, (void*)&IsUnk5CE, 0, 0};
+        BoundCallback cb = {self, (void*)&IsUnk5CE};
         Init((Obj74A394*)t, (u8*)&cb);
     }
     entity = self->mEntity;
@@ -113,19 +113,19 @@ void Activate(DeployActionComponent* self, EntityWorld* world) {  // hot
         return;
     void* list = AnimatedModelComponent::Of(t)->mAnimationEvents;
     {
-        BoundCallback cb = {self, (void*)&OnEvent4E4B, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4E4B};
         ListenToAnimation(list, 0x4E4B, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnEvent4E29, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4E29};
         ListenToAnimation(list, 0x4E29, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnAllParts, 0, 0};
+        BoundCallback cb = {self, (void*)&OnAllParts};
         ListenToAnimation(list, 0x4E70, &cb);
     }
     for (u32 id = 0x4E71; id <= 0x4E75; id++) {
-        BoundCallback cb = {self, (void*)&OnOnePart, 0, 0};
+        BoundCallback cb = {self, (void*)&OnOnePart};
         ListenToAnimation(list, id, &cb);
     }
 }

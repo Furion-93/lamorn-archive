@@ -12,6 +12,7 @@
 #include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HandleSteps.h"
 #include "util/Heap.h"
@@ -75,15 +76,9 @@ struct Batch {
     HeapArray<Range> mRanges;  // 0x50
 };
 
-// the batches of one work type
-struct BatchList {
-    s32 mCount;
-    SharedHandle* mHandles;  // Batch
-};
-
 struct Scheduler {
     u8 _00[8];
-    BatchList mBatches[6];  // 0x08, by work type
+    HeapArray<SharedHandle> mBatches[6];  // 0x08, of Batch, by work type
     u8 _68[0x98 - 0x68];
     u64 mValueA;            // 0x98, passed on to the workers
     u64 mValueB;            // 0xA0
@@ -119,13 +114,8 @@ static inline u32 Work(Worker* w, u64 type) {
         else
             data = (Range*)HeapAllocArray(cap * sizeof(Range));
         Range* src = a->mData;
-        if (a->mCount != 0) {
-            Range* dst = data;
-#pragma clang loop unroll(disable)
-            for (s64 left = a->mCount * (s64)sizeof(Range); left != 0; left -= sizeof(Range))
-                *dst++ = *src++;
-            src = a->mData;
-        }
+        if (a->mCount != 0)
+            src = CopyItemsTo(a, data);
         Free(src);
         a->mData = data;
         a->mCapacity = cap;
@@ -169,7 +159,7 @@ void SplitWork(Scheduler* self) {
         u32 total = 0;
         for (u64 i = 0; i != n; ++i)
             total += Work(workers[i], type);
-        BatchList* list = &self->mBatches[type];
+        HeapArray<SharedHandle>* list = &self->mBatches[type];
         u32 batches = list->mCount;
         u32 align;
         bool aligned;
@@ -191,7 +181,7 @@ void SplitWork(Scheduler* self) {
             aligned = false;
             break;
         }
-        SharedHandle* handles = list->mHandles;
+        SharedHandle* handles = list->mData;
         SharedControl* control = handles->mControl;
         control->AddRefWarm();  // inline AddRefWarm
         if (n != 0) {
@@ -218,7 +208,7 @@ void SplitWork(Scheduler* self) {
                     }
                     Push(&batch->mRanges, wi, first, chunk);
                     if (++b < list->mCount) {
-                        SharedHandle* h = &list->mHandles[b];
+                        SharedHandle* h = &list->mData[b];
                         if (h->mControl != control) {
                             ReleaseControl(control);  // inline ReleaseControl
                             control = h->mControl;

@@ -89,7 +89,7 @@ endif()
 set(MP4PORT_GLSLANG_LIBS "")
 if(MP4PORT_VULKAN AND EXISTS "${GLSLANG_DIR}/lib/libglslang.a" AND EXISTS "${MP4PORT_VULKAN_DIR}/headers/include/vulkan/vulkan.h")
     target_sources(mp4port PRIVATE src/vk/VkDevice.cpp src/vk/VkDraw.cpp src/vk/VkFormats.cpp src/vk/VkGl.cpp
-                                   src/vk/VkObjects.cpp src/vk/VkShader.cpp src/vk/VkSwap.cpp src/vk/Awake.cpp)
+                                   src/vk/VkObjects.cpp src/vk/VkShader.cpp src/vk/VkSwap.cpp src/vk/Awake.cpp src/vk/Busy.cpp)
     target_include_directories(mp4port SYSTEM PRIVATE "${MP4PORT_VULKAN_DIR}/headers/include" "${GLSLANG_DIR}/include")
     foreach(name glslang glslang-default-resource-limits MachineIndependent GenericCodeGen OSDependent SPIRV glslang MachineIndependent)
         if(EXISTS "${GLSLANG_DIR}/lib/lib${name}.a")
@@ -314,6 +314,9 @@ if(MP4PORT_TESTS)
                 set_tests_properties(mp4port_vk_${name}_test PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
                                      ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_VKLIBRARY=1")
             endforeach()
+            # TestGeometry has a geometry shader that emits nothing: lavapipe (Mesa 25.2) then reads a list of lengths it never filled,
+            # and what the time stamps leave on its stack is not 0. So no time stamps there; GlTest checks them
+            set_property(TEST mp4port_vk_shader_test APPEND PROPERTY ENVIRONMENT "MP4_VKTIMES=0")
             add_test(NAME mp4port_vk_gl_test_link_thread COMMAND mp4port_gl_test)
             set_tests_properties(mp4port_vk_gl_test_link_thread PROPERTIES FAIL_REGULAR_EXPRESSION "Validation Error"
                                  ENVIRONMENT "MP4_TEST_GPU=vulkan;MP4_VKVALIDATE=1;VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;SDL_AUDIODRIVER=dummy;MP4_TEST_LINK_THREAD=1;MP4_VK_KEEP=256;MP4_VK_RESERVE=0;MP4_VKSIDEQUEUE=1")

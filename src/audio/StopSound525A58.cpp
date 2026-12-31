@@ -3,26 +3,15 @@
 // guesses.
 #include "audio/AudioSlot.h"
 #include "res/AppResources.h"
+#include "ui/Ticker.h"
 #include "util/Opaque.h"
 
 void FadeAudioSlot(const u32* handle, f32 target, f32 time) __asm__("Fn_7100525B40");  // 0x7100525B40
 
-struct TickSignal {
-    virtual void V0();
-    virtual void Remove(void* ticker);
-    virtual void SetActive(void* ticker, s32 active);  // +0x10
-};
-
-// the start of the Ticker in ui/Ticker.h
-struct SpeakerTicker {
-    void* mNext;
-    TickSignal* mSignal;  // 0x08, null when not added
-};
-
 struct BuddyConversation {
     u8 _00[0x40];
-    SpeakerTicker mTicker;  // 0x40
-    u8 _50[0x68];
+    Ticker mTicker;  // 0x40
+    u8 _80[0xB8 - 0x80];
     AppResUnk90 mSound;  // 0xB8
     bool mHasSound;      // 0xC8
     u8 _C9[7];
@@ -51,5 +40,5 @@ void BuddyConversation::StopLine() {  // hot 1
         mSound.~AppResUnk90();  // warm 10
     mHasSound = false;  // warm 10
     if (mTicker.mSignal != nullptr)  // warm 10
-        mTicker.mSignal->SetActive(&mTicker, 0);  // warm 10
+        mTicker.mSignal->SetActive(&mTicker, false);  // warm 10
 }

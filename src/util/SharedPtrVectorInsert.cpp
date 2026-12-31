@@ -77,11 +77,7 @@ void HeapSharedPtrVector::Insert(TSharedPtr<void>* pos, s64 n, const TSharedPtr<
 
 // the same insert for plain records on the heap (operator new[], Free)
 template <typename T>
-struct HeapRecordVector {
-    s32 mCount;   // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;     // 0x08
-
+struct HeapRecordVector : HeapArray<T> {
     static T* Allocate(u64 cap) {
         u64 size = cap * sizeof(T);
         return size ? (T*)HeapAllocArray(size) : nullptr;
@@ -122,11 +118,7 @@ void InsertRecords2C(HeapRecordVector<Record2C>* vec, Record2C* pos, s64 n, cons
 
 // tagged-heap variant freed through the owning heap
 template <typename T>
-struct TaggedRecordVector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-
+struct TaggedRecordVector : HeapArray<T> {
     static T* Allocate(u64 cap) {
         u64 size = cap * sizeof(T);
         return size ? (T*)AllocArray(size) : nullptr;
@@ -266,11 +258,7 @@ void InsertHeapBytes(HeapRecordVector<u8>* vec, u8* pos, s64 n, const u8* values
 
 // a tagged-heap vector freed with Free
 template <typename T>
-struct TaggedFreeVector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-
+struct TaggedFreeVector : HeapArray<T> {
     static T* Allocate(u64 cap) {
         u64 size = cap * sizeof(T);
         return size ? (T*)AllocArray(size) : nullptr;

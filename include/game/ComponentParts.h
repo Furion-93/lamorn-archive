@@ -1,10 +1,11 @@
 #pragma once
 // Parts that many components are made of, as the functions that create components (in src/game/components) set them up:
-// only the layout and the values at the start. Names are guesses.
+// the layout, the values at the start and what the destructors do. Names are guesses.
 #include "game/Component.h"
 #include "game/EntityHandle.h"
 #include "math/Box.h"
 #include "math/Types.h"
+#include "util/InlineBuffer.h"
 #include "util/NameHash.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
@@ -12,44 +13,38 @@
 extern "C" NOCAPTURE void* memcpy(void* to, const void* from, size_t size);
 extern "C" NOCAPTURE void* memset(void* to, int value, size_t size);
 
-// a connection to a signal, for example the one that comes every tick (Ticker, include/ui/Ticker.h); the function is
-// kept as an address here
-struct ComponentListener {
-    [[gnu::always_inline]] ComponentListener(void* target, void (*function)())
-        : mTarget(target), mFunction(function) {}
-
-    void* mNext = nullptr;                    // 0x00
-    void* mSignal = nullptr;                  // 0x08
-    void* mPrev = nullptr;                    // 0x10
-    void* mAllLinks[2] = {nullptr, nullptr};  // 0x18
-    void* mTarget;                            // 0x28
-    void (*mFunction)();                      // 0x30
-    s64 mThisOffset = 0;                      // 0x38
-};
-SIZE_ASSERT(ComponentListener, 0x40);
-
-// elements on the heap
-struct ComponentArray {
-    s32 mCount = 0;
-    s32 mCapacity = 0;
-    void* mItems = nullptr;  // 0x08
-};
-
 // an array whose first elements are kept inside; Size: of all of them, in bytes
 template <u32 Size, u32 Align = 4>
 struct ComponentInlineArray {
     s32 mCount = 0;
     alignas(Align) u8 mInline[Size];
-    ComponentArray mHeap;
+    PodArray mHeap;
     void* mItems = mInline;
 };
 
+// the same with the type of the elements
+template <typename T, s32 N>
+struct ComponentInlineItems {
+    s32 mCount = 0;
+    alignas(T) u8 mInline[N * sizeof(T)];
+    PodArray mHeap;
+    T* mItems = (T*)mInline;
+};
+
+// with elements that are destroyed
+template <typename T, s32 N>
+struct ComponentInlineObjects {
+    ComponentFixedArray<T, N> mInline{0};
+    DestroyArray<T> mHeap;
+    T* mItems = mInline.mItems;
+};
+
 // such an array behind a number and a flag that belong to it
-template <u32 Size, u32 Align = 4>
+template <typename Array>
 struct ComponentTrackedArray {
-    u32 mUnk00 = 0;
+    s32 mCount = 0;
     bool mUnk04 = false;
-    ComponentInlineArray<Size, Align> mArray;  // 0x08
+    Array mArray;  // 0x08
 };
 
 // a flag and the one after it, where the first one is nearly never set

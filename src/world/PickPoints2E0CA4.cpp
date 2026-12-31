@@ -34,22 +34,22 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
              {turn->m[2][0], turn->m[2][1], turn->m[2][2], pos->m[2][3]}}};
 }
 
-[[gnu::always_inline]] static inline void AddPlaceWithoutLinks(PlaceList* places, const Spawner* self,
-                                                              EntityWorld* world, const ActionSource* source) {
-    s32 mode = self->mProps->mPlaceMode;
+[[gnu::always_inline]] static inline void AddPlaceWithoutLinks(PlaceList* places, const ObjectSpawner* self,
+                                                              EntityWorld* world, const SenderInfo* source) {
+    s32 mode = self->Props<SpawnerProps>()->mPlaceMode;
     if (mode == SpawnerProps::kAtSource) {
-        if (source->mHasMatrix)
-            places->Push(&source->mMatrix);  // inline Push
-        else if (const Matrix34* matrix = GetMatrixOf(world, source->mId))
+        if (source->mPlace.mValid)
+            places->Push(&source->mPlace.mMatrix);  // inline Push
+        else if (const Matrix34* matrix = GetMatrixOf(world, source->sender))
             AddPlace(places, matrix);
     } else if (mode == SpawnerProps::kAtSpawner) {
         places->Push(&self->mEntity->mPlace->mToWorld);  // inline Push
     } else if (mode == SpawnerProps::kAtSourceTurned) {
         const Matrix34* own = &self->mEntity->mPlace->mToWorld;
-        if (source->mHasMatrix) {
-            Matrix34 turned = TurnedAs(own, &source->mMatrix);
+        if (source->mPlace.mValid) {
+            Matrix34 turned = TurnedAs(own, &source->mPlace.mMatrix);
             places->PushMove(&turned);  // inline PushMove
-        } else if (const Matrix34* matrix = GetMatrixOf(world, source->mId)) {
+        } else if (const Matrix34* matrix = GetMatrixOf(world, source->sender)) {
             Matrix34 turned = TurnedAs(own, matrix);
             AddMovedPlace(places, &turned);
         }
@@ -57,9 +57,9 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
 }
 
 // 0x71002E0CA4
-void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s32 count, PlaceList* out) {
+void PickPlaces(ObjectSpawner* self, EntityWorld* world, const SenderInfo* source, s32 count, PlaceList* out) {
     EntityHandles linked;  // hot
-    CollectLinkedEntities((CEntityComponent*)self, world->mObjectTable, Spawner::kLinkPlaces, &linked);
+    CollectLinkedEntities((CEntityComponent*)self, world->mObjectTable, ObjectSpawner::kLinkPlaces, &linked);
     PlaceListInline places;
     places.Reserve(LargerOf(linked.mCount, count));  // inline Reserve
     if (linked.mCount != 0) {
@@ -72,16 +72,16 @@ void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s
     if (places.mCount == 0)
         AddPlaceWithoutLinks(&places, self, world, source);
 
-    if (self->mProps->mPutsOnGround) {
+    if (self->Props<SpawnerProps>()->mPutsOnGround) {
         if (places.mCount == 0)
             return;
 #pragma clang loop unroll(disable)
         for (Matrix34 *place = places.mData, *end = places.mData + places.mCount; place != end; place++) {
             AudioVec3 pos = {place->m[0][3], place->m[1][3], place->m[2][3]};
             PutOnGround(world, &pos);
-            const SpawnerProps* props = self->mProps;
+            const SpawnerProps* props = self->Props<SpawnerProps>();
             if (props->mSettles)
-                Settle(world, &pos, self->mGroundSource, props->mSettleDistance);
+                Settle(world, &pos, &self->mGroundSource, props->mSettleDistance);
             SetPositionOf(*place, pos);
         }
     }
@@ -94,7 +94,7 @@ void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s
         return;
     }
     u32* seed = &self->mEntity->mRoom->mSeed;
-    if (!self->mProps->mUsesEachPlaceOnce) {
+    if (!self->Props<SpawnerProps>()->mUsesEachPlaceOnce) {
 #pragma clang loop unroll(disable)
         while (out->mCount < count)
             AddPlace(out, &places.mData[RandomIndex(NextRandom(seed), places.mCount)]);

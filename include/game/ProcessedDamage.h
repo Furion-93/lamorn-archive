@@ -4,11 +4,14 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
+#include "game/HitConditions.h"
 #include "game/HitPair.h"
 #include "game/PlayerComponent.h"
 #include "math/Near.h"
 #include "util/DelegateList.h"
 #include "util/SortedSearch.h"
+
+struct OwnedBlendTargets;
 
 struct OptionalHitPair {
     [[gnu::always_inline]] OptionalHitPair() : mValid(false) {}
@@ -153,35 +156,25 @@ struct HitVariableSet {
 };
 SIZE_ASSERT(HitVariableSet, 0x38);
 
-// the conditions that hold, a hash set of their names
-struct HitConditions {
-    enum { kNumSlots = 92, kPoolSize = 0xA10, kMaxBuckets = 99 };
-    struct [[gnu::packed, gnu::aligned(4)]] Node {
-        Node* mPrev;
-        Node* mNext;
-        s32 mName;
-    };
-    struct [[gnu::packed, gnu::aligned(4)]] Slot {
-        Slot* mNextFree;  // when it is free
-        Node mNode;
-    };
-    static_assert(sizeof(Slot) * kNumSlots == kPoolSize);
-
-    [[gnu::always_inline]] HitConditions(const HitConditions& other) : mPool(mSlots), mFree(mSlots) {
+// the conditions that hold
+struct HitConditions : HitConditionNames {
+    [[gnu::always_inline]] HitConditions(const HitConditions& other) {
+        mSlots = mSlotMemory;
+        mFree = mSlotMemory;
         for (s32 i = 0; i < kNumSlots - 1; ++i)
-            mSlots[i].mNextFree = &mSlots[i + 1];
-        mSlots[kNumSlots - 1].mNextFree = nullptr;
-        mFirst = mEnd = mSentinel[0] = mSentinel[1] = (Node*)mSentinel;
+            mSlotMemory[i].mNextFree = &mSlotMemory[i + 1];
+        mSlotMemory[kNumSlots - 1].mNextFree = nullptr;
+        Reset();
         mCount = 0;
         for (const Node* node = other.mFirst; node != other.mEnd; node = node->mNext)
-            Append(node->mName);
-        mNumBuckets = other.mNumBuckets;
+            Append(node->mKey);
+        mBucketCount = other.mBucketCount;
         FillBuckets();
     }
     [[gnu::always_inline]] ~HitConditions() {
         for (Node *node = mFirst, *next; node != mEnd; node = next) {
             next = node->mNext;
-            FreeNode(node);
+            GiveBack(node);
         }
     }
 
@@ -192,69 +185,44 @@ struct HitConditions {
                 mFirst = next;
             node->mPrev->mNext = node->mNext;
             node->mNext->mPrev = node->mPrev;
-            FreeNode(node);
+            GiveBack(node);
             mCount--;
         }
 #pragma nounroll
-        for (s32 i = 0; i < mNumBuckets; ++i)
+        for (s32 i = 0; i < mBucketCount; ++i)
             mBuckets[i] = mEnd;
     }
+    // does not look at the buckets, see FillBuckets
     [[gnu::always_inline]] void Append(s32 name) {
-        Slot* slot = mFree;
-        mFree = slot->mNextFree;
-        Node* node = &slot->mNode;
-        Node* sentinel = (Node*)mSentinel;
-        slot->mNextFree = nullptr;
-        node->mName = name;
-        node->mNext = sentinel;
-        node->mPrev = sentinel->mPrev;
-        if (mFirst == sentinel)
-            mFirst = node;
-        node->mPrev->mNext = node;
-        node->mNext->mPrev = node;
-        mCount++;
+        Node* node = Take();
+        node->mKey = name;
+        node->mNext = Sentinel();
+        LinkBefore(node, Sentinel());
     }
     // the nodes are in the order of their buckets
     [[gnu::always_inline]] void FillBuckets() {
 #pragma nounroll
-        for (s32 i = 0; i < mNumBuckets; ++i)
+        for (s32 i = 0; i < mBucketCount; ++i)
             mBuckets[i] = mEnd;
         Node* node = mFirst;
         mBuckets[0] = node;
-        for (u64 i = 0; i < (u64)(mNumBuckets - 1);) {
-            while (node != mEnd && (u64)node->mName % (u64)(mNumBuckets - 1) == i)
+        for (u64 i = 0; i < (u64)(mBucketCount - 1);) {
+            while (node != mEnd && (u64)node->mKey % (u64)(mBucketCount - 1) == i)
                 node = node->mNext;
             mBuckets[++i] = node;
         }
     }
-    [[gnu::always_inline]] void FreeNode(Node* node) {
-        if ((u8*)mPool <= (u8*)node && (u8*)node < (u8*)mPool + kPoolSize) {
-            Slot* slot = (Slot*)((u8*)node - sizeof(Slot*));
-            slot->mNextFree = mFree;
-            mFree = slot;
-        }
-    }
 
-    Slot* mPool;  // 0x00, mSlots
-    Slot* mFree;  // 0x08
-    Node* mFirst;
-    Node* mEnd;          // 0x18, mSentinel
-    Node* mSentinel[2];  // the links of a node
-    s32 mCount;          // 0x30
-    alignas(8) Slot mSlots[kNumSlots];
-    s32 mNumBuckets;              // 0xA48, and one more that ends the last list
-    Node* mBuckets[kMaxBuckets];  // 0xA50
+private:
+    enum { kNumSlots = 92 };
 };
 SIZE_ASSERT(HitConditions, 0xD68);
-OFFSET_ASSERT(HitConditions, mCount, 0x30);
-OFFSET_ASSERT(HitConditions, mNumBuckets, 0xA48);
-OFFSET_ASSERT(HitConditions, mBuckets, 0xA50);
 
 // what else the rule that applies says
 struct HitReaction {
     bool mMakesHalves;  // even a hit without flags has a half
-    bool mUnk01;
-    bool mUnk02;
+    bool mUnk01;        // set by the name TBRK
+    bool mUnk02;        // set by the name PAUS
     s32 mHitNumber;  // for DamageHandler::FireHitConnections
     s32 mState;      // for the listeners of the DamageHandler, they are called for -1 to 4
 };
@@ -273,6 +241,10 @@ struct HitConditionSet {
         mReaction.mUnk02 = false;
         mConditions.Clear();
     }
+
+    // Adds a condition, `name` points to its four letters. Some names set a part of mReaction instead or as well.
+    // 1: the name is not known; 2, 3 and 4: MESS, MESA and MESP; else 0.
+    s32 Add(const u32* name) __asm__("Fn_7100503264");  // 0x7100503264, also a virtual function (+0x20)
 
     // stand-ins for the original's virtual functions
     [[gnu::always_inline]] void Reset() { Slot<void>(0x18)(this); }               // 0x710083ED78, Clear
@@ -639,7 +611,7 @@ struct HealthHolder : CEntityComponent {
 
     u8 _28[0x88 - 0x28];
     Value* mHealth;              // 0x88
-    void* mRatioTargets;         // 0x90, objects that follow the health as a value from 0 to 1, or null
+    OwnedBlendTargets* mRatioTargets;  // 0x90, show how much health is left, or null
     ChangeListener* mListeners;  // 0x98, told about each change
 };
 OFFSET_ASSERT(HealthHolder, mHealth, 0x88);
@@ -712,13 +684,13 @@ extern const u32 kNoMarks __asm__("g_71013D20FC");  // 0x71013D20FC, 0
         place = &info.mHitPlace.mMatrix;
     DamagePlaces& to = places->mValue;
     to.mCount = 3;
-    to.mPlaces[0].mEntity = from->mHandle;
+    to.mPlaces[0].sender = from->mHandle;
     to.mPlaces[0].mPlace.mValid = true;
     CopyBytes(&to.mPlaces[0].mPlace, from->mPlace, sizeof(Matrix34));
-    to.mPlaces[1].mEntity = from->mHandle;
+    to.mPlaces[1].sender = from->mHandle;
     to.mPlaces[1].mPlace.mValid = true;
     CopyBytes(&to.mPlaces[1].mPlace, place, sizeof(Matrix34));
-    to.mPlaces[2].mEntity = target->mHandle;
+    to.mPlaces[2].sender = target->mHandle;
     to.mPlaces[2].mPlace.mValid = true;
     CopyBytes(&to.mPlaces[2].mPlace, target->mPlace, sizeof(Matrix34));
     places->mHas = true;

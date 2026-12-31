@@ -94,19 +94,16 @@ struct FsQueue {
     FsRequest* Pop();  // 0x71001BA3E8
 
     [[gnu::always_inline]] bool PushInline(FsRequest* request) {
-        nn::os::LockMutex(&mMutex.mMutex);
-        bool pushed = false;
+        ScopedLock lock(&mMutex.mMutex);
         s32 index = request->mPriority + 1;
         for (FsRequestList& list : mItems) {
             if (--index == 0) {
                 list.PushFront(request);
                 nn::os::BroadcastConditionVariable(&mCond.mCond);
-                pushed = true;
-                break;
+                return true;
             }
         }
-        nn::os::UnlockMutex(&mMutex.mMutex);
-        return pushed;
+        return false;
     }
 
     FsItemArray mItems;       // 0x00

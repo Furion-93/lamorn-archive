@@ -1,28 +1,18 @@
 // Setters of the two override values of Tracker (src/unk/SmallHelpersW2c.cpp): a negative value
-// clears the override; the listener then hears whether the tracked values changed. Names are guesses.
+// clears the override; the signal link is then on if the tracked values changed. Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
+#include "util/SignalLink.h"
 
 struct Tracker;
-
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void OnChanged(void* node, bool changed);  // +0x10
-};
-
-struct Node {
-    u64 mUnk00;
-    Listener* mListener;  // 0x08
-};
 
 // Tracker::HasChanged
 bool HasChanged(Tracker* self) __asm__("_ZN13Tracker8635A410HasChangedEv");
 
 struct Tracker {
     u8 mUnk00[0x40];
-    Node mNode;        // 0x40
-    u8 mUnk50[0x1A4 - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 mUnk80[0x1A4 - 0x80];
     f32 mOverrideA;    // 0x1A4
     u8 mHasOverrideA;  // 0x1A8
     f32 mOverrideB;    // 0x1AC
@@ -44,9 +34,9 @@ void Tracker::SetOverrideA(f32 value) {  // hot
         mOverrideA = value;
     }
     mHasOverrideA = has;
-    if (Listener* l = mNode.mListener) {
-        Node* node = Opaque(&mNode);
-        l->OnChanged(node, HasChanged(this));
+    if (SignalBase* signal = mLink.mSignal) {
+        SignalLink* link = Opaque(&mLink);
+        signal->SetActive(link, HasChanged(this));
     }
 }
 
@@ -62,8 +52,8 @@ void Tracker::SetOverrideB(f32 value) {  // hot
         mOverrideB = value;
     }
     mHasOverrideB = has;
-    if (Listener* l = mNode.mListener) {
-        Node* node = Opaque(&mNode);
-        l->OnChanged(node, HasChanged(this));
+    if (SignalBase* signal = mLink.mSignal) {
+        SignalLink* link = Opaque(&mLink);
+        signal->SetActive(link, HasChanged(this));
     }
 }

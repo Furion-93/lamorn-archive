@@ -1,6 +1,6 @@
-// GetState (vtable +0x18) of the ScheduledJob (res/TaskGroup.h; its destructor is HeapBufferJobE80508::Destroy):
+// Run of the ScheduledJob (res/TaskGroup.h; its destructor is HeapBufferJobE80508::Destroy):
 // under its spin lock it takes the collected objects one by one and destroys them (outside the lock) until none is
-// left or 1 ms has passed. State 2 asks to run again, 1 is done. Names are guesses.
+// left or 1 ms has passed. Names are guesses.
 #include "main/TickInfo.h"
 #include "nn/os.h"
 #include "res/TaskGroup.h"
@@ -15,11 +15,11 @@ static inline f32 SecondsSince(u64 start) {
     return gTickToSeconds * ticks;
 }
 
-int GetScheduledJobState(ScheduledJob* self) __asm__("fn_7100E80630");
+int RunScheduledJob(ScheduledJob* self) __asm__("fn_7100E80630");
 // M: the original lays both spin loops out at the end of the function (profile markers do not move
 // them here); equiv INCONCLUSIVE (74 %/72 % in 92 inputs, no notes), no difference
 // 0x7100E80630
-int GetScheduledJobState(ScheduledJob* self) {  // hot
+int RunScheduledJob(ScheduledJob* self) {  // hot
     u64 start = nn::os::GetSystemTick().value;
     LockCold(&self->mLock);
     JobPtrSet& items = self->mHeaps;
@@ -41,5 +41,5 @@ int GetScheduledJobState(ScheduledJob* self) {  // hot
     bool more = items.mCount != 0;
     StoreRelease(&self->mSubmitted, more);
     self->mLock.Unlock();
-    return more ? 2 : 1;
+    return more ? JobBase::kRunAgain : JobBase::kFinished;
 }

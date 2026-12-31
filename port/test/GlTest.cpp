@@ -3636,6 +3636,22 @@ static void Run() {
         }
         port::nvn::gl::StatusTimes times;
         for (int i = 0; i <= 60; i++) times.Next(i / 100.0 + (i > 20 ? 0.09 : 0));  // 100 per second, one image takes 0.1 s
+        CHECK(times.images > 0);
+        const auto box = [&] {
+            port::nvn::gl::StatusBox b;
+            b.Draw(times, true, "VULKAN", 1280, 720);
+            return b;
+        };
+        const port::nvn::gl::StatusBox bare = box();
+        times.gpu = 12.3, times.upscale = 1.2;  // the card's figures lie right of the others
+        const port::nvn::gl::StatusBox full = box();
+        int others = 0, added = 0;
+        for (size_t i = 0; i < bare.pixels.size(); i++)
+            if (bare.pixels[i] != full.pixels[i]) ((int)i % full.width < 104 ? others : added)++;
+        CHECK(others > 0 && others < 150 && added > 60);  // the milliseconds of the first line made room
+        const port::vk::WorkTimes work = port::vk::Times();
+        std::printf("the card worked %.1f ms, %.2f of them for FSR\n", (double)work.busy / 1e6, (double)work.upscale / 1e6);
+        CHECK(!TestVulkan() || (work.busy > 0 && work.upscale > 0 && work.upscale < work.busy));
         CHECK(times.fresh && std::abs(times.longest - 100) < 0.1 && times.fps > 75 && times.fps < 90 && std::abs(times.Ms(0) - 10) < 0.1);
     }
 

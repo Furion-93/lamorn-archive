@@ -28,13 +28,8 @@ struct [[gnu::packed, gnu::aligned(8)]] StringSetNode {
 };
 static_assert(sizeof(StringSetNode) == 0x38);
 
-struct StringSet {
-    u32 unk00;
-    s32 mCount;             // 0x04
-    RBTreeAnchor mTree;     // 0x08
-};
-
-void ReadStringSet(StringSet* set, CInputStream& in);  // 0x7100101E64
+void ReadStringSet(RBTreeMap* set, CInputStream& in)
+    __asm__("_Z13ReadStringSetP9StringSetR12CInputStream");  // 0x7100101E64
 
 namespace {
 
@@ -64,7 +59,7 @@ namespace {
 }  // namespace
 
 // 0x7100101E64
-void ReadStringSet(StringSet* set, CInputStream& in) {
+void ReadStringSet(RBTreeMap* set, CInputStream& in) {
     s32 n = in.ReadLongInline();  // inline ReadLongInline
     for (s32 i = 0; i < n; i++) {  // warm
         u32 len = ReadLongHot(in);  // warm

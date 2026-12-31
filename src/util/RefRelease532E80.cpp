@@ -2,12 +2,8 @@
 // +0x10 and frees the block. Names are guesses.
 #include "memory/GameMemory.h"
 #include "types.h"
+#include "unk/OwnedObjectBase.h"
 #include "util/Atomic.h"
-
-class Owned {
-public:
-    virtual ~Owned();
-};
 
 struct Block {
     s32 mCount;     // 0x00

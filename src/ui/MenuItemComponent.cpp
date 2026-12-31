@@ -3,6 +3,7 @@
 #include "math/Abs.h"
 #include "math/Constants.h"
 #include "memory/Alloc.h"
+#include "ui/ComponentLinks.h"
 #include "ui/MenuItem.h"
 #include "game/EntityWorld.h"
 #include "game/GameSession.h"
@@ -22,8 +23,6 @@ extern u8 vt_ItemStateValueBlock[] __asm__("g_71017C1218");   // 0x71017C1218
 extern u32 gItemStates[CMenuItem::kNumStates] __asm__("g_7101965AB0");  // 0x7101965AB0
 extern u64 gItemStatesGuard __asm__("g_7101965AC8");                    // 0x7101965AC8
 
-u32 FindLinkedTarget(CEntityComponent* self, void* world, u32 link)
-    __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");  // 0x71000A6F8C
 void CollectLinkedComponents(CEntityComponent* self, void* world, u32 link, ItemComponents* components)
     __asm__("fn_71001276C0");  // 0x71001276C0
 
@@ -49,13 +48,7 @@ u32 GetComponentOfType(Entity* entity, u32 type)
 [[gnu::noinline]] CMenuItem::CMenuItem(ComponentCreateDesc* desc) {
     new ((void*)this)::Component(desc);
     *(const void**)this = vt_CMenuItem;
-    mTicker.mNext = nullptr;
-    mTicker.mSignal = nullptr;
-    mTicker.mPrev = nullptr;
-    mTicker.mAllLinks[0] = nullptr;
-    mTicker.mAllLinks[1] = nullptr;
-    mTicker.mTarget = (Ticker::Target*)this;
-    mTicker.mFunction = (void (Ticker::Target::*)(StateContext*, f32))&CMenuItem::Tick;
+    mTicker.Init(this, &CMenuItem::Tick);
     mState = kNoState;
     mInactiveState = kNoState;
     mInputDisabled = 1;
@@ -151,7 +144,7 @@ void CMenuItem::Init(StateContext* ctx) {
 void CMenuItem::RegisterTickers() {  // hot
     bool active = IsActive();
     Ticker* ticker = &mTicker;
-    AddTicker(mEntity->mRoom->mInputTickSignal, ticker);
+    AddLink(mEntity->mRoom->mInputTickSignal, ticker);
     bool readsInput = false;
     if (active)
         readsInput = mProps->mReadsInput;  // count 1

@@ -4,12 +4,8 @@
 #include "res/AppResources.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/OwnedObject.h"
 #include "util/SharedBuf.h"
-
-struct Owned {
-    virtual void V0();
-    virtual void Destroy();  // vtable +0x08
-};
 
 struct Counted {
     u8 pad00[0x20];
@@ -19,7 +15,7 @@ struct Counted {
 };
 
 struct Object {
-    Owned* mOwned00;     // 0x00
+    OwnedObject* mOwned00;  // 0x00
     u8 pad08[0x68];
     Counted* mCounted;   // 0x70
     u8 pad78[0x28];
@@ -27,17 +23,17 @@ struct Object {
     u8 padA8[0x10];
     AppResUnk90 mOptional;     // 0xB8
     u8 padC8[8];
-    u8 mHasOptional;           // 0xD0
-    Owned* mOwnedD8;     // 0xD8
+    u8 mHasOptional;        // 0xD0
+    OwnedObject* mOwnedD8;  // 0xD8
 };
 
 void DestroyMembers(Object* o) __asm__("_Z20DestroyMembers972504P9Obj972504");  // 0x7100972504
 
 // 0x7100972504
 void DestroyMembers(Object* o) {  // hot
-    if (Owned* p = o->mOwnedD8) {
+    if (OwnedObject* p = o->mOwnedD8) {
         o->mOwnedD8 = nullptr;
-        p->Destroy();
+        p->Delete();
     }
     if (o->mHasOptional)
         o->mOptional.~AppResUnk90();
@@ -52,8 +48,8 @@ void DestroyMembers(Object* o) {  // hot
             FreeGameMemory(c);  // cold
         o->mCounted = nullptr;
     }
-    if (Owned* p = o->mOwned00) {
+    if (OwnedObject* p = o->mOwned00) {
         o->mOwned00 = nullptr;  // warm 500
-        p->Destroy();  // warm 500
+        p->Delete();  // warm 500
     }
 }

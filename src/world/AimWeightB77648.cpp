@@ -2,8 +2,8 @@
 // by its mode the frame can be turned to where another object looks, or be another object's. The angle to the target
 // gives the weight, by a curve or by a range over which it falls. Nothing calls it directly; it is a virtual function.
 // What asks for the weight is not known. Names are guesses.
-#include "game/RangedCurve.h"
 #include "math/CMath.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
 #include "util/CString.h"
@@ -35,7 +35,7 @@ struct AimWeightSettings {
     };
 
     u8 _00[8];
-    RangedCurve mCurve;    // 0x08, the weight for an angle in degrees
+    KeyedCurve mCurve;    // 0x08, the weight for an angle in degrees
     f32 mFullAngle;        // 0x38, degrees; up to here the weight is 1
     f32 mZeroAngle;        // 0x3C, from here on it is 0
     AudioVec3 mDirection;  // 0x40, in the frame
@@ -95,7 +95,7 @@ static inline f32 AngleBetween(const AudioVec3& dir, const AudioVec3& toTarget) 
 
 static inline f32 WeightOfAngle(const AimWeightSettings* settings, f32 angle) {
     if (settings->mUsesCurve)
-        return settings->mCurve.Evaluate(angle);
+        return settings->mCurve.EvaluateInline(angle);
     f32 full = settings->mFullAngle, zero = settings->mZeroAngle;
     if (!(angle > full))
         return 1.0f;

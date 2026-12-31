@@ -1,21 +1,17 @@
 // erase(first, last) on a {count, data} vector of 24-byte plain elements. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct Elem24 {
     u64 a, b, c;
 };
 
-struct Elem24Vector {
-    s32 mCount;     // 0x00
-    Elem24* mData;  // 0x08
-};
-
-Elem24* EraseElem24(Elem24Vector* v, Elem24* first, Elem24* last)
+Elem24* EraseElem24(HeapArray<Elem24>* v, Elem24* first, Elem24* last)
     __asm__("_Z18EraseElem24_9145C0P18Elem24Vector9145C0P13Elem24_9145C0S2_");  // 0x71009145C0
 
 // m: LLVM 19 materializes the 1/24 multiplier with an eor instead of a second movk.
 // 0x71009145C0
-Elem24* EraseElem24(Elem24Vector* v, Elem24* first, Elem24* last) {
+Elem24* EraseElem24(HeapArray<Elem24>* v, Elem24* first, Elem24* last) {
     if (first == last)
         return first;
     s64 index = ((char*)first - (char*)v->mData) / (s64)sizeof(Elem24);

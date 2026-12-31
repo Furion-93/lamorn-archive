@@ -6,6 +6,7 @@
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
+#include "world/ComponentLists.h"
 
 struct KeyedProps {
     u8 _00[8];
@@ -15,22 +16,6 @@ struct KeyedProps {
 struct KeyedComponent : ComponentWith<KeyedProps, Entity> {
     u8 _38[8];
     KeyedComponent* mNext;  // 0x40
-};
-
-struct ComponentList {
-    u8 _00[0x10];
-    KeyedComponent* mFirst;  // 0x10
-};
-
-struct Bucket {
-    ComponentList* mHead;
-    u64 _08;
-};
-
-struct ComponentsByClass {
-    u8 _00[0x2C0];
-    s32 mCount;        // 0x2C0
-    Bucket* mBuckets;  // 0x2C8
 };
 
 // EntityWorld::mUpdater
@@ -50,35 +35,11 @@ template <u32 State>
         return;
     KeyedProps* props = self->mProps;
     Scene* scene = (Scene*)((EntityWorld*)ctx)->mUpdater;
-    ComponentsByClass* lists = (ComponentsByClass*)scene->mWorld->mComponentTables;
-    Bucket* bucket = lists->mBuckets;
-    Bucket* end = bucket + lists->mCount;
-    KeyedComponent* cur = nullptr;
-    KeyedComponent** link = nullptr;
-    bool valid = false;
-    for (; bucket != end; ++bucket) {
-        if (bucket->mHead && (cur = bucket->mHead->mFirst)) {
-            link = &bucket->mHead->mFirst;
-            valid = true;
-            break;
-        }
-    }
+    ComponentCursor<KeyedComponent> cursor(ListsOf<KeyedComponent>(scene->mWorld, kKeyedSenderList));
     u32 key = props->mKey;
     KeyedComponent* found = nullptr;
-    while (valid) {
-        KeyedComponent* component = cur;
-        cur = *(component ? &component->mNext : link);
-        valid = true;
-        if (!cur) {
-            valid = false;
-            while (++bucket != end) {
-                if (bucket->mHead && (cur = bucket->mHead->mFirst)) {
-                    link = &bucket->mHead->mFirst;
-                    valid = true;
-                    break;
-                }
-            }
-        }
+    while (cursor.mValid) {
+        KeyedComponent* component = cursor.Take();
         if (component->mProps->mKey == key) {
             found = component;
             break;
@@ -97,9 +58,7 @@ template <u32 State>
         ConnectionArgs args{ConnectionArgs::Direct{}};
         Entity* e = found->mEntity;
         SenderInfo sender;
-        sender.sender = e->mHandle;
-        memcpy(sender.ref, e->mPlace, sizeof(sender.ref));
-        sender.valid = true;
+        FillSender(sender, e->mHandle, e);
         def = self->mDef;
         for (Connection *c = def->connections, *ce = c + def->numConnections; c != ce; ++c)
             if (c->state == State)

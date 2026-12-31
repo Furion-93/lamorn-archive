@@ -4,25 +4,10 @@
 #include "memory/Alloc.h"
 #include "ui/LinkIterator.h"
 #include "util/DoubledCapacity.h"
-#include "util/HeapArray.h"
+#include "util/ResizeArray.h"
 #include "world/ComponentTable.h"
 
-struct HandleVector : HeapArray<u32> {
-    void Reserve(u64 capacity) {
-        if ((u64)mCapacity < capacity) {
-            u32* data = (u32*)AllocArray(capacity * 4);
-            u32* from = mData;
-            if (mCount != 0) {
-                u32* to = data;
-                for (s64 left = mCount * 4; left != 0; left -= 4)
-                    *to++ = *from++;
-                from = mData;
-            }
-            HeapFree(from);  // cold
-            mData = data;
-            mCapacity = capacity;
-        }
-    }
+struct HandleVector : ResizeArray<u32> {
     void Push(u32 handle);
 };
 void ReserveHandles(HandleVector* list, size_t capacity)

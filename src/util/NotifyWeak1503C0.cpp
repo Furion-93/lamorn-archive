@@ -1,37 +1,22 @@
-// Sets the dispatched flag (+0x38) and calls vtable +0x30 (with arg) on every listener of a weak
-// handle list that is still alive, like NotifyWeak0C1744.cpp; while deferred (+0x28 != 0) the call goes
-// to Fn_71001506B8 instead. Names are guesses.
+// JobBase::Finish as a plain function (FinishJob, jobs/Job.h). The parents are told as in NotifyWeak0C1744.cpp. Names
+// are guesses.
+#include "jobs/Job.h"
 #include "util/Atomic.h"
 #include "util/HandleSteps.h"
-#include "util/WeakListener.h"
-
-struct WeakList {
-    u8 _00[0x18];
-    s32 mCount;          // 0x18
-    u8 _1C[4];
-    WeakHandle* mItems;  // 0x20
-    s32 mDeferred;       // 0x28
-    u8 _2C[0x38 - 0x2C];
-    bool mDispatched;    // 0x38
-};
-
-void Defer(WeakList* self, void* arg) __asm__("Fn_71001506B8");
-
-void NotifyWeak(WeakList* self, void* arg) __asm__("fn_71001503C0");
 
 // 0x71001503C0
-void NotifyWeak(WeakList* self, void* arg) {
-    if (self->mDeferred != 0) {
-        Defer(self, arg);
-        StoreRelease(&self->mDispatched, true);
+void FinishJob(JobBase* self, JobQueue* queue) {
+    if (self->mContinuations.mCount != 0) {
+        SubmitContinuations(self, queue);
+        StoreRelease(&self->mDone, true);
         return;
     }
-    StoreRelease(&self->mDispatched, true);
-    if (s64 n = self->mCount) {
-        for (WeakHandle *it = self->mItems, *end = it + n; it != end; ++it) {
-            HandleRef target = LockWeakRef(*it);  // inline LockWeakRef
+    StoreRelease(&self->mDone, true);
+    if (s64 n = self->mParents.mCount) {
+        for (JobWeakHandle *it = self->mParents.mData, *end = it + n; it != end; ++it) {
+            HandleRef target = LockWeakRef((const WeakHandle&)*it);  // inline LockWeakRef
             if (target.mObject)
-                ((Listener*)target.mObject)->Notify(arg);
+                ((JobBase*)target.mObject)->ChildDone(queue);
             ReleaseHandle(&target);  // inline ReleaseHandle
         }
     }

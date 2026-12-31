@@ -1,13 +1,18 @@
 #pragma once
 // Global state that ShutdownStepA (0x7100DDAF48) and ShutdownStepB (0x7100DC7A84) reset to empty.
 // Layouts from those functions and their out-of-line helpers; names are guesses.
+#include "util/HeapArray.h"
 #include "util/LinkedList.h"
 #include "util/String.h"
 
 // growable array of trivially destructible items: {count, capacity, data}
 template <typename T>
-struct TPodArray {
-    TPodArray() : mCount(0), mCapacity(0), mData(nullptr) {}
+struct TPodArray : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
+
+    TPodArray() : HeapArray<T>{0, 0, nullptr} {}
     ~TPodArray() { Free(mData); }
 
     // free the items and become empty
@@ -30,10 +35,6 @@ struct TPodArray {
         other.mData = nullptr;
         return *this;
     }
-
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
 };
 
 // 0x30 bytes: an id and a name plus two words (move assignment 0x7100DDB000)
@@ -51,14 +52,11 @@ SIZE_ASSERT(NamedEntry, 0x30);
 // array of NamedEntry with out-of-line move assignment and destructor
 void DestroyNamedEntries(NamedEntry* first, NamedEntry* last);  // 0x7100DDB2F0
 
-struct NamedEntryArray {
-    NamedEntryArray() : mCount(0), mCapacity(0), mData(nullptr), mUnk10(nullptr) {}
+struct NamedEntryArray : HeapArray<NamedEntry> {
+    NamedEntryArray() : HeapArray<NamedEntry>{0, 0, nullptr}, mUnk10(nullptr) {}
     ~NamedEntryArray();                                 // 0x7100DDB2BC
     NamedEntryArray& operator=(NamedEntryArray&& other);  // 0x7100DDB354
 
-    s32 mCount;
-    s32 mCapacity;
-    NamedEntry* mData;
     void* mUnk10;
 };
 

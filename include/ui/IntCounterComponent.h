@@ -19,7 +19,7 @@ struct IntCounterProps {
     OverflowMode mOverflowMode;  // 0x10
 };
 
-struct BlendTargets;
+struct OwnedBlendTargets;
 
 class CIntCounterComponent : public TPropsComponent<IntCounterProps> {
 public:
@@ -81,7 +81,7 @@ public:
     ValueListenerList mListeners;  // 0x38
     s32 mValue;                    // 0x50
     s32 mMax;                      // 0x54
-    BlendTargets* mTargets;        // 0x58, owned; null without such links
+    OwnedBlendTargets* mTargets;        // 0x58, owned; null without such links
     bool mTargetsActive;           // 0x60
 
 private:

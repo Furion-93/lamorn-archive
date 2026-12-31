@@ -7,6 +7,7 @@
 // the compare-and-swap retries of the lock-free pops (only reached under contention).
 #include "jobs/Job.h"
 #include "jobs/RunOneJob.h"
+#include "jobs/WorkerGroup.h"
 #include "main/TickInfo.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
@@ -20,13 +21,13 @@ void WorkerLoop(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* runnin
     JobLaneList lanes;
     lanes.mCount = 0;
     if (laneMask & 1)
-        lanes.PushBack(&queue->mLanes.mLanes[0]);
+        lanes.PushBack(&queue->mLanes[0]);
     if (laneMask & 2)
-        lanes.PushBack(&queue->mLanes.mLanes[1]);
+        lanes.PushBack(&queue->mLanes[1]);
     if (laneMask & 4)
-        lanes.PushBack(&queue->mLanes.mLanes[2]);
+        lanes.PushBack(&queue->mLanes[2]);
     if (laneMask & 8)
-        lanes.PushBack(&queue->mLanes.mLanes[3]);
+        lanes.PushBack(&queue->mLanes[3]);
     s64 lastOverflow = nn::os::GetSystemTick().value;
     s64 lastYield = nn::os::GetSystemTick().value;
     s32 idle = 10;
@@ -52,7 +53,7 @@ void WorkerLoop(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* runnin
                     nn::os::SignalEvent(&queue->mEvent.mEvent);
                     break;
                 }
-                while (!queue->mLanes.mLanes[job->mQueue].TryPush(job))
+                while (!queue->mLanes[job->mQueue].TryPush(job))
                     RunOneJobInline(queue, 1ull << job->mQueue);
             }
         }

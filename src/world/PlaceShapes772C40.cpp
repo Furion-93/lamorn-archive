@@ -23,8 +23,8 @@ typedef TKeyedPtr<void> Shape;
 
 struct Shapes {
     s32 mCount;      // 0x00
-    u8 mFlag;        // 0x04
-    s32 mUnk08;      // 0x08
+    bool mIsOnHeap;  // 0x04
+    s32 mInlineCount;  // 0x08
     u64 mInline[2];  // 0x10
     u64 mUnk20;      // 0x20
     u64 mUnk28;      // 0x28
@@ -128,8 +128,8 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset)
 Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
     Shapes r;
     r.mCount = 0;
-    r.mFlag = 0;
-    r.mUnk08 = 0;
+    r.mIsOnHeap = false;
+    r.mInlineCount = 0;
     r.mData = (Shape*)r.mInline;
     r.mUnk20 = 0;
     r.mUnk28 = 0;

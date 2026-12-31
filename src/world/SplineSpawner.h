@@ -1,17 +1,19 @@
 #pragma once
 // A component that lets a spawner put copies along a spline one after the other, as something grows or runs along it.
 // CurveTrack98843C moves it on, PlaceStep988948 places one copy. Names are guesses.
-#include "audio/Curve.h"
+#include "game/BlendTargets.h"
 #include "game/ComponentTypes.h"
+#include "math/KeyedCurve.h"
+#include "util/SignalLink.h"
 #include "world/FirstLinked.h"
 #include "world/Spawner.h"
 
 struct SplineSpawnerProps {
     u8 _000[0x48];
-    SoundCurve mProgress;     // 0x048, how far it has come (0 to 1) by the way that was covered
-    SoundCurve mSpeed;        // 0x078, by the time, on top of mBaseSpeed
-    SoundCurve mScale;        // 0x0A8, of a copy by its place on the spline
-    SoundCurve mPlace;        // 0x0D8, of a copy on the spline (0 to 1)
+    KeyedCurve mProgress;     // 0x048, how far it has come (0 to 1) by the way that was covered
+    KeyedCurve mSpeed;        // 0x078, by the time, on top of mBaseSpeed
+    KeyedCurve mScale;        // 0x0A8, of a copy by its place on the spline
+    KeyedCurve mPlace;        // 0x0D8, of a copy on the spline (0 to 1)
     AudioVec3 mUp;            // 0x108
     u8 _114[4];
     f32 mSpacing;             // 0x118
@@ -36,12 +38,6 @@ struct SplineSpawnerProps {
 OFFSET_ASSERT(SplineSpawnerProps, mBaseSpeed, 0x130);
 OFFSET_ASSERT(SplineSpawnerProps, mUsesUp, 0x143);
 
-struct SplineFinished {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Call(void* arg, bool unk);  // +0x10
-};
-
 struct SplineProgress;
 
 struct SplineSpawner : LinkEntityFL {
@@ -57,9 +53,7 @@ struct SplineSpawner : LinkEntityFL {
     u8 _28[8];
     SplineSpawnerProps* mProps;  // 0x30
     u8 _38[8];
-    u8 mOnFinishedArg[8];         // 0x40
-    SplineFinished* mOnFinished;  // 0x48
-    u8 _50[0x80 - 0x50];
+    SignalLink mLink;  // 0x40
     const void* mGroundFilter;  // 0x80, null: the usual one
     u8 _88[0xA0 - 0x88];
     s32 mNumCopies;             // 0xA0

@@ -1,5 +1,5 @@
 // Small leaf functions found by next.py that the generators missed. Names are guesses.
-#include "math/CurveValue.h"
+#include "math/KeyedCurve.h"
 #include "math/Types.h"
 #include "util/Bytes.h"
 
@@ -122,15 +122,16 @@ Init8680D8::Init8680D8() : mOnes{1.0f, 1.0f, 1.0f, 1.0f}, mZero{} {}
 // --- 0x710089E250: the curve at +0x18 at the time at +0x50
 struct CurveAt {
     u8 _00[0x18];
-    u8 mCurve[0x38];  // 0x18
-    f32 mTime;        // 0x50
+    KeyedCurve mCurve;  // 0x18
+    u8 _48[8];
+    f32 mTime;          // 0x50
 
     f32 Value() const __asm__("_ZNK13CurveAt89E2505ValueEv");  // 0x710089E250
 };
 
 // 0x710089E250
 f32 CurveAt::Value() const {
-    return EvaluateCurveAt(mCurve, mTime, nullptr);
+    return EvaluateCurveAt(&mCurve, mTime, nullptr);
 }
 
 // --- 0x71006C6BF8, 0x7100AF6788: a vtable and cleared bytes

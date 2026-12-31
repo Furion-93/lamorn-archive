@@ -1,10 +1,12 @@
 #pragma once
 // The jobs that update objects of the world: two ring queues of up to 1023 jobs (each target picks one of them) under
 // one lock, run by the world update and by whoever waits for a target. Names are guesses.
+#include "jobs/ShutdownJob.h"
 #include "util/Atomic.h"
 #include "util/Delegate.h"
 #include "util/HeapArray.h"
 #include "util/SharedHandle.h"
+#include "util/SpillArray.h"
 #include "util/TryLock.h"
 #include "util/VirtualSlots.h"
 
@@ -98,20 +100,13 @@ SIZE_ASSERT(UpdateJobQueue, 0xE008);
 using PointerArray = HeapArray<u64>;
 
 // a set of objects: 0x400 inline, on the heap once more are needed
-struct MemberSet {
+struct MemberSet : SpillArray<u64, 0x400> {
     void Reserve(s64 n);  // src/main/RunJobs25C60.cpp
     void Clear() {
         mHeap.mCount = 0;
         mCount = 0;
         mInlineCount = 0;
     }
-
-    s32 mCount;          // 0x0000
-    u8 mOnHeap;          // 0x0004
-    s32 mInlineCount;    // 0x0008
-    u64 mInline[0x400];  // 0x0010
-    PointerArray mHeap;  // 0x2010
-    u64* mItems;         // 0x2020
 };
 SIZE_ASSERT(MemberSet, 0x2028);
 
@@ -120,16 +115,13 @@ struct UpdateJobSystem {
     s32* PendingOf(JobTarget* target) { return target->mSecond ? &mPendingSecond : &mPending; }
     UpdateJobQueue* QueueOf(bool second) { return second ? &mSecondQueue : &mQueue; }
 
-    static constexpr s32 kWorkerSleeps = 2;  // as mWorkerState: it has to be woken with mWakeJob
-
     u8 _00[0x28];
     bool mEnabled;                // 0x28
     s32 mPending;                 // 0x2C, atomic: jobs of first-queue targets
     s32 mPendingSecond;           // 0x30
     SpinLock mReleaseLock;        // 0x34
     u8 _3C[0x40 - 0x3C];
-    u8 mWakeJob[0x7C - 0x40];     // 0x40, a JobBase
-    s32 mWorkerState;             // 0x7C, atomic
+    ShutdownJob mWorkerJob;       // 0x40, runs the jobs of the queues on a worker
     UpdateJobQueue mQueue;        // 0x80
     UpdateJobQueue mSecondQueue;  // 0xE088
     MemberSet mReleases;          // 0x1C090, what FlushReleases (src/util/FlushReleases27BA80.cpp) releases first
@@ -171,6 +163,9 @@ extern s32 gUpdateJobSpinCount __asm__("g_7101852308");  // 0x7101852308
 static inline void UnlockUpdateJobs() {
     StoreRelease(&gUpdateJobLock, 0);
 }
+
+// runs the queued job of one target now, or jobs of other targets until it is free; returns how many ran
+u32 RunJobsOf(JobTarget* target) __asm__("_Z15RunJobsOf22F6C0P15JobTarget22F6C0");  // 0x710022F6C0
 
 // runs a job that was taken out of its queue
 [[gnu::always_inline]] static inline void RunUpdateJob(UpdateJob* job) {

@@ -3,34 +3,11 @@
 // entry must also list the key's id (+4) in its id array. The first call builds the missing lookup objects
 // of all entries with items (once, when the table asks for it at +0x10). Names are guesses.
 #include "types.h"
+#include "util/InlineUnique.h"
 
 class Lookup {
 public:
     virtual ~Lookup();
-};
-
-// owning pointer; assigning a different object deletes the old one
-struct Owned {
-    Owned() : mPtr(nullptr) {}
-    ~Owned() {
-        if (mPtr) {
-            Lookup* p = mPtr;
-            mPtr = nullptr;
-            delete p;
-        }
-    }
-    void Take(Owned& other) {
-        Lookup* p = other.mPtr;
-        other.mPtr = nullptr;
-        if (mPtr != p) {
-            Lookup* old = mPtr;
-            mPtr = p;
-            if (old)
-                delete old;
-        }
-    }
-
-    Lookup* mPtr;
 };
 
 struct Item {
@@ -49,7 +26,7 @@ struct Entry {
     u8 unk04[0x1C];
     u32* mIds;      // 0x20
     Items* mItems;  // 0x28
-    Owned mLookup;  // 0x30
+    InlineUnique<Lookup> mLookup;  // 0x30
     u8 unk38[0x10];
 };
 
@@ -74,7 +51,7 @@ struct Hit {
     bool mFound;  // 0x10
 };
 
-Owned BuildLookup(Items* items) __asm__("Fn_7100189424");  // 0x7100189424
+InlineUnique<Lookup> BuildLookup(Items* items) __asm__("Fn_7100189424");  // 0x7100189424
 
 Hit Find(Table* table, const Key* key, s32 start)
     __asm__("_Z10Find188F98P11Table188F98PK9Key188F98i");  // 0x7100188F98
@@ -91,8 +68,7 @@ Hit Find(Table* table, const Key* key, s32 start) {
         for (s32 i = 0; i < table->mCount; i++) {
             Entry* e = &table->mEntries[i];
             if (e->mItems && e->mItems->mCount && !e->mLookup.mPtr) {
-                Owned lookup = BuildLookup(e->mItems);
-                e->mLookup.Take(lookup);
+                e->mLookup = BuildLookup(e->mItems);
             }
         }
         table->mBuilt = true;

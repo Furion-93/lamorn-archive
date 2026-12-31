@@ -3,8 +3,9 @@
 // largest of the reference values. A kind can have a curve that changes an amplitude by its frequency. When an
 // amplitude is above zero the owner is active. That it is rumble follows from the values, two pairs of an amplitude and
 // a frequency as nn::hid's VibrationValue has them, and is a guess like all names.
-#include "math/CurveValue.h"
 #include "types.h"
+#include "math/KeyedCurve.h"
+#include "util/BucketMap.h"
 
 extern const f32 kMinReference __asm__("g_71013BEEAC");  // 1e-5
 
@@ -21,9 +22,8 @@ struct RumbleValue {
 
 struct RumbleKind {
     u8 _00[0xC0];
-    u8 mCurve[0x10];  // 0xC0
-    s32 mCurveCount;  // 0xD0
-    u8 _D4[0xF4 - 0xD4];
+    KeyedCurve mCurve;  // 0xC0, a factor by the frequency
+    u8 _F0[4];
     f32 mStrength;   // 0xF4
     f32 mStrengthA;  // 0xF8
     f32 mStrengthB;  // 0xFC
@@ -74,22 +74,18 @@ struct RumbleMixer {
     u8 _0C[0x14 - 0x0C];
     bool mActive;  // 0x14
     u8 _15[0x18 - 0x15];
-    // where the curve was read last (the third argument of EvaluateCurveAt)
-    u8 mLeftLowHint[0x1C];    // 0x18
-    u8 mLeftHighHint[0x1C];   // 0x34
-    u8 mRightLowHint[0x1C];   // 0x50
-    u8 mRightHighHint[0x3C];  // 0x6C
-    KindNode* mEnd;           // 0xA8
-    u8 _B0[0xC8 - 0xB0];
-    s32 mBucketCount;  // 0xC8
-    u8 _CC[4];
-    KindNode** mBuckets;  // 0xD0
+    CurveCache mLeftLowCache;    // 0x18
+    CurveCache mLeftHighCache;   // 0x34
+    CurveCache mRightLowCache;   // 0x50
+    CurveCache mRightHighCache;  // 0x6C
+    u8 _88[0xA0 - 0x88];
+    HeapBucketMap<KindNode> mKinds;  // 0xA0
     u8 _D8[0xF0 - 0xD8];
     s32 mReferenceCount;  // 0xF0
     u8 _F4[4];
     f32* mReferences;  // 0xF8
 };
-static_assert(offsetof(RumbleMixer, mEnd) == 0xA8);
+static_assert(offsetof(RumbleMixer, mKinds) == 0xA0);
 static_assert(offsetof(RumbleMixer, mReferences) == 0xF8);
 
 void PlayRumble(RumbleMixer* self, f32 amount, void* unk1, void* unk2, const s32* key, const RumbleValue* leftValue,
@@ -101,10 +97,10 @@ void PlayRumble(RumbleMixer* self, f32 amount, void* unk1, void* unk2, const s32
     f32 strength = 1.0f;
     RumbleKind* kind = nullptr;
     bool noKind = true;
-    u64 n = (s64)self->mBucketCount - 1;
+    u64 n = (s64)self->mKinds.mBucketCount - 1;
     u64 bucket = (u64)*key % n;
-    KindNode* node = self->mBuckets[bucket];
-    KindNode* last = self->mBuckets[bucket + 1];
+    KindNode* node = self->mKinds.mBuckets[bucket];
+    KindNode* last = self->mKinds.mBuckets[bucket + 1];
     if (node != last) {
         while (*key != node->mKey) {
             node = node->mNext;  // cold
@@ -113,7 +109,7 @@ void PlayRumble(RumbleMixer* self, f32 amount, void* unk1, void* unk2, const s32
                 break;           // cold
             }
         }
-        if (node && node != self->mEnd && node->mUsed != 0) {
+        if (node && node != self->mKinds.mEnd && node->mUsed != 0) {
             kind = node->mKinds[node->mKindCount - 1].mKind;
             if (kind) {
                 const f32* p;
@@ -150,17 +146,20 @@ void PlayRumble(RumbleMixer* self, f32 amount, void* unk1, void* unk2, const s32
     right.mLow.mAmplitude = weight * right.mLow.mAmplitude;
     // two lines: the count belongs to the second
     if (!noKind &&
-        kind->mCurveCount != 0) {  // count 100000
+        kind->mCurve.mCount != 0) {  // count 100000
         left.mHigh.mAmplitude =  // cold
-            left.mHigh.mAmplitude * EvaluateCurveAt(kind->mCurve, left.mHigh.mFrequency, self->mLeftHighHint);  // cold
+            left.mHigh.mAmplitude *  // cold
+            EvaluateCurveAt(&kind->mCurve, left.mHigh.mFrequency, &self->mLeftHighCache);  // cold
         left.mLow.mAmplitude =  // cold
-            left.mLow.mAmplitude * EvaluateCurveAt(kind->mCurve, left.mLow.mFrequency, self->mLeftLowHint);  // cold
+            left.mLow.mAmplitude * EvaluateCurveAt(&kind->mCurve, left.mLow.mFrequency, &self->mLeftLowCache);  // cold
     }
-    if (!noKind && kind->mCurveCount != 0) {
-        right.mHigh.mAmplitude = right.mHigh.mAmplitude *  // cold
-                                 EvaluateCurveAt(kind->mCurve, right.mHigh.mFrequency, self->mRightHighHint);  // cold
+    if (!noKind && kind->mCurve.mCount != 0) {
+        right.mHigh.mAmplitude =  // cold
+            right.mHigh.mAmplitude *  // cold
+            EvaluateCurveAt(&kind->mCurve, right.mHigh.mFrequency, &self->mRightHighCache);  // cold
         right.mLow.mAmplitude =  // cold
-            right.mLow.mAmplitude * EvaluateCurveAt(kind->mCurve, right.mLow.mFrequency, self->mRightLowHint);  // cold
+            right.mLow.mAmplitude *  // cold
+            EvaluateCurveAt(&kind->mCurve, right.mLow.mFrequency, &self->mRightLowCache);  // cold
     }
     if (left.mHigh.mAmplitude > 0.0f || left.mLow.mAmplitude > 0.0f || right.mHigh.mAmplitude > 0.0f ||
         right.mLow.mAmplitude > 0.0f)

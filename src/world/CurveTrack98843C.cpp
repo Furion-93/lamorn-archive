@@ -6,15 +6,12 @@
 #include <arm_neon.h>
 
 #include "game/ComponentState.h"
-#include "math/CurveValue.h"
+#include "math/KeyedCurve.h"
 #include "util/Bytes.h"
 #include "world/SplineSpawner.h"
 
-void ActivateTargets(BlendTargetList* list, EntityWorld* world, void* sender, bool isActive)
-    __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");  // 0x710043F518
-
 // tells who waits for a point of the way that it is reached; which ones is only known to it
-void ReportProgress(SplineProgress* reports, bool isAtEnd, s32 unk, const SoundCurve* progress, EntityWorld* world,
+void ReportProgress(SplineProgress* reports, bool isAtEnd, s32 unk, const KeyedCurve* progress, EntityWorld* world,
                     f32 way) __asm__("Fn_71001F88A0");
 
 [[gnu::always_inline]] static inline f32 GetSceneTimeStep(EntityWorld* world) {
@@ -22,11 +19,11 @@ void ReportProgress(SplineProgress* reports, bool isAtEnd, s32 unk, const SoundC
 }
 
 // how long the curve is, from its first key to its last
-static inline f32 GetLength(const SoundCurve* curve) {
+static inline f32 GetLength(const KeyedCurve* curve) {
     u32 count = curve->mCount;
     if (count == 0)
         return 0.0f;
-    const CurveKey* keys = (const CurveKey*)curve->mKeys;
+    const CurveKey* keys = curve->mKeys;
     return keys[(s32)(count - 1)].x - keys[0].x;
 }
 
@@ -43,10 +40,8 @@ static inline f32 GetLength(const SoundCurve* curve) {
 [[gnu::always_inline]] static inline void SetTargets(SplineSpawner* self, EntityWorld* world, f32 progress) {
     if (self->mTargets.mCount == 0)
         return;
-    ActionSource place;
-    place.mId = self->mHandle;
-    CopyBytes(&place.mMatrix, &self->mEntity->mPlace->mToWorld, sizeof(place.mMatrix));
-    place.mHasMatrix = true;
+    SenderInfo place;
+    FillSender(place, self->mHandle, &self->mEntity->mPlace->mToWorld);
     ApplyBlend(&self->mTargets, world, self, &place, progress);
 }
 
@@ -65,7 +60,7 @@ void UpdateSplineSpawner(SplineSpawner* self, EntityWorld* world, f32 dt) {
         return;
     f32 way = step + self->mWay;
     self->mWay = way;
-    const SoundCurve* progressCurve = &self->mProps->mProgress;
+    const KeyedCurve* progressCurve = &self->mProps->mProgress;
     bool isAtEnd = way >= GetLength(progressCurve);
     ReportProgress(self->mReports, isAtEnd, 1, progressCurve, world, way);
 
@@ -75,8 +70,7 @@ void UpdateSplineSpawner(SplineSpawner* self, EntityWorld* world, f32 dt) {
         SetTargets(self, world, progress);
     }
     if (isAtEnd) {
-        if (self->mOnFinished)
-            self->mOnFinished->Call(self->mOnFinishedArg, false);
+        self->mLink.SetActive(false);
         ActivateTargets(&self->mTargets, world, self, false);
         self->mIsRunning = false;
     }

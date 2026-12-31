@@ -13,10 +13,6 @@ void SetTlsValue(TlsSlot slot, uintptr_t value);
 void FreeTlsSlot(TlsSlot slot);
 }  // namespace nn::os
 
-// out-of-line Lock/Unlock wrappers (jump thunks in src/auto)
-void LockMutex(Mutex* mutex) __asm__("Fn_710008676C");
-void UnlockMutex(Mutex* mutex) __asm__("Fn_7100086770");
-
 // 16 bytes, zeroed
 struct ThreadContext {
     ThreadContext() : unk00(0), unk08(0) {}
@@ -60,11 +56,11 @@ ThreadContextC::ThreadContextC() : unk00(0), unk08(0) {}
 
 // 0x710090F670
 void AcquireThreadLocals() {
-    LockMutex(&gThreadLocalsMutex);
+    CallLockMutex(&gThreadLocalsMutex.mMutex);
     if (gThreadLocalsRefs == 0)
         AllocateThreadLocalSlots();  // cold
     ++gThreadLocalsRefs;
-    UnlockMutex(&gThreadLocalsMutex);
+    CallUnlockMutex(&gThreadLocalsMutex.mMutex);
 }
 
 // 0x710090F6BC

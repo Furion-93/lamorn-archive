@@ -7,13 +7,13 @@
 // M: tools/synth/FnCF1DC.py, equiv.py --real --no-step-in --native 0x710001A5B0,0x71001CFD70: REAL-EQUAL (84 % / 86 %)
 // with the stack buffer window at 8 bytes (other locals past the 8-byte result) and without the x1 return note
 // (a callee's leftover; the only caller is virtual and tests w0). Then 18 of 19 executed mutations differ.
-#include "audio/Curve.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "main/FrameRate.h"
 #include "math/Abs.h"
 #include "math/CMath.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "ui/CharacterRenderer.h"
@@ -75,7 +75,7 @@ struct ArmProps {
     u8 _2E8[0x328 - 0x2E8];
     bool* mIsKindExcluded;  // 0x328, parallel to mKinds
     u8 _330[0x348 - 0x330];
-    SoundCurve mPitchCurve;  // 0x348
+    KeyedCurve mPitchCurve;  // 0x348
     u8 _378[0x57C - 0x378];
     f32 mSameAngle;     // 0x57C, up to this and mSameDistance the arm has not moved
     f32 mSameDistance;  // 0x580

@@ -5,6 +5,7 @@
 #include "game/MapDirectory.h"
 #include "util/CString.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 
 // the id of a level as one value; the two words of GameStart::mLevel and the like
@@ -21,10 +22,7 @@ template <typename T>
     return (LevelId&)level;
 }
 
-struct ModulePart {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+struct ModulePart : OwnedObject {};
 
 // a part of the session that the module of the level may make
 struct MaybePart {

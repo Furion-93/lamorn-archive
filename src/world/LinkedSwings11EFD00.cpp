@@ -3,6 +3,7 @@
 // is appended to the output array. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/HeapArray.h"
 
 struct Swing {
     void Init(s32 modeA, s32 modeB, f32 a, f32 b, const f32* angleA, const f32* angleB)
@@ -32,17 +33,12 @@ struct SwingParams {
     f32 mScale;  // 0x08
 };
 
-struct HandleList {
-    s32 mCount;   // 0x00
-    u32* mData;   // 0x08
-};
-
-void BuildSwings(EntityTable* objects, HandleList* handles, SwingCurve* curve,
+void BuildSwings(EntityTable* objects, HeapArray<u32>* handles, SwingCurve* curve,
                  ArenaArray* out, s32 mode)
     __asm__("_Z18BuildSwings11EFD00P19SwingObjects11EFD00P17HandleList11EFD00P17SwingCurve11EFD00P16ArenaArray7632CCi");
 
 // 0x71011EFD00
-void BuildSwings(EntityTable* objects, HandleList* handles, SwingCurve* curve,
+void BuildSwings(EntityTable* objects, HeapArray<u32>* handles, SwingCurve* curve,
                  ArenaArray* out, s32 mode) {
     s32 expected = curve->mCount;
     if (handles->mCount != expected)

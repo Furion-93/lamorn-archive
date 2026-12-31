@@ -7,29 +7,18 @@
 // the first budget check, `&&` in the second one) are DIFFERENT. ~262 lines differ (block order).
 #include "main/TickInfo.h"
 #include "nn/os.h"
-#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 #include "util/SharedHandle.h"
+#include "util/SpillArray.h"
 
 extern const f32 kTotalBudget __asm__("g_71013BE7F0");   // 0x71013BE7F0, 5e-4
 extern const f32 kSecondBudget __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
 
-struct Released {
-    virtual void Unk00();
-    virtual void Release();  // +0x08
-};
-
-struct PtrList {
-    s32 mCount;                // 0x00
-    bool mOnHeap;              // 0x04
-    s32 mInlineCount;          // 0x08
-    Released* mInline[0x400];  // 0x10
-    HeapArray<Released*> mHeap;  // 0x2010
-    Released** mData;          // 0x2020
-
-    Released* Pop() {
+struct PtrList : SpillArray<OwnedObject*, 0x400> {
+    OwnedObject* Pop() {
         s32 i = --mCount;
-        Released* item = mData[i];
-        if (mOnHeap)
+        OwnedObject* item = mData[i];
+        if (mIsOnHeap)
             mHeap.mCount--;
         else
             mInlineCount--;
@@ -57,10 +46,10 @@ void FlushReleases(s32 limited) {
         if (limited && gTickToSeconds * (f32)(s64)(nn::os::GetSystemTick().value - start) >= kTotalBudget)
             break;
         Registry* r = gRegistry;
-        Released* item = r->mFirst.Pop();
+        OwnedObject* item = r->mFirst.Pop();
         r->mLock.Unlock();
         if (item)
-            item->Release();
+            item->Delete();
         gRegistry->mLock.LockWarm();  // inline LockWarm
     }
     gRegistry->mLock.Unlock();
@@ -74,10 +63,10 @@ void FlushReleases(s32 limited) {
         if (limited && second >= kSecondBudget && total >= kTotalBudget)
             break;
         Registry* r = gRegistry;
-        Released* item = r->mSecond.Pop();
+        OwnedObject* item = r->mSecond.Pop();
         r->mLock.Unlock();
         if (item)
-            item->Release();
+            item->Delete();
         u64 now = nn::os::GetSystemTick().value;
         f32 s = gTickToSeconds;
         gRegistry->mLock.LockWarm();  // inline LockWarm

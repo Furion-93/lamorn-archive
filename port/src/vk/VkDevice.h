@@ -147,6 +147,10 @@ VkCommandBuffer Early();
 bool Recording();         // is there anything to submit?
 uint64_t BatchNumber();   // of the batch being recorded: what the timeline reaches when the GPU is done with it
 uint64_t BatchesDone();   // any thread
+// Busy.cpp: at the begin of a batch's command buffers, at the end of the last one; SkipBusy: this batch does not count
+void BusyFrom(VkCommandBuffer cmd, bool early);
+void BusyTo(VkCommandBuffer cmd);
+void SkipBusy();
 void Submit(VkSemaphore wait = VK_NULL_HANDLE, VkSemaphore signal = VK_NULL_HANDLE);
 bool WaitBatch(uint64_t number, uint64_t ns);  // any thread; true: done, and its Later calls ran
 void WaitForGpu();                             // submits and waits

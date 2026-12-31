@@ -4,6 +4,7 @@
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "util/CString.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 
@@ -31,9 +32,7 @@ struct EntryField : EntityComponent {
         __asm__("_ZN12Field128B32811DirectionAtEPK12Vec3f128B328");  // 0x710128B328
 
     u8 unk28[0x18];
-    s32 mCount;       // 0x40
-    u8 unk44[0x2C];
-    Entry* mEntries;  // 0x70
+    SpillArray<Entry, 1> mEntries;  // 0x40
 };
 
 // M: the frame copy stores are scheduled differently and the empty-list block is placed at the end
@@ -43,8 +42,8 @@ __attribute__((no_builtin("memcpy"))) Vec3 EntryField::DirectionAt(const Vec3* p
     Frame frame(mEntity->mPlace);
     void* best = nullptr;
     f32 bestDist = kMaxFloat;
-    Entry* e = mEntries;
-    Entry* end = e + mCount;
+    Entry* e = mEntries.mData;
+    Entry* end = e + mEntries.mCount;
     for (; e != end; ++e) {
         if (EntryContains(point, e->mShape, &frame)) {
             best = e->mShape;

@@ -17,7 +17,7 @@ struct EnumValuePair {
     EnumValue mValue;  // 0x08
 };
 struct EnumValueInserted {
-    EnumValueMap::Iter mPosition;
+    RBTreeIter mPosition;
     bool mInserted;  // 0x10
 };
 // starts to look for the place at `root`
@@ -116,7 +116,7 @@ void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
         if (((MessageValue*)conn->filter)->i == index) {
             ConnectionArgs args;
             SenderInfo sender;
-            self->FillSender(sender);
+            self->FillOwnSender(sender);
             FireConnection(self, ctx, conn, &args, &sender);
         }
         it.Next();
@@ -171,7 +171,7 @@ void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
 
 // 0x7100920AE4
 [[gnu::noinline]] bool CEnumSelectorComponent::SelectNext(StateContext* ctx, bool fire) {
-    EnumValueMap::Iter it = mValues.Find(mIndex);
+    RBTreeIter it = mValues.Find(mIndex);
     RBNode* next = RBTreeNext(it.mTree, it.mNode);
     if (!next && it.mTree == &mValues.mTree)
         next = mValues.mTree.leftmost;
@@ -182,7 +182,7 @@ void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
 
 // 0x7100920C0C
 [[gnu::noinline]] bool CEnumSelectorComponent::SelectPrevious(StateContext* ctx, bool fire) {
-    EnumValueMap::Iter it = mValues.Find(mIndex);
+    RBTreeIter it = mValues.Find(mIndex);
     RBNode* previous = RBTreePrevious(it.mTree, it.mNode);
     if (!previous && it.mTree == &mValues.mTree)
         previous = RBTreePrevious(it.mTree, nullptr);

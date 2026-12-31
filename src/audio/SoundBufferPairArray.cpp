@@ -1,17 +1,18 @@
-// A heap array of 0xA8-byte entries holding two optional small buffers (engaged flags behind them);
-// destroying it releases the engaged buffers, last member first, then the array. Names are guesses.
-#include "audio/SoundSmallBuffer.h"
+// A heap array of 0xA8-byte entries holding two optional curves (the flags that they are there behind them);
+// destroying it destroys the curves that are there, last member first, then the array. Names are guesses.
+#include "math/OwnedCurve.h"
 #include "util/FreeToHeap.h"
 
-struct OptionalSoundBuffer {
-    u8 mBuffer[0x38];  // 0x00, a SoundSmallBuffer first
-    u8 mHas;           // 0x38
+struct OptionalCurve {
+    KeyedCurve mCurve;  // 0x00
+    u8 _30[8];
+    u8 mHas;            // 0x38
 };
 
 struct SoundBufferPair {
     u8 mUnk00[0x28];
-    alignas(8) OptionalSoundBuffer mA;  // 0x28
-    alignas(8) OptionalSoundBuffer mB;  // 0x68
+    alignas(8) OptionalCurve mA;  // 0x28
+    alignas(8) OptionalCurve mB;  // 0x68
 };
 static_assert(sizeof(SoundBufferPair) == 0xA8);
 
@@ -31,9 +32,9 @@ void DestroySoundBufferPairs(SoundBufferPairArray* a) {  // hot
 #pragma nounroll
         for (SoundBufferPair *it = data, *end = data + a->mCount; it != end; ++it) {  // warm 100
             if (it->mB.mHas)  // warm 100
-                DestroySoundSmallBuffer((SoundSmallBuffer*)it->mB.mBuffer);  // warm 999
+                DestroyCurve(&it->mB.mCurve);  // warm 999
             if (it->mA.mHas)  // warm 100
-                DestroySoundSmallBuffer((SoundSmallBuffer*)it->mA.mBuffer);  // warm 999
+                DestroyCurve(&it->mA.mCurve);  // warm 999
         }
         data = a->mData;  // warm 100
     }

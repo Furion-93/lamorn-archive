@@ -5,19 +5,14 @@
 #include "util/RefCounted.h"
 #include "util/Heap.h"
 #include "util/RefPairs.h"
+#include "util/SpillArray.h"
 
 struct KeyedRefSetObject {
     void* mVtbl;                 // 0x00
     u8 unk08[8];
     TRef<RefCounted> mBaseRef;   // 0x10
-    u8 unk18[8];
-    s32 mInlineCount;            // 0x20
-    u8 unk24[4];
-    OwnedKeyedRef mInline[1];     // 0x28
-    s32 mCount;                  // 0x38
-    u8 unk3C[4];
-    OwnedKeyedRef* mData;         // 0x40
-    u8 unk48[0x10];
+    SpillArray<OwnedKeyedRef, 1> mItems;  // 0x18
+    u8 unk50[8];
     TRef<RefCounted> mRef;       // 0x58
 };
 
@@ -32,19 +27,19 @@ void DestroyKeyedRefSet(KeyedRefSetObject* self);  // 0x7100461700
 // 0x7100461700
 void DestroyKeyedRefSet(KeyedRefSetObject* self) {  // hot
     ReleaseRef(&self->mRef);  // inline ReleaseRef
-    OwnedKeyedRef* it = self->mData;
-    if (self->mCount != 0) {
-        OwnedKeyedRef* end = it + self->mCount;
+    OwnedKeyedRef* it = self->mItems.mHeap.mData;
+    if (self->mItems.mHeap.mCount != 0) {
+        OwnedKeyedRef* end = it + self->mItems.mHeap.mCount;
 #pragma nounroll
         for (; it != end; ++it)
             ReleaseRef(&it->mRef);  // inline ReleaseRef
-        it = self->mData;
+        it = self->mItems.mHeap.mData;
     }
     if (it)
         HeapFree(it);  // warm 10
 #pragma nounroll
-    for (s64 i = 0; i < self->mInlineCount; i++)
-        ReleaseRef(&self->mInline[i].mRef);  // cold
+    for (s64 i = 0; i < self->mItems.mInlineCount; i++)
+        ReleaseRef(&self->mItems.mInline[i].mRef);  // cold
     self->mVtbl = vt_ImageRendererBase;
     ReleaseRef(&self->mBaseRef);  // inline ReleaseRef
 }

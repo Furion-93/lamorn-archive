@@ -18,6 +18,7 @@
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SortedSearch.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 
 // what the component has called; the parameters are not written down here
@@ -102,17 +103,7 @@ struct Record {
     u8 _04[0x10];
 };
 // up to 32 records in place
-struct Records {
-    s32 mCount;               // 0x000
-    bool mFlag;               // 0x004
-    u8 _005[3];
-    s32 mUnk08;               // 0x008
-    Record mInline[32];  // 0x00C
-    u8 _28C[4];
-    u64 mUnk290;              // 0x290
-    void* mHeap;              // 0x298
-    Record* mData;      // 0x2A0
-};
+using Records = SpillArray<Record, 32>;
 void ListRecords(void* list, Records* out, u32 mode) __asm__("Fn_7100274644");
 
 struct SmallVec;
@@ -208,12 +199,7 @@ void SpawnComponent::Init(EntityWorld* world) {
         Assets assets = ResolveAssets(cfg->mAssets, SceneKeyOf((void*)mEntity));
         if (assets.mHas) {
             Records recs;
-            recs.mCount = 0;
-            recs.mFlag = false;
-            recs.mUnk08 = 0;
-            recs.mUnk290 = 0;
-            recs.mHeap = nullptr;
-            recs.mData = recs.mInline;
+            recs.Init();
             ListRecords(assets.mList, &recs, 0);
             for (Record *r = recs.mData, *end = r + recs.mCount; r != end; ++r) {
                 if (Flagged(mProps, r->mKey)) {
@@ -222,16 +208,16 @@ void SpawnComponent::Init(EntityWorld* world) {
                     PushRecord(v, r);
                 }
             }
-            Free(recs.mHeap);
+            Free(recs.mHeap.mData);
         }
     }
     EntityBase* idOwner = GetEntityAt(world, mScript);
     {
-        BoundCallback cb = {this, (void*)RegisterScriptFunctions, 0, 0};
+        BoundCallback cb = {this, (void*)RegisterScriptFunctions};
         AddScriptCallback(idOwner, cb, 1);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, mEntity->GetSel(kTypeRestarter), kTypeRestarter)) {
-        BoundCallback cb = {this, (void*)OnRestart, 0, 0};
+        BoundCallback cb = {this, (void*)OnRestart};
         AddRestartCallback(e, cb);
     }
     {
@@ -245,14 +231,7 @@ void SpawnComponent::Init(EntityWorld* world) {
             if (s64 count = v->mCount) {
                 BoundCallback* d = data;
                 for (BoundCallback *s = old, *e = old + count; s != e; ++s, ++d) {
-                    d->mUnk10 = 0;
-                    d->mPlain = 0;
-                    d->mSelf = nullptr;
-                    d->mFn = nullptr;
-                    d->mSelf = s->mSelf;
-                    d->mFn = s->mFn;
-                    d->mUnk10 = s->mUnk10;
-                    d->mPlain = s->mPlain;
+                    d->CopyFrom(*s);
                     if (s->mPlain)
                         d->mSelf = d;
                 }
@@ -269,10 +248,10 @@ void SpawnComponent::Init(EntityWorld* world) {
         }
         BoundCallback* slot = &v->mData[count];
         v->mCount = count + 1;
-        *slot = {this, (void*)OnSpawn, 0, 0};
+        *slot = {this, (void*)OnSpawn};
     }
     if (EntityBase* e = FindTypedEntityOnce(world, mEntity->GetSel(0xA3FE9467), 0xA3FE9467)) {
-        BoundCallback cb = {this, (void*)OnUnkA3FE9467, 0, 0};
+        BoundCallback cb = {this, (void*)OnUnkA3FE9467};
         AddCallback(e, cb);
     }
 }

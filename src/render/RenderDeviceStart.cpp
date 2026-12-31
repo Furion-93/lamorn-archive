@@ -173,12 +173,12 @@ bool DestroyRenderThread() {
 }
 
 // 0x7100912F88
-void CreateCommandRing(u32 size) {  // hot
+[[gnu::cold]] void CreateCommandRing(u32 size) {  // hot
     if (!gCommandRing)
         gCommandRing = new ("NA(0)", nullptr) CommandRing(size);
 }
 
 // 0x7100913010
-void* operator new[](size_t size, const char* tag, void* heap, int flags, int) {
+[[gnu::used]] inline void* operator new[](size_t size, const char* tag, void* heap, int flags, int) {
     return AllocTagged(size, flags, 1, 8, tag, heap);
 }

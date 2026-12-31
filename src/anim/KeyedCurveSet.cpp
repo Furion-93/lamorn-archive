@@ -34,15 +34,15 @@ struct OptionalCurve {
     }
 };
 
-struct KeyedCurve {
+struct CurveEntry {
     u32 mKey;
     OptionalCurve mCurve;  // 0x04
     u32 mTail;             // 0x50
 };
-static_assert(sizeof(KeyedCurve) == 0x54);
+static_assert(sizeof(CurveEntry) == 0x54);
 
 struct KeyedCurveSet {
-    KeyedCurve mEntries[13];
+    CurveEntry mEntries[13];
 };
 
 void CopyKeyedCurveSet(KeyedCurveSet* dst, const KeyedCurveSet* src);  // 0x7100EF6024
@@ -51,8 +51,8 @@ void CopyKeyedCurveSet(KeyedCurveSet* dst, const KeyedCurveSet* src);  // 0x7100
 void CopyKeyedCurveSet(KeyedCurveSet* dst, const KeyedCurveSet* src) {
 #pragma clang loop unroll(full)
     for (int i = 0; i < 13; i++) {
-        KeyedCurve& d = dst->mEntries[i];
-        const KeyedCurve& s = src->mEntries[i];
+        CurveEntry& d = dst->mEntries[i];
+        const CurveEntry& s = src->mEntries[i];
         d.mKey = s.mKey;
         d.mCurve.CopyFrom(s.mCurve);
         d.mTail = s.mTail;

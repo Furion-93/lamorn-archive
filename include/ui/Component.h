@@ -2,18 +2,12 @@
 // Shared by the UI component sources: how a component fires the connections of one state.
 // Layouts from CEntityComponent::SendState (0x71000C3DB0) and CSystemStateWatcher; names are guesses.
 #include "game/EntityFlags.h"
+#include "game/SenderInfo.h"
 #include "util/CString.h"
 #include "util/RefCounted.h"
 #include "world/Entity.h"
 
 struct StateContext;
-
-// what a fired connection carries: the sender id and its 0x30-byte entity reference
-struct SenderInfo {
-    u32 sender;    // 0x00
-    u8 ref[0x30];  // 0x04
-    bool valid;    // 0x34
-};
 
 // filled in by the receivers of a connection; starts empty
 struct ConnectionArgs {
@@ -67,10 +61,10 @@ struct EntityTable;
 // the sender of what a component fires by itself
 [[gnu::always_inline]] static inline void FillSender(SenderInfo& sender, u32 id, const Entity* entity) {
     sender.sender = id;
-    u8* to = sender.ref;
+    Matrix34* to = &sender.mPlace.mMatrix;
     const EntityPlace* place = entity->mPlace;
     sender.valid = true;
-    memcpy(to, place, sizeof(sender.ref));
+    CopyBytes(to, &place->mToWorld, sizeof(Matrix34));
 }
 
 class CEntityComponent {

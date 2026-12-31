@@ -8,7 +8,7 @@ class Job2B1580 : public JobBase {
 public:
     static void* operator new(size_t, void* where) { return where; }
     Job2B1580(void* target) : JobBase(2, 0, 0), mTarget(target) {}
-    void Prepare() override;  // key function: the vtable is not emitted here
+    int Run() override;  // 0x710038EF10; key function: the vtable is not emitted here
 
     void* mTarget;  // 0x40
 };

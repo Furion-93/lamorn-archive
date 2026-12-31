@@ -7,11 +7,11 @@
 #include "stream/StreamGuid.h"
 
 // 0x710016D604
-void ReadIdAndGuid(IdAndGuid* out, CInputStream& in) {
-    out->mId = ReadLongHot(in);  // hot 10000
+void ReadIdAndGuid(IdAndGuid* out, CInputStream& in) {  // hot 100000
+    out->mId = ReadLongRare(in);
     ReadGuid(&out->mGuid, &in);
-    s32 size = ReadLongHot(in);
-    SkipHot(in, (u64)size);
+    s32 size = ReadLongRare(in);
+    SkipRare(in, (u64)size);
     StreamGuid unused;
     ReadGuid(&unused, &in);
 }

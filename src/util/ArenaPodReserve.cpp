@@ -1,15 +1,14 @@
 // Reserve of an array of u32 that takes its buffer from an arena when the holder has none yet
 // ({arena, arena buffer, count, capacity, data}); the old buffer goes to Free unless it was the arena
 // one. 8 identical copies (0x71003F53F4). Names are guesses.
-#include "shapes/ArenaNew.h"
+#include "memory/Alloc.h"
+#include "util/ArenaArray.h"
+#include "util/CopyItems.h"
+#include "util/FreeToHeap.h"
+#include "util/Heap.h"
+#include "util/SharedPtr.h"
 
-struct ArenaPodArray32 {
-    ShapeArena* mArena;  // 0x00
-    void* mArenaBuf;     // 0x08, the buffer taken from the arena (this: released)
-    s32 mCount;          // 0x10
-    s32 mCapacity;       // 0x14
-    u32* mData;          // 0x18
-};
+struct ArenaPodArray32 : ArenaArray<u32> {};
 
 void ReserveArenaPod32(ArenaPodArray32* a, u64 count);  // 0x71003F53F4
 
@@ -20,39 +19,26 @@ void ReserveArenaPod32(ArenaPodArray32* a, u64 count);  // 0x71003F53F4
     u64 bytes = count * 4;
     u32* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* cur = arena->base + arena->used;
-        data = (u32*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
-        a->mArenaBuf = data;
+    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
+        data = (u32*)TakeFromArena<4>(arena, bytes);
+        a->mArenaData = data;
     } else if (bytes == 0) {  // warm 3
         data = nullptr;  // warm 1
     } else {
         data = (u32*)HeapAllocArray(bytes);  // warm 3
     }
     u32* src = a->mData;
-    if (a->mCount != 0) {
-        u32* dst = data;  // warm 2
-#pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * (s32)4; left != 0; left -= 4)  // warm 2
-            *dst++ = *src++;  // warm 2
-        src = a->mData;  // warm 2
-    }
-    if (a->mArenaBuf == src)
-        a->mArenaBuf = a;
+    if (a->mCount != 0)
+        src = CopyItemsTo(a, data);  // warm 2
+    if (a->mArenaData == src)
+        a->mArenaData = a;
     else
         Free(src);  // warm 300
     a->mData = data;
     a->mCapacity = count;
 }
 
-struct ArenaPodArray64 {
-    ShapeArena* mArena;  // 0x00
-    void* mArenaBuf;     // 0x08
-    s32 mCount;          // 0x10
-    s32 mCapacity;       // 0x14
-    u64* mData;          // 0x18
-};
+struct ArenaPodArray64 : ArenaArray<u64> {};
 
 void ReserveArenaPod64(ArenaPodArray64* a, u64 count)
     __asm__("_Z24ReserveArenaPod64_54457CP15ArenaPodArray64m");  // 0x710054457C
@@ -65,26 +51,19 @@ void ReserveArenaPod64(ArenaPodArray64* a, u64 count)
     u64 bytes = count * 8;
     u64* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* cur = arena->base + arena->used;
-        data = (u64*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
-        a->mArenaBuf = data;
+    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
+        data = (u64*)TakeFromArena<4>(arena, bytes);
+        a->mArenaData = data;
     } else if (bytes == 0) {  // warm 3
         data = nullptr;  // warm 1
     } else {
         data = (u64*)HeapAllocArray(bytes);  // warm 3
     }
     u64* src = a->mData;
-    if (a->mCount != 0) {
-        u64* dst = data;  // warm 2
-#pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * (s32)8; left != 0; left -= 8)  // warm 2
-            *dst++ = *src++;  // warm 2
-        src = a->mData;  // warm 2
-    }
-    if (a->mArenaBuf == src)
-        a->mArenaBuf = a;
+    if (a->mCount != 0)
+        src = CopyItemsTo(a, data);  // warm 2
+    if (a->mArenaData == src)
+        a->mArenaData = a;
     else
         Free(src);  // warm 450
     a->mData = data;
@@ -93,18 +72,8 @@ void ReserveArenaPod64(ArenaPodArray64* a, u64 count)
 
 // The same for shared pointers ({object, owner}): the elements are moved over (the old ones are left
 // on gNullResource and released), the old buffer goes to the heap that owns it. 3 identical copies.
-#include "memory/Alloc.h"
-#include "util/FreeToHeap.h"
-#include "util/Heap.h"
-#include "util/SharedPtr.h"
 
-struct ArenaSharedArray {
-    ShapeArena* mArena;        // 0x00
-    void* mArenaBuf;           // 0x08
-    s32 mCount;                // 0x10
-    s32 mCapacity;             // 0x14
-    TSharedPtr<void>* mData;   // 0x18
-};
+struct ArenaSharedArray : ArenaArray<TSharedPtr<void>> {};
 
 void ReserveArenaShared(ArenaSharedArray* a, u64 count);  // 0x71002EE270
 
@@ -115,11 +84,9 @@ void ReserveArenaShared(ArenaSharedArray* a, u64 count) {
     u64 bytes = count * 16;
     TSharedPtr<void>* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* cur = arena->base + arena->used;
-        data = (TSharedPtr<void>*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
-        a->mArenaBuf = data;
+    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
+        data = (TSharedPtr<void>*)TakeFromArena<8>(arena, bytes);
+        a->mArenaData = data;
     } else if (bytes == 0) {
         data = nullptr;
     } else {
@@ -146,8 +113,8 @@ void ReserveArenaShared(ArenaSharedArray* a, u64 count) {
             src = a->mData;
         }
     }
-    if (a->mArenaBuf == src)
-        a->mArenaBuf = a;
+    if (a->mArenaData == src)
+        a->mArenaData = a;
     else
         HeapFree(src);
     a->mData = data;
@@ -162,13 +129,7 @@ struct Item {
     u32 mWords[5];
 };
 
-struct ArenaItemArray {
-    ShapeArena* mArena;  // 0x00
-    void* mArenaBuf;     // 0x08
-    s32 mCount;          // 0x10
-    s32 mCapacity;       // 0x14
-    Item* mData;         // 0x18
-};
+struct ArenaItemArray : ArenaArray<Item> {};
 
 void ReserveArenaItems(ArenaItemArray* a, u64 count)
     __asm__("_Z23ReserveArenaItems6B6798P20ArenaItemArray6B6798m");  // 0x71006B6798
@@ -180,11 +141,9 @@ void ReserveArenaItems(ArenaItemArray* a, u64 count) {  // hot
     u64 bytes = count * sizeof(Item);
     Item* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* cur = arena->base + arena->used;
-        data = (Item*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
-        a->mArenaBuf = data;
+    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
+        data = (Item*)TakeFromArena<4>(arena, bytes);
+        a->mArenaData = data;
     } else if (bytes == 0) {  // warm 250
         data = nullptr;  // cold
     } else {
@@ -204,8 +163,8 @@ void ReserveArenaItems(ArenaItemArray* a, u64 count) {  // hot
             src = a->mData;  // warm 200
         }
     }
-    if (a->mArenaBuf == src)
-        a->mArenaBuf = a;
+    if (a->mArenaData == src)
+        a->mArenaData = a;
     else
         Free(src);  // warm 450
     a->mData = data;
@@ -220,13 +179,7 @@ struct Elem {
     Head mHead;
     u32 mTail;
 };
-struct ArenaArray7632CC {
-    ShapeArena* mArena;  // 0x00
-    void* mArenaBuf;     // 0x08
-    s32 mCount;          // 0x10
-    s32 mCapacity;       // 0x14
-    Elem* mData;   // 0x18
-};
+struct ArenaArray7632CC : ArenaArray<Elem> {};
 
 void ReserveArena(ArenaArray7632CC* a, u64 count)
     __asm__("_Z18ReserveArena7632CCP16ArenaArray7632CCm");  // 0x71007632CC
@@ -240,13 +193,11 @@ void ReserveArena(ArenaArray7632CC* a, u64 count)
     u64 bytes = count * sizeof(Elem);
     Elem* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf &&
+    if (!a->mArenaData &&
         (arena = a->mArena) &&
-        arena->capacity - arena->used >= bytes) {  // warm 2
-        u8* cur = arena->base + arena->used;  // warm 2
-        data = (Elem*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);  // warm 2
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);  // warm 2
-        a->mArenaBuf = data;  // warm 2
+        HasRoom(arena, bytes)) {  // warm 2
+        data = (Elem*)TakeFromArena<4>(arena, bytes);  // warm 2
+        a->mArenaData = data;  // warm 2
     } else if (bytes == 0) {
         data = nullptr;  // warm 1
     } else {
@@ -265,8 +216,8 @@ void ReserveArena(ArenaArray7632CC* a, u64 count)
         } while (src != end);  // warm 2
         src = a->mData;  // warm 2
     }
-    if (a->mArenaBuf == src)
-        a->mArenaBuf = a;
+    if (a->mArenaData == src)
+        a->mArenaData = a;
     else
         Free(src);  // warm 450
     a->mData = data;
@@ -280,13 +231,7 @@ struct Elem12 {
 };
 void DestroyElem(Elem12* e) __asm__("Fn_7100597A00");  // 0x7100597A00, empty
 
-struct ArenaArray772618 {
-    ShapeArena* mArena;  // 0x00
-    void* mArenaBuf;     // 0x08
-    s32 mCount;          // 0x10
-    s32 mCapacity;       // 0x14
-    Elem12* mData;   // 0x18
-};
+struct ArenaArray772618 : ArenaArray<Elem12> {};
 
 void ReserveArena(ArenaArray772618* a, u64 count)
     __asm__("_Z18ReserveArena772618P16ArenaArray772618m");  // 0x7100772618
@@ -299,11 +244,9 @@ void ReserveArena(ArenaArray772618* a, u64 count)
     u64 bytes = count * sizeof(Elem12);
     Elem12* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* cur = arena->base + arena->used;
-        data = (Elem12*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
-        a->mArenaBuf = data;
+    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
+        data = (Elem12*)TakeFromArena<4>(arena, bytes);
+        a->mArenaData = data;
     } else if (bytes == 0) {  // warm 3
         data = nullptr;  // warm 1
     } else {
@@ -329,8 +272,8 @@ void ReserveArena(ArenaArray772618* a, u64 count)
             src = a->mData;  // warm 2
         }
     }
-    if (a->mArenaBuf == src)
-        a->mArenaBuf = a;
+    if (a->mArenaData == src)
+        a->mArenaData = a;
     else
         Free(src);  // warm 450
     a->mData = data;
@@ -347,11 +290,9 @@ void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count);  // 0x710053643C
     u64 bytes = count * 16;
     TSharedPtr<void>* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* cur = arena->base + arena->used;
-        data = (TSharedPtr<void>*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
-        a->mArenaBuf = data;
+    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
+        data = (TSharedPtr<void>*)TakeFromArena<8>(arena, bytes);
+        a->mArenaData = data;
     } else if (bytes == 0) {  // warm 3
         data = nullptr;  // warm 1
     } else {
@@ -380,8 +321,8 @@ void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count);  // 0x710053643C
             src = a->mData;  // warm 2
         }
     }
-    if (a->mArenaBuf == src) {
-        a->mArenaBuf = a;
+    if (a->mArenaData == src) {
+        a->mArenaData = a;
     } else if (src) {
         FreeToHeapSel(src);  // warm 450
     }
@@ -395,13 +336,7 @@ struct Pod16 {
     u64 b;
 };
 
-struct ArenaPodArray16 {
-    ShapeArena* mArena;  // 0x00
-    void* mArenaBuf;     // 0x08
-    s32 mCount;          // 0x10
-    s32 mCapacity;       // 0x14
-    Pod16* mData;  // 0x18
-};
+struct ArenaPodArray16 : ArenaArray<Pod16> {};
 
 void ReserveArenaPod16(ArenaPodArray16* a, u64 count) __asm__("Fn_71004A1980");
 
@@ -412,24 +347,17 @@ void ReserveArenaPod16(ArenaPodArray16* a, u64 count) __asm__("Fn_71004A1980");
     u64 bytes = count * 16;
     Pod16* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* cur = arena->base + arena->used;
-        data = (Pod16*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
-        a->mArenaBuf = data;
+    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
+        data = (Pod16*)TakeFromArena<8>(arena, bytes);
+        a->mArenaData = data;
     } else {
         data = (Pod16*)HeapAllocArray(bytes);  // warm 3
     }
     Pod16* src = a->mData;
-    if (a->mCount != 0) {
-        Pod16* dst = data;  // warm 2
-#pragma clang loop unroll(disable)
-        for (s64 left = a->mCount * (s32)16; left != 0; left -= 16)  // warm 2
-            *dst++ = *src++;  // warm 2
-        src = a->mData;  // warm 2
-    }
-    if (a->mArenaBuf == src)
-        a->mArenaBuf = a;
+    if (a->mCount != 0)
+        src = CopyItemsTo(a, data);  // warm 2
+    if (a->mArenaData == src)
+        a->mArenaData = a;
     else
         Free(src);  // warm 300
     a->mData = data;
@@ -449,11 +377,9 @@ void ReserveArenaSharedFree(ArenaSharedArray* a, u64 count)
     u64 bytes = count * 16;
     TSharedPtr<void>* data;
     ShapeArena* arena;
-    if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* cur = arena->base + arena->used;
-        data = (TSharedPtr<void>*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-        arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
-        a->mArenaBuf = data;
+    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
+        data = (TSharedPtr<void>*)TakeFromArena<8>(arena, bytes);
+        a->mArenaData = data;
     } else {
         data = (TSharedPtr<void>*)HeapAllocArray(bytes);  // warm 4
     }
@@ -480,8 +406,8 @@ void ReserveArenaSharedFree(ArenaSharedArray* a, u64 count)
             src = a->mData;  // warm 3
         }
     }
-    if (a->mArenaBuf == src)
-        a->mArenaBuf = a;
+    if (a->mArenaData == src)
+        a->mArenaData = a;
     else
         Free(src);  // warm 10
     a->mData = data;

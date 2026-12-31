@@ -1,10 +1,10 @@
 // Four keyed curves evaluated at the same x into a vector (e.g. a color over time). Names are guesses.
-#include "audio/Curve.h"
+#include "math/KeyedCurve.h"
 #include "math/Types.h"
 
 struct CurveVec4 {
     u8 unk00[8];
-    SoundCurve mCurves[4];  // 0x08
+    KeyedCurve mCurves[4];  // 0x08
 
     Vec4 Evaluate(f32 t) const;  // 0x71002142E4
 };

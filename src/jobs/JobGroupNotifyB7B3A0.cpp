@@ -1,84 +1,51 @@
-// Status M (tools/synth/JobGroupNotifyB7B3A0.py: REAL-EQUAL 87 %, 16/17 breaks caught; the mExtra part of
-// the empty-callback test is untested: with only mExtra set the original calls a null function). Block
-// layout differs (the inlined weak-list loop is M in NotifyWaiters too).
-// A job group (vtable 0x71017830A8 / 0x7101783120, Execute at +0x20): its Notify (+0x30)
-// is called with the JobQueue each time one of its child jobs is done. In the running state (1) it
-// queues the next child (sequential mode 1) until all mChildren have reported; then it calls the
-// completion callback and, unless dependencies must run first (state 2, Fn_71001506B8), marks itself
-// done (3) and notifies its waiters (NotifyWaiters inline). In state 2 it counts the finished
-// dependencies and notifies the waiters after the last one. Names are guesses.
-#include "jobs/Job.h"
+// Status M (tools/synth/JobGroupNotifyB7B3A0.py: REAL-EQUAL 87 %, 16/17 breaks caught; the mPlain part of
+// the empty-callback test is untested: with only mPlain set the original calls a null function). Block
+// layout differs (the inlined weak-list loop is M in NotifyParents too).
+// A child of the group (or, later, one of its continuations) is done. While the group runs, it submits the next child
+// (one by one) until all have reported; then it calls mWhenDone and, unless it has continuations to submit first,
+// marks itself done and tells its parents (NotifyParents inline). After that it counts the finished continuations and
+// tells the parents after the last one. Names are guesses.
+#include "jobs/HandleListJob.h"
+#include "jobs/JobQueue.h"
 #include "nn/os.h"
-#include "render/RenderDevice.h"
 #include "util/Atomic.h"
-#include "util/Delegate.h"
 #include "util/HandleSteps.h"
-#include "util/VirtualSlots.h"
-
-struct JobGroupListener : VirtualSlots<6> {
-    virtual void Notify(JobQueue* queue);  // +0x30
-};
-
-using JobGroupCallback = Delegate<void()>;
-
-class JobGroupB7B3A0 : public JobBase {
-public:
-    void Notify(JobQueue* queue);
-
-    enum State { kRunning = 1, kWaitsForDeps = 2, kDone = 3 };
-
-    static constexpr s32 kOneByOne = 1;  // the children are queued one after the other
-
-    s32 mMode;                     // 0x3C
-    s32 mState;                    // 0x40
-    u8 _44[4];
-    TJobArray<JobHandle> mChildren;  // 0x48
-    u32 mNextChild;                // 0x58
-    u8 _5C[4];
-    JobGroupCallback mStart;       // 0x60
-    JobGroupCallback mDone;        // 0x80
-};
-OFFSET_ASSERT(JobGroupB7B3A0, mChildren, 0x48);
-OFFSET_ASSERT(JobGroupB7B3A0, mDone, 0x80);
-
-void DeferJobGroup(JobGroupB7B3A0* self, JobQueue* queue) __asm__("Fn_71001506B8");
-void NotifyWaiters(JobGroupB7B3A0* self, JobQueue* queue) __asm__("fn_71000C1744");
 
 // 0x7100B7B3A0
-void JobGroupB7B3A0::Notify(JobQueue* queue) { // hot
+void HandleListJob::ChildDone(JobQueue* queue) { // hot
     s32 state = LoadAcquire(&mState);
     if (state == kRunning) {
-        u32 next = __atomic_add_fetch(&mNextChild, 1, __ATOMIC_RELEASE);
+        u32 next = __atomic_add_fetch(&mNumChildrenDone, 1, __ATOMIC_RELEASE);
         if (next != (u32)mChildren.mCount) {
             if (mMode == kOneByOne) {
-                JobBase* job = mChildren.mItems[next].mJob;
-                while (!queue->mLanes.mLanes[job->mQueue].mLane->Push(job))
+                JobBase* job = mChildren.mData[next].mJob;
+                while (!queue->mLanes[job->mQueue].mLane->Push(job))
                     queue->RunOneJob((u8)(1ull << (u8)job->mQueue));  // cold
                 nn::os::SignalEvent(&queue->mEvent.mEvent);
             }
             return;
         }
-        if (mDone)
-            mDone();
-        if (mDeps.mCount != 0) {
-            StoreRelease(&mState, kWaitsForDeps);
-            DeferJobGroup(this, queue);
+        if (mWhenDone)
+            mWhenDone();
+        if (mContinuations.mCount != 0) {
+            StoreRelease(&mState, kWaitsForContinuations);
+            SubmitContinuations(this, queue);
             return;
         }
-        StoreRelease(&mState, kDone);
-        if (s64 n = mWaiters.mCount) {
-            for (JobWeakHandle *it = mWaiters.mItems, *end = it + n; it != end; ++it) {
+        StoreRelease(&mState, kAllDone);
+        if (s64 n = mParents.mCount) {
+            for (JobWeakHandle *it = mParents.mData, *end = it + n; it != end; ++it) {
                 HandleRef target = LockWeakRef((const WeakHandle&)*it);  // inline LockWeakRef
                 if (target.mObject)
-                    ((JobGroupListener*)target.mObject)->Notify(queue);
+                    ((JobBase*)target.mObject)->ChildDone(queue);
                 ReleaseHandle(&target);
             }
         }
-    } else if (state == kWaitsForDeps) {
-        s32 done = __atomic_add_fetch(&mDepsDone, 1, __ATOMIC_RELAXED);
-        if (done == mDeps.mCount) {
-            StoreRelease(&mState, kDone);
-            NotifyWaiters(this, queue);
+    } else if (state == kWaitsForContinuations) {
+        s32 done = __atomic_add_fetch(&mContinuationsDone, 1, __ATOMIC_RELAXED);
+        if (done == mContinuations.mCount) {
+            StoreRelease(&mState, kAllDone);
+            NotifyParents(this, queue);
         }
     }
 }

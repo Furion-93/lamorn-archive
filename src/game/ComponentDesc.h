@@ -22,14 +22,14 @@ struct ComponentDesc {
 struct ComponentBase {
     void* vtable;      // 0x00
     OwnedRef first;    // 0x08
-    u32 id;            // 0x18
+    u32 mHandle;       // 0x18
     u8 kind : 3;       // 0x1C
     u8 flag : 1;
     u8 active : 1;
     u8 bit5 : 1;
     u8 bits6 : 2;
     u8 _1D[3];
-    void* _20;         // 0x20
+    struct Entity* mEntity;  // 0x20
     OwnedRef second;   // 0x28
 };
 

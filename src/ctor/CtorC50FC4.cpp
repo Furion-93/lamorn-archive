@@ -1,136 +1,36 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/RawMemory.h"
+// Reads a property block (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/ReadRare.h"
 
-void CInputStream_Read(void*, void*, u64, u64) __asm__("_ZN12CInputStream4ReadEPvmi");
-u64 CInputStream_Skip(void*, u64) __asm__("_ZN12CInputStream4SkipEm");
-u64 ReadIdGuid16D604(void*, void*) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-
-struct ObjC50FC4 {
-    u8 mPad00[0x8];
-    u64 mUnk08;  // 0x08
-    u64 mUnk10;  // 0x10
-    u32 mUnk18;  // 0x18
-    u8 mPad1C[0x10];
-    u32 mUnk2C;  // 0x2C
+struct IdGuid {
+    u32 mWords[5];
 };
 
-u64 InitC50FC4(ObjC50FC4* self, u8* a1);
+void ReadIdGuid(IdGuid* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
+
+struct Owner {
+    u8 mPad00[0x8];
+    IdGuid mGuid08;  // 0x08
+    IdGuid mGuid1C;  // 0x1C
+};
+
+void LoadProps(Owner* self, CInputStream& in) __asm__("_Z10InitC50FC4P9ObjC50FC4Ph");
 
 // 0x7100C50FC4
-u64 InitC50FC4(ObjC50FC4* self, u8* a1) {
-    alignas(16) u8 frame[0x60];
-    u32 v0 = At<u8>(a1, 0x29);
-    At<u16>(frame, 0xC) = 0;
-    u32 m5;
-    if (v0 == 0) {
-        CInputStream_Read(a1, frame + 0xC, 2, 0);  // cold
-        m5 = At<u16>(frame, 0xC);  // cold
-    } else {
-        u8* v2 = At<u8*>(a1, 0x20);
-        u64 v3 = At<u64>(a1, 0x8);
-        u8* t0 = (u8*)((u64)(v2) + v3);
-        u32 v4 = At<u16>(t0, 0);
-        At<void*>(a1, 0x8) = (u8*)v3 + 0x2;
-        At<void*>(a1, 0x30) = At<u8*>(a1, 0x30) + 0x2;
-        m5 = v4;
-    }
-    u32 v6 = At<u32>(a1, 0x38);
-    u32 t1 = (u32)(((m5 >> 8) & 0x00FF00FF) | ((m5 & 0x00FF00FF) << 8));
-    u32 t2 = (v6 != 0) ? m5 : t1;
-    u64 m20;
-    if (t2 == 0) {
-        m20 = (u64)self;
-    } else {
-        u64 m17;
-        u32 l0 = (u64)self;
-        u32 l1 = (u64)t2;
-        for (;;) {
-            u32 v7 = At<u8>(a1, 0x29);
-            At<u32>(frame, 0xC) = 0;
-            u32 m7;
-            if (v7 == 0) {
-                CInputStream_Read(a1, frame + 0xC, 4, 0);  // warm 1
-                m7 = At<u32>(frame, 0xC);  // warm 1
-            } else {
-                u8* v9 = At<u8*>(a1, 0x20);
-                u64 v10 = At<u64>(a1, 0x8);
-                u8* t3 = (u8*)((u64)(v9) + v10);
-                u32 v11 = At<u32>(t3, 0);
-                At<void*>(a1, 0x8) = (u8*)v10 + 0x4;
-                At<void*>(a1, 0x30) = At<u8*>(a1, 0x30) + 0x4;
-                m7 = v11;
-            }
-            u32 v13 = At<u32>(a1, 0x38);
-            u32 m8;
-            if (v13 == 0) {
-                u32 t4 = (u32)((u32)(m7) >> 24 | ((u32)(m7) >> 8 & 0xFF00) | ((u32)(m7) << 8 & 0xFF0000) | (u32)(m7) << 24);  // cold
-                m8 = t4;  // cold
-            } else {
-                m8 = m7;
-            }
-            u32 v14 = At<u8>(a1, 0x29);
-            At<u16>(frame, 0xC) = 0;
-            u32 m10;
-            u32 m12;
-            u32 m11;
-            if (v14 == 0) {
-                At<u32>(frame, 0x8) = m8;  // warm 3
-                CInputStream_Read(a1, frame + 0xC, 2, 0);  // warm 3
-                u32 v15 = At<u32>(frame, 0x8);  // warm 3
-                u32 v16 = At<u16>(frame, 0xC);  // warm 3
-                u32 v17 = At<u32>(a1, 0x38);  // warm 3
-                m10 = v16;  // warm 3
-                m12 = v17;  // warm 3
-                m11 = v15;  // warm 3
-            } else {
-                u8* v18 = At<u8*>(a1, 0x20);
-                u64 v19 = At<u64>(a1, 0x8);
-                u8* t5 = (u8*)((u64)(v18) + v19);
-                u32 v20 = At<u16>(t5, 0);
-                At<void*>(a1, 0x8) = (u8*)v19 + 0x2;
-                At<void*>(a1, 0x30) = At<u8*>(a1, 0x30) + 0x2;
-                m10 = v20;
-                m12 = v13;
-                m11 = m8;
-            }
-            u32 t6 = (u32)(((m10 >> 8) & 0x00FF00FF) | ((m10 & 0x00FF00FF) << 8));
-            u32 t7 = (m12 != 0) ? m10 : t6;
-            u64 m15;
-            if (m11 != 0x9836A8F6u) {
-                u64 m13;
-                if (m11 != 0x298AAE5Bu) {
-                    u64 r3 = CInputStream_Skip(a1, (u64)t7);  // warm 4
-                    m13 = r3;  // warm 4
-                } else {
-                    u64 r4 = ReadIdGuid16D604(frame + 0xC, a1);
-                    u64 v22 = At<u64>(frame, 0xC);
-                    u64 v23 = At<u64>(frame, 0x14);
-                    self->mUnk08 = v22;
-                    self->mUnk10 = v23;
-                    self->mUnk18 = At<u32>(frame, 0x1C);
-                    m13 = r4;
-                }
-                m15 = m13;
-            } else {
-                u64 r5 = ReadIdGuid16D604(frame + 0xC, a1);
-                u64 v25 = At<u64>(frame, 0xC);
-                u64 v26 = At<u64>(frame, 0x14);
-                At<u64>(self, 0x1C) = v25;
-                At<u64>(self, 0x24) = v26;
-                self->mUnk2C = At<u32>(frame, 0x1C);
-                m15 = r5;
-            }
-            u32 t8 = (u32)l1 - 1;
-            if ((u32)l1 != 1) {
-                l0 = m15;
-                l1 = (u64)t8;
-                continue;
-            }
-            m17 = m15;
-            break;
+[[gnu::cold]] void LoadProps(Owner* self, CInputStream& in) {  // hot 1000000000
+#pragma nounroll
+    for (u32 count = ReadCountRare(in); count != 0; count--) {
+        u32 id = ReadLongRare(in);
+        u32 size = ReadShortRare(in);
+        if (id == 0x298AAE5B) {  // count 3000000000
+            IdGuid value;
+            ReadIdGuid(&value, in);
+            self->mGuid08 = value;  // count 3000000000
+        } else if (id == 0x9836A8F6) {
+            IdGuid value;
+            ReadIdGuid(&value, in);
+            self->mGuid1C = value;  // count 3100000000
+        } else {
+            in.Skip(size);  // count 1000000
         }
-        m20 = m17;
     }
-    return m20;
 }

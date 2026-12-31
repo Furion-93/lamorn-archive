@@ -12,4 +12,4 @@ void SetSlotMuted(AudioSlot* slot, bool muted);                    // 0x710005FA
 void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner);  // 0x71000A41E0
 
 extern AudioCommandArray gAudioCommands;  // 0x7101850C60, filled under the mutex
-extern u8 gAudioCommandMutex[];           // 0x7101850C80, nn::os::MutexType
+extern nn::os::MutexType gAudioCommandMutex;  // 0x7101850C80

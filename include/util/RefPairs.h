@@ -21,6 +21,16 @@ struct KeyedRef {
     RefCounted* mRef;  // 0x08
 };
 
+// Moves the pair into `to`, which was nothing before. `from` keeps no key and `empty`, the object that all empty
+// references share. All of it counts for the line of the call.
+[[gnu::always_inline, gnu::nodebug]] inline void MoveKeyedRef(KeyedRef* to, KeyedRef* from, RefCounted* empty) {
+    to->mKey = from->mKey;
+    to->mRef = from->mRef;
+    from->mKey = 0;
+    from->mRef = empty;
+    empty->AddRef();
+}
+
 // a KeyedRef that gives its reference back on its own
 struct OwnedKeyedRef {
     u64 mKey;               // 0x00

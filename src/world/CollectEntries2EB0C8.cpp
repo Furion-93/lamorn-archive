@@ -9,6 +9,7 @@
 #include "util/HeapArray.h"
 #include "util/MaybeOwned.h"
 #include "util/OwnedObject.h"
+#include "util/SpillArray.h"
 #include "util/VirtualSlots.h"
 
 struct Source;
@@ -49,14 +50,7 @@ struct Self {
     Owner* mOwner;
 };
 
-struct List {
-    s32 mTotal;                   // 0x00
-    u8 mSpilled;                  // 0x04
-    s32 mInlineCount;             // 0x08
-    MaybeOwned<OwnedObject> mInline[15];  // 0x10
-    HeapArray<MaybeOwned<OwnedObject>> mHeap;  // 0x100
-    MaybeOwned<OwnedObject>* mElems;      // 0x110
-};
+using List = SpillArray<MaybeOwned<OwnedObject>, 15>;
 
 void ReserveHeap(HeapArray<MaybeOwned<OwnedObject>>* vec, u64 cap) __asm__(
     "_Z23ReserveMaybeOwned2EB5D8P12PolicyVectorI19MaybeOwnedPtr2EB5D819HeapUncheckedPolicyEm");
@@ -80,16 +74,16 @@ static inline Entry* Next(Table* t, Entry* it, u32 key) {
 }
 
 static inline void Reserve(List* list, u32 n) {
-    if (n >= 16 && !list->mSpilled) {
-        list->mSpilled = 1;
+    if (n >= 16 && !list->mIsOnHeap) {
+        list->mIsOnHeap = 1;
         ReserveHeap(&list->mHeap, n);
         for (s32 i = 0; i < list->mInlineCount; i++)
             PushHeap(&list->mHeap, &list->mInline[i]);
-        list->mElems = list->mHeap.mData;
+        list->mData = list->mHeap.mData;
     }
-    if (list->mSpilled) {
+    if (list->mIsOnHeap) {
         ReserveHeap(&list->mHeap, n);
-        list->mElems = list->mHeap.mData;
+        list->mData = list->mHeap.mData;
     }
 }
 

@@ -17,17 +17,23 @@
 
 extern const u8 gNodeVtbl[] __asm__("g_71017B7610");
 
-using CB = BoundCallback;
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity619D84P10EntityBase");  // 0x7100619D84
-void AddCallback622D80(EntityBase* e, const CB* cb, u32 id) __asm__("Fn_7100622D80");
-void AddHeld62DD04(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62DD0411AddCallbackERK14InlineCallback");
-void AddHeld62E454(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62E45411AddCallbackERK14InlineCallback");
-void AddHeld62E7AC(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62E7AC11AddCallbackERK14InlineCallback");
-void AddHeld72DC90(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder72DC9011AddCallbackERK14InlineCallback");
-void AddHeld62E600(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62E60011AddCallbackERK14InlineCallback");
-void AddHeld62E2A8(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62E2A811AddCallbackERK14InlineCallback");
-void AddHeld62EAF8(void* holder, const CB& cb) __asm__("_ZN20CallbackHolder62EAF811AddCallbackERK14InlineCallback");
-void AddCallback62EE50(EntityBase* e, const CB* cb, u32 id) __asm__("Fn_710062EE50");
+void AddCallback622D80(EntityBase* e, const BoundCallback* cb, u32 id) __asm__("Fn_7100622D80");
+void AddHeld62DD04(void* holder, const BoundCallback& cb)
+    __asm__("_ZN20CallbackHolder62DD0411AddCallbackERK14InlineCallback");
+void AddHeld62E454(void* holder, const BoundCallback& cb)
+    __asm__("_ZN20CallbackHolder62E45411AddCallbackERK14InlineCallback");
+void AddHeld62E7AC(void* holder, const BoundCallback& cb)
+    __asm__("_ZN20CallbackHolder62E7AC11AddCallbackERK14InlineCallback");
+void AddHeld72DC90(void* holder, const BoundCallback& cb)
+    __asm__("_ZN20CallbackHolder72DC9011AddCallbackERK14InlineCallback");
+void AddHeld62E600(void* holder, const BoundCallback& cb)
+    __asm__("_ZN20CallbackHolder62E60011AddCallbackERK14InlineCallback");
+void AddHeld62E2A8(void* holder, const BoundCallback& cb)
+    __asm__("_ZN20CallbackHolder62E2A811AddCallbackERK14InlineCallback");
+void AddHeld62EAF8(void* holder, const BoundCallback& cb)
+    __asm__("_ZN20CallbackHolder62EAF811AddCallbackERK14InlineCallback");
+void AddCallback62EE50(EntityBase* e, const BoundCallback* cb, u32 id) __asm__("Fn_710062EE50");
 struct Obj62ECA4;
 u64 Init(Obj62ECA4* self, u8* cb) __asm__("_Z10Init62ECA4P9Obj62ECA4Ph");  // 0x710062ECA4
 struct Obj62DEAC;
@@ -68,7 +74,7 @@ struct MovementCallbacks {
 // the turn component as it is used here
 struct TurnCallback {
     u8 _000[0x498];
-    CB mCallback;  // 0x498
+    BoundCallback mCallback;  // 0x498
 };
 
 // a part that has to be ready before the setup
@@ -102,19 +108,19 @@ struct HandleRead {
 // the four listeners on the kTypeAnimatedModel entity's list
 [[gnu::always_inline]] inline void ListenToEvents(void* list, void* self) {
     {
-        CB cb = {self, (void*)&OnEvent4F56, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4F56};
         ListenToAnimation(list, 0x4F56, &cb);
     }
     {
-        CB cb = {self, (void*)&OnEvent4F58, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4F58};
         ListenToAnimation(list, 0x4F58, &cb);
     }
     {
-        CB cb = {self, (void*)&OnEvent4F59, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4F59};
         ListenToAnimation(list, 0x4F59, &cb);
     }
     {
-        CB cb = {self, (void*)&OnEvent4F5B, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4F5B};
         ListenToAnimation(list, 0x4F5B, &cb);
     }
 }
@@ -177,81 +183,77 @@ void Activate(NavigateToTargetComponent* self, EntityWorld* world) __asm__("fn_7
     }
     const Entity* entity = self->mEntity;
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
-        CB cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+        BoundCallback cb = {self, (void*)&RegisterScriptFunctions};
         AddScriptCallback(t, cb, 1);
     }
     {
         u32 h = entity->GetCounted(kTypeGesture);
         if (h != kNullHandle) {
             if (EntityBase* t = CastEntity(FindAliveEntity(world, h))) {
-                CB cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+                BoundCallback cb = {self, (void*)&RegisterScriptFunctions};
                 AddCallback622D80(t, &cb, 1);
             }
         }
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
-        CB cb = {self, (void*)&OnRestart, 0, 0};
+        BoundCallback cb = {self, (void*)&OnRestart};
         AddRestartCallback(t, cb);
     }
     EntityEntry* table = world->mEntries;
     {
         EntityBase* e = GetEntityAt(table, self->mPhysics);
         {
-            CB cb = {self, (void*)&OnPhysicsStep, 0, 0};
+            BoundCallback cb = {self, (void*)&OnPhysicsStep};
             AddHeld62E454(e, cb);
         }
         {
-            CB cb = {self, (void*)&GetPhysicsVector, 0, 0};
+            BoundCallback cb = {self, (void*)&GetPhysicsVector};
             AddCallback62EE50(e, &cb, 0);
         }
         {
-            CB cb = {self, (void*)&OnPhysicsValue, 0, 0};
+            BoundCallback cb = {self, (void*)&OnPhysicsValue};
             AddHeld62E7AC(e, cb);
         }
     }
     {
         EntityBase* e = GetEntityAt(table, self->mMoveState);
-        CB cb = {self, (void*)&OnMoveState, 0, 0};
+        BoundCallback cb = {self, (void*)&OnMoveState};
         AddHeld62DD04(e, cb);
     }
     if (EntityBase* t = FindTypedEntityOnceIn(table, self->mTurn, kTypeTurn)) {
         {
-            CB cb = {self, (void*)&OnTurn, 0, 0};
+            BoundCallback cb = {self, (void*)&OnTurn};
             Init((Obj62ECA4*)t, (u8*)&cb);
         }
         {
-            CB cb = {self, (void*)&MayTurn, 0, 0};
+            BoundCallback cb = {self, (void*)&MayTurn};
             AddHeld72DC90(t, cb);
         }
-        CB* slot = &((TurnCallback*)t)->mCallback;
-        slot->mSelf = self;
-        slot->mFn = (void*)&UpdateTurn;
-        slot->mUnk10 = 0;
-        slot->mPlain = 0;
+        ((TurnCallback*)t)->mCallback = {self, (void*)&UpdateTurn};
     }
     {
-        CB cb = {self, (void*)&OnOwnPart2, 0, 0};
+        BoundCallback cb = {self, (void*)&OnOwnPart2};
         Init((Obj62DEAC*)self->mHolder, (u8*)&cb, 2);
     }
     {
         EntityBase* e = FindTypedEntityOnceIn(table, self->mMovement, kTypeMovement);
-        CB cb = {self, (void*)&OnMovement, 0, 0};
+        BoundCallback cb = {self, (void*)&OnMovement};
         CallbackNode* node = AddNode(&((MovementCallbacks*)e)->mCallbacks, cb, gNodeVtbl);
         SetNode(&self->mNode, node);
     }
     if (EntityBase* t = FindTypedEntityOnceIn(table, entity->GetCounted(kTypeAvoider), kTypeAvoider)) {
-        CB cb = {self, (void*)&MayAvoid, 0, 0};
+        BoundCallback cb = {self, (void*)&MayAvoid};
         AddAvoiderCallback(t, cb);
     }
     {
         EntityBase* e = GetEntityAt(table, self->mModel);
         u8* sub = (u8*)*AnimatedModelComponent::Of(e)->mModel;
-        CB cb = {self, (void*)&MayAnimate, 0, 0};
+        BoundCallback cb = {self, (void*)&MayAnimate};
         AddHeld62E600(sub + 0x4D0, cb);
     }
     {
         EntityBase* e = GetEntityAt(table, self->mModel);
-        CB cb = {self, (void*)&GetPartUnkB0, 0, 0};
+        BoundCallback cb = {self, (void*)&GetPartUnkB0};
         AddHeld62E2A8(AnimatedModelComponent::Of(e)->mModel, cb);
     }
     if (EntityBase* t = FindTypedEntityOnceIn(table, self->mModel, kTypeAnimatedModel)) {
@@ -259,11 +261,11 @@ void Activate(NavigateToTargetComponent* self, EntityWorld* world) __asm__("fn_7
     }
     {
         {
-            CB cb = {self, (void*)&OnOwnPart, 0, 0};
+            BoundCallback cb = {self, (void*)&OnOwnPart};
             Init((Obj62E958*)self->mHolder, (u8*)&cb);
         }
         {
-            CB cb = {self, (void*)&GetPartUnkC0, 0, 0};
+            BoundCallback cb = {self, (void*)&GetPartUnkC0};
             AddHeld62EAF8(self->mHolder, cb);
         }
     }

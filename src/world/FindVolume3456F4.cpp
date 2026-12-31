@@ -12,6 +12,7 @@
 #include "math/Abs.h"
 #include "math/Types.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
 struct Volume;
@@ -36,19 +37,14 @@ struct Volume {
 };
 static_assert(__builtin_offsetof(Volume, mMax) == 0x78);
 
-struct VolumeList {
-    s32 mCount;               // 0x00
-    Volume** mItems;    // 0x08
-};
-
 struct VolumeNode {
     enum Kind : u32 { kLeaf = 0, kSplitsY = 2, kSplitsXZ = 4 };  // any other kind: goes to child 0
 
     u32 mKind;                 // 0x00
     u8 _04[0x1C - 4];
-    Vec3 mSplit;        // 0x1C
+    Vec3 mSplit;               // 0x1C
     VolumeNode* mChildren[4];  // 0x28
-    VolumeList mList;    // 0x48
+    HeapArray<Volume*> mList;  // 0x48
 };
 static_assert(sizeof(VolumeNode) == 0x58);
 
@@ -59,9 +55,9 @@ struct VolumeTree {
 
 struct VolumeWorld {
     u8 _00[0x10];
-    VolumeList* mCachedList;  // 0x10
-    Vec3 mCachedPoint;       // 0x18
-    bool mCached;                   // 0x24
+    HeapArray<Volume*>* mCachedList;  // 0x10
+    Vec3 mCachedPoint;                // 0x18
+    bool mCached;                     // 0x24
     u8 _25[0x14AE0 - 0x25];
     VolumeTree mTree;               // 0x14AE0
 };
@@ -95,7 +91,7 @@ bool IsInVolume(VolumeWorld* world, const Vec3* point, u32 types, u32 groups, bo
                       const u8* flags, const u32* ids, s32 mode, s32 exact) {
     f32 x = point->x;
     f32 y, z;
-    VolumeList* list;
+    HeapArray<Volume*>* list;
     if (world->mCached &&
         Abs(x - world->mCachedPoint.x) < kBoundsHigh &&  // cold
         Abs((y = point->y) - world->mCachedPoint.y) < kBoundsHigh &&  // cold
@@ -132,7 +128,7 @@ bool IsInVolume(VolumeWorld* world, const Vec3* point, u32 types, u32 groups, bo
         f32 low = kBoundsLow;
         f32 high = kBoundsHigh;
         for (s64 i = 0; i < list->mCount; i++) {
-            Volume* volume = list->mItems[i];
+            Volume* volume = list->mData[i];
             if (volume->mOwner && volume->mOwner->mResolves) {
                 ResolvedVolume r = ResolveVolume(volume, point);
                 volume = r.mVolume;
@@ -175,7 +171,7 @@ bool IsInVolume(VolumeWorld* world, const Vec3* point, u32 types, u32 groups, bo
         }
         return false;
     }
-    Volume** it = list->mItems;
+    Volume** it = list->mData;
     for (s64 left = n; left != 0; left--, it++) {
         Volume* volume = *it;
         if (!volume)

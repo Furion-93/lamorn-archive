@@ -105,7 +105,7 @@ public:
     CrowdSoundName mCrowdSound;        // 0x80, goes on
     CrowdSoundName mCrowdSingleSound;  // 0xA0
     f32 mTimeLeft;                     // 0xC0, until the next single sound
-    CrowdList<bool> mIsUsed;           // 0xC8, for each place: somebody has stood there; never set to false
+    HeapArray<bool> mIsUsed;           // 0xC8, for each place: somebody has stood there; never set to false
 };
 OFFSET_ASSERT(CCrowdSoundComponent, mPlaces, 0x38);
 OFFSET_ASSERT(CCrowdSoundComponent, mTimeLeft, 0xC0);

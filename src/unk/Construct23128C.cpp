@@ -3,24 +3,13 @@
 // (as ArenaFirstVector) are reserved for the number of slots the source needs (the slot count of the
 // second handle plus every 'COMP' entry of the first handle with flag bit 1). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/ArenaArray.h"
 #include "util/Bytes.h"
+#include "util/CopyItems.h"
 #include "util/Heap.h"
 
-struct BumpArena {
-    u64 mUnk00;
-    u8* mBase;  // 0x08
-    u64 mSize;  // 0x10
-    u64 mUsed;  // 0x18
-};
-
-struct U32Vector {
-    BumpArena* mArena;  // 0x00
-    void* mArenaData;   // 0x08, the arena buffer; set to this once the arena was used
-    s32 mCount;         // 0x10
-    s32 mCapacity;      // 0x14
-    u32* mData;         // 0x18
-
-    [[gnu::always_inline]] void Init(BumpArena* arena) {
+struct U32Vector : ArenaArray<u32> {
+    [[gnu::always_inline]] void Init(ShapeArena* arena) {
         mArena = arena;
         mArenaData = nullptr;
         mCount = 0;
@@ -33,23 +22,16 @@ struct U32Vector {
             return;
         u64 bytes = (u64)capacity * sizeof(u32);
         u32* data;
-        BumpArena* arena;
-        if (!mArenaData && (arena = mArena) && arena->mSize - arena->mUsed >= bytes) {
-            u8* ptr = (u8*)(((uintptr_t)arena->mBase + arena->mUsed + 3) & ~(uintptr_t)3);
-            arena->mUsed = arena->mUsed - (uintptr_t)(arena->mBase + arena->mUsed) + bytes + (uintptr_t)ptr;
-            data = (u32*)ptr;
+        ShapeArena* arena;
+        if (!mArenaData && (arena = mArena) && HasRoom(arena, bytes)) {
+            data = (u32*)TakeFromArena<4>(arena, bytes);
             mArenaData = data;
         } else {
             data = (u32*)HeapAllocArray(bytes);  // cold
         }
         u32* old = mData;
-        if (mCount != 0) {
-            u32* dst = data;  // cold
-#pragma clang loop unroll(disable)
-            for (s64 left = mCount * sizeof(u32); left != 0; left -= sizeof(u32))  // cold
-                *dst++ = *old++;  // cold
-            old = mData;  // cold
-        }
+        if (mCount != 0)
+            old = CopyItemsTo(this, data);  // cold
         if (mArenaData == old)
             mArenaData = this;
         else
@@ -88,7 +70,7 @@ struct Slots {
 };
 
 struct Src {
-    BumpArena* mArena;  // 0x00
+    ShapeArena* mArena;  // 0x00
     u8 _08[0x10];
     u32 mUnk18;         // 0x18
     u8 _1C[0x3C - 0x1C];

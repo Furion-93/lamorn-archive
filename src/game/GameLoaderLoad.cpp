@@ -92,16 +92,7 @@ bool UpdatePreload(GamePreload* preload) __asm__("Fn_7100EA628C");      // 0x710
 
 THandle<RoomTable> MakeRoomTable() __asm__("Fn_71008D4C50");            // 0x71008D4C50, an empty one
 
-// the pointer that owns what a callee has made
-template <typename T>
-struct Made {
-    explicit Made(T* object) : mObject(object) {}
-    Made(Made&& other) : mObject(other.mObject) { other.mObject = nullptr; }
-    ~Made() {}
-
-    T* mObject;
-};
-Made<SaveFileTask> MakeSaveFileTask() __asm__("Fn_71009B2BF0");         // 0x71009B2BF0
+NOCAPTURE OwnedPtr<SaveFileTask> MakeSaveFileTask() __asm__("Fn_71009B2BF0");     // 0x71009B2BF0
 
 void ReadSaveData(GameState* state) __asm__("Fn_7100BB4558");           // 0x7100BB4558, of the state itself
 // what 0x7100979BD8 makes: the state and whether there is one
@@ -530,7 +521,7 @@ void GameLoader::Load(EventQueue* commands, f32 time) {
             mStep = kFindModule;
             return;
         }
-        mSaveFile.Reset(MakeSaveFileTask().mObject);
+        mSaveFile.Reset(MakeSaveFileTask().Release());
         mStep = kReadSaveFile;
         return;
     }

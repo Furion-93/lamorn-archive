@@ -11,6 +11,7 @@
 #include "ui/LinkIterator.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/StaticGuard.h"
@@ -33,7 +34,6 @@ extern u64 gModelsSceneKeyGuard __asm__("g_7101916A40");             // 0x710191
     key->mValue = {};
     __cxa_guard_release(guard);
 }
-
 
 // other components wait for it as well
 [[gnu::always_inline]] static inline bool IsRunning(StateContext* ctx) {
@@ -64,14 +64,8 @@ void* AllocGameMemoryWide(u64 size, u64 flags, u64 heap, s32* outHeap) __asm__("
 inline CCharacterVariantComponent::CCharacterVariantComponent(ComponentCreateDesc* desc) {
     new ((void*)this)::Component(desc);
     *(const void**)this = vt_CCharacterVariantComponent;
-    mTicker.mNext = nullptr;
-    mTicker.mSignal = nullptr;
-    mTicker.mPrev = nullptr;
-    mTicker.mAllLinks[0] = nullptr;
-    mTicker.mAllLinks[1] = nullptr;
-    mTicker.mTarget = (Ticker::Target*)this;
-    mTicker.mFunction = (void(Ticker::Target::*)(StateContext*, f32)) & CCharacterVariantComponent::Tick;
-    mListener.mObject = nullptr;
+    mTicker.Init(this, &CCharacterVariantComponent::Tick);
+    mListener.mPtr = nullptr;
     mAssets.mCount = 0;
     mAssets.mCapacity = 0;
     mAssets.mData = nullptr;
@@ -86,7 +80,7 @@ void* CreateCharacterVariant(ComponentCreateDesc* desc) {
     return new (ComponentAlloc(desc->arena, sizeof(CCharacterVariantComponent))) CCharacterVariantComponent(desc);
 }
 
-[[gnu::always_inline]] static inline void DestroyAssets(CCharacterVariantComponent::Assets* assets) {
+[[gnu::always_inline]] static inline void DestroyAssets(HeapArray<AssetRef>* assets) {
 #pragma nounroll
     for (AssetRef *it = assets->mData, *end = it + assets->mCount; it != end; it++)
         it->~AssetRef();
@@ -113,9 +107,9 @@ u32 CCharacterVariantComponent::GetType() const {
 // --- the look
 
 [[gnu::always_inline]] static inline CharacterRenderer* GetCharacterOf(const Entity* entity) {
-    if (entity->mRendererCount == 0 || !entity->mRenderers[0])
+    if (entity->mRenderers.mCount == 0 || !entity->mRenderers.mData[0])
         return nullptr;
-    return (CharacterRenderer*)entity->mRenderers[0]->AsCharacterConst();
+    return (CharacterRenderer*)entity->mRenderers.mData[0]->AsCharacterConst();
 }
 
 inline CharacterRenderer* CCharacterVariantComponent::FindCharacter(StateContext* ctx) {
@@ -165,16 +159,8 @@ void ReserveIndices(ModelIndices* indices, u64 capacity) __asm__(
 [[gnu::always_inline]] static inline void SetIndexCapacity(ModelIndices* indices, u64 capacity) {
     s32* data = (s32*)AllocGameMemoryWide(capacity * sizeof(s32), kZeroed, 8, nullptr);
     s32* old = indices->mData;
-    if (indices->mCount != 0) {
-        const s32* it = old;                    // cold
-        const s32* end = it + indices->mCount;  // cold
-        s32* to = data;                         // cold
-#pragma nounroll
-        do                // cold
-            *to++ = *it;  // cold
-        while (++it != end);  // cold
-        old = indices->mData;  // cold
-    }
+    if (indices->mCount != 0)
+        old = CopyItemRangeTo(indices, data);  // cold
     FreeGameMemory(old);
     indices->mData = data;
     indices->mCapacity = (s32)capacity;
@@ -226,12 +212,8 @@ void NeededModels::Reserve(u64 capacity) {  // hot 1000000
         return;
     NeededModel* data = (NeededModel*)AllocGameMemoryWide(capacity * sizeof(NeededModel), kZeroed, 8, nullptr);
     NeededModel* old = mData;
-    if (s64 count = mCount) {
-        NeededModel* to = data;                                                // cold
-        for (NeededModel *it = old, *end = it + count; it != end; it++, to++)  // cold
-            CopyBytes(to, it, sizeof(*it));                                    // cold
-        old = mData;                                                           // cold
-    }
+    if (mCount != 0)
+        old = CopyBigItemsTo(this, data);  // cold
     FreeGameMemory(old);
     mData = data;
     mCapacity = (s32)capacity;
@@ -390,7 +372,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     }
     asset->mLocked = false;
 }
-[[gnu::always_inline]] static inline AssetRef* FindAsset(CCharacterVariantComponent::Assets* assets,
+[[gnu::always_inline]] static inline AssetRef* FindAsset(HeapArray<AssetRef>* assets,
                                                          const AssetObject* object) {
     AssetRef* it = assets->mData;
 #pragma nounroll
@@ -535,7 +517,7 @@ bool CCharacterVariantComponent::ApplyAtStart(StateContext* ctx) {
 
 // --- events
 
-[[gnu::always_inline]] static inline void SetCapacity(CCharacterVariantComponent::Assets* assets, s32 capacity) {
+[[gnu::always_inline]] static inline void SetCapacity(HeapArray<AssetRef>* assets, s32 capacity) {
     AssetRef* data = (AssetRef*)HeapAllocArray((s64)capacity * sizeof(AssetRef));
     if (assets->mCount != 0) {
         AssetRef* to = data;
@@ -614,7 +596,7 @@ void CCharacterVariantComponent::RegisterListeners(StateContext* ctx) {
     mTicker.Add(mEntity);
     UpdateTicker();
     ValueListenerList* list = (ValueListenerList*)&GetGameVariables(ctx)->mOnValueChanged;
-    mListener.Set((VariantVariableListener*)list->Listen(vt_VariantVariableListener, this,
+    mListener.Reset((VariantVariableListener*)list->Listen(vt_VariantVariableListener, this,
                                                          &CCharacterVariantComponent::OnVariableChanged));
 }
 

@@ -9,8 +9,8 @@ struct ComponentCBE2042D : Component {
     ~ComponentCBE2042D() __asm__("Fn_7100BCC280");  // 0x7100BCC280
 
     u8 _38[0x8];
-    Callback callback40;  // 0x40
-    u8 _50[0x38];
+    ComponentListener listener40;  // 0x40
+    u8 _80[0x88 - 0x80];
     ComponentFixedArray<KeyedRef, 1> fixed88;  // 0x88
     DestroyArray<KeyedRef> refsA0;  // 0xA0
     u8 _B0[0x10];

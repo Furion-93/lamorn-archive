@@ -7,6 +7,7 @@
 #include "types.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 
 struct IdArray : HeapArray<u32> {
     void Reserve(s64 capacity) __asm__("_ZN14SoundVoiceHeap7ReserveEl");  // 0x710058583C
@@ -14,14 +15,7 @@ struct IdArray : HeapArray<u32> {
 
 void PushId(IdArray* vec, u32* value) __asm__("Fn_7100864E90");
 
-struct HybridIdList {
-    s32 mCount;        // 0x00
-    bool mOnHeap;      // 0x04
-    s32 mInlineCount;  // 0x08
-    u32 mInline[32];   // 0x0C
-    IdArray mHeap;     // 0x90
-    u32* mBegin;       // 0xA0
-};
+using HybridIdList = SpillArray<u32, 32, IdArray>;
 static_assert(sizeof(HybridIdList) == 0xA8);
 
 u64 Init(HybridIdList* list) __asm__("_Z10Init470574P9Obj470574");
@@ -45,7 +39,7 @@ struct IdCollector {
 };
 
 static inline bool Contains(HybridIdList* list, u32 id) {
-    u32* it = list->mBegin;
+    u32* it = list->mData;
     u32* end = it + list->mCount;
     for (s64 n = (s64)list->mCount << 2; n != 0; n -= 4, ++it)
         if (*it == id)
@@ -66,8 +60,8 @@ void AddId(IdCollector* self, u64, u32 id) {  // hot 100000
     HybridIdList* list = &self->mAdded;
     Init(list);
     s32 count = list->mCount + 1;
-    if ((u32)count > 32u && !list->mOnHeap) {
-        list->mOnHeap = true;
+    if ((u32)count > 32u && !list->mIsOnHeap) {
+        list->mIsOnHeap = true;
         list->mHeap.Reserve(count);
         u32* it = list->mInline;
 #pragma nounroll
@@ -77,11 +71,11 @@ void AddId(IdCollector* self, u64, u32 id) {  // hot 100000
                 heap->Reserve(DoubledCapacity(heap->mCapacity));  // cold
             heap->mData[heap->mCount++] = *it;
         }
-        list->mBegin = list->mHeap.mData;
+        list->mData = list->mHeap.mData;
     }
-    if (list->mOnHeap) {
+    if (list->mIsOnHeap) {
         PushId(&list->mHeap, &id);
-        list->mBegin = list->mHeap.mData;
+        list->mData = list->mHeap.mData;
     } else {
         list->mInline[list->mInlineCount] = id;
         list->mInlineCount++;

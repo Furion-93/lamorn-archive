@@ -10,6 +10,7 @@
 #include "shapes/ParamTypedEntity.h"
 #include "util/NameHash.h"
 #include "world/BindingValues.h"
+#include "world/ParamSource.h"
 
 static inline EntityBase* LiveObject(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
@@ -153,13 +154,6 @@ LargeChannelEntry* LargeChannelUser::FindLinkedChannel(EntityWorld* world) {
     }
     return it != end ? it : nullptr;
 }
-
-class ParamSource {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual const Entity* GetParams();  // +0x10
-};
 
 struct ResolveLinkObject {
     u8 unk000[0x120];

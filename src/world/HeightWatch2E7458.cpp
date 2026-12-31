@@ -69,7 +69,7 @@ void SendState(Watch* self, u32 state,
 const u32* UserKey(const Watch* self) __asm__("_Z14ParamUserUnk18PK9ParamUser");
 bool IsIdle(const EntityBase* e) __asm__("_Z12IsIdle2E794CPK11State2E794C");
 const EnumRef& DefaultHash() __asm__("Fn_71001CFE90");
-void Notify(EntityWorld* world, Watch* self, u32 handle, void* msg, u32 kind) __asm__("Fn_7100F16E70");
+void Notify(EntityWorld* world, Watch* self, u32 handle, SenderInfo* sender, u32 kind) __asm__("Fn_7100F16E70");
 void FallOwn(EntityBase* e, EntityWorld* world) __asm__("Fn_71002E92F8");
 void Land(EntityBase* e, EntityWorld* world, u32 a, f32 b) __asm__("Fn_7100F7A690");
 void LandDone(EntityBase* e) __asm__("Fn_7100F7A66C");
@@ -151,9 +151,8 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
                             DefaultHash(), self->mProps->mLists));
     if (self->mProps->mNotify && self->mTrigger != kNullHandle) {
         u32 trigger = self->mTrigger;
-        DamagePlace sender;
-        sender.mEntity = self->mHandle;
-        sender.mPlace.mValid = false;
+        SenderInfo sender;
+        FillSender(sender, self->mHandle);
         Notify(world, self, trigger, &sender, 4);
     }
 }

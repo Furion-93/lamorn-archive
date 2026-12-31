@@ -1,6 +1,7 @@
 // Looks up a 16-byte key in one bucket of {count, entries} arrays of {key, value} records; -1 when
 // missing. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 typedef u64 U64A4 __attribute__((aligned(4)));
 
@@ -13,14 +14,9 @@ struct Entry {
     s32 mValue;
 };
 
-struct Bucket {
-    s32 mCount;    // 0x00
-    Entry* mData;  // 0x08
-};
-
 struct Buckets {
     u64 mUnk00;
-    Bucket mBuckets[1];  // 0x08
+    HeapArray<Entry> mBuckets[1];  // 0x08
 };
 
 s32 BucketFind(Buckets* self, const Key* key, s32 index)
@@ -29,7 +25,7 @@ s32 BucketFind(Buckets* self, const Key* key, s32 index)
 // M: the original compares the found entry against the end again (find-then-compare form)
 // 0x7100E40B88
 s32 BucketFind(Buckets* self, const Key* key, s32 index) {
-    Bucket* b = &self->mBuckets[index];
+    HeapArray<Entry>* b = &self->mBuckets[index];
     Entry* it = b->mData;
     Entry* end = it + b->mCount;
     for (; it != end; ++it)

@@ -1,12 +1,12 @@
 // build-flags: -falign-loops=16
-// Evaluation of the keyed curves (SoundCurve): cubic Hermite segments with a cache of the last
+// Evaluation of the keyed curves (KeyedCurve): cubic Hermite segments with a cache of the last
 // segment, and the pre/post-infinity modes outside the keys. Names are guesses.
 extern "C" double modf(double x, double* ip);
 
-#include "audio/Curve.h"
 #include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 
 // the cache's segment polynomial: y = y0 + ((a t + b) t + c) t with t = x - x0
@@ -20,20 +20,21 @@ struct CurveSegment {
 
 extern const f32 kTangentEpsilon;  // 0x71013BEEB4, 1.7453293e-07
 
-f32 EvaluateCurveOutside(const SoundCurve* curve, f32 x, bool before);           // 0x7100019270
+f32 EvaluateCurveOutside(const KeyedCurve* curve, f32 x,
+                         bool before) __asm__("_Z20EvaluateCurveOutsidePK10SoundCurvefb");  // 0x7100019270
 
-static inline const CurveKey* Keys(const SoundCurve* curve) {
-    return (const CurveKey*)curve->mKeys;
+static inline const CurveKey* Keys(const KeyedCurve* curve) {
+    return curve->mKeys;
 }
 
 // the value of x before the first or after the last key,
-// by SoundCurve::OutsideMode
+// by KeyedCurve::OutsideMode
 template <bool kInline>
-[[gnu::always_inline]] static inline f32 EvaluateOutsideT(const SoundCurve* curve, f32 x, bool before) {
+[[gnu::always_inline]] static inline f32 EvaluateOutsideT(const KeyedCurve* curve, f32 x, bool before) {
     s32 n = curve->mCount;
     if (n == 0)
         return 0.0f;
-    CurveKey* keys = (CurveKey*)curve->mKeys;
+    CurveKey* keys = curve->mKeys;
     s32 last = n - 1;
     f32 first = keys[0].x;
     f32 end = keys[last].x;
@@ -47,7 +48,7 @@ template <bool kInline>
     f32 at = offset;  // the place inside the keys that x stands for
     if (!before) {
         u8 mode = curve->mPostMode;
-        if (mode == SoundCurve::kLinear) {
+        if (mode == KeyedCurve::kLinear) {
             const CurveKey* k = keys;
             if (keys[last].mFlags & CurveKey::kTangentsOutdated) {
                 ComputeTangents(&keys[last], n >= 2 ? &keys[n - 2] : nullptr, nullptr);
@@ -57,14 +58,14 @@ template <bool kInline>
                 return k[last].y;
             return k[last].y + ((x - end) * keys[last].mOut[1]) / keys[last].mOut[0];
         }
-        if (mode >= SoundCurve::kRepeat && mode <= SoundCurve::kOscillate)
+        if (mode >= KeyedCurve::kRepeat && mode <= KeyedCurve::kOscillate)
             at = first + offset;
         // every other cycle runs backwards
-        if (mode == SoundCurve::kOscillate && !IsSmall(fmodf(count, 2.0f), kEpsilon))
+        if (mode == KeyedCurve::kOscillate && !IsSmall(fmodf(count, 2.0f), kEpsilon))
             at = end - offset;
     } else {
         u8 mode = curve->mPreMode;
-        if (mode == SoundCurve::kLinear) {
+        if (mode == KeyedCurve::kLinear) {
             const CurveKey* k = keys;
             if (keys[0].mFlags & CurveKey::kTangentsOutdated) {
                 ComputeTangents(&keys[0], nullptr, &keys[1]);
@@ -74,31 +75,29 @@ template <bool kInline>
                 return k[0].y;
             return k[0].y - ((first - x) * keys[0].mIn[1]) / keys[0].mIn[0];
         }
-        if (mode >= SoundCurve::kRepeat && mode <= SoundCurve::kOscillate)
+        if (mode >= KeyedCurve::kRepeat && mode <= KeyedCurve::kOscillate)
             at = end - offset;
-        if (mode == SoundCurve::kOscillate && !IsSmall(fmodf(count, 2.0f), kEpsilon))
+        if (mode == KeyedCurve::kOscillate && !IsSmall(fmodf(count, 2.0f), kEpsilon))
             at = first + offset;
     }
     f32 y;
     [[clang::always_inline]] y = curve->Evaluate(at, nullptr);
     if (!before) {
-        if (curve->mPostMode == SoundCurve::kRepeatWithOffset)
+        if (curve->mPostMode == KeyedCurve::kRepeatWithOffset)
             y = y + (Keys(curve)[last].y - Keys(curve)[0].y) * count;
-    } else if (curve->mPreMode == SoundCurve::kRepeatWithOffset) {
+    } else if (curve->mPreMode == KeyedCurve::kRepeatWithOffset) {
         y = y - (Keys(curve)[last].y - Keys(curve)[0].y) * count;
     }
     return y;
 }
 
 // 0x7100019270
-f32 EvaluateCurveOutside(const SoundCurve* curve, f32 x, bool before) {
+f32 EvaluateCurveOutside(const KeyedCurve* curve, f32 x, bool before) {
     return EvaluateOutsideT<false>(curve, x, before);
 }
 
 // 0x7100018C20: the value of the curve at x; the cache keeps the last segment's polynomial
-f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
-    const SoundCurve* curve = (const SoundCurve*)curvePtr;
-    CurveCache* cache = (CurveCache*)cachePtr;
+f32 EvaluateCurveRaw(const KeyedCurve* curve, f32 x, CurveCache* cache) {
     u32 n = curve->mCount;
     if (n == 0)
         return 0.0f;
@@ -108,13 +107,13 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
     const CurveKey* keys = Keys(curve);
     f32 first = keys[0].x;
     if (x < first) {
-        if (curve->mPreMode != SoundCurve::kConstant)
+        if (curve->mPreMode != KeyedCurve::kConstant)
             return EvaluateCurveOutside(curve, x, true);
         return keys[0].y;
     }
     s32 last = n - 1;
     if (x > keys[last].x) {
-        if (curve->mPostMode == SoundCurve::kConstant)
+        if (curve->mPostMode == KeyedCurve::kConstant)
             return keys[last].y;
         return EvaluateOutsideT<true>(curve, x, false);
     }
@@ -174,7 +173,7 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
             return Keys(curve)[k].y;
         }
         cache->mValid = 0;
-        CurveKey* all = (CurveKey*)curve->mKeys;
+        CurveKey* all = curve->mKeys;
         CurveKey* a = &all[k];
         s32 next = k + 1;
         f32 x0 = a->x;
@@ -182,7 +181,7 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
         CurveKey* base = all;
         if (a->mFlags & CurveKey::kTangentsOutdated) {
             ComputeTangents(a, k > 0 ? &all[k - 1] : nullptr, next < (s32)curve->mCount ? &all[next] : nullptr);
-            base = (CurveKey*)curve->mKeys;
+            base = curve->mKeys;
         }
         f32 outY = a->mOut[1];
         // each product is a statement of its own: the original does not fuse them (fmadd)

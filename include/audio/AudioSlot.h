@@ -6,6 +6,7 @@
 #include "math/MinMax.h"
 #include "util/Atomic.h"
 #include "util/HeapArray.h"
+#include "util/Ring.h"
 #include "util/String.h"
 
 // the result of the listener's panning: 4 floats returned in s0-s3
@@ -118,7 +119,7 @@ struct SlotVoice {
         f32 mSpreadScale;         // 0xB4
         f32 mDoppler;             // 0xB8
         f32 mSpread;              // 0xBC, negative: the slot's
-        SoundCurve mCurves[6];    // 0xC0
+        KeyedCurve mCurves[6];    // 0xC0
         MixerFilter mFilters[2];  // 0x1E0, used when the slot has none
         s32 mTimeCount;           // 0x200
         u8 unk204[4];
@@ -216,7 +217,7 @@ struct SlotEvent {
 };
 
 // ring buffer of events at AudioSlot+0x110
-struct SlotEventQueue {
+struct SlotEventQueue : IndexRing<SlotEvent> {
     // the first event; when it is the last one the queue shrinks from the back
     SlotEvent PopFront() {
         s64 capacity = mCapacity;
@@ -231,12 +232,6 @@ struct SlotEventQueue {
         }
         return e;
     }
-
-    SlotEvent* mData;  // 0x00
-    u64 mHead;         // 0x08
-    u64 mTail;         // 0x10
-    s32 mCapacity;     // 0x18
-    s32 mCount;        // 0x1C
 };
 
 // erase [i, j) of an array of count elements, moving the rest down
@@ -649,6 +644,22 @@ static_assert(__builtin_offsetof(AudioSlot, mVoiceVec.mBegin) == 0x1D8);
 static_assert(__builtin_offsetof(AudioSlot, mTimers.mBegin) == 0x190);
 OFFSET_ASSERT(AudioSlot, mGain, 0x200);
 
+// how much is heard inside a shape
+struct FadeCurve {
+    // what the curve is read at, of a CurveInput
+    enum Input : s8 {
+        kNone = -1,  // all of it
+        kScale = 0,
+        kMinusScale = 1,
+        kValue = 2,
+        kMinusValue = 3,
+    };
+
+    s8 mInput;  // 0x00, Input
+    u8 unk01[7];
+    KeyedCurve mCurve;  // 0x08
+};
+
 // 0x1A8 bytes
 struct SoundShape;
 struct AudioSoundState {
@@ -671,8 +682,7 @@ struct AudioSoundState {
     f32 mFade[3];    // 0x10, fade widths at the shape borders
     u8 mUseFade;     // 0x1C
     u8 unk1D[3];
-    s8 mCurve;       // 0x20, distance curve (-1: inside or not)
-    u8 unk21[0x37];
+    FadeCurve mFadeCurve;  // 0x20, used when mUseFade is not set
     s32 mShapeCount;  // 0x58
     u8 unk5C[4];
     SoundShape* mShapes;  // 0x60

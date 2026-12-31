@@ -5,19 +5,19 @@
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 
-struct OwnedPtr {
+struct OwnedEntry {
     u8 mOwned;             // 0x00
     OwnedObject* mObject;  // 0x08
     f32 mValue;            // 0x10
 };
 
-struct OwnedPtrArray : HeapArray<OwnedPtr> {
+struct OwnedEntries : HeapArray<OwnedEntry> {
     void Reserve(u64 count) __asm__("_ZN19OwnedPtrArray34CB507ReserveEm");  // 0x710034CB50
 };
 
 // 0x710034CB50
-void OwnedPtrArray::Reserve(u64 count) {  // hot 100000
-    using T = OwnedPtr;
+void OwnedEntries::Reserve(u64 count) {  // hot 100000
+    using T = OwnedEntry;
     if ((u64)count <= (u64)mCapacity)
         return;
     u64 bytes = (u64)count * sizeof(T);

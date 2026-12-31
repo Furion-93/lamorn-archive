@@ -1,6 +1,7 @@
 #pragma once
 // A growing array in the game's own memory, for code that spells out what happens to it: reserving, copying and freeing
-// is written where it is used, because the profile markers only act there. Names are guesses.
+// is written where it is used, because the profile markers only act there. Lists that are only read use it as well;
+// nothing tells there whether the capacity is really kept. Names are guesses.
 #include "types.h"
 
 template <typename T>

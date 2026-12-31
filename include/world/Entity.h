@@ -7,6 +7,7 @@
 #include "math/Transform.h"
 #include "unk/ParamSet.h"
 #include "util/DelegateList.h"
+#include "util/SpillArray.h"
 #include "world/EntityPlace.h"
 
 struct Entity;
@@ -23,9 +24,7 @@ struct Entity : ParamSet {
 
     [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
 
-    s32 mRendererCount;  // 0xF8, what draws it; the list is RendererList in ui/ImageRenderer.cpp
-    u8 _FC[0x120 - 0xFC];
-    ImageRenderer** mRenderers;  // 0x120
+    SpillArray<ImageRenderer*, 1> mRenderers;  // 0xF8, what draws it
     u8 _128[0x138 - 0x128];
     Matrix34 mStart;   // 0x138, where it was placed at first; what hangs on it is moved by the change since then
     Vec3 mStartScale;  // 0x168
@@ -65,8 +64,7 @@ struct Entity : ParamSet {
         NotifyListeners();
     }
 };
-OFFSET_ASSERT(Entity, mRendererCount, 0xF8);
-OFFSET_ASSERT(Entity, mRenderers, 0x120);
+OFFSET_ASSERT(Entity, mRenderers, 0xF8);
 OFFSET_ASSERT(Entity, mStart, 0x138);
 OFFSET_ASSERT(Entity, mListeners, 0x178);
 OFFSET_ASSERT(Entity, mLayer, 0x1BC);

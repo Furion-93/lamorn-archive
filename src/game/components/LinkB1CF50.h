@@ -2,7 +2,7 @@
 // Points on the ground that an enemy lines up with (Varmis_UpdateTerrainAlignment): each keeps a small vector of the
 // ones it is linked with, their weight from a curve and the difference in height. Names are guesses.
 #include "audio/AudioSlot.h"
-#include "audio/Curve.h"
+#include "math/KeyedCurve.h"
 #include "util/HeapArray.h"
 
 // an entry of the link vector (12 bytes)
@@ -76,5 +76,5 @@ struct TerrainPoint {
 static_assert(__builtin_offsetof(TerrainPoint, mLinks.mBegin) == 0xD0);
 static_assert(__builtin_offsetof(TerrainPoint, mPos) == 0x180);
 
-bool LinkPoints(TerrainPoint* self, TerrainPoint* other, const SoundCurve* curve, u32 key,
+bool LinkPoints(TerrainPoint* self, TerrainPoint* other, const KeyedCurve* curve, u32 key,
                 u32 id) __asm__("_Z17LinkObjectsB1CF50P9ObjB1CF50S0_PK10SoundCurvejj");

@@ -11,6 +11,7 @@ struct CharacterList;
 struct EntityWorld;
 struct ImageScene;
 struct MessageRecord;  // ui/MessageRecord.h
+struct RoomEntities;   // world/ComponentLists.h
 
 // id of the asset
 struct RoomId {
@@ -30,7 +31,7 @@ struct RoomLoader {
     s32 mStep;    // 0x04
     u32 mRoomId;  // 0x08, Room::mId of the room its entities belong to
     u8 _0C[0x30 - 0x0C];
-    void* mEntities;  // 0x30, Room::mEntities until it is done
+    RoomEntities* mEntities;  // 0x30, Room::mEntities until it is done
     u8 _38[0xC8 - 0x38];
     RoomId mParent;  // 0xC8, moved to Room::mParent at the end
 };
@@ -63,12 +64,12 @@ struct Room {
     u8 _0020[0x78 - 0x20];
     RoomLoader* mLoader;  // 0x0078, null when it is not being loaded
     u8 _0080[8];
-    void* mEntities;                // 0x0088
+    RoomEntities* mEntities;        // 0x0088
     TSharedPtr<ImageScene> mScene;  // 0x0090, what is drawn
     CharacterList* mLeftBehind;     // 0x00A0, characters without a renderer whose effects have not ended yet
     u8 _00A8[0x1C0 - 0xA8];
 
-    // Signals, for AddTicker of ui/Ticker.h or as DeferredSignal of util/DeferredSignal.h. There may be 22 of them.
+    // Signals, for AddLink of util/SignalLink.h or as DeferredSignal of util/DeferredSignal.h. There may be 22 of them.
     using Signal = u8[0x100];
     Signal mInputTickSignal;  // 0x01C0, what reads input ticks here (CListController)
     Signal mTickSignal;       // 0x02C0

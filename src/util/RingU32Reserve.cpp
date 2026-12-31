@@ -3,14 +3,7 @@
 #include "memory/Alloc.h"
 #include "util/FreeToHeap.h"
 #include "util/Heap.h"
-
-struct RingU32 {
-    u32* mData;    // 0x00
-    u64 mHead;     // 0x08
-    u64 mTail;     // 0x10
-    s32 mCapacity; // 0x18
-    s32 mCount;    // 0x1C
-};
+#include "util/Ring.h"
 
 void RingU32Reserve(RingU32* ring, u64 capacity);  // 0x710096CD9C
 
@@ -139,13 +132,7 @@ void RingU32ReserveD(RingU32* ring, u64 capacity) {  // hot 100
 }
 
 // the same ring of u64
-struct RingU64 {
-    u64* mData;    // 0x00
-    u64 mHead;     // 0x08
-    u64 mTail;     // 0x10
-    s32 mCapacity; // 0x18
-    s32 mCount;    // 0x1C
-};
+struct RingU64 : IndexRing<u64> {};
 
 void RingU64Reserve(RingU64* ring, u64 capacity);  // 0x71003F7BA8
 

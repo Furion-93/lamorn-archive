@@ -2,6 +2,7 @@
 // variant-0 entry, else an entry of the wildcard id 0x1344B4AA with the variant, else the wildcard's
 // variant-0 entry (the last of each kind). Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 #include "util/NameHash.h"
 
 struct Entry {
@@ -11,23 +12,17 @@ struct Entry {
     u8 _18[0x90];
 };
 
-struct Array {
-    s32 mCount;     // 0x00
-    u8 _04[4];
-    Entry* mItems;  // 0x08
-};
-
-Entry* FindVariant(const u32* id, s32 variant, const Array* arr)
+Entry* FindVariant(const u32* id, s32 variant, const HeapArray<Entry>* arr)
     __asm__("_Z17FindVariant664BE0PKjiPK11Array664BE0");  // 0x7100664BE0
 
 // 0x7100664BE0
-Entry* FindVariant(const u32* id, s32 variant, const Array* arr) {  // hot 1000
+Entry* FindVariant(const u32* id, s32 variant, const HeapArray<Entry>* arr) {  // hot 1000
     Entry* own = nullptr;
     Entry* anyMatch = nullptr;
     Entry* anyDefault = nullptr;
-    Entry* end = arr->mItems + arr->mCount;
+    Entry* end = arr->mData + arr->mCount;
     u32 key = *id;
-    for (Entry* e = arr->mItems; e != end; e++) {
+    for (Entry* e = arr->mData; e != end; e++) {
         if (e->mId == key) {  // count 2000
             if (e->mVariant == variant)  // count 500
                 return e;

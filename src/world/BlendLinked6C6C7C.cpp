@@ -3,7 +3,7 @@
 // known (Fn_7100434960). Names are guesses.
 #include "audio/AudioVec.h"
 #include "game/EntityLookup.h"
-#include "game/RangedCurve.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Transform.h"
@@ -17,7 +17,7 @@ static constexpr u32 kLinkOrigin = 0x5061ED8F;
 
 struct DriverProps {
     u8 _00[8];
-    RangedCurve mStrength;  // 0x08
+    KeyedCurve mStrength;  // 0x08
     String mName;           // 0x38
     u32 m50;                // 0x50
     f32 m54;                // 0x54
@@ -88,7 +88,7 @@ void LinkedDriver::Update(EntityWorld* world) {
         return;
 
     DriverProps* props = mProps;
-    f32 strength = vec::Clamp01(props->mStrength.Evaluate(mTime));
+    f32 strength = vec::Clamp01(props->mStrength.EvaluateInline(mTime));
 
     AudioVec3 origin = {0.0f, 0.0f, 0.0f};
     ActiveFilter filter;

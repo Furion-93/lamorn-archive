@@ -1,19 +1,19 @@
 // Which portals (world/RoomManager.h) lie next to which, so that the rooms behind the neighbors of the current portal
 // can be loaded early. Every portal gets the nearest other ones within a radius, at most eight, nearest first. When
 // that changes for the current portal, the rooms behind its new neighbors are asked for and the old ones count one
-// less. It takes only 0.5 ms each time and goes on where it stopped; a listener hears whether work is left. Names are
+// less. It takes only 0.5 ms each time and goes on where it stopped; its signal calls it while work is left. Names are
 // guesses.
 // Status M: REAL-EQUAL at 99 % / 92 % with tools/synth/NeighborScan98A578.py; 15 of 17 executed mutations
 // and a broken listener argument are caught. Registers and block order differ.
 #include "game/ComponentState.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/WorkListener.h"
 #include "main/TickInfo.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
 #include "nn/os.h"
 #include "util/OptionalOf.h"
+#include "util/SignalLink.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/RoomManager.h"
@@ -131,9 +131,8 @@ struct WorldRooms {
 
 struct PortalNeighbors : ComponentWith<NeighborProps> {
     u8 mUnk38[8];
-    u8 mSource[8];            // 0x40
-    WorkListener* mListener;  // 0x48
-    u8 mUnk50[0x88];
+    SignalLink mLink;  // 0x40
+    u8 _80[0xD8 - 0x80];
     PortalMap mPortals;  // 0xD8
     u8 mUnkE0[0x2110];
     PortalNode* mNextNode;  // 0x21F0
@@ -263,6 +262,6 @@ void UpdateNeighbors(PortalNeighbors* self, EntityWorld* world) {  // hot
     } else {
         state->mIsUnderway = false;
     }
-    if (WorkListener* l = self->mListener)
-        l->SetHasWork(self->mSource, IsActiveState(self->mFlags) && (state->mStartAgain || hasWork));
+    if (SignalBase* signal = self->mLink.mSignal)
+        signal->SetActive(&self->mLink, IsActiveState(self->mFlags) && (state->mStartAgain || hasWork));
 }

@@ -11,10 +11,10 @@
 #include "memory/Alloc.h"
 #include "util/CallbackList.h"
 #include "util/DoubledCapacity.h"
-#include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
+#include "util/SpillArray.h"
 
 struct OwnerRecord {
     DecomposedTransform mBlocks[3];  // 0x00
@@ -26,16 +26,7 @@ struct OwnerRecord {
 };
 static_assert(sizeof(OwnerRecord) == 0x90);
 
-struct Records {
-    s32 mCount;              // 0x000
-    u8 mOnHeap;              // 0x004
-    u8 pad005[3];
-    s32 mInlineCount;        // 0x008
-    u8 pad00C[4];
-    OwnerRecord mInline[5];        // 0x010
-    HeapArray<OwnerRecord> mHeap;  // 0x2E0
-    OwnerRecord* mItems;           // 0x2F0
-
+struct Records : SpillArray<OwnerRecord, 5> {
     void Reserve(u64 count) __asm__("_ZN24HybridOwnerRecords0894907ReserveEm");  // 0x7100089490
 };
 
@@ -108,19 +99,19 @@ OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32
 OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32* id, Records* records,
                             Records* previous) {
     if (mode == 1 && previous) {
-        OwnerRecord* items = previous->mItems;
+        OwnerRecord* items = previous->mData;
         OwnerRecord* end = items + previous->mCount;
         OwnerRecord* it = items;
         while (it != end && it->mId != *id)
             it++;
-        if (it != previous->mItems + previous->mCount) {
+        if (it != previous->mData + previous->mCount) {
             PushRecord(records, it);
-            OwnerRecord* last = previous->mItems + previous->mCount;
+            OwnerRecord* last = previous->mData + previous->mCount;
             if (it != last) {
                 if (it + 1 != last)
                     MoveRecord(it, last - 1);
                 previous->mCount--;
-                if (!previous->mOnHeap) {
+                if (!previous->mIsOnHeap) {
                     s32 n = previous->mInlineCount;
                     if (OwnedObject* p = previous->mInline[n - 1].mOwned) {
                         previous->mInline[n - 1].mOwned = nullptr;
@@ -136,7 +127,7 @@ OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32
                     previous->mHeap.mCount--;
                 }
             }
-            return &records->mItems[records->mCount - 1];
+            return &records->mData[records->mCount - 1];
         }
     }
     Object* obj = FindObject(*id, world, mode);
@@ -149,14 +140,13 @@ OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32
     node->mPrev = nullptr;
     node->mNext = nullptr;
     node->mCallback.mSelf = owner;
-    node->mCallback.mFn = (void*)&Callback;
-    node->mCallback.mUnk10 = 0;
+    node->mCallback.mFunction = {(void*)&Callback, 0};
     node->mCallback.mPlain = 0;
     node->mList = &obj->mListeners;
     obj->mListeners.Append(node);
     records->Reserve(records->mCount + 1);
     OwnerRecord* rec;
-    if (!records->mOnHeap) {
+    if (!records->mIsOnHeap) {
         rec = &records->mInline[records->mInlineCount];
         FillRecord(rec, own, parent, node, obj->mId);
         rec->mFlags[0] = 0;
@@ -180,9 +170,9 @@ OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32
         rec->mFlags[1] = 0;
         rec->mFlags[2] = 0;
         rec->mId = obj->mId;
-        records->mItems = records->mHeap.mData;
+        records->mData = records->mHeap.mData;
     }
     s32 idx = records->mCount;
     records->mCount = idx + 1;
-    return &records->mItems[idx];
+    return &records->mData[idx];
 }

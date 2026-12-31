@@ -8,7 +8,6 @@
 // MP4_EQUIV_POINTEE_AT=0x7100193EB0=12,0x71001B2110=12): REAL-EQUAL, 92 % / 91 %; 18 of 24 mutants caught.
 #include <arm_neon.h>
 
-#include "audio/Curve.h"
 #include "camera/View.h"
 #include "game/ComponentClasses.h"
 #include "game/ComponentTypes.h"
@@ -18,7 +17,7 @@
 #include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Constants.h"
-#include "math/CurveValue.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixRows.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
@@ -45,27 +44,6 @@ u32 GetAimMode(EntityWorld* world) __asm__("Fn_71000591E0");  // 0x71000591E0
 f32 ReadInputAxis(PlayerInput* input, EntityWorld* world,
                   const AimInputRef* axis) __asm__("Fn_7100252810");  // 0x7100252810
 Vec2 GetStickTurn(FreeAim* self, EntityWorld* world) __asm__("_Z9Get1870B0P9Obj1870B0m");  // 0x71001870B0
-
-// a curve's value inside its limits, see AimCurve::mMode
-[[gnu::always_inline]] inline f32 EvaluateCurve(const AimCurve* curve, f32 x) {
-    f32 v = EvaluateCurveRaw(curve, x, nullptr);
-    s8 mode = curve->mMode;
-    f32 lo = curve->mMin, hi = curve->mMax;
-    if (mode == SoundCurve::kClamp) {
-        v = Clamp(v, lo, hi);
-    } else if (mode == SoundCurve::kWrap) {
-        f32 range = hi - lo;
-        if (!(range > 0.0f)) {
-            v = lo;
-        } else if (v > hi + kFloatEpsilon) {
-            v = v - range * (f32)((s32)((v - hi) / range) + 1);
-        } else if (v < lo - kFloatEpsilon) {
-            s32 n = (s32)((v - lo) / range);
-            v = v + range * (f32)((n < 0 ? -n : n) + 1);
-        }
-    }
-    return v;
-}
 
 void UpdateMask(FreeAim* self, EntityWorld* world) __asm__("_Z10Init1B5724P9Obj1B5724m");  // 0x71001B5724
 Vec2 GetPointerPosition(EntityBase* e) __asm__("Fn_7100059F88");                        // 0x7100059F88
@@ -248,9 +226,9 @@ template <class T>
     f32 len2 = sy * sy + sx * sx;
     f32 len = FastSqrt(len2);
     self->mStickLength = len;
-    f32 v = EvaluateCurve(&self->mProps->mStickSmoothing, len);
+    f32 v = self->mProps->mStickSmoothing.EvaluateInline(len);
     self->mSmoothStickLength = v * (self->mStickLength - self->mSmoothStickLength) + self->mSmoothStickLength;
-    f32 v2 = EvaluateCurve(&self->mProps->mStickSpeed, self->mSmoothStickLength);
+    f32 v2 = self->mProps->mStickSpeed.EvaluateInline(self->mSmoothStickLength);
     f32 speed = v2 * 1.5f * self->mSmoothStickLength;
     self->mStickSpeed = speed;
     f32 dx = 0.0f, dy = 0.0f;

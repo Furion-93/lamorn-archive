@@ -6,21 +6,21 @@
 [[gnu::noinline]] DamagePlaces MakeDamagePlaces(const SenderInfo& sender, const Entity* entity) {
     DamagePlaces places;
     u32 id = sender.sender;
-    bool valid = sender.valid;
+    bool valid = sender.mPlace.mValid;
     bool isPlaced;
     if (valid) {
-        CopyBytes(&places.mPlaces[0].mPlace, sender.ref, sizeof(Matrix34));
-        CopyBytes(&places.mPlaces[1].mPlace, sender.ref, sizeof(Matrix34));
+        CopyBytes(&places.mPlaces[0].mPlace, &sender.mPlace, sizeof(Matrix34));
+        CopyBytes(&places.mPlaces[1].mPlace, &sender.mPlace, sizeof(Matrix34));
         isPlaced = true;
     } else {
         isPlaced = false;  // cold
     }
     places.mPlaces[1].mPlace.mValid = isPlaced;
     places.mCount = 3;
-    places.mPlaces[0].mEntity = id;
+    places.mPlaces[0].sender = id;
     places.mPlaces[0].mPlace.mValid = valid;
-    places.mPlaces[1].mEntity = id;
-    places.mPlaces[2].mEntity = entity->mHandle;
+    places.mPlaces[1].sender = id;
+    places.mPlaces[2].sender = entity->mHandle;
     places.mPlaces[2].mPlace.mValid = true;
     CopyBytes(&places.mPlaces[2].mPlace, entity->mPlace, sizeof(Matrix34));
     return places;
@@ -33,7 +33,7 @@
         return;
     DamageSource source({msg->sender.sender}, {GetEntityId()}, &kNoHandle, 0);
     DamageInfo info(*(const DamageInfoProps*)&value->u, ((EntityWorld*)ctx)->mUnk6F0288, this);
-    info.mHitPlace = *(const OptionalPlace*)msg->sender.ref;
+    info.mHitPlace = static_cast<const OptionalPlace&>(msg->sender.mPlace);
     ProcessDamage(ctx, source, info, OptionalDamagePlaces(MakeDamagePlaces(msg->sender, mEntity)));
 }
 
@@ -93,8 +93,8 @@ void CDamageComponent::HandleMessage(StateContext* ctx, Message* msg) {
             mListeners8E0.DetachAll();  // cold
         if (mHealthListeners.mHead)
             mHealthListeners.DetachAll();  // cold
-        mScriptListener.Reset();
-        mListener3F8.Reset();
+        mScriptListener.Clear();
+        mListener3F8.Clear();
         return;
     case 'ACTV':
         return HandleActivate(this, ctx, msg);

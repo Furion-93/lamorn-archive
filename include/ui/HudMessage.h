@@ -6,6 +6,7 @@
 #include "game/MapDirectory.h"
 #include "ui/Component.h"
 #include "util/EmptyText.h"
+#include "util/Ring.h"
 
 struct HudMessage {
     enum Kind : u32 {
@@ -122,20 +123,11 @@ struct HintContext {
 };
 
 // messages that wait for one world, a ring buffer
-struct HudMessageRing {
-    struct Iterator {
-        HudMessageRing* mRing;  // 0x00
-        u64 mIndex;             // 0x08, counted from the first message
-    };
+struct HudMessageRing : IndexRing<HudMessage> {
+    typedef IndexRingIter<HudMessage> Iterator;
 
     // takes `count` messages out; the result points behind them
     Iterator Erase(Iterator at, u64 count) __asm__("Fn_7100082674");  // 0x7100082674
-
-    HudMessage* mMessages;  // 0x00
-    u64 mHead;              // 0x08
-    u64 mTail;              // 0x10
-    s32 mCapacity;          // 0x18
-    s32 mCount;             // 0x1C
 };
 SIZE_ASSERT(HudMessageRing, 0x20);
 

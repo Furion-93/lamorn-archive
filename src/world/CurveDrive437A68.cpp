@@ -1,16 +1,16 @@
 // Stores a new input for an object's curve and, when the object is active and its
 // parameters link an alive entity of type kTypeLinkedValueDriver (under the same key), passes the curve's value at
 // that input on to the entity (Fn_7100437C40). Names are guesses.
-#include "audio/Curve.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "math/KeyedCurve.h"
 #include "world/Entity.h"
 
 struct CurveOwner {
     u8 unk00[8];
-    SoundCurve mCurve;  // 0x08
+    KeyedCurve mCurve;  // 0x08
 };
 
 struct CurveDriver : ComponentWith<CurveOwner> {

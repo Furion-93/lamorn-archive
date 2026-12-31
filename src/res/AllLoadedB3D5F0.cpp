@@ -12,7 +12,7 @@ bool AreUnpackJobsDone(const u32* indices, u32 count) {
     UnpackJobs* jobs = gUnpackJobs;
     if (!jobs)
         return false;
-    nn::os::LockMutex(&jobs->mMutex);
+    ScopedLock lock(&jobs->mMutex);
     bool areAllDone = false;
     if (count != 0) {
         u64 i = 0;
@@ -24,6 +24,5 @@ bool AreUnpackJobsDone(const u32* indices, u32 count) {
     } else {
         areAllDone = true;
     }
-    nn::os::UnlockMutex(&jobs->mMutex);
     return areAllDone;
 }

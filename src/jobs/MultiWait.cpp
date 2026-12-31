@@ -1,5 +1,5 @@
-// MultiWait destructor (render/RenderDevice.h).
-#include "render/RenderDevice.h"
+// MultiWait destructor (jobs/WorkerGroup.h).
+#include "jobs/WorkerGroup.h"
 
 // 0x7100D3484C
 MultiWait::~MultiWait() {

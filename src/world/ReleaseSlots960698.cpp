@@ -8,11 +8,12 @@
 // 48 states; a broken slot key reset and a broken config copy are caught.
 #include "ai/NaniteArms.h"
 #include "game/ComponentTypes.h"
+#include "util/HeapArray.h"
 #include "world/Entity.h"
 
 bool IsNotReady(EntityBase* arm) __asm__("Fn_7100960B88");
 NaniteArm* FindArmOfEntity(EntityWorld* world, u32 handle) __asm__("Fn_71007BDA48");
-void AddIndex(IndexVector* v, const s32* value) __asm__("Fn_7100941D4C");
+void AddIndex(HeapArray<s32>* v, const s32* value) __asm__("Fn_7100941D4C");
 void SetAction(NaniteArm* arm, EntityWorld* world, const ArmReference* action) __asm__("Fn_7100960BEC");
 const ArmReference* GetNextAction(EntityBase* source, EntityWorld* world,
                                   ArmReference* action) __asm__("Fn_7100A7ED74");

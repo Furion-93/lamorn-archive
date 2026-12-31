@@ -7,6 +7,7 @@
 // tools/synth/Rebuild610DE8.py: REAL-EQUAL, 96 % covered.
 #include "game/EntityComponent.h"
 #include "types.h"
+#include "util/BoundCallback.h"
 
 struct Entity;
 struct EntityWorld;
@@ -15,13 +16,6 @@ struct Context;
 
 struct Resource {
     virtual ~Resource();
-};
-
-struct Callback {
-    void* mObj;     // 0x00
-    void* mFunc;    // 0x08
-    u64 mUnk10;
-    u64 mUnk18;
 };
 
 struct Handle {
@@ -63,7 +57,7 @@ struct Self : ComponentWith<const Desc> {
 
 EntityBase* FindEntity(const Entity* params, EntityWorld* world)
     __asm__("_Z16FindEntity4EA0D0RK8ParamSetP11EntityWorld");
-Handle AddCallback(EntityBase* entity, const Callback& cb) __asm__("Fn_71008C1F4C");
+Handle AddCallback(EntityBase* entity, const BoundCallback& cb) __asm__("Fn_71008C1F4C");
 Context* SceneKeyOf(const Entity* params) __asm__("Fn_710049BE64");
 u32 GetMask(Context* context) __asm__("Fn_7100611010");
 Resource* Create(const Entry* entry, Context* context, const Options* options,
@@ -78,7 +72,7 @@ void Rebuild(Self* self, EntityWorld* world) {
     const Desc* desc = self->mProps; // hot 1
     EntityBase* entity = FindEntity(self->mEntity, world);
     if (entity) {
-        Handle handle = AddCallback(entity, Callback{self, (void*)&Init, 0, 0});
+        Handle handle = AddCallback(entity, BoundCallback{self, (void*)&Init});
         Resource* p = handle.mPtr;
         handle.mPtr = nullptr;
         Resource* old = self->mCallback;

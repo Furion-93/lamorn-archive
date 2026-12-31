@@ -10,6 +10,7 @@
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
 #include "ui/ImageWidget.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/TaggedAlloc.h"
 
@@ -35,13 +36,7 @@ bool GetTextBounds(TextComponent* text, Box* bounds) __asm__("Fn_71000F5874");  
 [[gnu::noinline]] CMenuItemArea::CMenuItemArea(ComponentDesc* desc) {  // hot 100000
     new ((void*)this)::Component((ComponentCreateDesc*)desc);
     *(const void**)this = vt_CMenuItemArea;
-    mTicker.mNext = nullptr;
-    mTicker.mSignal = nullptr;
-    mTicker.mPrev = nullptr;
-    mTicker.mAllLinks[0] = nullptr;
-    mTicker.mAllLinks[1] = nullptr;
-    mTicker.mTarget = (Ticker::Target*)this;
-    mTicker.mFunction = (void (Ticker::Target::*)(StateContext*, f32))&CMenuItemArea::Tick;
+    mTicker.Init(this, &CMenuItemArea::Tick);
     mContent.mCount = 0;
     mContent.mCapacity = 0;
     mContent.mData = nullptr;
@@ -98,9 +93,7 @@ u32 CMenuItemArea::GetClassType() const {
     if (handles.mCapacity >= capacity)
         return;
     u32* data = (u32*)AllocArray((s64)(s32)capacity * sizeof(u32));  // cold
-    u32* to = data;  // cold
-    for (u32 *from = handles.mData, *end = from + handles.mCount; from != end; from++, to++)
-        *to = *from;  // cold
+    CopyAllItemsTo(&handles, data);  // cold
     Free(handles.mData);  // cold
     handles.mData = data;  // cold
     handles.mCapacity = capacity;  // cold

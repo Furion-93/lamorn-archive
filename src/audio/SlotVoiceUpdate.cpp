@@ -5,6 +5,7 @@
 #include "audio/GainDb.h"
 #include "audio/ListenerAngle.h"
 #include "audio/OutputModeGain.h"
+#include "audio/SlotCommands.h"
 #include "audio/SlotVoice.h"
 #include "audio/VoiceFilter.h"
 #include "audio/VoicePan.h"
@@ -49,7 +50,7 @@ struct VoiceSoundState {
         u8 mTarget;      // 0x00: 8..10 set the parameter, others scale it; 11 also enables it
         u8 mInput;       // 0x01, index into the slot's inputs (AudioSlot+0x348)
         u8 unk02[6];
-        SoundCurve mCurve;   // 0x08
+        KeyedCurve mCurve;   // 0x08
         CurveCache mCache;   // 0x38
         u8 unk54[4];
     };
@@ -87,7 +88,6 @@ void PushVoiceFilterHeap(void* heap, const VoiceFilter* filter);                
 void PushEmptyVoiceFilterHeap(void* heap);                                          // 0x7100DD5418
 // 0: different, 1: merged into `into` (its source is replaced), 2: dropped
 s32 MergeFilter(MixerFilter* into, const MixerFilter* f);                           // 0x7100181040
-void ResizeGainHeap(f32 fill, void* heap, s64 count);                               // 0x710005F33C
 bool IsFlatFilter(const MixerFilter* f);                                            // 0x7100DCC070
 bool IsValidFilter(const MixerFilter* f, u32 sampleRate);                           // 0x7100DCC0B4
 MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate);           // 0x71001811A8
@@ -126,8 +126,10 @@ struct VoiceRoutes {
 void ApplyMixerRules(void* rules, u8 channel, VoiceMix* mix);  // 0x7100DD5A40
 void RouteVoice(void* router, u8 channel, const VoicePosition* position, VoiceMix* mix, MixerStates* states, VoiceRoutes* out);  // 0x71002D76C0
 extern void* gVoiceRouter;  // 0x7101833070
-f32 GetSlotPan(AudioSlot* slot, const SoundCurve* curve, CurveCache* cache, f32 time);       // 0x7100B89BB4
-f32 GetSlotPanDepth(AudioSlot* slot, const SoundCurve* curve, CurveCache* cache, f32 time);  // 0x7100B89CC4
+f32 GetSlotPan(AudioSlot* slot, const KeyedCurve* curve, CurveCache* cache,
+               f32 time) __asm__("_Z10GetSlotPanP9AudioSlotPK10SoundCurveP10CurveCachef");  // 0x7100B89BB4
+f32 GetSlotPanDepth(AudioSlot* slot, const KeyedCurve* curve, CurveCache* cache,
+                    f32 time) __asm__("_Z15GetSlotPanDepthP9AudioSlotPK10SoundCurveP10CurveCachef");  // 0x7100B89CC4
 void PanDefault(const void* format, VoiceOutputs* out);                                    // 0x7100DCD2E0
 void PanStereo(const void* format, const f32* pan, VoiceOutputs* out);                     // 0x7100DCD370
 void SetSoundOutputs(Sound* sound, AudioEngine* engine, const VoiceOutputs* outputs, f32 gain, f32 range);  // 0x7100DCCBA0
@@ -386,7 +388,7 @@ static inline void SetChannelGains(VoiceGains& gains, AudioSlot* slot, u32 n) {
         gains.mBegin = heap.mData;
     }
     if (gains.mOnHeap) {
-        ResizeGainHeap(1.0f, &gains.mHeap, n);
+        ResizeSlotParams(1.0f, (SlotParams*)&gains.mHeap, n);
         gains.mBegin = gains.mHeap.mData;
     } else {
         s64 add = (s64)n - gains.mInline.mCount;

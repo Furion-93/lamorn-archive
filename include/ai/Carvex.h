@@ -9,6 +9,7 @@
 #include "math/Near.h"
 #include "physics/PhysicsBody.h"
 #include "util/FastMath.h"
+#include "util/Ring.h"
 
 // the component kTypeCarvexCore, found from the vines through the core's entity
 struct CarvexCore : AiComponent {
@@ -29,12 +30,7 @@ struct VineFacingProps {
 };
 
 // the last velocities of the target
-struct VelocityRing {
-    s32 mCount;              // 0x000
-    AudioVec3 mSamples[30];  // 0x004
-    AudioVec3* mFirst;       // 0x170
-    AudioVec3* mEnd;         // 0x178
-};
+typedef InlineRing<AudioVec3, 30> VelocityRing;
 
 struct TurnNode {
     u8 _00[0x24];

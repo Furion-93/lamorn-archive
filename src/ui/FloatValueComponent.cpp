@@ -25,7 +25,7 @@ bool CFloatValueComponent::SetValue(StateContext* ctx, f32 value) {
     mListeners.Notify(ctx);  // inline Notify
     {
         SenderInfo sender;
-        FillSender(sender);
+        FillOwnSender(sender);
         ValueArgs args(NewFloatValue(mValue));
         Fire(ctx, kStateChanged, &args.mArgs, &sender);
     }
@@ -43,7 +43,7 @@ void CFloatValueComponent::SendValue(StateContext* ctx, SenderInfo* sender) {
 [[gnu::always_inline]] inline void CFloatValueComponent::SendStartValueInline(StateContext* ctx) {
     mStartPending = false;
     SenderInfo sender;
-    FillSender(sender);
+    FillOwnSender(sender);
     SendValue(ctx, &sender);
 }
 

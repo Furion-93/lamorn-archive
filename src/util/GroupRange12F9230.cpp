@@ -1,17 +1,10 @@
 // Group i of a grouped u32 table as a small vector: the group's elements run from its start offset to
 // the next group's (the last group ends at the total at +0x278). Names are guesses.
 #include "types.h"
+#include "util/SpillArray.h"
 
-struct SmallVecU32_1261030 {
-    s32 mCount;      // 0x00
-    bool mOnHeap;    // 0x04
-    u8 _05[3];
-    u32 mUnk08;      // 0x08
-    u32 mInline[0x11];  // 0x0C
-    void* mHeap[2];  // 0x50
-    u32* mBegin;     // 0x60
-
-    SmallVecU32_1261030() : mCount(0), mOnHeap(false), mUnk08(0), mHeap{}, mBegin(mInline) {}
+struct SmallVecU32_1261030 : SpillArray<u32, 16> {
+    SmallVecU32_1261030() { Init(); }
     SmallVecU32_1261030(const SmallVecU32_1261030& other);  // 0x7101261030
 };
 
@@ -36,6 +29,6 @@ SmallVecU32_1261030 Groups::Group(s32 i) const {
     SmallVecU32_1261030 r;
     const s32* start = &mStarts[i];
     const s32* end = i < mGroupCount - 1 ? start + 1 : &mTotal;
-    InsertRange(&r, r.mBegin, mValues + *start, mValues + *end);
+    InsertRange(&r, r.mData, mValues + *start, mValues + *end);
     return r;
 }

@@ -26,11 +26,7 @@ IdCallback* IdCallbackArray::Insert(IdCallback* pos, const IdCallback& item) {  
         IdCallback* d = &mData[i + 1];
         const IdCallback* s = &mData[i];
         d->mId = s->mId;
-        d->mCallback.mSelf = s->mCallback.mSelf;
-        __builtin_memcpy(&d->mCallback.mInvoke, &s->mCallback.mInvoke, 16);
-        d->mCallback.mFn = s->mCallback.mFn;
-        if (d->mCallback.mFn)
-            d->mCallback.mSelf = &d->mCallback;  // cold
+        d->mCallback.Assign(s->mCallback);  // inline Assign
     }
     new (&mData[idx]) IdCallback(item);
     mCount++;

@@ -42,8 +42,8 @@ struct ModelComponent : CEntityComponent {
 OFFSET_ASSERT(ModelComponent, mRenderer, 0x148);
 
 [[gnu::always_inline]] inline ImageRenderer* FindRenderer(EntityWorld* world, const Entity* entity) {
-    if (entity->mRendererCount != 0) {
-        if (ImageRenderer* renderer = entity->mRenderers[0])
+    if (entity->mRenderers.mCount != 0) {
+        if (ImageRenderer* renderer = entity->mRenderers.mData[0])
             return renderer;
     }
     u32 handle = FindSiblingOfClass(entity, kTypeImageWidget);

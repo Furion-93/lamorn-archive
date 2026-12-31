@@ -631,8 +631,9 @@ Callees von `UpdateSlotChannels` in `src/audio/SlotVoice*.cpp`: Voice- und Timer
 `SlotVoiceData::Update` (0x71000B1E54, 17 KB) ist analysiert, aber noch nicht geschrieben.
 
 - **`SlotVoice::Owner` ist 0x278 Byte groß**, nicht 0xA0: Die Items eines Layers liegen in diesem
-  Abstand (`UpdateSlotChannels` lief vorher mit falscher Schrittweite). Die Kurven (6 × `SoundCurve`,
-  0x30 Byte) und Kurvenpunkte des Sounds sind jetzt benannt (`include/audio/Curve.h`).
+  Abstand (`UpdateSlotChannels` lief vorher mit falscher Schrittweite). Die Kurven (6 × `KeyedCurve`,
+  0x30 Byte) und Kurvenpunkte des Sounds sind jetzt benannt (`include/math/KeyedCurve.h`,
+  `include/audio/Curve.h`).
 - **Tail Padding:** `SlotVoiceData::mSampleRate` liegt bei 0x24 im Tail Padding der Basis `SlotVoice`
   (nicht-POD wegen des Destruktors); der Basis-Konstruktor setzt 0x00–0x1C, dann folgen die Member in
   Deklarationsreihenfolge, genau wie im Original.
@@ -3147,6 +3148,100 @@ Offen bleiben unter anderem `0x7100F16398` (Register zweier Multiplikationen), `
 Endaufruf), `0x7100C27CDC` (Ende der Schleife) und die Funktionen mit eingesetztem `FilteredIterator::Next` (`0x710086E180`,
 `0x71008D0808`), wo das Original das Listenende im seltenen Zweig auf den Stack auslagert.
 
+### Einunddreißigste Runde
+
+Weitere 74 Funktionen aus `src/ctor/`, fast alle lesen einen Eigenschaftsblock aus einem Stream (`u16` Anzahl, dann je `u32` Id,
+`u16` Größe, Wert) oder messen, wie viel Speicher er braucht. Sie ließen sich aus der Liste der Fälle im Original erzeugen und
+unterscheiden sich fast nur in den Zählern:
+
+- **Alle Zähler gemeinsam suchen:** Zuerst bekommt jede Zeile der Funktion einen eigenen `// count`, auch jede `} else if`- und
+  `} else {`-Zeile. Dann werden alle zusammen verändert, erst einzeln der Reihe nach, danach zufällig. Schritte ohne Verschlechterung
+  gelten mit. Zum Schluss fallen die Angaben weg, ohne die der Code gleich bleibt, meist mehr als die Hälfte.
+- **Beim gelösten Verwandten anfangen:** Die Zähler einer schon passenden Funktion derselben Bauart treffen oft sofort
+  (Leser wie `0x7100C9F63C`, Messdurchgänge wie `0x71004A6554`).
+- **Folge der Fälle:** Sie bestimmt die Lage der Blöcke und welche `add xN, self, #n` vor die Schleife kommen. Ob `switch` oder
+  `if`-Kette, vorwärts oder rückwärts, der letzte Fall zuerst: Alle Formen probieren, bevor man an den Zählern feilt
+  (`0x710054A59C`, `0x7100C8B40C`, `0x71007860A4`).
+- **Lesefunktionen aus `stream/ReadRare.h`:** Jeder Wert braucht seine eigene (`ReadLongRare2`, `3`, `4`). Für die Anzahl passt meist
+  `ReadCountRare`, für die Größe `ReadShortRare` oder `ReadCountRareLast`; beide immer als Paar tauschen.
+- **Ende direkt hinter dem Test der Anzahl:** `if (count == 0) { asm(""); return; }` und dahinter `asm("");` mit einem Zähler, dann
+  `do … while` (`0x7100428BB0`). Liegt das Ende in der Mitte, genügt die einfache `for`-Schleife.
+- **Ersatzwert einer Enum-Tabelle:** `asm("");  // count 20000` im `else`-Zweig gibt dem Block ein eigenes Gewicht. Damit lässt er sich
+  zwischen die übrigen seltenen Blöcke legen (`0x7100C9EE20`; `FindEnum` in `game/EnumMap.h`).
+- **Geladene Referenz:** Das Freigeben am Ende hat ein eigenes Gewicht: `// inline warm n ~LoadedPtr` an der Zeile, die den Block
+  beendet (`stream/LoadedPtr.h`, `0x71004C7AD8`).
+- **Messen mit der Summe im Speicher:** Bekommt ein Aufruf `&acc`, liegt `acc` auf dem Stack. Dann müssen `align` und `total`
+  Zwischenwerte sein, die in beiden Zweigen gesetzt und danach gespeichert werden (`0x7100633D14`, `0x71006A32C4`).
+
+Offen bleiben Messdurchgänge mit vielen Fällen, in denen `acc.mAlign` auf den Stack ausgelagert wird (`0x7100C63CA0`, `0x71007E6A40`),
+und Leser, bei denen nur ein Block falsch liegt (`0x7100752F28`). In `0x71006B29E4` stehen
+nur vier gleich lange Aufrufblöcke in anderer Folge.
+
+### Zweiunddreißigste Runde
+
+63 Funktionen aus `src/ctor/`. Fast alle füllen, leeren oder vergrößern einen Vektor, oder sie legen ein geteiltes
+Objekt in einer Arena an. Gemeinsam sind jetzt `include/util/ArenaVec.h`, `AllocTag.h` und `MadeShared.h`.
+
+- **`ldrb w8; cmp w8, #0; ccmp x1, #N, #0, eq; b.hs; ret`** am Anfang (Array mit eingebauten ersten Elementen zieht auf
+  den Heap um): `if (__builtin_unpredictable(array->mOnHeap || count <= 4)) return;`. Ohne `__builtin_unpredictable` prüft
+  clang zuerst `count`, und der Prolog steht vor dem frühen `ret`; `|` ergibt `cset; orr`. Zähler ändern daran nichts.
+  So passen 0x710019A0D0, 0x710019A22C, 0x7100275F28, 0x71006FD350, 0x7100756564 und 0x7100B60420.
+- **`cmp w8, #0; ldr x0; ccmp x0, #0, #4, ne`** (gehört der Zeiger uns, und gibt es ihn): beide Felder erst in Variablen
+  lesen, dann `if (owned & (object != nullptr))` (0x710019A22C).
+- **Früher `ret`, den der Epilog mitbenutzt (`ldp …; b <früher ret>`):** clang verdoppelt `ret` nur in Blöcke, deren
+  absoluter Zähler über einer Schwelle liegt. Der ganze Rumpf braucht also kleine Zähler (1 bis 250), meist mit
+  `[[gnu::cold]]`. Die Verhältnisse allein genügen nicht.
+- **Eigenen Puffer freigeben, `cmp; b.eq; cbnz`:** `if (vec->mBuffer == data) vec->mBuffer = vec; else if (data)
+  HeapFree(data);`. Steht `cbz data` zuerst, umschließt `if (data)` beide Fälle.
+- **Platz aus der Arena:** `next = arena->mBase + arena->mUsed`, aufrunden, dann
+  `arena->mUsed = (u64)((u8*)items + size) + (arena->mUsed - (u64)next)`. Eine andere Klammerung ändert die Reihenfolge
+  der Additionen.
+- **Geteiltes Objekt in Arena oder Heap** (0x7100C8A3B0 und 16 weitere): Bei `if (arena && Platz >= sizeof(Block))`
+  entscheidet der Zähler des Heap-Zweigs, welcher der beiden Wege hinter der Funktion steht. Die zweite Form hält
+  `{arena, block}` zuerst auf dem Stack und zieht es danach in den Block um; der alte Zeiger wird vorher gelesen.
+- **Überflüssiges Nullen nach einem großen `memset`:** Einzelne Null-Stores streicht LLVM, ein kleines
+  `__builtin_memset(x, 0, 16)` danach nicht (0x7100C53A80).
+- **`cmp count, twice; csel hi`:** `std::max` über Zeiger (`const u64* larger = count > twice ? &count : &twice;`); der
+  einfache Ausdruck wird zu `umax` mit vertauschten Operanden.
+- **`cmp x8, w20, uxtw` oder `add x10, x1, w8, sxtw`**, obwohl der Wert noch gebraucht wird: Die Funktion ist auf Größe
+  optimiert, also `[[gnu::cold]]`.
+- **Eigenes `sxtw` vor einer Schleife zum Leeren:** `s64 left = vec->mCount; __builtin_assume(left <= current);
+  if (left != 0) …`.
+- **Gleich benannte `static inline`-Leser in mehreren Dateien** teilen sich ein Profil: Einzeln gebaut passt die Funktion,
+  zusammen nicht. Besser die Leser aus `stream/ReadRare.h` nehmen, sonst den Namen je Datei eindeutig machen.
+- **Suche:** Simuliertes Abkühlen über alle Zähler (Werte aus einer Liste, mal 0,3 bis 3, zwei tauschen, einen an einen
+  anderen angleichen, Fälle eines `switch` umordnen) findet weit mehr als zufälliges Ziehen mit anschließendem Klettern.
+
+**Offen (M):**
+
+- 0x7100401510: nur `stp …; add x27` statt `stp …, [x27], #0x78`. 0x71003B6610: zwei getrennte frühe Prüfungen.
+- 0x71004461C8: nur `ret` statt `b <früher ret>`. 0x71005D8F80: Ende einer Schleife (`b.ne` statt `b.eq; b`).
+- 0x71001C3130 und 0x7100195750: Quicksort über `u32`, die Schleifen der Aufteilung liegen anders.
+- 0x710014008C, 0x7100769350, 0x7100427A30: andere Reihenfolge der Operanden oder Register.
+
+### Dreiunddreißigste Runde
+
+Neun Funktionen aus `src/ctor/`. Gemeinsam sind jetzt `include/stream/BlockMeasure.h` und `include/util/QueuedOwner.h`.
+
+- **Speicherbedarf einer Liste im Strom messen** (0x7100937F00, 0x7100992F50, 0x71009F28B0): Die Anzahl kommt aus
+  `ReadLongRare*` in `stream/ReadRare.h`. Jede eigene Schreibweise des Lesers vertauscht das `csel` (`eq` statt `ne`).
+- **Destruktor mit Schlange, Liste und Ziel** (0x7100B3E770, 0x7100BAEB08, 0x7100BAEBE4): Die Liste zuerst in einen Zeiger
+  (`list = &self->mNodes`), dann `while (Node* node = list->mHead)`. Die Zähler einer gelösten Schwester passen oft sofort.
+- **`sub w8, #1; cmp w8, #4; b.hi` vor einer Sprungtabelle, in der ein Fall nichts tut:** den Fall im `switch` weglassen,
+  nicht als leeres `case` schreiben, und die übrigen mit `[[fallthrough]]` verbinden (0x7100D34660). Ein eigenes `if` vor
+  dem `switch` ergibt die Prüfung doppelt.
+- **Mehrere Heaps nacheinander nach dem Besitzer fragen** (0x710004AD50): Schleife und `return Free(…)` je Heap
+  ausschreiben. Ein gemeinsames `static inline bool Owns(…)` legt den Aufruf hinter die Schleife.
+- **`ldrb w9, [x0]` vor `ldr x8, [x1, #8]`:** Das Feld steht erst im Ausdruck, in dem es gebraucht wird, nicht in einer
+  eigenen Variablen am Anfang (0x7100BAA6D0).
+
+**Offen (M):**
+
+- 0x7101041068, 0x7101041498, 0x710104169C, 0x71010E78D8, 0x71010E7F14 und 0x71010E8118: Am Ende der Schleife steht
+  `b.ne; b` statt `b.eq; b`. Ein Raster über alle Zähler der Schleife ändert daran nichts.
+- 0x7100B56980 (`cmp` mit vertauschten Operanden) und 0x7100F5B9C8 (`fadd` mit vertauschten Operanden): Clang ordnet sie
+  selbst, die Schreibweise ist ohne Wirkung.
+
 ## Form und Zähler gemeinsam suchen (`tools/formfit.py`, 28.12.2026)
 
 Kleine allgemeine Funktionen (`Reserve`, `InsertElements`, `MeasureList`) blieben lange bei 2 bis 40 Abweichungen, weil
@@ -3290,3 +3385,61 @@ dahinter. `include/stream/ReadRare.h` hat dafür `ReadLongRareLast`, `ReadLongRa
 - **Verwandte Helfer tauschen:** Für jeden aufgerufenen Helfer die mit gleichem Wortstamm einsetzen (`FindTypedEntityOnce` gegen
   `FindTypedEntityEven`, `HeapFreeSel` gegen `HeapFree`). Das kostet je Funktion Sekunden und zeigt oft den richtigen.
 - **`[[clang::minsize]]` allein** brachte bei 2885 offenen Funktionen keinen direkten Treffer.
+
+## Summe immer speichern, weggelassene Argumente, gerundete Häufigkeiten (30.12.2026)
+
+- **Messen mit `&acc`:** Geht die Adresse der Summe an einen anderen Aufruf (`acc = MeasureArray…(&acc, in)`), steht im Original
+  `stp x20, x21, [sp]` vor dem Schleifenende und nicht hinter der Rechnung. Die Summe wird also auch bei leerem Teil geschrieben:
+  `sum.mAlign = acc.mAlign; if (r.mSize != 0) {…  // cold} else { sum.mSize = acc.mSize; } acc = sum;`. Mit `AddPart` ist das nicht
+  zu erreichen, gleich welche Zähler. Von 31 fast passenden Messfunktionen stimmten danach sechs sofort (`0x7100A66384`).
+- **Gerundete Häufigkeiten:** Zwei gleich häufige Fälle können in vertauschter Reihenfolge stehen, weil clang die Wahrscheinlichkeiten
+  im Vergleichsbaum rundet. Welcher vorne steht, hängt dann vom Verhältnis der Fälle zu `default` ab, nicht von der Reihenfolge in der
+  Quelle. In `0x7100A7FBD4` half ein `default`, das weit häufiger ist als die Fälle.
+- **Konstante Argumente fehlen vor einem Aufruf** (`mov w3, wzr; mov w4, #6`): Die gerufene Funktion steht in derselben Datei und
+  benutzt sie nicht, deshalb lässt clang sie weg. Als `[[gnu::used]] inline` bleiben sie stehen (`0x7100912F88`).
+- **`and w8, w0, #0xff` hinter einem Aufruf:** Die Funktion gibt `u32` zurück, gespeichert wird in ein `u8` (`0x710083C6C0`).
+- **Zwei Konstanten vor einem gemeinsamen `fadd`:** `f32 turn = A; if (d > pi || (turn = B, d < -pi)) d = d + turn;` (`0x7100736138`).
+- **Liste in zwei Durchgängen leeren:** den Anfang einmal in eine Variable lesen, früh zurückkehren und zwei `do … while` schreiben, der
+  Rumpf dahinter `// cold` (`0x7100DC8D38`).
+- **Lesefunktionen mit seltenem Dateizugriff** (`ReadLongRare`) in `[[gnu::cold]]` treffen auch ganz einfache Leser, die nur Zahlen
+  hintereinander lesen (`0x710032F15C`).
+
+## Kleine Funktionen neu schreiben, leere Listen, Reihenfolge der Argumente (30.12.2026)
+
+- **Übersetzte Funktionen (`src/lifted`) von Hand neu schreiben:** Natürliches C++ mit Structs, Zeigerschleifen und verschachtelten
+  Aufrufen stimmt bei kleinen Funktionen in etwa der Hälfte der Fälle sofort, auch wo Regeln auf dem übersetzten Code nichts brachten
+  (`src/unk/SmallArrays1.cpp`, `SmallQueries1.cpp`, `SmallSteps1.cpp`, `SmallLookups1.cpp`, `SmallTests1.cpp`).
+- **`for (T *it = items, *end = it + count; it != end; ++it)`** gibt `subs` vor dem `add` des Zeigers.
+- **Schleife über eine Liste, der Leerfall steht ganz hinten** (`mov w0, #1; b` hinter dem `ret`): den Leerfall ausschreiben,
+  `if (!self->mCount) return true;  // cold`, und die Funktion `[[gnu::cold]]` machen (`0x7100F1AF10`, `0x710110538C`, `0x71008CDDA0`).
+- **Viele kleine Funktionen liefen im Original nie:** `[[gnu::cold]]` oder `// cold` an der Funktion verhindert das Abschälen und
+  Ausrollen von Schleifen und holt Fließkommawerte aus dem Speicher statt mit `mov`.
+- **`cmp; fccmp; fccmp; fcsel`:** Alle Vergleiche mit `&` statt `&&` in ein `bool`, dann ein `?:` (`0x7101363384`).
+- **Speicher holen mit Nullprüfung hinter der Schleife:** ausgeschrieben als `if (n * sizeof(T) == 0) p = nullptr; else p =
+  (T*)HeapAllocArray(…)` statt des Helfers, mit Häufigkeiten (`0x710073DF34`, `0x7100647B74`).
+- **Alte Umwege für LLVM 19 schaden:** `gNullResourceDirect`, `asm("" : "+r"(…))` und `Opaque(…)` weglassen, `gNullResource.AddRef()`
+  reicht (`0x7100AEF70C`, `0x7100DA1B10`).
+- **Reihenfolge der Operanden bei `orr` und `add`** folgt den Ladebefehlen: erst den Schlüssel lesen, dann die leere Maske anlegen,
+  dann `|=`. Ganze Felder als `for` mit `#pragma clang loop unroll(full)` (`0x7100197D78`).
+- **Verschachtelte Ausdrücke in Variablen aufteilen** ordnet Argumente und Ladebefehle, zum Beispiel `const void* items =
+  other.mItems;` vor `memcpy` oder `char* text = buf + 10;` vor `va_start` (`0x71001EB330`).
+- **Ergebnis-Struct auf null setzen:** Die Reihenfolge der `stp` folgt einzeln gesetzten Feldern; ein `__builtin_memset` über ein Feld
+  trennt es von seinem Nachbarn (`0x7100D44D44`).
+
+## Erst laden, dann speichern; Klassen als Argument; Adresse wählen (31.12.2026)
+
+- **Alle Ladebefehle vor dem ersten `str`:** Das Original kopierte die Eingaben zuerst in lokale Werte (Matrix, Größe, Skala) und
+  schrieb dann. Mit direkten Zuweisungen muss der Compiler wegen möglicher Überlappung neu laden. Also `Vec3 center = {…}; Vec3 axis =
+  {…};` vor `self->mCenter = center;` (`0x71010FF9B0`, `0x71010160D0`, `0x7100DEA864`).
+- **`mov x2, x1` oder `and x, x, #0xffffffff` für einen 32-Bit-Wert:** Der Parameter ist eine kleine Klasse (`struct IdArg { u32
+  mValue; }`) und kein `u32` (`0x7100329870`).
+- **`csel` zwischen zwei Adressen, danach ein `ldr`:** im Quelltext die Adresse der Globalen wählen (`T** p = &gDefault; if (…) p =
+  &gFirst; return *p;`), nicht den Wert (`0x7100D3A4EC`, `0x7100D3A558`).
+- **`add` für beide Zweige eines `?:` auf Felder:** Verweise auf ganze Unterstrukturen wählen, `const Place& next = b.mHas ? b : a;`
+  (`0x71004DAAE8`).
+- **Standardwerte einer Klasse:** `MakeValue<T>` (`util/ValueBlock.h`) mit Startwerten an den Feldern stimmt sofort. Zwei Werte, die
+  das Original als ein `stur x` schreibt, obwohl davor Nullen stehen, kommen aus einer Konstanten (`T mTimes = kTimes;`, `0x71012AA3E0`).
+- **Statisches Objekt in einer Funktion:** `static T x __asm__("g_71…");` in einer `inline`-Funktion, der Konstruktor der Elemente
+  ausgeschrieben, sonst fällt der Schutz (`__cxa_guard_acquire`) weg (`0x71008661D0`).
+- **Größenvergleich mit gerundeter Differenz:** `cset` aus `fnmul`/`fmsub` heißt: Eine Seite des Skalarprodukts ist negiert, nicht der
+  Vergleich gedreht (`0x71012CCD24`).

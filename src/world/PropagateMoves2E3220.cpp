@@ -10,34 +10,20 @@
 #include "memory/Alloc.h"
 #include "util/CString.h"
 #include "util/OwnedHeapArray.h"
+#include "util/SpillArray.h"
 #include "world/Spawner.h"
 
 // a handle list that lives inline up to 32 entries and moves to the heap past that
-struct HandleSet {
-    s32 mCount;        // 0x00
-    bool mOnHeap;      // 0x04
-    s32 mInlineCount;  // 0x08
-    u32 mInline[32];   // 0x0C
-    u8 _8C[4];
-    s32 mHeapCount;  // 0x90
-    s32 mHeapCap;    // 0x94
-    u32* mHeap;      // 0x98
-    u32* mData;      // 0xA0
-
-    HandleSet()
-        : mCount(0), mOnHeap(false), mInlineCount(0), mHeapCount(0), mHeapCap(0), mHeap(nullptr), mData(mInline) {}
-    ~HandleSet() { Free(mHeap); }
+struct HandleSet : SpillArray<u32, 32> {
+    HandleSet() { Init(); }
+    ~HandleSet() { Free(mHeap.mData); }
 };
 static_assert(sizeof(HandleSet) == 0xA8);
 
 using GrowingHandles = FreedArray<u32>;
 
-struct World;
-
 static constexpr u32 kLinkParent = 'TEMP';
 
-u32 FindLinkedTarget(CEntityComponent* self, World* objects, u32 kind)
-    __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");
 void MakeRoomForOne(HandleSet* set) __asm__("Fn_71001F43E4");
 void AddHandle(HandleSet* set, const u32* handle) __asm__("Fn_710026DFF8");
 void InsertSet(HandleSet* set, u32* pos, const u32* end, const u32* begin) __asm__("Fn_71002E3B98");
@@ -46,7 +32,8 @@ EntityBase* CastEntity(EntityBase* component) __asm__("_Z16CastEntity2E38F8P10En
 void GetChildren(EntityBase* component, EntityWorld* world, u64 unk, GrowingHandles* out)
     __asm__("_Z10Init2E3A2CP9Obj2E3A2CPhmS1_");
 
-void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __asm__("fn_71002E3220");  // 0x71002E3220
+void MoveChildren(ObjectSpawner* self, EntityWorld* world, GrowingHandles* spawned)
+    __asm__("fn_71002E3220");  // 0x71002E3220
 
 [[gnu::always_inline]] static inline Entity* FindEntity(const EntityEntry* table, u32 handle) {
     EntityBase* component = LiveAt(table, handle);
@@ -72,7 +59,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
     s32 last = set->mCount - 1;
     u32 handle = set->mData[last];
     set->mCount = last;
-    (set->mOnHeap ? set->mHeapCount : set->mInlineCount)--;
+    (set->mIsOnHeap ? set->mHeap.mCount : set->mInlineCount)--;
     return handle;
 }
 
@@ -80,7 +67,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
 [[gnu::always_inline]] static inline void AddRoot(HandleSet* roots, const GrowingHandles* spawned, EntityWorld* world,
                                                   Entity* entity) {
     while (entity) {
-        u32 parent = FindLinkedTarget((CEntityComponent*)entity, (World*)world->mObjectTable, kLinkParent);
+        u32 parent = FindLinkedTarget((CEntityComponent*)entity, world->mObjectTable, kLinkParent);
         if (Contains(roots->mData, roots->mData + roots->mCount, parent))
             return;
         if (!Contains(spawned->mData, spawned->mData + spawned->mCount, parent)) {
@@ -117,7 +104,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
 }
 
 // 0x71002E3220
-void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) {
+void MoveChildren(ObjectSpawner* self, EntityWorld* world, GrowingHandles* spawned) {
     if (spawned->mCount < 2)
         return;
     EntityEntry* table = world->mEntries;
@@ -144,7 +131,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) {
                 Push(&work, child->mHandle);
         }
     }
-    if (self->mProps->mKeepsAsStart) {
+    if (self->Props<SpawnerProps>()->mKeepsAsStart) {
         for (u32 *it = spawned->mData, *end = it + spawned->mCount; it != end; it++) {
             if (Entity* entity = FindEntity(table, *it))
                 memcpy(&entity->mStart, &entity->mPlace->mToWorld, sizeof(entity->mStart));

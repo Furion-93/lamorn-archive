@@ -1,5 +1,5 @@
 // Component of type 0x70156B52; what it does is not known.
-// Component with a callback, owned objects, shared pointers, a slot entry, a listener list and
+// Component with a listener, owned objects, shared pointers, a slot entry, a listener list and
 // owned-object arrays with inline storage that spill to the heap (only the destructor is known).
 // Names are guesses. The hot path matches; the rare blocks are laid out in another order than the
 // original (the listener loops must have no count, or they get tail-duplicated).
@@ -9,8 +9,7 @@ struct Component70156B52 : Component {
     ~Component70156B52() __asm__("Fn_7100BECB70");  // 0x7100BECB70
 
     u64 _38;
-    Callback callback;  // 0x40
-    u8 _50[0x80 - 0x50];
+    ComponentListener listener;  // 0x40
     ComponentUnique objectA;  // 0x80
     ComponentUnique objectB;  // 0x88
     u64 _90;

@@ -6,6 +6,7 @@
 #include "ui/BoolStoreComponent.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/SpillArray.h"
 #include "world/FirstLinked.h"
 
 // lets only components through that are enabled and active
@@ -14,18 +15,7 @@ struct LinkFilter {
 };
 
 // the handles of linked components: a small vector with inline room
-struct LinkedHandles {
-    LinkedHandles() : mCount(0), mUnk04(0), mUnk08(0), mUnk90(0), mHeap(nullptr), mData(mInline) {}
-    ~LinkedHandles() { HeapFree(mHeap); }
-
-    s32 mCount;       // 0x00
-    u8 mUnk04;        // 0x04
-    u32 mUnk08;       // 0x08
-    u32 mInline[33];  // 0x0C
-    u64 mUnk90;       // 0x90
-    void* mHeap;      // 0x98
-    u32* mData;       // 0xA0
-};
+using LinkedHandles = OwnedSpillArray<u32, 32>;
 SIZE_ASSERT(LinkedHandles, 0xA8);
 
 // both collect the components of `type` that links of the kind `link` lead to

@@ -9,29 +9,35 @@ NOCAPTURE AllocSize MeasureArray9C3FF0(AllocSize* acc, CInputStream& in) __asm__
 AllocSize MeasureProps9C3E14(CInputStream& in) __asm__("Fn_71009C3E14");
 
 // 0x71009C3E14
-AllocSize MeasureProps9C3E14(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps9C3E14(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
+    AllocSize sum;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();  // cold
-        u16 size = in.ReadShort();  // cold
-        switch (id) {  // cold
-        case 0xE679365C:  // cold
-            acc = MeasureArray9C3FF0(&acc, in);  // cold
-            break;  // cold
-        case 0xF9DC357B:  // cold
-            r = MeasureTypedObject(in);  // cold
-            if (r.mSize != 0) {  // cold
-                acc.Add(r);  // fold  // warm 1
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
+        u32 id = in.ReadLong();
+        u16 size = in.ReadShort();  // count 5000000
+        switch (id) {
+        case 0x8D25A4EE:
+            acc = MeasureArray9C3F30(&acc, in);
+            break;
+        case 0xF9DC357B:
+            r = MeasureTypedObject(in);
+            sum.mAlign = acc.mAlign;
+            if (r.mSize != 0) {
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;  // count 2
             }
-            break;  // cold
-        case 0x8D25A4EE:  // cold
-            acc = MeasureArray9C3F30(&acc, in);  // cold
-            break;  // cold
-        default:  // cold
-            in.Skip(size);  // cold
-            break;  // cold
+            acc = sum;
+            break;
+        case 0xE679365C:
+            acc = MeasureArray9C3FF0(&acc, in);
+            break;
+        default:
+            in.Skip(size);  // count 10000000
+            break;
         }
     }
     return acc;

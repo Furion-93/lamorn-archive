@@ -226,7 +226,7 @@ f32 GetListenerLevel(const u8* mode, const AudioVec3* p) {
         }
         return factor;
     }
-    if (sound->mCurve == -1) {
+    if (sound->mFadeCurve.mInput == FadeCurve::kNone) {
         for (const SoundShape *shape = shapes, *end = shapes + count; shape != end; shape++) {
             if (ShapeContainsAny(shape, p, 0.0f))
                 return 1.0f;
@@ -237,7 +237,7 @@ f32 GetListenerLevel(const u8* mode, const AudioVec3* p) {
     for (const SoundShape *shape = shapes, *end = shapes + count; shape != end; shape++) {
         if (ShapeContains(shape, p)) {
             CurveInput in = ShapeDistance(shape, p, shape->mExtent);
-            f32 f = EvaluateCurve(&sound->mCurve, &in);
+            f32 f = EvaluateCurve(&sound->mFadeCurve, &in);
             factor = factor <= f ? f : factor;
         }
     }

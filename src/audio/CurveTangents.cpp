@@ -1,6 +1,6 @@
 // The automatic tangents of a curve key. Names are guesses.
-#include "audio/Curve.h"
 #include "math/Abs.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 #include "util/FastMath.h"
 

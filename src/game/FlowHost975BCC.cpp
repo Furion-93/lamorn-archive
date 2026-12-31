@@ -7,6 +7,7 @@
 #include "main/FrameRate.h"
 #include "util/Heap.h"
 #include "util/MadePtrs.h"
+#include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 #include "util/SharedHandle.h"
 #include "util/SharedPtr.h"
@@ -37,10 +38,7 @@ extern const char kNoTag[] __asm__("g_71013B3A56");  // 0x71013B3A56, "NA(0)"
 struct DrawShared;  // what a draw context shares with others
 MadeShared<DrawShared> MakeDrawShared() __asm__("Fn_71009D4BF0");  // 0x71009D4BF0
 
-struct DrawWorker {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+struct DrawWorker : OwnedObject {};
 void ConstructDrawWorker(void* self, MadeShared<DrawShared>* shared) __asm__("Fn_710057CF7C");  // 0x27D0 bytes
 
 // at 0x6F0280 of a world

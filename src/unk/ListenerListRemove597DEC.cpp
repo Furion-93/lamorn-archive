@@ -1,15 +1,9 @@
-// Removes the first listener node matching {object, member function, tag} from a list with an end
-// node (a zero tag also compares the object). Names are guesses.
+// Removes the first listener with the same function from a list with an end node; a member function must also be of the
+// same object. Names are guesses.
+#include "util/Delegate.h"
 #include "util/Heap.h"
 
-class Target;
-typedef void (Target::*Handler)();
-
-struct Listener {
-    Target* mObject;   // 0x00
-    Handler mHandler;  // 0x08
-    u64 mTag;          // 0x18
-};
+using Listener = Delegate<void()>;  // which arguments it gets is not known
 
 struct ListenerNode {
     ListenerNode* mPrev;  // 0x00
@@ -36,10 +30,10 @@ void RemoveListener(ListenerOwner* o, const Listener* l) {  // hot
     ListenerNode* node = head;
     for (; node != end; node = node->mNext) {
         const Listener& n = node->mListener;
-        if (n.mHandler == l->mHandler && n.mTag == l->mTag) {
-            if (n.mTag != 0)
+        if (n.mFunction == l->mFunction && n.mPlain == l->mPlain) {
+            if (n.mPlain != nullptr)
                 break;
-            if (n.mObject == l->mObject)  // cold
+            if (n.mSelf == l->mSelf)  // cold
                 break;  // cold
         }
     }

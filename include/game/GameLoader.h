@@ -8,6 +8,7 @@
 #include "main/IOWin.h"
 #include "save/SaveFileTask.h"
 #include "util/Heap.h"
+#include "util/OwnedObject.h"
 #include "util/SharedHandle.h"
 
 class CWorld;
@@ -83,29 +84,6 @@ struct MaybeSound {
 };
 SIZE_ASSERT(MaybeSound, 0x20);
 
-// owns the task that reads the saved game
-struct OwnedSaveFile {
-    OwnedSaveFile() : mTask(nullptr) {}
-    ~OwnedSaveFile() {
-        if (SaveFileTask* task = mTask) {
-            mTask = nullptr;
-            task->Delete();
-        }
-    }
-    [[gnu::always_inline]] void Reset(SaveFileTask* task) {
-        SaveFileTask* old = mTask;
-        if (old == task)
-            return;
-        mTask = task;
-        if (old)
-            old->Delete();
-    }
-    SaveFileTask* operator->() const { return mTask; }
-    explicit operator bool() const { return mTask; }
-
-    SaveFileTask* mTask;
-};
-
 // Made by the module of the game together with the handlers, before the handler of the level, which gets it too. The
 // module of this game makes none. Name and methods are guesses from GameLoader::Load.
 class LevelIntro {
@@ -166,7 +144,7 @@ public:
     THandle<LevelIntro> mIntro;            // 0x080
     Flags mFlags;                          // 0x090
     u32 mStep;                             // 0x094
-    OwnedSaveFile mSaveFile;               // 0x098, null when the game does not start from a save
+    OwnedPtr<SaveFileTask> mSaveFile = {nullptr};  // 0x098, null when the game does not start from a save
     GameStart mStart;                      // 0x0A0
     THandle<IEventHandler> mGameHandler;   // 0x0C8, of kWorldGame
     THandle<IEventHandler> mPauseHandler;  // 0x0D8, of kWorldPauseMenu

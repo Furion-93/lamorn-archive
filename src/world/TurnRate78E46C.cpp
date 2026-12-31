@@ -7,11 +7,11 @@
 // (+0xC0) gets the rotation about its local x axis, scaled. Names are guesses.
 // Status M: equiv no difference at 70 % / 72 % (332 inputs); a broken flag store and a broken rotation term
 // are caught. Block layout differs (the curve evaluations and the condition order).
-#include "audio/Curve.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "graph/GraphMath.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 #include "physics/Physics.h"
 #include "util/Product.h"
@@ -29,8 +29,8 @@ bool Blocked(Self* self, EntityWorld* world) __asm__("Fn_7100253634");
 
 struct Config {
     u8 _00[0x100];
-    SoundCurve mAccel;  // 0x100
-    SoundCurve mInput;  // 0x130
+    KeyedCurve mAccel;  // 0x100
+    KeyedCurve mInput;  // 0x130
     u8 _160[0x170 - 0x160];
     f32 mMaxTurn;  // 0x170, degrees per second
 };

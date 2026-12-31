@@ -61,7 +61,7 @@ void ReserveCallbacks5F5AF0(CallbackArray* a, u64 count);  // 0x71005F5AF0
 #pragma nounroll
         do {  // count 4
             new (dst) InlineCallback(*src, Unlinked());  // count 4
-            if (dst->mFunc)  // count 4
+            if (dst->mPlain)  // count 4
                 dst->mSelf = dst;  // cold
             ++src;  // count 4
             ++dst;  // count 4

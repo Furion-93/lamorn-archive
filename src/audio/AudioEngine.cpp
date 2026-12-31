@@ -5,16 +5,8 @@
 #include "math/Near.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
+#include "util/Mutex.h"
 #include "util/SortedSearch.h"
-
-class MutexLock {
-public:
-    explicit MutexLock(nn::os::MutexType* mutex) : mMutex(mutex) { nn::os::LockMutex(mMutex); }
-    ~MutexLock() { nn::os::UnlockMutex(mMutex); }
-
-private:
-    nn::os::MutexType* mMutex;
-};
 
 // 0x7100B88E78: seconds since the last call, unless the caller passes a positive frame time
 f32 AudioEngine::GetFrameTime(f32 dt) {  // hot 10000
@@ -41,7 +33,7 @@ void __decomp_keep_StopVoiceSlot(AudioEngine* engine, s32 index) {
 
 // 0x7100DC9830
 void AudioEngine::StopAllVoiceSlots() {
-    MutexLock lock(mutex());
+    ScopedLock lock(mutex());
     for (s32 i = 0; i < mVoiceSlots.mCount; i++)
         [[clang::noinline]] StopVoiceSlot(i);
 }
@@ -239,7 +231,7 @@ void AudioEngine::UpdateStep1() {
     StoreRelease(&mUpdating, 1);
     nn::audio::Result result;
     {
-        MutexLock lock(mutex());
+        ScopedLock lock(mutex());
         result = nn::audio::RequestUpdateAudioRenderer(mHandle, config());
         UpdateAttachingPools();
         UpdateDetachingPools();
@@ -518,7 +510,7 @@ s32 AudioEngine::AttachPools(s32 max) {
     MemoryPoolBatch batch;
     s32 taken;
     {
-        MutexLock lock(mAttachMutex.get());
+        ScopedLock lock(mAttachMutex.get());
         taken = SmallerOf(max, mAttachQueue.mCount);
         mAttachQueue.TakeFront(max, &batch);
     }
@@ -539,7 +531,7 @@ void AudioEngine::DetachPools(s32 max) {
     mDetaching.Reserve(mDetaching.mCount + mDetachQueue.mCount);
     MemoryPoolBatch batch;
     {
-        MutexLock lock(mDetachMutex.get());
+        ScopedLock lock(mDetachMutex.get());
         mDetachQueue.TakeFront(max, &batch);
     }
     for (MemoryPool **it = batch.mPools, **end = it + batch.mCount; it != end; it++) {

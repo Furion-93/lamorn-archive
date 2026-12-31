@@ -5,10 +5,12 @@
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
 #include "util/AllocItems.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
+#include "util/SpillArray.h"
 
 struct Packed16 {
     u64 v[2];
@@ -25,19 +27,8 @@ struct IdEntry {
     u32 mUnk[4];
 };
 
-struct IdVec;
+using IdVec = SpillArray<IdEntry, 32>;
 void ReserveIds(IdVec* v, u64 capacity) __asm__("_ZN10SmallArrayI15GameVariableRefLi32EE7ReserveEm");
-
-// 0x2A8 bytes
-struct IdVec {
-    s32 mCount;                // 0x00
-    bool mOnHeap;              // 0x04
-    s32 mInlineCount;          // 0x08
-    IdEntry mInline[32];       // 0x0C
-    HeapArray<IdEntry> mHeap;  // 0x290
-    IdEntry* mData;            // 0x2A0
-
-};
 
 struct Node;
 NOCAPTURE void DestroyHandle(AppResUnk90* h) __asm__("Fn_7100019F00");  // ~AppResUnk90
@@ -76,7 +67,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
     {
         s64 add = node->mIdCount;
         u64 need = (u64)((s64)out->mCount + add);
-        u64 cap = out->mOnHeap ? (u64)out->mHeap.mCapacity : 32;
+        u64 cap = out->mIsOnHeap ? (u64)out->mHeap.mCapacity : 32;
         if (need > cap) {
             u64 twice = cap * 2;  // cold
             u64 c = (u64)add > twice ? (u64)add : twice;  // cold
@@ -88,8 +79,8 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
     for (u64 i = 0; i < (u64)node->mIdCount; i++) {
         IdEntry e = {node->mIds[i], {0, 0, 0, 0}};
         u32 need = out->mCount + 1;
-        if (!out->mOnHeap && need >= 33) {
-            out->mOnHeap = true;  // cold
+        if (!out->mIsOnHeap && need >= 33) {
+            out->mIsOnHeap = true;  // cold
             if ((u32)out->mHeap.mCapacity < need) {  // cold
                 IdEntry* data = static_cast<IdEntry*>(  // cold
                     HeapAllocArray((s64)(s32)need * sizeof(IdEntry)));  // cold
@@ -115,7 +106,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
             }
             out->mData = out->mHeap.mData;  // cold
         }
-        if (out->mOnHeap) {
+        if (out->mIsOnHeap) {
             if (out->mHeap.mCount >= out->mHeap.mCapacity)  // cold
                 ReserveHeapPodElems((PodElemArray<0x14>*)&out->mHeap,  // cold
                                     DoubledCapacity(out->mHeap.mCapacity));  // cold
@@ -142,13 +133,8 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
             else  // cold
                 data = nullptr;  // cold
             Packed16* src = visited->mData;  // cold
-            if (visited->mCount != 0) {  // cold
-                Packed16* dst = data;  // cold
-#pragma clang loop unroll(disable)
-                for (s64 left = visited->mCount * sizeof(Packed16); left != 0; left -= sizeof(Packed16))  // cold
-                    *dst++ = *src++;  // cold
-                src = visited->mData;  // cold
-            }
+            if (visited->mCount != 0)  // cold
+                src = CopyItemsTo(visited, data);  // cold
             if (src)  // cold
                 FreeToHeap(src);  // cold
             visited->mData = data;  // cold
@@ -169,13 +155,8 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
                 s64 c = GrownCapacity(visited->mCapacity, need);  // cold
                 Packed16* data = HeapAllocItems<Packed16>(c);  // cold
                 Packed16* src = visited->mData;  // cold
-                if (visited->mCount != 0) {  // cold
-                    Packed16* dst = data;  // cold
-    #pragma clang loop unroll(disable)
-                    for (s64 left = visited->mCount * sizeof(Packed16); left != 0; left -= sizeof(Packed16))  // cold
-                        *dst++ = *src++;  // cold
-                    src = visited->mData;  // cold
-                }
+                if (visited->mCount != 0)  // cold
+                    src = CopyItemsTo(visited, data);  // cold
                 if (src)  // cold
                     FreeToHeap(src);  // cold
                 visited->mData = data;  // cold

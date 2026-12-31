@@ -7,10 +7,9 @@
 #include "game/EntityComponent.h"
 #include "math/Abs.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "util/FastMath.h"
-
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk) __asm__("_Z15EvaluateCurveAtPKvfS0_");  // 0x7100018B48
 
 
 struct AnimatedModel {
@@ -40,9 +39,10 @@ extern f32 kRadToDeg __asm__("g_71013BE4D4");  // 0x71013BE4D4
 
 struct LocomotionProps {
     u8 _00[0x2B0];
-    u8 mCurve[0x31C - 0x2B0];  // 0x2B0
-    f32 mLimit;                // 0x31C
-    bool mUsesCurve;           // 0x320
+    KeyedCurve mCurve;  // 0x2B0, a factor by the angle to the target
+    u8 _2E0[0x31C - 0x2E0];
+    f32 mLimit;         // 0x31C
+    bool mUsesCurve;    // 0x320
 };
 
 struct OmegaGriever : ComponentWith<LocomotionProps, Entity> {
@@ -92,7 +92,7 @@ void ForwardLocomotion(OmegaGriever* self, EntityWorld* world, u32 mode, void* a
             }
             f32 scale = 1.0f;
             if (self->mProps->mUsesCurve)
-                scale = EvaluateCurveAt(self->mProps->mCurve, Abs(angle), nullptr);
+                scale = EvaluateCurveAt(&self->mProps->mCurve, Abs(angle), nullptr);
             f32 limit = self->mProps->mLimit;
             f32 turn = angle * scale;
             turn = Clamp(turn, -limit, limit);

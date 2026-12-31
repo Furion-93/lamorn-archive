@@ -69,36 +69,6 @@ OFFSET_ASSERT(RoomManager, mPositionSetCount, 0x1068);
     return TSharedPtr<Room>();
 }
 
-// the component of an entity that stands for a room (class kTypeRoomRef)
-struct RoomRefProps {
-    u64 mUnk00;
-    RoomId mRoom;  // 0x08
-};
-struct RoomRef : EntityHead {
-    static constexpr u32 kClass = kTypeRoomRef;
-
-    // the handle of another RoomRef, whose room should be there before this one
-    struct Neighbor {
-        u8 _00[0x14];
-        u32 mHandle;  // 0x14
-    };
-
-    // whether its room can be loaded (again): it isn't there, or it is on its way out
-    bool IsRoomGone(EntityWorld* world) __asm__("_Z19ResourceReady821A70P10Self821A70P11World821A70");  // 0x7100821A70
-    bool IsRoomMissing(EntityWorld* world)
-        __asm__("_Z21ResourceMissingA6A28CP10SelfA6A28CP11WorldA6A28C");  // 0x7100A6A28C
-
-    u8 _1D[0x30 - 0x1D];
-    RoomRefProps* mProps;  // 0x30
-    s32 mWantedCount;      // 0x38, by how many it is wanted
-    u8 _3C[0x70 - 0x3C];
-    s32 mNeighborCount;  // 0x70
-    u8 _74[0xC0 - 0x74];
-    Neighbor* mNeighbors;  // 0xC0
-};
-SIZE_ASSERT(RoomRef::Neighbor, 0x18);
-OFFSET_ASSERT(RoomRef, mNeighbors, 0xC0);
-
 // the component of a place that leads to another room (class kTypeRoomPortal)
 struct RoomPortal : EntityHead {
     static constexpr u32 kClass = kTypeRoomPortal;

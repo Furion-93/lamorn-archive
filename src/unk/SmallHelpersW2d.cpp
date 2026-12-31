@@ -1,6 +1,7 @@
 // Small helpers (work2, round 3). Names are guesses.
 #include "math/Types.h"
 #include "util/DefaultId20.h"
+#include "util/RBTree.h"
 #include "util/SharedPtr.h"
 
 // --- a 16-bit mode that may only change while two pointers are unset
@@ -111,11 +112,7 @@ struct CallbackAt1E8 {
 void CallbackAt1E8::SetCallback(const Callback<void()>& cb) {  // hot
     if (&mCallback == &cb)
         return;
-    mCallback.mSelf = cb.mSelf;
-    __builtin_memcpy(&mCallback.mInvoke, &cb.mInvoke, sizeof(cb.mInvoke) + sizeof(cb.mUnk10));
-    mCallback.mFn = cb.mFn;
-    if (mCallback.mFn)
-        mCallback.mSelf = &mCallback;  // cold
+    mCallback.Assign(cb);  // inline Assign
 }
 
 struct CallbackAt180 {
@@ -130,11 +127,7 @@ struct CallbackAt180 {
 void CallbackAt180::SetCallback(const Callback<void()>& cb) {  // hot
     if (&mCallback == &cb)
         return;
-    mCallback.mSelf = cb.mSelf;
-    __builtin_memcpy(&mCallback.mInvoke, &cb.mInvoke, sizeof(cb.mInvoke) + sizeof(cb.mUnk10));
-    mCallback.mFn = cb.mFn;
-    if (mCallback.mFn)
-        mCallback.mSelf = &mCallback;  // cold
+    mCallback.Assign(cb);  // inline Assign
 }
 
 // --- a component flag that sends one of two states when it changes
@@ -454,43 +447,10 @@ void LimitOwner::SetOn(bool on) {
     mUnk387 = false;
 }
 
-// --- exact lookup in a tree keyed by s32 (key at +0x1C)
-struct TreeNode {
-    TreeNode* mLeft;   // 0x00
-    TreeNode* mRight;  // 0x08
-    u8 mUnk10[0x1C - 0x10];
-    s32 mKey;          // 0x1C
-};
-
-struct Tree;
-
-struct TreeIter {
-    TreeNode* mNode;
-    void* mEnd;
-};
-
-struct Tree {
-    u8 mUnk00[8];
-    u8 mEnd[0x10];    // 0x08
-    TreeNode* mRoot;  // 0x18
-
-    TreeIter Find(s32 key) __asm__("_ZN10Tree77D2604FindEi");  // 0x710077D260
-};
+// --- looks up a node by its s32 key in a map
+RBTreeIter Find(RBTreeMap* map, s32 key) __asm__("_ZN10Tree77D2604FindEi");  // 0x710077D260
 
 // 0x710077D260
-TreeIter Tree::Find(s32 key) {
-    TreeNode* result = nullptr;
-    TreeNode* n = mRoot;
-    while (n) {  // count 100000
-        bool less = n->mKey < key;  // count 100000
-        // an integer: as a pointer, clang computes it after the compare
-        u64 right = (u64)n + 8;  // count 100000
-        TreeNode* found = less ? result : n;  // count 100000
-        TreeNode** next = less ? (TreeNode**)right : &n->mLeft;  // count 100000
-        result = found;  // count 100000
-        n = *next;  // count 100000
-    }  // count 100000
-    if (result && key < result->mKey)
-        result = nullptr;
-    return {result, mEnd};
+RBTreeIter Find(RBTreeMap* map, s32 key) {
+    return {FindNode(map->mTree, key), &map->mTree};  // inline FindNode
 }

@@ -138,8 +138,7 @@ void CConditionComponent::Activate(StateContext* ctx) {
 
     if (mEvaluateOnActivate) {
         SenderInfo nobody;
-        nobody.sender = kNullHandle;
-        nobody.valid = false;
+        FillSender(nobody, kNullHandle);
         Evaluate(ctx, &nobody);
     }
 }

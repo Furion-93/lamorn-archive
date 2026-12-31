@@ -11,17 +11,17 @@
 #include "audio/AudioSlot.h"
 #include "audio/AudioVec.h"
 #include "audio/BeamState.h"
+#include "game/EffectGroup.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerComponent.h"
-#include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Transform.h"
 #include "ui/Component.h"
 #include "util/Atomic.h"
 #include "util/OptionalOf.h"
-#include "util/VirtualSlots.h"
 
 // once at the first hit, in every frame with one, once when there is none any more
 static constexpr u32 kStateHit = 0x290E4E8E;
@@ -29,25 +29,6 @@ static constexpr u32 kStateHitting = 0x1BD630B4;
 static constexpr u32 kStateHitEnded = 0x94EE8B98;
 
 extern const f32 kLengthEps __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
-
-struct JobTarget {
-    u8 unk00[0x178];
-    u8 mFlags;  // 0x178, bit 0: busy
-};
-u32 RunJobsOf(JobTarget* target) __asm__("_Z15RunJobsOf22F6C0P15JobTarget22F6C0");  // 0x710022F6C0
-
-struct JobHolder {
-    JobTarget* mTarget;
-};
-
-static inline bool Busy(JobTarget* t) {
-    return LoadFlag(&t->mFlags);
-}
-
-struct OptMatrix {
-    f32 m[3][4];
-    bool mValid;  // 0x30
-};
 
 void FreeAsset(EffectAsset* a) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 
@@ -63,52 +44,20 @@ struct AssetRef {
     }
 };
 
-struct JobList : VirtualSlots<5> {
-    virtual void Start(Entity* entity, StateContext* ctx, u32 one, AssetRef* asset, u32 one2, u32 zero,
-                       OptMatrix* frame);  // +0x28
-    virtual void Stop(s32 arg);                  // +0x30
-    virtual void V38();
-    virtual void V40();
-    virtual void Update(StateContext* ctx, OptMatrix* frame);  // +0x48
-    void* mOwner;        // 0x08
-    u8 _10[0x28 - 0x10];
-    s32 mCount;          // 0x28
-    u8 _2C[4];
-    JobHolder** mItems;  // 0x30
-
-    void RunBusy() {
-        if (s64 n = mCount) {
-            for (JobHolder **it = mItems, **end = it + n; it != end; ++it) {
-                JobTarget* t = (*it)->mTarget;
-                if (Busy(t))
-                    RunJobsOf(t);
-            }
-        }
+// the jobs of the models are run to their end
+[[gnu::always_inline]] static inline void FinishJobs(EffectGroup* effect) {
+    if (s64 n = effect->mModelCount) {
+        for (EffectGroup::ModelHolder **it = effect->mModels, **end = it + n; it != end; ++it)
+            (*it)->mModel->FinishJobs();
     }
-};
-bool IsPlaying(JobList* jobs) __asm__("Fn_7100599028");  // 0x7100599028
-
-// a curve with the range its value is clamped to or wrapped into
-struct CurveParam {
-    u8 _00[0x10];
-    s32 mKeyCount;  // 0x10
-    u8 _14[4];
-    u8* mKeys;      // 0x18, 0x1C bytes each, the time first
-    f32 mMin;       // 0x20
-    f32 mMax;       // 0x24
-    u8 _28[2];
-    s8 mMode;       // 0x2A, SoundCurve::RangeMode
-    u8 _2B[5];
-
-    f32 EndTime() const { return mKeyCount ? *(const f32*)(mKeys + (s64)(mKeyCount - 1) * 0x1C) : 0.0f; }
-};
-static_assert(sizeof(CurveParam) == 0x30);
+}
+bool IsPlaying(EffectGroup* effect) __asm__("Fn_7100599028");  // 0x7100599028
 
 struct Params {
     u8 _000[8];
-    CurveParam mLength;     // 0x08
-    CurveParam mWidth;      // 0x38
-    CurveParam mStopWidth;  // 0x68
+    KeyedCurve mLength;     // 0x08
+    KeyedCurve mWidth;      // 0x38
+    KeyedCurve mStopWidth;  // 0x68
     u8 _098[0x1D0 - 0x98];
     f32 mRestartDistance;   // 0x1D0
     u8 _1D4[0x1DE - 0x1D4];
@@ -128,7 +77,7 @@ struct Beam : CEntityComponent {
     AudioVec3 mEffectPos;  // 0x178
     bool mHasEffectPos;    // 0x184
     u8 _185[0x200 - 0x185];
-    JobList* mEffect;      // 0x200
+    EffectGroup* mEffect;  // 0x200
     u8 _208[0x2B8 - 0x208];
     u32 mMainSlot;         // 0x2B8
     u8 _2BC[0x2E8 - 0x2BC];
@@ -149,37 +98,13 @@ struct Beam : CEntityComponent {
 };
 static_assert(__builtin_offsetof(Beam, mCapLength) == 0x32C);
 
-f32 TraceBeam(Beam* self, StateContext* ctx, const EntityPlace* place, OptMatrix* frame,
+f32 TraceBeam(Beam* self, StateContext* ctx, const EntityPlace* place, EffectPlace* frame,
                      OptionalOf<Vec3>* normal, f32 length, f32 width) __asm__("Fn_71003781D8");  // 0x71003781D8
 SlotRet CreateSlot(Entity* entity, u8* desc, u32 zero, f32 one) __asm__("Fn_71003789D0");
-void SetSlotFrame(const u32* slot, u32 what, const OptMatrix* frame) __asm__("Fn_710005BED8");
+void SetSlotFrame(const u32* slot, u32 what, const EffectPlace* frame) __asm__("Fn_710005BED8");
 void SetBeamSound(Beam* self, StateContext* ctx, s32 state) __asm__("fn_710037A454");
 
 namespace {
-
-inline f32 Sample(const CurveParam* c, f32 t) {
-    f32 v = EvaluateCurveRaw(c, t, nullptr);
-    switch (c->mMode) {
-    case SoundCurve::kClamp:
-        v = c->mMin - v >= 0.0f ? c->mMin : v;
-        v = v - c->mMax >= 0.0f ? c->mMax : v;
-        break;
-    case SoundCurve::kWrap: {
-        f32 lo = c->mMin, hi = c->mMax;
-        f32 range = hi - lo;
-        if (range <= 0.0f) {
-            v = lo;
-        } else if (v > hi + kFloatEpsilon) {
-            v -= range * (f32)((s32)((v - hi) / range) + 1);
-        } else if (v < lo + -kFloatEpsilon) {
-            s32 n = (s32)((v - lo) / range);
-            v += range * (f32)((n < 0 ? -n : n) + 1);
-        }
-        break;
-    }
-    }
-    return v;
-}
 
 inline void Fire(Beam* self, StateContext* ctx, u32 state, ConnectionArgs* args, SenderInfo* sender) {
     ComponentDef* def = self->mDef;
@@ -200,17 +125,17 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
     switch (self->mState) {
     case kBeamRunning: {
         Params* p = self->mParams;
-        self->mWidth = Sample(&p->mWidth, p->mWidth.EndTime());
+        self->mWidth = p->mWidth.EvaluateInline(p->mWidth.GetEnd());
         break;
     }
     case kBeamStarting: {
         Params* p = self->mParams;
-        self->mWidth = Sample(&p->mWidth, self->mTime);
+        self->mWidth = p->mWidth.EvaluateInline(self->mTime);
         break;
     }
     case kBeamStopping: {
         Params* p = self->mParams;
-        self->mWidth = Sample(&p->mStopWidth, self->mTime);
+        self->mWidth = p->mStopWidth.EvaluateInline(self->mTime);
         break;
     }
     case kBeamOff:
@@ -221,12 +146,12 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
     case kBeamRunning:
     case kBeamStopping: {
         Params* p = self->mParams;
-        self->mLength = Sample(&p->mLength, p->mLength.EndTime());
+        self->mLength = p->mLength.EvaluateInline(p->mLength.GetEnd());
         break;
     }
     case kBeamStarting: {
         Params* p = self->mParams;
-        self->mLength = Sample(&p->mLength, self->mTime);
+        self->mLength = p->mLength.EvaluateInline(self->mTime);
         break;
     }
     case kBeamOff:
@@ -239,14 +164,14 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
     f32 length = self->mLength;
     OptionalOf<Vec3> normal;
     normal.mHas = false;
-    OptMatrix frame;
-    frame.mValid = false;
+    EffectPlace frame;
+    frame.mHas = false;
     if (!IsSmall(length, kLengthEps)) {
         self->mHitLength = TraceBeam(self, ctx, self->mEntity->mPlace, &frame, &normal, length, self->mWidth);
-        if (frame.mValid) {
-            if (JobList* jobs = self->mEffect) {
+        if (frame.mHas) {
+            if (EffectGroup* effect = self->mEffect) {
                 Params* p = self->mParams;
-                if (p->mRestartDistance > 0.0f && self->mHasEffectPos && IsPlaying(jobs)) {
+                if (p->mRestartDistance > 0.0f && self->mHasEffectPos && IsPlaying(effect)) {
                     p = self->mParams;
                     f32 dx = frame.m[0][3] - self->mEffectPos.x;
                     f32 dy = frame.m[1][3] - self->mEffectPos.y;
@@ -259,15 +184,15 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
                     }
                 }
                 if (self->mState == kBeamStopping && p->mStopAtEnd) {
-                    JobList* j = self->mEffect;
-                    j->RunBusy();
-                    if (j->mOwner) {
+                    EffectGroup* effect = self->mEffect;
+                    FinishJobs(effect);
+                    if (effect->mOwner) {
                         self->mEffect->Stop(0);
                         self->mHasEffectPos = false;
                     }
                 } else {
-                    OptMatrix at;
-                    at.mValid = true;
+                    EffectPlace at;
+                    at.mHas = true;
                     memcpy(at.m, frame.m, sizeof(at.m));
                     if (p->mAlongNormal && normal.mHas &&
                         (normal.mValue.x != 0.0f || normal.mValue.y != 0.0f || normal.mValue.z != 0.0f)) {
@@ -277,13 +202,13 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
                         AudioVec3 up = UpOf(at);
                         *(Matrix34*)at.m = LookAt(&from, &to, &up);
                     }
-                    JobList* j = self->mEffect;
-                    j->RunBusy();
-                    if (!j->mOwner) {
+                    EffectGroup* effect = self->mEffect;
+                    FinishJobs(effect);
+                    if (!effect->mOwner) {
                         AssetRef asset(PlayerOf(ctx)->mEffectAsset);
-                        self->mEffect->Start(self->mEntity, ctx, 1, &asset, 1, 0, &at);
+                        self->mEffect->Start(self->mEntity, (EntityWorld*)ctx, 1, &asset.mPtr, 1, 0, &at);
                     } else {
-                        self->mEffect->Update(ctx, &at);
+                        self->mEffect->Move((EntityWorld*)ctx, &at);
                         self->mEffectPos.x = at.m[0][3];
                         self->mEffectPos.y = at.m[1][3];
                         self->mEffectPos.z = at.m[2][3];
@@ -311,9 +236,9 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
             }
             SenderInfo sender;
             sender.sender = self->mId;
-            sender.valid = frame.mValid;
-            if (frame.mValid)
-                memcpy(sender.ref, frame.m, sizeof(sender.ref));
+            sender.mPlace.mValid = frame.mHas;
+            if (frame.mHas)
+                memcpy(&sender.mPlace.mMatrix, frame.m, sizeof(Matrix34));
             if (!self->mHitting) {
                 ConnectionArgs args;
                 self->mHitting = true;
@@ -332,9 +257,9 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
         Fire(self, ctx, kStateHitEnded, &args, &sender);
     }
     self->mHitLength = self->mLength;
-    if (JobList* j = self->mEffect) {
-        j->RunBusy();
-        if (j->mOwner) {
+    if (EffectGroup* effect = self->mEffect) {
+        FinishJobs(effect);
+        if (effect->mOwner) {
             self->mEffect->Stop(0);
             self->mHasEffectPos = false;
         }

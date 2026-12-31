@@ -6,21 +6,21 @@
 void ReadU32x4(u32* out, CInputStream& in);  // 0x710032F15C
 
 // 0x710032F15C
-void ReadU32x4(u32* out, CInputStream& in) {
-    out[0] = ReadLongHot(in);
-    out[1] = ReadLongHot(in);
-    out[2] = ReadLongHot(in);
-    out[3] = ReadLongHot(in);
+[[gnu::cold]] void ReadU32x4(u32* out, CInputStream& in) {
+    out[0] = ReadLongRare(in);
+    out[1] = ReadLongRare(in);
+    out[2] = ReadLongRare(in);
+    out[3] = ReadLongRare(in);
 }
 
 void ReadU32x6(u32* out, CInputStream& in);  // 0x71003D4670
 
 // 0x71003D4670
-void ReadU32x6(u32* out, CInputStream& in) {
-    out[0] = ReadLongHot(in);
-    out[1] = ReadLongHot(in);
-    out[2] = ReadLongHot(in);
-    out[3] = ReadLongHot(in);
-    out[4] = ReadLongHot(in);
-    out[5] = ReadLongHot(in);
+[[gnu::cold]] void ReadU32x6(u32* out, CInputStream& in) {
+    out[0] = ReadLongRare(in);
+    out[1] = ReadLongRare(in);
+    out[2] = ReadLongRare(in);
+    out[3] = ReadLongRare(in);
+    out[4] = ReadLongRare(in);
+    out[5] = ReadLongRare(in);
 }

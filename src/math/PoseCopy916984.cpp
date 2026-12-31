@@ -3,24 +3,18 @@
 // not copied. Names are guesses.
 // DamagePlaces has the same layout in game/DamageInfo.h; its copy is written out here for the markers.
 #include "game/ComponentState.h"
-#include "math/Transform.h"
+#include "game/SenderInfo.h"
 #include "util/Bytes.h"
-
-struct DamagePlace {
-    u32 mEntity;              // 0x00
-    OptionalMatrix34 mPlace;  // 0x04, valid at 0x34
-};
-static_assert(sizeof(DamagePlace) == 0x38);
 
 // what Fn_7100948080 returns: the number of entries, then the entries
 struct DamagePlaces {
     s32 mCount;
-    DamagePlace mPlaces[4];
+    SenderInfo mPlaces[4];
 };
 
 struct OptionalDamagePlaces {
     s32 mCount;              // 0x00
-    DamagePlace mPlaces[4];  // 0x04
+    SenderInfo mPlaces[4];  // 0x04
     bool mValid;             // 0xE4
 };
 
@@ -48,10 +42,10 @@ void HandleDamage(DamageComponent* self, void* context, u8* message) {  // hot 2
     s64 n = made.mCount;
     places.mCount = (s32)n;
     if (n > 0) {
-        const DamagePlace* src = made.mPlaces;
-        DamagePlace* dst = places.mPlaces;
+        const SenderInfo* src = made.mPlaces;
+        SenderInfo* dst = places.mPlaces;
         for (s64 i = 0; i < n; i++, dst++, src++) {
-            dst->mEntity = src->mEntity;              // count 3000
+            dst->sender = src->sender;                // count 3000
             dst->mPlace.mValid = src->mPlace.mValid;  // count 3000
             if (src->mPlace.mValid)
                 CopyBytes(&dst->mPlace.mMatrix, &src->mPlace.mMatrix, sizeof(Matrix34));  // count 3000

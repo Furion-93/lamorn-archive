@@ -10,16 +10,14 @@
 // That these are textures shows in the two functions the handles come from: gGetTextureHandle is nvn's
 // nvnDeviceGetTextureHandle and gGetImageHandle its nvnDeviceGetImageHandle (src/nvn/NvnLoadCProcs.cpp). Names are
 // guesses.
+#include "jobs/JobSystem.h"
 #include "jobs/UnpackJobs.h"
+#include "res/AssetLoading.h"
 #include "unk/LoadNext.h"
 #include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/LinkedList.h"
 #include "util/VirtualSlots.h"
-
-struct FileRead : VirtualSlots<3> {
-    virtual bool IsDone();  // 0x18
-};
 
 // ids of samplers
 struct SamplerSet {
@@ -47,13 +45,13 @@ struct StreamRequest {
     enum State : s32 { kNew = -1, kAtWorker = 0, kUnpacked = 2 };
     enum ListIndex : s32 { kInLoading = 2, kInFadingIn = 4 };
 
-    StreamRequest* mPrev;       // 0x00
-    StreamRequest* mNext;       // 0x08
-    StreamRequest* mWorkPrev;   // 0x10
-    StreamRequest* mWorkNext;   // 0x18
-    StreamedTexture* mTexture;  // 0x20
-    TKeyedPtr<FileRead> mRead;  // 0x28
-    u64 mUnk38;                 // 0x38
+    StreamRequest* mPrev;        // 0x00
+    StreamRequest* mNext;        // 0x08
+    StreamRequest* mWorkPrev;    // 0x10
+    StreamRequest* mWorkNext;    // 0x18
+    StreamedTexture* mTexture;   // 0x20
+    TKeyedPtr<AsyncRead> mRead;  // 0x28
+    u64 mUnk38;                  // 0x38
     u8 _40[8];
     TKeyedPtr<void> mData;      // 0x48
     u8 _58[0x14];
@@ -80,13 +78,7 @@ struct TextureStreaming {
     u8 _BA[6];
     RequestList mWork;       // 0xC0, linked through mWorkPrev / mWorkNext
     u8 _D8[0x138 - 0xD8];
-    u8 mJob[0x10];           // 0x138
-    s32 mJobState;           // 0x148, atomic
-    s32 mJobCount;           // 0x14C, atomic
-    s32 mJobTotal;           // 0x150
-    u8 _154[0x1C];
-    bool mJobDone;           // 0x170, atomic
-    bool mJobFlag;           // 0x171, atomic
+    JobBase mJob;            // 0x138, works on mWork
 };
 
 struct RenderDevice {
@@ -100,14 +92,12 @@ typedef u64 (*GetImageHandleFn)(u8* device, u32 texture);
 extern TextureStreaming* const gTextureStreaming __asm__("g_710182FB18");
 extern GetTextureHandleFn* const gGetTextureHandle __asm__("g_7101823268");
 extern GetImageHandleFn* const gGetImageHandle __asm__("g_7101823270");
-extern void** const gStreamingJobQueue __asm__("g_710182C830");
 
 void UseNewLevels(StreamedTexture* texture, RenderDevice* device) __asm__("_Z10Init1A9340P9Obj1A9340Ph");
 void FreeRequest(TextureStreaming* m, StreamRequest* r) __asm__("Fn_71001A9480");
 StreamRequest* RemoveRequest(RequestList* list, StreamRequest* node) __asm__(
     "_Z11RemoveNode0P8LinkListI9LinkNode0EPS0_");
 void RemoveWork(RequestList* list, StreamRequest* node) __asm__("_Z11EraseNode10P8LinkListI10LinkNode10EPS0_");
-void PushJob(void* queue, void* job) __asm__("Fn_71000C1350");
 
 void UpdateTextureStreaming(RenderDevice* device, f32 dt) __asm__("fn_71001A7B60");
 
@@ -152,7 +142,7 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
     for (StreamRequest* r = m->mPending.mHead; r;) {
         if (!r->mRead.mPtr->IsDone())
             break;
-        r->mRead.MoveFrom(TKeyedPtr<FileRead>());
+        r->mRead.MoveFrom(TKeyedPtr<AsyncRead>());
         StoreRelease(&r->mIsTakenBack, false);
         StreamRequest* next = r->mNext;
         UnlinkNode(&m->mPending, r);
@@ -235,13 +225,10 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
         return;
     if (LoadAcquire(&m->mIsWorking))
         return;
-    if (m->mHasWorked && !LoadAcquire(&m->mJobDone))
+    if (m->mHasWorked && !LoadAcquire(&m->mJob.mDone))
         return;
     m->mHasWorked = true;
     StoreRelease(&m->mIsWorking, true);
-    StoreRelease(&m->mJobState, m->mJobTotal);
-    StoreRelease(&m->mJobCount, 0);
-    StoreRelease(&m->mJobDone, false);
-    StoreRelease(&m->mJobFlag, false);
-    PushJob(*gStreamingJobQueue, m->mJob);
+    m->mJob.Reset();
+    gJobSystem->Queue()->Submit(&m->mJob);
 }

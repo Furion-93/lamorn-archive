@@ -4,22 +4,11 @@
 // weak reference under the control block's spin lock); otherwise the result is the empty handle on the
 // static control block. Names
 // are guesses.
+#include "util/ListenerSlot.h"
 #include "util/SharedHandle.h"
 
 struct Obj90310;
 u64 Init(Obj90310* self, u64 jobOwner, u64 owner, u64 view) __asm__("_Z9Init90310P8Obj90310mmm");  // 0x7100090310
-
-class Listener {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify();  // +0x10
-};
-
-struct ListenerSlot {
-    u64 mUnk00;
-    Listener* mListener;  // 0x08
-};
 
 struct Holder {
     u8 _00[8];

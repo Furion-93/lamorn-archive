@@ -15,6 +15,7 @@
 #include "ui/SetNodeDrawn.h"
 #include "util/Atomic.h"
 #include "util/CString.h"
+#include "util/SpillArray.h"
 #include "util/VectorInsert.h"
 #include "world/Room.h"
 
@@ -26,16 +27,7 @@ Box TransformAabb(const Box& box, const Mtx34& transform)
     __asm__("_Z13TransformAabbRK4AabbRK5Mtx34");  // 0x7100049018
 
 // the renderers of an entity: one in place, more on the heap
-struct RendererList {
-    s32 mCount;            // 0x00
-    bool mOnHeap;          // 0x04
-    s32 mCountInPlace;     // 0x08
-    ImageRenderer* mInPlace[1];  // 0x10
-    s32 mCountOnHeap;      // 0x18
-    s32 mCapacity;         // 0x1C
-    ImageRenderer** mHeap;  // 0x20
-    ImageRenderer** mData;  // 0x28, one of the two
-};
+using RendererList = SpillArray<ImageRenderer*, 1>;
 void AddRenderer(Entity* entity, CEntityComponent* owner, ImageRenderer* renderer)
     __asm__("_Z10Init2F9134P9Obj2F9134mm");  // 0x71002F9134
 
@@ -113,12 +105,12 @@ template <typename T>
     s64 index = it - begin;
     s64 next = it + 1 - begin;
     list->mCount = count + (s32)index - (s32)next;
-    if (list->mOnHeap) {
+    if (list->mIsOnHeap) {
         if (index != next)  // cold
-            list->mCountOnHeap = (s32)CloseGap(list->mHeap, &list->mCountOnHeap, index, next);  // cold
-        list->mData = list->mHeap;  // cold
+            list->mHeap.mCount = (s32)CloseGap(list->mHeap.mData, &list->mHeap.mCount, index, next);  // cold
+        list->mData = list->mHeap.mData;  // cold
     } else if (index != next) {
-        list->mCountInPlace = (s32)CloseGap(list->mInPlace, &list->mCountInPlace, index, next);
+        list->mInlineCount = (s32)CloseGap(list->mInline, &list->mInlineCount, index, next);
     }
 }
 
@@ -135,7 +127,7 @@ void ImageRenderer::Unload(StateContext* ctx, CEntityComponent* owner) {
         }
         Drop(&mNode);
     }
-    RemoveRenderer((RendererList*)&owner->mEntity->mRendererCount, this);
+    RemoveRenderer(&owner->mEntity->mRenderers, this);
 }
 
 // 0x7101156128

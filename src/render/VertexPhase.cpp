@@ -3,6 +3,7 @@
 #include "render/VertexPhase.h"
 
 #include "memory/Alloc.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 
 
@@ -71,15 +72,9 @@ extern u8 vt_VertexPhase[] __asm__("g_710179FD08");  // 0x710179FD08
     self->mPlace = {-1, -1};
 }
 
-struct OwnedVertexPhase {
-    explicit OwnedVertexPhase(VertexPhase* effect) : mPtr(effect) {}
-    ~OwnedVertexPhase();  // so the function gets the place for its result
-    VertexPhase* mPtr;
-};
-
 // 0x71009A2E80
-OwnedVertexPhase MakeVertexPhase() {
+MadeUnique<VertexPhase> MakeVertexPhase() {
     VertexPhase* effect = (VertexPhase*)operator new(sizeof(VertexPhase), "NA(0)", nullptr, 0, 4);
     Construct(effect);
-    return OwnedVertexPhase(effect);
+    return MadeUnique<VertexPhase>{effect};
 }

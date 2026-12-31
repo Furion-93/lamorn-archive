@@ -11,21 +11,20 @@
 #include "game/PlayerAim.h"
 #include "math/Constants.h"
 #include "math/Near.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 struct EntityList {
     u8 mUnk00[0x758];
-    s32 mCount;  // 0x758
-    u8 mUnk75C[0x7F8 - 0x75C];
-    u32* mIds;  // 0x7F8
+    SpillArray<u32, 32> mIds;  // 0x758
 };
 
 bool CanBeTarget(EntityWorld* world, const Entity* candidate) __asm__("Fn_71001CBC40");
 
 static inline bool Lists(const EntityList* l, u32 id) {
-    const u32* begin = l->mIds;
-    s32 n = l->mCount;
+    const u32* begin = l->mIds.mData;
+    s32 n = l->mIds.mCount;
     const u32* end = begin + n;
     const u32* it = begin;
     if (n != 0) {

@@ -7,6 +7,7 @@
 #include "res/AppResources.h"
 #include "util/AllocItems.h"
 #include "util/HeapArray.h"
+#include "util/Mutex.h"
 #include "util/TaggedAlloc.h"
 
 // the handle an entry fills in: an id, and whether it was answered
@@ -179,12 +180,13 @@ AudioList& AudioList::operator=(AudioList&& other) {
 
 // 0x7100B892B0: take the queued requests, start their sounds and answer the tickets
 void UpdateAudioStreams() {
-    nn::os::LockMutex(&gAudioListMutex);
-    if (gAudioListA.mCapacity > gAudioListB.mCapacity)
-        gAudioListB.Reserve(gAudioListA.mCapacity);  // cold
-    gAudioListA.Swap(gAudioListB);
-    nn::os::UnlockMutex(&gAudioListMutex);
-    #pragma nounroll
+    {
+        ScopedLock lock(&gAudioListMutex);
+        if (gAudioListA.mCapacity > gAudioListB.mCapacity)
+            gAudioListB.Reserve(gAudioListA.mCapacity);  // cold
+        gAudioListA.Swap(gAudioListB);
+    }
+#pragma nounroll
     for (AudioListEntry *it = gAudioListB.data(), *end = it + gAudioListB.mCount; it != end; ++it) {  // warm
         if (it->mTicket) {  // warm
             AudioStreamId id = StartAudioStream((StreamSource*)&it->mSource, &it->mParams);  // warm

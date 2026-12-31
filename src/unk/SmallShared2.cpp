@@ -3,6 +3,8 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/LinkedNodes.h"
+#include "util/MadePtrs.h"
+#include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 #include "util/SharedBuf.h"
@@ -186,11 +188,8 @@ u32 LockedQueryGet(LockedQuery* self) __asm__("_Z20LockedQueryD46E58GetP17Locked
 
 // 0x7100D46E58
 u32 LockedQueryGet(LockedQuery* self) {
-    nn::os::MutexType* mutex = self->mMutex;
-    nn::os::LockMutex(mutex);
-    u32 result = self->mObject->Query();
-    nn::os::UnlockMutex(mutex);
-    return result;
+    ScopedLock lock(self->mMutex);
+    return self->mObject->Query();
 }
 
 // --- 0x71010E0C64 (6 exact copies): a first check, then compare the objects behind +8 (at their +8)
@@ -230,14 +229,9 @@ void SkipProps(void* self, CInputStream& in) {
 }
 
 // --- 0x710034513C (6 exact copies): move assignment of {has, object}: the old object is told to go
-class Releasable {
-public:
-    virtual void Unk00();
-    virtual void Release();  // +0x08
-};
 struct Owned {
-    u8 mHas;              // 0x00
-    Releasable* mObject;  // 0x08
+    u8 mHas;               // 0x00
+    OwnedObject* mObject;  // 0x08
 };
 
 void MoveAssignOwned(Owned* self, Owned* other)
@@ -249,7 +243,7 @@ void MoveAssignOwned(Owned* self, Owned* other) {  // hot 100000
         return;
     if (self->mHas) {
         if (self->mObject)  // cold
-            self->mObject->Release();  // cold
+            self->mObject->Delete();  // cold
     }
     self->mHas = other->mHas;
     self->mObject = other->mObject;
@@ -285,16 +279,11 @@ void MoveAssignOptAsset(OptAsset* self, OptAsset* other) {
 // --- 0x71005B5180 (6 exact copies): create a 0x78-byte object from two arguments, returned as an owner
 struct Made;
 void ConstructMade(Made* obj, void* a, void* b) __asm__("Fn_71006AFCC4");
-struct Owner {
-    Made* mObj;
-    ~Owner();
-};
-
-Owner MakeOwned(void* a, void* b) __asm__("_Z15MakeOwned5B5180PvS_");  // 0x71005B5180
+MadeUnique<Made> MakeOwned(void* a, void* b) __asm__("_Z15MakeOwned5B5180PvS_");  // 0x71005B5180
 
 // 0x71005B5180
-Owner MakeOwned(void* a, void* b) {
+MadeUnique<Made> MakeOwned(void* a, void* b) {
     Made* obj = (Made*)HeapAlloc(0x78);
     ConstructMade(obj, a, b);
-    return Owner{obj};
+    return MadeUnique<Made>{obj};
 }

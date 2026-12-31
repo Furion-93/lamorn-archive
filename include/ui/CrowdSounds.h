@@ -158,8 +158,8 @@ struct CrowdSounds {
     s32 FindMarker(u32 event) const;
 
     const CrowdSoundAssets* mAssets;           // 0x00
-    CrowdList<CrowdSoundGroup*> mGroups;       // 0x08
-    CrowdList<CrowdSoundRef> mEnding;          // 0x18
+    HeapArray<CrowdSoundGroup*> mGroups;       // 0x08
+    HeapArray<CrowdSoundRef> mEnding;          // 0x18
     f32 mTime;                                 // 0x28, since the last Tick, in frames, a multiple of 1/1024
     f64 mTotalTime;                            // 0x30
     s32 mNumFired;                             // 0x38

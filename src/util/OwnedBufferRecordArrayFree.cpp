@@ -12,10 +12,7 @@ struct OwnedBufferRecord {
     u8 unk38[0x10];
 
     ~OwnedBufferRecord() {
-        if (OwnedObject* obj = mObject) {
-            mObject = nullptr;
-            obj->Delete();
-        }
+        DeleteObject(mObject);
         HeapFree(mBuffer);
     }
 };

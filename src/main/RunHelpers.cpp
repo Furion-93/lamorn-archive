@@ -5,6 +5,7 @@
 #include "audio/AudioEngine.h"
 #include "main/RendererInitSteps.h"
 #include "nn/os.h"
+#include "util/Mutex.h"
 
 struct FrameTiming;
 
@@ -45,15 +46,6 @@ void ShutdownStepC() {
     ShutdownStepC3();
     ShutdownStepC4();
 }
-
-class ScopedLock {
-public:
-    explicit ScopedLock(nn::os::MutexType* mutex) : mMutex(mutex) { nn::os::LockMutex(mMutex); }
-    ~ScopedLock() { nn::os::UnlockMutex(mMutex); }
-
-private:
-    nn::os::MutexType* mMutex;
-};
 
 void UpdateAudioEngine(void* object) __asm__("_Z14UpdateUnk50DF8Pv");
 

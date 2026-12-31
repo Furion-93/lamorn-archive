@@ -1,9 +1,9 @@
 // A float that is either a constant or a keyed curve evaluated at x. Names are guesses.
-#include "audio/Curve.h"
+#include "math/KeyedCurve.h"
 
 struct CurveOrConstant {
     u8 unk00[0x10];
-    SoundCurve mCurve;  // 0x10
+    KeyedCurve mCurve;  // 0x10
     f32 mConstant;      // 0x40
     u8 unk44[0x17];
     u8 mUseCurve;  // 0x5B

@@ -205,12 +205,8 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     }
     FireDamageState(ctx, this, &kStateDamaged, damage.mInfo, damage.mOutcome, {source.mEntity}, places, &mFilters);
     if (damage.mOutcome.mMode != DamageEffect::kBlocked) {
-        const DamagePlace& place = places->mValue.mPlaces[1];
         SenderInfo sender;
-        sender.sender = place.mEntity;
-        sender.valid = place.mPlace.mValid;
-        if (sender.valid)
-            CopyBytes(sender.ref, &place.mPlace, sizeof(sender.ref));
+        CopySender(sender, places->mValue.mPlaces[1]);
         FirePlain(ctx, kStateDamagedSimple, &sender);
     }
 }

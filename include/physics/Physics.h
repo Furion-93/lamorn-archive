@@ -7,6 +7,7 @@
 #include "types.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
+#include "util/SpillArray.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
 
@@ -74,29 +75,14 @@ struct Hit {
 
 // a vector that keeps its first N items inside
 template <typename T, s32 N>
-struct SmallVec {
-    s32 mCount;        // 0x00
-    bool mIsOnHeap;    // 0x04
-    s32 mInlineCount;  // 0x08
-    T mInline[N];      // 0x0C
-    u32 _pad;
-    u32 mHeapCount;
-    u32 mHeapCapacity;
-    T* mHeap;
-    T* mData;
+struct SmallVec : SpillArray<T, N> {
+    using SpillArray<T, N>::mCount;
+    using SpillArray<T, N>::mIsOnHeap;
+    using SpillArray<T, N>::mInlineCount;
+    using SpillArray<T, N>::mInline;
+    using SpillArray<T, N>::mHeap;
+    using SpillArray<T, N>::mData;
 
-    [[gnu::always_inline]] T* begin() { return mData; }
-    [[gnu::always_inline]] T* end() { return mData + mCount; }
-
-    [[gnu::always_inline]] void Init() {
-        mCount = 0;
-        mIsOnHeap = false;
-        mInlineCount = 0;
-        mHeapCount = 0;
-        mHeapCapacity = 0;
-        mHeap = nullptr;
-        mData = mInline;
-    }
     // takes over the items of o, which is left empty
     [[gnu::always_inline]] void InitMove(SmallVec& o) {
         mCount = o.mCount;
@@ -108,27 +94,21 @@ struct SmallVec {
         mInlineCount = inlineCount;
         if (inlineCount >= 1)
             memcpy(mInline, o.mInline, (u64)inlineCount * sizeof(T));
-        u32 heapCount = o.mHeapCount;
-        T* heap = o.mHeap;
+        u32 heapCount = o.mHeap.mCount;
+        T* heap = o.mHeap.mData;
         o.mInlineCount = 0;
-        o.mHeap = nullptr;
-        u32 heapCapacity = o.mHeapCapacity;
-        o.mHeapCount = 0;
-        o.mHeapCapacity = 0;
-        mHeapCount = heapCount;
-        mHeapCapacity = heapCapacity;
-        mHeap = heap;
+        o.mHeap.mData = nullptr;
+        u32 heapCapacity = o.mHeap.mCapacity;
+        o.mHeap.mCount = 0;
+        o.mHeap.mCapacity = 0;
+        mHeap.mCount = heapCount;
+        mHeap.mCapacity = heapCapacity;
+        mHeap.mData = heap;
         mData = isOnHeap ? heap : mInline;
     }
     [[gnu::always_inline]] void Free() {
-        if (mHeap)
-            HeapFree(mHeap);
-    }
-    // forgets the items, keeps the memory
-    [[gnu::always_inline]] void Clear() {
-        mCount = 0;
-        mInlineCount = 0;
-        mHeapCount = 0;
+        if (mHeap.mData)
+            HeapFree(mHeap.mData);
     }
 };
 

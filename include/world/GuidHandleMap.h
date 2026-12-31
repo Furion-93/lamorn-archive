@@ -1,8 +1,10 @@
 #pragma once
-// The world's map from 16-byte ids to object handles: a bucketed list of nodes (bucket i is the node
-// range [buckets[i], buckets[i + 1])), probed with the low word modulo (count - 1). Offsets are from
-// the map's base (the world + 0x38 in most users). Names are guesses.
+// The world's map from 16-byte ids to component handles (util/BucketMap.h); several nodes can have the same id, they
+// follow each other. The low half of the id is the hash. In front of the map is the pool of the handles: both together
+// are the beginning of EntityWorld::mObjectTable, 0x38 bytes into the world. Names are guesses.
 #include "types.h"
+#include "util/BucketMap.h"
+#include "world/HandlePool.h"
 
 struct GuidKey {
     u64 lo;
@@ -14,21 +16,14 @@ struct GuidKey {
 extern const GuidKey kNullGuid;      // 0x71013CE3B0
 extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0 (world/Entity.h)
 
-struct GuidHandleNode {
+struct [[gnu::packed, gnu::aligned(4)]] GuidHandleNode {
     GuidHandleNode* mPrev;
     GuidHandleNode* mNext;  // 0x08
     GuidKey mKey;           // 0x10
     u32 mHandle;            // 0x20
 };
 
-struct GuidHandleMap {
-    u8 unk000000[0x90028];
-    GuidHandleNode* mEnd;               // 0x90028
-    u8 unk090030[0x4B0048 - 0x90030];
-    s32 mBucketCount;                   // 0x4B0048
-    u8 unk4B004C[4];
-    GuidHandleNode* mBuckets[1];        // 0x4B0050
-
+struct GuidHandleMap : HandlePool, BucketMap<GuidHandleNode, HandlePool::kCount, 0x8004> {
     // the handle stored for key, kParamDefault (-1) when there is none
     const u32& Find(const GuidKey& key) const {
         if (key != kNullGuid) {
@@ -64,3 +59,6 @@ struct GuidHandleMap {
         return node == mEnd ? kInvalidHandle : node->mHandle;
     }
 };
+OFFSET_ASSERT(GuidHandleMap, mEnd, 0x90028);
+OFFSET_ASSERT(GuidHandleMap, mBucketCount, 0x4B0048);
+OFFSET_ASSERT(GuidHandleMap, mBuckets, 0x4B0050);

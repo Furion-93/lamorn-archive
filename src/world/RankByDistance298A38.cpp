@@ -13,9 +13,9 @@
 #include "math/Types.h"
 #include "res/TypeRegistry.h"
 #include "util/CString.h"
-#include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 #include "world/RoomManager.h"
@@ -27,9 +27,7 @@ struct GroupSettings {
 
 struct PortalGroup : ComponentWith<GroupSettings> {
     u8 _38[0x80 - 0x38];
-    s32 mPortalCount;  // 0x80
-    u8 _84[0xE0 - 0x84];
-    u32* mPortals;  // 0xE0, handles
+    SpillArray<u32, 16> mPortals;  // 0x80, handles
     bool mIsOn;     // 0xE8, the rooms are asked for
 };
 
@@ -38,24 +36,12 @@ struct Distance {
     f32 mDistance;
 };
 
-struct DistanceList;
+using DistanceList = OwnedSpillArray<Distance, 16>;
 void Reserve(DistanceList* v, s64 capacity) __asm__("Fn_7100299498");                        // 0x7100299498
 void ReserveHeap(HeapArray<Distance>* h, s64 capacity) __asm__("fn_7100299618");                    // 0x7100299618
 void MoveDistance(HeapArray<Distance>* h, const Distance* entry) __asm__("Fn_7100299438");          // 0x7100299438
 void PushDistance(HeapArray<Distance>* h, const Distance* entry) __asm__("fn_71002994D8");          // 0x71002994D8
 void SortDistances(Distance* first, Distance* last) __asm__("_Z10Init2992B0P9Obj2992B0mf");  // 0x71002992B0
-
-struct DistanceList {
-    s32 mCount;                 // 0x00
-    bool mOnHeap;               // 0x04
-    s32 mInlineCount;           // 0x08
-    Distance mInline[16];       // 0x0C
-    HeapArray<Distance> mHeap;  // 0x90
-    Distance* mBegin;           // 0xA0
-
-    DistanceList() : mCount(0), mOnHeap(false), mInlineCount(0), mHeap{}, mBegin(mInline) {}
-    ~DistanceList() { HeapFree(mHeap.mData); }
-};
 
 // the room behind the portal, null when it isn't there
 Room* FindRoomBehind(RoomPortal* portal, EntityWorld* world) __asm__("Fn_7100299070");  // 0x7100299070
@@ -88,7 +74,7 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
     Vec3 eye = camera->mPlace->mPosition;
     s32 nearCount = 0;
 #pragma nounroll
-    for (u32 *it = self->mPortals, *end = it + self->mPortalCount; it != end; ++it) {
+    for (u32 *it = self->mPortals.mData, *end = it + self->mPortals.mCount; it != end; ++it) {
         RoomPortal* portal = FindPortal(world, *it);
         if (!portal)
             continue;
@@ -119,7 +105,7 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
             distance = dx * dx + dy * dy + dz * dz;
         }
         u64 need = (s64)distances.mCount + 1;
-        s32 capacity = distances.mOnHeap ? distances.mHeap.mCapacity : 16;
+        s32 capacity = distances.mIsOnHeap ? distances.mHeap.mCapacity : 16;
         if (need > (u64)capacity) {
             u64 newCapacity = (s64)(s32)(1u > (u32)(capacity * 2) ? 1u : (u32)(capacity * 2));  // cold
 #pragma nounroll
@@ -130,28 +116,28 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
         Distance entry;
         entry.mHandle = ((EntityBase*)portal)->mHandle;
         entry.mDistance = distance;
-        if (!distances.mOnHeap && (u32)(distances.mCount + 1) >= 17) {
-            distances.mOnHeap = true;                             // cold
+        if (!distances.mIsOnHeap && (u32)(distances.mCount + 1) >= 17) {
+            distances.mIsOnHeap = true;                             // cold
             ReserveHeap(&distances.mHeap, distances.mCount + 1);  // cold
 #pragma nounroll
             for (Distance *it = distances.mInline, *end = it + distances.mInlineCount; it != end; ++it)  // cold
                 MoveDistance(&distances.mHeap, it);                                                      // cold
-            distances.mBegin = distances.mHeap.mData;                                                    // cold
+            distances.mData = distances.mHeap.mData;                                                    // cold
         }
-        if (distances.mOnHeap) {
+        if (distances.mIsOnHeap) {
             PushDistance(&distances.mHeap, &entry);    // cold
-            distances.mBegin = distances.mHeap.mData;  // cold
+            distances.mData = distances.mHeap.mData;  // cold
         } else {
             distances.mInline[distances.mInlineCount] = entry;
             distances.mInlineCount++;
         }
         distances.mCount++;
     }
-    SortDistances(distances.mBegin, distances.mBegin + distances.mCount);
+    SortDistances(distances.mData, distances.mData + distances.mCount);
     s32 limit = nearCount != 0 ? nearCount : settings->mNearCount;
     s32 i = 0;
 #pragma nounroll
-    for (Distance *it = distances.mBegin, *end = it + distances.mCount; it != end; ++it, ++i) {
+    for (Distance *it = distances.mData, *end = it + distances.mCount; it != end; ++it, ++i) {
         EntityBase* portal = GetEntityAt(world, it->mHandle);
         ((RoomPortal*)portal)->mIsNear = i < limit;
     }
@@ -166,14 +152,14 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
         if (!self->mIsOn) {
             self->mIsOn = true;
 #pragma nounroll
-            for (u32 *it = self->mPortals, *end = it + self->mPortalCount; it != end; ++it)
+            for (u32 *it = self->mPortals.mData, *end = it + self->mPortals.mCount; it != end; ++it)
                 if (RoomPortal* portal = FindPortal(world, *it))
                     AddWanted(portal, world, 0);
         }
     } else if (self->mIsOn) {
         self->mIsOn = false;
 #pragma nounroll
-        for (u32 *it = self->mPortals, *end = it + self->mPortalCount; it != end; ++it)
+        for (u32 *it = self->mPortals.mData, *end = it + self->mPortals.mCount; it != end; ++it)
             if (RoomPortal* portal = FindPortal(world, *it))
                 RemoveWanted(portal, world, 0);
     }

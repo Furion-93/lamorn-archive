@@ -1,11 +1,6 @@
 // Helpers of the shutdown state (see ShutdownStateObject.cpp). Names are guesses.
-#include "res/AppResources.h"
+#include "ShutdownUnk08.h"
 
-struct ShutdownUnk08Owner {
-    ~ShutdownUnk08Owner();  // 0x7100B8EDB0
-
-    AppResUnk90* mPtr;
-};
 struct ShutdownStateHead {
     s32 mUsers;
     ShutdownUnk08Owner mUnk08;  // 0x08

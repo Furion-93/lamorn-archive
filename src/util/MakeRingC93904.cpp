@@ -5,6 +5,7 @@
 #include "shapes/NewWithSharedInline.h"
 #include "util/BaseVtable.h"
 #include "util/Heap.h"
+#include "util/Ring.h"
 
 extern u8 kVtable9F21AF2A[] __asm__("g_7101802500");  // vtable
 
@@ -21,11 +22,7 @@ struct Ring {
     void* vtable;
     TSharedPtr<void> shared;  // 0x08
     u64 unk18;
-    s32 mCount;               // 0x20
-    u64 mCapacity;            // 0x28
-    Entry* mBuffer;           // 0x30
-    Entry* mHead;             // 0x38
-    Entry* mTail;             // 0x40
+    PointerRing<Entry> mRing;  // 0x20
 };
 
 NewResult MakeRing(void* self, const TSharedPtr<void>& shared) __asm__("fn_7100C93904");
@@ -41,28 +38,28 @@ NewResult MakeRing(void* self, const TSharedPtr<void>& shared) {
     o->shared.mOwner->AddRef();
     o->vtable = kVtable9F21AF2A;
     o->unk18 = 0;
-    o->mCount = 0;
-    o->mCapacity = 0;
-    o->mBuffer = nullptr;
-    o->mHead = nullptr;
-    o->mTail = nullptr;
+    o->mRing.mCount = 0;
+    o->mRing.mCapacity = 0;
+    o->mRing.mData = nullptr;
+    o->mRing.mHead = nullptr;
+    o->mRing.mTail = nullptr;
     u64 cap = ((RingSource*)o->shared.mPtr)->mCount;
     if (cap != 0) {
         Entry* buf = (Entry*)HeapAllocArray(cap * sizeof(Entry));
-        if (o->mCount != 0 && o->mHead != nullptr) {
+        if (o->mRing.mCount != 0 && o->mRing.mHead != nullptr) {
             Entry* dst = buf;  // cold
-            Entry* src = o->mHead;  // cold
+            Entry* src = o->mRing.mHead;  // cold
             do {  // cold
                 *dst++ = *src++;  // cold
-                if (src == o->mBuffer + o->mCapacity)  // cold
-                    src = o->mBuffer;  // cold
-            } while (src != o->mTail && src != nullptr);  // cold
+                if (src == o->mRing.mData + o->mRing.mCapacity)  // cold
+                    src = o->mRing.mData;  // cold
+            } while (src != o->mRing.mTail && src != nullptr);  // cold
         }
-        HeapFree(o->mBuffer);  // cold
-        o->mCapacity = cap;
-        o->mBuffer = buf;
-        o->mHead = buf;
-        o->mTail = buf + (u64)o->mCount % cap;
+        HeapFree(o->mRing.mData);  // cold
+        o->mRing.mCapacity = cap;
+        o->mRing.mData = buf;
+        o->mRing.mHead = buf;
+        o->mRing.mTail = buf + (u64)o->mRing.mCount % cap;
     }
     u8 one = Opaque<u8>(1);
     NewResult r(mem);

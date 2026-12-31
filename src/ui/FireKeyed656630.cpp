@@ -38,19 +38,17 @@ static constexpr u32 kStateForOwner = 0xD54CE27A;
 static constexpr u32 kStateAnyOwner = 0xE3C6E64B;
 
 void FireForReference(
-    ReferenceSender* self, StateContext* ctx, u32 senderId, const u8* ref, const ReferenceId* key,
+    ReferenceSender* self, StateContext* ctx, u32 senderId, const Matrix34* place, const ReferenceId* key,
     const ReferenceId* owner) __asm__("_Z15FireKeyed656630P10Comp656630P12StateContextjPKhPK9Key656630S7_");
 
 // M: the original keeps the release blocks at the end and the first loop's empty search unthreaded (layout)
 // 0x7100656630
-void FireForReference(ReferenceSender* self, StateContext* ctx, u32 senderId, const u8* ref, const ReferenceId* key,
-                      const ReferenceId* owner) {  // hot
+void FireForReference(ReferenceSender* self, StateContext* ctx, u32 senderId, const Matrix34* place,
+                      const ReferenceId* key, const ReferenceId* owner) {  // hot
     if (key->mId == kNoReference)
         return;
     SenderInfo sender;
-    sender.sender = senderId;
-    sender.valid = true;
-    memcpy(sender.ref, ref, sizeof(sender.ref));
+    FillSender(sender, senderId, place);
     ReferenceId sent = *key;
     if (self->mListener)
         sent = *self->mListener->Resolve(ctx, self->mEntity, key);

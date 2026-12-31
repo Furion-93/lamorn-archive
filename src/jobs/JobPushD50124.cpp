@@ -1,20 +1,8 @@
 // Pushes a job onto its lane, running queued jobs of that lane while the lane is full. Names are
 // guesses.
 #include "jobs/Job.h"
+#include "jobs/JobQueue.h"
 #include "util/Opaque.h"
-
-struct JobLane;
-struct JobLaneRef {
-    bool TryPush(JobBase* job);  // 0x710011B150
-    JobLane* mLane;
-};
-
-struct JobQueue {
-    void RunOneJob(u64 laneMask);  // 0x71000C155C
-    void Push(JobBase* job);       // 0x7100D50124
-
-    JobLaneRef mLanes[5];  // 0x00
-};
 
 // 0x7100D50124
 void JobQueue::Push(JobBase* job) { // hot

@@ -4,6 +4,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
+#include "util/CopyItems.h"
 
 struct Entry {
     u64 a;
@@ -31,13 +32,8 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
     if ((u32)out->mCapacity < (u32)n) {
         Entry* data = (Entry*)HeapAllocArray((s64)n * sizeof(Entry));
         Entry* old = out->mData;
-        if (out->mCount != 0) {
-            Entry* dst = data;
-#pragma nounroll
-            for (Entry *it = old, *end = old + out->mCount; it != end; ++it)
-                *dst++ = *it;
-            old = out->mData;
-        }
+        if (out->mCount != 0)
+            old = CopyItemRangeTo(out, data);
         if (old)
             FreeToHeapSel(old);  // cold
         out->mData = data;
@@ -52,13 +48,8 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
                 if ((u32)out->mCapacity < (u32)cap) {
                     Entry* data = (Entry*)HeapAllocArray((s64)cap * sizeof(Entry));
                     Entry* old = out->mData;
-                    if (out->mCount != 0) {
-                        Entry* dst = data;
-#pragma nounroll
-                        for (Entry *p = old, *e = old + out->mCount; p != e; ++p)
-                            *dst++ = *p;
-                        old = out->mData;
-                    }
+                    if (out->mCount != 0)
+                        old = CopyItemRangeTo(out, data);
                     if (old)
                         FreeToHeapSel(old);  // warm 500
                     out->mData = data;

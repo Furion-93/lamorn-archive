@@ -2,7 +2,7 @@
 // positive and moves the rest forward; returns the new end. Built for size ([[gnu::cold]]) like
 // FindNotPositive. M: register choice and the duplicated return differ (EQUAL). Names are guesses.
 #include "types.h"
-#include "util/RingIter.h"
+#include "util/Ring.h"
 
 // not a POD (user constructor): a copy moves only the 0x11 data bytes, not the tail padding
 struct Rec {
@@ -13,7 +13,7 @@ struct Rec {
     u8 mUnk10;
 };
 
-typedef RingIterOf<Rec> RingIter;
+typedef IndexRingIter<Rec> RingIter;
 
 RingIter FindNotPositive(RingIter first, RingIter last)
     __asm__("_Z21FindNotPositiveFE1EE014RingIterFE1EE0S_");  // 0x7100FE1EE0

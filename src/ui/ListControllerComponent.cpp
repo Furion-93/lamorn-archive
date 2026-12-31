@@ -28,22 +28,11 @@ extern const u32 kNoState __asm__("g_71013CFA08");       // 0x71013CFA08
 void PostSharedEvent(CEntityComponent* entity, MessageType type, const ConnectionArgs& args)
     __asm__("_Z15PostSharedEventP14EventSender566jRK10TSharedPtrIvE");  // 0x7100566998
 
-[[gnu::always_inline]] static inline void InitTicker(Ticker& ticker, CListController* target,
-                                                     void (Ticker::Target::*function)(StateContext*, f32)) {
-    ticker.mNext = nullptr;
-    ticker.mSignal = nullptr;
-    ticker.mPrev = nullptr;
-    ticker.mAllLinks[0] = nullptr;
-    ticker.mAllLinks[1] = nullptr;
-    ticker.mTarget = (Ticker::Target*)target;
-    ticker.mFunction = function;
-}
-
 inline CListController::CListController(ComponentCreateDesc* desc) {
     new ((void*)this)::Component(desc);
     *(const void**)this = vt_CListController;
-    InitTicker(mTicker, this, (void (Ticker::Target::*)(StateContext*, f32))&CListController::Tick);
-    InitTicker(mInputTicker, this, (void (Ticker::Target::*)(StateContext*, f32))&CListController::TickInputEnabled);
+    mTicker.Init(this, &CListController::Tick);
+    mInputTicker.Init(this, &CListController::TickInputEnabled);
     mItemsShown = 1;
     __builtin_memset(&mItems, 0, 3 * sizeof(HandleArray));
     mScrollSetting = kNullHandle;
@@ -51,7 +40,7 @@ inline CListController::CListController(ComponentCreateDesc* desc) {
     mCooldown = 0.0f;
     mInputWanted = false;
     mInputEnabled = false;
-    mModifier.mObject = nullptr;
+    mModifier.mPtr = nullptr;
     mNumRowsToMove = 1.0f;
     mScrolls = false;
     mLayoutList = kNullHandle;
@@ -89,9 +78,9 @@ void CListController::Init(StateContext* ctx) {
 void CListController::RegisterTickers() {
     bool active = IsActive();
     Ticker* ticker = &mTicker;
-    AddTicker(mEntity->mRoom->mInputTickSignal, ticker);
+    AddLink(mEntity->mRoom->mInputTickSignal, ticker);
     ticker->SetActive(active);
-    AddTicker(mEntity->mRoom->mSyncTickSignal, &mInputTicker);
+    AddLink(mEntity->mRoom->mSyncTickSignal, &mInputTicker);
     mInputTicker.SetActive(active);
 }
 
@@ -99,7 +88,7 @@ void CListController::RegisterTickers() {
 [[gnu::noinline]] void CListController::Shutdown() {  // hot
     mTicker.Remove();
     mInputTicker.Remove();
-    mModifier.Reset();
+    mModifier.Clear();
 }
 
 // 0x71005EC098
@@ -162,12 +151,7 @@ void CListController::OnStateChange(StateContext* ctx, Message* msg) {  // hot
             continue;
         ConnectionArgs empty;
         MessageRecord msg(empty);
-        msg.mFrom = entity->mId;
-        msg.mTarget = entity->mId;
-        msg.mSender.sender = entity->mId;
-        msg.mSender.valid = false;
-        msg.mId = type.mId;
-        msg.mState = kNoState;
+        msg.Fill(entity->mId, entity->mId, entity->mId, type.mId, kNoState);
         entity->mEntity->mRoom->Send(&msg);
     }
     if (mScrollSetting == (u32)-1)
@@ -199,12 +183,7 @@ void CListController::TickInputEnabled(StateContext* ctx) {
 [[gnu::always_inline]] static inline void SendTo(CListController* self, Room* room, u32 item, u32 msgId,
                                                  const ConnectionArgs& args) {
     MessageRecord msg(args);
-    msg.mFrom = self->mId;
-    msg.mTarget = item;
-    msg.mSender.sender = self->mId;
-    msg.mSender.valid = false;
-    msg.mId = msgId;
-    msg.mState = 0;
+    msg.Fill(self->mId, item, self->mId, msgId, 0);
     room->Send(&msg);
 }
 

@@ -3,6 +3,7 @@
 #include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
+#include "util/Ring.h"
 
 // a heap block that starts with a use count at +8 and is freed by its last user
 struct QueueBBuffer {
@@ -43,18 +44,12 @@ struct QueueBIter {
 
 [[gnu::noinline]] void DestroyQueueBItems(QueueBIter first, QueueBIter last);  // 0x7100DC6A00
 
-struct QueueB {
+struct QueueB : IndexRing<QueueBItem> {
     ~QueueB();  // 0x7100DC697C
-
-    void* mData;
-    u64 mHead;
-    u64 mTail;
-    s32 mCapacity;
-    s32 mCount;
 };
 
 inline QueueBItem& QueueBIter::operator*() const {
-    QueueBItem* data = (QueueBItem*)mQueue->mData;
+    QueueBItem* data = mQueue->mData;
     u64 i = mQueue->mHead + mIndex;
     return data[i < (u64)mQueue->mCapacity ? i : i - mQueue->mCapacity];
 }

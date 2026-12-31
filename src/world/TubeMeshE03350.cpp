@@ -19,23 +19,25 @@
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "world/PathMesh.h"
 
 extern const f32 kSweepEps __asm__("g_71013BEEAC");  // 1e-5
 
 // MeshArray (world/PathMesh.h) without its marker on the growing: with it the code is further from the original
 template <class T, void (*Reserve)(void*, s64)>
-struct PlainMeshArray {
+struct PlainMeshArray : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
+
+    PlainMeshArray() : HeapArray<T>{0, 0, nullptr} {}
     ~PlainMeshArray() { Free(mData); }
     [[gnu::always_inline]] void Push(const T& v) {
         if (mCount >= mCapacity)
             Reserve(this, DoubledCapacity(mCapacity));
         mData[mCount++] = v;
     }
-
-    s32 mCount = 0;
-    s32 mCapacity = 0;
-    T* mData = nullptr;
 };
 
 static inline bool Finite(const AudioVec3& v) {

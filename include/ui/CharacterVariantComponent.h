@@ -51,13 +51,13 @@ OFFSET_ASSERT(CharacterVariantProps, mNumModels, 0xB8);
 
 // a list in the game memory
 template <typename T>
-struct GameList {
-    GameList() : mCount(0), mCapacity(0), mData(nullptr) {}
-    [[gnu::always_inline]] ~GameList() { FreeGameMemory(mData); }
+struct GameList : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
 
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
+    GameList() : HeapArray<T>{0, 0, nullptr} {}
+    [[gnu::always_inline]] ~GameList() { FreeGameMemory(mData); }
 };
 struct ModelIndices : GameList<s32> {};
 // a model of the character that is needed
@@ -103,12 +103,6 @@ public:
     enum : s32 {
         kMsgApply = (s32)0xDA1A7FC6,
     };
-    // assets, a list without an order
-    struct Assets {
-        s32 mCount;       // 0x00
-        s32 mCapacity;    // 0x04
-        AssetRef* mData;  // 0x08
-    };
 
     explicit CCharacterVariantComponent(ComponentCreateDesc* desc);
     ~CCharacterVariantComponent();                        // 0x7100C24160, vtable slot 0
@@ -139,8 +133,8 @@ public:
 
     u8 _38[8];
     Ticker mTicker;                               // 0x40, calls Tick, only on while mMustApply
-    OwnedPtr<VariantVariableListener> mListener;  // 0x80, calls OnVariableChanged
-    Assets mAssets;                               // 0x88, all models of the character, those needed are loaded
+    RareOwnedPtr<VariantVariableListener> mListener;  // 0x80, calls OnVariableChanged
+    HeapArray<AssetRef> mAssets;                  // 0x88, all models of the character, unordered
     bool mMustApply;                              // 0x98
     EnumRef mOtherVariant;                        // 0x9C, its models are kept loaded as well; nothing sets it here
     u8 _B0[0x10];

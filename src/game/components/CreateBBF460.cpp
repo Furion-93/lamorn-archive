@@ -21,7 +21,7 @@ struct alignas(64) ModelGroup : Component {
     bool mUnk110 = false;  // 0x110
     u8 _111[0x118 - 0x111];
     u64 mUnk118 = 0;                              // 0x118
-    ComponentTrackedArray<0x14> mUnk120;          // 0x120
+    ComponentTrackedArray<ComponentInlineArray<0x14>> mUnk120;          // 0x120
     u32 mUnk158[2] = {kNullHandle, kNullHandle};  // 0x158
     bool mUnk160 = false;                         // 0x160
     u8 _161[0x168 - 0x161];

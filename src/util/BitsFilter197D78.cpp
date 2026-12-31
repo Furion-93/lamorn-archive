@@ -3,7 +3,6 @@
 // bits. Names are guesses.
 #include "types.h"
 #include "util/Bits.h"
-#include "util/Opaque.h"
 
 struct Bits256 {
     u32 mWords[8];
@@ -38,12 +37,11 @@ struct BitsFilter {
     Bits256 mBits;  // 0x0C
 };
 
-// m: orr operand order, the filter-bits copy and the zeroing are scheduled differently
 // 0x7100197D78
 [[gnu::cold]] Bits256 BitsTable::Resolve(const BitsFilter* f) {  // hot
-    u16 flags = f->mFlags;
-    const Bits256* bits = Opaque(&f->mBits);
     Bits256 r = {};
+    u16 flags = f->mFlags;
+    const Bits256* bits = &f->mBits;
     if (flags & BitsFilter::kBitsAreIds) {
         if (mCount != 0 && mEntries) {
             for (u64 i = 1; i != 0xFF; i++) {
@@ -51,14 +49,10 @@ struct BitsFilter {
                     u8 idx = mIndex[i];  // warm 300
                     if (idx != 0xFF) {  // warm 300
                         const BitsEntry* e = &mEntries[idx];  // warm 300
-                        r.mWords[0] |= e->mBits.mWords[0];  // warm 300
-                        r.mWords[1] |= e->mBits.mWords[1];  // warm 300
-                        r.mWords[2] |= e->mBits.mWords[2];  // warm 300
-                        r.mWords[3] |= e->mBits.mWords[3];  // warm 300
-                        r.mWords[4] |= e->mBits.mWords[4];  // warm 300
-                        r.mWords[5] |= e->mBits.mWords[5];  // warm 300
-                        r.mWords[6] |= e->mBits.mWords[6];  // warm 300
-                        r.mWords[7] |= e->mBits.mWords[7];  // warm 300
+                        const u32* w = e->mBits.mWords;  // warm 300
+#pragma clang loop unroll(full)
+                        for (int k = 0; k < 8; k++)  // warm 300
+                            r.mWords[k] = r.mWords[k] | w[k];  // warm 300
                     }  // warm 300
                 }  // warm 300
             }

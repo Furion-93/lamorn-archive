@@ -1,15 +1,12 @@
-// Frees a binary tree of heap nodes (children first). Names are guesses.
-#include "types.h"
+// Gives the nodes of a tree back to the heap. Names are guesses.
 #include "util/Heap.h"
-#include "util/TreeNode.h"
-
-void FreeTree(TreeNode* node) __asm__("_Z14FreeTreeA16C60P14TreeNodeA16C60");  // 0x7100A16C60
+#include "util/RBTree.h"
 
 // 0x7100A16C60
-void FreeTree(TreeNode* node) {
-    if (node->mLeft)
-        FreeTree(node->mLeft);
-    if (node->mRight)
-        FreeTree(node->mRight);
+void FreeTree(RBNode* node) {
+    if (node->left)
+        FreeTree(node->left);
+    if (node->right)
+        FreeTree(node->right);
     HeapFree(node);
 }

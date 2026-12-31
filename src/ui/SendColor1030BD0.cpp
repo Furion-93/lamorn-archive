@@ -30,12 +30,10 @@ void DestroyValue(ColorValue* self) __asm__("Fn_710014D92C");  // 0x710014D92C
 void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state,
                         const u8* bytes) __asm__("_Z16SendColor1030BD0P12StateContextP16CEntityComponent7StateIdPKh");
 
-// M: the holder init keeps a dead copy of the new pointer (mov x8, x0), so registers shift
 // 0x7101030BD0
 void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state, const u8* bytes) {
     SenderInfo sender;
-    sender.sender = self->mId;
-    sender.valid = false;
+    FillSender(sender, self->mId);
     ColorValue value;
     value.mFields.mA = bytes[2];
     value.mFields.mB = bytes[3];
@@ -51,7 +49,6 @@ void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state
     args.mPtr = &block->mObj;
     args.mOwner = (RefCounted*)block;
     RefCounted* empty = &gNullResource;
-    asm("" : "+r"(empty));
     empty->AddRef();
     if (DropCount(&empty->mRefCount) <= 0)
         empty->Destroy();

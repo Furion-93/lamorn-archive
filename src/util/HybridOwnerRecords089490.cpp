@@ -3,6 +3,7 @@
 #include "main/Module.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
+#include "util/SpillArray.h"
 
 struct OwnedVirtual;
 
@@ -16,16 +17,7 @@ struct OwnerRecord {
 void ReserveOwnerRecords(HeapArray<OwnerRecord>* vec, u64 cap) __asm__(
     "_Z19ReserveOwnerRecordsP12PolicyVectorI13OwnerRecord9025HeapUncheckedInlinePolicyEm");  // --- 0x7100089BB4
 
-struct HybridOwnerRecords {
-    u8 unk00[4];
-    u8 mOnHeap;              // 0x04
-    u8 unk05[3];
-    s32 mInlineCount;        // 0x08
-    u8 unk0C[4];
-    OwnerRecord mInline[5];        // 0x10
-    HeapArray<OwnerRecord> mHeap;  // 0x2E0
-    OwnerRecord* mItems;           // 0x2F0
-
+struct HybridOwnerRecords : SpillArray<OwnerRecord, 5> {
     void Reserve(u64 count) __asm__("_ZN24HybridOwnerRecords0894907ReserveEm");  // 0x7100089490
 };
 
@@ -34,9 +26,9 @@ struct HybridOwnerRecords {
 [[gnu::cold]] void HybridOwnerRecords::Reserve(u64 count) {  // hot
     if (count <= 5)
         return;  // warm 50
-    if (mOnHeap)
+    if (mIsOnHeap)
         return;
-    mOnHeap = 1;  // warm 300
+    mIsOnHeap = 1;  // warm 300
     ReserveOwnerRecords(&mHeap, count);  // warm 300
     if (mInlineCount != 0) {  // warm 300
         OwnerRecord *it = mInline, *end = mInline + mInlineCount;  // warm 100
@@ -63,5 +55,5 @@ struct HybridOwnerRecords {
             d->mFlags[2] = it->mFlags[2];  // warm 100
         }  // warm 100
     }  // warm 100
-    mItems = mHeap.mData;  // warm 300
+    mData = mHeap.mData;  // warm 300
 }

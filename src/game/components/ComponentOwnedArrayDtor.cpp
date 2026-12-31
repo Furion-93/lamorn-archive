@@ -50,23 +50,23 @@ void DeleteWithTwoBuffers(Component* self) { // hot
     HeapFreeNonNull(self);
 }
 
-// an object and a callback
-struct ObjectCallbackComponent {
+// an object and a listener
+struct ObjectListenerComponent {
     u8 _00[0x40];
-    alignas(8) u8 mCallback[0x40];   // 0x40, a Callback
+    alignas(8) u8 mListener[0x40];  // 0x40, a ComponentListener
     ComponentOwnedObject* mObject;  // 0x80
 };
 
-void DeleteWithObjectAndCallback(Component* self) __asm__("Fn_7100F66184");
+void DeleteWithObjectAndListener(Component* self) __asm__("Fn_7100F66184");
 
 // 0x7100F66184
-void DeleteWithObjectAndCallback(Component* self) { // hot
-    ComponentOwnedObject** p = &((ObjectCallbackComponent*)self)->mObject;
+void DeleteWithObjectAndListener(Component* self) { // hot
+    ComponentOwnedObject** p = &((ObjectListenerComponent*)self)->mObject;
     if (ComponentOwnedObject* obj = *p) {
         *p = nullptr;  // warm 200
         delete obj;  // warm 200
     }
-    ((Callback*)((ObjectCallbackComponent*)self)->mCallback)->~Callback();
+    ((ComponentListener*)((ObjectListenerComponent*)self)->mListener)->~ComponentListener();
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
     HeapFreeNonNull(self);
 }

@@ -3,22 +3,20 @@
 // (fn_710069E200) stay calls. Names are guesses.
 #include "util/DeferredSignal.h"
 
-void LinkOrQueue(DeferredSignal* s, SignalNode* node) __asm__("Fn_710099A78C");  // 0x710099A78C
+void LinkOrQueue(DeferredSignal* s, SignalLink* link) __asm__("Fn_710099A78C");  // 0x710099A78C
 void PopSignalRequest(SignalDeque* q) __asm__("fn_710069E200");  // 0x710069E200
 
 void InvokeSignals(SignalHolders* self, u64 a, u64 b) __asm__("fn_710069DAB0");  // 0x710069DAB0
-
-typedef void (SignalListener::*ListenerFn)(u64 a, u64 b);
 
 // 0x710069DAB0
 void InvokeSignals(SignalHolders* self, u64 a, u64 b) {
     for (SignalHolderNode* n = self->mBegin; n != self->mEnd; n = n->mNext) {
         DeferredSignal* s = n->GetSignal<0x19C0>();
-        s->mBusy = 1;
-        for (SignalNode* l = s->mList.mFirst; l != (SignalNode*)&s->mList; l = l->mNext)
-            (l->mObj->*(ListenerFn)l->mFn)(a, b);
+        s->mIsCalling = true;
+        for (SignalLink* link = s->mEnds.mNext; link != &s->mEnds; link = link->mNext)
+            link->Call(a, b);
         u32 count = s->mCount;
-        s->mBusy = 0;
+        s->mIsCalling = false;
         if (count == 0)
             continue;
         SignalDeque* q = &s->mQueue;
@@ -29,12 +27,12 @@ void InvokeSignals(SignalHolders* self, u64 a, u64 b) {
         }
         for (SignalPos p = q->mBegin; p.mChunk != end.mChunk || p.mIndex != end.mIndex;) {
             SignalRequest& r = p.mChunk->mItems[p.mIndex];
-            if (r.mKind == SignalRequest::kReleaseTrue)
-                s->Owner()->Release(r.mNode, true);
-            else if (r.mKind == SignalRequest::kReleaseFalse)
-                s->Owner()->Release(r.mNode, false);
-            else if (r.mKind == SignalRequest::kLink)
-                LinkOrQueue(s, r.mNode);
+            if (r.mKind == SignalRequest::kSwitchOn)
+                s->SetActive(r.mLink, true);
+            else if (r.mKind == SignalRequest::kSwitchOff)
+                s->SetActive(r.mLink, false);
+            else if (r.mKind == SignalRequest::kAdd)
+                LinkOrQueue(s, r.mLink);
             if (++p.mIndex == 32) {
                 p.mChunk = p.mChunk->mNext;
                 p.mIndex = 0;

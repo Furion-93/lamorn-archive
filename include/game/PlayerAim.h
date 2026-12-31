@@ -10,25 +10,17 @@
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ScoredTarget.h"
+#include "math/KeyedCurve.h"
 #include "math/Types.h"
 #include "util/Delegate.h"
 #include "util/HeapArray.h"
 #include "util/OptionalOf.h"
 #include "util/SortedSearch.h"
+#include "util/SpillArray.h"
 #include "util/VirtualSlots.h"
 #include "world/Entity.h"
 
-
-// a curve of the settings with its limits
-struct AimCurve {
-    u8 _00[0x20];
-    f32 mMin;  // 0x20
-    f32 mMax;  // 0x24
-    u8 _28[2];
-    s8 mMode;  // 0x2A, SoundCurve::RangeMode for the limits
-    u8 _2B[5];
-};
-static_assert(sizeof(AimCurve) == 0x30);
 
 static constexpr u32 kNone = 0xFFFFFFFF;                // no handle, no point
 extern const u32 kNoComponent __asm__("g_71013CE3C0");  // -1
@@ -173,50 +165,6 @@ struct Targetable : AimComponent {
     TargetableProps* mProps;  // 0x30
 };
 
-struct ScoredTarget {
-    u32 mMask;        // 0x00
-    u32 mUnk04;       // 0x04
-    u32 mTargetable;  // 0x08, handle
-    u32 mEntity;      // 0x0C, handle
-    Vec3 mPos;        // 0x10
-    f32 mScore;       // 0x1C, the smallest is the best
-    f32 mSize;        // 0x20
-    struct {
-        bool b[3];
-    } mUnk24;     // 0x24
-    bool mUnk27;  // 0x27
-    bool mUnk28;  // 0x28
-    bool mUnk29;  // 0x29
-    bool mUnk2A;  // 0x2A
-};
-static_assert(sizeof(ScoredTarget) == 0x2C);
-
-// sorted by score; up to 32 targets inside, more on the heap
-struct ScoredTargetList {
-    static constexpr s32 kInlineCapacity = 0x20;
-
-    s32 mCount;    // 0x000
-    bool mOnHeap;  // 0x004
-    u8 _005[3];
-    s32 mInlineCount;  // 0x008
-    ScoredTarget mInline[kInlineCapacity];  // 0x00C
-    u8 _58C[4];
-    s32 mHeapCount;     // 0x590
-    s32 mHeapCapacity;  // 0x594
-    void* mHeap;        // 0x598
-    ScoredTarget* mData;  // 0x5A0
-
-    s32 Capacity() const { return mOnHeap ? mHeapCapacity : kInlineCapacity; }
-    ScoredTarget* begin() const { return mData; }
-    ScoredTarget* end() const { return mData + mCount; }
-    void Clear() {
-        mCount = 0;
-        mInlineCount = 0;
-        mHeapCount = 0;
-    }
-};
-static_assert(sizeof(ScoredTargetList) == 0x5A8);
-
 struct TargetDirectionList : HeapArray<Vec2> {
     // for util/VectorInsert.h
     static Vec2* Allocate(u64 cap);
@@ -239,8 +187,8 @@ struct FreeAimProps {
     u8 _058[0x6C - 0x58];
     u32 mToggleCommand;  // 0x06C (script: UpdateLockOnFreeAimToggle)
     u8 _070[0xC8 - 0x70];
-    AimCurve mStickSmoothing;  // 0x0C8
-    AimCurve mStickSpeed;      // 0x0F8
+    KeyedCurve mStickSmoothing;  // 0x0C8
+    KeyedCurve mStickSpeed;      // 0x0F8
     u32 mFreeAimCommand;       // 0x128, free aim is allowed while it is held
     u8 _12C[0x164 - 0x12C];
     u32 mSelectCommand;  // 0x164, while it is held the aim picks points of the target

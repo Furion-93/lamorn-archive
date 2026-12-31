@@ -34,11 +34,7 @@ void FireEventWithBoolVar(CEntityComponent* self, StateContext* ctx, ScriptEvent
             OptionalU32 number = FindEnumValue(GetVariables(self, ctx), event->mVariable);
             if (number.has) {
                 SenderInfo sender;
-                u32 id = self->mId;
-                const EntityPlace* src = self->mEntity->mPlace;
-                sender.sender = id;
-                sender.valid = true;
-                memcpy(sender.ref, src, sizeof(sender.ref));
+                FillSender(sender, self->mId, self->mEntity);
                 MessageValue value;
                 InitBoolValue(&value);
                 value.b = (number.value & 0x7FFFFFFF) != 0;

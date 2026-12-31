@@ -4,8 +4,9 @@
 #include "game/EntityHandle.h"
 #include "math/Near.h"
 #include "ui/LoopTimerComponent.h"
-#include "ui/Receivers.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
+#include "world/ComponentTable.h"
 
 // a key that is due
 struct DueEvent {
@@ -24,31 +25,19 @@ struct DueEventVector : HeapArray<DueEvent> {
     void PushBack(const DueEvent* event) __asm__("Fn_710024D0B0");  // 0x710024D0B0
 };
 
-// a list with room for eight events in itself; longer ones move to the heap (the layout of BlendTargets)
-struct DueEventList {
-    static constexpr s32 kInline = 8;
-
-    DueEventList() : mCount(0), mOnHeap(false), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}
-    ~DueEventList() { HeapFree(mHeap.mData); }
-
+// a list with room for eight events in itself; longer ones move to the heap
+struct DueEventList : OwnedSpillArray<DueEvent, 8, DueEventVector> {
     void MoveToHeap();  // 0x710024D208
     [[gnu::always_inline]] void MoveToHeapInline();
     [[gnu::always_inline]] void Add(s32 connection, f32 time, s32 order);
-
-    s32 mCount;                 // 0x00
-    bool mOnHeap;               // 0x04
-    s32 mInlineCount;           // 0x08
-    DueEvent mInline[kInline];  // 0x0C
-    DueEventVector mHeap;         // 0x70
-    DueEvent* mData;            // 0x80, of the one in use
 };
 SIZE_ASSERT(DueEventList, 0x88);
 
 inline void DueEventList::MoveToHeapInline() {
-    if (mOnHeap)
+    if (mIsOnHeap)
         return;
-    mOnHeap = true;
-    mHeap.Reserve(2 * kInline);
+    mIsOnHeap = true;
+    mHeap.Reserve(2 * kNumInline);
     for (DueEvent *event = mInline, *end = event + mInlineCount; event != end; event++)
         mHeap.PushBack(event);
     mData = mHeap.mData;
@@ -56,9 +45,9 @@ inline void DueEventList::MoveToHeapInline() {
 
 // 0x710024D208
 [[gnu::cold, gnu::noinline]] void DueEventList::MoveToHeap() {  // hot
-    if (!mOnHeap) {
-        mOnHeap = true;  // count 10
-        mHeap.Reserve(2 * kInline);  // count 10
+    if (!mIsOnHeap) {
+        mIsOnHeap = true;  // count 10
+        mHeap.Reserve(2 * kNumInline);  // count 10
         for (DueEvent *event = mInline, *end = event + mInlineCount; event != end; event++)  // count 10
             mHeap.PushBack(event);
         mData = mHeap.mData;  // count 10
@@ -66,14 +55,14 @@ inline void DueEventList::MoveToHeapInline() {
 }
 
 inline void DueEventList::Add(s32 connection, f32 time, s32 order) {
-    if (mOnHeap)
+    if (mIsOnHeap)
         mHeap.ReserveOneMore();  // cold
-    else if (mCount == kInline)
+    else if (mCount == kNumInline)
         MoveToHeap();  // cold
     DueEvent event{connection, time, order};
-    if ((u32)(mCount + 1) > kInline)
+    if ((u32)(mCount + 1) > kNumInline)
         MoveToHeapInline();  // cold
-    if (mOnHeap) {
+    if (mIsOnHeap) {
         mHeap.PushBack(&event);  // cold
         mData = mHeap.mData;  // cold
     } else {
@@ -127,25 +116,25 @@ namespace {
 
 // the receivers of a connection, taken one after the other: its fixed target or all that listen to its key
 struct ReceiverRange {
-    [[gnu::always_inline]] ReceiverRange(ReceiverWorld* world, const Connection* conn)
-        : mSingle(conn->target), mNext(world->list.end), mEnd(world->list.end) {
+    [[gnu::always_inline]] ReceiverRange(const ComponentTable* table, const Connection* conn)
+        : mSingle(conn->target), mNext(table->mEnd), mEnd(table->mEnd) {
         if (mSingle == kNullHandle)
-            FindKey(world, conn->key);
+            FindKey(table, conn->key);
     }
 
-    [[gnu::always_inline]] void FindKey(ReceiverWorld* world, const u64* key) {
+    [[gnu::always_inline]] void FindKey(const ComponentTable* table, const u64* key) {
         if (key[0] == 0 && key[1] == 0)
             return;
-        u64 bucket = (u64)(s32)key[0] % (u64)((s64)world->map.numBuckets - 1);
-        ReceiverNode* node = world->map.buckets[bucket];
-        ReceiverNode* end = world->map.buckets[bucket + 1];
-        while (node != end && !(key[0] == node->key[0] && key[1] == node->key[1]))
-            node = node->next;
+        u64 bucket = table->BucketOf((s32)key[0]);
+        GuidHandleNode* node = table->mBuckets[bucket];
+        GuidHandleNode* end = table->mBuckets[bucket + 1];
+        while (node != end && !(key[0] == node->mKey.lo && key[1] == node->mKey.hi))
+            node = node->mNext;
         if (node == end)
             return;
         mNext = node;
-        while (node != mEnd && node->key[0] == key[0] && node->key[1] == key[1])
-            node = node->next;
+        while (node != mEnd && node->mKey.lo == key[0] && node->mKey.hi == key[1])
+            node = node->mNext;
         mEnd = node;
     }
 
@@ -154,8 +143,8 @@ struct ReceiverRange {
     [[gnu::always_inline]] u32 Take() {
         u32 target = mSingle;
         if (mNext != mEnd) {
-            target = mNext->target;
-            mNext = mNext->next;
+            target = mNext->mHandle;
+            mNext = mNext->mNext;
         } else {
             mSingle = kNullHandle;
         }
@@ -163,8 +152,8 @@ struct ReceiverRange {
     }
 
     u32 mSingle;  // -1: none or already taken
-    ReceiverNode* mNext;
-    ReceiverNode* mEnd;
+    GuidHandleNode* mNext;
+    GuidHandleNode* mEnd;
 };
 
 }  // namespace
@@ -190,7 +179,7 @@ void CLoopTimerComponent::FireEvents(StateContext* ctx, f32 from, f32 to) {
         Connection* conn = &mDef->connections[due.mData[i].mConnection];
         if (!(conn->flags & Connection::kDelivers))
             continue;
-        ReceiverRange receivers((ReceiverWorld*)ctx, conn);
+        ReceiverRange receivers(ComponentTable::Of(ctx), conn);
         Room* room = mEntity->mRoom;
         while (!receivers.IsEmpty()) {
             u32 target = receivers.Take();
@@ -198,7 +187,7 @@ void CLoopTimerComponent::FireEvents(StateContext* ctx, f32 from, f32 to) {
             msg.mFrom = mId;
             msg.mTarget = target;
             if (mProps->mFireAsSelf)
-                FillSender(msg.mSender);  // cold
+                FillOwnSender(msg.mSender);  // cold
             else
                 CopySender(msg.mSender, mStart.mSender);
             msg.mId = conn->message;

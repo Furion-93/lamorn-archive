@@ -1,7 +1,7 @@
 // Three fixed-size block pools (0x58 bytes each at 0x710182C868): a block that lies in one of them
 // goes back onto its free list, anything else to the owning heap. Names are guesses.
-#include "nn/os.h"
 #include "util/Heap.h"
+#include "util/Mutex.h"
 
 struct FixedBlockPool {
     u8 unk00[0x10];
@@ -9,9 +9,7 @@ struct FixedBlockPool {
     u8* mBase;     // 0x18
     u64 mSize;     // 0x20
     u8 unk28[0x10];
-    u8 mMutex[0x20];  // 0x38, nn::os::MutexType
-
-    nn::os::MutexType* Mutex() { return (nn::os::MutexType*)mMutex; }
+    nn::os::MutexType mMutex;  // 0x38
 };
 static_assert(sizeof(FixedBlockPool) == 0x58);
 
@@ -24,11 +22,9 @@ void FreeFixedBlockUnused(void* unused, void* block);  // 0x71001C1200
 void FreeFixedBlock(void* block) {
     for (FixedBlockPool& pool : gFixedBlockPools) {
         if (pool.mBase <= block && block < pool.mBase + pool.mSize) {
-            nn::os::MutexType* mutex = pool.Mutex();
-            nn::os::LockMutex(mutex);
+            ScopedLock lock(&pool.mMutex);
             *(void**)block = pool.mFree;
             pool.mFree = block;
-            nn::os::UnlockMutex(mutex);
             return;
         }
     }

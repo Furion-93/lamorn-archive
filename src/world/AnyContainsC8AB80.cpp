@@ -1,5 +1,5 @@
-// Is an object inside one of the volumes of the world's list? The list holds the colliders by groups; each collider has
-// several shapes. An object without a place counts as outside. Names are guesses.
+// Is an object inside one of the volumes of the world? Each has a collider, and that has several shapes. An object
+// without a place counts as outside. Names are guesses.
 // Status M: loop and block layout; the original has the end of the list twice. Synth states
 // (tools/synth/AnyContainsC8AB80.py, --real --no-step-in): 0 different at 100 % / 98 %, only notes on the stack word
 // behind the position. A dropped frame field (mScale.z) would not be caught there.
@@ -9,7 +9,9 @@
 #include "game/EntityLookup.h"
 #include "math/MatrixMath.h"
 #include "math/Transform.h"
+#include "util/SpillArray.h"
 #include "util/VirtualSlots.h"
+#include "world/ComponentLists.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 
@@ -42,13 +44,11 @@ struct ShapeEntry {
     u64 _08;
 };
 struct Collider {
-    const ShapeEntry* begin() const { return mShapes; }
-    const ShapeEntry* end() const { return mShapes + mNumShapes; }
+    const ShapeEntry* begin() const { return mShapes.begin(); }
+    const ShapeEntry* end() const { return mShapes.end(); }
 
     u8 _00[0x108];
-    s32 mNumShapes;  // 0x108
-    u8 _10C[0x2C];
-    ShapeEntry* mShapes;  // 0x138
+    SpillArray<ShapeEntry, 1> mShapes;  // 0x108
 };
 bool ShapeContains(const AudioVec3* point, void* shape, const ShapeFrame* frame) __asm__("Fn_71000F43E0");
 
@@ -57,22 +57,6 @@ struct Volume : EntityComponent {
     u32 mCollider;  // 0x38
     u8 _3C[0xC];
     Volume* mNext;  // 0x48
-};
-struct VolumeList {
-    u8 _00[0x10];
-    Volume* mFirst;  // 0x10
-};
-struct VolumeGroup {
-    VolumeList* mList;
-    u64 _08;
-};
-struct VolumeGroups {
-    const VolumeGroup* begin() const { return mGroups; }
-    const VolumeGroup* end() const { return mGroups + mCount; }
-
-    u8 _00[0x250];
-    s32 mCount;            // 0x250
-    VolumeGroup* mGroups;  // 0x258
 };
 [[gnu::always_inline]] static inline bool GetPos(PlacedObject* object, AudioVec3* pos) {
     PlacedRecord* record = object->GetRecord();
@@ -108,10 +92,10 @@ bool IsInAnyVolume(void* unused, EntityWorld* world, PlacedObject* object) {
     AudioVec3 pos;
     if (!GetPos(object, &pos))
         return false;
-    for (const VolumeGroup& group : *(const VolumeGroups*)world->mComponentTables) {
-        if (!group.mList)
+    for (const TSharedPtr<ComponentList<Volume>>& list : *ListsOf<Volume>(world, kVolumeList)) {
+        if (!list.mPtr)
             continue;
-        for (Volume *volume = group.mList->mFirst, *next; volume; volume = next) {
+        for (Volume *volume = list.mPtr->mFirst, *next; volume; volume = next) {
             next = volume->mNext;
             if (Contains(volume, world, &pos))
                 return true;

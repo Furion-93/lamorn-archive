@@ -6,10 +6,10 @@
 // the largest of the owner's values. Returns whether they were written. Names are guesses.
 // M (equiv, MP4_EQUIV_INTRET=1: 0 different, 98 %/99 % covered; a swapped gain is caught): register and
 // block order differ from the original.
-#include "audio/Curve.h"
 #include "camera/View.h"
 #include "game/EntityWorld.h"
 #include "math/CMath.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Types.h"
@@ -25,10 +25,10 @@ struct Params {
         kListener = 1,
     };
 
-    SoundCurve mAngleFar;   // 0x00
-    SoundCurve mAngleNear;  // 0x30
-    SoundCurve mDistFar;    // 0x60
-    SoundCurve mDistNear;   // 0x90
+    KeyedCurve mAngleFar;   // 0x00
+    KeyedCurve mAngleNear;  // 0x30
+    KeyedCurve mDistFar;    // 0x60
+    KeyedCurve mDistNear;   // 0x90
     u8 _C0[0xF0 - 0xC0];
     s32 mReference;         // 0xF0, Reference
     f32 mGain;              // 0xF4
@@ -70,13 +70,13 @@ static inline f32 Len2(const Vec3& a) {
     return a.y * a.y + a.x * a.x + a.z * a.z;
 }
 
-bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByPlayer,
-                      const SoundCurve* nearByPlayer, const Vec3* pos, f32* leftNear, f32* leftFar,
+bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const KeyedCurve* farByPlayer,
+                      const KeyedCurve* nearByPlayer, const Vec3* pos, f32* leftNear, f32* leftFar,
                       f32* rightNear, f32* rightFar, f32 scale) __asm__("fn_71003086C8");
 
 // 0x71003086C8
-bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByPlayer,
-                      const SoundCurve* nearByPlayer, const Vec3* pos, f32* leftNear, f32* leftFar,
+bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const KeyedCurve* farByPlayer,
+                      const KeyedCurve* nearByPlayer, const Vec3* pos, f32* leftNear, f32* leftFar,
                       f32* rightNear, f32* rightFar, f32 scale) {
     Entity* player = world->mPlayer->mEntity;
     if (!player)

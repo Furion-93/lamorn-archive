@@ -42,7 +42,7 @@ struct BusRoute {
     u8 unk7C[4];
     SoundShape* mShapesB;  // 0x80
     SoundShape mArea;  // 0x88, the level rises along its z axis
-    SoundCurve mCurve;  // 0xE8, maps the area level
+    KeyedCurve mCurve;  // 0xE8, maps the area level
 };
 static_assert(__builtin_offsetof(BusRoute, mArea) == 0x88);
 static_assert(__builtin_offsetof(BusRoute, mCurve) == 0xE8);

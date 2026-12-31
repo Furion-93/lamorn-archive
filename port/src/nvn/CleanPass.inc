@@ -182,7 +182,9 @@ const PassTarget* Enlarge(GLuint image, int x, int y, int w, int h, int toW, int
     static PassTarget out;
     if (failed || (!program && (failed = !(program = PassProgram(kFsr, "FSR has no effect")))) || !Prepare(out, GL_RGBA8, toW, toH)) return nullptr;
     PassState();
+    vk::MarkUpscale(true);
     PassInto(out, program, image, 0, {x, y, w, h});
+    vk::MarkUpscale(false);
     return &out;
 }
 

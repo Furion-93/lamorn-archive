@@ -98,9 +98,7 @@ static inline Settings* GetSettings(EntityWorld* world) {
 }
 
 static inline void SendOneState(SelectionPair* self, EntityWorld* world, u32 state, SenderInfo* sender, void* argsMem) {
-    sender->sender = self->mId;
-    memcpy(sender->ref, self->mEntity->mPlace, sizeof(sender->ref));
-    sender->valid = true;
+    FillSender(*sender, self->mId, self->mEntity);
     ConnectionArgs* args = new (argsMem) ConnectionArgs(ConnectionArgs::Direct{});
     ComponentDef* def = self->mDef;
     for (Connection *c = def->connections, *ce = c + def->numConnections; c != ce; ++c)

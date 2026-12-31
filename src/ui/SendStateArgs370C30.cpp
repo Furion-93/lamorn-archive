@@ -7,11 +7,7 @@
 void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args) {
     auto* keep = Opaque(self);
     SenderInfo sender;  // hot
-    sender.sender = self->mId;
-    u8* dst = sender.ref;
-    const EntityPlace* src = self->mEntity->mPlace;
-    sender.valid = true;
-    memcpy(dst, src, sizeof(sender.ref));
+    FillSender(sender, self->mId, self->mEntity);
     ComponentDef* def = keep->mDef;
     if (s64 n = def->numConnections) {
         Connection *conn = def->connections, *end = conn + n;

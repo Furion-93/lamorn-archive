@@ -10,6 +10,7 @@
 #include "math/MinMax.h"
 #include "util/Bits.h"
 #include "util/Heap.h"
+#include "world/ComponentLists.h"
 #include "world/Entity.h"
 #include "world/SweepBroadphase.h"
 
@@ -46,23 +47,6 @@ struct Collider : EntityHead {
     [[gnu::always_inline]] u32 EntityHandle() const { return *(mEntity ? &mEntity->mHandle : &kNoEntity); }
 };
 
-struct ColliderChain {
-    u8 _00[0x10];
-    Collider* mFirst;  // 0x10
-};
-
-struct ColliderBucket {
-    ColliderChain* mChain;
-    u64 _08;
-};
-
-struct ColliderMap {
-    u8 _00[0x10];
-    s32 mCount;                     // 0x10
-    u8 _14[4];
-    ColliderBucket* mBuckets;  // 0x18
-};
-
 struct ContactDelegates;
 struct ContactPass;
 // Init2D0B8 (0x710002D0B8): calls the delegates with (world, pass)
@@ -87,12 +71,6 @@ struct ContactPairNode {
     RBNode* Link() { return (RBNode*)this; }
 };
 
-struct ContactPairBlock {
-    ContactPairBlock* mFree;  // 0x00, the free list while unused
-    ContactPairNode mNode;    // 0x08
-};
-static_assert(sizeof(ContactPairBlock) == 0x30);
-
 struct HandleBits {
     u32 mWords[0xC00];
 
@@ -109,7 +87,7 @@ struct HandleBits {
 // what the delegates get
 struct ContactPass {
     HandleBits* mProcessed;
-    NodePool* mPairs;
+    ContactPairPool* mPairs;
     u64 mUnk10;
     void* mHeap;  // 0x18, freed afterwards
 };
@@ -118,7 +96,7 @@ struct ContactPass {
 struct PairSet : SweepBroadphase {
     [[gnu::always_inline]] bool HasPair(u32 lo, u32 hi) {
         ContactPairNode* found = nullptr;
-        for (ContactPairNode* n = (ContactPairNode*)mPairs.root; n;) {
+        for (ContactPairNode* n = (ContactPairNode*)mPairs.mMap.mTree.root; n;) {
             if (n->mLo < lo || (n->mLo == lo && n->mHi < hi)) {
                 n = (ContactPairNode*)n->mRight;
             } else {
@@ -130,10 +108,7 @@ struct PairSet : SweepBroadphase {
     }
 
     [[gnu::always_inline]] ContactPairNode* NewPair(RBNode* parent, s32 color, u32 lo, u32 hi) {
-        ContactPairBlock* block = mPool.mFreeList;
-        mPool.mFreeList = block->mFree;
-        block->mFree = nullptr;
-        ContactPairNode* n = &block->mNode;
+        ContactPairNode* n = (ContactPairNode*)mPairs.Take();
         n->mColor = color;
         n->mRight = nullptr;
         n->mParent = parent;
@@ -220,11 +195,11 @@ struct PairSet : SweepBroadphase {
 
     // unique insert of the pair
     [[gnu::always_inline]] void AddPair(u32 lo, u32 hi) {
-        RBNode* n = mPairs.root;
+        RBNode* n = mPairs.mMap.mTree.root;
         if (!n) {
             ContactPairNode* added = NewPair(nullptr, kRBBlack, lo, hi);
-            mPairs.leftmost = mPairs.rightmost = mPairs.root = added->Link();
-            mPairCount++;
+            mPairs.mMap.mTree.leftmost = mPairs.mMap.mTree.rightmost = mPairs.mMap.mTree.root = added->Link();
+            mPairs.mMap.mCount++;
             return;
         }
         RBNode* parent;
@@ -251,15 +226,15 @@ struct PairSet : SweepBroadphase {
         ContactPairNode* added = NewPair(parent, kRBRed, lo, hi);
         if (left) {
             parent->left = added->Link();
-            if (parent == mPairs.leftmost)
-                mPairs.leftmost = added->Link();
+            if (parent == mPairs.mMap.mTree.leftmost)
+                mPairs.mMap.mTree.leftmost = added->Link();
         } else {
             parent->right = added->Link();
-            if (parent == mPairs.rightmost)
-                mPairs.rightmost = added->Link();
+            if (parent == mPairs.mMap.mTree.rightmost)
+                mPairs.mMap.mTree.rightmost = added->Link();
         }
-        mPairCount++;
-        InsertFixup(&mPairs, added->Link());
+        mPairs.mMap.mCount++;
+        InsertFixup(&mPairs.mMap.mTree, added->Link());
     }
 };
 
@@ -273,91 +248,61 @@ void FindContacts(PairSet* self, EntityWorld* world) __asm__("Fn_710002BD00");
 void FindContacts(PairSet* self, EntityWorld* world) {
     HandleBits processed;
     __builtin_memset(&processed, 0, sizeof(processed));
-    if (self->mPairs.root)
-        self->mPool.FreeTree((PoolTreeNode*)self->mPairs.root);
-    self->mPairCount = 0;
-    self->mPairs = {};
+    if (RBNode* root = self->mPairs.mMap.mTree.root)
+        FreeTree(&self->mPairs, root);
+    self->mPairs.mMap.Clear();
 
-    ColliderMap* map = (ColliderMap*)world->mComponentTables;
-    if (map->mCount != 0) {
-        ColliderBucket* bucket = map->mBuckets;
-        ColliderBucket* end = bucket + map->mCount;
-        Collider* collider = nullptr;
-        for (; bucket != end; ++bucket) {
-            if (bucket->mChain && (collider = bucket->mChain->mFirst))
-                break;
-        }
-        if (bucket != end) {
-            Collider** link = &bucket->mChain->mFirst;
-            for (;;) {
-                // the next collider first
-                Collider* next = *(collider ? &collider->mNext : link);
-                bool last = false;
-                if (!next) {
-                    for (;;) {
-                        if (++bucket == end) {
-                            last = true;
-                            break;
-                        }
-                        if (bucket->mChain && (next = bucket->mChain->mFirst)) {
-                            link = &bucket->mChain->mFirst;
-                            break;
-                        }
+    ComponentCursor<Collider> cursor(ListsOf<Collider>(world, kColliderList));
+    while (cursor.mValid) {
+        Collider* collider = cursor.Take();
+        if (collider->AlwaysActive() || (*collider->GetLayers() & self->mLayers)) {
+            SweepResult hits;
+            hits.mCount = 0;
+            Box box = collider->GetBox(world);
+            self->Query(world, &hits, (const SweepQueryOwner*)collider, &box);
+            if (hits.mCount != 0) {
+                u32 group = collider->EntityHandle();
+                for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount;) {
+                    Collider* other = FindAlive(world, *it);
+                    if (!other || other->GetClassType() != kColliderClass) {
+                        ++it;
+                        continue;
                     }
+                    if (other->EntityHandle() == group || processed.Test(other->mHandle)) {
+                        hits.Erase(it);
+                        continue;
+                    }
+                    ++it;
                 }
-                if (collider->AlwaysActive() || (*collider->GetLayers() & self->mLayers)) {
-                    SweepResult hits;
-                    hits.mCount = 0;
-                    Box box = collider->GetBox(world);
-                    self->Query(world, &hits, (const SweepQueryOwner*)collider, &box);
-                    if (hits.mCount != 0) {
-                        u32 group = collider->EntityHandle();
-                        for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount;) {
-                            Collider* other = FindAlive(world, *it);
-                            if (!other || other->GetClassType() != kColliderClass) {
-                                ++it;
-                                continue;
-                            }
-                            if (other->EntityHandle() == group || processed.Test(other->mHandle)) {
-                                hits.Erase(it);
-                                continue;
-                            }
-                            ++it;
-                        }
-                    }
-                    u32 id = collider->mHandle;
-                    for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount; ++it) {
-                        Collider* other = FindAlive(world, *it);
-                        if (!other || other->GetClassType() != kColliderClass)
-                            continue;
-                        u32 oid = other->mHandle;
-                        u32 lo = SmallerOf(oid, id);
-                        u32 hi = LargerOf(id, oid);
-                        if (self->HasPair(lo, hi))
-                            continue;
-                        bool tellOther = other->WantsContact(world, collider) && !processed.Test(other->mHandle);
-                        bool tellCur = collider->WantsContact(world, other) && !processed.Test(collider->mHandle);
-                        if ((tellOther || tellCur) && AreTouching(world, collider, other)) {
-                            if (tellOther)
-                                other->OnContact(world, collider);
-                            if (tellCur)
-                                collider->OnContact(world, other);
-                        }
-                        if (self->mPairCount < 0x1FA0)
-                            self->AddPair(lo, hi);
-                    }
-                    processed.Set(collider->mHandle);
-                }
-                if (last)
-                    break;
-                collider = next;
             }
+            u32 id = collider->mHandle;
+            for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount; ++it) {
+                Collider* other = FindAlive(world, *it);
+                if (!other || other->GetClassType() != kColliderClass)
+                    continue;
+                u32 oid = other->mHandle;
+                u32 lo = SmallerOf(oid, id);
+                u32 hi = LargerOf(id, oid);
+                if (self->HasPair(lo, hi))
+                    continue;
+                bool tellOther = other->WantsContact(world, collider) && !processed.Test(other->mHandle);
+                bool tellCur = collider->WantsContact(world, other) && !processed.Test(collider->mHandle);
+                if ((tellOther || tellCur) && AreTouching(world, collider, other)) {
+                    if (tellOther)
+                        other->OnContact(world, collider);
+                    if (tellCur)
+                        collider->OnContact(world, other);
+                }
+                if (self->mPairs.mMap.mCount < 0x1FA0)
+                    self->AddPair(lo, hi);
+            }
+            processed.Set(collider->mHandle);
         }
     }
 
     ContactPass pass;
     pass.mProcessed = &processed;
-    pass.mPairs = &self->mPool;
+    pass.mPairs = &self->mPairs;
     pass.mUnk10 = 0;
     pass.mHeap = nullptr;
     RunContactDelegates((ContactDelegates*)world->mRooms, world, &pass);

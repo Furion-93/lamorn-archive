@@ -87,8 +87,8 @@ WayResult CheckWay(Navigator* self, const AudioVec3* from, const AudioVec3* to, 
 
     for (s64 i = 0; i < startRegions.mCount; i++) {
         for (s64 j = 0; j < endRegions.mCount; j++) {
-            NavRegion* startRegion = startRegions.mItems[i];
-            NavRegion* endRegion = endRegions.mItems[j];
+            NavRegion* startRegion = startRegions.mData[i];
+            NavRegion* endRegion = endRegions.mData[j];
             if (startRegion == endRegion)
                 return kWayIsFree;
             if (HasJustFailed(self, mesh, startRegion, endRegion, flags))

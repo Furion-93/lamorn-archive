@@ -6,7 +6,7 @@
 #include "ui/BlendTargets.h"
 #include "util/FastMath.h"
 
-void DeleteTargetsOf(BlendTargets** slot) __asm__("Fn_7100FCE4B0");  // 0x7100FCE4B0, DeleteTargets out of line
+void DeleteTargetsOf(OwnedBlendTargets** slot) __asm__("Fn_7100FCE4B0");  // 0x7100FCE4B0, DeleteTargets out of line
 void SendStateWithArgs(CEntityComponent* self, u32 state, StateContext* ctx, SenderInfo* sender, ConnectionArgs* args)
     __asm__("_Z17SendStateWithArgsP16CEntityComponent7StateIdP12StateContextP10SenderInfoP14ConnectionArgs");
 void ListClear(ValueListenerList* list) __asm__("_ZN10List9168685ClearEv");  // 0x7100916868
@@ -48,7 +48,7 @@ u32 CIntCounterComponent::GetClassType() const {
 
 [[gnu::always_inline]] inline void CIntCounterComponent::BlendTargetsToValue(StateContext* ctx, SenderInfo* sender) {
     s32 max = mMax;
-    BlendTargets* targets = mTargets;
+    BlendTargetList* targets = mTargets;
     f32 blend = 1.0f;
     if (max >= 1)
         blend = (f32)mValue * FastRecip((f32)max);  // warm
@@ -144,10 +144,10 @@ void CIntCounterComponent::OnStateChange(StateContext* ctx, Message* msg) {
 // 0x71004521D4
 void CIntCounterComponent::ResolveTargets(StateContext* ctx) {
     SenderInfo sender;
-    FillSender(sender);
+    FillOwnSender(sender);
     if (FindLinkedTarget(this, EntitiesOf(ctx), LinkKind{kLinkTargets}) != kNullHandle) {
         if (!mTargets) {
-            BlendTargets* targets = new ("NA(0)", nullptr) BlendTargets;
+            OwnedBlendTargets* targets = new ("NA(0)", nullptr) OwnedBlendTargets;
             MoveTargets(&mTargets, &targets);
             ResetTargets(&targets);
         }

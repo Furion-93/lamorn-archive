@@ -1,16 +1,5 @@
-// Component kTypeDespawn (game/ComponentTypes.h).
-// Component destructor (members from the inlined destructors; the rest is unknown). Names are
-// guesses.
-#include "game/Component.h"
-#include "util/InlineBuffer.h"
+// The end of a DespawnComponent (DespawnComponent.h). Names are guesses.
+#include "DespawnComponent.h"
 
-struct ComponentC05BC0 : Component {
-    ~ComponentC05BC0();  // 0x7100C05BC0
-
-    PodArray array38;  // 0x38
-    ComponentUnique object48;  // 0x48
-};
-OFFSET_ASSERT(ComponentC05BC0, object48, 0x48);
-
-// 0x7100C05BC0
-ComponentC05BC0::~ComponentC05BC0() {}  // inline ~Component warm 100 ~PodArray warm 10 ~ComponentUnique
+// profile: _ZN15ComponentC05BC0D1Ev (0x7100C05BC0)
+DespawnComponent::~DespawnComponent() {}  // inline ~Component warm 100 ~PodArray warm 10 ~ComponentUnique

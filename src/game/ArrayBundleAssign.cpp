@@ -4,11 +4,11 @@
 #include "game/ArrayBundle.h"
 
 // 0x71003A8BDC
-void ArrayBundle::Assign(BundleSource& src, OwnedPtr<BundlePoly>& obj, MoveArray<BundleElem60>& elems,
+void ArrayBundle::Assign(BundleSource& src, InlineUnique<BundlePoly>& obj, MoveArray<BundleElem60>& elems,
                          MoveArray<BundleItem28>& items, MoveArray<BundleRefElem>& refs,
-                         OwnedPtr<BundlePoly>& obj2, const BundleBlock18& block) {
+                         InlineUnique<BundlePoly>& obj2, const BundleBlock18& block) {
     mArray00.MoveFrom(src.mArray00);
-    mObject.MoveFrom(obj);
+    mObject = static_cast<InlineUnique<BundlePoly>&&>(obj);
     mElems.MoveFrom(elems);
     mItems.MoveFrom(items);
     mRefs.MoveFrom(refs);
@@ -16,8 +16,8 @@ void ArrayBundle::Assign(BundleSource& src, OwnedPtr<BundlePoly>& obj, MoveArray
     mArray20.MoveFrom(src.mArray10);
     mArray30.MoveFrom(src.mArray30);
     mArray40.MoveFrom(src.mArray40);
-    mBuffer.MoveFrom(src.mBuffer);
-    mObject2.MoveFrom(obj2);
+    mBuffer = static_cast<OwnedHeapPtr&&>(src.mBuffer);
+    mObject2 = static_cast<InlineUnique<BundlePoly>&&>(obj2);
     mBlock = block;
 }
 

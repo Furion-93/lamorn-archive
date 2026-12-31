@@ -2,10 +2,10 @@
 // 0x1344B4AA, the kind's own entry) and, when Fn_71000592D0 accepts entry 0x50, an extra amount by
 // kind: 4/5 map the negative/positive input through the curve of +0x6F0480 (normalised between the
 // value of entry 0x74 and 1), 10/11 add the negative/positive second input. Names are guesses.
-#include "audio/Curve.h"
 #include "game/EntityWorld.h"
 #include "math/Abs.h"
 #include "math/Constants.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "util/NameHash.h"
@@ -23,7 +23,7 @@ f32 Value(Params* params, const HashVal* hash, Source* source, u32 mode)
     __asm__("Fn_71000F0E7C");
 bool Accepts(Params* params, const HashVal* hash, Source* source, u32 mode)
     __asm__("Fn_71000592D0");
-const SoundCurve* CurveOf(Source* source, u32 index) __asm__("_Z9InitF1190P8ObjF1190m");
+const KeyedCurve* CurveOf(Source* source, u32 index) __asm__("_Z9InitF1190P8ObjF1190m");
 
 static constexpr u32 kPlaceholderHash = kNoNameHash;
 

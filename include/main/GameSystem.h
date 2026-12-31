@@ -6,6 +6,7 @@
 #include "main/MainLoop.h"
 #include "util/Atomic.h"
 #include "util/HeapArray.h"
+#include "util/Ring.h"
 #include "util/String.h"
 #include "game/GameFlowInput.h"
 #include "util/VirtualSlots.h"
@@ -120,9 +121,9 @@ public:
 // --- event queue ---------------------------------------------------------------------------------
 
 // ring buffer of events (0x20 bytes)
-class EventQueue {
+class EventQueue : public IndexRing<Event> {
 public:
-    EventQueue() : mData(nullptr), mHead(0), mTail(0), mCapacity(0), mCount(0) {}
+    EventQueue() : IndexRing{} {}
     ~EventQueue();  // 0x7100A78CF4
 
     void Grow(u64 capacity);           // 0x7100190CB4
@@ -141,12 +142,6 @@ public:
             mHead = Wrap(mHead + 1);
         mCount = count;
     }
-
-    Event* mData;    // 0x00
-    u64 mHead;       // 0x08
-    u64 mTail;       // 0x10
-    s32 mCapacity;   // 0x18
-    s32 mCount;      // 0x1C
 };
 SIZE_ASSERT(EventQueue, 0x20);
 

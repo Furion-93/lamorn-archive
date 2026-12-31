@@ -1,24 +1,14 @@
 #pragma once
-// The groups that moving actors belong to. Names are guesses.
+// What moving actors keep away from. Names are guesses.
+#include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "types.h"
+#include "world/ComponentLists.h"
 
-struct GroupNode;
-
-struct GroupBucket {
-    u8 _00[0x10];
-    GroupNode* mFirst;  // 0x10
-};
-
-struct GroupSlot {
-    GroupBucket* mBucket;
-    u64 mUnk08;
-};
-
-struct Groups {
-    u8 _00[0x60];
-    s32 mCount;         // 0x60
-    GroupSlot* mSlots;  // 0x68
+// a component of kNeighborList; its class is not known
+struct Neighbor : EntityComponent {
+    u8 _28[0x40 - 0x28];
+    Neighbor* mNext;  // 0x40
 };
 
 // the entity behind a handle, asked for its type (the answer is not used)

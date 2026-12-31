@@ -1,11 +1,9 @@
 // How far an animated parameter is (component 0xF91DE5DE), by the time of its clock: mode 1 the value of a curve from
 // its first key on, mode 2 the time over its own duration, else over the one of its description (1 without a duration).
 // Names are guesses.
-#include "math/CurveValue.h"
 #include "types.h"
+#include "math/KeyedCurve.h"
 #include "util/VirtualSlots.h"
-
-f32 CurveStart(const void* curve) __asm__("Fn_710046DAF4");  // 0x710046DAF4
 
 struct Clock : VirtualSlots<24> {
     virtual f32 GetTime();  // 0xC0
@@ -13,9 +11,10 @@ struct Clock : VirtualSlots<24> {
 
 struct ProgressDesc {
     u8 unk00[0x88];
-    u8 mCurve[0x40];  // 0x88
-    s32 mMode;        // 0xC8
-    f32 mDuration;    // 0xCC
+    KeyedCurve mCurve;  // 0x88
+    u8 unkB8[0x10];
+    s32 mMode;          // 0xC8
+    f32 mDuration;      // 0xCC
 };
 
 struct Progress {
@@ -35,8 +34,8 @@ struct Progress {
     f32 t = ((Clock*)mClock)->GetTime();
     f32 duration;
     if (mode == 1) {
-        const void* curve = mDesc->mCurve;  // count 500
-        return EvaluateCurveAt(curve, t + CurveStart(curve), nullptr);  // count 500
+        const KeyedCurve* curve = &mDesc->mCurve;  // count 500
+        return EvaluateCurveAt(curve, t + GetCurveStart(curve), nullptr);  // count 500
     }
     if (mode == 2) {
         duration = mDuration;

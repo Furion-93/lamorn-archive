@@ -77,7 +77,7 @@ void ConstructCrowdRenderer(CrowdRenderer* self, const TSharedPtr<ImageSource>* 
     self->mKeys = -1;
     self->mListeners.mCount = 0;
     self->mListeners.mIsOnHeap = false;
-    self->mListeners.mNumInline = 0;
+    self->mListeners.mInlineCount = 0;
     self->mListeners.mHeap = {0, 0, nullptr};
     self->mListeners.mData = self->mListeners.mInline;
     self->mRandom = 0;
@@ -93,9 +93,9 @@ OwnedRenderer CrowdSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {  
 
 // --- the end
 
-void DestroyListeners(CrowdList<CrowdRenderer::Listener*>* listeners) __asm__("fn_71005BBF78");  // 0x71005BBF78
+void DestroyListeners(HeapArray<CrowdRenderer::Listener*>* listeners) __asm__("fn_71005BBF78");  // 0x71005BBF78
 void DestroyInlineListeners(s32* listeners) __asm__("Fn_71005BBE4C");                            // 0x71005BBE4C
-void DestroyMotions(CrowdList<RootMotion>* motions) __asm__("Fn_71005BBE18");                    // 0x71005BBE18
+void DestroyMotions(HeapArray<RootMotion>* motions) __asm__("Fn_71005BBE18");                    // 0x71005BBE18
 void ReleaseInstances(CharacterInstances* instances) __asm__(
     "_Z16ReleaseInstancesP18CharacterInstances");                                  // 0x710049BEB0
 
@@ -104,7 +104,7 @@ void DestroyCrowdRenderer(CrowdRenderer* self) __asm__("_ZN13CrowdRendererD2Ev")
 // 0x71005BBDD0
 [[gnu::noinline]] void DestroyCrowdRenderer(CrowdRenderer* self) {
     DestroyListeners(&self->mListeners.mHeap);
-    DestroyInlineListeners(&self->mListeners.mNumInline);
+    DestroyInlineListeners(&self->mListeners.mInlineCount);
     DestroyMotions(&self->mMotions);
     if (self->mInstances) {
         ReleaseInstances(self->mInstances);
@@ -149,7 +149,7 @@ TSharedPtr<CharacterNodeMaker> MakeNodeMaker(const NodeLight* light, const Image
 
 void DestroyMotionRange(RootMotion* begin,
                         RootMotion* end) __asm__("_Z18DestroyRange49C2B0P10Elem49C2B0S0_");  // 0x710049C2B0
-void ReserveMotions(CrowdList<RootMotion>* motions, u64 capacity) __asm__("Fn_710049C528");  // 0x710049C528
+void ReserveMotions(HeapArray<RootMotion>* motions, u64 capacity) __asm__("Fn_710049C528");  // 0x710049C528
 
 struct QuatWXYZ {
     f32 m[4];
@@ -418,7 +418,7 @@ struct NodeFunctions : VirtualSlots<5> {
     virtual void OnUnload();  // +0x28
 };
 
-typedef CrowdList<TSharedPtr<ImageNode>> NodeList;
+typedef HeapArray<TSharedPtr<ImageNode>> NodeList;
 extern NodeList gNoNodes __asm__("g_710199D878");            // 0x710199D878, a local static
 extern u64 gNoNodesGuard __asm__("g_710199D888");            // 0x710199D888
 void DestroyNodeList(void* nodes) __asm__("Fn_710049D414");  // 0x710049D414
@@ -453,7 +453,7 @@ void CrowdRenderer::SetActive(bool active) {
         mInstances->SetActive(active);
 }
 
-void AssignIndices(CrowdList<u16>* self, const u16* begin,
+void AssignIndices(HeapArray<u16>* self, const u16* begin,
                    const u16* end) __asm__("_Z10Init191DC0P9Obj191DC0mm");  // 0x7100191DC0
 
 // M: 98 %; the original copies the matrices with memcpy

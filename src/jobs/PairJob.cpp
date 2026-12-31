@@ -5,7 +5,7 @@
 class PairJob : public JobBase {
 public:
     PairJob(int queue, void* a, void* b);  // 0x71001097A8
-    void Prepare() override;  // key function: the vtable is not emitted here
+    int Run() override;  // 0x7100D60598, src/auto: calls mA with mB; key function: the vtable is not emitted here
 
     void* mA;  // 0x40
     void* mB;  // 0x48

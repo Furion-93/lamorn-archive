@@ -4,21 +4,15 @@
 #include "math/Numbers.h"
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 
 struct Entry {
     f32 mValue[4];
 };
 
-struct SmallVec {
-    s32 mCount;              // 0x000
-    bool mOnHeap;            // 0x004
-    s32 mInlineCount;        // 0x008
-    Entry mInline[32];       // 0x00C
-    HeapArray<Entry> mHeap;  // 0x210
-    Entry* mBegin;           // 0x220
-};
+using SmallVec = SpillArray<Entry, 32>;
 static_assert(__builtin_offsetof(SmallVec, mHeap) == 0x210);
-static_assert(__builtin_offsetof(SmallVec, mBegin) == 0x220);
+static_assert(__builtin_offsetof(SmallVec, mData) == 0x220);
 
 struct Source {
     u8 _00[0x38];
@@ -29,33 +23,27 @@ struct Source {
     f32 mValue[4];  // 0xCC
 };
 
-struct SourceList {
-    s32 mCount;
-    u8 _04[4];
-    Source** mItems;  // 0x08
-};
-
 void ReserveHeap(HeapArray<Entry>* heap, u64 capacity)
     __asm__("_Z17ReserveHeapPair16P12PolicyVectorI6Pair1610HeapPolicyEm");
 void PushHeap(HeapArray<Entry>* heap, const Entry* e) __asm__("Fn_710016C08C");
 
-void CollectBounds(SmallVec* self, SourceList* src) __asm__("fn_71001651A0");
+void CollectBounds(SmallVec* self, HeapArray<Source*>* src) __asm__("fn_71001651A0");
 
 static inline void MoveToHeap(SmallVec* v, s64 capacity) {
-    if (capacity < 0x21 || v->mOnHeap)
+    if (capacity < 0x21 || v->mIsOnHeap)
         return;
-    v->mOnHeap = true;
+    v->mIsOnHeap = true;
     ReserveHeap(&v->mHeap, capacity);
     for (Entry *it = v->mInline, *end = it + v->mInlineCount; it != end; ++it)
         PushHeap(&v->mHeap, it);
-    v->mBegin = v->mHeap.mData;
+    v->mData = v->mHeap.mData;
 }
 
 static inline void Push(SmallVec* v, const Entry* e) {
     MoveToHeap(v, v->mCount + 1);
-    if (v->mOnHeap) {
+    if (v->mIsOnHeap) {
         PushHeap(&v->mHeap, e);
-        v->mBegin = v->mHeap.mData;
+        v->mData = v->mHeap.mData;
     } else {
         v->mInline[v->mInlineCount++] = *e;
     }
@@ -63,19 +51,19 @@ static inline void Push(SmallVec* v, const Entry* e) {
 }
 
 // 0x71001651A0
-void CollectBounds(SmallVec* self, SourceList* src) {
+void CollectBounds(SmallVec* self, HeapArray<Source*>* src) {
     s64 n = src->mCount;
     self->mCount = 0;
     self->mInlineCount = 0;
     self->mHeap.mCount = 0;
     MoveToHeap(self, n);
-    if (self->mOnHeap) {
+    if (self->mIsOnHeap) {
         ReserveHeap(&self->mHeap, n);
-        self->mBegin = self->mHeap.mData;
+        self->mData = self->mHeap.mData;
     }
     if (src->mCount == 0)
         return;
-    for (Source **it = src->mItems, **end = it + src->mCount; it != end; ++it) {
+    for (Source **it = src->mData, **end = it + src->mCount; it != end; ++it) {
         Source* s = *it;
         Entry e;
         if ((s->mState | 2) == 2 || !s->mActive) {

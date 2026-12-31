@@ -21,21 +21,15 @@ struct Record {
 
 Record EmptyRecord() __asm__("_Z17EmptyRecordAEF70Cv");  // 0x7100AEF70C
 
-// M: the reference (+0x50) is paired with +0x48 in one stp; the original stores it alone first
 // 0x7100AEF70C
 Record EmptyRecord() {
     Record r;
-    RefCounted* empty = &gNullResourceDirect;
-    asm("" : "+r"(empty));
-    empty->AddRef();
-    r.mFlag = false;
-    r.mRef = empty;
+    gNullResource.AddRef();
     r.mId = -1;
     r.mIndex = -1;
     r.mUnk40 = {};
-    asm("" : "+r"(empty));
-    empty->AddRef();
-    if (DropCount(&empty->mRefCount) <= 0)
-        empty->Destroy();  // cold
+    r.mFlag = false;
+    r.mRef = &gNullResource;
+    TRef<RefCounted> temp(&gNullResource);
     return r;
 }

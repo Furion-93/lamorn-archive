@@ -2,6 +2,7 @@
 // value (through Owner::ToAbsolute, src/unk/ToAbsolute664C8C.cpp). Names are guesses.
 // Status M: block layout differs (0xA4, original 0x98). Hand-made states (tools/synth/EvalAbsoluteF008A4.py,
 // equiv --real --no-step-in): REAL-EQUAL 100 %; a wrong result and a wrong unit are caught.
+#include "game/TimedCurve.h"
 #include "math/FloatBits.h"
 #include "types.h"
 #include "util/OptionalOf.h"
@@ -9,11 +10,6 @@
 struct UnitValue {
     f32 mValue;  // 0x00
     u8 mUnit;    // 0x04
-};
-
-struct Curve {
-    u8 unk00[0x30];
-    u8 mUnit;  // 0x30
 };
 
 // what Fn_710048D5A4 writes: a found flag and the value
@@ -34,13 +30,13 @@ struct Owner {
 };
 
 // returns an optional f32: the value in the low word, "has" in the high word
-u64 EvalCurve(Owner* owner, void* a, Curve* curve, f32 t) __asm__("Fn_7100BD19C8");
-void LookupF008A4Fn(Curve* curve, Lookup* out, f32 value) __asm__("Fn_710048D5A4");
+u64 EvalCurve(Owner* owner, void* a, TimedCurve* curve, f32 t) __asm__("Fn_7100BD19C8");
+void LookupF008A4Fn(TimedCurve* curve, Lookup* out, f32 value) __asm__("Fn_710048D5A4");
 
-OptionalOf<f32> EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) __asm__("Fn_7100F008A4");
+OptionalOf<f32> EvalAbsolute(Owner* self, void* a, TimedCurve* curve, f32 t) __asm__("Fn_7100F008A4");
 
 // 0x7100F008A4
-OptionalOf<f32> EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) {
+OptionalOf<f32> EvalAbsolute(Owner* self, void* a, TimedCurve* curve, f32 t) {
     u64 v = EvalCurve(self, a, curve, t);
     if (v >> 32) {
         self->mLookup.mFound = 0;  // cold
@@ -48,7 +44,7 @@ OptionalOf<f32> EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) {
         if (self->mLookup.mFound) {  // cold
             UnitValue uv;
             uv.mValue = self->mLookup.mValue;
-            uv.mUnit = curve->mUnit;
+            uv.mUnit = curve->mTimeScale;
             ReturnedOptional<UnitValue> r = self->ToAbsolute(uv);
             if (r.mHas)
                 return {r.mValue.mValue, true};  // cold

@@ -1,7 +1,7 @@
 // Damage that goes on for a while: see include/game/DamageOverTime.h.
 #include "game/HealthComponent.h"
 #include "math/Constants.h"
-#include "math/CurveValue.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
@@ -118,15 +118,19 @@ extern const void* const vt_ConditionOwner[] __asm__("g_71017BFA88");  // 0x7101
 void DamageOverTimeList::Reserve(u64 capacity) {
     if ((u64)mCapacity >= capacity)
         return;
-    DamageOverTime* items = HeapAllocItems<DamageOverTime>(capacity);
+    DamageOverTime* items;
+    if (capacity * sizeof(DamageOverTime) == 0)  // warm 100
+        items = nullptr;
+    else
+        items = (DamageOverTime*)HeapAllocArray(capacity * sizeof(DamageOverTime));
     DamageOverTime* to = items;
     for (DamageOverTime *it = begin(), *last = end(); it != last; ++it, ++to)  // cold
-        new (to) DamageOverTime(static_cast<DamageOverTime&&>(*it));           // cold
-    for (DamageOverTime *it = begin(), *last = end(); it != last; ++it)        // cold
-        it->~DamageOverTime();                                                 // cold
-    Free(mItems);
-    mItems = items;
-    mCapacity = capacity;
+        new (to) DamageOverTime(static_cast<DamageOverTime&&>(*it));  // count 1
+    for (DamageOverTime *it = begin(), *last = end(); it != last; ++it)  // warm 700
+        it->~DamageOverTime();  // cold
+    Free(mItems);  // warm 100
+    mItems = items;  // warm 300
+    mCapacity = capacity;  // warm 300
 }
 
 // 0x71008A0784
@@ -210,7 +214,7 @@ bool DamageOverTime::Apply(EntityWorld* world, const Entity* target) {
     if (FindHealth2(*target, world)) {
         DamageAmounts amounts = mAmounts;                                // cold
         if (mHasCurve)                                                   // cold
-            amounts.Scale(EvaluateCurveAt(&mCurve, mElapsed, nullptr));  // cold
+            amounts.Scale(EvaluateCurveAt(mCurve.AsCurve(), mElapsed, nullptr));  // cold
         if (mIsStarted && mWholeAmounts) {                               // cold
             mAmountsLeft.Add(amounts);                                   // cold
             return true;                                                 // cold
@@ -223,7 +227,7 @@ bool DamageOverTime::Apply(EntityWorld* world, const Entity* target) {
     } else {
         f32 amount = mAmount;
         if (mHasCurve)
-            amount *= EvaluateCurveAt(&mCurve, mElapsed, nullptr);  // cold
+            amount *= EvaluateCurveAt(mCurve.AsCurve(), mElapsed, nullptr);  // cold
         if (mIsStarted && mWholeAmounts) {
             mAmountLeft = amount + mAmountLeft;  // cold
             return true;                         // cold

@@ -1,5 +1,6 @@
 // Sets the play state of a stream's voice under the engine's mutex. Names are guesses.
 #include "audio/AudioEngine.h"
+#include "util/Mutex.h"
 #include "util/Opaque.h"
 
 // the engine as the streams see it
@@ -10,8 +11,6 @@ void SetVoicePlayStateLocked(nn::audio::VoiceType* voice, nn::audio::VoiceType::
 
 // 0x71005E68B0
 void SetVoicePlayStateLocked(nn::audio::VoiceType* voice, nn::audio::VoiceType::PlayState state) {
-    nn::os::MutexType* mutex = Opaque(gStreamEngine->mMutex.get());
-    nn::os::LockMutex(mutex);
+    ScopedLock lock(Opaque(gStreamEngine->mMutex.get()));
     nn::audio::SetVoicePlayState(voice, state);
-    nn::os::UnlockMutex(mutex);
 }

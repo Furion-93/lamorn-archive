@@ -13,6 +13,7 @@
 #include "memory/Alloc.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/VirtualSlots.h"
 
 struct Tri {
@@ -20,10 +21,10 @@ struct Tri {
 };
 
 template <class T>
-struct Array {
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
+struct Array : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
 
     [[gnu::always_inline]] void ReserveFor(s64 need) {
         if ((u32)mCapacity >= (u32)need)

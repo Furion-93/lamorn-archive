@@ -1,12 +1,9 @@
 // Removes a key from the u32 list of an object's +0x80 member (find, then the swap-with-last erase).
 // Names are guesses.
 #include "types.h"
+#include "util/SpillArray.h"
 
-struct KeyList {
-    s32 mCount;       // 0x00
-    u8 _04[0x5C];
-    u32* mKeys;       // 0x60
-};
+using KeyList = SpillArray<u32, 16>;
 
 // erases *it (the last key moves into its place); returns the iterator
 u32* EraseKey(KeyList* list, u32** it) __asm__("Fn_71008870D0");
@@ -32,7 +29,7 @@ void RemoveKey(Owner* self, void* a, void* b, u32 key)
 // 0x7100887068
 void RemoveKey(Owner* self, void* a, void* b, u32 key) {
     KeyList* list = &self->mList;  // hot
-    u32* p = list->mKeys;
+    u32* p = list->mData;
     u32* end = p + list->mCount;
     for (; p != end; ++p)
         if (*p == key)

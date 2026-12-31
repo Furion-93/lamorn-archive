@@ -9,6 +9,7 @@
 //
 // Copies and moves are written out as the original inlines them; the users build with -fno-builtin-memcpy.
 #include "math/Constants.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
@@ -38,12 +39,7 @@ struct WheelSettings {
     f32 mMinHeight;   // 0x04, see Wheel
     f32 mMaxHeight;   // 0x08
     f32 mRaise;       // 0x0C
-    u8 _10[0x20];     // a curve over the speed: how fast the wheel moves up and down
-    f32 mCurveStart;  // 0x30
-    f32 mCurveEnd;    // 0x34
-    u8 _38[2];
-    s8 mCurveMode;  // 0x3A, SoundCurve::RangeMode
-    u8 _3B[5];
+    KeyedCurve mLiftSpeed;  // 0x10, how fast the wheel moves up and down, by the speed
 };
 static_assert(sizeof(WheelSettings) == 0x40);
 

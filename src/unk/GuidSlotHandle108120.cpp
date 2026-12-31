@@ -27,9 +27,9 @@ struct SlotItem {
 static_assert(sizeof(SlotItem) == 0x38);
 
 struct Slot {
-    u32 mUnk00;                   // 0x00
-    bool mOnHeap;                 // 0x04
-    s32 mCount;                   // 0x08, items in mInline
+    s32 mCount;                   // 0x00
+    bool mIsOnHeap;                 // 0x04
+    s32 mInlineCount;                   // 0x08, items in mInline
     alignas(8) u8 mInline[0x38];  // 0x10, one SlotItem
     s32 mHeapCount;               // 0x48
     u32 mHeapCapacity;            // 0x4C
@@ -38,11 +38,11 @@ struct Slot {
 
     SlotItem* Inline() { return (SlotItem*)mInline; }
 
-    Slot() : mUnk00(0), mOnHeap(false), mCount(0), mHeapCount(0), mHeapCapacity(0), mHeap(nullptr) {
+    Slot() : mCount(0), mIsOnHeap(false), mInlineCount(0), mHeapCount(0), mHeapCapacity(0), mHeap(nullptr) {
         mData = Inline();
     }
     [[gnu::always_inline]] void DestroyInline() {
-        for (s32 i = 0; i < mCount; ++i)
+        for (s32 i = 0; i < mInlineCount; ++i)
             Inline()[i].~SlotItem();
     }
     [[gnu::always_inline]] void DestroyHeap() {
@@ -59,16 +59,16 @@ struct Slot {
     }
     [[gnu::always_inline]] Slot& operator=(Slot&& o) {
         if (this != &o) {
-            mUnk00 = o.mUnk00;
-            mOnHeap = o.mOnHeap;
-            o.mUnk00 = 0;
-            o.mOnHeap = false;
-            DestroyInline();
             mCount = o.mCount;
-            for (s32 i = 0; i < mCount; ++i)
+            mIsOnHeap = o.mIsOnHeap;
+            o.mCount = 0;
+            o.mIsOnHeap = false;
+            DestroyInline();
+            mInlineCount = o.mInlineCount;
+            for (s32 i = 0; i < mInlineCount; ++i)
                 new (&Inline()[i]) SlotItem((SlotItem&&)o.Inline()[i]);
             o.DestroyInline();
-            o.mCount = 0;
+            o.mInlineCount = 0;
             DestroyHeap();
             mHeapCount = 0;
             if (mHeap)
@@ -79,9 +79,9 @@ struct Slot {
             o.mHeapCount = 0;
             o.mHeapCapacity = 0;
             o.mHeap = nullptr;
-            mData = mOnHeap ? mHeap : Inline();
+            mData = mIsOnHeap ? mHeap : Inline();
             o.mData = o.Inline();
-            o.mOnHeap = false;
+            o.mIsOnHeap = false;
         }
         return *this;
     }

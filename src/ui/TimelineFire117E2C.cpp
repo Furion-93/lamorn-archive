@@ -59,8 +59,7 @@ void FirePassedMarks(TimelineComponent* self, StateContext* ctx, s32 transition,
             continue;                                                                                  // cold
         }
         SenderInfo sender;                                // cold
-        sender.valid = false;                             // cold
-        sender.sender = self->mEntity->mHandle;                // cold
+        FillSender(sender, self->mEntity->mHandle);  // cold
         ConnectionArgs args;                              // cold
         FireConnection(self, ctx, conn, &args, &sender);  // cold
     }

@@ -2,6 +2,7 @@
 // (0x38-byte items). Names are guesses.
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
+#include "util/SpillArray.h"
 
 struct SharedSlot {
     TSharedPtr<void> ref;  // 0x00
@@ -9,28 +10,18 @@ struct SharedSlot {
     u32 pad;               // 0x34
 };
 
-struct SharedSlotSet {
+struct SharedSlotSet : SpillArray<SharedSlot, 1> {
     SharedSlotSet& MoveFrom(SharedSlotSet& other);  // 0x7100D63374
-
-    u32 mId;             // 0x00
-    u8 mHeapActive;      // 0x04
-    s32 mInlineCount;    // 0x08
-    u32 pad0C;
-    SharedSlot mInline[1];  // 0x10
-    s32 mCount;          // 0x48
-    s32 mCapacity;       // 0x4C
-    SharedSlot* mHeap;   // 0x50
-    SharedSlot* mCur;    // 0x58
 };
 
 // 0x7100D63374
 SharedSlotSet& SharedSlotSet::MoveFrom(SharedSlotSet& other) {
     if (this == &other)
         return *this;
-    mId = other.mId;
-    mHeapActive = other.mHeapActive;
-    other.mId = 0;
-    other.mHeapActive = 0;
+    mCount = other.mCount;
+    mIsOnHeap = other.mIsOnHeap;
+    other.mCount = 0;
+    other.mIsOnHeap = 0;
 
     for (s32 i = 0; i < mInlineCount; i++)
         mInline[i].ref.~TSharedPtr();
@@ -50,22 +41,22 @@ SharedSlotSet& SharedSlotSet::MoveFrom(SharedSlotSet& other) {
         other.mInline[i].ref.~TSharedPtr();
     other.mInlineCount = 0;
 
-    SharedSlot* heap = mHeap;
-    if (mCount != 0) {
-        for (SharedSlot *it = heap, *end = heap + mCount; it != end; ++it)
+    SharedSlot* heap = mHeap.mData;
+    if (mHeap.mCount != 0) {
+        for (SharedSlot *it = heap, *end = heap + mHeap.mCount; it != end; ++it)
             it->ref.~TSharedPtr();
-        heap = mHeap;
+        heap = mHeap.mData;
     }
-    mCount = 0;
+    mHeap.mCount = 0;
     HeapFree(heap);
-    mCount = other.mCount;
-    mCapacity = other.mCapacity;
-    mHeap = other.mHeap;
-    other.mCount = 0;
-    other.mCapacity = 0;
-    other.mHeap = nullptr;
-    mCur = mHeapActive ? mHeap : mInline;
-    other.mCur = other.mInline;
-    other.mHeapActive = 0;
+    mHeap.mCount = other.mHeap.mCount;
+    mHeap.mCapacity = other.mHeap.mCapacity;
+    mHeap.mData = other.mHeap.mData;
+    other.mHeap.mCount = 0;
+    other.mHeap.mCapacity = 0;
+    other.mHeap.mData = nullptr;
+    mData = mIsOnHeap ? mHeap.mData : mInline;
+    other.mData = other.mInline;
+    other.mIsOnHeap = 0;
     return *this;
 }

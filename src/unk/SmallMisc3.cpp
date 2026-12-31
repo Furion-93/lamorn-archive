@@ -5,11 +5,13 @@
 #include "types.h"
 #include "game/ValueRange.h"
 #include "memory/Alloc.h"
+#include "unk/InlineVec.h"
 #include "util/Atomic.h"
 #include "util/DefaultId20.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/OwnedObject.h"
+#include "util/TreePool.h"
 #include "util/VirtualSlots.h"
 
 struct VirtualChild : VirtualSlots<3> {
@@ -69,40 +71,21 @@ bool SameEntityType(EntityBase* a, EntityBase* b) {
     return a->GetTypeId() == b->GetTypeId();
 }
 
-struct FloatMapNode {
-    FloatMapNode* mLeft;   // 0x00
-    FloatMapNode* mRight;  // 0x08
-    u8 unk10[0xC];
-    u32 mKey;   // 0x1C
-    u8 unk20[0x4];
-    f32 mValue;  // 0x24
-};
-
 struct FloatMapOwner {
-    u8 unk00[0xD0];
-    FloatMapNode* mRoot;  // 0xD0
+    u8 _00[0xA8];
+    AnyTreePool mValues;  // 0xA8
 
     f32 Find(u32 key) const __asm__("_ZNK19FloatMapOwnerA9FEC44FindEj");  // 0x7100A9FEC4
 };
 
 // 0x7100A9FEC4
 f32 FloatMapOwner::Find(u32 key) const {
-    FloatMapNode* node = mRoot;
+    RBNode* node = mValues.mMap.mTree.root;
     if (!node)
         return 0.0f;  // hot
-    FloatMapNode* found = nullptr;  // warm 10
-#pragma nounroll
-    do {
-        u32 k = node->mKey;  // warm 20
-        FloatMapNode** next = Opaque(&node->mRight);  // warm 20
-        if (!(k < key)) {  // warm 20
-            found = node;  // warm 20
-            next = &node->mLeft;  // warm 20
-        }  // warm 20
-        node = *next;  // warm 20
-    } while (node);  // warm 20
-    if (found && !(key < found->mKey))  // warm 10
-        return found->mValue;  // warm 10
+    RBNode* found = FirstNotLess(node, key);  // warm 20
+    if (found && !(key < KeyOf<u32>(found)))  // warm 10
+        return *(const f32*)((const u8*)found + 0x24);  // warm 10
     return 0.0f;  // warm 10
 }
 
@@ -600,42 +583,34 @@ void EnableMatching(Key* key, s32 count, Slot* slots, bool on) {
     }
 }
 
-void ReserveVec8(HeapArray<u64>* vec, u64 count) __asm__("Fn_7100685438");  // 0x7100685438
-void PushBackVec8(HeapArray<u64>* vec, const u64* value) __asm__("Fn_710125DEF0");  // 0x710125DEF0
+void ReserveVec8(HeapArray<EightBytes>* vec, u64 count) __asm__("Fn_7100685438");  // 0x7100685438
+void PushBackVec8(HeapArray<EightBytes>* vec, const EightBytes* value) __asm__("Fn_710125DEF0");  // 0x710125DEF0
 
 // a small inline list of 8-byte entries that moves to a heap vector once it gets large
-struct SpillList {
-    u8 unk00[0x4];
-    u8 mSpilled;  // 0x04
-    u8 unk05[0x3];
-    s32 mCount;          // 0x08
-    u8 mInline[0x54];    // 0x0C, mCount 8-byte entries
-    HeapArray<u64> mVec;  // 0x60
-    u64* mData;          // 0x70
-
+struct SpillList : InlineVec {
     void Spill(u64 needed) __asm__("_ZN16SpillList125DE785SpillEm");  // 0x710125DE78
 };
-static_assert(__builtin_offsetof(SpillList, mVec) == 0x60);
+static_assert(__builtin_offsetof(SpillList, mHeap) == 0x60);
 
 // m: two independent instructions scheduled in the other order.
 // 0x710125DE78
 void SpillList::Spill(u64 needed) {
     if (needed < 11)
         return;
-    if (mSpilled)
+    if (mIsOnHeap)
         return;
-    HeapArray<u64>* vec = &mVec;
-    mSpilled = 1;
+    HeapArray<EightBytes>* vec = &mHeap;
+    mIsOnHeap = true;
     ReserveVec8(vec, needed);
-    const u64* begin = (const u64*)mInline;
-    s32 count = mCount;
+    const EightBytes* begin = mInline;
+    s32 count = mInlineCount;
     if (count != 0) {
-        const u64* end = begin + count;
+        const EightBytes* end = begin + count;
 #pragma nounroll
-        for (const u64* p = begin; p != end; p++)
+        for (const EightBytes* p = begin; p != end; p++)
             PushBackVec8(vec, p);
     }
-    mData = mVec.mData;
+    mData = mHeap.mData;
 }
 
 #include "util/FastMath.h"

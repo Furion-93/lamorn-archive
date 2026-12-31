@@ -2,27 +2,20 @@
 // item buffer. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "unk/OwnedObjectBase.h"
+#include "util/HeapArray.h"
 
-class Owned {
-public:
-    virtual ~Owned();
-};
-
-struct OwnedArray {
-    s32 mCount;      // 0x00
-    Owned** mItems;  // 0x08
-};
-
-void DestroyOwnedArray(OwnedArray* self) __asm__("_Z23DestroyOwnedArray607F64P16OwnedArray607F64");  // 0x7100607F64
+void DestroyOwnedArray(HeapArray<Owned*>* self)
+    __asm__("_Z23DestroyOwnedArray607F64P16OwnedArray607F64");  // 0x7100607F64
 
 // 0x7100607F64
-[[gnu::cold]] void DestroyOwnedArray(OwnedArray* self) { // hot
+[[gnu::cold]] void DestroyOwnedArray(HeapArray<Owned*>* self) { // hot
 #pragma nounroll
     for (s64 i = 0; i < self->mCount; i++) {
-        Owned* p = self->mItems[i];
-        self->mItems[i] = nullptr;
+        Owned* p = self->mData[i];
+        self->mData[i] = nullptr;
         if (p)
             delete p;
     }
-    Free(self->mItems);
+    Free(self->mData);
 }

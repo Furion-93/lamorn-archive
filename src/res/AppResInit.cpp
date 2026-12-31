@@ -2,6 +2,7 @@
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
 #include "util/CString.h"
+#include "util/Mutex.h"
 #include "util/PlacementNew.h"
 
 // --- AppResUnk00 ---
@@ -72,19 +73,17 @@ struct AppResUnk20Shared {
     s32 mCount;
     u8 unk04[0x24];
 };
-extern u8 gAppResUnk20Lock[];            // 0x7101874E08
+extern nn::os::MutexType gAppResUnk20Lock;     // 0x7101874E08
 extern AppResUnk20Shared* gAppResUnk20Shared;  // 0x7101874E28
-void LockMutex(void* lock) __asm__("Fn_710008676C");  // 0x710008676C
-void UnlockMutex(void* lock) __asm__("Fn_7100086770");  // 0x7100086770
 
 // 0x71009C27F0
 AppResUnk20::AppResUnk20(int unk) {
-    LockMutex(gAppResUnk20Lock);  // cold
+    CallLockMutex(&gAppResUnk20Lock);  // cold
     if (!gAppResUnk20Shared)
         gAppResUnk20Shared = new ("NA(0)", nullptr) AppResUnk20Shared(unk & 1);
     else
         gAppResUnk20Shared->mCount++;
-    UnlockMutex(gAppResUnk20Lock);
+    CallUnlockMutex(&gAppResUnk20Lock);
 }
 
 // --- AppResUnkB0 ---

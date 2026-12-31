@@ -8,12 +8,13 @@
 // Status M: equiv REAL-EQUAL --no-step-in (94 % / 94 %, tools/synth/BlendPose38D6A0.py, 12 states; broken weight, time
 // step and copy size caught). ~245 lines differ: the handle loop's latch is placed on top and the registers differ from
 // there.
-#include "audio/Curve.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/KeyedCurve.h"
 #include "math/Types.h"
 #include "res/AppResources.h"
 #include "util/Bytes.h"
+#include "util/HeapArray.h"
 #include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
@@ -85,11 +86,6 @@ struct FogChange {
     bool mDone;  // 0x360
 };
 
-struct HandleList {
-    s32 mCount;
-    u32* mData;  // 0x08
-};
-
 struct HandleSpan {
     const u32* mData;
     s64 mCount;
@@ -104,7 +100,7 @@ struct FogZone : EntityHead {
 
 struct FogFadeProps {
     u8 _00[0x18];
-    SoundCurve mCurve;  // 0x18
+    KeyedCurve mCurve;  // 0x18
 };
 
 struct FadeController : VirtualSlots<3> {
@@ -125,11 +121,12 @@ Fog MakeFog(void* r) __asm__("Fn_710019D7BC");
 void BlendFogs(EntityWorld* world, const Fog* a, const Fog* b, const HandleSpan* ids, Fog* out,
                f32 t) __asm__("Fn_710038DC50");
 
-void UpdateFog(FogFade* self, EntityWorld* world, const Fog* wanted, FogChange* out, const HandleList* zones,
+void UpdateFog(FogFade* self, EntityWorld* world, const Fog* wanted, FogChange* out, const HeapArray<u32>* zones,
                f32 dt) __asm__("fn_710038D6A0");
 
 // 0x710038D6A0
-void UpdateFog(FogFade* self, EntityWorld* world, const Fog* wanted, FogChange* out, const HandleList* zones, f32 dt) {
+void UpdateFog(FogFade* self, EntityWorld* world, const Fog* wanted, FogChange* out, const HeapArray<u32>* zones,
+               f32 dt) {
     FogZone* rejected = nullptr;
     FogZone* accepted = nullptr;
     s32 n = zones->mCount;
@@ -164,7 +161,7 @@ void UpdateFog(FogFade* self, EntityWorld* world, const Fog* wanted, FogChange* 
     if (blend.mHas)
         wanted = &blend.mValue;
     FogFadeProps* props = self->mProps;
-    f32 end = props->mCurve.mCount ? ((CurveKey*)props->mCurve.mKeys)[(s32)(props->mCurve.mCount - 1)].x : 0.0f;
+    f32 end = props->mCurve.GetEnd();
     if (!(self->mTime < end)) {
         __builtin_memcpy(&out->mTo.mData, &wanted->mData, 0x16C);
         AssignTextures(&out->mTo.mTextures, &wanted->mTextures);

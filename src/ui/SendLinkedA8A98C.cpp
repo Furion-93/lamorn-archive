@@ -23,13 +23,10 @@ struct PartneredComponent : CEntityComponent {
 // 0x7100A8A98C
 void PartneredComponent::SendFirst(StateContext* ctx) {
     Entity* entity = mEntity;
-    const EntityPlace* src = entity->mPlace;
+    const EntityPlace* place = entity->mPlace;
     StateId state = gFirstState;
     SenderInfo sender;
-    sender.sender = entity->mHandle;
-    u8* dst = sender.ref;
-    sender.valid = true;
-    memcpy(dst, src, sizeof(sender.ref));
+    FillSender(sender, entity->mHandle, &place->mToWorld);
     SendStateFrom(this, state, ctx, &sender);
     if (WorldObject* partner = FindPartner((EntityWorld*)ctx, mPartner))
         TellPartnerFirst(partner, ctx);
@@ -44,13 +41,10 @@ void SendSecond(PartneredComponent* self, StateContext* ctx) __asm__("Fn_7100A73
 // 0x7100A73B78
 void SendSecond(PartneredComponent* self, StateContext* ctx) {
     Entity* entity = self->mEntity;
-    const EntityPlace* src = entity->mPlace;
+    const EntityPlace* place = entity->mPlace;
     StateId state = gSecondState;
     SenderInfo sender;
-    sender.sender = entity->mHandle;
-    u8* dst = sender.ref;
-    sender.valid = true;
-    memcpy(dst, src, sizeof(sender.ref));
+    FillSender(sender, entity->mHandle, &place->mToWorld);
     SendStateFrom(self, state, ctx, &sender);
     if (WorldObject* partner = FindPartner((EntityWorld*)ctx, self->mPartner))
         TellPartnerSecond(partner, ctx);

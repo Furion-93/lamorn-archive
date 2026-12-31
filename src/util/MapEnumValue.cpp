@@ -2,6 +2,7 @@
 // Status M: the original keeps the `and` of the length after the count > 0 check and rotates the loop
 // differently.
 #include "types.h"
+#include "util/KeyFlagSet.h"
 #include "util/OptionalOf.h"
 #include "util/SortedMap.h"
 #include "util/SortedSearch.h"
@@ -93,28 +94,22 @@ struct FlaggedKeyTable {
     return mFlags[first - mEntries] != 0;
 }
 
-struct FlaggedU32Table {
-    s32 mCount;         // 0x00
-    u8 unk04[0x9C];
-    const u32* mKeys;   // 0xA0, sorted
-    u8 unkA8[0x40];
-    const u8* mFlags;   // 0xE8, parallel to mKeys
-
+struct FlaggedU32Table : KeyFlags {
     bool IsFlagged(const u32& key) const;  // 0x710021811C
 };
 
 // Status M: as FlaggedKeyTable::IsFlagged.
 // 0x710021811C
 bool FlaggedU32Table::IsFlagged(const u32& key) const {
-    const u32* first = mKeys;
-    const u32* last = first + mCount;
+    const u32* first = mKeys.mData;
+    const u32* last = first + mKeys.mCount;
     u32 k = key;
     first = LowerBound(first, last, k);
     if (last == first || k < *first)
         return false;
-    if (!mFlags)
+    if (!mFlags.mData)
         return false;
-    return mFlags[first - mKeys] != 0;
+    return mFlags.mData[first - mKeys.mData] != 0;
 }
 
 struct KeyFlagValue {

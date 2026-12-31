@@ -1,12 +1,9 @@
 // Component 0x01F84AC1 holds up to a certain number of entities: takes one out, and says so with a state; another state
 // goes out when it was full before and has room now. Names are guesses.
 #include "ui/Component.h"
+#include "util/SpillArray.h"
 
-struct EntityIds {
-    s32 mCount;  // 0x00
-    u8 unk04[0x9C];
-    u32* mData;  // 0xA0
-};
+using EntityIds = SpillArray<u32, 32>;
 void EraseIds(EntityIds* vec, u32* first, u32* last) __asm__("Fn_710053718C");
 
 struct SlotsProps {

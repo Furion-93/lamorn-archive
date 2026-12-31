@@ -16,20 +16,18 @@ struct Turner : ComponentWith<Settings> {
     void TurnToward(f32 target, f32 dt) __asm__("_ZN12Turner73613810TurnTowardEff");  // 0x7100736138
 };
 
-// m: the four rare blocks (step limits, angle wrap) are placed in another order.
 // 0x7100736138
-void Turner::TurnToward(f32 target, f32 dt) {  // hot
+[[gnu::cold]] void Turner::TurnToward(f32 target, f32 dt) {
     f32 cur = mAngle;
-    f32 d = target - cur;
+    f32 d = target - cur;  // hot 100000
     d = d + (f32)(s32)(d * kInvTwoPi) * kNegTwoPi;
-    if (d > kPi)
-        d = d + kNegTwoPi;  // warm 1
-    else if (d < kNegPi)
-        d = d + kTwoPi;  // warm 1
+    f32 turn = kNegTwoPi;
+    if (d > kPi || (turn = kTwoPi, d < kNegPi))
+        d = d + turn;  // warm 300
     f32 step = mProps->mTurnSpeed * kDegToRad * dt;
     if (d > step)
-        target = cur + step;  // warm 1
+        target = cur + step;  // warm 5
     else if (d < -step)
-        target = cur - step;  // warm 10
+        target = cur - step;  // warm 5
     mAngle = target;
 }

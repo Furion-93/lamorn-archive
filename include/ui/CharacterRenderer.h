@@ -7,6 +7,7 @@
 #include "ui/ModelNodeDesc.h"
 #include "ui/PoseValue.h"
 #include "ui/SpriteRenderer.h"
+#include "util/BucketMap.h"
 #include "util/HeapFreeSel.h"
 #include "util/OptionalOf.h"
 #include "util/String.h"
@@ -184,7 +185,7 @@ struct CharacterAsset {
             }
         };
         struct Node {
-            u8 _00[8];
+            Node* mPrev;
             Node* mNext;  // 0x08
             Key mKey;     // 0x10
             u8 _24[4];
@@ -194,11 +195,8 @@ struct CharacterAsset {
         u8 _00[0x10];
         s32 mNumLists;                    // 0x10
         const ShapesDesc* const* mLists;  // 0x18
-        u8 _20[0x38 - 0x20];
-        Node* mEnd;  // 0x38, of the assets
-        u8 _40[0x58 - 0x40];
-        s32 mNumBuckets;        // 0x58, one more than there are
-        Node* const* mBuckets;  // 0x60, the first of each; the next one's first is the end
+        u8 _20[0x30 - 0x20];
+        HeapBucketMap<Node> mAssets;  // 0x30
     };
     // a name as the asset keeps it
     struct Name {

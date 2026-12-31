@@ -9,6 +9,7 @@
 #include "memory/GameMemory.h"
 #include "res/AssetLoading.h"
 #include "util/Atomic.h"
+#include "util/InlineUnique.h"
 #include "util/RefCounted.h"
 #include "util/SharedHandle.h"
 #include "util/VirtualSlots.h"
@@ -29,24 +30,6 @@ static inline SharedHandle LockSource(const WeakHandle& weak) {
     gNullSharedControl.AddRefWarm();  // inline AddRefWarm
     return SharedHandle(&gNullSharedControl, nullptr);
 }
-
-struct AssetFilePtr {
-    AssetFile* mPtr;
-    void Reset(AssetFile* p) {
-        AssetFile* old = mPtr;
-        if (old != p) {
-            mPtr = p;
-            if (old)
-                delete old;
-        }
-    }
-    ~AssetFilePtr() {
-        if (AssetFile* p = mPtr) {
-            mPtr = nullptr;
-            delete p;
-        }
-    }
-};
 
 // a shared pointer to the load
 struct AssetLoadPtr {
@@ -73,7 +56,7 @@ struct LoadTask {
     s32 mSourceSlot;          // 0x40, see FindAssetSource
     u8 _44[0x50 - 0x44];
     TRef<RefCounted> mOwner;  // 0x50
-    AssetFilePtr mFile;       // 0x58
+    InlineUnique<AssetFile> mFile;  // 0x58
     AssetLoadPtr mLoad;       // 0x60
     AssetPayload* mPayload;   // 0x70
 

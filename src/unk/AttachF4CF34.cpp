@@ -11,6 +11,8 @@
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
+#include "util/BoundCallback.h"
+#include "util/OwnedObject.h"
 #include "world/Entity.h"
 
 static constexpr u32 kLinkPath = 0x156CA670;
@@ -34,49 +36,13 @@ f32 Nearest(Mover* mover, const Vec3& pos, Range range, f32 t) __asm__("Fn_71001
 Matrix34 ScaleMatrix(const Vec3* s) __asm__("_Z17ScaleMatrix6E5BCCPK11Vec3_6E5BCC");
 
 
-struct Node {
-    virtual void Unk00();
-    virtual void Release();  // +0x08
-};
-// a callback registration, released through the node's vtable
-struct Handle {
-    Node* mNode;
-    ~Handle() {
-        if (Node* n = mNode) {
-            mNode = nullptr;
-            n->Release();
-        }
-    }
-};
-struct Slot {
-    Node* mNode;
-    void Reset(Node* n) {
-        Node* old = mNode;
-        if (old != n) {
-            mNode = n;
-            if (old)
-                old->Release();
-        }
-    }
-    Slot& operator=(Handle&& h) {
-        Node* n = h.mNode;
-        h.mNode = nullptr;
-        Reset(n);
-        return *this;
-    }
-};
+// a callback registration, which ends when its node is deleted
+using Registration = OwnedPtr<>;
 
 struct Object;
-typedef void (*UpdateFn)(Object*, EntityWorld*);
-struct Callback {
-    void* mSelf;
-    UpdateFn mFunc;
-    u64 mUnk10;
-    u64 mUnk18;
-};
-Handle AddCallbackA(void* owner, const Callback& cb)
+Registration AddCallbackA(void* owner, const BoundCallback& cb)
     __asm__("_ZN19CallbackOwner6167C811AddCallbackERK14InlineCallback");  // 0x71006167C8
-Handle AddCallbackB(void* owner, const Callback& cb)
+Registration AddCallbackB(void* owner, const BoundCallback& cb)
     __asm__("_ZN19CallbackOwner61689411AddCallbackERK14InlineCallback");  // 0x7100616894
 
 struct Target {
@@ -109,8 +75,8 @@ struct Config {
     bool mHasB;    // 0x23
 };
 struct Object : ComponentWith<Config, Entity> {
-    Slot mSlotA;      // 0x38
-    Slot mSlotB;      // 0x40
+    Registration mSlotA;  // 0x38
+    Registration mSlotB;  // 0x40
     s32 mId;          // 0x48
     f32 mA;           // 0x4C
     f32 mB;           // 0x50
@@ -154,8 +120,8 @@ void UpdateAttach(Object* self, EntityWorld* world) {
                 f32 d = t->mSpanA;  // cold
                 self->mB = IsSmall(d, kEpsilon) ? 0.0f : a * t->mSpanB / d;  // cold
             }
-            self->mSlotA = AddCallbackA(t, Callback{self, UpdateAttach, 0, 0});  // cold
-            self->mSlotB = AddCallbackB(t, Callback{self, UpdateAttach, 0, 0});  // cold
+            self->mSlotA = AddCallbackA(t, BoundCallback{self, (void*)UpdateAttach});  // cold
+            self->mSlotB = AddCallbackB(t, BoundCallback{self, (void*)UpdateAttach});  // cold
         }
     }
     Target* t = Lookup((Table*)world->mObjectTable, self->mId);

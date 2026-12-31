@@ -3,11 +3,13 @@
 // for the player, the pause menu and the rooms. Names are guesses.
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
+#include "game/ScoredTarget.h"
 #include "math/AudioVec3.h"
 #include "math/Matrix34.h"
 #include "ui/HudMessage.h"
 #include "util/Guid.h"
 #include "util/OptionalOf.h"
+#include "util/Ring.h"
 
 struct PlayerState {
     // the marked points
@@ -63,10 +65,10 @@ struct PlayerState {
     OptionalOf<AudioVec3> mPickedAt;  // 0x138
     OptionalOf<AudioVec3> mAimAt;     // 0x148
     u8 _0158[0xCA8 - 0x158];
-    // each a TargetList, see game/BikeProjectile.h
-    u8 mBikeUnkCA8[0x5A8];    // 0x0CA8
-    u8 mBikeAcquired[0x5A8];  // 0x1250
-    u8 mBikeTargets[0x5A8];   // 0x17F8
+    // the lists of the BikeProjectile (game/BikeProjectile.h)
+    ScoredTargetList mBikeUnkCA8;    // 0x0CA8, its mUnk17D8
+    ScoredTargetList mBikeAcquired;  // 0x1250
+    ScoredTargetList mBikeTargets;   // 0x17F8
     u8 _1DA0[0x20D8 - 0x1DA0];
     u32 mPlace;  // 0x20D8, id of the place on the map, see MapDirectory::FindPlace
     u8 _20DC[0x20F0 - 0x20DC];
@@ -100,7 +102,8 @@ OFFSET_ASSERT(PlayerState, mPlace, 0x20D8);
 s32 GetPlayerTier(PlayerState* player) __asm__("Fn_7100B1FC28");
 
 // numbers that wait to be handled in turn
-struct GameEventQueue {
+struct GameEventHandle;  // {number, owner}
+struct GameEventQueue : IndexRing<GameEventHandle> {
     enum : u32 {
         kGameLoaded = 0,
         kDialogText = 11,   // the first text waits for the dialog
@@ -110,12 +113,6 @@ struct GameEventQueue {
     void Push(u32 event) __asm__("Fn_710075FE30");  // 0x710075FE30
     // 0x71002CA6D0, puts `count` copies of a handle {number, owner} in front of the one at `index`
     void Insert(s64 index, u64 count, const void* handle, u64 unk) __asm__("Fn_71002CA6D0");
-
-    void* mHandles;  // 0x00, ring buffer
-    u64 mHead;       // 0x08
-    u64 mTail;       // 0x10
-    s32 mCapacity;   // 0x18
-    s32 mCount;      // 0x1C
 };
 SIZE_ASSERT(GameEventQueue, 0x20);
 

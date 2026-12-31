@@ -87,11 +87,7 @@ void LinkTargets(Comp* self, EntityWorld* world)
 void LinkTargets(Comp* self, EntityWorld* world) {
     ((GuidRefOwner*)self)->ResolveHandles((GuidIdWorld*)world);
     if (LinkEntityFL* e = FindFirstLinked((LinkEntityFL*)self, world, kLinkTarget, kTypeLife, kTypeLife)) {
-        BoundCallback cb;
-        cb.mSelf = self;
-        cb.mFn = (void*)OnLifeChange;
-        cb.mUnk10 = 0;
-        cb.mPlain = 0;
+        BoundCallback cb = {self, (void*)OnLifeChange};
         Handle h = ((CallbackOwner*)e)->AddCallback(cb);
         CallbackNode* n = h.mNode;
         h.mNode = nullptr;
@@ -109,10 +105,7 @@ void LinkTargets(Comp* self, EntityWorld* world) {
         node->SetVtable(kCallbackNodeVtable);
         node->mPrev = nullptr;
         node->mNext = nullptr;
-        node->mCallback.mSelf = self;
-        node->mCallback.mFn = (void*)OnDamage;
-        node->mCallback.mUnk10 = 0;
-        node->mCallback.mPlain = 0;
+        node->mCallback = {self, (void*)OnDamage};
         node->mList = list;
         CallbackNode* tail = list->mTail;
         node->mPrev = tail;

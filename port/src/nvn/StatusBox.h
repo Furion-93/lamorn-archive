@@ -27,11 +27,13 @@ public:
         }
         mLast = now;
         if (now - mSince < 0.5) return;  // figures that change with every image cannot be read
-        if (mImages) fps = mImages / (now - mSince), longest = mLongest, fresh = true;
+        if (mImages) fps = mImages / (now - mSince), longest = mLongest, images = mImages, fresh = true;
         mSince = now, mImages = 0, mLongest = 0;
     }
     float Ms(int back) const { return back < mCount ? mMs[(mAt + kKept - 1 - back) % kKept] : 0; }  // 0: the last one
     double fps = 0, longest = 0;  // of the last half second; 0: none yet
+    double gpu = 0, upscale = 0;  // ms per image that the card worked, and those of them for FSR; 0: not known. DrawStatus fills them
+    int images = 0;               // that fps stands for
     bool fresh = false;           // the figures changed; whoever draws them clears it
 
 private:
@@ -54,9 +56,11 @@ public:
         std::snprintf(text, sizeof(text), "%.0f FPS", t.fps);
         Text(3, 2, text, t.fps ? kText : kDim);
         std::snprintf(text, sizeof(text), "%.1f MS", t.fps ? 1000 / t.fps : 0.0);
-        Text(60, 2, text, kText);
+        Text(details && t.gpu ? 52 : 60, 2, text, kText);
         if (!details) return;
-        std::snprintf(text, sizeof(text), "LONGEST  %.1f MS", t.longest);
+        if (t.gpu) std::snprintf(text, sizeof(text), t.gpu < 100 ? "GPU %.1f" : "GPU %.0f", std::min(t.gpu, 999.0)), Text(104, 2, text, kText);
+        if (t.upscale) std::snprintf(text, sizeof(text), t.upscale < 100 ? "FSR %.1f" : "FSR %.0f", std::min(t.upscale, 999.0)), Text(104, 11, text, kText);
+        std::snprintf(text, sizeof(text), "LONGEST %.1f MS", t.longest);
         Text(3, 11, text, kText);
         std::snprintf(text, sizeof(text), "%s %dX%d", renderer, w, h);
         Text(3, 20, text, kText);

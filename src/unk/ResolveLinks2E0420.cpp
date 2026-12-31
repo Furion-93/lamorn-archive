@@ -5,6 +5,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityHandle.h"
 #include "types.h"
+#include "util/SpillArray.h"
 
 struct AssetGuid {
     bool operator==(const AssetGuid& other) const { return lo == other.lo && hi == other.hi; }
@@ -38,11 +39,7 @@ struct SpawnedDef {
     EntityLink* mLinks;  // 0x58
 };
 
-struct SpawnedObjects {
-    s32 mCount;  // 0x00
-    u8 _04[0xA0 - 0x4];
-    EntityBase** mData;  // 0xA0
-};
+using SpawnedObjects = SpillArray<EntityBase*, 16>;
 
 // the GUIDs of the objects, in the same order
 struct GuidSpan {

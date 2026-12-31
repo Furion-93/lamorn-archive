@@ -254,7 +254,15 @@ SHARED = {
         '    static LocalTypeRegistry sRegistry;  // cold\n',
         '    extern LocalTypeRegistry sRegistry __asm__("g_7101A6B128"); extern u8 sGuard[] __asm__("g_7101A6C3F0"); '
         'sGuard[0] = 1;\n')],
+    # the same table: with a guard of its own it was cleared again after all types had been registered
+    'src/unk/SmallQueries3.cpp': [(
+        '    static Slots8661D0 slots __asm__("g_7101A6B128");  // 0x7101A6B128\n',
+        '    extern Slots8661D0 slots __asm__("g_7101A6B128"); extern u8 sGuard[] __asm__("g_7101A6C3F0"); '
+        'sGuard[0] = 1;\n')],
 }
+# A variable of a function with the address of one of the game's: clang makes a guard of its own for
+# it. With values written there (`= {`) that is harmless, it always gets the same ones
+_own_guard = re.compile(r'^[ \t]+static (?!const\b)[^(;\n]+ __asm__\("g_(71[0-9A-F]{8})"\);', re.M)
 
 
 def _left_s0(branch, calls, reader, var='s0left'):
@@ -506,6 +514,9 @@ def convert(text, rel='', llp64=False, stats=None):
         if text.count(old) != 1:
             raise ValueError(f'{rel}: SHARED / LEFT_S0 / PORT no longer fit')
         text = text.replace(old, new)
+    if again := _own_guard.search(text):
+        raise ValueError(f'{rel}: static with the address 0x{again[1]}: it is made anew at the first call, although the game may '
+                         'have filled it. Give it the original\'s guard in SHARED')
     text = frame_step.convert(text, name, stats.c)
     if ' + 0x' in text and '(G_71' in text:
         text = _own_function_symbols(text, stats)

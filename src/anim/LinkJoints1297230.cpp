@@ -13,6 +13,7 @@
 #include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
+#include "util/HeapArray.h"
 #include "util/SortedSearch.h"
 #include "util/VectorInsert.h"
 #include "world/MemberList.h"
@@ -46,11 +47,7 @@ Box ShapeBox(PlaceQuery* q, const void* shape) __asm__("Fn_7100F524C4");
 void QueryBox(PlaceQuery* q, EntityWorld* world, MemberList* out, const Box* box) __asm__("Fn_7100425810");
 
 template <typename T>
-struct Vector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-
+struct Vector : HeapArray<T> {
     static T* Allocate(u64 cap) {
         return HeapAllocItems<T>(cap);
     }

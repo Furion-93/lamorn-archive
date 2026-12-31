@@ -20,23 +20,23 @@ struct SlotItem {
 static_assert(sizeof(SlotItem) == 0x38);
 
 struct Slot {
-    u32 mId;                      // 0x00
-    bool mHeapActive;             // 0x04
+    s32 mCount;                      // 0x00
+    bool mIsOnHeap;             // 0x04
     s32 mInlineCount;             // 0x08
     alignas(8) u8 mInline[0x38];  // 0x10, one SlotItem
-    s32 mCount;                   // 0x48
-    s32 mCapacity;                // 0x4C
+    s32 mHeapCount;                   // 0x48
+    s32 mHeapCapacity;                // 0x4C
     SlotItem* mHeap;              // 0x50
-    SlotItem* mCur;               // 0x58
+    SlotItem* mData;               // 0x58
 
     SlotItem* Inline() { return (SlotItem*)mInline; }
 
-    Slot() : mId(0), mHeapActive(false), mInlineCount(0), mCount(0), mCapacity(0), mHeap(nullptr) {
-        mCur = Inline();
+    Slot() : mCount(0), mIsOnHeap(false), mInlineCount(0), mHeapCount(0), mHeapCapacity(0), mHeap(nullptr) {
+        mData = Inline();
     }
     ~Slot() {
-        if (mCount != 0) {
-            for (SlotItem *it = mHeap, *end = mHeap + mCount; it != end; ++it)
+        if (mHeapCount != 0) {
+            for (SlotItem *it = mHeap, *end = mHeap + mHeapCount; it != end; ++it)
                 it->~SlotItem();
         }
         Free(mHeap);

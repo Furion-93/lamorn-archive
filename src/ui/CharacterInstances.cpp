@@ -19,7 +19,8 @@
 void ConstructColors(ModelColors* self) __asm__("_ZN12Scales49C7304InitEv");  // 0x710049C730
 void CopyAsset(AssetRef* self, const CrowdCharacter* asset) __asm__(
     "_Z21CopyLockedAsset49C754P17LockedAsset49C754PKS_");                        // 0x710049C754
-void ReservePhases(CrowdList<CharacterInstances::Phase>* phases, u64 capacity);  // 0x710049CEBC
+void ReservePhases(HeapArray<CharacterInstances::Phase>* phases, u64 capacity)
+    __asm__("_Z13ReservePhasesP9CrowdListIN18CharacterInstances5PhaseEEm");  // 0x710049CEBC
 void MakeSounds(CharacterInstances* self) __asm__("Fn_710049C784");              // 0x710049C784
 
 struct Position3 {
@@ -139,7 +140,7 @@ struct AssetOwner {
     s32 mSource;  // 0x40
 };
 
-void ReserveCharacters(CrowdList<AnimatedCharacter*>* list,
+void ReserveCharacters(HeapArray<AnimatedCharacter*>* list,
                        u64 capacity) __asm__("_Z20ReserveRefPtrs49CDC8P17RefPtrArray49CDC8m");  // 0x710049CDC8
 
 // in seconds, -1: there is no such clip
@@ -245,7 +246,7 @@ void ReleaseUnk10(s32* object) __asm__("Fn_7100E2EA54");  // 0x7100E2EA54
 // M: registers and the order of the blocks; no difference on 160 hand-made states
 // (tools/synth/CharacterInstances.py, 99 %)
 // 0x710049CEBC
-void ReservePhases(CrowdList<CharacterInstances::Phase>* phases, u64 capacity) {
+void ReservePhases(HeapArray<CharacterInstances::Phase>* phases, u64 capacity) {
     using Phase = CharacterInstances::Phase;
     if ((u64)phases->mCapacity >= capacity)
         return;
@@ -265,10 +266,10 @@ void ReservePhases(CrowdList<CharacterInstances::Phase>* phases, u64 capacity) {
 
 // --- places
 
-void ReservePlaces(CrowdList<CharacterInstances::Place>* list, u64 capacity) __asm__("fn_710049DD04");  // 0x710049DD04
-void ReserveTransforms(CrowdList<PlaceTransform>* list,
+void ReservePlaces(HeapArray<CharacterInstances::Place>* list, u64 capacity) __asm__("fn_710049DD04");  // 0x710049DD04
+void ReserveTransforms(HeapArray<PlaceTransform>* list,
                        u64 capacity) __asm__("_Z21ReservePodItems49DD88P12PodItemArrayILm40EEm");  // 0x710049DD88
-void ReserveNodes(CrowdList<TSharedPtr<ImageNode>>* list, u64 capacity) __asm__("fn_710049DE48");  // 0x710049DE48
+void ReserveNodes(HeapArray<TSharedPtr<ImageNode>>* list, u64 capacity) __asm__("fn_710049DE48");  // 0x710049DE48
 
 extern const PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x71018745F0
 

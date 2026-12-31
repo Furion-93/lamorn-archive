@@ -112,9 +112,7 @@ void UpdateWatcher(TimedWatcher* self, f32 dt, StateContext* ctx) {
         }
     }
     SenderInfo sender;
-    sender.sender = self->mId;
-    memcpy(sender.ref, self->mEntity->mPlace, 0x30);
-    sender.valid = true;
+    FillSender(sender, self->mId, self->mEntity);
     ConnectionArgs args(ConnectionArgs::Direct{});
     ComponentDef* def = self->mDef;
     for (Connection *c = def->connections, *last = c + def->numConnections; c != last; c++) {

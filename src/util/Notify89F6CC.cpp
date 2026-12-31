@@ -1,8 +1,8 @@
 // When the key matches the id at +0x30 (or that id is empty), locks the weak reference at +0x80 and,
-// while the object is alive, hands it with the handle and the matrix of the entity and
+// while the object is alive, hands it with the entity as the sender and
 // the key to Fn_710089F95C; then drops the strong handle again (SharedHandle's release inline, as in
 // UseLockedBEB374.cpp). Names are guesses.
-#include "util/Bytes.h"
+#include "game/SenderInfo.h"
 #include "util/HandleSteps.h"
 #include "world/Entity.h"
 
@@ -18,12 +18,6 @@ struct OwnId {
     u64 mId1;  // 0x10
 };
 
-struct Args {
-    u32 mHandle;       // 0x00
-    u8 mMatrix[0x30];  // 0x04
-    bool mValid;       // 0x34
-};
-
 struct Self {
     u8 _00[0x20];
     Entity* mEntity;  // 0x20
@@ -33,7 +27,7 @@ struct Self {
     HandleRef mWeak;      // 0x80
 };
 
-void Apply(Self* self, void* object, Args* args, Key* key, u32 mode) __asm__(
+void Apply(Self* self, void* object, SenderInfo* sender, Key* key, u32 mode) __asm__(
     "Fn_710089F95C");
 
 void Notify(Self* self, Key* key, u32 mode) __asm__("_Z12Notify89F6CCP10Self89F6CCP9Key89F6CCj");
@@ -51,11 +45,9 @@ void Notify(Self* self, Key* key, u32 mode) {
     if (void* object = h.mObject) {
         Entity* entity = self->mEntity;
         const u32* handle = entity ? &entity->mHandle : &kParamDefault;
-        Args args;
-        args.mHandle = *handle;
-        CopyBytes(args.mMatrix, entity->mPlace, sizeof(args.mMatrix));
-        args.mValid = true;
-        Apply(self, object, &args, key, mode);
+        SenderInfo sender;
+        FillSender(sender, *handle, &entity->mPlace->mToWorld);
+        Apply(self, object, &sender, key, mode);
     }
     ReleaseHandle(&h);  // inline ReleaseHandle
 }

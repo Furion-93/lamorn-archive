@@ -40,11 +40,7 @@ KeyedArray& KeyedArray::operator=(const KeyedArray& o) {  // hot 10000
             KeyedRef* d = items;  // cold
             #pragma nounroll
             for (KeyedRef *s = old, *e = old + mCount; s != e; ++s, ++d) {  // cold
-                d->mKey = s->mKey;  // cold
-                d->mRef = s->mRef;  // cold
-                s->mKey = 0;  // cold
-                s->mRef = &gEmptyKeyedObject;  // cold
-                s->mRef->AddRef();  // cold
+                MoveKeyedRef(d, s, &gEmptyKeyedObject);  // cold
             }
             old = mItems;  // cold
             #pragma nounroll

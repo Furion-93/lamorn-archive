@@ -14,6 +14,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/Ring.h"
 #include "util/SharedPtr.h"
 #include "nn/os.h"
 #include "util/VirtualSlots.h"
@@ -78,16 +79,7 @@ struct QueuedPass {
 static_assert(sizeof(QueuedPass) == 0x158);
 
 // a ring of indices
-struct IndexQueue {
-    // the place in the ring; `at` is less than twice the capacity
-    [[gnu::always_inline]] u64 Wrap(u64 at) const { return at >= (u64)mCapacity ? at - mCapacity : at; }
-
-    u32* mData;     // 0x00
-    u64 mHead;      // 0x08
-    u8 _10[8];
-    s32 mCapacity;  // 0x18
-    s32 mCount;     // 0x1C
-};
+typedef IndexRing<u32> IndexQueue;
 
 struct PassSource {
     [[gnu::always_inline]] bool IsEnabled(u32 index) const { return mEnabled[index >> 5] & (1u << index); }

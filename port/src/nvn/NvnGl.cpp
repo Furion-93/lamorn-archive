@@ -3948,8 +3948,11 @@ struct SceneDepth {
     }
 } gSceneDepth;
 
+SceneDepth::Seen gLargeDepth;  // of the picture that FSR 3.1 has made of the world, from then to the end of the image (Fsr3Pass.inc); id 0: none
+
 // for a pass over the bound targets; a copy where the picture is bound with it: what is bound cannot be read. Null: none fits
 const SceneDepth::Seen* WorldDepth(const GpuState& g) {
+    if (gLargeDepth.id && g.viewports[0][2] == gLargeDepth.width) return &gLargeDepth;
     const SceneDepth::Seen* const world = gSceneDepth.World(g.viewports[0][2], g.viewports[0][3]);
     if (!world || !glf.IsTexture(world->id) || world->id != gOwnDepth || !glr.CopyImageSubData) return world;
     static SceneDepth::Seen copy;

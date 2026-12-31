@@ -8,6 +8,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
 
@@ -287,14 +288,8 @@ void VertexValues::Reset() {}
 
 extern u8 vt_VertexValues[] __asm__("g_71017B09A8");
 
-struct OwnedVertexValues {
-    explicit OwnedVertexValues(VertexValues* effect) : mPtr(effect) {}
-    ~OwnedVertexValues();  // so the function gets the place for its result
-    VertexValues* mPtr;
-};
-
 // 0x7100BA1354
-OwnedVertexValues MakeVertexValues() {
+MadeUnique<VertexValues> MakeVertexValues() {
     VertexValues* effect = AllocFor<VertexValues>();
     Construct(effect, ModelEffect::kVertexValues);
     *(const void**)effect = vt_VertexValues;
@@ -304,7 +299,7 @@ OwnedVertexValues MakeVertexValues() {
     effect->mShaderParams.mPtr = nullptr;
     effect->mHasBuffers = false;
     effect->mBeforeDraw.mPtr = nullptr;
-    return OwnedVertexValues(effect);
+    return MadeUnique<VertexValues>{effect};
 }
 
 using BeforeDrawCallback = Delegate<void(RenderDrawContext* context, const ModelInstance* model)>;

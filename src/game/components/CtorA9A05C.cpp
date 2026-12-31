@@ -10,6 +10,7 @@
 #include "util/DefaultId20.h"
 #include "util/EmptyText.h"
 #include "util/String.h"
+#include "util/TreePool.h"
 
 extern u8 kVtable[] __asm__("g_710180F720");            // 0x710180F720
 extern u8 kQueueVtable[] __asm__("g_710180F798");       // 0x710180F798
@@ -79,17 +80,7 @@ struct NamedId {
 };
 static_assert(sizeof(NamedId) == 0x78);
 
-// a fixed pool of 0x800 items; the free ones point to the next one
-template <u64 kItemSize>
-struct Pool {
-    enum { kNumItems = 0x800 };
-
-    u8* mFree;   // 0x00
-    u8* mBegin;  // 0x08
-    u32 _10;
-    u32 mZero[7];                     // 0x14
-    u8 mItems[kNumItems][kItemSize];  // 0x30
-};
+static constexpr u32 kNumItems = 0x800;
 
 struct PoolComponent {
     ComponentBase mBase;  // 0x00000
@@ -99,8 +90,8 @@ struct PoolComponent {
     s64 mUnk400;             // 0x00400
     NamedId mIds[3];         // 0x00408
     u8 mUnk570[0x78];        // 0x00570
-    Pool<0x70> mPool;        // 0x005E8
-    Pool<0x38> mPools[3];    // 0x38618
+    TreePoolWithRoom<0x70, kNumItems> mPool;      // 0x005E8
+    TreePoolWithRoom<0x38, kNumItems> mPools[3];  // 0x38618
     u8 _8C6A8[4];
     u8 mUnk8C6AC[0x84];     // 0x8C6AC, with the records at 0x8C6D8
     u8 mPart[0x108];        // 0x8C730
@@ -140,16 +131,11 @@ static inline void InitNamedId(NamedId* n) {
     __builtin_memset(&n->mKind, 0, 0xE);
 }
 
-template <u64 kItemSize>
-static inline void InitPool(Pool<kItemSize>* pool) {
-    s32 last = Pool<kItemSize>::kNumItems - 1;
-    for (s32 i = 0; i < last; i++)
-        *(u8**)pool->mItems[i] = pool->mItems[i + 1];
-    *(u8**)pool->mItems[last] = nullptr;
-    pool->mFree = pool->mItems[0];
-    pool->mBegin = pool->mItems[0];
-    for (u32& zero : pool->mZero)
-        zero = 0;
+template <u32 ItemSize>
+static inline void InitPool(TreePoolWithRoom<ItemSize, kNumItems>* pool) {
+    pool->LinkSlots();
+    pool->UseSlots();
+    pool->mMap.Clear();
 }
 
 static inline void PushEmptyString(StringVector* names) {
@@ -180,7 +166,7 @@ void ConstructPoolComponent(PoolComponent* self, ComponentDesc* desc) {
         InitNamedId(&id);
     memset(self->mUnk570, 0, sizeof(self->mUnk570));
     InitPool(&self->mPool);
-    for (Pool<0x38>& pool : self->mPools)
+    for (TreePoolWithRoom<0x38, kNumItems>& pool : self->mPools)
         InitPool(&pool);
     memset(self->mUnk8C6AC, 0, sizeof(self->mUnk8C6AC));
     ConstructPart(self->mPart, (void*)self->GetProps()->mInit);

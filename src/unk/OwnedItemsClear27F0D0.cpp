@@ -2,20 +2,16 @@
 // items are reset, then destroyed (the second pass finds them empty), then the count is cleared.
 // Names are guesses.
 #include "types.h"
-
-struct Owned {
-    virtual void _0();
-    virtual void Destroy();  // vtable +0x08
-};
+#include "util/OwnedObject.h"
 
 struct OwnedItem {
-    u64 mKey;       // 0x00
-    Owned* mOwned;  // 0x08
+    u64 mKey;             // 0x00
+    OwnedObject* mOwned;  // 0x08
 
     void Reset() {
-        if (Owned* p = mOwned) {
+        if (OwnedObject* p = mOwned) {
             mOwned = nullptr;
-            p->Destroy();
+            p->Delete();
         }
     }
 };
@@ -36,18 +32,18 @@ void OwnedItems::Clear() {
         OwnedItem* it = mItems;
 #pragma nounroll
         for (s64 left = mCount * (s32)sizeof(OwnedItem); left != 0; left -= sizeof(OwnedItem), ++it) {
-            if (Owned* p = it->mOwned) {
+            if (OwnedObject* p = it->mOwned) {
                 it->mOwned = nullptr;  // warm 300
-                p->Destroy();  // warm 300
+                p->Delete();  // warm 300
             }
         }
         if (mCount != 0) {
             OwnedItem* it = mItems;
 #pragma nounroll
             for (s64 left = mCount * (s32)sizeof(OwnedItem); left != 0; left -= sizeof(OwnedItem), ++it) {
-                if (Owned* p = it->mOwned) {
+                if (OwnedObject* p = it->mOwned) {
                     it->mOwned = nullptr;  // warm 300
-                    p->Destroy();  // warm 300
+                    p->Delete();  // warm 300
                 }
             }
         }

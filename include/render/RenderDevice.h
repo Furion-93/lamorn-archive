@@ -2,96 +2,14 @@
 // Render device start-up (InitRendererDevice -> CreateRenderDevice): the setup object it gets, the
 // thread contexts and job system it creates first, and the render device state PrepareRenderDevice
 // keeps. Names are guesses.
+#include "jobs/WorkerGroup.h"
 #include "main/MainLoop.h"
 #include "main/Thread.h"
 #include "nn/os.h"
 #include "util/HeapArray.h"
 #include "util/Mutex.h"
 #include "util/SharedPtr.h"
-#include "jobs/LockFreeQueue.h"
 #include "util/OptionalOf.h"
-
-// --- worker threads (RenderBase, JobSystem) ---
-
-// 0x28 bytes
-struct Event {
-    [[gnu::noinline]] Event(int cleared, int autoClear);  // 0x7100911AD4
-    ~Event() { Finalize(); }
-    void Finalize() __asm__("Fn_7100D34844");  // nn::os::FinalizeEvent, src/auto
-    void Signal() __asm__("Fn_7100D34848");    // nn::os::SignalEvent, src/auto
-
-    nn::os::EventType mEvent;
-};
-SIZE_ASSERT(Event, 0x28);
-
-// waits on up to two events
-struct MultiWait {
-    [[gnu::noinline]] MultiWait();          // 0x7100911A58
-    [[gnu::noinline]] void Add(Event* event);  // 0x7100911B2C
-    ~MultiWait();                              // 0x7100D3484C
-
-    u32 mCount;                              // 0x00
-    nn::os::MultiWaitHolderType mHolders[2];  // 0x08
-    nn::os::MultiWaitType mMultiWait;        // 0x88
-};
-SIZE_ASSERT(MultiWait, 0xB8);
-
-class JobBase;  // jobs/Job.h
-
-// 0x10104 bytes: one lane of jobs, a lock-free queue of up to 1024
-struct JobLane : TLockFreeQueue<JobBase*, 1024> {
-    JobLane();  // 0x71009117F0
-};
-SIZE_ASSERT(JobLane, 0x10104);
-struct JobLaneRef {
-    [[gnu::noinline]] void Create();  // 0x71009117B0
-    bool TryPush(JobBase* job);       // 0x710011B150, false when the lane is full
-
-    JobLane* mLane;
-};
-// a lane created with its owner
-struct OwnedJobLane : JobLaneRef {
-    OwnedJobLane() { Create(); }
-};
-// the four priority lanes
-struct JobLanes {
-    JobLanes() : mLanes() { CreateAll(); }
-    [[gnu::noinline]] void CreateAll();  // 0x710091177C
-
-    JobLaneRef mLanes[4];
-};
-
-// 0x50 bytes: the jobs a worker group runs, signalled through an event
-struct JobQueue {
-    [[gnu::noinline]] JobQueue();  // 0x7100911740
-    Event* GetEvent() __asm__("Fn_7100911A60");  // &mEvent, src/auto
-    // takes one job from the first of the lanes in laneMask (bits 0-3) that has one and runs it; the
-    // waiting thread helps out when a lane is full
-    void RunOneJob(u64 laneMask);  // 0x71000C155C
-    void Run(JobBase* job);       // 0x710008F5D4, runs it (or requeues it, by its state)
-
-    JobLanes mLanes;       // 0x00
-    OwnedJobLane mOverflow;  // 0x20
-    Event mEvent;          // 0x28
-};
-SIZE_ASSERT(JobQueue, 0x50);
-ResHandle MakeJobQueue();         // 0x71009116E0
-ResHandle MakeJobQueueAligned();  // 0x7100911E50
-
-int WorkerMain(void* group);  // 0x710090F548
-
-// 0x150 bytes: a worker thread that waits on its queue's event and its own wake-up event
-struct WorkerGroup {
-    [[gnu::noinline]] WorkerGroup(const ResHandle& queue, const String& name, u32 coreMask, int priority);  // 0x7100911978
-    ~WorkerGroup();  // 0x7100D50BA4
-
-    ResHandle mQueue;  // 0x00, JobQueue
-    Event mWake;       // 0x10
-    MultiWait mWait;   // 0x38
-    Thread mThread;    // 0xF0
-    u8 mRunning;       // 0x148
-};
-SIZE_ASSERT(WorkerGroup, 0x150);
 
 // 0x2F8 bytes (gRenderBase): the decompression workers
 struct RenderBase {

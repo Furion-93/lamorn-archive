@@ -37885,38 +37885,6 @@ u64 F_7100865FC0(u8* p0, u8* p1) __asm__("Fn_7100865FC0");
     return x0;
 }
 
-// 0x71008661D0 equal
-void F_71008661D0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_71008661D0");
-[[gnu::cold]] void F_71008661D0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {  // hot 100000
-    u64 x8, x9, x10, t0;
-    x8 = (u64)G_7101A6C3F0;
-    x8 = (u32)(__atomic_load_n((u8*)x8, __ATOMIC_ACQUIRE));
-    if (!(((u32)x8 >> 0 & 1))) goto L_14;
-    L_10:;
-    return;
-    L_14:;
-    x0 = (u64)G_7101A6C3F0;  // count 2
-    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_710138D9D0)(x0, x1, x2, x3, x4, x5, x6, x7);  // count 2
-    if (!((u32)x0)) goto L_10;  // count 2
-    x8 = 0xFFFFFFFFFFFFED40ULL;  // count 2
-    x9 = (u64)G_7101A6B128;  // count 2
-    L_3C:;
-    asm("" : "+r"(x9));  // count 1
-    x10 = x8 + x9;  // count 1
-    t0 = x8;  // count 1
-    x8 = x8 + 0x18ULL;  // count 1
-    *(u32*)((u8*)x10 + 4800) = (u32)0;  // count 1
-    *(u64*)((u8*)x10 + 4808) = (u64)0;  // count 1
-    *(u64*)((u8*)x10 + 4816) = (u64)0;  // count 1
-    if (((u64)t0 != (u64)(u64)-24LL)) goto L_3C;  // count 1
-    x8 = (u64)G_7101A6C3E8;  // count 1
-    *(u32*)((u8*)x8) = (u32)0;  // count 1
-    x0 = (u64)G_7101A6C3F0;  // count 1
-    asm volatile("" : : : "memory");  // count 1
-    *(u8*)((u8*)x8 + 4) = (u8)0;  // count 1
-    ((void (*)(u64))C_710138D9E0)(x0); return;  // count 1
-}
-
 // 0x7100867454 equal
 void F_7100867454(u8* p0, u8* p1, u8* p2) __asm__("Fn_7100867454");
 [[gnu::cold]] void F_7100867454(u8* p0, u8* p1, u8* p2) {  // hot 100000

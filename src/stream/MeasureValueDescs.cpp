@@ -1,8 +1,8 @@
 // Measuring pass for a curve (ReadKeyList1E2D58.cpp): reads its keys and drops them, skips the rest and returns the
 // room that the keys need. Names are guesses. Status M: the original keeps the loop over the keys inline with its
 // own counter and adds the three byte steps up.
-#include "audio/Curve.h"
 #include "game/PropertySize.h"
+#include "math/KeyedCurve.h"
 #include "stream/ReadLongHot.h"
 
 void ReadCurveKey(CurveKey* key, CInputStream* in)

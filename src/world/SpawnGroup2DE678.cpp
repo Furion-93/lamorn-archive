@@ -7,12 +7,15 @@
 // over tools/synth/SpawnGroup2DE678.py: REAL-EQUAL, 82 %/77 % covered; 16 of 17 executed mutants caught,
 // 1 inconclusive); ~420 lines differ.
 #include "game/ComponentTypes.h"
+#include "game/MessageHead.h"
 #include "memory/Alloc.h"
 #include "util/Delegate.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/SharedPtr.h"
+#include "util/SpillArray.h"
+#include "world/HandleList.h"
 #include "world/RoomManager.h"
 #include "world/Spawner.h"
 
@@ -21,21 +24,10 @@ struct PtrList;
 void GrowInline(PtrList* v, u64 n) __asm__("_Z10Init19A0D0P9Obj19A0D0m");
 void InsertIntoHeap(HeapArray<void*>* h, void** pos, s64 n, void* const* first) __asm__("_Z10Init2DF49CP9Obj2DF49Cmmm");
 
-struct PtrList {
-    s32 mCount;              // 0x00
-    bool mOnHeap;            // 0x04
-    s32 mInlineCount;        // 0x08
-    void* mInline[16];       // 0x10
-    HeapArray<void*> mHeap;  // 0x90
-    void** mData;            // 0xA0
-
-    PtrList()
-        : mCount(0), mOnHeap(false), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}
-    ~PtrList() { HeapFree(mHeap.mData); }
-
+struct PtrList : OwnedSpillArray<void*, 16> {
     [[gnu::always_inline]] void Reserve(u64 n) {
         GrowInline(this, n);
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             if (n > (u64)mHeap.mCapacity) {
                 void** p = n * 8 ? (void**)HeapAllocArray(n * 8) : nullptr;
                 void** src = mHeap.mData;
@@ -50,7 +42,7 @@ struct PtrList {
     }
     [[gnu::always_inline]] void Append(void* const* src, s64 n) {
         u64 need = (s64)mCount + n;
-        s32 cap = mOnHeap ? mHeap.mCapacity : 16;
+        s32 cap = mIsOnHeap ? mHeap.mCapacity : 16;
         if (need > (u64)cap) {
             u64 c = (s64)(s32)((u32)n > (u32)(cap * 2) ? (u32)n : (u32)(cap * 2));
             while (c < need)
@@ -60,7 +52,7 @@ struct PtrList {
         s32 old = mCount;
         mCount = n + old;
         GrowInline(this, n + old);
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             InsertIntoHeap(&mHeap, mHeap.mData + old, n, src);
             mData = mHeap.mData;
         } else if (old >= 0 && n != 0 && old <= mInlineCount) {
@@ -82,10 +74,6 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
 struct SpawnEntry {
     u8 _00[0x10];
 };
-struct SpawnEntries {
-    s32 mCount;         // 0x00
-    SpawnEntry* mData;  // 0x08
-};
 
 struct HandleSpan {
     u32* mData;
@@ -96,14 +84,9 @@ struct HandleSpan {
 using SpawnCallback = Delegate<void(EntityWorld*, SpawnParams*, HandleSpan*)>;
 
 // what an entity gets when it is activated, here without a sender
-struct ActivateInfo {
-    ActivateInfo() : mGuid(~0ull), mSender(~0u), mHasMatrix(false), mUnk40(0), mPayload(TKeyedPtr<void>()) {}
+struct ActivateMessage : MessageHead {
+    ActivateMessage() : MessageHead(kNullHandle, kNullHandle, kNullHandle, 0, 0), mPayload(TKeyedPtr<void>()) {}
 
-    u64 mGuid;                 // 0x00
-    u32 mSender;               // 0x08
-    Matrix34 mMatrix;          // 0x0C
-    bool mHasMatrix;           // 0x3C
-    u64 mUnk40;                // 0x40
     TKeyedPtr<void> mPayload;  // 0x48
 };
 
@@ -111,15 +94,15 @@ void Create(void* factory, EntityWorld* world, Room* room, u32 kind, SpawnParams
             bool unk85, bool isSilent, PtrList* out) __asm__("Fn_71002DED6C");  // 0x71002DED6C
 void ResolveLinks(PtrList* entities, u32 force, u32 init) __asm__("fn_71002E0420");  // 0x71002E0420
 void AddEntities(void* list, EntityWorld* world, void* owner, HandleSpan* handles) __asm__("Fn_71004142F4");
-void ActivateEntity(Entity* entity, EntityWorld* world, ActivateInfo* info, u32 flag) __asm__("Fn_710044ECE4");
+void ActivateEntity(Entity* entity, EntityWorld* world, ActivateMessage* message, u32 flag) __asm__("Fn_710044ECE4");
 void InsertHandles(HandleList* list, u32* pos, s64 count, u32* handles) __asm__("Fn_71002DF2CC");
 void AddSpawned(void* spawned, EntityWorld* world, EntityHandles* handles) __asm__("Fn_71002DF148");
 
-void SpawnEntities(Room* room, EntityWorld* world, SpawnEntries* entries, PlaceList* places,
+void SpawnEntities(Room* room, EntityWorld* world, HeapArray<SpawnEntry>* entries, PlaceList* places,
                    SpawnParams* params, SpawnCallback* callback, HandleList* out) __asm__("fn_71002DE678");
 
 // 0x71002DE678
-void SpawnEntities(Room* room, EntityWorld* world, SpawnEntries* entries, PlaceList* places,
+void SpawnEntities(Room* room, EntityWorld* world, HeapArray<SpawnEntry>* entries, PlaceList* places,
                    SpawnParams* params, SpawnCallback* callback, HandleList* out) {
     PtrList all;
     EntityHandles handles;
@@ -174,8 +157,8 @@ void SpawnEntities(Room* room, EntityWorld* world, SpawnEntries* entries, PlaceL
             CEntityComponent* component = (CEntityComponent*)world->mEntries[SlotOf(handle)].mEntity;
             if (!component || component->mId != handle || !IsAlive(component) || !component->mEntity)
                 continue;
-            ActivateInfo info;
-            ActivateEntity(component->mEntity, world, &info, 1);
+            ActivateMessage message;
+            ActivateEntity(component->mEntity, world, &message, 1);
         }
     }
     InsertHandles(out, out->mHandles + out->mCount, handles.mCount, handles.mData);

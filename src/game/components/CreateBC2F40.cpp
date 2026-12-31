@@ -10,8 +10,8 @@ struct alignas(64) DamageParts : Component {
 
     u8 _38[0x40 - 0x38];
     ComponentListener mListener;                                                        // 0x40
-    ComponentArray mUnk80;                                                              // 0x80
-    ComponentArray mUnk90;                                                              // 0x90
+    PodArray mUnk80;                                                                    // 0x80
+    PodArray mUnk90;                                                                    // 0x90
     u64 mUnkA0 = 0;                                                                     // 0xA0
     u32 mUnkA8[5] = {kNullHandle, kNullHandle, kNullHandle, kNullHandle, kNullHandle};  // 0xA8
     u8 _BC[0xC0 - 0xBC];

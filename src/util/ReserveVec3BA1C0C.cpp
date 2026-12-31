@@ -2,6 +2,7 @@
 // least cap elements. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
+#include "util/CopyItems.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
@@ -25,16 +26,8 @@ void ReserveVec3(Vec3Array* vec, u64 cap) {  // hot
         return;
     Elem12* data = vec->Allocate(cap);
     Elem12* old = vec->mData;
-    if (vec->mCount != 0) {  // cold
-        Elem12* src = old;  // cold
-        Elem12* end = old + vec->mCount;  // cold
-        Elem12* dst = data;  // cold
-#pragma clang loop unroll(disable)
-        do
-            *dst++ = *src;  // cold
-        while (++src != end);  // cold
-        old = vec->mData;  // cold
-    }
+    if (vec->mCount != 0)  // cold
+        old = CopyItemRangeTo(vec, data);  // cold
     if (old)
         HeapFree(old);  // count 400
     vec->mData = data;

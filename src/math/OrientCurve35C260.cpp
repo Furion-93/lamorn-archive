@@ -8,10 +8,9 @@
 // change only the translation column, which Fn_7100DDAB14 does not read, or the length of t0 before the
 // cross product is normalized): 1856 bytes against 1576, the original keeps the transform's columns in
 // s9-s14 and orders the cold blocks differently.
-#include "audio/Curve.h"
-#include "math/CurveValue.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixMath.h"
 #include "math/MatrixRows.h"
 #include "math/Near.h"
@@ -61,13 +60,13 @@ inline Matrix34 Mul(const Matrix34& a, const Matrix34& b) {
 
 }  // namespace
 
-AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Path* path,
+AudioVec3 OrientCurve(const KeyedCurve* curve, const KeyedCurve* roll, const Path* path,
                       const Matrix34* xf, const Matrix34* parent, const AudioVec3* up,
                       bool flatten, bool inParent, bool stepped, f32* state, f32 x)
     __asm__("fn_710035C260");
 
 // 0x710035C260
-AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Path* path,
+AudioVec3 OrientCurve(const KeyedCurve* curve, const KeyedCurve* roll, const Path* path,
                       const Matrix34* xf, const Matrix34* parent, const AudioVec3* up,
                       bool flatten, bool inParent, bool stepped, f32* state, f32 x) { // hot
     Matrix34 r;

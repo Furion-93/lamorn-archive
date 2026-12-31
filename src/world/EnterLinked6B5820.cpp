@@ -2,6 +2,7 @@
 // type kTypePsybot that are still there. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/SpillArray.h"
 
 static constexpr u32 kPartClass = kTypePsybot;
 
@@ -12,11 +13,7 @@ struct OwnedPart {
 
 void StartTargetingPlayer(EntityBase* owner, EntityWorld* world) __asm__("Fn_71007C369C");  // 0x71007C369C
 
-struct PartList {
-    s32 mCount;         // 0x00
-    u8 _04[0x5C];
-    u32* mHandles;      // 0x60
-};
+using PartList = SpillArray<u32, 16>;  // handles
 
 void EnterOwners(EntityWorld* world, const PartList* list)
     __asm__("_Z17EnterLinked6B5820P11EntityWorldPK16HandleList6B5820");  // 0x71006B5820
@@ -26,7 +23,7 @@ void EnterOwners(EntityWorld* world, const PartList* list)
 [[gnu::cold]] void EnterOwners(EntityWorld* world, const PartList* list) {
     if (s64 n = list->mCount) {
         EntityEntry* entries = world->mEntries;
-        for (const u32 *h = list->mHandles, *end = h + n; h != end; ++h) {
+        for (const u32 *h = list->mData, *end = h + n; h != end; ++h) {
             EntityBase* e = LiveOfType(entries, *h, kPartClass);
             if (!e)
                 continue;

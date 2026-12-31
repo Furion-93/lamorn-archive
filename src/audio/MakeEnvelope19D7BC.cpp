@@ -73,7 +73,7 @@ struct FogProps {
     Colour mColour;       // 0x18
     AssetGuid mTextureB;  // 0x28
     AssetGuid m038;       // 0x38
-    u8 m048[0x30];        // 0x48, a SoundCurve
+    KeyedCurve m048;      // 0x48
     f32 mLo;              // 0x78
     f32 mHi;              // 0x7C
     u8 mRamp;             // 0x80
@@ -102,7 +102,7 @@ struct FogComponent : ComponentWith<const FogProps> {};
 struct Quad;
 void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* direction,
              const Quad* q0, const Quad* colour, f32 d, f32 e, f32 f, f32 g,
-             OptTexture* textureB, u8 h, const SoundCurve* curve, f32 distance, f32 level, u8 ramp,
+             OptTexture* textureB, u8 h, const KeyedCurve* curve, f32 distance, f32 level, u8 ramp,
              f32 lo, f32 hi, f32 last)
     __asm__("_Z18InitEnvelope19DA90P14Envelope19DA90fffP15OptHandle19DA90PK11Vec3_19DA90PK10Quad19DA90S8_ffffS2_hPK10SoundCurveffhfff");  // 0x710019DA90
 
@@ -163,7 +163,7 @@ Fog MakeFog(FogComponent* self) {
     f32 k = props->mIntensity;
     Colour colour = {k * props->mColour.r, k * props->mColour.g, k * props->mColour.b, props->mColour.a};
     InitFog(&fog, props->mB0, props->mB4, props->mB8, &textureA, &dir, (const Quad*)&props->m038, (const Quad*)&colour,
-            inv, props->mA0, props->mA8, props->mAC, &textureB, props->mC0, (const SoundCurve*)props->m048,
+            inv, props->mA0, props->mA8, props->mAC, &textureB, props->mC0, &props->m048,
             props->mDistance, props->mLevel, props->mRamp, props->mLo, props->mHi, props->mLast);
     return fog;
 }

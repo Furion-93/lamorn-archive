@@ -1,221 +1,46 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/RawMemory.h"
+// Reads a property block (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "game/EnumMap.h"
+#include "stream/ReadRare.h"
 
-extern u8 G_71013D4D88[] __asm__("g_71013D4D88");
-extern u8 G_71013D4DE0[] __asm__("g_71013D4DE0");
-u64 CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
-u64 CInputStream_Skip(void*, u64) __asm__("_ZN12CInputStream4SkipEm");
-u64 ReadIdGuid16D604(void*, void*) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
+struct IdGuid {
+    u32 mWords[5];
+};
 
-struct Obj5F76F8 {
-    u64 mUnk00;  // 0x00
-    u64 mUnk08;  // 0x08
-    u32 mUnk10;  // 0x10
+void ReadIdGuid(IdGuid* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
+
+extern const EnumMapEntry kEnumMap3D4D88[11];  // 0x71013D4D88
+
+struct Owner {
+    IdGuid mGuid00;  // 0x00
     u32 mUnk14;  // 0x14
 };
 
-struct Arg1_5F76F8 {
-    u8 mPad00[0x8];
-    u64 mUnk08;  // 0x08
-    u8 mPad10[0x10];
-    u64 mUnk20;  // 0x20
-    u8 mPad28[0x1];
-    u8 mUnk29;  // 0x29
-    u8 mPad2A[0x6];
-    u64 mUnk30;  // 0x30
-    u32 mUnk38;  // 0x38
-};
-
-u64 Fn_71005F76F8(Obj5F76F8* self, Arg1_5F76F8* a1) __asm__("Fn_71005F76F8");
+void LoadProps(Owner* self, CInputStream& in) __asm__("Fn_71005F76F8");
 
 // 0x71005F76F8
-u64 Fn_71005F76F8(Obj5F76F8* self, Arg1_5F76F8* a1) {
-    alignas(16) u8 frame[0x80];
-    u32 v0 = (u32)a1->mUnk29;
-    At<u16>(frame, 0xC) = 0;
-    u32 m6;
-    u64 m4;
-    if (v0 == 0) {
-        u64 r0 = CInputStream_Read(a1, frame + 0xC, 2, 0);  // cold
-        m6 = At<u16>(frame, 0xC);  // cold
-        m4 = r0;  // cold
-    } else {
-        u8* v2 = (u8*)a1->mUnk20;
-        u64 v3 = a1->mUnk08;
-        u8* t0 = (u8*)((u64)(v2) + v3);
-        u32 v4 = At<u16>(t0, 0);
-        At<void*>(a1, 0x8) = (u8*)v3 + 0x2;
-        At<void*>(a1, 0x30) = ((u8*)a1->mUnk30) + 0x2;
-        m6 = v4;
-        m4 = (u64)self;
-    }
-    u32 v6 = a1->mUnk38;
-    u32 t1 = (u32)(((m6 >> 8) & 0x00FF00FF) | ((m6 & 0x00FF00FF) << 8));
-    u32 t2 = (v6 != 0) ? m6 : t1;
-    u64 m45;
-    if (t2 == 0) {
-        m45 = m4;
-    } else {
-        u64 m39;
-        u64 l0 = m4;
-        u64 l1 = 0x6A570C49;
-        u64 l2 = 0;
-        for (;;) {
-            u32 v7 = (u32)a1->mUnk29;
-            At<u32>(frame, 0xC) = 0;
-            u32 m9;
-            u64 m8;
-            u64 m7;
-            if (v7 == 0) {
-                u64 r1 = CInputStream_Read(a1, frame + 0xC, 4, 0);  // warm 1
-                m9 = At<u32>(frame, 0xC);  // warm 1
-                m8 = (u64)(u32)l1;  // warm 1
-                m7 = r1;  // warm 1
+[[gnu::cold]] void LoadProps(Owner* self, CInputStream& in) {  // hot 1000000000
+    u32 count = ReadCountRare(in);
+#pragma nounroll
+    for (u32 i = 0; i != count; i++) {
+        u32 id = ReadLongRare(in);
+        u32 size = ReadShortRare(in);
+        if (id == 0xC8904BF7) {
+            u32 key = ReadLongRare2(in);
+            const EnumMapEntry* entry = FindEnum(kEnumMap3D4D88, 11, key);
+            u32 value;
+            if (entry != kEnumMap3D4D88 + 11 && entry->key <= key) {
+                value = entry->value;  // count 3000000000
             } else {
-                u8* v9 = (u8*)a1->mUnk20;
-                u64 v10 = a1->mUnk08;
-                u8* t3 = (u8*)((u64)(v9) + v10);
-                u32 v11 = At<u32>(t3, 0);
-                At<void*>(a1, 0x8) = (u8*)v10 + 0x4;
-                At<void*>(a1, 0x30) = ((u8*)a1->mUnk30) + 0x4;
-                m9 = v11;
-                m8 = l1;
-                m7 = l0;
+                asm("");  // count 60000
+                value = 0;
             }
-            u32 v13 = a1->mUnk38;
-            u32 m10;
-            if (v13 == 0) {
-                u32 t4 = (u32)((u32)(m9) >> 24 | ((u32)(m9) >> 8 & 0xFF00) | ((u32)(m9) << 8 & 0xFF0000) | (u32)(m9) << 24);  // cold
-                m10 = t4;  // cold
-            } else {
-                m10 = m9;
-            }
-            u32 v14 = (u32)a1->mUnk29;
-            At<u16>(frame, 0xC) = 0;
-            u32 m14;
-            u32 m13;
-            u64 m12;
-            u64 m11;
-            if (v14 == 0) {
-                u64 r2 = CInputStream_Read(a1, frame + 0xC, 2, 0);  // warm 3
-                u32 v15 = At<u16>(frame, 0xC);  // warm 3
-                u32 v16 = a1->mUnk38;  // warm 3
-                m14 = v15;  // warm 3
-                m13 = v16;  // warm 3
-                m12 = 0x6A570C49;  // warm 3
-                m11 = r2;  // warm 3
-            } else {
-                u8* v17 = (u8*)a1->mUnk20;
-                u64 v18 = a1->mUnk08;
-                u8* t5 = (u8*)((u64)(v17) + v18);
-                u32 v19 = At<u16>(t5, 0);
-                At<void*>(a1, 0x8) = (u8*)v18 + 0x2;
-                At<void*>(a1, 0x30) = ((u8*)a1->mUnk30) + 0x2;
-                m14 = v19;
-                m13 = v13;
-                m12 = m8;
-                m11 = m7;
-            }
-            u32 t6 = (u32)(((m14 >> 8) & 0x00FF00FF) | ((m14 & 0x00FF00FF) << 8));
-            u32 t7 = (m13 != 0) ? m14 : t6;
-            u64 m34;
-            u64 m36;
-            if (m10 != 0xC8904BF7u) {
-                u64 m15;  // warm 4
-                if (m10 != (u32)m12) {  // warm 4
-                    u64 r3 = CInputStream_Skip(a1, (u64)t7);  // warm 4
-                    m15 = r3;  // warm 4
-                } else {
-                    u64 r4 = ReadIdGuid16D604(frame + 0xC, a1);  // warm 5
-                    u64 v21 = At<u64>(frame, 0xC);  // warm 5
-                    u64 v22 = At<u64>(frame, 0x14);  // warm 5
-                    self->mUnk00 = v21;  // warm 5
-                    self->mUnk08 = v22;  // warm 5
-                    self->mUnk10 = At<u32>(frame, 0x1C);  // warm 5
-                    m15 = r4;  // warm 5
-                }
-                m34 = m15;  // warm 6
-                m36 = 0x6A570C49;  // warm 6
-            } else {
-                u32 v24 = (u32)a1->mUnk29;
-                At<u32>(frame, 0xC) = 0;
-                u32 m22;
-                u32 m23;
-                u64 m18;
-                u64 m20;
-                if (v24 == 0) {
-                    u64 r5 = CInputStream_Read(a1, frame + 0xC, 4, 0);  // warm 7
-                    u32 v25 = At<u32>(frame, 0xC);  // warm 7
-                    m22 = a1->mUnk38;  // warm 7
-                    m23 = v25;  // warm 7
-                    m18 = r5;  // warm 7
-                    m20 = (u64)(u32)m12;  // warm 7
-                } else {
-                    u8* v27 = (u8*)a1->mUnk20;
-                    u64 v28 = a1->mUnk08;
-                    u8* t8 = (u8*)((u64)(v27) + v28);
-                    u32 v29 = At<u32>(t8, 0);
-                    At<void*>(a1, 0x8) = (u8*)v28 + 0x4;
-                    At<void*>(a1, 0x30) = ((u8*)a1->mUnk30) + 0x4;
-                    m22 = m13;
-                    m23 = v29;
-                    m18 = m11;
-                    m20 = m12;
-                }
-                u32 m24;
-                if (m22 == 0) {
-                    u32 t9 = (u32)((u32)(m23) >> 24 | ((u32)(m23) >> 8 & 0xFF00) | ((u32)(m23) << 8 & 0xFF0000) | (u32)(m23) << 24);  // cold
-                    m24 = t9;  // cold
-                } else {
-                    m24 = m23;
-                }
-                u64 m30;
-                u64 l3 = 0xB;
-                u64 l4 = (u64)G_71013D4D88;
-                for (;;) {
-                    u64 t10 = l3 >> 1;
-                    u64 t12 = l3 + (0xFFFFFFFFFFFFFFFFull ^ (l3 >> 1));
-                    u8* t13 = (u8*)((u64)&((u64*)(l4))[t10]);
-                    u32 v31 = At<u32>(t13, 0);
-                    u64 t14 = (v31 < m24) ? t12 : t10;
-                    u64 t15 = (u64)((v31 < m24) ? (u64)((u64)t13 + 0x8) : l4);
-                    if ((s64)t14 > (s64)0) {
-                        l3 = t14;
-                        l4 = t15;
-                        continue;
-                    } else {
-                        m30 = t15;
-                        break;
-                    }
-                }
-                u32 m33;
-                if (m30 == (u64)G_71013D4DE0) {
-                    m33 = 0;  // warm 9
-                } else {
-                    u32 v32 = At<u32>(m30, 0);
-                    u32 m31;
-                    if (v32 > m24) {
-                        m31 = 0;  // warm 10
-                    } else {
-                        m31 = At<u32>(m30, 0x4);
-                    }
-                    m33 = m31;
-                }
-                self->mUnk14 = m33;
-                m34 = m18;
-                m36 = m20;
-            }
-            u32 t16 = (u32)l2 + 1;
-            if (t16 == t2) {
-                m39 = m34;
-                break;
-            }
-            l0 = m34;
-            l1 = m36;
-            l2 = (u64)t16;
+            self->mUnk14 = value;
+        } else if (id == 0x6A570C49) {
+            IdGuid value;
+            ReadIdGuid(&value, in);  // count 50000000
+            self->mGuid00 = value;
+        } else {
+            in.Skip(size);  // count 100000
         }
-        m45 = m39;
     }
-    return m45;
 }

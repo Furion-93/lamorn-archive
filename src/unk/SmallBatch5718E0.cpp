@@ -1,5 +1,6 @@
 // build-flags: -falign-loops=16 -fno-builtin-memset
 // Small functions with many callers from the next.py list. Names are guesses.
+#include "game/SharedPayloadEvent.h"
 #include "unk/InlineVec.h"
 #include "util/CString.h"
 #include "util/PlacementNew.h"
@@ -17,26 +18,12 @@ void ReleaseRef5718E0(RefHolder* h) {
     h->mRef.ReleaseRef();
 }
 
-struct Msg {
-    u32 mA;                  // 0x00
-    u32 mB;                  // 0x04
-    u32 mA2;                 // 0x08
-    u8 _0C[0x30];
-    bool mFlag;              // 0x3C
-    u32 mKind;               // 0x40
-    u32 mExtra;              // 0x44
-    TSharedPtr<void> mData;  // 0x48
-
-    Msg(u32 kind, u32 a, u32 b, const TSharedPtr<void>& data, u32 extra)
-        : mA(a), mB(b), mA2(a), mFlag(false), mKind(kind), mExtra(extra), mData(data) {}
-};
-
-Msg MakeMsg(u32 kind, u32 a, u32 b, const TSharedPtr<void>& data, u32 extra)
+SharedPayloadEvent MakeMessage(u32 id, u32 from, u32 target, const TSharedPtr<void>& payload, u32 state)
     __asm__("_Z13MakeMsg5718A0jjjRK10TSharedPtrIvEj");  // 0x71005718A0
 
 // 0x71005718A0
-Msg MakeMsg(u32 kind, u32 a, u32 b, const TSharedPtr<void>& data, u32 extra) {
-    return Msg(kind, a, b, data, extra);
+SharedPayloadEvent MakeMessage(u32 id, u32 from, u32 target, const TSharedPtr<void>& payload, u32 state) {
+    return SharedPayloadEvent(from, target, from, id, payload, state);
 }
 
 extern u8 gVtbl[] __asm__("g_7101774F80");  // CMemoryInStream's vtable

@@ -20,10 +20,7 @@ struct OptResPairA766BC {
 OptResPairA766BC::~OptResPairA766BC() {
     if (mSecond.mHas)
         reinterpret_cast<AppResUnk90*>(mSecond.mStorage)->~AppResUnk90();
-    if (OwnedObject* owned = mOwned) {
-        mOwned = nullptr;
-        owned->Delete();
-    }
+    DeleteObject(mOwned);
     if (mFirst.mHas)
         reinterpret_cast<AppResUnk90*>(mFirst.mStorage)->~AppResUnk90();
 }

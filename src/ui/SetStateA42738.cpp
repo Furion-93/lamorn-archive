@@ -261,16 +261,16 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
             }
             SenderInfo sender;
             sender.sender = ((EffectSource*)t)->mSender;
-            sender.valid = true;
-            f32* ref = (f32*)sender.ref;
+            sender.mPlace.mValid = true;
+            Matrix34& place = sender.mPlace.mMatrix;
             for (s32 r = 0; r < 3; r++) {
-                ref[r * 4 + 0] = self->mTransform[r][0];
-                ref[r * 4 + 1] = self->mTransform[r][1];
-                ref[r * 4 + 2] = self->mTransform[r][2];
+                place.m[r][0] = self->mTransform[r][0];
+                place.m[r][1] = self->mTransform[r][1];
+                place.m[r][2] = self->mTransform[r][2];
             }
-            ref[3] = self->mPlace.x;
-            ref[7] = self->mPlace.y;
-            ref[11] = self->mPlace.z;
+            place.m[0][3] = self->mPlace.x;
+            place.m[1][3] = self->mPlace.y;
+            place.m[2][3] = self->mPlace.z;
             FireState((CEntityComponent*)t, ctx, kEffectAtPlace, &sender);
         }
         memcpy(self->mTransform, GetArenaTransform(self, ctx), 0x30);
@@ -280,8 +280,7 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         UnloadFirstRoom(self, ctx);
         if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, kTypePlacedEffect)) {
             SenderInfo sender;
-            sender.valid = false;
-            sender.sender = ((EffectSource*)t)->mSender;
+            FillSender(sender, ((EffectSource*)t)->mSender);
             FireState((CEntityComponent*)t, ctx, kEffectOn, &sender);
         }
         return;
@@ -289,8 +288,7 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         PutPlaceOnGround(self, ctx);
         if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, kTypePlacedEffect)) {
             SenderInfo sender;
-            sender.valid = false;
-            sender.sender = ((EffectSource*)t)->mSender;
+            FillSender(sender, ((EffectSource*)t)->mSender);
             FireState((CEntityComponent*)t, ctx, kEffectOff, &sender);
         }
         return;

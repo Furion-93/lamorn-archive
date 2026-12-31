@@ -1,10 +1,11 @@
-// Reads a curve (SoundCurve, audio/Curve.h) from a stream: its keys, the range of its values and three modes. The
+// Reads a curve (math/KeyedCurve.h) from a stream: its keys, the range of its values and three modes. The
 // keys go into an arena when there is one. A curve can jump: then two of its keys have the same x, and the first
 // one of them becomes a step; more than two are not kept. Names are guesses.
-#include "audio/Curve.h"
 #include "game/InputStream.h"
-#include "shapes/ArenaNew.h"
+#include "math/KeyedCurve.h"
+#include "util/ArenaArray.h"
 #include "util/AtOffset.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 
@@ -26,20 +27,15 @@ struct CurveKeyWords {
 };
 static_assert(sizeof(CurveKeyWords) == sizeof(CurveKey));
 
-// SoundCurve with its owner of memory
-struct CurveInArena {
-    ShapeArena* mArena;     // 0x00, null: the keys go onto the heap
-    void* mArenaBuffer;     // 0x08, the keys if they are in the arena; this object itself once they have moved out
-    s32 mCount;             // 0x10
-    s32 mCapacity;          // 0x14
-    CurveKeyWords* mKeys;   // 0x18
+// KeyedCurve with its owner of memory
+struct CurveInArena : ArenaArray<CurveKeyWords> {
     u32 mMin;               // 0x20
     u32 mMax;               // 0x24
     u8 mPreMode;            // 0x28
     u8 mPostMode;           // 0x29
     u8 mOutMode;            // 0x2A
 };
-static_assert(sizeof(CurveInArena) == sizeof(SoundCurve));
+static_assert(sizeof(CurveInArena) == sizeof(KeyedCurve));
 
 void ReadCurveKey(CurveKeyWords* key, CInputStream* in)
     __asm__("_Z19ReadStreamValueDescP15StreamValueDescP12CInputStream");  // 0x71001E3220
@@ -54,27 +50,20 @@ extern const f32 kSameX __asm__("g_71013BE530");  // 0x71013BE530, 0.002
     u64 bytes = capacity * sizeof(CurveKeyWords);
     CurveKeyWords* keys;
     ShapeArena* arena;
-    if (!curve->mArenaBuffer && (arena = curve->mArena) && arena->capacity - arena->used >= bytes) {
-        u8* top = arena->base + arena->used;
-        keys = (CurveKeyWords*)(((uintptr_t)top + 3) & ~(uintptr_t)3);
-        arena->used = (uintptr_t)((u8*)keys + bytes) + (arena->used - (uintptr_t)top);
-        curve->mArenaBuffer = keys;
+    if (!curve->mArenaData && (arena = curve->mArena) && HasRoom(arena, bytes)) {
+        keys = (CurveKeyWords*)TakeFromArena<4>(arena, bytes);
+        curve->mArenaData = keys;
     } else {
         keys = (CurveKeyWords*)HeapAllocArray(bytes);
     }
-    CurveKeyWords* old = curve->mKeys;
-    if (curve->mCount != 0) {
-        CurveKeyWords* end = old + curve->mCount;
-        CurveKeyWords* to = keys;
-        for (CurveKeyWords* from = old; from != end; from++, to++)
-            *to = *from;
-        old = curve->mKeys;
-    }
-    if (curve->mArenaBuffer == old)
-        curve->mArenaBuffer = curve;
+    CurveKeyWords* old = curve->mData;
+    if (curve->mCount != 0)
+        old = CopyItemRangeTo(curve, keys);
+    if (curve->mArenaData == old)
+        curve->mArenaData = curve;
     else
         HeapFree(old);
-    curve->mKeys = keys;
+    curve->mData = keys;
     curve->mCapacity = capacity;
 }
 
@@ -86,10 +75,10 @@ void ReadCurve(CurveInArena* curve, CInputStream* in, ShapeArena* arena)
 // 0x71001E2D58
 void ReadCurve(CurveInArena* curve, CInputStream* in, ShapeArena* arena) {
     curve->mArena = arena;
-    curve->mArenaBuffer = nullptr;
+    curve->mArenaData = nullptr;
     curve->mCount = 0;
     curve->mCapacity = 0;
-    curve->mKeys = nullptr;
+    curve->mData = nullptr;
     s32 left = in->ReadLongInline();
     s64 total = (s64)curve->mCount + left;
     if ((u32)curve->mCapacity < (u32)total)
@@ -99,7 +88,7 @@ void ReadCurve(CurveInArena* curve, CInputStream* in, ShapeArena* arena) {
         ReadCurveKey(&key, in);
         if (curve->mCount >= curve->mCapacity)
             ReserveKeys(curve, DoubledCapacity(curve->mCapacity));
-        curve->mKeys[curve->mCount++] = key;
+        curve->mData[curve->mCount++] = key;
     }
     curve->mMin = in->ReadLongInline();
     curve->mMax = in->ReadLongInline();
@@ -109,11 +98,11 @@ void ReadCurve(CurveInArena* curve, CInputStream* in, ShapeArena* arena) {
     if (curve->mCount < 2)
         return;
     f32 sameX = kSameX;
-    for (CurveKeyWords* key = curve->mKeys; key + 1 != curve->mKeys + curve->mCount;) {
+    for (CurveKeyWords* key = curve->mData; key + 1 != curve->mData + curve->mCount;) {
         CurveKeyWords* next = key + 1;
         if (next->GetX() - key->GetX() < sameX) {
             key->MakeStep();
-            while (next + 1 != curve->mKeys + curve->mCount && (next + 1)->GetX() - next->GetX() < sameX)
+            while (next + 1 != curve->mData + curve->mCount && (next + 1)->GetX() - next->GetX() < sameX)
                 next = EraseKeys(curve, next, next + 1);
         }
         key = next;

@@ -85,6 +85,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 
 **Komfort**
 - Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal, ebenso der Film vor dem Titelbild
+- Die Extras im Titelmenü haben Reiter und eine Seite, auf der du gesehene Film-Zwischensequenzen noch einmal ansehen kannst
 - Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt
 - Schnellmenü über dem laufenden Spiel und bis zu vier Einstellungsprofile, etwa für Fernseher und Laptop
 - Fotomodus mit freier Kamera und Bildschirmfotos als PNG

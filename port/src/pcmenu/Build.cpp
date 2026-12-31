@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Gallery.h"
 #include "Pages.h"
 #include "TabBar.h"
+#include "port/Port.h"
 
 namespace port::pcmenu {
 namespace {
@@ -403,8 +405,16 @@ void TellMode(Scene& s) {
     s.Connect(kCloses, sRelay, mDeactivate, text);
 }
 
-Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout) {
+struct GalleryError : SceneError {
+    using SceneError::SceneError;
+};
+Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vector<GalleryFilm>* films) {  // films: of the gallery; null: it stays as it is
     Scene s(file);
+    try {
+        if (films) BuildGallery(s, *films);
+    } catch (const std::exception& e) {
+        throw GalleryError(e.what());
+    }
     AddMainEntries(s);
     SkipIntro(s);
     if (settings::AtStart(settings::BossRush)) MenuWithoutSave(s), TellMode(s);
@@ -942,11 +952,17 @@ Bytes BuildPause(const Bytes& file, bool ownTabs, Bytes* scrollingLayout) {
 
 }  // namespace
 
-Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs) {
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs) { return BuildMenus(title, pause, ownTabs, {}); }
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs, const std::vector<GalleryFilm>& films) {
     Built out;
     Bytes scrolling;
     out.pause = BuildPause(pause, ownTabs, &scrolling);
-    out.title = BuildTitle(title, scrolling);
+    try {
+        out.title = BuildTitle(title, scrolling, &films);
+    } catch (const GalleryError& e) {
+        Log("gallery: it stays the game's own: %s", e.what());
+        out.title = BuildTitle(title, scrolling, nullptr);
+    }
     return out;
 }
 

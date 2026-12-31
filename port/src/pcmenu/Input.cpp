@@ -170,6 +170,7 @@ std::mutex gPointerLock;
 Pointer gPointer = {};
 Hit gHit = Hit::None;
 uint32_t gHitMoves = 0;
+int gHitTab = 0;
 int64_t gHitAt = 0;
 uint64_t gHeld[8] = {};          // per mouse button: what it presses
 uint64_t gTap = 0;               // a click between two reads still counts
@@ -361,6 +362,14 @@ static std::atomic<bool> gResetPress{false};
 static std::atomic<int64_t> gResetOffered{-1000};
 void OfferReset() { gResetOffered = Ms(); }
 bool TakeReset() { return gResetPress.exchange(false); }
+static std::atomic<int> gTabPress{0};
+static std::atomic<int64_t> gTabsOffered{-1000};
+void OfferTabs() {
+    const int64_t now = Ms();
+    if (now - gTabsOffered > 250) gTabPress = 0;
+    gTabsOffered = now;
+}
+int TakeTabs() { return gTabPress.exchange(0); }
 void PressForGame(int button) { gCloseWith = button, gCloseAt = Ms(); }
 void CloseMap() { PressForGame(NpadButton_Minus); }
 
@@ -413,9 +422,10 @@ uint64_t Filter(uint64_t buttons, bool* blocked) {
     const int64_t age = now - gPageAt;
     const bool page = gPageParent && gPageAt && (age < 150 || (age < 600 && gListRuns - gPageRun < 3));
     const bool reset = now - gResetOffered < 250;
-    const uint64_t hide = (page ? Bit(NpadButton_B) : 0) | (reset ? Bit(NpadButton_Y) : 0);
+    const uint64_t hide = (page ? Bit(NpadButton_B) : 0) | (reset ? Bit(NpadButton_Y) : 0) | (now - gTabsOffered < 250 ? Bit(NpadButton_L) | Bit(NpadButton_R) : 0);
     if (pressed & hide & Bit(NpadButton_B)) gBack = true;
     if (pressed & hide & Bit(NpadButton_Y)) gResetPress = true;
+    if (pressed & hide & (Bit(NpadButton_L) | Bit(NpadButton_R))) gTabPress = pressed & Bit(NpadButton_L) ? -1 : 1;
     if (!page && age > 1000) gBack = false;
     hold = (hold | (buttons & hide)) & buttons;
     return buttons & ~(hide | hold);
@@ -431,8 +441,9 @@ Pointer Where() {
     std::lock_guard lock(gPointerLock);
     return gPointer;
 }
-void SetHit(Hit hit, uint32_t moves) {
+void SetHit(Hit hit, uint32_t moves, int tab) {
     std::lock_guard lock(gPointerLock);
+    gHitTab = tab;
     gHit = hit, gHitMoves = moves, gHitAt = Ms();
 }
 bool PointerPressed(int button, bool down) {
@@ -453,6 +464,7 @@ bool PointerPressed(int button, bool down) {
         const bool fresh = Ms() - gHitAt < 250 && gHitMoves == gPointer.moves;
         if (before || quick) press = Bit(NpadButton_A);
         else if (fresh) press = gHit == Hit::Press ? Bit(NpadButton_A) : gHit == Hit::Left ? Bit(NpadButton_Left) : gHit == Hit::Right ? Bit(NpadButton_Right) : gHit == Hit::Back ? Bit(NpadButton_B) : 0;
+        if (fresh && !press && gHit == Hit::Tab) gTabPress = kTabAt + gHitTab;
         if (press == Bit(NpadButton_B)) gPointer.moves++;  // the list that gets the input looks at the pointer afresh
     }
     gHeld[button] = press;

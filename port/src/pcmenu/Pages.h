@@ -82,10 +82,12 @@ void AddMenuTexts(Lang lang, const PutText& put);
 constexpr char kTravelKey[] = "Port_MapTravel", kTravelOffKey[] = "Port_MapTravel_Disabled", kTravelLineKey[] = "Port_MapTravelLine", kAgainKey[] = "Port_MapAgain";  // the map's second line of buttons
 std::vector<Variant> FoundTexts();
 
+struct GalleryFilm;  // Gallery.h
 // The game's two menus with our pages; throws SceneError if they are not the ones this was made for
 struct Built {
     Bytes title, pause;
 };
-Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs = true);  // ownTabs: the bar with seven places (TabBar.h) will be there
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs, const std::vector<GalleryFilm>& films);  // ownTabs: the bar with seven places (TabBar.h) will be there; films: those too
+Built BuildMenus(const Bytes& title, const Bytes& pause, bool ownTabs = true);
 
 }  // namespace port::pcmenu

@@ -84,6 +84,7 @@ console; what changes is up to you.
 
 **Quality of life**
 - Every cutscene can be skipped, even the first time, and so can the film before the title
+- The gallery in the title menu has tabs, and a page to watch the film cutscenes you have seen again
 - Ten save slots instead of three, plus automatic backups that the launcher can restore
 - Quick menu over the running game and up to four settings profiles, for example for TV and laptop
 - Photo mode with a free camera, and screenshots as PNG

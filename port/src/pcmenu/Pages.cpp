@@ -286,6 +286,7 @@ void AddMenuTexts(Lang lang, const PutText& put) {
         if (kActionLabels[a][0] == '=') put(LabelKey("Bind_" + std::to_string(a)), fitted(kActionLabels[a] + 1), kLabel);
     for (int row = 0; row < 3; row++) for (const char* key : {"Port_SlotNo", "Port_SlotMark"}) put(key + std::to_string(row), "-", kValue);  // save slots
     put(kOverviewTitle, fitted(Text("Overview", lang)), "MenuTitle_Settings");  // in capitals while it runs, as every title
+    put("Port_Gal_L", std::string("\x0E\x01\0\x02\uCD77", 7), kLabel), put("Port_Gal_R", std::string("\x0E\x01\0\x02\uCD78", 7), kLabel);  // the pictures of L and R
     put("Port_MenuMode", fitted(Text("R_MenuRush", lang)), kLabel);
     for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);
     for (int row = 0; row < achievements::kRows; row++) put(LabelKey(AchKey(row)), "-", kLabel), put(TipKey(AchKey(row), false), "-", kTip), put(TipKey(AchKey(row), true), "-", kTip);

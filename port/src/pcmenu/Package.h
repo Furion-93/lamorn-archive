@@ -59,6 +59,8 @@ struct NewAsset {
     Bytes entry;  // 60 bytes of the table of contents; the offset is set when it gets its place
     Bytes about;  // what FindAbout finds, with its size; empty: nothing
     Bytes data;   // as stored
+    std::string file = {};  // instead of data: a file that has it, and where. It is read from there while the game runs (films: 100 MB and more)
+    uint64_t from = 0;
 };
 // The table of contents with the new assets (behind `*at`, where the file ends so far). It gets longer: assets that stand right behind
 // it move to the end as well. `moved`: new contents for places in the file.

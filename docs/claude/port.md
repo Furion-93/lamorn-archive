@@ -961,6 +961,10 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   ignored and the old page stays under the new title. PagePaths.cpp adds the missing ways (its head describes the format); without it neither Overview nor "MenuMemory" works.
   TabBar.cpp: the bar is one mirrored picture. Changed textures under their own GUID in the patch package win over the other packages'; a CMDL with a new GUID in a menu crashes
   (ModelRenderer::Load asks for its bounds, nothing has loaded it). They go through AddRooms with whatever else is new; a second AddRooms on one overlay does not work.
+- The gallery of the title menu (Gallery.cpp, Films.cpp): entries are found by the GUID of their small picture (d8726471). Page: list C2188, relays C4660-C4665, C4674 (back from
+  the full picture); counters C7867 (number with the focus: preview C9545, film to C9189) and C7868 (hint; 12 = "Find this cinematic in-game"). Each entry's counter: 0 locked, 1 new,
+  2 looked at. A tab = a list and a switch (kShowGallery); GalleryRuns in launcher/PcMenu.cpp turns them. Added films: copies of group E20859 whose lock asks the runtime (kFilmAsk,
+  Seen(): 'SYST' in save.bin lists the scenes seen). Their FMV0 are entries of the patch package with NewAsset::file: OverlayRead reads them out of the package that has them.
 - The page "Vi-O-La" there (Pages.cpp BikePages, end of BuildPause): copies of "Video" like the other pages, with a PageSet of their own (gBike). The machine C4357 sends its four
   relays C6439 (opens), C6440 (rows on, also after the designs), C6441 (the designs open), C6442 (closes); they lead to our pages instead of the game's list C1547. Show and
   input come at once there, so gBike waits a few updates before it takes input (PageSet::late). "Choose Design" sends 0x42B53B97 to C4357, as the game's row does.

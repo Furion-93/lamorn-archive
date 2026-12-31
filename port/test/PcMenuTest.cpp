@@ -13,6 +13,7 @@
 #include <thread>
 
 #include "../src/pcmenu/Font.h"
+#include "../src/pcmenu/Gallery.h"
 #include "../setup/Session.h"
 #include "../src/pcmenu/PagePaths.h"
 #include "../src/pcmenu/Pages.h"
@@ -1006,5 +1007,52 @@ int main(int, char**) {
     };
     CHECK(useOf(brief) == u"T" + page + brief && useOf(half + u" " + half) == u"T" + page + half + page + half);
     CHECK(useOf(brief + u" " + half + u"\n" + half) == u"T" + page + brief + u" " + half + page + half);
+
+    // the gallery: L and R turn its tabs and the game sees nothing of them; a click on a name too
+    Press(0), Settle();
+    pcmenu::TakeTabs();
+    pcmenu::OfferTabs();
+    Press(Bit(NpadButton_R));
+    CHECK(!(Buttons() & Bit(NpadButton_R)) && pcmenu::TakeTabs() == 1 && pcmenu::TakeTabs() == 0);
+    Press(0), Settle();
+    pcmenu::OfferTabs();
+    Press(Bit(NpadButton_L));
+    CHECK(!(Buttons() & Bit(NpadButton_L)) && pcmenu::TakeTabs() == -1);
+    Press(0), Settle(), Wait(300);
+    Press(Bit(NpadButton_L));  // elsewhere they are the game's
+    CHECK((Buttons() & Bit(NpadButton_L)) && pcmenu::TakeTabs() == 0);
+    Press(0), Settle();
+    // its films: every one has a name, and what is ours says which scene unlocks it
+    int own = 0;
+    for (size_t i = 0; i < pcmenu::Films().size(); i++) {
+        const pcmenu::Film& film = pcmenu::Films()[i];
+        CHECK(pcmenu::Text(("Film_" + std::to_string(i)).c_str(), pcmenu::kDe) != nullptr);
+        CHECK(film.movie ? film.scene && std::strlen(film.scene) == 32 && std::strlen(film.movie) == 32 && film.package && !film.picture : std::strlen(film.picture) == 8);
+        own += film.movie != nullptr;
+    }
+    CHECK(own == 10 && pcmenu::Films().size() == 27);
+    {
+        const std::filesystem::path save = std::filesystem::temp_directory_path() / "mp4port_gallery_test";
+        std::filesystem::create_directories(save);
+        CHECK(!pcmenu::Seen(1, save));
+        std::string d(5000, '\0');
+        auto add = [&](const std::string& s) { d += s; };
+        add("SYST"), add(std::string("\0\0\0\1\2\0\0\0", 8)), add(std::string(16, 'x'));
+        for (const char* s = pcmenu::Films()[1].scene; *s; s += 2) d += (char)std::strtol(std::string(s, 2).c_str(), nullptr, 16);
+        std::ofstream(save / "save.bin", std::ios::binary) << d;
+        CHECK(pcmenu::Seen(1, save) && !pcmenu::Seen(6, save) && !pcmenu::Seen(0, save));
+        d.resize(d.size() - 1);  // a file that ends early
+        std::ofstream(save / "save.bin", std::ios::binary) << d;
+        CHECK(!pcmenu::Seen(1, save));
+        std::filesystem::remove(save / "save.bin"), std::filesystem::remove(save);
+    }
+    {  // BC1: a plain block, and one with two colours
+        std::vector<uint8_t> p(8 * 4 * 4, 255);
+        for (int y = 0; y < 4; y++)
+            for (int x = 4; x < 8; x++) std::fill_n(&p[(size_t)(y * 8 + x) * 4], 3, (uint8_t)(x < 6 ? 255 : 0));
+        const std::string b = pcmenu::Bc1(p.data(), 8, 4);
+        const auto at = [&](size_t i) { return (unsigned)(uint8_t)b[i] | (unsigned)(uint8_t)b[i + 1] << 8; };
+        CHECK(b.size() == 16 && at(0) == 0xFFFF && at(2) == 0xFFFF && at(8) > 0xE000 && at(10) < 0x1000 && at(12) == 0x5050 && at(14) == 0x5050);
+    }
     return Done();
 }

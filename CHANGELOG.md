@@ -6,6 +6,10 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Gallery in the title menu:** its 140 entries are in six tabs now: Characters, Technology, Creatures, Places, Storyboards and Cutscenes. L and R
+  or a click on a name turn them. "Cutscenes" has every scene the game keeps as a film, in the order of the story and with a name: the 17 of the
+  gallery and ten more, which open once you have seen them in the game. The conditions of the 17 are the game's own. Scenes that the game draws
+  itself cannot be watched there
 - **Linux:** if the game's folder `MP4` is a link to another drive, the launcher no longer removes that link when it closes. The game files
   themselves were never touched. If the link is gone, create it again
 - **After the finale the world stays as it was:** a finished game keeps its world, its map and all scans as before the Chrono Tower, those of the

@@ -14,6 +14,7 @@
 #include "CampDrone.h"
 #include "ChipScenes.h"
 #include "Font.h"
+#include "Gallery.h"
 #include "LiveEnding.h"
 #include "LiveScenes.h"
 #include "Package.h"
@@ -30,8 +31,17 @@ bool HasBackend();  // movie/Movie.h
 }
 namespace port::pcmenu {
 
+struct Source {  // a file that stays open
+    std::mutex lock;
+    std::ifstream stream;
+};
+struct FilePart {
+    int64_t at = 0, size = 0, from = 0;
+    std::shared_ptr<Source> source;
+};
 struct Overlay {
     std::vector<std::pair<int64_t, Bytes>> parts;  // offset in the file, what stands there
+    std::vector<FilePart> files;                   // and what comes from other files
     int64_t size = 0;
 };
 
@@ -112,7 +122,7 @@ void Append(Overlay* o, uint64_t* at, size_t entry, Bytes data) {
 }
 
 // chips: the shots come with their chips; ownTabs: the pictures of MakeTabs will be in the package
-void AddMenus(std::ifstream& f, const Bytes& toc, bool chips, bool ownTabs, Overlay* o, uint64_t* at) {
+void AddMenus(std::ifstream& f, const Bytes& toc, bool chips, bool ownTabs, const std::vector<GalleryFilm>& films, Overlay* o, uint64_t* at) {
     const std::pair<const char*, Bytes> wanted[] = {{"ROOM", Hex("f18946f8b257de4297d766a9af787a2a")},
                                                     {"ROOM", Hex("87d3f1d9d735214790b8606cd8794bf8")},
                                                     {"MSBT", Hex("792a370ee6442d44ac4e11578ad48e2c")},
@@ -128,7 +138,7 @@ void AddMenus(std::ifstream& f, const Bytes& toc, bool chips, bool ownTabs, Over
         }
     }
     for (size_t entry : entries) Require(entry != 0, "a menu is not in the package");
-    Built menus = BuildMenus(data[0], data[1], ownTabs);
+    Built menus = BuildMenus(data[0], data[1], ownTabs, films);
     data[0] = std::move(menus.title);
     data[1] = std::move(menus.pause);
     data[2] = AddTexts(data[2], [](Lang lang, const PutText& put) { AddMenuTexts(lang, put); });
@@ -209,6 +219,7 @@ void AddRooms(std::ifstream& f, const Bytes& toc, std::vector<std::pair<size_t, 
         // the table of contents as it is now; from here on it is one part
         Bytes now = toc;
         std::vector<std::pair<int64_t, Bytes>> parts;
+        std::vector<FilePart> files;
         for (auto& [to, bytes] : o->parts) {
             if (to >= (int64_t)toc.size()) parts.emplace_back(to, std::move(bytes));
             else Require(to + bytes.size() <= toc.size(), "a part over the end of the table"), now.replace((size_t)to, bytes.size(), bytes);
@@ -217,6 +228,13 @@ void AddRooms(std::ifstream& f, const Bytes& toc, std::vector<std::pair<size_t, 
         // changes of an asset that made room for the longer table go with it
         std::map<Bytes, uint64_t> places;
         for (const Asset& a : Assets(contents)) places[a.guid] = a.offset;
+        for (const NewAsset& a : added) {
+            if (a.file.empty()) continue;
+            FilePart part{(int64_t)places.at(a.entry.substr(4, 16)), (int64_t)Get<uint64_t>(a.entry, 44), (int64_t)a.from, std::make_shared<Source>()};
+            part.source->stream.open(HostPath(a.file), std::ios::binary);
+            Require((bool)part.source->stream, "a film cannot be opened");
+            files.push_back(std::move(part));
+        }
         std::vector<std::pair<int64_t, Bytes>> moved;
         for (const Asset& a : Assets(now)) {
             if (places[a.guid] == a.offset) continue;
@@ -227,6 +245,7 @@ void AddRooms(std::ifstream& f, const Bytes& toc, std::vector<std::pair<size_t, 
         for (auto& part : moved) parts.push_back(std::move(part));
         parts.emplace_back(0, std::move(contents));
         o->parts = std::move(parts);
+        o->files.insert(o->files.end(), files.begin(), files.end());
     } catch (...) {  // rooms that name an effect no package has would crash the game
         o->parts = before, *at = was;
         throw;
@@ -234,7 +253,7 @@ void AddRooms(std::ifstream& f, const Bytes& toc, std::vector<std::pair<size_t, 
 }
 
 // The menus, the looks of the randomizer's places and the mods: each of them can fail alone
-std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ownTabs = true) {
+std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool own = true) {
     std::ifstream f(HostPath(path), std::ios::binary);
     const Bytes toc = ReadContents(f);
     const uint64_t end = 32 + Get<uint64_t>(toc, 4);
@@ -284,12 +303,22 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
     if (menus) {
         const auto start = std::chrono::steady_clock::now();
         try {
-            if (ownTabs) tabs = MakeTabs(HostPath(path).parent_path().parent_path());
+            if (own) tabs = MakeTabs(HostPath(path).parent_path().parent_path());
         } catch (const std::exception& e) {
             Log("pcmenu: the bar of the pause menu stays the game's own: %s", e.what());
         }
+        std::vector<GalleryFilm> films;
+        const bool bar = !tabs.empty();
         try {
-            AddMenus(f, toc, chips, !tabs.empty(), o.get(), &at);
+            if (own && port::movie::HasBackend())
+                films = MakeFilms(HostPath(path).parent_path().parent_path(), HostPath(GetConfig().shaderCachePath) / "gallery");
+            for (const GalleryFilm& film : films) tabs.insert(tabs.end(), film.assets.begin(), film.assets.end());
+        } catch (const std::exception& e) {
+            films.clear();
+            Log("gallery: only the game's own films: %s", e.what());
+        }
+        try {
+            AddMenus(f, toc, chips, bar, films, o.get(), &at);
             gInstalled = true;
             Log("pcmenu: \"PC Settings\" is in the game's menus (%.2f s)", std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
         } catch (const std::exception& e) {
@@ -392,8 +421,10 @@ Bytes AddAssets(std::ifstream& package, const Bytes& contents, const std::vector
             Require(std::is_sorted(entries.begin(), entries.end(), entryLess), "order of the directory");
             for (const NewAsset& a : assets) {
                 Bytes entry = a.entry;
-                Require(entry.size() == 60 && Get<uint64_t>(entry, 44) == a.data.size(), "entry of a new asset");
-                Set(entry, 28, put(a.data));
+                const uint64_t size = Get<uint64_t>(entry, 44);
+                Require(entry.size() == 60 && (!a.file.empty() || size == a.data.size()), "entry of a new asset");
+                Set(entry, 28, a.file.empty() ? put(a.data) : *at);
+                if (!a.file.empty()) *at += (size + 31) / 32 * 32;
                 entries.push_back(std::move(entry));
             }
             std::sort(entries.begin(), entries.end(), entryLess);
@@ -488,6 +519,15 @@ size_t OverlayRead(const Overlay& o, int64_t offset, void* buffer, size_t have, 
     for (const auto& [at, bytes] : o.parts) {
         const int64_t from = std::max(at, offset), to = std::min(at + (int64_t)bytes.size(), end);
         if (from < to) std::memcpy((char*)buffer + (from - offset), bytes.data() + (from - at), (size_t)(to - from));
+    }
+    for (const FilePart& p : o.files) {
+        const int64_t from = std::max(p.at, offset), to = std::min(p.at + p.size, end);
+        if (from >= to) continue;
+        std::lock_guard lock(p.source->lock);
+        std::ifstream& f = p.source->stream;
+        f.clear();
+        f.seekg(p.from + (from - p.at));
+        f.read((char*)buffer + (from - offset), to - from);
     }
     return total;
 }

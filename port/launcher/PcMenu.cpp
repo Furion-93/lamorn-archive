@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "../src/pcmenu/Font.h"
+#include "../src/pcmenu/Gallery.h"
 #include "../src/pcmenu/Pages.h"
 #include "Radio.h"
 #include "RandoList.h"
@@ -888,6 +889,24 @@ void FocusOn(u8* from, u8* to, u8* world) {
     MoveFocus(from, world, At<u32>(from, 0x18));
 }
 
+// ---- the tabs of the gallery (src/pcmenu/Gallery.cpp)
+struct {
+    int tab = 0, restore = 0;
+    Ref shows[kGalleryTabs], lists[kGalleryTabs];
+    int rows[kGalleryTabs] = {};  // the entry that had the focus last
+    bool open[64] = {}, focus[64] = {};  // of a film: it may be seen, it has the focus
+} gGallery;
+int GalleryTabAt(u8* list, u8* world, const Pointer& p) {  // the name under the pointer
+    if (gGallery.lists[gGallery.tab].Get(world) != list || std::fabs(p.y - kGalleryBarY) > 0.24f) return -1;
+    const auto& spots = GallerySpots();  // the first and the last one are the pictures of L and R
+    for (int k = 0; k < (int)spots.size(); k++) {
+        if (p.x < spots[(size_t)k].x - 0.15f || p.x > spots[(size_t)k].x + spots[(size_t)k].width + 0.15f) continue;
+        const int to = !k ? gGallery.tab + kGalleryTabs - 1 : k > kGalleryTabs ? gGallery.tab + 1 : k - 1;
+        return to % kGalleryTabs;
+    }
+    return -1;
+}
+
 // The pointer: the row under it gets the focus with the game's own function, so cursor, sound and description follow.
 // The menus are 16 x 9 units, the middle is 0, 0. Which kind of list it is shows in the distance of its rows.
 void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries, bool root) {  // entries: of the page, null: none of ours; root: no page before it
@@ -957,6 +976,7 @@ void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries, bool ro
         }
     }
     // the right half of the pause menu's options has the input: a click into the list on the left leads back to it
+    if (const int tab = hit < 0 ? GalleryTabAt(list, world, p) : -1; tab >= 0) return SetHit(Hit::Tab, p.moves, tab);
     if (hit < 0 && options && view == 7 && !root && p.x < it[0].x + left - 0.3f && p.y < 3) return SetHit(Hit::Back, p.moves);
     if (hit < 0 || !it[(size_t)hit].state) return;
     const Item& h = it[(size_t)hit];
@@ -1017,6 +1037,43 @@ void Remember(u8* list, u8* world) {
     }
 }
 
+void GalleryRuns(u8* list, u8* world) {  // its list was updated and takes input
+    auto& g = gGallery;
+    if (g.lists[g.tab].Get(world) != list) return;
+    if (g.restore) {
+        g.restore = FocusRow(list, world, g.rows[g.tab]) ? 0 : g.restore - 1;
+    } else if (const int row = FocusOf(list, world); row >= 0) {
+        g.rows[g.tab] = row;
+    }
+    OfferTabs();
+    const int press = TakeTabs();
+    if (!press) return;
+    const int from = g.tab, to = (press >= kTabAt ? press - kTabAt : from + press + kGalleryTabs) % kGalleryTabs;
+    if (to == from) return;
+    for (const Ref& r : g.shows)
+        if (!r.Get(world)) return;
+    g.tab = to, g.restore = 20;
+    SendSwitch(g.shows[from].Get(world), world, kShowGallery + (u32)from);
+    SendSwitch(g.shows[to].Get(world), world, kShowGallery + (u32)to);
+    port::Log("gallery: tab %d -> %d", from, to);
+}
+[[gnu::noinline]] bool GallerySwitch(u8* self, u8* world, u8* message, float f) {
+    const u32 id = Id(message);
+    auto& g = gGallery;
+    if (id >= kShowGallery && id < kShowGallery + kGalleryTabs) {
+        const int k = (int)(id - kShowGallery);
+        g.shows[k].Set(self, world);
+        if (k == g.tab) g.restore = 20;
+        return SwitchTo(self, world, message, f, k == g.tab), true;
+    }
+    if (id < kFilmAsk || id >= kFilmBlur + 64) return false;
+    const int n = (int)(id & 63);
+    if (id < kFilmOpen) return SwitchTo(self, world, message, f, Seen(n, port::HostPath(port::GetConfig().savePath))), true;
+    if (id < kFilmFocus) g.open[n] = true;
+    else g.focus[n] = id < kFilmBlur;
+    return SwitchTo(self, world, message, f, g.open[n] && g.focus[n]), true;
+}
+
 // A long column: ours, the list of options on the left of the pause menu, the logbook
 bool LongColumn(u8* list) {
     u8* data = At<u8*>(list, 0x30);
@@ -1074,6 +1131,7 @@ void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
     MouseOnList(list, world, set ? set->Entries() : nullptr, set == &gBike && gBike.Parent() < 0);
     Remember(list, world);
     if (!set) {
+        GalleryRuns(list, world);
         // closed with "-" or left through the bar: the pages do not run any more
         static i64 asked = 0;
         const i64 left = std::max(gPause.runs, gTitle.runs);
@@ -1139,6 +1197,7 @@ extern "C" {
 GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message, float f) {
     const u32 id = Id(message);
     if (id >> 16 == 0x5043) {
+        if (GallerySwitch(self, world, message, f)) return 0;
         if (id == kResetAsk) return SwitchTo(self, world, message, f, gTitle.current == 0);
         if (PageSwitch(gTitle, self, world, message, f) || PageSwitch(gPause, self, world, message, f) || PageSwitch(gBike, self, world, message, f)) return 0;
         if (id == kFigure) return gFigure.Set(self, world), SwitchTo(self, world, message, f, !Overview());
@@ -1228,6 +1287,7 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
         }
         return 0;
     }
+    if (id >= kListGallery && id < kListGallery + kGalleryTabs) return gGallery.lists[id - kListGallery].Set(self, world), 0;
     if (id == kNoteLeft) return gLeftList.Set(self, world), 0;
     if (id >= kSlotRow && id < kSlotRow + port::slots::kRows) return port::slots::RowFocused(self, world), 0;
     for (PageSet* s : {&gTitle, &gPause, &gBike})

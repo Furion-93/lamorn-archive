@@ -272,11 +272,16 @@ private:
 // Length of the game's next step in seconds for `dt` seconds since the last present. 60: always 1/60 as on the Switch, a
 // slow machine makes the game slow. Else 1/fps while the images come at that rate, below it the time they take.
 // 0, no limit: the time they take, down to 1/kFastest; LimitFrameRate holds more images than that back.
+// Limits below 60: the original has no step longer than 1/60 s, so an image gets Steps() of them, two (three below 30 images per
+// second), and the game keeps its speed down to 20.
 class StepClock {
 public:
     static constexpr int kFastest = 1000;  // images per second
     float Next(double dt, int fps);
+    int Steps() const { return mSteps; }
 private:
+    float NextOfSome(double dt, int fps);
+    int mSteps = 1;
     double mAverage = 0, mError = 0, mStep = 0;
     bool mHolds = false;
 };
@@ -328,7 +333,7 @@ ReadBackStats ReadBacks();
 ReadBackStats ReadWaits();  // only `waits` and `waitsFor`, without the renderer's lock
 void FinishStores(double seconds);  // ends that thread; starts no new store after `seconds`. port::Shutdown calls it
 // tests: the GL sampler object made for an NVNsampler (created on first use)
-unsigned SamplerObject(const void* nvnSampler);
+unsigned SamplerObject(const void* nvnSampler, bool onSurface = false);  // for a picture on a surface: with the texture settings
 // tests: trace every frame as MP4_GLTRACE=1 does; the render targets as the last traced clear / draw logged them
 void SetTracing(bool on);
 std::string LastTraceTargets();

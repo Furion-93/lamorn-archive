@@ -20,9 +20,9 @@ GAME void __wrap__ZN11RenderLayerC1EP18RenderLayerCreatorPK11LayerParamsPK10Laye
     u8* self, void* creator, const void* params, const void* range, u64 a, u64 b, const void* bounds, const void* range2, u32 c, u64 flags) {
     __real__ZN11RenderLayerC1EP18RenderLayerCreatorPK11LayerParamsPK10LayerRangemmPK11LayerBoundsS7_jm(self, creator, params, range, a, b, bounds, range2, c, flags);
     const int farther = port::settings::Value(port::settings::ObjectDetail);
-    if (farther <= 1) return;
+    if (farther == 1) return;
     for (int offset : {0x3C8, 0x3D0}) {
         float& factor = *reinterpret_cast<float*>(self + offset);
-        if (factor == 1.0f) factor = 1.0f / (float)farther;
+        if (factor == 1.0f) factor = farther ? 1.0f / (float)farther : 2.0f;  // 0, "Low": the coarser one at half the distance
     }
 }

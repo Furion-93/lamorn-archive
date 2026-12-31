@@ -112,6 +112,8 @@ Read this before changing anything under port/.
   Frame limit (FrameLimit.cpp): GameSystem::Update does at least one step of 1/60 s per image, so more images make the
   game faster. LimitFrameRate waits after each nvnQueuePresentTexture (no lock held; not in gl::Present, which
   capture_replay uses). The wait is in no hitch frame. SwapInterval takes refresh / fps when that is a whole number up to 4.
+  MP4_FPS=30, 40: no step is longer than 1/60 s, so an image gets port::GameSteps() of them (2, below 30 images per second 3) through
+  the time bank that mp4x_take_frame_step fills; what counts images (F560) gets steps x scale. The game keeps its speed down to 20 images per second.
   MP4_FPS=0 sets it to 1000 (StepClock::kFastest, the shortest step). MP4_FPS=90, 120, 144 (and 0): StepClock gives the step length, port::GameStep;
   mp4x_take_frame_step (port/launcher/FrameStep.cpp), called first in GameSystem::Update, writes it to the tables
   0x71013BF400 (s) and F420 (ms) and to mp4x_frame_step / mp4x_frame_scale. port/tools/frame_step.py puts those two where src/
@@ -856,12 +858,14 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   picture from 106 degrees on. Found with MP4_CAPTURE and `mp4port_replay --draws`.
   The game adds the angle up again in GetTotalFov (0x710022F684). Two of its callers build a frustum of their own from it, mp4x_sight_angle widens those: Fn_7100035AF0 (each
   image, what is seen through the openings between rooms; with 55 degrees there, things at the sides came and went) and CanSpawn (0x71000EBD10). The others only make sizes for aiming.
+- Texture detail and filter (WithTextureSettings in NvnGl.cpp): only for a `SurfaceTexture`. A sampler's bias also moves levels a shader names itself, and those of
+  the light on movable things: with "Soft" a robot in the shade stood in bright light, with "Sharp" (Ultra) it was black (courtyard before the Ice Belt).
 - Object detail (launcher/Detail.cpp, MP4_DETAIL): SelectModelLod and its copies (InitDA6F0, Init13A170, InitDBCF00) compare distance times
   LodSettings::mScale with the model's distances. RenderLayer +0x3BC holds the camera's place, then two LodSettings (+0x3C8 things, +0x3D0
-  characters). The game always has scale 1 (Sol Valley and jungle, Linux); the wrapped RenderLayer constructor replaces a 1, layers made from another copy it.
+  characters). "Low" (0) is scale 2. The game always has scale 1 (Sol Valley and jungle, Linux); the wrapped RenderLayer constructor replaces a 1, layers made from another copy it.
 - Shadow maps (launcher/Shadows.cpp, MP4_SHADOWS): Init137A63C packs a square per light (size at light +0x1D0, mostly 128) into one
   texture of 2048 x 2048; the changed lines (PORT) scale texture and squares alike, so the places the shaders get stay the same.
-  Changed while playing, the next image makes the texture again. Spot lights have textures of their own, sizes from the table at
+  mp4x_shadow_halves is twice the factor: "Low" (0) halves both. Changed while playing, the next image makes the texture again. Spot lights have textures of their own, sizes from the table at
   0x71013C3420 (Init1627B0, InitB88728); none was made in the five places tried, so that part is untested. The light on the level itself is baked; the shadow target in the size of the picture
   follows "Resolution".
 - "PC Settings" in the game's menus: port/README.md. Pages.h holds the message numbers, Build.cpp copies parts of the two menu

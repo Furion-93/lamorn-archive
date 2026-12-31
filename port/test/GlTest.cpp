@@ -4360,6 +4360,18 @@ static void Run() {
                     CHECK(aniso == l.aniso);
                 }
             }
+            // "Texture Detail" moves the level of pictures on surfaces only: light and reflections are read at levels the shader names
+            nvnSamplerBuilderSetDefaults(&builder);
+            nvnSamplerBuilderSetDevice(&builder, &device);
+            nvnSamplerBuilderSetMinMagFilter(&builder, 5, 1);
+            CHECK(nvnSamplerInitialize(&tsampler, &builder));
+            port::settings::SetPosition(port::settings::TextureDetail, 0);
+            for (const bool surface : {false, true}) {
+                float bias = -1;
+                getSf(port::nvn::gl::SamplerObject(&tsampler, surface), 0x8501, &bias);
+                CHECK(bias == (surface ? 0.5f : 0.0f));
+            }
+            port::settings::Reset(port::settings::TextureDetail);
         }
         nvnSamplerBuilderSetDefaults(&builder);
         nvnSamplerBuilderSetDevice(&builder, &device);

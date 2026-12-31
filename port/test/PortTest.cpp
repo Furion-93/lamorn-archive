@@ -642,7 +642,7 @@ static void TestFitRectAndConfig() {
     SetEnv("MP4_VSYNC", nullptr);
     SetEnv("MP4_FPS", nullptr);
     CHECK(port::ConfigFromEnvironment().fps == 60);
-    for (auto [text, fps] : {std::pair{"0", 0}, std::pair{"60", 60}, std::pair{"120", 120}, std::pair{"90", 90}, std::pair{"144", 144}, std::pair{"75", 60}, std::pair{"abc", 60}, std::pair{"-5", 60}}) {
+    for (auto [text, fps] : {std::pair{"0", 0}, std::pair{"30", 30}, std::pair{"40", 40}, std::pair{"60", 60}, std::pair{"120", 120}, std::pair{"90", 90}, std::pair{"144", 144}, std::pair{"75", 60}, std::pair{"abc", 60}, std::pair{"-5", 60}}) {
         SetEnv("MP4_FPS", text);
         CHECK(port::ConfigFromEnvironment().fps == fps);
     }
@@ -654,6 +654,7 @@ static void TestFitRectAndConfig() {
     CHECK(SwapInterval(-1, 1, 120, 0) == 1 && SwapInterval(-1, 1, 120, 120) == 1 && SwapInterval(-1, 1, 60, 120) == 1);
     CHECK(SwapInterval(-1, 1, 240, 120) == 2 && SwapInterval(-1, 1, 144, 120) == 1);
     CHECK(SwapInterval(-1, 1, 144, 144) == 1 && SwapInterval(-1, 1, 144, 90) == 1 && SwapInterval(-1, 1, 180, 90) == 2);
+    CHECK(SwapInterval(-1, 1, 60, 30) == 2 && SwapInterval(-1, 1, 120, 40) == 3 && SwapInterval(-1, 1, 60, 40) == 1 && SwapInterval(-1, 1, 144, 40) == 1);
     CHECK(SwapInterval(-1, 0) == 0 && SwapInterval(-1, 1) == 1 && SwapInterval(-1, 2) == 1);
     CHECK(SwapInterval(0, 1) == 0 && SwapInterval(1, 0) == 1 && SwapInterval(1, 2) == 1);
     // config paths are UTF-8; HostPath / Utf8Path convert without the ANSI code page
@@ -698,6 +699,8 @@ static void TestFrameLimit() {
         CHECK(std::fabs(rate(144, 1, true, 1.0, fps).first - fps) < 1.0);
         CHECK(std::fabs(rate(60, 1, true, 1.0, fps).first - 60) < 0.2);  // the display is slower
     }
+    for (int hz : {0, 60, 120, 144}) CHECK(std::fabs(rate(hz, 0, true, 1.0, 40).first - 40) < 0.5 && std::fabs(rate(hz, 0, true, 1.0, 30).first - 30) < 0.5);
+    CHECK(std::fabs(rate(120, 1, true, 1.0, 40).first - 40) < 0.2 && std::fabs(rate(60, 1, true, 1.0, 30).first - 30) < 0.2);
     CHECK(rate(144, 1, true, 1.001, 144).second == 0 && rate(144, 1, true, 0.999, 144).second == 0);
     // a hitch of 0.5 s: no burst of images behind it
     FramePacer pacer;
@@ -720,7 +723,8 @@ static void TestGameStep() {
             const double dt = image * (1 + jitter * ((i * 7919) % 201 - 100) / 100.0);
             const float s = clock.Next(dt, fps);
             CHECK(s >= 1.0f / StepClock::kFastest - 1e-9f && s <= 1.0f / 60 + 1e-9f);
-            real += dt, game += s;
+            CHECK(clock.Steps() == (fps && fps < 60 ? std::clamp(clock.Steps(), 2, 3) : 1));
+            real += dt, game += s * (float)clock.Steps();
             if (step) *step = s;
         }
         std::printf("game step: limit %3d, %5.1f images per second: game speed %.3f\n", fps, 1 / image, game / real);
@@ -736,6 +740,11 @@ static void TestGameStep() {
     for (int hz : {118, 115, 112, 100, 90, 75, 61}) CHECK(std::fabs(speed(120, 1.0 / hz, 0.2) - 1) < 0.045);
     for (int hz : {61, 90, 144, 200, 239, 480, 950}) CHECK(std::fabs(speed(0, 1.0 / hz, 0.2) - 1) < 0.01);
     CHECK(speed(120, 1.0 / 30, 0) < 0.51 && speed(0, 1.0 / 2000, 0) > 1.9);  // out of the range of steps
+    // limits below 60: some steps per image, none longer than the original's; a PC too slow for them keeps the speed down to 20
+    CHECK(std::fabs(speed(40, 1.0 / 40, 0, &step) - 1) < 0.001 && step == 1.0f / 80);
+    CHECK(std::fabs(speed(30, 1.0 / 30, 0.2, &step) - 1) < 0.01 && step == 1.0f / 60);
+    for (int hz : {38, 35, 31, 28, 24, 21}) CHECK(std::fabs(speed(40, 1.0 / hz, 0.2) - 1) < 0.045 && (hz > 29 || std::fabs(speed(30, 1.0 / hz, 0.2) - 1) < 0.045));
+    CHECK(speed(40, 1.0 / 10, 0) < 0.55);
     CHECK(speed(60, 1.0 / 30, 0, &step) < 0.51 && step == 1.0f / 60);
 }
 

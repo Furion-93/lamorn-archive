@@ -28,6 +28,13 @@ What changed for players and for people who work on the code. The newest changes
   fast FSR 3.1 is on a real graphics card we do not know yet
 - **Graphics card time (Vulkan):** the performance display and the lines `fps:` of log.txt say how many milliseconds per picture the graphics card
   works, and how many of them upscaling needs. A log with FSR 3.1 switched on helps us a lot
+- **Savings for slow PCs:** picture quality "Low" now saves more, with upscaling, simpler shadows and coarser distant models, and there is a new
+  level "Handheld PC" below it, with 40 pictures per second. Shadow resolution and object detail have "Low" on their own, too. With a software
+  renderer "Low" took about 30 % less time per picture than "Original"; on a real graphics card we have not measured it yet
+- **30 and 40 pictures per second:** with these limits the game keeps its normal speed down to 20 pictures per second. With 60 it runs in slow
+  motion when the PC cannot keep up, as on the console
+- **Texture detail and light:** "Soft" (part of "Low") made movable things in the shade too bright, "Sharp" (part of "Ultra") almost black. Now their
+  light is the same at every level
 - **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
 - The two drones in Base Camp make a sound when you use them

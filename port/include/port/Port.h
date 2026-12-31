@@ -24,7 +24,7 @@ struct Config {
     int shadows = 1;                    // pixels per side of all shadow maps, times the game's own: 1, 2, 4
     int objectDetail = 1;               // models change to a coarser version that many times as far away: 1 (the game), 2, 4
     int vsync = -1;                     // -1: as the game asks, 0 off, 1 on
-    int fps = 60;                       // images per second at most: 60, 90, 120, 144 (steps of 1/fps s) or 0 = no limit
+    int fps = 60;                       // images per second at most: 30, 40, 60, 90, 120, 144 (steps of 1/fps s, below 60 two of half that) or 0 = no limit
     int loadFps = 1000;                 // the same while a level loads behind an almost empty picture; 0 = as fps
     bool audio = true;                  // false: renderer runs without an output device
     float volume = 1.0f;                // of the output device
@@ -54,7 +54,8 @@ void Shutdown();
 const Config& GetConfig();
 uint64_t FileBytesRead();   // by the game through nn::fs since the start, any thread (fs/Fs.cpp)
 double SecondsSinceFilm();  // since the game last took a picture of a film, any thread (movie/Movie.cpp)
-float GameStep();  // seconds the game shall compute for the next image, any thread (nvn/FrameLimit.cpp)
+float GameStep();  // seconds of one step the game shall compute for the next image, any thread (nvn/FrameLimit.cpp)
+int GameSteps();   // and how many of them: 1, more at a frame rate limit below 60
 
 // Polls SDL events (window, keyboard, controllers, mouse). Returns false once the window was closed.
 // Only the thread that called Initialize pumps; the input functions and presenting call it

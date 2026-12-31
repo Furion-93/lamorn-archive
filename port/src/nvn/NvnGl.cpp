@@ -2124,10 +2124,13 @@ struct SamplerKey {  // SamplerDescState without the device and the padding
 };
 std::unordered_map<SamplerKey, GLuint, BytesHash<SamplerKey>, BytesEqual<SamplerKey>> gSamplers;
 
-// what the player chose for the textures of the world: samplers with mip levels, not those of shadows and effects
-float gFinerMips = 0;  // Fsr3Finer, for the texture that is being bound
+// What the player chose for the textures of the world: samplers with mip levels, not those of shadows and effects. And only pictures on surfaces:
+// a bias also moves the levels a shader names itself, and those of the light on movable things: a robot in the shade stood in bright light with "Soft"
+bool gOnSurface = false;  // the texture that is being bound: SurfaceTexture
+float gFinerMips = 0;     // Fsr3Finer, for that texture
 SamplerDescState WithTextureSettings(SamplerDescState s) {
     using namespace port::settings;
+    if (!gOnSurface) return s;
     const int aniso = Value(Anisotropy), detail = Value(TextureDetail);
     if (!aniso && !detail && !gFinerMips) return s;
     const GLenum filter = (GLenum)NvnEnums::MinFilter(s.minFilter);
@@ -5431,9 +5434,9 @@ bool BindResources(GpuState& g, GlProgram* p) {
                     nearest.maxAnisotropy = 1.0f;
                     glf.BindSampler(t.unit, SamplerFor(nearest));
                 } else {
-                    gFinerMips = t.surface ? finer : 0.0f;
+                    gOnSurface = t.surface, gFinerMips = finer;
                     glf.BindSampler(t.unit, SamplerFor(sd));
-                    gFinerMips = 0;
+                    gOnSurface = false;
                 }
             }
         }
@@ -6993,7 +6996,8 @@ void Draw(GpuState& g, const DrawCmd& d) {
         glf.ProgramUniform2ui(p->id, p->alphaTestLoc, g.color.alphaTest, ref);
     }
     if (p->shadowSoftLoc >= 0) {  // "Shadow Edges"; larger maps ("Shadow Resolution") have a larger grid and need more texels for the same width
-        const float scale = (float)std::max(1, (int)port::settings::Value(port::settings::Shadows));
+        const int maps = port::settings::Value(port::settings::Shadows);
+        const float scale = maps ? (float)maps : 0.5f;
         const float texels = port::settings::Value(port::settings::ShadowEdges) ? 1.5f * std::min(scale, 2.0f) : 0.0f;
         glf.ProgramUniform2f(p->id, p->shadowSoftLoc, texels, 32.0f * scale);
     }
@@ -7525,10 +7529,13 @@ void DrawableSize(int* w, int* h) {
 }
 uint64_t DrawsAsked() { return gDrawsAsked.load(); }
 uint64_t DrawCount() { return gGlDraws.load(); }
-unsigned SamplerObject(const void* nvnSampler) {
+unsigned SamplerObject(const void* nvnSampler, bool onSurface) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     if (gMode == Mode::Off || !nvnSampler) return 0;
-    return SamplerFor(*State<SamplerDescState>(nvnSampler));
+    gOnSurface = onSurface, gFinerMips = 0;
+    const GLuint id = SamplerFor(*State<SamplerDescState>(nvnSampler));
+    gOnSurface = false;
+    return id;
 }
 void SetProfiling(bool on) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);

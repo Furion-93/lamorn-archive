@@ -55,7 +55,7 @@ void Mirror(Id id, int value);          // of those: what the game has
 void SetPosition(Id id, int position);  // applies it at once where that is possible, and saves it
 bool Enabled(Id id);                    // false: has no effect now, shown grey
 bool Stored(Id id);                     // from the player's file, not from the start options
-constexpr int kCustomQuality = 4;       // Quality: 0 low, 1 original, 2 high, 3 ultra: the values of a few other settings, never in the file
+constexpr int kCustomQuality = 5;       // Quality: 0 handheld PC, 1 low, 2 original, 3 high, 4 ultra: the values of a few other settings, never in the file
 constexpr int kSeedDigits = 7;          // RandoSeed: what the menu sets, 1..9999999 as in mp4-recomp; MP4_RANDOMIZER may give any 32 bits
 uint32_t Seed();                        // RandoSeed as it is; 0: none
 void NewSeed();                         // a random one
@@ -71,6 +71,7 @@ bool Differs(Id id);                    // the player's choice is not what Reset
 // Values in place of the player's for the settings of the picture. Neither is saved; changing one of those settings ends it.
 bool Compare();              // F4: all as in the original, or back. false: they are, there is nothing to compare
 bool Comparing();
+int UsualFrameRate();  // FrameRate, without the 40 that "Handheld PC" sets
 void TryQuality(int level);  // those of Quality at this level; -1: over
 int TriedQuality();
 

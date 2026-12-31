@@ -1,5 +1,5 @@
 // The length of the game's step at frame rates other than 60 (MP4_FPS, port/tools/frame_step.py): what src/ reads as
-// 1/60 s for one image.
+// 1/60 s for one image. Below 60 an image gets two or three steps: the time bank of GameSystem::Update takes the further ones.
 //
 // Cutscenes keep pace with their sound: sound runs in real time, the game does one step per image, at most 1/60 s, so an image that takes longer (a scene's
 // first ones: textures, programs) leaves the picture and the subtitles behind the voices until the scene ends. SceneClock counts that time and hands it
@@ -29,14 +29,16 @@ float mp4x_frame_step = 1.0f / 60.0f;  // seconds
 float mp4x_frame_scale = 1.0f;         // in 1/60 s
 }
 
-static void TakeStep(float step) {
-    if (step == mp4x_frame_step) return;  // at 60 nothing is ever written
+static void TakeStep(float step, int steps) {
+    static int last = 1;
+    if (step == mp4x_frame_step && steps == last) return;  // at 60 nothing is ever written
+    last = steps;
     mp4x_frame_step = step;
     mp4x_frame_scale = step * 60.0f;
     mp4x_step_seconds[0] = step;
     mp4x_step_millis[0] = step * 1000.0f;
     static const float images = mp4x_step_images[0];
-    mp4x_step_images[0] = images / mp4x_frame_scale;
+    mp4x_step_images[0] = images / (mp4x_frame_scale * (float)steps);
 }
 
 // seconds for the time bank. noinline: its cleanup code must stay out of the sysv_abi function (GCC 13, docs/claude/port.md)
@@ -61,6 +63,7 @@ static void TakeStep(float step) {
 extern "C" GAME float mp4x_take_frame_step() {
     mp4x_follow_resolution();
     const float pace = mp4x_bossrush_pace(), step = port::GameStep() * pace;
-    TakeStep(step);
-    return MakeUp(step, pace < 1);
+    const int steps = port::GameSteps();
+    TakeStep(step, steps);
+    return step * (float)(steps - 1) + MakeUp(step, pace < 1);
 }

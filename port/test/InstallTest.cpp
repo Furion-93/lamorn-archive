@@ -299,11 +299,16 @@ int main() {
     CHECK(WriteSettings(ini, {{"Renderer", "0"}}) && ReadShown(ini).renderer == 0);
 
     // quality and the page "Advanced"
-    CHECK(QualityOf({}) == 1);
+    CHECK(QualityOf({}) == 2);
     for (int i = 0; i < kCustom; i++) CHECK(WriteSettings(ini, QualityValues(i)) && QualityOf(ReadSettings(ini)) == i);
     CHECK(ReadSettings(ini).at("Key3") == "4 5" && ReadSettings(ini).at("Fullscreen") == "1");
     CHECK(WriteSettings(ini, {{"Anisotropy", "4"}}) && QualityOf(ReadSettings(ini)) == kCustom);
-    CHECK(WriteSettings(ini, StandardValues()) && QualityOf(ReadSettings(ini)) == 1);
+    CHECK(WriteSettings(ini, StandardValues()) && QualityOf(ReadSettings(ini)) == 2);
+    // "Handheld PC" sets a frame rate, the next choice takes back only that one
+    CHECK(WriteSettings(ini, QualityChoice(0, ReadSettings(ini))) && ReadSettings(ini).at("FrameRate") == "40" && QualityOf(ReadSettings(ini)) == 0);
+    CHECK(QualityChoice(1, ReadSettings(ini)).at("FrameRate") == "60" && !QualityChoice(1, {{"FrameRate", "40"}}).count("FrameRate"));
+    CHECK(WriteSettings(ini, {{"FrameRate", "30"}}) && QualityOf(ReadSettings(ini)) == 0 && !QualityChoice(1, ReadSettings(ini)).count("FrameRate"));
+    CHECK(WriteSettings(ini, StandardValues()));
     for (const Option& o : kOptions) {
         CHECK(o.choices[PlaceOf(o, {})].value == o.standard);
         for (int i = 0; i < (int)o.choices.size(); i++) CHECK(PlaceOf(o, {{o.key, std::to_string(o.choices[i].value)}}) == i);

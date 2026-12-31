@@ -28,6 +28,14 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   FSR 3.1 einspringt. Wie schnell FSR 3.1 auf einer echten Grafikkarte ist, wissen wir noch nicht
 - **Zeit der Grafikkarte (Vulkan):** Die Leistungsanzeige und die Zeilen `fps:` in log.txt sagen, wie viele Millisekunden je Bild die Grafikkarte
   arbeitet und wie viele davon das Hochskalieren braucht. Ein Log mit eingeschaltetem FSR 3.1 hilft uns sehr
+- **Sparen für schwache PCs:** Die Bildqualität „Niedrig“ spart jetzt mehr, mit Hochskalieren, einfacheren Schatten und gröberen Modellen in der
+  Ferne, und darunter gibt es die neue Stufe „Handheld-PC“ mit 40 Bildern pro Sekunde. Schattenauflösung und Objektdetails haben auch einzeln
+  „Niedrig“. Mit einem Software-Renderer brauchte „Niedrig“ rund 30 % weniger Zeit pro Bild als „Original“; auf einer echten Grafikkarte haben
+  wir es noch nicht gemessen
+- **30 und 40 Bilder pro Sekunde:** Mit diesen Grenzen behält das Spiel sein normales Tempo bis hinunter zu 20 Bildern pro Sekunde. Mit 60 läuft
+  es in Zeitlupe, wenn der PC nicht mitkommt, wie auf der Konsole
+- **Texturdetails und Licht:** „Weich“ (Teil von „Niedrig“) machte bewegliche Dinge im Schatten zu hell, „Scharf“ (Teil von „Ultra“) fast schwarz.
+  Jetzt ist ihr Licht bei jeder Stufe gleich
 - **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels
   ein Zeichen fehlt

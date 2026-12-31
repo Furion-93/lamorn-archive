@@ -95,8 +95,8 @@ Fenster, auch wenn es sich im Spiel ändert; sonst die Höhe, 360 bis 2160, z. B
 Auflösung, `100` bis `400`, z. B. `150`: größer gezeichnet, verkleinert gezeigt, höchstens 3840 x 2160), `MP4_FULLSCALE` (`1`
 Standard: die 3D-Szene in voller Auflösung; `0`: kleiner, wie auf der Switch, je Seite etwa 89 %),
 `MP4_FOV` (Sichtfeld beim Spielen, Grad von links nach rechts bei 16:9, `60` bis `130`; Standard `86` wie im Spiel; Filmszenen
-bleiben, wie sie sind), `MP4_SHADOWS` (`1` Standard, `2`, `4`: so viel mehr Pixel je Seite für die Schatten beweglicher Dinge),
-`MP4_DETAIL` (`1` Standard, `2`, `4`: so viel weiter weg wechselt das Spiel zu gröberen Modellen),
+bleiben, wie sie sind), `MP4_SHADOWS` (`1` Standard, `0` halb so viele, `2`, `4`: so viel mehr Pixel je Seite für die Schatten beweglicher Dinge),
+`MP4_DETAIL` (`1` Standard, `0` in halber Entfernung, `2`, `4`: so viel weiter weg wechselt das Spiel zu gröberen Modellen),
 `MP4_FULLSCREEN`, `MP4_VSYNC` (`0` aus, `1` an; sonst wie das Spiel es verlangt),
 `MP4_FPS` (`60` Standard; `90`, `120` wie auf der Switch 2, `144`; `0` ohne Grenze), `MP4_LOAD_FPS` (Grenze in Ladebildschirmen: `240` Standard, `120`, `0` wie `MP4_FPS`), `MP4_NOAUDIO`, `MP4_VOLUME` (0…1), `MP4_NOVIDEO`, `MP4_KEYS` (Datei mit der Tastenbelegung), `MP4_ASTC` (`gpu` erzwingt den Decoder auf der Grafikkarte, Standard ohne eigene ASTC-Unterstützung; `decode` den CPU-Decoder, `native`
 den des Treibers), `MP4_LANGUAGE` (z. B. `de`, `en-GB`; sonst die
@@ -531,16 +531,20 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   wird der Anteil; in Leveln steht statt des Anteils
   die Zahl der fertigen Programme da, klein und unten rechts, weil das Spiel seine Hinweise oben in die Mitte schreibt. Ist der Akku eines Controllers schwach oder fast leer, kommt das je
   einmal, sofern der Controller den Stand meldet.
-- **Bildqualität** (Seite Grafik): Niedrig, Original, Hoch, Ultra stellen Auflösung, Supersampling, volle 3D-Auflösung, Texturfilter und
-  Texturdetails zusammen ein, mit denselben Werten wie im Launcher. Weicht ein Wert ab, steht dort „Eigene“; die eigenen Werte kommen mit
+- **Bildqualität** (Seite Grafik): Handheld-PC, Niedrig, Original, Hoch, Ultra stellen Auflösung, Hochskalieren, Supersampling, volle 3D-Auflösung,
+  Texturfilter, Texturdetails, Schatten und Objektdetails zusammen ein, mit denselben Werten wie im Launcher. Weicht ein Wert ab, steht dort „Eigene“; die eigenen Werte kommen mit
   dieser Stufe zurück. Die Stufe selbst steht nicht in der Einstellungsdatei.
+  Niedrig zeichnet mit 77 % von 720p und FSR 1, Handheld-PC mit 67 %; beide mit halb so feinen Schatten und gröberen Modellen in der halben Entfernung.
+  Gemessen mit dem Software-Renderer im Vorhof des Eisgürtels (1280 x 720): Niedrig braucht rund 30 % weniger Zeit pro Bild als Original, die gröberen Modelle
+  allein bringen 10 bis 20 %, die kleineren Schatten dort nichts Messbares. Auf einer echten Grafikkarte noch nicht gemessen.
+  Handheld-PC stellt außerdem 40 Bilder pro Sekunde ein; die nächste gewählte Stufe nimmt nur diese 40 wieder zurück.
 - **Beste Qualität suchen** (Seite Grafik): beginnt im Spiel, sobald das Menü zu ist, denn ein Menü sagt nichts darüber, wie schwer das Spielbild ist. In Menüs,
   Szenen und Ladebildschirmen wartet die Suche. Noch einmal gewählt oder mit einer selbst gewählten Bildqualität endet sie ohne Ergebnis.
   Sie zeigt die Stufen von unten an je drei Sekunden ohne Bildratenlimit und V-Sync und stellt die höchste ein,
-  deren Bilder mit einem Fünftel Reserve zur gewählten Bildrate passen (`nvn/QualityTest.h`). Kostet eine Stufe kaum mehr als „Niedrig“, bremst
+  deren Bilder mit einem Fünftel Reserve zur gewählten Bildrate passen (`nvn/QualityTest.h`). Kostet eine Stufe kaum mehr als die unterste, bremst
   der Prozessor und nicht die Grafikkarte: Dann zählt sie auch als schnell genug. Bis zum Ergebnis wird nichts gespeichert.
-- **Objektdetails** (Seite Grafik): Original, Hoch, Ultra. Das Spiel hat von vielen Modellen gröbere Fassungen für die Ferne; bei Hoch wechselt es
-  erst in der doppelten, bei Ultra in der vierfachen Entfernung (`launcher/Detail.cpp`). Gilt sofort. Gehört nicht zur Bildqualität.
+- **Objektdetails** (Seite Grafik): Niedrig, Original, Hoch, Ultra. Das Spiel hat von vielen Modellen gröbere Fassungen für die Ferne; bei Hoch wechselt es
+  erst in der doppelten, bei Ultra in der vierfachen Entfernung, bei Niedrig schon in der halben (`launcher/Detail.cpp`). Gilt sofort.
 - **Hochskalieren** (Seite Grafik): zeichnet mit 77, 67, 59 oder 50 % der Auflösung je Seite und vergrößert mit AMDs FSR. Das entlastet die
   Grafikkarte. Supersampling ist dabei aus. 100 % zeichnet in voller Größe und wirkt nur mit FSR 3.1: glatte Kanten, kein Tempogewinn. **Verfahren** (gilt sofort): FSR 1 (Voreinstellung) vergrößert das fertige Bild samt HUD und Menüs.
   FSR 3.1 (`nvn/Fsr3Pass.inc`, nur mit Vulkan) setzt die 3D-Welt aus mehreren Bildern zusammen, HUD und Menüs behalten die volle Größe; es braucht
@@ -935,6 +939,8 @@ Command Buffer werden damit ausgeführt.
   `src/` ersetzt dafür die Stellen, die fest 1/60 s annehmen (`port/tools/frame_step.py`). Reicht der PC dafür nicht, folgt die
   Schrittlänge der echten Bildrate, die Geschwindigkeit bleibt bis hinunter zu 60 Bildern richtig. Ohne Grenze (`0`)
   gilt das bis 1000 Bilder, mehr zeigt der Port nicht.
+  Für schwache PCs gibt es `30` und `40`: Längere Schritte als 1/60 s kennt das Spiel nicht, also rechnet es pro Bild zwei kürzere, bei weniger als 30 Bildern
+  drei. So bleibt die Geschwindigkeit bis hinunter zu 20 Bildern richtig, anders als bei der Grenze von 60.
 - **Ladebildschirme:** Das Spiel fragt beim Laden einmal pro Bild, ob eine Datei gelesen oder ein Paket entpackt ist. Bei
   60 Bildern pro Sekunde wartet es dabei oft nur auf das nächste Bild. Solange fast nichts gezeichnet, aber viel gelesen
   wird, zeigt der Port deshalb bis zu 240 Bilder pro Sekunde (`MP4_LOAD_FPS`), mit passend kürzerem Schritt und ohne

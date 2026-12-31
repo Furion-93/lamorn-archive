@@ -130,7 +130,7 @@ NTFS-Laufwerk, sonst eine Kopie, etwa 27 GB) und startet danach das Spiel.
 Launcher und Spiel gibt es in allen zehn Sprachen des Spiels: Die Liste oben rechts im Launcher gilt für beide, „Automatisch“ nimmt die
 Sprache des Systems.
 
-Im Launcher lässt sich die Bildqualität in Stufen wählen (Niedrig, Original, Hoch, Ultra), unter „Erweitert“ auch einzeln, dazu Bildrate
+Im Launcher lässt sich die Bildqualität in Stufen wählen (Handheld-PC, Niedrig, Original, Hoch, Ultra), unter „Erweitert“ auch einzeln, dazu Bildrate
 und V-Sync. Der Renderer (Vulkan, der Standard, oder OpenGL) steht auf der Startseite. Es sind dieselben Einstellungen wie unter „PC Settings“ im Spiel. Unter „Erweitert“
 stehen auch „Dateien prüfen“ und „Neu installieren“. „Spielstände“ holt einen früheren Stand zurück: Das Spiel kopiert ihn vor der ersten
 Änderung jedes Starts nach `save_backup`, die letzten zehn und der älteste bleiben. „Bildschirmfotos“ öffnet den Ordner der F12-Bilder. „Fehlerbericht“ speichert Log, Einstellungen und

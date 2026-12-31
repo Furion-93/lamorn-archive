@@ -51,8 +51,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Weniger Ruckler bei neuen Lichtern:** Eine neue Schattenkarte wird nicht mehr mit alten Daten gefüllt, die das Spiel sofort löscht, bei
   höchster Schatteneinstellung bis zu 128 MiB jedes Mal. In der Szene nach dem ersten Boss, deren Shader jetzt auch vorab vorbereitet werden,
   sank der längste Ruckler in einem Vergleich von 63 auf 29 ms (Vulkan, NVIDIA-Karte); ein späterer Lauf hatte einen von 57 ms
-- **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase.
-  Seine Aura hat schönere Flammen, kleine Blitze und Funken und lodert mit einer Welle über den Boden auf, wenn eine Phase beginnt. Sie geht
+- **Die schwerere Herausforderung** der zweiten Drohne (in Arbeit): Der Boss hat einen eigenen Auftritt, und sein Licht und seine Schläge haben
+  die Farbe der Phase. Seine Aura hat schönere Flammen, kleine Blitze und Funken und lodert mit einer Welle über den Boden auf, wenn eine Phase beginnt. Sie geht
   zwischen Auftritt und Kampf nicht mehr kurz aus, und sein Lebensbalken ist von Anfang an voll
 - **Vulkan mit manchen Grafiktreibern:** Das Wetter, die Tageszeit, das Licht im Zwischenraum des Boss-Rush und andere Effekte des Ports fehlten,
   wenn der Treiber sehr wenig Platz für die Werte eines Shaders bietet. Wir konnten das nachstellen und beheben, aber nicht auf so einer Karte testen

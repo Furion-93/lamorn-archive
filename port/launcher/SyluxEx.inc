@@ -63,6 +63,7 @@ struct Ex {
     int step = 0;         // of it, in 1/60 s of its time
     int counted = 0;      // the steps it has taken, and its time, the pace and the shot by it (SyluxIntro.inc)
     float time = 0, pace = 1;
+    double sound = 0;     // port::SoundSeconds at its beginning
     const Cut* cut = nullptr;
     bool acts = false;    // he in it was found: when he is gone, the scene is over or was left out
 } gEx;
@@ -173,7 +174,7 @@ void Waves(port::nvn::Aura* aura) {
 constexpr int kBlack = 20000;
 void Cover(bool on) {
     if (on) port::nvn::gl::HidePicture(kBlack), port::QuietSound(kBlack);
-    else if (gEx.covers) port::nvn::gl::HidePicture(1), port::QuietSound(1);
+    else if (gEx.covers) port::nvn::gl::HidePicture(1), port::QuietSound(1), port::SoundGoesTo(-1);
     gEx.covers = on;
 }
 [[gnu::noinline]] void EndEx() { Cover(false), gEx = {}, NoAura(); }  // the next fight begins from nothing
@@ -235,6 +236,7 @@ void GAME ExFrame(u8* world, float seconds) {
         return EndEx();
     }
     if (mp4x_paused(world)) {  // his scene is left out, or it is the pause menu, which is to be seen
+        gEx.pace = std::max(gEx.pace, 1.0f);  // and heard as ever
         if (gEx.covers && (gEx.halts += seconds) > kHalts) Cover(false);
         return;
     }

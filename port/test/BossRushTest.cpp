@@ -748,6 +748,10 @@ int main() {
         for (int i = 0; i < 2; i++) CHECK(cut.shot == Shot::Hidden || (cut.eye[i].z > 0.3f && cut.eye[i].y > 3));  // over the floor, not within him
     sStep = kStrikes + 10, Pass(0.05);
     CHECK(mp4x_bossrush_speed() == kSlowly && mp4x_bossrush_pace() == 1);
+    sPaused = true, Pass(0.05);  // the menu is not slow
+    CHECK(mp4x_bossrush_speed() == 1);
+    sPaused = false, sStep++, Pass(0.05);
+    CHECK(mp4x_bossrush_speed() == kSlowly);
     sActorInfo[0x10] ^= 0xFF, gEx.actor = 0, Pass(0.05);  // left out by a button: nothing of it stays
     CHECK(mp4x_bossrush_speed() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));
     sActorInfo[0x10] ^= 0xFF, Pass(0.4);

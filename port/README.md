@@ -225,9 +225,11 @@ Schüsse selbst. Das Spiel baut die drei Räume beim Start aus den eigenen Datei
 Seite „Spielmodus“ der PC-Einstellungen (`LiveEnding`, Anfangswert `MP4_LIVEENDING`), ab Werk aus, gilt nach einem Neustart. Was nach dem Kampf gegen Aberax kommt, ist im Original ein
 Video. Das Spiel enthält den größten Teil davon aber auch als Szene im Hangar, die es nie startet. Mit der Einstellung läuft sie dort in Echtzeit, rund 53 Sekunden lang, mit dem Anzug, den Samus
 gerade trägt. Der Ton kommt aus dem Video, das unsichtbar mitläuft; ab den Außenaufnahmen zeigt es auch wieder sein Bild.
+Eine der Außenaufnahmen läuft ebenfalls in Echtzeit: der Kampfmech vor der wachsenden Lichtkuppel, rund 1,5 Sekunden. Ist dafür beim Schnitt nicht alles bereit (etwa beim ersten Mal, wenn noch Shader fehlen, oder auf einem
+langsamen PC), zeigt das Video auch diese Stelle; im Log steht dann hinter „ending:“ der Grund. Das kostet im Hangar rund 160 MB mehr Speicher.
 Wer die Szene überspringt, überspringt auch den Rest des Videos.
 Ist das Video nicht bereit, läuft es allein wie im Original. Nur im gewöhnlichen Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Das Spiel baut den Raum beim Start aus den eigenen Dateien
-des Nutzers. `src/pcmenu/LiveEnding.cpp`, geprüft von `test/LiveEndingTest.cpp`, und `launcher/LiveEnding.cpp`.
+des Nutzers. `src/pcmenu/LiveEnding.cpp` und `LiveOutside.cpp`, `launcher/LiveEnding.cpp` und `LiveShots.cpp`, `src/nvn/OutsidePass.inc`; geprüft von `test/LiveEndingTest.cpp`, `LiveOutsideTest.cpp`, `EndingPartsTest.cpp` und `GlTest.cpp`.
 
 ## Szenen im Spiel (WIP)
 

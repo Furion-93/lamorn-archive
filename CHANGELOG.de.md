@@ -47,7 +47,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   Boss bis zu den Außenaufnahmen. Samus trägt den Anzug, der im Inventar gerade aktiv ist. Der Ton kommt aus dem Video. Nur im gewöhnlichen
   Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Die Kampfmusik endet, wenn die Szene nach dem ersten Boss beginnt. Der Regen
   ist noch etwas heller als im Video. Auf einer echten Grafikkarte wurde bisher nur die Szene nach dem ersten Boss gesehen, die anderen mit
-  einem Software-Renderer
+  einem Software-Renderer. Neu in der Szene nach dem ersten Boss: Eine der Außenaufnahmen läuft ebenfalls in Echtzeit, rund 1,5 Sekunden. Sie ist
+  dem Video so nah wie möglich nachgebaut, aber nicht gleich. Ist der PC zu langsam oder in dem Moment nicht alles geladen, zeigt das Video die
+  Stelle, beim ersten Mal ist das wahrscheinlich. Das kostet in diesem Raum rund 160 MB mehr Speicher und wurde bisher nur mit einem
+  Software-Renderer gesehen
 - **Weniger Ruckler bei neuen Lichtern:** Eine neue Schattenkarte wird nicht mehr mit alten Daten gefüllt, die das Spiel sofort löscht, bei
   höchster Schatteneinstellung bis zu 128 MiB jedes Mal. In der Szene nach dem ersten Boss, deren Shader jetzt auch vorab vorbereitet werden,
   sank der längste Ruckler in einem Vergleich von 63 auf 29 ms (Vulkan, NVIDIA-Karte); ein späterer Lauf hatte einen von 57 ms

@@ -45,7 +45,10 @@ What changed for players and for people who work on the code. The newest changes
   Chrono Tower and the green energy's rain over Sol Valley in the level itself, "Aberax' End in the Game" the scene after the first boss, up to
   the shots outside. Samus wears the suit that is active in the inventory. The sound comes from the film. Only in the normal game, not with the
   randomizer, free roam or boss rush. The music of the fight ends when the scene after the first boss begins. The rain is still a little
-  brighter than in the film. So far only the scene after the first boss was seen on a real graphics card, the others on a software renderer
+  brighter than in the film. So far only the scene after the first boss was seen on a real graphics card, the others on a software renderer.
+  New in the scene after the first boss: one of the shots outside is real time too, about 1.5 seconds. It is rebuilt as close to the film as we
+  could, but not the same. If the PC is too slow or not all is loaded at that moment, the film shows it, which is likely the first time. It
+  needs about 160 MB more memory in that room and was only seen on a software renderer so far
 - **Fewer stutters when new lights appear:** a new shadow map is no longer filled with old data that the game deletes at once, up to 128 MiB
   each time at the highest shadow setting. In the scene after the first boss, whose shaders are now prepared ahead too, the longest stutter
   fell from 63 to 29 ms in one comparison (Vulkan, NVIDIA card); a later run had one of 57 ms

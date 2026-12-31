@@ -6545,6 +6545,10 @@ std::atomic<int64_t> gHiddenTill{0};   // HidePicture, SteadyMs
 std::atomic<bool> gHiddenSoftly{false};
 std::atomic<bool> gHideNext{false};    // black at least for the next image, however long it takes: the first one in a room waits for its programs
 std::atomic<uint64_t> gSceneRuns{0};  // calls of SceneRuns
+std::atomic<bool> gCovered{false};    // WorldCovered
+bool gUnseen = false;                 // the image that is presented: a film covers its world
+std::atomic<int> gMissingLately{0};   // MissingLately
+std::atomic<int64_t> gLateClock{0}, gOutsideAt{-1000}, gCoveredTill{-1000};  // OutsideLate: pictures so far, read by the game's thread too; then the light of the dome was last drawn
 std::atomic<uint64_t> gPicturesHeld{0};
 int64_t SteadyMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -6561,6 +6565,10 @@ bool HoldPicture() {
     static int64_t lastMissing = 0, since = 0;  // since: the picture stands still, 0: it does not
     static int lines = 0, most = 0;
     const MissingNow missing = std::exchange(gMissingNow, {});
+    gMissingLately.store(missing.draws, std::memory_order_relaxed);
+    gLateClock.fetch_add(1, std::memory_order_relaxed);
+    // the game is up to two images ahead: the last covered ones come here after it has uncovered the world
+    const bool unseen = gUnseen = gCovered.load(std::memory_order_acquire) || gLateClock.load(std::memory_order_relaxed) - gCoveredTill.load(std::memory_order_relaxed) <= 2;
     const int64_t now = SteadyMs();
     static uint64_t steps = 0;
     static int without = 4;  // presents since the last step of a scene: slow computers take long for one
@@ -6572,10 +6580,10 @@ bool HoldPicture() {
         if (since && now - since >= 100 && lines < kMaxLines && ++lines)
             port::Log("gl: the picture stood still for %d ms, up to %d objects had no program yet, %d still have none", (int)(now - since), most, missing.draws);
         since = 0, most = 0;
-        if (gVulkan) vk::ForgetMissing(), vk::AllAtOnce(LoadingScreen());
+        if (gVulkan) vk::ForgetMissing(), vk::AllAtOnce(LoadingScreen() || unseen);
         return false;
     };
-    if (!missing.draws || gHoldLinks || LoadingScreen()) return show();
+    if (!missing.draws || gHoldLinks || LoadingScreen() || unseen) return show();
     if (now - lastMissing > (scene ? kNewSceneViewMs : kNewViewMs)) spent = 0;
     if (spent >= (scene ? kSceneMs : kPlayMs) || (!scene && missing.draws < kManyDraws)) {
         lastMissing = now;
@@ -7427,6 +7435,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "AuraPass.inc"
 #include "ShipPass.inc"
 #include "BlastPass.inc"
+#include "OutsidePass.inc"
 #include "MirrorPass.inc"
 #include "AmbientPass.inc"
 #include "MovePass.inc"
@@ -7540,6 +7549,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else  // upper left: memory row 0 is the top
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    if (instead && gUnseen) gHdr.have = false;  // it is the world's, and the film is what one sees
     if (instead) HdrKeep();
     if (dark > 0 && dark < 1) DrawFade(target, t->id, r, dark);
     if (port::journey::Shown shown; port::journey::Current(&shown, lacks || LoadingScreen())) DrawJourney(target, r, shown);
@@ -7871,6 +7881,14 @@ void HidePicture(int ms, bool softly) {
     gHiddenSoftly.store(softly, std::memory_order_relaxed), gHiddenTill.store(SteadyMs() + ms, std::memory_order_relaxed);
     if (!softly) gHideNext = true;
 }
+bool PictureHidden() { return SteadyMs() < gHiddenTill.load(std::memory_order_relaxed); }
+void WorldCovered(bool covered) {
+    if (!covered) gCoveredTill.store(gLateClock.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    gCovered.store(covered, std::memory_order_release);
+}
+int MissingLately() { return gMissingLately.load(std::memory_order_relaxed); }
+int OutsideLate() { return (int)std::min<int64_t>(gLateClock.load(std::memory_order_relaxed) - gOutsideAt.load(std::memory_order_relaxed), 1000); }
+void OutsideDrawn() { gOutsideAt.store(gLateClock.load(std::memory_order_relaxed), std::memory_order_relaxed); }
 void SceneRuns() { gSceneRuns.fetch_add(1, std::memory_order_relaxed); }
 uint64_t PicturesHeld() { return gPicturesHeld; }
 void SetSlowCompile(int ms) { vk::SetSlowCompile(ms); }

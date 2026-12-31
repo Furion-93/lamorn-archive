@@ -122,6 +122,13 @@ void HdrBefore(GpuState& g, GlProgram* p) {
     DrawDone();
     InvalidateState();
 }
+// The picture has got new colours: where the game's was brighter than a picture can be says nothing any more
+void HdrOnce() {
+    if (!gHdr.have) return;
+    constexpr float kOnce[4] = {0, 0, 0, 1};
+    glf.Disable(GL_SCISSOR_TEST);
+    glf.ClearNamedFramebufferfv(gHdr.gain.fbo, GL_COLOR, 0, kOnce);
+}
 // Before the displays: the picture of the world is finished
 void HdrScene(GpuState& g) {
     if (!gHdr.have || gHdr.exact) return;

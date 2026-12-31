@@ -3,7 +3,9 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
 
+#include "LiveOutside.h"
 #include "World.h"
 #include "port/Port.h"
 
@@ -11,6 +13,10 @@ namespace port::ending {
 static std::atomic<bool> gBuilt{false};
 bool Built() { return gBuilt; }
 void SetBuilt() { gBuilt = true; }
+static OutsideParts gParts;
+static std::atomic<bool> gOutside{false};
+const OutsideParts* Outside() { return gOutside ? &gParts : nullptr; }
+void SetOutside(const OutsideParts& parts) { gParts = parts, gOutside = true; }
 }  // namespace port::ending
 
 namespace port::pcmenu {
@@ -42,6 +48,12 @@ const Ending& TheEnding() {
     static const Ending ending{Hex("371e8cbc0e2b7342b9678d08ee437008"), 5876, Hex("abe1f6565d2afa42872b273dc6bb9cbd"), Hex("0df03713341221431234000000000002"),
                                1101, 772, 1854, 771, 1851, 4079, 4080, 647};
     return ending;
+}
+
+Chunk* UnitOf(const World& room, const Ending& of) {
+    for (Chunk* u : Forms(room.Root(), "LUNT"))
+        if (!Leaf(u, "LUHD")->data.compare(0, 16, of.unit) && Leaf(u, "LLYR")->data.find(of.layer) != Bytes::npos) return u;
+    throw SceneError("the part of the room with the scene");
 }
 
 // The layers load, with all they are made of
@@ -135,7 +147,21 @@ HangarRoom HangarWithEnding(std::ifstream& package, const Bytes& contents, const
     }
     Require(!out.room.empty(), "the hangar is not in the patch package");
     out.room = AddEnding(out.room, ending, &library);
-    Log("ending: the hangar has the scene after Aberax (%.2f s)", std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+    const auto seconds = [](auto since) { return std::chrono::duration<double>(std::chrono::steady_clock::now() - since).count(); };
+    Log("ending: the hangar has the scene after Aberax (%.2f s)", seconds(start));
+
+    // For tests: 0, without the shot outside; "bare", with nothing in it
+    const char* const test = std::getenv("MP4X_LIVESHOTS");
+    const Bytes shots = test ? test : "";
+    if (shots == "0") return out;
+    try {
+        const auto then = std::chrono::steady_clock::now();
+        WithOutside with = HangarOutside(out.room, HostPath(path), shots == "bare");
+        out.room = std::move(with.room), out.added = std::move(with.added), out.outside = with.parts;
+        Log("ending: it goes on outside (%zu parts, %zu assets, %.1f MB, %.2f s)", with.components, with.assets, (double)with.bytes / 1048576.0, seconds(then));
+    } catch (const std::exception& e) {
+        Log("ending: the shot outside stays the film: %s", e.what());
+    }
     return out;
 }
 

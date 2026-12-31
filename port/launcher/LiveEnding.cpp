@@ -2,10 +2,12 @@
 // (src/pcmenu/LiveEnding.h has the room's part). The original film gives the sound: it runs along from the first step of the scene, unseen. The
 // scene lasts until the film's cut to the outside. There the game changes the room as it always did, and the scene in the next one takes over a
 // film that is open already: so the film is seen from that cut on, and its sound has no gap.
+// With the part outside (port::ending::Outside()) the scene goes on behind the film, and one shot out there is the game's again: LiveShots.cpp says when.
 #include <array>
 #include <cstdint>
 #include <cstring>
 
+#include "EndingParts.h"
 #include "nvn/nvn_port.h"
 #include "port/LiveEnding.h"
 #include "port/LiveScenes.h"
@@ -16,6 +18,7 @@
 using u8 = uint8_t;
 using u32 = uint32_t;
 using u64 = uint64_t;
+using Seen = port::ending::Show;  // what an image shows
 
 extern "C" {
 extern u8* mp4x_films __asm__("g_7101882698");         // the game's films, and the window that shows the first one
@@ -28,6 +31,10 @@ void mp4x_live_ending_step(const u8* scene, bool skipped);  // from SkipScenes.c
 bool mp4x_live_ending_skips();                              // for it: this one is to be skipped
 bool mp4x_live_ending_loaded(const u8* scene);              // and whatever the game says, nothing is still loading that this one waits for
 }
+double mp4x_live_ending_played();  // for LiveShots.cpp: seconds of the film while the scene goes on outside, else -1
+Seen mp4x_live_shot_show(int64_t picture, double played);  // LiveShots.cpp
+void mp4x_live_shot_end();
+bool mp4x_live_shot_covers();
 
 namespace {
 
@@ -69,9 +76,10 @@ enum : size_t {
     kClose = 0xf4,                // of a film: the game takes it out
     kFirst = 0x30, kGate = 0x78,  // of the films: the one that runs, and whether it may; shut, sound and picture stand still
     kVolume = 0x40, kState = 0x5c, kPlayed = 0x88, kSound = 0xc8, kSpeaker = 0xd0, kPicture = 0xe0,  // of a film; played: microseconds
-    kDue = 0x60, kTime = 0x50,  // of its pictures: the first whose time has come; of that one: its time, microseconds
+    kDue = 0x60, kShown = 0x80, kNext = 8, kTime = 0x50,  // of its pictures: the first whose time has come, the last one shown; of one: the next, its time, microseconds
 };
 constexpr int kReady = 3, kPlays = 4, kApart = 1;  // so many steps without the scene, and it is over: between two shots there can be one
+constexpr int kBlack = 300;  // milliseconds from the last call on: from the skip to the next room
 constexpr int kPictures = 6, kPictureTime = 16667;  // a film has so many pictures at a time, and one lasts so long, microseconds
 constexpr int kWaits = 120;  // so many steps the scene stays dark until its film is there
 constexpr double kLate = 1;  // seconds: what the scene may be behind the film
@@ -79,10 +87,13 @@ constexpr double kLate = 1;  // seconds: what the scene may be behind the film
 struct State {
     bool runs, hidden;   // the scene; the film is not to be seen
     bool skip, skipped;         // the scene of now is to be skipped; she skipped the one in the hangar
+    bool dark;                  // she skipped it outside: until its end nobody is to see the place without its light
     int apart;
     int show;            // of ShowOf
     int waits;           // steps without its film
     bool closes;         // the scene is over, and the film is on its way out
+    bool outside;        // it goes on outside: until the film is closed it keeps up with its sound
+    Seen seen;           // of this image
 } gNow;
 
 u8* Film() {
@@ -93,6 +104,13 @@ int64_t Behind(u8* film) {  // how long ago the next picture's time was, microse
     u8* const picture = At<u8*>(film, kPicture);
     u8* const next = picture ? At<u8*>(picture, kDue) : nullptr;
     return next ? At<int64_t>(film, kPlayed) - At<int64_t>(next, kTime) : 0;
+}
+int64_t Picture(u8* film) {  // the time of the one that this image shows when the film is seen, microseconds
+    u8* const picture = At<u8*>(film, kPicture);
+    u8* p = picture ? At<u8*>(picture, kDue) : nullptr;
+    for (int left = kPictures; p && --left && At<int64_t>(film, kPlayed) - At<int64_t>(p, kTime) > kPictureTime && At<u8*>(p, kNext);) p = At<u8*>(p, kNext);
+    if (picture && !p) p = At<u8*>(picture, kShown);
+    return At<int64_t>(p ? p : film, p ? kTime : kPlayed);
 }
 double Played(u8* film) { return film ? (double)At<int64_t>(film, kPlayed) / 1e6 : -1; }
 
@@ -105,21 +123,22 @@ void Louder(u8* film, float level) {  // as the film's own scene does it, 0x7100
 bool Along() {  // the film runs unseen beside the scene
     u8* const film = Film();
     if (!film || (At<int>(film, kState) != kReady && At<int>(film, kState) != kPlays)) return false;  // plays: the scene was away for a moment
-    gNow.hidden = true;
+    gNow.hidden = true, gNow.seen = Seen::World;
     Louder(film, ShowOf((size_t)gNow.show).level);
     At<u8>(mp4x_films, kGate) = 1;
     port::Log("ending: scene %d of the level begins, the film runs along", gNow.show);
     return true;
 }
 void Begins(int show) {
-    gNow = {}, gNow.runs = true, gNow.show = show;
+    mp4x_live_shot_end();
+    gNow = {}, gNow.runs = true, gNow.show = show, gNow.outside = !show && port::ending::Outside();
     if (Along()) return;
     u8* const film = Film();
     if (show) {  // nothing would show the film: it joins when it can
         port::Log("ending: scene %d of the level begins, the film is not ready (%s)", show, film ? "no picture yet" : "not open");
         port::nvn::gl::HidePicture(100);
     } else {  // it would be silent: then rather the film alone
-        gNow.skip = true;
+        gNow.skip = true, gNow.outside = false;
         port::Log("ending: the film is not ready (%s), it plays alone", film ? "no picture yet" : "not open");
     }
 }
@@ -134,6 +153,15 @@ void Ends() {
     } else if (!gNow.skipped) {
         gNow.hidden = false;
     }
+    mp4x_live_shot_end();
+}
+Seen Shows() {
+    u8* const film = gNow.hidden ? Film() : nullptr;
+    if (!film) {
+        if (gNow.outside && gNow.hidden) mp4x_live_shot_end();  // it was closed in the middle of the scene: nothing covers the world any more
+        return Seen::Film;
+    }
+    return gNow.outside && !gNow.skipped ? mp4x_live_shot_show(Picture(film), Played(film)) : Seen::World;
 }
 
 }  // namespace
@@ -149,10 +177,12 @@ void mp4x_live_ending_step(const u8* scene, bool skipped) {
         if (!gNow.runs || gNow.show != show) Begins(show);
         else if (show && !gNow.hidden && !Along() && ++gNow.waits < kWaits) port::nvn::gl::HidePicture(100);  // the makers' empty lead-in
         if (skipped && !gNow.skip && !gNow.skipped) {
-            gNow.skipped = true;
+            gNow.skipped = true, gNow.seen = Seen::World, gNow.dark = mp4x_live_shot_covers();
+            if (gNow.dark) port::nvn::gl::HidePicture(kBlack);  // this image already
+            mp4x_live_shot_end();
             if (mp4x_films) At<u8>(mp4x_films, kGate) = 0;  // its scene opens it again: then it is mute, and the picture dark
         }
-        const double cut = ShowOf((size_t)show).cut;
+        const double cut = gNow.outside ? port::ending::kBack : ShowOf((size_t)show).cut;
         if (cut > 0 && gNow.hidden && !gNow.skip && !gNow.skipped && Played(Film()) > cut + kLate) gNow.skip = true, port::Log("ending: the scene is late, the film goes on");
         return;
     }
@@ -161,7 +191,7 @@ void mp4x_live_ending_step(const u8* scene, bool skipped) {
     // whoever skipped the scene does not get the rest of the film
     const bool film = !std::memcmp(scene, kFilmScene, 16);
     if (gNow.skip && !film) gNow = {};
-    else if (film) gNow.skip = true, port::nvn::gl::HidePicture(300);
+    else if (film) gNow.skip = true, port::nvn::gl::HidePicture(kBlack);
 }
 bool mp4x_live_ending_skips() { return gNow.skip; }
 // Both scenes lock the skip button until a relay of their room says that the way on is loaded. In the hangar nothing asks that relay, and the one of
@@ -170,19 +200,32 @@ bool mp4x_live_ending_loaded(const u8* scene) {
     return Find(scene) >= 0 || (port::ending::Built() && scene && gNow.skip && !std::memcmp(scene, kFilmScene, 16));
 }
 
-u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1) { return gNow.hidden && Film() ? 0 : __real_Fn_7100EB0BE8(window, a1); }
+double mp4x_live_ending_played() { return gNow.outside && gNow.hidden && !gNow.skipped ? Played(Film()) : -1; }
+
+u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1) {
+    if (gNow.runs && gNow.dark) port::nvn::gl::HidePicture(kBlack);  // each image: the world does no step while the game fades out what was skipped
+    gNow.seen = Shows();  // decided here for the whole image: the other one comes later in it. Without the 1 the world is drawn, and the film on it if it is asked to
+    return gNow.seen == Seen::Film ? __real_Fn_7100EB0BE8(window, a1) : 0;
+}
 
 void __wrap_Fn_7100EB0D64(void* window, u64 a1) {
-    u8* const film = gNow.hidden ? Film() : nullptr;
-    if (!film) return __real_Fn_7100EB0D64(window, a1);
-    if (gNow.skipped) Louder(film, 0);
+    u8* const film = gNow.hidden || gNow.outside ? Film() : nullptr;
+    if (!film) {
+        if (!gNow.runs) gNow.outside = false;  // it is closed
+        return __real_Fn_7100EB0D64(window, a1);
+    }
     using Hand = void (GAME*)(u8*, void*);
-    if (u8* const sound = At<u8*>(film, kSound)) At<Hand>(At<void*>(sound, 0), 0x38)(sound, At<void*>(film, kSpeaker));
     u8* const picture = At<u8*>(film, kPicture);
+    const auto next = [&] { At<Hand>(At<void*>(picture, 0), 0x38)(picture, nullptr); };  // it goes on, and nobody draws it
+    // The game takes one picture of 60 a second for each image and lets none out: with fewer images the film would fall behind its sound
+    if (gNow.outside && (gNow.seen != Seen::World || !gNow.hidden)) {
+        for (int left = kPictures; picture && --left && Behind(film) > kPictureTime;) next();
+        return __real_Fn_7100EB0D64(window, a1);
+    }
+    if (gNow.skipped) Louder(film, 0);
+    if (u8* const sound = At<u8*>(film, kSound)) At<Hand>(At<void*>(sound, 0), 0x38)(sound, At<void*>(film, kSpeaker));
     if (!picture) return;
-    // It goes on, and nobody draws it. The game takes one picture of 60 a second for each image and lets none out: with fewer images the film would fall
-    // behind its sound for the whole scene, and be seen so after it
     int left = kPictures;
-    do At<Hand>(At<void*>(picture, 0), 0x38)(picture, nullptr);
+    do next();
     while (--left && Behind(film) > kPictureTime);
 }

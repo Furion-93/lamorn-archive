@@ -15,7 +15,9 @@ enum Id {
     Volume, Background, BikeRadio, RadioOwn, RadioShuffle, BikeDesign, BikePaint, BikeGlow, BikeTrail, BikeDrive, BikeLimit, BikeCamera, BikeBefore /* the design under BikePaint + 1 */, Radio, SubtitleSize, Speakers,
     KeySet,  // which keys the actions have at first: see DefaultKeys
     MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, QuickButton, Layout, Vibration, DeadZone, LightBar, Triggers,
-    PauseAway, Language, SkipScenes, Switch2,
+    PauseAway, Language, SkipScenes,
+    IntroFlight,  // port/FilmRest.h, work in progress: the end of the opening film in real time
+    Switch2,
     Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints, RandoShots,
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     Horde,     // so many enemies at once in Sol Valley, 0: as in the game

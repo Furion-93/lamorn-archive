@@ -43,6 +43,8 @@ void GAME mp4x_story_move(u8* world, const double* at);
 GAME const u8* mp4x_story_room(const u8* world);  // StoryStart.cpp: the room she is in, null: it changes
 bool mp4x_bossrush_skips();  // BossRush.cpp
 bool mp4x_bossrush_shows(const u8* scene);  // this one is to be seen, and only the button skips it
+GAME float mp4x_approach_time(float seconds);  // Approach.cpp
+GAME float mp4x_approach_held();
 GAME void mp4x_scene_after(u8* world);  // for FreeGame.cpp: each step of the world
 bool mp4x_scene_runs();  // for FreeGame.cpp: a cutscene is on the screen
 const u8* mp4x_scene_name(int* steps);  // for SyluxEx.inc: the scene that runs (its GUID in the room's file), and the steps it has done; null: none, or not known
@@ -122,10 +124,10 @@ const char* Marks(u8* camera) {
            At<u32>(camera, kCameraSeen) == 1 ? "once seen, seen" : "once seen, new";
 }
 
-[[gnu::noinline]] void TellStart(const u8* guid, u8* camera) {
+[[gnu::noinline]] void TellStart(const u8* guid, u8* camera, int steps) {
     char text[33] = "-";
     for (int i = 0; guid && i < 16; i++) std::snprintf(text + 2 * i, 3, "%02x", guid[i]);
-    port::Log("cutscene: %s, skip: %s", text, Marks(camera));
+    port::Log("cutscene: %s, skip: %s, step %d", text, Marks(camera), steps);
 }
 
 // The ride from the save station up into the desert: two scenes, one in the station and then this one of RoomTile 04_05. Skipped early, it ended
@@ -172,16 +174,18 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     } else if (gNamed && ++gApart > kApart) {
         gNamed = false, gOfScene = 0;
     }
-    if (log && camera != last) TellStart(scene, camera);
+    if (log && camera != last) TellStart(scene, camera, gOfScene);
     const bool before = Asked(player);
     u64 result;
     {
         Always always(world, camera);
         const bool skips = !before && mp4x_bossrush_skips() && !(gNamed && mp4x_bossrush_shows(gName)) && !Fights(world, camera) && At<float>(player, kPlayerTime) >= kRunsFirst;
-        const float time = At<float>(player, kPlayerTime);
-        if (skips) gPresses = true, At<float>(player, kPlayerTime) = kLongEnough;
+        const float time = At<float>(player, kPlayerTime), held = mp4x_approach_held();
+        gPresses = skips;
+        if (skips || held > 0) At<float>(player, kPlayerTime) = skips ? kLongEnough : held;
         result = __real_Fn_710003A208(player, world, input);
-        if (skips) gPresses = false, At<float>(player, kPlayerTime) = time;
+        gPresses = false;
+        if (skips || held > 0) At<float>(player, kPlayerTime) = time;
         always.End();
     }
     if (!before && Asked(player)) port::Log("cutscene skipped (the game's own rule: %s)", Marks(camera));
@@ -194,13 +198,16 @@ u64 __wrap_Fn_71001103A4(u8* input, const u8* action, u64 a2, u64 a3) { return g
 
 void __wrap_Fn_7100602134(u8* player, u8* world, float seconds) {
     Always always(world, Camera(player));
+    const float time = At<float>(player, kPlayerTime), held = mp4x_approach_held();
+    if (held > 0) At<float>(player, kPlayerTime) = held;
     __real_Fn_7100602134(player, world, seconds);
+    if (held > 0) At<float>(player, kPlayerTime) = time;
     always.End();
 }
 
 u64 __wrap__Z10Init147764P9Obj147764Phf(u8* player, u8* world, float seconds) {
     Always always(world, Camera(player));
-    const u64 result = __real__Z10Init147764P9Obj147764Phf(player, world, seconds);
+    const u64 result = __real__Z10Init147764P9Obj147764Phf(player, world, mp4x_approach_time(seconds));
     always.End();
     return result;
 }

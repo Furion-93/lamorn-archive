@@ -7269,6 +7269,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "MoodPass.inc"
 #include "BurstPass.inc"
 #include "AuraPass.inc"
+#include "ShipPass.inc"
 #include "MirrorPass.inc"
 #include "AmbientPass.inc"
 #include "MovePass.inc"

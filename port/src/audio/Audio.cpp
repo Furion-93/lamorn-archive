@@ -22,6 +22,7 @@
 #include "nn/audio.h"
 #include "nn/oe.h"
 #include "port/BikeRadio.h"
+#include "port/FilmRest.h"
 #include "port/Port.h"
 
 #ifdef __SSE2__
@@ -577,6 +578,23 @@ void Hush(Block* out, int n, int rate) {
         for (int i = 0; i < n; i++) out[c][i] *= from + (loud - from) * (float)(i + 1) / (float)n;
 }
 
+// How loud a voice's first channel arrives at the first speaker, past the effects
+float Heard(const Voice* v) {
+    const Send* send = &v->now.send;
+    if (v->now.splitter && !v->now.splitter->now.empty()) send = &v->now.splitter->now[0];
+    float at[kMaxBuffers] = {};
+    for (int b = 0; b < kMaxBuffers; ++b) at[b] = send->gains[0][b] * v->now.volume;
+    int left = 16;  // a chain of mixes ends, but the game sets it
+    for (const Mix* m = send->mix; m && left-- > 0; m = m->now.destination) {
+        if (m->final) return m->sink[0] >= 0 && m->sink[0] < m->buffers ? at[m->sink[0]] * m->now.volume : 0;
+        float next[kMaxBuffers] = {};
+        for (int a = 0; a < m->buffers; ++a)
+            for (int b = 0; b < kMaxBuffers; ++b) next[b] += at[a] * m->now.gains[a][b] * m->now.volume;
+        memcpy(at, next, sizeof(at));
+    }
+    return 0;
+}
+
 void RenderFrame(Renderer* r) {
     int n = r->param.sampleCount, rate = r->param.sampleRate;
     static Block out[6];
@@ -590,6 +608,9 @@ void RenderFrame(Renderer* r) {
             for (auto& v : g->voices)
                 RenderVoice(v.get(), n, rate);
             port::bikeradio::End(n);
+            for (auto& v : g->voices)  // the films' voice is the only one with more than one channel
+                if (v->channels > 1 && v->sounding)
+                    if (float heard = Heard(v.get()); heard > 0) port::filmrest::Level(heard);
             for (auto& s : g->splitters)
                 s->last = s->now;
             for (Mix* m : g->order) {
@@ -610,6 +631,10 @@ void RenderFrame(Renderer* r) {
                 m->lastVolume = m->now.volume;
             }
         }
+    }
+    {
+        float* rest[6] = {out[0], out[1], out[2], out[3], out[4], out[5]};
+        port::filmrest::Mix(rest, 6, n, rate);
     }
     Hush(out, n, rate);
     LogFrame(r, out, n);

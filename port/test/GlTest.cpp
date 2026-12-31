@@ -6017,6 +6017,30 @@ static void Run() {
             std::printf("light of the bike: %08X, beside it %08X\n", texel[0], texel[1]);
             CHECK((texel[0] & 0xFF) > (texel[1] & 0xFF) + 40 && (texel[0] & 0xFF) > (texel[0] >> 16 & 0xFF) && (texel[1] & 0xFF) < 60);
         }
+        // the light on her ship as it flies in: what is near its place gets brighter, the wall beside it does not, and its engines burn before the wall
+        {
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            const float dim[4] = {0.02f, 0.02f, 0.02f, 1};
+            nvnCommandBufferClearColor(&cb, 0, dim, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.997f, 1, 0, 0xFF);  // a wall some 32 m ahead
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {0, 2, 0}, -1.0f, -0.2f};
+            port::nvn::ShipLight light;
+            light.ship[0][0] = light.ship[1][1] = light.ship[2][2] = 1, light.ship[1][3] = 2, light.ship[2][3] = -32;
+            light.engine[0] = 8, light.engine[2] = 20;  // towards her eye
+            light.amount = light.burn = 1;
+            port::nvn::DrawShipLight(reinterpret_cast<NVNcommandBuffer*>(&cb), view, light);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            uint32_t texel[3] = {};
+            for (int i = 0; i < 3; i++) {
+                const CopyRegion at{i == 0 ? 384 : i == 1 ? 20 : 384 + (int)(384 * 8 / 12.5f), 216, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &at, &texel[i]);
+            }
+            std::printf("her ship: %08X, beside it %08X, engine %08X\n", texel[0], texel[1], texel[2]);
+            CHECK((texel[0] & 0xFF) > (texel[1] & 0xFF) + 25 && (texel[1] & 0xFF) < 50 && (texel[2] & 0xFF) > (texel[0] & 0xFF) + 60 && (texel[2] & 0xFF) >= (texel[2] >> 16 & 0xFF));
+        }
         // rain does not fall under a roof: with one over x > 10, the right half of the view, only that half of the picture changes
         {
             std::vector<uint32_t> all[2];

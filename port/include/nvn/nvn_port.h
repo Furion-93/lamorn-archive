@@ -85,6 +85,13 @@ struct Burst {  // the last blow of a fight in the boss rush: the picture runs o
     float colour[3] = {1, 1, 1};  // of a part of the sparks, and of the beam's edges
 };
 void DrawBurst(NVNcommandBuffer* commands, const WeatherView& view, const Burst& burst);
+struct ShipLight {  // on her ship, and the fire of its engines, while it flies in at the start of the game
+    float ship[3][4] = {};                 // in the world: to its side, up, ahead; its place
+    float engine[3] = {};                  // where one burns, along the ship; the other is on the other side
+    float amount = 0, burn = 0;            // of the light, of the engines
+    float seconds = 0;                     // for the flames
+};
+void DrawShipLight(NVNcommandBuffer* commands, const WeatherView& view, const ShipLight& light);
 struct Aura {  // of a boss: flames of a colour along his outline, embers, his light near him
     float place[3] = {}, wide = 1.3f, high = 2.9f;  // in the world: below him, how much room he takes up (radius, height)
     float size = 2.9f;                              // his height when he stands: what the flames are measured by

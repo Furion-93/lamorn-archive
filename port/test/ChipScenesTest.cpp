@@ -194,7 +194,8 @@ void Rooms() {
     }
     CHECK(stopped);
     for (const ChipScene& s : ChipScenes()) CHECK(s.room.size() == 16 && s.cameras.size() == 16 && s.shots.size() == 4);
-    std::filesystem::remove_all(dir);
+    std::error_code busy;  // Windows removes no file that is still open
+    std::filesystem::remove_all(dir, busy);
 }
 
 int Real(const std::string& romfs, const std::filesystem::path& out) {

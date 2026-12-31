@@ -262,11 +262,11 @@ void TestSaves(const std::string& folder) {
     CHECK(write().size() == 8 + 6 + (4 + 100) + (4 + 101) + (4 + 104));  // no slot of a round is left: no tail
 
     // randomizer.txt has no seed, its table still makes a round
-    std::ofstream(folder + "randomizer.txt") << "Space Jump = boost ball\n";
+    std::ofstream(port::HostPath(folder + "randomizer.txt")) << "Space Jump = boost ball\n";
     start(0);
     save(1, 'y');
     const std::vector<u8> own = write();
-    std::filesystem::remove(folder + "randomizer.txt");
+    std::filesystem::remove(port::HostPath(folder + "randomizer.txt"));
     start(7);
     Saves f;
     open(f, own);
@@ -605,11 +605,11 @@ void TestSettings(const std::filesystem::path& dir) {
     port::Config config;
     config.video = config.audio = false;
     config.savePath = (dir / "save").string();
-    config.settingsPath = (dir / "pc_settings.ini").string();
+    config.settingsPath = port::Utf8Path(dir / "pc_settings.ini");
     const auto start = [&](const char* file) {
-        std::ofstream(config.settingsPath) << file;
+        std::ofstream(dir / "pc_settings.ini") << file;
         settings::Load();
-        StartRandomizer(dir.string() + "/", 0, true);  // nothing left of the round before
+        StartRandomizer(port::Utf8Path(dir) + "/", 0, true);  // nothing left of the round before
         g_tab[0] = 0;
         mp4x_start_randomizer();
     };
@@ -622,7 +622,7 @@ void TestSettings(const std::filesystem::path& dir) {
         start(logic ? "Randomizer = 1\nRandoSeed = 598\n" : "Randomizer = 1\nRandoSeed = 598\nRandoLogic = 0\n");
         const Round menu = Now();
         CHECK(menu.seed == 598 && menu.flags == (logic ? Round::kUsed | Round::kLogic : Round::kUsed));
-        StartRandomizer(dir.string() + "/", 598, logic);
+        StartRandomizer(port::Utf8Path(dir) + "/", 598, logic);
         CHECK(Now() == menu);
     }
     WriteFreePlaces(dir / "randomizer_places.txt", true);

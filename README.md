@@ -57,6 +57,17 @@ card a lower resolution, FSR or a lower quality level helps. Does it run on your
 
 What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
 
+## Coming next
+
+<!-- Only what is in the code already, without a date or version. At a release: move the points to the list below and empty this section. -->
+Already in the code, not in the download yet:
+- **Vulkan:** FSR 3.1, HDR and a dynamic resolution that follows the speed of the graphics card
+- **Slower PCs:** a "Handheld PC" quality level, less texture memory, and frame rates of 30 and 40
+- **Gallery** in the title menu with tabs, and a page to watch the film cutscenes you have seen again
+- **Work in progress:** some story films in real time, off by default
+
+Everything: [CHANGELOG.md](CHANGELOG.md#not-released-yet).
+
 ## What the PC version adds
 
 The game gets a "PC Settings" section in its own menus, in all languages of the game. Out of the box it runs much like on the
@@ -64,12 +75,11 @@ console; what changes is up to you.
 
 **Picture**
 - Internal resolution up to 3840 × 2160, plus supersampling up to 200 %
-- Frame rate 30, 40, 60, 90, 120, 144 or unlimited, the game speed stays the same
+- Frame rate 60, 90, 120, 144 or unlimited, the game speed stays the same
 - Aspect ratio 16:9, 21:9 or that of the window (up to 32:9): more picture at the sides, not stretched
 - Field of view from 70 to 120 degrees
 - Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA
-- Upscaling with AMD FSR 1 or, with Vulkan, FSR 3.1
-- With Vulkan also HDR and a dynamic resolution that follows the speed of the graphics card
+- Upscaling with AMD FSR 1 for slower graphics cards
 - Reflections, ambient occlusion, soft shadow edges, smooth gradients and adjustable glow, each on its own
 - Sol Valley with changing weather: clouds, and storms of sand or thunder that cross the desert; wet ground, and light shafts of the sun
 - Time of day in Sol Valley: day, evening, night, morning or a changing day, with stars, a moon and shadows that move along
@@ -84,7 +94,6 @@ console; what changes is up to you.
 
 **Quality of life**
 - Every cutscene can be skipped, even the first time, and so can the film before the title
-- The gallery in the title menu has tabs, and a page to watch the film cutscenes you have seen again
 - Ten save slots instead of three, plus automatic backups that the launcher can restore
 - Quick menu over the running game and up to four settings profiles, for example for TV and laptop
 - Photo mode with a free camera, and screenshots as PNG
@@ -195,7 +204,7 @@ It would be a lot of work for little gain. We compared the two programs:
   translator does not know them.
 - **It builds on the Switch 1 data:** the Switch 2 version adds three small packages, everything else comes from the Switch 1 version.
 - **Little new:** we found no sign of new game content and no sharper textures or better models. Higher frame rates, 4K and mouse control
-  are in this port already; HDR is not.
+  are in this port already, and HDR is [coming next](#coming-next).
 </details>
 
 <details><summary><b>Can I use an NSP or XCI file?</b></summary>

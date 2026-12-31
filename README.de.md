@@ -59,6 +59,17 @@ langsameren Karte helfen eine kleinere Auflösung, FSR oder eine niedrigere Qual
 
 Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
 
+## Als Nächstes
+
+<!-- Nur was schon im Code ist, ohne Datum und Version. Beim Release: Punkte in die Liste darunter verschieben und den Abschnitt leeren. -->
+Schon im Code, aber noch nicht im Download:
+- **Vulkan:** FSR 3.1, HDR und eine dynamische Auflösung, die sich nach dem Tempo der Grafikkarte richtet
+- **Schwächere PCs:** eine Qualitätsstufe „Handheld-PC“, weniger Texturspeicher und Bildraten von 30 und 40
+- **Extras** im Titelmenü mit Reitern und einer Seite, auf der du gesehene Film-Zwischensequenzen noch einmal ansehen kannst
+- **In Arbeit:** einige Videos der Handlung in Echtzeit, ab Werk aus
+
+Alles: [CHANGELOG.de.md](CHANGELOG.de.md#noch-nicht-veröffentlicht).
+
 ## Was die PC-Version mitbringt
 
 Das Spiel bekommt einen eigenen Bereich „PC-Einstellungen“ in seinen Menüs, in allen Sprachen des Spiels. Ab Werk läuft es
@@ -66,12 +77,11 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 
 **Bild**
 - Interne Auflösung bis 3840 × 2160, dazu Supersampling bis 200 %
-- Bildrate 30, 40, 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
+- Bildrate 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
 - Bildformat 16:9, 21:9 oder passend zum Fenster (bis 32:9): mehr Bild an den Seiten statt gestreckt
 - Sichtfeld von 70 bis 120 Grad
 - Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA
-- Hochskalieren mit AMD FSR 1 oder, mit Vulkan, FSR 3.1
-- Mit Vulkan auch HDR und eine dynamische Auflösung, die sich nach dem Tempo der Grafikkarte richtet
+- Hochskalieren mit AMD FSR 1 für langsamere Grafikkarten
 - Spiegelungen, Umgebungsverdeckung, weiche Schattenränder, glatte Farbverläufe und einstellbares Leuchten, jedes für sich
 - Sol-Tal mit wechselndem Wetter: Wolken, Sandstürme und Gewitter, die durch die Wüste ziehen, nasser Boden, dazu Sonnenstrahlen
 - Tageszeit im Sol-Tal: Tag, Abend, Nacht, Morgen oder ein wechselnder Tag, mit Sternen, Mond und Schatten, die mitwandern
@@ -85,7 +95,6 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 
 **Komfort**
 - Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal, ebenso der Film vor dem Titelbild
-- Die Extras im Titelmenü haben Reiter und eine Seite, auf der du gesehene Film-Zwischensequenzen noch einmal ansehen kannst
 - Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt
 - Schnellmenü über dem laufenden Spiel und bis zu vier Einstellungsprofile, etwa für Fernseher und Laptop
 - Fotomodus mit freier Kamera und Bildschirmfotos als PNG
@@ -198,7 +207,7 @@ Das wäre viel Arbeit für wenig Gewinn. Wir haben die beiden Programme verglich
 - **Sie baut auf den Switch-1-Daten auf:** Die Switch-2-Version bringt nur drei kleine Zusatzpakete mit, alles andere kommt aus der
   Switch-1-Version.
 - **Kaum Neues:** Hinweise auf neue Spielinhalte haben wir nicht gefunden, schärfere Texturen oder bessere Modelle auch nicht. Höhere
-  Bildraten, 4K und Maussteuerung hat dieser Port schon, HDR noch nicht.
+  Bildraten, 4K und Maussteuerung hat dieser Port schon, HDR kommt [als Nächstes](#als-nächstes).
 </details>
 
 <details><summary><b>Kann ich eine NSP- oder XCI-Datei nehmen?</b></summary>

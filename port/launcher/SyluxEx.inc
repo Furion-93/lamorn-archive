@@ -30,7 +30,14 @@ constexpr float kNoScene = 4;  // seconds: so long after he was sent for his sce
 constexpr float kPaces[] = {1.15f, 1.25f, 1.35f}, kFurious = 1.5f;
 constexpr float kHurts = 1.3f, kTough = 0.85f;
 constexpr float kFury = 0.25f;  // of the health of the last phase
-constexpr float kAuras[][3] = {{0.8f, 0.05f, 0.95f}, {1, 0.03f, 0.3f}, {1, 0.16f, 0.02f}};
+// of each phase: its colour, the flames where they go out, and where they are hottest
+constexpr float kAuras[][3] = {{0.72f, 0.05f, 1}, {1, 0.03f, 0.26f}, {1, 0.16f, 0.02f}};
+constexpr float kTips[][3] = {{0.2f, 0.03f, 1}, {0.5f, 0, 0.5f}, {0.85f, 0.02f, 0.02f}}, kCores[][3] = {{1, 0.74f, 1}, {1, 0.62f, 0.5f}, {1, 0.86f, 0.42f}};
+// A wave runs from him over the ground when a phase begins, and when he gets furious: short, so that nobody takes it for his ring, which she has to
+// jump over. The one of his entrance goes further
+constexpr float kWaveLasts = 0.55f, kWaveGoes = 7, kFirstLasts = 1.3f, kFirstGoes = 22;  // seconds, meters
+constexpr float kFlares = 1.6f;  // seconds the aura is wild after it
+constexpr float kGoesOut = 1.2f;   // seconds it takes to go out when he is beaten
 constexpr float kLeap = 6, kTrails = 0.11f, kTrail = 1.8f;  // meters in one frame; seconds of his way the flames trail behind, at most so many meters
 struct Ex {
     u32 figure = 0, heart = 0;  // handles, 0: not found
@@ -41,6 +48,8 @@ struct Ex {
     bool fury = false;
     bool full = false;          // his bar was made to begin full
     float shows = 0;            // 0..1: how much of the aura
+    float flared = 99;          // seconds since a phase began
+    bool first = false;         // it was his entrance
     float black = 0;            // seconds the picture has been hidden
     float halts = 0;            // seconds in a pause, while it is hidden
     float begins = 0;           // seconds since he was sent for
@@ -75,6 +84,11 @@ u8* Kept(u8* world, u32* handle, const Guid& guid, bool looks) {  // the compone
     told = gEx.seconds;
     port::Log("sylux ex: phase %d, health %.0f of %.0f, pace %.2f%s", gEx.phase, health, gEx.most, gEx.set, gEx.fury ? ", furious" : "");
 }
+[[gnu::noinline]] void SetAura(const u8* figure, const float* m, float seconds);
+void GAME Seen(const u8* figure, float seconds) {
+    const u8* const entity = At<u8*>(figure, 0x20);
+    SetAura(figure, entity ? At<float*>(entity, 0x38) : nullptr, seconds);
+}
 // The numbers on their own, without the lock: g++ 13 for Windows ends with an internal error (choose_baseaddr) otherwise
 struct Room { float place[3], wide, high; };  // where he is seen, and how much of it is his
 [[gnu::noinline]] Room RoomOf(const u8* renderer, const float* m) {  // m: where his entity is, null: not known, and wide 0 if the box is not either
@@ -87,7 +101,7 @@ struct Room { float place[3], wide, high; };  // where he is seen, and how much 
     if (!(half > 0 && half < 12 && top > low && top - low < 12)) return room;
     return {{(box[0] + box[3]) / 2, low, (box[2] + box[5]) / 2}, std::clamp(half - kSpare, 1.9f, 3.2f), top - low};
 }
-float Rises(float at, float from, float to) {
+[[gnu::always_inline]] inline float Rises(float at, float from, float to) {  // inline: a call to it is too much for g++ 13 (Windows) as well
     const float x = std::clamp((at - from) / (to - from), 0.0f, 1.0f);
     return x * x * (3 - 2 * x);
 }
@@ -99,6 +113,10 @@ struct Flames { float amount, rage, turned; };
     const float first = Rises(at, kClenches, kBurns) * (0.24f + 0.08f * std::sin(at * 0.9f) * std::sin(at * 0.37f));
     return {step < kStrikes ? first : 0.6f + 0.4f * wild, wild, Rises(at, kClenches, kBurns)};
 }
+void Waves(port::nvn::Aura* aura) {
+    const float part = gEx.flared / (gEx.first ? kFirstLasts : kWaveLasts), left = std::max(1 - part, 0.0f);
+    aura->wave = 0.8f + (gEx.first ? kFirstGoes : kWaveGoes) * (1 - left * left), aura->wavy = left > 0 ? gEx.first ? left : 0.6f * left : 0;  // quick at first
+}
 [[gnu::noinline]] void Mixes(port::nvn::Aura* aura, const Room& room, float seconds) {
     aura->wide = room.wide, aura->high = room.high, aura->size = kTall;
     const float step = std::min(1.0f, seconds * 2), soon = std::min(1.0f, seconds * 9);
@@ -109,9 +127,14 @@ struct Flames { float amount, rage, turned; };
         aura->trail[i] += (to - aura->trail[i]) * soon;
         aura->place[i] = room.place[i], aura->colour[i] += (kAuras[gEx.phase][i] - aura->colour[i]) * step;
     }
-    aura->rage += ((gEx.fury ? 1.0f : 0.25f * (float)gEx.phase) - aura->rage) * step;
+    const auto turns = [&](float* to, const float* colour) { for (int i = 0; i < 3; i++) to[i] += (colour[i] - to[i]) * step; };
+    turns(aura->tip, kTips[gEx.phase]), turns(aura->core, kCores[gEx.phase]);
+    const float flare = 1 - Rises(gEx.flared, 0.2f, kFlares);
+    aura->rage += (std::max(gEx.fury ? 1.0f : 0.25f * (float)gEx.phase, flare) - aura->rage) * (flare > 0.5f ? soon : step);
     aura->turned = gEx.shows, aura->strict = 1;  // his blows too
-    aura->seconds = gEx.seconds, aura->amount = gEx.shows * (gEx.fury ? 1.0f : 0.6f + 0.12f * (float)gEx.phase);
+    aura->seconds = gEx.seconds, aura->amount = gEx.shows * std::min(1.0f, (gEx.fury ? 1.0f : 0.6f + 0.12f * (float)gEx.phase) + 0.4f * flare);
+    aura->arcs = gEx.shows * std::min(1.0f, (gEx.fury ? 1.0f : 0.3f + 0.2f * (float)gEx.phase) + flare);
+    Waves(aura);
 }
 [[gnu::noinline]] void SetAura(const u8* figure, const float* m, float seconds) {
     const Room room = m ? RoomOf(At<const u8*>(figure, kRenderer), m) : Room{};
@@ -122,8 +145,10 @@ struct Flames { float amount, rage, turned; };
 [[gnu::noinline]] void Entering(port::nvn::Aura* aura, const Room& room, float seconds) {
     const Flames flames = Ignites(gEx.step);
     if (room.wide > 0) Mixes(aura, room, seconds);
-    for (int i = 0; i < 3; i++) aura->colour[i] = kAuras[0][i];
+    for (int i = 0; i < 3; i++) aura->colour[i] = kAuras[0][i], aura->tip[i] = kTips[0][i], aura->core[i] = kCores[0][i];
     aura->rage = flames.rage, aura->turned = flames.turned, aura->strict = 0, aura->amount = room.wide > 0 ? flames.amount : 0, aura->seconds = gEx.seconds;
+    aura->arcs = flames.turned * (gEx.step < kStrikes ? 0.5f : 0.3f + 0.7f * flames.rage);  // they gather while he clenches his fist
+    Waves(aura);
 }
 [[gnu::noinline]] void EntranceAura(const u8* actor, float seconds) {
     const Room room = RoomOf(actor ? At<const u8*>(actor, kActorRenderer) : nullptr, nullptr);
@@ -146,14 +171,15 @@ void Cover(bool on) {
 void EndEx() { Cover(false), gEx = {}, NoAura(); }  // the next fight begins from nothing
 // The drone in Base Camp that offers him: his last colour, and the place is its middle
 [[gnu::noinline]] void Hovers(port::nvn::Aura* aura, const float* m, float seconds) {  // without the lock, as Mixes
-    aura->wide = 1.2f, aura->high = aura->size = 2.4f, aura->amount = 0.55f, aura->seconds += seconds, aura->rage = aura->turned = 0;
-    for (int i = 0; i < 3; i++) aura->place[i] = m[4 * i + 3] - (i == 1 ? aura->high / 2 : 0), aura->colour[i] = kAuras[kLastPhase][i], aura->trail[i] = 0;
+    aura->wide = 1.2f, aura->high = aura->size = 2.4f, aura->amount = 0.55f, aura->seconds += seconds, aura->rage = aura->turned = aura->wavy = 0, aura->arcs = 0.35f;
+    for (int i = 0; i < 3; i++) aura->tip[i] = kTips[kLastPhase][i], aura->core[i] = kCores[kLastPhase][i], aura->place[i] = m[4 * i + 3] - (i == 1 ? aura->high / 2 : 0), aura->colour[i] = kAuras[kLastPhase][i], aura->trail[i] = 0;
 }
 [[gnu::noinline]] void DroneAura(const float* m, float seconds) {
     std::lock_guard lock(gMoodLock);
     gImages = 0, gGlows = m != nullptr;
     if (m) Hovers(&gAura, m, seconds);
 }
+void Flares() { gEx.flared = 0, gEx.first = false; }
 void GAME Hastens(u8* figure) {
     u8** const to = At<u8**>(figure, kModel);
     u8* const model = to ? *to : nullptr;
@@ -171,8 +197,11 @@ bool GAME Entrance(u8* world, float seconds) {  // true while it is to be seen
     if (!Enters(scene) || gEx.stands) return false;
     gEx.step = step;
     if (step < kRift) return false;
+    if (step >= kStrikes && !gEx.first) gEx.first = true, gEx.flared = 0;
     gEntered = true, gEx.shows = step >= kStrikes ? 1.0f : 0.0f;  // the fight goes on with all of it
-    EntranceAura(Kept(world, &gEx.actor, kActor, gEx.frames % 8 == 0), seconds);
+    const u8* const actor = Kept(world, &gEx.actor, kActor, gEx.frames % 8 == 0);
+    if (!actor && step >= kCalms) return false;  // the scene stands at its end for a moment, and he is the one of the fight already
+    EntranceAura(actor, seconds);
     return true;
 }
 // Until the fight is on. His scene comes a few frames after he was sent for; if it does not, or something else goes wrong, the picture comes back
@@ -198,25 +227,24 @@ void GAME ExFrame(u8* world, float seconds) {
         return;
     }
     gEx.halts = 0;
-    gEx.seconds += seconds;
-    const bool looks = ++gEx.frames % 16 == 0;  // through the whole list
+    gEx.seconds += seconds, gEx.flared += seconds;
+    const bool looks = ++gEx.frames % (gEx.step >= kCalms && !gEx.stands ? 2 : 16) == 0;  // through the whole list; he is needed at once after the scene
     u8 *const figure = Kept(world, &gEx.figure, kFigure, looks), *const heart = Kept(world, &gEx.heart, kBosses[kEx].heart, looks);
     const bool enters = Entrance(world, seconds), waits = Waits(world, seconds, figure && heart);
     Cover(waits);
+    u8* const phases = heart ? At<u8*>(heart, kPhases) : nullptr;
+    // the most counts the parts of the finale before this one: his bar would begin at half. Already in his entrance, or the bar is seen to fill
+    if (phases && !gEx.full && At<float>(phases, kLeft) > 0) gEx.full = true, At<float>(phases, kMost) = At<float>(phases, kLeft);
     if (enters) return;
-    if (!Fights() || !figure || !heart) return gRun.won ? (void)0 : NoAura();
-    u8* const phases = At<u8*>(heart, kPhases);
-    if (!phases) return;
-    // the most counts the parts of the finale before this one: his bar would begin at half
-    if (!gEx.full) gEx.full = true, At<float>(phases, kMost) = At<float>(phases, kLeft);
+    if (gRun.won && figure) return gEx.shows = std::max(0.0f, gEx.shows - seconds / kGoesOut), Seen(figure, seconds);  // it goes out with him
+    if (!Fights() || !figure || !phases) return gRun.won ? (void)0 : NoAura();
     const int phase = std::clamp(At<int>(phases, kPhase), 0, kLastPhase);
-    if (phase != gEx.phase) gEx.phase = phase, gEx.most = 0, port::Log("sylux ex: phase %d", phase + 1);
+    if (phase != gEx.phase) gEx.phase = phase, gEx.most = 0, Flares(), port::Log("sylux ex: phase %d", phase + 1);
     const float health = Fn_7100701694(heart, world);
     gEx.most = std::max(gEx.most, health);
-    if (phase == kLastPhase && !gEx.fury && gEx.most > 0 && health < kFury * gEx.most) gEx.fury = true, port::Log("sylux ex: furious");
-    Hastens(figure);
+    if (phase == kLastPhase && !gEx.fury && gEx.most > 0 && health < kFury * gEx.most) gEx.fury = true, Flares(), port::Log("sylux ex: furious");
+    if (gEx.stands) Hastens(figure);
     gEx.shows = std::min(1.0f, gEx.shows + seconds);
-    const u8* const entity = At<u8*>(figure, 0x20);
-    SetAura(figure, entity ? At<float*>(entity, 0x38) : nullptr, seconds);
+    Seen(figure, seconds);
     LogEx(health);
 }

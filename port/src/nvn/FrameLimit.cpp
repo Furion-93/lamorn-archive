@@ -81,6 +81,8 @@ float StepClock::Next(double dt, int fps) {
         *this = {};
         return 1.0f / 60.0f;
     }
+    if (fps > 0 && fps < 60) return NextOfSome(dt, fps);
+    mSteps = 1;
     const double target = fps > 0 ? 1.0 / fps : kShortest;
     dt = std::min(dt, 0.05);  // a hitch is no reason to run the next steps differently
     if (mAverage <= 0) mAverage = dt;
@@ -94,6 +96,28 @@ float StepClock::Next(double dt, int fps) {
     if (mStep > 0) mError = std::clamp(mError + dt - mStep, -0.05, 0.05);
     mStep = std::clamp(mAverage + mError * 0.1, std::min(target, kLongest), kLongest);
     return (float)mStep;
+}
+
+float StepClock::NextOfSome(double dt, int fps) {
+    constexpr double kLongest = 1.0 / 60;
+    const double target = 1.0 / fps;
+    dt = std::min(dt, 0.1);
+    if (mSteps < 2) *this = {}, mSteps = 2;
+    if (mAverage <= 0) mAverage = dt;
+    mAverage += (dt - mAverage) * 0.1;
+    mHolds = mAverage < target * (mHolds ? 1.06 : 1.03);
+    double image = target;
+    if (mHolds) {
+        mError = mStep = 0;
+    } else {
+        if (mStep > 0) mError = std::clamp(mError + dt - mStep, -0.05, 0.05);
+        image = std::max(mAverage + mError * 0.1, target);
+    }
+    if (image > 2 * kLongest * (mSteps == 3 ? 0.98 : 1.02)) mSteps = 3;
+    else mSteps = 2;
+    const double step = std::min(image / mSteps, kLongest);
+    if (!mHolds) mStep = step * mSteps;
+    return (float)step;
 }
 
 int DisplayRefreshRate() {
@@ -110,6 +134,7 @@ int DisplayRefreshRate() {
 }  // namespace gl
 
 static std::atomic<float> gStep{1.0f / 60.0f};
+static std::atomic<int> gSteps{1};
 
 static std::atomic<bool> gLoading{false};        // and there is a frame limit to lift
 static std::atomic<bool> gLoadingScreen{false};  // LoadWatch sees one
@@ -213,6 +238,7 @@ void LimitFrameRate(int presentInterval) {
     const auto now = gl::Clock::now();
     const float step = clock.Next(std::chrono::duration<double>(now - last).count(), fps);
     const int fixed = TestStepRate();
+    gSteps.store(fixed ? 1 : clock.Steps(), std::memory_order_relaxed);
     gStep.store(fixed ? 1.0f / (float)fixed : step, std::memory_order_relaxed);
     last = now;
 }
@@ -220,3 +246,4 @@ void LimitFrameRate(int presentInterval) {
 }  // namespace port::nvn
 
 float port::GameStep() { return port::nvn::gStep.load(std::memory_order_relaxed); }
+int port::GameSteps() { return port::nvn::gSteps.load(std::memory_order_relaxed); }

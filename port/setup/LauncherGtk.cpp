@@ -218,7 +218,7 @@ void DeckSettings() {
     const path file = gGame / "pc_settings.ini";
     std::error_code ec;
     if (!OnDeck() || setup::sfs::exists(file, ec)) return;
-    setup::Values v = setup::QualityValues(0);
+    setup::Values v = setup::QualityValues(1);
     v["Fullscreen"] = "1", v["WindowSize"] = "720", v["Resolution"] = "720";
     setup::WriteSettings(file, v);
 }
@@ -757,7 +757,7 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     g_signal_connect(gQuality, "changed", G_CALLBACK(+[](GtkComboBox* c, gpointer) {
         const int level = gtk_combo_box_get_active(c);
         if (gFilling) return;
-        if (level != setup::kCustom) return Keep(setup::QualityValues(level), setup::QualityTip(level));
+        if (level != setup::kCustom) return Keep(setup::QualityChoice(level, setup::ReadSettings(gGame / "pc_settings.ini")), setup::QualityTip(level));
         Say("", Tone::Plain);
         Show(Page::Advanced);
     }), nullptr);

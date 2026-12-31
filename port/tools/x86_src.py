@@ -310,7 +310,7 @@ LEFT_S0 = {
 # Result types smaller than what the function writes: on the Switch the rest landed in unused stack, here on saved
 # registers. All 13,216 direct calls compared with the stores through x8 in the original, no other is too small.
 _SHADOWS = 'extern "C" bool mp4x_take_shadow_scale(void* self, bool made); extern "C" void mp4x_scale_shadow_map(void* words); ' \
-    'extern "C" u32 mp4x_shadow_scale; '
+    'extern "C" u32 mp4x_shadow_halves; '
 # Settings of the port (launcher/View.cpp, launcher/Shadows.cpp): with their standard values nothing changes.
 PORT = {
     # The end of the story leaves a new game in the save (Init8F7564: logbook, times and the finished mark stay, items and rooms do not) and
@@ -428,10 +428,10 @@ PORT = {
         ('        new ((frame + 0x488)) Result(Fn_7100DA3A90());  // cold\n',
          '        new ((frame + 0x488)) Result(Fn_7100DA3A90()); mp4x_scale_shadow_map(frame + 0x488);  // cold\n'),
         ('    if (v22 == 0) {\n', '    if (v22 == 0 || renew) {\n'),
-        ('            At<u32>((void*)t82, 0x0) = m44;\n', '            At<u32>((void*)t82, 0x0) = m44 * mp4x_shadow_scale;\n'),
-        ('            u64 l4 = 0x800;\n', '            u64 l4 = 0x800u * mp4x_shadow_scale;\n'),
-        ('                if (!(v74 > 0x800u)) {\n', '                if (!(v74 > 0x800u * mp4x_shadow_scale)) {\n'),
-        ('(v74 == 0 ? 0 : 0x800u / v74);\n', '(v74 == 0 ? 0 : 0x800u * mp4x_shadow_scale / v74);\n')],
+        ('            At<u32>((void*)t82, 0x0) = m44;\n', '            At<u32>((void*)t82, 0x0) = m44 * mp4x_shadow_halves / 2;\n'),
+        ('            u64 l4 = 0x800;\n', '            u64 l4 = 0x400u * mp4x_shadow_halves;\n'),
+        ('                if (!(v74 > 0x800u)) {\n', '                if (!(v74 > 0x400u * mp4x_shadow_halves)) {\n'),
+        ('(v74 == 0 ? 0 : 0x800u / v74);\n', '(v74 == 0 ? 0 : 0x400u * mp4x_shadow_halves / v74);\n')],
 }
 
 

@@ -64,7 +64,7 @@ console; what changes is up to you.
 
 **Picture**
 - Internal resolution up to 3840 × 2160, plus supersampling up to 200 %
-- Frame rate 60, 90, 120, 144 or unlimited, the game speed stays the same
+- Frame rate 30, 40, 60, 90, 120, 144 or unlimited, the game speed stays the same
 - Aspect ratio 16:9, 21:9 or that of the window (up to 32:9): more picture at the sides, not stretched
 - Field of view from 70 to 120 degrees
 - Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA

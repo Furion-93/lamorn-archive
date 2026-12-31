@@ -278,12 +278,12 @@ Config ConfigFromEnvironment() {
         else Log("MP4_FOV=%s is no angle from 60 to 130, keeping %d", v, c.fieldOfView);
     }
     if (const char* v = Env("MP4_SHADOWS")) {
-        if (!std::strcmp(v, "1") || !std::strcmp(v, "2") || !std::strcmp(v, "4")) c.shadows = *v - '0';
-        else Log("MP4_SHADOWS=%s is not 1, 2 or 4, keeping %d", v, c.shadows);
+        if (!std::strcmp(v, "0") || !std::strcmp(v, "1") || !std::strcmp(v, "2") || !std::strcmp(v, "4")) c.shadows = *v - '0';
+        else Log("MP4_SHADOWS=%s is not 0 (half), 1, 2 or 4, keeping %d", v, c.shadows);
     }
     if (const char* v = Env("MP4_DETAIL")) {
-        if (!std::strcmp(v, "1") || !std::strcmp(v, "2") || !std::strcmp(v, "4")) c.objectDetail = *v - '0';
-        else Log("MP4_DETAIL=%s is not 1, 2 or 4, keeping %d", v, c.objectDetail);
+        if (!std::strcmp(v, "0") || !std::strcmp(v, "1") || !std::strcmp(v, "2") || !std::strcmp(v, "4")) c.objectDetail = *v - '0';
+        else Log("MP4_DETAIL=%s is not 0 (less), 1, 2 or 4, keeping %d", v, c.objectDetail);
     }
     if (const char* v = Env("MP4_VSYNC")) {
         if (!std::strcmp(v, "0") || !std::strcmp(v, "1")) c.vsync = *v - '0';
@@ -291,9 +291,9 @@ Config ConfigFromEnvironment() {
     }
     if (const char* v = Env("MP4_FPS")) {
         bool known = false;
-        for (const char* rate : {"0", "60", "90", "120", "144"}) known |= !std::strcmp(v, rate);
+        for (const char* rate : {"0", "30", "40", "60", "90", "120", "144"}) known |= !std::strcmp(v, rate);
         if (known) c.fps = std::atoi(v);
-        else Log("MP4_FPS=%s is not 60, 90, 120, 144 or 0, keeping %d", v, c.fps);
+        else Log("MP4_FPS=%s is not 30, 40, 60, 90, 120, 144 or 0, keeping %d", v, c.fps);
     }
     if (const char* v = Env("MP4_LOAD_FPS")) {
         if (!std::strcmp(v, "0") || !std::strcmp(v, "120") || !std::strcmp(v, "240") || !std::strcmp(v, "1000"))

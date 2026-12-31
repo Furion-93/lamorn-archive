@@ -585,7 +585,7 @@ void Command(int id, int code) {
         case kQuality:
             if (code == CBN_SELCHANGE) {
                 const int level = (int)SendMessageW(Item(kQuality), CB_GETCURSEL, 0, 0);
-                if (level != setup::kCustom) return KeepSettings(setup::QualityValues(level), setup::QualityTip(level));
+                if (level != setup::kCustom) return KeepSettings(setup::QualityChoice(level, setup::ReadSettings(SettingsFile())), setup::QualityTip(level));
                 Say(L"", kDim);
                 Show(Page::Advanced);
             }

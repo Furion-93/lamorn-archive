@@ -416,14 +416,14 @@ const std::vector<Option> kOptions = {
      "Smooth floors, water and metal mirror what the picture shows. Needs a faster graphics card.", 0, {{0, "aus", "off"}, {1, "niedrig", "low"}, {2, "hoch", "high"}}},
     {"Sharpening", "Nachschärfen", "Sharpening", "Schärft das fertige Bild nach.", "Makes the finished picture sharper.", 0,
      {{0, "aus", "off"}, {20, "20 %", "20 %"}, {40, "40 %", "40 %"}, {60, "60 %", "60 %"}, {80, "80 %", "80 %"}, {100, "100 %", "100 %"}}},
-    {"Shadows", "Schattenauflösung", "Shadow resolution", "Feinere Schatten von beweglichen Dingen. Braucht mehr Speicher auf der Grafikkarte.",
-     "Finer shadows of moving things. Needs more memory on the graphics card.", 1, {{1, "wie das Spiel", "like the game"}, {2, "2x", "2x"}, {4, "4x", "4x"}}},
+    {"Shadows", "Schattenauflösung", "Shadow resolution", "Wie fein die Schatten von beweglichen Dingen und Lampen sind. Niedrig hilft schwachen Grafikkarten, 2x und 4x brauchen mehr Speicher.",
+     "How fine the shadows of moving things and lamps are. Low helps slow graphics cards, 2x and 4x need more memory.", 1, {{0, "niedrig", "low"}, {1, "wie das Spiel", "like the game"}, {2, "2x", "2x"}, {4, "4x", "4x"}}},
     {"ShadowEdges", "Schattenränder", "Shadow edges", "Weich: Die Ränder von Schatten laufen sanfter aus.",
      "Soft: the edges of shadows fade out more gently.", 0, {{0, "wie das Spiel", "like the game"}, {1, "weich", "soft"}}},
-    {"ObjectDetail", "Objektdetails", "Object detail", "Ferne Dinge und Figuren bleiben länger genau. Braucht eine schnellere Grafikkarte.",
-     "Distant things and characters stay detailed for longer. Needs a faster graphics card.", 1, {{1, "wie das Spiel", "like the game"}, {2, "hoch", "high"}, {4, "ultra", "ultra"}}},
-    {"FrameRate", "Bildrate", "Frame rate", "Höchstens so viele Bilder pro Sekunde. Das Spieltempo bleibt normal.", "Images per second at most. The game keeps its normal speed.", 60,
-     {{60, "60", "60"}, {90, "90", "90"}, {120, "120", "120"}, {144, "144", "144"}, {0, "unbegrenzt", "unlimited"}}},
+    {"ObjectDetail", "Objektdetails", "Object detail", "Bis zu welcher Entfernung Dinge und Figuren genau bleiben. Niedrig hilft schwachen PCs, Hoch und Ultra brauchen mehr Leistung.",
+     "How far away things and characters stay detailed. Low helps slow PCs, High and Ultra need a faster graphics card.", 1, {{0, "niedrig", "low"}, {1, "wie das Spiel", "like the game"}, {2, "hoch", "high"}, {4, "ultra", "ultra"}}},
+    {"FrameRate", "Bildrate", "Frame rate", "Höchstens so viele Bilder pro Sekunde. 40 oder 30 für schwache PCs: ruhiger als schwankende 60, bei normalem Spieltempo.", "Images per second at most. 40 or 30 for slow PCs: calmer than an uneven 60, at the normal speed of the game.", 60,
+     {{30, "30", "30"}, {40, "40", "40"}, {60, "60", "60"}, {90, "90", "90"}, {120, "120", "120"}, {144, "144", "144"}, {0, "unbegrenzt", "unlimited"}}},
     {"VSync", "V-Sync", "V-Sync", "Zeigt jedes Bild im Takt des Bildschirms, ohne Risse im Bild.", "Shows each image together with the display, without torn images.", -1,
      {{-1, "wie das Spiel", "like the game"}, {0, "aus", "off"}, {1, "an", "on"}}},
 };
@@ -449,12 +449,15 @@ static const struct {
     const char* key;
     int standard, level[kCustom];
 } kLevels[] = {
-    {"Resolution", 0, {720, 0, 0, 0}},
-    {"Upscaling", 100, {100, 100, 100, 100}},
-    {"Supersampling", 100, {100, 100, 125, 200}},
-    {"FullScale", 1, {0, 1, 1, 1}},
-    {"Anisotropy", 0, {2, 0, 8, 16}},
-    {"TextureDetail", 0, {5, 0, 0, -5}},
+    {"Resolution", 0, {720, 720, 0, 0, 0}},
+    {"Upscaling", 100, {67, 77, 100, 100, 100}},
+    {"Upscaler", 1, {1, 1, 1, 1, 1}},
+    {"Supersampling", 100, {100, 100, 100, 125, 200}},
+    {"FullScale", 1, {1, 1, 1, 1, 1}},
+    {"Anisotropy", 0, {2, 2, 0, 8, 16}},
+    {"TextureDetail", 0, {5, 5, 0, 0, -5}},
+    {"Shadows", 1, {0, 0, 1, 1, 1}},
+    {"ObjectDetail", 1, {0, 0, 1, 1, 1}},
 };
 
 int QualityOf(const Values& values) {
@@ -470,15 +473,22 @@ Values QualityValues(int level) {
     for (const auto& l : kLevels) out[l.key] = std::to_string(l.level[level]);
     return out;
 }
+Values QualityChoice(int level, const Values& now) {
+    Values out = QualityValues(level);
+    if (level == 0) out["FrameRate"] = "40";
+    else if (QualityOf(now) == 0 && NumberOf(now, "FrameRate", 60) == 40) out["FrameRate"] = "60";
+    return out;
+}
 std::vector<const char*> QualityNames() {
-    return {T("Niedrig", "Low"), T("Original", "Original"), T("Hoch", "High"), T("Ultra", "Ultra"), T("Eigene", "Custom")};
+    return {T("Handheld-PC", "Handheld PC"), T("Niedrig", "Low"), T("Original", "Original"), T("Hoch", "High"), T("Ultra", "Ultra"), T("Eigene", "Custom")};
 }
 const char* QualityTip(int level) {
     switch (level) {
-        case 0: return T("Für schwache Grafikkarten: 1280 x 720, weichere 3D-Szene.", "For slow graphics cards: 1280 x 720, softer 3D scene.");
-        case 1: return T("Filter und Texturen wie im Spiel, Auflösung wie das Fenster.", "Filters and textures like the game, resolution like the window.");
-        case 2: return T("Ruhigere Kanten und schärfere Böden und Wände.", "Calmer edges, sharper floors and walls.");
-        case 3: return T("Doppelte Auflösung und schärfste Texturen. Braucht eine sehr schnelle Grafikkarte.",
+        case 0: return T("Für Steam Deck und sehr schwache PCs: wie Niedrig, noch kleinere 3D-Szene, 40 Bilder pro Sekunde.", "For Steam Deck and very slow PCs: like Low, an even smaller 3D scene, 40 images per second.");
+        case 1: return T("Für schwache Grafikkarten: 1280 x 720 mit FSR, einfachere Schatten und ferne Dinge.", "For slow graphics cards: 1280 x 720 with FSR, simpler shadows and distant things.");
+        case 2: return T("Filter und Texturen wie im Spiel, Auflösung wie das Fenster.", "Filters and textures like the game, resolution like the window.");
+        case 3: return T("Ruhigere Kanten und schärfere Böden und Wände.", "Calmer edges, sharper floors and walls.");
+        case 4: return T("Doppelte Auflösung und schärfste Texturen. Braucht eine sehr schnelle Grafikkarte.",
                          "Twice the resolution and the sharpest textures. Needs a very fast graphics card.");
         default: return "";
     }

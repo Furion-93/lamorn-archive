@@ -66,7 +66,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 
 **Bild**
 - Interne Auflösung bis 3840 × 2160, dazu Supersampling bis 200 %
-- Bildrate 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
+- Bildrate 30, 40, 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
 - Bildformat 16:9, 21:9 oder passend zum Fenster (bis 32:9): mehr Bild an den Seiten statt gestreckt
 - Sichtfeld von 70 bis 120 Grad
 - Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA

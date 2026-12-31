@@ -15,26 +15,27 @@ extern "C" uint32_t mp4x_spot_sizes[5] __asm__("g_71013C3420");  // 128 to 2048;
 extern "C" float mp4x_atlas_size __asm__("g_71013BF530");        // 2048.0f, only read by Init137A63C
 
 extern "C" {
-uint32_t mp4x_shadow_scale = 1;
+uint32_t mp4x_shadow_halves = 2;  // twice the factor: 1 is "Low", 2 the game
 }
 
 // at the start of Init137A63C, on the render thread: true if the map of `self` has to be made again
 GAME bool mp4x_take_shadow_scale(void* self, bool made) {
-    const uint32_t scale = (uint32_t)port::settings::Value(port::settings::Shadows);
-    if (scale != mp4x_shadow_scale) {
-        for (uint32_t& s : mp4x_spot_sizes) s = s / mp4x_shadow_scale * scale;
-        mp4x_atlas_size = 2048.0f * (float)scale;
-        mp4x_shadow_scale = scale;
+    const int value = port::settings::Value(port::settings::Shadows);
+    const uint32_t halves = value ? 2 * (uint32_t)value : 1;
+    if (halves != mp4x_shadow_halves) {
+        for (uint32_t& s : mp4x_spot_sizes) s = s * halves / mp4x_shadow_halves;
+        mp4x_atlas_size = 1024.0f * (float)halves;
+        mp4x_shadow_halves = halves;
     }
     static std::unordered_map<void*, uint32_t> sMade;
     uint32_t& has = sMade[self];
-    if (made && has == scale) return false;
-    has = scale;
-    std::fprintf(stderr, "[mp4x] shadow map: %u x %u\n", 2048 * scale, 2048 * scale);
+    if (made && has == halves) return false;
+    has = halves;
+    std::fprintf(stderr, "[mp4x] shadow map: %u x %u\n", 1024 * halves, 1024 * halves);
     return true;
 }
 
 // The description of that texture as Fn_7100DA3A90 makes it: u32 width, height, 1, width, height, 1, format, 1, then a flag
 GAME void mp4x_scale_shadow_map(uint32_t* words) {
-    for (int i : {0, 1, 3, 4}) words[i] *= mp4x_shadow_scale;
+    for (int i : {0, 1, 3, 4}) words[i] = words[i] * mp4x_shadow_halves / 2;
 }

@@ -15,11 +15,11 @@ void TellQuality() {
     static double held = 0;
     static bool shown = false;  // TryQuality has the level
     static int chosen = 0;      // by the player, before
-    static const char* const kNames[] = {"V_Low", "V_Original", "V_High", "V_Ultra"};
+    static const char* const kNames[] = {"V_HandheldPc", "V_Low", "V_Original", "V_High", "V_Ultra"};
     QualityTest& test = gQualityTest;
     const double now = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     if (gAskQuality.exchange(false)) {
-        test.Start(settings::Value(settings::FrameRate));
+        test.Start(settings::UsualFrameRate());
         shown = false, chosen = settings::Position(settings::Quality), gEndQuality = false;
         Log("quality: looks for the best level once the game shows");
     }
@@ -46,7 +46,7 @@ void TellQuality() {
         char text[80];
         std::snprintf(text, sizeof(text), " (%.0f FPS)", 1000 / test.ms[test.best]);
         message::Show("R_MsgBest", message::InGameLanguage(kNames[test.best]) + text);
-        Log("quality: %.1f, %.1f, %.1f, %.1f ms per image (0: not tried), best level %d", test.ms[0], test.ms[1], test.ms[2], test.ms[3], test.best);
+        Log("quality: %.1f, %.1f, %.1f, %.1f, %.1f ms per image (0: not tried), best level %d", test.ms[0], test.ms[1], test.ms[2], test.ms[3], test.ms[4], test.best);
     }
     gQualityRuns = false;
     settings::Touch();  // the row in the menu

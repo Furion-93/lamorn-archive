@@ -8,7 +8,7 @@ namespace port::nvn::gl {
 
 class QualityTest {
 public:
-    static constexpr int kLevels = 4;
+    static constexpr int kLevels = 5;
     static constexpr double kSettle = 1.2, kMeasure = 1.8;  // seconds: a new picture size takes 0.3 s to come, then its textures
     static constexpr int kFewest = 8;                       // images, on slow computers
     static constexpr double kReserve = 1.2;                 // fights take longer than what shows now

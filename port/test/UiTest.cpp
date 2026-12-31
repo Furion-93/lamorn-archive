@@ -57,7 +57,7 @@ static std::vector<uint8_t> Read(const std::vector<uint8_t>& png, int* w, int* h
 }
 
 // the level the search picks when an image takes so many milliseconds at each; *seconds: how long it took
-static int Best(std::array<double, 4> ms, int fps, double* seconds, int* tried) {
+static int Best(std::array<double, 5> ms, int fps, double* seconds, int* tried) {
     nvn::gl::QualityTest test;
     test.Start(fps);
     double t = 0;
@@ -81,13 +81,13 @@ int main(int, char**) {
     {  // the search for the best quality
         double seconds;
         int tried;
-        CHECK(Best({2, 3, 5, 9}, 60, &seconds, &tried) == 3 && tried == 4 && seconds > 11 && seconds < 13);
-        CHECK(Best({2, 3, 5, 9}, 120, &seconds, &tried) == 2);
-        CHECK(Best({6, 10, 15, 30}, 60, &seconds, &tried) == 1 && tried == 3);  // 15 ms leave no reserve
-        CHECK(Best({20, 20.5, 21, 40}, 60, &seconds, &tried) == 2);             // the processor sets the speed
-        CHECK(Best({30, 60, 90, 120}, 60, &seconds, &tried) == 0 && tried == 2);
-        CHECK(Best({6, 10, 15, 30}, 0, &seconds, &tried) == 1);                 // no limit: as for 60
-        CHECK(Best({500, 900, 0, 0}, 60, &seconds, &tried) == 0 && seconds < 20);
+        CHECK(Best({1, 2, 3, 5, 9}, 60, &seconds, &tried) == 4 && tried == 5 && seconds > 14 && seconds < 16);
+        CHECK(Best({1, 2, 3, 5, 9}, 120, &seconds, &tried) == 3);
+        CHECK(Best({4, 6, 10, 15, 30}, 60, &seconds, &tried) == 2 && tried == 4);  // 15 ms leave no reserve
+        CHECK(Best({20, 20, 20.5, 21, 40}, 60, &seconds, &tried) == 3);         // the processor sets the speed
+        CHECK(Best({30, 60, 90, 120, 150}, 60, &seconds, &tried) == 0 && tried == 2);
+        CHECK(Best({4, 6, 10, 15, 30}, 0, &seconds, &tried) == 2);                 // no limit: as for 60
+        CHECK(Best({500, 900, 0, 0, 0}, 60, &seconds, &tried) == 0 && seconds < 20);
         nvn::gl::QualityTest test;  // loading and pauses do not count
         test.Start(60);
         double t = 0;

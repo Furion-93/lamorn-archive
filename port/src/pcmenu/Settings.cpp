@@ -45,7 +45,7 @@ const Info kInfo[kIds] = {
     {"Hdr", Kind::Switch, 0},
     {"HdrWhite", Kind::Slider, 200, 100, 20, 15},
     {"HdrPeak", Kind::Named, 1000, 0, 0, 0, {400, 600, 800, 1000, 1500, 2000, 4000}, {"=400", "=600", "=800", "=1000", "=1500", "=2000", "=4000"}},
-    {"Quality", Kind::Named, 1, 0, 0, 0, {0, 1, 2, 3, 4}, {"V_Low", "V_Original", "V_High", "V_Ultra", "V_Custom"}},
+    {"Quality", Kind::Named, 2, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_HandheldPc", "V_Low", "V_Original", "V_High", "V_Ultra", "V_Custom"}},
     {"Renderer", Kind::Named, 1, 0, 0, 0, {0, 1}, {"=OpenGL", "=Vulkan"}, true},
     {"Anisotropy", Kind::Named, 0, 0, 0, 0, {0, 2, 4, 8, 16}, {"V_Game", "=2x", "=4x", "=8x", "=16x"}},
     {"TextureDetail", Kind::Named, 0, 0, 0, 0, {5, 0, -5}, {"V_Soft", "V_Game", "V_Sharp"}},
@@ -57,9 +57,9 @@ const Info kInfo[kIds] = {
     {"LightShafts", Kind::Slider, 0, 0, 25, 8},
     {"Occlusion", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "V_Low", "V_High"}},
     {"Reflections", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "V_Low", "V_High"}},
-    {"Shadows", Kind::Named, 1, 0, 0, 0, {1, 2, 4}, {"V_Game", "=2x", "=4x"}},
+    {"Shadows", Kind::Named, 1, 0, 0, 0, {0, 1, 2, 4}, {"V_Low", "V_Game", "=2x", "=4x"}},
     {"ShadowEdges", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Game", "V_Soft"}},
-    {"ObjectDetail", Kind::Named, 1, 0, 0, 0, {1, 2, 4}, {"V_Original", "V_High", "V_Ultra"}},
+    {"ObjectDetail", Kind::Named, 1, 0, 0, 0, {0, 1, 2, 4}, {"V_Low", "V_Original", "V_High", "V_Ultra"}},
     {"FieldOfView", Kind::Named, 86, 0, 0, 0, {70, 75, 80, 86, 90, 95, 100, 105, 110, 115, 120},
      {"=70", "=75", "=80", "V_Game", "=90", "=95", "=100", "=105", "=110", "=115", "=120"}},
     {"Weather", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_Off", "V_Changing", "V_Cloudy", "V_Haze", "V_Sandstorm", "V_Thunder"}},
@@ -67,7 +67,7 @@ const Info kInfo[kIds] = {
     {"WeatherStrength", Kind::Named, 1, 0, 0, 0, {0, 1, 2}, {"V_Weak", "V_Normal", "V_Strong"}},
     {"DayTime", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_Off", "V_Changing", "V_Day", "V_Evening", "V_Night", "V_Morning"}},
     {"DayLength", Kind::Named, 40, 0, 0, 0, {20, 40, 60, 90, 120}, {"=20 min", "=40 min", "=60 min", "=90 min", "=120 min"}},
-    {"FrameRate", Kind::Named, 60, 0, 0, 0, {60, 90, 120, 144, 0}, {"=60", "=90", "=120", "=144", "V_Unlimited"}},
+    {"FrameRate", Kind::Named, 60, 0, 0, 0, {30, 40, 60, 90, 120, 144, 0}, {"=30", "=40", "=60", "=90", "=120", "=144", "V_Unlimited"}},
     {"LoadRate", Kind::Named, 1000, 0, 0, 0, {0, 240, 1000}, {"V_Same", "=240", "V_Unlimited"}},
     {"Overlay", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "=FPS", "V_Details"}},
     {"Shaders", Kind::Named, 2, 0, 0, 0, {2, 0}, {"V_Later", "V_Wait"}},
@@ -158,12 +158,15 @@ constexpr struct {
     Id id;
     int value[kCustomQuality];
 } kLevels[] = {
-    {Resolution, {720, 0, 0, 0}},
-    {Upscaling, {100, 100, 100, 100}},
-    {Supersampling, {100, 100, 125, 200}},
-    {FullScale, {0, 1, 1, 1}},
-    {Anisotropy, {2, 0, 8, 16}},
-    {TextureDetail, {5, 0, 0, -5}},
+    {Resolution, {720, 720, 0, 0, 0}},
+    {Upscaling, {67, 77, 100, 100, 100}},
+    {Upscaler, {1, 1, 1, 1, 1}},  // FSR 3.1 takes more time
+    {Supersampling, {100, 100, 100, 125, 200}},
+    {FullScale, {1, 1, 1, 1, 1}},
+    {Anisotropy, {2, 2, 0, 8, 16}},
+    {TextureDetail, {5, 5, 0, 0, -5}},
+    {Shadows, {0, 0, 1, 1, 1}},
+    {ObjectDetail, {0, 0, 1, 1, 1}},
 };
 // What Compare shows as in the original
 constexpr Id kCompared[] = {PictureFormat, Resolution, Upscaling, Upscaler, Supersampling, FullScale, DynamicScale, Gamma, Contrast, Saturation, ColorFilter, Hdr, Anisotropy, TextureDetail,
@@ -175,7 +178,7 @@ using Clock = std::chrono::steady_clock;
 
 std::atomic<int> gValue[kIds];
 constexpr int kNothing = -1, kOriginal = kCustomQuality;
-std::atomic<int> gInstead{kNothing};  // kOriginal: Compare; 0..3: TryQuality
+std::atomic<int> gInstead{kNothing};  // kOriginal: Compare; below: TryQuality
 bool IsCompared(Id id) { return std::find(std::begin(kCompared), std::end(kCompared), id) != std::end(kCompared); }
 void OwnAgain(Id id) {
     if (id == Quality || IsCompared(id)) gInstead = kNothing;
@@ -219,6 +222,8 @@ int ValueAt(Id id, int position) {
 std::mutex gLevelLock;
 int gCustom[std::size(kLevels)];  // the player's own values, for the way back to "custom"
 bool gHasCustom = false;
+constexpr int kHandheldRate = 40;
+int gRateBefore = -1;  // the frame rate before "Handheld PC" set its own; -1: it did not, in this run
 
 void ReadQuality() {  // after a change of one of its settings
     std::lock_guard lock(gLevelLock);
@@ -327,6 +332,13 @@ void SetPosition(Id id, int position) {
                 const int to = v < kCustomQuality ? kLevels[i].value[v] : gHasCustom ? gCustom[i] : gValue[kLevels[i].id].load();
                 if (gValue[kLevels[i].id].exchange(to) != to) gStored[kLevels[i].id] = true;
             }
+            // "Handheld PC" also sets a frame rate, and takes it back. It is no part of the level: any other rate with it is fine
+            const int rate = gValue[FrameRate];
+            int wanted = rate;
+            if (v == 0 && rate != kHandheldRate) gRateBefore = rate, wanted = kHandheldRate;
+            else if (v && v < kCustomQuality && rate == kHandheldRate && (gRateBefore >= 0 || gValue[Quality] == 0))
+                wanted = gRateBefore >= 0 ? gRateBefore : kInfo[FrameRate].standard, gRateBefore = -1;
+            if (wanted != rate) gValue[FrameRate] = wanted, gStored[FrameRate] = true;
             gValue[Quality] = v;  // custom without values from before: the present ones stay
         }
         Log("settings: Quality = %d", v);
@@ -334,6 +346,7 @@ void SetPosition(Id id, int position) {
     }
     gValue[id] = v;
     gStored[id] = true;
+    if (id == FrameRate) gRateBefore = -1;
     Log("settings: %s = %d", kInfo[id].key, v);
     if (QualityValue(id, 0) != -1000) ReadQuality();
     Apply(id);
@@ -444,6 +457,12 @@ bool Compare() {
     return true;
 }
 bool Comparing() { return gInstead == kOriginal; }
+int UsualFrameRate() {
+    const int rate = Own(FrameRate);
+    if (rate != kHandheldRate || Own(Quality)) return rate;
+    std::lock_guard lock(gLevelLock);
+    return gRateBefore >= 0 ? gRateBefore : kInfo[FrameRate].standard;
+}
 void TryQuality(int level) { gInstead = level; }
 int TriedQuality() {
     const int instead = gInstead;

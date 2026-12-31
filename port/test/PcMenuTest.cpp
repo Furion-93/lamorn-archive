@@ -112,8 +112,8 @@ int main(int, char**) {
     SetPosition(Volume, 8);
     SetPosition(Contrast, 99);  // past the end
     CHECK(Value(Volume) == 40 && Value(Contrast) == 130);
-    const int rates[] = {60, 90, 120, 144};
-    for (int i = 0; i < 4; i++) {
+    const int rates[] = {30, 40, 60, 90, 120, 144};
+    for (int i = 0; i < 6; i++) {
         SetPosition(FrameRate, i);
         CHECK(Value(FrameRate) == rates[i] && Position(FrameRate) == i && Enabled(LoadRate));
     }
@@ -160,11 +160,13 @@ int main(int, char**) {
         CHECK(run(8, 5) == 100 && !changes);
     }
     CHECK(Value(FieldOfView) == 86 && Position(FieldOfView) == 3 && Value(Shadows) == 1);  // the game's own values are in reach
-    SetPosition(FieldOfView, LastPosition(FieldOfView)), SetPosition(Shadows, 2);
+    SetPosition(FieldOfView, LastPosition(FieldOfView)), SetPosition(Shadows, 3);
     CHECK(Value(FieldOfView) == 120 && Value(Shadows) == 4 && !Pending(FieldOfView) && !Pending(Shadows));
     Reset(FieldOfView), Reset(Shadows);
-    CHECK(Value(ObjectDetail) == 1 && LastPosition(ObjectDetail) == 2);
-    SetPosition(ObjectDetail, 2);
+    CHECK(Value(ObjectDetail) == 1 && LastPosition(ObjectDetail) == 3);
+    SetPosition(ObjectDetail, 0);
+    CHECK(Value(ObjectDetail) == 0);
+    SetPosition(ObjectDetail, 3);
     CHECK(Value(ObjectDetail) == 4 && !Pending(ObjectDetail));
     CHECK(Compare() && Value(ObjectDetail) == 1);  // F4 shows the original
     CHECK(Compare() && Value(ObjectDetail) == 4);
@@ -907,7 +909,22 @@ int main(int, char**) {
     Load();
     CHECK(Value(Quality) == kCustomQuality && Value(Anisotropy) == 8);
     for (Id id : {Resolution, Supersampling, FullScale, Anisotropy, TextureDetail}) Reset(id);
-    CHECK(Value(Quality) == 1);
+    CHECK(Value(Quality) == 2);
+    // "Handheld PC" sets a frame rate; the next level gives back the one before, a rate chosen meanwhile stays
+    SetPosition(FrameRate, 4);
+    SetPosition(Quality, 0);
+    CHECK(Value(FrameRate) == 40 && UsualFrameRate() == 120);
+    SetPosition(Quality, 1);
+    CHECK(Value(FrameRate) == 120 && Value(Quality) == 1 && Value(Shadows) == 0);
+    SetPosition(Quality, 0), SetPosition(FrameRate, 0);
+    CHECK(Value(Quality) == 0 && Value(FrameRate) == 30 && UsualFrameRate() == 30);
+    SetPosition(Quality, 2);
+    CHECK(Value(FrameRate) == 30);
+    SetPosition(FrameRate, 1);
+    SetPosition(Quality, 1);
+    CHECK(Value(FrameRate) == 40);  // the player's own 40
+    Reset(FrameRate), SetPosition(Quality, 2);
+    CHECK(Value(FrameRate) == 60 && Value(Shadows) == 1);
     // the end: after the settings are written, once, and it says whether to start again
     static int ends = 0;
     static bool again = false;
@@ -952,7 +969,7 @@ int main(int, char**) {
     }
     for (int level = 0; level < setup::kCustom; level++)
         for (const auto& [key, value] : setup::QualityValues(level)) CHECK(of(key) >= 0 && fits(settings::Of((settings::Id)of(key)), std::stoi(value)));
-    for (const auto& [key, value] : setup::QualityValues(1)) CHECK(std::stoi(value) == settings::Of((settings::Id)of(key)).standard);  // "Original"
+    for (const auto& [key, value] : setup::QualityValues(2)) CHECK(std::stoi(value) == settings::Of((settings::Id)of(key)).standard);  // "Original"
 
     // the windows of the randomizer's finds, made of the game's texts: another name in a title, and the part about the use without its heading
     const std::u16string colour{0x0E, 0, 3, 4, 0xFF00, 0xFF9D}, plain{0x0E, 0, 3, 4, 0, 0xFF00}, page{0x0E, 0, 4, 0};

@@ -109,6 +109,7 @@ const Info kInfo[kIds] = {
      {"V_Auto", "=English (US)", "=English (UK)", "=Deutsch", "=Français", "=Français (CA)", "=Italiano", "=Español", "=Español (LA)",
       "=Nederlands", "=Japanese", "=Chinese (S)", "=Chinese (T)", "=Korean"}, true},
     {"SkipScenes", Kind::Switch, 1},
+    {"TitlePlace", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"IntroFlight", Kind::Switch, 0},
     {"Switch2", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Randomizer", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
@@ -600,6 +601,7 @@ void Load() {
         for (const int n : Of(CrystalCount).values)
             if (std::atoi(v) == n) gValue[CrystalCount] = n;
     if (const char* v = std::getenv("MP4_CHIPSHOTS"); v && *v) gValue[ChipShots] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_TITLEPLACE"); v && *v) gValue[TitlePlace] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_LIVESCENES"); v && *v) gValue[LiveScenes] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_LIVEENDING"); v && *v) gValue[LiveEnding] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_TEXMEM"); v && *v) gValue[TextureMemory] = std::strcmp(v, "0") != 0;

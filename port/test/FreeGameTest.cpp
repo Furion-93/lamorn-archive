@@ -211,6 +211,9 @@ float mp4x_bossrush_force() { return 1; }
 bool mp4x_bossrush_on() { return false; }
 BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo, kNo, kNo, 1, true}; }
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
+bool mp4x_title_mood(port::nvn::Mood*) { return false; }
+bool mp4x_title_place() { return false; }
+extern "C" GAME bool mp4x_title_world(const u8*) { return false; }
 bool mp4x_bossrush_burst(port::nvn::Burst*) { return false; }
 extern "C" [[gnu::sysv_abi]] void mp4x_approach_step(u8*) {}
 extern "C" [[gnu::sysv_abi]] void mp4x_live_shot_step(u8*) {}

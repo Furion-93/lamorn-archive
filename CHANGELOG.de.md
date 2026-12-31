@@ -6,6 +6,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Titelbild in Echtzeit (WIP):** Hinter dem Titelmenü fährt Samus auf ihrem Motorrad durch das Sol-Tal, vom Nachmittag bis zum
+  Sonnenuntergang, vom Spiel selbst gezeichnet statt als Film. Ab Werk aus („Titelbild in Echtzeit“ auf der Seite System, nach einem
+  Neustart). Es braucht mehr Speicher und eine schnellere Grafikkarte als der Film. Auf einer echten Grafikkarte konnten wir es noch nicht messen
+- **Tageszeit im Sol-Tal:** Steht die Sonne woanders, bleiben Glanz und Ring der Nachmittagssonne nicht mehr am Himmel zurück
 - **Extras im Titelmenü:** Die 140 Einträge stehen jetzt in sechs Reitern: Figuren, Technik, Kreaturen, Orte, Storyboards und
   Zwischensequenzen. Geblättert wird mit L und R oder einem Klick auf den Namen. „Zwischensequenzen“ zeigt alle Szenen, die das Spiel als Film hat,
   in der Reihenfolge der Handlung und mit Namen: die 17 der Galerie und zehn weitere, die aufgehen, sobald du sie im Spiel gesehen hast. Für die

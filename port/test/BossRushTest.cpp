@@ -48,6 +48,8 @@ bool mp4x_scene_runs() { return sScene; }
 int sStep = 0;  // of his entrance
 const u8* mp4x_scene_name(int* steps) { return *steps = sStep, sScene && sStep ? kEntrance.bytes : nullptr; }
 const u8* mp4x_story_room(const u8*) { return sInRoom ? sRoom.bytes : nullptr; }
+extern "C" GAME bool mp4x_title_world(const u8*) { return false; }
+extern "C" GAME bool mp4x_title_mounts(bool) { return false; }
 constexpr int kVarmis = [] { int i = 0; while (!kBosses[i].roams) i++; return i; }();
 int& sStory = sBeaten[kVarmis];  // his stage of the story: 4 or more, he is dead
 int* mp4x_story_variable(u8*, const u8* variable) {

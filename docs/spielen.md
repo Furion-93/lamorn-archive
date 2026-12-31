@@ -113,6 +113,8 @@ gespeichert wurde.
 **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter, die man von Weitem kommen sieht. Wie oft und wie stark, stellen **Wetterwechsel** und **Wetterstärke** ein. Im Original gibt es das nicht.
 **Tageszeit im Sol-Tal** (ebenda, ab Werk aus) bringt Abendrot, Nacht mit Sternen und Mond und Morgen; „Wechselnd“ lässt in 40 Minuten einen Tag vergehen (**Länge eines Tages**: 20 bis 120). Die Schatten der Felsen wandern mit der Sonne.
 
+**Titelbild in Echtzeit (WIP)** (Seite System, ab Werk aus, nach einem Neustart) lässt Samus hinter dem Titelmenü durch das Sol-Tal fahren, vom Nachmittag bis zum Sonnenuntergang. Es braucht mehr Speicher und Grafikleistung als der Film.
+
 ## Paket mit Launcher (Windows und Linux)
 
 `tools/package.py` baut aus `build/x86link/mp4.exe` ein Paket für Spieler: `build/package/MP4.zip` mit dem Launcher

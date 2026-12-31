@@ -1129,6 +1129,7 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 '_Z10Init978E2CP9Obj978E2CPhS1_',   # these seven: SaveSlots.cpp
                 'Fn_7100C43F7C',   # AfterFinish.cpp
                 'Fn_7100EB0BE8', 'Fn_7100EB0D64',   # LiveEnding.cpp
+                '_Z11Init11DE168P10Obj11DE168f', 'Fn_7100975930', 'Fn_71005446B0', '_Z10InitEAFF1CP9ObjEAFF1CPhm',   # TitleWorld.cpp
                 '_Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose')   # LiveShots.cpp
 
 
@@ -1145,7 +1146,7 @@ def link_exe(objs, data_s, port_lib, extra=()):
         print(r.stderr[-4000:])
         return 1
     launcher = []
-    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Approach', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'LiveEnding', 'LiveShots', 'SaveSlots', 'Stalls'):
+    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Approach', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'LiveEnding', 'TitleWorld', 'LiveShots', 'SaveSlots', 'Stalls'):
         launcher.append(os.path.join(OUT, f'launcher_{name}.o'))
         r = subprocess.run([gxx, *LAUNCHER_FLAGS, '-c', os.path.join(ROOT, 'port', 'launcher', name + '.cpp'),
                             '-I', os.path.join(ROOT, 'port', 'include')] + cflags + ['-o', launcher[-1]],

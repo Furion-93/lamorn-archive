@@ -35,6 +35,7 @@ double mp4x_live_ending_played();  // for LiveShots.cpp: seconds of the film whi
 Seen mp4x_live_shot_show(int64_t picture, double played);  // LiveShots.cpp
 void mp4x_live_shot_end();
 bool mp4x_live_shot_covers();
+bool mp4x_title_place();  // TitleWorld.cpp: a place of the game is seen behind the menu, and the menu's film runs unseen, for its music
 
 namespace {
 
@@ -203,13 +204,14 @@ bool mp4x_live_ending_loaded(const u8* scene) {
 double mp4x_live_ending_played() { return gNow.outside && gNow.hidden && !gNow.skipped ? Played(Film()) : -1; }
 
 u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1) {
+    if (mp4x_title_place()) return 0;
     if (gNow.runs && gNow.dark) port::nvn::gl::HidePicture(kBlack);  // each image: the world does no step while the game fades out what was skipped
     gNow.seen = Shows();  // decided here for the whole image: the other one comes later in it. Without the 1 the world is drawn, and the film on it if it is asked to
     return gNow.seen == Seen::Film ? __real_Fn_7100EB0BE8(window, a1) : 0;
 }
 
 void __wrap_Fn_7100EB0D64(void* window, u64 a1) {
-    u8* const film = gNow.hidden || gNow.outside ? Film() : nullptr;
+    u8* const film = mp4x_title_place() ? At<u8*>(mp4x_films, kFirst) : gNow.hidden || gNow.outside ? Film() : nullptr;
     if (!film) {
         if (!gNow.runs) gNow.outside = false;  // it is closed
         return __real_Fn_7100EB0D64(window, a1);

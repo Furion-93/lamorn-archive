@@ -74,6 +74,9 @@ struct Mood {  // the rest room of the boss rush
     float night = 0;                        // 0..1: dark but for the light on the door, which falls this far (meters):
     float pool = 1;
     float lamp[2] = {}, wide = 0;           // and a light from above in the door's colour: its place from the door, along the wall and into the room; radius, 0 none
+                                            // (below 0: the title's menu stands on the left, and so much darker is it there. Then lamp[0] is how much of
+                                            // the last picture before a cut is still seen, 0..1, and `cut` counts these)
+    int cut = 0;
 };
 void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& mood);
 struct Burst {  // the last blow of a fight in the boss rush: the picture runs outward from where it hit, with sparks

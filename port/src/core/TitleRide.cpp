@@ -1,0 +1,119 @@
+#include "port/TitleRide.h"
+
+#include <algorithm>
+#include <cmath>
+#include <iterator>
+
+namespace port::titleride {
+namespace {
+
+constexpr float kPi = 3.14159265f, kDegree = kPi / 180;
+// The course: towards the Chrono Tower, a half circle, back beside it, another one. Flat sand and a few dunes, no rocks
+constexpr float kBegin[2] = {1682, 625}, kToTower[2] = {-0.9613f, -0.2756f}, kAside[2] = {0.2756f, -0.9613f};
+constexpr float kStraight = 750, kBend = 105;
+constexpr float kLookAhead = 20;      // she steers to the place of the course so far before her
+constexpr float kDissolve = 0.9f;     // seconds from one shot to the next
+constexpr float kFollow = 3.2f;       // how hard the camera's place is drawn to hers; its speed is kept, so it does not stay behind
+constexpr float kClear = 0.7f, kTouch = 0.2f;  // meters over the ground, and what it never comes below
+
+float Mix(float a, float b, float t) { return a + (b - a) * t; }
+float Soft(float t) { return t = std::clamp(t, 0.0f, 1.0f), Mix(t, t * t * (3 - 2 * t), 0.6f); }  // it hardly stands at either end: there is a cut
+
+}  // namespace
+
+const float Ride::kRound = 2 * kStraight + 2 * kPi * kBend;
+
+// The tower stands at 254 degrees from there, the sun of the game over it; a volcano at 34, clouds like a mountain at 324
+const Shot kShots[] = {
+    {0, {22, 0.40f, -0.70f, 252, 14, 50, kNoSun}, {12, 0.36f, -0.46f, 262, 7, 50, kNoSun}},       // the tower, then she before it
+    {360, {8, 0.28f, -0.20f, 48, 3, 42, kNoSun}, {10, 0.44f, -0.26f, 22, 5, 42, kNoSun}},         // in front of her
+    {690, {13, 0.34f, -0.34f, 292, 3, 44, kNoSun}, {10, 0.36f, -0.30f, 382, 4, 44, kNoSun}},       // round her while she takes the bend
+    {1080, {17, 0.34f, -0.42f, 264, 9, 48, 12}, {9.5f, 0.38f, -0.34f, 246, 6, 48, 8}},            // towards us, evening
+    {1480, {7.5f, 0.38f, -0.16f, 322, 4, 42, 7}, {10, 0.24f, -0.24f, 336, 6, 42, 4}},             // beside her
+    {1810, {64, 0.14f, -0.40f, 262, 5, 46, 4}, {34, 0.34f, -0.50f, 252, 8, 46, 0}},               // far away, the sun goes
+};
+const size_t kNumShots = std::size(kShots);
+
+void Ride::Way(float m, float at[2]) {
+    m = std::fmod(m, kRound);
+    if (m < 0) m += kRound;
+    const bool back = m >= kRound / 2;
+    if (back) m -= kRound / 2;
+    float on = std::min(m, kStraight), aside = 0;
+    if (m > kStraight) {
+        const float a = (m - kStraight) / kBend;
+        on += std::sin(a) * kBend, aside = (1 - std::cos(a)) * kBend;
+    }
+    if (back) on = kStraight - on, aside = 2 * kBend - aside;
+    for (int i = 0; i < 2; i++) at[i] = kBegin[i] + kToTower[i] * on + kAside[i] * aside;
+}
+
+void Ride::Step(float seconds, const float place[3], const float faces[2], float ground(void*, const float at[3]), void* world) {
+    seconds = std::clamp(seconds, 0.0f, 0.1f);
+    if (!mBegun) {
+        mBegun = true;
+        for (int i = 0; i < 3; i++) mPlace[i] = mLast[i] = place[i];
+    }
+    // where on the round: only ahead, so a crossing of the course cannot confuse it
+    float at[2], best = 1e9f, found = mMeters;
+    for (float m = 0; m < 40; m += 0.5f) {
+        Way(mMeters + m, at);
+        const float away = std::hypot(at[0] - place[0], at[1] - place[2]);
+        if (away < best - 0.001f) best = away, found = mMeters + m;
+    }
+    mMeters = std::fmod(found, kRound);
+    Way(mMeters + kLookAhead, at);
+    const float way = std::atan2(at[0] - place[0], at[1] - place[2]) - std::atan2(faces[0], faces[1]);
+    mStick[0] = std::clamp(-std::remainder(way, 2 * kPi) * 1.6f, -1.0f, 1.0f), mStick[1] = 1;
+    if (mStands > 3) mBack = 2, mStands = 0;  // against something: back a little, turning
+    if (mBack > 0) mBack -= seconds, mStick[0] = -mStick[0], mStick[1] = -1;
+
+    if (seconds > 0) {
+        const float gone = std::hypot(place[0] - mLast[0], place[2] - mLast[2]);
+        mStands = gone > 3 * seconds ? 0 : mStands + seconds;
+        if (gone > 20) for (int i = 0; i < 3; i++) mPlace[i] = place[i], mSpeed[i] = 0;  // she was put somewhere else
+        for (int i = 0; i < 3; i++) {
+            const float speed = (place[i] - mLast[i]) / seconds;
+            mSpeed[i] += (kFollow * kFollow * (place[i] - mPlace[i]) + 2 * kFollow * (speed - mSpeed[i])) * seconds;
+            mPlace[i] += mSpeed[i] * seconds;
+            mLast[i] = place[i];
+        }
+    }
+    int shot = (int)kNumShots - 1;
+    while (shot > 0 && mMeters < kShots[shot].from) shot--;
+    mSinceCut += seconds;
+    if (shot != mShot) {
+        if (mShot >= 0) mSinceCut = 0;
+        mShot = shot, mCuts++, mLift = 0;
+    }
+    const Shot& s = kShots[mShot];
+    const float to = mShot + 1 < (int)kNumShots ? kShots[mShot + 1].from : kRound, t = Soft((mMeters - s.from) / (to - s.from));
+    for (int n = 0; n < 4 && ground; n++) {  // over what is in the way. Looking down moves it again
+        const View v = Look(s.begin, s.end, t, mLift);
+        const float want = std::max(mLift + ground(world, v.place) + kClear - v.place[1], 0.0f);
+        if (mSinceCut == 0 || seconds == 0) mLift = want;
+        else {
+            mLift += (want - mLift) * (1 - std::exp(-seconds * (want > mLift ? 5.0f : 0.8f)));
+            break;
+        }
+    }
+    mView = Look(s.begin, s.end, t, mLift);
+    if (ground) mView.place[1] = std::max(mView.place[1], ground(world, mView.place) + kTouch);
+}
+
+View Ride::Look(const End& a, const End& b, float t, float lift) const {
+    View v;
+    const float far = Mix(a.far, b.far, t), yaw = Mix(a.yaw, b.yaw, t) * kDegree;
+    const float pitch = Mix(a.pitch, b.pitch, t) * kDegree - std::atan2(lift, far);  // from higher up it looks down at her
+    v.angle = Mix(a.angle, b.angle, t) * kDegree, v.sun = Mix(a.sun, b.sun, t), v.shot = mCuts;
+    v.before = 1 - Soft(mSinceCut / kDissolve);
+    const float fx = std::sin(yaw), fz = std::cos(yaw), c = std::cos(pitch), s = std::sin(pitch);
+    v.ahead[0] = fx * c, v.ahead[1] = s, v.ahead[2] = fz * c;
+    v.left[0] = fz, v.left[1] = 0, v.left[2] = -fx;
+    v.up[0] = -fx * s, v.up[1] = c, v.up[2] = -fz * s;
+    const float high = std::tan(v.angle / 2) * far, x = Mix(a.x, b.x, t) * high * 16 / 9, y = Mix(a.y, b.y, t) * high;
+    for (int i = 0; i < 3; i++) v.place[i] = mPlace[i] + (i == 1 ? 1.0f : 0.0f) - v.ahead[i] * far + v.left[i] * x - v.up[i] * y;
+    return v;
+}
+
+}  // namespace port::titleride

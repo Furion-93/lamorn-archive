@@ -128,9 +128,9 @@ struct LightLimiterParameterSet {
     TimeSpan attackTime, releaseTime, lookAheadTime;
     float threshold, inputGain, outputGain;
 };
-struct LimiterParameterSet {
-    TimeSpan attackTime, releaseTime, lookAheadTime;
-    float threshold, inputGain, outputGain;
+struct LimiterParameterSet {  // as the game fills it (0x7100DD010C): nothing more than this, what lies behind it is another's
+    TimeSpan attackTime, releaseTime;
+    int threshold;  // of 32767
 };
 struct LightLimiterChannelStatistics {
     float maxInputLevel, maxGainReduction;

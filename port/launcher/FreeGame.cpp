@@ -48,6 +48,8 @@ using i64 = int64_t;
 extern "C" {
 GAME u64 __real__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds);  // the first thing of a world's update
 GAME u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds);
+GAME const float* mp4x_her_matrix(const u8* world);  // for TitleWorld.cpp
+GAME bool mp4x_title_world(const u8* world);  // TitleWorld.cpp: it is only seen, behind the title's menu
 GAME int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine);  // from StoryStart.cpp: his part of the desert is to be loaded
 GAME const u8* _ZN21LinkedComponent9D46CC9LinkedRefEP11EntityWorld(u8* varmis, u8* world);  // the transform of his arena
 GAME void __real_Fn_7100B393BC(u8* varmis, u8* world);  // it is switched on
@@ -1604,8 +1606,14 @@ int mp4x_finds_of(const char* text, u32* items, int most) {
 }
 
 bool mp4x_paused(const u8* world) { return PauseOpen(world); }
+// of what she steers, herself or the bike: 3x4, the third column is the way it looks, the fourth its place
+const float* mp4x_her_matrix(const u8* world) {
+    const u8* const self = PlayerEntity(world);
+    return self ? At<const float*>(self, 0x38) : nullptr;
+}
 
 u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
+    if (mp4x_title_world(world)) return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
     gHadFire = Has(world, kFire) == 1;
     port::nvn::gl::MenuOpen(PauseOpen(world));
     if (const bool hidden = PauseOpen(world) || mp4x_scene_runs() || port::journey::Runs(); hidden || (Shared(world) && Room(world)))
@@ -1672,6 +1680,7 @@ void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
 }
 
 void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds) {
+    if (mp4x_title_world(world)) return;  // no enemies behind the menu
     if (freegame::Active()) Mix(director, world, false), PayFights(director, world);
     else if (mp4x_story_on()) Mix(director, world, true), LeaveBehind(director, world);
     if (Shared(world)) RunHorde(director, world, seconds);
@@ -1704,6 +1713,7 @@ void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* ho
 }
 
 bool __wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(u8* component, u8* world, const u8* source, const u8* info) {
+    if (mp4x_title_world(world)) return false;
     const bool accepted = __real__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(component, world, source, info);
     tHit = {};
     if (accepted && gVarmis.early && !VarmisTakes(component, world, source)) return false;
@@ -1723,6 +1733,7 @@ float __wrap__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(
 
 // asks for a line: 0 it is said, 1 it waits its turn, 2 not now; the game's rooms take a 2 as it is
 u64 __wrap_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id) {
+    if (mp4x_title_world(world)) return 2;
     if (freegame::Active() && Ms() - gMapOpen > 10000 && In(world, kValley)) {
         const u8* line = Fn_71003F60D8(radio, *id);
         if (line && SaidBefore(line, *id)) return 2;

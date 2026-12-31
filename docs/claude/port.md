@@ -938,6 +938,23 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
 - Storms on their way (weather::Storm, only while the weather changes): an ellipse that starts 2.4 km upwind and crosses at 24 m/s, in world coordinates. Look (rain, sand) follows from her place in it; from outside
   Storm() in WeatherPass.inc walks through it: 18 steps through the front of dust, and for thunder a veil without steps and 12 steps through the cloud. It ends 3 km behind her or after 8 minutes. A chosen kind has no ellipse.
   Weight() is the choice by the sun's angle. Lightning strikes a place (Shown::strike): direction, reach, shadows (Lit and Near towards it) and the delay of the thunder come from there; the heights are kept for rain without a time of day too.
+- The title screen in real time (setting TitlePlace, off at first, WIP, MP4_TITLEPLACE; launcher/TitleWorld.cpp): beside the title's world (kind 4) a whole world of a level (kind 1) runs, in
+  the place of GameLoader::mWorlds that is empty at the title. It is made when the loader asks for the last world (0x7100975930, id 0), with the services of the module (0xE7F600) in g_7101832A20, and
+  started with the loader; the state's level is only its room's while its StartWorld runs. The id of a level is simply a room's GUID (MP4X_TITLE3D=<32 digits> tries another; 1eea6c7e is a tile of Sol Valley
+  that brings the tiles around it and the zone). The zone in the title's own world does not work: that lacks the parts for physics, light and Samus.
+  Texture pools: the title's room wants the only one of 662 MB (loader kind 5), which the level has: it gets one of the three of 100 MB (kind 0), and 0x71005446B0 (are the pools free) says yes for it, else it waits for ever.
+  Events: the title's handler comes first and keeps them; the level's "CGameIOWin" gets the same ones (8, the step, although the title's answer to it is no), but no buttons (12). So the level is drawn first and the menu lies on it.
+  The menu's film (f6ef1081) runs unseen as in LiveEnding.cpp, for its music. The camera is the game's, moved like the photo mode's (Photo.cpp, mp4x_title_eye).
+  mp4x_title_world(world) is true for that world only: no saves, enemies, damage or radio in it, and none of what UpdateSaveRequests does here for a level. A weak reference to the world's control block tells when the
+  game has taken it apart: a later world can lie at the same address. The level brings a second effect group on the master bus (nn::audio's limiter; its struct in the port was wrong, so all was silent).
+  What is seen: Samus on the bike. The boss rush's hook seats her (mp4x_title_mounts, Fn_7101214F48), and the level gets an input message of our own with only the left stick (Steers: gas is the stick ahead; A
+  and ZR throw the disc). Everything else is numbers in port/TitleRide.h (src/core/TitleRide.cpp, TitleRideTest): a closed course of 2160 m (72 s) over flat sand, pure pursuit, and kShots. A shot belongs to a
+  stretch of the course and says from where to where: distance, her place in the picture, the way the camera looks in the world, angle, the sun. So tower, clouds and volcano always stand behind her as planned.
+  The camera follows softly without staying behind, and looks down a little where the land lifts it. The matrix of the camera has the columns left, up, ahead, place. The sun is daytime::Show, without the setting; the
+  heights for its shadows are gathered in the other shots too. The ride begins with the menu, so its first shot is always the first thing seen.
+  Mood with wide < 0: darker behind the menu and its button, and the dissolve: `cut` counts up, the pass keeps the last picture before it, lamp[0] is how much of it is left.
+  To find shots: MP4X_TITLEVIEW=<file> with one End (far x y yaw pitch angle sun), read again while the game runs. From the start of the course (1682, 625) the tower is at 254 degrees, the game's sun at 262, clouds like a
+  mountain at 324, a volcano at 34, cliffs at 104.
 - The flight before the landing in real time (setting IntroFlight, off at first, WIP; launcher/Approach.cpp, port/FilmRest.h, ApproachTest): the opening film
   (known by its length, 77.184 s) stops at 64.34 s, before its last three shots; Movie.cpp drops the later packets and FilmRest.cpp keeps their sound, which Audio.cpp
   adds to the output while the flight runs, as loud as the film was (Heard: its voice is the only one with more than one channel). The room gf_1010_landingPad has all that is needed: her ship, the base, the battle in the sky. Its scene

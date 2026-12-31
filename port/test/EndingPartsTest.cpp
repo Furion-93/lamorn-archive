@@ -329,6 +329,8 @@ void TestShown() {
 }
 }  // namespace
 
+bool mp4x_title_place() { return false; }  // TitleWorld.cpp
+
 extern "C" {
 u8* gTheFilms __asm__("g_7101882698") = gFilms;
 GAME u8* Opened(u8*, const u8*) __asm__("Fn_71009417C4");

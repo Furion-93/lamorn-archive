@@ -34,6 +34,7 @@ struct Before {
 PassShader kMood{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
+layout(binding = 2) uniform sampler2D earlier;  // the last picture before a cut
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
 layout(location = 4) uniform float ux; layout(location = 5) uniform float uy; layout(location = 6) uniform float uz;
 layout(location = 10) uniform float ex; layout(location = 11) uniform float ey; layout(location = 12) uniform float ez;
@@ -49,6 +50,7 @@ layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
 void main() {
     vec4 was = textureLod(before, pos, 0);
+    if (wide < 0.0 && lampX > 0.0) was.rgb = mix(was.rgb, textureLod(earlier, pos, 0).rgb, lampX);
     float d = textureLod(depths, pos * vec2(partX, partY), 0).r;
     vec2 at = pos * 2.0 - 1.0;
     vec3 right = vec3(rx, ry, rz), up = vec3(ux, uy, uz), back = cross(right, up) / (length(right) * length(up));  // not a number more than Vulkan promises (32)
@@ -68,6 +70,10 @@ void main() {
     lit += door * shine * (0.1 + 0.9 * grey) * (1.0 - is);
     float lamp = gun || wide <= 0.0 ? 0.0 : night * (1.0 - smoothstep(0.55, 1.0, length(p.xz - vec2(lampX, lampZ)) / wide));
     lit = mix(lit * mix(1.0, 0.01 + 0.03 * grey, smoothstep(0.2, 1.0, away / pool) * (gun ? 0.75 * night : night)), mix(vec3(1.0), door, 0.6) * (grey * (0.22 + 0.45 * grey)), lamp);  // the door alone has light, and what is near it
+    if (wide < 0.0) {  // behind the title's menu, at the lower left, and its button at the right: darker, in its colours
+        float low = 1.0 - smoothstep(0.26, 0.5, pos.y), menu = (1.0 - smoothstep(0.06, 0.46, pos.x)) * low, button = smoothstep(0.7, 0.92, pos.x) * (1.0 - smoothstep(0.04, 0.22, pos.y));
+        lit *= mix(vec3(1.0), vec3(0.62, 0.5, 0.95) * (1.0 + wide), max(menu, button));
+    }
     lit = mix(lit, door * (0.07 + 2.2 * grey) + vec3(0.6 * grey * grey), is);  // brighter than it was: it glows
     lit = pow(max(lit, vec3(0.0)), vec3(1.0 / 2.2));
     lit += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;  // no bands
@@ -75,8 +81,9 @@ void main() {
 })"};
 void Mood(GpuState& g, const MoodCmd& c) {
     static GLuint program = 0;
-    static Before before;
+    static Before before, earlier;
     static bool failed = false;
+    static int cut = 0;
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     if (failed || !Ensure() || ScreenSkipped(g)) return;
     BindTargets(g);
@@ -85,6 +92,7 @@ void Mood(GpuState& g, const MoodCmd& c) {
     const float* const part = world ? world->part : nullptr;
     if (!depth || !glf.IsTexture(depth)) return port::LogOnce("mood", "gl: no depth for the light of the rest room"), (void)0;
     if (!program && !(program = PassProgram(kMood, "the rest room keeps its light"))) return failed = true, (void)0;
+    if (cut != c.mood.cut) cut = c.mood.cut, std::swap(before, earlier);  // the last picture stays as it is
     if (!before.Take(g, "mood", "no picture for the light of the rest room")) return;
     glf.ProgramUniform1i(program, 0, 0);
     // the camera measured from the door: x along the wall, z into the room
@@ -93,10 +101,12 @@ void Mood(GpuState& g, const MoodCmd& c) {
     const float from[3] = {c.view.eye[0] - m.place[0], c.view.eye[1] - m.place[1], c.view.eye[2] - m.place[2]};
     float values[35];
     turned(c.view.right, values), turned(c.view.up, values + 3), turned(c.view.back, values + 6), turned(from, values + 9);
-    const float rest[] = {c.view.depthA, c.view.depthB, part[0], part[1], m.room[0], m.room[1], m.room[2], m.amount, m.door[0], m.door[1], m.door[2], m.reach, m.half[0], m.half[1], m.half[2], m.night, m.pool, m.lamp[0], m.lamp[1], m.wide, m.fade[0], m.fade[1], m.fade[2]};
+    const float rest[] = {c.view.depthA, c.view.depthB, part[0], part[1], m.room[0], m.room[1], m.room[2], m.amount, m.door[0], m.door[1], m.door[2], m.reach, m.half[0], m.half[1], m.half[2], m.night, m.pool, m.wide < 0 && !earlier.copy ? 0.0f : m.lamp[0], m.lamp[1], m.wide, m.fade[0], m.fade[1], m.fade[2]};
     std::copy(std::begin(rest), std::end(rest), values + 12);
     for (int i = 0; i < (int)std::size(values); i++)
         if (i < 6 || i > 8) glf.ProgramUniform1f(program, i + 1, values[i]);
+    glf.BindTextureUnit(2, earlier.copy ? earlier.copy : before.copy);
+    glf.BindSampler(2, PassSampler());
     PassDraw(program, before.copy, before.at, depth);
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     TargetsWritten();

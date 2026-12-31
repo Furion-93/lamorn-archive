@@ -595,6 +595,28 @@ Read this before changing anything under port/.
   and written only as 128x128 tiles; exposure (tonemap cb 0) 0.1487 comes from the CPU, which reads 1x1 of
   #251's last mip (CopyTextureToBuffer, R11G11B10F). Scene still too dark: cause open.
 
+## White patches of light (issue #48)
+The step that takes the bright places for the glow (pixel shader c699dfbe9c55f1a9) weighs every colour down to 8 at most, but a NaN or Inf falls through to the cap in
+cb3[3], 65020 (normal: below 0.3). One such pixel then makes a white patch a quarter of the picture wide. Seen on AMD cards in Sol Valley only; which material makes the
+pixel there is open (`MP4_GLNAN` finds none with lavapipe). Guards: `sound()` behind every color output (Translate.cpp; by bits, as a driver may drop isnan; left out while MP4_GLNAN searches) and a cap of
+20 in that step (NvnGl.cpp, `brightest`). To see it: MP4_GLSL_OVERRIDE with a material that writes NaN at single pixels.
+
+## Dynamic resolution
+Setting `DynamicScale`, Vulkan only. `port/DynamicScale.h` is the rule alone (steps 100 to 50 % per side, tested in PcMenuTest), `ScalePresent` (Fsr3Pass.inc)
+feeds it once per image, `HandOverScale` (launcher/Resolution.cpp) hands the share to the game, times the one of FSR 3.1. What it measures is the
+card's work (`WorkTaken`, VkDevice.cpp): three timestamps per batch, the waiting between batches is left out; so a slow processor never lowers the size.
+The time an image has: the frame rate limit, without one the display's rate. Films, menus and loading screens change nothing. FSR 3.1 keeps its history over
+a change of size (`Fsr3Textures` scales it). `MP4_DYNAMIC=<ms>`: on, with that time per image; `-<n>`: another size every n images, 100 to 50 %. Log: "gl: dynamic resolution: ...".
+
+## HDR
+Setting `Hdr` (with `HdrWhite`, `HdrPeak`, cd/m2), Vulkan only, if the window's surface offers HDR10 (A2B10G10R10 + ST2084) or scRGB (`HdrKind`, VkSwap.cpp).
+`nvn/HdrPass.inc`: the game's tone mapping (pixel shader b1377ad77b3c25c4, constants in its bank 0) bends the light below 1 and writes RGBA8. Before that draw
+`HdrBefore` works out a gain per pixel: the curve's straight part continued, divided by the curve, only near white. The picture stays as it is for everything
+that follows (glow, displays, filters, screenshots); Present draws it into a texture, and `HdrShow` multiplies by the gain where the picture still is what the
+tone mapping wrote (`Same`: not under displays and menus), rolls off to the peak and writes PQ or scRGB. No tone mapping in an image (films, menus): gain 1.
+`MP4_HDRLOOK=1` shows on any screen, also in the replay, which places grow: grey stays, blue to red is up to the peak.
+`MP4_HDRKIND=<1|2>`: as if the screen took HDR10 / scRGB; on another one the way to the window runs, with wrong colors.
+
 ## FSR 3.1
 PC settings, Upscaling Method (`Upscaler` = 3), with Upscaling as the share: the 3D world is drawn with that share of the picture's width and
 height and FSR 3.1 makes the picture of it; the displays keep the full size. "100 %" (`kFullShare`, 101 in the file, as 100 is off) only smooths

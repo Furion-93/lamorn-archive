@@ -123,7 +123,11 @@ void Fsr3Clear(int t, std::initializer_list<float> v) {
 bool Fsr3Textures(int w, int h, int toW, int toH) {
     Fsr3& f = gFsr3;
     if (f.w == w && f.h == h && f.toW == toW && f.toH == toH) return true;
-    if (f.texture[0]) glf.DeleteTextures(Fsr3::kTextures, f.texture);
+    // Another size of the world alone (dynamic resolution): what is known of the images before goes on, scaled
+    const bool goesOn = f.texture[0] && f.image && f.toW == toW && f.toH == toH;
+    GLuint old[Fsr3::kTextures];
+    std::copy(std::begin(f.texture), std::end(f.texture), old);
+    const int oldW = f.w, oldH = f.h;
     glf.CreateTextures(GL_TEXTURE_2D, Fsr3::kTextures, f.texture);
     const int hw = std::max(1, w / 2), hh = std::max(1, h / 2), levels = 1 + (int)std::log2(std::max(hw, hh));
     const auto make = [&](int t, GLenum format, int tw, int th, int n = 1) { glf.TextureStorage2D(f.texture[t], n, format, tw, th); };
@@ -152,7 +156,22 @@ bool Fsr3Textures(int w, int h, int toW, int toH) {
     glf.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     glf.TextureSubImage2D(f.texture[Fsr3::kLut], 0, 0, 0, 128, 1, GL_RED, GL_FLOAT, lut);
     f.w = w, f.h = h, f.toW = toW, f.toH = toH;
-    f.image = 0;
+    static GLuint from = 0, to = 0;
+    if (!from) glf.CreateFramebuffers(1, &from), glf.CreateFramebuffers(1, &to);
+    const auto keep = [&](std::initializer_list<int> list, int fw, int fh, int tw, int th) {
+        for (int t : list) {
+            glf.NamedFramebufferTexture(from, GL_COLOR_ATTACHMENT0, old[t], 0);
+            glf.NamedFramebufferTexture(to, GL_COLOR_ATTACHMENT0, f.texture[t], 0);
+            glf.BlitNamedFramebuffer(from, to, 0, 0, fw, fh, 0, 0, tw, th, GL_COLOR_BUFFER_BIT, fw == tw ? GL_NEAREST : GL_LINEAR);
+        }
+    };
+    if (goesOn) {
+        glf.Disable(GL_SCISSOR_TEST);
+        keep({Fsr3::kAccum0, Fsr3::kAccum1, Fsr3::kLuma0, Fsr3::kLuma1, Fsr3::kHistory0, Fsr3::kHistory1, Fsr3::kBright0, Fsr3::kBright1}, oldW, oldH, w, h);
+        keep({Fsr3::kColor0, Fsr3::kColor1}, toW, toH, toW, toH);
+        keep({Fsr3::kInfo}, 1, 1, 1, 1);
+    } else f.image = 0;
+    if (old[0]) glf.DeleteTextures(Fsr3::kTextures, old);
     if (!f.motionFbo) glf.CreateFramebuffers(1, &f.motionFbo);
     glf.NamedFramebufferTexture(f.motionFbo, GL_COLOR_ATTACHMENT0, f.texture[Fsr3::kMotion], 0);
     glf.NamedFramebufferTexture(f.motionFbo, GL_COLOR_ATTACHMENT1, f.texture[Fsr3::kDepth], 0);
@@ -164,7 +183,7 @@ bool Fsr3Textures(int w, int h, int toW, int toH) {
         glf.NamedBufferStorage(f.constants, sizeof(Fsr3Constants), nullptr, GL_DYNAMIC_STORAGE_BIT);
         glf.NamedBufferStorage(f.spd, 32, nullptr, GL_DYNAMIC_STORAGE_BIT);
     }
-    port::Log("gl: FSR 3.1: the world is %d x %d, the picture %d x %d", w, h, toW, toH);
+    if (static int lines = 0; ++lines <= 40) port::Log("gl: FSR 3.1: the world is %d x %d, the picture %d x %d", w, h, toW, toH);
     return true;
 }
 
@@ -351,4 +370,34 @@ void Fsr3Present() {  // the next image: another shift
     if (!Fsr3On() || !f.shown) return;
     const int k = (int)(gPresents % (uint64_t)Fsr3Phases(f.view[0], f.shown)) + 1;
     gJitter[0] = Halton(k, 2) - 0.5f, gJitter[1] = Halton(k, 3) - 0.5f;
+}
+
+// "Dynamic Resolution" (port/DynamicScale.h). Vulkan only: OpenGL cannot tell the card's work from its waiting
+void ScalePresent() {
+    using namespace port;
+    static ScaleRule rule;
+    static bool on = false;
+    static int lines = 0;
+    static uint64_t draws = 0;
+    static const int forced = EnvInt("MP4_DYNAMIC", 0);  // tests: the time an image has, in ms; -n: another size every n images
+    const bool want = gVulkan && (forced || settings::Value(settings::DynamicScale));
+    if (want != on) on = want, rule.Reset(), vk::MeterWork(on), SetDynamicSide(100);
+    if (!on) return;
+    const double ms = vk::WorkTaken();
+    const uint64_t here = gDrawsAsked - std::exchange(draws, gDrawsAsked.load());
+    if (here < 60 || LoadingScreen()) return;  // a film, a menu without a world
+    if (forced < 0) {
+        static int images = 0;
+        if (++images % -forced) return;
+        SetDynamicSide(DynamicSide() > 50 ? DynamicSide() - 10 : 100);
+        if (++lines <= 60) port::Log("gl: dynamic resolution: the world at %d %% per side", DynamicSide());
+        return;
+    }
+    const int fps = settings::Value(settings::FrameRate), hz = DisplayRefreshRate();
+    const int before = rule.Side();
+    const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    const int side = rule.Next(ms, forced > 0 ? forced : 1000.0 / (fps > 0 ? fps : hz > 0 ? hz : 60), now);
+    if (side == before) return;
+    SetDynamicSide(side);
+    if (++lines <= 60) port::Log("gl: dynamic resolution: the world at %d %% per side (the card worked %.1f ms per image)", side, rule.Average());
 }

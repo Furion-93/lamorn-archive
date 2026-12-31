@@ -16,6 +16,13 @@ What changed for players and for people who work on the code. The newest changes
 - **Wide field of view:** rooms and objects no longer pop in and out at the sides of the picture
 - **Mouse as motion sensor:** the pointer stops at the edge of the picture and comes back at once, and no movement is lost. Before, aiming drifted
   away over time
+- **White patches of light (Vulkan, reported with AMD cards):** a single broken pixel could turn a large part of the picture white, for example in
+  Sol Valley. Such pixels no longer reach the picture. We could recreate the patches and remove them, but not test on an AMD card
+  ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
+- **HDR (Vulkan):** on an HDR screen lamps, sunlit edges and the bright sky shine more; displays and menus stay as they are. Brightness of white and
+  the peak can be set. Off by default, and not yet tested on a real HDR screen
+- **Dynamic resolution (Vulkan):** if the graphics card gets too slow, the 3D world is drawn smaller for a while, down to 50 % per side. Displays
+  and menus stay sharp. Off by default, and not yet measured on a real graphics card
 - **FSR 3.1 (Vulkan):** "Upscaling Method" in the PC settings offers it next to FSR 1. It also uses the images before, for calmer and finer
   edges, but needs more power. At 100 % it only smooths the edges. FSR 1 stays the standard, and with OpenGL it takes the place of FSR 3.1. How
   fast FSR 3.1 is on a real graphics card we do not know yet

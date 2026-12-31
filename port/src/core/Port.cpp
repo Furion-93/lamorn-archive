@@ -182,6 +182,13 @@ float WiderAngle(float vertical, int degrees) {
 
 static std::atomic<bool> gFsr3Failed{false}, gVulkanRuns{false};
 bool Fsr3Possible() { return gVulkanRuns && !gFsr3Failed; }
+static std::atomic<int> gDynamicSide{100};
+static std::atomic<bool> gHdrPossible{false};
+int DynamicSide() { return gDynamicSide; }
+void SetDynamicSide(int percent) { gDynamicSide = percent; }
+bool VulkanRuns() { return gVulkanRuns; }
+bool HdrPossible() { return gHdrPossible; }
+void SetHdrPossible(bool can) { gHdrPossible = can; }
 int Fsr3Share() {
     static const int share = [] {
         const char* const v = Env("MP4_FSR3");

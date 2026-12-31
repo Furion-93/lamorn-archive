@@ -138,7 +138,7 @@ GAME u64 __wrap_Fn_71000ADDFC(u8* self, u64 a1, u8* context, u8* a3) {
 GAME u64 __wrap__Z10Init12DD10P9Obj12DD10PhS1_(u8* self, u8* context, u8* a2) {
     if (port::photo::On() || mp4x_bossrush_pace() < 1) return 0;
     using namespace port;
-    if (settings::Value(settings::Smoothing) == 2)
+    if (settings::Value(settings::Smoothing) == 2 || settings::Value(settings::Hdr))
         if (NVNcommandBuffer* const commands = Commands(context)) nvn::SmoothScene(commands);
     gDisplays = true;
     const u64 r = __real__Z10Init12DD10P9Obj12DD10PhS1_(self, context, a2);

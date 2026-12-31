@@ -59,6 +59,7 @@
 #endif
 #include <iterator>
 
+#include "port/DynamicScale.h"
 #include "port/Journey.h"
 #include "port/Pause.h"
 #include "port/Port.h"
@@ -2863,6 +2864,17 @@ std::string MissingInputsToConstants(const std::string& src, const std::string& 
     return out;
 }
 
+bool gForceNan = false;  // gl::SetNanCheck (tests)
+bool NanSearch() {
+    static const bool on = EnvInt("MP4_GLNAN", 0) != 0;
+    return on || gForceNan;
+}
+// The search for NaN wants to see them: without the translator's guard behind the color outputs
+std::string Unguarded(std::string src) {
+    for (size_t at = 0; (at = src.find("sound(frag_color", at)) != std::string::npos;) src.erase(at, src.find(';', at) - at);
+    return src;
+}
+
 std::string PatchIntegerOutputs(std::string src, uint32_t key) {
     for (int t = 0; t < 8; t++) {
         uint32_t kind = (key >> (2 * t)) & 3;
@@ -3610,6 +3622,7 @@ GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool 
         std::string glsl = t.stage == port::shader::Stage::Vertex && intInputs     ? PatchIntegerInputs(t.glsl, intInputs)
                            : t.stage == port::shader::Stage::Fragment && intOutputs ? PatchIntegerOutputs(t.glsl, intOutputs)
                                                                                     : t.glsl;
+        if (t.stage == port::shader::Stage::Fragment && NanSearch()) glsl = Unguarded(std::move(glsl));
         if (t.stage == port::shader::Stage::Fragment && (variant & kDualSourceVariant)) glsl = PatchDualSource(glsl);
         if (intTextures) glsl = PatchIntegerTextures(glsl, t.textures, intTextures, firstTexture);
         firstTexture += (int)t.textures.size();
@@ -4345,7 +4358,6 @@ GLuint OverrideTexture(int id, GlTexture* gt, uint32_t kind) {
 // draw that first makes them shows up ("glnan:" lines; d<n> is the number the trace of that frame uses). A NaN
 // in a lighting or bloom target turns into black areas and a dark tonemap. Slow: it reads every target back.
 // Multisampled, integer, normalized and compressed formats cannot hold NaN and are skipped.
-bool gForceNan = false;          // gl::SetNanCheck (tests)
 std::string gLastNan;            // gl::LastNanReport
 uint64_t gNanFrame = ~0ull;      // frame the counters below belong to
 int gNanDraw = 0, gNanLines = 0;
@@ -5286,7 +5298,7 @@ bool BindResources(GpuState& g, GlProgram* p) {
     if (TracingValues() && g.program)
         for (uint64_t h : g.program->hashes) port::Log("gltrace:   shader %016llx", (unsigned long long)h);
     if (!p->compute) PhaseTo(kPhUniforms);
-    const bool brightest = !p->compute && PixelShader(g.program) == kGlowTaken && GlowStrength() > 1.0f;
+    const bool brightest = !p->compute && PixelShader(g.program) == kGlowTaken;
     for (const auto& u : p->ubos) {
         int slot = u.bank - uboBase;
         BufferRange r = (slot >= 0 && slot < kUniformSlots) ? g.uniforms[u.stage][slot] : BufferRange{0, 0};
@@ -5325,7 +5337,10 @@ bool BindResources(GpuState& g, GlProgram* p) {
         if (float own[32]; brightest && u.stage == 1 && slot == 0 && r.size >= 32) {
             const size_t size = std::min({(size_t)r.size, u.size, sizeof(own)});
             std::memcpy(own, reinterpret_cast<const void*>((uintptr_t)r.address), size);
-            own[1] /= 1.0f + (GlowStrength() - 1.0f) * 0.75f;  // from this brightness on the game lets things glow
+            if (GlowStrength() > 1.0f) own[1] /= 1.0f + (GlowStrength() - 1.0f) * 0.75f;  // from this brightness on the game lets things glow
+            // The most it takes of a pixel, 65020 in the game: only an endless or invalid one reaches it (the shader weighs every other down to 8 times
+            // its tint, 17 for pure blue), and then all around turns white
+            for (int i = 12; i < 15 && size >= 64; i++) own[i] = std::min(own[i], 20.0f);
             off = Stream((uint64_t)(uintptr_t)own, size, (size_t)gUniformAlign, kCopyUniforms, false);
         } else off = Stream(r.address, std::min((size_t)r.size, u.size), (size_t)gUniformAlign, kCopyUniforms);
         glf.BindBufferRange(GL_UNIFORM_BUFFER, u.point, gRing, (GLintptr)off, (GLsizeiptr)u.size);
@@ -6879,6 +6894,7 @@ void DebugOverride(GpuState& g) {
 
 void AmbientBefore(GpuState& g);
 void Fsr3Before(GpuState& g, GlProgram* p);
+void HdrBefore(GpuState& g, GlProgram* p);
 void Fsr3Present();
 void MoveNote(GpuState& g, const DrawCmd& d, size_t indices, uint32_t integers);
 void MirrorBind(GpuState& g, GLuint unit);
@@ -6943,6 +6959,7 @@ void Draw(GpuState& g, const DrawCmd& d) {
     PhaseTo(kPhTargets);
     AmbientBefore(g);
     Fsr3Before(g, p);
+    HdrBefore(g, p);
     GLuint fbo = BindTargets(g, p->writesLayer, dualSource);
     TraceMarkTargets(fbo);
     if (Skipped()) {
@@ -7229,6 +7246,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 }
 
 #include "PicturePass.inc"
+#include "HdrPass.inc"
 #include "StatusPass.inc"
 #include "FadePass.inc"
 #include "JourneyPass.inc"
@@ -7253,6 +7271,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     std::unique_lock<std::recursive_mutex> lock(gMutex);
     if (!Ensure()) return false;
     gPresents++;
+    ScalePresent();
     Fsr3Present();
     gAmbient = {};
     gMirror.target = nullptr, gMirror.light = gMirrorOn = false;
@@ -7322,6 +7341,8 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     } else {
         target = gPresentTarget.fbo, ww = gPresentTarget.w, wh = gPresentTarget.h;
     }
+    const GLuint window = target, instead = HdrTarget(ww, wh);  // HDR: everything below is drawn there
+    if (instead) target = instead;
     InvalidateState();
     if (gMode == Mode::External) InvalidateGlCache();  // the embedder drew since the last submit
     ApplyWritten();
@@ -7354,6 +7375,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else  // upper left: memory row 0 is the top
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    if (instead) HdrKeep();
     if (dark > 0 && dark < 1) DrawFade(target, t->id, r, dark);
     if (port::journey::Shown shown; port::journey::Current(&shown, lacks || LoadingScreen())) DrawJourney(target, r, shown);
     gSceneSmooth = false;
@@ -7361,13 +7383,15 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     DrawStatus(target, r, cw, ch);
     if (gMode == Mode::Sdl) TellShaders(), TellQuality();  // the second one's line goes first
     DrawMessage(target, r);
+    const GLuint shown = instead ? HdrShow(window, *t, cx, cy, cw, ch, r, DeviceWindowOriginMode() != 0) : 0;
+    HdrPresent();
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     if (gMode == Mode::Sdl) {
         NextGpuFrame();
         if (gVulkan) {  // the picture is recorded into the same commands as the draws: under the lock
             HitchTimer hitch(kHitchSwap, 0);
             if (gSwapHook) gSwapHook(port::GetWindow());
-            vk::Swap(swapInterval);
+            vk::Swap(swapInterval, shown);
             vk::KeepAwake(gMenuOpen.load() || dark >= 1 || behind || LoadingScreen(), gDrawsAsked.load());
             return true;
         }

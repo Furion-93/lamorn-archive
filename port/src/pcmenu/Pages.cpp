@@ -43,9 +43,9 @@ std::vector<Category> Make() {
     std::vector<Category> c = {
         {"Display", {Head("Screen"), Set(Fullscreen), Set(WindowSize), Set(PictureFormat), Set(Resolution), Set(VSync), Set(Mode),
                      Head("Displays"), Set(HudSize), Set(HudOpacity), Set(Messages), Set(MessageSize),
-                     Head("Color"), Set(Gamma), Set(Contrast), Set(Saturation), Set(ColorFilter), Set(FilterStrength)}},
+                     Head("Color"), Set(Gamma), Set(Contrast), Set(Saturation), Set(ColorFilter), Set(FilterStrength), Head("Hdr"), Set(Hdr), Set(HdrWhite), Set(HdrPeak)}},
         {"Graphics", {Head("General"), Set(Quality), {Row::Action, kMeasureRow, "Measure", "Measure"}, Set(Renderer), kRestart}},  // and a row for each page below it
-        {"Performance", {Head("FrameRate"), Set(FrameRate), Set(LoadRate), Set(Overlay), Head("Loading"), Set(Shaders), Set(Ahead)}},
+        {"Performance", {Head("FrameRate"), Set(FrameRate), Set(DynamicScale), Set(LoadRate), Set(Overlay), Head("Loading"), Set(Shaders), Set(Ahead)}},
         {"Audio", {Set(Volume), Set(Background), Set(BikeRadio), Set(RadioOwn), Set(RadioShuffle), Set(Radio), Set(SubtitleSize), Set(Speakers), kRestart}},
         {"Controls", {Head("Mouse"), Set(MouseLook), Set(MouseSteers), Set(MouseSpeed), Set(MouseInvert),
                       Head("Controller"), Set(ButtonSymbols), Set(QuickButton), Set(Layout), Set(Vibration), Set(DeadZone), Set(LightBar), Set(Triggers)}},
@@ -207,7 +207,7 @@ bool ValueOf(const std::string& key, Row* row, int* n) {
     return true;
 }
 bool Greyable(int id) {
-    return id == WindowSize || id == Upscaler || id == Supersampling || id == FullScale || id == Smoothing || id == FilterStrength || id == LoadRate || id == Layout || id == Vibration || id == DeadZone || id == LightBar || id == Triggers ||
+    return id == WindowSize || id == Upscaler || id == Supersampling || id == FullScale || id == Smoothing || id == FilterStrength || id == DynamicScale || id == Hdr || id == HdrWhite || id == HdrPeak || id == LoadRate || id == Layout || id == Vibration || id == DeadZone || id == LightBar || id == Triggers ||
            (id > ControlType && OfGame((Id)id));
 }
 

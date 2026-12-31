@@ -2354,6 +2354,25 @@ static void TestRender() {
     float s = 0x80 / 255.0f;
     auto near = [](int v, float f) { return std::abs(v - (int)std::lround(f * 255.0f)) <= 1; };
     CHECK(near(px[0], 1.0f * s) && near(px[1], 0.5f * s) && near(px[2], 0.25f * s) && px[3] == 255);
+    // what is no number, or endless, must not reach the picture: 0 and the largest value
+    GLuint wide;
+    glGenTextures(1, &wide);
+    glBindTexture(GL_TEXTURE_2D, wide);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, 4, 4, 0, GL_RGBA, GL_FLOAT, nullptr);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, wide, 0);
+    const uint32_t broken[4] = {0x7FC00000u, 0x7F800000u, 0xFF800000u, 0x3F800000u};
+    SphBuilder bs(2, 5);
+    bs.Set(576, 0xF, 4);
+    Program b;
+    for (int c = 0; c < 4; c++) b.Add(Mov32I(c, broken[c]));
+    b.Add(Exit());
+    glUseProgram(Link({Compile(GL_VERTEX_SHADER, tv.glsl), Compile(GL_FRAGMENT_SHADER, Tr(b.Build(bs.w), 1, "fs_").glsl)}));
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    float sound[4] = {};
+    glReadPixels(1, 1, 1, 1, GL_RGBA, GL_FLOAT, sound);
+    std::printf("  a broken pixel: %g %g %g %g\n", sound[0], sound[1], sound[2], sound[3]);
+    CHECK(sound[0] == 0.0f && sound[1] == 65000.0f && sound[2] == -65000.0f && sound[3] == 1.0f);
+    glDeleteTextures(1, &wide);
     glDeleteTextures(1, &tex);
     glDeleteTextures(1, &rt);
     glDeleteFramebuffers(1, &fbo);

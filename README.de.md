@@ -71,6 +71,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Sichtfeld von 70 bis 120 Grad
 - Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA
 - Hochskalieren mit AMD FSR 1 oder, mit Vulkan, FSR 3.1
+- Mit Vulkan auch HDR und eine dynamische Auflösung, die sich nach dem Tempo der Grafikkarte richtet
 - Spiegelungen, Umgebungsverdeckung, weiche Schattenränder, glatte Farbverläufe und einstellbares Leuchten, jedes für sich
 - Sol-Tal mit wechselndem Wetter: Wolken, Sandstürme und Gewitter, die durch die Wüste ziehen, nasser Boden, dazu Sonnenstrahlen
 - Tageszeit im Sol-Tal: Tag, Abend, Nacht, Morgen oder ein wechselnder Tag, mit Sternen, Mond und Schatten, die mitwandern

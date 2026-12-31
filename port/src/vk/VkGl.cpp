@@ -1318,9 +1318,11 @@ void DrawableSize(int* w, int* h) {
     if (*w > 0 && *h > 0) MakeScreen(*w, *h);
 }
 
-void Swap(int interval) {
+void Swap(int interval, unsigned hdr) {
     EndPass();
-    if (!Show(gScreenTexture->image->image, (int)gScreenTexture->image->w, (int)gScreenTexture->image->h, interval)) Flush();
+    const auto other = hdr ? gTextures.Get(hdr) : nullptr;
+    const auto& shown = other && other->image ? other : gScreenTexture;
+    if (!Show(shown->image->image, (int)shown->image->w, (int)shown->image->h, interval, shown != gScreenTexture)) Flush();
     LogMemory();
     StatesNextPicture();
 }

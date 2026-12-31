@@ -7,7 +7,7 @@ What changed for players and for people who work on the code. The newest changes
 ## Not released yet
 
 - **Title screen in real time (WIP):** behind the title's menu Samus rides through Sol Valley on her bike, from the afternoon to the sunset,
-  drawn by the game itself instead of the film. The sun sinks down to the dunes there, and the menu is lighter so that it stays readable on
+  drawn by the game itself instead of the film. The camera changes between close and wide shots. The sun sinks down to the dunes there, and the menu is lighter so that it stays readable on
   the sand. Off by default ("Real-Time Title Screen" on the page System, after a restart, or before the start
   under "Advanced" in the launcher and in RecompLauncher). It needs more memory and a faster graphics card than the film. We could not measure it on a real graphics card yet
 - **Launcher for Windows:** on the page "Advanced" the buttons no longer cover the last rows, texture memory and frame rate

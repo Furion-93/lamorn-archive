@@ -26,7 +26,8 @@ using u64 = uint64_t;
 bool mp4x_in_displays();  // Hud.cpp
 bool mp4x_bossrush_mood(port::nvn::Mood* mood);     // BossRush.cpp
 bool mp4x_title_place();                          // TitleWorld.cpp
-bool mp4x_title_mood(port::nvn::Mood* mood);        // TitleWorld.cpp
+bool mp4x_title_mood(port::nvn::Mood* mood);        // there
+void mp4x_title_drawn(const float eye[3]);          // there
 bool mp4x_approach_light(port::nvn::ShipLight* light);  // Approach.cpp
 bool mp4x_approach_blast(port::nvn::Blast* blast, port::nvn::ShipLight* other);
 bool mp4x_bossrush_burst(port::nvn::Burst* burst);  // there
@@ -232,6 +233,7 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             view.depthA = p[10], view.depthB = p[11];
             if (u8* const buffer = At<u8*>(context, 0x978))
                 port::nvn::SetWorldCamera(reinterpret_cast<NVNcommandBuffer*>(buffer + 0x28), view);
+            mp4x_title_drawn(view.eye);
             gNext.weather = port::weather::Current(&shown);
             gNext.sun = mp4x_title_place() ? -0.55f : !gValley || !port::settings::Value(port::settings::LightShafts) ? 0.0f : gNext.weather ? SunThrough(shown.look) : 1.0f;
             gNext.day = port::daytime::Current(&gNext.sky);

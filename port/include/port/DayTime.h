@@ -60,7 +60,7 @@ private:
 
 // The running game. Update: the thread that steps the world; Current: any other, false: nothing to draw
 void Update(float seconds, bool outside);
-void Show(float angle, float time);  // in place of Update, without the setting: the sun stands there. angle 1000: nothing to draw
+void Show(float angle, float time);  // in place of Update, without the setting: the sun stands there. angle 1000: nothing to draw. Of any thread
 bool InPaintedPlace(const float sun[3]);  // is that way to it near the one the game's own afternoon has, whose light and shadows are in its textures
 float SunAngle();  // of the clock, 1000 without a time of day; the world's thread
 bool Current(Sky* sky);

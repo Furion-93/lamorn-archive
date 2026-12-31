@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
 #include <utility>
 
 #include "nvn/nvn_port.h"
@@ -111,9 +112,18 @@ float gSeen;     // and how long it has been seen now
 constexpr float kFade = 1.4f;  // seconds the desert takes to come out of the black
 port::titleride::Ride gRide;
 bool gMounted, gRides;
-int gCut;
-float gBefore, gStick[2];
-float gDepth = 1, gDepthBefore = 1;  // of the evening's colours, and before the last cut
+float gStick[2];
+// The pictures are drawn beside the steps, one or two behind: light and dissolve go by the camera a picture is really drawn with. By the step alone a hard
+// cut began with the old place in the new light
+struct Look {
+    float place[3] = {}, sun = port::titleride::kNoSun, seconds = 0, before = 0;
+    float depth = 1, depthBefore = 1;  // of the evening's colours, and before the last cut
+    int cut = 0;
+};
+std::mutex gLooksLock;
+constexpr int kLooks = 16;  // steps: a picture can have three of them
+Look gLooks[kLooks], gLook;  // of the last steps; of the picture that is drawn
+int gNumLooks;
 int gSteps;
 bool gTitleStarts;
 
@@ -131,11 +141,36 @@ bool gTitleStarts;
 
 // The game takes its worlds apart by itself, and a later one can lie at the same address. So the control block of ours is kept, by a weak reference.
 bool Lives() { return gControl && __atomic_load_n(&At<int>(gControl, kStrong), __ATOMIC_ACQUIRE) > 0; }
+[[gnu::noinline]] void NoLooks() noexcept {
+    std::lock_guard lock(gLooksLock);
+    for (Look& l : gLooks) l = {};
+    gLook = {}, gNumLooks = 0;
+}
+[[gnu::noinline]] void Keep(const port::titleride::View& view) noexcept {
+    std::lock_guard lock(gLooksLock);
+    const Look& last = gLooks[(gNumLooks + kLooks - 1) % kLooks];
+    Look now;
+    for (int i = 0; i < 3; i++) now.place[i] = view.place[i];
+    now.sun = view.sun, now.seconds = gSeconds, now.before = view.before, now.cut = view.shot;
+    now.depth = view.sun == port::titleride::kNoSun ? 1.0f : 1.15f + 0.55f * std::clamp((20 - view.sun) / 15, 0.0f, 1.0f);
+    now.depthBefore = last.cut == now.cut ? last.depthBefore : last.depth;
+    gLooks[gNumLooks++ % kLooks] = now;
+}
+[[gnu::noinline]] const Look& Nearest(const float eye[3]) noexcept {  // for itself: MinGW's compiler broke on it inside of mp4x_title_drawn
+    int best = 0;
+    float least = 1e18f;
+    for (int i = 0; i < std::min(gNumLooks, kLooks); i++) {
+        const float x = gLooks[i].place[0] - eye[0], y = gLooks[i].place[1] - eye[1], z = gLooks[i].place[2] - eye[2];
+        if (const float away = x * x + y * y + z * z; away < least) least = away, best = i;
+    }
+    return gLooks[best];
+}
 void Forget() {
     if (Handle weak{gControl, gWorld}; gControl) Fn_710014D814(&weak);
     gControl = gWorld = gLoader = gHandler = nullptr;
     gSteps = 0, gSeconds = gSeen = 0, gMounted = gRides = false, gRide = {};
-    gStick[0] = gStick[1] = 0, gDepth = gDepthBefore = 1;
+    gStick[0] = gStick[1] = 0;
+    NoLooks();
     port::daytime::Show(port::titleride::kNoSun, 0);
 }
 
@@ -243,37 +278,47 @@ bool mp4x_title_mounts(bool done) {
 }
 
 namespace {
-// MP4X_TITLEVIEW=<file>, for looking for shots: far x y yaw pitch angle sun (port::titleride::End), read again and again
-void TestView(port::titleride::View* view) {
-    static const char* const file = std::getenv("MP4X_TITLEVIEW");
-    static port::titleride::End end;
+// MP4X_TITLESHOTS=<file>, for looking for shots: one in each line as in port::titleride::kShots, only the numbers. Read again and again
+void TestShots() {
+    static const char* const file = std::getenv("MP4X_TITLESHOTS");
+    static port::titleride::Shot shots[32];
     static int wait = 0;
-    static bool there = false;
-    if (!file) return;
-    if (!wait--) {
-        wait = 10;
-        if (FILE* const f = std::fopen(file, "r")) {
-            there = std::fscanf(f, "%f %f %f %f %f %f %f", &end.far, &end.x, &end.y, &end.yaw, &end.pitch, &end.angle, &end.sun) == 7;
-            std::fclose(f);
-        }
-    }
-    if (there) *view = gRide.Look(end, end, 0);
+    if (!file || wait--) return;
+    wait = 10;
+    FILE* const f = std::fopen(file, "r");
+    if (!f) return;
+    size_t n = 0;
+    float v[16];
+    const auto line = [&] {
+        for (float& x : v)
+            if (std::fscanf(f, "%f", &x) != 1) return false;
+        return true;
+    };
+    while (n < std::size(shots) && line()) shots[n++] = {v[0], v[1], {v[2], v[3], v[4], v[5], v[6], v[7], v[8]}, {v[9], v[10], v[11], v[12], v[13], v[14], v[15]}};
+    std::fclose(f);
+    if (n) gRide.Use(shots, n);
 }
 }  // namespace
 
 bool mp4x_title_eye(u8* world, float (*matrix)[4], float* angle) {
     if (!mp4x_title_world(world)) return false;
-    port::titleride::View view = gRide.Now();
-    TestView(&view);
+    TestShots();
+    const port::titleride::View& view = gRide.Now();
     if (view.shot < 0) return true;
     for (int i = 0; i < 3; i++) matrix[i][0] = view.left[i], matrix[i][1] = view.up[i], matrix[i][2] = view.ahead[i], matrix[i][3] = view.place[i];
     *angle = view.angle;
-    port::daytime::Show(view.sun, gSeconds);
+    Keep(view);
     mp4x_weather_land(world, view.place);  // also in the light of the game: the next shot has a sun that needs it
-    if (gCut != view.shot) gDepthBefore = gDepth;
-    gDepth = view.sun == port::titleride::kNoSun ? 1.0f : 1.15f + 0.55f * std::clamp((20 - view.sun) / 15, 0.0f, 1.0f);
-    gCut = view.shot, gBefore = view.before;
     return true;
+}
+
+// before a picture is drawn, from this place
+void mp4x_title_drawn(const float eye[3]) {
+    if (!mp4x_title_place()) return;
+    std::lock_guard lock(gLooksLock);
+    if (!gNumLooks) return;
+    gLook = Nearest(eye);
+    port::daytime::Show(gLook.sun, gLook.seconds);
 }
 
 bool mp4x_title_mood(port::nvn::Mood* mood) {  // bright sand is held down where the menu stands, and from one shot to the next
@@ -285,7 +330,7 @@ bool mp4x_title_mood(port::nvn::Mood* mood) {  // bright sand is held down where
     const float seen = menu ? std::min(gSeen / kFade, 1.0f) : 0.0f;
     mood->room[0] = mood->room[1] = mood->room[2] = 0;
     mood->amount = 1 - seen * seen * (3 - 2 * seen);
-    if (menu) mood->wide = -16, mood->cut = gCut, mood->lamp[0] = gBefore, mood->pool = gDepth + (gDepthBefore - gDepth) * gBefore;
+    if (menu) mood->wide = -16, mood->cut = gLook.cut, mood->lamp[0] = gLook.before, mood->pool = gLook.depth + (gLook.depthBefore - gLook.depth) * gLook.before;
     return true;
 }
 

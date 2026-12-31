@@ -949,14 +949,16 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   game has taken it apart: a later world can lie at the same address. The level brings a second effect group on the master bus (nn::audio's limiter; its struct in the port was wrong, so all was silent).
   What is seen: Samus on the bike. The boss rush's hook seats her (mp4x_title_mounts, Fn_7101214F48), and the level gets an input message of our own with only the left stick (Steers: gas is the stick ahead; A
   and ZR throw the disc). Everything else is numbers in port/TitleRide.h (src/core/TitleRide.cpp, TitleRideTest): a closed course of 2160 m (72 s) over flat sand, pure pursuit, and kShots. A shot belongs to a
-  stretch of the course and says from where to where: distance, her place in the picture, the way the camera looks in the world, angle, the sun. So tower, clouds and volcano always stand behind her as planned.
+  stretch of the course and says how long it dissolves (0: a hard cut, only in the same light) and from where to where: distance, her place in the picture, the way the camera looks in the world, angle, the sun. So tower, clouds and volcano always stand behind her as planned.
   The camera follows softly without staying behind, and looks down a little where the land lifts it. The matrix of the camera has the columns left, up, ahead, place. The sun is daytime::Show, without the setting; the
   heights for its shadows are gathered in the other shots too. The ride begins with the menu, so its first shot is always the first thing seen.
-  Mood with wide < 0: bright sand is held down behind the menu and its button (-wide: how hard; what is dark stays), `pool` above 1 makes the evening deeper (gDepth), and the dissolve: `cut` counts up, the pass
+  Mood with wide < 0: bright sand is held down behind the menu and its button (-wide: how hard; what is dark stays), `pool` above 1 makes the evening deeper (Look::depth in TitleWorld.cpp), and the dissolve: `cut` counts up, the pass
   keeps the last picture before it, lamp[0] is how much of it is left. BrightMenu (pcmenu/Build.cpp) makes the menu's texts lighter, with the setting only: C3502..C3509 are the texts of the buttons on all pages of the title.
-  The light shafts are always there (DrawLightShafts with a strength below 0). The sun has to be in the picture in the shots 4 and 6, over the ridge (4 to 5 degrees high there): TitleRideTest asks for it. Its disc is
+  The light shafts are always there (DrawLightShafts with a strength below 0). The sun has to be in the picture in the evening, but for the shot beside her, and at the end over the ridge (4 to 5 degrees high there): TitleRideTest asks for it. Its disc is
   seen below about 17 degrees only (SkyPass.inc). Near() there: four pixels of a quad start at different steps and Shared() takes their mean, else thin parts of the bike throw a comb or grain.
-  To find shots: MP4X_TITLEVIEW=<file> with one End (far x y yaw pitch angle sun), read again while the game runs. From the start of the course (1682, 625) the tower is at 254 degrees, the game's sun at 262, clouds like a
+  Pictures are drawn one or two steps behind, in another thread: mp4x_title_drawn takes sun, dissolve and colours from the step whose camera the picture has (nearest place of the last sixteen). By the step alone
+  the old place was seen in the new light for one picture before each hard cut. FSR 3 finds the cuts by itself (it moved over 10 m or turned over 60 degrees).
+  To find shots: MP4X_TITLESHOTS=<file> with a line of 16 numbers for each shot (from, dissolve, then two times far x y yaw pitch angle sun; 1000: the game's light), read again while the game runs. From the start of the course (1682, 625) the tower is at 254 degrees, the game's sun at 262, clouds like a
   mountain at 324, a volcano at 34, cliffs at 104.
 - The flight before the landing in real time (setting IntroFlight, off at first, WIP; launcher/Approach.cpp, port/FilmRest.h, ApproachTest): the opening film
   (known by its length, 77.184 s) stops at 64.34 s, before its last three shots; Movie.cpp drops the later packets and FilmRest.cpp keeps their sound, which Audio.cpp

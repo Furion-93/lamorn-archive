@@ -12,8 +12,8 @@ constexpr float kPi = 3.14159265f, kDegree = kPi / 180;
 constexpr float kBegin[2] = {1682, 625}, kToTower[2] = {-0.9613f, -0.2756f}, kAside[2] = {0.2756f, -0.9613f};
 constexpr float kStraight = 750, kBend = 105;
 constexpr float kLookAhead = 20;      // she steers to the place of the course so far before her
-constexpr float kDissolve = 0.9f;     // seconds from one shot to the next
 constexpr float kFollow = 3.2f;       // how hard the camera's place is drawn to hers; its speed is kept, so it does not stay behind
+constexpr float kLong = 25;           // meters: from there on the land between the two is looked at
 constexpr float kClear = 0.7f, kTouch = 0.2f, kAround = 1.5f;  // meters over the ground, what it never comes below, and how far to its sides
 
 float Mix(float a, float b, float t) { return a + (b - a) * t; }
@@ -25,12 +25,15 @@ const float Ride::kRound = 2 * kStraight + 2 * kPi * kBend;
 
 // The tower stands at 254 degrees from there, the sun of the game over it; a volcano at 34, clouds like a mountain at 324
 const Shot kShots[] = {
-    {0, {19, 0.40f, -0.62f, 252, 10, 56, kNoSun}, {11, 0.36f, -0.46f, 260, 9, 58, kNoSun}},      // the tower, then she before it
-    {360, {8, 0.28f, -0.20f, 48, 3, 42, kNoSun}, {10, 0.44f, -0.26f, 22, 5, 42, kNoSun}},        // in front of her
-    {690, {13, 0.34f, -0.34f, 292, 3, 44, kNoSun}, {12, 0.28f, -0.30f, 382, 4, 44, kNoSun}},      // round her while she takes the bend
-    {1080, {17, 0.34f, -0.42f, 272, 9, 48, 23}, {10, 0.38f, -0.34f, 266, 7, 48, 18}},           // towards us, evening: the sun left of the tower
-    {1480, {8.5f, 0.34f, -0.20f, 322, 4, 42, 17}, {10, 0.24f, -0.24f, 336, 6, 42, 14}},           // beside her
-    {1810, {46, 0.18f, -0.40f, 280, 5, 40, 14}, {22, 0.28f, -0.46f, 281, 5, 40, 4.5f}},  // she before the sun, which sinks to the ridge
+    {0, 1.4f, {45, 0.32f, -0.62f, 253, 13, 53, kNoSun}, {13, 0.36f, -0.52f, 258, 12.5f, 61, kNoSun}},  // very wide, towards her
+    {400, 0, {5, 0.36f, 0.02f, 50, -3, 34, kNoSun}, {5.6f, 0.40f, 0.0f, 38, -2, 34, kNoSun}},          // close
+    {550, 0, {30, 0.34f, -0.45f, 36, 5, 26, kNoSun}, {24, 0.38f, -0.45f, 32, 5, 26, kNoSun}},          // long lens, volcano
+    {740, 0, {8.5f, 0.40f, -0.20f, 292, 11, 54, kNoSun}, {10, 0.30f, -0.32f, 350, 6, 50, kNoSun}},     // low, the bend, star
+    {1110, 1.6f, {48, 0.30f, -0.50f, 273, 6, 28, 23}, {20, 0.34f, -0.46f, 272, 6, 28, 20}},            // evening, long lens
+    {1310, 0, {5, 0.40f, 0.05f, 284, 2, 38, 19.5f}, {5.4f, 0.42f, 0.05f, 280, 2, 38, 18}},             // close, sun behind her
+    {1440, 0, {42, 0.28f, -0.64f, 264, 13, 60, 17.5f}, {32, 0.30f, -0.62f, 264, 13, 60, 15}},          // very wide
+    {1610, 0, {10, 0.26f, -0.22f, 322, 4, 42, 15}, {11.5f, 0.24f, -0.24f, 334, 6, 42, 12.4f}},         // beside her
+    {1790, 0, {95, 0.18f, -0.52f, 280, 4, 20, 12}, {52, 0.16f, -0.48f, 278, 4.2f, 20, 5}},             // long lens, the sun
 };
 const size_t kNumShots = std::size(kShots);
 
@@ -79,15 +82,15 @@ void Ride::Step(float seconds, const float place[3], const float faces[2], float
             mLast[i] = place[i];
         }
     }
-    int shot = (int)kNumShots - 1;
-    while (shot > 0 && mMeters < kShots[shot].from) shot--;
+    int shot = (int)mNumShots - 1;
+    while (shot > 0 && mMeters < mShots[shot].from) shot--;
     mSinceCut += seconds;
     if (shot != mShot) {
         if (mShot >= 0) mSinceCut = 0;
         mShot = shot, mCuts++, mLift = 0;
     }
-    const Shot& s = kShots[mShot];
-    const float to = mShot + 1 < (int)kNumShots ? kShots[mShot + 1].from : kRound, t = Soft((mMeters - s.from) / (to - s.from));
+    const Shot& s = mShots[mShot];
+    const float to = mShot + 1 < (int)mNumShots ? mShots[mShot + 1].from : kRound, t = Soft((mMeters - s.from) / (to - s.from));
     for (int n = 0; n < 4 && ground; n++) {  // over what is in the way. Looking down moves it again
         const View v = Look(s.begin, s.end, t, mLift);
         float high = ground(world, v.place);
@@ -99,7 +102,13 @@ void Ride::Step(float seconds, const float place[3], const float faces[2], float
             const float beside[3] = {v.place[0] + v.left[0] * side, v.place[1], v.place[2] + v.left[2] * side};
             high = std::max(high, ground(world, beside));
         }
-        const float want = std::max(mLift + high + kClear - v.place[1], 0.0f);
+        float want = mLift + high + kClear - v.place[1];
+        for (float on = 0.15f; s.begin.far > kLong && on < 0.9f; on += 0.15f) {  // nor may a dune on the way to her cover her
+            float between[3];
+            for (int i = 0; i < 3; i++) between[i] = Mix(v.place[i], mPlace[i] + (i == 1 ? 0.5f : 0.0f), on);
+            want = std::max(want, mLift + (ground(world, between) + 0.1f - between[1]) / (1 - on));
+        }
+        want = std::max(want, 0.0f);
         if (mSinceCut == 0 || seconds == 0) mLift = want;
         else {
             mLift += (want - mLift) * (1 - std::exp(-seconds * (want > mLift ? 5.0f : 0.8f)));
@@ -115,7 +124,8 @@ View Ride::Look(const End& a, const End& b, float t, float lift) const {
     const float far = Mix(a.far, b.far, t), yaw = Mix(a.yaw, b.yaw, t) * kDegree;
     const float pitch = Mix(a.pitch, b.pitch, t) * kDegree - std::atan2(lift, far);  // from higher up it looks down at her
     v.angle = Mix(a.angle, b.angle, t) * kDegree, v.sun = Mix(a.sun, b.sun, t), v.shot = mCuts;
-    v.before = 1 - Soft(mSinceCut / kDissolve);
+    const float dissolve = mShot < 0 ? 0 : mShots[mShot].dissolve;
+    v.before = dissolve > 0 ? 1 - Soft(mSinceCut / dissolve) : 0;
     const float fx = std::sin(yaw), fz = std::cos(yaw), c = std::cos(pitch), s = std::sin(pitch);
     v.ahead[0] = fx * c, v.ahead[1] = s, v.ahead[2] = fz * c;
     v.left[0] = fz, v.left[1] = 0, v.left[2] = -fx;

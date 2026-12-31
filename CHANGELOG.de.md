@@ -7,7 +7,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 ## Noch nicht veröffentlicht
 
 - **Titelbild in Echtzeit (WIP):** Hinter dem Titelmenü fährt Samus auf ihrem Motorrad durch das Sol-Tal, vom Nachmittag bis zum
-  Sonnenuntergang, vom Spiel selbst gezeichnet statt als Film. Die Sonne sinkt dort bis an die Dünen, und das Menü ist heller, damit es auf dem
+  Sonnenuntergang, vom Spiel selbst gezeichnet statt als Film. Die Kamera wechselt zwischen nahen und weiten Einstellungen. Die Sonne sinkt dort bis an die Dünen, und das Menü ist heller, damit es auf dem
   Sand lesbar bleibt. Ab Werk aus („Titelbild in Echtzeit“ auf der Seite System, nach einem
   Neustart, oder vor dem Start unter „Erweitert“ im Launcher und in RecompLauncher). Es braucht mehr Speicher und eine schnellere Grafikkarte als der Film. Auf einer echten Grafikkarte konnten wir es noch nicht messen
 - **Launcher für Windows:** Auf der Seite „Erweitert“ verdecken die Knöpfe nicht mehr die letzten Zeilen, Texturspeicher und Bildrate

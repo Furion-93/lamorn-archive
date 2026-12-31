@@ -213,6 +213,7 @@ BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo,
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
 bool mp4x_title_mood(port::nvn::Mood*) { return false; }
 bool mp4x_title_place() { return false; }
+void mp4x_title_drawn(const float*) {}
 extern "C" GAME bool mp4x_title_world(const u8*) { return false; }
 bool mp4x_bossrush_burst(port::nvn::Burst*) { return false; }
 extern "C" [[gnu::sysv_abi]] void mp4x_approach_step(u8*) {}

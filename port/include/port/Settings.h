@@ -26,6 +26,7 @@ enum Id {
     VarmisGuest, VarmisWon,  // launcher/Varmis.inc, work in progress: he comes back to Sol Valley; he was beaten there, which gives a paint
     MenuMemory,  // the pause menu opens where it was left
     ChipShots,  // the shot of a chip where the chip is found (src/pcmenu/ChipScenes.h); see ChipsAtOnce
+    LiveAll,  // IntroFlight, LiveEnding and LiveScenes together: 0 off, 1 on, kCustomScenes; see Follows
     LiveEnding,  // what follows the fight with Aberax plays in the hangar, not as a film (src/pcmenu/LiveEnding.h); see LiveEndings
     LiveScenes,  // other films of the story whose scene is still in the level (port/LiveScenes.h); see ScenesInGame
     AfterFinish,  // launcher/AfterFinish.cpp: a finished game goes on in Sol Valley, 0: a new one with its logbook, as in the original
@@ -61,6 +62,8 @@ void SetPosition(Id id, int position);  // applies it at once where that is poss
 bool Enabled(Id id);                    // false: has no effect now, shown grey
 bool Stored(Id id);                     // from the player's file, not from the start options
 constexpr int kCustomQuality = 5;       // Quality: 0 handheld PC, 1 low, 2 original, 3 high, 4 ultra: the values of a few other settings, never in the file
+constexpr int kCustomScenes = 2;        // LiveAll: only some of them
+constexpr bool Follows(Id id) { return id == Quality || id == LiveAll; }  // stands for a few other settings and follows from them: never in the file, nothing to reset
 constexpr int kSeedDigits = 7;          // RandoSeed: what the menu sets, 1..9999999 as in mp4-recomp; MP4_RANDOMIZER may give any 32 bits
 uint32_t Seed();                        // RandoSeed as it is; 0: none
 void NewSeed();                         // a random one

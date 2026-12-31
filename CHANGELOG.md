@@ -49,9 +49,12 @@ What changed for players and for people who work on the code. The newest changes
   motion when the PC cannot keep up, as on the console
 - **Texture detail and light:** "Soft" (part of "Low") made movable things in the shade too bright, "Sharp" (part of "Ultra") almost black. Now their
   light is the same at every level
+- **One switch for all scenes in real time:** "Real-Time Scenes (WIP)" in the PC settings, page Game Mode, turns the approach to the base, the scenes in
+  the game and Aberax' end on or off together. "Custom" stands there when only some of them are on; each keeps its own row below. Off by default.
+  The scenes of the story still play in the normal game only
 - **Approach to the base in real time** (work in progress, off by default): the game itself shows the last 12.8 seconds of the opening film. Samus
   shoots down a pirate fighter over the base, her ship bursts through the smoke and goes straight into the landing. The film's sound runs on, and the flight can be skipped. Seen on a
-  software renderer only so far. PC settings, page System; it shows when a new game starts
+  software renderer only so far. PC settings, page Game Mode; it shows when a new game starts
 - **Story films in real time** (off by default, PC settings, page Game Mode, after a restart): "Scenes in the Game (WIP)" plays the doors of the
   Chrono Tower, the green energy's rain over Sol Valley and the arrival at the Great Mines in the level itself, "Aberax' End in the Game" the scene
   after the first boss, up to the shots outside. Samus wears the suit that is active in the inventory. The sound comes from the film. Only in the

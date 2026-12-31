@@ -50,9 +50,12 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   es in Zeitlupe, wenn der PC nicht mitkommt, wie auf der Konsole
 - **Texturdetails und Licht:** „Weich“ (Teil von „Niedrig“) machte bewegliche Dinge im Schatten zu hell, „Scharf“ (Teil von „Ultra“) fast schwarz.
   Jetzt ist ihr Licht bei jeder Stufe gleich
+- **Ein Schalter für alle Szenen in Echtzeit:** „Echtzeit-Szenen (WIP)“ in den PC-Einstellungen, Seite Spielmodus, schaltet den Anflug, die Szenen im
+  Spiel und Aberax' Ende zusammen ein oder aus. „Eigene“ steht dort, wenn nur einzelne an sind; jede behält darunter ihre eigene Zeile. Ab Werk aus.
+  Die Szenen der Handlung laufen weiterhin nur im gewöhnlichen Spiel
 - **Anflug in Echtzeit** (in Arbeit, ab Werk aus): Die letzten 12,8 Sekunden des Introvideos zeigt das Spiel selbst. Samus schießt über der
   Basis einen Piratenjäger ab, ihr Schiff bricht durch den Rauch und geht direkt in die Landung über. Der Ton des Videos läuft weiter, und der Flug lässt sich überspringen. Bisher nur mit einem
-  Software-Renderer gesehen. PC-Einstellungen, Seite System; zu sehen beim Start eines neuen Spiels
+  Software-Renderer gesehen. PC-Einstellungen, Seite Spielmodus; zu sehen beim Start eines neuen Spiels
 - **Videos der Handlung in Echtzeit** (ab Werk aus, PC-Einstellungen, Seite Spielmodus, nach einem Neustart): „Szenen im Spiel (WIP)“ zeigt die Tore
   des Chrono-Turms, den Regen der grünen Energie über dem Sol-Tal und die Ankunft an den Großen Minen direkt im Level, „Aberax' Ende im Spiel“ die
   Szene nach dem ersten Boss bis zu den Außenaufnahmen. Samus trägt den Anzug, der im Inventar gerade aktiv ist. Der Ton kommt aus dem Video. Nur im

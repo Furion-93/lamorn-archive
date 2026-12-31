@@ -351,7 +351,8 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
                 if (toc.compare(room.first + 4, 16, TheEnding().room) == 0) unit = 0;  // the mod's own hangar
                 std::erase_if(live.scenes, [&](size_t i) {
                     const live::Scene& s = live::kScenes[i];
-                    return toc.compare(room.first + 4, 16, world::Hex(s.room)) == 0 || (s.around.room && toc.compare(room.first + 4, 16, world::Hex(s.around.room)) == 0);
+                    return toc.compare(room.first + 4, 16, world::Hex(s.room)) == 0 || (s.around.room && toc.compare(room.first + 4, 16, world::Hex(s.around.room)) == 0) ||
+                           (s.before.room && toc.compare(room.first + 4, 16, world::Hex(s.before.room)) == 0);
                 });
                 both.push_back(std::move(room));
             }

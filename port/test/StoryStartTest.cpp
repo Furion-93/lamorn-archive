@@ -63,6 +63,8 @@ void mp4x_give_place(u8*, u32) { sGiven++; }
 void mp4x_give_prologue(u8*) {}
 static bool sRush = false;
 bool mp4x_bossrush_on() { return sRush; }
+static int sTravels;   // how often she went there
+void mp4x_live_ending_travels(size_t) { sTravels++; }
 GAME void mp4x_bossrush_loaded(bool, const u8*) {}
 GAME void mp4x_bossrush_beaten(u8*) {}
 static bool sRoom = false;
@@ -200,8 +202,34 @@ int main() {
             const port::live::Scene& s = port::live::kScenes[i];
             CHECK(loads(Guid(s.room), Guid(s.variables[0])) == 4);
             port::live::SetBuilt(i);
+            if (s.before.room) {  // only for who comes from the room with the film, or could still
+                const Guid other(s.before.room), shown(s.before.variable), first(s.variables[0]);
+                u8* const entry = RoomIn(table.bytes, other);
+                CHECK(entry);
+                for (const int film : {1, 0}) {
+                    Put(entry, shown, film), gWaits = 0;
+                    CHECK(loads(Guid(s.room), first) == (film ? 4u : 5u));
+                }
+                stand(other, 0), sTravels = 0;
+                mp4x_live_ending_goes(world), mp4x_live_ending_goes(world);
+                CHECK(gWaits == 1u << i && sTravels == 0);
+                Put(entry, shown, 1);  // it begins
+                mp4x_live_ending_goes(world), mp4x_live_ending_goes(world);
+                CHECK(gWaits == 1u << i && sTravels == 1 && loads(Guid(s.room), first) == 5);
+                stand(Guid(s.room), 0), sSent.clear(), mp4x_live_ending_goes(world);  // there, but its relay is not
+                CHECK(gLeft == 1u << i && sSent.empty());
+                u8 had[16];
+                std::memcpy(had, info + 0x10, 16), std::memcpy(info + 0x10, Guid(s.before.starts).bytes, 16);
+                mp4x_live_ending_goes(world), mp4x_live_ending_goes(world);
+                CHECK(sSent.size() == 1 && sSent[0] == kSent && !gWaits && !gLeft && sTravels == 1 && loads(Guid(s.room), first) == 4);
+                std::memcpy(info + 0x10, had, 16), sSent.clear();
+                stand(other, 0), mp4x_live_ending_goes(world);  // another time
+                CHECK(!gWaits && sTravels == 1);
+                gWaits = 1u << i;
+            }
             for (const char* v : s.variables) CHECK(!v || loads(Guid(s.room), Guid(v)) == 5);
             CHECK(loads(Guid(s.room), kMineKey) == 4 && loads(kDesert, Guid(s.variables[0])) == 4);
+            gWaits = 0;
             if (!s.around.room) continue;
             // the sky of the scene, in the desert: only while the film is still to come
             int *const item = VariableIn(table.bytes, Guid(s.around.item), kEverywhere), *const over = VariableIn(table.bytes, Guid(s.around.over), kDesert);

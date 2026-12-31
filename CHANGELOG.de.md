@@ -39,8 +39,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   es in Zeitlupe, wenn der PC nicht mitkommt, wie auf der Konsole
 - **Texturdetails und Licht:** „Weich“ (Teil von „Niedrig“) machte bewegliche Dinge im Schatten zu hell, „Scharf“ (Teil von „Ultra“) fast schwarz.
   Jetzt ist ihr Licht bei jeder Stufe gleich
-- **Anflug in Echtzeit** (in Arbeit, ab Werk aus): Die letzten 8,5 Sekunden des Introvideos zeigt das Spiel selbst. Samus’ Schiff kommt aus der
-  Schlacht und geht ohne Schnitt in die Landung über. Der Ton des Videos läuft weiter, und der Flug lässt sich überspringen. Bisher nur mit einem
+- **Anflug in Echtzeit** (in Arbeit, ab Werk aus): Die letzten 12,8 Sekunden des Introvideos zeigt das Spiel selbst. Samus schießt über der
+  Basis einen Piratenjäger ab, ihr Schiff bricht durch den Rauch und geht direkt in die Landung über. Der Ton des Videos läuft weiter, und der Flug lässt sich überspringen. Bisher nur mit einem
   Software-Renderer gesehen. PC-Einstellungen, Seite System; zu sehen beim Start eines neuen Spiels
 - **Sylux EX** (in Arbeit) hat einen eigenen Auftritt, und sein Licht und seine Schläge haben die Farbe der Phase
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels

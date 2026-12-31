@@ -149,7 +149,12 @@ struct Seen {
                 for (int o = 0; o < k; o++) CHECK(p.conns[(size_t)o].compare(0, 4, p.conns[(size_t)k], 0, 4) || Get<uint16_t>(p.conns[(size_t)o], 24) < Get<uint16_t>(x, q + 24));  // in their order
             }
             const int links = Get<uint16_t>(x, q);
-            for (q += 2; q < x.size(); q += 39) p.links.push_back(x.substr(q, 39));  // those of the test are all alike
+            for (q += 2; q < x.size();) {  // kind and GUID, named values up to a 0, six bytes
+                const size_t from = q;
+                for (q += 20; Get<uint32_t>(x, q);) q += 6 + (size_t)Get<uint16_t>(x, q + 4);
+                q += 10;
+                p.links.push_back(x.substr(from, q - from));
+            }
             CHECK((int)p.links.size() == links);
             parts[x.substr(0, 16)] = p;
         }

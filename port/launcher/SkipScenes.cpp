@@ -48,6 +48,8 @@ bool mp4x_live_ending_loaded(const u8* scene);  // the game takes no skip while 
 bool mp4x_bossrush_shows(const u8* scene);  // this one is to be seen, and only the button skips it
 GAME float mp4x_approach_time(float seconds);  // Approach.cpp
 GAME float mp4x_approach_held();
+void mp4x_live_shot_cut(u8* world, u32 camera);  // LiveShots.cpp: the player's camera goes on to this one of the room
+GAME float mp4x_live_shot_time(const u8* world, float seconds);
 GAME bool mp4x_paused(const u8* world);  // FreeGame.cpp
 GAME void mp4x_scene_after(u8* world);  // for FreeGame.cpp: each step of the world
 bool mp4x_scene_runs();  // for FreeGame.cpp: a cutscene is on the screen
@@ -218,7 +220,7 @@ void __wrap_Fn_7100602134(u8* player, u8* world, float seconds) {
 
 u64 __wrap__Z10Init147764P9Obj147764Phf(u8* player, u8* world, float seconds) {
     Always always(world, Camera(player));
-    const u64 result = __real__Z10Init147764P9Obj147764Phf(player, world, mp4x_approach_time(seconds));
+    const u64 result = __real__Z10Init147764P9Obj147764Phf(player, world, mp4x_live_shot_time(world, mp4x_approach_time(seconds)));
     always.End();
     return result;
 }
@@ -229,6 +231,7 @@ u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot) {
     const u32 old = keep ? At<u32>(camera, kCameraScene) : 0;
     const float time = At<float>(player, kPlayerTime);
     const u64 result = __real_Fn_710003D7A8(player, world, scene, shot);
+    mp4x_live_shot_cut(world, (u32)scene);
     u8* const next = At<u8*>(player, kPlayerCamera);
     if (keep && next && At<u32>(next, kCameraScene) == old) At<float>(player, kPlayerTime) = time;  // a cut within the same scene
     return result;

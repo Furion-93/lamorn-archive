@@ -101,6 +101,24 @@ struct Blast {  // a ship that is shot down there: a ball of fire that turns to 
     int shots = 0;                         // how many pairs, up to 2
 };
 void DrawBlast(NVNcommandBuffer* commands, const WeatherView& view, const Blast& blast);
+struct Outside {  // the shot of the combat mech in Aberax' end: the light of the dome that grows behind it. Floats only, in this order the shader reads them (OutsidePass.inc)
+    float dome[3] = {}, radius = 1;  // on the ground of the world, whose height is dome[1]
+    float mech[2] = {};              // where it stands: x, z
+    float seconds = 0;               // since the shot's first picture
+    float nearby = 1, mechs = 1, others = 1, sky = 1;  // what is left of the light of the soldiers, the mech, all else and the sky
+    float mist = 0, high = 14, wide = 1;  // light of the dome in the low mist: strength, height it thins out in (meters), how far it reaches (radii)
+    float veil = 0, tilt = 0;        // light over all of the picture, and how much more of it at the right and low
+    float shell = 0, inside = 0, threads = 0, line = 0;  // of the dome: its edge, the haze in it, the threads on it, the line where it cuts the ground and things
+    float shine = 0;                 // of the dome on what stands before it
+    float discs = 0, fringe = 0;     // of the lens: soft discs of light; red and blue drawn apart
+    float clouds = 0, shots = 0;     // 0..1: clouds instead of the sky; the yellow shots up there
+    float lit = 0;                   // light of the dome on what is in it
+    float haze = 0;                  // of the cold air, on what is far away
+    float teal = 0, plate = 0;       // of the mech: its lamps and the cannon's opening; the front of its chest, white in the light of the dome
+    float halo = 0, arcs = 0;        // of the air around the dome; the brightest threads near the end
+    float chest[3][4] = {}, gun[3][4] = {};  // from the world to where its chest and its gun were when its model was made; 0: not known, neither lamps nor plate
+};
+void DrawOutside(NVNcommandBuffer* commands, const WeatherView& view, const Outside& outside);
 struct Aura {  // of a boss: flames of a colour along his outline, embers, his light near him
     float place[3] = {}, wide = 1.3f, high = 2.9f;  // in the world: below him, how much room he takes up (radius, height)
     float size = 2.9f;                              // his height when he stands: what the flames are measured by
@@ -242,6 +260,11 @@ void WorldShows(bool shows);  // the game, in every image: she can play, so no m
 void SceneRuns();             // the game, in every image of a cutscene
 // Black for so long in place of the game's picture, which then fades in; what the port draws on it stays. softly: it fades out first, about half a second
 void HidePicture(int ms, bool softly = false);
+bool PictureHidden();  // it is asked for right now
+void WorldCovered(bool covered);  // the game draws the world behind a film: whatever it lacks, the film goes on, and its programs are made meanwhile
+int MissingLately();          // objects without a program in the last picture
+int OutsideLate();            // presents since the light of nvn::Outside was last drawn, which needs its program and the depth of the world
+void OutsideDrawn();          // the pass says so, and tests
 uint64_t PicturesHeld();      // so far
 void SetSlowCompile(int ms);  // tests: the driver takes that long for each shader (Vulkan)
 void ForgetGlState();         // tests: they called the driver themselves

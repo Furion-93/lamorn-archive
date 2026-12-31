@@ -115,7 +115,7 @@ void PassMore(GLuint* texture, const float* values, int count) {
     }
     if (!*texture) {
         glf.CreateTextures(GL_TEXTURE_2D, 1, texture);
-        glf.TextureStorage2D(*texture, 1, GL_R32F, 32, 1);
+        glf.TextureStorage2D(*texture, 1, GL_R32F, 64, 1);
     }
     glf.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glf.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);

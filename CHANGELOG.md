@@ -49,8 +49,8 @@ What changed for players and for people who work on the code. The newest changes
 - **Fewer stutters when new lights appear:** a new shadow map is no longer filled with old data that the game deletes at once, up to 128 MiB
   each time at the highest shadow setting. In the scene after the first boss, whose shaders are now prepared ahead too, the longest stutter
   fell from 63 to 29 ms in one comparison (Vulkan, NVIDIA card); a later run had one of 57 ms
-- **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase.
-  His aura has better flames, small lightnings and embers, and flares up with a wave over the ground when a phase begins. It no longer goes out for a
+- **The harder challenge** of the second drone (work in progress): the boss has an entrance of his own, and his light and blows take the colour
+  of the phase. His aura has better flames, small lightnings and embers, and flares up with a wave over the ground when a phase begins. It no longer goes out for a
   moment between the entrance and the fight, and his health bar is full from the start
 - **Vulkan on some graphics drivers:** the weather, the time of day, the light in the rest room of the boss rush and other effects of the port were
   missing where the driver has very little room for the values of a shader. We could recreate this and fix it, but not test on such a card

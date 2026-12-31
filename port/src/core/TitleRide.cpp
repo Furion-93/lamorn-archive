@@ -14,7 +14,7 @@ constexpr float kStraight = 750, kBend = 105;
 constexpr float kLookAhead = 20;      // she steers to the place of the course so far before her
 constexpr float kDissolve = 0.9f;     // seconds from one shot to the next
 constexpr float kFollow = 3.2f;       // how hard the camera's place is drawn to hers; its speed is kept, so it does not stay behind
-constexpr float kClear = 0.7f, kTouch = 0.2f;  // meters over the ground, and what it never comes below
+constexpr float kClear = 0.7f, kTouch = 0.2f, kAround = 1.5f;  // meters over the ground, what it never comes below, and how far to its sides
 
 float Mix(float a, float b, float t) { return a + (b - a) * t; }
 float Soft(float t) { return t = std::clamp(t, 0.0f, 1.0f), Mix(t, t * t * (3 - 2 * t), 0.6f); }  // it hardly stands at either end: there is a cut
@@ -90,7 +90,16 @@ void Ride::Step(float seconds, const float place[3], const float faces[2], float
     const float to = mShot + 1 < (int)kNumShots ? kShots[mShot + 1].from : kRound, t = Soft((mMeters - s.from) / (to - s.from));
     for (int n = 0; n < 4 && ground; n++) {  // over what is in the way. Looking down moves it again
         const View v = Look(s.begin, s.end, t, mLift);
-        const float want = std::max(mLift + ground(world, v.place) + kClear - v.place[1], 0.0f);
+        float high = ground(world, v.place);
+        for (const float ahead : {0.25f, 0.5f}) {  // seconds: a dune comes faster than the camera can rise softly
+            const float soon[3] = {v.place[0] + mSpeed[0] * ahead, v.place[1], v.place[2] + mSpeed[2] * ahead};
+            high = std::max(high, ground(world, soon) - mSpeed[1] * ahead);
+        }
+        for (const float side : {-kAround, kAround}) {
+            const float beside[3] = {v.place[0] + v.left[0] * side, v.place[1], v.place[2] + v.left[2] * side};
+            high = std::max(high, ground(world, beside));
+        }
+        const float want = std::max(mLift + high + kClear - v.place[1], 0.0f);
         if (mSinceCut == 0 || seconds == 0) mLift = want;
         else {
             mLift += (want - mLift) * (1 - std::exp(-seconds * (want > mLift ? 5.0f : 0.8f)));

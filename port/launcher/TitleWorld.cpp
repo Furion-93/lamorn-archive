@@ -219,7 +219,7 @@ u64 __wrap__Z10InitEAFF1CP9ObjEAFF1CPhm(u8* handler, u8* event, u64 commands) {
         gRides |= mp4x_title_place();  // the menu is seen: she sets off
         if (her && gRides) {
             const float place[3] = {her[3], her[7], her[11]}, faces[2] = {her[2], her[10]};
-            gRide.Step(seconds, place, faces);
+            gRide.Step(seconds, place, faces, GroundAt, gWorld);
         }
     }
     if (what == kInput) return Steers(event, commands), done;

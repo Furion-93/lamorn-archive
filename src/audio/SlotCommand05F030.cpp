@@ -7,6 +7,7 @@
 #include "audio/SlotCommands.h"
 #include "nn/os.h"
 #include "util/DoubledCapacity.h"
+#include "util/Mutex.h"
 
 extern nn::os::ThreadType* gAudioThread;  // 0x7101850DD0
 
@@ -75,7 +76,7 @@ void RunSlotCommand(const u32* handle, u32 command) {  // hot
     }
     if (*handle == AudioSlot::kNoSlot)
         return;
-    nn::os::LockMutex((nn::os::MutexType*)gAudioCommandMutex);
+    ScopedLock lock(&gAudioCommandMutex);
     AudioCommandArray& cmds = gAudioCommands;
     if ((u64)((s64)cmds.mCount + 1) > (u64)cmds.mCapacity) {
         cmds.Reserve(GrownCapacity(cmds.mCapacity, (s64)cmds.mCount + 1));  // cold
@@ -86,5 +87,4 @@ void RunSlotCommand(const u32* handle, u32 command) {  // hot
     cmds.mCount++;
     cmd->mType = command;
     cmd->mSlot = *handle;
-    nn::os::UnlockMutex((nn::os::MutexType*)gAudioCommandMutex);
 }

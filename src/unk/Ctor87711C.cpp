@@ -5,25 +5,9 @@
 #include "util/Bytes.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
+#include "util/TreePool.h"
 
 extern ENGINE_API RefCounted gNullResourceRelaxed __asm__("g_7101825338");  // 0x7101825338, without the GOT
-
-struct TreeNode;
-struct Node;
-struct NodePool {
-    Node* mBase;    // 0x00
-    Node* mFree;    // 0x08
-    u32 _10;
-    u32 mWords[7];  // 0x14, the root at 0x28
-
-    TreeNode* Root() { return *(TreeNode**)&mWords[5]; }
-    void FreeTree(TreeNode* node) __asm__("_ZN14NodePool4341E48FreeTreeEP14TreeNode4341E4");  // 0x71004341E4
-};
-
-struct Node {
-    Node* mNext;
-    u8 _08[0x20];
-};
 
 struct [[gnu::packed, gnu::aligned(4)]] Default {
     u64 a, b, c;
@@ -80,25 +64,24 @@ static_assert(__builtin_offsetof(Tail, mSubData) == 0x158);
 static_assert(sizeof(Tail) == 0x1B0);
 
 struct Tree {
-    u8 mHeader[0x400];      // 0x000
-    NodePool mPool;   // 0x400
-    Node mNodes[0x400];  // 0x430
-    Tail mTail;       // 0xA430
+    u8 mHeader[0x400];                    // 0x00000
+    TreePoolWithRoom<0x28, 0x400> mPool;  // 0x00400
+    Tail mTail;                           // 0x0A430
 };
 static_assert(sizeof(Tree) == 0xA5E0);
 
 void InitTree(Tree* self) __asm__("fn_710087711C");
 // 0x710087711C
 void InitTree(Tree* self) {
-    Node* n = self->mNodes;
+    TreePoolWithRoom<0x28, 0x400>* pool = &self->mPool;
+    auto* slot = pool->mSlots;
 #pragma clang loop unroll(disable)
-    for (u64 i = 0; i < 0x3FF; i++, n++) n->mNext = n + 1;
-    n->mNext = nullptr;
-    NodePool* pool = &self->mPool;
-    pool->mBase = self->mNodes;
-    pool->mFree = self->mNodes;
+    for (u64 i = 0; i < 0x3FF; i++, slot++)
+        slot->mNextFree = slot + 1;
+    slot->mNextFree = nullptr;
+    pool->UseSlots();
     FillBytes(self->mHeader, 0, sizeof(self->mHeader));
-    for (u32& w : pool->mWords) w = 0;
+    pool->mMap.Clear();
     Tail* t = &self->mTail;
     t->m00 = 0;
     t->m08 = 0;
@@ -139,7 +122,7 @@ void InitTree(Tree* self) {
     t->mSelfB = t;
     t->mBlockB = t->m9C;
     FillBytes(self->mHeader, 0, sizeof(self->mHeader));
-    if (TreeNode* root = pool->Root())
-        pool->FreeTree(root);  // cold
-    for (u32& w : pool->mWords) w = 0;
+    if (RBNode* root = pool->mMap.mTree.root)
+        FreeTree(pool, root);  // cold
+    pool->mMap.Clear();
 }

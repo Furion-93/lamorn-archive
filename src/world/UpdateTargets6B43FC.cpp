@@ -12,9 +12,11 @@
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 #include "util/VirtualSlots.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
+#include "util/CopyItems.h"
 
 // Tracker::mState
 enum : s32 {
@@ -85,12 +87,8 @@ struct HeapIds : HeapArray<u32> {
         if ((u32)mCapacity < (u32)n) {
             u32* fresh = (u32*)HeapAllocArray((s64)n * 4);
             u32* old = mData;
-            if (mCount != 0) {
-                u32* dst = fresh;
-                for (u32* src = old; src != old + mCount; ++src, ++dst)
-                    *dst = *src;
-                old = mData;
-            }
+            if (mCount != 0)
+                old = CopyItemRangeTo(this, fresh);
             HeapFree(old);  // cold
             mCapacity = n;
             mData = fresh;
@@ -108,40 +106,26 @@ struct HeapIds : HeapArray<u32> {
     }
 };
 
-struct IdList {
-    s32 mTotal;         // 0x00
-    bool mOnHeap;       // 0x04
-    s32 mInlineCount;   // 0x08
-    u32 mInline[16];    // 0x0C
-    HeapIds mHeap;  // 0x50
-    u32* mBegin;        // 0x60
-
+struct IdList : SpillArray<u32, 16, HeapIds> {
     u32* Erase(u32* first, u32* last) __asm__("_ZN12IdList8A05B05EraseEPjS0_");  // 0x71008A05B0
 
-    const u32* begin() const { return mBegin; }
-    const u32* end() const { return mBegin + mTotal; }
-    void Clear() {
-        mTotal = 0;
-        mInlineCount = 0;
-        mHeap.mCount = 0;
-    }
     [[gnu::always_inline]] void Push(u32 id) {
-        s32 n = mTotal + 1;
-        if ((u32)n > 16 && !mOnHeap) {
-            mOnHeap = true;
+        s32 n = mCount + 1;
+        if ((u32)n > 16 && !mIsOnHeap) {
+            mIsOnHeap = true;
             mHeap.Reserve(n);
             for (u32* p = mInline; p != mInline + mInlineCount; ++p)
                 mHeap.Push(*p);
-            mBegin = mHeap.mData;
+            mData = mHeap.mData;
         }
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             mHeap.Push(id);
-            mBegin = mHeap.mData;
+            mData = mHeap.mData;
         } else {
             mInline[mInlineCount] = id;
             mInlineCount++;
         }
-        mTotal++;
+        mCount++;
     }
 };
 static_assert(sizeof(IdList) == 0x68);
@@ -210,7 +194,7 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
     case kKeepsCollecting: {
         mIds.Clear();
         s32 kept = 0;
-        for (u32* it = ids->mBegin; it != ids->mBegin + ids->mTotal; ++it) {
+        for (u32* it = ids->mData; it != ids->mData + ids->mCount; ++it) {
             u32 id = *it;
             Target* t = (Target*)Live(world, id, kTarget);
             if (!t)
@@ -226,7 +210,7 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
                 kept++;
             }
         }
-        if ((!mOwner->mPartial && kept < ids->mTotal) || (kept == 0 && mState == kCollects))
+        if ((!mOwner->mPartial && kept < ids->mCount) || (kept == 0 && mState == kCollects))
             Goto(this, world, ctx, kWaits, ids);
         break;
     }
@@ -263,21 +247,21 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
             break;
         }
         if (owner->mBudget) {
-            bool hold = !owner->mNoWait && owner->mKind == 0x22F16430 && mTracked.mTotal != 0;
+            bool hold = !owner->mNoWait && owner->mKind == 0x22F16430 && mTracked.mCount != 0;
             f32 t = mTrackTime;
             if (!hold && t > 0.0f) {
                 t -= dt;
                 mTrackTime = t;
             }
             if (!hold && !(t > 0.0f)) {
-                s32 left = mBudgetTotal - (mOther.mTotal + mTracked.mTotal);
+                s32 left = mBudgetTotal - (mOther.mCount + mTracked.mCount);
                 mBudgetLeft = SmallerOf(left, owner->mLimit);
             }
         }
-        for (u32* it = mTracked.mBegin; it != mTracked.mBegin + mTracked.mTotal;) {
+        for (u32* it = mTracked.mData; it != mTracked.mData + mTracked.mCount;) {
             u32 id = *it;
-            u32* f = ids->mBegin;
-            u32* end = ids->mBegin + ids->mTotal;
+            u32* f = ids->mData;
+            u32* end = ids->mData + ids->mCount;
             for (; f != end; ++f)
                 if (*f == id)
                     break;
@@ -300,13 +284,13 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
             else
                 Untrack(this, JUNK_X(1), JUNK_X(2), id);
         }
-        if (mTracked.mTotal == 0 && mBudgetLeft <= 0)
+        if (mTracked.mCount == 0 && mBudgetLeft <= 0)
             SetState(kEnded);
         break;
     }
     }
 
-    for (u32* it = mIds.mBegin; it != mIds.mBegin + mIds.mTotal;) {
+    for (u32* it = mIds.mData; it != mIds.mData + mIds.mCount;) {
         Target* t = (Target*)Live(world, *it, kTarget);
         if (t && (t->mState & ~1u) == 2)
             it = mIds.Erase(it, it + 1);

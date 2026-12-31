@@ -57,6 +57,7 @@ float Anim1192720::GetDuration() {
 #include "audio/AudioEngine.h"
 #include "util/Atomic.h"
 #include "util/Delegate.h"
+#include "util/HeapArray.h"
 #include "util/VirtualSlots.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
@@ -135,10 +136,6 @@ struct Entry {
     u8 unk00[0x14];
     float mTime;  // 0x14
 };
-struct List {
-    s32 mCount;       // 0x00
-    Entry* mEntries;  // 0x08
-};
 struct Data {
     u8 unk00[8];
     float mScale;  // 0x08
@@ -148,16 +145,16 @@ struct Progress {
     u8 unk00[8];
     Data* mData;  // 0x08
 
-    float GetProgress(const List* list) const __asm__("Fn_710112DE38");
+    float GetProgress(const HeapArray<Entry>* list) const __asm__("Fn_710112DE38");
 };
 
 // 0x710112DE38
-float Progress::GetProgress(const List* list) const {
+float Progress::GetProgress(const HeapArray<Entry>* list) const {
     if (list->mCount == 0)
         return 0.0f;
     float sum = 0.0f;
     for (s32 i = 0; i < list->mCount; i++)
-        sum += list->mEntries[i].mTime;
+        sum += list->mData[i].mTime;
     float x = sum;
     if (mData->mScaled) {
         float scale = mData->mScale;

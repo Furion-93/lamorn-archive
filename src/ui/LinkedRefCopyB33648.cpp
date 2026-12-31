@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/Matrix34.h"
-#include "ui/BlendTargets.h"
+#include "ui/ComponentLinks.h"
 #include "util/Bytes.h"
 #include "util/OptionalOf.h"
 
@@ -15,7 +15,7 @@ ReturnedOptional<Matrix34> GetLinkedTransform(CEntityComponent* self,
 ReturnedOptional<Matrix34> GetLinkedTransform(CEntityComponent* self, u8* world) {
     ReturnedOptional<Matrix34> r;
     u8* table = world + 0x38;
-    s32 target = FindLinkedTarget(self, table, {kLinkSource});
+    s32 target = FindLinkedTarget(self, table, LinkKind{kLinkSource});
     CEntityComponent* c = (CEntityComponent*)FindAliveEntity((EntityTable*)table, (u32)target);
     if (c && c->mEntity) {
         const EntityPlace* ref = c->mEntity->mPlace;

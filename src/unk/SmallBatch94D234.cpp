@@ -1,6 +1,7 @@
 // build-flags: -fno-builtin-memcpy
 // Small accessors and helpers found together in the next.py list. Names are guesses.
 #include "game/GameSession.h"
+#include "game/SenderInfo.h"
 #include "math/Box.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
@@ -8,28 +9,17 @@
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
 
-// an optional 0x30-byte entity reference (the bytes are only copied when it is set)
-struct OptRef {
-    u8 ref[0x30];
-    u8 has;  // 0x30
-
-    OptRef(const OptRef& o) {
-        has = o.has;
-        if (has)
-            memcpy(ref, o.ref, sizeof(ref));
-    }
-};
-
 struct Holder {
     u8 _00[0x38];
-    OptRef mRef;  // 0x38
+    OptionalPlace mPlace;  // 0x38
 
-    OptRef GetRef() const __asm__("_ZNK12Holder94D2346GetRefEv");  // 0x710094D234
+    OptionalPlace GetPlace() const __asm__("_ZNK12Holder94D2346GetRefEv");  // 0x710094D234
 };
 
+// the place is only copied when it is there
 // 0x710094D234
-OptRef Holder::GetRef() const {
-    return mRef;
+OptionalPlace Holder::GetPlace() const {
+    return mPlace;
 }
 
 extern const s32 kLevelTable[17] __asm__("g_71013C2A88");

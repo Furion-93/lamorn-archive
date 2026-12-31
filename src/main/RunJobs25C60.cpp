@@ -44,16 +44,16 @@ public:
 MemberSet* Insert(MemberSet* set, const u64* member) __asm__("Fn_7100042A80");  // 0x7100042A80
 
 inline void MemberSet::Reserve(s64 n) {
-    if (!mOnHeap && (u64)n > 0x400) {
-        mOnHeap = 1;
+    if (!mIsOnHeap && (u64)n > 0x400) {
+        mIsOnHeap = 1;
         ReserveHeap(&mHeap, n);
         for (s32 i = 0; i < mInlineCount; i++)
             PushHeap(&mHeap, &mInline[i]);
-        mItems = mHeap.mData;
+        mData = mHeap.mData;
     }
-    if (mOnHeap) {
+    if (mIsOnHeap) {
         ReserveHeap(&mHeap, n);
-        mItems = mHeap.mData;
+        mData = mHeap.mData;
     }
 }
 
@@ -93,7 +93,7 @@ void RunWorldJobs(u32 queues) {
     UpdateJobSystem* system = gUpdateJobs;
     system->mReleases.Reserve((s64)system->mReleases.mCount + system->mRemoved.mCount);
     MemberSet* pending = &gUpdateJobs->mRemoved;
-    for (u64 *it = pending->mItems, *end = it + pending->mCount; it != end; ++it) {
+    for (u64 *it = pending->mData, *end = it + pending->mCount; it != end; ++it) {
         u64 member = *it;
         Member* m = (Member*)member;
         m->Notify0();

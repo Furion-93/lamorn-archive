@@ -3,6 +3,7 @@
 // Names are guesses.
 #include "render/RenderStateBlock.h"
 #include "util/CString.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "util/VirtualSlots.h"
 
@@ -14,17 +15,11 @@ struct DrawPassItem {
     u32 mIndex;   // 0x0C, drawable index in the scene
 };
 
-struct DrawPassList {
-    s32 mCount;
-    u8 unk04[4];
-    TSharedPtr<DrawPassItem>* mItems;
-};
-
 struct DrawPassLists {
     u8 unk000[0x430];
-    DrawPassList mOpaque;       // 0x430
-    DrawPassList mTransparent;  // 0x440
-    DrawPassList mPass1;        // 0x450
+    HeapArray<TSharedPtr<DrawPassItem>> mOpaque;       // 0x430
+    HeapArray<TSharedPtr<DrawPassItem>> mTransparent;  // 0x440
+    HeapArray<TSharedPtr<DrawPassItem>> mPass1;        // 0x450
 };
 
 class DrawPassScene;
@@ -117,10 +112,11 @@ inline Drawable* FindDrawable(DrawPassScene* scene, const TSharedPtr<DrawPassIte
 }
 
 template <class Args>
-inline void DrawList(DrawPassScene* scene, RenderDrawContext* ctx, void* target, const DrawPassList& list) {
+inline void DrawList(DrawPassScene* scene, RenderDrawContext* ctx, void* target,
+                     const HeapArray<TSharedPtr<DrawPassItem>>& list) {
     if (list.mCount == 0)
         return;
-    for (TSharedPtr<DrawPassItem>*it = list.mItems, *end = it + list.mCount; it != end; ++it) {
+    for (TSharedPtr<DrawPassItem>*it = list.mData, *end = it + list.mCount; it != end; ++it) {
         Drawable* d = FindDrawable(scene, *it);
         if (!d)
             continue;

@@ -2,15 +2,9 @@
 // The callbacks of those who want to be told of something, as a list. Whoever adds one keeps its node and takes the
 // callback out of the list by deleting the node. The lists differ in the arguments of the callbacks, and each kind of
 // node has a vtable of its own; DelegateList.h is the same list for calling it. Names are guesses.
+#include "util/BoundCallback.h"
 #include "util/LinkedList.h"
-
-// a member function with the object it is called on, as Delegate in util/Delegate.h
-struct BoundCallback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mPlain;  // not 0: a plain function to call instead, then mSelf is the callback itself
-};
+#include "util/MadePtrs.h"
 
 struct CallbackNode;
 using CallbackList = LinkedList<CallbackNode>;
@@ -27,6 +21,9 @@ struct CallbackNode {
     CallbackList* mList;      // 0x38, null: the list is gone
 };
 static_assert(sizeof(CallbackNode) == 0x40);
+
+// what adding a callback returns: whoever has it owns the node
+using CallbackHandle = MadeUnique<CallbackNode>;
 
 // for a list that goes away before its nodes
 [[gnu::always_inline]] inline void ForgetList(CallbackList* list) {

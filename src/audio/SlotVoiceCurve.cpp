@@ -22,6 +22,6 @@ void MakeCurve(CurvePoints* out, f32 range, f32 start, f32 shape) {
 }
 
 // 0x7100018B48
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* cache) {  // hot
-    return ((const SoundCurve*)curve)->Evaluate(x, (CurveCache*)cache);  // inline Evaluate
+f32 EvaluateCurveAt(const KeyedCurve* curve, f32 x, CurveCache* cache) {  // hot
+    return curve->Evaluate(x, cache);  // inline Evaluate
 }

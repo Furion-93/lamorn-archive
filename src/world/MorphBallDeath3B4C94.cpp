@@ -31,21 +31,6 @@ extern const f32 kSin10 __asm__("g_71013BE4B0");             // 0.1736
 extern const f32 kNotTurning __asm__("g_71013BEF94");        // 0.005
 extern const f32 kNotMoved __asm__("g_71013BEE0C");          // 1e-4
 
-template <class R, class... A>
-[[gnu::always_inline]] inline R Call(ListenerNode* n, A... args) {
-    void* obj = (u8*)n->mObj + (n->mAdj >> 1);
-    u64 fn = n->mFn;
-    if (n->mAdj & 1)
-        fn = *(u64*)(*(u8**)obj + fn);
-    return ((R(*)(void*, A...))fn)(obj, args...);
-}
-
-// the trail that a listener wants to show instead of the own one
-struct TrailOverride {
-    EffectGroup* mTrail;
-    bool mIsWanted;
-};
-
 // one of PlayerComponent::mCharacters
 struct Character : EntityBase {
     enum : u32 { kType = kTypePlayerCharacter };
@@ -73,7 +58,6 @@ void SetEffectColor(EffectGroup* effect, s16* param, Vec4* value) __asm__("Fn_71
 void SetEffectFloat(EffectGroup* effect, s16* param, f32 value) __asm__("Fn_710011D5C0");  // 0x710011D5C0
 void SetEffectInt(EffectGroup* effect, s16* param, u32 value) __asm__("Fn_7100580C20");  // 0x7100580C20
 void SetEffectVec(EffectGroup* effect, s16* param, Vec3* value) __asm__("Fn_7100350DB4");  // 0x7100350DB4
-u32 RunJobsOf(EffectModel* model) __asm__("_Z15RunJobsOf22F6C0P15JobTarget22F6C0");  // 0x710022F6C0
 void FreeGameMemory(EffectAsset* asset) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 void UpdateEffects(ApplyContext* ctx, void* set, f32 weight) __asm__("Fn_71012340C4");  // 0x71012340C4
 
@@ -131,9 +115,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
 // the models of an effect wait for their jobs, then get the movement
 [[gnu::always_inline]] inline void WaitForModels(EffectGroup* effect) {
     for (s32 i = 0, n = effect->mModelCount; i < n; i++) {
-        EffectModel* model = effect->mModels[i]->mModel;
-        if (LoadAcquire(&model->mJobFlags) & EffectModel::kHasJobs)
-            RunJobsOf(model);
+        effect->mModels[i]->mModel->FinishJobs();
     }
 }
 [[gnu::always_inline]] inline void MoveModels(EffectGroup* effect, OptionalOf<Vec3>* movement) {
@@ -319,7 +301,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
                 EffectAsset* asset = PlayerOf(world)->mEffectAsset;
                 if (asset)
                     AddCount(&asset->mRefCount);
-                NoPlacement none;
+                EffectPlace none;
                 none.mHas = false;
                 trail->Start(self->mEntity, world, 1, &asset, 1, 0, &none);
                 if (asset && DropCount(&asset->mRefCount) <= 0)
@@ -340,11 +322,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
     bool straight = RollsStraight(self, world, &velocity);
     UpdateEffectLevel(self, world);
     UpdateEffectValues(self, world, &velocity);
-    for (ListenerNode* n = self->mBeforeUpdate; n;) {
-        ListenerNode* next = n->mNext;
-        Call<void>(n, world, step);
-        n = next;
-    }
+    CallAll(self->mBeforeUpdate.mHead, world, step);
     UpdateIsShown(self, world);
     Matrix34 pose = GetPose(self, world);
     Matrix34 ownPose;
@@ -355,13 +333,13 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
     if (straight) {
         bool any = self->mShowsTrail;
         if (!any) {
-            for (ListenerNode* n = self->mAllowsTrail; n;) {
-                ListenerNode* next = n->mNext;
-                if (Call<u32>(n, world) & 1) {
+            for (auto* node = self->mAllowsTrail.mHead; node;) {
+                auto* next = node->mNext;
+                if (node->mCall(world)) {
                     any = true;
                     break;
                 }
-                n = next;
+                node = next;
             }
         }
         if (any) {
@@ -407,10 +385,10 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
     }
     // the trail that the last listener returns: shown while it wants that, faded out after
     TrailOverride other = {nullptr, false};
-    if (ListenerNode* n = self->mTrailOverrides) {
-        for (; n->mNext; n = n->mNext)
-            Call<TrailOverride>(n, world);
-        other = Call<TrailOverride>(n, world);
+    if (auto* node = self->mTrailOverrides.mHead) {
+        for (; node->mNext; node = node->mNext)
+            node->mCall(world);
+        other = node->mCall(world);
     }
     EffectGroup* otherTrail = other.mTrail;
     bool& shown = self->mIsTrailOverridden;
@@ -436,9 +414,5 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
         UpdateEffects(&c, self->mStraightEffects, trailWeight * ownWeight);
         UpdateEffects(&c, self->mFastEffects, fastWeight * ownWeight);
     }
-    for (ListenerNode* n = self->mAfterUpdate; n;) {
-        ListenerNode* next = n->mNext;
-        Call<void>(n, world, step);
-        n = next;
-    }
+    CallAll(self->mAfterUpdate.mHead, world, step);
 }

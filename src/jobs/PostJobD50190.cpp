@@ -1,64 +1,43 @@
 // Posts a callable as a pooled job: takes the next nonzero handle of the job system, uses the pool job it
-// selects (handle & 0x3FF) unless that one is still in use (then the callable is told so through its ops
+// selects (handle & 0x3FF) unless that one is still in use (then the callable is called right here
 // and the result is an error), copies the ops in and lets them construct the callable into the job, and
-// queues the job; with flag bit 0 on its lane directly (running queued jobs of the lane while it is full)
-// and signals the queue's event. Returns the handle. Names are guesses.
-#include "jobs/Job.h"
+// queues the job; with flag bit 0 as Submit does (inline), else without a signal (Push). Returns the handle.
+// Names are guesses.
+#include "jobs/JobSystem.h"
 #include "jobs/RunOneJob.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
 
-// what is posted: an ops object copied by value into Job::mOps
-struct PostOps {
-    virtual void Rejected(void* arg);                 // +0x00, the pool job is busy
-    virtual void Unk08();
-    virtual void Construct(void* storage, void* arg);  // +0x10, into Job::mStorage
-};
-
-struct JobSystem {
-    JobQueue* mQueue;      // 0x000
-    u8 _008[0x2C0 - 8];
-    u32 mNextHandle;       // 0x2C0
-    u8 _2C4[0x3C];
-    JobPool mPool;         // 0x300
-};
-extern JobSystem* gJobSystem __asm__("g_710182C830");  // 0x710182C830
-
-void PushJob(JobQueue* queue, JobBase* job) __asm__("_ZN8JobQueue4PushEP7JobBase");  // 0x7100D50124
-
-s32 PostJob(s32 queue, PostOps* ops, void* arg, u32 flags)
+s32 PostJob(s32 queue, JobFunctionOps* ops, void* arg, u32 flags)
     __asm__("_Z13PostJobD50190iP13PostOpsD50190Pvj");
 
 // M: block layout and register choice differ (equiv REAL-EQUAL, the CAS retry paths not covered)
 // 0x7100D50190
-s32 PostJob(s32 queue, PostOps* ops, void* arg, u32 flags) {
+s32 PostJob(s32 queue, JobFunctionOps* ops, void* arg, u32 flags) {
     JobSystem* system = gJobSystem;
     u32 handle;
     do
         handle = AddCount(&system->mNextHandle);
     while (handle == 0);
-    Job* job = &system->mPool.mJobs[handle & 0x3FF];
+    Job* job = system->JobOf(handle);
     u32 busy = LoadAcquire(&job->mHandle);
     if (busy != 0) {
-        ops->Rejected(arg);
+        ops->Call(arg);
         return busy == 0x400 ? -0x400 : (s32)(busy - 0x400);  // the error
     }
     StoreRelease(&job->mHandle, handle);
     job->mQueue = queue;
     CopyMemory(&job->mOps, ops, sizeof(void*));
     ops->Construct(job->mStorage, arg);
-    StoreRelease(&job->mWaitersLeft, job->mWaiters.mCount);
-    StoreRelease(&job->mDepsDone, 0);
-    StoreRelease(&job->mDone, 0);
-    StoreRelease(&job->mStarted, 0);
+    job->Reset();
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
-    JobQueue* jobs = gJobSystem->mQueue;
-    if (flags & 1) {  // directly onto its lane
-        while (!jobs->mLanes.mLanes[job->mQueue].TryPush(job))
+    JobQueue* jobs = gJobSystem->Queue();
+    if (flags & 1) {
+        while (!jobs->mLanes[job->mQueue].TryPush(job))
             RunOneJobInline(jobs, (u8)(1ull << (u8)job->mQueue));
         nn::os::SignalEvent(&jobs->mEvent.mEvent);
     } else {
-        PushJob(jobs, job);
+        jobs->Push(job);
     }
     return handle;
 }

@@ -7,19 +7,19 @@
 // callback object. Names are guesses.
 #include "game/EntityHandle.h"
 #include "ui/Component.h"
-#include "ui/Receivers.h"
 #include "util/Opaque.h"
+#include "world/ComponentTable.h"
 
 static constexpr u32 kNone = 0xFFFFFFFF;
 static constexpr u64 kZero[2] = {0, 0};
 
-// a copy of the sender: the entity reference only when there is one
+// a copy of the sender: the place only when there is one
 struct SenderCopy : SenderInfo {
     SenderCopy(const SenderInfo& o, u32 from, u8 isValid) {
         sender = from;
-        *reinterpret_cast<u8*>(&valid) = isValid;
+        mPlace.mValid = isValid;
         if (isValid)
-            memcpy(ref, o.ref, sizeof(ref));
+            memcpy(&mPlace.mMatrix, &o.mPlace.mMatrix, sizeof(Matrix34));
     }
 };
 
@@ -33,7 +33,7 @@ struct ConnectionMessage {
     ConnectionArgs args;  // 0x48
 
     ConnectionMessage(u32 id, const SenderInfo* from, u32 st, u32 msg, const ConnectionArgs& a)
-        : ConnectionMessage(id, from, st, msg, a, from->sender, *reinterpret_cast<const u8*>(&from->valid)) {}
+        : ConnectionMessage(id, from, st, msg, a, from->sender, from->mPlace.mValid) {}
     ConnectionMessage(u32 id, const SenderInfo* from, u32 st, u32 msg, const ConnectionArgs& a, u32 who, u8 valid)
         : sender(id), target(kNone), info(*from, who, valid), message(msg), state(st), args(a) {}
 };
@@ -59,26 +59,17 @@ struct ConnectionCallback {
     }
 };
 
-struct ComponentSlot {
-    CEntityComponent* component;
-    u64 _08;
-};
-
-// the parts of the state context used here
+// the world, where the receivers are found
 struct ConnectionWorld {
-    u8 _00[0x90060];
-    ReceiverList list;               // 0x90060
-    u8 _90068[0x4B0080 - 0x90068];
-    ReceiverMap map;                 // 0x4B0080
-    u8 _4B0090[0x570160 - 0x4B0090];
-    ComponentSlot slots[1];            // 0x570160, indexed by handle & 0x1FFFF
+    u8 _00[0x38];
+    ComponentTable mTable;  // 0x38
 };
-static_assert(__builtin_offsetof(ConnectionWorld, slots) == 0x570160);
+static_assert(__builtin_offsetof(ConnectionWorld, mTable.mSlots) == 0x570160);
 
 // the receivers of one key, taken one after the other
 struct ConnectionRange {
-    ReceiverNode* cur;
-    ReceiverNode* end;
+    GuidHandleNode* cur;
+    GuidHandleNode* end;
 
     // raw is the same handle; its `none` is opaque, so the constant stays in a register before the loop while
     // the returned one still decides the comparisons with kNone at compile time
@@ -90,50 +81,50 @@ struct ConnectionRange {
             cur = end;  // warm 20
             return kNone;  // warm 20
         }  // warm 20
-        u32 h = cur->target;  // cold
-        cur = cur->next;  // cold
+        u32 h = cur->mHandle;  // cold
+        cur = cur->mNext;  // cold
         raw = h;  // cold
         return h;  // cold
     }  // warm 20
 };
 
 // the nodes with the given key: they follow each other in the list
-[[gnu::always_inline]] static inline ConnectionRange Find(ConnectionWorld* w, s32* numBuckets, ReceiverList* list,
+[[gnu::always_inline]] static inline ConnectionRange Find(ConnectionWorld* w, s32* numBuckets, GuidHandleNode** listEnd,
                                                           const u64* key) {
     u64 k0 = key[0], k1 = key[1];  // warm 20
     if (__builtin_memcmp(key, kZero, 16) == 0)  // warm 20
         return {nullptr, nullptr};  // warm 20
     u64 b = (u64)(s32)k0 % (u64)((s64)*numBuckets - 1);  // warm 20
-    ReceiverNode* n = w->map.buckets[b];  // warm 20
-    ReceiverNode* end = w->map.buckets[b + 1];  // warm 20
+    GuidHandleNode* n = w->mTable.mBuckets[b];  // warm 20
+    GuidHandleNode* end = w->mTable.mBuckets[b + 1];  // warm 20
     if (end == n)  // warm 20
         return {nullptr, nullptr};  // warm 20
     do {  // warm 20
-        if (k0 == n->key[0]) {  // warm 20
-            if (k1 == n->key[1]) {  // cold
-                ReceiverNode* e = list->end;  // warm 20
-                ReceiverNode* last = n;  // warm 20
+        if (k0 == n->mKey.lo) {  // warm 20
+            if (k1 == n->mKey.hi) {  // cold
+                GuidHandleNode* e = *listEnd;  // warm 20
+                GuidHandleNode* last = n;  // warm 20
                 if (last != e) {  // warm 20
                     do {  // warm 20
-                        if (last->key[0] != k0)  // warm 20
+                        if (last->mKey.lo != k0)  // warm 20
                             return {n, last};  // warm 20
-                        if (last->key[1] != k1)  // cold
+                        if (last->mKey.hi != k1)  // cold
                             return {n, last};  // cold
-                        last = last->next;  // cold
+                        last = last->mNext;  // cold
                     } while (last != e);  // cold
                     last = e;  // warm 20
                 }  // warm 20
                 return {n, last};  // warm 20
             }  // warm 20
         }  // warm 20
-        n = n->next;  // warm 20
+        n = n->mNext;  // warm 20
     } while (n != end);  // warm 20
     return {nullptr, nullptr};  // warm 20
 }  // warm 20
 
 // the entity of the live component behind a handle, null when there is none
 [[gnu::always_inline]] static inline Entity* EntityOf(ConnectionWorld* w, u32 handle) {
-    CEntityComponent* c = w->slots[SlotOf(handle)].component;  // cold
+    CEntityComponent* c = w->mTable.mSlots[SlotOf(handle)].mComponent;  // cold
     if (!c || c->mId != handle || !IsAlive(c))  // cold
         return nullptr;  // cold
     return c->mEntity;  // cold
@@ -187,8 +178,8 @@ void FireConnection(CEntityComponent* self, StateContext* ctx, Connection* conn,
             ? *args
             : conn->args;
     ConnectionWorld* w = reinterpret_cast<ConnectionWorld*>(ctx);
-    s32* numBuckets = Opaque(&w->map.numBuckets);
-    ReceiverList* list = Opaque(&w->list);
+    s32* numBuckets = Opaque(&w->mTable.mBucketCount);
+    GuidHandleNode** listEnd = Opaque(&w->mTable.mEnd);
     ConnectionMessage msg(self->mId, sender, conn->state, conn->message, use);
     ConnectionFn fn = (conn->flags & Connection::kDelivers) ? DeliverConnection : IgnoreConnection;
     ConnectionCallback cb;
@@ -200,7 +191,7 @@ void FireConnection(CEntityComponent* self, StateContext* ctx, Connection* conn,
         fn(self, ctx, &msg);
         return;
     }
-    ConnectionRange r = Find(w, numBuckets, list, conn->key);  // warm 20 // inline Find
+    ConnectionRange r = Find(w, numBuckets, listEnd, conn->key);  // warm 20 // inline Find
     while (r.cur != r.end) {  // warm 20
         u32 raw;
         u32 h = r.Next(raw);  // warm 20 // inline Next

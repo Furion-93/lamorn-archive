@@ -1,18 +1,14 @@
-// Resets an id to the empty one and an index to -1, then tells the listener. Names are guesses.
+// Resets an id to the empty one and an index to -1, then switches the signal link of the component off. Names are
+// guesses.
 #include "util/ObjId.h"
-#include "util/VirtualSlots.h"
+#include "util/SignalLink.h"
 
 static constexpr u32 kNoIndex = 0xFFFFFFFF;
 
-struct Listener : VirtualSlots<2> {
-    virtual void Notify(void* src, s32 arg);  // +0x10
-};
-
-struct Owner {
+struct LinkedComponent {
     u8 _00[0x40];
-    u8 mSource[8];        // 0x40
-    Listener* mListener;  // 0x48
-    u8 _50[0x84 - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 _80[0x84 - 0x80];
     ObjId mId;            // 0x84
     u64 mIndex;           // 0x98
 
@@ -20,9 +16,8 @@ struct Owner {
 };
 
 // 0x7100F8A56C
-void Owner::Reset() {
+void LinkedComponent::Reset() {
     mId = *GetEmptyObjId();
     mIndex = kNoIndex;
-    if (mListener)
-        mListener->Notify(mSource, 0);
+    mLink.SetActive(false);
 }

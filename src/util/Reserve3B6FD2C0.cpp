@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/CopyItems.h"
 
 struct Elem3 {
     u8 b[3];
@@ -16,13 +17,8 @@ void Reserve(HeapArray<Elem3>* vec, u64 cap) {
         return;
     Elem3* data = (Elem3*)HeapAllocArray(cap * sizeof(Elem3));
     Elem3* old = vec->mData;
-    if (vec->mCount != 0) {
-        Elem3* dst = data;  // cold
-#pragma nounroll
-        for (Elem3 *p = old, *e = old + vec->mCount; p != e; ++p, ++dst)  // cold
-            *dst = *p;  // cold
-        old = vec->mData;  // cold
-    }
+    if (vec->mCount != 0)
+        old = CopyItemRangeTo(vec, data);  // cold
     Free(old);
     vec->mData = data;
     vec->mCapacity = (s32)cap;

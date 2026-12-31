@@ -17,7 +17,7 @@ struct alignas(64) ComponentB75398E2 : Component {
     u8 _0F8[0x110 - 0xF8];
     bool mUnk110 = false;  // 0x110
     u8 _111[0x118 - 0x111];
-    ComponentTrackedArray<0xC> mUnk118;  // 0x118
+    ComponentTrackedArray<ComponentInlineArray<0xC>> mUnk118;  // 0x118
 };
 SIZE_ASSERT(ComponentB75398E2, 0x180);
 

@@ -1,25 +1,9 @@
 // std::find over 0x20-byte callbacks (object, bound member function, plain function): equal when the
 // member functions and the plain functions match and, for callbacks without a plain function, the
 // objects match too. Names are guesses.
-#include "types.h"
+#include "util/Delegate.h"
 
-struct Target {};
-
-struct Callback {
-    Target* mSelf;              // 0x00
-    void (Target::*mInvoke)();  // 0x08
-    void* mFn;                  // 0x18
-
-    bool operator==(const Callback& o) const {
-        if (mInvoke != o.mInvoke)
-            return false;
-        if (mFn != o.mFn)
-            return false;
-        if (o.mFn)
-            return true;
-        return mSelf == o.mSelf;
-    }
-};
+using Callback = Delegate<void()>;
 
 Callback* FindCallback(Callback* first, Callback* last, const Callback* value)
     __asm__("_Z18FindCallback6A2AF0P14Callback6A2AF0S0_PKS_");  // 0x71006A2AF0
@@ -30,9 +14,9 @@ Callback* FindCallback(Callback* first, Callback* last, const Callback* value)
     if (first == last)
         return last;
     do {
-        if (first->mInvoke != value->mInvoke) {  // count 10000
-        } else if (value->mFn == first->mFn) {  // count 5
-            if (value->mFn)  // warm 300
+        if (first->mFunction != value->mFunction) {  // count 10000
+        } else if (value->mPlain == first->mPlain) {  // count 5
+            if (value->mPlain)  // warm 300
                 return first;  // count 1
             if (value->mSelf == first->mSelf)  // warm 300
                 return first;  // warm 300

@@ -1,108 +1,64 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/HeapFreeSel.h"
-#include "util/RawMemory.h"
+// Makes room for `count` elements in total. Names are guesses.
+#include "util/AllocTag.h"
+#include "util/ArenaVec.h"
+#include "util/Heap.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-u64 Fn_710034FDA0(u64, u64) __asm__("Fn_710034FDA0");
-u64 DestroyNodeTree(u64) __asm__("_ZN8NodeTreeD1Ev");
-u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
-
-struct Obj34EF40 {
-    u64 mUnk00;  // 0x00
-    u64 mUnk08;  // 0x08
-    u32 mUnk10;  // 0x10
-    u32 mUnk14;  // 0x14
-    u64 mUnk18;  // 0x18
+struct Element {
+    u64 mWords[0x7C];
 };
 
-void Init34EF40(Obj34EF40* self, u64 a1);
+using ArenaVec = ArenaVecOf<Element>;
+
+void MoveElement(Element* to, Element* from) __asm__("Fn_710034FDA0");
+void DestroyElement(Element* element) __asm__("_ZN8NodeTreeD1Ev");
+void ReserveItems(ArenaVec* vec, u64 count) __asm__("_Z10Init34EF40P9Obj34EF40m");
 
 // 0x710034EF40
-void Init34EF40(Obj34EF40* self, u64 a1) {
-    u64 v0 = (u64)(s32)self->mUnk14;
-    if (v0 < (u64)a1) {
-        u64 t1 = (u64)(((u64)a1 << 10) - ((u64)a1 << 5));
-        u64 v1 = self->mUnk08;
-        u64 m8;
-        if (v1 != 0) {
-            u64 r0 = AllocArrayTagged(t1, kAllocTag, 0);
-            m8 = r0;
+[[gnu::cold]] void ReserveItems(ArenaVec* vec, u64 count) {  // hot 425000
+    if ((u64)(s64)vec->mCapacity >= count)
+        return;
+    u64 size = count * sizeof(Element);  // count 8
+    Element* items;
+    if (vec->mBuffer) {  // count 8
+        items = (Element*)AllocArrayTagged(size, kAllocTag, nullptr);  // count 120
+    } else {
+        Arena* arena = vec->mArena;  // count 2000
+        if (arena && arena->mSize - arena->mUsed >= size) {  // count 2000
+            u8* next = arena->mBase + arena->mUsed;
+            items = (Element*)(((u64)next + 7) & ~(u64)7);
+            arena->mUsed = (u64)((u8*)items + size) + (arena->mUsed - (u64)next);
+            vec->mBuffer = items;
         } else {
-            u8* v2 = (u8*)self->mUnk00;
-            u64 m5;
-            if (v2 == 0) {
-                u64 r1 = AllocArrayTagged(t1, kAllocTag, 0);
-                m5 = r1;
-            } else {
-                u64 v4 = At<u64>(v2, 0x18);
-                u64 t2 = At<u64>(v2, 0x10) - v4;
-                u64 m2;
-                if (t2 < t1) {
-                    u64 r2 = AllocArrayTagged(t1, kAllocTag, 0);
-                    m2 = r2;
-                } else {
-                    u64 t3 = At<u64>(v2, 0x8) + v4;
-                    u64 t6 = (t3 + 7) & 0xFFFFFFFFFFFFFFF8ull;
-                    At<u64>(v2, 0x18) = ((v4 - t3) + t1) + t6;
-                    self->mUnk08 = t6;
-                    m2 = t6;
-                }
-                m5 = m2;
-            }
-            m8 = m5;
+            items = (Element*)AllocArrayTagged(size, kAllocTag, nullptr);
         }
-        u64 v6 = self->mUnk18;
-        u64 v7 = (u64)(s32)self->mUnk10;
-        u64 m20;
-        if ((u32)v7 != 0) {
-            u64 t10 = (v7 << 10) - (v7 << 5);
-            u64 l1 = m8;
-            u64 l2 = v6;
-            u64 l3 = t10;
-            for (;;) {
-                Fn_710034FDA0(l1, l2);
-                u64 t11 = l3 - 0x3E0ull;
-                if (l3 == 0x3E0ull) {
-                    break;
-                }
-                u64 nl2 = (u64)l2 + 0x3E0;
-                l1 = (u64)l1 + 0x3E0;
-                l2 = nl2;
-                l3 = t11;
-            }
-            u64 v8 = self->mUnk18;
-            u64 v9 = (u64)(s32)self->mUnk10;
-            u64 m16;
-            if ((u32)v9 == 0) {
-                m16 = v8;
-            } else {
-                u64 l5 = v8;
-                u64 l6 = (v9 << 10) - (v9 << 5);
-                for (;;) {
-                    DestroyNodeTree(l5);
-                    u64 t14 = l6 - 0x3E0ull;
-                    if (l6 == 0x3E0ull) {
-                        break;
-                    }
-                    u64 nl6 = t14;
-                    l5 = (u64)l5 + 0x3E0;
-                    l6 = nl6;
-                }
-                m16 = self->mUnk18;
-            }
-            m20 = m16;
-        } else {
-            m20 = v6;
-        }
-        if (self->mUnk08 != m20) {
-            if (m20 != 0) {
-                HeapFreeSel((void*)m20);  // inline HeapFreeSel
-            }
-        } else {
-            At<void*>(self, 0x8) = self;
-        }
-        self->mUnk18 = m8;
-        self->mUnk14 = (u32)a1;
     }
+    Element* old = vec->mData;  // count 8
+    if (vec->mCount != 0) {  // count 8
+        Element* from = old;
+        Element* last = old + vec->mCount;  // count 6
+        Element* to = items;
+#pragma clang loop unroll(disable) vectorize(disable)
+        do {
+            MoveElement(to, from);  // count 8
+            from++;  // count 8
+            to++;  // count 8
+        } while (from != last);
+        old = vec->mData;  // count 6
+        if (vec->mCount != 0) {  // count 6
+            Element* element = old;
+            Element* end = old + vec->mCount;
+#pragma nounroll
+            do {
+                DestroyElement(element);
+                element++;
+            } while (element != end);
+            old = vec->mData;
+        }
+    }
+    if (vec->mBuffer == old)  // count 8
+        vec->mBuffer = vec;  // count 3
+    else if (old)  // count 2
+        HeapFree(old);
+    vec->mData = items;  // count 250
+    vec->mCapacity = (s32)count;  // count 250
 }

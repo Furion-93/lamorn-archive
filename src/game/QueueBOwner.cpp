@@ -1,16 +1,12 @@
 // An object that owns a QueueB (game/EventQueueB.cpp) behind two references; vtable 0x71017865C0.
 // Names are guesses.
 #include "util/RefCounted.h"
+#include "util/Ring.h"
 
 // QueueB as a plain member: its destructor is called explicitly through the complete-object symbol, as
 // in the original
-struct QueueBStorage {
-    void* mData;
-    u64 mHead;
-    u64 mTail;
-    s32 mCapacity;
-    s32 mCount;
-};
+struct QueueBItem;
+typedef IndexRing<QueueBItem> QueueBStorage;
 void DestroyQueueB(QueueBStorage* q) __asm__("_ZN6QueueBD1Ev");  // 0x7100DC697C
 
 class QueueBOwner {

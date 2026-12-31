@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
 #include "util/Bytes.h"
+#include "util/CopyItems.h"
 #include "util/HeapArray.h"
 
 template <u64 Size>
@@ -48,14 +49,8 @@ void ReservePodItems(PodItemArray<0x88>* a, u64 count) {  // hot 100
     else
         data = (PodItem<0x88>*)HeapAllocArray(count * 0x88);
     PodItem<0x88>* src = a->mData;
-    if (a->mCount != 0) {
-        PodItem<0x88>* dst = data;  // count 30
-        PodItem<0x88>* end = src + a->mCount;  // count 30
-#pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)
-            *dst = *src;
-        src = a->mData;  // count 30
-    }  // count 30
+    if (a->mCount != 0)
+        src = CopyItemRangeTo(a, data);  // count 30
     Free(src);
     a->mData = data;
     a->mCapacity = count;
@@ -74,14 +69,8 @@ void ReservePodItems(PodItemArray<0x48>* a, u64 count)
     else  // count 900000000
         data = (PodItem<0x48>*)HeapAllocArray(count * 0x48);  // count 900000000
     PodItem<0x48>* src = a->mData;  // count 900000000
-    if (a->mCount != 0) {  // count 900000000
-        PodItem<0x48>* dst = data;  // cold
-        PodItem<0x48>* end = src + a->mCount;  // cold
-#pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)
-            *dst = *src;
-        src = a->mData;  // cold
-    }  // cold
+    if (a->mCount != 0)  // count 900000000
+        src = CopyItemRangeTo(a, data);  // cold
     Free(src);  // count 900000000
     a->mData = data;  // count 900000000
     a->mCapacity = count;  // count 900000000
@@ -146,17 +135,8 @@ __attribute__((no_builtin("memcpy"))) void ReservePodItems61C288(PodItemArray<0x
         return;
     PodItem<0x28>* data = HeapAllocItems<PodItem<0x28>>(count);  // hot (no ccmp)
     PodItem<0x28>* src = a->mData;
-    if (a->mCount != 0) {
-        PodItem<0x28>* dst = data;
-        PodItem<0x28>* end = src + a->mCount;
-#pragma clang loop unroll(disable)
-        do {
-            CopyBytes(dst, src, 0x28);
-            ++src;
-            ++dst;
-        } while (src != end);
-        src = a->mData;
-    }
+    if (a->mCount != 0)
+        src = CopyBigItemsTo(a, data);
     Free(src);
     a->mData = data;
     a->mCapacity = count;
@@ -170,17 +150,8 @@ __attribute__((no_builtin("memcpy"))) void ReservePodItems4F0278(PodItemArray<0x
         return;
     PodItem<0x28>* data = HeapAllocItems<PodItem<0x28>>(count);  // hot (no ccmp)
     PodItem<0x28>* src = a->mData;
-    if (a->mCount != 0) {
-        PodItem<0x28>* dst = data;
-        PodItem<0x28>* end = src + a->mCount;
-#pragma clang loop unroll(disable)
-        do {
-            CopyBytes(dst, src, 0x28);
-            ++src;
-            ++dst;
-        } while (src != end);
-        src = a->mData;
-    }
+    if (a->mCount != 0)
+        src = CopyBigItemsTo(a, data);
     Free(src);
     a->mData = data;
     a->mCapacity = count;
@@ -195,17 +166,8 @@ __attribute__((no_builtin("memcpy"))) void ReservePodItems(PodItemArray<0x24>* a
         return;
     PodItem<0x24>* data = HeapAllocItems<PodItem<0x24>>(count);  // hot (no ccmp)
     PodItem<0x24>* src = a->mData;
-    if (a->mCount != 0) {
-        PodItem<0x24>* dst = data;
-        PodItem<0x24>* end = src + a->mCount;
-#pragma clang loop unroll(disable)
-        do {
-            CopyBytes(dst, src, 0x24);
-            ++src;
-            ++dst;
-        } while (src != end);
-        src = a->mData;
-    }
+    if (a->mCount != 0)
+        src = CopyBigItemsTo(a, data);
     Free(src);
     a->mData = data;
     a->mCapacity = count;

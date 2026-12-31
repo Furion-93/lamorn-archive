@@ -60,12 +60,7 @@ struct Track {
 };
 static_assert(sizeof(Track) == 0x38);
 
-struct Tracks {
-    s32 mCount;
-    u8 _04[4];
-    Track* mData;  // 0x08
-};
-void ResizeTracks(Tracks* tracks, s64 count) __asm__("Fn_7100A07364");  // 0x7100A07364
+void ResizeTracks(HeapArray<Track>* tracks, s64 count) __asm__("Fn_7100A07364");  // 0x7100A07364
 
 struct Queue : LinkedNodes<0> {
     [[gnu::always_inline]] void Clear() { UnlinkAll(); }
@@ -118,14 +113,14 @@ struct Reader {
     u8 mSource[0x38];       // 0x08
     Extractor* mExtractor;  // 0x40
     u8 _48[0xA0 - 0x48];
-    Tracks mTracks;         // 0xA0
-    Queues mQueues;         // 0xB0
-    ReadyFn mOnReady;       // 0xC0
-    void* mUser;            // 0xC8
-    s64 mDurationUs;        // 0xD0
-    s64 mLengthUs;          // 0xD8
-    s64 mStartTime;         // 0xE0
-    s32 mVideoTrack;        // 0xE8
+    HeapArray<Track> mTracks;  // 0xA0
+    Queues mQueues;            // 0xB0
+    ReadyFn mOnReady;          // 0xC0
+    void* mUser;               // 0xC8
+    s64 mDurationUs;           // 0xD0
+    s64 mLengthUs;             // 0xD8
+    s64 mStartTime;            // 0xE0
+    s32 mVideoTrack;           // 0xE8
     u8 _EC;
     u8 mReady;              // 0xED
 };

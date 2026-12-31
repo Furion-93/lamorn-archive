@@ -7,26 +7,9 @@
 #include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
-#include "jobs/Job.h"
+#include "jobs/JobSystem.h"
 #include "res/HeapSet.h"
-
-// the jobs of the job system (jobs/Job.h, render/RenderDevice.h). TaskGroup.h cannot include
-// render/RenderDevice.h (its Mutex), so the parts it needs are repeated here with the same names.
-struct JobLane;
-struct JobLaneRef {
-    bool TryPush(JobBase* job);  // 0x710011B150, false when the lane is full
-    JobLane* mLane;
-};
-struct JobQueue {
-    void RunOneJob(u64 laneMask);  // 0x71000C155C
-
-    JobLaneRef mLanes[5];          // 0x00
-    u8 mEvent[0x28];               // 0x28, nn::os::EventType
-};
-struct JobSystem {
-    JobQueue* mQueue;  // the data of a ResHandle
-};
-extern JobSystem* gJobSystem;  // 0x710182C830
+#include "util/Mutex.h"
 
 // a set of pointers: up to four inline, then a hash set (0x48 bytes from ScheduledJob +0x48)
 struct JobPtrSet {
@@ -83,16 +66,16 @@ struct JobPtrSet {
 // the job of a TaskGroup: collects the heaps of finished tasks and is submitted once
 class ScheduledJob : public JobBase {
 public:
+    int Run() override;  // 0x7100E80630, src/jobs/ReleaseJobStateE80630.cpp
+
     // queues the job on its lane unless it already is; the caller holds mLock
     [[gnu::always_inline]] void Submit() {
         WaitDone();
         StoreRelease(&mSubmitted, 1);
         mRunning = true;
-        JobQueue* queue = gJobSystem->mQueue;
+        JobQueue* queue = gJobSystem->Queue();
         Prepare();
-        while (!queue->mLanes[mQueue].TryPush(this))
-            queue->RunOneJob((u8)(1ull << (u8)mQueue));
-        nn::os::SignalEvent((nn::os::EventType*)queue->mEvent);
+        SubmitInline(queue, this);
     }
 
     SpinLock mLock;     // 0x3C
@@ -182,24 +165,6 @@ struct TrackedTaskArray {
     union {
         TrackedTask mItems[32];  // 0x08, only the first mCount are constructed
     };
-};
-
-class Mutex {
-public:
-    ~Mutex() { nn::os::FinalizeMutex(&mMutex); }
-    void Lock() { nn::os::LockMutex(&mMutex); }
-    void Unlock() { nn::os::UnlockMutex(&mMutex); }
-
-    nn::os::MutexType mMutex;
-};
-
-class ScopedLock {
-public:
-    explicit ScopedLock(Mutex* mutex) : mMutex(mutex) { mMutex->Lock(); }
-    ~ScopedLock() { mMutex->Unlock(); }
-
-private:
-    Mutex* mMutex;
 };
 
 struct TaskGroup : public HeapObject {

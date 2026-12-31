@@ -3,35 +3,30 @@
 // buffer. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/Ring.h"
 
 struct Item {
-    u8 mData[0xC];
+    u8 mBytes[0xC];
 };
 
-struct Ring {
-    s32 mCount;     // 0x00
-    u64 mCapacity;  // 0x08
-    Item* mBuf;     // 0x10
-    Item* mFirst;   // 0x18
-    Item* mLast;    // 0x20
-};
+typedef PointerRing<Item> Ring;
 
 void DestroyRing(Ring* self) __asm__("_Z17DestroyRingAEDC64P10RingAEDC64");  // 0x7100AEDC64
 
 // 0x7100AEDC64
 void DestroyRing(Ring* self) {  // hot
-    Item* it = self->mFirst;
+    Item* it = self->mHead;
     if (self->mCount != 0 && it) {
-        Item* wrap = self->mBuf + self->mCapacity;  // warm
-        Item* last = self->mLast;  // warm
+        Item* wrap = self->mData + self->mCapacity;  // warm
+        Item* last = self->mTail;  // warm
 #pragma nounroll
         for (;;) {  // warm
             ++it;  // cold
             if (it == wrap)  // cold
-                it = self->mBuf;  // cold
+                it = self->mData;  // cold
             if (it == last || !it)  // cold
                 break;  // cold
         }
     }
-    Free(self->mBuf);
+    Free(self->mData);
 }

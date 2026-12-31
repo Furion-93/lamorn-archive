@@ -58,7 +58,8 @@ struct CurveInput {
 };
 // per axis: how far inside the shape p is relative to the fade widths (0..1)
 CurveInput ShapeDistance(const SoundShape* shape, const AudioVec3* p, const f32* fade);  // 0x71002D8BA8
-f32 EvaluateCurve(const s8* curve, const CurveInput* input);           // 0x71002D894C
+f32 EvaluateCurve(const FadeCurve* curve,
+                  const CurveInput* input) __asm__("_Z13EvaluateCurvePKaPK10CurveInput");  // 0x71002D894C
 f32 GetListenerLevel(const u8* mode, const AudioVec3* listener);        // 0x71002D80AC
 
 // the fade of one box axis: 1 inside, falling to 0 over width at the borders
@@ -204,7 +205,7 @@ static inline f32 ShapeFactor(const AudioSoundState* sound, const OptionalPos* p
         }
         return factor;
     }
-    if (sound->mCurve == -1) {
+    if (sound->mFadeCurve.mInput == FadeCurve::kNone) {
         for (const SoundShape *shape = shapes, *end = shapes + count; shape != end; shape++) {
             if (ShapeContainsAny(shape, &pos->mValue, 0.0f))
                 return 1.0f;
@@ -215,7 +216,7 @@ static inline f32 ShapeFactor(const AudioSoundState* sound, const OptionalPos* p
     for (const SoundShape *shape = shapes, *end = shapes + count; shape != end; shape++) {
         if (ShapeContains(shape, &pos->mValue)) {
             CurveInput in = ShapeDistance(shape, &pos->mValue, shape->mExtent);
-            f32 f = EvaluateCurve(&sound->mCurve, &in);
+            f32 f = EvaluateCurve(&sound->mFadeCurve, &in);
             factor = factor <= f ? f : factor;
         }
     }

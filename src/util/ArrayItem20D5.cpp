@@ -15,12 +15,6 @@ struct ArrayItem {
 // m: the original moves this into x19 up front and loads each pointer straight into x0.
 // 0x7100FC4888
 ArrayItem::~ArrayItem() {
-    if (OwnedObject* obj = mObjB) {  // hot
-        mObjB = nullptr;  // cold
-        obj->Delete();  // cold
-    }
-    if (OwnedObject* obj = mObjA) {
-        mObjA = nullptr;  // cold
-        obj->Delete();  // cold
-    }
+    DeleteRareObject(mObjB);  // hot
+    DeleteRareObject(mObjA);
 }

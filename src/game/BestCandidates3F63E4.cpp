@@ -8,11 +8,7 @@
 // flag are caught (DIFFERENT).
 #include "game/BestCandidates3F63E4.h"
 #include "math/Numbers.h"
-
-struct CandidateList {
-    s32 mCount;    // 0x00
-    Candidate** mData;  // 0x08
-};
+#include "util/HeapArray.h"
 
 struct KeyView {
     u8* mA;
@@ -30,11 +26,11 @@ Candidate** Partition(Candidate** first, Candidate** last, Owner* self)
     __asm__("_Z10Init3F73E0P9Obj3F73E0mPh");
 void Erase(CandidateVector* v, Candidate** first, Candidate** last) __asm__("_Z10Init3F7458P9Obj3F7458mm");
 
-CandidateVector BestCandidates(Owner* self, void* world, const CandidateList* list, void* ctx, void* keyIndex)
+CandidateVector BestCandidates(Owner* self, void* world, const HeapArray<Candidate*>* list, void* ctx, void* keyIndex)
     __asm__("fn_71003F63E4");
 
 // 0x71003F63E4
-CandidateVector BestCandidates(Owner* self, void* world, const CandidateList* list, void* ctx, void* keyIndex) {
+CandidateVector BestCandidates(Owner* self, void* world, const HeapArray<Candidate*>* list, void* ctx, void* keyIndex) {
     CandidateVector out;
     f32 best = -kMaxFloat;  // the lowest float
     for (Candidate** it = list->mData, **end = it + list->mCount; it != end; ++it) {
@@ -62,7 +58,7 @@ CandidateVector BestCandidates(Owner* self, void* world, const CandidateList* li
             continue;
         out.Push(c);  // inline Push
     }
-    if (out.mSize > 1)
-        Erase(&out, Partition(out.mData, out.mData + out.mSize, self), out.mData + out.mSize);  // cold
+    if (out.mCount > 1)
+        Erase(&out, Partition(out.mData, out.mData + out.mCount, self), out.mData + out.mCount);  // cold
     return out;  // cold
 }

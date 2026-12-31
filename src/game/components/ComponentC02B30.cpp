@@ -1,5 +1,5 @@
 // Component of type 0xDB0310B9; what it does is not known.
-// Component with a callback, an embedded polymorphic object and a heap array (only the destructor
+// Component with a listener, an embedded polymorphic object and a heap array (only the destructor
 // is known). Names are guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
@@ -17,8 +17,7 @@ struct ComponentC02B30 : Component {
     ~ComponentC02B30();  // 0x7100C02B30
 
     u64 _38;
-    Callback callback;        // 0x40
-    u8 _50[0x80 - 0x50];
+    ComponentListener listener;  // 0x40
     EmbeddedList embedded;   // 0x80
     u8 _B0[0x190 - 0xB0];
     PodArray array;           // 0x190

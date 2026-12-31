@@ -220,7 +220,7 @@ struct PlaceBits {
     modifier->mUnk30 = nullptr;
     modifier->mOwner = &list->mModifiers;
     list->mModifiers.PushBack(modifier);
-    mModifier.Set(modifier);
+    mModifier.Reset(modifier);
 }
 
 // 0x71005EC270

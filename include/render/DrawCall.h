@@ -5,6 +5,7 @@
 #include "render/DrawParams.h"
 #include "render/RenderStateBlock.h"
 #include "util/CString.h"
+#include "util/HeapArray.h"
 
 // draws only parts whose material has (or does not have) certain properties
 struct PartFilter {
@@ -64,11 +65,6 @@ struct ViewDrawerEntry {
 };
 static_assert(sizeof(ViewDrawerEntry) == 0x30);
 
-struct ViewDrawerList {
-    s32 mCount;
-    ViewDrawerEntry* mEntries;  // 0x08
-};
-
 // what is drawn for: the camera, a shadow and so on
 struct DrawView {
     enum Flags : u8 { kIsDeferred = 1 << 7 };  // a job draws it
@@ -94,11 +90,11 @@ struct DrawView {
     u8 _030[0x78 - 0x30];
     u8 mFlags;                     // 0x078
     u8 _079[0x90 - 0x79];
-    ViewDrawerList mDrawers;       // 0x090
+    HeapArray<ViewDrawerEntry> mDrawers;  // 0x090
     u8 _0A0[0xD0 - 0xA0];
-    ViewDrawerList mFirstDrawers;  // 0x0D0
+    HeapArray<ViewDrawerEntry> mFirstDrawers;  // 0x0D0
     u8 _0E0[0x190 - 0xE0];
-    ViewDrawerList mLastDrawers;   // 0x190
+    HeapArray<ViewDrawerEntry> mLastDrawers;  // 0x190
     u8 _1A0[0x1C8 - 0x1A0];
     u8 mUploads[0x10];             // 0x1C8, an Obj: what is to be brought to the GPU first (a guess)
     u32 mNumUploads;               // 0x1D8

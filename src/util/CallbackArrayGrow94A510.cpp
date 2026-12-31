@@ -6,13 +6,10 @@
 #include "util/FreeToHeap.h"
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
+#include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 
-struct CallbackArray {
-    s32 mCount;
-    s32 mCapacity;
-    StoredCallback<void()>* mData;
-
+struct CallbackArray : HeapArray<StoredCallback<void()>> {
     void Grow(u64 n) __asm__("_ZN19CallbackArray94A5104GrowEm");  // 0x710094A510
 };
 

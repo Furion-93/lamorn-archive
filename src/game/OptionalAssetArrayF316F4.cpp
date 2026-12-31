@@ -2,6 +2,7 @@
 // buffer. Names are guesses.
 #include "game/AssetRef.h"
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
 struct OptionalAssetRecord {
     u8 _00[0xD8];
@@ -18,17 +19,12 @@ struct OptionalAssetRecord {
 };
 static_assert(sizeof(OptionalAssetRecord) == 0xF0);
 
-struct OptionalAssetArray {
-    s32 mCount;                  // 0x00
-    OptionalAssetRecord* mData;  // 0x08
-};
-
-void DestroyOptionalAssetArray(OptionalAssetArray* a)
+void DestroyOptionalAssetArray(HeapArray<OptionalAssetRecord>* a)
     __asm__("_Z31DestroyOptionalAssetArrayF316F4P24OptionalAssetArrayF316F4");  // 0x7100F316F4
 
 // m: the pointer increment and the byte countdown of the loop are scheduled the other way round.
 // 0x7100F316F4
-void DestroyOptionalAssetArray(OptionalAssetArray* a) {
+void DestroyOptionalAssetArray(HeapArray<OptionalAssetRecord>* a) {
 #pragma nounroll
     for (OptionalAssetRecord *it = a->mData, *end = it + a->mCount; it != end; ++it)
         it->~OptionalAssetRecord();  // hot

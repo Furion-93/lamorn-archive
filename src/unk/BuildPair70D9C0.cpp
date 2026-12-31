@@ -10,26 +10,6 @@
 
 static constexpr u32 kNoId = 0xFFFFFFFF;
 
-struct Unique {
-    OwnedObject* mPtr;
-    ~Unique() {
-        if (OwnedObject* p = mPtr) {
-            mPtr = nullptr;
-            p->Delete();
-        }
-    }
-    [[gnu::always_inline]] void MoveFrom(Unique& other) {
-        OwnedObject* p = other.mPtr;
-        other.mPtr = nullptr;
-        OwnedObject* old = mPtr;
-        if (old != p) {
-            mPtr = p;
-            if (old)
-                old->Delete();
-        }
-    }
-};
-
 // the asset a node refers to (constructed and destroyed by hand)
 struct NodeAsset {
     union {
@@ -51,13 +31,13 @@ extern ENGINE_API u8 gType[] __asm__("gType70D9C0");  // GOT entry 0x71018231E8
 
 void AddNode(LocalPool* pool, u32 id, NodeAsset* asset, NodeParams* params)
     __asm__("Fn_7100157020");
-Unique BuildParamBlock(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+OwnedPtr<> BuildParamBlock(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 
-void BuildPair(const AssetRef* first, const AssetRef* second, Unique* out)
+void BuildPair(const AssetRef* first, const AssetRef* second, OwnedPtr<>* out)
     __asm__("_Z15BuildPair70D9C0PK8AssetRefS1_P12Unique70D9C0");
 
 // 0x710070D9C0
-void BuildPair(const AssetRef* first, const AssetRef* second, Unique* out) {
+void BuildPair(const AssetRef* first, const AssetRef* second, OwnedPtr<>* out) {
     NodeAsset firstAsset;
     NodeParams firstParams;
     NodeAsset secondAsset;
@@ -91,7 +71,7 @@ void BuildPair(const AssetRef* first, const AssetRef* second, Unique* out) {
     firstAsset.mRef.~AssetRef();
     {
         // the result goes where the first parameter block was
-        Unique& built = *new (&firstParams) Unique(BuildParamBlock(&pool, gType, 0, 0));
+        OwnedPtr<>& built = *new (&firstParams) OwnedPtr<>(BuildParamBlock(&pool, gType, 0, 0));
         OwnedObject* p = built.mPtr;
         built.mPtr = nullptr;
         OwnedObject* old = out->mPtr;
@@ -100,7 +80,7 @@ void BuildPair(const AssetRef* first, const AssetRef* second, Unique* out) {
             if (old)  // cold
                 old->Delete();  // cold
         }  // cold
-        built.~Unique();
+        built.~OwnedPtr();
     }
     // NodePool::Clear (0x71001861B4), inlined
     if (pool.mCount != 0 && pool.mData) {

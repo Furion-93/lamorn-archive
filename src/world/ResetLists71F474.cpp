@@ -4,20 +4,15 @@
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/FreeToHeap.h"
+#include "util/HeapArray.h"
 
 struct ActorEntry {
     u32 mEntity;  // 0x00
     u32 mUnk04[4];
 };
 
-struct ActorList {
-    s32 mCount;            // 0x00
-    u32 mCapacity;         // 0x04
-    ActorEntry* mItems;    // 0x08
-};
-
 struct ActorLists {
-    ActorList mLists[18];
+    HeapArray<ActorEntry> mLists[18];
 };
 
 void ResetActorLists(ActorLists* self) __asm__("Fn_710071F474");
@@ -31,21 +26,21 @@ void ResetActorLists(ActorLists* self) __asm__("Fn_710071F474");
     int i = 0;
     if (i < 18) {
     do {
-        ActorList* list = &self->mLists[i];  // cold
-        if (list->mCapacity < 32) {  // count 100000
+        HeapArray<ActorEntry>* list = &self->mLists[i];  // cold
+        if ((u32)list->mCapacity < 32) {  // count 100000
             ActorEntry* fresh = static_cast<ActorEntry*>(HeapAllocArray(32 * sizeof(ActorEntry)));  // cold
-            ActorEntry* old = list->mItems;  // cold
+            ActorEntry* old = list->mData;  // cold
             s64 count = list->mCount;  // cold
             if (count != 0) {  // count 1
                 ActorEntry* dst = fresh;  // count 100000
 #pragma nounroll  // count 100000
                 for (const ActorEntry* src = old; src != old + count;)  // count 100000
                     *dst++ = *src++;  // count 20
-                old = list->mItems;  // count 20
+                old = list->mData;  // count 20
             }
             if (old)  // cold
                 FreeToHeap(old);  // count 10000
-            list->mItems = fresh;
+            list->mData = fresh;
             list->mCapacity = 32;
         }
         i++;  // count 1

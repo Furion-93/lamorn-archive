@@ -1,5 +1,6 @@
 // More small helpers the generators could not express. Names are guesses.
 #include "game/EntityFlags.h"
+#include "jobs/JobSystem.h"
 #include "math/Vectors.h"
 #include "types.h"
 #include "memory/Alloc.h"
@@ -9,15 +10,11 @@
 #include "util/HandleListParts.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "util/Ring.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 
-struct RefItemRing {
-    KeyedRef* mData;  // 0x00
-    u64 mStart;       // 0x08
-    u64 unk10;
-    s32 mCapacity;   // 0x18
-};
+typedef IndexRing<KeyedRef> RefItemRing;
 
 // moves the items from (ring, index) up to (endRing, endIndex) to out; the sources keep empty references
 void MoveRingItems(RefItemRing* ring, u64 index, RefItemRing* endRing, u64 endIndex, KeyedRef* out)
@@ -33,15 +30,11 @@ void MoveRingItems(RefItemRing* ring, u64 index, RefItemRing* endRing, u64 endIn
             return;  // cold
     }
     KeyedRef* data = ring->mData;
-    u64 i = ring->mStart + index;
+    u64 i = ring->mHead + index;
     u64 wrapped;
     bool below = __builtin_sub_overflow(i, (u64)ring->mCapacity, &wrapped);
     KeyedRef* src = &data[below ? i : wrapped];
-    out->mKey = src->mKey;
-    out->mRef = src->mRef;
-    src->mKey = 0;
-    src->mRef = &gEmptyKeyedObject;
-    gEmptyKeyedObject.AddRef();
+    MoveKeyedRef(out, src, &gEmptyKeyedObject);
     MoveRingItemsNext(ring, index + 1, endRing, endIndex, out + 1);
 }
 
@@ -223,33 +216,20 @@ void* TakeHandle(HandleTable* table, u64 handle) {  // hot
     return result;
 }
 
-// ---- cancel a job slot by its handle and wait until the slot has moved on
-struct JobSlot {
-    u8 unk00[0xC];
-    u32 mHandle;  // 0x0C, read with acquire
-    u8 unk10[0x70];
-};
-struct JobSystem {
-    void* mQueue;              // 0x000
-    u8 unk008[0x2F8];
-    JobSlot mSlots[1024];  // 0x300
-};
-extern JobSystem* gJobSystem __asm__("gJobSystem3FA20");  // 0x710182C830
-void CancelSlot(void* queue, JobSlot* slot, u64 flag) __asm__("Fn_710008F360");
-
-void CancelJob(u32 handle, u8 flag) __asm__("fn_710003FA20");
+// ---- wait for a posted job (PostJob, src/jobs/PostJobD50190.cpp): runs jobs of the lanes until it is done
+void WaitForJob(u32 handle, u8 laneMask) __asm__("fn_710003FA20");
 // 0x710003FA20
-void CancelJob(u32 handle, u8 flag) {
+void WaitForJob(u32 handle, u8 laneMask) {
     if (!handle)
         return;
     JobSystem* first = gJobSystem;
-    u32 index = handle & 0x3FF;
-    if (LoadAcquire(&first->mSlots[index].mHandle) != handle)
+    u32 index = handle & (JobPool::kSize - 1);
+    if (LoadAcquire(&first->mPool.mJobs[index].mHandle) != handle)
         return;
     JobSystem* sys = gJobSystem;  // cold
-    JobSlot* slot = &sys->mSlots[index];  // cold
-    CancelSlot(sys->mQueue, slot, flag);  // cold
-    while (LoadAcquire(&gJobSystem->mSlots[index].mHandle) == handle)  // cold
+    Job* job = &sys->mPool.mJobs[index];  // cold
+    sys->Queue()->RunUntilDone(job, laneMask);  // cold
+    while (LoadAcquire(&gJobSystem->mPool.mJobs[index].mHandle) == handle)  // cold
         __builtin_arm_yield();  // cold
 }
 
@@ -261,14 +241,13 @@ struct __attribute__((packed, aligned(4))) SmallEntry {
     u64 a, b;
 };
 struct LargeEntry {
-    u32 mId;        // 0x00
-    u8 mFlag;       // 0x04
-    u32 mCount;     // 0x08
-    u32 mUnk0C;     // 0x0C
-    u8 mInline[0x38];  // 0x10
-    u64 mUnk48;     // 0x48
-    u64 mUnk50;     // 0x50
-    u8* mData;      // 0x58, mInline at first
+    s32 mCount;                   // 0x00
+    bool mIsOnHeap;               // 0x04
+    s32 mInlineCount;             // 0x08
+    alignas(8) u8 mInline[0x38];  // 0x10
+    u64 mUnk48;                   // 0x48, the count and capacity of the heap array
+    u8* mHeap;                    // 0x50
+    u8* mData;                    // 0x58, mInline at first
 };
 struct SmallPool {
     u32 mCount;                       // 0x0000
@@ -295,11 +274,11 @@ void InitPools(Pools* p) __asm__("fn_710013420C");
     }
     p->mLarge.mCount = 0x400;
     for (LargeEntry& e : p->mLarge.mEntries) {
-        e.mId = 0;
-        e.mFlag = 0;
         e.mCount = 0;
+        e.mIsOnHeap = false;
+        e.mInlineCount = 0;
         e.mUnk48 = 0;
-        e.mUnk50 = 0;
+        e.mHeap = nullptr;
         e.mData = e.mInline;
     }
     p->mUsed = 0;
@@ -307,31 +286,19 @@ void InitPools(Pools* p) __asm__("fn_710013420C");
 }
 
 // ---- release the shared pointers of a ring between two iterators
-struct SharedSlotRing {
-    SharedRef* mSlots;  // 0x00
-    u64 mStart;         // 0x08
-    u64 mCount;         // 0x10
-    s32 mCapacity;      // 0x18
-};
+typedef IndexRing<SharedRef> SharedSlotRing;
 
 void DestroyRange(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 endIndex)
     __asm__("fn_71007822C0");
 // 0x71007822C0
-struct SharedSlotIter {
-    SharedSlotRing* mRing;
-    u64 mIndex;
-    bool operator==(const SharedSlotIter& o) const { return mRing == o.mRing && mIndex == o.mIndex; }
-    bool operator!=(const SharedSlotIter& o) const { return !(*this == o); }
-};
-
 void DestroyRange(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 endIndex) {
-    SharedSlotIter it = {ring, index};
-    SharedSlotIter end = {endRing, endIndex};
+    IndexRingIter<SharedRef> it = {ring, index};
+    IndexRingIter<SharedRef> end = {endRing, endIndex};
     for (; it != end; ++it.mIndex) {
-        u64 pos = it.mRing->mStart + it.mIndex;
+        u64 pos = it.mRing->mHead + it.mIndex;
         u64 cap = (s64)it.mRing->mCapacity;
         u64 wrapped;
-        it.mRing->mSlots[__builtin_sub_overflow(pos, cap, &wrapped) ? pos : wrapped].mOwner->Release();
+        it.mRing->mData[__builtin_sub_overflow(pos, cap, &wrapped) ? pos : wrapped].mOwner->Release();
     }
 }
 
@@ -345,29 +312,18 @@ struct Entry {
     CountedBlock* mBlock;  // 0x10
     u8 mUnk18[0x20];
 };
-struct EntryRing {
-    Entry* mEntries;  // 0x00
-    u64 mStart;       // 0x08
-    u64 mCount;       // 0x10
-    s32 mCapacity;    // 0x18
-};
-struct EntryIter {
-    EntryRing* mRing;
-    u64 mIndex;
-    bool operator==(const EntryIter& o) const { return mRing == o.mRing && mIndex == o.mIndex; }
-    bool operator!=(const EntryIter& o) const { return !(*this == o); }
-};
+typedef IndexRing<Entry> EntryRing;
 
 void DestroyRange(EntryRing* ring, u64 index, EntryRing* endRing, u64 endIndex) __asm__("fn_7100919130");
 // 0x7100919130
 void DestroyRange(EntryRing* ring, u64 index, EntryRing* endRing, u64 endIndex) {
-    EntryIter it = {ring, index};
-    EntryIter end = {endRing, endIndex};
+    IndexRingIter<Entry> it = {ring, index};
+    IndexRingIter<Entry> end = {endRing, endIndex};
     for (; it != end; ++it.mIndex) {
-        u64 pos = it.mRing->mStart + it.mIndex;
+        u64 pos = it.mRing->mHead + it.mIndex;
         u64 cap = (s64)it.mRing->mCapacity;
         u64 wrapped;
-        Entry& e = it.mRing->mEntries[__builtin_sub_overflow(pos, cap, &wrapped) ? pos : wrapped];
+        Entry& e = it.mRing->mData[__builtin_sub_overflow(pos, cap, &wrapped) ? pos : wrapped];
         if (e.mBlock != nullptr && DropCountAcqRel(&e.mBlock->mRefs) == 0)
             Free(e.mBlock);
     }

@@ -2,6 +2,7 @@
 // guesses; the context is the 0x38 byte object InitStartup creates (gStartupContext, 0x710182A788).
 #include "main/TickInfo.h"
 #include "nn/os.h"
+#include "util/Mutex.h"
 #include "util/NodeList.h"
 
 // a node that the owner marks as finished
@@ -17,12 +18,7 @@ public:
     nn::os::MutexType mMutex;     // 0x18
 };
 
-u64 CollectFinished(Collector* collector, NodeList* out, u64 maxCount, f32 maxSeconds);  struct ScopedLock {
-    explicit ScopedLock(nn::os::MutexType* mutex) : mMutex(mutex) { nn::os::LockMutex(mMutex); }
-    ~ScopedLock() { nn::os::UnlockMutex(mMutex); }
-
-    nn::os::MutexType* mMutex;
-};
+u64 CollectFinished(Collector* collector, NodeList* out, u64 maxCount, f32 maxSeconds);
 
 // 0x7100113D04
 u64 CollectFinished(Collector* collector, NodeList* out, u64 maxCount, f32 maxSeconds) {

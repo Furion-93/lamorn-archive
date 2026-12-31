@@ -1,7 +1,7 @@
 // A switch for a list of objects: when it is changed while it is active itself, it switches all of them. Names are
 // guesses.
 #include "game/ComponentState.h"
-#include "world/TargetList.h"
+#include "world/HandleList.h"
 
 struct ListSwitch {
     void Set(EntityWorld* world, s32 isOn) __asm__("_ZN9Obj755CAC10SetEnabledEP11World755CE8i");  // 0x7100755CAC

@@ -16,6 +16,7 @@
 #include "math/Near.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
+#include "util/HeapArray.h"
 #include "util/Product.h"
 #include "util/VirtualSlots.h"
 #include "world/ActorSlot.h"
@@ -173,11 +174,6 @@ struct ListEntry {
     u32 mId;
     u32 mUnk04[4];
 };
-struct IdList {
-    s32 mCount;
-    u8 mUnk04[0x4];
-    ListEntry* mData;
-};
 struct Mover {
     u8 mUnk00[0x1C0];
     u32 mBlocked;  // 0x1C0
@@ -300,7 +296,7 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
 }
 
 // the last entries move up, their order stays
-[[gnu::always_inline]] static inline void RemoveId(IdList* list, u32 id) {
+[[gnu::always_inline]] static inline void RemoveId(HeapArray<ListEntry>* list, u32 id) {
     ListEntry* begin = list->mData;
     ListEntry* end = begin + list->mCount;
     ListEntry* it = begin;
@@ -317,7 +313,7 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
 [[gnu::always_inline]] static inline void UpdateRemoval(Actor* self, EntityWorld* world) {
     if (!(self->mRemoveStart + kRemoveDelay < PlayerOf(world)->mTime))
         return;
-    IdList* lists = (IdList*)GetState(world)->mSession->mSearches;
+    HeapArray<ListEntry>* lists = (HeapArray<ListEntry>*)GetState(world)->mSession->mSearches;
     RemoveId(&lists[self->mList], self->mId);
     self->mRemovePending = 0;
 }

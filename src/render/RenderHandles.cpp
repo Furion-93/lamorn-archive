@@ -2,6 +2,7 @@
 // with the reference count and the object after it, returned as a handle that adopts the first
 // reference. The header declares them as returning ResHandle (same layout), which has no adopting
 // constructor, so it is not included here. Names are guesses.
+#include "jobs/JobQueue.h"
 #include "main/MainLoop.h"
 #include "memory/Alloc.h"
 #include "render/LightEvent.h"
@@ -100,12 +101,6 @@ struct RenderDeviceObj {
     ResHandle mFifo;        // 0x18
     ResHandle mQueueB;      // 0x28
     MadeShared<void> mStatus;  // 0x38
-};
-
-struct JobQueue {
-    JobQueue();  // 0x7100911740
-
-    u64 unk[10];
 };
 
 struct ConfigEntry {
@@ -226,17 +221,21 @@ RenderDeviceObj::RenderDeviceObj(RenderDeviceSetupPtr& setup, ResHandle& event, 
 __attribute__((no_builtin("memcpy"))) void ConfigArray::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
-    u32* data = HeapAllocItems<u32>(capacity);
-    u32* old = mData;
-    if (mCount != 0) {
+    u32* data;
+    if (capacity * sizeof(u32) == 0)  // warm 100
+        data = nullptr;
+    else
+        data = (u32*)HeapAllocArray(capacity * sizeof(u32));
+    u32* old = mData;  // warm 300
+    if (mCount != 0) {  // cold
         u32* dst = data;
 #pragma nounroll
         for (u32 *it = old, *end = old + mCount; it != end; ++it, ++dst)
             *dst = *it;
         old = mData;
     }
-    if (old)
-        HeapFree(old);  // cold
-    mData = data;
-    mCapacity = capacity;
+    if (old)  // warm 100
+        HeapFree(old);  // count 100
+    mData = data;  // warm 5
+    mCapacity = capacity;  // warm 5
 }

@@ -19,13 +19,7 @@ void FireForReferenceOrAny(CEntityComponent* self, StateContext* ctx, const u32*
     if (!HasConnectionsOf(self, state.value))
         return;
     SenderInfo sender;                                                                              // cold
-    u32 id = self->mId;                                                                             // cold
-    Entity* entity = self->mEntity;                                                             // cold
-    sender.sender = id;                                                                             // cold
-    const EntityPlace* src = entity->mPlace;                                                                    // cold
-    u8* dst = sender.ref;                                                                           // cold
-    sender.valid = true;                                                                            // cold
-    memcpy(dst, src, sizeof(sender.ref));                                                           // cold
+    FillSender(sender, self->mId, self->mEntity);                                                   // cold
     FilteredConnectionQuery query = MakeConnectionQueryWhole(self, state.value, kFilterReference);  // cold
     FilteredConnectionIter it = BeginConnections(&query);                                           // cold
     FilteredConnectionIter end = EndConnections(&query);                                            // cold

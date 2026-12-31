@@ -4,6 +4,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "math/Numbers.h"
+#include "util/HeapArray.h"
 #include "util/Random.h"
 
 struct InteractionId {
@@ -16,15 +17,9 @@ struct Candidate {
     u32 mPlace;   // 0x04
 };
 
-struct CandidateList {
-    s32 mCount;  // 0x00
-    u8 _04[4];
-    Candidate* mItems;  // 0x08
-};
-
 struct ContextInteraction : ComponentOf<Entity> {
     u8 _028[0x120 - 0x28];
-    CandidateList mCandidates;  // 0x120
+    HeapArray<Candidate> mCandidates;  // 0x120
     u8 _130[4];
     u32 mLinkedSource;  // 0x134
     u32 mInteraction;   // 0x138
@@ -43,7 +38,7 @@ struct ContextInteraction : ComponentOf<Entity> {
 u32 GetLinkedSource(ContextInteraction* self, EntityWorld* world) __asm__("_Z10Init704750P9Obj704750Ph");
 EntityBase* FindInteraction(EntityWorld* world, u32 handle) __asm__("Fn_7100704660");
 void FindInteractionsOf(EntityBase* source, EntityWorld* world, Entity* user, u64 kind, const InteractionId* wantedId,
-                        u32* seed, CandidateList* out, f32 limit) __asm__("Fn_71002911E8");
+                        u32* seed, HeapArray<Candidate>* out, f32 limit) __asm__("Fn_71002911E8");
 
 void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) __asm__("Fn_71007044B4");
 
@@ -71,7 +66,7 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
     u32 r = StepRandom(*seed);                                                                               // cold
     *seed = r;                                                                                                // cold
     u32 index = RandomIndex(r, count);                                                                         // cold
-    Candidate* items = self->mCandidates.mItems;                                                              // cold
+    Candidate* items = self->mCandidates.mData;                                                              // cold
     EntityBase* e = LiveOfType(world, items[index].mHandle, kTypeInteraction);
     if (!e)
         return;                                                                                               // cold

@@ -15,12 +15,12 @@ static inline void MoveRef(OwnedRef* dst, OwnedRef* src) {
 void ComponentBaseCtor(ComponentBase* self, ComponentDesc* desc) {
     self->vtable = kComponentBaseVtable;
     MoveRef(&self->first, &desc->first);
-    self->id = desc->id;
+    self->mHandle = desc->id;
     self->kind = 0;
     self->flag = desc->flag;
     self->active = 1;
     self->bit5 = 0;
     self->bits6 = 3;
-    self->_20 = nullptr;
+    self->mEntity = nullptr;
     MoveRef(&self->second, &desc->second);
 }

@@ -1,5 +1,5 @@
-// The job lanes: lock-free queues of jobs (jobs/LockFreeQueue.h, render/RenderDevice.h).
-#include "render/RenderDevice.h"
+// The job lanes: lock-free queues of jobs (jobs/LockFreeQueue.h, jobs/JobQueue.h).
+#include "jobs/JobQueue.h"
 
 // 0x71009117F0
 JobLane::JobLane() {}

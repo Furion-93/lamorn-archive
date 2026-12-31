@@ -1,6 +1,7 @@
 // Small helpers, batch 5. Names are guesses.
 #include "math/Numbers.h"
 #include "types.h"
+#include "util/HeapArray.h"
 #include "util/OptionalOf.h"
 #include "util/SortedSearch.h"
 #include "util/VirtualSlots.h"
@@ -176,13 +177,9 @@ struct Entry {
     u8 unk00[8];
     Child* mChild;  // 0x08
 };
-struct List {
-    s32 mCount;       // 0x00
-    Entry* mEntries;  // 0x08
-};
 class Source : public VirtualSlots<12> {
 public:
-    virtual List* GetChildren();  // 0x60
+    virtual HeapArray<Entry>* GetChildren();  // 0x60
 };
 struct AgreedValue {
     u8 unk00[8];
@@ -195,10 +192,10 @@ struct AgreedValue {
 // line (block layout); the has flag is a byte tested as a whole.
 // 0x71011813C8
 OptionalOf<s32, u8> AgreedValue::GetCommonValue() const {
-    List* list = mSource->GetChildren();
+    HeapArray<Entry>* list = mSource->GetChildren();
     OptionalOf<s32, u8> out;
     out.mHas = false;
-    Entry* e = list->mEntries;
+    Entry* e = list->mData;
     for (Entry* end = e + list->mCount; e != end; e++) {
         OptionalOf<s32, u8> r = e->mChild->GetLeaf()->GetValue();
         if (!r.mHas)
@@ -216,14 +213,10 @@ OptionalOf<s32, u8> AgreedValue::GetCommonValue() const {
 }
 
 // ---- a float looked up by key in a sorted global table, the index cached with the table's generation
-struct KeyTable {
-    s32 mCount;     // 0x00
-    u32* mKeys;     // 0x08, sorted
-};
 extern u32 gTableGen __asm__("g_71018272A4");             // 0x71018272A4
-extern KeyTable gKeyTableA __asm__("g_7101882BC8");  // 0x7101882BC8
+extern HeapArray<u32> gKeyTableA __asm__("g_7101882BC8");  // 0x7101882BC8
 extern f32* gValuesA __asm__("g_7101882BE0");               // 0x7101882BE0
-extern KeyTable gKeyTableB __asm__("g_7101882BF0");  // 0x7101882BF0
+extern HeapArray<u32> gKeyTableB __asm__("g_7101882BF0");  // 0x7101882BF0
 extern f32* gValuesB __asm__("g_7101882C08");               // 0x7101882C08
 
 struct Key {
@@ -238,14 +231,14 @@ struct CachedValue {
     u32 mIndex;  // 0x18 + Pad
     u32 mGen;    // 0x1C + Pad, 0: not found
 
-    template <KeyTable& table, f32*& values>
+    template <HeapArray<u32>& table, f32*& values>
     [[gnu::always_inline]] f32 Lookup() {
         if (mGen == gTableGen) {
             u32 cached = mIndex;
             return values[cached];
         }
         u32 key = mKey->mKey;
-        u32* first = table.mKeys;
+        u32* first = table.mData;
         s32 count = table.mCount;
         u32* end = first + count;
         first = LowerBound(first, end, key);
@@ -253,7 +246,7 @@ struct CachedValue {
             mGen = 0;
             return 0.0f;
         }
-        u32 index = first - table.mKeys;
+        u32 index = first - table.mData;
         mIndex = index;
         mGen = gTableGen;
         return values[index];
@@ -322,10 +315,6 @@ struct ValueEntry {
     u8 unk04[0x10];
     f32 mValue;     // 0x14
 };
-struct ValueList {
-    s32 mCount;            // 0x00
-    ValueEntry* mEntries;  // 0x08
-};
 struct Weights {
     u8 unk00[0x18];
     s32 mCount;            // 0x18
@@ -336,17 +325,17 @@ struct MeanSource {
     u8 unk00[8];
     Weights* mWeights;  // 0x08
 
-    f32 WeightedMean(const ValueList* list) const __asm__("Fn_710112FD48");
+    f32 WeightedMean(const HeapArray<ValueEntry>* list) const __asm__("Fn_710112FD48");
 };
 
 // 0x710112FD48
-f32 MeanSource::WeightedMean(const ValueList* list) const {
+f32 MeanSource::WeightedMean(const HeapArray<ValueEntry>* list) const {
     if (list->mCount == 0)
         return 0.0f;
     Weights* w = mWeights;
     f32 sum = 0.0f;
     f32 total = 0.0f;
-    const ValueEntry* e = list->mEntries;
+    const ValueEntry* e = list->mData;
     const ValueEntry* end = e + list->mCount;
     for (; e != end; e++) {
         const ValueEntry* it = w->mEntries;

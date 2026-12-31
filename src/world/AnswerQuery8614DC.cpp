@@ -11,6 +11,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/Atomic.h"
+#include "util/Delegate.h"
 #include "util/SortedSearch.h"
 #include "util/StaticGuard.h"
 
@@ -46,12 +47,7 @@ struct KeyedTaggedList861 {
 struct Owner861;
 typedef KeyedTaggedList861 (Owner861::*Handler861)(EntityWorld* world, s32 key, const KeyedTaggedList861* src);
 
-// a bound handler; mInline: the object is the delegate itself
-struct Delegate861 {
-    Owner861* mObj;   // 0x00
-    Handler861 mFn;   // 0x08
-    u64 mInline;      // 0x18
-};
+using Delegate861 = Delegate<KeyedTaggedList861(EntityWorld* world, s32 key, const KeyedTaggedList861* src)>;
 
 struct Entry861 {
     s32 mKey;                // 0x00
@@ -162,9 +158,9 @@ extern bool gHandlersSorted861 __asm__("g_71018AE9C0");
     e->mFinal = final;
     e->mKey = key;
     e->mHandler = h;
-    e->mDelegate.mObj = nullptr;
-    e->mDelegate.mFn = nullptr;
-    e->mDelegate.mInline = 0;
+    e->mDelegate.mSelf = nullptr;
+    e->mDelegate.mFunction = nullptr;
+    e->mDelegate.mPlain = nullptr;
 }
 
 [[gnu::always_inline]] inline Entry861* Handlers861() {
@@ -307,18 +303,9 @@ KeyedTaggedList861 Answer861(Owner861* self, EntityWorld* world, const KeyedTagg
     Entry861* end = own + cur->mCount;
     Delegate861 d;
     Entry861* it = cur->mCount ? LowerBoundOf(own, cur->mCount, &Entry861::mKey, key) : end;
-    if (it != end && !(key < it->mKey)) {
+    if (it != end && !(key < it->mKey))
         d = it->mDelegate;
-        if (d.mInline) {
-            d.mObj = (Owner861*)&d;
-            return (d.mObj->*d.mFn)(world, key, src);
-        }
-    } else {
-        d.mObj = nullptr;
-        d.mFn = nullptr;
-        d.mInline = 0;
-    }
-    if (d.mObj || d.mFn)
-        return (d.mObj->*d.mFn)(world, key, src);
+    if (d)
+        return d(world, key, src);
     return *src;
 }

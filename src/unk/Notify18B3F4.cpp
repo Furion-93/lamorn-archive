@@ -2,6 +2,7 @@
 // guesses.
 #include "game/EntityComponent.h"
 #include "types.h"
+#include "util/SignalLink.h"
 
 struct TextProps {
     u8 _000[0x221];
@@ -15,25 +16,12 @@ struct TextNode {
     u8 mAnimated : 1;
 };
 
-struct TextComponent;
-class TickSignal {
-public:
-    virtual void V0();
-    virtual void Remove(void* ticker);
-    virtual void SetActive(void* ticker, bool active);  // +0x10
-};
-// the start of the Ticker in ui/Ticker.h
-struct TextTicker {
-    void* mNext;
-    TickSignal* mSignal;  // 0x08, null when not added
-};
-
 struct TextComponent : ComponentWith<TextProps> {
     static constexpr u8 kLetterByLetter = 8;  // of mRevealFlags: how the text appears
 
     u8 _038[8];
-    TextTicker mTicker;   // 0x040
-    u8 _050[0xC0 - 0x50];
+    SignalLink mTicker;   // 0x040
+    u8 _080[0xC0 - 0x80];
     TextNode** mNode;     // 0x0C0
     u8 _0C8[0xE0 - 0xC8];
     u64 mKeyLength;       // 0x0E0, of the text's key

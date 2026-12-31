@@ -112,36 +112,36 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
     return false;
 }
 
-[[gnu::always_inline]] static inline void SetPlace(SenderInfo* sender, const void* place) {
-    memcpy(sender->ref, place, sizeof(sender->ref));
-    sender->valid = true;
+[[gnu::always_inline]] static inline void SetPlace(SenderInfo* sender, const Matrix34* place) {
+    memcpy(&sender->mPlace.mMatrix, place, sizeof(Matrix34));
+    sender->mPlace.mValid = true;
 }
 [[gnu::always_inline]] static inline void SetPlace(SenderInfo* sender, const OptionalMatrix34& place) {
     if (place.mValid)
         SetPlace(sender, &place.mMatrix);
     else
-        sender->valid = false;
+        sender->mPlace.mValid = false;
 }
 
 // whom the receivers get to see as the sender, and where
 [[gnu::always_inline]] static inline void FillSender(SenderInfo* sender, const DamageFilterProps& filter,
                                                      const DamagePlaces& places, const Entity* player) {
-    sender->valid = false;
+    sender->mPlace.mValid = false;
     sender->sender = kNullHandle;
     if (filter.mSender < DamageFilterProps::kPlayer) {
-        const DamagePlace& place = places.mPlaces[filter.mSender];
-        sender->sender = place.mEntity;
+        const SenderInfo& place = places.mPlaces[filter.mSender];
+        sender->sender = place.sender;
         SetPlace(sender, place.mPlace);
     } else if (filter.mSender == DamageFilterProps::kPlayer && player) {
         sender->sender = player->mHandle;
-        SetPlace(sender, player->mPlace);
+        SetPlace(sender, &player->mPlace->mToWorld);
     }
     if (!filter.mHasSenderPlace)
         return;
     if (filter.mSenderPlace < DamageFilterProps::kPlayer)
         SetPlace(sender, places.mPlaces[filter.mSenderPlace].mPlace);
     else if (filter.mSenderPlace == DamageFilterProps::kPlayer && player)
-        SetPlace(sender, player->mPlace);
+        SetPlace(sender, &player->mPlace->mToWorld);
 }
 
 // what goes with a fired connection, in the layout of ConnectionArgs

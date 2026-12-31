@@ -7,6 +7,7 @@
 #include "math/VectorMath.h"
 #include "ui/CharacterPose.h"
 #include "util/DefaultId20.h"
+#include "util/HeapArray.h"
 #include "util/LinkedNodes.h"
 #include "util/Opaque.h"
 #include "util/OptionalOf.h"
@@ -596,25 +597,20 @@ struct KeyEntry {
     u8 unk08[0x28];
 };
 
-struct KeyList {
-    s32 mCount;        // 0x00
-    KeyEntry* mItems;  // 0x08
-};
-
 struct KeyListOwner {
     u8 unk00[0x8C848];
-    KeyList mList;  // 0x8C848
+    HeapArray<KeyEntry> mList;  // 0x8C848
 };
 
 bool HasKey(KeyListOwner* self, const u32* key) __asm__("_Z12HasKeyA872C4P11OwnerA872C4PKj");  // 0x7100A872C4
 
 // 0x7100A872C4
 bool HasKey(KeyListOwner* self, const u32* key) {
-    KeyList* list = Opaque(&self->mList);
+    HeapArray<KeyEntry>* list = Opaque(&self->mList);
     s32 count = list->mCount;
     if (count == 0)
         return false;
-    KeyEntry* it = list->mItems;
+    KeyEntry* it = list->mData;
     KeyEntry* end = it + count;
     for (; it != end; ++it) {
         if (*it->mKey == *key)

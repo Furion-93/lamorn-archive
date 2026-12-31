@@ -1,7 +1,6 @@
 // Hands the entry selected by a resource's index (128-byte entries) to a sink and clears the sink's
 // pending count. Names are guesses.
 #include "types.h"
-#include "util/Opaque.h"
 #include "util/VirtualSlots.h"
 
 struct [[gnu::packed]] EntryRes {
@@ -30,14 +29,14 @@ u8* EntryBase(EntryRes* res) __asm__("Fn_7100386050");  // 0x7100386050
 void SubmitEntry(EntryHolder* h, SinkRef* sink)
     __asm__("_Z17SubmitEntry385FF4P17EntryHolder385FF4P13SinkRef385FF4");  // 0x7100385FF4
 
-// m: the original loads the word without a barrier; with Opaque the loads and the sink setup are
-// scheduled differently
 // 0x7100385FF4
 void SubmitEntry(EntryHolder* h, SinkRef* sink) {
     EntryRes* res = h->mRes;
-    u64 offset = (Opaque((u64)res->mWord) >> 16 & 0xFF) * 0x80;  // keeps the word load (clang narrows it to ldrb)
+    u32 word = res->mWord;
     const u32* value = res->mValue;
+    u64 offset = (word >> 16 & 0xFF) * 0x80;
     u8* base = EntryBase(res);
-    sink->mSink->Submit(nullptr, base + offset, *value);
+    u8* entry = base + offset;
+    sink->mSink->Submit(nullptr, entry, *value);
     sink->mPending = 0;
 }

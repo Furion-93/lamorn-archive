@@ -25,8 +25,7 @@ struct EmptyMessage {
     EmptyMessage(u32 sender, u32 target, s32 id) : mOwner(&gNullResource) {
         mMessage.from = sender;
         mMessage.target = target;
-        mMessage.sender.sender = sender;
-        mMessage.sender.valid = false;
+        FillSender(mMessage.sender, sender);
         mMessage.id = id;
         mMessage.state = 0;
         mMessage.value = nullptr;

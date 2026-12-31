@@ -11,6 +11,7 @@
 #include "util/CString.h"
 #include "util/HeapArray.h"
 #include "util/HeapFreeSel.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 #include "util/TaggedAlloc.h"
 
@@ -30,28 +31,6 @@ extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times
 
 // --- UvClip
 
-[[gnu::always_inline]] inline f32 UvCurve::Sample(f32 time) const {
-    f32 v = EvaluateCurveRaw(this, time, nullptr);  // warm 200
-    if (mMode == kClamp) {
-        f32 lo = mMin, hi = mMax;
-        v = Clamp(v, lo, hi);
-    } else if (mMode == kWrap) {
-        f32 lo = mMin, hi = mMax;
-        f32 range = hi - lo;
-        if (!(range > 0.0f)) {
-            v = lo;
-        } else if (v > hi + kFloatEpsilon) {
-            s32 n = (s32)((v - hi) / range) + 1;
-            v = v - range * (f32)n;
-        } else if (v < lo + -kFloatEpsilon) {
-            s32 n = (s32)((v - lo) / range);
-            n = n < 0 ? -n : n;
-            v = v + range * (f32)(n + 1);
-        }
-    }
-    return v;
-}
-
 [[gnu::always_inline]] static inline void EvaluateClip(const UvClip* clip, const f32* times, UvMatrix* out, u32 count,
                                                        u32 skipMask) {
     u32 n;
@@ -69,15 +48,15 @@ extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times
             f32 time = ToSeconds(times[i]);
             f32 moveU = 0.0f, moveV = 0.0f, scaleU = 1.0f, scaleV = 1.0f, angle = 0.0f;
             if (curves.mMoveU != UvClip::kNoCurve)
-                moveU = clip->mCurves[curves.mMoveU].Sample(time);  // warm 200
+                moveU = clip->mCurves[curves.mMoveU].EvaluateInline(time);  // warm 200
             if (curves.mMoveV != UvClip::kNoCurve)
-                moveV = clip->mCurves[curves.mMoveV].Sample(time);  // warm 200
+                moveV = clip->mCurves[curves.mMoveV].EvaluateInline(time);  // warm 200
             if (curves.mScaleU != UvClip::kNoCurve)
-                scaleU = clip->mCurves[curves.mScaleU].Sample(time);  // warm 200
+                scaleU = clip->mCurves[curves.mScaleU].EvaluateInline(time);  // warm 200
             if (curves.mScaleV != UvClip::kNoCurve)
-                scaleV = clip->mCurves[curves.mScaleV].Sample(time);  // warm 200
+                scaleV = clip->mCurves[curves.mScaleV].EvaluateInline(time);  // warm 200
             if (curves.mAngle != UvClip::kNoCurve)
-                angle = clip->mCurves[curves.mAngle].Sample(time);  // warm 200
+                angle = clip->mCurves[curves.mAngle].EvaluateInline(time);  // warm 200
             f32 s = sinf(angle);
             f32 c = cosf(angle);
             f32 ns = -s;
@@ -108,7 +87,7 @@ extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times
 [[gnu::always_inline]] inline f32 UvClip::GetLonger(f32 length, u8 curve) const {
     if (curve == kNoCurve)
         return length;
-    f32 other = mCurves[curve].GetLength();  // warm 200
+    f32 other = mCurves[curve].GetEnd();  // warm 200
     return LargerOf(other, length);  // warm 200
 }
 
@@ -120,7 +99,7 @@ extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times
         const Curves& curves = mCurvesOf[i];
         f32 longest = 0.0f;
         if (curves.mMoveU != kNoCurve)
-            longest = __builtin_fmaxf(mCurves[curves.mMoveU].GetLength(), 0.0f);  // warm 200
+            longest = __builtin_fmaxf(mCurves[curves.mMoveU].GetEnd(), 0.0f);  // warm 200
         longest = GetLonger(longest, curves.mMoveV);
         longest = GetLonger(longest, curves.mScaleU);
         longest = GetLonger(longest, curves.mScaleV);
@@ -164,12 +143,12 @@ SIZE_ASSERT(RawUvParams, 0x78);
     for (UvMatrix& matrix : value.mRest.mMatrices)
         matrix = identity;
     MoveToHeap(list, (s32)count);
-    if (list->mOnHeap) {
+    if (list->mIsOnHeap) {
         Resize(&list->mHeap, (s32)count, (const UvParams*)&value);
         list->mData = list->mHeap.mData;
-    } else if (list->mCountInPlace != (s32)count) {
-        s32 old = list->mCountInPlace;
-        UvParams* data = (UvParams*)list->mInPlace;
+    } else if (list->mInlineCount != (s32)count) {
+        s32 old = list->mInlineCount;
+        UvParams* data = (UvParams*)list->mInline;
         if ((u32)old > count) {
 #pragma nounroll
             for (UvParams *it = data + (s32)count, *end = data + old; it != end; ++it)
@@ -182,7 +161,7 @@ SIZE_ASSERT(RawUvParams, 0x78);
                 CopyBytes(&to->mRest, &value.mRest, sizeof(value.mRest));
             }
         }
-        list->mCountInPlace = count;
+        list->mInlineCount = count;
     }
     list->mCount = count;
 }
@@ -199,14 +178,14 @@ SIZE_ASSERT(RawUvParams, 0x78);
 }
 
 [[gnu::always_inline]] static inline void ResizeTimes(UvList<UvTimes>* list, u32 count) {
-    if (!list->mOnHeap && count > UvList<UvTimes>::kInPlace) {
-        list->mOnHeap = true;
+    if (!list->mIsOnHeap && count > UvList<UvTimes>::kNumInline) {
+        list->mIsOnHeap = true;
         Reserve(&list->mHeap, count);
-        for (s32 i = 0; i < list->mCountInPlace; ++i)
-            Add(&list->mHeap, (const UvTimes*)list->mInPlace + i);
+        for (s32 i = 0; i < list->mInlineCount; ++i)
+            Add(&list->mHeap, (const UvTimes*)list->mInline + i);
         list->mData = list->mHeap.mData;
     }
-    if (list->mOnHeap) {
+    if (list->mIsOnHeap) {
         s32 old = list->mHeap.mCount;
         if ((u32)old != count) {
             if ((u32)old < count) {
@@ -219,11 +198,11 @@ SIZE_ASSERT(RawUvParams, 0x78);
         }
         list->mData = list->mHeap.mData;
     } else {
-        s32 old = list->mCountInPlace;
+        s32 old = list->mInlineCount;
         if ((u32)old != count) {
             if ((u32)old < count && (s32)count > old)
-                memset((UvTimes*)list->mInPlace + old, 0, ((s32)count - old) * sizeof(UvTimes));
-            list->mCountInPlace = count;
+                memset((UvTimes*)list->mInline + old, 0, ((s32)count - old) * sizeof(UvTimes));
+            list->mInlineCount = count;
         }
     }
     list->mCount = count;
@@ -543,8 +522,8 @@ u8 MovingUvs::IsUnique() const {
     for (UvParams *it = list->mHeap.mData, *end = it + list->mHeap.mCount; it != end; ++it)
         it->~UvParams();
     HeapFreeSel(list->mHeap.mData);
-    for (s64 i = 0; i < list->mCountInPlace; ++i)
-        ((UvParams*)list->mInPlace)[i].~UvParams();
+    for (s64 i = 0; i < list->mInlineCount; ++i)
+        ((UvParams*)list->mInline)[i].~UvParams();
 }
 
 // 0x7100E2C774
@@ -573,19 +552,13 @@ void Destroy(MovingUvs* self) {
 extern u8 vt_FixedUvs[] __asm__("g_71017B0730");   // 0x71017B0730
 extern u8 vt_MovingUvs[] __asm__("g_71017B0798");  // 0x71017B0798
 
-struct OwnedUvMotion {
-    explicit OwnedUvMotion(ClipUvs* motion) : mPtr(motion) {}
-    ~OwnedUvMotion();  // so the function gets the place for its result
-    ClipUvs* mPtr;
-};
-
 template <typename T>
 [[gnu::always_inline]] static inline void Clear(UvList<T>* list) {
     list->mCount = 0;
-    list->mOnHeap = false;
-    list->mCountInPlace = 0;
+    list->mIsOnHeap = false;
+    list->mInlineCount = 0;
     list->mHeap = {0, 0, nullptr};
-    list->mData = (T*)list->mInPlace;
+    list->mData = (T*)list->mInline;
 }
 
 [[gnu::always_inline]] static inline void Construct(ClipUvs* self, const void* vtable) {
@@ -596,7 +569,7 @@ template <typename T>
 }
 
 // 0x7100BA0938
-OwnedUvMotion MakeUvMotion(const UvAsset* asset) {
+MadeUnique<ClipUvs> MakeUvMotion(const UvAsset* asset) {
     bool isFixed = true;
     for (s64 i = 0; i < asset->mNumClips; ++i)
         isFixed &= asset->GetClip(i)->mNumFixed != 0;
@@ -604,7 +577,7 @@ OwnedUvMotion MakeUvMotion(const UvAsset* asset) {
         FixedUvs* motion = (FixedUvs*)AllocObject(sizeof(FixedUvs));
         Construct(motion, vt_FixedUvs);
         motion->mHasOverrides = false;
-        return OwnedUvMotion(motion);
+        return MadeUnique<ClipUvs>{motion};
     }
     MovingUvs* motion = (MovingUvs*)AllocObject(sizeof(MovingUvs));
     Construct(motion, vt_MovingUvs);
@@ -613,5 +586,5 @@ OwnedUvMotion MakeUvMotion(const UvAsset* asset) {
     motion->mFlags = 0;
     motion->mUsedClock = false;
     motion->mIsChanged = false;
-    return OwnedUvMotion(motion);
+    return MadeUnique<ClipUvs>{motion};
 }

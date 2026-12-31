@@ -1,17 +1,19 @@
 // One time-limited step of a loader with three states: state 0 runs Init2DE144 once for every record of the
 // source (+0x30, count at +0x80; the index is kept at +0x110 so a step can stop when the budget is spent and the
-// next one goes on), with a description built from +0x18 / +0x20, a scratch list with 0xC0 inline entries and
+// next one goes on), with the loader as the sender, a scratch list with 0xC0 inline entries and
 // an index array sized from +0x40; state 1 runs Spawn once when the source's flag +0xA6 is set; state 2
 // is done. Returns whether it is done. Names are guesses.
 // M: 181 differences (the time check's exit block is laid out first, a1 / self and other registers are swapped).
 // Generated equiv EQUAL 91 %, 0 different; synth states (tools/synth/LoadStepC342C0.py, --real --no-step-in)
 // REAL-EQUAL 65 %; breaks: a wrong state DIFFERENT, missing clears of the scratch list / index count and a
-// wrong description flag only weak (stack arguments of the stubbed Init2DE144).
+// wrong flag of the place only weak (stack arguments of the stubbed Init2DE144).
+#include "game/SenderInfo.h"
 #include "main/TickInfo.h"
 #include "memory/Alloc.h"
 #include "nn/os.h"
 #include "util/Bytes.h"
 #include "util/ResizeArray.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 
 // StepLoader::mState
@@ -33,22 +35,9 @@ struct Source {
     u8 mAB;      // 0xAB
 };
 
-struct Desc {
-    u32 m00;      // 0x00
-    u8 m04[0x30]; // 0x04
-    u8 m34;       // 0x34
-};
-
 // list with inline entries that moves to the heap when they run out
-struct Scratch {
-    s32 mCount;            // 0x000
-    u8 mOnHeap;            // 0x004
-    s32 mInlineCount;      // 0x008
-    u32 mInline[0xC0];     // 0x00C
-    ResizeArray<u32> mHeap;  // 0x310
-    u32* mData;            // 0x320
-
-    Scratch() : mCount(0), mOnHeap(0), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}
+struct Scratch : SpillArray<u32, 0xC0, ResizeArray<u32>> {
+    Scratch() { Init(); }
     // profile: _ZN7ScratchD2Ev
     ~Scratch() {
         if (mHeap.mData)
@@ -94,10 +83,10 @@ struct StepLoader {
 };
 
 void ReserveHandles(void* set, s64 n) __asm__("Fn_710026E1E0");
-void Init2DE144C342C0(StepLoader* self, void* world, s32* unk40, Scratch* scratch, Desc* desc,
+void Init2DE144C342C0(StepLoader* self, void* world, s32* unk40, Scratch* scratch, SenderInfo* sender,
                       Indices* indices, u64 flags) __asm__("_Z10Init2DE144P9Obj2DE144mmmPhmm");
 // Spawn in world/Spawner.h
-u32 Spawn(StepLoader* self, void* world, Desc* desc, OutList* out, s32 unk) __asm__("Fn_71002DD480");
+u32 Spawn(StepLoader* self, void* world, SenderInfo* sender, OutList* out, s32 unk) __asm__("Fn_71002DD480");
 
 bool LoadStep(StepLoader* self, void* world, f32 budget) __asm__("_Z14LoadStepC342C0P9ObjC342C0Pvf");
 
@@ -112,10 +101,8 @@ bool LoadStep(StepLoader* self, void* world, f32 budget) {
             Source* src = self->mSource;
             if (src->m9D && src->mAB) {
                 ReserveHandles(self->m50, src->mCount);
-                Desc desc;
-                desc.m00 = self->mHandle;
-                CopyBytes(desc.m04, self->mEntity->mPlace, 0x30);
-                desc.m34 = 1;
+                SenderInfo sender;
+                FillSender(sender, self->mHandle, &self->mEntity->mPlace->mToWorld);
                 Scratch scratch;
                 Indices indices;
                 if (s32 n = self->m40) {
@@ -125,7 +112,7 @@ bool LoadStep(StepLoader* self, void* world, f32 budget) {
                 while (self->mIndex < self->mSource->mCount) {
                     if (!(Elapsed(start) < budget))
                         break;
-                    Init2DE144C342C0(self, world, &self->m40, &scratch, &desc, &indices, 0);
+                    Init2DE144C342C0(self, world, &self->m40, &scratch, &sender, &indices, 0);
                     scratch.Clear();
                     indices.mCount = 0;
                     self->mIndex++;
@@ -139,12 +126,10 @@ bool LoadStep(StepLoader* self, void* world, f32 budget) {
         }
         case kSpawns:  // warm 10
             if (self->mSource->mA6) {  // warm 10
-                Desc desc;  // cold
-                desc.m00 = self->mEntity->mHandle;  // cold
-                CopyBytes(desc.m04, self->mEntity->mPlace, 0x30);  // cold
-                desc.m34 = 1;  // cold
+                SenderInfo sender;  // cold
+                FillSender(sender, self->mEntity->mHandle, &self->mEntity->mPlace->mToWorld);  // cold
                 OutList out;  // cold
-                Spawn(self, world, &desc, &out, -1);  // cold
+                Spawn(self, world, &sender, &out, -1);  // cold
             }  // cold
             self->mState++;  // warm 10
             break;  // warm 10

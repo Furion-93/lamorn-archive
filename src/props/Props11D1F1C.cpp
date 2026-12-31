@@ -16,59 +16,62 @@ struct Props11D1F1C {
 void ReadProps11D1F1C(Props11D1F1C* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71011D1F1C
-void ReadProps11D1F1C(Props11D1F1C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps11D1F1C(Props11D1F1C* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0x9444D5DF:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mAsset00 = tmp;
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x9444D5DF:
+                {
+                    StreamGuid tmp;
+                    ReadAssetId(&tmp, in);
+                    CopyByWord(&p->mAsset00, tmp);
+                }
+                break;
+            case 0xA4D8F331:
+                {
+                    StreamGuid tmp;
+                    ReadAssetId(&tmp, in);
+                    CopyByWord(&p->mAsset20, tmp);
+                }
+                break;
+            case 0xAEAA6A53:
+                ReadFloat(&p->mUnk50, in, scope);
+                break;
+            case 0x4BCC4234:
+                {
+                    StreamVec4 tmp;
+                    ReadVec4(&tmp, in);
+                    p->mUnk40.CopyFrom(tmp);
+                }
+                break;
+            case 0xCFBF711C:
+                {
+                    StreamGuid tmp;
+                    ReadAssetId(&tmp, in);
+                    CopyByWord(&p->mAsset10, tmp);
+                }
+                break;
+            case 0x3975EA51:
+                ReadBool(&p->mUnk54, in, scope);
+                break;
+            case 0xC436ACEA:
+                ReadBool(&p->mUnk55, in, scope);
+                break;
+            case 0x8E89F784:
+                {
+                    StreamGuid tmp;
+                    ReadAssetId(&tmp, in);
+                    CopyByWord(&p->mAsset30, tmp);
+                }
+                break;
+            default:
+                in.Skip(size);
+                break;
             }
-            break;
-        case 0xCFBF711C:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mAsset10 = tmp;
-            }
-            break;
-        case 0xAEAA6A53:
-            ReadFloat(&p->mUnk50, in, scope);
-            break;
-        case 0x4BCC4234:
-            {
-                StreamVec4 tmp;
-                ReadVec4(&tmp, in);
-                p->mUnk40 = tmp;
-            }
-            break;
-        case 0x8E89F784:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mAsset30 = tmp;
-            }
-            break;
-        case 0xC436ACEA:
-            ReadBool(&p->mUnk55, in, scope);
-            break;
-        case 0xA4D8F331:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mAsset20 = tmp;
-            }
-            break;
-        case 0x3975EA51:
-            ReadBool(&p->mUnk54, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
-}
+}  // cold

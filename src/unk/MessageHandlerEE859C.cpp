@@ -1,15 +1,11 @@
-// Message handler of an object with an attached part: the four-character ids of the messages select a handler, 'XDEL'
-// detaches the part, anything else goes to the base handler. 14 identical copies. Names are guesses.
+// Message handler of a component with a signal link: the four-character ids of the messages select a handler, 'XDEL'
+// takes the link out of its signal, anything else goes to the base handler. 14 identical copies. Names are guesses.
 #include "types.h"
+#include "util/SignalLink.h"
 
 struct HandlerMessage {
     u8 unk00[0x40];
     s32 id;  // 0x40
-};
-
-struct AttachedPart {
-    virtual void Unk00();
-    virtual void Detach(void* slot);  // +0x08
 };
 
 // 0x7100507A34, 0x710055868C, 0x71005072C4, 0x71003C29A0, 0x710042FD18
@@ -19,29 +15,18 @@ void HandleDeactivate(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100
 void HandleActivateComponent(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_71003C29A0");
 void BaseHandleMessage(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_710042FD18");
 
-struct Attachment {
-    u8 mSlot[8];
-    AttachedPart* mPart;  // 0x08
-
-    void Remove() {
-        if (mPart)
-            mPart->Detach(mSlot);
-        mPart = nullptr;
-    }
-};
-
-// the components with the part, which has another place in each
-struct PartComponentA {
+// the components with the link, which has another place in each
+struct FirstLinkComponent {
     u8 _00[0x40];
-    Attachment mAttachment;  // 0x40
+    SignalLink mLink;  // 0x40
 };
-struct PartComponentB {
+struct SecondLinkComponent {
     u8 _00[0x80];
-    Attachment mAttachment;  // 0x80
+    SignalLink mLink;  // 0x80
 };
 
 [[gnu::always_inline]] static inline void HandleMessage(u8* self, void* arg, HandlerMessage* msg,
-                                                        Attachment* attachment) {
+                                                        SignalLink* link) {
     switch (msg->id) {
     case 'ACMP':
         return HandleActivateComponent(self, arg, msg);
@@ -52,7 +37,7 @@ struct PartComponentB {
     case 'ICTV':
         return HandleDeactivate(self, arg, msg);
     case 'XDEL':
-        return attachment->Remove();
+        return link->Remove();
     default:
         return BaseHandleMessage(self, arg, msg);
     }
@@ -62,19 +47,19 @@ void HandleMessageEE859C(u8* self, void* arg, HandlerMessage* msg);  // 0x7100EE
 
 // 0x7100EE859C
 [[gnu::cold]] void HandleMessageEE859C(u8* self, void* arg, HandlerMessage* msg) {
-    HandleMessage(self, arg, msg, &((PartComponentA*)self)->mAttachment);
+    HandleMessage(self, arg, msg, &((FirstLinkComponent*)self)->mLink);
 }
 
 void HandleMessageF08ACC(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100F08ACC");  // 0x7100F08ACC
 
 // 0x7100F08ACC
 [[gnu::cold]] void HandleMessageF08ACC(u8* self, void* arg, HandlerMessage* msg) {
-    HandleMessage(self, arg, msg, &((PartComponentB*)self)->mAttachment);
+    HandleMessage(self, arg, msg, &((SecondLinkComponent*)self)->mLink);
 }
 
 void HandleMessageFF7C28(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100FF7C28");  // 0x7100FF7C28
 
 // 0x7100FF7C28
 [[gnu::cold]] void HandleMessageFF7C28(u8* self, void* arg, HandlerMessage* msg) {
-    HandleMessage(self, arg, msg, &((PartComponentB*)self)->mAttachment);
+    HandleMessage(self, arg, msg, &((SecondLinkComponent*)self)->mLink);
 }

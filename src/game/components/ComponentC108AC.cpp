@@ -9,8 +9,7 @@ struct PositioningComponent : Component {
     ~PositioningComponent() __asm__("Fn_7100C108AC");  // 0x7100C108AC
 
     u8 _38[0x8];
-    Callback callback40;            // 0x40
-    u8 _50[0x30];
+    ComponentListener listener40;  // 0x40
     ComponentOwnedRef owned80;      // 0x80
     ComponentOwnedRef owned90;      // 0x90
     DestroyArray<KeyedRef> refsA0;  // 0xA0

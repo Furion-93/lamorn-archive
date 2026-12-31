@@ -1,30 +1,32 @@
-// Frees a binary tree whose nodes hold a packed pointer to a refcounted block at +0x24. Names are guesses.
+// Gives the nodes of a tree back to the heap; their values begin with a string (util/RBTree.h, the set of
+// StringSetRead.cpp is one). Names are guesses.
 #include "util/Heap.h"
+#include "util/RBTree.h"
 
-struct RefBlock {
+struct Buffer {
     char unk00[8];
     int refCount;  // 0x08, atomic
 };
 
-struct RefTreeNode {
-    RefTreeNode* left;   // 0x00
-    RefTreeNode* right;  // 0x08
-    char unk10[0x14];
-    RefBlock* ref __attribute__((packed));  // 0x24
+struct StringNode {
+    u8 _00[0x1C];
+    typedef const char* Chars __attribute__((aligned(4)));
+    typedef Buffer* BufferPtr __attribute__((aligned(4)));
+    Chars mString;      // 0x1C
+    BufferPtr mBuffer;  // 0x24
 };
 
-void FreeRefTree(void* unused, RefTreeNode* node);  // 0x71002A9728
-
 // 0x71002A9728
-void FreeRefTree(void* unused, RefTreeNode* node) {
+void FreeStringTree(RBTreeMap* map, RBNode* node) {
     if (node->left)
-        FreeRefTree(unused, node->left);
+        FreeStringTree(map, node->left);
     if (node->right)
-        FreeRefTree(unused, node->right);
-    RefBlock* ref = node->ref;
-    if (ref) {
-        if (__atomic_fetch_sub(&ref->refCount, 1, __ATOMIC_ACQ_REL) == 1 && node->ref)  // count 400
-            HeapFree(node->ref);  // count 400
+        FreeStringTree(map, node->right);
+    StringNode* value = (StringNode*)node;
+    Buffer* buffer = value->mBuffer;
+    if (buffer) {
+        if (__atomic_fetch_sub(&buffer->refCount, 1, __ATOMIC_ACQ_REL) == 1 && value->mBuffer)  // count 400
+            HeapFree(value->mBuffer);  // count 400
     }
     HeapFree(node);
 }

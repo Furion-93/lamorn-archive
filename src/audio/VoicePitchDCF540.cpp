@@ -1,5 +1,6 @@
 // Sets the pitch of a stream's voice under the engine's mutex. Names are guesses.
 #include "audio/AudioEngine.h"
+#include "util/Mutex.h"
 #include "util/Opaque.h"
 
 namespace nn::audio {
@@ -14,8 +15,6 @@ void SetVoicePitchLocked(nn::audio::VoiceType* voice, f32 pitch)
 
 // 0x7100DCF540
 void SetVoicePitchLocked(nn::audio::VoiceType* voice, f32 pitch) {
-    nn::os::MutexType* mutex = Opaque(gStreamEngine->mMutex.get());
-    nn::os::LockMutex(mutex);
+    ScopedLock lock(Opaque(gStreamEngine->mMutex.get()));
     nn::audio::SetVoicePitch(voice, pitch);
-    nn::os::UnlockMutex(mutex);
 }

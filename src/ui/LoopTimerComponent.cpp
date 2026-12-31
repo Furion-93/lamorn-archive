@@ -64,12 +64,7 @@ void CLoopTimerComponent::OnStateChange(StateContext* ctx, Message* msg) {
 bool CLoopTimerComponent::InitState(StateContext* ctx) {  // hot
     {
         MessageRecord none{ConnectionArgs(ConnectionArgs::Direct{})};
-        none.mFrom = kNullHandle;
-        none.mTarget = kNullHandle;
-        none.mSender.sender = kNullHandle;
-        none.mSender.valid = false;
-        none.mId = 0;
-        none.mState = 0;
+        none.Fill(kNullHandle, kNullHandle, kNullHandle, 0, 0);
         AssignMessage(&mStart, &none);
     }
     mTime = mProps->mStartTime;
@@ -82,7 +77,7 @@ bool CLoopTimerComponent::InitState(StateContext* ctx) {  // hot
 [[gnu::always_inline]] inline void CLoopTimerComponent::FireEndReached(StateContext* ctx) {
     SenderInfo sender;
     if (mProps->mFireAsSelf)
-        FillSender(sender);  // cold
+        FillOwnSender(sender);  // cold
     else
         CopySender(sender, mStart.mSender);
     FirePlain(ctx, kStateEndReached, &sender);

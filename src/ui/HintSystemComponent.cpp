@@ -35,7 +35,7 @@ void MarkFinished(GameState* state, GameVariableRef* difficulty) __asm__("Fn_710
 
 // adds a listener to the list of a scene; the component that keeps it deletes it to unregister
 using HudMessageCall = Delegate<void(StateContext* ctx, HudMessage* message)>;
-OwnedPtr<HudMessageListener> AddHudMessageListener(HudMessageListener** list, HudMessageCall* call)
+RareOwnedPtr<HudMessageListener> AddHudMessageListener(HudMessageListener** list, HudMessageCall* call)
     __asm__("Fn_7100626C88");  // 0x7100626C88
 
 u32 FindLinkOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 type)
@@ -76,14 +76,8 @@ extern u8 vt_CHintSystem[] __asm__("g_710181ECD8");  // 0x710181ECD8
 // 0x7100A7A694
 CHintSystem::CHintSystem(ComponentDesc* desc) : TPropsComponent(desc) {
     *(const void**)this = vt_CHintSystem;
-    mTicker.mNext = nullptr;
-    mTicker.mSignal = nullptr;
-    mTicker.mPrev = nullptr;
-    mTicker.mAllLinks[0] = nullptr;
-    mTicker.mAllLinks[1] = nullptr;
-    mTicker.mTarget = (Ticker::Target*)this;
-    mTicker.mFunction = (void (Ticker::Target::*)(StateContext*, f32))&CHintSystem::Tick;
-    mMessageListener.mObject = nullptr;
+    mTicker.Init(this, &CHintSystem::Tick);
+    mMessageListener.mPtr = nullptr;
     mNumSubtitles = 5;
     for (u32& subtitles : mSubtitles)
         subtitles = kNullHandle;
@@ -108,7 +102,7 @@ CHintSystem::CHintSystem(ComponentDesc* desc) : TPropsComponent(desc) {
     mTexts.mTail = 0;
     mTexts.mCapacity = 0;
     mTexts.mCount = 0;
-    mFile.mObject = nullptr;
+    mFile.mPtr = nullptr;
     mFileState = kFileIdle;
     mSavePending = false;
 }
@@ -141,10 +135,9 @@ void CHintSystem::RegisterTicker() {
 void CHintSystem::FindLinks(StateContext* ctx) {
     HudMessageCall call(this, &CHintSystem::OnHudMessage);
     {
-        OwnedPtr<HudMessageListener> listener = AddHudMessageListener(&((HintContext*)ctx)->mScene->mListeners, &call);
-        HudMessageListener* added = listener.mObject;
-        listener.mObject = nullptr;
-        mMessageListener.Set(added);
+        RareOwnedPtr<HudMessageListener> listener =
+            AddHudMessageListener(&((HintContext*)ctx)->mScene->mListeners, &call);
+        mMessageListener.Reset(listener.Release());
     }
 
     EntityWorld* world = (EntityWorld*)ctx;
@@ -258,8 +251,7 @@ void CHintSystem::OnHudMessage(StateContext* ctx, HudMessage* message) {
 [[gnu::always_inline]] inline void CHintSystem::ShowCount(StateContext* ctx, s32 count) {
     EntityWorld* world = (EntityWorld*)ctx;
     SenderInfo sender;
-    sender.sender = mId;
-    sender.valid = false;
+    FillSender(sender, mId);
     auto findCounter = [&](s32 i) -> CIntCounterComponent* {
         CIntCounterComponent* counter =
             (CIntCounterComponent*)FindTypedEntityOnce(world, mCounters[i], kTypeIntCounter);
@@ -304,9 +296,9 @@ void CHintSystem::Tick(StateContext* ctx, f32 dt) {
 // 0x710133EAD4
 void CHintSystem::Shutdown() {  // hot
     mTicker.Remove();
-    mMessageListener.Reset();
-    if (SaveFileTask* file = mFile.mObject) {
-        mFile.mObject = nullptr;  // warm 100
+    mMessageListener.Clear();
+    if (SaveFileTask* file = mFile.mPtr) {
+        mFile.mPtr = nullptr;  // warm 100
         file->Delete();           // warm 100
     }
 }
@@ -326,18 +318,18 @@ void CHintSystem::Shutdown() {  // hot
 
 // 0x710133EB48
 void CHintSystem::ReloadFile() {  // hot
-    if (mFile.mObject) {
-        mFile.Reset();
+    if (mFile.mPtr) {
+        mFile.Clear();
         mFileState = kFileIdle;  // cold
     }
-    if (!mFile.mObject)
+    if (!mFile.mPtr)
         mFileState = kFileBusy;
     UpdateTicker();
 }
 
 // 0x710133EB9C
 void CHintSystem::SaveFile(StateContext* ctx) {
-    if (mFileState == kFileReady && mFile.mObject->SaveIfChanged(GetState(ctx))) {
+    if (mFileState == kFileReady && mFile.mPtr->SaveIfChanged(GetState(ctx))) {
         SendState(gHintIds.mStateSaving, ctx);
         asm volatile("" : : "r"(ctx));
         mFileState = kFileBusy;
@@ -352,19 +344,19 @@ void CHintSystem::UpdateFile(StateContext* ctx, f32 dt) {
         return;
     bool created = false;
     bool saved = false;
-    if (!mFile.mObject) {
-        mFile.Set(new ("NA(0)", nullptr) SaveFileTask);  // cold
-    } else if (!mFile.mObject->IsDone()) {
-        created = mFile.mObject->IsResetting() || mFile.mObject->IsCreating();
-        saved = mFile.mObject->IsSaving();
-        mFile.mObject->Update(GetState(ctx), dt);
+    if (!mFile.mPtr) {
+        mFile.Reset(new ("NA(0)", nullptr) SaveFileTask);  // cold
+    } else if (!mFile.mPtr->IsDone()) {
+        created = mFile.mPtr->IsResetting() || mFile.mPtr->IsCreating();
+        saved = mFile.mPtr->IsSaving();
+        mFile.mPtr->Update(GetState(ctx), dt);
     }
-    if (mFile.mObject->HasLoadFailed()) {
+    if (mFile.mPtr->HasLoadFailed()) {
         SendState(gHintIds.mStateFileLoadFailed, ctx);  // cold
         mFileState = kFileLoadFailed;                   // cold
         return;                                         // cold
     }
-    if (mFile.mObject->IsDone()) {
+    if (mFile.mPtr->IsDone()) {
         if (created)                                       // cold
             SendState(gHintIds.mStateFileCreated, ctx);   // cold
         else if (saved)                                    // cold
@@ -386,7 +378,7 @@ void CHintSystem::SaveCheckpoint(StateContext* ctx) {
 
 // 0x7100B42790
 void CHintSystem::FinishGame(StateContext* ctx) {  // hot
-    mFile.Reset();
+    mFile.Clear();
     GameState* state = GetState(ctx);
     if (!state->mMapDirectory)
         return;
@@ -403,7 +395,7 @@ void CHintSystem::FinishGame(StateContext* ctx) {  // hot
 void CHintSystem::ReportSaveSkipped(StateContext* ctx) {
     bool skipped = GetState(ctx)->mSaveSkipped;
     SenderInfo sender;
-    FillSender(sender);
+    FillOwnSender(sender);
     FilteredConnectionQuery query;
     FilteredConnectionIter it = BeginConnectionsOf(this, gHintIds.mStateSaveSkipped, kFilterBool, &query);
     Connection* end = query.mList->End();
@@ -568,7 +560,7 @@ void CHintSystem::ReportPlayerTier(StateContext* ctx) {
         return;
     s32 tier = GetPlayerTier(player);
     SenderInfo sender;
-    FillSender(sender);
+    FillOwnSender(sender);
     FilteredConnectionQuery query;
     FilteredConnectionIter it = BeginConnectionsOf(this, gHintIds.mStatePlayerTier, kFilterInt, &query);
     Connection* end = query.mList->End();

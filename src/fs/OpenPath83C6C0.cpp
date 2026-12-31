@@ -7,12 +7,12 @@
 #include "util/FormatString.h"
 
 u32 EnsureFile(const char* path) __asm__("_Z16EnsureFile83C820PKc");           // 0x710083C820
-u8 DoesPathExist(bool* exists, const char* path) __asm__("Fn_710083C780");     // 0x710083C780
+u32 DoesPathExist(bool* exists, const char* path) __asm__("Fn_710083C780");     // 0x710083C780
 
 void PrepareFile(PathFile* self, const FilePath* path) __asm__("fn_710083C6C0");
 
 // 0x710083C6C0
-void PrepareFile(PathFile* self, const FilePath* path) {
+[[gnu::cold]] void PrepareFile(PathFile* self, const FilePath* path) {
     FillBytes(self->mBuffer, 0, sizeof(self->mBuffer));
     FormatString(self->mBuffer, sizeof(self->mBuffer), "%s", path->mName);
     self->mPath.mName = self->mBuffer;
@@ -27,6 +27,6 @@ void PrepareFile(PathFile* self, const FilePath* path) {
     ExpandPath(expanded, 200, path);
     bool exists = false;
     u8 failed = DoesPathExist(&exists, expanded);
-    if (!(exists | failed))
-        EnsureFile(expanded);
+    if (!(failed | exists))
+        EnsureFile(expanded);  // cold
 }

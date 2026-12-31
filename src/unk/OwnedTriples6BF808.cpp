@@ -3,21 +3,11 @@
 #include "util/FreeToHeap.h"
 #include "util/OwnedObject.h"
 
-struct OwnedPtr {
-    OwnedObject* mPtr;
-    [[gnu::always_inline]] void Reset() {
-        if (OwnedObject* p = mPtr) {
-            mPtr = nullptr;
-            p->Delete();
-        }
-    }
-};
-
 struct OwnedTriple {
     u8 mUnk00[0x28];
-    OwnedPtr mA;  // 0x28
-    OwnedPtr mB;  // 0x30
-    OwnedPtr mC;  // 0x38
+    OwnedPtr<> mA;  // 0x28
+    OwnedPtr<> mB;  // 0x30
+    OwnedPtr<> mC;  // 0x38
     u8 mUnk40[8];
 };
 static_assert(sizeof(OwnedTriple) == 0x48);
@@ -44,9 +34,9 @@ void DestroyOwnedTriples(OwnedTriples* s) {  // hot
     if (s->mCount != 0) {
 #pragma nounroll
         for (OwnedTriple *it = data, *end = data + s->mCount; it != end; ++it) {
-            it->mC.Reset();
-            it->mB.Reset();
-            it->mA.Reset();
+            it->mC.Clear();
+            it->mB.Clear();
+            it->mA.Clear();
         }
         data = s->mData;
     }

@@ -410,7 +410,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
 
     UpdateAudioStreams();
     {
-        nn::os::MutexType* mutex = (nn::os::MutexType*)gAudioCommandMutex;
+        nn::os::MutexType* mutex = &gAudioCommandMutex;
         nn::os::LockMutex(mutex);
         if (gAudioCommandsBack.mCapacity < gAudioCommands.mCapacity)
             gAudioCommandsBack.Reserve(gAudioCommands.mCapacity);  // cold

@@ -36,8 +36,7 @@ void GunChargeLoop(ChargingGun* self, EntityWorld* world, u32 message, void* arg
                 const u32* handle = &kParamDefault;  // warm
                 if (owner)  // warm
                     handle = &owner->mHandle;  // cold
-                sender.sender = *handle;  // warm
-                sender.valid = false;  // warm
+                FillSender(sender, *handle);  // warm
                 SendStateFrom((CEntityComponent*)self, gStateControlBeamCharging, (StateContext*)world,  // warm
                               &sender);  // warm
             }
@@ -49,8 +48,7 @@ void GunChargeLoop(ChargingGun* self, EntityWorld* world, u32 message, void* arg
                 const u32* handle = &kParamDefault;  // warm
                 if (owner)  // warm
                     handle = &owner->mHandle;  // cold
-                sender.sender = *handle;  // warm
-                sender.valid = false;  // warm
+                FillSender(sender, *handle);  // warm
                 SendStateFrom((CEntityComponent*)self, gStateControlBeamReleased, (StateContext*)world,  // warm
                               &sender);  // warm
             }

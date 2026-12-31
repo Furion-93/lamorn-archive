@@ -7,6 +7,7 @@
 #include "math/Types.h"
 #include "physics/Physics.h"
 #include "unk/ShapeParams.h"
+#include "util/HeapArray.h"
 
 // 0x7100A4FB44
 [[gnu::cold]] void phys::MotionState::SetFriction(f32 friction) {
@@ -296,19 +297,14 @@ struct StateEntry {
     u8 unk40[4];
 };
 
-struct StateList {
-    s32 mCount;
-    StateEntry* mEntries;  // 0x08
-};
-
-int CountActive(const StateList* list) __asm__("_Z17CountActiveEA0178PK15StateListEA0178");  // 0x7100EA0178
+int CountActive(const HeapArray<StateEntry>* list) __asm__("_Z17CountActiveEA0178PK15StateListEA0178");  // 0x7100EA0178
 
 // 0x7100EA0178
-[[gnu::cold]] int CountActive(const StateList* list) {
+[[gnu::cold]] int CountActive(const HeapArray<StateEntry>* list) {
     int n = 0;
 #pragma nounroll
     for (s32 i = 0; i < list->mCount; i++) {
-        if (list->mEntries[i].mState >= 2)  // count 100000
+        if (list->mData[i].mState >= 2)  // count 100000
             n++;  // cold
     }
     return n;

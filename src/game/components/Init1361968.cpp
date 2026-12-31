@@ -196,7 +196,7 @@ void Activate(VarmisComponent* self, EntityWorld* world)
     __asm__("_Z11Init1361968P11Comp1361968P11EntityWorld");  // 0x7101361968
 
 static inline void ListenAnim(VarmisComponent* self, Anim* a, u32 event) {
-    BoundCallback cb = {self, (void*)OnDamagePart, 0, 0};
+    BoundCallback cb = {self, (void*)OnDamagePart};
     AnimSet* set = a->mSet;
     u32 index = 0xFE;
     for (AnimDef **it = set->mDefs, **end = it + set->mCount; it != end; ++it) {
@@ -225,15 +225,15 @@ void Activate(VarmisComponent* self, EntityWorld* world) {
         return;
     }
     if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeDamage), kTypeDamage)) {
-        BoundCallback cb = {self, (void*)OnDamage, 0, 0};
+        BoundCallback cb = {self, (void*)OnDamage};
         SetNode(&self->mNode, AddNode(&((DamageCallbacks*)e)->mCallbacks, cb, kCallbackNodeVtable));
     }
     if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeScript), kTypeScript)) {
-        BoundCallback cb = {self, (void*)RegisterScriptFunctions, 0, 0};
+        BoundCallback cb = {self, (void*)RegisterScriptFunctions};
         AddScriptCallback(e, cb, 1);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypePhysics), kTypePhysics)) {
-        BoundCallback cb = {self, (void*)MayUsePhysics, 0, 0};
+        BoundCallback cb = {self, (void*)MayUsePhysics};
         AddCallback(e, cb);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeDamageParts), kTypeDamageParts)) {
@@ -243,9 +243,9 @@ void Activate(VarmisComponent* self, EntityWorld* world) {
         ListenAnim(self, a, 0x4245DCF8);
     }
     Body* body = (Body*)FindTypedEntityOnce(world, self->mNavigation, kTypeNavigation);
-    body->mOnA = {self, (void*)GetUnk21C, 0, 0};
+    body->mOnA = {self, (void*)GetUnk21C};
     BindBody(body, world, 1);
-    body->mOnB = {self, (void*)GetFacingSide, 0, 0};
+    body->mOnB = {self, (void*)GetFacingSide};
     Skel* skel = GetEntityAt<Skel>(world, self->mModel);
     ModelRef* models = skel->mAnim->mRef;
     Config* cfg = self->mConfig;
@@ -254,5 +254,5 @@ void Activate(VarmisComponent* self, EntityWorld* world) {
     if (cfg->mNameBLen)
         self->mNameB = FindName(models->mHolder->mModel->mNames, Fnv(cfg->mNameB, cfg->mNameBLen));
     if (Holder* h = Holder1361968Fn(self->mEntity, world))
-        h->mCallback = {self, (void*)GetHealthRatio, 0, 0};
+        h->mCallback = {self, (void*)GetHealthRatio};
 }

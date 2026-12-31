@@ -1,6 +1,6 @@
 // Small helpers of the slot update: voice and sound lookups, containers, shape tests. Names are
 // guesses.
-#include "math/CurveValue.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "util/Opaque.h"
 #include "audio/SlotVoice.h"
@@ -40,7 +40,6 @@ void SlotVoiceData::EnableSends(bool enabled) {
         sound->mFlags = (sound->mFlags & ~Sound::kUsesSends) | (enabled ? Sound::kUsesSends : 0);
 }
 
-// m: the memcpy size is computed before the source address
 // 0x71000B6260
 void SlotVoiceData::SetDistances(f32 minDistance, f32 maxDistance, f32 falloff) {
     CurvePoints points;
@@ -102,25 +101,25 @@ f32 Vec3Length(const AudioVec3* v) {
     return FastSqrt(d);
 }
 
-s32 CurveIsSet(const void* curve) __asm__("Fn_7100664BB0");  // 0x7100664BB0, the number of points
+s32 GetKeyCount(const KeyedCurve* curve) __asm__("Fn_7100664BB0");  // 0x7100664BB0
 
-// 0x71002D894C: the curve at the input selected by the mode (first byte)
-f32 EvaluateCurve(const s8* curve, const CurveInput* input) {
-    const void* c = curve + 8;
-    if (!CurveIsSet(c))
+// 0x71002D894C
+f32 EvaluateCurve(const FadeCurve* curve, const CurveInput* input) {
+    const KeyedCurve* c = &curve->mCurve;
+    if (!GetKeyCount(c))
         return 1.0f;
     f32 x;
-    switch ((u8)*curve) {
-    case 0:
+    switch ((u8)curve->mInput) {
+    case FadeCurve::kScale:
         x = input->mScale;
         break;
-    case 1:
+    case FadeCurve::kMinusScale:
         x = -input->mScale;
         break;
-    case 2:
+    case FadeCurve::kValue:
         x = input->mValue;
         break;
-    case 3:
+    case FadeCurve::kMinusValue:
         x = -input->mValue;
         break;
     default:
@@ -129,7 +128,6 @@ f32 EvaluateCurve(const s8* curve, const CurveInput* input) {
     return EvaluateCurveAt(c, x, nullptr);
 }
 
-// m: the memcpy size is computed before the source address
 // 0x7100B8AE88
 void SlotVoiceData::SetRange(f32 minDistance, f32 maxDistance) {
     f32 falloff = mOwner->mFalloff;

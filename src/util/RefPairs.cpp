@@ -1,21 +1,19 @@
 // Arrays and pairs of {u64 key, RefCounted* ref}: free an array, assign a pair. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "util/FreeToHeap.h"
 #include "util/RefPairs.h"
+#include "util/SpillArray.h"
 
 struct KeyRef : KeyedRef {};
 
-struct KeyRefArray {
-    s32 mCount;        // 0x00
-    KeyRef* mData;     // 0x08
-};
-
-void FreeKeyRefArray(KeyRefArray* a);  // 0x710085EFF0 (10 exact copies)
+void FreeKeyRefArray(HeapArray<KeyRef>* a)
+    __asm__("_Z15FreeKeyRefArrayP11KeyRefArray");  // 0x710085EFF0 (10 exact copies)
 
 // 0x710085EFF0
-void FreeKeyRefArray(KeyRefArray* a) {  // hot
+void FreeKeyRefArray(HeapArray<KeyRef>* a) {  // hot
     KeyRef* data = a->mData;
     if (a->mCount != 0) {
 #pragma nounroll
@@ -51,11 +49,7 @@ KeyRef* MoveAssignKeyRef(KeyRef* self, KeyRef* other);  // 0x7100361874 (7 exact
     if (self->mKey != other->mKey) {
         if (DropCount(&self->mRef->mRefCount) <= 0)
             self->mRef->Destroy();  // warm 300
-        self->mKey = other->mKey;
-        self->mRef = other->mRef;
-        other->mKey = 0;
-        other->mRef = &gNullResource;
-        other->mRef->AddRef();
+        MoveKeyedRef(self, other, &gNullResource);
     }
     return self;
 }
@@ -68,11 +62,7 @@ KeyRef* MoveAssignKeyRef44BAE4(KeyRef* self, KeyRef* other) {  // hot
     if (self->mKey != other->mKey) {
         if (DropCount(&self->mRef->mRefCount) <= 0)
             self->mRef->Destroy();
-        self->mKey = other->mKey;
-        self->mRef = other->mRef;
-        other->mKey = 0;
-        other->mRef = &gNullResource;
-        other->mRef->AddRef();
+        MoveKeyedRef(self, other, &gNullResource);
     }
     return self;
 }
@@ -141,11 +131,11 @@ struct KeyRefRecord {
     return *this;
 }
 
-void FreeKeyRefArrayHeap(KeyRefArray* a) __asm__("_Z25FreeKeyRefArrayHeap6BC140P11KeyRefArray");  // 0x71006BC140
+void FreeKeyRefArrayHeap(HeapArray<KeyRef>* a) __asm__("_Z25FreeKeyRefArrayHeap6BC140P11KeyRefArray");  // 0x71006BC140
 
 // the same as FreeKeyRefArray, the buffer freed through its owning heap
 // 0x71006BC140
-void FreeKeyRefArrayHeap(KeyRefArray* a) {  // hot
+void FreeKeyRefArrayHeap(HeapArray<KeyRef>* a) {  // hot
     KeyRef* data = a->mData;
     if (a->mCount != 0) {
 #pragma nounroll
@@ -159,21 +149,14 @@ void FreeKeyRefArrayHeap(KeyRefArray* a) {  // hot
         FreeToHeapSel(data);  // warm 450
 }
 
-// a value, a few pairs in place and more on the heap: all of them released, both counts cleared
-struct KeyRefSet {
-    u32 mValue;           // 0x00
-    u32 mPad04;
-    s32 mInlineCount;     // 0x08
-    KeyRef mInline[1];    // 0x10
-    s32 mHeapCount;       // 0x20
-    KeyRef* mHeap;        // 0x28
-
+// one pair in place, more on the heap: all of them released, the counts cleared
+struct KeyRefSet : SpillArray<KeyRef, 1> {
     void Clear() __asm__("_ZN15KeyRefSet541A505ClearEv");  // 0x7100541A50
 };
 
 // 0x7100541A50
 [[gnu::cold]] void KeyRefSet::Clear() {  // hot
-    mValue = 0;
+    mCount = 0;
     KeyRef* items = mInline;
 #pragma nounroll
     for (s64 i = 0; i < mInlineCount; i++) {  // warm 300
@@ -182,12 +165,12 @@ struct KeyRefSet {
             (*slot)->Destroy();  // cold
     }
     mInlineCount = 0;
-    if (mHeapCount != 0) {
+    if (mHeap.mCount != 0) {
 #pragma nounroll
-        for (KeyRef *it = mHeap, *end = mHeap + mHeapCount; it != end; ++it) {
+        for (KeyRef *it = mHeap.mData, *end = mHeap.mData + mHeap.mCount; it != end; ++it) {
             if (DropCount(&it->mRef->mRefCount) <= 0)
                 it->mRef->Destroy();  // cold
         }
     }
-    mHeapCount = 0;
+    mHeap.mCount = 0;
 }

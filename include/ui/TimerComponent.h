@@ -16,7 +16,7 @@ struct TimerProps {
     bool mForgetActivator;      // 0x13, property 60e38c8a: don't remember who activated the entity
 };
 
-struct BlendTargets;
+struct OwnedBlendTargets;
 
 class CTimerComponent : public TPropsComponent<TimerProps> {
 public:
@@ -75,7 +75,7 @@ public:
     f32 mRate;               // 0x88, how fast the time passes
     OptionalSender mSender;  // 0x8C, who started it: the sender of what it fires
     bool mRunning;           // 0xC8
-    BlendTargets* mTargets;  // 0xD0, owned; null without such links
+    OwnedBlendTargets* mTargets;  // 0xD0, owned; null without such links
 
 private:
     void StoreRemaining(StateContext* ctx, f32 remaining);

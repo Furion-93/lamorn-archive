@@ -11,6 +11,7 @@
 #include "memory/Alloc.h"
 #include "unk/NodePool.h"
 #include "util/Bytes.h"
+#include "util/MadePtrs.h"
 #include "util/VectorInsert.h"  // placement new
 #include "util/VirtualSlots.h"
 
@@ -83,11 +84,6 @@ struct ParamOut {
     u64 mSize;
 };
 
-struct ParamBlockPtr {
-    ParamHeader* mPtr;
-    ~ParamBlockPtr();  // (never run here: makes it a result in memory)
-};
-
 struct ParamType;
 
 // a reference value (0x38 bytes)
@@ -142,7 +138,7 @@ void SortParamEntries(ParamEntry* first, ParamEntry* last) __asm__("_Z10Init139C
 void InitParamRefA(void* dst, u32 key, const void* src, const void* extra) __asm__("Fn_71001310E0");
 void InitParamRefB(void* dst, u32 key, const void* src, const void* extra, u32 n) __asm__("Fn_7100139DEC");
 
-ParamBlockPtr BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, ParamOut* out)
+MadeUnique<ParamHeader> BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, ParamOut* out)
     __asm__("Fn_71001392A0");
 
 static constexpr u64 kParamSize[8] = {4, 4, 0x10, 0x10, 0x40, 0x38, 0x60, 8};
@@ -153,8 +149,8 @@ static constexpr u64 kParamAlign[8] = {4, 4, 4, 4, 4, 8, 8, 8};
 }
 
 // 0x71001392A0
-ParamBlockPtr BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, ParamOut* out) {
-    ParamBlockPtr result;
+MadeUnique<ParamHeader> BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, ParamOut* out) {
+    MadeUnique<ParamHeader> result;
     pool->mIsTaken = 1;
     u32 count = pool->mCount;
     if (count == 1 && !(*((u8*)pool + 0x438) & 1)) {

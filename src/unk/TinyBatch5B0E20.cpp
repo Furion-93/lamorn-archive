@@ -2,8 +2,8 @@
 #include "game/ComponentState.h"
 #include "game/EntityHandle.h"
 #include "types.h"
-#include "unk/NotifyTarget.h"
 #include "util/OptionalOf.h"
+#include "util/SignalLink.h"
 #include "util/U64Pair.h"
 
 // --- 0x71005B0E20: eight bools packed into the low bits of a word
@@ -100,9 +100,7 @@ struct Object {
     u8 _1D[0x30 - 0x1D];
     Owner* mOwner;  // 0x30
     u8 _38[0x40 - 0x38];
-    u8 mValueA[8];     // 0x40
-    Target* mTargetA;  // 0x48
-    u8 _50[0x80 - 0x50];
+    SignalLink mLink;  // 0x40
     s32 mLevel;  // 0x80
 
     void NotifyAbove() __asm__("_ZN9Obj7E091011NotifyAboveEv");  // 0x71007E0910
@@ -110,8 +108,7 @@ struct Object {
 
 // 0x71007E0910
 void Object::NotifyAbove() {
-    if (mTargetA)
-        mTargetA->Set(mValueA, ((mKind & kComponentSwitchedOn) == kComponentSwitchedOn) & (mLevel > mOwner->mLevel));
+    mLink.SetActive(((mKind & kComponentSwitchedOn) == kComponentSwitchedOn) & (mLevel > mOwner->mLevel));
 }
 
 // --- 0x7100650834: sets up a blend: target (+0x00), start/end (+0x0C/+0x10); close ranges (< 25) start

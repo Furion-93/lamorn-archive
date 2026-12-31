@@ -11,6 +11,7 @@
 #include "util/KeyedSharedPtr.h"
 #include "util/Mutex.h"
 #include "util/PlacementNew.h"
+#include "util/RBTree.h"
 #include "util/ValueBlock.h"
 
 // the groups that are set in `src` go into `dst`
@@ -121,16 +122,11 @@ struct BindingResource {
 };
 static_assert(sizeof(BindingResource) == 0x130);
 
-struct RefTreeNode;
-void FreeRefTree(void* tree, RefTreeNode* node) __asm__("_Z11FreeRefTreePvP11RefTreeNode");  // 0x71002A9728
-struct RefTree {
-    ~RefTree() {
-        if (mRoot)
-            FreeRefTree(this, mRoot);
+struct StringMap : RBTreeMap {
+    ~StringMap() {
+        if (mTree.root)
+            FreeStringTree(this, mTree.root);
     }
-
-    u8 _00[0x18];
-    RefTreeNode* mRoot;  // 0x18
 };
 
 // what a resource needs to know of an entry; only the parts that are released are named
@@ -141,7 +137,7 @@ struct BindingQuery {
     }
 
     u8 _00[0x50];
-    RefTree mTree;     // 0x50
+    StringMap mTree;     // 0x50
     u8 _70[0x20];
     RefCounted* mRef;  // 0x90
     u8 _98[0x80];

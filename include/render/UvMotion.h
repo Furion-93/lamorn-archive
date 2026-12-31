@@ -5,7 +5,7 @@
 // 0x71017B0730), whose clips have no curves, and MovingUvs (0x71017B0798). See render/UvGraph.h
 // and render/SkeletonUvs.h for other ways.
 // Names are guesses.
-#include "audio/Curve.h"
+#include "math/KeyedCurve.h"
 #include "render/ModelEffect.h"
 #include "util/Atomic.h"
 #include "util/HeapArray.h"
@@ -14,32 +14,6 @@
 struct UvMatrix {
     f32 m[2][4];
 };
-
-// a curve and what happens outside of its range
-struct UvCurve {
-    enum Mode : s8 {
-        kClamp = 1,
-        kWrap = 2,
-    };
-
-    f32 GetLength() const { return mNumKeys ? mKeys[mNumKeys - 1].mTime : 0.0f; }
-    f32 Sample(f32 time) const;
-
-    struct Key {
-        f32 mTime;  // 0x00, seconds
-        f32 _04[6];
-    };
-
-    u8 _00[0x10];
-    s32 mNumKeys;      // 0x10
-    const Key* mKeys;  // 0x18
-    f32 mMin;          // 0x20, of the value
-    f32 mMax;          // 0x24
-    u8 _28[2];
-    s8 mMode;  // 0x2A
-};
-SIZE_ASSERT(UvCurve::Key, 0x1C);
-SIZE_ASSERT(UvCurve, 0x30);
 
 // the times of the matrices are in 1/600 of a second and whole
 struct UvClip {
@@ -65,7 +39,7 @@ struct UvClip {
     u8 _00[0x38];
     const Curves* mCurvesOf;  // 0x38, for each matrix
     u8 _40[8];
-    const UvCurve* mCurves;  // 0x48
+    const KeyedCurve* mCurves;  // 0x48
     u32 mNumFixed;           // 0x50, if there are any, nothing moves
     const UvMatrix* mFixed;  // 0x58
     u32 mNumMoving;          // 0x60
@@ -123,12 +97,12 @@ OFFSET_ASSERT(UvAsset, mClips, 0x58);
 // four elements have room in the object
 template <typename T>
 struct UvList {
-    enum { kInPlace = 4 };
+    enum { kNumInline = 4 };
 
     s32 mCount;         // 0x00
-    bool mOnHeap;       // 0x04
-    s32 mCountInPlace;  // 0x08
-    alignas(T) u8 mInPlace[kInPlace * sizeof(T)];
+    bool mIsOnHeap;       // 0x04
+    s32 mInlineCount;  // 0x08
+    alignas(T) u8 mInline[kNumInline * sizeof(T)];
     HeapArray<T> mHeap;
     T* mData;  // one of the two
 };
@@ -205,8 +179,8 @@ void Resize(UvList<UvParams>* list, u64 count, const UvParams* value) __asm__("F
 template <typename T>
 [[gnu::always_inline]] inline void ConstructList(UvList<T>* list) {
     list->mCount = 0;
-    list->mOnHeap = false;
-    list->mData = (T*)list->mInPlace;
-    list->mCountInPlace = 0;
+    list->mIsOnHeap = false;
+    list->mData = (T*)list->mInline;
+    list->mInlineCount = 0;
     list->mHeap = {0, 0, nullptr};
 }

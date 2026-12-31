@@ -1,11 +1,7 @@
 // Deletes the two owned objects at +0x20 and +0x18 (in that order), clearing each pointer first.
 // Names are guesses.
 #include "types.h"
-
-class Owned {
-public:
-    virtual ~Owned();
-};
+#include "unk/OwnedObjectBase.h"
 
 struct Holder {
     u8 _00[0x18];

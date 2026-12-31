@@ -15,7 +15,7 @@ struct alignas(64) Component986AD9EA : Component {
     [[gnu::always_inline]] Component986AD9EA(ComponentCreateDesc* desc)
         : Component(desc, kComponent986AD9EAVtable), mCalls(kCallQueueVtable), mCalls2(kCallQueueVtable2) {}
 
-    ComponentArray mUnk38;       // 0x038
+    PodArray mUnk38;             // 0x038
     ComponentCallQueue mCalls;   // 0x080
     ComponentCallQueue mCalls2;  // 0x180
     HandleList mHandles;         // 0x280

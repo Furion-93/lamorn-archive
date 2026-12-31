@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "memory/GameMemory.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "types.h"
 
@@ -82,8 +83,11 @@ void Unlink(ListNode* node) {  // hot
 }
 
 // --- 0x710054B63C (17 exact copies): drop the reference at +8
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "util/SignalLink.h"
+#include "world/ComponentLists.h"
 
 void ReleaseRefAt8(SharedRef* h) __asm__("_Z13ReleaseRefAt8P6RefAt8");  // 0x710054B63C
 
@@ -138,46 +142,30 @@ void PushFront(FrontList* list, FrontNode* node) {
         list->mHead = node;  // cold
 }
 
-// --- 0x71002F4538 (11 exact copies): move a bucket iterator to the first non-empty bucket (M: the
+// --- 0x71002F4538 (11 exact copies): ComponentCursor::Seek of world/ComponentLists.h as a function (M: the
 // original tests cur == end at the top of the loop and jumps back from the bottom)
-struct BucketNode {
-    u8 mUnk00[0x10];
-    void* mFirst;  // 0x10
-};
-struct Bucket {
-    BucketNode* mNode;
-    u64 mUnk08;
-};
-struct BucketIter {
-    Bucket* mCur;      // 0x00
-    Bucket* mEnd;      // 0x08
-    void* mFirst;      // 0x10
-    void* mFirstSlot;  // 0x18
-    void* mUnk20;      // 0x20
-    void* mSlot;       // 0x28
-    bool mValid;       // 0x30
-};
-
-void SeekBucket(BucketIter* it) __asm__("_Z16SeekBucket2F4538P16BucketIter2F4538");  // 0x71002F4538
+struct AnyComponent;
+void SeekComponent(ComponentCursor<AnyComponent>* it)
+    __asm__("_Z16SeekBucket2F4538P16BucketIter2F4538");  // 0x71002F4538
 
 // 0x71002F4538
-[[gnu::cold]] void SeekBucket(BucketIter* it) {
-    Bucket* end = it->mEnd;
-    Bucket* cur = it->mCur;
+[[gnu::cold]] void SeekComponent(ComponentCursor<AnyComponent>* it) {
+    auto* end = it->mEnd;
+    auto* cur = it->mList;
     it->mValid = false;
     for (;;) {
         if (cur == end)
             return;
-        BucketNode* node = cur->mNode;
-        if (!node || !node->mFirst) {
-            it->mCur = ++cur;
+        ComponentList<AnyComponent>* list = cur->mPtr;
+        if (!list || !list->mFirst) {
+            it->mList = ++cur;
             continue;
         }
         {
-            it->mFirst = node->mFirst;
-            it->mFirstSlot = &node->mFirst;
-            it->mUnk20 = nullptr;
-            it->mSlot = &node->mFirst;
+            it->mNode = list->mFirst;
+            it->mLink = &list->mFirst;
+            it->mEndNode = nullptr;
+            it->mEndLink = &list->mFirst;
             it->mValid = true;
             return;
         }
@@ -288,14 +276,10 @@ void PushFront(List2* list, Node2* node) {
 }
 
 // --- 0x7100C167CC (8 exact copies): detach the objects at +0x40 and +0x38, then the base part
-struct Detachable {
-    virtual void Unk00();
-    virtual void Detach();  // +0x08
-};
 struct TwoAttached {
     u8 mUnk00[0x38];
-    Detachable* mB;  // 0x38
-    Detachable* mA;  // 0x40
+    OwnedObject* mB;  // 0x38
+    OwnedObject* mA;  // 0x40
 };
 
 void DestroyComponent(TwoAttached* self) __asm__("Fn_71002ED5C4");
@@ -303,13 +287,13 @@ void DetachTwo(TwoAttached* self) __asm__("_Z15DetachTwoC167CCP11TwoAttached"); 
 
 // 0x7100C167CC
 void DetachTwo(TwoAttached* self) {  // hot
-    if (Detachable* a = self->mA) {
+    if (OwnedObject* a = self->mA) {
         self->mA = nullptr;  // warm 500
-        a->Detach();  // warm 500
+        a->Delete();  // warm 500
     }
-    if (Detachable* b = self->mB) {
+    if (OwnedObject* b = self->mB) {
         self->mB = nullptr;  // warm 500
-        b->Detach();  // warm 500
+        b->Delete();  // warm 500
     }
     DestroyComponent(self);
 }
@@ -331,15 +315,11 @@ struct BufEntry {
     u64 mUnk00;
     void* mBuffer;  // 0x08
 };
-struct BufArray {
-    s32 mCount;       // 0x00
-    BufEntry* mData;  // 0x08
-};
 
-void FreeBufArray(BufArray* a) __asm__("_Z18FreeBufArray8D75C4P14BufArray8D75C4");  // 0x71008D75C4
+void FreeBufArray(HeapArray<BufEntry>* a) __asm__("_Z18FreeBufArray8D75C4P14BufArray8D75C4");  // 0x71008D75C4
 
 // 0x71008D75C4
-void FreeBufArray(BufArray* a) {
+void FreeBufArray(HeapArray<BufEntry>* a) {
     BufEntry* data = a->mData;
     if (a->mCount != 0) {
         for (BufEntry *it = data, *end = data + a->mCount; it != end; ++it)
@@ -349,31 +329,19 @@ void FreeBufArray(BufArray* a) {
     Free(data);
 }
 
-// --- 0x71008676B4 (7 exact copies): tell both listeners (+0x48, +0x88) that their entries go away
-class EntryListener {
-public:
-    virtual void Unk00();
-    virtual void OnDetached(void* entry);  // +0x08
-};
-struct TwoEntries {
+// --- 0x71008676B4 (7 exact copies): takes both links of a component out of their signals
+struct TwoLinksComponent {
     u8 mUnk00[0x40];
-    u8 mEntryA[8];              // 0x40
-    EntryListener* mListenerA;  // 0x48
-    u8 mUnk50[0x30];
-    u8 mEntryB[8];              // 0x80
-    EntryListener* mListenerB;  // 0x88
+    SignalLink mFirstLink;   // 0x40
+    SignalLink mSecondLink;  // 0x80
 };
 
-void DetachEntries(TwoEntries* self) __asm__("_Z19DetachEntries8676B4P16TwoEntries8676B4");  // 0x71008676B4
+void RemoveLinks(TwoLinksComponent* self) __asm__("_Z19DetachEntries8676B4P16TwoEntries8676B4");  // 0x71008676B4
 
 // 0x71008676B4
-void DetachEntries(TwoEntries* self) {
-    if (self->mListenerA)
-        self->mListenerA->OnDetached(self->mEntryA);
-    self->mListenerA = nullptr;
-    if (self->mListenerB)
-        self->mListenerB->OnDetached(self->mEntryB);
-    self->mListenerB = nullptr;
+void RemoveLinks(TwoLinksComponent* self) {
+    self->mFirstLink.Remove();
+    self->mSecondLink.Remove();
 }
 
 // --- 0x7100E83560 (5 exact copies): Unlink with the end updates cold and the links inline

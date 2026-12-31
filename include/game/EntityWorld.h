@@ -66,9 +66,10 @@ struct EntityWorld {
     u8 mUnk18[0x38 - 0x18];
     u8 mObjectTable[0x570160 - 0x38];  // 0x38, an EntityTable
     EntityEntry mEntries[1];           // 0x570160, the real length is not known (indexed by handle & 0x1FFFF)
-    u8 mUnk570170[0x6F0178 - 0x570170];
-    // the components of the world sorted by class; each function that uses it has its own type for the part it reads
-    void* mComponentTables;           // 0x6F0178
+    u8 mUnk570170[0x6F0170 - 0x570170];
+    s32 mNumComponentLists;           // 0x6F0170
+    s32 mComponentListCapacity;
+    void* mComponentLists;            // 0x6F0178, the components by class, see ListsOf in world/ComponentLists.h
     u8 mEvents[0x6F0260 - 0x6F0180];  // 0x6F0180, those that wait for a later step
     struct RoomManager* mRooms;       // 0x6F0260, see world/RoomManager.h
     EntityBase* mPlayer;              // 0x6F0268, a component of the player
@@ -121,7 +122,7 @@ struct EntityWorld {
         return e;
     }
 };
-static_assert(__builtin_offsetof(EntityWorld, mComponentTables) == 0x6F0178);
+static_assert(__builtin_offsetof(EntityWorld, mComponentLists) == 0x6F0178);
 static_assert(__builtin_offsetof(EntityWorld, mRooms) == 0x6F0260);
 static_assert(__builtin_offsetof(EntityWorld, mView) == 0x6F0298);
 static_assert(__builtin_offsetof(EntityWorld, mClock) == 0x6F02E0);

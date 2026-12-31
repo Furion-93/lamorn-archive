@@ -1,36 +1,23 @@
 #pragma once
-// Reserve of arrays of 0x20-byte callbacks with inline storage: the copy points mSelf back at
-// itself when the callback is set. Names are guesses.
+// Reserve of arrays of callbacks whose copies point mSelf at themselves when a plain function is set. Names are
+// guesses.
 #include "memory/Alloc.h"
+#include "util/BoundCallback.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PlacementNew.h"
 
-struct CallbackData {
-    u64 mUnk08;
-    u64 mUnk10;
-};
-
 struct Unlinked {};
 
-struct InlineCallback {
-    // the copy without its own address: the caller sets it (`if (p->mFunc) p->mSelf = p;`)
-    InlineCallback(const InlineCallback& other, Unlinked) : mSelf(nullptr), mData{0, 0}, mFunc(0) {
-        mSelf = other.mSelf;
-        mData = other.mData;
-        mFunc = other.mFunc;
-    }
-    InlineCallback(const InlineCallback& other) : mSelf(nullptr), mData{0, 0}, mFunc(0) {
-        mSelf = other.mSelf;
-        mData = other.mData;
-        mFunc = other.mFunc;
-        if (mFunc)
+struct InlineCallback : BoundCallback {
+    // the copy without its own address: the caller sets it (`if (p->mPlain) p->mSelf = p;`)
+    InlineCallback(const InlineCallback& other, Unlinked) { CopyFrom(other); }
+    InlineCallback(const InlineCallback& other) {
+        CopyFrom(other);
+        if (mPlain)
             mSelf = this;  // cold
     }
-    void* mSelf;  // 0x00
-    CallbackData mData;  // 0x08
-    u64 mFunc;    // 0x18
 };
 
 struct CallbackArray : HeapArray<InlineCallback> {};
@@ -117,7 +104,7 @@ template <bool CheckZero>
 #pragma nounroll
         do {  // count 30
             new (dst) InlineCallback(*src, Unlinked());  // count 30
-            if (dst->mFunc)  // count 30
+            if (dst->mPlain)  // count 30
                 dst->mSelf = dst;  // cold
             ++src;  // count 30
             ++dst;  // count 30
@@ -157,7 +144,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
 #pragma nounroll
             do {  // count 100
                 new (dst) InlineCallback(*src, Unlinked());  // count 100
-                if (dst->mFunc)  // count 100
+                if (dst->mPlain)  // count 100
                     dst->mSelf = dst;  // cold
                 ++src;  // count 100
                 ++dst;  // count 100
@@ -177,7 +164,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
     InlineCallback* data = a->mData;
     a->mCount = count + 1;
     InlineCallback* slot = new (&data[count]) InlineCallback(cb, Unlinked());
-    if (slot->mFunc)
+    if (slot->mPlain)
         slot->mSelf = slot;  // cold
 }
 
@@ -208,7 +195,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
 #pragma nounroll
             do {  // count 50
                 new (dst) InlineCallback(*src, Unlinked());  // count 50
-                if (dst->mFunc)  // count 50
+                if (dst->mPlain)  // count 50
                     dst->mSelf = dst;  // cold
                 ++src;  // count 50
                 ++dst;  // count 50
@@ -228,7 +215,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
     InlineCallback* data = a->mData;
     a->mCount = count + 1;
     InlineCallback* slot = new (&data[count]) InlineCallback(cb, Unlinked());
-    if (slot->mFunc)
+    if (slot->mPlain)
         slot->mSelf = slot;  // cold
 }
 
@@ -259,7 +246,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
 #pragma nounroll
             do {  // count 100
                 new (dst) InlineCallback(*src, Unlinked());  // count 100
-                if (dst->mFunc)  // count 100
+                if (dst->mPlain)  // count 100
                     dst->mSelf = dst;  // cold
                 ++src;  // count 100
                 ++dst;  // count 100
@@ -279,7 +266,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
     InlineCallback* data = a->mData;  // count 100000
     a->mCount = count + 1;  // count 100000
     InlineCallback* slot = new (&data[count]) InlineCallback(cb, Unlinked());  // count 100000
-    if (slot->mFunc)  // count 100000
+    if (slot->mPlain)  // count 100000
         slot->mSelf = slot;  // cold
 }
 
@@ -310,7 +297,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
 #pragma nounroll
             do {  // count 40
                 new (dst) InlineCallback(*src, Unlinked());  // count 40
-                if (dst->mFunc)  // count 40
+                if (dst->mPlain)  // count 40
                     dst->mSelf = dst;  // cold
                 ++src;  // count 40
                 ++dst;  // count 40
@@ -330,7 +317,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
     InlineCallback* data = a->mData;  // count 100000
     a->mCount = count + 1;  // count 100000
     InlineCallback* slot = new (&data[count]) InlineCallback(cb, Unlinked());  // count 100000
-    if (slot->mFunc)  // count 100000
+    if (slot->mPlain)  // count 100000
         slot->mSelf = slot;  // count 5
 }
 
@@ -361,7 +348,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
 #pragma nounroll
             do {  // count 40
                 new (dst) InlineCallback(*src, Unlinked());  // count 40
-                if (dst->mFunc)  // count 40
+                if (dst->mPlain)  // count 40
                     dst->mSelf = dst;  // cold
                 ++src;  // count 40
                 ++dst;  // count 40
@@ -381,7 +368,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
     InlineCallback* data = a->mData;  // count 100000
     a->mCount = count + 1;  // count 100000
     InlineCallback* slot = new (&data[count]) InlineCallback(cb, Unlinked());  // count 100000
-    if (slot->mFunc)  // count 100000
+    if (slot->mPlain)  // count 100000
         slot->mSelf = slot;  // count 70
 }
 
@@ -412,7 +399,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
 #pragma nounroll
             do {  // count 50000
                 new (dst) InlineCallback(*src, Unlinked());  // count 50000
-                if (dst->mFunc)  // count 50000
+                if (dst->mPlain)  // count 50000
                     dst->mSelf = dst;  // count 100
                 ++src;  // count 50000
                 ++dst;  // count 50000
@@ -432,6 +419,6 @@ template <void (*Reserve)(CallbackArray*, u64)>
     InlineCallback* data = a->mData;
     a->mCount = count + 1;
     InlineCallback* slot = new (&data[count]) InlineCallback(cb, Unlinked());
-    if (slot->mFunc)
+    if (slot->mPlain)
         slot->mSelf = slot;  // cold
 }

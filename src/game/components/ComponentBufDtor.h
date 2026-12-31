@@ -72,11 +72,11 @@ template <int Off>
     HeapFreeNonNull(self);
 }
 
-// Deleting destructor (D0) of a component with a type-erased callable (game/Component.h Callback) at
+// Deleting destructor (D0) of a component with a listener (ComponentListener, game/Component.h) at
 // +Off: the callable, the base destructor, then the object frees itself through its heap.
 template <int Off>
-[[gnu::always_inline]] inline void ComponentCallbackDtor(Component* self) {
-    AtOffset<Callback>(self, Off)->~Callback();
+[[gnu::always_inline]] inline void ComponentListenerDtor(Component* self) {
+    AtOffset<ComponentListener>(self, Off)->~ComponentListener();
     ((ComponentBufDtorLayout*)self)->~ComponentBufDtorLayout();
     HeapFreeNonNull(self);
 }

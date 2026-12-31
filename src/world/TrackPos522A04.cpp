@@ -5,21 +5,14 @@
 #include "camera/View.h"
 #include "game/ComponentState.h"
 #include "game/EntityWorld.h"
+#include "game/SenderInfo.h"
 #include "util/DelegateList.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 
 static constexpr u32 kNoId = 0xFFFFFFFF;
 
-struct Mtx34 { f32 m[3][4]; };
-
 struct HandleSrc { u32 mHandle; };
-
-struct TrackInput {
-    u32 mHandle;  // 0x00
-    Mtx34 mXf;    // 0x04
-    u8 mHasXf;    // 0x34
-};
 
 struct TrackedPoint {
     u32 mHandle;    // 0x00
@@ -70,11 +63,11 @@ u64 EraseItem(Items* items, Item** it) __asm__("Fn_7100520500");
 u32 AddItem(TrackedPoints* tracked, EntityWorld* world, TrackedPoint* rec, u32 param) __asm__("Fn_7100522C80");
 
 void TrackPos(Self* self, EntityWorld* world, const Msg* msg, TrackedPoint* out,
-              const TrackInput* in) __asm__("fn_7100522A04");
+              const SenderInfo* in) __asm__("fn_7100522A04");
 
 // 0x7100522A04
 void TrackPos(Self* self, EntityWorld* world, const Msg* msg, TrackedPoint* out,
-              const TrackInput* in) {
+              const SenderInfo* in) {
     if (!IsActiveState(msg->mFlags))
         return;
     const HandleSrc* src = (const HandleSrc*)in;
@@ -82,16 +75,16 @@ void TrackPos(Self* self, EntityWorld* world, const Msg* msg, TrackedPoint* out,
         out->mFromMsg = true;  // cold
         out->mPos = msg->mPlace->mPosition;  // cold
         src = msg->mSource ? &msg->mSource->mHandle : &kNoSource;  // cold
-    } else if (in->mHasXf) {
-        f32 x = in->mXf.m[0][3];
-        f32 y = in->mXf.m[1][3];
-        f32 z = in->mXf.m[2][3];
+    } else if (in->mPlace.mValid) {
+        f32 x = in->mPlace.mMatrix.m[0][3];
+        f32 y = in->mPlace.mMatrix.m[1][3];
+        f32 z = in->mPlace.mMatrix.m[2][3];
         out->mPos.x = x;
         out->mPos.y = y;
         out->mPos.z = z;
         out->mFromMsg = false;
     } else {
-        if (EntityBase* e = LiveAt(world, in->mHandle)) {
+        if (EntityBase* e = LiveAt(world, in->sender)) {
             Entity* c = e->mEntity;  // cold
             if (c)  // cold
                 out->mPos = c->mPlace->mPosition;  // cold

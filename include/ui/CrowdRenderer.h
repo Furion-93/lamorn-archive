@@ -6,19 +6,11 @@
 #include "game/ComponentTypes.h"
 #include "math/Transform.h"
 #include "ui/CharacterRenderer.h"
+#include "util/HeapArray.h"
+#include "util/SpillArray.h"
 #include "util/String.h"
 
 static constexpr u32 kTypeCrowd = 0xC87C4554;
-
-template <typename T>
-struct CrowdList {
-    T* begin() const { return mData; }
-    T* end() const { return mData + mCount; }
-
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
 
 struct CrowdSource : ImageSource {
     // characters of one variant that play one clip
@@ -34,7 +26,7 @@ struct CrowdSource : ImageSource {
 
     AssetGuid mProject;               // 0x08, 7d2e58d3, CHPR
     u8 _18[0x28 - 0x18];              // for the list's memory
-    CrowdList<Kind> mKinds;           // 0x28, 80611203
+    HeapArray<Kind> mKinds;           // 0x28, 80611203
     String mUnk38;                    // 0x38, a03caa83
     CharacterNodeOptions mOptions;    // 0x50, 7fd90de2
     CharacterNodeOptions2 mOptions2;  // 0x5C, 5eef8ffc
@@ -141,12 +133,12 @@ struct CharacterInstances {
     s32 mCurrentCharacter;                      // 0x08, while Tick moves it
     u32 mSeed;                                  // 0x0C, for random numbers, if the world has none
     bool mIsActive;                             // 0x10
-    CrowdList<Place> mPlaces;                   // 0x18
-    CrowdList<Phase> mPhases;                   // 0x28
-    CrowdList<AnimatedCharacter*> mCharacters;  // 0x38
-    CrowdList<PlaceTransform> mTransforms;      // 0x48, for each place
-    CrowdList<u16> mPlacesInUse;                // 0x58, indices
-    CrowdList<TSharedPtr<ImageNode>> mNodes;    // 0x68, for each place
+    HeapArray<Place> mPlaces;                   // 0x18
+    HeapArray<Phase> mPhases;                   // 0x28
+    HeapArray<AnimatedCharacter*> mCharacters;  // 0x38
+    HeapArray<PlaceTransform> mTransforms;      // 0x48, for each place
+    HeapArray<u16> mPlacesInUse;                // 0x58, indices
+    HeapArray<TSharedPtr<ImageNode>> mNodes;    // 0x68, for each place
     TSharedPtr<CharacterNodeMaker> mNodeMaker;  // 0x78
     TSharedPtr<ImageScene> mScene;              // 0x88
     ModelColors mColors;                        // 0x98
@@ -241,17 +233,7 @@ struct CrowdRenderer : ImageRenderer {
         virtual void OnPlaceUsed(s32 place);  // +0x18
     };
     // up to two of them are in the object itself
-    struct Listeners {
-        Listener** begin() const { return mData; }
-        Listener** end() const { return mData + mCount; }
-
-        s32 mCount;                  // 0x00
-        bool mIsOnHeap;              // 0x04
-        alignas(8) s32 mNumInline;   // 0x08
-        Listener* mInline[2];        // 0x10
-        CrowdList<Listener*> mHeap;  // 0x20
-        Listener** mData;            // 0x30
-    };
+    using Listeners = SpillArray<Listener*, 2, HeapArray<Listener*>>;
 
     void Delete() override;
     u32 GetType() override;
@@ -288,7 +270,7 @@ struct CrowdRenderer : ImageRenderer {
     const CrowdSource* GetSource() const { return (const CrowdSource*)mSource.mPtr; }
 
     CharacterInstances* mInstances;  // 0xE0, null: the source has no character
-    CrowdList<RootMotion> mMotions;  // 0xE8, for each of the instances' mPhases
+    HeapArray<RootMotion> mMotions;  // 0xE8, for each of the instances' mPhases
     u32 mPlaces;                     // 0xF8, handle of the PlacesComponent
     u32 mKeys;                       // 0xFC, handle of the PlaceKeysComponent, -1: there is none
     Listeners mListeners;            // 0x100

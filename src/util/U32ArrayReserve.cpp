@@ -2,6 +2,7 @@
 #include "util/Heap.h"
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
+#include "util/CopyItems.h"
 #include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
@@ -16,13 +17,8 @@ void U32Array::Reserve(size_t capacity) {
         return;
     u32* data = AllocItems<u32>(capacity);
     u32* old = mData;
-    if (mCount != 0) {
-        u32* dst = data;  // cold
-#pragma nounroll
-        for (u32 *it = old, *end = old + mCount; it != end; ++it, ++dst)  // cold
-            *dst = *it;  // cold
-        old = mData;  // cold
-    }
+    if (mCount != 0)
+        old = CopyItemRangeTo(this, data);  // cold
     Free(old);
     mData = data;
     mCapacity = (s32)capacity;
@@ -50,16 +46,8 @@ void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity) {  // hot 100
     else  // count 10
         data = nullptr;
     T* old = a->mData;  // count 10
-    if (a->mCount != 0) {  // count 10
-        T* src = old;  // cold
-        T* dst = data;  // cold
-        T* end = src + a->mCount;  // cold
-#pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)
-            *dst = *src;
-
-        old = a->mData;  // cold
-    }  // count 10
+    if (a->mCount != 0)  // count 10
+        old = CopyItemRangeTo(a, data);  // cold
     if (old) {  // count 10
         FreeToHeap(old);  // count 1
     }  // count 10
@@ -79,16 +67,8 @@ void ReservePacked12HeapArray(HeapArray<Packed12>* a, size_t capacity) {
     else  // count 2
         data = nullptr;
     T* old = a->mData;  // count 2
-    if (a->mCount != 0) {  // count 2
-        T* src = old;  // cold
-        T* dst = data;  // cold
-        T* end = src + a->mCount;  // cold
-#pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)
-            *dst = *src;
-
-        old = a->mData;  // cold
-    }  // count 2
+    if (a->mCount != 0)  // count 2
+        old = CopyItemRangeTo(a, data);  // cold
     if (old) {  // count 2
         FreeToHeap(old);  // cold
     }  // count 2
@@ -136,13 +116,8 @@ void U16Array::Reserve(size_t capacity) {
         return;
     u16* data = AllocItems<u16>(capacity);
     u16* old = mData;
-    if (mCount != 0) {
-        u16* dst = data;  // cold
-#pragma nounroll
-        for (u16 *it = old, *end = old + mCount; it != end; ++it, ++dst)  // cold
-            *dst = *it;  // cold
-        old = mData;  // cold
-    }
+    if (mCount != 0)
+        old = CopyItemRangeTo(this, data);  // cold
     Free(old);
     mData = data;
     mCapacity = (s32)capacity;
@@ -196,15 +171,8 @@ void ReservePacked16HeapArrayNew(HeapArray<Packed16>* a, size_t capacity) {  // 
     else  // count 50
         data = nullptr;
     T* src = a->mData;  // count 50
-    if (a->mCount != 0) {  // count 50
-        T* dst = data;  // cold
-        T* end = src + a->mCount;  // cold
-#pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)
-            *dst = *src;
-
-        src = a->mData;  // cold
-    }  // count 50
+    if (a->mCount != 0)  // count 50
+        src = CopyItemRangeTo(a, data);  // cold
     if (src) {  // count 50
         FreeToHeap(src);  // count 1
     }  // count 50
@@ -226,16 +194,8 @@ void ReservePacked16HeapArray(HeapArray<Packed16>* a, size_t capacity) {  // hot
     else  // count 50
         data = (T*)AllocArray(bytes);  // count 50
     T* old = a->mData;  // count 50
-    if (a->mCount != 0) {  // count 50
-        T* src = old;  // cold
-        T* dst = data;  // cold
-        T* end = src + a->mCount;  // cold
-#pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)
-            *dst = *src;
-
-        old = a->mData;  // cold
-    }  // count 50
+    if (a->mCount != 0)  // count 50
+        old = CopyItemRangeTo(a, data);  // cold
     if (old) {  // count 50
         FreeToHeapSel(old);  // count 10
     }  // count 50
@@ -283,13 +243,8 @@ void ReserveU8HeapArray(HeapArray<u8>* a, size_t capacity)
         return;
     T* data = static_cast<T*>(HeapAllocArray(capacity));
     T* src = a->mData;
-    if (a->mCount != 0) {
-        T* dst = data;  // warm 1
-#pragma clang loop unroll(disable)
-        for (s64 left = a->mCount; left != 0; left--)  // warm 1
-            *dst++ = *src++;  // warm 1
-        src = a->mData;  // warm 1
-    }
+    if (a->mCount != 0)
+        src = CopyItemsTo(a, data);  // warm 1
     if (src)
         FreeToHeap(src);  // warm 450
     a->mData = data;
@@ -310,16 +265,8 @@ void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity) {  
     else  // count 10
         data = nullptr;
     T* old = a->mData;  // count 10
-    if (a->mCount != 0) {  // count 10
-        T* src = old;  // cold
-        T* dst = data;  // cold
-        T* end = src + a->mCount;  // cold
-#pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)
-            *dst = *src;
-
-        old = a->mData;  // cold
-    }  // count 10
+    if (a->mCount != 0)  // count 10
+        old = CopyItemRangeTo(a, data);  // cold
     if (old) {  // count 10
         FreeToHeap(old);  // count 1
     }  // count 10

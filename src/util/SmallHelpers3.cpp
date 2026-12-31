@@ -11,6 +11,7 @@
 #include "util/ExitHandler.h"
 #include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
+#include "util/SpillArray.h"
 #include "util/StaticGuard.h"
 #include "util/String.h"
 #include "util/VirtualSlots.h"
@@ -324,16 +325,7 @@ ResultVecf CreateVecf(void*, InputVecf* in) {
 }
 
 // ---- move a range of small vectors (inline storage for 5 words) into raw memory
-struct SmallVec {
-    u32 mId;         // 0x00
-    bool mHeap;      // 0x04, the data is mHeapData
-    s32 mCount;      // 0x08
-    u32 mInline[5];  // 0x0C
-    u32 mUnk20;      // 0x20
-    u32 mUnk24;      // 0x24
-    u32* mHeapData;  // 0x28
-    u32* mData;      // 0x30
-};
+using SmallVec = SpillArray<u32, 5>;
 void MoveSmallVecs(SmallVec* first, SmallVec* last, SmallVec* dest) __asm__("fn_71001C3710");
 void MoveSmallVecsNext(SmallVec* first, SmallVec* last, SmallVec* dest) __asm__("Fn_71001C3710");
 
@@ -341,24 +333,24 @@ void MoveSmallVecsNext(SmallVec* first, SmallVec* last, SmallVec* dest) __asm__(
 void MoveSmallVecs(SmallVec* first, SmallVec* last, SmallVec* dest) {
     if (first == last)
         return;  // cold
-    dest->mId = first->mId;
-    dest->mHeap = first->mHeap;
-    first->mId = 0;
-    first->mHeap = false;
-    s32 n = first->mCount;
-    dest->mCount = n;
+    dest->mCount = first->mCount;
+    dest->mIsOnHeap = first->mIsOnHeap;
+    first->mCount = 0;
+    first->mIsOnHeap = false;
+    s32 n = first->mInlineCount;
+    dest->mInlineCount = n;
 #pragma clang loop unroll(disable)
     for (s64 i = 0; i < n; i++)  // cold
         dest->mInline[i] = first->mInline[i];  // cold
-    first->mCount = 0;
-    dest->mUnk20 = first->mUnk20;
-    dest->mUnk24 = first->mUnk24;
-    dest->mHeapData = first->mHeapData;
-    first->mUnk20 = 0;
-    first->mUnk24 = 0;
-    first->mHeapData = nullptr;
-    if (dest->mHeap)
-        dest->mData = dest->mHeapData;  // cold
+    first->mInlineCount = 0;
+    dest->mHeap.mCount = first->mHeap.mCount;
+    dest->mHeap.mCapacity = first->mHeap.mCapacity;
+    dest->mHeap.mData = first->mHeap.mData;
+    first->mHeap.mCount = 0;
+    first->mHeap.mCapacity = 0;
+    first->mHeap.mData = nullptr;
+    if (dest->mIsOnHeap)
+        dest->mData = dest->mHeap.mData;  // cold
     else
         dest->mData = dest->mInline;
     MoveSmallVecsNext(first + 1, last, dest + 1);

@@ -23,11 +23,7 @@ void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity) {  // hot 1000000
         T* end = src + a->mCount;  // cold
 #pragma clang loop unroll(disable)
         for (; src != end; ++src, ++dst) {  // cold
-            dst->mKey = src->mKey;  // cold
-            dst->mRef = src->mRef;  // cold
-            src->mKey = 0;  // cold
-            src->mRef = &gEmptyKeyedObject;  // cold
-            src->mRef->AddRef();  // cold
+            MoveKeyedRef(dst, src, &gEmptyKeyedObject);  // cold
         }  // cold
         old = a->mData;  // cold
         if (a->mCount != 0) {  // cold

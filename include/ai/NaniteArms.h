@@ -2,6 +2,7 @@
 // The nanite arms of Sylux: one component for each arm (script functions SNA_...) and one that commands them all
 // (SNAC_...). Names are guesses unless marked "script".
 #include "ai/AiEntity.h"
+#include "util/HeapArray.h"
 #include "util/NameHash.h"
 
 // names something by its id (first word), for example a targeting group or what an arm shall do
@@ -95,12 +96,6 @@ struct ArmAlignment {
     u8 _08[4];
 };
 
-struct IndexVector {
-    s32 mCount;  // 0x00
-    u8 _04[4];
-    s32* mData;  // 0x08
-};
-
 struct NaniteArms : AiComponent {
     NaniteArmsProps* mProps;  // 0x30
     u8 _38[0x600 - 0x38];
@@ -115,7 +110,7 @@ struct NaniteArms : AiComponent {
     u8 _AAC[4];
     s32* mOrder;  // 0xAB0, indices into mArms
     u8 _AB8[0xAE8 - 0xAB8];
-    IndexVector mSelected;  // 0xAE8, indices into mOrder (script: SNAC_RemoveFromSelectedArmList)
+    HeapArray<s32> mSelected;  // 0xAE8, indices into mOrder (script: SNAC_RemoveFromSelectedArmList)
     u8 _AF8[0xB08 - 0xAF8];
     s32 mAlignmentCount;  // 0xB08
     u8 _B0C[4];

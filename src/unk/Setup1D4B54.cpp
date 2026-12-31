@@ -62,15 +62,6 @@ struct NewBoltSlot : DrawnBoltSlot {
 // what both vectors do; T is what they hold, Vector where it lies past 32
 template <class Items, class T, class Vector, void (*ReserveHeap)(Vector*, s64), void (*PushHeap)(Vector*, T*)>
 struct SmallVector {
-    static void Init(Items* items) {
-        items->mCount = 0;
-        items->mIsOnHeap = false;
-        items->mInlineCount = 0;
-        items->mHeap.mCount = 0;
-        items->mHeap.mCapacity = 0;
-        items->mHeap.mData = nullptr;
-        items->mData = items->mInline;
-    }
     static void Reserve(Items* items, s32 n) {
         if ((u32)n > Items::kNumInline && !items->mIsOnHeap) {
             items->mIsOnHeap = true;
@@ -103,8 +94,8 @@ void InitRenderData(ElectricRenderData* data, s32 numBolts, s32 numBoltPoints, s
 // 0x71001D4B54
 void InitRenderData(ElectricRenderData* data, s32 numBolts, s32 numBoltPoints, s32 unk, f32* boltValues,
                     f32* pointValues, s32 boltStride, s32 pointStride, const ValueRef* refs, s32 numRefs) {
-    BoltVector::Init(&data->mBolts);
-    IndexVector::Init(&data->mActive);
+    data->mBolts.Init();
+    data->mActive.Init();
     data->mNumSegments = 0;
     data->mUnk2D4 = unk;
     data->mNumBoltPoints = numBoltPoints;

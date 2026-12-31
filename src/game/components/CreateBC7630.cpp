@@ -25,7 +25,7 @@ struct alignas(64) Avoider : Component {
     bool mUnk9C = false;          // 0x09C
     u8 _09D[0xA0 - 0x9D];
     ComponentInlineArray<0x404> mUnkA0;    // 0x0A0
-    ComponentTrackedArray<0x804> mUnk4C0;  // 0x4C0
+    ComponentTrackedArray<ComponentInlineArray<0x804>> mUnk4C0;  // 0x4C0
     u8 _CE8[0xCF4 - 0xCE8];
     bool mUnkCF4 = false;  // 0xCF4
     u8 _CF5[0xCF8 - 0xCF5];

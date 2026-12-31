@@ -72,8 +72,8 @@ namespace {
     return (MapTables*)(At<u8*>(At<u8*>(ctx, 0x10), 8) + 0x7F5D0);
 }
 
-[[gnu::always_inline]] inline MapEntry* FindEntry(const MapEntryList* list, const Guid& id) {
-    MapEntry* e = list->mEntries;
+[[gnu::always_inline]] inline MapEntry* FindEntry(const HeapArray<MapEntry>* list, const Guid& id) {
+    MapEntry* e = list->mData;
     for (s64 left = list->mCount; left; --left, ++e) {
         if (IsSame(e->mId, id))
             return e;
@@ -82,9 +82,9 @@ namespace {
 }
 
 // the map a room belongs to
-[[gnu::always_inline]] inline const Guid* FindMapOf(const CurrentRoom* room, const MapEntryList* list) {
+[[gnu::always_inline]] inline const Guid* FindMapOf(const CurrentRoom* room, const HeapArray<MapEntry>* list) {
     s32 count = list->mCount;
-    MapEntry* entries = list->mEntries;
+    MapEntry* entries = list->mData;
     const Guid* key = &room->mId;
     if (count == 0)
         return nullptr;
@@ -410,16 +410,10 @@ namespace {
     return filter && filter->GetTypeId() == 0x0A78C2DD;
 }
 
-[[gnu::always_inline]] inline void MakeSender(SenderInfo* s, const CEntityComponent* component) {
-    s->sender = component->mId;
-    s->valid = true;
-    memcpy(s->ref, component->mEntity->mPlace, sizeof(s->ref));
-}
-
 // tells the connections of a state that wait for this value of a flag
 [[gnu::always_inline]] inline void FireFlagged(MapModelViewer* self, StateContext* ctx, u32 key, const u8* flag) {
     SenderInfo sender;
-    MakeSender(&sender, (CEntityComponent*)self);
+    FillSender(sender, self->mId, self->mEntity);
     ComponentDef* def = self->mDef;
     Connection* c = def->connections;
     Connection* end = c + def->numConnections;
@@ -451,7 +445,7 @@ namespace {
 // tells all connections of a state
 [[gnu::always_inline]] inline void FireState(MapModelViewer* self, StateContext* ctx, u32 key) {
     SenderInfo sender;
-    MakeSender(&sender, (CEntityComponent*)self);
+    FillSender(sender, self->mId, self->mEntity);
     ConnectionArgs args(&gNullResource);
     ComponentDef* def = self->mDef;
     for (Connection *c = def->connections, *end = c + def->numConnections; c != end; ++c) {
@@ -525,35 +519,6 @@ namespace {
     if (!IsAliveAs(e, handle))
         return nullptr;
     return e;
-}
-
-}  // namespace
-
-// a list of member functions to call
-struct map::Listener {
-    u8 _00[0x10];
-    Listener* mNext;  // 0x10
-    u8* mObject;      // 0x18
-    u64 mFunction;    // 0x20, a pointer to member: address or offset in the vtable, and
-    s64 mAdjust;      // 0x28, twice the offset of the object, plus 1 when it is virtual
-};
-
-namespace {
-
-[[gnu::always_inline]] inline void CallAll(Listener* listener, StateContext* ctx, void* arg, bool withArg) {
-    while (listener) {
-        u8* object = listener->mObject;
-        u64 function = listener->mFunction;
-        s64 adjust = listener->mAdjust;
-        u8* self = object + (adjust >> 1);
-        if (adjust & 1)
-            function = *(u64*)(At<u8*>(self, 0) + function);
-        listener = listener->mNext;
-        if (withArg)
-            ((void (*)(void*, void*, void*))function)(self, ctx, arg);
-        else
-            ((void (*)(void*, void*))function)(self, ctx);
-    }
 }
 
 // tells the name of the map (layout from its construction on the stack)
@@ -653,7 +618,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
                 }
             }
         }
-        CallAll(At<Listener*>(At<u8*>(ctx, 0x30), 0x90), ctx, &message, true);
+        CallAll(At<DelegateNode<void(StateContext*, TitleMessage*)>*>(At<u8*>(ctx, 0x30), 0x90), ctx, &message);
         SendTitle(TablesOf(ctx)->mPlayer->mTitleListeners, ctx, &message);
         SelectRoom(self, ctx, &self->mCursorRoom, 1);
         self->mTitleMap = {0, 0};
@@ -813,10 +778,11 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
             !noMarker->mIsChanging) {
             noMarker->mIsOn = state != 0;
             noMarker->mIsChanging = true;
-            CallAll(noMarker->mListeners, ctx, nullptr, false);
+            CallAll(noMarker->mListeners, ctx);
             if (noMarker->mSettings[0xA]) {
                 SenderInfo s;
-                MakeSender(&s, (CEntityComponent*)noMarker);
+                CEntityComponent* component = (CEntityComponent*)noMarker;
+                FillSender(s, component->mId, component->mEntity);
                 ReportSwitch(noMarker, ctx, &s);
             }
             noMarker->mIsChanging = false;

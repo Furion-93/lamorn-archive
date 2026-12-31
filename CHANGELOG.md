@@ -26,6 +26,8 @@ What changed for players and for people who work on the code. The newest changes
 - **FSR 3.1 (Vulkan):** "Upscaling Method" in the PC settings offers it next to FSR 1. It also uses the images before, for calmer and finer
   edges, but needs more power. At 100 % it only smooths the edges. FSR 1 stays the standard, and with OpenGL it takes the place of FSR 3.1. How
   fast FSR 3.1 is on a real graphics card we do not know yet
+- **Graphics card time (Vulkan):** the performance display and the lines `fps:` of log.txt say how many milliseconds per picture the graphics card
+  works, and how many of them upscaling needs. A log with FSR 3.1 switched on helps us a lot
 - **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
 - The two drones in Base Camp make a sound when you use them

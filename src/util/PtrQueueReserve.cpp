@@ -5,15 +5,9 @@
 #include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/Opaque.h"
+#include "util/Ring.h"
 
-struct PtrQueue {
-    u64* mData;      // 0x00
-    u64 mHead;       // 0x08
-    u64 mTail;       // 0x10
-    s32 mCapacity;   // 0x18
-    s32 mCount;      // 0x1C
-
-    u64 Wrap(u64 i) const { return i - (i < (u64)mCapacity ? 0 : (s64)mCapacity); }
+struct PtrQueue : IndexRing<u64> {
     void Reserve(u64 capacity) __asm__("_ZN15PtrQueue100A9907ReserveEm");  // 0x710100A990
 };
 
@@ -40,14 +34,7 @@ struct [[gnu::packed, gnu::aligned(4)]] QueueItem20 {
     u32 c;
 };
 
-struct Queue2 {
-    QueueItem20* mData;  // 0x00
-    u64 mHead;           // 0x08
-    u64 mTail;           // 0x10
-    s32 mCapacity;       // 0x18
-    s32 mCount;          // 0x1C
-
-    u64 Wrap(u64 i) const { return i - (i < (u64)mCapacity ? 0 : (s64)mCapacity); }
+struct Queue2 : IndexRing<QueueItem20> {
     void Reserve(u64 capacity) __asm__("_ZN13Queue20FE12347ReserveEm");  // 0x7100FE1234
 };
 
@@ -74,14 +61,7 @@ struct QueueItem36 {
     u32 w[9];
 };
 
-struct Queue36 {
-    QueueItem36* mData;  // 0x00
-    u64 mHead;           // 0x08
-    u64 mTail;           // 0x10
-    s32 mCapacity;       // 0x18
-    s32 mCount;          // 0x1C
-
-    u64 Wrap(u64 i) const { return i - (i < (u64)mCapacity ? 0 : (s64)mCapacity); }
+struct Queue36 : IndexRing<QueueItem36> {
     void Reserve(u64 capacity) __asm__("_ZN13Queue36FF50247ReserveEm");  // 0x7100FF5024
 };
 
@@ -113,13 +93,7 @@ struct [[gnu::packed, gnu::aligned(4)]] QueueItem28 {
     u32 d;
 };
 
-struct Queue28 {
-    s32 mCount;            // 0x00
-    u64 mCapacity;         // 0x08
-    QueueItem28* mData;    // 0x10
-    QueueItem28* mHead;    // 0x18
-    QueueItem28* mTail;    // 0x20
-
+struct Queue28 : PointerRing<QueueItem28> {
     void Reserve(u64 capacity) __asm__("_ZN14Queue28_329F387ReserveEm");  // 0x7100329F38
 };
 

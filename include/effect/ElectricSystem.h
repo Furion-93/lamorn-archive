@@ -4,6 +4,7 @@
 #include "effect/ParticleRenderState.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 
 struct BoltPoint {
     struct Place {
@@ -118,14 +119,7 @@ void ReserveBoltIndices(HeapArray<u32>* vec,
 void PushBoltIndex(HeapArray<u32>* vec, const u32* value) __asm__("Fn_71001D5318");
 
 // Indices of bolts, up to 32 of them in place
-struct BoltIndices {
-    static constexpr u32 kNumInline = 32;
-
-    [[gnu::always_inline]] void Clear() {
-        mCount = 0;
-        mInlineCount = 0;
-        mHeap.mCount = 0;
-    }
+struct BoltIndices : SpillArray<u32, 32> {
     [[gnu::always_inline]] void Push(const u32* value) {
         u64 needed = (s64)mCount + 1;
         if ((u32)needed > kNumInline && !mIsOnHeap) {
@@ -151,13 +145,6 @@ struct BoltIndices {
         }
         mCount++;
     }
-
-    s32 mCount;               // 0x00
-    bool mIsOnHeap;           // 0x04
-    s32 mInlineCount;         // 0x08
-    u32 mInline[kNumInline];  // 0x0C
-    HeapArray<u32> mHeap;     // 0x90
-    u32* mData;               // 0xA0
 };
 static_assert(sizeof(BoltIndices) == 0xA8);
 
@@ -179,16 +166,7 @@ struct DrawnBoltSlot {
 using DrawnBoltVector = HeapArray<DrawnBoltSlot>;
 
 // Bolts, up to 32 of them in place
-struct DrawnBolts {
-    static constexpr u32 kNumInline = 32;
-
-    s32 mCount;                         // 0x000
-    bool mIsOnHeap;                     // 0x004
-    s32 mInlineCount;                   // 0x008
-    DrawnBoltSlot mInline[kNumInline];  // 0x010
-    DrawnBoltVector mHeap;              // 0x210
-    DrawnBoltSlot* mData;               // 0x220
-};
+using DrawnBolts = SpillArray<DrawnBoltSlot, 32>;
 static_assert(sizeof(DrawnBolts) == 0x228);
 
 struct ElectricRenderData {

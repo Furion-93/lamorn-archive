@@ -42,6 +42,9 @@ Read this before changing anything under port/.
   Slow frames: MP4_HITCHLOG=<ms> (Hitch.cpp) logs each frame over the limit split by cause, plus a summary every 10 s.
   Without it the game (gl::PlayHitchLog in Main.cpp) writes a short form, so a player's log.txt has it: `fps:` every 30 s and
   at most 5 `hitch:` lines (over 25 ms) between two; no extra GPU waits (gHitchDetails). MP4_HITCHLOG=0: nothing.
+  With Vulkan it also says how long the card worked per image and how much of it for FSR (vk/Busy.cpp: timestamps at both ends of each batch, so
+  without the time it waits for the CPU or the screen; MarkUpscale around the passes). The performance display shows the same.
+  MP4_VKTIMES=0: no time stamps (a driver with broken ones; dynamic resolution then stays at full size).
   HitchTimer (scoped, any thread, nested timers are exclusive) marks a cause; the presenting thread's times add up to
   the frame and the untimed rest is "game code / other" (also waits for other threads). Other threads' work is listed
   apart, in the frame it ends in. New slow paths get a HitchTimer; none may be open at HitchEndFrame.
@@ -604,7 +607,7 @@ pixel there is open (`MP4_GLNAN` finds none with lavapipe). Guards: `sound()` be
 ## Dynamic resolution
 Setting `DynamicScale`, Vulkan only. `port/DynamicScale.h` is the rule alone (steps 100 to 50 % per side, tested in PcMenuTest), `ScalePresent` (Fsr3Pass.inc)
 feeds it once per image, `HandOverScale` (launcher/Resolution.cpp) hands the share to the game, times the one of FSR 3.1. What it measures is the
-card's work (`WorkTaken`, VkDevice.cpp): three timestamps per batch, the waiting between batches is left out; so a slow processor never lowers the size.
+card's work (`vk::Times`, Busy.cpp, as in the performance display): timestamps in each batch, the waiting between batches is left out; so a slow processor never lowers the size.
 The time an image has: the frame rate limit, without one the display's rate. Films, menus and loading screens change nothing. FSR 3.1 keeps its history over
 a change of size (`Fsr3Textures` scales it). `MP4_DYNAMIC=<ms>`: on, with that time per image; `-<n>`: another size every n images, 100 to 50 %. Log: "gl: dynamic resolution: ...".
 
@@ -638,6 +641,12 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   whose level follows from the screen (`SurfaceTexture`), not cubes or ones read with a level of the shader's own (roughness of reflections).
 - Sharpening is RCAS on the world's light then (`kFsr3Sharp`), before glow and displays; the picture's own sharpening rests (`PictureSharpening`).
 - Sparks, shots and smoke have no motion: `kFsr3Changed` marks where the images do not fit, FSR takes less of the old one there.
+  FSR mixes light on a scale that ends at 1, which left shots ragged and with little glow: `kFsr3Sparks` lets the light of now through
+  where the mask says "new" and it is far brighter. Aberax, pixels it changes: 26 -> 9 (of 255) away from full size at a shot.
+- The passes over the picture (weather, shafts, sky, lamps, ...) get `kFsr3Depth` from `WorldDepth` then: the world's depth in the size of the
+  picture, without the shift. With the small one the slope of the ground was wrong and it had fine stripes in rain and sand.
+- The scan visor copies the whole light of the world and colours the world with it before the hand is drawn. That is a draw into a target of
+  the world's own format: `Fsr3Before` waits for the picture's format, else the visor's colour and outlines were lost.
 - A vertex shader that `MoveVertexShader` can not read is named in the log ("no motion for what ... draws"); its things then have the
   camera's motion. FSR 4 and DLSS need the same data.
 
@@ -1279,7 +1288,11 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
 - port/tools/x86_src.py corrects single places of src/ and include/ in the converted copy (the text must match exactly
   once, otherwise the converter stops; delete an entry once src/ is right):
   SHARED: GetLocalTypeRegistry is `static inline`, so 153 files each had a type table of their own; the original has one
-  (0x7101A6B128). Corrected in src/ itself: PropsADCBA4 and PropsFCC21C, which wrote several ids to one field
+  (0x7101A6B128). The same for every other function that makes sure this table exists (InitSlots8661D0): a `static` that
+  is given the original's symbol still gets a guard of its own, so the table was cleared after all types had been
+  registered, and every save crashed on loading (Fn_71008840E4, empty links, 2026-12-31).
+  x86_src.py stops at a new `static T x __asm__("g_71...");` without an entry in SHARED.
+  Corrected in src/ itself: PropsADCBA4 and PropsFCC21C, which wrote several ids to one field
   (tools/gen_props.py, fixed too; no other loader differs), an indirect call whose
   result buffer (x8 reloaded from the stack, which tools/icallx8.py does not see) gen_ctor had dropped (Fn_71006C2498, the
   only one), and InitB6BF64, where operator new[] was declared with a float result and the pointer became 0 (the only

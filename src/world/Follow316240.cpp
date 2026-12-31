@@ -171,19 +171,19 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
         VelocityRing* ring = self->mVelocities;
         AudioVec3 velocity = {0.0f, 0.0f, 0.0f};
         if (ring->mCount != 0) {
-            AudioVec3* cur = ring->mFirst;
+            AudioVec3* cur = ring->mHead;
             RingIterator end = {ring, nullptr};
             RingIterator begin = {ring, cur};
             s64 n = RingDistance(&end, &begin);
             AudioVec3 sum = *cur;
-            AudioVec3* last = &ring->mSamples[30];
+            AudioVec3* last = &ring->mItems[30];
             AudioVec3* it = (u8*)last - (u8*)cur > 0xC ? cur + 1 : cur - 29;
-            AudioVec3* stop = ring->mEnd;
+            AudioVec3* stop = ring->mTail;
             while (it != stop) {
                 sum += *it;
                 ++it;
                 if (it == last)
-                    it = ring->mSamples;
+                    it = ring->mItems;
             }
             f32 inv = 1.0f / (f32)n;
             velocity = inv * sum;

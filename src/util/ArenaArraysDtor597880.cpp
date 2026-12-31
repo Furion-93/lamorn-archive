@@ -2,6 +2,7 @@
 // arena) and two shared blocks (count at +8, freed with the last release). Names are guesses.
 #include "memory/Alloc.h"
 #include "unk/InlineVec.h"
+#include "util/ArenaArray.h"
 #include "util/Atomic.h"
 #include "util/Heap.h"
 
@@ -11,13 +12,7 @@ struct Elem {
 };
 void DestroyElem(Elem* e) __asm__("Fn_7100597A00");  // 0x7100597A00, empty
 
-struct ArenaArray {
-    void* mArena;     // 0x00
-    void* mArenaBuf;  // 0x08
-    s32 mCount;       // 0x10
-    s32 mCapacity;    // 0x14
-    Elem* mData;  // 0x18
-};
+typedef ArenaArray<Elem> ElemArray;
 
 struct SharedBlock {
     u8 _00[8];
@@ -25,15 +20,15 @@ struct SharedBlock {
 };
 
 struct Owner {
-    ArenaArray mFirst;     // 0x00
+    ElemArray mFirst;      // 0x00
     u8 _20[0x18];
     SharedBlock* mSharedA;  // 0x38
     u8 _40[8];
-    ArenaArray mSecond;    // 0x48
+    ElemArray mSecond;     // 0x48
     u8 _68[8];
     SharedBlock* mSharedB;  // 0x70
     u8 _78[8];
-    ArenaArray mThird;     // 0x80
+    ElemArray mThird;      // 0x80
 };
 
 void DestroyOwner(Owner* self) __asm__("_Z18DestroyOwner597880P11Owner597880");  // 0x7100597880
@@ -49,8 +44,8 @@ void DestroyOwner(Owner* self) __asm__("_Z18DestroyOwner597880P11Owner597880"); 
         }  // warm 100
         d = self->mThird.mData;  // warm 100
     }
-    if (self->mThird.mArenaBuf == d)
-        self->mThird.mArenaBuf = &self->mThird;
+    if (self->mThird.mArenaData == d)
+        self->mThird.mArenaData = &self->mThird;
     else
         Free(d);  // warm 600
     if (self->mSharedB) {
@@ -66,8 +61,8 @@ void DestroyOwner(Owner* self) __asm__("_Z18DestroyOwner597880P11Owner597880"); 
         }  // warm 90
         d = self->mSecond.mData;  // warm 90
     }
-    if (self->mSecond.mArenaBuf == d)
-        self->mSecond.mArenaBuf = &self->mSecond;
+    if (self->mSecond.mArenaData == d)
+        self->mSecond.mArenaData = &self->mSecond;
     else
         Free(d);  // warm 590
     if (self->mSharedA) {
@@ -75,8 +70,8 @@ void DestroyOwner(Owner* self) __asm__("_Z18DestroyOwner597880P11Owner597880"); 
             Free(self->mSharedA);  // warm 290
     }
     void* first = self->mFirst.mData;
-    if (self->mFirst.mArenaBuf == first)
-        self->mFirst.mArenaBuf = &self->mFirst;
+    if (self->mFirst.mArenaData == first)
+        self->mFirst.mArenaData = &self->mFirst;
     else
         HeapFree(first);  // warm 580
 }

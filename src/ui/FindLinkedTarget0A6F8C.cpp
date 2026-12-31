@@ -77,7 +77,7 @@ s32 FindLinkedTarget(CEntityComponent* self, ComponentTable* w, u32 kind) {
         u64 k0 = l->key[0], k1 = l->key[1];
         if (__builtin_memcmp(l->key, kNoKey, 16) == 0)
             continue;
-        u64 bucket = (u64)(s32)k0 % (u64)((s64)w->mBucketCount - 1);
+        u64 bucket = w->BucketOf((s32)k0);
         GuidHandleNode* receiver = w->mBuckets[bucket];
         GuidHandleNode* bucketEnd = w->mBuckets[bucket + 1];
         for (; receiver != bucketEnd; receiver = receiver->mNext)

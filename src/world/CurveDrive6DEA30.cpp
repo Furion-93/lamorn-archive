@@ -4,19 +4,20 @@
 // A target that is not of kind 3 gets a direction (0, 1, 2 or 0xFF) from the blend values; a new one
 // restarts the direction time and is passed on (Init12485D0). The state (+0x14C) goes from 2 to 3, to 4
 // when the time is over the length, to 0 when the target is gone. Names are guesses.
-#include "audio/Curve.h"
+#include "game/BlendTargets.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "math/Abs.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
 #include "ui/Component.h"
 
 struct Config {
     u8 _00[0x20];
-    SoundCurve mCurve;  // 0x20
+    KeyedCurve mCurve;  // 0x20
     u8 _50[0x194 - 0x50];
     f32 mScaleA;  // 0x194
     u8 _198[0xC];
@@ -29,8 +30,6 @@ struct TargetDef {
     u8 mKind;     // 0x0C, the direction it waits for
 };
 
-struct TargetList;
-
 enum State : u8 { kOff = 0, kReady = 2, kRunning = 3, kDone = 4 };
 static constexpr u8 kAnyDirection = 3;  // the kind of a target that waits for no direction
 static constexpr u8 kNoDirection = 0xFF;
@@ -41,8 +40,6 @@ void Drive(CurveDriver* self, EntityWorld* world, Vec2* pos, f32 value, f32 a,
            f32 b) __asm__("Fn_71006DEF00");                                                  // 0x71006DEF00
 void SetState(CurveDriver* self, EntityWorld* world, State state) __asm__("Fn_71006DF18C");  // 0x71006DF18C
 void SetDirection(EntityBase* target, EntityWorld* world, u32 dir) __asm__("_Z11Init12485D0P10Obj12485D0mm");
-void ApplyBlend(TargetList* list, EntityWorld* world, void* obj, SenderInfo* sender,
-                f32 blend) __asm__("_Z25ApplyBlendToTargets0C3ED4P16TargetList0C3ED4P11World0C3ED4PvS3_f");
 
 extern const f32 kMinLength __asm__("g_71013BEEAC");  // 0x71013BEEAC
 extern const f32 kHigh __asm__("g_71013BE6EC");       // 0x71013BE6EC, 0.6
@@ -69,8 +66,8 @@ struct CurveDriver : ComponentWith<Config> {
 // the component it drives, with two lists that get a blend each
 struct DrivenTarget {
     u8 _000[0x38];
-    u8 mListA[0x110 - 0x38];  // 0x038, a TargetList
-    u8 mListB[1];             // 0x110, another one
+    BlendTargetList mListA;  // 0x038
+    BlendTargetList mListB;  // 0x110
 };
 
 // 0x71006DEA30
@@ -97,10 +94,9 @@ void CurveDriver::Update(EntityWorld* world, f32 dt) {  // hot
     Vec2 pos = GetPos(this, world, t);
     Drive(this, world, &pos, value, mProps->mScaleA, mProps->mScaleB);
     SenderInfo sender;
-    sender.sender = t->mHandle;
-    sender.valid = false;
-    ApplyBlend((TargetList*)((DrivenTarget*)t)->mListA, world, t, &sender, Abs(mBlendA));
-    ApplyBlend((TargetList*)((DrivenTarget*)t)->mListB, world, t, &sender, Abs(mBlendB));
+    FillSender(sender, t->mHandle);
+    ApplyBlend(&((DrivenTarget*)t)->mListA, world, t, &sender, Abs(mBlendA));
+    ApplyBlend(&((DrivenTarget*)t)->mListB, world, t, &sender, Abs(mBlendB));
     if (DefOf(t)->mKind != kAnyDirection) {
         u8 dir;
         if (mBlendA > kHigh)

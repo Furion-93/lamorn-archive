@@ -3,19 +3,14 @@
 // guesses.
 #include "memory/Alloc.h"
 #include "util/FreeToHeap.h"
+#include "util/Ring.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Elem12 {
     u64 a;
     u32 b;
 };
 
-struct PtrRing12 {
-    s32 mCount;       // 0x00
-    u64 mCapacity;    // 0x08
-    Elem12* mData;    // 0x10
-    Elem12* mHead;    // 0x18
-    Elem12* mTail;    // 0x20
-
+struct PtrRing12 : PointerRing<Elem12> {
     void Reserve(u64 capacity);  // 0x71007C07F4
 };
 

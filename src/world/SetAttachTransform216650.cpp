@@ -89,8 +89,8 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
     ApplyTransform(body, &m, mode);
 
     Entity* entity = self->mEntity;
-    if (entity->mRendererCount) {
-        if (ImageRenderer* renderer = entity->mRenderers[0]) {
+    if (entity->mRenderers.mCount) {
+        if (ImageRenderer* renderer = entity->mRenderers.mData[0]) {
             if (CharacterRenderer* instance = renderer->AsCharacter()) {
                 if (AnimatedCharacter* character = instance->mCharacter) {
                     auto* place = (AnimatedCharacter::PlacementRef*)character->GetPose()->GetPlacementRef();

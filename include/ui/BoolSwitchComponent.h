@@ -66,7 +66,7 @@ SIZE_ASSERT(CBoolSwitchComponent, 0x58);
 // fires for the current value with the component itself as the sender
 [[gnu::always_inline]] inline void CBoolSwitchComponent::FireOwnValue(StateContext* ctx) {
     SenderInfo sender;
-    FillSender(sender);
+    FillOwnSender(sender);
     FireValue(ctx, &sender);
 }
 

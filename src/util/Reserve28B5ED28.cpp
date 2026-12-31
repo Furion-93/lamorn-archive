@@ -3,6 +3,7 @@
 #include "memory/GameMemory.h"
 #include "types.h"
 #include "util/Bytes.h"
+#include "util/CopyItems.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 
@@ -19,18 +20,8 @@ void Reserve28(HeapArray<Item28>* a, u64 count) {
         return;
     Item28* data = (Item28*)AllocGameMemory(count * sizeof(Item28), kZeroed, 0x23, nullptr);
     Item28* src = a->mData;
-    if (a->mCount != 0) {
-        u64 size = 0x28;
-        Item28* dst = data;
-        s64 left = a->mCount * (s32)0x28;
-#pragma clang loop unroll(disable)
-        do {
-            CopyBytes(dst, src, size);
-            ++src;
-            ++dst;
-        } while ((left -= 0x28) != 0);
-        src = a->mData;
-    }
+    if (a->mCount != 0)
+        src = CopyBigItemsTo(a, data);
     FreeGameMemory(src);
     a->mData = data;
     a->mCapacity = (s32)count;

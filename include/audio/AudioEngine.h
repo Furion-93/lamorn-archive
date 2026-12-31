@@ -10,6 +10,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/FreedPtr.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/HeapPtr.h"
 #include "util/OwnedHeapArray.h"
 #include "util/SharedBuf.h"
@@ -424,22 +425,7 @@ inline void DestroyElement(Sound* sound) {
 }
 void DestroyElement(VoiceSlot* slot) __asm__("Fn_7100DCBB28");  // 0x7100DCBB28
 
-// free a heap block and clear the pointer
-inline void FreeAndClear(void*& ptr) {
-    if (void* p = ptr) {
-        ptr = nullptr;
-        HeapFree(p);
-    }
-}
-
-// an owned heap block without a type (freed with the engine heap)
-struct HeapBuffer {
-    ~HeapBuffer() { Clear(); }
-    void Clear() { FreeAndClear(mPtr); }
-    void* mPtr;
-};
-
-// the same for buffers that are usually never allocated (the original frees them in cold blocks)
+// OwnedHeapPtr for buffers that are usually never allocated (the original frees them in cold blocks)
 struct OptionalHeapBuffer {
     ~OptionalHeapBuffer() {
         if (void* p = mPtr) {
@@ -447,7 +433,12 @@ struct OptionalHeapBuffer {
             HeapFree(p);  // cold
         }
     }
-    void Clear() { FreeAndClear(mPtr); }
+    [[gnu::always_inline]] void Clear() {
+        if (void* p = mPtr) {
+            mPtr = nullptr;
+            HeapFree(p);
+        }
+    }
     void* mPtr;
 };
 
@@ -485,7 +476,10 @@ struct EngineLightEvent {
 };
 // {count, capacity, data} whose elements have out-of-line destructors
 template <typename T>
-struct TArray {
+struct TArray : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mData;
+
     [[gnu::noinline]] ~TArray() {
         T* data = mData;
         if (mCount != 0) {
@@ -495,10 +489,6 @@ struct TArray {
         }
         Free(data);
     }
-    T& operator[](s64 i) { return mData[i]; }
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
 };
 
 struct AudioEngine : HeapObject {
@@ -626,8 +616,8 @@ struct AudioEngine : HeapObject {
     TUniquePtr<AudioDevice> mDevice;          // 0x220
     OptionalHeapBuffer mBuffer228;            // 0x228
     u64 mDeviceHandle;                        // 0x230
-    HeapBuffer mBuffer238;                    // 0x238
-    HeapBuffer mWorkBuffer;                   // 0x240, renderer work memory, null when closed
+    OwnedHeapPtr mBuffer238;                  // 0x238
+    OwnedHeapPtr mWorkBuffer;                 // 0x240, renderer work memory, null when closed
     u8 unk248[8];
     nn::os::ReaderWriterLockType* lock() { return mLock.get(); }
     EngineRwLock mLock;                       // 0x250

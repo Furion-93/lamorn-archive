@@ -140,8 +140,7 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
 [[gnu::noinline]] void CHealthComponent::StartOverTime(EntityWorld* world, const DamageOverTime& damage) {
     if (mOverTime.mCount == 0) {
         SenderInfo sender;
-        sender.sender = damage.mComponent;
-        sender.valid = false;
+        FillSender(sender, damage.mComponent);
         SendStateFrom(this, {kStateOverTimeStarted}, (StateContext*)world, &sender);
     }
     mOverTime.ReserveMore(1);

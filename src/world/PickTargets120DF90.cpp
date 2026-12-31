@@ -21,6 +21,7 @@
 #include "util/OptionalOf.h"
 #include "util/RefCounted.h"
 #include "util/SortedSearch.h"
+#include "util/SpillArray.h"
 #include "util/VectorInsert.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
@@ -49,11 +50,7 @@ struct ShapeEntry {
     u64 mUnk08;
 };
 
-struct ShapeList {
-    s32 mCount;  // 0x00
-    u8 _04[0x30 - 0x04];
-    ShapeEntry* mEntries;  // 0x30
-};
+using ShapeList = SpillArray<ShapeEntry, 1>;
 
 using MaskCallback = Delegate<const u32*(EntityWorld* world)>;
 
@@ -88,27 +85,14 @@ inline Vec2* TargetDirectionList::Allocate(u64 cap) { return (Vec2*)HeapVecPolic
 inline void TargetDirectionList::Release(Vec2* data) { HeapVecPolicy::Release(data); }
 
 // handles of targets, 128 inside
-struct HandleList {
-    s32 mCount;         // 0x000
-    bool mUnk004;       // 0x004
-    u32 mUnk008;        // 0x008
-    u32 mInline[0x80];  // 0x00C
-    u64 mUnk210;        // 0x210
-    void* mHeap;        // 0x218
-    u32* mData;         // 0x220
-
-    HandleList() : mCount(0), mUnk004(false), mUnk008(0), mUnk210(0), mHeap(nullptr), mData(mInline) {}
-    ~HandleList() { HeapFree(mHeap); }
-};
+using HandleList = OwnedSpillArray<u32, 0x80>;
 
 Matrix34 GetFinderMatrix(TargetFinder* finder, EntityWorld* world) __asm__("Fn_7100221938");
 void ListTargets(TargetFinder* finder, EntityWorld* world, HandleList* out, f32 x, f32 y,
                  f32 z) __asm__("Fn_7100B71C00");
-void ReserveTargets(ScoredTargetList* list, s64 n) __asm__("Fn_71001E4C1C");
 Vec3 GetTargetPoint(AimTarget* c, EntityWorld* world, s32 mode) __asm__("Fn_7100194108");
 Vec3 GetClosestOnShape(const Vec3* point, void* shape, const EntityPlace* frame) __asm__("Fn_7100365000");
 Vec3 ToScreen(EntityWorld* world, const Vec3* p) __asm__("Fn_7100193EB0");
-void GrowTargets(ScoredTargetList* list, s64 n) __asm__("Fn_710120EFF0");
 void GrowDirections(TargetDirectionList* list) __asm__("Fn_710120EFB0");
 f32 GetTargetSize(EntityWorld* world, const Entity* target,
                   s32 mode) __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");
@@ -192,11 +176,9 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
         if (MoverComponent* mover = LiveOfClass<MoverComponent>(world, h, kMoverClass))
             mover->GetBody(world);  // the answer is not used
     }
-    targets->mCount = 0;
-    targets->mInlineCount = 0;
-    targets->mHeapCount = 0;
+    targets->Clear();
     dirs->mCount = 0;
-    ReserveTargets(targets, handles.mCount);
+    targets->Reserve(handles.mCount);
     u32 count = handles.mCount;
     if ((u32)dirs->mCapacity < count) {
         Vec2* data = (Vec2*)HeapAllocArray((s64)(s32)count * 8);
@@ -244,7 +226,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
         f32 bestY = 0.0f;
         if (!shapes.mPtr || shapes.mPtr->mCount == 0)
             continue;
-        for (ShapeEntry *e = shapes.mPtr->mEntries, *eEnd = e + shapes.mPtr->mCount; e != eEnd; ++e) {
+        for (ShapeEntry *e = shapes.mPtr->mData, *eEnd = e + shapes.mPtr->mCount; e != eEnd; ++e) {
             if (!e->mShape)
                 continue;
             Vec3 at = GetClosestOnShape(&eye, e->mShape, &frame);
@@ -302,7 +284,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
             continue;
         s32 cap = targets->Capacity();
         if (cap == targets->mCount) {
-            GrowTargets(targets, (s64)cap + 1);
+            targets->Grow((s64)cap + 1);
             GrowDirections(dirs);
         }
         ScoredTarget t;

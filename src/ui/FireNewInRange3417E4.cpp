@@ -81,9 +81,7 @@ void FireReached(TransformFollower* self, StateContext* ctx) {
             {
                 ConnectionArgs args(&gEmptyKeyedObject);
                 SenderInfo sender;
-                sender.sender = self->mId;
-                sender.valid = true;
-                memcpy(sender.ref, &m, sizeof(sender.ref));
+                FillSender(sender, self->mId, &m);
                 FireConnection(self, ctx, conn, &args, &sender);
             }
             GrowFiredList(list);

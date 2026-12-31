@@ -28,11 +28,7 @@ struct KeyedRefItems {
             KeyedRef* d = mItems;
 #pragma nounroll
             for (KeyedRef *s = o.mItems, *e = o.mItems + o.mCount; s != e; ++s, ++d) {
-                d->mKey = s->mKey;
-                d->mRef = s->mRef;
-                s->mKey = 0;
-                s->mRef = &gNullResource;
-                s->mRef->AddRef();
+                MoveKeyedRef(d, s, &gNullResource);
             }
         }
         return *this;

@@ -1,12 +1,13 @@
-// Computes an "enabled" flag from an object's state and passes it to a listener. Layout only from this
-// function; names are guesses.
+// Switches the signal link of a component: whether it is on depends on the properties and on what the component has
+// going on. Names are guesses.
 #include "game/ComponentState.h"
 #include "game/EntityComponent.h"
 #include "types.h"
+#include "util/SignalLink.h"
 
 extern const u16 kKindFlags[] __asm__("kKindFlags3D7EE4");  // 0x71013D3764, per kind
 
-struct Info {
+struct LinkedProps {
     u8 pad00[0x28];
     s32 mKind;  // 0x28
     u8 pad2C[0x42 - 0x2C];
@@ -24,33 +25,25 @@ struct Info {
     u8 pad100[3];
     u8 m103;
 };
-static_assert(offsetof(Info, m103) == 0x103);
+static_assert(offsetof(LinkedProps, m103) == 0x103);
 
-class Listener {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify(void* source, bool enabled);  // +0x10
-};
-
-struct Owner : ComponentWith<Info> {
+struct LinkedComponent : ComponentWith<LinkedProps> {
     u8 pad38[0x80 - 0x38];
-    u8 mSource[8];  // 0x80
-    Listener* mListener;  // 0x88
-    u8 pad90[0x250 - 0x90];
+    SignalLink mLink;  // 0x80
+    u8 _C0[0x250 - 0xC0];
     s32 m250;
     u8 pad254[0x290 - 0x254];
     s32 m290;
 };
-static_assert(offsetof(Owner, m290) == 0x290);
+static_assert(offsetof(LinkedComponent, m290) == 0x290);
 
-void NotifyEnabled(Owner* o) __asm__("_Z19NotifyEnabled3D7EE4P11Owner3D7EE4");  // 0x71003D7EE4
+void UpdateLink(LinkedComponent* o) __asm__("_Z19NotifyEnabled3D7EE4P11Owner3D7EE4");  // 0x71003D7EE4
 
 // M: the original keeps the unused bit 2 / 0x100 of the kind-5 flags and orders the blocks differently.
-[[gnu::always_inline]] static inline bool IsEnabled(const Owner* o) {
+[[gnu::always_inline]] static inline bool IsEnabled(const LinkedComponent* o) {
     if (!IsActiveState(o->mFlags))
         return false;
-    const Info* info = o->mProps;
+    const LinkedProps* info = o->mProps;
     if (info->mF8) {
         u16 bits = info->mKind == 5 ? (u16)(info->mBit0 | info->mBit1 << 1 | info->mBit2 << 2 | 0x100)
                                     : kKindFlags[info->mKind];
@@ -65,9 +58,9 @@ void NotifyEnabled(Owner* o) __asm__("_Z19NotifyEnabled3D7EE4P11Owner3D7EE4");  
 }
 
 // 0x71003D7EE4
-void NotifyEnabled(Owner* o) {  // hot
+void UpdateLink(LinkedComponent* o) {  // hot
     bool enabled = IsEnabled(o);
-    if (!o->mListener)
+    if (!o->mLink.mSignal)
         return;  // cold
-    o->mListener->Notify(o->mSource, enabled);
+    o->mLink.mSignal->SetActive(&o->mLink, enabled);
 }

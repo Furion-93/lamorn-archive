@@ -7,6 +7,7 @@
 #include "math/CMath.h"
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 
 // --- the values
@@ -373,15 +374,9 @@ void GraphUvs::AddInstanceValues(InstanceLayout* layout) {
     self->mIsChanged = false;
 }
 
-struct OwnedGraphUvs {
-    explicit OwnedGraphUvs(GraphUvs* motion) : mPtr(motion) {}
-    ~OwnedGraphUvs();  // so the function gets the place for its result
-    GraphUvs* mPtr;
-};
-
 // 0x710061CC48
-OwnedGraphUvs MakeGraphUvs() {
+MadeUnique<GraphUvs> MakeGraphUvs() {
     GraphUvs* motion = (GraphUvs*)operator new(sizeof(GraphUvs), "NA(0)", nullptr, 0, 4);
     Construct(motion);
-    return OwnedGraphUvs(motion);
+    return MadeUnique<GraphUvs>{motion};
 }

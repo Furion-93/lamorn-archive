@@ -19,7 +19,7 @@ struct BufferRecord {
 static_assert(sizeof(BufferRecord) == 0xD8);
 
 struct OwnerRecord {
-    OwnedObjectPtr mObject;  // 0x00
+    OwnedPtr<> mObject;  // 0x00
     u8 unk08[0xF8 - 8];
 };
 static_assert(sizeof(OwnerRecord) == 0xF8);

@@ -5,6 +5,7 @@
 #include "game/DamageLists.h"
 #include "game/MadeObject.h"
 #include "game/MapDirectory.h"
+#include "math/KeyedCurve.h"
 #include "util/Bytes.h"
 #include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
@@ -67,12 +68,9 @@ struct DamageAmounts {
 };
 const DamageAmounts& GetNoDamageAmounts() __asm__("Fn_7100349F30");  // 0x7100349F30
 
-// how the damage changes over the time, input of EvaluateCurveAt (0x7100018B48)
-struct DamageCurveProps {
-    u8 _00[0x30];
-};
+// How the damage changes over the time: a KeyedCurve that frees its keys, in the parts in which the original moves it
 struct DamageCurve {
-    explicit DamageCurve(const DamageCurveProps& props) __asm__("Fn_710013FF44");  // 0x710013FF44
+    explicit DamageCurve(const KeyedCurve& curve) __asm__("Fn_710013FF44");  // 0x710013FF44
     DamageCurve(const DamageCurve& other) __asm__("Fn_710013FF44");                // the same function
     [[gnu::always_inline]] DamageCurve(DamageCurve&& other) = default;
     [[gnu::always_inline]] DamageCurve& operator=(DamageCurve&& other) {
@@ -85,6 +83,7 @@ struct DamageCurve {
         __builtin_memcpy(_20, other._20, sizeof(_20));
         return *this;
     }
+    const KeyedCurve* AsCurve() const { return (const KeyedCurve*)this; }
     ~DamageCurve() __asm__("Fn_710029F348");  // 0x710029F348
     // the destructor, inline
     [[gnu::always_inline]] void Destroy() {
@@ -146,7 +145,7 @@ struct DamageOverTimeProps {
     DamageAmounts mAmounts;  // 0x000, with mHasAmounts
     EnumRef mUnk014;
     DamageLists mProperties;  // 0x028
-    DamageCurveProps mCurve;  // 0x130
+    KeyedCurve mCurve;  // 0x130
     EnumRef mSharedId;
     u8 _174[0x188 - 0x174];
     s32 mNumConditions;  // 0x188

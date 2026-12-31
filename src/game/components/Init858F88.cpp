@@ -65,8 +65,8 @@ struct MoveStateComponent : ComponentWith<Config> {
     u8 _D8[0x120 - 0xD8];
     CallbackNode* mHookA;     // 0x120
     u8 _128[0x158 - 0x128];
-    u8 mMatrix[0x30];         // 0x158
-    u8 mPrevMatrix[0x30];     // 0x188
+    u8 mPlacement[0x30];         // 0x158
+    u8 mLastPlacement[0x30];     // 0x188
 };
 
 void* MoveBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDD0");
@@ -87,73 +87,73 @@ void Activate(MoveStateComponent* self, EntityWorld* world) {
     Config* cfg = self->mProps;
     if (cfg->mHookA) {
         EntityBase* e = FindTypedEntityOnce(world, a, kTypeCharacterPhysics);
-        BoundCallback cb = {self, (void*)&OnPhysicsState, 0, 0};
+        BoundCallback cb = {self, (void*)&OnPhysicsState};
         CallbackNode* node = AddNode(&((PhysicsCallbacks*)e)->mListA, cb, gNodeVtblA);
         SetNode(&self->mHookA, node);
         cfg = self->mProps;
         entity = self->mEntity;
     }
     const u8* matrix = (const u8*)entity->mPlace;
-    CopyBytes(self->mMatrix, matrix, 0x30);
-    MoveBytes(self->mPrevMatrix, matrix, 0x30);
+    CopyBytes(self->mPlacement, matrix, 0x30);
+    MoveBytes(self->mLastPlacement, matrix, 0x30);
     if (cfg->mMode == 0 && IsActiveState(self->mFlags) && cfg->mAttach) {
         AttachToPose(self, world);
         entity = self->mEntity;
     }
     {
         EntityBase* e = FindTypedEntityOnce(world, self->mCharacterPhysics, kTypeCharacterPhysics);
-        BoundCallback cb = {self, (void*)&OnPhysicsStep, 0, 0};
+        BoundCallback cb = {self, (void*)&OnPhysicsStep};
         CallbackNode* node = AddNode(&((PhysicsCallbacks*)e)->mListB, cb, gNodeVtblB);
         SetNode(&self->mHookB, node);
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
-        BoundCallback cb = {self, (void*)&OnRestart, 0, 0};
+        BoundCallback cb = {self, (void*)&OnRestart};
         AddRestartCallback(t, cb);
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
-        BoundCallback cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+        BoundCallback cb = {self, (void*)&RegisterScriptFunctions};
         AddScriptCallback(t, cb, 1);
     }
     if (self->mProps->mHookB) {
         if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeAnimatedModel), kTypeAnimatedModel)) {
-            BoundCallback cb = {self, (void*)&OnModelA, 0, 0};
+            BoundCallback cb = {self, (void*)&OnModelA};
             AddA(t, &cb, 0);
-            BoundCallback cb2 = {self, (void*)&OnModelB, 0, 0};
+            BoundCallback cb2 = {self, (void*)&OnModelB};
             AddB(t, &cb2, 0);
         }
     }
     EntityBase* t = FindTypedEntityOnce(world, self->mModel, kTypeAnimatedModel);
     void* list = AnimatedModelComponent::Of(t)->mAnimationEvents;
     {
-        BoundCallback cb = {self, (void*)&OnEvent0, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent0};
         ListenToAnimation(list, 0, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnEvent1, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent1};
         ListenToAnimation(list, 1, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnEvent4E20, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4E20};
         ListenToAnimation(list, 0x4E20, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnEvent4E57, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4E57};
         ListenToAnimation(list, 0x4E57, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnEvent4E55, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4E55};
         ListenToAnimation(list, 0x4E79, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnEvent4E55, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4E55};
         ListenToAnimation(list, 0x4E55, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnEvent4E6C, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4E6C};
         ListenToAnimation(list, 0x4E6C, &cb);
     }
     {
-        BoundCallback cb = {self, (void*)&OnEvent4F5A, 0, 0};
+        BoundCallback cb = {self, (void*)&OnEvent4F5A};
         ListenToAnimation(list, 0x4F5A, &cb);
     }
 }

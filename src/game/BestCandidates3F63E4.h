@@ -2,6 +2,7 @@
 // Types of BestCandidates3F63E4.cpp (in a header so that their PGO markers apply). Names are guesses.
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 
 struct DescA {
     u8 _00[0x28];
@@ -36,17 +37,10 @@ NOCAPTURE void PushHeap(HeapArray<Candidate*>* v, Candidate* const* value) __asm
 NOCAPTURE void PushHeapRef(HeapArray<Candidate*>* v, Candidate* const* value) __asm__("fn_71007695C4");
 
 // a vector of candidate pointers with 12 inline slots that moves to the heap when it outgrows them
-struct CandidateVector {
-    s32 mSize;          // 0x00
-    bool mOnHeap;       // 0x04
-    s32 mInlineCount;   // 0x08
-    Candidate* mInline[12];  // 0x10
-    HeapArray<Candidate*> mHeap;  // 0x70
-    Candidate** mData;       // 0x80
-
-    CandidateVector() : mSize(0), mOnHeap(false), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}
+struct CandidateVector : SpillArray<Candidate*, 12> {
+    CandidateVector() { Init(); }
     void Clear() {
-        mSize = 0;
+        mCount = 0;
         mInlineCount = 0;
         mHeap.mCount = 0;
     }
@@ -55,27 +49,27 @@ struct CandidateVector {
 void MoveToHeap(CandidateVector* v) __asm__("Fn_71003F7FD0");
 
 [[gnu::always_inline]] inline void CandidateVector::Push(Candidate* const& value) {
-    if (mOnHeap) {
+    if (mIsOnHeap) {
         GrowHeap(&mHeap);  // inline-cold
         mData = mHeap.mData;  // inline-cold
-    } else if (mSize == 12) {
+    } else if (mCount == 12) {
         MoveToHeap(this);  // inline-cold
     }
-    u64 need = (s64)mSize + 1;
-    if ((u32)need >= 13 && !mOnHeap) {
-        mOnHeap = true;  // inline-cold
+    u64 need = (s64)mCount + 1;
+    if ((u32)need >= 13 && !mIsOnHeap) {
+        mIsOnHeap = true;  // inline-cold
         ReserveHeap(&mHeap, need);  // inline-cold
         for (Candidate **p = mInline, **e = mInline + mInlineCount; p != e; ++p)  // inline-cold
             PushHeap(&mHeap, p);  // inline-cold
         mData = mHeap.mData;  // inline-cold
     }
-    if (mOnHeap) {
+    if (mIsOnHeap) {
         PushHeapRef(&mHeap, &value);  // inline-cold
         mData = mHeap.mData;  // inline-cold
     } else {
         mInline[mInlineCount] = value;
         mInlineCount++;
     }
-    mSize++;
+    mCount++;
 }
 

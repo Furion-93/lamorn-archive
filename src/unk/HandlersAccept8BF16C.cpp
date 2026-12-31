@@ -1,5 +1,6 @@
 // Asks every handler of a list; false as soon as one refuses. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 #include "util/VirtualSlots.h"
 
 struct Context {
@@ -17,20 +18,15 @@ struct HandlerEntry {
     Handler* mHandler;  // 0x08
 };
 
-struct HandlerList {
-    s32 mCount;
-    HandlerEntry* mEntries;  // 0x08
-};
-
-bool AllAccept(void* a, void* b, Context* ctx, const HandlerList* list)
+bool AllAccept(void* a, void* b, Context* ctx, const HeapArray<HandlerEntry>* list)
     __asm__("_Z15AllAccept8BF16CPvS_P13Context8BF16CPK17HandlerList8BF16C");  // 0x71008BF16C
 
 // m: x22/x23 swapped for the byte count and the entry pointer
 // 0x71008BF16C
-bool AllAccept(void* a, void* b, Context* ctx, const HandlerList* list) {
+bool AllAccept(void* a, void* b, Context* ctx, const HeapArray<HandlerEntry>* list) {
     Context* valid = ctx->mValid ? ctx : nullptr;  // hot
 #pragma nounroll
-    for (const HandlerEntry *e = list->mEntries, *end = e + list->mCount; e != end; ++e) {  // warm 250
+    for (const HandlerEntry *e = list->mData, *end = e + list->mCount; e != end; ++e) {  // warm 250
         if (Handler* h = e->mHandler) {  // warm 250
             if (!h->Accept(a, b, valid))  // warm 250
                 return false;  // cold

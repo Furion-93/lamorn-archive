@@ -5,8 +5,13 @@
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 
+f32 GetSlotPan(AudioSlot* slot, const KeyedCurve* curve, CurveCache* cache,
+               f32 time) __asm__("_Z10GetSlotPanP9AudioSlotPK10SoundCurveP10CurveCachef");  // 0x7100B89BB4
+f32 GetSlotPanDepth(AudioSlot* slot, const KeyedCurve* curve, CurveCache* cache,
+                    f32 time) __asm__("_Z15GetSlotPanDepthP9AudioSlotPK10SoundCurveP10CurveCachef");  // 0x7100B89CC4
+
 // 0x7100B89BB4: left/right from the sound's pan curve (at the slot's fixed input when it has one)
-f32 GetSlotPan(AudioSlot* slot, const SoundCurve* curve, CurveCache* cache, f32 time) {
+f32 GetSlotPan(AudioSlot* slot, const KeyedCurve* curve, CurveCache* cache, f32 time) {
     f32 x = slot->mPanInput;
     if (x < 0.0f)
         x = time;
@@ -15,7 +20,7 @@ f32 GetSlotPan(AudioSlot* slot, const SoundCurve* curve, CurveCache* cache, f32 
 }
 
 // 0x7100B89CC4: front/back
-f32 GetSlotPanDepth(AudioSlot* slot, const SoundCurve* curve, CurveCache* cache, f32 time) {
+f32 GetSlotPanDepth(AudioSlot* slot, const KeyedCurve* curve, CurveCache* cache, f32 time) {
     f32 x = slot->mDepthInput;
     if (x < 0.0f)
         x = time;

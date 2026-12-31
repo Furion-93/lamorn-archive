@@ -8,8 +8,7 @@ struct LinkedDamageComponent : Component {
     ~LinkedDamageComponent() __asm__("Fn_7100BD2FF4");  // 0x7100BD2FF4
 
     u8 _38[0x8];
-    Callback callback40;  // 0x40
-    u8 _50[0x30];
+    ComponentListener listener40;  // 0x40
     ComponentOwnedRef owned80;  // 0x80
     u8 _90[0x1B8];
     PodArray array248;  // 0x248
@@ -25,4 +24,4 @@ struct LinkedDamageComponent : Component {
 OFFSET_ASSERT(LinkedDamageComponent, object290, 0x290);
 
 // 0x7100BD2FF4
-LinkedDamageComponent::~LinkedDamageComponent() {}  // inline ~Callback ~Component warm 100 ~ComponentOwnedRef warm 10 ~PodArray hot ~ComponentUnique
+LinkedDamageComponent::~LinkedDamageComponent() {}  // inline ~ComponentListener ~Component warm 100 ~ComponentOwnedRef warm 10 ~PodArray hot ~ComponentUnique

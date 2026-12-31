@@ -1,5 +1,5 @@
 // Component kTypeMenuItemVariant (game/ComponentTypes.h).
-// Component with a callback whose destructor clears a buffer it owns (only the destructor is
+// Component with a listener whose destructor clears a buffer it owns (only the destructor is
 // known). Names are guesses.
 #include "game/Component.h"
 
@@ -7,8 +7,7 @@ struct ComponentC41604 : Component {
     ~ComponentC41604();  // 0x7100C41604
 
     u64 _38;
-    Callback callback;  // 0x40
-    u8 _50[0x80 - 0x50];
+    ComponentListener listener;  // 0x40
     void* mData;        // 0x80
     u64 mUnk88;
     u64 mUnk90;

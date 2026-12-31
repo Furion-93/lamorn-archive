@@ -59,15 +59,11 @@ struct ItemSlot {
     Item* mItem;
     u64 mUnk08;
 };
-struct Bucket {
-    s32 mCount;
-    ItemSlot* mItems;
-};
 struct ResourceSys {
     u8 _00[0x18];
     s32 mBucketCount;    // 0x18
     u8 _1C[4];
-    Bucket mBuckets[4];  // 0x20
+    HeapArray<ItemSlot> mBuckets[4];  // 0x20
     u8 _60[0x80 - 0x60];
     u8 mLockData[1];  // 0x80, the real size is not known here
 
@@ -317,8 +313,8 @@ struct IniLoader {
     ResourceSys* sys = gResources;
     nn::os::AcquireReadLock(sys->GetLock());
     bool ok = true;
-    for (Bucket *b = sys->mBuckets, *end = b + sys->mBucketCount; b != end; ++b)
-        for (ItemSlot *i = b->mItems, *iend = i + b->mCount; i != iend; ++i)
+    for (HeapArray<ItemSlot> *b = sys->mBuckets, *end = b + sys->mBucketCount; b != end; ++b)
+        for (ItemSlot *i = b->mData, *iend = i + b->mCount; i != iend; ++i)
             if (!i->mItem->IsReady())
                 ok = false;
     nn::os::ReleaseReadLock(sys->GetLock());

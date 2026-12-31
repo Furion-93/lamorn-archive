@@ -75,18 +75,5 @@ struct DeferredReleaseList {
 };
 SIZE_ASSERT(DeferredReleaseList, 0x60);
 
-// EngineServices' owner of the list (the resets are inline)
-struct DeferredReleaseOwner {
-    ~DeferredReleaseOwner() { Reset(); }
-    [[gnu::always_inline]] void Reset() {
-        if (DeferredReleaseList* list = mPtr) {
-            mPtr = nullptr;
-            delete list;
-        }
-    }
-
-    DeferredReleaseList* mPtr;
-};
-
 // releases deferred objects until none are left or the time is up
 void ReleaseDeferred(DeferredReleaseList* list, const TimeLeft& left);  // 0x710018FD70

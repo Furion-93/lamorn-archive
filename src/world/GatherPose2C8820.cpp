@@ -107,8 +107,8 @@ void GiveNodeValues(EntityWorld* world, Entity** entities, u64 count, GivenValue
                 GiveToOtherModel(values, model);
             continue;
         }
-        if (entity->mRendererCount != 0) {
-            if (void* model = entity->mRenderers[0])
+        if (entity->mRenderers.mCount != 0) {
+            if (void* model = entity->mRenderers.mData[0])
                 GiveToModel(values, model);
         }
     }

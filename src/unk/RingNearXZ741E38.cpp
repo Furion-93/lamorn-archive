@@ -1,6 +1,7 @@
 // Whether any point of a small ring buffer (eight 16-byte points inline at +0xBC, read from the head
 // pointer up to the tail pointer) lies within a radius of a position on the XZ plane. Names are guesses.
 #include "math/Types.h"
+#include "util/Ring.h"
 
 struct Point {
     f32 x, y, z;
@@ -9,11 +10,7 @@ struct Point {
 
 struct Ring {
     u8 _00[0xB8];
-    s32 mCount;        // 0xB8
-    Point mPoints[8];  // 0xBC
-    u8 _13C[4];
-    Point* mHead;      // 0x140
-    Point* mTail;      // 0x148
+    InlineRing<Point, 8> mPoints;  // 0xB8
 };
 
 bool RingNearXZ(const Ring& ring, const Vec3* pos, f32 radius)
@@ -21,7 +18,7 @@ bool RingNearXZ(const Ring& ring, const Vec3* pos, f32 radius)
 
 // 0x7100741E38
 [[gnu::cold]] bool RingNearXZ(const Ring& ring, const Vec3* pos, f32 radius) {
-    const Ring* r = &ring;
+    const InlineRing<Point, 8>* r = &ring.mPoints;
     const Point* it = r->mHead;
     if (!r->mCount || !it)
         return false;
@@ -32,8 +29,8 @@ bool RingNearXZ(const Ring& ring, const Vec3* pos, f32 radius)
         if (dx * dx + dz * dz < r2)
             return true;
         ++it;
-        if (it == &r->mPoints[8])
-            it = r->mPoints;
+        if (it == &r->mItems[8])
+            it = r->mItems;
         asm("" : "+r"(it));
     } while (it != r->mTail);
     return false;

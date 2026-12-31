@@ -4,6 +4,7 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 
 struct SharedPairControl {
     virtual void Unk00();
@@ -16,23 +17,19 @@ struct SharedPair {
     SharedPairControl* control;
 };
 
-struct SharedPairArray {
-    s32 count;         // 0x00
-    SharedPair* data;  // 0x08
-};
-
-void DestroySharedPairArray(SharedPairArray* array);  // 0x71009B451C
+void DestroySharedPairArray(HeapArray<SharedPair>* array)
+    __asm__("_Z22DestroySharedPairArrayP15SharedPairArray");  // 0x71009B451C
 
 // 0x71009B451C
-void DestroySharedPairArray(SharedPairArray* array) {  // hot 100000
-    SharedPair* data = array->data;
-    if (array->count != 0) {
+void DestroySharedPairArray(HeapArray<SharedPair>* array) {  // hot 100000
+    SharedPair* data = array->mData;
+    if (array->mCount != 0) {
 #pragma nounroll
-        for (SharedPair *p = data, *e = data + array->count; p != e; ++p) {
+        for (SharedPair *p = data, *e = data + array->mCount; p != e; ++p) {
             if (DropCountAcqRel(&p->control->refs) <= 0)
                 p->control->Dispose();  // cold
         }
-        data = array->data;
+        data = array->mData;
     }
     Free(data);
 }

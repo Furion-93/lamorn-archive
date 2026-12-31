@@ -4,6 +4,7 @@
 #include "ui/ModelNode.h"
 #include "util/Atomic.h"
 #include "util/FreeToHeap.h"
+#include "util/HeapArray.h"
 #include "util/VectorInsert.h"
 
 // how much of the light a node gets
@@ -15,18 +16,11 @@ NodeLight GetNodeLight(const ImageDrawStyle* style, const AssetGuid* sceneKey) _
 
 // the assets and values that go to the node besides its model, a list for each kind
 struct NodeParams {
-    template <typename T>
-    struct List {
-        s32 mCount;     // 0x00
-        s32 mCapacity;  // 0x04
-        T* mData;       // 0x08
-    };
-
     [[gnu::always_inline]] void Destroy();
 
-    List<u8[0x18]> mList0 = {};            // 0x00
-    List<u8[0x14]> mList1 = {};            // 0x10
-    List<TSharedPtr<void>> mObjects = {};  // 0x20
+    HeapArray<u8[0x18]> mList0 = {};            // 0x00
+    HeapArray<u8[0x14]> mList1 = {};            // 0x10
+    HeapArray<TSharedPtr<void>> mObjects = {};  // 0x20
 };
 SIZE_ASSERT(NodeParams, 0x30);
 void AddAssets(CEntityComponent* owner, NodeParams* params, const RendererAssets* assets)

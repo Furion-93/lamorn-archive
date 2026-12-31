@@ -20,11 +20,7 @@ RefItemsDA3F40::RefItemsDA3F40(RefItemsDA3F40&& o) {  // hot
     KeyedRef* s = o.mItems;
     KeyedRef* d = mItems;
     for (s64 i = 0; i < count; i++, s++, d++) {  // cold
-        d->mKey = s->mKey;  // cold
-        d->mRef = s->mRef;  // cold
-        s->mKey = 0;  // cold
-        s->mRef = &gEmptyKeyedObject;  // cold
-        s->mRef->AddRef();  // cold
+        MoveKeyedRef(d, s, &gEmptyKeyedObject);  // cold
     }  // cold
     ClearRefItems(&o);
 }

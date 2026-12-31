@@ -2,6 +2,7 @@
 // array. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/HeapArray.h"
 
 void DestroyLocalArrays(void* p) __asm__("_ZN2b517LocalArrays6B6938D1Ev");
 
@@ -9,15 +10,10 @@ struct Elem {
     u8 unk00[0x238];
 };
 
-struct ElemArray {
-    s32 mCount;   // 0x00
-    Elem* mData;  // 0x08
-};
-
-void DestroyArray(ElemArray* self) __asm__("_Z18DestroyArrayAEC7BCP15ElemArrayAEC7BC");  // 0x7100AEC7BC
+void DestroyArray(HeapArray<Elem>* self) __asm__("_Z18DestroyArrayAEC7BCP15ElemArrayAEC7BC");  // 0x7100AEC7BC
 
 // 0x7100AEC7BC
-void DestroyArray(ElemArray* self) {
+void DestroyArray(HeapArray<Elem>* self) {
     Elem* it = self->mData;
     Elem* end = it + self->mCount;
     for (; it != end; ++it)

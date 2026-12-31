@@ -1,131 +1,149 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/RawMemory.h"
+// Makes a shared object, in the arena when that has room. Names are guesses.
+#include "util/MadeShared.h"
 
-extern u8 kEmptyText[] __asm__("g_71013A57F2");
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-extern u8 kNoRef[] __asm__("g_71013CB294");
-extern u8 G_7101805618[] __asm__("g_7101805618");
-extern u8 Vtable_71018056A8[] __asm__("g_71018056A8");
-extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
-u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
+extern void* kControlVtable[] __asm__("g_71018056A8");
+extern void* kObjectVtable[] __asm__("g_7101805618");
 
-struct ObjC993C0 {
-    u8 mPad00[0x8];
-    u64 mUnk08;  // 0x08
-    u64 mUnk10;  // 0x10
-    u64 mUnk18;  // 0x18
+struct IdGuid {
+    u32 mWords[5];
 };
 
-struct RetC993C0 {
-    void* mUnk00;  // 0x00
-    u64 mUnk08;  // 0x08
-    u8 mPad10[0x8];
+extern const IdGuid kDefaultId __asm__("g_71013CB294");
+
+struct Ref {
+    void* mObject;
+    RefCounted* mOwner;
+    void Reset() {
+        mObject = nullptr;
+        mOwner = &gNullResource;
+        mOwner->AddRef();
+    }
 };
 
-RetC993C0 InitC993C0(ObjC993C0* self);
+struct Track {
+    u64 mUnk00[4];
+    f32 mMax;  // 0x20
+    f32 mMin;
+    bool mUnk28;
+    bool mUnk29;
+    bool mUnk2A;
+    void Reset() {
+        mUnk00[0] = 0;
+        mUnk00[1] = 0;
+        mUnk00[2] = 0;
+        mUnk00[3] = 0;
+        mMax = -3.40282347e+38f;
+        mMin = 3.40282347e+38f;
+        mUnk28 = false;
+        mUnk29 = false;
+        mUnk2A = false;
+    }
+};
+
+extern u8 kText[] __asm__("g_71013A57F2");
+
+struct Block {
+    void* mVtable;
+    s32 mRefCount;  // 0x08
+    BlockHolder mHolder;  // 0x10
+    void* mObject;  // 0x20
+    IdGuid mId28;
+    bool mUnk3C;
+    IdGuid mId40;
+    u8 mPad54[4];
+    IdGuid mId58;
+    Ref mRef70;
+    bool mUnk80;
+    u8 mPad81[7];
+    IdGuid mId88;
+    Ref mRefA0;
+    bool mUnkB0;
+    bool mUnkB8 __attribute__((aligned(8)));
+    u64 mUnkC0;
+    f32 mUnkC8;
+    f32 mUnkCC;
+    s32 mUnkD0;
+    void* mText;  // 0xD8
+    u64 mUnkE0;
+    u64 mUnkE8;
+    Track mTrackF0;
+    Track mTrack120;
+    bool mUnk150[4];
+    bool mUnk154[2];
+    f32 mUnk158;
+    f32 mUnk15C;
+    bool mUnk160[4];
+    bool mUnk164[2];
+};
+
+MadeShared MakeObject(Arena* arena) __asm__("_Z10InitC993C0P9ObjC993C0");
 
 // 0x7100C993C0
-RetC993C0 InitC993C0(ObjC993C0* self) {
-    alignas(16) u8 frame[0x10];
-    RetC993C0 ret;
-    At<void*>(frame, 0) = self;
-    At<u64>(frame, 0x8) = 0;
-    u64 m2;
-    if ((u64)self == 0) {
-        u64 r0 = AllocArrayTagged(0x168, kAllocTag, 0);  // cold
-        m2 = r0;  // cold
+MadeShared MakeObject(Arena* arena) {  // hot 1000000
+    Block* block;
+    BlockHolder holder = {arena, nullptr};
+    if (arena && arena->mSize - arena->mUsed >= sizeof(Block)) {
+        u8* next = arena->mBase + arena->mUsed;
+        block = (Block*)(((u64)next + 7) & ~(u64)7);
+        arena->mUsed = (u64)((u8*)block + sizeof(Block)) + (arena->mUsed - (u64)next);
+        holder.mBuffer = block;
     } else {
-        u64 v0 = self->mUnk10;
-        u64 v1 = self->mUnk18;
-        u64 m0;
-        if ((v0 - v1) < 0x168ull) {
-            u64 r1 = AllocArrayTagged(0x168, kAllocTag, 0);  // warm 1
-            m0 = r1;  // warm 1
-        } else {
-            u64 v2 = self->mUnk08;
-            u64 t1 = v2 + v1;
-            u64 t4 = (t1 + 7) & 0xFFFFFFFFFFFFFFF8ull;
-            At<u64>(frame, 0x8) = t4;
-            self->mUnk18 = (t4 + (v1 - t1)) + 0x168ull;
-            m0 = t4;
-        }
-        m2 = m0;
+        block = (Block*)AllocArrayTagged(sizeof(Block), kAllocTag, nullptr);  // count 1000
     }
-    At<u32>((void*)m2, 0x8) = 1;
-    At<void*>((void*)m2, 0) = Vtable_71018056A8;
-    u64 v3 = At<u64>(frame, 0);
-    u64 v4 = At<u64>(frame, 0x8);
-    At<u64>((void*)m2, 0x10) = v3;
-    At<u64>((void*)m2, 0x18) = 0;
-    if (v4 != 0) {
-        if (v4 == (u64)((frame + 0))) {  // warm 2
-            At<void*>((void*)m2, 0x18) = (u8*)m2 + 0x10;  // warm 2
+    block->mRefCount = 1;
+    block->mVtable = kControlVtable;
+    block->mHolder.mArena = holder.mArena;
+    block->mHolder.mBuffer = nullptr;
+    if (void* old = holder.mBuffer) {
+        if (old != &holder) {  // count 50000
+            holder.mBuffer = &holder;
+            block->mHolder.mBuffer = old;
         } else {
-            At<void*>(frame, 0x8) = (frame + 0);  // warm 3
-            At<u64>((void*)m2, 0x18) = v4;  // warm 3
+            block->mHolder.mBuffer = &block->mHolder;  // count 5000
         }
     } else {
-        At<void*>(frame, 0x8) = (frame + 0);
+        holder.mBuffer = &holder;  // count 100000
     }
-    At<void*>((void*)m2, 0x20) = G_7101805618;
-    At<u8>((void*)m2, 0x3C) = 1;
-    u64 v5 = At<u64>(kNoRef, 0);
-    u64 v6 = At<u64>(kNoRef, 0x8);
-    u32 v7 = At<u32>(kNoRef, 0x10);
-    At<u64>((void*)m2, 0x28) = v5;
-    At<u64>((void*)m2, 0x30) = v6;
-    At<u64>((void*)m2, 0x40) = v5;
-    At<u64>((void*)m2, 0x48) = v6;
-    At<u32>((void*)m2, 0x38) = v7;
-    At<u32>((void*)m2, 0x50) = v7;
-    At<u32>((void*)m2, 0x68) = v7;
-    At<u64>((void*)m2, 0x58) = v5;
-    At<u64>((void*)m2, 0x60) = v6;
-    At<u64>((void*)m2, 0x70) = 0;
-    At<void*>((void*)m2, 0x78) = kEmptyOwner;
-    ADD_REF_COUNT(kEmptyOwner);
-    At<u64>((void*)m2, 0xA0) = 0;
-    At<void*>((void*)m2, 0xA8) = kEmptyOwner;
-    At<u8>((void*)m2, 0x80) = 1;
-    u64 v8 = At<u64>(kNoRef, 0);
-    u64 v9 = At<u64>(kNoRef, 0x8);
-    At<u32>((void*)m2, 0x98) = At<u32>(kNoRef, 0x10);
-    At<u64>((void*)m2, 0x88) = v8;
-    At<u64>((void*)m2, 0x90) = v9;
-    ADD_REF_COUNT(kEmptyOwner);
-    At<u32>((void*)m2, 0xD0) = 0;
-    At<u8>((void*)m2, 0xB0) = 1;
-    At<u8>((void*)m2, 0xB8) = 1;
-    At<u16>((void*)m2, 0x118) = 0;
-    At<u8>((void*)m2, 0x11A) = 0;
-    At<u16>((void*)m2, 0x148) = 0;
-    At<u8>((void*)m2, 0x14A) = 0;
-    At<u16>((void*)m2, 0x164) = 0;
-    At<void*>((void*)m2, 0xD8) = kEmptyText;
-    At<u64>((void*)m2, 0xE0) = 0;
-    At<u64>((void*)m2, 0x140) = 0x7F7FFFFFFF7FFFFF;
-    At<u64>((void*)m2, 0xC0) = 0;
-    At<u64>((void*)m2, 0xC8) = FloatPair(0.0f, 2.0f);
-    At<u16>((void*)m2, 0x154) = 0x101;
-    At<u64>((void*)m2, 0x158) = FloatBits(40.0f);
-    At<u64>((void*)m2, 0x108) = 0;
-    At<u64>((void*)m2, 0x110) = 0x7F7FFFFFFF7FFFFF;
-    At<u32>((void*)m2, 0x150) = 0x10101;
-    At<u32>((void*)m2, 0x160) = 0x10101;
-    At<u64>((void*)m2, 0xE8) = 0;
-    At<u64>((void*)m2, 0xF0) = 0;
-    At<u64>((void*)m2, 0xF8) = 0;
-    At<u64>((void*)m2, 0x100) = 0;
-    At<u64>((void*)m2, 0x120) = 0;
-    At<u64>((void*)m2, 0x128) = 0;
-    At<u64>((void*)m2, 0x130) = 0;
-    At<u64>((void*)m2, 0x138) = 0;
-    ret.mUnk00 = (u8*)m2 + 0x20;
-    ret.mUnk08 = m2;
-    ADD_REF_COUNT(kEmptyOwner);
-    if ((s32)DROP_REF_COUNT(kEmptyOwner) <= 0) {
-        u64 r2 = ((u64 (*)(void*))VtableEntry(kEmptyOwner, 0x8))(kEmptyOwner);  // warm 4
-    }
-    return ret;
+    block->mUnk3C = true;
+    block->mObject = kObjectVtable;
+    block->mId28 = kDefaultId;
+    block->mId40 = kDefaultId;
+    block->mId58 = kDefaultId;
+    block->mRef70.Reset();
+    block->mUnk80 = true;
+    block->mId88 = kDefaultId;
+    block->mRefA0.Reset();
+    block->mUnkB0 = true;
+    block->mUnkCC = 2.0f;
+    block->mUnkC0 = 0;
+    block->mUnkC8 = 0.0f;
+    block->mUnkB8 = true;
+    block->mUnkD0 = 0;
+    block->mUnkE0 = 0;
+    block->mText = kText;
+    block->mUnkE8 = 0;
+    block->mTrackF0.Reset();
+    block->mTrack120.Reset();
+    block->mUnk150[0] = true;
+    block->mUnk150[1] = true;
+    block->mUnk150[2] = true;
+    block->mUnk150[3] = false;
+    block->mUnk154[0] = true;
+    block->mUnk154[1] = true;
+    block->mUnk158 = 40.0f;
+    block->mUnk15C = 0.0f;
+    block->mUnk160[0] = true;
+    block->mUnk160[1] = true;
+    block->mUnk160[2] = true;
+    block->mUnk160[3] = false;
+    block->mUnk164[0] = false;
+    block->mUnk164[1] = false;
+    MadeShared result;
+    result.mControl = block;
+    result.mObject = &block->mObject;
+    RefCounted* none = &gNullResource;
+    none->AddRef();
+    if (DropCount(&none->mRefCount) <= 0)
+        none->Destroy();  // count 1000
+    return result;
 }

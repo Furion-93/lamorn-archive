@@ -1,6 +1,7 @@
 // Count/capacity/data arrays of 20-byte elements (the layout of VoiceFilterHeap in
 // audio/SlotVoiceFilterList.cpp) for other element types: Reserve and Push. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 
@@ -27,10 +28,7 @@ template <bool Tagged>
         data = (Elem20*)AllocArray(size);
     else
         data = (Elem20*)new ("NA(0)", nullptr) u8[size];
-    Elem20* dst = data;
-#pragma nounroll
-    for (Elem20 *it = a->mData, *end = it + a->mCount; it != end; it++, dst++)
-        *dst = *it;
+    CopyAllItemsTo(a, data);
     Free(a->mData);
     a->mData = data;
     a->mCapacity = capacity;

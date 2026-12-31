@@ -6,6 +6,8 @@
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "ui/Component.h"
+#include "util/DelegateList.h"
+#include "util/HeapArray.h"
 #include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
@@ -195,11 +197,6 @@ struct MapEntry {
 static_assert(sizeof(MapEntry) == 0x258);
 static constexpr s32 kMap = 1;
 
-struct MapEntryList {
-    s32 mCount;
-    MapEntry* mEntries;
-};
-
 struct CurrentRoom {
     u8 _00[0x10];
     Matrix34 mMatrix;     // 0x10
@@ -233,17 +230,12 @@ struct GameVariables {
     VariableValue* mValues;  // 0x60
 };
 
-struct ByteList {
-    s32 mCount;
-    u8* mData;
-};
-
 // what the player knows of a map
 struct MapRecord {
     u8 _00[0x10];
-    ByteList mFlags10;  // 0x10
+    HeapArray<u8> mFlags10;  // 0x10
     u8 _20[0x18];
-    ByteList mFlags38;  // 0x38
+    HeapArray<u8> mFlags38;  // 0x38
     u8 _48[8];
     u8 mRoomFlags[0x78];  // 0x50, by room
     bool mUnkC8;          // 0xC8
@@ -280,8 +272,8 @@ OFFSET_ASSERT(MapProgress, mMarkers, 0xA200);
 
 // at 0x7F5D0 of the game's tables
 struct MapTables {
-    PlayerPlace* mPlayer;    // 0x0000
-    MapEntryList* mEntries;  // 0x0008
+    PlayerPlace* mPlayer;           // 0x0000
+    HeapArray<MapEntry>* mEntries;  // 0x0008
     u8 _0010[0x10];
     GameVariables* mVariables;  // 0x0020
     u8 _0028[0x2650 - 0x28];
@@ -298,13 +290,12 @@ struct Counter {
 };
 
 // a CBoolSwitchComponent
-struct Listener;
 struct Switch {
     u8 _00[0x30];
     u8* mSettings;         // 0x30, +0xA: it reports its changes
     bool mIsOn;            // 0x38
     bool mIsChanging;      // 0x39
-    Listener* mListeners;  // 0x40
+    DelegateNode<void(StateContext* ctx)>* mListeners;  // 0x40
 };
 
 struct MapModelViewer {

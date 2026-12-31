@@ -1,12 +1,7 @@
 // Destructor of two sets of the same kind: two objects and an asset each. The later set goes first. Names are guesses.
 #include "res/AppResources.h"
 #include "util/Heap.h"
-
-class OwnedObject {
-public:
-    virtual void V00();
-    virtual void Delete();  // +0x08, destroys and frees it
-};
+#include "util/OwnedObject.h"
 
 struct OwnedResources {
     ~OwnedResources() __asm__("_ZN17OwnedResSet4B9938D2Ev");  // 0x71004B9938
@@ -28,13 +23,6 @@ struct OwnedResources {
     }
 }
 
-[[gnu::always_inline]] static inline void DeleteObject(OwnedObject*& member) {
-    if (OwnedObject* object = member) {
-        member = nullptr;
-        object->Delete();
-    }
-}
-
 // 0x71004B9938
 OwnedResources::~OwnedResources() {  // hot
     DeleteAsset(mAssetB);
@@ -42,8 +30,5 @@ OwnedResources::~OwnedResources() {  // hot
     DeleteObject(mObjectB0);
     DeleteAsset(mAssetA);
     DeleteObject(mObjectA1);
-    if (OwnedObject* object = mObjectA0) {
-        mObjectA0 = nullptr;  // cold
-        object->Delete();  // cold
-    }
+    DeleteRareObject(mObjectA0);
 }

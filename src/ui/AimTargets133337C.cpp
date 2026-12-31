@@ -10,6 +10,7 @@
 #include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "game/GameSession.h"
+#include "game/MessageHead.h"
 #include "math/MatrixMath.h"
 #include "math/MatrixRows.h"
 #include "math/MinMax.h"
@@ -23,13 +24,14 @@
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/OptionalOf.h"
+#include "util/SignalLink.h"
 #include "util/StaticGuard.h"
 #include "world/Entity.h"
 #include "world/Room.h"
 
 static constexpr u32 kNoPart = 0xFFFFFFFF;
 
-extern const u32 gEventExtra __asm__("g_71013CFA08");
+extern const u32 gEventState __asm__("g_71013CFA08");
 extern u32 gShowKind __asm__("g_7101AA0350");
 extern u32 gHideKind __asm__("g_7101AA0354");
 extern u32 gLockOn __asm__("g_7101AA1FD0");
@@ -47,20 +49,11 @@ struct PointList : PlayerState::PointList {
 };
 void ReservePoints(PointList* list, s64 n) __asm__("Fn_71008FBEA4");
 
-// the same as MessageRecord of ui/MessageRecord.h
-struct EntityEvent {
-    EntityEvent(u32 source, u32 owner, u32 kind, const TKeyedPtr<void>& payload)
-        : mSourceId(source), mOwnerId(owner), mTargetId(source), mHandled(0), mValue(kind),
-          mExtra(gEventExtra), mPayload(payload) {}
+// a MessageRecord (ui/MessageRecord.h) whose value has a key
+struct EntityEvent : MessageHead {
+    EntityEvent(u32 from, u32 target, u32 id, const TKeyedPtr<void>& payload)
+        : MessageHead(from, target, from, id, gEventState), mPayload(payload) {}
 
-    u32 mSourceId;   // 0x00
-    u32 mOwnerId;    // 0x04
-    u32 mTargetId;   // 0x08
-    u8 _0C[0x30];
-    u8 mHandled;     // 0x3C
-    u8 _3D[3];
-    u32 mValue;      // 0x40
-    u32 mExtra;      // 0x44
     TKeyedPtr<void> mPayload;  // 0x48
 };
 struct AimMarkerProps {
@@ -80,19 +73,12 @@ struct AimMarkerProps {
     bool mViewOffset; // 0x15
 };
 
-struct AimMarkerCallback {
-    virtual void V00();
-    virtual void V08();
-    virtual void Call(void* arg, s32 mode);  // +0x10
-};
-
 struct AimMarker : CEntityComponent {
     u8 _28[0x30 - 0x28];
     AimMarkerProps* mSettings;     // 0x30
     u8 _38[0x40 - 0x38];
-    u8 mCallbackArg[8];            // 0x40
-    AimMarkerCallback* mCallback;  // 0x48
-    u8 _50[0x88 - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 _80[0x88 - 0x80];
     s32 mMarkerCount;              // 0x88
     u32* mMarkers;                 // 0x90
     s32 mPointCount;               // 0x98
@@ -328,8 +314,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
     }
     case AimMarkerProps::kFollowStick: {
         if (self->mPointCount != 2) {
-            if (self->mCallback)
-                self->mCallback->Call(self->mCallbackArg, 0);
+            self->mLink.SetActive(false);
             break;
         }
         if (!aim->mStickOn)

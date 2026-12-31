@@ -1,26 +1,16 @@
 // A sequence of phases in time, e.g. for something that is shown and hidden again: intro, wait, outro. After the outro
 // it sends one state, and another one as soon as its two effects and three sounds have ended too. Names are guesses. M:
 // equiv INCONCLUSIVE at 100 % with one weak note (FireConnection reads past the arguments into the frame record).
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "ui/ComponentLinks.h"
 
-struct CurveKey {
-    f32 mTime;
-    u8 _04[0x18];
-};
-struct TimeCurve {
-    u8 _00[8];
-    s32 mCount;  // 0x08
-    u8 _0C[4];
-    CurveKey* mKeys;  // 0x10
-    u8 _18[0x18];
-};
 struct SequenceProps {
-    u8 _00[0x10];
-    TimeCurve mFirstIntro;   // 0x10
-    TimeCurve mSecondIntro;  // 0x40
-    TimeCurve mOutro;        // 0x70
-    u8 _A0[0x1B8 - 0xA0];
+    u8 _00[8];
+    KeyedCurve mFirstIntro;   // 0x08
+    KeyedCurve mSecondIntro;  // 0x38
+    KeyedCurve mOutro;        // 0x68
+    u8 _98[0x1B8 - 0x98];
     f32 mDelay;  // 0x1B8
     u8 _1BC[0x1D5 - 0x1BC];
     bool mLeavesAtEnd;  // 0x1D5
@@ -71,11 +61,11 @@ struct TimedSequence : CEntityComponent {
 
 void SetPhase(TimedSequence* self, StateContext* ctx, u32 phase) __asm__("Fn_710066A5A8");  // 0x710066A5A8
 
-static inline f32 Duration(const TimeCurve* c) {
+static inline f32 Duration(const KeyedCurve* c) {
     s32 n = c->mCount;
     if (n == 0)
         return 0.0f;
-    return c->mKeys[n - 1].mTime - c->mKeys[0].mTime;
+    return c->mKeys[n - 1].x - c->mKeys[0].x;
 }
 
 static inline bool IsSoundPlaying(s32 h) {

@@ -10,37 +10,53 @@ NOCAPTURE AllocSize MeasureArray10A5740(AllocSize* acc, CInputStream& in) __asm_
 AllocSize MeasureProps10A4E74(CInputStream& in) __asm__("Fn_71010A4E74");
 
 // 0x71010A4E74
-AllocSize MeasureProps10A4E74(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps10A4E74(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
+    AllocSize sum;
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = in.ReadLong();
+        u32 id = in.ReadLong();  // count 1999
         u16 size = in.ReadShort();
         switch (id) {
         case 0x0B7B47DC:
             r = MeasureProps44C324(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
+            } else {
+                sum.mSize = acc.mSize;  // count 6999
             }
-            break;
-        case 0xC54B6349:
-            r = MeasureProps4CDA68(in);
-            if (r.mSize != 0) {
-                acc.Add(r);  // fold
-            }
+            acc = sum;  // count 6999
             break;
         case 0xC57B3D33:
             r = MeasureProps4CDA68(in);
+            sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
-                acc.Add(r);  // fold
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
+            } else {
+                sum.mSize = acc.mSize;  // count 6999
             }
+            acc = sum;  // count 6999
             break;
         case 0xAF3D0767:
-            acc = MeasureArray10A5740(&acc, in);
+            acc = MeasureArray10A5740(&acc, in);  // count 10000
+            break;
+        case 0xC54B6349:
+            r = MeasureProps4CDA68(in);
+            sum.mAlign = acc.mAlign;
+            if (r.mSize != 0) {
+                sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
+                sum.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold  // cold
+            } else {
+                sum.mSize = acc.mSize;
+            }
+            acc = sum;  // count 6999
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10999
             break;
         }
     }

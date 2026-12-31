@@ -20,11 +20,13 @@
 #include "math/Box.h"
 #include "math/Constants.h"
 #include "math/IsFinite.h"
+#include "math/KeyedCurve.h"
 #include "math/LoadVec.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
+#include "util/SpillArray.h"
 #include "util/VirtualSlots.h"
 #include "world/MemberList.h"
 
@@ -63,15 +65,7 @@ struct Contact {
 };
 
 // handles, 25 inline
-struct IgnoredEntities {
-    s32 mCount;        // 0x00
-    bool mOnHeap;      // 0x04
-    s32 mInlineCount;  // 0x08
-    u32 mInline[25];   // 0x0C
-    s32 mHeapCount;    // 0x70
-    s32 mHeapCap;      // 0x74
-    u32* mHeap;        // 0x78
-    u32* mData;        // 0x80
+struct IgnoredEntities : SpillArray<u32, 25> {
     u64 mUnk88;        // 0x88
 };
 
@@ -94,22 +88,11 @@ struct MemberEntities {
     s32* mEntries;  // 0xC8, -1: none
 };
 
-struct CurveKey {
-    f32 mValue;
-    u8 _04[0x18];
-};
-struct Curve {
-    u8 _00[0x10];
-    s32 mCount;  // 0x10
-    u8 _14[4];
-    CurveKey* mValues;  // 0x18
-};
 struct CrowdDamageProps {
     u8 _000[0x3C0];
-    Curve mCurveA;  // 0x3C0
-    u8 _3E0[0x420 - 0x3E0];
-    Curve mCurveB;  // 0x420
-    u8 _440[0x450 - 0x440];
+    KeyedCurve mCurveA;  // 0x3C0
+    u8 _3F0[0x420 - 0x3F0];
+    KeyedCurve mCurveB;  // 0x420
     f32 mHeight;  // 0x450
     u8 _454[4];
     f32 mResetTime;  // 0x458
@@ -273,10 +256,10 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
             f32 v = 0.0f;
             if (hit.mHit) {
                 CrowdDamageProps* props = self->mProps;
-                Curve* curve = self->mUseCurveB[member] == 0 ? &props->mCurveA : &props->mCurveB;
+                KeyedCurve* curve = self->mUseCurveB[member] == 0 ? &props->mCurveA : &props->mCurveB;
                 f32 last = 0.0f;
                 if (curve->mCount != 0)
-                    last = curve->mValues[curve->mCount - 1].mValue;
+                    last = curve->mKeys[(s32)curve->mCount - 1].x;
                 v = last > 0.0f ? hit.mValue / last : 0.0f;
                 v = v <= 0.0f ? 0.0f : -v;
             }
@@ -308,11 +291,11 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
     CharacterComponent* character = sender->GetCharacter();
     u32 handle = character->mHandle;
     msg.mHandles.mCount = 0;
-    msg.mHandles.mOnHeap = false;
+    msg.mHandles.mIsOnHeap = false;
     msg.mHandles.mInlineCount = 0;
-    msg.mHandles.mHeapCount = 0;
-    msg.mHandles.mHeapCap = 0;
-    msg.mHandles.mHeap = nullptr;
+    msg.mHandles.mHeap.mCount = 0;
+    msg.mHandles.mHeap.mCapacity = 0;
+    msg.mHandles.mHeap.mData = nullptr;
     msg.mHandles.mData = msg.mHandles.mInline;
     msg.mHandles.mUnk88 = 1;
     if (handle != kNullHandle)
@@ -321,5 +304,5 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
     s32 amount = (s32)damageSender->GetDamageInfo()->mTotalAmount;
     DamageInfo* damage = damageSender->GetDamageInfo();
     OnDamage(health, world, &msg, damage, &collected, amount);
-    HeapFree(msg.mHandles.mHeap);
+    HeapFree(msg.mHandles.mHeap.mData);
 }

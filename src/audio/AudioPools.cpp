@@ -3,6 +3,8 @@
 #include "audio/AudioEngine.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
+#include "util/Mutex.h"
+#include "util/OwnedObject.h"
 
 namespace nn {
 namespace audio {
@@ -12,16 +14,15 @@ void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
 
 // 0x7100679CB8
 [[gnu::noinline]] void AudioEngine::ReleasePool(MemoryPool* pool) {
-    nn::os::LockMutex(mutex());
+    ScopedLock lock(mutex());
     nn::audio::ReleaseMemoryPool(config(), &pool->mPool);
     StoreRelease(&pool->mState, MemoryPool::kReleased);
-    nn::os::UnlockMutex(mutex());
 }
 
 // 0x7100679D04: drop the pool from the detach queue, detach it and wait for the renderer
 [[gnu::noinline]] bool AudioEngine::DetachPoolNow(MemoryPool* pool) {
     if (mDetachQueue.mCount != 0) {
-        nn::os::LockMutex(mDetachMutex.get());
+        ScopedLock lock(mDetachMutex.get());
         MemoryPool** it = mDetachQueue.mData;
         for (MemoryPool** end = it + mDetachQueue.mCount; it != end; it++) {
             if (*it == pool)
@@ -29,7 +30,6 @@ void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
         }
         if (it != mDetachQueue.mData + mDetachQueue.mCount)
             mDetachQueue.erase(it);
-        nn::os::UnlockMutex(mDetachMutex.get());
     }
     nn::os::LockMutex(mutex());
     s32 state = nn::audio::GetMemoryPoolState(&pool->mPool);
@@ -54,12 +54,6 @@ void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
 extern AudioEngine* gPoolEngine __asm__("gAudioUnk513A0"); // 0x71018513A0, the engine that owns the pools
 
 // something owned (or only referenced) by AudioPoolBuffer's base; slot 1 deletes it
-class AudioPoolTarget {
-public:
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
-};
-
 // base with vtable 0x7101774B60: {target, owned}
 class AudioPoolBufferBase {
 public:
@@ -67,7 +61,7 @@ public:
     virtual ~AudioPoolBufferBase() {
         if (mOwned == 1) {
             if (mTarget)  // cold
-                mTarget->Destroy();  // cold
+                mTarget->Delete();  // cold
         }
     }
     // 18 more slots: the second vtable starts 0xB0 after the first
@@ -89,8 +83,8 @@ public:
     virtual void Unk88();
     virtual void Unk90();
     virtual void Unk98();
-    AudioPoolTarget* mTarget;  // 0x08
-    s32 mOwned;                // 0x10
+    OwnedObject* mTarget;  // 0x08
+    s32 mOwned;            // 0x10
 };
 
 // second base (vtable at +0x18) without a destructor of its own

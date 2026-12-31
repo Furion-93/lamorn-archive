@@ -6,15 +6,9 @@
 #include "math/Constants.h"
 #include "math/Near.h"
 #include "types.h"
+#include "unk/DelegateListPP.h"
 
 extern u32 gFrame __asm__("g_7101850DC8");  // 0x7101850DC8
-
-struct DelegateNodeUUP;
-struct DelegateListUUP {
-    DelegateNodeUUP* mHead;
-
-    void Invoke(u32 a, u32 b, void* c);  // 0x7100B707A4
-};
 
 struct TrackEvent {
     enum Kind : u8 { kSignal, kLevel, kStateB, kStateC };
@@ -40,7 +34,7 @@ struct TrackState {
 
 struct TrackPlayer {
     DelegateListUUP mListeners;  // 0x00
-    u8 mUnk08[0x20];
+    u8 mUnk18[0x10];
     TrackState mState;           // 0x28
     u8 mUnk3C[8];
     u32 mPulseB;                 // 0x44, frame of the last message 2

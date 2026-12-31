@@ -19,10 +19,7 @@ void ReleaseOwnedSet(OwnedSet* self) __asm__("_Z21ReleaseOwnedSet9C01C8P14OwnedS
 
 // 0x71009C01C8
 void ReleaseOwnedSet(OwnedSet* self) {
-    if (OwnedObject* p = self->mObject) {
-        self->mObject = nullptr;
-        p->Delete();
-    }
+    DeleteObject(self->mObject);
     ReleaseOwnedPair((OwnedPair*)self->mPair);
     ReleaseUnique9B7E5C(&self->mSecond);
     ReleaseUnique9FEC84(&self->mFirst);

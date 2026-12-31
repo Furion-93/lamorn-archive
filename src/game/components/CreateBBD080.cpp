@@ -37,7 +37,7 @@ struct alignas(64) RowLogic : Component {
     u32 mUnk298 = kNullHandle;  // 0x298
     u8 _29C[0x2A0 - 0x29C];
     u64 mUnk2A0[2] = {};                     // 0x2A0
-    ComponentTrackedArray<0x10, 8> mUnk2B0;  // 0x2B0
+    ComponentTrackedArray<ComponentInlineArray<0x10, 8>> mUnk2B0;  // 0x2B0
     u64 mUnk2E8[4] = {};                     // 0x2E8
     ComponentCallQueue mCalls;               // 0x340
     ComponentListener mListener5;            // 0x440

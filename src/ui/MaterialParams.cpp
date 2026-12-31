@@ -11,6 +11,7 @@
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 
 using ParamList = MaterialParams::List;
@@ -64,16 +65,8 @@ static constexpr u32 kTex2 = 0x32584554;
     u64 capacity = GrownCapacity(list->mCapacity, wanted);  // cold
     MaterialParam* data = HeapAllocItems<MaterialParam>(capacity);
     MaterialParam* old = list->mData;
-    if (list->mCount) {
-        MaterialParam* src = old;
-        MaterialParam* end = old + list->mCount;
-        MaterialParam* dst = data;
-#pragma nounroll
-        do
-            CopyBytes(dst++, src, sizeof(MaterialParam));
-        while (++src != end);
-        old = list->mData;
-    }
+    if (list->mCount != 0)
+        old = CopyBigItemsTo(list, data);
     HeapFree(old);
     list->mData = data;
     list->mCapacity = (s32)capacity;

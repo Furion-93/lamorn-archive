@@ -8,8 +8,7 @@ struct ComponentC29C28 : Component {
     ~ComponentC29C28();  // 0x7100C29C28
 
     u8 _38[0x8];
-    Callback callback40;  // 0x40
-    u8 _50[0x30];
+    ComponentListener listener40;  // 0x40
     PodArray array80;  // 0x80
 };
 OFFSET_ASSERT(ComponentC29C28, array80, 0x80);

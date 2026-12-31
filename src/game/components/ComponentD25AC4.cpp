@@ -16,8 +16,7 @@ struct Component9188F23C : Component {
     ~Component9188F23C() __asm__("Fn_7100D25AC4");  // 0x7100D25AC4
 
     u64 _38;
-    Callback callback;                         // 0x40
-    u8 _50[0x80 - 0x50];
+    ComponentListener listener;  // 0x40
     ComponentUnique objectA;                   // 0x80
     ComponentUnique objectB;                   // 0x88
     ComponentOptional<ResHandlePad> handleA;   // 0x90
@@ -28,4 +27,4 @@ struct Component9188F23C : Component {
 OFFSET_ASSERT(Component9188F23C, entries, 0xE0);
 
 // 0x7100D25AC4
-Component9188F23C::~Component9188F23C() {}  // inline ~Callback ~Component hot ~ComponentOptional warm 100 ~DestroyArray ~PodArray warm 10 ~ComponentUnique
+Component9188F23C::~Component9188F23C() {}  // inline ~ComponentListener ~Component hot ~ComponentOptional warm 100 ~DestroyArray ~PodArray warm 10 ~ComponentUnique

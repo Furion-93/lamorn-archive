@@ -212,11 +212,11 @@ DamagePlaces MakeDamagePlaces(const Entity* target, const Matrix34* place, const
     u32 sourceId = source->mHandle;
     CopyBytes(&places.mPlaces[2].mPlace, source->mPlace, sizeof(Matrix34));
     places.mCount = 3;
-    places.mPlaces[0].mEntity = targetId;
+    places.mPlaces[0].sender = targetId;
     places.mPlaces[0].mPlace.mValid = true;
-    places.mPlaces[1].mEntity = targetId;
+    places.mPlaces[1].sender = targetId;
     places.mPlaces[1].mPlace.mValid = true;
-    places.mPlaces[2].mEntity = sourceId;
+    places.mPlaces[2].sender = sourceId;
     places.mPlaces[2].mPlace.mValid = true;
     return places;
 }

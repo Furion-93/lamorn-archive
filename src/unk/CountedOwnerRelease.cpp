@@ -16,10 +16,7 @@ void ReleaseCountedOwner(CountedOwner* c) __asm__("_Z19ReleaseCountedOwnerP18Cou
 void ReleaseCountedOwner(CountedOwner* c) {  // hot 1
     s32 old = __atomic_fetch_sub(&c->mCount, 1, __ATOMIC_SEQ_CST);
     if (c && old == 1) {
-        if (OwnedObject* o = c->mObject) {
-            c->mObject = nullptr;
-            o->Delete();
-        }
+        DeleteObject(c->mObject);
         FreeGameMemory(c);
     }
 }

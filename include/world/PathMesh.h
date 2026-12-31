@@ -8,6 +8,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/OwnedHeapArray.h"
 
 struct PathMover {
@@ -37,17 +38,18 @@ void PushTriangle(void* array, const MeshTriangle* triangle) __asm__("Fn_710070C
 void PushMaterial(void* array, void* material) __asm__("Fn_710070C474");
 
 template <class T, void (*Reserve)(void*, s64)>
-struct MeshArray {
+struct MeshArray : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
+
+    MeshArray() : HeapArray<T>{0, 0, nullptr} {}
     ~MeshArray() { Free(mData); }
     [[gnu::always_inline]] void Push(const T& v) {
         if (mCount >= mCapacity)
             Reserve(this, DoubledCapacity(mCapacity));  // cold
         mData[mCount++] = v;
     }
-
-    s32 mCount = 0;
-    s32 mCapacity = 0;
-    T* mData = nullptr;
 };
 using VertexArray = MeshArray<AudioVec3, ReserveVertices>;
 using TriangleArray = MeshArray<MeshTriangle, ReserveTriangles>;

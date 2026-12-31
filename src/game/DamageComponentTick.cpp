@@ -11,8 +11,7 @@ void AddOverTime(StateContext* ctx, CDamageComponent* self, DamageListenerList* 
 void CDamageComponent::StartOverTime(StateContext* ctx, const DamageOverTime& damage) {
     if ((mOverTime.mCount | mNewOverTime.mCount) == 0) {
         SenderInfo sender;
-        sender.sender = damage.mComponent;
-        sender.valid = false;
+        FillSender(sender, damage.mComponent);
         FirePlain(ctx, kStateOverTimeStarted, &sender);
     }
     mTicker.SetActive(true);
@@ -55,8 +54,7 @@ void CDamageComponent::StartOverTime(StateContext* ctx, const DamageOverTime& da
     if (numBefore != 0 && mOverTime.mCount == 0) {
         {
             SenderInfo sender;
-            sender.sender = last;
-            sender.valid = false;
+            FillSender(sender, last);
             ConnectionArgs args(ConnectionArgs::Direct{});
             Fire(ctx, kStateOverTimeEnded, &args, &sender);
         }

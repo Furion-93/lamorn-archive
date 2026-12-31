@@ -8,16 +8,15 @@ struct ComponentUnique38 : Component {
     ComponentUnique unique38;  // 0x38
 };
 
-struct ComponentCallbackUnique80 : Component {
+struct ComponentListenerUnique80 : Component {
     u8 _38[0x8];
-    Callback callback40;  // 0x40
-    u8 _50[0x30];
+    ComponentListener listener40;  // 0x40
     ComponentUnique unique80;  // 0x80
 };
-OFFSET_ASSERT(ComponentCallbackUnique80, unique80, 0x80);
+OFFSET_ASSERT(ComponentListenerUnique80, unique80, 0x80);
 
 void DestroyComponentUnique38(ComponentUnique38* self) __asm__("Fn_7100BCC9E0");  // 0x7100BCC9E0
-void DestroyComponentCallbackUnique80(ComponentCallbackUnique80* self) __asm__("Fn_7100BEFB70");  // 0x7100BEFB70
+void DestroyComponentListenerUnique80(ComponentListenerUnique80* self) __asm__("Fn_7100BEFB70");  // 0x7100BEFB70
 
 // 0x7100BCC9E0
 [[gnu::cold]] void DestroyComponentUnique38(ComponentUnique38* self) {
@@ -26,9 +25,9 @@ void DestroyComponentCallbackUnique80(ComponentCallbackUnique80* self) __asm__("
 }
 
 // 0x7100BEFB70
-[[gnu::cold]] void DestroyComponentCallbackUnique80(ComponentCallbackUnique80* self) {
+[[gnu::cold]] void DestroyComponentListenerUnique80(ComponentListenerUnique80* self) {
     self->unique80.~ComponentUnique();
-    self->callback40.~Callback();
+    self->listener40.~ComponentListener();
     DestroyComponent(self);
 }
 
@@ -40,16 +39,16 @@ struct ComponentRef40Callback80 : Component {
     u8 _38[0x8];
     TRef<RefCounted> ref40;  // 0x40
     u8 _48[0x38];
-    Callback callback80;  // 0x80
+    ComponentListener listener80;  // 0x80
 };
-OFFSET_ASSERT(ComponentRef40Callback80, callback80, 0x80);
+OFFSET_ASSERT(ComponentRef40Callback80, listener80, 0x80);
 
 void DestroyComponentRef40Callback80(ComponentRef40Callback80* self);  // 0x7100F064B0
 
 // 0x7100F064B0
 void DestroyComponentRef40Callback80(ComponentRef40Callback80* self) {
     self->vtable = kRef40Callback80Vtable;
-    self->callback80.~Callback();
+    self->listener80.~ComponentListener();
     self->ref40.~TRef();  // inline hot ~TRef
     DestroyComponent(self);
 }

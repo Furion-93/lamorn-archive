@@ -9,6 +9,7 @@
 #include "game/InputStream.h"
 #include "memory/Alloc.h"
 #include "unk/NodePool.h"
+#include "util/MadePtrs.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
@@ -35,19 +36,6 @@ struct ParamPool : NodePool {
     u32 mTail;  // 0x438
 };
 static_assert(sizeof(ParamPool) == 0x440);
-
-struct UniqueObject {
-    OwnedObject* mPtr;
-    ~UniqueObject() {
-        if (mPtr)
-            mPtr->Delete();
-    }
-};
-
-struct ParamBlock {
-    void* mPtr;
-    ~ParamBlock();
-};
 
 struct ParamGuid {
     u64 mWords[2];
@@ -146,19 +134,10 @@ struct ParamBuffer {
 };
 
 // an owned object holding such a buffer
-struct BufferObject {
-    const void* mVtable;   // 0x00
-    u32 mKey;              // 0x08
-    u32 mKind;             // 0x0C
+struct BufferObject : OwnedObject {
+    u32 mKey;             // 0x08
+    u32 mKind;            // 0x0C
     ParamBuffer mBuffer;  // 0x10
-};
-
-struct BufferOwner {
-    BufferObject* mPtr;
-    ~BufferOwner() {
-        if (mPtr)
-            ((OwnedObject*)mPtr)->Delete();
-    }
 };
 
 struct SharedObjectRef {
@@ -188,18 +167,18 @@ void AddTexture(ParamPool* pool, u32 key, TextureValue* asset, TextureParams* pa
     __asm__("Fn_7100157020");
 void ReadU32x4(ParamWords4* out, CInputStream& in) __asm__("_Z9ReadU32x4PjR12CInputStream");
 void ReadBuffer(ParamBuffer* out, CInputStream* in) __asm__("Fn_7100101D14");
-void AddOwned(ParamPool* pool, BufferOwner* owned)
+NOCAPTURE void AddOwned(ParamPool* pool, OwnedPtr<BufferObject>* owned)
     __asm__("_ZN14NodePool31F8EC3AddEPP17OwnedObject31F8EC");
 void ReadAndAddReference(ParamPool* pool, u32* key, const ParamWords4* ctx, AssetFactory* factory, CInputStream* in)
     __asm__("Fn_7100326254");
-void ReadSharedObject(UniqueObject* out, CInputStream* in, const ParamWords4* ctx) __asm__("Fn_7100326590");
+NOCAPTURE void ReadSharedObject(OwnedPtr<>* out, CInputStream* in, const ParamWords4* ctx) __asm__("Fn_7100326590");
 void AddShared(ParamPool* pool, u32 key, SharedObjectRef* shared) __asm__("Fn_7100185F34");
 void ReadWords4(ParamWords4* out, CInputStream* in) __asm__("fn_71003BCE10");
 void AddWords4(ParamPool* pool, u32 key, const ParamWords4* value)
     __asm__("_ZN14NodePool3261283AddEjRK11Value326128");
 void ReadMatrix(ParamMatrix* out, CInputStream* in) __asm__("Fn_710032695C");
 void AddMatrix(ParamPool* pool, u32 key, ParamMatrix* value) __asm__("Fn_710084B15C");
-ParamBlock BuildParamBlock(ParamPool* pool, const ParamGuid* type, u64 arg, void* out)
+MadeUnique<void> BuildParamBlock(ParamPool* pool, const ParamGuid* type, u64 arg, void* out)
     __asm__("Fn_71001392A0");
 
 template <typename Node>
@@ -210,7 +189,7 @@ template <typename Node>
     return (Node*)(pool->mBuffer.mData + offset);
 }
 
-void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, const ParamWords4* ctx,
+void ReadParamBlock(MadeUnique<void>* out, CInputStream* in, AssetFactory* factory, const ParamWords4* ctx,
                     const ParamGuid* type, u64 arg, u32 magic) __asm__("fn_71003256E0");
 
 // reads `count` parameters into the pool; false when it meets an object it does not know
@@ -289,7 +268,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
                 object->mBuffer.mData = nullptr;
                 object->mKey = key;
                 object->mKind = 5;
-                object->mVtable = gBufferObjectVtable + 0x10;
+                *(const void**)object = gBufferObjectVtable + 0x10;
                 object->mBuffer.mSize = 0;
                 object->mBuffer.mCapacity = 0;
                 {
@@ -297,16 +276,14 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
                     ReadBuffer(&buffer, in);
                     object->mBuffer.MoveFrom(buffer);
                 }
-                BufferOwner owned = {object};
+                OwnedPtr<BufferObject> owned = {object};
                 AddOwned(&pool, &owned);
             } else if (source == kObjectReference) {
                 ReadAndAddReference(&pool, &keyArg, ctx, factory, in);
             } else if (source == kObjectShared) {
-                UniqueObject made;
+                OwnedPtr<> made;
                 ReadSharedObject(&made, in, ctx);
-                OwnedObject* p = made.mPtr;
-                made.mPtr = nullptr;
-                SharedObjectRef shared(p);
+                SharedObjectRef shared(made.Release());
                 AddShared(&pool, key, &shared);
             } else {
                 return false;
@@ -331,7 +308,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
 }
 
 // 0x71003256E0
-void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, const ParamWords4* ctx,
+void ReadParamBlock(MadeUnique<void>* out, CInputStream* in, AssetFactory* factory, const ParamWords4* ctx,
                     const ParamGuid* type, u64 arg, u32 magic) {  // hot
     if (magic != 'AGEL') {
         out->mPtr = nullptr;  // count 2000
@@ -355,7 +332,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
                      type->mWords[1] == gNullType.mWords[1] && (u32)arg == 0)) {
         out->mPtr = nullptr;
     } else {
-        new (out) ParamBlock(BuildParamBlock(&pool, type, (u32)arg, nullptr));
+        new (out) MadeUnique<void>(BuildParamBlock(&pool, type, (u32)arg, nullptr));
     }
     // NodePool::Clear (0x71001861B4), inlined
     if (pool.mCount != 0 && pool.mBuffer.mData) {

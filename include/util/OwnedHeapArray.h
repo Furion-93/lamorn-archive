@@ -18,6 +18,7 @@ struct HeapFreedArray : HeapArray<T> {
 
 // leaves an empty list behind when it is moved; nothing is freed here
 struct MovedArray : HeapArray<void> {
+    MovedArray() : HeapArray{0, 0, nullptr} {}
     MovedArray(MovedArray&& o) : HeapArray{o.mCount, o.mCapacity, o.mData} {
         o.mCount = 0;
         o.mCapacity = 0;

@@ -5,6 +5,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "game/components/MaterialComponent.h"
 #include "math/Near.h"
 #include "memory/HeapAlloc.h"
 #include "ui/ImageWidget.h"
@@ -17,6 +18,8 @@
 #include "ui/ComponentLinks.h"
 #include "ui/SendStateFrom.h"
 #include "util/CString.h"
+#include "util/DeferredSignal.h"
+#include "util/Delegate.h"
 #include "world/EntityPlace.h"
 #include "world/Room.h"
 
@@ -95,67 +98,16 @@ void SetCharacterName(CharacterRenderer* self, StateContext* ctx, const void* na
     __asm__("Fn_710081AD1C");  // 0x710081AD1C
 void SetModelSwitchOf(void* switches, u32 id, bool on) __asm__("Fn_7100EC35DC");  // 0x7100EC35DC
 
-// a member function of the component that a renderer's event calls
-struct EventCall {
-    CImageWidget* mTarget;
-    void (CImageWidget::*mFunction)(StateContext* ctx, const void* event);
-    void* mUnk18;
-};
+// what a renderer's event calls
+using EventCall = Delegate<void(StateContext* ctx, const void* event)>;
 ComponentUnique SubscribeSprite(SpriteEvents* events, const EventCall* call) __asm__("Fn_71008A1E7C");              // 0x71008A1E7C
 ComponentUnique SubscribeCharacter(CharacterRenderer* self, const EventCall* call) __asm__("Fn_710087CAE4");  // 0x710087CAE4
 
 OwnedRenderer* MoveRenderer(OwnedRenderer* to, OwnedRenderer* from) __asm__("fn_7100B41BF4");  // 0x7100B41BF4
 void InitRequest(LoadRequest* request, StateContext* ctx) __asm__("Fn_7100B41BEC");            // 0x7100B41BEC
 
-struct TickRequest {
-    Ticker* mTicker;
-    s32 mKind;  // 2: add
-};
-void QueueAnimationTicker(void* queue, const TickRequest* request) __asm__("Fn_710003CE70");  // 0x710003CE70
-void QueuePlacementTicker(void* queue, const TickRequest* request) __asm__("Fn_7100AFBCA8");  // 0x7100AFBCA8
-
-// AddTicker for the two signals that have a queue function of their own
-// profile: _ZL11AddTickerToPhP6TickerPFvPvPK11TickRequestE
-[[gnu::always_inline]] static inline void AddTickerTo(u8* signal, Ticker* ticker,
-                                                      void (*queue)(void*, const TickRequest*)) {
-    struct Signal {
-        u8 _00[0x40];
-        Ticker mFirst;     // 0x40, the ends of both lists
-        bool mBusy;        // 0x80
-        u8 _81[7];
-        u8 mQueue[0x78];   // 0x88
-    };
-    Signal* to = (Signal*)signal;
-    if (ticker->mSignal == (TickSignal*)to)
-        return;
-    if (ticker->mSignal)
-        ticker->mSignal->Remove(ticker);  // cold
-    ticker->mSignal = (TickSignal*)to;
-    ticker->mAllLinks[0] = &to->mFirst;
-    ticker->mAllLinks[1] = to->mFirst.mAllLinks[1];
-    to->mFirst.mAllLinks[1] = ticker;
-    ((Ticker*)ticker->mAllLinks[1])->mAllLinks[0] = ticker;
-    if (to->mBusy) {
-        TickRequest request = {ticker, 2};  // cold
-        queue(to->mQueue, &request);        // cold
-        return;                             // cold
-    }
-    ticker->mNext = &to->mFirst;
-    ticker->mPrev = to->mFirst.mPrev;
-    to->mFirst.mPrev = ticker;
-    ticker->mPrev->mNext = ticker;
-}
-
-template <typename T>
-[[gnu::always_inline]] static inline void InitTicker(Ticker& ticker, T* target, void (T::*function)(StateContext*, f32)) {
-    ticker.mNext = nullptr;
-    ticker.mSignal = nullptr;
-    ticker.mPrev = nullptr;
-    ticker.mAllLinks[0] = nullptr;
-    ticker.mAllLinks[1] = nullptr;
-    ticker.mTarget = (Ticker::Target*)target;
-    ticker.mFunction = (void (Ticker::Target::*)(StateContext*, f32))function;
-}
+void QueueAnimationTicker(SignalDeque* queue, const SignalRequest* request) __asm__("Fn_710003CE70");  // 0x710003CE70
+void QueuePlacementTicker(SignalDeque* queue, const SignalRequest* request) __asm__("Fn_7100AFBCA8");  // 0x7100AFBCA8
 
 // profile: _ZL5ResetR15ComponentUnique
 [[gnu::always_inline]] static inline void Reset(ComponentUnique& object) {
@@ -187,10 +139,10 @@ template <typename T>
 [[gnu::always_inline]] CImageWidget::CImageWidget(ComponentCreateDesc* desc) {
     new ((void*)this)::Component(desc);
     *(const void**)this = vt_CImageWidget;
-    InitTicker(mInputTicker, this, &CImageWidget::TickInput);
-    InitTicker(mTicker, this, &CImageWidget::Tick);
-    InitTicker(mAnimationTicker, this, &CImageWidget::TickAnimation);
-    InitTicker(mPlacementTicker, this, &CImageWidget::TickPlacement);
+    mInputTicker.Init(this, &CImageWidget::TickInput);
+    mTicker.Init(this, &CImageWidget::Tick);
+    mAnimationTicker.Init(this, &CImageWidget::TickAnimation);
+    mPlacementTicker.Init(this, &CImageWidget::TickPlacement);
     new (&mImage) OwnedRenderer(MakeRenderer());
     memset(&mCalls, 0, 0x90);  // up to mMaterials
     mHasPositionLink = false;
@@ -410,15 +362,15 @@ void CImageWidget::OnStateChange(StateContext* ctx, Message* msg) {
 }
 
 [[gnu::always_inline]] inline void CImageWidget::StartAnimationTicker(bool active) {
-    mAnimationTicker.mFunction = (void (Ticker::Target::*)(StateContext*, f32))&CImageWidget::TickAnimation;
-    AddTickerTo(mEntity->mRoom->mAnimationTickSignal, &mAnimationTicker, QueueAnimationTicker);
+    mAnimationTicker.SetFunction(&CImageWidget::TickAnimation);
+    AddLinkTo((DeferredSignal*)mEntity->mRoom->mAnimationTickSignal, &mAnimationTicker, QueueAnimationTicker);
     mAnimationTicker.SetActive(active);
 }
 
 // 0x71010077D4
 void CImageWidget::RegisterTickers() {
     bool active = IsActive();
-    AddTickerTo(mEntity->mRoom->mPlacementTickSignal, &mPlacementTicker, QueuePlacementTicker);
+    AddLinkTo((DeferredSignal*)mEntity->mRoom->mPlacementTickSignal, &mPlacementTicker, QueuePlacementTicker);
     mPlacementTicker.SetActive(active && !mProps->mOnlyNearPlayer);
     mInputTicker.Remove();
     mTicker.Remove();
@@ -426,18 +378,18 @@ void CImageWidget::RegisterTickers() {
     Reset(mModelEvents);
     Reset(mSpriteEvents);
     if (mCalls.mInputTick.IsSet()) {
-        AddTicker(mEntity->mRoom->mInputTickSignal, &mInputTicker);
+        AddLink(mEntity->mRoom->mInputTickSignal, &mInputTicker);
         mInputTicker.SetActive(active);
     }
     if (mCalls.mTick.IsSet()) {
-        AddTicker(mEntity->mRoom->mTickSignal, &mTicker);
+        AddLink(mEntity->mRoom->mTickSignal, &mTicker);
         mTicker.SetActive(active);
     }
     ImageRenderer* renderer = mImage.mRenderer;
     if (!renderer)
         return;
     if (SpriteRenderer* sprite = renderer->AsSprite()) {
-        EventCall call = {this, &CImageWidget::OnSpriteEvent, nullptr};
+        EventCall call(this, &CImageWidget::OnSpriteEvent);
         Take(mSpriteEvents, SubscribeSprite(&sprite->mEvents, &call));
     } else if (CharacterRenderer* character = renderer->AsCharacter()) {
         AnimatedCharacter* model = character->mCharacter;
@@ -446,7 +398,7 @@ void CImageWidget::RegisterTickers() {
         StartAnimationTicker(active);
         const CharacterAsset::Animations* animations = model->mAsset->mAnimations;
         if (animations && animations->Has(CharacterAsset::Animations::kUnk8)) {
-            EventCall call = {this, &CImageWidget::OnModelEvent, nullptr};
+            EventCall call(this, &CImageWidget::OnModelEvent);
             Take(mModelEvents, SubscribeCharacter(character, &call));
         }
     } else if (renderer->AsCrowd()) {
@@ -513,26 +465,6 @@ extern const Vec3 kNoPosition __asm__("g_71013D1CA8");      // 0x71013D1CA8, the
 u32 FindLinkedEntity(CEntityComponent* self, void* table, u32 kind, const EntityFilter* filter)
     __asm__("Fn_710008307C");  // 0x710008307C
 
-// type 27807e39
-struct MaterialComponent {
-    struct Resource {
-        u8 _00[0x38];
-        TSharedPtr<PlacementMaterial> mMaterial;  // 0x38
-    };
-    [[gnu::always_inline]] TSharedPtr<PlacementMaterial> GetMaterial() const {
-        PlacementMaterial* material = nullptr;
-        RefCounted* owner = &gNullResource;
-        if (mResource) {
-            material = mResource->mMaterial.mPtr;  // cold
-            owner = mResource->mMaterial.mOwner;   // cold
-        }
-        owner->AddRef();
-        return TSharedPtr<PlacementMaterial>(material, owner, TSharedPtr<PlacementMaterial>::AdoptTag());
-    }
-
-    u8 _00[0xC0];
-    Resource* mResource;  // 0xC0
-};
 MaterialComponent* FindLinkedMaterial(MaterialEntities* room, StateContext* ctx, CEntityComponent* self, u32 kind)
     __asm__("Fn_71000833E0");  // 0x71000833E0
 

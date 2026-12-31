@@ -3,15 +3,9 @@
 // Names are guesses.
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "util/Ring.h"
 
-struct Ring {
-    s32 mCount;     // 0x00
-    u8 _04[4];
-    u64 mCapacity;  // 0x08
-    Vec3* mData;    // 0x10
-    Vec3* mHead;    // 0x18
-    Vec3* mTail;    // 0x20, one past the newest
-};
+typedef PointerRing<Vec3> Ring;
 
 // nullptr marks the end
 struct RingIter {

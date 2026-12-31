@@ -1,9 +1,14 @@
 // Move assignment of six {plain array, array of ref-holding items} groups. Names are guesses.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
 template <typename T>
-struct MoveArray {
+struct MoveArray : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
+
     void Clear() {
         for (T *it = mData, *end = mData + mCount; it != end; ++it)
             it->~T();
@@ -20,10 +25,6 @@ struct MoveArray {
         other.mCapacity = 0;
         other.mData = nullptr;
     }
-
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
 };
 
 struct PlainItem {};

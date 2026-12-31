@@ -9,7 +9,7 @@ extern ENGINE_API RefCounted gNullResourceRelaxed __asm__("g_7101825338");  // 0
 class Job8AC2D0 : public JobBase {
 public:
     Job8AC2D0();  // 0x71008AC2D0
-    void Prepare() override;  // key function: the vtable is not emitted here
+    int Run() override;  // 0x71011E1338; key function: the vtable is not emitted here
 
     u64 mValue;                 // 0x40
     TRef<RefCounted> mResource;  // 0x48

@@ -10,7 +10,7 @@
 #include "game/SharedSource.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
-#include "util/HeapArray.h"
+#include "util/OwnedHeapArray.h"
 #include "util/KeyedSharedPtr.h"
 #include "main/Module.h"
 #include "util/Heap.h"
@@ -21,15 +21,6 @@
 #include "util/ValueBlock.h"
 #include "util/VirtualSlots.h"
 
-struct Vec : HeapArray<void> {
-    Vec() : HeapArray{0, 0, nullptr} {}
-    Vec(Vec&& o) : HeapArray{o.mCount, o.mCapacity, o.mData} {
-        o.mCount = 0;
-        o.mCapacity = 0;
-        o.mData = nullptr;
-    }
-};
-
 // the value Fn_710050DF30 makes (0x58 bytes)
 struct Value {
     u8 mOwned0;   // 0x00
@@ -38,15 +29,15 @@ struct Value {
     void* mPtr1;  // 0x18
     u8 mOwned2;   // 0x20
     void* mPtr2;  // 0x28
-    Vec mVec0;  // 0x30
-    Vec mVec1;  // 0x40
+    MovedArray mVec0;  // 0x30
+    MovedArray mVec1;  // 0x40
     u8 m50;       // 0x50
 
     Value() : mOwned0(0), mPtr0(nullptr), mOwned1(0), mPtr1(nullptr), mOwned2(0), mPtr2(nullptr),
                     mVec0(), mVec1() {}
     Value(Value&& o)
         : mOwned0(o.mOwned0), mPtr0(o.mPtr0), mOwned1(o.mOwned1), mPtr1(o.mPtr1), mOwned2(o.mOwned2),
-          mPtr2(o.mPtr2), mVec0(static_cast<Vec&&>(o.mVec0)), mVec1(static_cast<Vec&&>(o.mVec1)),
+          mPtr2(o.mPtr2), mVec0(static_cast<MovedArray&&>(o.mVec0)), mVec1(static_cast<MovedArray&&>(o.mVec1)),
           m50(o.m50) {
         o.mOwned0 = 0;
         o.mOwned1 = 0;

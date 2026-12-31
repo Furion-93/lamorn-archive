@@ -1,16 +1,7 @@
 #pragma once
 // Ring buffer insert shared by RingU32InsertB/C (src/b5/RingU32Insert.cpp). Names are guesses.
 #include "math/MinMax.h"
-#include "types.h"
-
-// same layout as in util/RingU32Reserve.cpp
-struct RingU32 {
-    u32* mData;     // 0x00
-    u64 mHead;      // 0x08
-    u64 mTail;      // 0x10
-    s32 mCapacity;  // 0x18
-    s32 mCount;     // 0x1C
-};
+#include "util/Ring.h"
 
 void RingU32ReserveB(RingU32* ring, u64 capacity);
 void RingU32ReserveC(RingU32* ring, u64 capacity);

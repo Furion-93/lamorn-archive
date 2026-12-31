@@ -3,7 +3,6 @@
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
 
-struct Matrix34;
 struct Pose;
 EntityBase* CastToPosed(EntityBase* e) __asm__("_Z16CastEntity6F9160P10EntityBase");                     // 0x71006F9160
 const Matrix34* GetJointMatrix(const Pose* p, u16 index) __asm__("_Z15GetMatrix7215BCPK10Pose7215BCt");  // 0x71007215BC
@@ -21,8 +20,6 @@ SenderInfo MakeSenderAtJoint(const JointFollower* self, StateContext* ctx, u16 j
     EntityBase* e = FindAliveEntity(EntitiesOf(ctx), self->mTarget);
     const Matrix34* m = GetJointMatrix((const Pose*)CastToPosed(e), joint);
     SenderInfo sender;
-    sender.sender = self->mId;
-    sender.valid = true;
-    memcpy(sender.ref, m, sizeof(sender.ref));
+    FillSender(sender, self->mId, m);
     return sender;
 }

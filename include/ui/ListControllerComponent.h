@@ -119,7 +119,7 @@ public:
     f32 mCooldown;                     // 0x100, seconds until input is read again
     bool mInputWanted;                 // 0x104
     bool mInputEnabled;                // 0x105, mInputWanted since the last tick
-    OwnedPtr<MoveModifier> mModifier;  // 0x108
+    RareOwnedPtr<MoveModifier> mModifier;  // 0x108
     f32 mNumRowsToMove;                // 0x110, that mLayoutList scrolls at once
     bool mScrolls;                     // 0x114
     u32 mLayoutList;                   // 0x118, LayoutList

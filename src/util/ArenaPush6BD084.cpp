@@ -2,6 +2,7 @@
 // (at least 4) when it is full. Names are guesses.
 #include "types.h"
 #include "unk/InlineVec.h"
+#include "util/ArenaArray.h"
 #include "util/DoubledCapacity.h"
 
 // as in src/util/ArenaPodReserve.cpp
@@ -12,22 +13,15 @@ struct Elem {
     Head mHead;
     u32 mTail;
 };
-struct ShapeArena;
-struct ArenaArray {
-    ShapeArena* mArena;  // 0x00
-    void* mArenaBuf;     // 0x08
-    s32 mCount;          // 0x10
-    s32 mCapacity;       // 0x14
-    Elem* mData;         // 0x18
-};
+typedef ArenaArray<Elem> ElemArray;
 
-void ReserveArena(ArenaArray* a, u64 count) __asm__("_Z18ReserveArena7632CCP16ArenaArray7632CCm");  // 0x71007632CC
+void ReserveArena(ElemArray* a, u64 count) __asm__("_Z18ReserveArena7632CCP16ArenaArray7632CCm");  // 0x71007632CC
 
-void PushArena(ArenaArray* a, const Elem* e)
+void PushArena(ElemArray* a, const Elem* e)
     __asm__("_Z15PushArena6BD084P16ArenaArray7632CCPK10Elem7632CC");  // 0x71006BD084
 
 // 0x71006BD084
-void PushArena(ArenaArray* a, const Elem* e) {  // hot 100000
+void PushArena(ElemArray* a, const Elem* e) {  // hot 100000
     if (a->mCount >= a->mCapacity)
         ReserveArena(a, DoubledCapacity(a->mCapacity));  // cold
     Elem* dst = &a->mData[a->mCount++];

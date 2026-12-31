@@ -5,7 +5,7 @@
 
 // 0x71007C8C2C
 bool TaskGroup::Wait(u32 mask) {
-    ScopedLock lock(&mMutex);
+    ScopedLock lock(&mMutex.mMutex);
     bool done = true;
     for (TrackedTask* task = mTasks.begin(); task != mTasks.end();) {
         if (!((mask >> task->mIndex) & 1)) {

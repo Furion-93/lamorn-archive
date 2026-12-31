@@ -1,7 +1,8 @@
-// Collects a list of callbacks (a small vector with 5 inline entries of 0x90 bytes), tells the
-// listener at 0x48 about it, then destroys the list. Names are guesses.
+// Collects a list of callbacks (a small vector with 5 inline entries of 0x90 bytes) and switches the signal link of
+// the component; then the list goes away unused. Names are guesses.
 #include "game/ComponentState.h"
 #include "util/Heap.h"
+#include "util/SignalLink.h"
 
 struct CallbackImpl {
     virtual void Unk0();
@@ -23,19 +24,19 @@ struct CollectedCallback {
 };
 
 struct CollectedCallbacks {
-    s32 mTotal;                      // 0x000
-    u8 mOnHeap;                      // 0x004
+    s32 mCount;                      // 0x000
+    u8 mIsOnHeap;                      // 0x004
     s32 mInlineCount;                // 0x008
     u32 mPad0C;
     u8 mInline[5][0x90];             // 0x010
     s32 mHeapCount;                  // 0x2E0
     s32 mHeapCapacity;               // 0x2E4
     CollectedCallback* mHeapData;        // 0x2E8
-    CollectedCallback* mBegin;           // 0x2F0
+    CollectedCallback* mData;           // 0x2F0
 
     CollectedCallbacks()
-        : mTotal(0), mOnHeap(0), mInlineCount(0), mHeapCount(0), mHeapCapacity(0), mHeapData(nullptr),
-          mBegin((CollectedCallback*)mInline) {}
+        : mCount(0), mIsOnHeap(0), mInlineCount(0), mHeapCount(0), mHeapCapacity(0), mHeapData(nullptr),
+          mData((CollectedCallback*)mInline) {}
 
     // profile: _ZN18CollectedCallbacksD2Ev
     ~CollectedCallbacks() {
@@ -53,30 +54,22 @@ struct CollectedCallbacks {
     }
 };
 
-struct CallbacksListener {
-    virtual void Unk0();
-    virtual void Unk1();
-    virtual void OnCallbacks(void* owner, bool enabled);
-};
-
-struct CallbacksOwner {
+struct LinkedComponent {
     u8 mPad0[0x1C];
     u8 mFlags;                // 0x1C
     u8 mPad1D[0x40 - 0x1D];
-    u8 mOwner[8];               // 0x40
-    CallbacksListener* mListener;   // 0x48
-    u8 mPad50[0xC8 - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 _80[0xC8 - 0x80];
     void* mUnkC8;               // 0xC8
 };
 
-void Collect(CallbacksOwner* self, void* arg, CollectedCallbacks* out, s32 id) __asm__("Fn_71000876F0");
+void Collect(LinkedComponent* self, void* arg, CollectedCallbacks* out, s32 id) __asm__("Fn_71000876F0");
 
-void Notify(CallbacksOwner* self, void* arg) __asm__("fn_710008758C");
+void UpdateLink(LinkedComponent* self, void* arg) __asm__("fn_710008758C");
 
 // 0x710008758C
-void Notify(CallbacksOwner* self, void* arg) {  // hot
+void UpdateLink(LinkedComponent* self, void* arg) {  // hot
     CollectedCallbacks list;
     Collect(self, arg, &list, -1);
-    if (CallbacksListener* l = self->mListener)
-        l->OnCallbacks(self->mOwner, IsActiveState(self->mFlags) | (self->mUnkC8 != nullptr));
+    self->mLink.SetActive(IsActiveState(self->mFlags) | (self->mUnkC8 != nullptr));
 }

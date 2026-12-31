@@ -160,6 +160,7 @@ public:
         }
         Barrier(cmd);
         vk.CmdWriteTimestamp2(cmd, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, mPool, (uint32_t)t * 2 + 1);
+        SkipBusy();
         Submit();
         return true;
     }

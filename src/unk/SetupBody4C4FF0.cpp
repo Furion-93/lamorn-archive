@@ -1,6 +1,7 @@
 #include "memory/Alloc.h"
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
+#include "util/HeapArray.h"
 
 static constexpr u32 kNoId = 0xFFFFFFFF;
 
@@ -69,11 +70,6 @@ inline PartRef::~PartRef() {
         mPtr->Destroy();
 }
 
-struct PartList {
-    s32 mCount;
-    Part** mItems;  // 0x08
-};
-
 struct LayoutA {
     u8 mCount;
     u8 _01[0x06 - 0x01];
@@ -103,8 +99,8 @@ struct LayoutB {
 struct LayoutC {
     u16 mCount;
     u8 _02[0x10 - 0x02];
-    PartList* mParts;      // 0x10
-    FieldDesc mFields[1];  // 0x18
+    HeapArray<Part*>* mParts;  // 0x10
+    FieldDesc mFields[1];      // 0x18
 };
 
 struct IdValue {
@@ -306,11 +302,11 @@ void SetupBody(SlotBody* self, Comp* comp) {
     Run(gOpsA, info->mCode1, self->mSlots[3], self->mSlots[2]);
 
     if (c) {
-        PartList* list = c->mParts;
+        HeapArray<Part*>* list = c->mParts;
         if (!list)
             return;
         #pragma nounroll
-        for (Part **it = list->mItems, **end = it + list->mCount; it != end; ++it) {
+        for (Part **it = list->mData, **end = it + list->mCount; it != end; ++it) {
             PartRef part((*it)->Make(comp));
             if (part.mPtr)
                 Attach(comp, part);

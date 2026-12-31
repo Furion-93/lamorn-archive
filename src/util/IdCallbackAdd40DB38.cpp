@@ -13,16 +13,9 @@
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/IdCallback.h"
 #include "util/PlacementNew.h"
 #include "util/SortedSearch.h"
-
-struct IdCallback {
-    u32 mId;
-    StoredCallback<void()> mCallback;  // 0x08
-
-    IdCallback(u32 id, const Callback<void()>& cb) : mId(id), mCallback(cb) {}
-    IdCallback(const IdCallback& o) : mId(o.mId), mCallback(o.mCallback) {}
-};
 
 struct IdCallbackArray : HeapArray<IdCallback> {
     IdCallback* Insert(IdCallback* pos, const IdCallback& item)

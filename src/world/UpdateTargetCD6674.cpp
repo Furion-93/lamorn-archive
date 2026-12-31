@@ -84,16 +84,16 @@ void PublishBikeTargets(BikeProjectile* self, EntityWorld* world, GameSession* s
         }
     }
     // clang-format off
-    TargetList list = self->mIsHeld || IsBikeShooting(self, world)
-                          ? TargetList(self->mAcquired)  // cold
-                          : TargetList();
+    OwnedTargetList list = self->mIsHeld || IsBikeShooting(self, world)
+                          ? OwnedTargetList(self->mAcquired)  // cold
+                          : OwnedTargetList();
     // clang-format on
-    *(TargetList*)c->mBikeAcquired = list;
+    c->mBikeAcquired.CopyFrom(list);
     PlayerState* player = GetState(world)->mSession->mPlayer;
     if (player) {
         if (*(u8*)&player->mModes & 0x60) {
-            *(TargetList*)c->mBikeTargets = self->mTargets;  // warm 100
-            *(TargetList*)c->mBikeUnkCA8 = self->mUnk17D8;  // warm 100
+            c->mBikeTargets.CopyFrom(self->mTargets);  // warm 100
+            c->mBikeUnkCA8.CopyFrom(self->mUnk17D8);  // warm 100
             s32 n = self->mAcquired.mCount;                         // warm 100
             Entity* key = nullptr;                            // warm 100
             if (n != 0) {                                           // warm 20
@@ -122,4 +122,4 @@ void PublishBikeTargets(BikeProjectile* self, EntityWorld* world, GameSession* s
             }
         }
     }
-}  // inline warm 50 ~TargetList
+}  // inline warm 50 ~OwnedTargetList

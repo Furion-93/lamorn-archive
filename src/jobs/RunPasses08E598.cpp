@@ -5,13 +5,13 @@
 // Status M: equiv REAL-EQUAL with tools/synth/RunPasses08E598.py; only the wait paths of the spin locks stay
 // uncovered (a lock is never held in one thread). The original is bigger (its back-off loops are copied).
 #include "jobs/HandleListJob.h"
+#include "jobs/JobSystem.h"
 #include "render/DrawCall.h"
 #include "util/Atomic.h"
 #include "util/HandleSteps.h"
+#include "util/HeapArray.h"
+#include "util/ListenerSlot.h"
 #include "util/VirtualSlots.h"
-
-struct JobQueueSystem;
-extern JobQueueSystem** gJobSystem __asm__("g_710182C830");  // 0x710182C830
 
 void UploadEntry(void* entry, RenderDrawContext* ctx, DrawView* view)
     __asm__("_Z9Init90BA4P8Obj90BA4PhS1_");  // 0x7100090BA4
@@ -20,10 +20,7 @@ JobHandle FlushUploads(void* uploads, void* jobOwner, u64 owner, DrawView* view)
 SharedHandle* AssignHandle(void* self, const SharedHandle* other) __asm__("fn_710008FBF0");          // 0x710008FBF0
 void AssignJobHandle(void* self, const JobHandle* other)
     __asm__("_Z16CopyAssign08F240P12Handle08F240PKS_");                                              // 0x710008F240
-void PushJob(JobQueueSystem* system, void* job) __asm__("Fn_71000C1350");                            // 0x71000C1350
-void SetJobState(JobQueueSystem* system, void* job, u64 state) __asm__("Fn_710008F360");             // 0x710008F360
 void Finish(void* owner, RenderDrawContext* ctx) __asm__("Fn_71000CB270");                           // 0x71000CB270
-void Attach(void* object, void* handle) __asm__("Fn_710008EE10");                                    // 0x710008EE10
 void DestroyJobHandle(void* handle) __asm__("_ZN9JobHandleD1Ev");                                    // 0x710008EC10
 
 // somebody who draws in views
@@ -47,8 +44,8 @@ struct ViewPass {
 
     // everybody in the list draws
     template <DrawFunction Function>
-    [[gnu::always_inline]] void Run(ViewDrawerList* list) {
-        for (ViewDrawerEntry *entry = list->mEntries, *end = entry + list->mCount; entry != end; ++entry)
+    [[gnu::always_inline]] void Run(HeapArray<ViewDrawerEntry>* list) {
+        for (ViewDrawerEntry *entry = list->mData, *end = entry + list->mCount; entry != end; ++entry)
             (entry->mDrawer->*Function)(mOwner, mContext, mView, entry);
     }
 
@@ -61,26 +58,14 @@ struct ViewPass {
 };
 static_assert(sizeof(ViewPass) == 0x28);
 
-class PassListener {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify();  // +0x10
-};
-
-struct PassListenerEntry {
-    u64 mUnk00;
-    PassListener* mListener;  // 0x08
-};
-
 // draws a deferred view
 struct PassJob {
     u8 _00[0x18];
-    void* mJob;                     // 0x18
-    s32 mNumListeners;              // 0x20
-    PassListenerEntry* mListeners;  // 0x28
+    JobBase* mJob;             // 0x18
+    s32 mNumListeners;         // 0x20
+    ListenerSlot* mListeners;  // 0x28
     u8 _30[8];
-    SharedHandle mHandle;           // 0x38
+    SharedHandle mGroup;            // 0x38, a HandleListJob: the drawing belongs to it
     void* mOwner;                   // 0x48
     u8 _50[8];
     ViewPass mPass;                 // 0x58
@@ -111,31 +96,31 @@ struct LocalJobHandle {
     void* mJob;
 };
 
-// makes the job wait for the uploads when both exist; both handles stay empty otherwise
+// makes the uploads a child of the group when both exist; both handles stay empty otherwise
 struct UploadDependency {
     [[gnu::always_inline]] UploadDependency(PassJob* self, const JobHandle& uploads) {
-        if (self->mHandle.mObject && uploads.mJob) {
-            AddDependency((HandleListJobRef*)&self->mHandle, &uploads);
-            AssignHandle(&mWaiting, &self->mHandle);
+        if (self->mGroup.mObject && uploads.mJob) {
+            AddChild((HandleListJobRef*)&self->mGroup, &uploads);
+            AssignHandle(&mGroup, &self->mGroup);
             AssignJobHandle(&mUploads, &uploads);
         }
     }
 
-    LocalHandle mWaiting;
+    LocalHandle mGroup;
     LocalJobHandle mUploads;
 };
 
 [[gnu::always_inline]] static inline void QueueJob(PassJob* self, ViewPass* pass, UploadDependency& dependency) {
-    void* job = self->mJob;
-    PushJob(*gJobSystem, job);
-    SetJobState(*gJobSystem, job, 9);
+    JobBase* job = self->mJob;
+    gJobSystem->Queue()->Submit(job);
+    gJobSystem->Queue()->RunUntilDone(job, 1 << 0 | 1 << 3);
     Finish(self->mOwner, pass->mContext);
-    if (dependency.mWaiting.mObject)
-        Attach(dependency.mWaiting.mObject, &dependency.mUploads);
+    if (dependency.mGroup.mObject)
+        RemoveChild((HandleListJob*)dependency.mGroup.mObject, (JobHandle*)&dependency.mUploads);
 }
 
 [[gnu::always_inline]] static inline void ResetJob(PassJob* self) {
-    for (PassListenerEntry *entry = self->mListeners, *end = entry + self->mNumListeners; entry != end; ++entry)
+    for (ListenerSlot *entry = self->mListeners, *end = entry + self->mNumListeners; entry != end; ++entry)
         entry->mListener->Notify();
     StoreRelease(&self->mIsDone[0], 0);
     StoreRelease(&self->mIsDone[1], 0);
@@ -203,7 +188,7 @@ void DrawInView(PassJob* self, ViewPass* pass) {
 
     view = pass->mView;
     if (view->mLastDrawers.mCount) {
-        ViewDrawerList last = view->mLastDrawers;
+        HeapArray<ViewDrawerEntry> last = view->mLastDrawers;
         DrawView::PassKind old = view->SetPassKind(pass->mKind, pass->mUnk3B8);
         pass->Run<&ViewDrawer::DrawLast>(&last);
         view->mKind = old.mKind;

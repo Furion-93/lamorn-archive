@@ -4,6 +4,7 @@
 // factories that place them in the description's arena (ArenaAlloc) and run the base constructor
 // inline. Names are guesses.
 #include "util/Heap.h"
+#include "util/SignalLink.h"
 
 extern u8 kComponentBaseVtable[] __asm__("g_71017BDA60");  // ComponentBase vtable
 
@@ -61,13 +62,13 @@ struct Component {
         first.owned = desc->first.owned;
         first.ptr = desc->first.ptr;
         desc->first.owned = false;
-        id = desc->id;
+        mHandle = desc->id;
         kind = 0;
         flag = desc->flag;
         active = 1;
         bit5 = 0;
         bits6 = 3;
-        _20 = nullptr;
+        mEntity = nullptr;
         second.owned = desc->second.owned;
         second.ptr = desc->second.ptr;
         desc->second.owned = false;
@@ -96,35 +97,30 @@ struct Component {
         return (const T*)second.ptr;
     }
 
+    // the bits after the kind at once, for the constants of game/ComponentState.h
+    [[gnu::always_inline, gnu::nodebug]] u32 StateBits() const { return ((const u8*)this)[0x1C] & 0xF8; }
+
     const void* vtable;                         // 0x00
     ComponentRef<SharedArrays> first;           // 0x08
-    u32 id;                                     // 0x18
+    u32 mHandle;                                // 0x18
     u8 kind : 3;                                // 0x1C
     u8 flag : 1;
     u8 active : 1;
     u8 bit5 : 1;
     u8 bits6 : 2;
     u8 _1D[3];
-    void* _20;                                  // 0x20
+    struct Entity* mEntity;                     // 0x20, that it belongs to
     ComponentRef<ComponentOwnedObject> second;  // 0x28
 };
 SIZE_ASSERT(Component, 0x38);
 
-// type-erased callable: the implementation object destroys the storage it lives in
-struct CallbackImpl {
-    virtual void Unk00();
-    virtual void Destroy(void* storage);  // +0x08
+// the link of a component to a signal, for example to the one that comes every tick (Ticker, include/ui/Ticker.h)
+struct ComponentListener : SignalLink {
+    [[gnu::always_inline]] ComponentListener(void* target, void (*function)())
+        : SignalLink((Target*)target, FunctionAt(function)) {}
+    [[gnu::always_inline]] ~ComponentListener() { Remove(); }
 };
-
-struct Callback {
-    [[gnu::always_inline]] ~Callback() {
-        if (mImpl)
-            mImpl->Destroy(this);
-        mImpl = nullptr;
-    }
-    u64 mStorage;         // 0x00
-    CallbackImpl* mImpl;  // 0x08
-};
+SIZE_ASSERT(ComponentListener, 0x40);
 
 // value with a "has value" flag after it; destroyed only when set
 template <typename T>
@@ -142,6 +138,8 @@ struct ComponentOptional {
 // fixed-capacity array: the count, then the elements in place; the first count are destroyed
 template <typename T, s32 N>
 struct ComponentFixedArray {
+    [[gnu::always_inline]] ComponentFixedArray() {}
+    [[gnu::always_inline]] explicit ComponentFixedArray(s32 count) : mCount(count) {}
     [[gnu::always_inline]] ~ComponentFixedArray() {
         for (s64 i = 0; i < mCount; i++)
             mItems[i].~T();

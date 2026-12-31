@@ -2,7 +2,6 @@
 // (base vtables 0x71017E3790 and 0x71017F8DD0). Names are guesses.
 #include "ui/ImageRenderer.h"
 #include "util/RefCounted.h"
-#include "util/Opaque.h"
 
 extern u8 gVtblBase[] __asm__("g_71017E3790");
 extern u8 gVtblMid[] __asm__("g_71017F8DD0");
@@ -41,7 +40,6 @@ struct ObjectBase {
     ObjectBase(const KeyedRef& ref) __asm__("_ZN16ObjectBase655B20C2ERK14KeyedRef655B20");  // 0x7100655B20
 };
 
-// m: scheduling and registers of the null-object address differ
 // 0x7100655B20
 ObjectBase::ObjectBase(const KeyedRef& ref) {
     mVtbl = gVtblBase;
@@ -62,5 +60,5 @@ ObjectBase::ObjectBase(const KeyedRef& ref) {
         mColors[i] = {1.0f, 1.0f, 1.0f, 1.0f};
     mInit = gInit;
     mUnk0D0 = 0;
-    Opaque(null)->AddRef();
+    null->AddRef();
 }

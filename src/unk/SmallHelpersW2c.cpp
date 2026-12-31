@@ -1,5 +1,6 @@
 // Small helpers without a better home (round 4). Names are guesses.
 #include "game/ComponentState.h"
+#include "game/MessageHead.h"
 #include "game/ValueRange.h"
 #include "main/Module.h"
 #include "math/Near.h"
@@ -9,9 +10,11 @@
 #include "unk/LoadNext.h"
 #include "util/Atomic.h"
 #include "util/CString.h"
+#include "util/HeapArray.h"
 #include "util/LinkedNodes.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
+#include "util/PairListener.h"
 #include "util/SharedPtr.h"
 #include "util/VirtualSlots.h"
 
@@ -141,15 +144,6 @@ struct IdShared57370C {
 IdShared57370C::IdShared57370C() : mId(gEmptyObjId) {}
 
 // --- forwards a call to every listener of an array
-struct PairListener : VirtualSlots<3> {
-    virtual void Notify(void* a, void* b);  // 0x18
-};
-
-struct PairListenerEntry {
-    void* mKey;
-    PairListener* mListener;
-};
-
 struct Event {
     u8 mUnk00[0x20];
     void* mData;  // 0x20
@@ -217,25 +211,20 @@ struct OwnerListenerEntry {
     void* mUnk08;
 };
 
-struct Listeners {
-    s32 mCount;                    // 0x00
-    OwnerListenerEntry* mEntries;  // 0x08
-};
-
 struct ListenedOwner {
     u8 mUnk000[0x20];
     void* mData;            // 0x020
     u8 mUnk028[0x118 - 0x28];
-    Listeners* mListeners;  // 0x118
+    HeapArray<OwnerListenerEntry>* mListeners;  // 0x118
 
     void NotifyListeners(void* a) __asm__("_ZN11Owner80160015NotifyListenersEPv");  // 0x7100801600
 };
 
 // 0x7100801600
 void ListenedOwner::NotifyListeners(void* a) {
-    if (Listeners* l = mListeners) {
+    if (HeapArray<OwnerListenerEntry>* l = mListeners) {
 #pragma nounroll
-        for (OwnerListenerEntry *it = l->mEntries, *end = l->mEntries + l->mCount; it != end; ++it)
+        for (OwnerListenerEntry *it = l->mData, *end = l->mData + l->mCount; it != end; ++it)
             it->mListener->Notify(a, this, mData);
     }
 }
@@ -668,34 +657,29 @@ CodedValues ParseCodedValues(const char* s) {
     return {-1, 0.0f, 0.0f, 0.0f};
 }
 
-// --- an id, an optional 0x30-byte block, a value and a shared pointer
-struct Record {
-    u64 mIdA;                 // 0x00
-    u32 mIdB;                 // 0x08
-    u8 mBlock[0x30];          // 0x0C
-    u8 mHasBlock;             // 0x3C
-    u64 mUnk40;               // 0x40
-    TSharedPtr<void> mPtr;    // 0x48
+// --- a message as a component keeps it (MessageRecord in ui/MessageRecord.h)
+struct KeptMessage : MessageHead {
+    TSharedPtr<void> mPayload;  // 0x48
 
-    Record& operator=(const Record& o) __asm__("_ZN12Record87BEA8aSERKS_");  // 0x710087BEA8
+    KeptMessage& operator=(const KeptMessage& o) __asm__("_ZN12Record87BEA8aSERKS_");  // 0x710087BEA8
 };
 
 // m: clang shrink-wraps the prologue past the self-assignment check; the rest matches
 // 0x710087BEA8
-Record& Record::operator=(const Record& o) {  // hot
-    mIdA = o.mIdA;
-    mIdB = o.mIdB;
+KeptMessage& KeptMessage::operator=(const KeptMessage& o) {  // hot
+    __builtin_memcpy(&mFrom, &o.mFrom, sizeof(mFrom) + sizeof(mTarget));  // both in one piece
+    mSender.sender = o.mSender.sender;
     if (this != &o) {
-        if (o.mHasBlock) {
-            u8 had = mHasBlock;  // cold
-            CopyBytes(mBlock, o.mBlock, sizeof(mBlock));  // cold
+        if (o.mSender.mPlace.mValid) {
+            u8 had = mSender.mPlace.mValid;  // cold
+            CopyBytes(&mSender.mPlace.mMatrix, &o.mSender.mPlace.mMatrix, sizeof(Matrix34));  // cold
             if (!had)  // cold
-                mHasBlock = true;  // cold
+                mSender.mPlace.mValid = true;  // cold
         } else {
-            mHasBlock = false;
+            mSender.mPlace.mValid = false;
         }
-        mUnk40 = o.mUnk40;
-        mPtr = o.mPtr;
+        __builtin_memcpy(&mId, &o.mId, sizeof(mId) + sizeof(mState));
+        mPayload = o.mPayload;
     }
     return *this;
 }

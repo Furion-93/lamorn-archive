@@ -13,8 +13,6 @@ struct RefPairVector {
         __asm__("_ZN19RefPairVector800B545EraseEP13RefPair800B54S1_");  // 0x7100800B54
 };
 
-// M: the two cold Destroy blocks are in the other order, and the AddRef retry branch goes back to
-// the address add (one instruction earlier)
 // 0x7100800B54
 OwnedKeyedRef* RefPairVector::Erase(OwnedKeyedRef* first, OwnedKeyedRef* last) {
     if (first == last)
@@ -27,16 +25,14 @@ OwnedKeyedRef* RefPairVector::Erase(OwnedKeyedRef* first, OwnedKeyedRef* last) {
     }
     OwnedKeyedRef* data = mData;
     s64 n = first - data;
-    RefCounted* null = &gNullResourceDirect;
 #pragma nounroll
     for (OwnedKeyedRef* src = last; src != mData + mCount; ++src) {
         OwnedKeyedRef* dst = &data[n];
         dst->mKey = src->mKey;
         dst->mRef.mPtr = src->mRef.mPtr;
         src->mKey = 0;
-        src->mRef.mPtr = null;
-        asm volatile("" : "+r"(null));  // keeps the address in one register, its +8 in the loop
-        null->AddRef();
+        src->mRef.mPtr = &gNullResource;
+        gNullResource.AddRef();
         if (DropCount(&src->mRef.mPtr->mRefCount) <= 0)
             src->mRef.mPtr->Destroy();  // warm 10
         n++;

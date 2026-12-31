@@ -5,6 +5,7 @@
 #include "game/PlayerAim.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
@@ -47,12 +48,8 @@ struct MoverList {
         return;
     u32* data = (u32*)AllocArray((s64)capacity * sizeof(u32));
     u32* old = array->mData;
-    if (s64 count = array->mCount) {
-        u32* to = data;
-        for (s64 left = count * sizeof(u32); left != 0; left -= sizeof(u32))
-            *to++ = *old++;
-        old = array->mData;
-    }
+    if (array->mCount != 0)
+        old = CopyItemsTo(array, data);
     HeapFree(old);
     array->mData = data;
     array->mCapacity = capacity;

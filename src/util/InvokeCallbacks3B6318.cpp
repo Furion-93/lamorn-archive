@@ -14,13 +14,13 @@ void ReserveCallbacks(HeapArray<InlineCallback>* a, u64 count)
     __asm__("_Z22ReserveCallbacks3B73DCP13CallbackArraym");  // 0x71003B73DC
 
 struct Obj3B6610 {
-    s32 mTotal;                   // 0x000
-    u8 mOnHeap;                   // 0x004
+    s32 mCount;                   // 0x000
+    u8 mIsOnHeap;                   // 0x004
     s32 mInlineCount;             // 0x008
     u32 mPad0C;
     u8 mInline[32][0x20];             // 0x010
     HeapArray<InlineCallback> mHeap;  // 0x410
-    InlineCallback* mBegin;           // 0x420
+    InlineCallback* mData;           // 0x420
 };
 
 u64 Init(Obj3B6610* self, u64 count) __asm__("_Z10Init3B6610P9Obj3B6610m");  // 0x71003B6610, moves to the heap past 32
@@ -41,15 +41,15 @@ void InvokeCallbacks(Owner* self, void* first, void* second) __asm__("fn_71003B6
 void InvokeCallbacks(Owner* self, void* first, void* second) {
     s32 n = self->mCount;  // hot
     Obj3B6610 copy;
-    copy.mTotal = 0;
-    copy.mOnHeap = 0;
+    copy.mCount = 0;
+    copy.mIsOnHeap = 0;
     copy.mInlineCount = 0;
     copy.mHeap.mCount = 0;
     copy.mHeap.mCapacity = 0;
     copy.mHeap.mData = nullptr;
-    copy.mBegin = (InlineCallback*)copy.mInline;
+    copy.mData = (InlineCallback*)copy.mInline;
     Init(&copy, n);
-    if (copy.mOnHeap) {
+    if (copy.mIsOnHeap) {
         HeapArray<InlineCallback>* a = &copy.mHeap;
         if ((u32)a->mCapacity < (u32)n) {
             InlineCallback* data = (InlineCallback*)HeapAllocArray((s64)n * sizeof(InlineCallback));
@@ -65,25 +65,25 @@ void InvokeCallbacks(Owner* self, void* first, void* second) {
             a->mData = data;
             a->mCapacity = n;
         }
-        copy.mBegin = a->mData;
+        copy.mData = a->mData;
     }
     #pragma nounroll
     for (InlineCallback *it = self->mData, *end = it + self->mCount; it != end; ++it) {
-        Init(&copy, copy.mTotal + 1);
-        if (copy.mOnHeap) {
+        Init(&copy, copy.mCount + 1);
+        if (copy.mIsOnHeap) {
             HeapArray<InlineCallback>* a = &copy.mHeap;
             if (a->mCount >= a->mCapacity)
                 ReserveCallbacks(a, DoubledCapacity(a->mCapacity));  // cold
             new (&a->mData[a->mCount++]) InlineCallback(*it);
-            copy.mBegin = a->mData;
+            copy.mData = a->mData;
         } else {
             new (copy.mInline[copy.mInlineCount]) InlineCallback(*it);
             copy.mInlineCount++;
         }
-        copy.mTotal++;
+        copy.mCount++;
     }
     #pragma nounroll
-    for (InlineCallback *it = copy.mBegin, *end = it + copy.mTotal; it != end; ++it)
+    for (InlineCallback *it = copy.mData, *end = it + copy.mCount; it != end; ++it)
         (*it)(first, second);
     HeapFree(copy.mHeap.mData);
 }

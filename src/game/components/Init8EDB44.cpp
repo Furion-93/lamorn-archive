@@ -132,20 +132,20 @@ void Activate(TurnComponent* self, EntityWorld* world) {
     u32 h = entity->GetCounted(0x986AD9EA);
     if (h != kNullHandle) {
         if (void* linked = Linked(FindAliveEntity(world, h))) {
-            BoundCallback cb = {self, (void*)&OnUnk2F582746, 0, 0};
+            BoundCallback cb = {self, (void*)&OnUnk2F582746};
             AddNamed(((LinkedCallbacks*)linked)->mNamed, 0x2F582746, &cb);
         }
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
-        BoundCallback cb = {self, (void*)&OnRestart, 0, 0};
+        BoundCallback cb = {self, (void*)&OnRestart};
         AddRestartCallback(t, cb);
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
-        BoundCallback cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+        BoundCallback cb = {self, (void*)&RegisterScriptFunctions};
         AddScriptCallback(t, cb, 1);
     }
     EntityBase* t = FindTypedEntityOnce(world, self->mModel, kTypeAnimatedModel);
-    BoundCallback cb = {self, (void*)&OnEvent4EF9, 0, 0};
+    BoundCallback cb = {self, (void*)&OnEvent4EF9};
     ListenToAnimation(AnimatedModelComponent::Of(t)->mAnimationEvents, 0x4EF9, &cb);
     u8 mode = self->mProps->mMode;
     if (self->mMode != mode)

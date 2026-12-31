@@ -15,6 +15,7 @@
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
+#include "util/SpillArray.h"
 
 struct HitInfo {
     f32 mDist2;     // 0x00
@@ -47,36 +48,9 @@ struct Collider {
     HitInfo* mHit;          // 0x150
 };
 
-template <class T>
-struct SmallVec {
-    s32 mSize;        // 0x000
-    u8 mOnHeap;       // 0x004
-    s32 mInlineSize;  // 0x008
-    T mInline[0x40];  // 0x010
-    struct Heap {
-        s32 mSize;
-        s32 mCapacity;
-        T* mData;
-    } mHeap;          // 0x210
-    T* mData;         // 0x220
-
-    [[gnu::always_inline]] void Init() {
-        mSize = 0;
-        mOnHeap = 0;
-        mInlineSize = 0;
-        mData = mInline;
-        mHeap.mSize = 0;
-        mHeap.mCapacity = 0;
-        mHeap.mData = nullptr;
-    }
-};
+template <typename T>
+using SmallVec = SpillArray<T, 0x40>;
 static_assert(sizeof(SmallVec<void*>) == 0x228);
-
-struct Cell {
-    s32 mCount;
-    u8 _04[4];
-    Collider** mItems;  // 0x08
-};
 
 // a collider part with its owner reference
 struct Part {
@@ -103,7 +77,7 @@ static_assert(__builtin_offsetof(World, mPartHint) == 0x1558C);
     return vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), vcle_f32(v, vdup_n_f32(0.0f))));
 }
 
-void CollectCells(CellGrid* grid, SmallVec<Cell*>* out, const f32* p, f32 radius)
+void CollectCells(CellGrid* grid, SmallVec<HeapArray<Collider*>*>* out, const f32* p, f32 radius)
     __asm__("_Z10Init1A1EB8P9Obj1A1EB8PhS1_f");
 bool TestHit(Collider* c, const f32* p, u32 flags, u32 single, f32 radius2)
     __asm__("_Z10Init1A2194P9Obj1A2194mjjf");
@@ -121,16 +95,16 @@ Collider* FindNearestRegion(World* world, const f32* p, u32 flags, u32 maskHi, u
 // 0x71001A15E4
 Collider* FindNearestRegion(World* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
                             const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin) {
-    SmallVec<Cell*> cells;
+    SmallVec<HeapArray<Collider*>*> cells;
     cells.Init();
     CollectCells((CellGrid*)(world->mGrids + (s64)world->mGridCount * 0x58 - 0x58), &cells, p, radius);
     Collider* best = nullptr;
     f32 bestDist = radius;
     f32 radius2 = radius * radius;
-    for (s64 ci = 0; ci < cells.mSize; ci++) {
-        Cell* cell = cells.mData[ci];
+    for (s64 ci = 0; ci < cells.mCount; ci++) {
+        HeapArray<Collider*>* cell = cells.mData[ci];
         for (s64 i = 0; i < cell->mCount; i++) {
-            Collider* obj = cell->mItems[i];
+            Collider* obj = cell->mData[i];
             u32 stamp = world->mStamp;
             if (obj->mHit->mStamp == stamp)
                 continue;
@@ -161,19 +135,19 @@ Collider* FindNearestRegion(World* world, const f32* p, u32 flags, u32 maskHi, u
                 CollectParts(obj, &parts);
                 if (parts.mCount) {
                     for (Part* e = parts.mData; e != parts.mData + parts.mCount; e++) {
-                        s32 cap = list.mOnHeap ? list.mHeap.mCapacity : 0x40;
-                        if (list.mSize >= cap)
+                        s32 cap = list.mIsOnHeap ? list.mHeap.mCapacity : 0x40;
+                        if (list.mCount >= cap)
                             break;
                         Collider* value = e->mPart;
-                        Reserve(&list, list.mSize + 1);
-                        if (list.mOnHeap) {
+                        Reserve(&list, list.mCount + 1);
+                        if (list.mIsOnHeap) {
                             PushHeap(&list.mHeap, &value);
                             list.mData = list.mHeap.mData;
                         } else {
-                            list.mInline[list.mInlineSize] = value;
-                            list.mInlineSize++;
+                            list.mInline[list.mInlineCount] = value;
+                            list.mInlineCount++;
                         }
-                        list.mSize++;
+                        list.mCount++;
                     }
                     for (Part* e = parts.mData; e != parts.mData + parts.mCount; e++)
                         e->mRef->Release();
@@ -181,10 +155,10 @@ Collider* FindNearestRegion(World* world, const f32* p, u32 flags, u32 maskHi, u
                 HeapFree(parts.mData);
             } else {
                 list.mInline[0] = obj;
-                list.mInlineSize = 1;
-                list.mSize = 1;
+                list.mInlineCount = 1;
+                list.mCount = 1;
             }
-            for (Collider** it = list.mData; it != list.mData + list.mSize; it++) {
+            for (Collider** it = list.mData; it != list.mData + list.mCount; it++) {
                 Collider* c = *it;
                 u32 m = c->mMasks;
                 if ((m & (flags & 0xFFFF)) == 0 || ((m >> 16) & maskHi) == 0)

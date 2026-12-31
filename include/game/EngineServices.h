@@ -4,12 +4,13 @@
 // (UpdateTimers 0x710018FBF0, PumpJobs 0x710011B094); names are guesses.
 #include "game/DeferredRelease.h"
 #include "memory/GameMemory.h"
+#include "util/InlineUnique.h"
 
 class JobBase;  // jobs/Job.h
 class JobBatch;
 
-// the job handle's control half: the same type as TaskGroupUnkD28 (res/TaskGroup.h, which clashes
-// with Jobs.cpp), destructor 0x710008EC10
+// the job handle's control half: the same type as TaskGroupUnkD28 (res/TaskGroup.h), its
+// destructor is that of JobHandle (jobs/Job.h), 0x710008EC10
 struct JobHandleTemp;
 struct JobHandleControl {
     JobHandleControl();  // 0x710096F548, the empty handle (control and object)
@@ -38,7 +39,7 @@ struct EngineServices {
     ~EngineServices();  // 0x7100DFF630
 
     s32 mUsers;                       // 0x00, the GameSystems using it (AcquireSharedState)
-    DeferredReleaseOwner mReleases;   // 0x08, worked off with the time left in a step
+    InlineUnique<DeferredReleaseList> mReleases;  // 0x08, worked off with the time left in a step
     JobHandleControl mJobHandle;      // 0x10
     JobBase* mJobs;                   // 0x18, queued once per step (PumpJobs)
 };

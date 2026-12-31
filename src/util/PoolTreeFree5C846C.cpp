@@ -1,21 +1,7 @@
-// Returns the nodes of a binary tree to a fixed 4 KB node pool (post order). Nodes outside the pool
-// are left alone. Names are guesses.
-#include "types.h"
-#include "util/PoolTree.h"
-
-void PoolTreeFree(NodePool* pool, PoolNode* node)
-    __asm__("_Z18PoolTreeFree5C846CP14NodePool5C846CP14PoolNode5C846C");  // 0x71005C846C
+// Gives the nodes of a tree back to a pool of 0x1000 bytes (util/TreePool.h). Names are guesses.
+#include "util/TreePool.h"
 
 // 0x71005C846C
-void PoolTreeFree(NodePool* pool, PoolNode* node) {
-    if (node->mLeft)
-        PoolTreeFree(pool, node->mLeft);
-    if (node->mRight)
-        PoolTreeFree(pool, node->mRight);
-    u8* p = (u8*)node;
-    if (pool->mBase <= p && p < pool->mBase + 0x1000) {
-        u8** slot = (u8**)(p - 8);
-        *slot = pool->mFree;
-        pool->mFree = (u8*)slot;
-    }
+void FreeTree(TreePool<0x1000>* pool, RBNode* node) {
+    FreeTreeInline(pool, node);
 }

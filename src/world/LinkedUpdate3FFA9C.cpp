@@ -9,6 +9,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/PlayerAim.h"
+#include "game/components/Scannable.h"
 #include "ui/LinkIterator.h"
 #include "ui/ValueComponent.h"
 #include "util/Heap.h"
@@ -18,26 +19,10 @@ extern "C" NOCAPTURE void* memmove(void* dst, const void* src, size_t size);
 
 extern u32 gLinkFinder __asm__("g_7101A15190");  // 0x7101A15190, the link kind
 
-struct OwnedTargetList : ScoredTargetList {
-    OwnedTargetList() {
-        mCount = 0;
-        mOnHeap = false;
-        mInlineCount = 0;
-        *(u64*)&mHeapCount = 0;  // and mHeapCapacity
-        mHeap = nullptr;
-        mData = mInline;
-    }
-    ~OwnedTargetList() { HeapFree(mHeap); }
-
-    // what is only in one of two lists (by mTargetable); sorts both
-    static void Diff(ScoredTarget* beginA, ScoredTarget* endA, ScoredTarget* beginB, ScoredTarget* endB,
-                     ScoredTargetList* onlyInA, ScoredTargetList* onlyInB)
-        __asm__("_Z10Init1E4A20P9Obj1E4A20mmmmm");  // 0x71001E4A20
-};
-void InsertTargets(ScoredTargetList* list, ScoredTarget* at, ScoredTarget* first, ScoredTarget* last)
-    __asm__("Fn_710011C2FC");
-void ReserveTargets(ScoredTargetList* list, s64 count) __asm__("Fn_71001E4C1C");
-void AddTarget(ScoredTargetList* list, ScoredTarget* target) __asm__("Fn_7100448A58");
+// what is only in one of two lists (by mTargetable); sorts both
+void CompareTargets(ScoredTarget* beginA, ScoredTarget* endA, ScoredTarget* beginB, ScoredTarget* endB,
+                    ScoredTargetList* onlyInA, ScoredTargetList* onlyInB)
+    __asm__("_Z10Init1E4A20P9Obj1E4A20mmmmm");  // 0x71001E4A20
 void SortTargets(ScoredTarget* begin, ScoredTarget* end, u64 depth, u32 unk) __asm__("_Z10Init901A00P9Obj901A00mmmf");
 
 // listeners of the finder that answer questions, for as long as the object lives
@@ -50,9 +35,10 @@ struct ScopedListener {
 };
 
 struct ScanFinder : CEntityComponent {
-    // the targets of the kinds in `mask`; the last three are not known
-    void FindTargets(EntityWorld* world, const u32* mask, u32 unk, ScoredTargetList* targets, u8* unk1210, u8* unk1D60,
-                     void* unkNull) __asm__("fn_71004028C8");  // 0x71004028C8
+    // the targets of the kinds in `mask`; the last three are not known, null leaves the last one out
+    void FindTargets(EntityWorld* world, const u32* mask, u32 unk0, ScoredTargetList* targets, ScoredTargetList* unk,
+                     ScoredTargetList* unk2,
+                     s32* unk3) __asm__("fn_71004028C8");  // 0x71004028C8
 
     u8 _28[0x38 - 0x28];
     ValueListenerListBase mScore;   // 0x38
@@ -69,24 +55,6 @@ struct ScanMessage {
     u16 mKind;   // 0x00
     u32 mValue;  // 0x04
 };
-struct Scannable : CEntityComponent {
-    enum Flags : u16 {
-        kUnk2 = 1 << 1,
-        kIsOutOfView = 1 << 4,
-    };
-
-    // null: the entity has none; the second one asks for the type twice
-    static Scannable* FindOf(EntityWorld* world, const u32* entity)
-        __asm__("_Z19FindComponent368B40P11EntityWorldPKj");  // 0x7100368B40
-    static Scannable* FindTwiceOf(EntityWorld* world, const u32* entity) __asm__("fn_710073E410");
-
-    void Tell(EntityWorld* world, const ScanMessage* message) __asm__("Fn_71006C1FB0");  // 0x71006C1FB0
-    void Show(EntityWorld* world, Entity* viewer, u32 unk2, u32 unk) __asm__("Fn_71003FF060");
-
-    u8 _28[0x2D8 - 0x28];
-    u16 mScanFlags;  // 0x2D8
-};
-OFFSET_ASSERT(Scannable, mScanFlags, 0x2D8);
 void HideAllScannables(EntityWorld* world) __asm__("Fn_7101200440");  // 0x7101200440, sets kIsOutOfView
 
 struct ScanViewProps {
@@ -111,9 +79,9 @@ struct ScanView : CEntityComponent {
     ScoredTargetList mSorted;    // 0x118
     ScoredTargetList mTargets;   // 0x6C0
     ScoredTargetList mPrevious;  // 0xC68, mTargets of the last time
-    u8 mUnk1210[0x17B8 - 0x1210];  // 0x1210, what the finder fills in as well
-    ScoredTargetList mKept;        // 0x17B8
-    u8 mUnk1D60[8];                // 0x1D60
+    ScoredTargetList mUnk1210;   // 0x1210, the finder fills this one and mUnk1D60 as well
+    ScoredTargetList mKept;      // 0x17B8
+    ScoredTargetList mUnk1D60;   // 0x1D60
 };
 OFFSET_ASSERT(ScanView, mPrevious, 0xC68);
 OFFSET_ASSERT(ScanView, mKept, 0x17B8);
@@ -141,8 +109,7 @@ void ScanView::Update(EntityWorld* world) {
     if (!hadPlace)
         finder->mHasPlace = true;
 
-    mPrevious.Clear();
-    InsertTargets(&mPrevious, mPrevious.mData, mTargets.begin(), mTargets.end());
+    mPrevious.CopyFrom(mTargets);
     if (mPrevious.mCount == 0)
         HideAllScannables(world);
 
@@ -150,12 +117,12 @@ void ScanView::Update(EntityWorld* world) {
     u32 kinds = mProps->mKeptKinds | mProps->mShownKinds;
     {
         ScopedListener accept = {finder->mAccept.Listen(vt_AcceptListener, this, &ScanView::Accept)};
-        finder->FindTargets(world, &kinds, 1, &mTargets, mUnk1210, mUnk1D60, nullptr);
+        finder->FindTargets(world, &kinds, 1, &mTargets, &mUnk1210, &mUnk1D60, nullptr);
     }
 
     OwnedTargetList gone;
     OwnedTargetList added;
-    OwnedTargetList::Diff(mPrevious.begin(), mPrevious.end(), mTargets.begin(), mTargets.end(), &gone, &added);
+    CompareTargets(mPrevious.begin(), mPrevious.end(), mTargets.begin(), mTargets.end(), &gone, &added);
     for (const ScoredTarget& target : gone) {
         if (!(target.mMask & kinds))
             continue;
@@ -171,21 +138,21 @@ void ScanView::Update(EntityWorld* world) {
     }
 
     mKept.Clear();
-    ReserveTargets(&mKept, mTargets.mCount);
+    mKept.Reserve(mTargets.mCount);
     for (ScoredTarget& target : mTargets) {
         if (mProps->mShownKinds & target.mMask) {
             u32 entity = target.mEntity;
             if (Scannable* scannable = Scannable::FindOf(world, &entity))
                 scannable->Show(world, mEntity, (scannable->mScanFlags >> 1) & 1, 1);
         } else if (mProps->mKeptKinds & target.mMask) {
-            AddTarget(&mKept, &target);
+            mKept.Add(&target);
         }
     }
 
     ScopedListener score = {finder->mScore.Listen(vt_ScoreListener, this, &ScanView::GetScore)};
     ScopedListener accept = {finder->mAccept.Listen(vt_AcceptListener, this, &ScanView::AcceptSeen)};
     finder->mUnk12C = true;
-    finder->FindTargets(world, &mProps->mShownKinds, 1, &mSorted, mUnk1210, mUnk1D60, nullptr);
+    finder->FindTargets(world, &mProps->mShownKinds, 1, &mSorted, &mUnk1210, &mUnk1D60, nullptr);
     s64 count = mSorted.mCount;
     SortTargets(mSorted.mData, mSorted.mData + count, count == 0 ? 0 : 126 - 2 * __builtin_clzll(count), 1);
 }

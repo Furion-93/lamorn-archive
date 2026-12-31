@@ -38,11 +38,7 @@ void IdCallbackArray::Reserve(u64 count) {  // hot 2
     mCapacity = count;  // count 5
 }
 
-struct CallbackArray {
-    s32 mCount;
-    s32 mCapacity;
-    StoredCallback<void()>* mData;
-
+struct CallbackArray : HeapArray<StoredCallback<void()>> {
     void GrowByOne() __asm__("_ZN19CallbackArray971BD09GrowByOneEv");  // 0x7100971BD0
 };
 

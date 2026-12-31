@@ -1,6 +1,6 @@
 // Keeps a direction near its rest direction: more than 30 degrees away from it the rest direction is taken.
 // Names are guesses.
-#include "math/CurveValue.h"
+#include "math/KeyedCurve.h"
 #include "math/Types.h"
 #include "util/Product.h"
 
@@ -8,7 +8,7 @@ struct Settings {
     u8 _000[0x60];
     f32 mUnk60;       // 0x060
     u8 _064[0x1A8 - 0x64];
-    u8 mCurve[0x30];  // 0x1A8
+    KeyedCurve mCurve;  // 0x1A8
 };
 OFFSET_ASSERT(Settings, mCurve, 0x1A8);
 
@@ -43,7 +43,7 @@ void UpdateDirection(DirectionKeeper* self) {
     const Vec3& wanted = self->mWanted;
     const Vec3& rest = self->mRest;
     f32 along = wanted.x * rest.x + rest.y * wanted.y + wanted.z * rest.z;
-    self->mUnk48 = EvaluateCurveAt(self->mSettings->mCurve, self->mCurveTime, nullptr);
+    self->mUnk48 = EvaluateCurveAt(&self->mSettings->mCurve, self->mCurveTime, nullptr);
     self->mUnk4C = kFullTurns;
     if (along < kCos30 || !self->mHasDirection) {
         // the rest direction and the part of the wanted one that is square to it

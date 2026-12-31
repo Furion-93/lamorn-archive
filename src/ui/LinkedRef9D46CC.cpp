@@ -2,7 +2,7 @@
 // this): the place of its arena, i.e. of the entity that a link leads to, else of a fallback, else its own. Names
 // are guesses.
 #include "game/EntityWorld.h"
-#include "ui/BlendTargets.h"
+#include "ui/ComponentLinks.h"
 
 extern u32 gArenaLinkKind __asm__("g_7101AC0D24");  // 0x7101AC0D24
 
@@ -18,7 +18,7 @@ struct CVarmisArena : CEntityComponent {
 
 // 0x71009D46CC
 const EntityPlace* CVarmisArena::GetArenaPlace(EntityWorld* world) {  // hot
-    s32 target = FindLinkedTarget(this, EntitiesOf(world), {gArenaLinkKind});
+    s32 target = FindLinkedTarget(this, EntitiesOf(world), LinkKind{gArenaLinkKind});
     if (target != -1) {
         if (CEntityComponent* c = (CEntityComponent*)FindAliveEntity(world, target)) {
             if (Entity* info = c->mEntity)

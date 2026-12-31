@@ -4,6 +4,7 @@
 // object) and a trailing value and flag. Names are guesses.
 #include "util/CString.h"
 #include "util/RefCounted.h"
+#include "util/Ring.h"
 
 struct Plain {
     u32 w[15];
@@ -32,17 +33,7 @@ struct Item {
 };
 static_assert(sizeof(Item) == 0x60, "item");
 
-struct Ring {
-    Item* mData;    // 0x00
-    u64 mStart;     // 0x08
-    u8 _10[8];
-    s32 mCapacity;  // 0x18
-
-    Item& At(u64 i) {
-        u64 pos = mStart + i;
-        return mData[pos - (pos < (u64)mCapacity ? 0 : (s64)mCapacity)];
-    }
-};
+typedef IndexRing<Item> Ring;
 
 void MoveRange(Ring* firstRing, u64 first, Ring* lastRing, u64 last, Item* dest)
     __asm__("fn_71002C2AC0");

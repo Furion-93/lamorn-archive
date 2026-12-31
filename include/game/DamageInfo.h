@@ -6,6 +6,7 @@
 #include "game/EntityWorld.h"
 #include "game/MadeObject.h"
 #include "game/MapDirectory.h"
+#include "game/SenderInfo.h"
 #include "math/Near.h"
 #include "math/Transform.h"
 #include "util/Bytes.h"
@@ -15,40 +16,6 @@
 #include "util/SmallArray.h"
 
 struct Entity;
-
-struct OptionalPlace : OptionalMatrix34 {
-    [[gnu::always_inline]] OptionalPlace() { mValid = false; }
-    [[gnu::always_inline]] explicit OptionalPlace(const Matrix34& place) {
-        CopyBytes(&mMatrix, &place, sizeof(Matrix34));
-        mValid = true;
-    }
-    [[gnu::always_inline]] OptionalPlace(const OptionalPlace& other) {
-        mValid = other.mValid;
-        if (other.mValid)
-            CopyBytes(&mMatrix, &other.mMatrix, sizeof(Matrix34));
-    }
-    [[gnu::always_inline]] OptionalPlace(OptionalPlace&& other) {
-        mValid = other.mValid;
-        if (other.mValid)
-            CopyBytes(&mMatrix, &other.mMatrix, sizeof(Matrix34));
-    }
-    [[gnu::always_inline]] OptionalPlace& operator=(OptionalPlace&& other) {
-        return *this = static_cast<const OptionalPlace&>(other);
-    }
-    [[gnu::always_inline]] OptionalPlace& operator=(const OptionalPlace& other) {
-        if (this != &other) {
-            if (other.mValid) {
-                bool wasValid = mValid;
-                CopyBytes(&mMatrix, &other.mMatrix, sizeof(Matrix34));
-                if (!wasValid)
-                    mValid = true;
-            } else {
-                mValid = false;
-            }
-        }
-        return *this;
-    }
-};
 
 // who does the damage
 struct EntityHandle {
@@ -376,13 +343,7 @@ OFFSET_ASSERT(DamageInfo, mTotalAmount, 0x3DC);
 OFFSET_ASSERT(DamageInfo, mObstacleFilter, 0x440);
 OFFSET_ASSERT(DamageInfo, mUnk464, 0x464);
 
-// where an entity was; the same as a SenderInfo (ui/Component.h)
-struct DamagePlace {
-    u32 mEntity;              // 0x00, handle
-    OptionalMatrix34 mPlace;  // 0x04
-};
-SIZE_ASSERT(DamagePlace, 0x38);
-
+// the entities of some damage and where they were; which is which: MakeDamagePlaces
 struct DamagePlaces {
     DamagePlaces() {}
     DamagePlaces& operator=(const DamagePlaces& other) __asm__("Fn_7100F41A14");  // 0x7100F41A14
@@ -391,11 +352,11 @@ struct DamagePlaces {
         s32 count = other.mCount;
         mCount = count;
         if (count >= 1) {
-            const DamagePlace* from = other.mPlaces;
-            DamagePlace* to = mPlaces;
+            const SenderInfo* from = other.mPlaces;
+            SenderInfo* to = mPlaces;
             s64 n = count;
             do {
-                to->mEntity = from->mEntity;
+                to->sender = from->sender;
                 u8 valid = from->mPlace.mValid;
                 to->mPlace.mValid = valid;
                 if (valid)
@@ -406,12 +367,11 @@ struct DamagePlaces {
     }
 
     s32 mCount;
-    DamagePlace mPlaces[4];  // 0x04
+    SenderInfo mPlaces[4];  // 0x04
 };
 SIZE_ASSERT(DamagePlaces, 0xE4);
 
 // where the sender of a message and the entity are
-struct SenderInfo;
 DamagePlaces MakeDamagePlaces(const SenderInfo& sender, const Entity* entity)
     __asm__("_Z16MakeDamagePlacesRK10SenderInfoPK10EntityInfo");  // 0x7100948080
 struct OptionalDamagePlaces {

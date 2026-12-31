@@ -4,6 +4,7 @@
 #include "game/ComponentState.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "game/components/RoomRef.h"
 #include "world/RoomManager.h"
 
 // the RoomRef for a room, in `parent` or, when it has none, in the rooms that one is part of
@@ -25,11 +26,11 @@ bool Room::AreNeighborsReady(EntityWorld* world) {
     RoomRef* self = FindRoomRef(world, &mAsset, parent.mPtr);
     if (!self)
         return true;
-    for (RoomRef::Neighbor *n = self->mNeighbors, *end = n + self->mNeighborCount; n != end; ++n) {
+    for (RoomRef::Neighbor *n = self->mNeighbors.mArray.mItems, *end = n + self->mNeighbors.mCount; n != end; ++n) {
         RoomRef* ref = (RoomRef*)FindTypedEntityEven(world, n->mHandle, RoomRef::kClass);
-        if (!ref || !IsActiveState(ref->mFlags))
+        if (!ref || !IsActiveState(ref->StateBits()))
             continue;
-        TSharedPtr<Room> r = FindRunningOrLoading(rooms, &ref->mProps->mRoom);
+        TSharedPtr<Room> r = FindRunningOrLoading(rooms, &ref->Props<RoomRefProps>()->mRoom);
         Room* room = r.mPtr;
         if (!room)
             return false;

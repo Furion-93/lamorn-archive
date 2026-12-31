@@ -10,6 +10,7 @@
 #include "render/RenderStateBlock.h"
 #include "util/FastMath.h"
 #include "util/OptionalOf.h"
+#include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
@@ -69,20 +70,7 @@ struct NamedTextures {
 };
 
 // what draws a texture or a part of it over the whole view
-struct Quad {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
-
-struct OwnedQuad {
-    OwnedQuad(OwnedQuad&& other) : mQuad(other.mQuad) { other.mQuad = nullptr; }
-    ~OwnedQuad() {
-        if (mQuad)
-            mQuad->Delete();
-    }
-
-    Quad* mQuad;
-};
+struct Quad : OwnedObject {};
 
 struct Rect {
     f32 mLeft, mTop, mRight, mBottom;
@@ -140,10 +128,11 @@ struct ScreenRect {
 extern const QuadOptions kDefaultQuadOptions __asm__("g_71013D58F4");  // 0x71013D58F4
 extern void** gQuadRenderer __asm__("g_71018238F8");  // GOT entry 0x71018238F8
 
-NOCAPTURE OwnedQuad MakeQuad(AssetRef* texture, const QuadOptions* options) __asm__("Fn_71008DCA60");  // 0x71008DCA60
+NOCAPTURE OwnedPtr<Quad> MakeQuad(AssetRef* texture, const QuadOptions* options)
+    __asm__("Fn_71008DCA60");  // 0x71008DCA60
 // with the part of the texture, both ways from 0 to 1
-NOCAPTURE OwnedQuad MakeQuadOfPart(AssetRef* texture, const PlacedRect* part,
-                                   const QuadOptions* options) __asm__("Fn_7100D9C650");  // 0x7100D9C650
+NOCAPTURE OwnedPtr<Quad> MakeQuadOfPart(AssetRef* texture, const PlacedRect* part,
+                                       const QuadOptions* options) __asm__("Fn_7100D9C650");  // 0x7100D9C650
 Matrix34 ScaleMatrix(f32 x, f32 y, f32 z) __asm__("Fn_7100916BB0");  // 0x7100916BB0
 Matrix34 RotationZ(const f32* angle) __asm__("Fn_7100D4D3F0");  // 0x7100D4D3F0
 ScreenRect GetScreenRect() __asm__("Fn_7100D544E0");  // 0x7100D544E0
@@ -188,14 +177,14 @@ void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textu
     f32 textureHeight = (f32)texture->mHeight;
     const QuadOptions* options = self->mHasOptions ? &self->mOptions : &kDefaultQuadOptions;
     f32 width, height;
-    OwnedQuad owned(static_cast<OwnedQuad&&>([&]() -> OwnedQuad {
+    OwnedPtr<Quad> owned(static_cast<OwnedPtr<Quad>&&>([&]() -> OwnedPtr<Quad> {
         if (self->mHasSize) {
             width = self->mWidth;  // cold
             height = self->mHeight;  // cold
             if (!self->mHasSource)  // cold
                 return MakeQuad(asset, options);  // cold
         } else if (!self->mHasSource) {
-            OwnedQuad whole = MakeQuad(asset, options);
+            OwnedPtr<Quad> whole = MakeQuad(asset, options);
             width = textureWidth;
             height = textureHeight;
             return whole;
@@ -212,7 +201,7 @@ void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textu
                            sourceHeight * toV};  // cold
         return MakeQuadOfPart(asset, &part, options);  // cold
     }()));
-    Quad* quad = owned.mQuad;
+    Quad* quad = owned.mPtr;
     if (!quad)
         return;
 

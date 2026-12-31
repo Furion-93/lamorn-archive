@@ -1,12 +1,7 @@
 // Applies a description (five optional floats, indexed u32 overrides, 24-byte entries) to a state
 // object; mode 1 resets the state first. Names are guesses.
 #include "types.h"
-
-template <typename T>
-struct CountedSpan {
-    s32 mCount;
-    T* mData;
-};
+#include "util/HeapArray.h"
 
 struct IndexedValue {
     u32 mIndex;
@@ -28,11 +23,11 @@ struct Desc {
     f32 mFloats[5];                     // 0x00
     u8 mHasFloat[5];                    // 0x14
     u8 mUnk19[0x30 - 0x19];
-    CountedSpan<Entry> mEntries;        // 0x30
+    HeapArray<Entry> mEntries;  // 0x30
     u8 mUnk40[0x50 - 0x40];
-    CountedSpan<IndexedValue> mValues;  // 0x50
-    u32 mUnk60;                         // 0x60
-    u8 mUnk64;                          // 0x64
+    HeapArray<IndexedValue> mValues;  // 0x50
+    u32 mUnk60;                       // 0x60
+    u8 mUnk64;                        // 0x64
 };
 
 struct State {

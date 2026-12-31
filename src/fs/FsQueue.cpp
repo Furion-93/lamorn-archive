@@ -33,12 +33,10 @@ template TList<FsRequest>::~TList();                                   // 0x7100
 
 // 0x71001BA3E8
 FsRequest* FsQueue::Pop() {
-    nn::os::LockMutex(&mMutex.mMutex);
+    ScopedLock lock(&mMutex.mMutex);
     while (!HasRequest(mItems))
         nn::os::WaitConditionVariable(&mCond.mCond, &mMutex.mMutex);
-    FsRequest* request = PopFirst(mItems);  // inline PopFirst
-    nn::os::UnlockMutex(&mMutex.mMutex);
-    return request;
+    return PopFirst(mItems);  // inline PopFirst
 }
 
 // 0x7100D3DF08

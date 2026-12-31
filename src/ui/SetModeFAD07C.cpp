@@ -1,4 +1,4 @@
-// CElapsedTimeComponent: sets the mode, sends the state for it and tells the listener. Names are guesses.
+// CElapsedTimeComponent: sets the mode, sends the state for it and switches the ticker. Names are guesses.
 #include "ui/ElapsedTimeComponent.h"
 
 static const u32 kStateIdle = 0x0C5A448A;     // 0x71013BEB60
@@ -22,9 +22,9 @@ void CElapsedTimeComponent::SetMode(StateContext* ctx, s32 mode) {
         state = &kStateRunning;
         break;
     default:
-        ReportProgress();
+        UpdateTicker();
         return;
     }
     SendState(*state, ctx);
-    ReportProgress();
+    UpdateTicker();
 }

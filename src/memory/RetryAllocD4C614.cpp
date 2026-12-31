@@ -4,6 +4,7 @@
 // Status M: register choice and block order differ. Hand-made states (tools/synth/RetryAllocD4C614.py,
 // equiv --real --no-step-in): REAL-EQUAL, 100 % covered; a wrong handler argument, retry test or unlock
 // test is caught (DIFFERENT), a wrong interface id only weakly (INCONCLUSIVE).
+#include "nn/os.h"
 #include "types.h"
 #include "util/VirtualSlots.h"
 
@@ -17,12 +18,9 @@ struct Provider : VirtualSlots<12> {
     virtual bool QueryInterface(u32 id, void* out);  // +0x60
 };
 
-struct Mutex {
-    u8 _00[0x20];
-};
-
-void Lock(Mutex* m) __asm__("Fn_7100D34828");
-void Unlock(Mutex* m) __asm__("Fn_7100D3482C");
+// other copies of CallLockMutex and CallUnlockMutex in util/Mutex.h
+void Lock(nn::os::MutexType* mutex) __asm__("Fn_7100D34828");    // 0x7100D34828
+void Unlock(nn::os::MutexType* mutex) __asm__("Fn_7100D3482C");  // 0x7100D3482C
 
 struct Heap;
 typedef bool OomHandler(void* arg, u64 size, u64 align, u32 flags, Heap* heap);
@@ -33,7 +31,7 @@ struct Heap {
     u8 _10[0x18];
     OomHandler* mOnOom;   // 0x28
     void* mOnOomArg;      // 0x30
-    Mutex mMutex;         // 0x38
+    nn::os::MutexType mMutex;  // 0x38
     bool mLocked;         // 0x58
 };
 

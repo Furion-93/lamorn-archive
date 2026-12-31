@@ -1,21 +1,16 @@
-// Resets a state object: drops its reference, clears flags and notifies the listener. Names are guesses.
+// Resets the state of a component: drops its reference, clears flags and switches its signal link off. Names are
+// guesses.
 #include "util/Atomic.h"
 #include "util/RefCounted.h"
+#include "util/SignalLink.h"
 
 // the shared empty object, reached through the GOT (relaxed)
 extern ENGINE_API RefCounted gNullResourceLocal __asm__("g_7101825338");
 
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify(void* sender, s32 arg);  // 0x10
-};
-
-struct State {
+struct LinkedComponent {
     u8 mUnk00[0x80];
-    u8 mSender[8];        // 0x80
-    Listener* mListener;  // 0x88
-    u8 mUnk90[0xC0];
+    SignalLink mLink;  // 0x80
+    u8 _C0[0x150 - 0xC0];
     u64 mKey;             // 0x150
     RefCounted* mRef;     // 0x158
     u8 mUnk160[0x1C];
@@ -30,10 +25,10 @@ struct State {
     s32 mCount1D0;        // 0x1D0
 };
 
-void ResetState(State* s) __asm__("_Z16ResetState786D9CP11State786D9C");  // 0x7100786D9C
+void ResetState(LinkedComponent* s) __asm__("_Z16ResetState786D9CP11State786D9C");  // 0x7100786D9C
 
 // 0x7100786D9C
-[[gnu::cold]] void ResetState(State* s) {  // hot
+[[gnu::cold]] void ResetState(LinkedComponent* s) {  // hot
     if (DropCount(&s->mRef->mRefCount) <= 0)
         s->mRef->Destroy();  // warm 300
     RefCounted* null = &gNullResourceLocal;
@@ -45,6 +40,6 @@ void ResetState(State* s) __asm__("_Z16ResetState786D9CP11State786D9C");  // 0x7
     s->mFlag1AC = 0;
     s->mFlag18C = 0;
     s->mCount1D0 = 0;
-    if (s->mListener)
-        s->mListener->Notify(s->mSender, 0);
+    if (s->mLink.mSignal)
+        s->mLink.mSignal->SetActive(&s->mLink, false);
 }

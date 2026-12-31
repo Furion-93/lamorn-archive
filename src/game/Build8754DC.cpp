@@ -11,6 +11,7 @@
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/HeapArray.h"
+#include "util/TreePool.h"
 
 extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
@@ -82,26 +83,6 @@ void ReserveIdsB(void* array, s64 count) __asm__("_ZN10SlotParams7ReserveEl");
 void PushIdB(void* array, const u32* value) __asm__("Fn_7100344C90");
 void InitNodeSearch(void* self, s32 count) __asm__("Fn_71003D5558");
 void SetNodeSearch(void* self, void* part) __asm__("Fn_71003D5620");
-
-// fixed pools: a chain of free nodes
-template <u32 Size, u32 Count>
-struct Pool {
-    struct Node {
-        Node* mNext;
-        u8 mData[Size - 8];
-    };
-    Node* mFree;  // 0x00
-    Node* mNodes;  // 0x08
-    u32 mUnk10;
-    u32 mUnk14[7];  // 0x14
-    Node mStorage[Count];  // 0x30
-
-    [[gnu::always_inline]] void InitChain() {
-        for (u32 i = 0; i < Count - 1; i++)
-            mStorage[i].mNext = &mStorage[i + 1];
-        mStorage[Count - 1].mNext = nullptr;
-    }
-};
 
 struct NavRegion {
     u8 mUnk00[0x58];
@@ -199,12 +180,12 @@ struct NavMeshData {
     u32 mUnk28;  // 0x00028
     u8 mPad2C[4];
     u8 mUsed[0x400];  // 0x00030
-    Pool<0x28, 1024> mPool;  // 0x00430
+    TreePoolWithRoom<0x28, 1024> mPool;  // 0x00430
     u8 mTree[0xA5E0];  // 0x0A460
     RegionData mBlock;  // 0x14A40
     u8 mPadBlock[0x15578 - 0x14A40 - sizeof(RegionData)];
-    Pool<0x38, 1024> mNodePool;  // 0x15578
-    u8 mPadPool[0x235A8 - 0x15578 - sizeof(Pool<0x38, 1024>)];
+    TreePoolWithRoom<0x38, 1024> mAddedRegions;  // 0x15578
+    u8 mPadPool[0x235A8 - 0x15578 - sizeof(TreePoolWithRoom<0x38, 1024>)];
     u8 mUnk235A8[0x48];   // 0x235A8
     u8 mTransform[0x30];  // 0x235F0
     NodeData mNodeData;   // 0x23620
@@ -217,12 +198,10 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
     for (u32& v : self->mUnk04)
         v = 0;
     self->mUnk24 = false;
-    self->mPool.InitChain();
-    self->mPool.mFree = self->mPool.mStorage;
-    self->mPool.mNodes = self->mPool.mStorage;
+    self->mPool.LinkSlots();
+    self->mPool.UseSlots();
     FillBytes(self->mUsed, 0, sizeof(self->mUsed));
-    for (u32& v : self->mPool.mUnk14)
-        v = 0;
+    self->mPool.mMap.Clear();
     InitTree(self->mTree);
 
     RegionData* b = &self->mBlock;
@@ -247,12 +226,9 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
     b->mUsedSlots = {};
     Init((Obj877004*)b->mUnk108);
 
-    Pool<0x38, 1024>* pool2 = &self->mNodePool;
-    pool2->InitChain();
-    pool2->mFree = pool2->mStorage;
-    pool2->mNodes = pool2->mStorage;
-    for (u32& v : pool2->mUnk14)
-        v = 0;
+    self->mAddedRegions.LinkSlots();
+    self->mAddedRegions.UseSlots();
+    self->mAddedRegions.mMap.Clear();
     FillBytes(self->mUnk235A8, 0, sizeof(self->mUnk235A8));
     CopyBytes(self->mTransform, kIdentity, sizeof(self->mTransform));
     NodeData* c = &self->mNodeData;

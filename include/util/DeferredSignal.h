@@ -1,44 +1,21 @@
 #pragma once
-// A signal whose listener list may not change while it is being invoked: link and release requests
-// made meanwhile go into a deque of {node, kind} records (chunks of 32, 0x210 bytes each) and are
-// carried out once the invocation is over. LinkOrQueue (src/shapes/LinkOrQueue.h) is its link
-// request. Names are guesses.
+// A signal: calls the functions of all links (util/SignalLink.h) in its list. The list may not change meanwhile, so
+// what is asked for during the calls goes into a deque of requests (chunks of 32) and is done when they are over.
+// Names are guesses.
 #include "game/EntityWorld.h"
 #include "types.h"
 #include "util/LinkedList.h"
-
-struct SignalListener;
-
-struct SignalNode {
-    SignalNode* mNext;  // 0x00
-    u8 _08[8];
-    SignalNode* mPrev;  // 0x10
-    u8 _18[0x10];
-    SignalListener* mObj;                         // 0x28
-    void (SignalListener::*mFn)(void* ctx, f32 v);  // 0x30
-};
-static_assert(__builtin_offsetof(SignalNode, mFn) == 0x30, "fn");
-
-// the list head: the sentinel's mNext / mPrev
-struct SignalList {
-    SignalNode* mFirst;  // 0x00
-    u8 _08[8];
-    SignalNode* mLast;   // 0x10
-    u8 _18[8];
-    void* mLastOwned;    // 0x20, end of the list of all listeners, see Ticker::mAllLinks
-    u8 _28[0x18];
-};
+#include "util/SignalLink.h"
 
 struct SignalRequest {
     enum Kind : s32 {
-        kReleaseTrue = 0,  // SignalOwner::Release with flag true
-        kReleaseFalse = 1,
-        kLink = 2,
+        kSwitchOn = 0,  // SignalBase::SetActive
+        kSwitchOff = 1,
+        kAdd = 2,
     };
 
-    SignalNode* mNode;  // 0x00
+    SignalLink* mLink;  // 0x00
     s32 mKind;          // 0x08, Kind
-    u8 _0C[4];
 };
 
 struct SignalChunk {
@@ -65,28 +42,18 @@ struct SignalDeque {
 void AppendSignalChunk(SignalDeque* self, SignalChunkList* list) __asm__("Fn_71002411E0");   // 0x71002411E0
 void PrependSignalChunk(SignalDeque* self, SignalChunkList* list) __asm__("fn_71002413D4");  // 0x71002413D4
 
-struct SignalOwner {
-    virtual void V0();
-    virtual void V1();
-    virtual void Release(SignalNode* node, bool flag);  // vtable +0x10
-};
-
-struct DeferredSignal {
-    const void* mOwnerVtable;  // 0x00: the signal is a SignalOwner (Owner())
+struct DeferredSignal : SignalBase {
     u8 _08[0x38];
-    SignalList mList;      // 0x40
-    u8 mBusy;              // 0x80
+    SignalLink mEnds;    // 0x40, before the first and after the last link, of both lists
+    bool mIsCalling;     // 0x80
     u8 _81[7];
-    SignalDeque mQueue;    // 0x88
-    u32 mCount;            // 0xC0
-
-    // through a pointer: a member object of known type would be devirtualized
-    SignalOwner* Owner() { return (SignalOwner*)this; }
+    SignalDeque mQueue;  // 0x88
+    u32 mCount;          // 0xC0, of requests
 };
 static_assert(__builtin_offsetof(DeferredSignal, mQueue) == 0x88, "queue");
 static_assert(__builtin_offsetof(DeferredSignal, mCount) == 0xC0, "count");
 
-[[gnu::always_inline]] inline void PushSignalRequest(DeferredSignal* s, SignalNode* node, s32 kind) {
+[[gnu::always_inline]] inline void PushSignalRequest(DeferredSignal* s, SignalLink* link, s32 kind) {
     SignalDeque* q = &s->mQueue;
     if (q->mChunks.mHead == nullptr)
         PrependSignalChunk(q, &q->mChunks);
@@ -111,23 +78,49 @@ static_assert(__builtin_offsetof(DeferredSignal, mCount) == 0xC0, "count");
         q->mEnd.mChunk = c;
         q->mEnd.mIndex = i;
     }
-    c->mItems[i].mNode = node;
+    c->mItems[i].mLink = link;
     c->mItems[i].mKind = kind;
     s->mCount++;
 }
 
-[[gnu::always_inline]] inline void LinkSignalNode(DeferredSignal* s, SignalNode* node) {
-    if (!s->mBusy) {
-        node->mNext = (SignalNode*)&s->mList;
-        node->mPrev = s->mList.mLast;
-        s->mList.mLast = node;
-        node->mPrev->mNext = node;
+// adds the link to those that are on, as the last one
+[[gnu::always_inline]] inline void SwitchOnLink(DeferredSignal* s, SignalLink* link) {
+    if (!s->mIsCalling) {
+        link->mNext = &s->mEnds;
+        link->mPrevious = s->mEnds.mPrevious;
+        s->mEnds.mPrevious = link;
+        link->mPrevious->mNext = link;
     } else {
-        PushSignalRequest(s, node, SignalRequest::kLink);
+        PushSignalRequest(s, link, SignalRequest::kAdd);
     }
 }
 
-[[gnu::always_inline]] inline void FlushSignalRequests(DeferredSignal* s, u32 count) {
+// AddLink (0x71001C2404) inline; `queue` is the function that this signal keeps requests with
+[[gnu::always_inline]] inline void AddLinkTo(DeferredSignal* signal, SignalLink* link,
+                                             void (*queue)(SignalDeque* queue, const SignalRequest* request)) {
+    if (link->mSignal == signal)
+        return;
+    if (link->mSignal)
+        link->mSignal->Remove(link);  // cold
+    link->mSignal = signal;
+    link->mNextOfAll = &signal->mEnds;
+    link->mPreviousOfAll = signal->mEnds.mPreviousOfAll;
+    signal->mEnds.mPreviousOfAll = link;
+    link->mPreviousOfAll->mNextOfAll = link;
+    if (signal->mIsCalling) {
+        SignalRequest request = {link, SignalRequest::kAdd};  // cold
+        queue(&signal->mQueue, &request);                     // cold
+        return;                                               // cold
+    }
+    link->mNext = &signal->mEnds;
+    link->mPrevious = signal->mEnds.mPrevious;
+    signal->mEnds.mPrevious = link;
+    link->mPrevious->mNext = link;
+}
+
+// carries out the requests that were made during the calls; `add` does the kAdd ones
+template <typename Add>
+[[gnu::always_inline]] inline void FlushSignalRequests(DeferredSignal* s, u32 count, Add add) {
     if (count == 0)
         return;
     SignalDeque* q = &s->mQueue;
@@ -138,12 +131,12 @@ static_assert(__builtin_offsetof(DeferredSignal, mCount) == 0xC0, "count");
     }
     for (SignalPos p = q->mBegin; p.mChunk != end.mChunk || p.mIndex != end.mIndex;) {
         SignalRequest& r = p.mChunk->mItems[p.mIndex];
-        if (r.mKind == SignalRequest::kReleaseTrue)
-            s->Owner()->Release(r.mNode, true);
-        else if (r.mKind == SignalRequest::kReleaseFalse)
-            s->Owner()->Release(r.mNode, false);
-        else if (r.mKind == SignalRequest::kLink)
-            LinkSignalNode(s, r.mNode);
+        if (r.mKind == SignalRequest::kSwitchOn)
+            s->SetActive(r.mLink, true);
+        else if (r.mKind == SignalRequest::kSwitchOff)
+            s->SetActive(r.mLink, false);
+        else if (r.mKind == SignalRequest::kAdd)
+            add(r.mLink);
         if (++p.mIndex == 32) {
             p.mChunk = p.mChunk->mNext;
             p.mIndex = 0;
@@ -161,14 +154,14 @@ static_assert(__builtin_offsetof(DeferredSignal, mCount) == 0xC0, "count");
     }
 }
 
-// calls every listener with (ctx, v), then carries out the requests made meanwhile
+// calls every link that is on with (ctx, v), then carries out the requests made meanwhile
 [[gnu::always_inline]] inline void InvokeSignal(DeferredSignal* s, void* ctx, f32 v) {
-    s->mBusy = 1;
-    for (SignalNode* n = s->mList.mFirst; n != (SignalNode*)&s->mList; n = n->mNext)
-        (n->mObj->*n->mFn)(ctx, v);
+    s->mIsCalling = true;
+    for (SignalLink* link = s->mEnds.mNext; link != &s->mEnds; link = link->mNext)
+        link->Call(ctx, v);
     u32 count = s->mCount;
-    s->mBusy = 0;
-    FlushSignalRequests(s, count);
+    s->mIsCalling = false;
+    FlushSignalRequests(s, count, [s](SignalLink* link) { SwitchOnLink(s, link); });
 }
 
 // a list of holders, each with a DeferredSignal at Offset

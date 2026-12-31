@@ -8,6 +8,12 @@ void DrawStatus(GLuint target, const port::Rect& to, int w, int h) {
     static const auto start = std::chrono::steady_clock::now();
     times.Next(std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());  // also while hidden: there at once when shown
     const int mode = port::settings::Value(port::settings::Overlay);
+    if (times.fresh && times.images) {
+        static vk::WorkTimes before;
+        const vk::WorkTimes now = vk::Times();
+        times.gpu = (double)(now.busy - before.busy) / 1e6 / times.images, times.upscale = (double)(now.upscale - before.upscale) / 1e6 / times.images;
+        times.images = 0, before = now;
+    }
     if (!mode) {
         drawn = 0;
         return;

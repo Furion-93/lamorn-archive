@@ -2,7 +2,7 @@
 // Finds the colliders near a box without a look at all of them ("sort and sweep"): the boxes of all colliders are
 // kept sorted by their start and by their end along x. Names are guesses.
 #include "math/Box.h"
-#include "util/RBTree.h"
+#include "util/TreePool.h"
 #include "game/EntityWorld.h"
 
 static constexpr u32 kSweepNone = 0x1FFFF;
@@ -37,15 +37,8 @@ struct SweepQueryOwner {
     u32 mHandle;  // 0x18
 };
 
-struct ContactPairBlock;
-struct PoolTreeNode;
-// the memory of the pairs' tree
-struct NodePool {
-    u8* mBase;                    // 0x00, 0x5EE00 bytes
-    ContactPairBlock* mFreeList;  // 0x08
-
-    void FreeTree(PoolTreeNode* node);  // 0x7100017A9C
-};
+// a map of up to 8096 pairs of colliders
+typedef TreePoolWithRoom<0x30, 0x1FA0> ContactPairPool;
 
 struct SweepBroadphase {
     u8 _00000[4];
@@ -57,12 +50,8 @@ struct SweepBroadphase {
     u32 mByMaxCount;     // 0x48010
     u8 _48014[0x5001C - 0x48014];
     u32 mOwnHandleBase;   // 0x5001C
-    NodePool mPool;       // 0x50020
-    u8 _50030[4];
-    u32 mPairCount;       // 0x50034
-    RBTreeAnchor mPairs;  // 0x50038, the pairs of colliders looked at in this step
-    u8 _50050[0xAEE50 - 0x50050];
-    u32 mLayers;  // 0xAEE50, only colliders in these take part
+    ContactPairPool mPairs;  // 0x50020, those looked at in this step
+    u32 mLayers;             // 0xAEE50, only colliders in these take part
 
     void Query(EntityWorld* world, SweepResult* out, const SweepQueryOwner* owner,
                const Box* box)
@@ -70,5 +59,5 @@ struct SweepBroadphase {
     u32 QueryChain(EntityWorld* world, const SweepQueryOwner* owner, const Box* box)
         __asm__("_ZN15SweepBroadphase10QueryChainEP11ObjectTablePK15SweepQueryOwnerPK9SweepAabb");  // 0x71006969C8
 };
-OFFSET_ASSERT(SweepBroadphase, mPairs, 0x50038);
+OFFSET_ASSERT(SweepBroadphase, mPairs, 0x50020);
 OFFSET_ASSERT(SweepBroadphase, mLayers, 0xAEE50);

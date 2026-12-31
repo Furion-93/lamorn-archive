@@ -21,11 +21,11 @@ struct Header20 {
 
 // what Fn_71003A819C reads
 struct Extras {
-    u32 m00;                         // 0x00
-    BundleBlock18 mBlock;            // 0x04 (unaligned)
-    MoveArray<BundleRefElem> mRefs;  // 0x20
-    OwnedPtr<BundlePoly> mObject2;   // 0x30
-} __attribute__((packed, aligned(8)));
+    u32 m00;                                        // 0x00
+    __attribute__((packed)) BundleBlock18 mBlock;  // 0x04 (unaligned)
+    MoveArray<BundleRefElem> mRefs;                 // 0x20
+    InlineUnique<BundlePoly> mObject2;              // 0x30
+};
 static_assert(sizeof(Extras) == 0x38);
 
 struct Self {
@@ -40,7 +40,7 @@ SharedHandle AssetSourceOf(const Self* self) __asm__("fn_71003A7F88");
 void ReadHeader(Header28* out, CInputStream* in) __asm__("Fn_710036D114");
 void ReadChunkHeader(Header20* out, CInputStream* in) __asm__("Fn_71000FE854");
 void ReadExtras(Extras* out, CInputStream* in, u8* a, void* source) __asm__("Fn_71003A819C");
-OwnedPtr<BundlePoly> ReadObject(CInputStream* in, void* source, u8* a) __asm__("fn_71003AAAD0");
+InlineUnique<BundlePoly> ReadObject(CInputStream* in, void* source, u8* a) __asm__("fn_71003AAAD0");
 void ReadSource(BundleSource* out, CInputStream* in) __asm__("Fn_71003AA2F0");
 void ReadElems(CInputStream* in, u8* ctx, MoveArray<BundleElem60>* out, u64 a) __asm__("Fn_71003A91D0");
 void ReadItems(CInputStream* in, u8* ctx, MoveArray<BundleItem28>* out) __asm__("Fn_71003A866C");
@@ -63,7 +63,7 @@ bool ReadBundle(Self* self, CInputStream* in) {
     ReadChunkHeader(&h1, in);
     Extras extras;
     ReadExtras(&extras, in, self->mE8, source.mObject);
-    OwnedPtr<BundlePoly> object = ReadObject(in, source.mObject, self->mFC);
+    InlineUnique<BundlePoly> object = ReadObject(in, source.mObject, self->mFC);
     Header20 h2;
     ReadChunkHeader(&h2, in);
     BundleSource src;

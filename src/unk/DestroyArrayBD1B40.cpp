@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/AtOffset.h"
+#include "util/HeapArray.h"
 
 void DestroyMember(void* p) __asm__("Fn_7100019F00");
 
@@ -11,15 +12,10 @@ struct Elem {
     u8 mMember[0x50];  // 0x08
 };
 
-struct ElemArray {
-    s32 mCount;   // 0x00
-    Elem* mData;  // 0x08
-};
-
-void DestroyArray(ElemArray* self) __asm__("_Z18DestroyArrayBD1B40P15ElemArrayBD1B40");  // 0x7100BD1B40
+void DestroyArray(HeapArray<Elem>* self) __asm__("_Z18DestroyArrayBD1B40P15ElemArrayBD1B40");  // 0x7100BD1B40
 
 // 0x7100BD1B40
-void DestroyArray(ElemArray* self) {
+void DestroyArray(HeapArray<Elem>* self) {
     Elem* data = self->mData;
     s64 bytes = self->mCount * (s64)sizeof(Elem);
 #pragma nounroll

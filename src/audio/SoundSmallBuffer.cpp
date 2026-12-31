@@ -1,12 +1,11 @@
-// The out-of-line destructor of SoundSmallBuffer (src/audio/AudioSoundStates.cpp). Names are guesses.
-#include "audio/SoundSmallBuffer.h"
-#include "util/Heap.h"
+// The out-of-line destructor of a curve. Names are guesses.
+#include "math/OwnedCurve.h"
 
 // 0x710029F348
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) {
-    void* heap = buffer->mHeap;
-    if (buffer->mData == heap)
-        buffer->mData = buffer->mInline;  // warm 100
-    else if (heap)  // warm
-        HeapFree(heap);  // warm
+void DestroyCurve(KeyedCurve* curve) {
+    void* keys = curve->mKeys;
+    if (curve->mArenaBuffer == keys)
+        curve->mArenaBuffer = curve;  // warm 100
+    else if (keys)  // warm
+        HeapFree(keys);  // warm
 }

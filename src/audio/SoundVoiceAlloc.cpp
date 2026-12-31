@@ -3,8 +3,10 @@
 #include "audio/AudioEngine.h"
 #include "memory/HeapAlloc.h"
 #include "util/CString.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 #include "util/VirtualSlots.h"
 
 namespace nn::audio {
@@ -25,9 +27,7 @@ struct SoundVoiceHeap : HeapArray<s32> {
         if ((u64)mCapacity >= (u64)capacity)
             return;
         s32* data = (s32*)HeapAllocArray(capacity * sizeof(s32));
-        s32* out = data;
-        for (s32 *it = mData, *end = it + mCount; it != end; it++, out++)
-            *out = *it;
+        CopyAllItemsTo(this, data);
         HeapFree(mData);
         mData = data;
         mCapacity = capacity;
@@ -39,9 +39,7 @@ struct SoundVoiceHeap : HeapArray<s32> {
             s32 capacity = DoubledCapacity(mCapacity);
             if ((u32)mCapacity < (u32)capacity) {
                 s32* data = (s32*)HeapAllocArray((s64)capacity * sizeof(s32));
-                s32* out = data;
-                for (s32 *it = mData, *end = it + mCount; it != end; it++, out++)
-                    *out = *it;
+                CopyAllItemsTo(this, data);
                 HeapFree(mData);
                 mCapacity = capacity;
                 mData = data;
@@ -54,24 +52,17 @@ struct SoundVoiceHeap : HeapArray<s32> {
 };
 
 // Sound +0x08: the voice indices, 6 inline
-struct SoundVoices {
-    s32 mSize;       // 0x08
-    u8 mOnHeap;      // 0x0C
-    s32 mInlineCount;  // 0x10
-    s32 mInline[6];  // 0x14
-    SoundVoiceHeap mHeap;  // 0x30
-    s32* mBegin;     // 0x40
-
+struct SoundVoices : SpillArray<s32, 6, SoundVoiceHeap> {
     // profile: _ZN11SoundVoices6ResizeEl
     [[gnu::always_inline]] void Resize(s64 count) {
-        if ((u64)count > 6 && !mOnHeap) {
-            mOnHeap = 1;  // cold
+        if ((u64)count > 6 && !mIsOnHeap) {
+            mIsOnHeap = 1;  // cold
             mHeap.ReserveInline(count);  // cold
             for (s32 *it = mInline, *end = mInline + mInlineCount; it != end; it++)  // cold
                 mHeap.PushBack(*it);  // cold
-            mBegin = mHeap.mData;  // cold
+            mData = mHeap.mData;  // cold
         }
-        if (!mOnHeap) {
+        if (!mIsOnHeap) {
             if (mInlineCount != count) {
                 if ((u32)mInlineCount <= (u32)count && count - mInlineCount > 0)
                     memset(&mInline[mInlineCount], 0xFF, (count - mInlineCount) * sizeof(s32));
@@ -79,9 +70,9 @@ struct SoundVoices {
             }
         } else {
             mHeap.Resize(count, -1);  // cold
-            mBegin = mHeap.mData;  // cold
+            mData = mHeap.mData;  // cold
         }
-        mSize = count;
+        mCount = count;
     }
 };
 

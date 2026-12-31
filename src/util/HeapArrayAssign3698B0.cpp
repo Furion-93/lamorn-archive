@@ -4,6 +4,7 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/CopyItems.h"
 
 struct Item {
     u64 lo, hi;
@@ -30,13 +31,8 @@ Array& Array::operator=(const Array& other) {
     if ((u32)mCapacity < (u32)n) {
         Item* data = static_cast<Item*>(AllocArray((size_t)n * sizeof(Item)));
         Item* old = mData;
-        if (mCount != 0) {
-            Item* d = data;  // cold
-#pragma clang loop unroll(disable)
-            for (s64 left = mCount * sizeof(Item); left != 0; left -= sizeof(Item))  // cold
-                *d++ = *old++;  // cold
-            old = mData;  // cold
-        }
+        if (mCount != 0)
+            old = CopyItemsTo(this, data);  // cold
         Free(old);
         mData = data;
         mCapacity = n;

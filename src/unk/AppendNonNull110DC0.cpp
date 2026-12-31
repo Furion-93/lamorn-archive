@@ -3,18 +3,9 @@
 #include "memory/GameMemory.h"
 #include "types.h"
 #include "util/DoubledCapacity.h"
+#include "util/HeapArray.h"
 
-template <s32 Pool>
-struct GameMemoryPolicy;
-
-template <typename T, typename Policy>
-struct PolicyVector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
-
-typedef PolicyVector<u64, GameMemoryPolicy<0x15>> PtrVector;
+typedef HeapArray<u64> PtrVector;
 void ReserveGameU64Pool21(PtrVector* vec, u64 cap)
     __asm__("_Z20ReserveGameU64Pool21P12PolicyVectorIm16GameMemoryPolicyILi21EEEm");  // 0x7100110EE8
 

@@ -9,7 +9,7 @@ class InlineJob91568 : public JobBase {
 public:
     static void* operator new(size_t, void* where) { return where; }
     InlineJob91568() : JobBase(0, 0, 0), mUnk40(0), mUnk48(0), mUnk50(0), mUnk58(0) {}
-    void Prepare() override;  // key function: the vtable is not emitted here
+    int Run() override;  // 0x7100005340; key function: the vtable is not emitted here
 
     u64 mUnk40;
     u64 mUnk48;

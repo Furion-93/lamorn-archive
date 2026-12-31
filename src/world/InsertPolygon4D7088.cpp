@@ -23,6 +23,7 @@
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 #include "util/RefCounted.h"
+#include "util/SpillArray.h"
 
 static constexpr u32 kNoId = 0xFFFFFFFF;
 
@@ -55,24 +56,19 @@ struct Child {
     u64 mUnk08;
 };
 
+using EdgeList = SpillArray<Edge, 12, PodElemArray<0x14>>;
+
 // the extension of a node: its vertices once they outgrow the node, its edge list and its children
 struct Ext {
     s32 mVertexCount;          // 0x000
     u8 _004[0x200 - 0x4];
     Vertex* mVertices;         // 0x200
     u8 _208[0x4F8 - 0x208];
-    s32 mEdgeCount;            // 0x4F8
-    bool mEdgesOnHeap;         // 0x4FC
-    u8 _4FD[3];
-    s32 mInlineCount;          // 0x500
-    Edge mInline[12];          // 0x504
-    PodElemArray<0x14> mHeap;  // 0x5F8
-    Edge* mEdges;              // 0x608
+    EdgeList mEdges;           // 0x4F8
     s32 mChildCount;           // 0x610
     u8 _614[4];
     Child mChildren[2];        // 0x618
 };
-static_assert(__builtin_offsetof(Ext, mHeap) == 0x5F8);
 static_assert(__builtin_offsetof(Ext, mChildren) == 0x618);
 
 struct Node {
@@ -148,31 +144,31 @@ static inline s64 FindVertex(Node* n, const AudioVec3& p) {
 
 [[gnu::always_inline]] inline void PushEdge(Node* node, const Edge* e) {
     Ext* x = node->mExt;
-    if (x->mEdgesOnHeap) {
-        Grow(&x->mHeap);
-        x->mEdges = (Edge*)x->mHeap.mData;
-    } else if (x->mEdgeCount == 12) {
-        CopyOnce(&x->mEdgeCount);
+    if (x->mEdges.mIsOnHeap) {
+        Grow(&x->mEdges.mHeap);
+        x->mEdges.mData = (Edge*)x->mEdges.mHeap.mData;
+    } else if (x->mEdges.mCount == 12) {
+        CopyOnce(&x->mEdges.mCount);
     }
     x = node->mExt;
-    s32 n = x->mEdgeCount + 1;
-    bool heap = x->mEdgesOnHeap;
+    s32 n = x->mEdges.mCount + 1;
+    bool heap = x->mEdges.mIsOnHeap;
     if ((u32)n >= 13 && !heap) {
-        x->mEdgesOnHeap = true;
-        Reserve(&x->mHeap, n);
-        for (s32 k = 0; k < x->mInlineCount; ++k)
-            PushPod(&x->mHeap, &x->mInline[k]);
-        x->mEdges = (Edge*)x->mHeap.mData;
-        heap = x->mEdgesOnHeap;
+        x->mEdges.mIsOnHeap = true;
+        Reserve(&x->mEdges.mHeap, n);
+        for (s32 k = 0; k < x->mEdges.mInlineCount; ++k)
+            PushPod(&x->mEdges.mHeap, &x->mEdges.mInline[k]);
+        x->mEdges.mData = (Edge*)x->mEdges.mHeap.mData;
+        heap = x->mEdges.mIsOnHeap;
     }
     if (heap) {
-        PushHeap(&x->mHeap, e);
-        x->mEdges = (Edge*)x->mHeap.mData;
+        PushHeap(&x->mEdges.mHeap, e);
+        x->mEdges.mData = (Edge*)x->mEdges.mHeap.mData;
     } else {
-        x->mInline[x->mInlineCount] = *e;
-        x->mInlineCount++;
+        x->mEdges.mInline[x->mEdges.mInlineCount] = *e;
+        x->mEdges.mInlineCount++;
     }
-    x->mEdgeCount++;
+    x->mEdges.mCount++;
 }
 
 static inline void ReleaseRef(RefCounted* r) {

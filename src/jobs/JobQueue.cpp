@@ -1,4 +1,4 @@
-// JobQueue::RunOneJob (render/RenderDevice.h).
+// JobQueue::RunOneJob (jobs/JobQueue.h).
 #include "jobs/Job.h"
 #include "jobs/RunOneJob.h"
 #include "util/Atomic.h"
@@ -10,20 +10,20 @@ void JobQueue::RunOneJob(u64 laneMask) {
 
 // 0x710008F5D4
 void JobQueue::Run(JobBase* job) {
-    switch (job->GetState()) {
-    case 0:
-        StoreRelease(&job->mStarted, 1);
+    switch (job->Run()) {
+    case JobBase::kFinishedZero:
+        StoreRelease(&job->mReturnedZero, 1);
         [[fallthrough]];
-    case 1:
-        job->Execute(this);
+    case JobBase::kFinished:
+        job->Finish(this);
         return;
-    case 2:
+    case JobBase::kRunAgain:
         // the lane is full: help out by running a job of the same lane, then try again
-        while (!mLanes.mLanes[job->mQueue].mLane->Push(job))
+        while (!mLanes[job->mQueue].mLane->Push(job))
             RunOneJobInline(this, 1ull << job->mQueue);
         mEvent.Signal();
         return;
-    case 3:
+    case JobBase::kRunLater:
         mOverflow.mLane->Push(job);
         return;
     }

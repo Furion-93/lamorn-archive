@@ -13,35 +13,15 @@ struct ObjInfo {
     GuidKey mKey;  // 0x10
 };
 
-struct PoolNode {
-    PoolNode* mNextFree;   // 0x00
-    GuidHandleNode mNode;  // 0x08
-};
-
-struct NodeList {
-    PoolNode* mFree;         // 0x00
-    GuidHandleNode* mFirst;  // 0x08
-    GuidHandleNode* mEnd;    // 0x10
-    u8 mUnk18[0x10];
-    s32 mCount;              // 0x28
-};
-
-// the world's table of components, see world/ComponentTable.h, 0x38 bytes into the world
-struct LiveTable {
-    u8 mUnk000000[0x90018];
-    NodeList mNodes;              // 0x90018
-    u8 mUnk090048[0x4B0048 - 0x90048];
-    s32 mBucketCount;             // 0x4B0048
-    u8 mUnk4B004C[4];
-    GuidHandleNode* mBuckets[1];  // 0x4B0050
-    u8 mUnk4B0058[0x570128 - 0x4B0058];
+// EntityWorld::mObjectTable, see also world/ComponentTable.h
+struct LiveTable : GuidHandleMap {
+    u8 mUnk4F0070[0x570128 - 0x4F0070];
     EntityEntry mSlots[1];        // 0x570128, indexed by handle & 0x1FFFF
     u8 mUnk570138[0x6F0128 - 0x570138];
     u32 mLiveTail;                // 0x6F0128
     s32 mLiveCount;               // 0x6F012C
 };
 
-static_assert(__builtin_offsetof(LiveTable, mBucketCount) == 0x4B0048);
 static_assert(__builtin_offsetof(LiveTable, mSlots) == 0x570128);
 static_assert(__builtin_offsetof(LiveTable, mLiveTail) == 0x6F0128);
 
@@ -58,37 +38,21 @@ bool RegisterObject(LiveTable* w, EntityBase* o) {
         if (key->lo != kNullGuid.lo || key->hi != kNullGuid.hi) {
             u64 lo = key->lo;
             u64 hi = key->hi;
-            NodeList* list = &w->mNodes;
-            GuidHandleNode** buckets = w->mBuckets;
-            u64 n = (s64)w->mBucketCount - 1;
-            u64 b = (u64)(s32)lo % n;
-            GuidHandleNode* it = buckets[b];
-            GuidHandleNode* end = buckets[++b];
+            u64 b = w->BucketOf((s32)lo);
+            GuidHandleNode* it = w->mBuckets[b];
+            GuidHandleNode* end = w->mBuckets[b + 1];
             while (it != end && !(it->mKey.lo == lo && it->mKey.hi == hi))
                 it = it->mNext;
             while (it != end && it->mKey.lo == lo && it->mKey.hi == hi)
                 it = it->mNext;
             GuidHandleNode* pos = it;
-            PoolNode* e = list->mFree;
-            list->mFree = e->mNextFree;
-            e->mNextFree = nullptr;
-            GuidHandleNode* node = &e->mNode;
+            GuidHandleNode* node = w->BucketSlots::Take();
             node->mNext = pos;
             node->mKey.lo = lo;
             node->mKey.hi = hi;
             node->mHandle = id;
-            node->mPrev = pos->mPrev;
-            if (list->mFirst == pos)
-                list->mFirst = node;
-            node->mPrev->mNext = node;
-            node->mNext->mPrev = node;
-            list->mCount++;
-            do {
-                --b;
-                if (buckets[b] != pos)
-                    break;
-                buckets[b] = node;
-            } while (b != 0);
+            w->LinkBefore(node, pos);
+            w->MoveStarts(b, pos, node);
         }
         if (!IsGone(o)) {
             EntityEntry* slots = w->mSlots;

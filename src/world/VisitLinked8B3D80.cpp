@@ -1,6 +1,7 @@
 // Calls a visitor (vtable 0x71017CE778, carrying the caller's argument) on every renderer of the
 // entity of each live component in a handle list. Names are guesses.
 #include "game/EntityWorld.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 
 struct Visitor;
@@ -18,9 +19,7 @@ struct Visitor {
 
 struct HandleList {
     u8 _00[0x48];
-    s32 mCount;               // 0x48
-    u8 _4C[0x68 - 0x4C];
-    u32* mHandles;            // 0x68
+    SpillArray<u32, 1> mHandles;  // 0x48
 };
 
 void VisitLinked(HandleList* list, EntityWorld* world, void* arg)
@@ -28,12 +27,12 @@ void VisitLinked(HandleList* list, EntityWorld* world, void* arg)
 
 // 0x71008B3D80
 void VisitLinked(HandleList* list, EntityWorld* world, void* arg) {  // hot
-    s32 count = list->mCount;
+    s32 count = list->mHandles.mCount;
     if (count == 0)
         return;
     EntityEntry* entries = world->mEntries;
     __asm__("" : "+r"(entries));
-    u32* handles = list->mHandles;
+    u32* handles = list->mHandles.mData;
     u32* end = handles + count;
     do {
         u32 handle = *handles;
@@ -46,10 +45,10 @@ void VisitLinked(HandleList* list, EntityWorld* world, void* arg) {  // hot
         if (!entity)
             continue;
         Visitor visitor = {&kVisitorVtbl, arg};
-        s32 n = entity->mRendererCount;
+        s32 n = entity->mRenderers.mCount;
         if (n == 0)
             continue;
-        ImageRenderer** it = entity->mRenderers;
+        ImageRenderer** it = entity->mRenderers.mData;
 #pragma clang loop unroll(disable)
         for (ImageRenderer** last = it + n; it != last; ++it)
             visitor.vtbl->visit(&visitor, world, *it);

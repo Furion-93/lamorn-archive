@@ -2,6 +2,7 @@
 // the first owner of names that a node or else an image leads to. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "types.h"
+#include "util/HeapArray.h"
 #include "util/VirtualSlots.h"
 
 struct Owner;
@@ -29,15 +30,9 @@ struct Node : VirtualSlots<17> {
 };
 
 template <class T>
-struct PtrList {
-    s32 mCount;  // 0x00
-    T** mData;   // 0x08
-};
-
-template <class T>
 struct ListVisitor {
     const void* mVtable;
-    PtrList<T>* mList;
+    HeapArray<T*>* mList;
 };
 
 struct NamedObject {
@@ -53,11 +48,11 @@ struct Collector {
     u8 _28[8];
     NamedObject* mObject;      // 0x30
     u8 _38[0x80 - 0x38];
-    PtrList<void> mImages;     // 0x80
-    PtrList<Node> mNodes;      // 0x90
-    PtrList<void> mColliders;  // 0xA0
-    Owner* mOwner;             // 0xB0
-    s32 mNameId;               // 0xB8
+    HeapArray<void*> mImages;     // 0x80
+    HeapArray<Node*> mNodes;      // 0x90
+    HeapArray<void*> mColliders;  // 0xA0
+    Owner* mOwner;                // 0xB0
+    s32 mNameId;                  // 0xB8
 };
 
 void Collect(Collector* self, void* context) __asm__("_Z14Collect1011094P16Collector1011094Pv");
@@ -67,9 +62,9 @@ void Collect(Collector* self, void* context) __asm__("_Z14Collect1011094P16Colle
 // original stores there
 // 0x7101011094
 void Collect(Collector* self, void* context) {
-    PtrList<void>* images = &self->mImages;
-    PtrList<Node>* nodes = &self->mNodes;
-    PtrList<void>* colliders = &self->mColliders;
+    HeapArray<void*>* images = &self->mImages;
+    HeapArray<Node*>* nodes = &self->mNodes;
+    HeapArray<void*>* colliders = &self->mColliders;
     images->mCount = 0;
     ItemList* tree = self->mTree;
     self->mNameId = Collector::kNone;

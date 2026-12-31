@@ -1,13 +1,10 @@
 // The component that holds the health of an entity: finding it, and what happens when the health changes.
 #include "game/ComponentTypes.h"
 #include "game/ProcessedDamage.h"
+#include "ui/BlendTargets.h"
 #include "ui/FilteredConnections.h"
 #include "ui/LinkIterator.h"
 #include "ui/Message.h"
-
-struct FollowerList;
-void ApplyBlend(FollowerList* list, StateContext* ctx, HealthHolder* self, const DamagePlace* place, f32 ratio) __asm__(
-    "_Z25ApplyBlendToTargets0C3ED4P16TargetList0C3ED4P11World0C3ED4PvS3_f");  // 0x71000C3ED4
 
 // M: equiv EQUAL (100 %)
 // 0x710058EDFC
@@ -18,12 +15,10 @@ void HealthHolder::SetHealth(StateContext* ctx, const DamagePlaces& places, bool
         return;
     FirePasses(ctx, places, before, after);
     CallAll(mListeners, ctx, unk, before, after);
-    if (auto* targets = (FollowerList*)mRatioTargets) {
-        DamagePlace place;
-        place.mEntity = mId;
-        CopyBytes(&place.mPlace, mEntity->mPlace, sizeof(Matrix34));
-        place.mPlace.mValid = true;
-        ApplyBlend(targets, ctx, this, &place, GetRatio(ctx));
+    if (BlendTargetList* targets = mRatioTargets) {
+        SenderInfo sender;
+        FillSender(sender, mId, mEntity);
+        ApplyBlend(targets, ctx, this, &sender, GetRatio(ctx));
     }
 }
 
@@ -46,7 +41,8 @@ void HealthHolder::FirePasses(StateContext* ctx, const DamagePlaces& places, f32
         if (!passes)
             continue;
         TSharedPtr<MessageValue> noValue;
-        FireConnection(this, ctx, it, (ConnectionArgs*)&noValue, (SenderInfo*)&places.mPlaces[filter.mPlace]);
+        FireConnection(this, ctx, it, (ConnectionArgs*)&noValue,
+                       const_cast<SenderInfo*>(&places.mPlaces[filter.mPlace]));
     }
 }
 

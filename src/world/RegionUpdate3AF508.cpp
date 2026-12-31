@@ -13,7 +13,10 @@
 //     --real --no-step-in --max-insns 400000 --max-calls 1000 --native 0x71001098B8,0x71001098EC,0x71000BFA54
 #include "math/Transform.h"
 #include "math/Types.h"
+#include "util/BoundCallback.h"
 #include "util/HandleSteps.h"
+#include "util/HeapArray.h"
+#include "util/ListenerSlot.h"
 
 template <typename T, int N>
 struct FixedVec {
@@ -71,21 +74,6 @@ struct Source {
     u64 mKey;
 };
 
-struct Callback {
-    void* mContext;
-    void (*mFn)();
-    u64 unk10, unk18;
-};
-
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify();  // +0x10
-};
-struct ListenerSlot {
-    u64 unk00;
-    Listener* mListener;
-};
 
 struct Part {
     u8 unk00[0x50];
@@ -94,10 +82,6 @@ struct Part {
 struct PartSlot {
     u64 unk00;
     Part* mPart;
-};
-struct PartList {
-    s32 mCount;
-    PartSlot* mItems;
 };
 
 struct Manager {
@@ -113,11 +97,11 @@ struct Region {
     u8 unk36C[8];
     u32 mSlot;                  // 0x374
     u8 unk378[0x50];
-    PartList mParts[3];   // 0x3C8
-    Manager mManager;     // 0x3F8
-    SharedHandle mHandle;       // 0x400
-    s32 mListenerCount;         // 0x410
-    ListenerSlot* mListeners;  // 0x418
+    HeapArray<PartSlot> mParts[3];  // 0x3C8
+    Manager mManager;               // 0x3F8
+    SharedHandle mHandle;           // 0x400
+    s32 mListenerCount;             // 0x410
+    ListenerSlot* mListeners;       // 0x418
     u8 unk420[8];
     u64 mKey0;                  // 0x428
     u64 mKey1;                  // 0x430
@@ -133,10 +117,10 @@ struct Handle : HandleRef {
 };
 Handle MakeShared(const u8* kind) __asm__("Fn_710099B150");
 void DestroyHandle(Handle* h) __asm__("Fn_710010A098");
-void SetCallbackA(void* object, const Callback* cb) __asm__("Fn_71001098B8");
-void SetCallbackB(void* object, const Callback* cb) __asm__("Fn_71001098EC");
+void SetCallbackA(void* object, const BoundCallback* cb) __asm__("Fn_71001098B8");
+void SetCallbackB(void* object, const BoundCallback* cb) __asm__("Fn_71001098EC");
 void Register(Manager* m, const Handle* h) __asm__("Fn_7100109920");
-void MakePart(Handle* out, Region* self, Manager* m, PartList* parts, s32 index)
+void MakePart(Handle* out, Region* self, Manager* m, HeapArray<PartSlot>* parts, s32 index)
     __asm__("Fn_71007C5E78");
 void AddPart(Manager* m, const Handle* owner, const Handle* part) __asm__("Fn_7100109BF4");
 void CallbackA() __asm__("Fn_71000A52A0");
@@ -176,9 +160,9 @@ SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* wo
             Handle empty = {{&gNullSharedControl, nullptr}};
             DestroyHandle(&empty);
         }
-        Callback a = {self, CallbackA, 0, 0};
+        BoundCallback a = {self, (void*)CallbackA};
         SetCallbackA(h.mObject, &a);
-        Callback b = {self, CallbackB, 0, 0};
+        BoundCallback b = {self, (void*)CallbackB};
         SetCallbackB(h.mObject, &b);
         Register(m, &h);
         for (s32 i = 0; i < 3; i++) {
@@ -194,9 +178,9 @@ SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* wo
     for (ListenerSlot *s = self->mListeners, *end = s + self->mListenerCount; s != end; s++)
         s->mListener->Notify();
     for (s32 k = 0; k < 3; k++) {
-        PartList& l = self->mParts[k];
+        HeapArray<PartSlot>& l = self->mParts[k];
         for (s32 i = 0; i < l.mCount; i++)
-            l.mItems[i].mPart->mDirty = 0;
+            l.mData[i].mPart->mDirty = 0;
     }
     SharedControl* c = self->mHandle.mControl;
     c->AddRefWarm();  // inline AddRefWarm

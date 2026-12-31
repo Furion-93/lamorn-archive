@@ -4,6 +4,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/HeapFreeCold.h"
+#include "util/SpillArray.h"
 
 struct Elem3 {
     u8 b[3];
@@ -11,14 +12,7 @@ struct Elem3 {
 
 void PushBack(HeapArray<Elem3>* vec, const Elem3* e) __asm__("Fn_710040F878");
 
-struct SmallVec3 {
-    s32 mTotal;              // 0x00
-    bool mOnHeap;            // 0x04
-    s32 mInlineCount;        // 0x08
-    Elem3 mInline[4];        // 0x0C
-    HeapArray<Elem3> mHeap;  // 0x18
-    Elem3* mBegin;           // 0x28
-};
+using SmallVec3 = SpillArray<Elem3, 4>;
 
 void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last)
     __asm__("_Z12Insert40EFACP16SmallVec3_40EFACP12Elem3_40EFACPKS1_S4_");
@@ -27,13 +21,13 @@ void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last)
 // reached: idx comes from a division by 3).
 // 0x710040EFAC
 void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last) {
-    s64 idx = pos - v->mBegin;  // hot
+    s64 idx = pos - v->mData;  // hot
     s64 n = last - first;  // hot
-    s64 total = (s64)v->mTotal + (s32)n;  // hot
-    v->mTotal = (s32)total;  // hot
-    if (!v->mOnHeap && (u32)total > 4) {  // hot
+    s64 total = (s64)v->mCount + (s32)n;  // hot
+    v->mCount = (s32)total;  // hot
+    if (!v->mIsOnHeap && (u32)total > 4) {  // hot
         // no longer enough room inside
-        v->mOnHeap = true;  // cold
+        v->mIsOnHeap = true;  // cold
         if ((u32)v->mHeap.mCapacity < (u32)total) {  // cold
             Elem3* data = (Elem3*)HeapAllocArray(total * 3);  // cold
             if (v->mHeap.mCount != 0) {  // cold
@@ -48,9 +42,9 @@ void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last) {
         }
         for (Elem3 *p = v->mInline, *e = p + v->mInlineCount; p != e; ++p)  // cold
             PushBack(&v->mHeap, p);  // cold
-        v->mBegin = v->mHeap.mData;  // cold
+        v->mData = v->mHeap.mData;  // cold
     }
-    if (!v->mOnHeap) {  // hot
+    if (!v->mIsOnHeap) {  // hot
         if (idx < 0)  // hot
             return;
         if (first == last)  // hot
@@ -96,5 +90,5 @@ void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last) {
             *at++ = *first++;  // cold
     }
     v->mHeap.mCount += (s32)n;  // cold
-    v->mBegin = v->mHeap.mData;  // cold
+    v->mData = v->mHeap.mData;  // cold
 }

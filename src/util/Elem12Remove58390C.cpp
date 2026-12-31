@@ -2,14 +2,15 @@
 // Names are guesses.
 #include "types.h"
 #include "util/Elem12.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 
-Elem12* EraseElem12(Elem12Vector* v, Elem12* first, Elem12* last)
+Elem12* EraseElem12(HeapArray<Elem12>* v, Elem12* first, Elem12* last)
     __asm__("_Z18EraseElem12_1CED24P18Elem12Vector4946DCP13Elem12_4946DCS2_");  // 0x71001CED24
 
 struct Elem12Owner {
     u8 _0000[0x4DC8];
-    Elem12Vector mItems;  // 0x4DC8
+    HeapArray<Elem12> mItems;  // 0x4DC8
 };
 
 void RemoveByKey(Elem12Owner* self, u32 key) __asm__("_Z17RemoveByKey58390CP17Elem12Owner58390Cj");  // 0x710058390C
@@ -17,7 +18,7 @@ void RemoveByKey(Elem12Owner* self, u32 key) __asm__("_Z17RemoveByKey58390CP17El
 // M: the original walks a second pointer to the key field and keeps the found block in line.
 // 0x710058390C
 void RemoveByKey(Elem12Owner* self, u32 key) {  // hot
-    Elem12Vector* v = Opaque(&self->mItems);
+    HeapArray<Elem12>* v = Opaque(&self->mItems);
     s32 count = v->mCount;
     if (count == 0)
         return;  // hot

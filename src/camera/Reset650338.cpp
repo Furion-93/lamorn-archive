@@ -57,8 +57,8 @@ void ResetBikeCamera(BikeCamera* self, void* world, const u32* playerHandle, con
         used.mValue = startPitch->mHas ? startPitch->mValue : pitch;
         used.mHas = true;
         AudioVec3 forward = {place.m[0][2], place.m[1][2], place.m[2][2]};
-        Matrix34 view = PlaceCamera(&pos, &forward, self->mPlacement, settings->mCurve200, settings->mCurve1C0,
-                                    settings->mPitchCurve, settings->mPitchCurve260, &used);
+        Matrix34 view = PlaceCamera(&pos, &forward, self->mPlacement, &settings->mCurve200, &settings->mCurve1C0,
+                                    &settings->mPitchCurve, &settings->mPitchCurve260, &used);
         AudioVec3 viewForward = ForwardOf(view);
         SetPitch(&self->mView, &pitch);
         AudioVec3 flat = {place.m[0][2], 0, place.m[2][2]};

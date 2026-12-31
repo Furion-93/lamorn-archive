@@ -2,8 +2,8 @@
 // its properties, blended by a curve towards a second set. In the modes 0..3 and 5 it shrinks near the reference
 // distance (len / sqrt(ref^2 + len^2)). Then every filter in the list may change it; the first one that returns true
 // ends the pass. What the value is, is not known; the sound curve type is the only link to sound. Names are guesses.
-#include "audio/Curve.h"
 #include "game/EntityComponent.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Types.h"
@@ -17,7 +17,7 @@ struct Props {
     u8 _00[0x11C];
     u8 mBase[0x148 - 0x11C];    // 0x11C
     u8 mTarget[0x178 - 0x148];  // 0x148
-    SoundCurve mBlendCurve;     // 0x178
+    KeyedCurve mBlendCurve;     // 0x178
     u8 _1A8[0xDBC - 0x1A8];
     f32 mRefDistance;           // 0xDBC
 };
@@ -47,30 +47,6 @@ extern const f32 kMinLength __asm__("g_71013BEA00");  // 0.05
 
 f32 SettingValue(BlendedComponent* self, Ctx* ctx, const void* settings) __asm__("Fn_71002F8B58");
 
-// SoundCurve::Evaluate, kept inline in the cold blend path
-[[gnu::always_inline]] static inline f32 EvaluateCurve(const SoundCurve* curve, f32 x) {
-    f32 y = EvaluateCurveRaw(curve, x, nullptr);
-    s32 mode = curve->mOutMode;
-    if (mode == SoundCurve::kClamp) {
-        f32 lo = curve->mMin;
-        f32 hi = curve->mMax;
-        y = Clamp(y, lo, hi);
-    } else if (mode == SoundCurve::kWrap) {
-        f32 lo = curve->mMin;
-        f32 hi = curve->mMax;
-        f32 length = hi - lo;
-        if (!(length > 0.0f)) {
-            y = lo;
-        } else if (y > hi + kFloatEpsilon) {
-            y = y - length * (f32)((s32)((y - hi) / length) + 1);
-        } else if (y < lo + -kFloatEpsilon) {
-            s32 n = (s32)((y - lo) / length);
-            y = y + length * (f32)(s32)((n < 0 ? 0u - n : (u32)n) + 1);
-        }
-    }
-    return y;
-}
-
 f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec3* offset) __asm__("fn_7100358E38");
 
 // M: block order and register choice differ; equiv 0 different (84 %)
@@ -85,7 +61,7 @@ f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec3* offset) {
         f32 blend = self->mBlend;
         if (blend > 0.0f) {
             f32 target = SettingValue(self, ctx, props->mTarget);  // cold
-            f32 w = EvaluateCurve(&props->mBlendCurve, blend);  // cold
+            f32 w = props->mBlendCurve.EvaluateInline(blend);  // cold
             value = value + (target - value) * w;  // cold
         }
     }

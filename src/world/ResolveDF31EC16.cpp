@@ -21,8 +21,8 @@ AnimatedCharacter* FindCharacter(EntityWorld* world, u32 handle) {
     Entity* entity = FindEntityOf(world, handle);
     if (!entity)
         return nullptr;
-    if (entity->mRendererCount != 0 && entity->mRenderers[0])
-        return (AnimatedCharacter*)entity->mRenderers[0]->GetCharacterConst();
+    if (entity->mRenderers.mCount != 0 && entity->mRenderers.mData[0])
+        return (AnimatedCharacter*)entity->mRenderers.mData[0]->GetCharacterConst();
     component = FindLiveEntity(world, FindSiblingOfClass(entity, type));
     if (component && component->GetTypeId() == type)
         return GetCharacter(component);
@@ -35,8 +35,8 @@ AnimatedCharacter* FindCharacterOf(EntityWorld* world, const Entity* entity)
 // the same for an entity (M: the key search loop, see 0x71000D2F20)
 // 0x71005FA4B0
 AnimatedCharacter* FindCharacterOf(EntityWorld* world, const Entity* entity) {
-    if (entity->mRendererCount != 0 && entity->mRenderers[0])
-        return (AnimatedCharacter*)entity->mRenderers[0]->GetCharacterConst();
+    if (entity->mRenderers.mCount != 0 && entity->mRenderers.mData[0])
+        return (AnimatedCharacter*)entity->mRenderers.mData[0]->GetCharacterConst();
     u32 type = Opaque(kTypeImageWidget);
     EntityBase* component = FindLiveEntity(world, FindSiblingOfClass(entity, type));
     if (component && component->GetTypeId() == type)

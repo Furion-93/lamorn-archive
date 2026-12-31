@@ -94,15 +94,15 @@ bool FindEntry(NavRegion* part, const AudioVec3* pos, const f32* dir, u32 unk, A
 [[gnu::always_inline]] static inline NavRegion* FindRegion(const NavMesh* mesh, s32 index) {
     if (index >= 0)
         return &mesh->mRegions[index];
-    if ((u32)index > 0xFFFFD8F0u)  // the keys begin at -10000
+    if ((u32)index > (u32)NavMesh::kLastAddedKey)
         return nullptr;
     NavAddedRegion* found = nullptr;
-    for (NavAddedRegion* it = mesh->mAddedRegions; it;) {
+    for (NavAddedRegion* it = (NavAddedRegion*)mesh->mAddedRegions.mMap.mTree.root; it;) {
         if (it->mKey < index) {
-            it = it->mGreater;
+            it = (NavAddedRegion*)it->mGreater;
         } else {
             found = it;
-            it = it->mLess;
+            it = (NavAddedRegion*)it->mLess;
         }
     }
     return found && found->mKey <= index ? found->GetRegion() : nullptr;
@@ -193,7 +193,7 @@ NavWalkEnd WalkRegions(NavMesh* mesh, NavRegion* start, const AudioVec3* from, c
     for (;;) {
         if (region->mChange && region->mChange->mPartCount) {
             SharedRegions parts;
-            Reserve(&parts, (u64)mesh->mAddedRegionCount);
+            Reserve(&parts, (u64)mesh->mAddedRegions.mMap.mCount);
             GetParts(region, &parts);
             TSharedPtr<NavRegion> part = FindPartAhead(parts, pos, dir);
             if (!part.mPtr)

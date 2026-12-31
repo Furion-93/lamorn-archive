@@ -3,23 +3,19 @@
 // are guesses.
 #include "types.h"
 #include "util/Bytes.h"
+#include "util/HeapArray.h"
 
 struct Elem {
     u8 mData[0x30];
 };
 
-struct Vec {
-    s32 mCount;   // 0x00
-    Elem* mData;  // 0x08
-};
-
-Elem* VecErase(Vec* v, Elem* first, Elem* last)
+Elem* VecErase(HeapArray<Elem>* v, Elem* first, Elem* last)
     __asm__("_Z14VecErase862D28P9Vec862D28P10Elem862D28S2_");  // 0x7100862D28
 
 // M: registers only: the original shrink-wraps the first == last return and keeps v / first / the
 // source in x0 / x1 / x2 at the loop head; same instructions otherwise
 // 0x7100862D28
-Elem* VecErase(Vec* v, Elem* first, Elem* last) {
+Elem* VecErase(HeapArray<Elem>* v, Elem* first, Elem* last) {
     if (first == last)
         return first;
     s64 n = ((s64)first - (s64)v->mData) / (s64)sizeof(Elem);

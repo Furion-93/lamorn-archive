@@ -2,13 +2,7 @@
 #include "audio/SlotVoice.h"
 #include "math/MinMax.h"
 #include "util/Bits.h"
-
-// the rule list of the mixer (AudioMixerChannels+0x2A18)
-struct MixerRuleList {
-    s32 mCount;
-    u8 unk04[4];
-    MixerRule* mRules;
-};
+#include "util/HeapArray.h"
 
 // one combined value of the rules: the first applying rule sets it, later ones of the same or a
 // higher priority combine with it
@@ -58,13 +52,13 @@ struct RuleValue {
 struct VoiceMix;
 
 // 0x7100DD5A40
-void ApplyMixerRules(void* listArg, u8 channel, VoiceMix* mixArg) {
+void ApplyMixerRules(void* listArg, u8 channel, VoiceMix* mixArg) {  // the list: AudioMixerChannels+0x2A18
     f32* sends = (f32*)mixArg;
-    MixerRuleList* list = (MixerRuleList*)listArg;
+    HeapArray<MixerRule>* list = (HeapArray<MixerRule>*)listArg;
     if (list->mCount == 0)
         return;
     RuleValue a, b, c;
-    for (MixerRule *rule = list->mRules, *end = rule + list->mCount; rule != end; rule++) {
+    for (MixerRule *rule = list->mData, *end = rule + list->mCount; rule != end; rule++) {
         if (!TestBit(rule->mChannels, channel))
             continue;
         u8 priority = rule->mPriority;

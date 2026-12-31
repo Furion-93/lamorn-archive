@@ -5,6 +5,7 @@
 // id is -1 or there is no such table. Names are guesses.
 #include "game/PathQuery.h"
 #include "ui/CharacterPose.h"
+#include "util/HeapArray.h"
 #include "util/SortedSearch.h"
 
 struct QueryPath {
@@ -32,11 +33,6 @@ struct QueryCopy {
 struct ClipTable {
     s32 mId;                        // 0x00
     u8 _04[0x40 - 0x04];
-};
-
-struct SortedTables {
-    s32 mCount;        // 0x00
-    ClipTable* mData;  // 0x08
 };
 
 u64 FindInTable(ClipTable* self, QueryPath* path, u64 unk, f32 weight) __asm__("Fn_7100216E2C");  // 0x7100216E2C
@@ -102,7 +98,7 @@ u64 FindPath(Owner** ownerRef, void* self, u32 id, const QueryPath* path, f32 we
     out.mPath.mCount = 8;
     *(QueryEntries*)out.mPath.mEntries = copy.mEntries;
     AnimatedCharacter* character = (*ownerRef)->mCharacter;
-    SortedTables* table = (SortedTables*)character->GetAnimations()->mTables;
+    HeapArray<ClipTable>* table = (HeapArray<ClipTable>*)character->GetAnimations()->mTables;
     if (!table) return 0xFFFFFFFF00000000;
     ClipTable* first = table->mData;
     ClipTable* end = first + table->mCount;

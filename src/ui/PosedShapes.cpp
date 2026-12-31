@@ -461,12 +461,12 @@ struct ShapeAsset {
 [[gnu::always_inline]] static inline const Shapes::Node* FindAsset(const Shapes* shapes, const Shapes::Key& key) {
     s32 hash;
     __builtin_memcpy(&hash, key.mId, sizeof(hash));
-    Shapes::Node* const* bucket = &shapes->mBuckets[(u64)hash % (u64)(shapes->mNumBuckets - 1)];
+    Shapes::Node* const* bucket = &shapes->mAssets.mBuckets[(u64)hash % (u64)(shapes->mAssets.mBucketCount - 1)];
 #pragma nounroll
     for (const Shapes::Node* node = bucket[0]; node != bucket[1]; node = node->mNext)
         if (key == node->mKey)
             return node;
-    return shapes->mEnd;
+    return shapes->mAssets.mEnd;
 }
 
 [[gnu::always_inline]] static inline bool IsLoaded(const AssetRef& asset) {
@@ -526,7 +526,7 @@ void SetAsset(u32 args, PosedShape* shape, AnimatedCharacter* character) {
     if (!shapes)
         return;
     const Shapes::Node* node = FindAsset(shapes, *(const Shapes::Key*)&data[key]);
-    if (node != shapes->mEnd && IsLoaded(node->mAsset))
+    if (node != shapes->mAssets.mEnd && IsLoaded(node->mAsset))
         SetShapeAsset(target, node->mAsset);
     target->mLookedUp = true;
 }

@@ -44,7 +44,7 @@ public:
     }
 
     // the sender of what this component fires by itself
-    [[gnu::always_inline]] void FillSender(SenderInfo& sender) const { ::FillSender(sender, mId, mEntity); }
+    [[gnu::always_inline]] void FillOwnSender(SenderInfo& sender) const { FillSender(sender, mId, mEntity); }
 
     // fires every connection that reacts to `state`
     [[gnu::always_inline]] void Fire(StateContext* ctx, u32 state, ConnectionArgs* args, SenderInfo* sender) {
@@ -84,7 +84,7 @@ public:
     [[gnu::always_inline]] void SendStateInline(StateContext* ctx, u32 state) {
         ConnectionArgs args(ConnectionArgs::Direct{});
         SenderInfo sender;
-        FillSender(sender);
+        FillOwnSender(sender);
         Fire(ctx, state, &args, &sender);
     }
 

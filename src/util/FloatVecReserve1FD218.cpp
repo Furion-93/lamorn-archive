@@ -3,6 +3,7 @@
 #include "types.h"
 #include "game/EngineServices.h"
 #include "util/HeapArray.h"
+#include "util/CopyItems.h"
 
 void ReserveFloats(HeapArray<f32>* v, u64 capacity)
     __asm__("_Z19ReserveFloats1FD218P14FloatVec1FD218m");  // 0x71011FD218
@@ -13,15 +14,8 @@ void ReserveFloats(HeapArray<f32>* v, u64 capacity) {
         return;
     f32* data = (f32*)AllocGameMemory(capacity * sizeof(f32), kZeroed, 7, nullptr);
     f32* src = v->mData;
-    if (v->mCount != 0) {
-        f32* dst = data;
-        s64 left = v->mCount * (s32)sizeof(f32);
-#pragma nounroll
-        do {
-            *dst++ = *src++;
-        } while ((left -= (s32)sizeof(f32)) != 0);
-        src = v->mData;
-    }
+    if (v->mCount != 0)
+        src = CopyItemsTo(v, data);
     FreeGameMemory(src);
     v->mData = data;
     v->mCapacity = capacity;
@@ -37,15 +31,8 @@ void ReserveU16s(HeapArray<u16>* v, u64 capacity) {
         return;
     u16* data = (u16*)AllocGameMemory(capacity * sizeof(u16), kZeroed, 7, nullptr);
     u16* src = v->mData;
-    if (v->mCount != 0) {
-        u16* dst = data;
-        s64 left = v->mCount * (s32)sizeof(u16);
-#pragma nounroll
-        do {
-            *dst++ = *src++;
-        } while ((left -= (s32)sizeof(u16)) != 0);
-        src = v->mData;
-    }
+    if (v->mCount != 0)
+        src = CopyItemsTo(v, data);
     FreeGameMemory(src);
     v->mData = data;
     v->mCapacity = capacity;

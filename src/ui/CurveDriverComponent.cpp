@@ -45,7 +45,7 @@ void CCurveDriverComponent::ApplyBlend(StateContext* ctx, SenderInfo* sender, Bl
     if (!IsActive() || !mActive)
         return;
     if (CLoopTimerComponent* timer = GetTimer(ctx))
-        timer->mRate = mProps->mCurve.Evaluate(blend);
+        timer->mRate = mProps->mCurve.EvaluateInline(blend);
 }
 
 // 0x7100F9F274

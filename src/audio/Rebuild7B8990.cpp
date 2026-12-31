@@ -13,7 +13,7 @@
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x71007B8990 --real --no-step-in
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "math/Numbers.h"
+#include "math/OwnedCurve.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
 #include "util/DoubledCapacity.h"
@@ -23,13 +23,10 @@
 #include "util/SortedSearch.h"
 #include "world/Room.h"
 
-struct Curve;
-void CopyCurve(void* dst, const void* src) __asm__("Fn_710013FF44");
 void DeleteAsset(void* asset) __asm__("Fn_71007B9C80");
 void MoveTrack0(void* dst, void* src) __asm__("Fn_71007BA10C");
 void DestroyTrack0(void* e) __asm__("Fn_71007B9D78");
 void MoveTrack1(void* dst, void* src) __asm__("Fn_71007B9C10");
-void DestroyCurve(void* b) __asm__("Fn_710029F348");
 void MoveTrack2(void* dst, void* src) __asm__("Fn_71007BA244");
 void DestroyTrack2(void* e) __asm__("_Z13Destroy7B9B60P13Buffers7B9B60");
 void MoveTrack3(void* dst, void* src) __asm__("Fn_71007BA550");
@@ -41,57 +38,29 @@ void AddTrack0(void* a, const void* name, const void* c0, const void* c1, const 
 void AddTrack1(void* a, const void* name, const void* c) __asm__("Fn_71007B9CFC");
 void InsertKey(void* a, void* at, const void* key) __asm__("Fn_71004E6234");
 void InitAsset(void* asset, void* loader, const void* file, void* key) __asm__("Fn_71003ECBAC");
-const void* CurveKeys(void* curve) __asm__("Fn_71007B9780");
-void CopyKeys(void* dst, const void* src) __asm__("_Z10Init14008CP9Obj14008CPh");
-u32 CurveValueA(void* curve) __asm__("_Z9Get7B9784P9Obj7B9784");
-u32 CurveValueB(void* curve) __asm__("Fn_71007B978C");
-void MakeCurve(void* out, const void* keys, s32 mode, u32 a, u32 b, f32 lo, f32 hi) __asm__("Fn_7100275680");
-void AssignCurve(void* curve, const void* src) __asm__("Fn_71007B9794");
+struct KeyList;
+const KeyList* GetKeys(const KeyedCurve* curve) __asm__("Fn_71007B9780");
+void CopyKeys(KeyList* dst, const KeyList* src) __asm__("_Z10Init14008CP9Obj14008CPh");
+u32 GetPreMode(const KeyedCurve* curve) __asm__("_Z9Get7B9784P9Obj7B9784");
+u32 GetPostMode(const KeyedCurve* curve) __asm__("Fn_71007B978C");
+void MakeCurve(KeyedCurve* out, const KeyList* keys, s32 outMode, u32 preMode, u32 postMode, f32 min,
+               f32 max) __asm__("Fn_7100275680");  // takes the keys away
+void MoveCurve(KeyedCurve* to, KeyedCurve* from) __asm__("Fn_71007B9794");
 void InsertFloats(void* a, void* at, s32 n, const f32* v, u64 z) __asm__("Fn_71005C79BC");
 void InsertShared(void* a, void* at, s32 n, const void* v, u64 z) __asm__("_Z10Init7B987CP9Obj7B987CmmPhmmmmffffffff");
 
 extern u8 gRumbleDataVtbl[] __asm__("g_71017C6D20");
 extern void* gAssetLoader __asm__("g_7101874E00");
 
-// a curve with its keys (as Curve523AE4): default empty, frees heap keys
-struct LocalCurve {
-    u64 m00;
-    void* mInline;
-    u32 mCount;
-    s32 mCapacity;
-    void* mKeys;
-    f32 mMin;
-    f32 mMax;
-    u16 mFlags;
-    u8 mMode;
-    LocalCurve()
-        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-kMaxFloat),
-          mMax(kMaxFloat), mFlags(0), mMode(0) {}
-    ~LocalCurve() {
-        if (mInline != mKeys && mKeys)
-            HeapFree(mKeys);
-    }
-};
-
+// the keys of a curve, its first part
 struct KeyList {
-    u8 _00[8];
-    void* mInline;  // 0x08
-    s32 mCount;     // 0x10
-    u8 _14[4];
-    u8* mData;      // 0x18, 0x1C bytes per key
+    ShapeArena* mArena;
+    void* mArenaBuffer;  // 0x08
+    s32 mCount;          // 0x10
+    s32 mCapacity;
+    CurveKey* mKeys;     // 0x18
     u8 _20[0x38];
 };
-
-// a curve as a member
-struct CurveData {
-    u8 _00[0x20];
-    f32 mMin;  // 0x20
-    f32 mMax;  // 0x24
-    u8 _28[2];
-    s8 mMode;  // 0x2A
-    u8 _2B[5];
-};
-static_assert(sizeof(CurveData) == 0x30);
 
 struct Key20 {
     u8 b[0x14];
@@ -104,7 +73,7 @@ struct RumbleEntry {
     Key20 mId1;             // 0x028
     u8 mFile[0x10];         // 0x03C (asset id, unaligned)
     u8 _04C[4];
-    CurveData mCurves[15];  // 0x050: 0..3 only kind 2, 4 and 5 kinds 0 and 2, 6..13 kind 3, 14 every kind
+    KeyedCurve mCurves[15];  // 0x050: 0..3 only kind 2, 4 and 5 kinds 0 and 2, 6..13 kind 3, 14 every kind
     f32 mF320;              // 0x320
     f32 mF324;              // 0x324
     bool mFromFile;         // 0x328
@@ -133,7 +102,7 @@ template <int N>
 struct CurveTrack {
     Key20 mId0;            // 0x00
     Key20 mId1;            // 0x14
-    CurveData mCurves[N];  // 0x28
+    KeyedCurve mCurves[N];  // 0x28
     f32 mF320;             // the values of the entry
     f32 mF324;
     u8 mB329;
@@ -261,7 +230,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
             dd->arr.mCapacity = n;                                                                \
         }                                                                                         \
     }
-#define DESTROY_TRACK1(x) DestroyCurve((x) + 0x10)
+#define DESTROY_TRACK1(x) DestroyCurve((KeyedCurve*)((x) + 0x10))
     RESERVE_TRACKS(mTracks0, 0xA0, MoveTrack0, DestroyTrack0)
     RESERVE_TRACKS(mTracks1, 0x40, MoveTrack1, DESTROY_TRACK1)
     RESERVE_TRACKS(mTracks2, 0x188, MoveTrack2, DestroyTrack2)
@@ -309,26 +278,26 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
                 r->mB329 = b329;
                 kind = 3;
             } else {
-                LocalCurve local;
-                const void* curve2 = &e->mCurves[2];
-                const void* curve3 = &e->mCurves[3];
+                OwnedCurve local;
+                const KeyedCurve* curve2 = &e->mCurves[2];
+                const KeyedCurve* curve3 = &e->mCurves[3];
                 if (e->mHalveCurve) {
-                    CurveData* curve = &e->mCurves[0];
+                    KeyedCurve* curve = &e->mCurves[0];
                     KeyList keys;
-                    CopyKeys(&keys, CurveKeys(curve));
+                    CopyKeys(&keys, GetKeys(curve));
                     for (s32 k = 0; k < keys.mCount; k++)
-                        *(f32*)(keys.mData + 0x1C * k + 4) *= 0.5f;
+                        keys.mKeys[k].y *= 0.5f;
                     f32 lo = curve->mMin;
                     f32 hi = curve->mMax;
-                    s32 mode = curve->mMode;
-                    u32 a = CurveValueA(curve);
-                    u32 b = CurveValueB(curve);
-                    Blob<0x30> small;
-                    MakeCurve(&small, &keys, mode, a, b, lo, hi);
-                    AssignCurve(&local, &small);
-                    DestroyCurve(&small);
-                    if (keys.mData != keys.mInline)
-                        Free(keys.mData);
+                    s32 outMode = curve->mOutMode;
+                    u32 preMode = GetPreMode(curve);
+                    u32 postMode = GetPostMode(curve);
+                    KeyedCurve halved;
+                    MakeCurve(&halved, &keys, outMode, preMode, postMode, lo, hi);
+                    MoveCurve(&local, &halved);
+                    DestroyCurve(&halved);
+                    if (keys.mKeys != keys.mArenaBuffer)
+                        Free(keys.mKeys);
                     curve2 = &local;
                     curve3 = &e->mCurves[1];
                 }

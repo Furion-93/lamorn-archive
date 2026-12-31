@@ -2,6 +2,7 @@
 // their +0x18 member is set (8 exact copies). Names are guesses. Status M: the original addresses the
 // first slot from the index and keeps the loop top at the clearing stores.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct Pair16 {
     u64 a, b;
@@ -13,15 +14,11 @@ struct Elem32 {
     u64 mOwned;    // 0x18
 };
 
-struct Elem32Vector {
-    s32 mCount;      // 0x00
-    Elem32* mData;   // 0x08
-};
-
-Elem32* EraseElem32(Elem32Vector* v, Elem32* first, Elem32* last);  // 0x71002C2070
+Elem32* EraseElem32(HeapArray<Elem32>* v, Elem32* first, Elem32* last)
+    __asm__("_Z11EraseElem32P12Elem32VectorP6Elem32S2_");  // 0x71002C2070
 
 // 0x71002C2070
-[[gnu::cold]] Elem32* EraseElem32(Elem32Vector* v, Elem32* first, Elem32* last) {
+[[gnu::cold]] Elem32* EraseElem32(HeapArray<Elem32>* v, Elem32* first, Elem32* last) {
     if (first == last)
         return first;
     s64 index = first - v->mData;

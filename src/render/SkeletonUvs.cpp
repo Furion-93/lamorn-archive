@@ -5,6 +5,7 @@
 #include "math/CMath.h"
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
+#include "util/MadePtrs.h"
 #include "util/PlacementNew.h"
 
 // 0x7100D4E318
@@ -116,15 +117,9 @@ extern u8 vt_SkeletonUvs[] __asm__("g_71017B0908");  // 0x71017B0908
     Construct(&self->mPose);
 }
 
-struct OwnedSkeletonUvs {
-    explicit OwnedSkeletonUvs(SkeletonUvs* effect) : mPtr(effect) {}
-    ~OwnedSkeletonUvs();  // so the function gets the place for its result
-    SkeletonUvs* mPtr;
-};
-
 // 0x7100E2E004
-OwnedSkeletonUvs MakeSkeletonUvs() {
+MadeUnique<SkeletonUvs> MakeSkeletonUvs() {
     SkeletonUvs* effect = (SkeletonUvs*)operator new(sizeof(SkeletonUvs), "NA(0)", nullptr, 0, 4);
     Construct(effect);
-    return OwnedSkeletonUvs(effect);
+    return MadeUnique<SkeletonUvs>{effect};
 }

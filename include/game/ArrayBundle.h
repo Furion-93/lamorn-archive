@@ -2,10 +2,17 @@
 // A bundle of arrays and owned objects filled from moved-in parts (src/game/ArrayBundleAssign.cpp,
 // src/game/ReadBundle3A79BC.cpp). Names are guesses.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/HeapPtr.h"
+#include "util/InlineUnique.h"
 #include "util/RefCounted.h"
 
 template <typename T>
-struct MoveArray {
+struct MoveArray : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
+
     ~MoveArray() {
         for (T *it = mData, *end = mData + mCount; it != end; ++it)
             it->~T();
@@ -26,49 +33,6 @@ struct MoveArray {
             other.mData = nullptr;
         }
     }
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-};
-
-template <typename T>
-struct OwnedPtr {
-    ~OwnedPtr() {
-        if (T* ptr = mPtr) {
-            mPtr = nullptr;
-            delete ptr;
-        }
-    }
-    void MoveFrom(OwnedPtr& other) {
-        T* ptr = other.mPtr;
-        other.mPtr = nullptr;
-        T* old = mPtr;
-        if (old != ptr) {
-            mPtr = ptr;
-            if (old)
-                delete old;
-        }
-    }
-    T* mPtr;
-};
-
-struct HeapPtr {
-    ~HeapPtr() {
-        if (void* ptr = mPtr) {
-            mPtr = nullptr;
-            HeapFree(ptr);
-        }
-    }
-    void MoveFrom(HeapPtr& other) {
-        void* ptr = other.mPtr;
-        other.mPtr = nullptr;
-        void* old = mPtr;
-        if (old != ptr) {
-            mPtr = ptr;
-            HeapFree(old);
-        }
-    }
-    void* mPtr;
 };
 
 struct BundlePoly {
@@ -102,26 +66,29 @@ struct BundleSource {
     MoveArray<u32> mArray20;  // 0x20
     MoveArray<u32> mArray30;  // 0x30
     MoveArray<u32> mArray40;  // 0x40
-    HeapPtr mBuffer;          // 0x50
+    OwnedHeapPtr mBuffer;     // 0x50
 };
 
 struct ArrayBundle {
     ArrayBundle();
     ~ArrayBundle();  // 0x71003B90C4
-    void Assign(BundleSource& src, OwnedPtr<BundlePoly>& obj, MoveArray<BundleElem60>& elems, MoveArray<BundleItem28>& items, MoveArray<BundleRefElem>& refs, OwnedPtr<BundlePoly>& obj2, const BundleBlock18& block);  // 0x71003A8BDC
+    void Assign(BundleSource& src, InlineUnique<BundlePoly>& obj, MoveArray<BundleElem60>& elems,
+                MoveArray<BundleItem28>& items, MoveArray<BundleRefElem>& refs, InlineUnique<BundlePoly>& obj2,
+                const BundleBlock18& block)
+        __asm__("_ZN11ArrayBundle6AssignER12BundleSourceR8OwnedPtrI10BundlePolyER9MoveArrayI12BundleElem60ERS6_I12BundleItem28ERS6_I13BundleRefElemES5_RK13BundleBlock18");  // 0x71003A8BDC
 
     MoveArray<u32> mArray00;              // 0x00
     MoveArray<u32> mArray10;              // 0x10
     MoveArray<u32> mArray20;              // 0x20
     MoveArray<u32> mArray30;              // 0x30
     MoveArray<u32> mArray40;              // 0x40
-    OwnedPtr<BundlePoly> mObject;         // 0x50
+    InlineUnique<BundlePoly> mObject;     // 0x50
     MoveArray<BundleElem60> mElems;       // 0x58
     MoveArray<BundleItem28> mItems;       // 0x68
     BundleBlock18 mBlock;                 // 0x78
     MoveArray<BundleRefElem> mRefs;       // 0x90
-    HeapPtr mBuffer;                      // 0xA0
-    OwnedPtr<BundlePoly> mObject2;        // 0xA8
+    OwnedHeapPtr mBuffer;                 // 0xA0
+    InlineUnique<BundlePoly> mObject2;    // 0xA8
 };
 
 extern const BundleBlock18 kArrayBundleBlock __asm__("g_71013C2E70");  // 0x71013C2E70

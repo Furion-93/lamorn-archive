@@ -11,8 +11,8 @@
 #include "game/EntityComponent.h"
 #include "math/Abs.h"
 #include "math/Constants.h"
-#include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/VectorMath.h"
 #include "util/FastMath.h"
@@ -22,10 +22,10 @@
 
 struct Config {
     u8 _00[8];
-    u8 mDistance[0x30];  // 0x08
-    u8 mFacing[0x30];    // 0x38
-    u8 mHeight[0x30];    // 0x68
-    bool mKeepEmpty;     // 0x98
+    KeyedCurve mDistance;  // 0x08
+    KeyedCurve mFacing;    // 0x38
+    KeyedCurve mHeight;    // 0x68
+    bool mKeepEmpty;       // 0x98
 };
 struct Self : ComponentWith<Config> {
     u8 _38[0x81 - 0x38];
@@ -47,9 +47,9 @@ static inline f32 Weight(Self* self, const Vec3* target, const Vec3* heading, f3
     Vec3 h = SafeNormalized(heading);
     f32 facing = Dot(n, h);
     f32 height = heading->y + Vec3Length(heading);
-    f32 a = EvaluateCurveAt(self->mProps->mDistance, dist, nullptr);
-    f32 b = EvaluateCurveAt(self->mProps->mFacing, facing, nullptr);
-    f32 c = EvaluateCurveAt(self->mProps->mHeight, height, nullptr);
+    f32 a = EvaluateCurveAt(&self->mProps->mDistance, dist, nullptr);
+    f32 b = EvaluateCurveAt(&self->mProps->mFacing, facing, nullptr);
+    f32 c = EvaluateCurveAt(&self->mProps->mHeight, height, nullptr);
     return b * (a * c);
 }
 

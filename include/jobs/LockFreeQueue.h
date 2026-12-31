@@ -2,7 +2,7 @@
 // Lock-free multi-producer / multi-consumer queue with a fixed node pool: the algorithm and layout of
 // boost::lockfree::queue<T, fixed_sized<true>, capacity<N>> (Michael-Scott queue, nodes addressed by
 // 16-bit indices with a 16-bit ABA tag). kCapacity + 1 nodes of 64 bytes; index kCapacity + 1 is null.
-// The job lanes (JobLane, render/RenderDevice.h) are TLockFreeQueue<JobBase*, 1024>.
+// The job lanes (JobLane, jobs/JobQueue.h) are TLockFreeQueue<JobBase*, 1024>.
 #include "types.h"
 
 template <typename T, u32 kCapacity>

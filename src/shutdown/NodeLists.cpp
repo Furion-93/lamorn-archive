@@ -105,10 +105,18 @@
 
 // 0x7100DC8D38
 [[gnu::noinline]] void ClearNodesC() {
-    for (ListNode* node = gNodesC.mHead; node; node = node->mNext)
-        node->mOwner = nullptr;
-    for (NodeListC::Iterator it = gNodesC.Begin(); it.mNode;)
-        it = gNodesC.Erase(it);
+    ListNode* head = gNodesC.mHead;
+    if (!head)
+        return;
+    ListNode* node = head;  // cold
+    do {
+        node->mOwner = nullptr;  // cold
+        node = node->mNext;  // cold
+    } while (node);  // cold
+    NodeListC::Iterator it = gNodesC.Begin();  // cold
+    do {
+        it = gNodesC.Erase(it);  // cold
+    } while (it.mNode);  // cold
 }
 
 // 0x7100DC8E6C

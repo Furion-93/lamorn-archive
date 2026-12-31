@@ -1,10 +1,11 @@
 // A component that follows a joint of the model it is linked to: when its links are ready it looks up the model and the
-// joint of the name in its properties. Whoever wants to know is told whether both are there. Names are guesses.
+// joint of the name in its properties. It is only called by its signal while both are there. Names are guesses.
 // M (equiv --real --no-step-in over tools/synth/ResolveLinkedBD39A0.py: no difference): the search for the joint keeps
 // the "not equal" edge in line in the original.
 #include "game/ComponentState.h"
 #include "ui/LinkIterator.h"
 #include "ui/ValueComponent.h"
+#include "util/SignalLink.h"
 #include "world/EntityModel.h"
 
 static constexpr u32 kLinkModel = 0x81AA34A0;
@@ -17,17 +18,6 @@ struct JointProps {
 };
 
 struct JointFollower : CEntityComponent {
-    struct Found {
-        struct Listener {
-            virtual void Unk00();
-            virtual void Unk08();
-            virtual void OnResolved(Found* found, bool isFound);  // +0x10
-        };
-
-        u8 _00[8];
-        Listener* mListener;  // 0x08
-    };
-
     void OnLinksResolved(EntityWorld* world)
         __asm__("_ZN12EntityBD39A013ResolveLinkedEP11ObjectTable");  // 0x7100BD39A0
 
@@ -36,11 +26,11 @@ struct JointFollower : CEntityComponent {
     u8 _28[8];
     const JointProps* mProps;  // 0x30
     u8 _38[8];
-    Found mFound;  // 0x40
-    u8 _50[0xC0 - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 _80[0xC0 - 0x80];
     u32 mModel;         // 0xC0, handle
     u32 mJoint;         // 0xC4
-    bool mNeedsJoint;   // 0xC8, without it the listener always hears false
+    bool mNeedsJoint;   // 0xC8, without it the link stays off
 };
 OFFSET_ASSERT(JointFollower, mModel, 0xC0);
 
@@ -56,8 +46,8 @@ void JointFollower::OnLinksResolved(EntityWorld* world) {  // hot
             mJoint = FindJoint(character, HashJointName(mProps->mName, mProps->mNameLength));
     }
     bool isFound = IsActive() && mNeedsJoint && mModel != kNullHandle && mJoint != kNoJoint;
-    if (Found::Listener* listener = mFound.mListener) {
+    if (SignalBase* signal = mLink.mSignal) {
         TAIL_NEXT();
-        listener->OnResolved(&mFound, isFound);
+        signal->SetActive(&mLink, isFound);
     }
 }

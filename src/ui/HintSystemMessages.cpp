@@ -145,7 +145,7 @@ inline void TextComponent::SetPage(u32 page) {
     if (!directory)
         return;
     SenderInfo sender;
-    FillSender(sender);
+    FillOwnSender(sender);
     for (s32 tab = 0; tab != MapDirectory::kNumTabs; tab++) {
         bool known = directory->IsTabKnown(tab);
         u32 state = gHintIds.mStateTabKnown;
@@ -220,7 +220,7 @@ template <typename Match>
             text->SetPage(0);
         }
         SenderInfo sender;
-        FillSender(sender);
+        FillOwnSender(sender);
         FireMatching(ctx, gHintIds.mStateMessageShown, kFilterMessageKind, &sender,
                      [&](MessageValue* filter) { return filter->u == next.mChannel; });
         FireMatching(ctx, gHintIds.mStateMessageTarget, kFilterReference, &sender,
@@ -244,7 +244,7 @@ template <typename Match>
         FireSeconds(ctx, gHintIds.mStateRefillWait, seconds, msg);
     bool ready = seconds == 0.0f;
     SenderInfo sender;
-    FillSender(sender);
+    FillOwnSender(sender);
     u32 state = gHintIds.mStateRefillReady;
     ConnectionArgs args;
     SendStateForBool(this, ctx, state, &ready, &args, &sender);
@@ -357,7 +357,7 @@ void CHintSystem::HandleMessage(StateContext* ctx, Message* msg) {
         break;
 
     case kMsgLoadFile:
-        if (!mFile.mObject || mFileState < 0)
+        if (!mFile.mPtr || mFileState < 0)
             mFileState = kFileBusy;
         UpdateTicker();
         break;
@@ -366,7 +366,7 @@ void CHintSystem::HandleMessage(StateContext* ctx, Message* msg) {
         break;
     case kMsgResetFile:
         if (mFileState == kFileLoadFailed) {
-            SaveFileTask* file = mFile.mObject;
+            SaveFileTask* file = mFile.mPtr;
             ResetSaveFile(file->mFile);
             file->mState = SaveFileTask::kResetting;
             mFileState = kFileBusy;

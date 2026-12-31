@@ -5,11 +5,11 @@
 // settings' curve and the body's factor). Finally (+0x563) the body's next step is kept on the navigation
 // (Fn_710022B66C: straight, or sliding along the surface it hits; Fn_71004466A0 when there is no path). Names are
 // guesses.
-#include "audio/Curve.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
 #include "game/SteerGroups.h"
+#include "math/KeyedCurve.h"
 #include "math/LoadVec.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
@@ -73,8 +73,8 @@ struct NavHit {
 
 struct Settings {
     u8 _00[0x98];
-    SoundCurve mPathCurve;  // 0x98
-    SoundCurve mAwayCurve;  // 0xC8
+    KeyedCurve mPathCurve;  // 0x98
+    KeyedCurve mAwayCurve;  // 0xC8
     u8 _F8[0x114 - 0xF8];
     f32 mStopDistance;  // 0x114
     u8 _118[4];
@@ -83,10 +83,6 @@ struct Settings {
     f32 mAwayRange;  // 0x124
 };
 
-struct GroupNode : EntityComponent {
-    u8 _28[0x40 - 0x28];
-    GroupNode* mNext;  // 0x40
-};
 struct Action : VirtualSlots<17> {
     virtual bool Allows(EntityWorld* world);  // +0x88
 };
@@ -173,16 +169,16 @@ static inline bool IsTiny(const Vec3& v) {
 }
 
 // the sum of the ways from the other members within reach; their number
-[[gnu::always_inline]] static inline s32 SumWaysFromOthers(const Actor* self, const Groups* groups,
+[[gnu::always_inline]] static inline s32 SumWaysFromOthers(const Actor* self, const ComponentLists<Neighbor>* lists,
                                                            const MovementComponent* movement, Vec3* sum) {
     const Entity* own = self->mEntity;
     f32 range = self->mProps->mAwayRange;
     f32 rangeSq = range * range;
     s32 count = 0;
-    for (GroupSlot *slot = groups->mSlots, *end = slot + groups->mCount; slot != end; ++slot) {
-        if (!slot->mBucket)
+    for (const TSharedPtr<ComponentList<Neighbor>>& list : *lists) {
+        if (!list.mPtr)
             continue;
-        for (GroupNode* node = slot->mBucket->mFirst; node; node = node->mNext) {
+        for (Neighbor* node = list.mPtr->mFirst; node; node = node->mNext) {
             const Entity* other = node->mEntity;
             if (other->mHandle == own->mHandle)
                 continue;
@@ -213,7 +209,7 @@ static inline bool IsTiny(const Vec3& v) {
     MovementComponent* movement =
         (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
     Vec3 sum = {0.0f, 0.0f, 0.0f};
-    s32 count = SumWaysFromOthers(self, (Groups*)world->mComponentTables, movement, &sum);
+    s32 count = SumWaysFromOthers(self, ListsOf<Neighbor>(world, kNeighborList), movement, &sum);
     if (count < 1)
         return;
     f32 inv = 1.0f / (f32)count;

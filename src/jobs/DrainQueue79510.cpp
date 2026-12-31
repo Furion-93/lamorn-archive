@@ -1,29 +1,18 @@
 // Takes items off the world's block deque (0x5700C8) while the time budget lasts (kBudget by the frame
 // rate mode; at least one item): each is handed to Init79E08, its index is queued (IndexQueue::Push)
 // and it is appended under the spin lock to the shared deque at mShared. If there were items, the job is
-// requeued (lane push, running queued jobs of its lane while it is full, then the queue's event is
-// signalled) unless it is still running and not done. A done job lets the shared deque trim itself
+// requeued (SubmitInline) unless it is still running and not done. A done job lets the shared deque trim itself
 // (fn_71000799B0); an empty own deque trims itself too. Names are guesses.
-#include "jobs/Job.h"
+#include "jobs/JobSystem.h"
 #include "main/FrameRate.h"
 #include "main/TickInfo.h"
 #include "nn/os.h"
-#include "render/RenderDevice.h"
 #include "util/Atomic.h"
 #include "util/BlockDeque.h"
+#include "world/HandlePool.h"
 
 extern const s32 gFrameRateMode __asm__("g_7101826D70");  // 0x7101826D70, 0 = 30 fps
 extern const f32 kBudget[2] __asm__("g_71013BF3D0");  // 0x71013BF3D0
-
-struct JobSystem {
-    JobQueue* mQueue;  // 0x00
-};
-extern JobSystem* gJobSystem __asm__("g_710182C830");  // 0x710182C830
-
-class DrainJob : public JobBase {
-public:
-    virtual bool IsDone();  // +0x28
-};
 
 struct Item {
     u8 _00[0x18];
@@ -39,15 +28,15 @@ struct SharedDeque {
 };
 
 struct Owner {
-    u8 _00[0x5700C8];
+    HandlePool mHandles;   // 0x000000
+    u8 _90010[0x5700C8 - sizeof(HandlePool)];
     ItemDeque mDeque;      // 0x5700C8
     u8 _570108[8];
-    DrainJob* mJob;        // 0x570110
+    JobBase* mJob;        // 0x570110
     SharedDeque* mShared;  // 0x570118
 };
 
 void TakeItem(Owner* self, Item* item) __asm__("_Z9Init79E08P8Obj79E08Ph");  // 0x7100079E08
-void PushIndex(Owner* self, u64 index) __asm__("_ZN16IndexQueue0798904PushEm");  // 0x7100079890
 void PushBack(ItemDeque* deque, Item* item) __asm__("_Z9Init29B3CP8Obj29B3Cm");  // 0x7100029B3C
 void Trim(ItemDeque* deque) __asm__("fn_71000799B0");  // 0x71000799B0, src/jobs/TrimDeque799B0.cpp
 
@@ -61,12 +50,12 @@ void DrainQueue(Owner* self) {
     bool fast = gFrameRateMode == k30Fps;
     if (n != 0) {
         f32 budget = kBudget[fast];
-        DrainJob* job = self->mJob;
+        JobBase* job = self->mJob;
         do {
             Item* item = deque->PopFront();
             if (item) {
                 TakeItem(self, item);
-                PushIndex(self, item->mIndex);
+                self->mHandles.GiveBack(item->mIndex);
                 self->mShared->mLock.LockWarm();  // inline LockWarm
                 PushBack(&self->mShared->mDeque, item);
                 self->mShared->mLock.Unlock();
@@ -79,12 +68,10 @@ void DrainQueue(Owner* self) {
         } while (true);
         if (n >= 1 && (!LoadFlag(&job->mRunning) || job->IsDone())) {
             StoreRelease(&job->mRunning, 1);
-            JobQueue* jobs = gJobSystem->mQueue;
-            DrainJob* next = self->mJob;
+            JobQueue* jobs = gJobSystem->Queue();
+            JobBase* next = self->mJob;
             next->Prepare();
-            while (!jobs->mLanes.mLanes[next->mQueue].TryPush(next))
-                jobs->RunOneJob((u8)(1ull << (u8)next->mQueue));
-            nn::os::SignalEvent(&jobs->mEvent.mEvent);
+            SubmitInline(jobs, next);
         }
     }
     if (self->mJob->IsDone()) {

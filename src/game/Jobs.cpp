@@ -1,25 +1,9 @@
 // PumpJobs: hand the game's job batch to the job system once per step. All names are guesses.
 #include "game/EngineServices.h"
-#include "jobs/Job.h"
+#include "jobs/JobSystem.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
 #include "util/Opaque.h"
-
-struct JobLane;
-struct JobLaneRef {
-    bool TryPush(JobBase* job);  // 0x710011B150
-    JobLane* mLane;
-};
-
-// the queue of the job system (render/RenderDevice.h)
-struct JobQueue {
-    void RunOneJob(u64 laneMask);  // 0x71000C155C
-
-    JobLaneRef mLanes[5];         // 0x00
-    nn::os::EventType* mWakeUp;   // 0x28 (the event itself)
-};
-
-extern JobQueue** gJobSystem;  // 0x710182C830, a JobSystem: its first field is the queue
 
 // 0x710011B094
 void PumpJobs() {
@@ -28,7 +12,7 @@ void PumpJobs() {
     if (LoadAcquire(queued))
         return;
     StoreRelease(queued, true);
-    JobQueue* jobs = *gJobSystem;
+    JobQueue* jobs = gJobSystem->Queue();
     batch->Prepare();
     if (!jobs->mLanes[batch->mQueue].TryPush(batch)) {
         u64 one = Opaque<u64>(1);  // warm 1
@@ -39,5 +23,5 @@ void PumpJobs() {
                 break;  // warm 1
         }
     }
-    nn::os::SignalEvent((nn::os::EventType*)&jobs->mWakeUp);
+    nn::os::SignalEvent(&jobs->mEvent.mEvent);
 }

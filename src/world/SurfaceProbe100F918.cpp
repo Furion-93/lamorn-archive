@@ -80,10 +80,17 @@ struct DecalSlot {
     u64 _08;
 };
 
-struct Curve {
-    u8 _00[0x24];
+// a polynomial of a place from 0 to 1, which goes along with x
+struct CubicCurve {
+    u8 _00[0xC];
+    f32 mCubic;     // 0x0C
+    f32 mSquare;    // 0x10
+    f32 mLinear;    // 0x14
+    f32 mConstant;  // 0x18
+    f32 mScale;     // 0x1C, of x
+    f32 mStart;     // 0x20
 };
-f32 EvaluateCurve(Curve* c, f32 t) __asm__("Fn_7100D939CC");
+f32 EvaluateCubic(const CubicCurve* curve, f32 x) __asm__("Fn_7100D939CC");
 
 extern const u8 kAreaFilterVtbl[] __asm__("g_71017DAD50");
 extern const u8 kContactFilterVtbl[] __asm__("g_71017DAD90");
@@ -131,8 +138,8 @@ extern const f32 kLowest __asm__("g_71013BE848");  // -1e12
 
 struct GroundDecals : ComponentWith<GroundDecalSettings> {
     u8 _38[0x84];
-    Curve mAlphaByHeight;             // 0xBC
-    Curve mScaleByHeight;             // 0xE0
+    CubicCurve mAlphaByHeight;             // 0xBC
+    CubicCurve mScaleByHeight;             // 0xE0
     u32 mLayer;                       // 0x104
     HeapArray<GroundPatch> mPatches;  // 0x108
     s32 mDecalCount;                  // 0x118
@@ -369,13 +376,13 @@ void UpdateGroundDecals(GroundDecals* self, EntityWorld* world) {
 
     f32 heightAbove = hit.mDistance - ownerHeight;
     heightAbove = heightAbove >= 0.0f ? heightAbove : 0.0f;
-    f32 alphaShare = EvaluateCurve(&self->mAlphaByHeight, heightAbove);
+    f32 alphaShare = EvaluateCubic(&self->mAlphaByHeight, heightAbove);
     if (alphaShare <= 0.0f)
         return;
     f32 alpha = self->mProps->mAlpha * alphaShare + 0.0f;
     if (alpha <= 0.0f)
         return;
-    f32 scaleShare = EvaluateCurve(&self->mScaleByHeight, heightAbove);
+    f32 scaleShare = EvaluateCubic(&self->mScaleByHeight, heightAbove);
     f32 minScale = self->mProps->mMinScale;
     f32 scale = (1.0f - minScale) * scaleShare + minScale;
     if (scale <= 0.0f)

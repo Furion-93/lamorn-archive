@@ -4,13 +4,12 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
-#include "audio/Curve.h"
 #include "camera/BikeCamera.h"
 #include "game/EntityWorld.h"
 #include "math/Abs.h"
 #include "math/CMath.h"
-#include "math/CurveValue.h"
 #include "math/Directions.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Types.h"
@@ -32,8 +31,9 @@ PitchYawRoll MatrixAngles(const Matrix34* m) __asm__("_Z18MatrixAngles1F3140PK8M
 void BeginCamera(BikeCamera* self, EntityWorld* world) __asm__("Fn_7100D30184");
 void FollowBike(void* link, const Matrix34* m, f32 value) __asm__("Fn_7101256B68");
 Vec3 GetPosition(FollowedPlayer* player, EntityWorld* world, u64 mode) __asm__("Fn_71001BFD34");
-void ApplyPitchCurve(void* rig, void* a, void* b, void* curve, void* c, const f32* currentPitch, FollowedPlayer* player,
-                     const OptionalOf<f32>* value, f32 x) __asm__("Fn_71006ADACC");
+void ApplyPitchCurve(void* rig, const KeyedCurve* curve200, const KeyedCurve* curve1C0, const KeyedCurve* pitchCurve,
+                     const KeyedCurve* pitchCurve260, const f32* currentPitch, FollowedPlayer* player,
+                     const OptionalOf<f32>* value, f32 speed) __asm__("Fn_71006ADACC");
 Matrix34 AnglesToMatrix(const PitchYawRoll* angles, const AudioVec3* up) __asm__("Fn_71001F3570");
 static inline FollowedPlayer* FindPlayer(EntityWorld* world, u32 h) {
     FollowedPlayer* player = LiveOfClass<FollowedPlayer>(world, h, kPlayerBaseClass);
@@ -65,27 +65,6 @@ static inline f32 YawOf(const AudioVec3& d) {
         a = WrapTurn(Min(Max(kNegPi, a), kPi));
     }
     return a;
-}
-
-static inline f32 ShapeCurveValue(const BikeCameraSettings* settings, f32 v) {
-    if (settings->mCurveMode == SoundCurve::kClamp) {
-        v = Max(settings->mCurveMin, v);
-        v = Min(v, settings->mCurveMax);
-    } else if (settings->mCurveMode == SoundCurve::kWrap) {
-        f32 lo = settings->mCurveMin, hi = settings->mCurveMax;
-        f32 range = hi - lo;
-        if (range <= 0.0f) {
-            v = lo;
-        } else if (v > hi + kFloatEpsilon) {
-            v = v - range * (f32)((s32)((v - hi) / range) + 1);
-        } else if (v < lo + -kFloatEpsilon) {
-            s32 n = (s32)((v - lo) / range);
-            if (n < 0)
-                n = -n;
-            v = v + range * (f32)(n + 1);
-        }
-    }
-    return v;
 }
 
 // the locals' slots as the original shares them
@@ -156,8 +135,8 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
         OptionalOf<f32>& pitch = locals.startPitch;
         pitch.mValue = settings->mPitchDegrees * kDegToRad;
         pitch.mHas = true;
-        new (&view) Matrix34(PlaceCamera(&pos, &direction, self->mPlacement, settings->mCurve200, settings->mCurve1C0,
-                                         settings->mPitchCurve, settings->mPitchCurve260, &pitch));
+        new (&view) Matrix34(PlaceCamera(&pos, &direction, self->mPlacement, &settings->mCurve200, &settings->mCurve1C0,
+                                         &settings->mPitchCurve, &settings->mPitchCurve260, &pitch));
         self->mForward.x = view.m[0][2];
         self->mViewPos.x = view.m[0][3];
         self->mForward.y = view.m[1][2];
@@ -188,14 +167,14 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
     if (FollowedPlayer* player = FindPlayer(world, *handle)) {
         BikeCameraSettings* settings = self->mSettings;
         f32 speed = player->mSpeed;
-        f32 v = ShapeCurveValue(settings, EvaluateCurveRaw(settings->mPitchCurve, settings->mPitchDegrees, nullptr));
+        f32 v = settings->mPitchCurve.EvaluateInline(settings->mPitchDegrees);
         f32& currentPitch = locals.currentPitch;
         currentPitch = self->mCurrentPitch;
         OptionalOf<f32>& value = locals.value;
         value.mValue = v;
         value.mHas = true;
-        ApplyPitchCurve(self->mPlacement, settings->mCurve200, settings->mCurve1C0, settings->mPitchCurve,
-                        settings->mPitchCurve260, &currentPitch, player, &value, speed);
+        ApplyPitchCurve(self->mPlacement, &settings->mCurve200, &settings->mCurve1C0, &settings->mPitchCurve,
+                        &settings->mPitchCurve260, &currentPitch, player, &value, speed);
         if (focused) {
             f32 fx = player->mMatrix.m[0][2], fz = player->mMatrix.m[2][2];
             Vec3 p = GetPosition(player, world, 0);

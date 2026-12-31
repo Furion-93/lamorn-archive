@@ -37,9 +37,13 @@ void DrawableSize(int* w, int* h);  // of the window; the picture framebuffer 0 
 // shows framebuffer 0; interval as SDL_GL_SetSwapInterval. hdr: this texture (glCreateTextures) instead, with values as HdrKind wants them
 void Swap(int interval, unsigned hdr = 0);
 int HdrKind();  // of the window: 0 none, 1 HDR10 (PQ, BT.2020), 2 scRGB (linear, 1 = 80 cd/m2)
-void MeterWork(bool on);
-double WorkTaken();  // ms the card has worked since the last call, without its waiting: of images one to three ago
 bool KeepAwake(bool menu, uint64_t draws);  // after each picture shown, draws: since the start; did the card get work? (Awake.h)
+// Nanoseconds since the start that the card worked, and those of them for upscaling (FSR); some images behind. 0: not known
+struct WorkTimes {
+    uint64_t busy = 0, upscale = 0;
+};
+WorkTimes Times();
+void MarkUpscale(bool begin);     // around its passes
 void LogClocks(const char* why);  // the card's clocks go to the log in a moment (NVIDIA only); `why` must stay
 void MemoryTaken(uint64_t* kept, uint64_t* asked);  // tests: bytes free and kept, how often the driver was asked for memory
 void ReserveMemory(uint64_t bytes);  // how much video memory a thread keeps ready for images (MP4_VK_RESERVE=<MiB>)

@@ -1,7 +1,7 @@
 // Reads a key of a curve (CurveKey) from a stream: x, y and the modes of its two tangents; the tangents themselves are
 // only there for the mode 5, the others are computed later (CurveTangents.cpp). Names are guesses.
-#include "audio/Curve.h"
 #include "game/InputStream.h"
+#include "math/KeyedCurve.h"
 
 static constexpr u32 kTangentFromFile = 5;
 

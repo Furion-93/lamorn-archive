@@ -3,30 +3,22 @@
 #include "math/FloatBits.h"
 #include "physics/Physics.h"
 #include "types.h"
+#include "util/SignalLink.h"
 
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Notify(void* key, bool on);  // 0x10
-};
-
-struct Comp {
+struct LinkedComponent {
     u8 _00[0x1C];
     u8 mFlags;                // 0x1C, 0xd8 in the top five bits: enabled and active
     u8 _1D[0x23];
-    u8 mKey[8];               // 0x40
-    Listener* mListener;  // 0x48
-    u8 _50[0x44];
+    SignalLink mLink;  // 0x40
+    u8 _80[0x94 - 0x80];
     u8 mBits;                 // 0x94, bit 6: on
 
-    void NotifyListener() __asm__("_ZN10Comp70830C14NotifyListenerEv");  // 0x710070830C
+    void UpdateLink() __asm__("_ZN10Comp70830C14NotifyListenerEv");  // 0x710070830C
 };
 
-// 0x710070830C: tells the listener whether the component is on (only when it is active)
-void Comp::NotifyListener() {
-    if (Listener* l = mListener) {
-        l->Notify(mKey, IsActiveState(mFlags) && ((mBits >> 6) & 1));
-    }
+// 0x710070830C: the link is on while the component is active and its bit is set
+void LinkedComponent::UpdateLink() {
+    mLink.SetActive(IsActiveState(mFlags) && ((mBits >> 6) & 1));
 }
 
 // copied as a whole, so it is a type of its own

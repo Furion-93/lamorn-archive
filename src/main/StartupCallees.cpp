@@ -44,23 +44,23 @@ void RecordStartTick() {
 
 // 0x710097C984
 void InitTimeZoneImpl(void* data) {
-    TimeZone* zone = static_cast<TimeZone*>(data);
-    if (!OpenAccountUser(zone, zone->mUnk48))
+    AccountUser* user = static_cast<AccountUser*>(data);
+    if (!OpenAccountUser(user, user->mUnk48))
         return;
-    if (zone->mUnk4C == -1)
+    if (user->mUnk4C == -1)
         return;
-    OpenAccountUser(zone, zone->mUnk4C);  // cold
+    OpenAccountUser(user, user->mUnk4C);  // cold
 }
 
 // 0x7100D347EC
 void DestroyTimeZone(void* data) {  // hot
-    TimeZone* zone = static_cast<TimeZone*>(data);
-    TimeZoneUnkA(zone);
-    if (!zone->mUserClosed) {
-        nn::account::CloseUser(zone->mUser);
-        zone->mUserClosed = 1;
+    AccountUser* user = static_cast<AccountUser*>(data);
+    CallLockMutex(&user->mMutex);
+    if (!user->mUserClosed) {
+        nn::account::CloseUser(user->mUser);
+        user->mUserClosed = 1;
     }
-    TimeZoneUnkB(zone);
+    CallUnlockMutex(&user->mMutex);
 }
 
 // 0x7100D3F838

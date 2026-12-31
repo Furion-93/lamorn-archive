@@ -1,6 +1,7 @@
 // Functions that tools/lift_equal.py had lifted (src/lifted) and that are plain code now. Names are guesses.
 #include "types.h"
 #include "fs/File.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/VirtualSlots.h"
 
@@ -18,10 +19,10 @@ Result GetDirectoryEntryCount(s64* out, DirectoryHandle handle);
 }  // namespace nn::fs
 
 template <typename T>
-struct Vector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
+struct Vector : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mCapacity;
+    using HeapArray<T>::mData;
 
     void Swap(Vector& other) {
         s32 count = mCount;

@@ -6,6 +6,8 @@
 #include "game/EntityWorld.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
+#include "util/HeapArray.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 
@@ -21,11 +23,7 @@ struct ShapeEntry {
     u64 _08;
 };
 
-struct ShapeSet {
-    s32 mCount;            // 0x00
-    u8 _04[0x30 - 4];
-    ShapeEntry* mEntries;  // 0x30
-};
+using ShapeSet = SpillArray<ShapeEntry, 1>;
 
 struct Object : EntityHead {
     Entity* mParams;            // 0x20
@@ -56,22 +54,17 @@ inline Object* FindAlive(EntityTable* table, u32 handle) {
     return o;
 }
 
-struct HandleList {
-    s32 mCount;
-    u32* mHandles;  // 0x08
-};
-
 u32 ClosestPoint(Placement* at, void* shape, const Vec3* p, Vec3* out)
     __asm__("Fn_71000931D0");  // 0x71000931D0
 
-f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list, Vec3* out)
+f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HeapArray<u32>* list, Vec3* out)
     __asm__("fn_71000AB070");
 
 // 0x71000AB070
-f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list, Vec3* out) {
+f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HeapArray<u32>* list, Vec3* out) {
     Vec3 best = {0.0f, 0.0f, 0.0f};
     f32 bestDist = kMaxFloat;
-    for (u32 *it = list->mHandles, *end = it + list->mCount; it != end; ++it) {
+    for (u32 *it = list->mData, *end = it + list->mCount; it != end; ++it) {
         Object* o = FindAlive(table, *it);
         if (!o)
             continue;
@@ -90,7 +83,7 @@ f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list,
         Vec3 local = {0.0f, 0.0f, 0.0f};
         f32 localDist = kMaxFloat;
         for (s64 i = 0, n = set->mCount; i < n; ++i) {
-            void* shape = set->mEntries[i].mShape;
+            void* shape = set->mData[i].mShape;
             if (!shape)
                 continue;
             Vec3 hit = {0.0f, 0.0f, 0.0f};

@@ -51,15 +51,15 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
 [[gnu::always_inline]] static inline void Reserve(NavRegionList* list, s32 count) {
     ReserveInline(list, count);
     if (list->mIsOnHeap) {
-        if (list->mHeapCapacity < (u32)count) {
+        if (list->mHeap.mCapacity < (u32)count) {
             NavRegion** items = (NavRegion**)HeapAllocArray((s64)count * sizeof(NavRegion*));
-            for (s64 i = 0; i < list->mHeapCount; i++)
-                items[i] = list->mHeap[i];
-            HeapFree(list->mHeap);
-            list->mHeap = items;
-            list->mHeapCapacity = count;
+            for (s64 i = 0; i < list->mHeap.mCount; i++)
+                items[i] = list->mHeap.mData[i];
+            HeapFree(list->mHeap.mData);
+            list->mHeap.mData = items;
+            list->mHeap.mCapacity = count;
         }
-        list->mItems = list->mHeap;
+        list->mData = list->mHeap.mData;
     }
 }
 
@@ -69,7 +69,7 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
     AudioVec3 pos = mesh->mFrame.ToLocal(x, y, z);
     if (FindRegionsAt(mesh, below, &pos, flags, self->mMask, canFly, self->mAccessFlags, self->mAccessIds,
                       self->mLayers, 1) >= 1)
-        return below->mItems[0];
+        return below->mData[0];
     pos = mesh->mFrame.ToLocal(x, y, z);
     return FindNearestRegion(mesh, &pos, flags, self->mMask, self->mCanFly, self->mAccessFlags, self->mAccessIds,
                              self->mLayers, range, 1, 0, 0);
@@ -122,7 +122,7 @@ void SortReachableRegions(Navigator* self, const AudioVec3* from, const AudioVec
     Reserve(both, inBox.mCount);
     Reserve(onlyFrom, inBox.mCount);
     NavCosts costs = {{self->mCosts[0], self->mCosts[1]}, self->mCost};
-    for (NavRegion** it = inBox.mItems; it != inBox.mItems + inBox.mCount; ++it) {
+    for (NavRegion** it = inBox.mData; it != inBox.mData + inBox.mCount; ++it) {
         NavRegion* region = *it;
         if (!mesh->mReachB->CanReach(region, toRegion))
             continue;

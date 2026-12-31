@@ -5,10 +5,10 @@
 // guesses. M: harness with every instruction covered (s3/s5 at the curve call are dead values, not
 // arguments).
 #include "audio/AudioVec.h"
-#include "audio/Curve.h"
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
 #include "world/Entity.h"
@@ -24,7 +24,7 @@ void Step(void* self, EntityWorld* world, f32 dt) __asm__("Fn_7100476E58");
 
 struct Curves {
     u8 _00[0x68];
-    SoundCurve mCurve;  // 0x68
+    KeyedCurve mCurve;  // 0x68
 };
 
 struct TurnOwner {

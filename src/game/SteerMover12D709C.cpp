@@ -6,7 +6,6 @@
 // facing), into the accumulator entity when that one has no callback, and the turn value approaches the
 // turn curve's value by at most 2 * dt. Names are guesses.
 #include "audio/AudioVec.h"
-#include "audio/Curve.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
@@ -14,6 +13,7 @@
 #include "game/EntityWorld.h"
 #include "game/SteerGroups.h"
 #include "math/CMath.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
@@ -43,15 +43,15 @@ static inline f32 AngleBetween(const Vec3& a, const Vec3& b) {
 
 struct Settings {
     u8 _00[0x88];
-    SoundCurve mAccelCurve;  // 0x88
-    SoundCurve mDecelCurve;  // 0xB8
+    KeyedCurve mAccelCurve;  // 0x88
+    KeyedCurve mDecelCurve;  // 0xB8
     f32 mSpeed;              // 0xE8
     f32 mAccel;              // 0xEC
     f32 mAccelTime;          // 0xF0
     f32 mDecel;              // 0xF4
     f32 mDecelTime;          // 0xF8
     u8 _FC[0x130 - 0xFC];
-    SoundCurve mTurnCurve;  // 0x130
+    KeyedCurve mTurnCurve;  // 0x130
 };
 
 struct TurnRate {
@@ -122,11 +122,6 @@ struct Output : EntityComponent {
     CallbackObj* mCbObj;           // 0x570
     void (CallbackObj::*mCbFn)();  // 0x578
     void* mCbExtra;                // 0x588
-};
-
-struct GroupNode : EntityComponent {
-    u8 _28[0x40 - 0x28];
-    GroupNode* mNext;  // 0x40
 };
 
 struct Steer {
@@ -224,16 +219,16 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                     at.mValue = other->mPlace->mPosition;
                     at.mHas = true;
                     u32 side = SameSide(world, body, &at);
-                    Groups* groups = (Groups*)world->mComponentTables;
-                    if (groups->mCount != 0) {
+                    const ComponentLists<Neighbor>* lists = ListsOf<Neighbor>(world, kNeighborList);
+                    if (lists->mCount != 0) {
                         Vec3 to = {body->mPlace->mPosition.x - at.mValue.x, 0.0f,
                                            body->mPlace->mPosition.z - at.mValue.z};
                         f32 best = numbers::kTwoPi;
                         f32 count = 1.0f;
-                        for (GroupSlot *s = groups->mSlots, *sEnd = s + groups->mCount; s != sEnd; ++s) {
-                            if (!s->mBucket)
+                        for (const TSharedPtr<ComponentList<Neighbor>>& list : *lists) {
+                            if (!list.mPtr)
                                 continue;
-                            for (GroupNode* n = s->mBucket->mFirst; n; n = n->mNext) {
+                            for (Neighbor* n = list.mPtr->mFirst; n; n = n->mNext) {
                                 if (!IsActiveState(n->mFlags))
                                     continue;
                                 Entity* nb = n->mEntity;

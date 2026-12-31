@@ -23,8 +23,7 @@ void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, 
                 if (GetReference(conn) == msg->mFirstReference) {     // warm 1
                     ConnectionArgs args(&gEmptyKeyedObject);          // cold
                     SenderInfo sender;                                // cold
-                    sender.sender = self->mId;                        // cold
-                    sender.valid = false;                             // cold
+                    FillSender(sender, self->mId);  // cold
                     FireConnection(self, ctx, conn, &args, &sender);  // cold
                 }  // cold
                 it.Next();  // warm 1
@@ -39,8 +38,7 @@ void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, 
         if (GetReference(conn) == msg->mSecondReference) {    // warm 1
             ConnectionArgs args(&gEmptyKeyedObject);          // cold
             SenderInfo sender;                                // cold
-            sender.sender = self->mId;                        // cold
-            sender.valid = false;                             // cold
+            FillSender(sender, self->mId);  // cold
             FireConnection(self, ctx, conn, &args, &sender);  // cold
         }  // cold
         it.Next();  // warm 1

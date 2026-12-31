@@ -106,9 +106,9 @@ enum ComponentTypeId : u32 {
     kTypeCrowdPlaceKeys = 0x7BA9E07D,  // PlaceKeysComponent in ui/CrowdRenderer.h
     kTypeCrowdMembers = 0xA45DBE95,    // the entities that stand for members, world/SweepJoints13101AC.cpp
     kTypeCrowdSound = 0x63BC86B0,      // ui/CrowdSoundComponent.h
-    kTypeSpawner = 0xDE522669,         // world/Spawner.h
+    kTypeSpawner = 0xDE522669,         // game/components/ObjectSpawner.h
     kTypeRoomPortal = 0x5B5FB670,      // world/RoomManager.h
-    kTypeRoomRef = 0x83CC17AA,         // world/RoomManager.h
+    kTypeRoomRef = 0x83CC17AA,         // game/components/RoomRef.h
     kTypeDoor = 0x3984067F,            // port/launcher/BossRush.cpp: the doors, which can be locked during a fight
     kTypeProximityGroup = 0x0289CF4F,  // ui/ImageWidget.cpp
     kTypeTokenPool = 0x3DA7DA05,       // world/RunPendingSelect36751C.cpp

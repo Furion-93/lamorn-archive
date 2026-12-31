@@ -7,10 +7,10 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
-#include "game/RangedCurve.h"
 #include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "math/Vectors.h"
@@ -31,8 +31,8 @@ static constexpr f32 kTurnDegreesPerSecond = 300.0f;
 
 struct WallSettings {
     u8 _000[0x158];
-    RangedCurve mByDistance;  // 0x158, for the part of the way that is free
-    RangedCurve mByAngle;     // 0x188, for the angle between the view and the wall in degrees
+    KeyedCurve mByDistance;  // 0x158, for the part of the way that is free
+    KeyedCurve mByAngle;     // 0x188, for the angle between the view and the wall in degrees
     u8 _1B8[0x1E8 - 0x1B8];
     f32 mProbeRadius;    // 0x1E8
     f32 mContactRadius;  // 0x1EC
@@ -40,8 +40,8 @@ struct WallSettings {
 
 struct WallHandling : ComponentWith<const WallSettings> {
     u8 _038[0x1A0 - 0x38];
-    RangedCurve mByDistance;  // 0x1A0, these and the two radii are what the settings are blended to
-    RangedCurve mByAngle;     // 0x1D0
+    KeyedCurve mByDistance;  // 0x1A0, these and the two radii are what the settings are blended to
+    KeyedCurve mByAngle;     // 0x1D0
     u8 _200[0x230 - 0x200];
     f32 mProbeRadius;    // 0x230
     f32 mContactRadius;  // 0x234
@@ -86,7 +86,6 @@ Vec3 GetAim(WallHandling* self, EntityWorld* world, const AudioVec3* view, Audio
 Vec3 RotateToward(AudioVec3* from, AudioVec3* to, f32* maxAngle)
     __asm__("_Z9Get3BED10P9Obj3BED10PhS1_");                                    // 0x71003BED10
 Input GetMoveInput(EntityBase* bike, EntityWorld* world) __asm__("Fn_71002526BC");    // 0x71002526BC
-f32 EvaluateRanged(const RangedCurve* curve, f32 x, const void* cache) __asm__("_Z15EvaluateCurveAtPKvfS0_");
 
 WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* view, const AudioVec3* from,
                     const AudioVec3* to, u64 bodyGroups, u64 collidesWith, f32 dt) __asm__("Fn_71003BD9B0");
@@ -263,18 +262,19 @@ WallProbe ProbeWall(WallHandling* self, EntityWorld* world, const AudioVec3* vie
     f32 freePart = distance / length;
     f32 byDistance;
     if (self->mIsBlending)
-        byDistance = Blend(self, settings->mByDistance.Evaluate(freePart), self->mByDistance.Evaluate(freePart));
+        byDistance = Blend(self, settings->mByDistance.EvaluateInline(freePart),
+                           self->mByDistance.EvaluateInline(freePart));
     else
-        byDistance = EvaluateRanged(&settings->mByDistance, freePart, nullptr);  // cold
+        byDistance = EvaluateCurveAt(&settings->mByDistance, freePart, nullptr);  // cold
 
     AudioVec3 flatView = SafeNormalized({view->x, 0.0f, view->z});
     AudioVec3 intoWall = -normal;
     f32 angle = AngleBetweenInline(intoWall, flatView) * kRadToDeg;
     settings = self->mProps;
     bool isBlending = self->mIsBlending;
-    f32 byAngle = settings->mByAngle.Evaluate(angle);
+    f32 byAngle = settings->mByAngle.EvaluateInline(angle);
     if (isBlending)
-        byAngle = Blend(self, byAngle, self->mByAngle.Evaluate(angle));
+        byAngle = Blend(self, byAngle, self->mByAngle.EvaluateInline(angle));
 
     AudioVec3 turnedAim = TurnedToward(aim, normal, dt * kTurnDegreesPerSecond * kDegToRad);
 

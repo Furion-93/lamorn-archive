@@ -1,8 +1,8 @@
 // A value from 0 to 1 for how far an object has come on the way between two linked parts, shaped by a curve. It is 0
 // when a part is missing or both are at the same place. Names are guesses.
 #include "audio/AudioVec.h"
-#include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
@@ -17,7 +17,7 @@ KindedPart* FindLinkedPart(EntityWorld* world, const Entity* entity)
 
 struct ProgressProps {
     u8 _00[8];
-    u8 mCurve[1];  // 0x08
+    KeyedCurve mCurve;  // 0x08
 };
 
 struct ProgressSource {
@@ -47,7 +47,7 @@ f32 ProgressSource::GetProgress(EntityWorld* world, ObjB53010* object) const {
                 way = start - end;
                 f32 total = Vec3Length(&way);
                 if (!IsSmall(total, kEpsilon))
-                    value = EvaluateCurveAt(mProps->mCurve, done / total, nullptr);
+                    value = EvaluateCurveAt(&mProps->mCurve, done / total, nullptr);
             }
         }
     }

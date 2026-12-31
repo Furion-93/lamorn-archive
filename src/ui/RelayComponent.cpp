@@ -64,14 +64,8 @@ void CRelayComponent::Trigger(StateContext* ctx, SenderInfo* sender) {
         ConnectionArgs empty(ConnectionArgs::Direct{});
         Entity* entity = mEntity;
         MessageRecord msg(empty);  // to the relay's own entity, sent at once
-        msg.mFrom = mId;
-        Room* room = entity->mRoom;
-        msg.mTarget = ((EntityIdView*)entity)->mId;
-        msg.mSender.sender = mId;
-        msg.mSender.valid = false;
-        msg.mId = 'ICTV';
-        msg.mState = kNoState;
-        room->Send(&msg);
+        msg.Fill(mId, ((EntityIdView*)entity)->mId, mId, 'ICTV', kNoState);
+        entity->mRoom->Send(&msg);
     }
 }
 
@@ -103,11 +97,7 @@ void CRelayComponent::TriggerAsReceived(StateContext* ctx, Message* msg) {
         return Trigger(ctx, &msg->sender);
     CEntityComponent* from = (CEntityComponent*)found;
     SenderInfo sender;
-    const EntityPlace* ref = from->mEntity->mPlace;
-    sender.sender = handle;
-    u8* to = sender.ref;
-    sender.valid = true;
-    memcpy(to, ref, sizeof(sender.ref));
+    FillSender(sender, handle, from->mEntity);
     Trigger(ctx, &sender);
 }
 
@@ -189,8 +179,8 @@ u32 PrepareSkeleton(Skeleton* skel) __asm__("Fn_71000A79A0");  // 0x71000A79A0
 Matrix34 GetJointToWorld(const Skeleton* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");
 
 static inline Model* ModelOf(Entity* obj, EntityWorld* world) {
-    if (obj->mRendererCount) {
-        if (Model* m = (Model*)*obj->mRenderers)
+    if (obj->mRenderers.mCount) {
+        if (Model* m = (Model*)*obj->mRenderers.mData)
             return m;
     }
     auto* comp = (ModelComponent*)FindTypedEntityOnce(world, obj->FindOfClass(kTypeImageWidget), kTypeImageWidget);
@@ -206,10 +196,7 @@ static inline Model* ModelOf(Entity* obj, EntityWorld* world) {
 [[gnu::always_inline]] inline void CRelayComponent::TriggerAsLinked(StateContext* ctx, Message* msg) {
     EntityWorld* world = (EntityWorld*)ctx;
     SenderInfo info;
-    info.sender = msg->sender.sender;
-    info.valid = msg->sender.valid;
-    if (info.valid)
-        memcpy(info.ref, msg->sender.ref, 0x30);
+    CopySender(info, msg->sender);
 
     ActiveFilter filter;
     PlainLinkQuery q(this, ctx, kLinkSender, filter);
@@ -261,10 +248,10 @@ static inline Model* ModelOf(Entity* obj, EntityWorld* world) {
                     }
                 }
             }
-            __builtin_memcpy(info.ref, &m, sizeof(m));
+            info.mPlace.mMatrix = m;
             info.sender = obj->mHandle;
-            if (!info.valid)
-                info.valid = true;
+            if (!info.mPlace.mValid)
+                info.mPlace.mValid = true;
         }
     }
     Trigger(ctx, &info);

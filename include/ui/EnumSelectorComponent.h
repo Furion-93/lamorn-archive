@@ -46,36 +46,26 @@ SIZE_ASSERT(EnumValue, 0x20);
 EnumValue MakeEnumValue(const EnumValueProps& props);  // 0x71005B5E2C
 
 // the values by their index; a node has the index at +0x1C and the EnumValue at +0x24
-struct EnumValueMap {
-    struct Iter {
-        RBNode* mNode;  // null: the end
-        RBTreeAnchor* mTree;
-    };
-
+struct EnumValueMap : RBTreeMap {
     // whether there is a value with that index
     [[gnu::always_inline]] bool Contains(s32 index) const {
         // addresses as numbers: with pointers clang selects the offset of the child, the original its address
         u64 found = 0;
         for (u64 node = (u64)mTree.root; node;) {
-            s32 key = KeyOf((const RBNode*)node);
+            s32 key = KeyOf<s32>((const RBNode*)node);
             u64 right = node + 8;
             found = key < index ? found : node;
             node = *(const u64*)(key < index ? right : node);
         }
-        return found && KeyOf((const RBNode*)found) <= index;
+        return found && KeyOf<s32>((const RBNode*)found) <= index;
     }
-    static s32 KeyOf(const RBNode* node) { return *(const s32*)((const u8*)node + 0x1C); }
     static EnumValue& ValueOf(RBNode* node) { return *(EnumValue*)((u8*)node + 0x24); }
 
-    Iter Find(s32 index) __asm__("Fn_710102958C");              // 0x710102958C
-    Iter FindAgain(s32 index) __asm__("_ZN10Tree77D2604FindEi");  // 0x710077D260, a second copy of Find
+    RBTreeIter Find(s32 index) __asm__("Fn_710102958C");              // 0x710102958C
+    RBTreeIter FindAgain(s32 index) __asm__("_ZN10Tree77D2604FindEi");  // 0x710077D260, a second copy of Find
     EnumValue& GetOrAdd(const s32& index) __asm__("Fn_71010294A4");  // 0x71010294A4
     void Erase(s32 index) __asm__("Fn_71010295D8");               // 0x71010295D8
     [[gnu::always_inline]] void Clear();
-
-    u32 _00;
-    s32 mCount;          // 0x04
-    RBTreeAnchor mTree;  // 0x08
 };
 SIZE_ASSERT(EnumValueMap, 0x20);
 

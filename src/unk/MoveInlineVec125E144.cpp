@@ -5,12 +5,12 @@
 
 // 0x710125E144
 void MoveInlineVec(InlineVec* self, InlineVec* o) {
-    self->m00 = o->m00;
-    self->mExternal = o->mExternal;
-    o->m00 = 0;
-    o->mExternal = 0;
-    s32 n = o->mCount;
-    self->mCount = n;
+    self->mCount = o->mCount;
+    self->mIsOnHeap = o->mIsOnHeap;
+    o->mCount = 0;
+    o->mIsOnHeap = 0;
+    s32 n = o->mInlineCount;
+    self->mInlineCount = n;
     s64 i = 0;
     if (i < n) {
 #pragma clang loop vectorize(disable) unroll(disable)
@@ -19,14 +19,14 @@ void MoveInlineVec(InlineVec* self, InlineVec* o) {
         i++;
     } while (i < n);
     }
-    o->mCount = 0;
-    self->m60 = o->m60;
-    self->m64 = o->m64;
-    self->mHeap = o->mHeap;
-    o->m60 = 0;
-    o->m64 = 0;
-    o->mHeap = nullptr;
-    u8 ext = self->mExternal;
-    u64* heap = self->mHeap;
-    self->mData = ext ? heap : (u64*)self->mInline;
+    o->mInlineCount = 0;
+    self->mHeap.mCount = o->mHeap.mCount;
+    self->mHeap.mCapacity = o->mHeap.mCapacity;
+    self->mHeap.mData = o->mHeap.mData;
+    o->mHeap.mCount = 0;
+    o->mHeap.mCapacity = 0;
+    o->mHeap.mData = nullptr;
+    u8 ext = self->mIsOnHeap;
+    EightBytes* heap = self->mHeap.mData;
+    self->mData = ext ? heap : self->mInline;
 }

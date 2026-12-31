@@ -519,7 +519,8 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   dunkler Hintergrund und die Lautstärke von Musik, Effekten und Sprache stehen in den Optionen des Spiels.
 - **Leistungsanzeige** (Seite Leistung, oder **F3**): oben zwischen Radar und Energie die Bilder pro Sekunde und die mittlere
   Bildzeit, mit „Details“ auch das längste Bild der letzten halben Sekunde, Renderer, Bildgröße und ein Balken je Bild
-  (volle Höhe 50 ms, die Linie liegt bei 16,7 ms). Gezeichnet aus eigenen Buchstaben (`nvn/StatusBox.h`), gleich mit OpenGL und Vulkan.
+  (volle Höhe 50 ms, die Linie liegt bei 16,7 ms). Mit Vulkan steht dort auch, wie viele Millisekunden je Bild die Grafikkarte arbeitet (GPU)
+  und wie viele davon das Hochskalieren braucht (FSR); dasselbe steht in den Zeilen `fps:` des Logs. Gezeichnet aus eigenen Buchstaben (`nvn/StatusBox.h`), gleich mit OpenGL und Vulkan.
 - **Meldungen** (`port/Message.h`, abschaltbar auf der Seite Anzeige): kurzer Hinweis oben in der Mitte, wenn ein Controller kommt oder
   geht, bei F11 (TV/Handheld), F1 (Maus) und wenn Vulkan nicht ging und OpenGL läuft. Die Schrift ist die der Spielmenüs: `src/pcmenu/Font.cpp`
   liest sie im Hintergrund aus dem Patch-Paket der eigenen Spielkopie. Neue Meldung: Text in `Strings.inc`, dann `message::Show("Schlüssel", Wert)`.

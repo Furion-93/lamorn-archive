@@ -620,8 +620,8 @@ public:
     u8 _038[8];
     Ticker mTicker;                            // 0x040
     DamageFilters mFilters;                    // 0x080
-    OwnedPtr<ScriptListener> mScriptListener;  // 0x3F0
-    OwnedPtr<ScriptListener> mListener3F8;     // 0x3F8
+    RareOwnedPtr<ScriptListener> mScriptListener;  // 0x3F0
+    RareOwnedPtr<ScriptListener> mListener3F8;     // 0x3F8
     DamageListenerList mListeners400;          // 0x400
     DamageResponses mResponses;                // 0x418
     DamageListenerListCalled mListeners8B0;    // 0x8B0

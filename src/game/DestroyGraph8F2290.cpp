@@ -9,6 +9,8 @@
 #include "util/HeapArray.h"
 #include "util/InlineUnique.h"
 #include "util/OwnedHeapArray.h"
+#include "util/OwnedObject.h"
+#include "util/TreePool.h"
 
 // made for the number of nodes (InitNodeSearch in Build8754DC.cpp), 0x28 bytes; what it is for is a guess
 struct NodeSearch : HeapObject {
@@ -18,19 +20,10 @@ struct NodeSearch : HeapObject {
 };
 
 // a table of which regions can be reached from which, NavReach in world/NavMesh.h
-struct ReachTable {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+struct ReachTable : OwnedObject {};
 struct Reach : HeapObject {
-    ~Reach() {
-        if (ReachTable* d = mOwned) {
-            mOwned = nullptr;
-            d->Delete();
-        }
-    }
-    HeapFreedArray<void> mArray;        // 0x00
-    ReachTable* mOwned;   // 0x10
+    HeapFreedArray<void> mArray;  // 0x00
+    OwnedPtr<ReachTable> mTable;  // 0x10
 };
 struct RegionPart : HeapObject {
     u64 mUnk00;
@@ -47,33 +40,15 @@ struct ListenerList : CallbackList {
     }
 };
 
-struct TreeNode;
-struct NodePool {
-    void FreeTree(TreeNode* node) __asm__("_ZN14NodePool4341E48FreeTreeEP14TreeNode4341E4");  // 0x71004341E4
-};
-struct ObjE725A0;
-u64 Init(ObjE725A0* self, u8* root) __asm__("_Z10InitE725A0P9ObjE725A0Ph");  // 0x7100E725A0, the pool's tree free
-struct ObjE72604;
-u64 Get(ObjE72604* self, u8* root) __asm__("_Z9GetE72604P9ObjE72604Ph");  // 0x7100E72604
 void DestroyRegion(void* elem) __asm__("Fn_710087611C");
 
-// a node pool's header: the tree root at +0x28; the words +0x14..+0x30 (with the root) are cleared
-template <int Kind>
-struct Pool {
-    ~Pool() {
-        if (void* root = *(void**)&mWords[5]) {
-            if (Kind == 0)
-                ((NodePool*)this)->FreeTree((TreeNode*)root);
-            else if (Kind == 1)
-                Init((ObjE725A0*)this, (u8*)root);
-            else
-                Get((ObjE72604*)this, (u8*)root);
-        }
-        for (u32& v : mWords)
-            v = 0;
+template <u32 Size>
+struct OwnedTreePool : TreePool<Size> {
+    ~OwnedTreePool() {
+        if (RBNode* root = this->mMap.mTree.root)
+            FreeTree(this, root);
+        this->mMap.Clear();
     }
-    u8 mUnk00[0x14];
-    u32 mWords[7];  // 0x14
 };
 
 struct Region {
@@ -98,9 +73,9 @@ struct NavMeshParts {
     [[gnu::always_inline]] ~NavMeshParts() {}
 
     u8 _00000[0x430 - 0x0];
-    Pool<0> mPool430;  // 0x00430
+    OwnedTreePool<0xA000> mPool430;  // 0x00430
     u8 _00460[0xA860 - 0x460];
-    Pool<0> mPoolA860;  // 0x0A860
+    OwnedTreePool<0xA000> mPoolA860;  // 0x0A860
     u8 _0A890[0x14890 - 0xA890];
     RegionMember mFirstRegion;  // 0x14890
     u8 _149E8[0x14A40 - 0x149E8];
@@ -118,9 +93,9 @@ struct NavMeshParts {
     HeapFreedArray<void> mArray14B20;  // 0x14B20
     u8 _14B30[0x14B38 - 0x14B30];
     HeapFreedArray<void> mArray14B38;  // 0x14B38
-    Pool<2> mPool14B48;  // 0x14B48
+    OwnedTreePool<0xA00> mPool14B48;  // 0x14B48
     u8 _14B78[0x15578 - 0x14B78];
-    Pool<1> mPool15578;  // 0x15578
+    OwnedTreePool<0xE000> mAddedRegions;  // 0x15578
     u8 _155A8[0x235A8 - 0x155A8];
     ListenerList mListenersA;  // 0x235A8
     ListenerList mListenersB;  // 0x235C0

@@ -1,5 +1,5 @@
-// WorkerGroup destructor (render/RenderDevice.h).
-#include "render/RenderDevice.h"
+// WorkerGroup destructor (jobs/WorkerGroup.h).
+#include "jobs/WorkerGroup.h"
 #include "util/Atomic.h"
 
 // 0x7100D50BA4

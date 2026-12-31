@@ -5,8 +5,8 @@
 // Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
-#include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/MatrixMath.h"
 #include "math/VectorMath.h"
 #include "util/FastMath.h"
@@ -18,10 +18,6 @@ f32 AngleY(f32 a) __asm__("Fn_710058B990");
 void MoveBodyTo(EntityBase* e, EntityWorld* world, const Vec3* p)
     __asm__("_Z17SetRecordLocalPosP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x71003A3E88
 
-struct Curve {
-    u8 mBytes[0x30];
-};
-
 struct OrbitDesc {
     // how the place on the orbit goes together with the one it starts from
     enum Mode : s32 {
@@ -30,8 +26,8 @@ struct OrbitDesc {
     };
 
     u8 unk00[0x20];
-    Curve mRadius;  // 0x20
-    Curve mHeight;  // 0x50
+    KeyedCurve mRadius;  // 0x20
+    KeyedCurve mHeight;  // 0x50
     s32 mMode;      // 0x80, Mode
     f32 mPeriod;    // 0x84
 };

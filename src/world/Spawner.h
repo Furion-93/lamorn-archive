@@ -6,6 +6,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityWorld.h"
+#include "game/components/ObjectSpawner.h"
 #include "math/Transform.h"
 #include "ui/ComponentLinks.h"
 #include "util/Heap.h"
@@ -14,7 +15,6 @@
 #include "world/Entity.h"
 #include "world/PointVec2E0CA4.h"
 #include "world/Room.h"
-#include "world/TargetList.h"
 
 struct SpawnerProps {
     // where the entities appear when no places are linked
@@ -35,14 +35,6 @@ struct SpawnerProps {
     bool mSettles;       // 0xA8, only with mPutsOnGround
 };
 OFFSET_ASSERT(SpawnerProps, mSettles, 0xA8);
-
-struct Spawner : ComponentWith<SpawnerProps, Entity> {
-    static constexpr u32 kClass = kTypeSpawner;
-    static constexpr u32 kLinkPlaces = 0x108ECD2B;  // to the entities that mark the places
-
-    u8 _38[0xF8 - 0x38];
-    u8 mGroundSource[1];  // 0xF8, passed on only
-};
 
 // how the entities are created and placed
 struct SpawnParams {
@@ -81,9 +73,9 @@ struct SpawnedHandles : HeapArray<u32> {
     }
 };
 // `unk` is kept at +0x38 of the spawner, -1 for the callers that are known
-u32 Spawn(Spawner* self, EntityWorld* world, const ActionSource* source, SpawnedHandles* out, s32 unk)
+u32 Spawn(ObjectSpawner* self, EntityWorld* world, const SenderInfo* source, SpawnedHandles* out, s32 unk)
     __asm__("Fn_71002DD480");  // 0x71002DD480
-void PickPlaces(Spawner* self, EntityWorld* world, const ActionSource* source, s32 count, PlaceList* out)
+void PickPlaces(ObjectSpawner* self, EntityWorld* world, const SenderInfo* source, s32 count, PlaceList* out)
     __asm__("fn_71002E0CA4");  // 0x71002E0CA4
 // without a valid place it starts from where the entity is
 void PlaceSpawned(u32* seed, Entity* entity, const OptionalMatrix34* place, const SpawnParams* params)

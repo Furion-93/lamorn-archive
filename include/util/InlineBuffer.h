@@ -78,19 +78,21 @@ struct InlinePoly {
 
 // count, capacity, data: the elements are destroyed, then the data is freed
 template <typename T>
-struct DestroyArray {
+struct DestroyArray : HeapArray<T> {
+    using HeapArray<T>::mCount;
+    using HeapArray<T>::mData;
+
+    DestroyArray() : HeapArray<T>{0, 0, nullptr} {}
     ~DestroyArray() {
         for (T *it = mData, *end = mData + mCount; it != end; ++it)
             it->~T();
         HeapFree(mData);
     }
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
 };
 
 // count, capacity, data of trivially destructible elements; the free is the rare path
 struct PodArray : HeapArray<void> {
+    [[gnu::always_inline]] PodArray() : HeapArray{0, 0, nullptr} {}
     ~PodArray() {
         if (mData)
             HeapFree(mData);  // warm 10, inline-cold

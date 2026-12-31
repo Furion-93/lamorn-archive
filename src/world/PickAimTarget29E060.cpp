@@ -18,6 +18,7 @@
 #include "util/FastMath.h"
 #include "util/OptionalOf.h"
 #include "util/Product.h"
+#include "world/ComponentLists.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 
@@ -52,22 +53,6 @@ struct Interaction : ComponentWith<InteractionProps> {
     Interaction* mNext;  // 0x1C8
 };
 
-struct InteractionList {
-    u8 _00[0x10];
-    Interaction* mFirst;  // 0x10
-};
-
-struct Bucket {
-    InteractionList* mHead;
-    u64 _08;
-};
-
-struct InteractionTable {
-    u8 _00[0x1B0];
-    s32 mCount;        // 0x1B0
-    Bucket* mBuckets;  // 0x1B8
-};
-
 Matrix34 GetPlace(Interaction* node, EntityWorld* world, Entity* player) __asm__("Fn_710029E548");
 LookPoint GetLookPoint(Interaction* node, EntityWorld* world) __asm__("Fn_710029E778");
 bool CanInteract(Interaction* node, EntityWorld* world, Entity* player) __asm__("_Z10Init29E8D8P9Obj29E8D8PhS1_");
@@ -87,43 +72,19 @@ static inline f32 Clamp(f32 x, f32 lo, f32 hi) {
 s32 FindBestInteraction(EntityWorld* world, Entity* player, const SearchProps* props, const u32* current) {
     CameraDirector* director = MainViewOf(world)->mDirector;
     const u32* handle = GetCameraHandle(director);
-    InteractionTable* table = (InteractionTable*)world->mComponentTables;
-    s32 n = table->mCount;
-    if (n == 0)
+    const ComponentLists<Interaction>* lists = ListsOf<Interaction>(world, kInteractionList);
+    if (lists->mCount == 0)
         return -1;
     Vec3 here = player->mPlace->mPosition;
     const Matrix34* view = &EntityAt<CameraEntity>(world, *handle)->mPlace->mToWorld;
     s32 mode = props->mMode;
     Vec3 fwd = ForwardOf(*view);
-    Bucket* bucket = table->mBuckets;
-    Bucket* end = bucket + n;
-    Interaction* node = nullptr;
-    for (; bucket != end; ++bucket) {
-        if (bucket->mHead && (node = bucket->mHead->mFirst))
-            break;
-    }
-    if (bucket == end)
-        return -1;
+    ComponentCursor<Interaction> cursor(lists);
     s32 best = -1;
     f32 bestScore = -kMaxFloat;
     f32 fwdSq = LengthSquared(fwd);
-    Interaction** link = &bucket->mHead->mFirst;
-    for (;;) {
-        Interaction* cur = node;
-        node = *(cur ? &cur->mNext : link);
-        bool last = false;
-        if (!node) {
-            for (;;) {
-                if (++bucket == end) {
-                    last = true;
-                    break;
-                }
-                if (bucket->mHead && (node = bucket->mHead->mFirst)) {
-                    link = &bucket->mHead->mFirst;
-                    break;
-                }
-            }
-        }
+    while (cursor.mValid) {
+        Interaction* cur = cursor.Take();
         if (IsActive(cur) && cur->mEntity->mHandle != player->mHandle && !cur->mIsOff) {
             InteractionProps* interaction = cur->mProps;
             if (!interaction->mIsHidden && (mode < 1 || interaction->mCountsInMode1)) {
@@ -175,7 +136,6 @@ s32 FindBestInteraction(EntityWorld* world, Entity* player, const SearchProps* p
                 }
             }
         }
-        if (last)
-            return best;
     }
+    return best;
 }

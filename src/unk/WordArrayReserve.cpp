@@ -3,6 +3,7 @@
 #include "memory/Alloc.h"
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/CopyItems.h"
 
 struct WordArray : HeapArray<u64> {};
 
@@ -14,12 +15,8 @@ void ReserveWordArray(WordArray* array, u64 capacity) {
         return;
     u64* data = (u64*)HeapAllocArray(capacity * 8);
     u64* old = array->mData;
-    if (array->mCount != 0) {
-#pragma clang loop vectorize(disable) unroll(disable)
-        for (u64 *src = old, *dst = data, *end = old + array->mCount; src != end; ++src, ++dst)  // cold
-            *dst = *src;  // cold
-        old = array->mData;  // cold
-    }
+    if (array->mCount != 0)
+        old = CopyItemRangeTo(array, data);  // cold
     Free(old);
     array->mData = data;
     array->mCapacity = capacity;

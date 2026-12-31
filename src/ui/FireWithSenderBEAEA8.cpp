@@ -15,9 +15,8 @@ void FireForEntity(ConnectionFirer* self, Connection* conn) {  // hot
     CEntityComponent* comp = self->mComponent;
     StateContext* ctx = self->mCtx;
     SenderInfo sender;
-    sender.sender = comp->mEntity->mHandle;
+    FillSender(sender, comp->mEntity->mHandle);
     RefCounted* empty = &gNullResource;  // address computed once
-    sender.valid = false;
     ConnectionArgs args(empty);
     FireConnection(comp, ctx, conn, &args, &sender);
 }

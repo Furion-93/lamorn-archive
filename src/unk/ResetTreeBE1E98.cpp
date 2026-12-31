@@ -1,11 +1,7 @@
 // Frees the object's pooled tree and clears its counters; a registered object also removes its id record
 // from the world's table. Names are guesses.
-#include "types.h"
+#include "util/TreePool.h"
 
-struct TreeNode;
-struct TreePool;
-// TreePool6C7D98::FreeTree
-void FreeTree(TreePool* pool, TreeNode* node) __asm__("_ZN14TreePool6C7D988FreeTreeEP14TreeNode7E194C");
 // RemoveIdRecord(IdRecordBucket*, const IdBucketKey*)
 void RemoveIdRecord(void* buckets, const void* key) __asm__("_Z14RemoveIdRecordP14IdRecordBucketPK11IdBucketKey");
 
@@ -24,27 +20,16 @@ struct Object {
     u8 mKey[0x14];    // 0x90
     u8 mRegistered;   // 0xA4
     u8 mUnkA5[3];
-    u8 mPool[0x14];   // 0xA8
-    u32 mUnkBC;
-    u32 mUnkC0;
-    u32 mUnkC4;
-    u32 mUnkC8;
-    u32 mUnkCC;
-    TreeNode* mRoot;  // 0xD0
+    TreePool<0x1C0> mPool;  // 0xA8
 
     void Reset(Ctx* ctx) __asm__("_ZN9ObjBE1E985ResetEP9CtxBE1E98");  // 0x7100BE1E98
 };
 
 // 0x7100BE1E98
 void Object::Reset(Ctx* ctx) {  // hot
-    if (mRoot)
-        FreeTree((TreePool*)mPool, mRoot);
-    mUnkBC = 0;
-    mUnkC0 = 0;
-    mUnkC4 = 0;
-    mUnkC8 = 0;
-    mUnkCC = 0;
-    mRoot = nullptr;
+    if (RBNode* root = mPool.mMap.mTree.root)
+        FreeTree(&mPool, root);
+    mPool.mMap.Clear();
     if (mRegistered)
         RemoveIdRecord(*(u8**)(ctx->mWorld->mTables + 0x7F5D0) + 0x338, mKey);  // cold
     mRegistered = 0;

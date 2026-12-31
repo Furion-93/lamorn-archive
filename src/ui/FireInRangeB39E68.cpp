@@ -57,8 +57,7 @@ void FireInRange(CEntityComponent* self, StateContext* ctx) {
         }  // cold
         {                                                     // cold
             SenderInfo sender;                                // cold
-            sender.sender = self->mEntity->mHandle;                // cold
-            sender.valid = false;                             // cold
+            FillSender(sender, self->mEntity->mHandle);  // cold
             ConnectionArgs args(&gEmptyKeyedObject);          // cold
             FireConnection(self, ctx, conn, &args, &sender);  // cold
         }  // cold

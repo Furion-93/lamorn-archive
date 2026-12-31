@@ -5,12 +5,8 @@
 #include "util/MadePtrs.h"
 #include "util/VirtualSlots.h"
 
-// The functions that make something return it in memory, so these types need a destructor.
-struct MadeSession {
-    ~MadeSession();
-    GameSession* mSession;
-};
-MadeSession MakeSession(MaybePart* player, MaybePart* unk1A8) __asm__("Fn_710071EEB0");  // 0x710071EEB0, takes both
+MadeUnique<GameSession> MakeSession(MaybePart* player, MaybePart* unk1A8)
+    __asm__("Fn_710071EEB0");  // 0x710071EEB0, takes both
 
 MadeShared<ItemCounts> MakeItemCounts() __asm__("Fn_710071E820");  // 0x710071E820
 
@@ -29,7 +25,7 @@ void SetVariables(GameVariableTable** variables, GameVariableTable* table) __asm
 void StartGameState(GameState* state, const RoomsHandle* rooms, GameStart* start)
     __asm__("_Z10Init8F7AE4P10Self8F7AE4PvP10Desc8F7AE4");
 
-[[gnu::always_inline]] static inline MadeSession MakeSessionOf(const s32& module) {
+[[gnu::always_inline]] static inline MadeUnique<GameSession> MakeSessionOf(const s32& module) {
     MaybePart player = MakePlayerState((u32)module);
     MaybePart unk1A8 = MakeUnk1A8((u32)module);
     return MakeSession(&player, &unk1A8);
@@ -43,7 +39,7 @@ void StartGameState(GameState* state, const RoomsHandle* rooms, GameStart* start
     state->mLevelTag = GetLevelTag(gModuleRegistry, state->mLevel);
     IdOf(state->mSavedLevel) = IdOf(state->mLevel);
     new (&state->mUnk7F5A8) TextSlot(kEmptyString);
-    new (&state->mSession) MadeSession(MakeSessionOf(state->mLevelTag));
+    new (&state->mSession) MadeUnique<GameSession>(MakeSessionOf(state->mLevelTag));
     SetRooms(&state->mRooms, rooms);
     ClearVariables(state);
     new (&state->mUnk7F630) TextSlot(nullptr);

@@ -6,9 +6,12 @@
 // list gets the current blend. Names are guesses.
 // Status M: equiv no difference at 74 % / 73 % (201 inputs); a broken spin count and a negated blend are
 // caught (--no-step-in). Block layout of the spin locks differs.
+#include "game/BlendTargets.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/SenderInfo.h"
 #include "memory/Alloc.h"
+#include "ui/ComponentLinks.h"
 #include "util/Bytes.h"
 #include "util/HandleSteps.h"
 #include "util/SpinWait.h"
@@ -56,11 +59,6 @@ struct Callback {
 extern const u8 gCallbackVtbl[] __asm__("g_71017D60D0");
 extern const u8 gCallbackObjVtbl[] __asm__("g_71017D60F8");
 
-struct CEntityComponent;
-struct World0A6F8C;
-s32 FindLinkedTarget(CEntityComponent* self, World0A6F8C* w, u32 state)
-    __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");
-
 struct GuidIdWorld;
 struct GuidRefOwner {
     void ResolveHandles(GuidIdWorld* world);  // 0x710012A540
@@ -74,48 +72,13 @@ struct StepSource {
     f32 PerStep() const __asm__("_ZNK9Obj6879D87PerStepEv");  // 0x71006879D8
 };
 
-struct TargetList;
-struct World0C3ED4;
-void ApplyBlend(TargetList* list, World0C3ED4* world, void* unused, void* ctx, f32 blend)
-    __asm__("_Z25ApplyBlendToTargets0C3ED4P16TargetList0C3ED4P11World0C3ED4PvS3_f");
-
-struct ActiveWorld43F518;
-struct ActiveList {
-    void SetActive(ActiveWorld43F518* world, void* unused, bool on)
-        __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");  // 0x710043F518
-};
-
-// the target list (0xD8 bytes)
-struct Targets {
-    s32 mCount;   // 0x00
-    u8 mFlag;     // 0x04
-    s32 mUnk08;   // 0x08
-    u8 mBuf[0xC0 - 0x0C];  // 0x0C
-    u64 mUnkC0;   // 0xC0
-    u64 mUnkC8;   // 0xC8
-    u8* mData;    // 0xD0
-};
-struct TargetsPtr {
-    Targets* mPtr;
-};
-void MoveTargets(TargetsPtr* dst, TargetsPtr* src) __asm__("Fn_71004523D0");
-void ResetBufferOwnerC8(TargetsPtr* slot) __asm__("_Z18ResetBufferOwnerC8PP13BufferOwnerC8");
-void PrepareTargets(Targets* t) __asm__("Fn_7100452304");
-void FillTargets(Targets* t, EntityWorld* world, void* self, u32 state) __asm__("Fn_710043FF54");
-void StartTargets(Targets* t, EntityWorld* world, void* self) __asm__("Fn_710044053C");
 void RequestDelete(void* objects, u32 id, void* unk, u32 unk2) __asm__("Fn_71006878C0");
-
-struct Blend {
-    u32 mId;           // 0x00
-    u8 mMatrix[0x30];  // 0x04
-    bool mValid;       // 0x34
-};
 
 struct Self : LinkEntityFL {
     const Entity* mParams;  // 0x20
     u8 _28[0x680 - 0x28];
     HandleRef mCallback;  // 0x680
-    Targets* mTargets;  // 0x690
+    OwnedBlendTargets* mTargets;  // 0x690
 };
 
 // the linked health component as it is used here
@@ -158,45 +121,33 @@ void LinkTargets(Self* self, EntityWorld* world) {
         ReleaseControl<Lock>(tmp.mControl);
         ((CallbackUser*)linked)->mCallback = self->mCallback.mObject;
     }
-    s32 target = FindLinkedTarget((CEntityComponent*)self, (World0A6F8C*)world->mObjectTable, kLinkTarget);
+    s32 target = FindLinkedTarget((CEntityComponent*)self, world->mObjectTable, kLinkTarget);
     if (target == -1) {
         if (!self->mTargets)
             return;
-        ((ActiveList*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, false);
+        ActivateTargets(self->mTargets, world, self, false);
     } else {
         if (!self->mTargets) {
-            TargetsPtr fresh;
-            Targets* t = new (kHeapTag, nullptr) Targets;
-            t->mCount = 0;
-            t->mFlag = 0;
-            t->mUnk08 = 0;
-            t->mData = t->mBuf;
-            t->mUnkC0 = 0;
-            t->mUnkC8 = 0;
-            fresh.mPtr = t;
-            MoveTargets((TargetsPtr*)&self->mTargets, &fresh);
-            ResetBufferOwnerC8(&fresh);
+            OwnedBlendTargets* fresh = new (kHeapTag, nullptr) OwnedBlendTargets;
+            MoveTargets(&self->mTargets, &fresh);
+            ResetTargets(&fresh);
         }
-        PrepareTargets(self->mTargets);
-        FillTargets(self->mTargets, world, self, kLinkTarget);
+        ClearTargets(self->mTargets);
+        CollectTargets(self->mTargets, world, self, LinkKind{kLinkTarget});
         if (IsActiveState(self->mFlags)) {
-            ((ActiveList*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, true);
-            StartTargets(self->mTargets, world, self);
-            Targets* t = self->mTargets;
+            ActivateTargets(self->mTargets, world, self, true);
+            PrepareTargets(self->mTargets, world, self);
+            BlendTargetList* t = self->mTargets;
             f32 v = ((const StepSource*)self)->PerStep();
-            Blend blend;
-            blend.mId = self->mHandle;
-            blend.mValid = true;
-            CopyBytes(blend.mMatrix, self->mParams->mPlace, sizeof(blend.mMatrix));
-            ApplyBlend((TargetList*)t, (World0C3ED4*)world, self, &blend, v);
+            SenderInfo sender;
+            FillSender(sender, self->mHandle, &self->mParams->mPlace->mToWorld);
+            ApplyBlend(t, world, self, &sender, v);
         }
     }
-    if (Targets* t = self->mTargets) {
+    if (BlendTargetList* t = self->mTargets) {
         f32 v = ((const StepSource*)self)->PerStep();
-        Blend blend;
-        blend.mId = self->mHandle;
-        CopyBytes(blend.mMatrix, self->mParams->mPlace, sizeof(blend.mMatrix));
-        blend.mValid = true;
-        ApplyBlend((TargetList*)t, (World0C3ED4*)world, self, &blend, v);
+        SenderInfo sender;
+        FillSender(sender, self->mHandle, &self->mParams->mPlace->mToWorld);
+        ApplyBlend(t, world, self, &sender, v);
     }
 }

@@ -331,11 +331,11 @@ extern u8 vt_CrowdSound[] __asm__("g_71017B47E8");      // 0x71017B47E8
     return index;
 }
 
-void ReserveEnding(CrowdList<CrowdSoundRef>* list, u64 capacity) __asm__(
+void ReserveEnding(HeapArray<CrowdSoundRef>* list, u64 capacity) __asm__(
     "_Z24ReserveCountedPtrs53FA7CP12PolicyVectorI16CountedPtr53FA7C19HeapUncheckedPolicyEm");  // 0x710053FA7C
 
 // CrowdSounds::AddEnding
-[[gnu::always_inline]] static inline void AppendEnding(CrowdList<CrowdSoundRef>* list, CrowdSound* sound) {
+[[gnu::always_inline]] static inline void AppendEnding(HeapArray<CrowdSoundRef>* list, CrowdSound* sound) {
     if ((u32)(list->mCount + 1) > (u32)list->mCapacity)
         ReserveEnding(list, list->mCapacity + Quarter(list->mCount));  // cold
     AddCount(&sound->mRefCount);
@@ -407,8 +407,8 @@ void ReserveEnding(CrowdList<CrowdSoundRef>* list, u64 capacity) __asm__(
 
 // adds the indices of the choice to the list; false: there are none
 bool AddChoices(const CharacterAsset::Animations::Choices* choices, const CharacterAsset::Animations* table,
-                CrowdList<s32>* list) __asm__("Fn_710014D558");                                  // 0x710014D558
-void ReserveGroups(CrowdList<CrowdSoundGroup*>* groups, u64 capacity) __asm__("Fn_710014D680");  // 0x710014D680
+                HeapArray<s32>* list) __asm__("Fn_710014D558");                                  // 0x710014D558
+void ReserveGroups(HeapArray<CrowdSoundGroup*>* groups, u64 capacity) __asm__("Fn_710014D680");  // 0x710014D680
 void SetGroup(CrowdSoundGroup** self, CrowdSoundGroup* group) __asm__("Fn_710014D738");          // 0x710014D738
 
 // a group with room for one sound and a transform behind it
@@ -470,7 +470,7 @@ SIZE_ASSERT(SingleSoundGroup, 0x60);
         group.mPtr = single;
     }
 
-    CrowdList<s32> found = {0, 0, nullptr};
+    HeapArray<s32> found = {0, 0, nullptr};
     AddChoices(choices, table, &found);
     if (found.mCount == 0) {
         FreeGameMemory(found.mData);  // cold

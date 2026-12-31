@@ -1,9 +1,9 @@
 // The shared state behind ShutdownGuard (src/main/ShutdownState.cpp): what InitShutdownState builds in
 // gShutdownStateStorage and DestroyShutdownState tears down. It is the system of the update jobs: UpdateJobSystem in
 // main/UpdateJobs.h is the same object as the code that runs the jobs sees it. Names are guesses.
-#include "jobs/Job.h"
+#include "ShutdownUnk08.h"
+#include "jobs/ShutdownJob.h"
 #include "memory/Alloc.h"
-#include "res/AppResources.h"
 #include "util/Atomic.h"
 #include "util/InlineUnique.h"
 #include "util/PlacementNew.h"
@@ -15,15 +15,7 @@ extern u8 gShutdownFlag;  // 0x7101874440
 void SetShutdownFlag();     // 0x7100912188
 void ClearShutdownFlag();   // 0x7100DEB484
 
-// owns an AppResUnk90 (0x10 bytes)
-struct ShutdownUnk08Owner {
-    ShutdownUnk08Owner() : mPtr(nullptr) {}
-    ~ShutdownUnk08Owner();  // 0x7100B8EDB0
-
-    AppResUnk90* mPtr;
-};
 void* MakeShutdownUnk08Arg();                // 0x71009123E4
-void SetShutdownUnk08(AppResUnk90* value);   // 0x7100912360, gShutdownStateStorage.mUnk08 = value
 
 class ShutdownObject {
 public:
@@ -38,15 +30,6 @@ struct ShutdownLock {
     s32 mSpinCount;
     s32 mLocked;
 };
-
-// the job that wakes a worker for the update jobs, vtable address point 0x7101790D98
-class ShutdownJob : public JobBase {
-public:
-    ShutdownJob();  // 0x71009121A0
-
-    s32 mWorkerState;  // 0x3C, in JobBase's tail padding; 2: sleeping
-};
-SIZE_ASSERT(ShutdownJob, 0x40);
 
 // UpdateJobQueue: ring of 1024 jobs of 0x38 bytes; what is left is dropped on destruction
 struct ShutdownRing {
@@ -96,7 +79,7 @@ struct ShutdownState {
     }
 
     s32 mUsers;                      // 0x00
-    ShutdownUnk08Owner mUnk08;       // 0x08
+    ShutdownUnk08Owner mUnk08 = {nullptr};  // 0x08
     InlineUnique<ShutdownObject> mUnk10 = {nullptr};  // 0x10
     InlineUnique<ShutdownObject> mUnk18 = {nullptr};  // 0x18
     InlineUnique<ShutdownObject> mUnk20 = {nullptr};  // 0x20
@@ -105,7 +88,7 @@ struct ShutdownState {
     s32 mPending;                    // 0x2C
     s32 mPendingSecond;              // 0x30
     ShutdownLock mReleaseLock;       // 0x34
-    ShutdownJob mWakeJob;            // 0x40
+    ShutdownJob mWorkerJob;            // 0x40
     ShutdownRing mQueue;             // 0x80
     ShutdownRing mSecondQueue;       // 0xE088
     // three MemberSets, each as its counts and its items
@@ -123,7 +106,7 @@ struct ShutdownState {
     s32 mRemovedInlineCount;           // 0x200F0
     ShutdownBuffer mRemovedItems;      // 0x200F8
 };
-OFFSET_ASSERT(ShutdownState, mWakeJob, 0x40);
+OFFSET_ASSERT(ShutdownState, mWorkerJob, 0x40);
 OFFSET_ASSERT(ShutdownState, mSecondQueue, 0xE088);
 OFFSET_ASSERT(ShutdownState, mReleaseItems, 0x1C0A0);
 OFFSET_ASSERT(ShutdownState, mLateReleaseItems, 0x1E0C8);

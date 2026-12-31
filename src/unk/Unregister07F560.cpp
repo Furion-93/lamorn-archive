@@ -24,13 +24,10 @@ struct ListenedEntry {
 };
 
 // 0x710007F560
-void ListenedEntry::Release() {
+void ListenedEntry::Release() {  // hot
     if (mHasData) {
         if (EntryListener* l = mOwner->mListener)
             l->OnRemove(mKey, mData);
     }
-    if (OwnedObject* obj = mObj) {
-        mObj = nullptr;  // cold
-        obj->Delete();  // cold
-    }
+    DeleteRareObject(mObj);
 }

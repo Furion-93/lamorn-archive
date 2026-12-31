@@ -15,6 +15,7 @@
 #include "util/BlockDeque.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/SpillArray.h"
 
 class TaskTarget;
 typedef bool (TaskTarget::*TaskFn)(void* arg, f32 timeLeft);
@@ -43,30 +44,20 @@ void ReserveTasks(HeapArray<ShapeFunctor>* vec, s64 cap) __asm__("fn_7100E885AC"
 void MoveTask(HeapArray<ShapeFunctor>* vec, const ShapeFunctor* task) __asm__("Fn_71002FC7DC");  // 0x71002FC7DC
 void PushTask(HeapArray<ShapeFunctor>* vec, const ShapeFunctor* task) __asm__("fn_7100E88520");  // 0x7100E88520
 
-struct TaskArray {
-    s32 mCount;                     // 0x00
-    bool mOnHeap;                   // 0x04
-    s32 mInlineCount;               // 0x08
-    ShapeFunctor mInline[64];       // 0x10
-    HeapArray<ShapeFunctor> mHeap;  // 0x810
-    ShapeFunctor* mBegin;           // 0x820
-
-    TaskArray() : mCount(0), mOnHeap(false), mInlineCount(0), mHeap{}, mBegin(mInline) {}
-    ~TaskArray() { HeapFree(mHeap.mData); }
-
+struct TaskArray : OwnedSpillArray<ShapeFunctor, 64> {
     // the 65th task moves all of them to the heap
     [[gnu::always_inline]] void Add(const Task& task) {
-        if ((u32)(mCount + 1) > 64 && !mOnHeap) {
-            mOnHeap = true;  // cold
+        if ((u32)(mCount + 1) > 64 && !mIsOnHeap) {
+            mIsOnHeap = true;  // cold
             ReserveTasks(&mHeap, mCount + 1);  // cold
 #pragma nounroll
             for (ShapeFunctor *it = mInline, *end = mInline + mInlineCount; it != end; ++it)  // cold
                 MoveTask(&mHeap, it);  // cold
-            mBegin = mHeap.mData;  // cold
+            mData = mHeap.mData;  // cold
         }
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             PushTask(&mHeap, &task);  // cold
-            mBegin = mHeap.mData;  // cold
+            mData = mHeap.mData;  // cold
         } else {
             ShapeFunctorCopy(&mInline[mInlineCount], task);
             mInlineCount++;
@@ -163,7 +154,7 @@ bool RunTasks(TaskOwner* self, void* arg, f32 budget) {
             }
         }
 #pragma nounroll
-        for (ShapeFunctor *it = pending.mBegin, *end = pending.mBegin + pending.mCount; it != end; ++it) {
+        for (ShapeFunctor *it = pending.mData, *end = pending.mData + pending.mCount; it != end; ++it) {
             PushBack(deque, *it);
         }
         FreeUnusedBlocks(deque);

@@ -2,8 +2,8 @@
 // and out when they are released, blend between parameter sets and report every frame which of them
 // changed (the bit mask at 0x2120, read by the slot updates in UpdateAudioSystem). The audioslots
 // branch calls the entry AudioSoundState; this file keeps its own view of it. Names are guesses.
-#include "audio/SoundSmallBuffer.h"
 #include "math/MinMax.h"
+#include "math/OwnedCurve.h"
 #include "util/CString.h"
 #include "util/Heap.h"
 #include "util/OwnedHeapArray.h"
@@ -11,8 +11,8 @@
 // 0x58 bytes
 struct SoundStateTrack {
     u64 unk00;
-    SoundSmallBuffer mBuffer;  // 0x08
-    u8 unk28[0x30];
+    KeyedCurve mCurve;  // 0x08
+    u8 unk38[0x20];
 };
 static_assert(sizeof(SoundStateTrack) == 0x58);
 
@@ -30,22 +30,21 @@ struct SoundState {
     [[gnu::always_inline]] void Destroy() {
         for (SoundStateTrack *t = mTracks.mData, *end = t + mTracks.mCount; t != end; t++) {
             if constexpr (kInline)
-                t->mBuffer.~SoundSmallBuffer();
+                DestroyCurveInline(&t->mCurve);
             else
-                DestroySoundSmallBuffer(&t->mBuffer);
+                DestroyCurve(&t->mCurve);
         }
         HeapFree(mTracks.mData);
         HeapFree(mUnk70);
         HeapFree(mShapes.mData);
-        mBuffer.~SoundSmallBuffer();
+        DestroyCurveInline(&mCurve);
     }
 
     u8 unk00[8];
     u8 mShapeMode;          // 0x08
     u8 mLevelMode;          // 0x09: 1 from the listener
     u8 unk0A[0x1E];
-    SoundSmallBuffer mBuffer;  // 0x28
-    u8 unk48[0x10];
+    KeyedCurve mCurve;      // 0x28, see FadeCurve in audio/AudioSlot.h
     HeapFreedArray<u8> mShapes;  // 0x58
     u8 unk68[8];
     void* mUnk70;           // 0x70

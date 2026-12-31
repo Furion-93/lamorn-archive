@@ -10,6 +10,7 @@
 #include "game/EntityWorld.h"
 #include "game/MapDirectory.h"
 #include "game/PlayerAim.h"
+#include "game/components/Scannable.h"
 #include "math/Directions.h"
 #include "math/Numbers.h"
 #include "math/Transform.h"
@@ -20,29 +21,6 @@
 
 extern u8 gHasPicked __asm__("g_71019DCF48");                   // 0x71019DCF48, bit 0: something was picked last time
 extern u32 gNodeKind __asm__("g_71019DEC7C");                   // 0x71019DEC7C
-
-// a component of an entity that can be scanned
-struct Scannable {
-    static constexpr u32 kClass = kTypeScannable;
-    enum : u16 {
-        kNoRank = 4,       // keeps the last rank
-        kNotPickable = 8,
-    };
-    struct Props {
-        u8 _00[0x83];
-        bool mKnownFromStart;  // 0x83
-    };
-
-    u8 _000[0x18];
-    u32 mHandle;  // 0x018
-    u8 _01C[0x30 - 0x1C];
-    Props* mProps;  // 0x030
-    u8 _038[0x2C4 - 0x38];
-    EnumRef mEntry;  // 0x2C4, what it adds to in the map directory
-    u16 mFlags;      // 0x2D8
-};
-OFFSET_ASSERT(Scannable, mEntry, 0x2C4);
-OFFSET_ASSERT(Scannable, mFlags, 0x2D8);
 
 // lets only components through that are enabled and active; an object with nothing but a vtable
 struct HandleFilter {
@@ -181,9 +159,10 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const Entity
 
 [[gnu::always_inline]] static inline ScanTarget::Rank GetRank(EntityWorld* world, const Entity* entity,
                                                               const Scannable* scannable) {
+    const auto& entry = (const EnumRef&)scannable->mEntry;
     const MapDirectory* directory = GetState((StateContext*)world)->mMapDirectory;
-    f32 scanned = directory ? directory->GetKnowledge(scannable->mEntry, -1.0f) : -1.0f;
-    bool isKnown = scannable->mProps->mKnownFromStart || (directory && IsListed(directory, scannable->mEntry)) ||
+    f32 scanned = directory ? directory->GetKnowledge(entry, -1.0f) : -1.0f;
+    bool isKnown = scannable->Props<ScannableProps>()->mKnownFromStart || (directory && IsListed(directory, entry)) ||
                    entity->mEntityFlags & kEntityUnk100;
     if (!(scanned < 1.0f))
         return isKnown ? ScanTarget::kComplete : ScanTarget::kUnranked;
@@ -226,7 +205,7 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const Entity
             if (before < kRankedPart && now >= kRankedPart) {
                 const Entity* entity = FindEntity(world, target->mEntity);
                 const Scannable* scannable = entity ? FindScannable(world, entity) : nullptr;
-                if (scannable && !(scannable->mFlags & Scannable::kNoRank)) {
+                if (scannable && !(scannable->mScanFlags & Scannable::kNoRank)) {
                     ScanTarget::Rank rank = GetRank(world, entity, scannable);
                     if (rank != ScanTarget::kUnranked)
                         target->mRank = rank;
@@ -255,7 +234,7 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const Entity
             continue;
         const Entity* entity = FindEntity(world, t->mEntity);
         const Scannable* scannable = entity ? FindScannable(world, entity) : nullptr;
-        if (!scannable || scannable->mFlags & Scannable::kNotPickable)
+        if (!scannable || scannable->mScanFlags & Scannable::kNotPickable)
             continue;
         t->mScannable = scannable->mHandle;
         return t;

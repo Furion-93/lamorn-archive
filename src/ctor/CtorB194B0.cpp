@@ -1,89 +1,59 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/HeapFreeSel.h"
-#include "util/RawMemory.h"
+// Makes room for `count` elements in total. Names are guesses.
+#include "util/AllocTag.h"
+#include "util/Heap.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
-
-struct ObjB194B0 {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
-    u64 mUnk08;  // 0x08
+struct Element {
+    u32 mWords[3];
 };
 
-void InitB194B0(ObjB194B0* self, u64 a1);
+struct Array {
+    s32 mCount;
+    s32 mCapacity;
+    Element* mData;  // 0x08
+};
+
+void Reserve(Array* array, u64 count) __asm__("_Z10InitB194B0P9ObjB194B0m");
 
 // 0x7100B194B0
-void InitB194B0(ObjB194B0* self, u64 a1) {
-    u32 v0 = self->mUnk00;
-    u32 v1 = self->mUnk04;
-    u64 t0 = (u64)(s32)v1;
-    u64 t1 = (u64)((u64)a1 + (u64)(s32)v0);
-    if (t1 > t0) {
-        u64 t2 = t0 << 1;
-        u64 t3 = (u64)(s32)v0;
-        u64 t4 = (u64)(((u64)a1 > (t0 << 1)) ? (u64)a1 : t2);
-        u64 l0 = t4;
-        for (;;) {
-            u64 t5 = l0 << 1;
-            if (l0 < t1) {
-                l0 = t5;
-                continue;
-            } else {
-                break;
-            }
-        }
-        u64 t6 = (u64)(l0 + (l0 << 1));
-        u64 t7 = t6 << 2;
-        u32 m4;
-        u64 m5;
-        u64 m3;
-        if (t7 == 0) {
-            m4 = v0;
-            m5 = t3;
-            m3 = 0;
-        } else {
-            u64 r0 = AllocArrayTagged(t7, kAllocTag, 0);
-            u32 v2 = self->mUnk00;
-            u64 t8 = (u64)(s32)v2;
-            m4 = v2;
-            m5 = t8;
-            m3 = r0;
-        }
-        u64 v3 = self->mUnk08;
-        u64 m9;
-        if (m4 != 0) {
-            u64 t9 = (u64)(m5 + (m5 << 1));
-            u64 t10 = t9 << 2;
-            u64 l1 = v3;
-            u64 l2 = t10;
-            u64 l3 = m3;
-            for (;;) {
-                u64 v4 = At<u64>((void*)l1, 0);
-                u64 t11 = l2 - 0xCull;
-                u32 v5 = At<u32>((void*)l1, 0x8);
-                At<u32>((void*)l3, 0x8) = v5;
-                At<u64>((void*)l3, 0) = v4;
-                if (l2 == 0xCull) {
-                    break;
-                }
-                u64 nl1 = (u64)(u8*)l1 + 0xC;
-                u64 nl2 = t11;
-                u64 nl3 = (u64)(u8*)l3 + 0xC;
-                l1 = nl1;
-                l2 = nl2;
-                l3 = nl3;
-            }
-            u64 v6 = self->mUnk08;
-            m9 = v6;
-        } else {
-            m9 = v3;
-        }
-        if (m9 != 0) {
-            HeapFreeSel((void*)m9);  // inline HeapFreeSel
-        }
-        self->mUnk08 = m3;
-        self->mUnk04 = (u32)l0;
+[[gnu::cold]] void Reserve(Array* array, u64 count) {  // hot 100000000
+    s32 filled = array->mCount;
+    s64 total = filled;
+    if ((u64)(s64)array->mCapacity >= count + (u64)total)
+        return;
+    u64 number = count + (u64)total;
+    u64 twice = (u64)(s64)array->mCapacity * 2;  // count 15
+    const u64* larger = count > twice ? &count : &twice;  // count 15
+    u64 next = *larger;  // count 15
+    u64 capacity;
+    do {
+        capacity = next;
+        next = capacity * 2;  // count 30
+    } while (capacity < number);
+    u64 size = (u64)capacity * 3 * (u64)sizeof(u32);  // count 15
+    Element* items;
+    if (size != 0)  // count 15
+    {
+        items = (Element*)AllocArrayTagged(size, kAllocTag, nullptr);
+        filled = array->mCount;
+        total = filled;
     }
+    else
+        items = nullptr;
+    Element* old = array->mData;  // count 15
+    if (filled != 0) {  // count 15
+        Element* to = items;
+        Element* from = old;
+        Element* last = old + total;  // count 2
+#pragma clang loop unroll(disable) vectorize(disable)
+        do {
+            *to = *from;
+            to++;
+            from++;
+        } while (from != last);
+        old = array->mData;  // count 2
+    }
+    if (old)  // count 15
+        HeapFree(old);  // count 2
+    array->mData = items;  // count 15
+    array->mCapacity = (s32)capacity;  // count 15
 }

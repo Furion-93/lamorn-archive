@@ -2,7 +2,8 @@
 // The links of a component's definition to other components, and the other components of the same entity.
 // Names are guesses.
 #include "ui/Component.h"
-#include "util/Heap.h"
+#include "ui/LinkKind.h"
+#include "util/SpillArray.h"
 
 // A link names the component it leads to, or everything counts that is registered in the world under its key.
 struct ComponentLink {
@@ -63,31 +64,23 @@ struct LinkedDef {
     }
 }
 
+// the component that a link of that kind leads to, the first one if there are several, -1: none; `entities` is
+// EntityWorld::mObjectTable
+u32 FindLinkedTarget(CEntityComponent* self, void* entities, u32 kind)
+    __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");  // 0x71000A6F8C
+u32 FindLinkedTarget(CEntityComponent* self, void* entities, LinkKind kind)
+    __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");
+
 // has the world activate the component later, because another one that it needs is not there yet; `entities` is
 // EntityWorld::mObjectTable
 void ActivateLater(void* entities, void* component, void* arg) __asm__("Fn_71006BAB18");  // 0x71006BAB18
 
 // handles of entities, up to 32 of them in place
-struct EntityHandles {
-    EntityHandles()
-        : mCount(0), mOnHeap(false), mInlineCount(0), mHeapCount(0), mHeapCapacity(0), mHeap(nullptr),
-          mData(mInline) {}
-    ~EntityHandles() { HeapFree(mHeap); }
-
-    s32 mCount;          // 0x00
-    bool mOnHeap;        // 0x04
-    s32 mInlineCount;    // 0x08
-    u32 mInline[32];     // 0x0C
-    u8 _8C[4];
-    s32 mHeapCount;      // 0x90
-    u32 mHeapCapacity;   // 0x94
-    u32* mHeap;          // 0x98
-    u32* mData;          // 0xA0
-
+struct EntityHandles : OwnedSpillArray<u32, 32> {
     [[gnu::always_inline]] u32 GetCapacity() const {
-        if (mOnHeap)
-            return mHeapCapacity;  // cold
-        return 32;
+        if (mIsOnHeap)
+            return mHeap.mCapacity;  // cold
+        return kNumInline;
     }
 };
 SIZE_ASSERT(EntityHandles, 0xA8);

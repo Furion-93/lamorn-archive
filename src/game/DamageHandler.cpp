@@ -2,15 +2,12 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/HitSource.h"
+#include "game/SenderInfo.h"
 #include "math/Near.h"
 #include "ui/ComponentLinks.h"
 #include "ui/FilteredConnections.h"
 
-struct MaskOwner;
-struct MaskEntry;
-u64 BuildEntryMask(MaskOwner* self, const MaskEntry* entries, u64 count, bool checkKeys);  // 0x7100324D00
-
-extern const MaskEntry kHitFlags[] __asm__("g_71018FFD68");  // 0x71018FFD68, the bits of HitHalf::mFlags
+extern const HitFlag kHitFlags[] __asm__("g_71018FFD68");  // 0x71018FFD68, the bits of HitHalf::mFlags
 extern const DamageInfo kNoDamage __asm__("g_71018FF5D8");   // 0x71018FF5D8
 
 // a copy, although the value is not needed any more
@@ -41,8 +38,7 @@ enum : u32 { kFilterHitNumber = 0x0CEAE520 };
         if (((MessageValue*)connection->filter)->i == number) {  // warm 1
             ConnectionArgs args;  // warm 1
             SenderInfo sender;  // warm 1
-            sender.sender = mId;  // warm 1
-            sender.valid = false;  // warm 1
+            FillSender(sender, mId);  // warm 1
             FireConnection(this, ctx, connection, &args, &sender);  // warm 1
         }  // inline ~TRef
     }
@@ -57,7 +53,7 @@ void DamageHandler::MakeHalves(StateContext* ctx, const HitRules* rules, const H
     mSelector.Select(ctx, rules, &mVariables.mVariables, &unknown, nullptr);
     if (mSelector.mIndex == -1)
         return;
-    u64 flags = BuildEntryMask((MaskOwner*)&mConditions.mConditions, kHitFlags, 39, true);
+    u64 flags = CollectHitFlags(&mConditions.mConditions, kHitFlags, 39, true);
     if (flags == 1) {
         if (mConditions.mReaction.mMakesHalves)
             Copy(second, MakeHitHalf({GetIdOf(source->mEntity)}, 1, {source->mOtherComponent}));  // cold
@@ -76,17 +72,13 @@ void DamageHandler::MakeHalves(StateContext* ctx, const HitRules* rules, const H
 // a component of type kTypeLife that can be killed; its name is not known
 struct LifePart : CEntityComponent {
     enum : u32 { kType = kTypeLife };
-    struct Cause {
-        u32 mSource;  // handle
-        OptionalPlace mPlace;
-    };
     struct Props {
         u8 _00[0xA4];
         u8 mUnkA4[1];  // the size is not known
     };
 
-    void Kill(StateContext* ctx, const Cause& cause, u32 unk) __asm__("Fn_7100305D10");  // 0x7100305D10
-    void Kill(StateContext* ctx, const Cause& cause, u32 unk, const void* effects,
+    void Kill(StateContext* ctx, const SenderInfo& killer, u32 unk) __asm__("Fn_7100305D10");  // 0x7100305D10
+    void Kill(StateContext* ctx, const SenderInfo& killer, u32 unk, const void* effects,
               bool instantly) __asm__("Fn_71005457C0");  // 0x71005457C0
 
     u8 _28[8];
@@ -186,10 +178,12 @@ void DamageHandler::Ignore(u32 handle, f32 time) {  // hot
     if (!(flags & (HitHalf::kInstantKill | HitHalf::kKill)))
         return;
     if (auto* killed = (LifePart*)FindTypedEntityEven((EntityWorld*)ctx, mUnk1F80, LifePart::kType)) {
+        SenderInfo killer;
+        FillSender(killer, other);
         if (flags & HitHalf::kInstantKill)
-            killed->Kill(ctx, {other, OptionalPlace()}, 5, killed->mProps->mUnkA4, true);
+            killed->Kill(ctx, killer, 5, killed->mProps->mUnkA4, true);
         else
-            killed->Kill(ctx, {other, OptionalPlace()}, 5);
+            killed->Kill(ctx, killer, 5);
     } else if (auto* damage = (CDamageComponent*)FindTypedEntityEven((EntityWorld*)ctx, mDamageComponent,
                                                                      kTypeDamage)) {
         damage->InstantKillSelf(ctx);

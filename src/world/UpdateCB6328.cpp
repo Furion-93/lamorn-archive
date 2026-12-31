@@ -8,12 +8,13 @@
 // M: 171 differences (the first curve's wrap block is laid out early, the description's loads are in another
 // order, ldrb instead of ldrsb for the curve mode). Generated equiv EQUAL 100 %, 0 different; breaks caught
 // (rate clamp, time step); a wrong divisor or description flag only reaches stubbed calls (weak).
-#include "audio/Curve.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "game/SenderInfo.h"
 #include "math/Constants.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "util/Bytes.h"
@@ -41,16 +42,10 @@ struct Owner : ComponentWith<OwnerData> {
     Linked* mLinked;          // 0x878
 };
 
-struct Desc {
-    u32 m00;       // 0x00
-    u8 m04[0x30];  // 0x04
-    u8 m34;        // 0x34
-};
-
 struct Data {
     u8 _00[8];
-    SoundCurve mScaleCurve;  // 0x08
-    SoundCurve mSendCurve;   // 0x38
+    KeyedCurve mScaleCurve;  // 0x08
+    KeyedCurve mSendCurve;   // 0x38
     u8 _68[0x24];
     f32 mRateSpeed;          // 0x8C
 };
@@ -70,7 +65,7 @@ struct TimedUpdate {
     f32 mRate;        // 0xAC
 };
 
-void Send(EntityBase* target, EntityWorld* world, Desc* desc, const u8* id, f32 value)
+void Send(EntityBase* target, EntityWorld* world, SenderInfo* sender, const u8* id, f32 value)
     __asm__("Fn_7100065CA0");
 f32 Level(EntityBase* e, EntityWorld* world) __asm__("Fn_71002431CC");
 
@@ -91,11 +86,9 @@ void Update(TimedUpdate* self, EntityWorld* world, f32 step) {  // hot
             rate = IsSmall(r, kEpsilon) ? rate : -r;
             if (EntityBase* target = FindTypedEntityOnceIn(table, self->mTarget, kTypeCurveTargetDriver)) {
                 f32 y = self->mData->mSendCurve.Evaluate(linked->mInput, nullptr);  // inline Evaluate
-                Desc desc;
-                desc.m00 = self->mHandle;
-                CopyBytes(desc.m04, self->mEntity->mPlace, 0x30);
-                desc.m34 = 1;
-                Send(target, world, &desc, kSendId, y);
+                SenderInfo sender;
+                FillSender(sender, self->mHandle, &self->mEntity->mPlace->mToWorld);
+                Send(target, world, &sender, kSendId, y);
             }
         }
     }

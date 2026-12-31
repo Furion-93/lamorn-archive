@@ -3,15 +3,9 @@
 // Names are guesses.
 #include "util/HeapArray.h"
 #include "util/SharedHandle.h"
+#include "util/SpillArray.h"
 
-struct PtrList {
-    s32 mCount;              // 0x00
-    bool mOnHeap;            // 0x04
-    s32 mInlineCount;        // 0x08
-    void* mInline[0x400];    // 0x10
-    HeapArray<void*> mHeap;  // 0x2010
-    void** mData;            // 0x2020, the heap array's data while mOnHeap
-};
+using PtrList = SpillArray<void*, 0x400>;
 
 struct Registry {
     u8 _00[0x34];
@@ -39,19 +33,19 @@ void RegisterPtr(void* p) {
     Registry* r = gRegistry;
     r->mLock.LockWarm();  // inline LockWarm
     PtrList* l = &gRegistry->mList;
-    u32 cap = l->mOnHeap ? l->mHeap.mCapacity : 0x400;
+    u32 cap = l->mIsOnHeap ? l->mHeap.mCapacity : 0x400;
     if ((u32)(l->mCount + 1) > cap) {
         ReserveList(l, (s64)(s32)cap + 0x10);
         l = &gRegistry->mList;
     }
-    if ((u32)(l->mCount + 1) >= 0x401 && !l->mOnHeap) {
-        l->mOnHeap = true;
+    if ((u32)(l->mCount + 1) >= 0x401 && !l->mIsOnHeap) {
+        l->mIsOnHeap = true;
         ReserveHeap(&l->mHeap, (s64)(l->mCount + 1));
         for (s32 i = 0; i < l->mInlineCount; i++)
             PushHeap(&l->mHeap, &l->mInline[i]);
         l->mData = l->mHeap.mData;
     }
-    if (l->mOnHeap) {
+    if (l->mIsOnHeap) {
         PushHeapAgain(&l->mHeap, &p);
         l->mData = l->mHeap.mData;
     } else {

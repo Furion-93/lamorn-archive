@@ -9,9 +9,12 @@
 #include "memory/Alloc.h"
 #include "util/AtOffset.h"
 #include "util/ObjId.h"
+#include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
+#include "util/RBTree.h"
 #include "util/Random.h"
 #include "util/SharedPtr.h"
+#include "util/SignalLink.h"
 #include "util/String.h"
 #include "util/TList.h"
 
@@ -510,24 +513,17 @@ bool StageCheck::IsStageDone() {
 }
 
 // --- 0x71007B5FF4: releases the owned object and frees the buffer
-struct Deletable {
-    virtual void _00();
-    virtual void Delete();  // 0x08
-};
 struct BufferAndObject {
     u8 _pad0[0x1B8];
-    void* mBuffer;       // 0x1B8
-    Deletable* mObject;  // 0x1C0
+    void* mBuffer;         // 0x1B8
+    OwnedObject* mObject;  // 0x1C0
 
     void Release() __asm__("_ZN11Owner7B5FF47ReleaseEv");  // 0x71007B5FF4
 };
 
 // 0x71007B5FF4
 void BufferAndObject::Release() {
-    if (Deletable* o = mObject) {
-        mObject = nullptr;
-        o->Delete();
-    }
+    DeleteObject(mObject);
     Free(mBuffer);
 }
 
@@ -624,34 +620,21 @@ Box OffsetBox(const Box* box, const Vec3* d) {
     return r;
 }
 
-// --- 0x71006917E4: tells the listener whether the node is ready and in mode 1 or 3
-struct Listener {
-    virtual void _00();
-    virtual void _08();
-    virtual void Notify(void* source, bool ready);  // 0x10
-};
-struct ListenedNode {
+// --- 0x71006917E4: switches the signal link: on while the component is active and in mode 1 or 3
+struct LinkedComponent {
     u8 _pad0[0x1C];
     u8 mFlags;            // 0x1C
     u8 _pad1D[0x40 - 0x1D];
-    u8 mSource[8];        // 0x40
-    Listener* mListener;  // 0x48
-    u8 _pad50[0x90 - 0x50];
+    SignalLink mLink;  // 0x40
+    u8 _80[0x90 - 0x80];
     u32 mMode;            // 0x90
 
-    void NotifyListener() __asm__("_ZN10Node6917E414NotifyListenerEv");  // 0x71006917E4
+    void UpdateLink() __asm__("_ZN10Node6917E414NotifyListenerEv");  // 0x71006917E4
 };
 
 // 0x71006917E4
-void ListenedNode::NotifyListener() {
-    Listener* l = mListener;
-    if (!l)
-        return;
-    bool ready = IsActiveState(mFlags);
-    u32 mode = mMode;
-    auto lhs = ready;
-    auto rhs = ((mode & ~2u) == 1);
-    l->Notify(mSource, lhs & rhs);
+void LinkedComponent::UpdateLink() {
+    mLink.SetActive(IsActiveState(mFlags) && (mMode == 1 || mMode == 3));
 }
 
 // --- 0x71008E39B8: a shared reference, a weight and cleared state
@@ -898,21 +881,13 @@ Vec3 MulVec(const Mtx33* m, const Vec3* v) {
 }
 
 // --- 0x710076AABC: erases one node of a map (the successor is computed and dropped)
-#include "util/RBTree.h"
-
-struct Map {
-    u32 unk00;
-    s32 mCount;            // 0x04
-    RBTreeAnchor mTree;    // 0x08
-};
-
-void EraseNode(Map* map, RBNode* node, RBTreeAnchor* itTree)
+void EraseNode(RBTreeMap* map, RBTreeIter it)
     __asm__("_Z15EraseNode76AABCP9Map76AABCP6RBNodeP12RBTreeAnchor");  // 0x710076AABC
 
 // 0x710076AABC
-void EraseNode(Map* map, RBNode* node, RBTreeAnchor* itTree) {
-    RBTreeNext(itTree, node);
-    Free(RBTreeErase(&map->mTree, node));
+void EraseNode(RBTreeMap* map, RBTreeIter it) {
+    RBTreeNext(it.mTree, it.mNode);
+    Free(RBTreeErase(&map->mTree, it.mNode));
     --map->mCount;
 }
 

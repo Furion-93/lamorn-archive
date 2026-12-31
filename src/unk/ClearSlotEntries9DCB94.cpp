@@ -1,6 +1,7 @@
 // Releases every slot entry reference of an inline array (count, entries) and empties it. Names are
 // guesses.
 #include "types.h"
+#include "math/OwnedCurve.h"
 #include "util/Opaque.h"
 
 struct SlotEntryRef {
@@ -28,25 +29,24 @@ void ClearSlotEntries(SlotEntries* self) __asm__("_Z22ClearSlotEntries9DCB94P17S
     self->mCount = 0;
 }
 
-struct SmallSlotItem {
-    u64 mUnk00[0x38 / 8];
+struct CurveSlotItem {
+    KeyedCurve mCurve;  // 0x00
+    u64 mUnk30;
 };
 
-void ReleaseItem(SmallSlotItem* item) __asm__("Fn_710029F348");  // 0x710029F348
-
-struct SmallSlotEntries {
+struct CurveSlotEntries {
     s32 mCount;               // 0x00
-    SmallSlotItem mItems[1];  // 0x08
+    CurveSlotItem mItems[1];  // 0x08
 };
 
-void ClearSlotEntries(SmallSlotEntries* self) __asm__("Fn_71003512D4");  // 0x71003512D4
+void ClearSlotEntries(CurveSlotEntries* self) __asm__("Fn_71003512D4");  // 0x71003512D4
 
 // 0x71003512D4
-[[gnu::cold]] void ClearSlotEntries(SmallSlotEntries* self) {  // hot
-    SmallSlotItem* it = Opaque(self->mItems);
+[[gnu::cold]] void ClearSlotEntries(CurveSlotEntries* self) {  // hot
+    CurveSlotItem* it = Opaque(self->mItems);
 #pragma nounroll
     for (s64 i = 0; i < self->mCount; i++, it++)  // warm 10
-        ReleaseItem(it);  // warm 10
+        DestroyCurve(&it->mCurve);  // warm 10
     self->mCount = 0;
 }
 

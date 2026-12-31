@@ -8,8 +8,7 @@ struct ComponentC1A604 : Component {
     ~ComponentC1A604();  // 0x7100C1A604
 
     u8 _38[0x8];
-    Callback callback40;  // 0x40
-    u8 _50[0x30];
+    ComponentListener listener40;  // 0x40
     ComponentUnique object80;  // 0x80
     ComponentUnique object88;  // 0x88
     ComponentOwnedRef owned90;  // 0x90
@@ -17,4 +16,4 @@ struct ComponentC1A604 : Component {
 OFFSET_ASSERT(ComponentC1A604, owned90, 0x90);
 
 // 0x7100C1A604
-ComponentC1A604::~ComponentC1A604() {}  // inline ~Callback ~Component warm 10 ~ComponentOwnedRef ~ComponentUnique
+ComponentC1A604::~ComponentC1A604() {}  // inline ~ComponentListener ~Component warm 10 ~ComponentOwnedRef ~ComponentUnique

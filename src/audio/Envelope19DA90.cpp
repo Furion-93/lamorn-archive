@@ -100,14 +100,14 @@ static_assert(__builtin_offsetof(Fog, mTextureA) == 0x170);
 
 void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* direction,
              const Quad* q0, const Quad* colour, f32 d, f32 e, f32 f, f32 g,
-             OptTexture* textureB, u8 h, const SoundCurve* curve, f32 distance, f32 level, u8 ramp,
+             OptTexture* textureB, u8 h, const KeyedCurve* curve, f32 distance, f32 level, u8 ramp,
              f32 lo, f32 hi, f32 last)
     __asm__("_Z18InitEnvelope19DA90P14Envelope19DA90fffP15OptHandle19DA90PK11Vec3_19DA90PK10Quad19DA90S8_ffffS2_hPK10SoundCurveffhfff");  // 0x710019DA90
 
 // 0x710019DA90
 void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* direction,
              const Quad* q0, const Quad* colour, f32 d, f32 e, f32 f, f32 g,
-             OptTexture* textureB, u8 h, const SoundCurve* curve, f32 distance, f32 level, u8 ramp,
+             OptTexture* textureB, u8 h, const KeyedCurve* curve, f32 distance, f32 level, u8 ramp,
              f32 lo, f32 hi, f32 last) {  // hot
     self->m004 = a;
     self->m008 = b;

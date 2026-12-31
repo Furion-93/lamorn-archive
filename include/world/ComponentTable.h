@@ -58,7 +58,7 @@ struct ComponentTable : GuidHandleMap {
         Range range = {mEnd, mEnd};
         if (link.mTarget == kNoTarget && !link.mKey.IsEmpty()) {
             u64 lo = link.mKey.lo, hi = link.mKey.hi;
-            u64 bucket = (u64)(s32)lo % (u64)((s64)mBucketCount - 1);
+            u64 bucket = BucketOf((s32)lo);
             GuidHandleNode* node = mBuckets[bucket];
             GuidHandleNode* bucketEnd = mBuckets[bucket + 1];
             for (; node != bucketEnd; node = node->mNext) {
@@ -74,7 +74,7 @@ struct ComponentTable : GuidHandleMap {
         return range;
     }
 
-    u8 _4B0058[0x570128 - 0x4B0058];
+    u8 _4F0070[0x570128 - 0x4F0070];
     Slot mSlots[1];  // 0x570128, by handle & 0x1FFFF
 };
 OFFSET_ASSERT(ComponentTable, mSlots, 0x570128);

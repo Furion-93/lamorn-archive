@@ -11,7 +11,7 @@ struct KeyedVec {
     InlineVec mVec;  // 0x08
 
     KeyedVec(KeyedVec&& o) : mKey(o.mKey) { MoveInlineVec(&mVec, &o.mVec); }
-    ~KeyedVec() { Free(mVec.mHeap); }
+    ~KeyedVec() { Free(mVec.mHeap.mData); }
 };
 
 struct KeyedVecVector : HeapArray<KeyedVec> {

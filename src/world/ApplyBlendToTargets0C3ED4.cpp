@@ -2,14 +2,14 @@
 // (BoxBlend0C39B0.cpp). What an object does with it depends on its type: a level, a scale, the place on a curve. The
 // list is left at the first object that has the value already. Called from 76 places. Names are guesses, those of the
 // setters are the types'.
-#include "audio/Curve.h"
+#include "game/BlendTargets.h"
 #include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityComponent.h"
 #include "game/EntityLookup.h"
+#include "math/KeyedCurve.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
-#include "world/TargetList.h"
 
 struct Target : EntityHead {
     virtual void Unk20();
@@ -21,7 +21,7 @@ struct Target : EntityHead {
     virtual void Unk50();
     virtual void Unk58();
     virtual void Unk60();
-    virtual void ApplyFrom(EntityWorld* world, const ActionSource* source, void* arg, f32 value);  // +0x68
+    virtual void ApplyFrom(EntityWorld* world, const SenderInfo* source, BlendTargetData* data, f32 value);  // +0x68
     virtual void Unk70();
     virtual void Unk78();
     virtual void Unk80();
@@ -58,13 +58,13 @@ struct CurveSettings {
 
     // where the curve in use ends
     f32 GetEnd() const {
-        const SoundCurve* curve = mMode == kUsesSecond ? &mSecond : &mFirst;
-        return curve->mCount ? ((const CurveKey*)curve->mKeys)[(s32)curve->mCount - 1].x : 0.0f;
+        const KeyedCurve* curve = mMode == kUsesSecond ? &mSecond : &mFirst;
+        return curve->GetEnd();
     }
 
     u8 _00[0x08];
-    SoundCurve mFirst;   // 0x08
-    SoundCurve mSecond;  // 0x38
+    KeyedCurve mFirst;   // 0x08
+    KeyedCurve mSecond;  // 0x38
     s32 mMode;           // 0x68
 };
 
@@ -74,21 +74,22 @@ struct CurvedTarget : ComponentWith<CurveSettings> {};
 void SetB85D6790(Target* t, EntityWorld* world, f32 v) __asm__("_Z9Init68160P8Obj68160mf");  // 0x7100068160
 void SetFD5075F3(Target* t, EntityWorld* world, f32 v) __asm__("_Z9GetBDE560P9ObjBDE560mf");  // 0x7100BDE560
 void SetD81EF16F(Target* t, EntityWorld* world, f32 v) __asm__("Fn_71000674D8");
-void Set224F782C(Target* t, EntityWorld* world, void* arg, f32 v) __asm__("Fn_7100BE7F20");
+void Set224F782C(Target* t, EntityWorld* world, BlendTargetData* data, f32 v) __asm__("Fn_7100BE7F20");
 void Set73AECD92(Target* t, EntityWorld* world, f32 v) __asm__("Fn_7100FD5DD0");
 void Set9EE5541D(Target* t, EntityWorld* world, f32 v) __asm__("Fn_7100C3621C");
 void Set1FB9AF22(Target* t, EntityWorld* world, f32 v) __asm__("Fn_7100276D50");
-void Set55A302AC(Target* t, EntityWorld* world, const ActionSource* source, void* arg, f32 v) __asm__("Fn_7100441E14");
+void Set55A302AC(Target* t, EntityWorld* world, const SenderInfo* source, BlendTargetData* data,
+                 f32 v) __asm__("Fn_7100441E14");
 void SetC03CD39D(Target* t, EntityWorld* world, f32 v) __asm__("Fn_7100117C04");
 void Set079E2181(Target* t, EntityWorld* world, f32 v) __asm__("Fn_7100441988");
 void SetLevel(LevelTarget* t, EntityWorld* world, u32 mode, f32 v) __asm__("Fn_7100067A8C");
 void SetCurved(CurvedTarget* t, EntityWorld* world, f32 v) __asm__("Fn_7100067730");
 
 // 0x71000C3ED4
-void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const ActionSource* source, f32 value) {
+void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* self, const SenderInfo* source, f32 value) {
     f32 v = vec::Clamp01(value);
     for (s64 i = 0; i < list->mCount; ++i) {
-        BlendTarget* entry = &list->mEntries[i];
+        BlendTarget* entry = &list->mData[i];
         if (entry->mSkipsSame && entry->mHasLast && IsNear(entry->mLast, v, kEpsilon))
             return;
         Target* t = (Target*)FindLiveEntity(world, entry->mHandle);
@@ -133,7 +134,7 @@ void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const A
             break;
         case kTypeRumblePlayer:
             t->GetTypeId();
-            Set224F782C(t, world, list->mEntries[i].mArg, v);
+            Set224F782C(t, world, &list->mData[i].mArg, v);
             break;
         case kTypeHudEntryList:
             t->GetTypeId();
@@ -150,11 +151,11 @@ void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const A
         }
         case 0x25D40AC3:
             t->GetClassType();
-            t->ApplyFrom(world, source, list->mEntries[i].mArg, v);
+            t->ApplyFrom(world, source, &list->mData[i].mArg, v);
             break;
         case 0x55A302AC:
             t->GetTypeId();
-            Set55A302AC(t, world, source, list->mEntries[i].mArg, v);
+            Set55A302AC(t, world, source, &list->mData[i].mArg, v);
             break;
         case 0x59CFBBD7:
             t->GetTypeId();

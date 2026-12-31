@@ -1,4 +1,4 @@
-// Adds a weak reference to a job to the waiter list of another (JobBase::mWaiters): the list is first
+// Adds a weak reference to a job to the parents of another (JobBase::mParents): the list is first
 // grown to hold one more (twice the capacity, at least what is needed; the old handles are moved over
 // and left with a weak reference to the empty control block), then the weak handle is pushed and the
 // moved-from temporary released. Nothing happens for an empty handle. Names are guesses.
@@ -7,15 +7,15 @@
 #include "util/DoubledCapacity.h"
 #include "util/HandleSteps.h"
 
-void GrowWaiters(TJobArray<JobWeakHandle>* arr, s64 cap) __asm__("Fn_71000915E8");
+void GrowParents(TJobArray<JobWeakHandle>* arr, s64 cap) __asm__("Fn_71000915E8");
 
-void AddWaiter(JobBase* self, const JobHandle* job) __asm__("fn_7100090780");
+void AddParent(JobBase* self, const JobHandle* parent) __asm__("fn_7100090780");
 
 // 0x7100090780
-void AddWaiter(JobBase* self, const JobHandle* job) {
-    if (!job->mJob)
+void AddParent(JobBase* self, const JobHandle* parent) {
+    if (!parent->mJob)
         return;
-    TJobArray<JobWeakHandle>& arr = self->mWaiters;
+    TJobArray<JobWeakHandle>& arr = self->mParents;
     s64 need = (s64)arr.mCount + 1;
     if ((u64)need > (u64)arr.mCapacity) {
         s32 grown = arr.mCapacity * 2;
@@ -25,7 +25,7 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
         JobWeakHandle* fresh = cap * sizeof(JobWeakHandle)
                                    ? (JobWeakHandle*)HeapAllocArray(cap * sizeof(JobWeakHandle))
                                    : nullptr;
-        JobWeakHandle* old = arr.mItems;
+        JobWeakHandle* old = arr.mData;
         if (arr.mCount != 0) {
             JobWeakHandle* dst = fresh;
             for (JobWeakHandle *src = old, *end = old + arr.mCount; src != end; ++src, ++dst) {
@@ -34,23 +34,23 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
                 src->mControl = gNullSharedControl.WeakRef();
                 src->mJob = nullptr;
             }
-            old = arr.mItems;
+            old = arr.mData;
             if (arr.mCount != 0) {
                 for (JobWeakHandle *it = old, *end = old + arr.mCount; it != end; ++it)
                     it->~JobWeakHandle();
-                old = arr.mItems;
+                old = arr.mData;
             }
         }
         HeapFree(old);
-        arr.mItems = fresh;
+        arr.mData = fresh;
         arr.mCapacity = cap;
     }
-    SharedControl* control = job->mControl;
+    SharedControl* control = parent->mControl;
     AddWeakRef(control);  // inline AddWeakRef
-    JobBase* target = job->mJob;
+    JobBase* target = parent->mJob;
     if (arr.mCount >= arr.mCapacity)
-        GrowWaiters(&arr, DoubledCapacity(arr.mCapacity));
-    JobWeakHandle* slot = &arr.mItems[arr.mCount++];
+        GrowParents(&arr, DoubledCapacity(arr.mCapacity));
+    JobWeakHandle* slot = &arr.mData[arr.mCount++];
     slot->mControl = control;
     slot->mJob = target;
     // the moved-from temporary: a weak reference to the empty control block, released at once
@@ -66,18 +66,18 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
 // for a strong reference that is given back by hand
 void DestroyHandle(HandleRef* h) __asm__("_ZN9JobHandleD1Ev");  // JobHandle::~JobHandle
 
-// Makes the job of self depend on dep: self is added to dep's waiters (AddWaiter) and a strong
-// reference to dep is appended to self's handle list (grown like the waiter list).
+// The group is added to the child's parents (AddParent) and a strong reference to the child is appended to the
+// group's list (grown like the list of parents).
 // 0x7100090500
-void AddDependency(HandleListJobRef* self, const JobHandle* dep) {
-    if (!dep->mJob)
+void AddChild(HandleListJobRef* group, const JobHandle* child) {
+    if (!child->mJob)
         return;
-    SharedControl* control = self->mControl;
+    SharedControl* control = group->mControl;
     control->AddRefWarm();  // inline AddRefWarm
-    HandleRef tmp{control, self->mJob};
-    AddWaiter(dep->mJob, (JobHandle*)&tmp);
+    HandleRef tmp{control, group->mJob};
+    AddParent(child->mJob, (JobHandle*)&tmp);
     DestroyHandle(&tmp);
-    JobHandleVector& list = self->mJob->mHandles;
+    JobHandleVector& list = group->mJob->mChildren;
     s64 need = (s64)list.mCount + 1;
     if ((u64)need > (u64)list.mCapacity) {
         s32 grown = list.mCapacity * 2;
@@ -89,8 +89,8 @@ void AddDependency(HandleListJobRef* self, const JobHandle* dep) {
     if (list.mCount >= list.mCapacity)
         list.Reserve(DoubledCapacity(list.mCapacity));
     JobHandle* slot = &list.mData[list.mCount++];
-    SharedControl* depControl = dep->mControl;
-    depControl->AddRefWarm();  // inline AddRefWarm
-    slot->mControl = depControl;
-    slot->mJob = dep->mJob;
+    SharedControl* childControl = child->mControl;
+    childControl->AddRefWarm();  // inline AddRefWarm
+    slot->mControl = childControl;
+    slot->mJob = child->mJob;
 }

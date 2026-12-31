@@ -7,40 +7,23 @@
 #include "ui/ComponentLinks.h"
 #include "ui/FilteredConnections.h"
 #include "ui/LinkIterator.h"
+#include "util/BoundCallback.h"
 #include "world/Entity.h"
 
 // adds the script functions of the damage component to a table
 void AddScriptFunctions(CDamageComponent* self, void* table) __asm__("Fn_7100910BB8");        // 0x7100910BB8
 void OnScriptAdded(CDamageComponent* self, void* unk, void* table) __asm__("Fn_7100910BB0");  // 0x7100910BB0
 
-struct ScriptCallback {
-    CDamageComponent* mSelf;
-    void* mFunction;
-    u64 mUnk10;
-    u64 mUnk18;
-};
 // the script component of the entity, null: there is none (yet)
 struct ScriptOwner;
 ScriptOwner* FindScriptOwner(
     const Entity& entity,
     EntityWorld* world) __asm__("_Z16FindEntity4EA0D0RK8ParamSetP11EntityWorld");  // 0x71004EA0D0
-void AddScriptCallback(EntityBase* script, const ScriptCallback& callback,
+void AddScriptCallback(EntityBase* script, const BoundCallback& callback,
                        u32 id) __asm__("_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
 
-struct ScriptListenerPtr {
-    [[gnu::always_inline]] ~ScriptListenerPtr() {
-        if (mPtr)
-            Release()->Delete();
-    }
-    [[gnu::always_inline]] ScriptListener* Release() {
-        ScriptListener* ptr = mPtr;
-        mPtr = nullptr;
-        return ptr;
-    }
-    ScriptListener* mPtr;
-};
-ScriptListenerPtr ListenForScript(ScriptOwner* owner,
-                                  const ScriptCallback& callback) __asm__("Fn_71003E6A4C");  // 0x71003E6A4C
+OwnedPtr<ScriptListener> ListenForScript(ScriptOwner* owner,
+                                         const BoundCallback& callback) __asm__("Fn_71003E6A4C");  // 0x71003E6A4C
 
 // 0x710067DBBC
 [[gnu::cold, gnu::noinline]] void CDamageComponent::RecordRecent() {
@@ -72,13 +55,13 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
 
     u32 script = FindSibling(mEntity, kTypeScript);
     if (script != kNullHandle) {
-        ScriptCallback callback = {this, (void*)AddScriptFunctions};
+        BoundCallback callback = {this, (void*)AddScriptFunctions};
         if (EntityBase* e = FindTypedEntityOnce((EntityWorld*)ctx, script, kTypeScript))
             AddScriptCallback(e, callback, 1);
     } else if (mEntity->mEntityFlags & kEntityIsPlayer) {
         if (ScriptOwner* owner = FindScriptOwner(*(const Entity*)mEntity, (EntityWorld*)ctx)) {
-            ScriptListenerPtr listener = ListenForScript(owner, {this, (void*)OnScriptAdded});
-            mScriptListener.Set(listener.Release());
+            OwnedPtr<ScriptListener> listener = ListenForScript(owner, {this, (void*)OnScriptAdded});
+            mScriptListener.Reset(listener.Release());
         }
     }
 }
@@ -94,7 +77,7 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
         f32 amount = recent->SumUntil(rate->mTime);
         if (amount >= rate->mAmount || IsNear(rate->mAmount, amount, kEpsilon)) {
             SenderInfo sender;
-            FillSender(sender);
+            FillOwnSender(sender);
             FirePlainTo(ctx, connection, &sender);
         }
     }

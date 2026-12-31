@@ -23,8 +23,8 @@ struct InputConverter : VirtualSlots<3> {
 struct BlendInputComponent : CEntityComponent {
     u8 _28[0x48 - 0x28];
     InputConverter* mConverter;    // 0x48
-    BlendTargets* mBlendTargets;   // 0x50
-    BlendTargets* mLengthTargets;  // 0x58
+    OwnedBlendTargets* mBlendTargets;   // 0x50
+    OwnedBlendTargets* mLengthTargets;  // 0x58
     f32 mBlend;                    // 0x60
     f32 mLength;                   // 0x64
     bool mActive;                  // 0x68
@@ -33,24 +33,17 @@ struct BlendInputComponent : CEntityComponent {
                 const BlendInput* in) __asm__("_ZN15ComponentBD13106UpdateEP12StateContextPK16BlendInputBD1310");
 };
 
-[[gnu::always_inline]] static inline void FillSender(BlendInputComponent* self, SenderInfo* sender) {
-    Entity* e = self->mEntity;
-    sender->sender = self->mId;
-    sender->valid = true;
-    memcpy(sender->ref, e->mPlace, sizeof(sender->ref));
-}
-
-[[gnu::always_inline]] static inline void ApplyAsSelf(BlendInputComponent* self, BlendTargets* l, StateContext* ctx,
+[[gnu::always_inline]] static inline void ApplyAsSelf(BlendInputComponent* self, BlendTargetList* l, StateContext* ctx,
                                                       f32 value) {
     SenderInfo sender;
-    FillSender(self, &sender);
+    FillSender(sender, self->mId, self->mEntity);
     ApplyBlend(l, ctx, self, &sender, value);
 }
 
 [[gnu::always_inline]] static inline void SendOneState(BlendInputComponent* self, u32 state, StateContext* ctx) {
     ConnectionArgs args(ConnectionArgs::Direct{});
     SenderInfo sender;
-    FillSender(self, &sender);
+    FillSender(sender, self->mId, self->mEntity);
     ComponentDef* def = self->mDef;
     if (s64 n = def->numConnections) {
 #pragma nounroll
@@ -94,9 +87,9 @@ void BlendInputComponent::Update(StateContext* ctx, const BlendInput* in) {  // 
         active = true;
     }
     mLength = length;
-    if (BlendTargets* l = mBlendTargets)
+    if (BlendTargetList* l = mBlendTargets)
         ApplyAsSelf(this, l, ctx, blend);  // cold
-    if (BlendTargets* l = mLengthTargets)
+    if (BlendTargetList* l = mLengthTargets)
         ApplyAsSelf(this, l, ctx, mLength);
     if (mActive != active) {
         mActive = active;                // cold

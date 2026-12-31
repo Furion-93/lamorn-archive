@@ -4,6 +4,7 @@
 #include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "util/AllocItems.h"
+#include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/TaggedAlloc.h"
@@ -19,10 +20,7 @@ struct PendingHeap : HeapArray<SlotEvent> {};
     u64 bytes = capacity * sizeof(SlotEvent);
     SlotEvent* data = bytes ? (SlotEvent*)AllocTagged(bytes, 0x12, 1, 8, "NA(0)", "uint8")
                             : nullptr;  // cold
-    SlotEvent* out = data;
-#pragma nounroll
-    for (SlotEvent *it = heap->mData, *end = it + heap->mCount; it != end; it++)
-        *out++ = *it;
+    CopyAllItemsTo(heap, data);
     Free(heap->mData);
     heap->mData = data;
     heap->mCapacity = capacity;

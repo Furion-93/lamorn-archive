@@ -1,19 +1,18 @@
 #pragma once
 // CCurveDriverComponent (component type 0xa623afa1, vtable 0x71017CF980): one of the components that counters and
-// timers show their progress with (ui/BlendTargets.h). It puts the progress through a curve and uses the result
+// timers show their progress with (game/BlendTargets.h). It puts the progress through a curve and uses the result
 // as the rate of the CLoopTimerComponent on its own entity. Names are guesses.
-#include "game/RangedCurve.h"
+#include "math/KeyedCurve.h"
 #include "ui/ValueComponent.h"
 
 class CLoopTimerComponent;
 
 struct CurveDriverProps {
     void* vtable;
-    RangedCurve mCurve;  // 0x08, property 850ebbd1: progress -> rate
+    KeyedCurve mCurve;  // 0x08, property 850ebbd1: progress -> rate
 };
 OFFSET_ASSERT(CurveDriverProps, mCurve, 0x08);
 
-// what a counter or timer keeps for each of its targets besides the handle
 struct BlendTargetData;
 
 class CCurveDriverComponent : public TPropsComponent<CurveDriverProps> {
@@ -23,7 +22,7 @@ public:
     void OnStateChange(StateContext* ctx, Message* msg);  // 0x7100F9F1C0, vtable slot 7, empty
     bool InitState(StateContext* ctx);                    // 0x7100F9F1C4, vtable slot 10, true: no timer found
 
-    // called through the BlendTargets of a counter or timer: ApplyBlend, ActivateTargets and PrepareTargets
+    // called through the BlendTargetList of a counter or timer: ApplyBlend, ActivateTargets and PrepareTargets
     void ApplyBlend(StateContext* ctx, SenderInfo* sender, BlendTargetData* data, f32 blend);  // 0x7100C21CE8, vtable slot 13
     void SetActive(StateContext* ctx, s32 active, BlendTargetData* data);  // 0x7100F9F274, vtable slot 14
     void Prepare(StateContext* ctx, BlendTargetData* data);                // 0x7100F9F294, vtable slot 15

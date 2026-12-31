@@ -4,6 +4,7 @@
 #include "util/DoubledCapacity.h"
 #include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
+#include "util/CopyItems.h"
 
 void ReserveU64s(HeapArray<u64>* a, u64 count) __asm__("Fn_710057AB9C");  // 0x710057AB9C
 
@@ -25,13 +26,8 @@ void CopyU64Items(const U64Source* src, HeapArray<u64>* out) {  // hot
     if ((u32)out->mCapacity < n) {
         u64* data = (u64*)HeapAllocArray((s64)(s32)n * 8);  // warm 300
         u64* old = out->mData;  // warm 300
-        if (out->mCount != 0) {  // warm 300
-            u64* dst = data;  // warm 2
-#pragma nounroll
-            for (s64 left = out->mCount * (s32)8; left != 0; left -= 8)  // warm 2
-                *dst++ = *old++;  // warm 2
-            old = out->mData;  // warm 2
-        }
+        if (out->mCount != 0)  // warm 300
+            old = CopyItemsTo(out, data);  // warm 2
         if (old)  // warm 300
             FreeToHeapSel(old);  // warm 200
         out->mData = data;  // warm 300

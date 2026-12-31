@@ -1,12 +1,11 @@
-// Where a message comes from, as an entity's handle with its matrix (DamagePlace in game/DamageInfo.h has the same
-// form): from the component's own entity, from another entity as long as it is alive, or as it was written down in the
-// source. Names are guesses.
+// Who a message comes from: the component's own entity, another entity as long as it is alive, or the sender that is
+// written down in the source. Names are guesses.
 #include "game/EntityComponent.h"
-#include "math/Transform.h"
+#include "game/SenderInfo.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
 
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0") NOCAPTURE;  // memcpy (PLT)
+void* CopyBytesPlt(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0") NOCAPTURE;  // memcpy (PLT)
 
 struct PlaceProps {
     enum Mode : s32 { kOwn = 1, kOther = 2 };  // else: as written down
@@ -18,16 +17,10 @@ struct PlaceProps {
 struct PlaceSource {
     u32 mHandle;  // 0x00
     u8 unk04[4];
-    u32 mId;                   // 0x08
-    OptionalMatrix34 mMatrix;  // 0x0C, valid at 0x3C
+    SenderInfo mSender;  // 0x08
 };
 
-struct SourcePlace {
-    u32 mId;                   // 0x00
-    OptionalMatrix34 mMatrix;  // 0x04, valid at 0x34
-};
-
-SourcePlace ResolvePlace(
+SenderInfo ResolvePlace(
     const ComponentWith<PlaceProps>* self, u8* world,
     const PlaceSource*
         src) __asm__("_Z18ResolvePose1025140PK16PoseOwner1025140PhPK17PoseSource1025140");  // 0x7101025140
@@ -35,9 +28,9 @@ SourcePlace ResolvePlace(
 // M: scheduling only: the original sets up the memcpy destination before storing the valid flag
 // (and the source before the destination on the stored-matrix path)
 // 0x7101025140
-SourcePlace ResolvePlace(const ComponentWith<PlaceProps>* self, u8* world,
+SenderInfo ResolvePlace(const ComponentWith<PlaceProps>* self, u8* world,
                              const PlaceSource* src) {  // hot
-    SourcePlace r;
+    SenderInfo r;
     u32 id;
     const EntityComponent* obj = nullptr;
     switch (self->mProps->mMode) {
@@ -56,14 +49,14 @@ SourcePlace ResolvePlace(const ComponentWith<PlaceProps>* self, u8* world,
     }
     if (obj) {
         const Entity* entity = obj->mEntity;
-        r.mId = id;
-        r.mMatrix.mValid = 1;
-        CopyBytes(&r.mMatrix.mMatrix, &entity->mPlace->mToWorld, sizeof(Matrix34));
+        r.sender = id;
+        r.mPlace.mValid = 1;
+        CopyBytesPlt(&r.mPlace.mMatrix, &entity->mPlace->mToWorld, sizeof(Matrix34));
         return r;
     }
-    r.mId = src->mId;                                                            // cold
-    r.mMatrix.mValid = src->mMatrix.mValid;                                      // cold
-    if (r.mMatrix.mValid)                                                        // cold
-        CopyBytes(&r.mMatrix.mMatrix, &src->mMatrix.mMatrix, sizeof(Matrix34));  // cold
+    r.sender = src->mSender.sender;                                                            // cold
+    r.mPlace.mValid = src->mSender.mPlace.mValid;                                      // cold
+    if (r.mPlace.mValid)                                                        // cold
+        CopyBytesPlt(&r.mPlace.mMatrix, &src->mSender.mPlace.mMatrix, sizeof(Matrix34));  // cold
     return r;                                                                    // cold
 }

@@ -1,14 +1,11 @@
 // Runs a target's update now or queues it as a job: a target that runs asynchronously (kRunsAsJob) first gets the
 // commands buffered for it (a ring of 8 bytes: 0 = vfunc 0xC0(false), 1 = vfunc 0xC8). While the job system is
 // enabled and the target is not busy, the update goes into one of the two job queues (the one the target picks),
-// unless that queue is full; a sleeping worker (state 2) is woken by pushing the system's wake-up job. Same job
+// unless that queue is full; if the job that works the queues off sleeps, it is submitted again. Same job
 // system as RunJobsOf22F6C0.cpp. Callers: 9. Names are guesses.
+#include "jobs/JobSystem.h"
 #include "main/UpdateJobs.h"
 #include "util/Atomic.h"
-
-extern void** gJobQueue;  // 0x710182C830
-
-void PushJob(void* queue, void* job) __asm__("Fn_71000C1350");  // 0x71000C1350
 
 // queues the update unless the queue is full; true when there is nothing left to do (it is queued now or was already)
 [[gnu::always_inline]] static inline bool Queue(JobTarget* target, const u8& flag, f64 time) {
@@ -30,9 +27,9 @@ void PushJob(void* queue, void* job) __asm__("Fn_71000C1350");  // 0x71000C1350
     queue->mWrite = (queue->mWrite + 1) & (UpdateJobQueue::kSize - 1);
     UnlockUpdateJobs();
     UpdateJobSystem* system = gUpdateJobs;
-    if (LoadAcquire(&system->mWorkerState) == UpdateJobSystem::kWorkerSleeps) {
-        StoreRelease(&system->mWorkerState, 0);
-        PushJob(*gJobQueue, system->mWakeJob);
+    if (LoadAcquire(&system->mWorkerJob.mWorkerState) == ShutdownJob::kSleeps) {
+        StoreRelease(&system->mWorkerJob.mWorkerState, 0);
+        gJobSystem->Queue()->Submit(&system->mWorkerJob);
     }
     return true;
 }

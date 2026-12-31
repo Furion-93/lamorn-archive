@@ -5,6 +5,7 @@
 #include "memory/Alloc.h"
 #include "util/FreeToHeap.h"
 #include "util/HeapArray.h"
+#include "util/CopyItems.h"
 
 template <typename T>
 struct RareReserveArray : HeapArray<T> {};
@@ -13,12 +14,8 @@ template <typename T>
 [[gnu::always_inline]] inline void GrowRareReserveArray(RareReserveArray<T>* a, u64 count) {
     T* data = (T*)HeapAllocArray(count * sizeof(T));  // cold
     T* src = a->mData;  // cold
-    if (a->mCount != 0) {  // cold
-        T* dst = data;  // cold
-        for (s64 left = a->mCount * (s32)sizeof(T); left != 0; left -= sizeof(T))  // cold
-            *dst++ = *src++;  // cold
-        src = a->mData;  // cold
-    }
+    if (a->mCount != 0)  // cold
+        src = CopyItemsTo(a, data);  // cold
     if (src)  // cold
         FreeToHeapSel(src);  // cold
     a->mData = data;  // cold

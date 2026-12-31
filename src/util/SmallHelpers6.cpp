@@ -6,6 +6,7 @@
 #include "nn/os.h"
 #include "util/HandleListParts.h"
 #include "util/PodElemReserve.h"
+#include "util/RBTree.h"
 #include "util/Random.h"
 #include "world/Entity.h"
 #include "world/EntityPlace.h"
@@ -176,44 +177,30 @@ void InitNoise(Noise* self, f32 period, f32 amplitude) {
 }
 
 // ---- erase every element of an equal range (the range is walked once first, like std::distance)
-#include "util/RBTree.h"
-
-struct Iter {
-    RBNode* mNode;
-    RBTreeAnchor* mTree;
-
-    bool operator==(const Iter& o) const { return mNode == o.mNode && mTree == o.mTree; }
-    bool operator!=(const Iter& o) const { return !(*this == o); }
-    Iter& operator++() {
-        mNode = RBTreeNext(mTree, mNode);
-        return *this;
-    }
+struct NodeRange {
+    RBTreeIter mFirst;
+    RBTreeIter mLast;
 };
-struct Range {
-    Iter mFirst;
-    Iter mLast;
-};
-struct Map;
-Range EqualRange(Map* self) __asm__("Fn_710080292C");
-void Erase(Map* self, Iter it) __asm__("Fn_7100802994");
+NodeRange EqualRange(RBTreeMap* map) __asm__("Fn_710080292C");
+void Erase(RBTreeMap* map, RBTreeIter it) __asm__("Fn_7100802994");
 
-void EraseRange(Map* self) __asm__("Fn_7100802884");
+void EraseRange(RBTreeMap* map) __asm__("Fn_7100802884");
 
 // 0x7100802884
-void EraseRange(Map* self) {
-    Range r = EqualRange(self);
-    Iter first = r.mFirst;
-    Iter last = r.mLast;
+void EraseRange(RBTreeMap* map) {
+    NodeRange r = EqualRange(map);
+    RBTreeIter first = r.mFirst;
+    RBTreeIter last = r.mLast;
     if (first == last)
         return;
     u64 n = 0;
-    for (Iter it = first; it != last; ++it)
+    for (RBTreeIter it = first; it != last; ++it)
         n++;
     (void)n;
     while (first != last) {
-        Iter next = first;
+        RBTreeIter next = first;
         ++next;
-        Erase(self, first);
+        Erase(map, first);
         first = next;
     }
 }

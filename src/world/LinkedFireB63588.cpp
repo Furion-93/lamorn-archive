@@ -35,8 +35,7 @@ void OnShieldHit(ShieldedComponent* self, EntityWorld* world, u32 handle) {  // 
     {
         CEntityComponent* comp = (CEntityComponent*)self;
         SenderInfo sender;
-        sender.sender = comp->mId;
-        sender.valid = false;
+        FillSender(sender, comp->mId);
         u32 state = gHitState;
         ConnectionArgs args;
         ComponentDef* def = comp->mDef;

@@ -8,6 +8,7 @@
 #include "game/AssetRef.h"
 #include "util/AllocItems.h"
 #include "util/CString.h"
+#include "util/CopyItems.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/NameHash.h"
@@ -25,16 +26,8 @@ void SlotValueArray::Reserve(s64 capacity) {  // hot 100
         return;
     T* data = AllocItems<T>(capacity);
     T* old = mData;
-    if (mCount != 0) {
-        T* src = old;  // cold
-        T* dst = data;  // cold
-        T* end = src + mCount;  // cold
-#pragma clang loop unroll(disable)
-        for (; src != end; ++src, ++dst)
-            *dst = *src;
-
-        old = mData;  // cold
-    }
+    if (mCount != 0)
+        old = CopyItemRangeTo(this, data);  // cold
     Free(old);
     mData = data;
     mCapacity = capacity;

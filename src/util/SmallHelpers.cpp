@@ -3,6 +3,8 @@
 #include "game/EntityWorld.h"
 #include "math/MinMax.h"
 #include "math/VectorMath.h"
+#include "util/HeapArray.h"
+#include "util/MadePtrs.h"
 #include "util/Opaque.h"
 #include "util/VirtualSlots.h"
 #include "world/Navigator.h"
@@ -217,20 +219,16 @@ void* SelectBase(ObjInner** self, EntityComponent* src, s32 which) {
     return ((Table*)((EntityWorld*)*self)->mDrawContext)->mData;  // warm
 }
 
-struct PoolResult {
-    void* mPtr;
-    ~PoolResult();
-};
 struct NodePool;
-PoolResult BuildParamBlock(NodePool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+MadeUnique<void> BuildParamBlock(NodePool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 void* EnsureType() __asm__("Fn_710029A8C0");
 extern u8 gParamType[] __asm__("g_7101831BB8");  // the static type that Fn_710029A8C0 sets up
 
-void BuildTyped29A878(PoolResult* out, NodePool* pool) __asm__("Fn_710029A878");
+void BuildTyped29A878(MadeUnique<void>* out, NodePool* pool) __asm__("Fn_710029A878");
 // 0x710029A878
-void BuildTyped29A878(PoolResult* out, NodePool* pool) {
+void BuildTyped29A878(MadeUnique<void>* out, NodePool* pool) {
     EnsureType();
-    new (out) PoolResult(BuildParamBlock(pool, gParamType, 0, 0));
+    new (out) MadeUnique<void>(BuildParamBlock(pool, gParamType, 0, 0));
 }
 
 // ---- walks of a character on the navigation mesh, see WalkRegions in include/world/NavMesh.h
@@ -309,15 +307,11 @@ struct ValueItem {
     u8 unk00[0x14];
     float mValue;  // 0x14
 };
-struct ValueItems {
-    s32 mCount;
-    ValueItem* mData;
-};
 
 // average of the items' values, 0 without items
-float AverageValue(void* self, const ValueItems* items) __asm__("fn_710112E5D4");
+float AverageValue(void* self, const HeapArray<ValueItem>* items) __asm__("fn_710112E5D4");
 // 0x710112E5D4
-[[gnu::cold]] float AverageValue(void* self, const ValueItems* items) {
+[[gnu::cold]] float AverageValue(void* self, const HeapArray<ValueItem>* items) {
     s32 count = items->mCount;
     if (count == 0)
         return 0.0f;
@@ -389,19 +383,14 @@ bool HasTarget(TargetHolder* self) {
     return target && Get(target);
 }
 
-// result of the hook (in memory)
-struct HookResult {
-    void* mPtr;
-    ~HookResult();
-};
-extern HookResult (*gHook)() __asm__("g_7101832DE8");
+extern MadeUnique<void> (*gHook)() __asm__("g_7101832DE8");
 
-HookResult CallHook() __asm__("fn_710082BAEC");
+MadeUnique<void> CallHook() __asm__("fn_710082BAEC");
 // 0x710082BAEC
-HookResult CallHook() {
+MadeUnique<void> CallHook() {
     if (gHook)
         return gHook();  // cold
-    return HookResult{nullptr};
+    return MadeUnique<void>{nullptr};
 }
 
 // Two that only pass their ten arguments on; what these are is not known, so they are numbered like the registers and
@@ -755,9 +744,9 @@ struct NodeType {
     void (*mFn)();  // 0x18
 };
 
-void BuildTyped289CAC(PoolResult* out, NodePool* pool) __asm__("fn_7100289CAC");
+void BuildTyped289CAC(MadeUnique<void>* out, NodePool* pool) __asm__("fn_7100289CAC");
 // 0x7100289CAC
-void BuildTyped289CAC(PoolResult* out, NodePool* pool) {
+void BuildTyped289CAC(MadeUnique<void>* out, NodePool* pool) {
     [[gnu::used]] static NodeType sType = {kTypeId, 1, TypeFn};  // cold
-    new (out) PoolResult(BuildParamBlock(pool, &sType, 0, 0));
+    new (out) MadeUnique<void>(BuildParamBlock(pool, &sType, 0, 0));
 }

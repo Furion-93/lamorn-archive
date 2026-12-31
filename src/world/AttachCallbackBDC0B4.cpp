@@ -32,10 +32,7 @@ void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 
     node->SetVtable(kCallbackNodeVtable5943D0);
     node->mPrev = nullptr;
     node->mNext = nullptr;
-    node->mCallback.mSelf = self;
-    node->mCallback.mFn = (void*)SetFlag;
-    node->mCallback.mUnk10 = 0;
-    node->mCallback.mPlain = 0;
+    node->mCallback = {self, (void*)SetFlag};
     node->mList = list;
     if (second != 0) {
         CallbackNode* tail = list->mTail;

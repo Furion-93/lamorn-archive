@@ -3,6 +3,7 @@
 #include "util/Atomic.h"
 #include "util/FreeToHeap.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/String.h"
 
 struct RefObj {
@@ -18,24 +19,14 @@ struct Entry {
     u8 unk28[0x10];
 };
 
-struct List {
-    s32 mCount;    // 0x00
-    Entry* mData;  // 0x08
-};
-
-struct Outer {
-    s32 mCount;   // 0x00
-    List* mData;  // 0x08
-};
-
-void FreeNested(Outer* o) __asm__("_Z16FreeNestedBB53CCP11OuterBB53CC");  // 0x7100BB53CC
+void FreeNested(HeapArray<HeapArray<Entry>>* o) __asm__("_Z16FreeNestedBB53CCP11OuterBB53CC");  // 0x7100BB53CC
 
 // M: block layout (the original places the inner loop and the list free inside the outer loop body)
 // 0x7100BB53CC
-[[gnu::cold]] void FreeNested(Outer* o) {  // hot
-    List* l = o->mData;
+[[gnu::cold]] void FreeNested(HeapArray<HeapArray<Entry>>* o) {  // hot
+    HeapArray<Entry>* l = o->mData;
 #pragma nounroll
-    for (List* end = l + o->mCount; l != end; ++l) {
+    for (HeapArray<Entry>* end = l + o->mCount; l != end; ++l) {
         Entry* e = l->mData;
 #pragma nounroll
         for (Entry* ee = e + l->mCount; e != ee; ++e) {  // warm 200

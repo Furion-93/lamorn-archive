@@ -25,7 +25,7 @@ TPropsComponent<CrowdSoundProps>::~TPropsComponent() __asm__("Fn_71002ED5C4");  
 void ConstructSoundName(CrowdSoundName* self, const String* name) __asm__("_ZN18HashedString597B00C2ERK6String");
 u32 GetComponentOfType(Entity* entity, u32 type) __asm__(
     "_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");                                 // 0x71003ADE40, -1: there is none
-void SetSize(CrowdList<bool>* list, u64 count, bool value) __asm__("Fn_7100636738");  // 0x7100636738
+void SetSize(HeapArray<bool>* list, u64 count, bool value) __asm__("Fn_7100636738");  // 0x7100636738
 
 // --- creation
 
@@ -76,7 +76,7 @@ u32 CCrowdSoundComponent::GetClassType() const {
 [[gnu::always_inline]] inline CharacterInstances* CCrowdSoundComponent::FindInstances() const {  // hot 100
     const Entity* entity = mEntity;
 #pragma nounroll
-    for (ImageRenderer **it = entity->mRenderers, **end = it + entity->mRendererCount; it != end; it++) {
+    for (ImageRenderer **it = entity->mRenderers.mData, **end = it + entity->mRenderers.mCount; it != end; it++) {
         ImageRenderer* renderer = *it;                      // count 200
         if (renderer->GetType() == kTypeCrowd)              // count 200
             return ((CrowdRenderer*)renderer)->mInstances;  // count 60

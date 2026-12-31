@@ -11,8 +11,6 @@
 void LockJobs() __asm__("_Z17LockShutdownStatev");  // 0x710022FBC8
 u64 RunJob(UpdateJob* job) __asm__("_Z9Get22FB08P9Obj22FB08");  // 0x710022FB08
 
-u32 RunJobsOf(JobTarget* target) __asm__("_Z15RunJobsOf22F6C0P15JobTarget22F6C0");  // 0x710022F6C0
-
 // 0x710022F6C0
 u32 RunJobsOf(JobTarget* target) {
     UpdateJobQueue* queue = target->mSecond ? &gUpdateJobs->mSecondQueue : &gUpdateJobs->mQueue;

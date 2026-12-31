@@ -5,6 +5,7 @@
 #include "audio/SoundShape.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/KeyedCurve.h"
 #include "math/Transform.h"
 #include "util/OptionalOf.h"
 #include "world/Entity.h"
@@ -29,19 +30,15 @@ OFFSET_ASSERT(FollowedPlayer, mFocusIsAsked, 0x5BC);
 
 struct BikeCameraSettings {
     u8 _000[0x1C0];
-    u8 mCurve1C0[0x30];  // 0x1C0
+    KeyedCurve mCurve1C0;  // 0x1C0
     f32 mUnk1F0;         // 0x1F0
     f32 mUnk1F4;         // 0x1F4
     f32 mUnk1F8;         // 0x1F8
     u8 _1FC[4];
-    u8 mCurve200[0x30];    // 0x200
-    u8 mPitchCurve[0x20];  // 0x230, a value for each pitch in degrees
-    f32 mCurveMin;         // 0x250
-    f32 mCurveMax;         // 0x254
-    u8 _258[2];
-    s8 mCurveMode;  // 0x25A, SoundCurve::RangeMode for mCurveMin..mCurveMax
-    u8 _25B[5];
-    u8 mPitchCurve260[0x60];  // 0x260
+    KeyedCurve mCurve200;       // 0x200
+    KeyedCurve mPitchCurve;     // 0x230, a value for each pitch in degrees
+    KeyedCurve mPitchCurve260;  // 0x260
+    u8 _290[0x30];              // probably one more curve
     f32 mBlendNear;           // 0x2C0, the value of a slow bike
     f32 mBlendFar;            // 0x2C4, of a fast one
     f32 mBlendTarget;         // 0x2C8
@@ -214,8 +211,9 @@ OFFSET_ASSERT(BikeCamera, mIsReady, 0xDF4);
 
 // Puts the camera behind the player at `pos` that looks along `forward`; `pitch` (or a default one) tilts it, and the
 // curves give the distances for that pitch
-Matrix34 PlaceCamera(const AudioVec3* pos, const AudioVec3* forward, u8* placement, const u8* curve200,
-                     const u8* curve1C0, const u8* pitchCurve, const u8* pitchCurve260,
+Matrix34 PlaceCamera(const AudioVec3* pos, const AudioVec3* forward, u8* placement,
+                     const KeyedCurve* curve200, const KeyedCurve* curve1C0, const KeyedCurve* pitchCurve,
+                     const KeyedCurve* pitchCurve260,
                      const OptionalOf<f32>* pitch) __asm__("Fn_7100650C40");  // 0x7100650C40
 // turns the view along `forward`, around the player
 void SetViewDirection(BikeCameraView* view, const AudioVec3* forward,

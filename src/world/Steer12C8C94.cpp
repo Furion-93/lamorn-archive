@@ -13,9 +13,9 @@
 #include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
 #include "math/Abs.h"
-#include "math/CurveValue.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/KeyedCurve.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/Normalize.h"
@@ -87,7 +87,7 @@ struct Config {
     f32 mAccel;   // 0x5C
     f32 mAccel1;  // 0x60
     u8 _64[0x90 - 0x64];
-    u8 mCurve[1];  // 0x90
+    KeyedCurve mCurve;  // 0x90, a factor of the speed by the angle in degrees
 };
 struct Self {
     u8 _00[8];
@@ -147,7 +147,7 @@ struct Wish {
     if (CanNormalizeVec(&dir) && CanNormalizeVec(&velocity)) {
         Vec3 now = Normalized(&velocity);
         f32 angle = AngleBetween(dir, now) * kAngleScale * 360.0f;
-        maxSpeed = maxSpeed * EvaluateCurveAt(self->mConfig->mCurve, angle, nullptr);
+        maxSpeed = maxSpeed * EvaluateCurveAt(&self->mConfig->mCurve, angle, nullptr);
         f32 rate = TurnRate(speed, dt);
         dir = RotateToward(&now, &dir, &rate);
     }

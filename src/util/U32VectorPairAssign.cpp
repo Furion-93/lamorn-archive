@@ -1,6 +1,7 @@
 // Two heap vectors of 32-bit values assigned as a whole. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/CopyItems.h"
 
 struct U32HeapVector {
     u32 mCount;     // 0x00
@@ -26,12 +27,8 @@ struct U32HeapVector {
     if (mCapacity < n) {
         u32* data = (u32*)HeapAllocArray((s64)(s32)n * sizeof(u32));  // cold
         u32* old = mData;  // cold
-        if (mCount != 0) {  // cold
-            u32* d = data;  // cold
-            for (s64 i = (s64)(s32)mCount * 4; i != 0; i -= 4)  // cold
-                *d++ = *old++;  // cold
-            old = mData;  // cold
-        }
+        if (mCount != 0)  // cold
+            old = CopyItemsTo(this, data);  // cold
         HeapFree(old);  // cold
         mData = data;  // cold
         mCapacity = n;  // cold

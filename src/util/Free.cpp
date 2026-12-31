@@ -32,14 +32,14 @@ int FormatString(char* buf, u32 size, const char* fmt, ...) {
 
 void NvnErrorLog(const char* fmt, ...);  // 0x71001EB330
 
-// Status m: the setup stores are scheduled differently.
 // 0x71001EB330: formats an NVN error message into a local buffer (the output itself is compiled out)
 void NvnErrorLog(const char* fmt, ...) {
     char buf[0x801];
     __builtin_memcpy(buf, "NVN Error: ", 10);
+    char* text = buf + 10;  // behind the prefix
     va_list args;
     __builtin_va_start(args, fmt);
-    vsnprintf(buf + 10, sizeof(buf) - 10, fmt, args);
+    vsnprintf(text, sizeof(buf) - 10, fmt, args);
     __builtin_va_end(args);
 }
 
@@ -49,8 +49,9 @@ void NvnWarningLog(const char* fmt, ...);  // 0x7100A228B0
 void NvnWarningLog(const char* fmt, ...) {
     char buf[0x801];
     __builtin_memcpy(buf, "NVN Warning: ", 12);
+    char* text = buf + 12;  // behind the prefix
     va_list args;
     __builtin_va_start(args, fmt);
-    vsnprintf(buf + 12, sizeof(buf) - 12, fmt, args);
+    vsnprintf(text, sizeof(buf) - 12, fmt, args);
     __builtin_va_end(args);
 }

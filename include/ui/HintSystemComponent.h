@@ -15,6 +15,7 @@
 #include "ui/Ticker.h"
 #include "util/Atomic.h"
 #include "util/Guid.h"
+#include "util/Ring.h"
 
 struct EntityWorld;
 
@@ -122,7 +123,7 @@ struct QueuedText {
 };
 SIZE_ASSERT(QueuedText, 0x38);
 
-struct QueuedTextRing {
+struct QueuedTextRing : IndexRing<QueuedText> {
     ~QueuedTextRing() { Clear(); }
 
     [[gnu::always_inline]] const QueuedText* Front() const {
@@ -135,12 +136,6 @@ struct QueuedTextRing {
     void Clear() __asm__("Fn_7100AECFA0");                               // 0x7100AECFA0
     // before `index`; `unused` is always null
     void Insert(s64 index, const QueuedText* text, void* unused) __asm__("Fn_7100918BE0");  // 0x7100918BE0
-
-    QueuedText* mData;  // 0x00
-    u64 mHead;          // 0x08
-    u64 mTail;          // 0x10
-    s32 mCapacity;      // 0x18
-    s32 mCount;         // 0x1C
 };
 
 class CHintSystem : public TPropsComponent<HintSystemProps> {
@@ -235,7 +230,7 @@ public:
 
     u64 _038;
     Ticker mTicker;                               // 0x040, calls Tick
-    OwnedPtr<HudMessageListener> mMessageListener;  // 0x080
+    RareOwnedPtr<HudMessageListener> mMessageListener;  // 0x080
     s32 mNumSubtitles;                            // 0x088, always 5
     u32 mSubtitles[5];                            // 0x08C, SubtitleSequencers for the channels 11 to 15
     f32 mAnnouncementTime;                        // 0x0A0, seconds until the announcement is over
@@ -268,7 +263,7 @@ public:
     u8 _1FD[3];
     u32 mMessageText;                             // 0x200, Text
     QueuedTextRing mTexts;                        // 0x208
-    OwnedPtr<SaveFileTask> mFile;                 // 0x228
+    RareOwnedPtr<SaveFileTask> mFile;                 // 0x228
     s32 mFileState;                               // 0x230, see FileState
     bool mSavePending;                             // 0x234, waits for the end of a requested save
 

@@ -16,6 +16,7 @@
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/NameHash.h"
+#include "util/SpillArray.h"
 #include "world/Entity.h"
 
 // where the hash of a descriptor comes from
@@ -38,37 +39,30 @@ void Grow(U32Vec* v, s64 cap) __asm__("fn_71001B4884");                  // 0x71
 void Push(U32Vec* v, const u32* value) __asm__("Fn_71001B4924");          // 0x71001B4924
 
 // u32 handles: one inline, then on the heap
-struct HandleSet {
-    s32 mCount;        // 0x00
-    u8 mOnHeap;        // 0x04
-    s32 mInlineCount;  // 0x08
-    u32 mInline[1];    // 0x0C
-    U32Vec mHeap;      // 0x10
-    u32* mItems;       // 0x20
-
+struct HandleSet : SpillArray<u32, 1, U32Vec> {
     [[gnu::always_inline]] void ToHeap(s32 n) {
-        mOnHeap = 1;
+        mIsOnHeap = 1;
         mHeap.Reserve(n);
         for (s32 i = 0; i < mInlineCount; i++)
             Push(&mHeap, &mInline[i]);
-        mItems = mHeap.mData;
+        mData = mHeap.mData;
     }
     [[gnu::always_inline]] void Reserve(s32 n) {
-        if (!mOnHeap && n > 1)
+        if (!mIsOnHeap && n > 1)
             ToHeap(n);
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             mHeap.Reserve(n);
-            mItems = mHeap.mData;
+            mData = mHeap.mData;
         }
     }
     [[gnu::always_inline]] void Add(u32 h) {
-        if (!mOnHeap && mCount + 1 >= 2)
+        if (!mIsOnHeap && mCount + 1 >= 2)
             ToHeap(mCount + 1);
-        if (mOnHeap) {
+        if (mIsOnHeap) {
             if (mHeap.mCount >= mHeap.mCapacity)
                 Grow(&mHeap, DoubledCapacity(mHeap.mCapacity));
             mHeap.mData[mHeap.mCount++] = h;
-            mItems = mHeap.mData;
+            mData = mHeap.mData;
         } else {
             mInline[mInlineCount++] = h;
         }
@@ -77,15 +71,8 @@ struct HandleSet {
 };
 static_assert(sizeof(HandleSet) == 0x28);
 
-// the results of the filter: 17 inline
-struct ResultSet {
-    s32 mCount;        // 0x00
-    u8 mOnHeap;        // 0x04
-    s32 mInlineCount;  // 0x08
-    u32 mInline[17];   // 0x0C
-    U32Vec mHeap;      // 0x50
-    u32* mItems;       // 0x60
-};
+// the results of the filter
+using ResultSet = SpillArray<u32, 16, U32Vec>;
 static_assert(sizeof(ResultSet) == 0x68);
 
 // a filter object built in place (its vtable set by hand: called through it, slot 0x10 visits a renderer)
@@ -174,12 +161,12 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
     if (n != 0) {
         HandleSet set;
         set.mCount = 0;
-        set.mOnHeap = 0;
+        set.mIsOnHeap = 0;
         set.mInlineCount = 0;
         set.mHeap.mCount = 0;
         set.mHeap.mCapacity = 0;
         set.mHeap.mData = nullptr;
-        set.mItems = set.mInline;
+        set.mData = set.mInline;
         if (n != 1)
             set.Reserve((s32)n);
         u8 last = 0xFF;
@@ -198,19 +185,20 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
             f.mKey = &q.mKey;
             f.mLast = last;
             f.mResults.mCount = 0;
-            f.mResults.mOnHeap = 0;
+            f.mResults.mIsOnHeap = 0;
             f.mResults.mInlineCount = 0;
-            f.mResults.mItems = f.mResults.mInline;
+            f.mResults.mData = f.mResults.mInline;
             f.mFlag = self->mProps->mFilterFlag;
             f.mUnk81 = 0;
             f.mResults.mHeap.mCount = 0;
             f.mResults.mHeap.mCapacity = 0;
             f.mResults.mHeap.mData = nullptr;
-            for (s32 i = 0; i < entity->mRendererCount; i++)
-                ((void (*const*)(Filter*, EntityWorld*, ImageRenderer*))f.mVtbl)[2](&f, world, entity->mRenderers[i]);
+            for (s32 i = 0; i < entity->mRenderers.mCount; i++)
+                ((void (*const*)(Filter*, EntityWorld*, ImageRenderer*))f.mVtbl)[2](
+                    &f, world, entity->mRenderers.mData[i]);
             s32 zeros = 0;
             for (s32 i = 0; i < f.mResults.mCount; i++)
-                zeros += f.mResults.mItems[i] == 0;
+                zeros += f.mResults.mData[i] == 0;
             if (zeros == f.mResults.mCount) {
                 last = f.mLast;
                 set.Add(h);
@@ -224,10 +212,10 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
             self->mLast = last;
             self->mHas = true;
             self->mKey = q.mKey;
-            u8 onHeap = set.mOnHeap;
-            self->mSet.mOnHeap = onHeap;
+            u8 onHeap = set.mIsOnHeap;
+            self->mSet.mIsOnHeap = onHeap;
             set.mCount = 0;
-            set.mOnHeap = 0;
+            set.mIsOnHeap = 0;
             s32 k = set.mInlineCount;
             self->mSet.mInlineCount = k;
             if (k >= 1)
@@ -236,7 +224,7 @@ void RefreshLinked(Linked* self, EntityWorld* world) {
             self->mSet.mHeap.mCount = set.mHeap.mCount;
             self->mSet.mHeap.mCapacity = set.mHeap.mCapacity;
             self->mSet.mHeap.mData = set.mHeap.mData;
-            self->mSet.mItems = onHeap ? set.mHeap.mData : self->mSet.mInline;
+            self->mSet.mData = onHeap ? set.mHeap.mData : self->mSet.mInline;
         } else {
             HeapFree(set.mHeap.mData);
         }

@@ -4,6 +4,7 @@
 #include "nn/os.h"
 #include "util/CString.h"
 #include "util/HeapArray.h"
+#include "util/Mutex.h"
 #include "util/Opaque.h"
 
 static constexpr u32 kNoIndex = 0xFFFFFFFF;
@@ -138,18 +139,15 @@ extern ENGINE_API u8 (*gLockedQueryFn)(void* arg, void* data);  // through the G
 struct LockedQuery {
     u64 unk00;
     u8 mData[0x7458];      // 0x0008
-    u8 mMutex[0x20];       // 0x7460, nn::os::MutexType
+    nn::os::MutexType mMutex;  // 0x7460
 
     bool Query(void* arg);  // 0x7100017068
 };
 
 // 0x7100017068
 bool LockedQuery::Query(void* arg) {
-    nn::os::MutexType* mutex = Opaque((nn::os::MutexType*)mMutex);
-    nn::os::LockMutex(mutex);
-    bool result = gLockedQueryFn(arg, mData) == 1;
-    nn::os::UnlockMutex(mutex);
-    return result;
+    ScopedLock lock(Opaque(&mMutex));
+    return gLockedQueryFn(arg, mData) == 1;
 }
 
 // the same record with size 0x18
@@ -338,7 +336,5 @@ bool RankKey::Less(const RankKey& other) const {
         return true;
     if (mRank != other.mRank)
         return false;
-    if (mHigh != other.mHigh)
-        return mHigh < other.mHigh;
-    return mLow < other.mLow;
+    return mHigh != other.mHigh ? mHigh < other.mHigh : mLow < other.mLow;  // count 500
 }

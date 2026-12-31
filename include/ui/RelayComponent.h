@@ -3,6 +3,7 @@
 // fires its kStateTriggered connections, so one event reaches many receivers. The property meanings are
 // documented in tools/assets/known/props_s*.tsv (f59484e6, 49d81978); names are guesses.
 #include "ui/ValueComponent.h"
+#include "util/Ring.h"
 
 struct RelayProps {
     void* vtable;
@@ -11,13 +12,7 @@ struct RelayProps {
 };
 
 // the triggers that wait for the relay, as a ring buffer
-struct SenderQueue {
-    SenderInfo* mData;  // 0x00
-    u64 mHead;          // 0x08, index of the oldest entry
-    u64 mTail;          // 0x10, index behind the newest one
-    s32 mCapacity;      // 0x18
-    s32 mCount;         // 0x1C
-
+struct SenderQueue : IndexRing<SenderInfo> {
     [[gnu::always_inline]] ~SenderQueue() {
         mCount = 0;
         mHead = 0;

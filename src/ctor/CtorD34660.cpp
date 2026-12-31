@@ -18,48 +18,26 @@ u32 InitD34660(ObjD34660* self);
 
 // 0x7100D34660
 u32 InitD34660(ObjD34660* self) {
-    u32 r0 = StartDetection(G_710182A104);
-    if (r0 != 0) {
+    s32 error = StartDetection(G_710182A104);
+    if (error != 0) {
         At<u32>(G_710182A100, 0xE0) = 4;
-        At<u32>(G_710182A100, 0xE4) = r0;
-        u32 t0 = At<u32>(G_710182A100, 0) - 1;
-        if (!(t0 > 4)) {
-            switch (t0) {
-            case 4:
-                {
-                    StopDetection(G_710182A104);
-                    DestroySystemEvent(G_710182A1B0);
-                    DestroySystemEvent(G_710182A180);
-                    DestroySystemEvent(G_710182A150);
-                    Finalize();
-                }
-                break;
-            case 2:
-                {
-                    DestroySystemEvent(G_710182A1B0);
-                    DestroySystemEvent(G_710182A180);
-                    DestroySystemEvent(G_710182A150);
-                    Finalize();
-                }
-                break;
-            case 1:
-                {
-                    DestroySystemEvent(G_710182A180);
-                    DestroySystemEvent(G_710182A150);
-                    Finalize();
-                }
-                break;
-            case 0:
-                {
-                    DestroySystemEvent(G_710182A150);
-                    Finalize();
-                }
-                break;
-            case 3:
-                break;
-            }
+        At<u32>(G_710182A100, 0xE4) = error;
+        switch (At<u32>(G_710182A100, 0)) {
+        case 5:
+            StopDetection(G_710182A104);
+            [[fallthrough]];
+        case 3:
+            DestroySystemEvent(G_710182A1B0);
+            [[fallthrough]];
+        case 2:
+            DestroySystemEvent(G_710182A180);
+            [[fallthrough]];
+        case 1:
+            DestroySystemEvent(G_710182A150);
+            Finalize();
+            break;
         }
         At<u32>(G_710182A100, 0) = 0;
     }
-    return r0 == 0;
+    return error == 0;
 }

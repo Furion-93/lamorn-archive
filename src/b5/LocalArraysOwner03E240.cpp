@@ -1,6 +1,6 @@
-// Destructor of an object holding three LocalArrays03E2A4 blocks, a sound small buffer and a name.
+// Destructor of an object holding three LocalArrays03E2A4 blocks, a curve and a name.
 // Names are guesses.
-#include "audio/SoundSmallBuffer.h"
+#include "math/OwnedCurve.h"
 #include "util/String.h"
 
 struct LocalArrays;
@@ -12,10 +12,11 @@ struct LocalArrays {
     ~LocalArrays() { DestroyLocalArrays(this); }
 };
 
-struct SoundBufferMember {
-    u8 _00[0x40];
+struct CurveMember {
+    KeyedCurve mCurve;
+    u8 _30[0x10];
 
-    ~SoundBufferMember() { DestroySoundSmallBuffer((SoundSmallBuffer*)this); }
+    ~CurveMember() { DestroyCurve(&mCurve); }
 };
 
 struct LocalArraysOwner03E240 {
@@ -23,7 +24,7 @@ struct LocalArraysOwner03E240 {
     LocalArrays mUnk28;         // 0x028
     LocalArrays mUnk90;         // 0x090
     LocalArrays mUnkF8;         // 0x0F8
-    SoundBufferMember mUnk160;  // 0x160
+    CurveMember mUnk160;        // 0x160
     String mName;               // 0x1A0
 
     ~LocalArraysOwner03E240();  // 0x710003E240

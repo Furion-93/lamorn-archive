@@ -74,6 +74,50 @@ void main() {
     changed = vec4(clamp(off * 8.0 - 0.2, 0.0, 0.9));
 })"};
 
+// Shots and sparks are a few pixels of very strong light that the image before had not. FSR mixes light on a scale that ends at 1, which
+// leaves them ragged and with little of the game's glow around them. Where the mask says that something new shows and it is far brighter, the light of now comes through
+PassShader kFsr3Sparks{R"(#version 450
+layout(binding = 0) uniform sampler2D image;
+layout(binding = 1) uniform sampler2D now;
+layout(binding = 2) uniform sampler2D changed;
+layout(location = 1) uniform vec4 place;  // size of the world, shift of this image
+layout(location = 2) uniform vec2 size;   // of the picture
+layout(location = 0) in vec2 pos;
+layout(location = 0) out vec4 color;
+void main() {
+    vec4 c = texelFetch(image, ivec2(gl_FragCoord.xy), 0);
+    vec2 at = gl_FragCoord.xy / size * place.xy + place.zw - 0.5, part = fract(at);
+    ivec2 p = ivec2(floor(at)), last = ivec2(place.xy) - 1;
+    vec4 light = vec4(0.0);  // rgb, how much of it is new
+    for (int y = 0; y < 2; y++)
+        for (int x = 0; x < 2; x++) {
+            ivec2 q = clamp(p + ivec2(x, y), ivec2(0), last);
+            light += vec4(max(texelFetch(now, q, 0).rgb, vec3(0.0)), texelFetch(changed, q, 0).r) * (x == 0 ? 1.0 - part.x : part.x) * (y == 0 ? 1.0 - part.y : part.y);
+        }
+    float n = max(light.r, max(light.g, light.b)), o = max(c.r, max(c.g, c.b));
+    color = vec4(mix(c.rgb, light.rgb, clamp(light.a / 0.9, 0.0, 1.0) * smoothstep(1.1, 1.7, n / (o + 0.02))), c.a);
+})"};
+
+// The passes over the picture (weather, shafts, sky, ...) read the depth of the world and take a surface's slope from its neighbours: with the
+// small depth, shifted in each image, the ground had stripes. This is the depth in the size of the picture, without the shift. On a
+// surface (depth is linear over a plane) between the four around it, at an edge the nearest one
+PassShader kFsr3Depth{R"(#version 450
+layout(binding = 0) uniform sampler2D depths;
+layout(location = 1) uniform vec4 place;  // size of the world, shift of this image
+layout(location = 2) uniform vec4 lens;   // size of the picture, [10] and [11] of the projection
+layout(location = 0) in vec2 pos;
+layout(location = 0) out vec4 depth;
+float Far(float d) { return lens.w / (lens.z + (d - 0.046875) / 0.953125 * 2.0 - 1.0); }
+void main() {
+    vec2 at = gl_FragCoord.xy / lens.xy * place.xy + place.zw - 0.5, part = fract(at);
+    ivec2 p = ivec2(floor(at)), last = ivec2(place.xy) - 1;
+    vec4 d;  // left and right below, left and right above
+    for (int i = 0; i < 4; i++) d[i] = texelFetch(depths, clamp(p + ivec2(i & 1, i >> 1), ivec2(0), last), 0).r;
+    float least = min(min(d.x, d.y), min(d.z, d.w)), most = max(max(d.x, d.y), max(d.z, d.w));
+    bool one = least >= 0.0469 && most <= 0.999999 && Far(least) > Far(most) * 0.9;  // no arm cannon, no sky, no edge
+    depth = vec4(one ? mix(mix(d.x, d.y, part.x), mix(d.z, d.w, part.x), part.y) : d[(part.x < 0.5 ? 0 : 1) + (part.y < 0.5 ? 0 : 2)]);
+})"};
+
 // "Sharpening" with FSR 3.1: its own last step (RCAS, after ffx_fsr1.h) on the world alone, before glow, colours and displays. Light has no
 // upper end, the step needs one: it works on c / (1 + the brightest part of c)
 PassShader kFsr3Sharp{R"(#version 450
@@ -316,15 +360,35 @@ bool Fsr3Upscale(GpuState& g, GLuint color, GLuint depth, int w, int h, int toW,
     glf.BindImageTexture(10, out.texture, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
     run(F::kAccumulate, 12, (uint32_t)(toW + 7) / 8, (uint32_t)(toH + 7) / 8);
     f.large = out.texture;
+    static GLuint sparks = 0;
+    static PassTarget lit;
+    if ((sparks || (sparks = PassProgram(kFsr3Sparks, "no sparks with FSR 3"))) && Prepare(lit, GL_RGBA16F, toW, toH)) {
+        glf.ProgramUniform4f(sparks, 1, (float)w, (float)h, gJitter[0], gJitter[1]);
+        glf.ProgramUniform2f(sparks, 2, (float)toW, (float)toH);
+        read(2, F::kReactive);
+        glf.BindFramebuffer(GL_DRAW_FRAMEBUFFER, lit.fbo);
+        PassDraw(sparks, out.texture, {0, 0, toW, toH}, color);
+        f.large = lit.texture;
+    }
     static GLuint sharp = 0;
     static PassTarget crisp;
     if (const int much = port::settings::Value(port::settings::Sharpening))
         if ((sharp || (sharp = PassProgram(kFsr3Sharp, "no sharpening with FSR 3"))) && Prepare(crisp, GL_RGBA16F, toW, toH)) {
             glf.ProgramUniform1f(sharp, 1, std::exp2((float)much * 0.02f - 2.0f));  // as the SDK's 0..1
             glf.BindFramebuffer(GL_DRAW_FRAMEBUFFER, crisp.fbo);
-            PassDraw(sharp, out.texture, {0, 0, toW, toH});
+            PassDraw(sharp, f.large, {0, 0, toW, toH});
             f.large = crisp.texture;
         }
+    static GLuint deep = 0;
+    static PassTarget depths;
+    gLargeDepth.id = 0;
+    if ((deep || (deep = PassProgram(kFsr3Depth, "the small depth stays with FSR 3"))) && Prepare(depths, GL_R32F, toW, toH)) {
+        glf.ProgramUniform4f(deep, 1, (float)w, (float)h, gJitter[0], gJitter[1]);
+        glf.ProgramUniform4f(deep, 2, (float)toW, (float)toH, cam.depthA, cam.depthB);
+        glf.BindFramebuffer(GL_DRAW_FRAMEBUFFER, depths.fbo);
+        PassDraw(deep, depth, {0, 0, toW, toH});
+        gLargeDepth.id = depths.texture, gLargeDepth.width = (float)toW;
+    }
     f.before = cam, f.present = gPresents, f.image++;
     DrawDone();
     InvalidateState();
@@ -358,12 +422,16 @@ void Fsr3Before(GpuState& g, GlProgram* p) {
     GlTexture* const color = TextureFor(TextureOf(static_cast<const NVNtexture*>(f.color)));
     GlTexture* const depth = TextureFor(TextureOf(static_cast<const NVNtexture*>(f.depth)));
     if (!color || !depth || color->target != GL_TEXTURE_2D || depth->target != GL_TEXTURE_2D || !Fsr3Reading(g, p, color)) return;
+    // the scan visor copies the light of the world, all of it, and colours the world with that before the hand is drawn: light too, no picture
+    if (const GlTexture* const to = TextureFor(TextureOf(g.targets.colors[0].texture)); !to || to->format.internal == color->format.internal) return;
     f.done = true, f.shown = toW;
+    vk::MarkUpscale(true);
     if (Fsr3Upscale(g, color->id, depth->id, f.view[0], f.view[1], toW, toH)) f.small = color->id;
+    vk::MarkUpscale(false);
 }
 void Fsr3Present() {  // the next image: another shift
     Fsr3& f = gFsr3;
-    f.drawn = f.done = false, f.small = 0;
+    f.drawn = f.done = false, f.small = 0, gLargeDepth.id = 0;
     MovePresent();
     gFsr3On = port::Fsr3Share() > 0;
     gJitter[0] = gJitter[1] = 0;
@@ -378,12 +446,13 @@ void ScalePresent() {
     static ScaleRule rule;
     static bool on = false;
     static int lines = 0;
-    static uint64_t draws = 0;
+    static uint64_t draws = 0, worked = 0;
     static const int forced = EnvInt("MP4_DYNAMIC", 0);  // tests: the time an image has, in ms; -n: another size every n images
     const bool want = gVulkan && (forced || settings::Value(settings::DynamicScale));
-    if (want != on) on = want, rule.Reset(), vk::MeterWork(on), SetDynamicSide(100);
+    if (want != on) on = want, worked = vk::Times().busy, rule.Reset(), SetDynamicSide(100);
     if (!on) return;
-    const double ms = vk::WorkTaken();
+    const uint64_t busy = vk::Times().busy;  // of images one to three ago
+    const double ms = (double)(busy - std::exchange(worked, busy)) / 1e6;
     const uint64_t here = gDrawsAsked - std::exchange(draws, gDrawsAsked.load());
     if (here < 60 || LoadingScreen()) return;  // a film, a menu without a world
     if (forced < 0) {

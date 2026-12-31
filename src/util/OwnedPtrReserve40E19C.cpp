@@ -5,26 +5,26 @@
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 
-struct OwnedPtr {
+struct OwnedEntry {
     u64 mKey;              // 0x00
     u8 mOwned;             // 0x08
     OwnedObject* mObject;  // 0x10
 };
 
-struct OwnedPtrArray : HeapArray<OwnedPtr> {
+struct OwnedEntries : HeapArray<OwnedEntry> {
     void Reserve(u64 count) __asm__("_ZN19OwnedPtrArray40E19C7ReserveEm");  // 0x710040E19C
 };
 
 // 0x710040E19C
-void OwnedPtrArray::Reserve(u64 count) {
+void OwnedEntries::Reserve(u64 count) {
     if ((u64)mCapacity >= count)
         return;
-    OwnedPtr* data = (OwnedPtr*)HeapAllocArray(count * sizeof(OwnedPtr));  // count 10
-    OwnedPtr* old = mData;  // count 10
+    OwnedEntry* data = (OwnedEntry*)HeapAllocArray(count * sizeof(OwnedEntry));  // count 10
+    OwnedEntry* old = mData;  // count 10
     if (mCount != 0) {  // count 10
-        OwnedPtr* dst = data;  // cold
+        OwnedEntry* dst = data;  // cold
 #pragma nounroll
-        for (OwnedPtr *src = old, *end = old + mCount; src != end; ++src, ++dst) {  // cold
+        for (OwnedEntry *src = old, *end = old + mCount; src != end; ++src, ++dst) {  // cold
             dst->mKey = src->mKey;
             dst->mOwned = src->mOwned;
             dst->mObject = src->mObject;
@@ -32,8 +32,8 @@ void OwnedPtrArray::Reserve(u64 count) {
         }
         old = mData;  // cold
         if (mCount != 0) {  // cold
-            s64 left = mCount * (s32)sizeof(OwnedPtr);
-            OwnedPtr* it = old;
+            s64 left = mCount * (s32)sizeof(OwnedEntry);
+            OwnedEntry* it = old;
 #pragma nounroll
             do {
                 if (it->mOwned) {  // count 1
@@ -41,7 +41,7 @@ void OwnedPtrArray::Reserve(u64 count) {
                         it->mObject->Delete();  // cold
                 }
                 ++it;  // cold
-            } while ((left -= sizeof(OwnedPtr)) != 0);
+            } while ((left -= sizeof(OwnedEntry)) != 0);
             old = mData;
         }
     }

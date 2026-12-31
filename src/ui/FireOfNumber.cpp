@@ -25,8 +25,7 @@ void FireOfNumber(NumberedComponent* self, StateContext* ctx) {  // hot 100
         if (((const NumberFilter*)conn->filter)->mNumber == self->mOtherNumber) {  // cold
             ConnectionArgs args((RefCounted*)gNullBytes);
             SenderInfo sender;
-            sender.valid = false;
-            sender.sender = self->mId;
+            FillSender(sender, self->mId);
             FireConnection(self, ctx, conn, &args, &sender);
         }  // inline ~TRef
     }

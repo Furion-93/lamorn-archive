@@ -5,25 +5,15 @@
 #include "memory/Alloc.h"
 #include "util/EmptyText.h"
 
-struct StringArena {
-    u64 unk00;
-    u8* base;      // 0x08
-    u64 capacity;  // 0x10
-    u64 used;      // 0x18
-};
-
 void ReserveArenaStrings(ArenaVector<String>* vec, u64 count);  // 0x71004D1B7C
 
 // from the vector's own arena when that has room and is not in use yet, else from the heap
 [[gnu::always_inline, gnu::nodebug]] static inline String* AllocStrings(ArenaVector<String>* vec, u64 size) {
     if (!vec->mArenaData) {
-        auto* arena = (StringArena*)vec->mArena;
-        if (arena && arena->capacity - arena->used >= size) {
-            u8* cur = arena->base + arena->used;
-            u8* p = (u8*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
-            arena->used = (uintptr_t)(p + size) + (arena->used - (uintptr_t)cur);
-            vec->mArenaData = p;
-            return (String*)p;
+        ShapeArena* arena = vec->mArena;
+        if (arena && HasRoom(arena, size)) {
+            vec->mArenaData = TakeFromArena<8>(arena, size);
+            return (String*)vec->mArenaData;
         }
     }
     return size ? (String*)HeapAllocArray(size) : nullptr;

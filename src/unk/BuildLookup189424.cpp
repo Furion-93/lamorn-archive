@@ -6,6 +6,7 @@
 // the provider names (+0x1C: an index into the type table of Fn_71001898A0, -2 the null type).
 // An empty list gives no object. Names are guesses.
 #include "unk/NodePool.h"
+#include "util/InlineUnique.h"
 #include "util/OwnedObject.h"
 #include "util/VirtualSlots.h"
 
@@ -58,16 +59,7 @@ struct Lookup {
     virtual ~Lookup();
 };
 
-struct Result {
-    Lookup* mPtr;
-    ~Result() {
-        if (mPtr) {
-            Lookup* p = mPtr;
-            mPtr = nullptr;
-            delete p;
-        }
-    }
-};
+using Result = InlineUnique<Lookup>;
 
 struct Guid {
     u64 mWords[2];

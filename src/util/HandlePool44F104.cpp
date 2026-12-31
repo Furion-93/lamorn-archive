@@ -1,16 +1,7 @@
-// A handle pool behind a spin lock: a handle is an index (low 17 bits) and a generation (above). Bumping
-// the generation of a slot that is in the free state (0x18000) and is not the pool's reserved slot
-// makes a new handle for it; otherwise the result is -1. Names are guesses.
+// Gives the entry of a free handle a new number without taking it from the list of free ones (world/HandlePool.h); -1
+// when the handle is in use or cannot be told from one that is: the last one of the list. Names are guesses.
 #include "game/EntityHandle.h"
-#include "util/SharedHandle.h"
-
-struct HandlePool {
-    SpinLock mLock;              // 0x00
-    u16 mGeneration[0x18000];    // 0x08
-    u32 mState[0x18000];         // 0x30008
-    u32 mUnk90008;               // 0x90008
-    u32 mReserved;               // 0x9000C
-};
+#include "world/HandlePool.h"
 
 u32 BumpHandle(HandlePool* pool, u32 handle) __asm__("fn_710044F104");
 
@@ -20,7 +11,7 @@ u32 BumpHandle(HandlePool* pool, u32 handle) {
     pool->mLock.LockWarm();  // inline LockWarm
     u32 index = SlotOf(handle);
     u32 result = (u32)-1;
-    if (pool->mState[index] == 0x18000 && pool->mReserved != index) {
+    if (pool->mNext[index] == HandlePool::kNone && pool->mLastFree != index) {
         u32 generation = (handle >> 17) + 1;
         result = index | (generation << 17);
         pool->mGeneration[index] = generation & 0x7FFF;

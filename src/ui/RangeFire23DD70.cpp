@@ -119,8 +119,7 @@ void UpdateValue(RangeComponent* self, StateContext* ctx,
         if (!fire)
             continue;
         SenderInfo sender;
-        sender.valid = false;
-        sender.sender = self->mEntity->mHandle;
+        FillSender(sender, self->mEntity->mHandle);
         ConnectionArgs args;
         FireConnection(self, ctx, conn, &args, &sender);
     }

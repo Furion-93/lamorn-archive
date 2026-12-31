@@ -130,12 +130,7 @@ extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101A
         return;
     ConnectionArgs empty(ConnectionArgs::Direct{});
     MessageRecord msg(empty);
-    msg.mFrom = entity->mId;
-    msg.mTarget = entity->mId;
-    msg.mSender.sender = entity->mId;
-    msg.mSender.valid = false;
-    msg.mId = numHiddenRows > 0 ? kActivate : kDeactivate;
-    msg.mState = kNoState;
+    msg.Fill(entity->mId, entity->mId, entity->mId, numHiddenRows > 0 ? kActivate : kDeactivate, kNoState);
     entity->mEntity->mRoom->Send(&msg);
 }
 

@@ -44,7 +44,11 @@ What changed for players and for people who work on the code. The newest changes
 - **Story films in real time** (off by default, PC settings, page Game Mode, after a restart): "Scenes in the Game (WIP)" plays the doors of the
   Chrono Tower and the green energy's rain over Sol Valley in the level itself, "Aberax' End in the Game" the scene after the first boss, up to
   the shots outside. Samus wears the suit that is active in the inventory. The sound comes from the film. Only in the normal game, not with the
-  randomizer, free roam or boss rush. The rain is still a little brighter than in the film, and all this was seen on a software renderer only
+  randomizer, free roam or boss rush. The music of the fight ends when the scene after the first boss begins. The rain is still a little
+  brighter than in the film. So far only the scene after the first boss was seen on a real graphics card, the others on a software renderer
+- **Fewer stutters when new lights appear:** a new shadow map is no longer filled with old data that the game deletes at once, up to 128 MiB
+  each time at the highest shadow setting. In the scene after the first boss, whose shaders are now prepared ahead too, the longest stutter
+  fell from 63 to 29 ms in one comparison (Vulkan, NVIDIA card); a later run had one of 57 ms
 - **Sylux EX** (work in progress) has an entrance of his own, and his light and blows take the colour of the phase
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
 - The two drones in Base Camp make a sound when you use them

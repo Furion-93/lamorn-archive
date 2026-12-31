@@ -168,6 +168,7 @@ uint64_t GmemWholeCopies();
 uint64_t HomesLookedAhead();
 // Textures made again over memory that had not changed: what the GPU drew into them stayed there, nothing was uploaded
 uint64_t TexturesKept();
+uint64_t ClearsAhead();  // depth targets that were cleared whole and not filled from memory first
 uint64_t TexturesPacked();  // setting TextureMemory
 // Tests: called after the draw / dispatch, before the write-back reads GL (a CPU thread writing in between)
 void SetBeforeGmemWriteBack(std::function<void()> hook);

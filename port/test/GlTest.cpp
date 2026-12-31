@@ -1458,6 +1458,28 @@ static void Run() {
             CHECK(SameTexel(dc.stencil, got, want));
         }
 
+        // a new depth target is not filled from memory for a clear of all of it; one of a part keeps the rest
+        for (const bool whole : {true, false}) {
+            Obj* t = &fmtTex[used++];
+            texture(t, 8, 8, 0x32);
+            uint16_t z[64];
+            std::fill(std::begin(z), std::end(z), (uint16_t)0x4000);
+            CopyRegion r8{0, 0, 0, 8, 8, 1};
+            nvnTextureWriteTexels(t, nullptr, &r8, z);
+            const uint64_t before = port::nvn::gl::ClearsAhead();
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 0, nullptr, nullptr, t, nullptr);
+            if (!whole) nvnCommandBufferSetScissor(&cb, 0, 0, 8, 4);
+            nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            nvnTextureReadTexels(t, nullptr, &r8, z);
+            CHECK(port::nvn::gl::ClearsAhead() - before == (whole ? 1u : 0u));
+            CHECK(std::count(std::begin(z), std::end(z), (uint16_t)0xFFFF) == (whole ? 64 : 32));
+            CHECK(std::count(std::begin(z), std::end(z), (uint16_t)0x4000) == (whole ? 0 : 32));
+        }
+
         // depth that is tested and sampled in the same pass (soft particles), and a pass that begins to write depth only
         // with its second draw; then depth sampled where stencil is written, and by draws that write it themselves, which only Vulkan's renderer
         // promises to work: they read what was there before them. The validation layer checks the order of the accesses as well

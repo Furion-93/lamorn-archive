@@ -122,14 +122,14 @@ void TestTrack(float fps, float hitchAt = -1, float hitch = 0, float pauseAt = -
         const float was = ex.time;
         const double before = ex.sound;
         IntroStep(&ex, ex.pace / 60, image);
-        if (image > 1 && ex.time >= kHeardFrom) CHECK(ex.sound == before && !(ex.cut && ex.cut->shot == Shot::Hidden && !ex.cut->heard));  // nothing is left out of it
+        if (image > 1 && ex.time >= kHeardFrom) CHECK(ex.sound == before && !ex.veils && !(ex.cut && ex.cut->shot == Shot::Hidden));  // nothing is left out of it
         const auto crosses = [&](float at) { return was < at && ex.time >= at; };
         float took = 1 / fps;
         if (crosses(hitchAt)) took = hitch;
         if (crosses(pauseAt)) ex.pace = 1;  // as ExFrame does; the track is taken along by TrackWaits
         if (ex.time < kHeardFrom) ex.sound = -ex.time / 60;  // SoundGoesTo; port::SoundSeconds stays 0 here
         for (const float line : {890.0f, 1460.0f}) {
-            if (crosses(line)) CHECK(ex.time < line + 3);  // the hidden part ends where it has to
+            if (crosses(line)) CHECK(ex.time < line + 3);  // no step is jumped over
             if (ex.time > line + 20 && ex.time < line + 110) worst = std::max(worst, std::fabs(ex.time + (float)ex.sound * 60));
         }
         ex.sound -= took, last = (float)image / fps;
@@ -774,41 +774,33 @@ int main() {
     sStep = 400, Pass(0.05);
     CHECK(gEx.covers && gEntered && mp4x_bossrush_speed() == kAhead && mp4x_bossrush_pace() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));
     CHECK(gEx.time == 400 && (sStep++, Pass(0.05), Near(gEx.time, 403)));  // a step of 0.05 s
-    At<u32>(sWorld, 8) = 1, sStep = 546, Pass(0.4);  // the world that is played
-    CHECK(!gEx.covers && mp4x_bossrush_speed() < 1 && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount < 0.6f);
+    At<u32>(sWorld, 8) = 1, sStep = 591, Pass(0.4);  // the world that is played
+    CHECK(!gEx.covers && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount < 0.6f);
     CHECK(mp4x_bossrush_eye(sWorld, sEye, &angle) && Near(angle, 0.9) && sEye[1][3] > kHisPlace.y && std::fabs(sEye[0][3] - kHisPlace.x) < 12);
-    // once it is heard the track never jumps: each slow shot takes as long as it needs until what follows is as far
-    for (const Cut* cut = kShots; cut < std::end(kShots); cut++) {
-        if (cut->sound <= 0) continue;
-        const Cut& next = cut[1];
-        CHECK(next.from == cut->to && (next.sound > 0 || next.heard));
-        if (next.heard) CHECK(Near(cut->sound + (next.to - next.from) / next.pace, next.to));
-        const float begins = cut > kShots && cut[-1].sound > 0 ? cut[-1].sound : cut->from, pace = (cut->to - cut->from) / (cut->sound - begins);
-        CHECK(pace > 0.4f && pace < 0.8f && std::fabs(pace - cut->pace) < 0.03f);  // and is not too slow to look at
-    }
+    for (const Cut& cut : kShots) CHECK(cut.from < kHeardFrom || (cut.pace == 1 && cut.shot != Shot::Hidden));  // once it is heard, nothing is left out
     for (const Cut& cut : kShots)
         for (int i = 0; i < 2; i++) CHECK(cut.shot != Shot::Ours || (cut.eye[i].z > 0.3f && cut.eye[i].y > 3));  // over the floor, not within him
     sStep = kStrikes + 10, Pass(0.05);
-    CHECK(mp4x_bossrush_speed() < 1 && mp4x_bossrush_speed() >= kSlowest && mp4x_bossrush_pace() == 1 && gEx.tone == 1);
-    // the slow shot lasts as long as its track needs for what is left out after it
+    // after a shot of Samus ours comes with the cut of the game, or some steps later without one
+    const auto sees = [&](int step, float x) { return sStep = step, sEye[0][3] = x, Pass(0.05), mp4x_bossrush_eye(sWorld, sEye, &angle); };
+    for (const int from : {865, 1422}) {
+        CHECK(!sees(from - 30, 100) && !sees(from + 2, 100) && !sees(from + 4, 103) && sees(from + 6, 130) && sees(from + 8, 130));
+        CHECK(!sees(from - 20, 300) && !sees(from + 2, 300) && sees(from + 31, 300));
+    }
+    sStep = kStrikes + 10, Pass(0.05);
     gEx.sound = -gEx.time / 60, Pass(0.05);
-    CHECK(Near(mp4x_bossrush_speed() * 100, 100 * (1124 - gEx.time) / (gEx.cut->sound - gEx.time)));
-    sPaused = true, Pass(0.05);  // the menu is not slow
+    CHECK(mp4x_bossrush_speed() == 1 && mp4x_bossrush_pace() == 1 && gEx.tone == 1 && !gEx.covers && !gEx.veils);
+    gEx.sound = -(gEx.time + 20) / 60, Pass(0.05);  // a hitch: the picture comes after its track
+    CHECK(mp4x_bossrush_speed() > 1.5f);
+    sPaused = true, Pass(0.05);  // the menu does not hurry
     CHECK(mp4x_bossrush_speed() == 1);
     sPaused = false, sStep++, Pass(0.05);
-    CHECK(mp4x_bossrush_speed() < 0.5f);
-    // what is left out between two shots is hidden, but heard
-    sStep = 1300, gEx.time = 1300, gEx.counted = 1299, gEx.sound = -(1460 - 160 / kAhead) / 60, mp4x_bossrush_frame(sWorld, 0);
-    CHECK(gEx.covers && !gEx.silent && Near(mp4x_bossrush_speed(), kAhead));
-    gEx.sound = -1480 / 60.0, gEx.counted = 1299, mp4x_bossrush_frame(sWorld, 0);  // late
-    CHECK(mp4x_bossrush_speed() == kQuickly);
-    sStep = kStrikes + 20, Pass(0.05);
-    CHECK(!gEx.covers && mp4x_bossrush_speed() < 1);
+    CHECK(mp4x_bossrush_speed() > 1.5f);
     sActorInfo[0x10] ^= 0xFF, gEx.actor = 0, Pass(0.05);  // left out by a button: nothing of it stays
     CHECK(mp4x_bossrush_speed() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));
     sActorInfo[0x10] ^= 0xFF, Pass(0.4);
     sStep = kCalms, Pass(0.05);
-    CHECK(mp4x_bossrush_speed() < 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));  // the game's own shot
+    CHECK(!mp4x_bossrush_eye(sWorld, sEye, &angle));  // the game's own shot
     gEx.first = false, sStep = kClenches + 50, Pass(0.05);
     CHECK(mp4x_bossrush_aura(&aura) && aura.place[0] == 23 && aura.place[1] == 6 && aura.place[2] == 33);
     sStep = kStrikes, Pass(0.05);

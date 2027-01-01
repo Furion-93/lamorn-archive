@@ -72,7 +72,8 @@ struct Ex {
     double sound = 0;     // port::SoundSeconds at its beginning
     double mixed = 0;     // the same at the last step
     bool silent = false;  // the picture is hidden, and nothing is heard
-    float slow = 0;       // the pace of this shot, made for its track
+    V3 theirs = {};       // the place of the game's camera, and when it jumped
+    float leapt = 0;
     bool apart = false;   // the picture and its track, and they come together again
     int gone = 0;         // steps without the scene of his end
     bool told = false;    // the window at the end was opened

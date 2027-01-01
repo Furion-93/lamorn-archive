@@ -80,10 +80,10 @@ What changed for players and for people who work on the code. The newest changes
 - **The harder challenge** of the second drone (work in progress): the boss has an entrance of his own, and his light and blows take the colour
   of the phase. His aura has better flames, small lightnings and embers, and flares up with a wave over the ground when a phase begins. It no longer goes out for a
   moment between the entrance and the fight, and his health bar is full from the start. The entrance
-  now has cameras of its own in the arena and takes some 17 instead of 27 seconds; his voice, the music and the noises go with it. When a phase
+  now has cameras of its own in the arena and takes some 19 instead of 27 seconds; his voice, the music and the noises go with it. When a phase
   begins, the game and its sound are slow for about half a second. Near his end all sounds darker, and a heart beats. At the last hit his aura
-  breaks into splinters, and the sound goes along with the slow motion. The cuts of the entrance fade through the colour of his aura, and its music
-  plays on without a break. After a defeat and for another try the entrance takes only two seconds. After a win comes a scene, which can be
+  breaks into splinters, and the sound goes along with the slow motion. The entrance cuts straight between the two of them, without a fade
+  in between, and picture and music run on without a break. After a defeat and for another try the entrance takes only two seconds. After a win comes a scene, which can be
   skipped, and then a window with time, best time and tries: back to Base Camp or fight again. Not yet seen on a real graphics card
 - Fixed: going to the title screen in the moment of a boss's last hit could leave the game in slow motion
 - **Vulkan on some graphics drivers:** the weather, the time of day, the light in the rest room of the boss rush and other effects of the port were

@@ -8,6 +8,7 @@ bool Start(SDL_Window*, bool) {
     return false;
 }
 bool Running() { return false; }
+int CardKind() { return 0; }
 void* GetProc(const char*) { return nullptr; }
 bool PipelineReady(unsigned) { return true; }
 bool MissingReady() { return true; }

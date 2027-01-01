@@ -139,6 +139,7 @@ std::string ErrorText(std::error_code e) {
 const setup::Host kHost = {Check, ErrorText};
 
 Process Play(std::wstring* problem, std::wstring* note = nullptr) {
+    if (*problem = W(setup::ComputerProblem()); !problem->empty()) return {};
     std::error_code ec;
     const std::string places = setup::PreparePlay(gGame);
     if (note) *note = W(places);

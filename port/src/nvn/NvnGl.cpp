@@ -59,6 +59,7 @@
 #endif
 #include <iterator>
 
+#include "port/Advice.h"
 #include "port/DynamicScale.h"
 #include "port/Journey.h"
 #include "port/Pause.h"
@@ -5796,6 +5797,28 @@ void ExpandQuads(const DrawCmd& d, std::vector<uint32_t>& out) {
         for (int k = 0; k + 3 < d.count; k += 2) quad(k, k + 1, k + 3, k + 2);
 }
 
+void KnowComputer() {  // for port/Advice.h
+    using port::advice::Card;
+    const auto text = [](GLenum what) {
+        const auto* t = reinterpret_cast<const char*>(glf.GetString(what));
+        return std::string(t ? t : "");
+    };
+    port::advice::Computer c;
+    c.cardName = text(GL_RENDERER);
+    for (const char* rest : {" (", "/"})  // OpenGL's have the driver or the bus behind the name; "Intel(R)" has no blank
+        if (const size_t at = c.cardName.find(rest); at != c.cardName.npos && at) c.cardName.resize(at);
+    GLint kib = 0;
+    const bool nvidia = text(GL_VENDOR).find("NVIDIA") != std::string::npos;
+    if (gMemoryInfo && (gVulkan || nvidia)) glf.GetIntegerv(0x9047 /*GL_GPU_MEMORY_INFO_DEDICATED_VIDMEM_NVX*/, &kib);
+    if (gVulkan) c.card = (Card)port::vk::CardKind();
+    else if (gSoftwareRenderer) c.card = Card::Software;
+    else if (nvidia) c.card = Card::Discrete;
+    else if (text(GL_VENDOR).find("Intel") != std::string::npos && c.cardName.find("Arc") == std::string::npos) c.card = Card::Integrated;
+    if (c.card == Card::Discrete) c.videoMemory = (uint64_t)std::max(kib, 0) << 10;
+    c.memoryMib = SDL_GetSystemRAM(), c.threads = SDL_GetCPUCount();
+    port::advice::Know(c);
+}
+
 void Setup() {
     const char* renderer = (const char*)glf.GetString(GL_RENDERER);
     for (const char* name : {"llvmpipe", "softpipe", "GDI Generic", "Basic Render"})
@@ -5844,6 +5867,7 @@ void Setup() {
         if (!std::strcmp(v, "native")) gAstcNative = true;
     }
     SetupAstc();
+    if (gMode == Mode::Sdl) KnowComputer();
 }
 
 std::atomic<uint64_t> gGlDraws{0}, gDrawsAsked{0};
@@ -7615,7 +7639,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     gSceneSmooth = false;
     TakeScreenshot(target, r);
     DrawStatus(target, r, cw, ch);
-    if (gMode == Mode::Sdl) TellShaders(), TellQuality();  // the second one's line goes first
+    if (gMode == Mode::Sdl) TellShaders(), TellQuality(), TellSlow();  // the second one's line goes first
     DrawMessage(target, r);
     const GLuint shown = instead ? HdrShow(window, *t, cx, cy, cw, ch, r, DeviceWindowOriginMode() != 0) : 0;
     HdrPresent();

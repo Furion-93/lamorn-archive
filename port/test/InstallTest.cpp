@@ -298,6 +298,18 @@ int main() {
     CHECK(WriteSettings(ini, {{"Renderer", "1"}}) && ReadShown(ini).renderer == 1);
     CHECK(WriteSettings(ini, {{"Renderer", "0"}}) && ReadShown(ini).renderer == 0);
 
+    // a processor without AVX2
+    CHECK(ComputerProblem().empty());
+#ifdef _WIN32
+    _putenv_s("MP4X_OLD_PROCESSOR", "1");
+    CHECK(ComputerProblem().find("AVX2") != std::string::npos);
+    _putenv_s("MP4X_OLD_PROCESSOR", "");
+#else
+    setenv("MP4X_OLD_PROCESSOR", "1", 1);
+    CHECK(ComputerProblem().find("AVX2") != std::string::npos);
+    unsetenv("MP4X_OLD_PROCESSOR");
+#endif
+
     // quality and the page "Advanced"
     CHECK(QualityOf({}) == 2);
     for (int i = 0; i < kCustom; i++) CHECK(WriteSettings(ini, QualityValues(i)) && QualityOf(ReadSettings(ini)) == i);
@@ -307,6 +319,9 @@ int main() {
     // "Handheld PC" sets a frame rate, the next choice takes back only that one
     CHECK(WriteSettings(ini, QualityChoice(0, ReadSettings(ini))) && ReadSettings(ini).at("FrameRate") == "40" && QualityOf(ReadSettings(ini)) == 0);
     CHECK(QualityChoice(1, ReadSettings(ini)).at("FrameRate") == "60" && !QualityChoice(1, {{"FrameRate", "40"}}).count("FrameRate"));
+    // the two levels for slow cards switch the dynamic resolution on, the others take it back
+    CHECK(QualityChoice(1, {}).at("DynamicScale") == "1" && ReadSettings(ini).at("DynamicScale") == "1" && QualityChoice(2, ReadSettings(ini)).at("DynamicScale") == "0");
+    CHECK(!QualityChoice(3, {{"DynamicScale", "1"}}).count("DynamicScale"));
     CHECK(WriteSettings(ini, {{"FrameRate", "30"}}) && QualityOf(ReadSettings(ini)) == 0 && !QualityChoice(1, ReadSettings(ini)).count("FrameRate"));
     CHECK(WriteSettings(ini, StandardValues()));
     for (const Option& o : kOptions) {

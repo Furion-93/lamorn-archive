@@ -581,12 +581,21 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Niedrig zeichnet mit 77 % von 720p und FSR 1, Handheld-PC mit 67 %; beide mit halb so feinen Schatten und gröberen Modellen in der halben Entfernung.
   Gemessen mit dem Software-Renderer im Vorhof des Eisgürtels (1280 x 720): Niedrig braucht rund 30 % weniger Zeit pro Bild als Original, die gröberen Modelle
   allein bringen 10 bis 20 %, die kleineren Schatten dort nichts Messbares. Auf einer echten Grafikkarte noch nicht gemessen.
-  Handheld-PC stellt außerdem 40 Bilder pro Sekunde ein; die nächste gewählte Stufe nimmt nur diese 40 wieder zurück.
+  Handheld-PC stellt außerdem 40 Bilder pro Sekunde ein; die nächste gewählte Stufe nimmt nur diese 40 wieder zurück. Ebenso schalten Niedrig und Handheld-PC
+  die dynamische Auflösung ein, höhere Stufen nehmen das zurück. Wer Niedrig schon vorher gewählt hatte, behält seine Einstellungen.
+- **Vorschläge für schwache PCs** (`port/Advice.h`): Der Port ändert nichts von selbst, er fragt je einmal. Im ersten Titelmenü schlägt er bei Grafik im Prozessor
+  und bei Karten mit weniger als 3,5 GB Niedrig vor, bei Grafik im Prozessor mit höchstens vier Threads oder weniger als 8 GB Arbeitsspeicher Handheld-PC. Nur, wenn
+  an Bildqualität, Bildrate und dynamischer Auflösung noch nie etwas eingestellt wurde. Mit OpenGL ist die Art der Karte nur bei NVIDIA und Intel bekannt.
+  Schafft der PC im Spiel fast eine Minute lang keine 60 Bilder (das Spiel läuft dann in Zeitlupe), kommt eine Meldung, und im nächsten Pausemenü stehen 40 und 30
+  Bilder zur Wahl. Empfohlen sind 40, wenn die Grafikkarte bremst und das reicht, sonst 30: 40 Bilder sind 80 Rechenschritte des Spiels pro Sekunde, 30 nur 60,
+  deshalb hilft einem langsamen Prozessor nur 30. Die erste Spielminute, Szenen, Menüs, Laden und übersetzte Shader zählen nicht. Nach der
+  Bildrate fragt der Port nach „Alle PC-Einstellungen zurücksetzen“ wieder, nach der Bildqualität nur mit einer neuen `pc_settings.ini`.
 - **Beste Qualität suchen** (Seite Grafik): beginnt im Spiel, sobald das Menü zu ist, denn ein Menü sagt nichts darüber, wie schwer das Spielbild ist. In Menüs,
   Szenen und Ladebildschirmen wartet die Suche. Noch einmal gewählt oder mit einer selbst gewählten Bildqualität endet sie ohne Ergebnis.
   Sie zeigt die Stufen von unten an je drei Sekunden ohne Bildratenlimit und V-Sync und stellt die höchste ein,
   deren Bilder mit einem Fünftel Reserve zur gewählten Bildrate passen (`nvn/QualityTest.h`). Kostet eine Stufe kaum mehr als die unterste, bremst
-  der Prozessor und nicht die Grafikkarte: Dann zählt sie auch als schnell genug. Bis zum Ergebnis wird nichts gespeichert.
+  der Prozessor und nicht die Grafikkarte: Dann zählt sie auch als schnell genug. Reicht auch die beste Stufe nicht für 60 Bilder, stellt die Suche dazu 40
+  oder 30 Bilder pro Sekunde ein, nach derselben Regel wie die Vorschläge. Bis zum Ergebnis wird nichts gespeichert.
 - **Objektdetails** (Seite Grafik): Niedrig, Original, Hoch, Ultra. Das Spiel hat von vielen Modellen gröbere Fassungen für die Ferne; bei Hoch wechselt es
   erst in der doppelten, bei Ultra in der vierfachen Entfernung, bei Niedrig schon in der halben (`launcher/Detail.cpp`). Gilt sofort.
 - **Texturspeicher** (Seite Grafik, `MP4_TEXMEM=1`): Voll (Voreinstellung) oder Sparsam. Die Texturen des Spiels sind in ASTC gepackt, das Grafikkarten
@@ -599,7 +608,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   FSR 3.1 (`nvn/Fsr3Pass.inc`, nur mit Vulkan) setzt die 3D-Welt aus mehreren Bildern zusammen, HUD und Menüs behalten die volle Größe; es braucht
   mehr Leistung, glättet Kanten selbst und ersetzt damit FXAA und SMAA. **Nachschärfen** wirkt dann nur auf die 3D-Welt (AMDs RCAS), nicht auf HUD und Menüs. Mit OpenGL läuft an seiner Stelle FSR 1.
 - **Dynamische Auflösung** (Seite Grafik, nur mit Vulkan): Schafft die Grafikkarte die gewählte Bildrate nicht, wird die 3D-Welt kleiner gezeichnet (bis 50 % je Seite)
-  und später wieder größer. HUD und Menüs bleiben scharf. Ohne Bildratenlimit zählt die Bildrate des Bildschirms. Am schönsten mit FSR 3.1. Voreinstellung: aus.
+  und später wieder größer. HUD und Menüs bleiben scharf. Ohne Bildratenlimit zählt die Bildrate des Bildschirms. Am schönsten mit FSR 3.1. Voreinstellung: aus; Niedrig und Handheld-PC schalten sie ein.
 - **HDR** (Seite Anzeige, nur mit Vulkan und einem HDR-Bildschirm, HDR im System eingeschaltet): Lampen, Schüsse und Sonnenlicht leuchten heller als Weiß, HUD und Menüs
   bleiben bei der **Helligkeit von Weiß** (100 bis 400 cd/m²). **Größte Helligkeit** ist, was der Bildschirm höchstens schafft (`nvn/HdrPass.inc`). Bildschirmfotos bleiben normal. Voreinstellung: aus.
 - **Kantenglättung** (Seite Grafik): FXAA glättet das fertige Bild und macht es etwas weich. SMAA (`nvn/CleanPass.inc`) ist genauer und läuft im Spiel, bevor die

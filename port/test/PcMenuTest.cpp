@@ -22,6 +22,7 @@
 #include "nn/hid.h"
 #include "port/DynamicScale.h"
 #include "port/Message.h"
+#include "port/Advice.h"
 #include "port/PcMenu.h"
 #include "port/Photo.h"
 #include "port/Port.h"
@@ -91,6 +92,99 @@ void AskQuit() {
     for (int i = 0; i < 500 && !message::ChoiceShows(); i++) Images(1);
     Images(90);  // presses count only after a moment
     CHECK(message::Choosing());
+}
+
+// The window of port/Message.h: one row down or not, then take it or leave
+static void AnswerWindow(bool down, bool take) {
+    message::Picture const* picture;
+    float alpha;
+    for (int i = 0; i < 1000 && !message::ChoiceShows(); i++) message::Next(1280, 720, &picture, &alpha), Wait(20);  // the font may take long
+    for (int i = 0; i < 40; i++) message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    for (int i = 0; i < 3; i++) message::ChoiceInput(false, false, false, false);
+    if (down) message::ChoiceInput(false, true, false, false), message::ChoiceInput(false, false, false, false);
+    message::ChoiceInput(false, false, take, !take), message::ChoiceInput(false, false, false, false);
+}
+
+// What port/Advice.h asks, and when. Nothing about the picture is chosen here, the quality is the standard one
+static void Advice() {
+    using namespace settings;
+    const std::string path = GetConfig().settingsPath;
+    const auto menu = [](int ms, bool paused) {  // a list of a menu is open for so long
+        for (int i = 0; i < ms / 50; i++) {
+            if (paused) advice::Plays(true);
+            advice::ListRuns();
+            Wait(50);
+        }
+    };
+    const auto fresh = [&] {
+        Flush();
+        std::ofstream(HostPath(path), std::ios::trunc).flush();
+        Load();
+    };
+    fresh();
+    CHECK(Value(Quality) == 2 && Value(LevelAdvice) == 0);
+    advice::Know({advice::Card::Discrete, 8ull << 30, 16000, 12, "A fast card"});
+    menu(1000, false);
+    CHECK(!message::Choosing() && Value(LevelAdvice) == 0);
+    advice::Know({advice::Card::Integrated, 0, 16000, 8, "A slow card"});
+    SetPosition(Shadows, 0), SetPosition(Shadows, 1);  // she has been there
+    menu(1000, false);
+    CHECK(!message::Choosing());
+    fresh();
+    Wait(1100);  // closed
+    menu(300, false);
+    CHECK(!message::Choosing());  // the menu opens first
+    menu(1000, false);
+    CHECK(message::Choosing() && Value(LevelAdvice) == 1 && Value(Quality) == 2);
+    AnswerWindow(false, true);
+    CHECK(Value(Quality) == 1 && Value(DynamicScale) == 1 && Value(FrameRate) == 60);
+    menu(1000, false);
+    CHECK(!message::Choosing());
+    fresh();
+    menu(1000, false);
+    AnswerWindow(false, false);
+    CHECK(Value(Quality) == 2 && Value(DynamicScale) == 0);
+    Flush(), Load();
+    menu(1000, false);
+    CHECK(!message::Choosing() && Value(LevelAdvice) == 1);  // asked once, also over a start
+
+    // in the game: nothing before the pause menu, and the suggested rate first
+    advice::Plays(false);
+    advice::Slow(60, 16.8, 10);
+    menu(1000, true);
+    CHECK(!message::Choosing());  // fast enough
+    advice::Plays(false);
+    advice::Slow(60, 22, 10);
+    advice::ListRuns();
+    CHECK(!message::Choosing() && Value(RateAdvice) == 0);
+    menu(1000, true);
+    CHECK(message::Choosing() && Value(RateAdvice) == 1);
+    AnswerWindow(false, true);
+    CHECK(Value(FrameRate) == 30);
+    Reset(FrameRate);
+    advice::Slow(60, 22, 10);
+    menu(1000, true);
+    CHECK(!message::Choosing());  // said before
+    Reset(RateAdvice);
+    advice::Slow(60, 22, 21);
+    menu(1000, true);
+    AnswerWindow(false, true);
+    CHECK(Value(FrameRate) == 40 && Value(RateAdvice) == 1);
+    advice::Slow(40, 30, 21);
+    menu(1000, true);
+    CHECK(message::Choosing());
+    AnswerWindow(true, true);  // the second row: as it is
+    CHECK(Value(FrameRate) == 40 && Value(RateAdvice) == 2);
+    Reset(RateAdvice);
+    advice::Slow(40, 30, 21);
+    SetPosition(FrameRate, 2);  // changed meanwhile: that was about another rate
+    menu(1000, true);
+    CHECK(!message::Choosing());
+    advice::Slow(60, 30, 29);
+    SetPosition(Quality, 1);  // from the quick menu, after the note
+    menu(1000, true);
+    CHECK(!message::Choosing());
+    for (const Id id : {LevelAdvice, RateAdvice}) Reset(id);
 }
 
 int main(int, char**) {
@@ -647,15 +741,7 @@ int main(int, char**) {
     // ---- leaving the pages with a change that needs a restart: one question for each set of changes
     {
         const int was = Position(Renderer);
-        const auto answer = [](bool down, bool take) {
-            message::Picture const* picture;
-            float alpha;
-            for (int i = 0; i < 1000 && !message::ChoiceShows(); i++) message::Next(1280, 720, &picture, &alpha), Wait(20);  // the font may take long
-            for (int i = 0; i < 40; i++) message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
-            for (int i = 0; i < 3; i++) message::ChoiceInput(false, false, false, false);
-            if (down) message::ChoiceInput(false, true, false, false), message::ChoiceInput(false, false, false, false);
-            message::ChoiceInput(false, false, take, !take), message::ChoiceInput(false, false, false, false);
-        };
+        const auto answer = AnswerWindow;
         pcmenu::AskRestart();
         CHECK(!Pending(Renderer) && !message::Choosing() && !pcmenu::RestartChosen());
         SetPosition(Renderer, was ? 0 : 1);
@@ -926,6 +1012,37 @@ int main(int, char**) {
     CHECK(Value(FrameRate) == 40);  // the player's own 40
     Reset(FrameRate), SetPosition(Quality, 2);
     CHECK(Value(FrameRate) == 60 && Value(Shadows) == 1);
+    // the levels for slow cards switch the dynamic resolution on, which is no part of them; a trial of a level goes without it
+    CHECK(Value(DynamicScale) == 0);
+    SetPosition(Quality, 1);
+    CHECK(Value(DynamicScale) == 1 && Value(Quality) == 1);
+    TryQuality(2);
+    CHECK(Value(DynamicScale) == 0);
+    TryQuality(-1);
+    CHECK(Value(DynamicScale) == 1);
+    SetPosition(DynamicScale, 0);
+    CHECK(Value(Quality) == 1);
+    SetPosition(Quality, 0);
+    CHECK(Value(DynamicScale) == 1);
+    SetPosition(Quality, 3);
+    CHECK(Value(DynamicScale) == 0 && Value(FrameRate) == 60);
+    SetPosition(DynamicScale, 1), SetPosition(Quality, 4);
+    CHECK(Value(DynamicScale) == 1);  // the player's own
+    SetPosition(Quality, 0), SetPosition(Quality, 1), SetPosition(Quality, 2);
+    CHECK(Value(DynamicScale) == 1);
+    // the rate that the search for the best quality sets: the next level gives back the player's
+    SetPosition(Quality, 0), LowerFrameRate(30);
+    CHECK(Value(FrameRate) == 30 && UsualFrameRate() == 60 && Value(Quality) == 0);
+    SetPosition(Quality, 1);
+    CHECK(Value(FrameRate) == 60);
+    LowerFrameRate(30), SetPosition(Quality, 0);
+    CHECK(Value(FrameRate) == 40 && UsualFrameRate() == 60);
+    SetPosition(Quality, 2);
+    CHECK(Value(FrameRate) == 60);
+    SetPosition(DynamicScale, 0), SetPosition(Quality, 2);
+    SetValue(FrameRate, 30);
+    CHECK(Value(FrameRate) == 30 && Position(FrameRate) == 0);
+    Reset(FrameRate);
     // all scenes in real time with one switch: sets its settings, follows them, keeps the player's own choice, and is not in the file
     {
         const auto are = [](int all, int flight, int ending, int scenes) {
@@ -966,6 +1083,7 @@ int main(int, char**) {
         profiles::Delete(3);
         SetPosition(LiveAll, 0);
     }
+    Advice();
     // the end: after the settings are written, once, and it says whether to start again
     static int ends = 0;
     static bool again = false;

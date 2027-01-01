@@ -19,6 +19,7 @@
 
 #include "Module.h"
 #include "port/Port.h"
+#include "port/Processor.h"
 #include "../src/pcmenu/Font.h"
 #include "nn/audio.h"
 #include "nn/fs.h"
@@ -422,6 +423,13 @@ static std::filesystem::path ProgramFolder() {
 #endif
 }
 
+static void Complain(const char* problem) {
+    std::fprintf(stderr, "[mp4x] %s\n", problem);
+    if (!std::getenv("MP4X_INPUT") && !std::getenv("MP4_NOVIDEO"))  // no dialog that waits in a scripted run
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Metroid Prime 4", problem, nullptr);
+    std::_Exit(1);
+}
+
 // before every other static constructor: those of src/ may read or write variables in the block
 __attribute__((constructor(102))) static void LoadGameData() {
     const std::string romfs = Environment("MP4_ROMFS");
@@ -430,12 +438,13 @@ __attribute__((constructor(102))) static void LoadGameData() {
         launcher::ModulePlaces(Environment("MP4_MAIN"), romfs.empty() ? "romfs" : romfs, ProgramFolder()), mp4x_module,
         mp4x_module_keep, mp4x_image, &fit);
     const bool check = std::getenv("MP4X_CHECK") != nullptr;    // port/setup asks whether the player's main is the right one
-    if (problem.empty() && !check) return;
-    std::fprintf(stderr, "[mp4x] %s\n", problem.c_str());
-    if (check) std::_Exit(fit == launcher::Fit::Right ? 0 : launcher::kCheckExit + (int)fit);
-    if (!std::getenv("MP4X_INPUT") && !std::getenv("MP4_NOVIDEO"))  // no dialog that waits in a scripted run
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Metroid Prime 4", problem.c_str(), nullptr);
-    std::_Exit(1);
+    if (check) {
+        std::fprintf(stderr, "[mp4x] %s\n", problem.c_str());
+        std::_Exit(fit == launcher::Fit::Right ? 0 : launcher::kCheckExit + (int)fit);
+    }
+    if (!port::ProcessorFits())
+        Complain("This processor is too old for the game: it needs one with AVX2 and FMA (Intel since 2013, AMD since 2015; some Pentium and Celeron models lack them).");
+    if (!problem.empty()) Complain(problem.c_str());
 }
 
 // port::AtQuit: the player closed the window or wants to start again

@@ -11,6 +11,7 @@ namespace port::vk {
 // (unless MP4_VKDEVICE names it).
 bool Start(SDL_Window* window, bool noSoftware = false);
 bool Running();
+int CardKind();  // advice::Card of the device: 0 not known, 1 a card of its own, 2 part of the processor, 3 a software renderer
 void* GetProc(const char* name);  // "glDrawArrays..."; null: not implemented
 // Is the pipeline for a draw with the state as it is there? If not, a thread makes it: the caller may leave the draw out
 // and ask again in the next picture; a draw all the same waits for it.

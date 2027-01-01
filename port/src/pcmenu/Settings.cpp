@@ -127,6 +127,8 @@ const Info kInfo[kIds] = {
     {"CrystalCount", Kind::Named, 1, 0, 0, 0, {1, 2, 3, 5, 10}, {"=1x", "=2x", "=3x", "=5x", "=10x"}},
     {"VarmisGuest", Kind::Switch, 0},
     {"VarmisWon", Kind::Number, 0, 0, 1, 1},
+    {"LevelAdvice", Kind::Number, 0, 0, 1, 1},
+    {"RateAdvice", Kind::Number, 0, 0, 1, 2},
     {"MenuMemory", Kind::Switch, 1},
     {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"LiveAll", Kind::Named, 0, 0, 0, 0, {0, 1, kCustomScenes}, {"V_Off", "V_On", "V_Custom"}, true},
@@ -234,8 +236,9 @@ int gCustom[std::size(kLevels)];  // the player's own values, for the way back t
 bool gHasCustom = false;
 int gCustomScenes[std::size(kLiveParts)];  // likewise for LiveAll
 bool gHasCustomScenes = false;
-constexpr int kHandheldRate = 40;
-int gRateBefore = -1;  // the frame rate before "Handheld PC" set its own; -1: it did not, in this run
+constexpr int kHandheldRate = 40, kLastSlow = 1;
+int gRateBefore = -1, gRateSet = kHandheldRate;  // the frame rate before "Handheld PC" or the search for the best quality set this one; -1: they did not, in this run
+int gDynamicBefore = -1;  // DynamicScale before the two lowest levels switched it on; -1: they did not, in this run
 
 void ReadQuality() {  // after a change of one of its settings
     std::lock_guard lock(gLevelLock);
@@ -333,6 +336,7 @@ int Value(Id id) {
     if (instead == kOriginal && IsCompared(id)) return kInfo[id].standard;
     if (instead >= 0 && instead < kCustomQuality && id != TextureMemory)  // a trial of a level would pack every texture again
         if (const int v = QualityValue(id, instead); v != -1000) return v;
+    if (instead >= 0 && instead < kCustomQuality && id == DynamicScale) return 0;  // a smaller picture would say nothing about the level
     return Own(id);
 }
 int Position(Id id) { return NearestPosition(id, Own(id)); }
@@ -356,10 +360,21 @@ void SetPosition(Id id, int position) {
             // "Handheld PC" also sets a frame rate, and takes it back. It is no part of the level: any other rate with it is fine
             const int rate = gValue[FrameRate];
             int wanted = rate;
-            if (v == 0 && rate != kHandheldRate) gRateBefore = rate, wanted = kHandheldRate;
-            else if (v && v < kCustomQuality && rate == kHandheldRate && (gRateBefore >= 0 || gValue[Quality] == 0))
-                wanted = gRateBefore >= 0 ? gRateBefore : kInfo[FrameRate].standard, gRateBefore = -1;
+            const bool ours = gRateBefore >= 0 && rate == gRateSet;
+            if (v == 0 && rate != kHandheldRate) gRateBefore = ours ? gRateBefore : rate, gRateSet = wanted = kHandheldRate;
+            else if (v && v < kCustomQuality && (ours || (rate == kHandheldRate && gValue[Quality] == 0)))
+                wanted = ours ? gRateBefore : kInfo[FrameRate].standard, gRateBefore = -1;
             if (wanted != rate) gValue[FrameRate] = wanted, gStored[FrameRate] = true;
+            // and the two levels for slow cards a size that follows the card's work, in the same way
+            const int dynamic = gValue[DynamicScale];
+            int follows = dynamic;
+            if (v <= kLastSlow) {
+                if (gDynamicBefore < 0 && gValue[Quality] > kLastSlow) gDynamicBefore = dynamic;
+                follows = 1;
+            } else if (v < kCustomQuality && (gDynamicBefore >= 0 || gValue[Quality] <= kLastSlow)) {
+                follows = gDynamicBefore > 0, gDynamicBefore = -1;
+            }
+            if (follows != dynamic) gValue[DynamicScale] = follows, gStored[DynamicScale] = true;
             gValue[Quality] = v;  // custom without values from before: the present ones stay
         }
         Log("settings: Quality = %d", v);
@@ -381,6 +396,7 @@ void SetPosition(Id id, int position) {
     gValue[id] = v;
     gStored[id] = true;
     if (id == FrameRate) gRateBefore = -1;
+    if (id == DynamicScale) gDynamicBefore = -1;
     Log("settings: %s = %d", kInfo[id].key, v);
     if (QualityValue(id, 0) != -1000) ReadQuality();
     if (IsLivePart(id)) ReadScenes();
@@ -400,6 +416,8 @@ void NewSeed() {
     while (seed == Own(RandoSeed));
     SetPosition(RandoSeed, seed);
 }
+
+void SetValue(Id id, int value) { SetPosition(id, NearestPosition(id, value)); }
 
 void Reset(Id id) {
     if (Follows(id) || id == VarmisWon || !(Own(id) != kInfo[id].standard || (id == KeySet && Differs(id)))) return;  // some follow from others, this one is won
@@ -500,9 +518,15 @@ bool Compare() {
 bool Comparing() { return gInstead == kOriginal; }
 int UsualFrameRate() {
     const int rate = Own(FrameRate);
-    if (rate != kHandheldRate || Own(Quality)) return rate;
     std::lock_guard lock(gLevelLock);
-    return gRateBefore >= 0 ? gRateBefore : kInfo[FrameRate].standard;
+    if (gRateBefore >= 0 && rate == gRateSet) return gRateBefore;
+    return rate == kHandheldRate && !Own(Quality) ? kInfo[FrameRate].standard : rate;
+}
+void LowerFrameRate(int rate) {
+    const int usual = UsualFrameRate();
+    SetValue(FrameRate, rate);
+    std::lock_guard lock(gLevelLock);
+    gRateBefore = usual, gRateSet = rate;
 }
 void TryQuality(int level) { gInstead = level; }
 int TriedQuality() {

@@ -23,6 +23,7 @@
 #include "Bosses.h"
 #include "SaveSlots.h"
 #include "port/Achievements.h"
+#include "port/Advice.h"
 #include "port/BikeLog.h"
 #include "port/BikeRadio.h"
 #include "port/Challenges.h"
@@ -1616,6 +1617,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
     if (mp4x_title_world(world)) return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
     gHadFire = Has(world, kFire) == 1;
     port::nvn::gl::MenuOpen(PauseOpen(world));
+    if (PauseOpen(world) || (Shared(world) && Room(world))) port::advice::Plays(PauseOpen(world));  // not the title, whose picture is a world too
     if (const bool hidden = PauseOpen(world) || mp4x_scene_runs() || port::journey::Runs(); hidden || (Shared(world) && Room(world)))
         port::nvn::gl::WorldShows(!hidden);  // more than one world comes here in an image, and the others have no rooms
     if (Shared(world) && Position(world)) {

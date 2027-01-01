@@ -142,6 +142,7 @@ int Check(const path& main, std::string* problem) {
 const setup::Host kHost = {Check, [](std::error_code e) { return std::string(g_strerror(e.value())); }};
 
 pid_t Play(std::string* problem, std::string* note = nullptr) {
+    if (*problem = setup::ComputerProblem(); !problem->empty()) return -1;
     std::error_code ec;
     const std::string places = setup::PreparePlay(gGame);
     if (note) *note = places;
@@ -219,7 +220,7 @@ void DeckSettings() {
     const path file = gGame / "pc_settings.ini";
     std::error_code ec;
     if (!OnDeck() || setup::sfs::exists(file, ec)) return;
-    setup::Values v = setup::QualityValues(1);
+    setup::Values v = setup::QualityChoice(1, {});
     v["Fullscreen"] = "1", v["WindowSize"] = "720", v["Resolution"] = "720";
     setup::WriteSettings(file, v);
 }

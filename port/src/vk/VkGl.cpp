@@ -1316,6 +1316,10 @@ bool Start(SDL_Window* window, bool noSoftware) {
 }
 
 bool Running() { return gRunning; }
+int CardKind() {
+    const auto type = gDev.props.deviceType;
+    return !gRunning ? 0 : type == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? 1 : type == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ? 2 : type == VK_PHYSICAL_DEVICE_TYPE_CPU ? 3 : 0;
+}
 
 void* GetProc(const char* name) {
     static const auto* const table = [] {

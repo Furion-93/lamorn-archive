@@ -88,6 +88,8 @@ Liegt ein anderes Fenster vorn oder verliert der Controller die Verbindung, mach
 Controller funktionieren über SDL, die Tasten liegen an den Positionen wie bei Nintendo. Texte und Menüs zeigen die Symbole des Controllers
 (Switch, Xbox, PlayStation).
 
+Sind mehrere Controller verbunden, spielt der, auf dem zuletzt eine Taste gedrückt wurde. Joy-Cons beide mit Windows koppeln, dann gelten sie als ein Controller.
+
 Wandert der Blick mit Bewegungssteuerung von selbst, den Controller ein paar Sekunden ruhig hinlegen (Joy-Cons beide): Das Spiel nimmt
 dann den Nullpunkt seines Bewegungssensors neu auf, wie die Konsole.
 

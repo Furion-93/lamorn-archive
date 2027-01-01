@@ -34,6 +34,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Weniger Arbeit für den Prozessor (Vulkan):** Was das Spiel zeichnet, an den Grafiktreiber zu übergeben, braucht etwa ein Fünftel weniger
   Prozessorzeit. Gemessen ist das mit Testbildern auf einem Software-Treiber; wie viel mehr Bilder pro Sekunde das im Spiel bringt, ist noch nicht gemessen
 - **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes
+- **Mehrere Controller:** Es spielt der, auf dem du eine Taste drückst. Bisher blieb es der zuerst verbundene, und ein Paar Joy-Con tat zum Beispiel nichts,
+  solange ein Xbox-Controller eingeschaltet war
 - **Maus als Bewegungssensor:** Der Zeiger hält am Bildrand an und kommt sofort zurück, und keine Bewegung geht verloren. Bisher verschob sich das
   Zielen mit der Zeit
 - **Weiße Lichtflecken (Vulkan, mit AMD-Karten gemeldet):** Ein einziger kaputter Pixel konnte einen großen Teil des Bildes weiß färben, zum

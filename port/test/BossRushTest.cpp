@@ -12,7 +12,7 @@ bool mp4x_viewer_on() { return false; }
 }
 
 namespace {
-u8 sWorld[0x6F0400], sGame[16], sState[0x81000], sSession[0x600];
+u8 sWorld[0x770200], sGame[16], sState[0x81000], sSession[0x600];
 Guid sRoom("11111111111111111111111111111111");
 float sEnergy = 99;
 double sAt[3] = {50, 0, 50}, sPlace[3] = {50, 0, 50};  // in the room, in the world
@@ -100,6 +100,7 @@ u8* sArmsHere = nullptr;  // the relay that lets the drone be used
 int sArmed = 0;
 const u8* sEnds[3] = {};           // the relays for the end of Sylux EX
 std::vector<const u8*> sFired;  // those that were, in order
+std::vector<const u8*> sGrown;  // vines of Carvex EX that came back
 u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u8*) {
     if (component == sArmsHere) {
         CHECK(state == kFires);
@@ -117,6 +118,7 @@ u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u
         return sLeft += sLinks[0].message != kPlays, 0;
     }
     if (std::find(std::begin(sEnds), std::end(sEnds), component) != std::end(sEnds)) return sFired.push_back(component), 0;
+    if (state == kVineGrows) return sGrown.push_back(component), 0;
     CHECK(component == sTimer && (state == 0x8B072938 || (state == kFires && IsEx())));
     return sBegun++, 0;
 }
@@ -950,9 +952,61 @@ int main() {
     CHECK(sFired == std::vector<const u8*>{sRelays[0]});
     At<float>(sModel, kPace) = At<float>(sVineModel, kPace) = 1, At<float>(sCore, kCoreOpen) = gCarvex.open + 1, Pass(0.05);
     CHECK(Fights() && gRun.clock > 0 && mp4x_bossrush_aura(&aura) && aura.turned == 0 && aura.colour[1] > 0.9f && aura.size == kLookCarvex.size && mp4x_bossrush_harder(true) == kHurts);
-    CHECK(Near(At<float>(sModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sCore, kCoreOpen) * 10, (1 + kCloses) * 10));
+    CHECK(Near(At<float>(sModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sCore, kCoreOpen) * 10, (1 + kCloses[0]) * 10));
     At<int>(sPhases, kPhase) = kCarvexLast, At<float>(sModel, kPace) = At<float>(sVineModel, kPace) = 1, Pass(0.05);
     CHECK(gEx.phase == kCarvexLast && !gEx.fury && calls() == kCarvexLast + 1 && mp4x_bossrush_speed() == kTurns && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[kCarvexLast] * 10));
+    // his vines: in the last phases one that lies comes back while the core is open, once
+    constexpr int kClosed = 2;
+    static u8 sSecond[0x100], sHealths[2][0x100], sHealthInfo[2][0x20], sLefts[2][0x40], sTurns[2][0x140], sTurnsInfo[2][0x20];
+    static u32 sTwo[2] = {0x731, 0x733}, sKinds[3] = {(u32)kFigureType, (u32)kVineHealth, (u32)kVineTurns}, sOwn[2][3] = {{0x732, 0x734, 0x736}, {~0u, 0x735, 0x737}};
+    for (int i = 0; i < 2; i++) {
+        u8* const vine = i ? sSecond : sVine;
+        At<u8*>(sWorld, 0x570160 + 16 * sTwo[i]) = vine, At<u32>(vine, 0x18) = sTwo[i], At<int>(vine, kTypeCount) = 3, At<u32*>(vine, kTypes) = sKinds, At<u32*>(vine, kComponents) = sOwn[i];
+        part(0x734 + i, sHealths[i], sHealthInfo[i], kNone), part(0x736 + i, sTurns[i], sTurnsInfo[i], kNone);
+        At<u8*>(sHealths[i], kPhases) = sLefts[i], At<float>(sLefts[i], kVineLeft) = 15;
+    }
+    At<size_t>(sWorld, 0x570160 + 16 * 0x1FFFF) = 1;  // behind the end of the list, where the handle of nothing points: must not be read
+    At<u32*>(sCore, kVines) = sTwo, At<int>(sCore, kVineCount) = 2, At<int>(sCore, kCoreState) = kClosed, sGrown.clear();
+    const auto passes = [&](double seconds) { for (double t = 0; t < seconds; t += 0.25) Pass(0.25); };
+    At<float>(sLefts[0], kVineLeft) = At<float>(sLefts[1], kVineLeft) = 0, passes(20);
+    CHECK(sGrown.empty());  // while it is closed the story does it
+    At<int>(sCore, kCoreState) = kOpen, passes(kJoins[3] - 0.5);
+    CHECK(sGrown.empty());
+    passes(1), passes(2 * kJoins[3]);
+    CHECK(sGrown == std::vector<const u8*>{sTurns[0]});
+    At<int>(sCore, kCoreState) = kClosed, Pass(0.1), At<int>(sPhases, kPhase) = 1, At<int>(sCore, kCoreState) = kOpen, passes(10);
+    CHECK(sGrown.size() == 1);  // not in the second phase
+    At<int>(sCore, kCoreState) = kClosed, At<int>(sPhases, kPhase) = kCarvexLast, At<float>(sLefts[0], kVineLeft) = At<float>(sLefts[1], kVineLeft) = 15, Pass(0.1);
+    // and one that begins to aim is lit: a line along its joints, for a moment
+    using Rows = float[3][4];
+    static u8 sRenderer[0x100], sCharacter[0x20], sVinePose[0x40], sMade[0x10 + kVineJoints * 48];
+    static Rows sNow[kVineJoints];
+    static float sAtVine[12] = {1, 0, 0, 100, 0, 1, 0, 50, 0, 0, 1, 0};
+    for (int j = 0; j < kVineJoints; j++) {
+        Rows& to = reinterpret_cast<Rows*>(sMade + 0x10)[j];
+        for (int i = 0; i < 3; i++) to[i][i] = 1, sNow[j][i][i] = 1;
+        to[1][3] = -(float)j, sNow[j][0][3] = 2;  // made upright, a meter from joint to joint, and now two meters beside that
+    }
+    At<int16_t>(sMade, kToJoint) = 0x10, At<uint16_t>(sVinePose, kJoints) = kVineJoints, At<Rows*>(sVinePose, kMatrices) = sNow;
+    At<uint16_t>(sCharacter, kPoseAt) = 0x18, At<u8*>(sRenderer, kCharacter) = sCharacter;
+    const auto posed = [&] { mp4x_bossrush_posed(sCharacter + 0x18, sVinePose, sMade); };
+    At<u8*>(sVineFigure, kRenderer) = sRenderer, At<u8*>(sVineFigure, 0x20) = sVine, At<float*>(sVine, 0x38) = sAtVine;
+    static port::challenges::Light lit[4];
+    constexpr float kHerEye[3] = {102 + 1000, 50 + kFirstLit, 0};
+    Pass(0.1), posed();
+    CHECK(!mp4x_bossrush_vines(lit, 4, kHerEye));
+    At<u8>(sTurns[0], kTurnsNow) = 1, Pass(0.3);
+    CHECK(!mp4x_bossrush_vines(lit, 4, kHerEye));  // not posed yet
+    mp4x_bossrush_posed(sCharacter, sVinePose, sMade);
+    CHECK(!mp4x_bossrush_vines(lit, 4, kHerEye));  // that was another
+    posed();
+    CHECK(mp4x_bossrush_vines(lit, 4, kHerEye) == 1 && lit[0].count == 24 && Near(lit[0].points[0].at[0], 102 + kThick) && Near(lit[0].points[0].at[1], 50 + kFirstLit) && Near(lit[0].points[23].at[1], 50 + kLastLit));
+    CHECK(lit[0].points[0].left > 0.3f && lit[0].rgb >> 16 > (lit[0].rgb & 255));
+    Pass(kWarns), Pass(0.1), posed();
+    CHECK(!mp4x_bossrush_vines(lit, 4, kHerEye));  // it still aims
+    At<u8>(sTurns[0], kTurnsNow) = 0, Pass(0.1), At<u8>(sTurns[0], kTurnsNow + 1) = 1, Pass(0.1), posed();
+    CHECK(mp4x_bossrush_vines(lit, 4, kHerEye) == 1);
+    At<u8>(sTurns[0], kTurnsNow + 1) = 0, At<int>(sCore, kCoreState) = 0;
     sHealthNow = 50, Pass(2);
     CHECK(gEx.fury && mp4x_bossrush_speed() == 1 && mp4x_bossrush_aura(&aura) && aura.amount == 1 && aura.colour[1] < 0.2f);
     // beaten: no scene, the window at once

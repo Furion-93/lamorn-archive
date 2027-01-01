@@ -596,6 +596,7 @@ void GAME OnTheWay(u8* world, float seconds) {  // not with her boss
     if (gRun.passes && gRun.waits > 0) gRun.passes = false;
 }
 u8* Awake(u8* world, size_t i) {  // what stands there in the world's list, null: nothing that is awake
+    if (i >= 0x18000) return nullptr;  // the handle of nothing, ~0, points behind the end of the list
     u8* c = At<u8*>(world, 0x570160 + 16 * i);
     return c && (At<u32>(c, 0x18) & 0x1FFFF) == i && (At<u8>(c, 0x1C) & 0xF8) == 0xD8 ? c : nullptr;
 }
@@ -1132,6 +1133,28 @@ bool mp4x_bossrush_aura(port::nvn::Aura* aura) {
     std::lock_guard lock(gMoodLock);
     *aura = gAura;
     return gGlows && ++gImages < gStays;
+}
+// for LiveShots.cpp, by the jobs that draw: the joints of a character are ready
+void mp4x_bossrush_posed(const u8* pose, const u8* made, const u8* matrices) {
+    if (!gLitNow.load(std::memory_order_acquire)) return;
+    std::lock_guard lock(gMoodLock);
+    for (int i = 0; i < gLit.count; i++)
+        if (auto& v = gLit.vines[i]; v.pose == pose) v.known = Lights(made, matrices, v.place, v.lit, gLit.phase, &v.line);
+}
+// for Weather.cpp, once per image: the vines of Carvex EX that are about to strike
+int mp4x_bossrush_vines(port::challenges::Light* lines, int most, const float eye[3]) {
+    std::lock_guard lock(gMoodLock);
+    int count = 0;
+    for (int i = 0; i < gLit.count && count < most && gLit.images < 8; i++)
+        if (gLit.vines[i].known) lines[count++] = gLit.vines[i].line;
+    gLit.images++;
+    for (int i = 0; i < count; i++)
+        for (int k = 0; k < lines[i].count; k++) {  // before its skin, or the vine would hide it
+            float* const at = lines[i].points[k].at;
+            const float x = eye[0] - at[0], y = eye[1] - at[1], z = eye[2] - at[2], part = kThick / std::max(std::sqrt(x * x + y * y + z * z), 2 * kThick);
+            at[0] += x * part, at[1] += y * part, at[2] += z * part;
+        }
+    return count;
 }
 // for Weather.cpp, once per image: the fence, lines of light one above the other
 int mp4x_bossrush_fence(port::challenges::Light* lines, int most) {

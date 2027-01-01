@@ -13,7 +13,7 @@ What changed for players and for people who work on the code. The newest changes
 - **Upscaling 100 % with FSR 3.1 (Vulkan):** in some window sizes, such as 1760 x 990, it did nothing and the edges stayed jagged. It now works in every
   size. Full screen at 1920 x 1080 and 3840 x 2160 was not affected
 - **A second harder challenge** (WIP): the second drone in Base Camp now asks which boss it should be. New is the one of Fury Green, faster and with more
-  vines, with a best time of its own. Played in test runs with help, so please tell us if it is too hard or too easy
+  vines, with a best time of its own. A vine lights up before it strikes, and the fight gets harder from phase to phase. Played in test runs with help, so please tell us if it is too hard or too easy
 - **Harder challenge, fixed:** after a stall during the entrance of the boss, the displays could stay away for the whole fight
 - **Clearer pause menu:** rows that are not chosen are brighter, and the names in the database have a dark edge. The names of the neighbouring pages
   stand below L and R

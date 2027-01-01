@@ -6281,7 +6281,16 @@ static void Run() {
             for (int y = 0; y < Cutter::kHigh; y++)
                 for (int x = 0; x < Cutter::kWide; x++) film[(size_t)(4 * (y * Cutter::kWide + x)) + (y < Cutter::kHigh / 2 ? 0 : 2)] = 200;  // red above, blue below
             Watch(Film::Logo);
-            for (int n = 0; n < 80; n++) Take(film.data(), Cutter::kWide, Cutter::kHigh, false, 300000 + n);
+            std::vector<uint8_t> whole = film;  // as bright as the real one where its three lines of letters are, or it does not count (Cutter::Shows)
+            for (int y = 0; y < 800; y++)
+                for (int x = 0; x < Cutter::kWidth; x++) {
+                    uint8_t* const c = &whole[(size_t)(4 * ((y + Cutter::kTop) * Cutter::kWide + x + Cutter::kLeft))];
+                    const bool letters = x >= 230 && x < 1010, second = y >= 375 && y < 425;
+                    if (y < Cutter::kHigh / 2 - Cutter::kTop) c[0] = !letters ? 0 : second ? 120 : 200;
+                    else c[1] = letters ? 122 : 0;
+                }
+            CHECK(Cutter::Shows(whole.data(), false));
+            for (int n = 0; n < 80; n++) Take(whole.data(), Cutter::kWide, Cutter::kHigh, false, 300000 + n);
             Watch(Film::Opens);
             Take(film.data(), Cutter::kWide, Cutter::kHigh, false, 667000);
             for (int i = 0; i < 500 && !Logo(); i++) SDL_Delay(10);

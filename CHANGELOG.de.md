@@ -20,7 +20,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Extras im Titelmenü:** Die 140 Einträge stehen jetzt in sechs Reitern: Figuren, Technik, Kreaturen, Orte, Storyboards und
   Zwischensequenzen. Geblättert wird mit L und R oder einem Klick auf den Namen. „Zwischensequenzen“ zeigt alle Szenen, die das Spiel als Film hat,
   in der Reihenfolge der Handlung und mit Namen: die 17 der Galerie und zehn weitere, die aufgehen, sobald du sie im Spiel gesehen hast. Für die
-  17 gelten die Bedingungen des Spiels. Szenen, die das Spiel selbst zeichnet, lassen sich dort nicht ansehen
+  17 gelten die Bedingungen des Spiels. Auch drei Szenen, die das Spiel selbst zeichnet, lassen sich ansehen, sobald du sie gesehen hast: der erste
+  Boss greift an, die Rettung im Dschungel und der Showdown im Hangar. Das Spiel lädt dafür den Raum der Szene und kehrt danach in die Galerie
+  zurück, das dauert etwa zehn Sekunden; gespeichert wird nichts. Diese drei gibt es nur im normalen Spiel, zwei zeigen noch eine Zeichnung statt
+  eines Bildes der Szene, und mit OpenGL sind sie nicht getestet
 - **Linux:** Ist der Spielordner `MP4` ein Link auf ein anderes Laufwerk, entfernt der Launcher diesen Link beim Schließen nicht mehr. Die
   Spieldateien selbst waren nie betroffen. Ist der Link weg, leg ihn neu an
 - **Nach dem Finale bleibt die Welt, wie sie war:** Ein abgeschlossenes Spiel behält Welt, Karte und alle Scans wie vor dem Chrono-Turm, auch die

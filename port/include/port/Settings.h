@@ -74,6 +74,7 @@ int AtStart(Id id);                     // the value this run started with, for 
 bool StoryStarts();                    // a new game of this run begins after the story (launcher/StoryStart.cpp)
 bool DroneInCamp();                    // RushCamp counts in this run: only in the normal game
 bool ChipsAtOnce();                    // ChipShots counts in this run: not beside Randomizer, FreeGame and BossRush, which hand out the shots themselves
+bool NormalGame();                     // this run has neither Randomizer nor FreeGame nor BossRush
 bool LiveEndings();                    // LiveEnding counts in this run: only in the normal game (Overlay.cpp asks whether films can be played; ending::Built(): the room was made)
 bool ScenesInGame();                    // LiveScenes, likewise
 bool Pending(Id id);                    // changed, but the running game still uses the old value

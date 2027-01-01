@@ -7,6 +7,10 @@
 #include <fstream>
 #include <thread>
 
+extern "C" {  // launcher/SceneViewer.cpp: nobody watches a scene
+bool mp4x_viewer_on() { return false; }
+}
+
 namespace {
 u8 sWorld[0x6F0400], sGame[16], sState[0x81000], sSession[0x600];
 Guid sRoom("11111111111111111111111111111111");

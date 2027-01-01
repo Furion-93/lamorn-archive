@@ -31,6 +31,8 @@ GAME u8* mp4x_film(u8* films, const u8* guid) __asm__("Fn_71009417C4");  // one 
 GAME u64 __real_Fn_710093E1C8(void* world, const u8* order);  // opens a film
 GAME u64 __wrap_Fn_710093E1C8(void* world, const u8* order);
 void mp4x_live_ending_step(const u8* scene, bool skipped);  // from SkipScenes.cpp: each step of the world, with the scene that runs; null: none
+double mp4x_live_ending_holds(const u8* scene);  // for SceneViewer.cpp: that scene is to come. Its film, if it has one, stands still until then; seconds it has played, -1: none
+void mp4x_live_ending_fades(const u8* scene, float level);  // for it: and gets quiet with its end, 1-0. In the story it would go on
 bool mp4x_live_ending_skips();                              // for it: this one is to be skipped
 bool mp4x_live_ending_loaded(const u8* scene);              // and whatever the game says, nothing is still loading that this one waits for
 }
@@ -226,6 +228,19 @@ void mp4x_live_ending_step(const u8* scene, bool skipped) {
     const bool film = !std::memcmp(scene, kFilmScene, 16);
     if (gNow.skip && !film) gNow = {};
     else if (film) gNow.skip = true, port::nvn::gl::HidePicture(kBlack);
+}
+double mp4x_live_ending_holds(const u8* scene) {
+    const int show = Find(scene);
+    if (show < 0 || !mp4x_films) return -1;
+    u8* const film = mp4x_film(mp4x_films, ShowOf((size_t)show).film.bytes);
+    if (!gNow.runs) At<u8>(mp4x_films, kGate) = 0;  // in the story the room before it has shut it; Along opens it
+    return Played(film);
+}
+void mp4x_live_ending_fades(const u8* scene, float level) {
+    const int show = Find(scene);
+    if (show < 0 || !mp4x_films) return;
+    if (u8* const film = mp4x_film(mp4x_films, ShowOf((size_t)show).film.bytes)) Louder(film, ShowOf((size_t)show).level * level);
+    At<u8>(mp4x_films, kGate) = 1;  // the title screen has films too
 }
 void mp4x_live_ending_travels(size_t scene) { gTravels = (int)scene; }
 bool mp4x_live_ending_waits(size_t scene) {

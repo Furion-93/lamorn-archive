@@ -887,3 +887,6 @@ T("Film_23", "Ending", "Ende", "Fin", "Final", "Finale", "Einde", "エンディ�
 T("Film_24", "Ending (Complete)", "Ende (vollständig)", "Fin (complète)", "Final (completo)", "Finale (completo)", "Einde (volledig)", "エンディング（完全版）", "结局（完整版）", "結局（完整版）", "엔딩 (완전판)")
 T("Film_25", "Sylux's Past", "Sylux' Vergangenheit", "Le passé de Sylux", "El pasado de Sylux", "Il passato di Sylux", "Het verleden van Sylux", "Syluxの過去", "Sylux的过去", "Sylux的過去", "Sylux의 과거")
 T("Film_26", "Credits", "Abspann", "Générique", "Créditos", "Titoli di coda", "Aftiteling", "スタッフロール", "制作人员名单", "製作人員名單", "스태프 롤")
+T("Film_27", "Aberax Attacks", "Aberax greift an", "L'attaque d'Abérax", "El ataque de Aberax", "L'attacco di Aberax", "Aberax valt aan", "アベラックス襲来", "阿贝拉克斯来袭", "阿貝拉克斯來襲", "애버랙스의 습격")
+T("Film_28", "Rescue in the Jungle", "Rettung im Dschungel", "Sauvetage dans la jungle", "Rescate en la selva", "Salvataggio nella giungla", "Redding in de jungle", "ジャングルでの救出", "丛林救援", "叢林救援", "정글에서의 구출")
+T("Film_29", "Showdown in the Hangar (In-Game)", "Showdown im Hangar (Spielgrafik)", "Face-à-face dans le hangar (moteur du jeu)", "Duelo en el hangar (gráficos del juego)", "Resa dei conti nell'hangar (grafica di gioco)", "Confrontatie in de hangar (in het spel)", "格納庫の対決（ゲーム内映像）", "机库对决（游戏画面）", "機庫對決（遊戲畫面）", "격납고의 대결 (게임 화면)")

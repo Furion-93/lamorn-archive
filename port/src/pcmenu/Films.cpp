@@ -1,6 +1,7 @@
 // The films of the gallery's tab "Cutscenes" (Gallery.h). The game keeps 27 cutscenes as films; its gallery shows 17 of them, the other ten are in the packages of
 // their places. The patch package gets entries for them that are read from there while the game runs. Their pictures are frames of the films.
-// Cutscenes that the game draws itself need their place, its characters and the state of the story: the title menu cannot show them.
+// Cutscenes that the game draws itself need their place: for those with `watch` the game goes there (launcher/SceneViewer.cpp). Until better ones are
+// there, their pictures are some of the gallery's own.
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -251,8 +252,23 @@ const std::vector<Film>& Films() {
         {"8e5e110f"},
         {"c863068b"},
         {"9efd03dd"},
+        // drawn by the game itself; the numbers of those before stay
+        {"7aec995de18b0b4fb2542331b318a0d1", nullptr, nullptr, 0, "8185d41b4616e50db0051f20b960e1bb", 0, 0.5f, "aberax", "269f113bf586d14cb0198d9c97ce253f"},
+        {"8e608dffcfb7c14794a0513b25704882", nullptr, nullptr, 0, "86e1af3d1f7d9e0db4039cfc38bed07f", 0, 0.5f, "rescue", "598712a0adb9e3489e1806b29351cede"},
+        {nullptr, "00b7402c22cdb347b8489062e5bdb6c7", "Gal Fed/gf_1080_hangar.pak", 0, "de2a9658c4f6680bb6048f5cb9a92d80", 32, 0.45f, "ending"},
     };
     return films;
+}
+const std::vector<int>& FilmOrder() {  // as the story tells them
+    static const std::vector<int> order = [] {
+        std::vector<int> all;
+        for (int n = 0; n < (int)Films().size(); n++)
+            if (!Films()[(size_t)n].watch) all.push_back(n);
+        const auto before = [&](int film, int live) { all.insert(std::find(all.begin(), all.end(), film), live); };
+        before(1, 27), before(2, 29), before(3, 28);
+        return all;
+    }();
+    return order;
 }
 
 bool Seen(int film, const std::filesystem::path& save) {
@@ -333,19 +349,24 @@ Bytes Bc1(const uint8_t* rgba, int width, int height) {
     return out;
 }
 
-std::vector<GalleryFilm> MakeFilms(const std::filesystem::path& romfs, const std::filesystem::path& cache) {
+std::vector<GalleryFilm> MakeFilms(const std::filesystem::path& romfs, const std::filesystem::path& cache, const std::vector<std::string>& watch) {
     std::ifstream f(romfs / kFrontEnd, std::ios::binary);
     const Bytes contents = ReadContents(f);
     const Stored smallLike = Take(f, contents, "TXTR", Hex(kSmallLike), true), largeLike = Take(f, contents, "TXTR", Hex(kLargeLike), true);
     std::vector<int> wanted;
     for (int n = 0; n < (int)Films().size(); n++)
-        if (Films()[(size_t)n].movie) wanted.push_back(n);
+        if (const Film& film = Films()[(size_t)n]; film.watch ? std::find(watch.begin(), watch.end(), film.watch) != watch.end() : film.movie != nullptr) wanted.push_back(n);
     std::vector<GalleryFilm> made(wanted.size());
     std::atomic<size_t> next{0};
     auto work = [&] {
         for (size_t i; (i = next++) < wanted.size();) {
             const Film& film = Films()[(size_t)wanted[i]];
-            GalleryFilm g{wanted[i], Own(Hex(film.movie), 0), Own(Hex(film.movie), 1), Own(Hex(film.movie), 2), {}};
+            if (!film.movie) {  // with pictures of the gallery's own
+                made[i] = {wanted[i], {}, Hex(film.picture), Hex(film.large), {}};
+                continue;
+            }
+            const Bytes of = Hex(film.watch ? film.scene : film.movie);
+            GalleryFilm g{wanted[i], film.watch ? Bytes() : Own(of, 0), Own(of, 1), Own(of, 2), {}};
             try {
                 const std::filesystem::path file = romfs / "Worlds/Suits" / film.package;
                 std::ifstream p(file, std::ios::binary);
@@ -355,9 +376,11 @@ std::vector<GalleryFilm> MakeFilms(const std::filesystem::path& romfs, const std
                 Pictures(film, file, movie.from + skip, size - skip, cache, &small, &large);
                 g.assets.push_back(Texture(smallLike, g.small, kSmall, kSmall, kRgba8Srgb, nvn::kFormatRGBA8_SRGB, small));
                 g.assets.push_back(Texture(largeLike, g.large, kLargeWidth, kLargeHeight, kBc1Srgb, nvn::kFormatBC1_RGB + 5, large));
-                NewAsset a{movie.entry, movie.about, {}, Utf8Path(file), movie.from};
-                a.entry.replace(4, 16, g.movie);
-                g.assets.push_back(std::move(a));
+                if (!film.watch) {
+                    NewAsset a{movie.entry, movie.about, {}, Utf8Path(file), movie.from};
+                    a.entry.replace(4, 16, g.movie);
+                    g.assets.push_back(std::move(a));
+                }
                 made[i] = std::move(g);
             } catch (const std::exception& e) {
                 Log("gallery: without the film %.8s: %s", film.movie, e.what());
@@ -368,7 +391,7 @@ std::vector<GalleryFilm> MakeFilms(const std::filesystem::path& romfs, const std
     for (unsigned n = std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u); n > 1; n--) threads.emplace_back(work);
     work();
     for (std::thread& t : threads) t.join();
-    std::erase_if(made, [](const GalleryFilm& g) { return g.assets.empty(); });
+    std::erase_if(made, [](const GalleryFilm& g) { return g.small.empty(); });
     return made;
 }
 

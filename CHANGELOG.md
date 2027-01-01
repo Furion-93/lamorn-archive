@@ -19,8 +19,10 @@ What changed for players and for people who work on the code. The newest changes
   and the shadow of the bike close by has fewer stripes
 - **Gallery in the title menu:** its 140 entries are in six tabs now: Characters, Technology, Creatures, Places, Storyboards and Cutscenes. L and R
   or a click on a name turn them. "Cutscenes" has every scene the game keeps as a film, in the order of the story and with a name: the 17 of the
-  gallery and ten more, which open once you have seen them in the game. The conditions of the 17 are the game's own. Scenes that the game draws
-  itself cannot be watched there
+  gallery and ten more, which open once you have seen them in the game. The conditions of the 17 are the game's own. Three scenes that the
+  game draws itself can be watched too, once you have seen them: the first boss attacks, the rescue in the jungle and the showdown in the hangar. The
+  game loads the scene's room for it and then goes back to the gallery, which takes about ten seconds; nothing is saved. These three are only there
+  in the normal game, two of them still show a drawing instead of a picture of the scene, and they are not tested with OpenGL
 - **Linux:** if the game's folder `MP4` is a link to another drive, the launcher no longer removes that link when it closes. The game files
   themselves were never touched. If the link is gone, create it again
 - **After the finale the world stays as it was:** a finished game keeps its world, its map and all scans as before the Chrono Tower, those of the

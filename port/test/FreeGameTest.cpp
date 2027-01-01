@@ -99,6 +99,7 @@ bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, 
 }
 // include/physics/Raycast.h. A shell that moves with her is always in the way, 50 m high; only bodies that stand still may count
 extern "C" {
+bool mp4x_viewer_step(u8*, float) { return false; }  // launcher/SceneViewer.cpp: nobody watches a scene
 extern const u8 g_710179FB90[8] = {};
 GAME void Fn_71002E26FC(u8*, const void*, const u32*, void* candidates) { static_cast<u32*>(candidates)[0] = 2, static_cast<u32*>(candidates)[1] = 0x10001, static_cast<u32*>(candidates)[2] = 0x10002; }
 GAME u32 Fn_7100122EA0(u8* physics, const void* candidates, const void* segment, const void*, u32, void* hit) {

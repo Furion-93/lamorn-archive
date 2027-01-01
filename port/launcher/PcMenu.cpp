@@ -34,6 +34,7 @@
 #include "port/PcMenu.h"
 #include "port/Port.h"
 #include "port/Profiles.h"
+#include "port/SceneViewer.h"
 
 #define GAME __attribute__((sysv_abi))
 
@@ -1048,7 +1049,22 @@ void Remember(u8* list, u8* world) {
     }
 }
 
+// After a scene from the gallery the title screen is new, behind a black picture: the way back to the entry goes through the main menu
+bool MainMenu(u8* list) {
+    static constexpr u8 kGuid[16] = {0xbe, 0x2a, 0xba, 0x65, 0x86, 0xba, 0x4e, 0x0d, 0xb7, 0x01, 0xe8, 0xb6, 0x36, 0xca, 0x7a, 0xd3};
+    const u8* info = At<u8*>(list, 0x10);
+    return info && !std::memcmp(info + 0x10, kGuid, 16);
+}
+[[gnu::noinline]] void WayBack(u8* list, u8* world) {
+    constexpr int kGalleryRow = 2;
+    if (!port::viewer::Returns()) return;
+    if (gGallery.lists[gGallery.tab].Get(world) == list) return port::viewer::Arrived();
+    if (!MainMenu(list)) return;
+    if (FocusOf(list, world) == kGalleryRow) return port::viewer::Press();
+    port::viewer::Hold(), FocusRow(list, world, kGalleryRow);
+}
 void GalleryRuns(u8* list, u8* world) {  // its list was updated and takes input
+    WayBack(list, world);
     auto& g = gGallery;
     if (g.lists[g.tab].Get(world) != list) return;
     if (g.restore) {
@@ -1076,6 +1092,10 @@ void GalleryRuns(u8* list, u8* world) {  // its list was updated and takes input
         g.shows[k].Set(self, world);
         if (k == g.tab) g.restore = 20;
         return SwitchTo(self, world, message, f, k == g.tab), true;
+    }
+    if (id >= kFilmWatch && id < kFilmWatch + (u32)Films().size()) {
+        if (const char* name = Films()[id - kFilmWatch].watch) port::viewer::Watch(name);
+        return true;
     }
     if (id < kFilmAsk || id >= kFilmBlur + 64) return false;
     const int n = (int)(id & 63);

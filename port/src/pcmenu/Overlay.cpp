@@ -255,6 +255,14 @@ void AddRooms(std::ifstream& f, const Bytes& toc, std::vector<std::pair<size_t, 
     }
 }
 
+// The scenes that the viewer of the gallery can show in this run: it goes into the world after the story, which is the normal game's
+std::vector<std::string> Watchable(bool ending) {
+    if (!settings::NormalGame()) return {};
+    std::vector<std::string> names{"aberax", "rescue"};
+    if (ending) names.push_back("ending");
+    return names;
+}
+
 // The menus, the looks of the randomizer's places and the mods: each of them can fail alone
 std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool own = true) {
     std::ifstream f(HostPath(path), std::ios::binary);
@@ -282,7 +290,7 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
     }
     size_t unit = 0;  // of the scene after Aberax: how it loads, in the table of contents
     std::optional<ending::OutsideParts> outside;  // and what of it stands outside
-    if (settings::LiveEndings()) {
+    if (settings::NormalGame()) {  // without the setting it loads only for the viewer of the gallery (launcher/StoryStart.cpp)
         try {
             Require(port::movie::HasBackend(), "this build plays no films");  // the scene has the film's sound, and the film goes on behind it
             HangarRoom hangar = HangarWithEnding(f, toc, path);
@@ -316,7 +324,7 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
         const bool bar = !tabs.empty();
         try {
             if (own && port::movie::HasBackend())
-                films = MakeFilms(HostPath(path).parent_path().parent_path(), HostPath(GetConfig().shaderCachePath) / "gallery");
+                films = MakeFilms(HostPath(path).parent_path().parent_path(), HostPath(GetConfig().shaderCachePath) / "gallery", Watchable(unit != 0));
             for (const GalleryFilm& film : films) tabs.insert(tabs.end(), film.assets.begin(), film.assets.end());
         } catch (const std::exception& e) {
             films.clear();

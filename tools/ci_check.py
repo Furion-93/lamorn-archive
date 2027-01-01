@@ -89,7 +89,7 @@ def check_repo():
         listed = f.read()
     problems += [f'{p}: no line in tools/README.md' for p in tracked
                  if re.fullmatch(r'tools/\w+\.py', p) and f'`{p[6:]}`' not in listed and p[6:] not in listed]
-    return problems + check_functions() + empty_without_argument(sources) + void_creators(sources) + wraps()
+    return problems + check_functions() + empty_without_argument(sources) + void_creators(sources) + imports_by_address(sources) + wraps()
 
 
 def wraps():
@@ -182,6 +182,16 @@ def broken_links(path, text):
         if not os.path.exists(os.path.join(ROOT, os.path.dirname(path), to)):
             out.append(f'{path}:{text.count(chr(10), 0, m.start()) + 1}: link to {to}, which does not exist')
     return out
+
+
+def imports_by_address(sources):
+    """Fn_<address> behind the game's own code is an import (PLT). The game does not link with it: x86link.py stops, and nothing
+    here links the whole game. x86_ir.py knows two of them"""
+    with open(FUNCTIONS_CSV, encoding='utf-8', newline='') as f:
+        end = max(int(row[0], 16) for row in csv.reader(f) if row and row[0].startswith('0x'))
+    return [f'{path}:{text.count(chr(10), 0, m.start()) + 1}: Fn_{m[1]} is an import of the game: call it by its name'
+            for path, text in sources.items() for m in re.finditer(r'__asm__\("Fn_(71[0-9A-F]{8})"\)', text)
+            if int(m[1], 16) > end and m[1] not in ('710138EDC0', '710138EDD0')]
 
 
 def check_functions():

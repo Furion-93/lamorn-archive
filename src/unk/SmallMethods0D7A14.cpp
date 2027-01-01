@@ -44,7 +44,7 @@ struct Obj1381950 {
     u8 unk7600[0x100E0];
     void* mSink;  // 0x176E0
 };
-extern ENGINE_API void SendTo1381950(void*, const Event1381950*) __attribute__((weak)) __asm__("Fn_710138EDA0");
+extern ENGINE_API void SendTo1381950(void*, const Event1381950*) __attribute__((weak)) __asm__("ZSTD_trace_decompress_end");
 void Send1381950(Obj1381950* self, u64 x, u64 y) __asm__("Fn_7101381950");
 
 // 0x7101381950

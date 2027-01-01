@@ -2311,6 +2311,34 @@ int main(int argc, char** argv) {
         port::bikeradio::sRides = false;
     }
 
+    {  // the setting ChargeShot
+        using namespace port::settings;
+        std::vector<u8> info(0x4A8);
+        auto shot = [&](u32 type, int dealer, float amount, int kind = 0) {
+            std::fill(info.begin(), info.end(), 0);
+            At<float>(info.data(), 4 * (size_t)kind) = At<float>(info.data(), 0x3DC) = amount, At<int>(info.data(), 0x84) = dealer, At<u32>(info.data(), 0x8C) = type;
+            auto deal = [&] {
+                CHECK(__wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(nullptr, w, nullptr, info.data()));
+                CHECK(std::abs(At<float>(info.data(), 4 * (size_t)kind) - At<float>(info.data(), 0x3DC)) < 1e-3f);
+                return At<float>(info.data(), 0x3DC);
+            };
+            const float once = deal();
+            CHECK(deal() == once);  // the game asks more than once with the same one
+            return once;
+        };
+        const bool varmis = gVarmis.early;
+        gVarmis.early = false;
+        CHECK(Value(ChargeShot) == 0 && shot(0x9E9E9C0F, 3, 30) == 30 && shot(0x9E9E9C0F, 3, 35) == 35);  // as in the game
+        SetPosition(ChargeShot, 1);
+        CHECK(!Pending(ChargeShot) && shot(0x9E9E9C0F, 3, 30) == 50 && shot(0x9E9E9C0F, 3, 35) == 58 && shot(0x9E9E9C0F, 3, 30, 2) == 50);
+        CHECK(shot(0x9E9E9C0F, 3, 10) == 10 && shot(0x9E9E9C0F, 3, 12) == 12);  // not fully charged
+        for (const int other : {-1, 0, 1, 2, 4, 5}) CHECK(shot(0x9E9E9C0F, other, 30) == 30);
+        CHECK(shot(0xD5A1486E, 3, 30) == 30 && shot(0x9E9E9C0F, 3, 0) == 0);
+        SetPosition(ChargeShot, 0);
+        CHECK(shot(0x9E9E9C0F, 3, 30) == 30);
+        gVarmis.early = varmis;
+    }
+
     {  // the setting Horde
         gHunt = -1;
         const auto had = encounters;

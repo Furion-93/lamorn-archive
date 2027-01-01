@@ -224,6 +224,13 @@ Myles, und der Schuss ist danach da (beim ersten auch die 30 Schuss Munition). D
 den Schuss weiter im Basislager. Dort läuft Myles' Szene auch danach noch, weil die Handlung sie braucht; sie nimmt nichts weg. Nur im gewöhnlichen Spiel: Randomizer, Freies Spiel und Boss-Rush verteilen die
 Schüsse selbst. Das Spiel baut die drei Räume beim Start aus den eigenen Dateien des Nutzers. `src/pcmenu/ChipScenes.cpp`, geprüft von `test/ChipScenesTest.cpp`.
 
+## Stärkerer Ladeschuss
+
+Seite „Spielmodus“ der PC-Einstellungen, Zeile „Charge Beam“: „Original“ oder „Stärker“ (`ChargeShot`, Anfangswert `MP4_CHARGESHOT`), ab Werk wie im Original. Wirkt sofort und in jeder Spielart.
+Ein voll geladener Schuss des Power Beams macht damit 50 statt 30 Schaden, mit der letzten Ausbaustufe 58 statt 35, auch im Umkreis der Explosion. Im Original lohnt sich das Laden kaum: Von einem vollen Ladeschuss
+zum nächsten vergehen 1,6 s, und in dieser Zeit macht schnelles Tippen (alle 0,18 s ein Schuss mit 4 oder 5 Schaden) 35 oder 44 Schaden. Kurz geladene Schüsse, die Elementarschüsse und die Schüsse anderer Figuren
+bleiben, wie sie sind; Schwierigkeitsgrad und Panzerung zählen wie sonst. `port/ChargeShot.h`, `launcher/FreeGame.cpp`, geprüft von `test/FreeGameTest.cpp`.
+
 ## Echtzeit-Szenen (WIP)
 
 Seite „Spielmodus“ der PC-Einstellungen (`LiveAll`), ab Werk aus. Ein Schalter für alle Szenen, die das Spiel selbst statt als Video zeigen kann: Anflug in Echtzeit (`IntroFlight`),

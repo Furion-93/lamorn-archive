@@ -596,6 +596,7 @@ void GAME OnTheWay(u8* world, float seconds) {  // not with her boss
     if (gRun.passes && gRun.waits > 0) gRun.passes = false;
 }
 u8* Awake(u8* world, size_t i) {  // what stands there in the world's list, null: nothing that is awake
+    if (i >= 0x18000) return nullptr;  // the handle of nothing, ~0, points behind the end of the list
     u8* c = At<u8*>(world, 0x570160 + 16 * i);
     return c && (At<u32>(c, 0x18) & 0x1FFFF) == i && (At<u8>(c, 0x1C) & 0xF8) == 0xD8 ? c : nullptr;
 }

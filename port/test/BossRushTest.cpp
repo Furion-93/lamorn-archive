@@ -12,7 +12,7 @@ bool mp4x_viewer_on() { return false; }
 }
 
 namespace {
-u8 sWorld[0x6F0400], sGame[16], sState[0x81000], sSession[0x600];
+u8 sWorld[0x770200], sGame[16], sState[0x81000], sSession[0x600];
 Guid sRoom("11111111111111111111111111111111");
 float sEnergy = 99;
 double sAt[3] = {50, 0, 50}, sPlace[3] = {50, 0, 50};  // in the room, in the world
@@ -965,6 +965,7 @@ int main() {
         part(0x734 + i, sHealths[i], sHealthInfo[i], kNone), part(0x736 + i, sTurns[i], sTurnsInfo[i], kNone);
         At<u8*>(sHealths[i], kPhases) = sLefts[i], At<float>(sLefts[i], kVineLeft) = 15;
     }
+    At<size_t>(sWorld, 0x570160 + 16 * 0x1FFFF) = 1;  // behind the end of the list, where the handle of nothing points: must not be read
     At<u32*>(sCore, kVines) = sTwo, At<int>(sCore, kVineCount) = 2, At<int>(sCore, kCoreState) = kClosed, sGrown.clear();
     const auto passes = [&](double seconds) { for (double t = 0; t < seconds; t += 0.25) Pass(0.25); };
     At<float>(sLefts[0], kVineLeft) = At<float>(sLefts[1], kVineLeft) = 0, passes(20);

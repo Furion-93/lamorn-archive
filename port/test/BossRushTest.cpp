@@ -846,20 +846,18 @@ int main() {
     // a defeat, and on from the "last checkpoint": the room begins with the tunnel again, and he has no entrance
     sEnergy = 0, Pass(1), sEnergy = 99, Pass(3);
     CHECK(sBegun == started + 2 && Fights() && !gEx.fury);
-    // only his blow this time, and what comes before and after it is left out
+    // only the last of it this time, and that leads into the fight
     CHECK(mp4x_bossrush_shows(kEntrance.bytes) && gEx.brief);
     sScene = true, sStep = 600, Pass(0.05);
-    CHECK(gEx.covers && mp4x_bossrush_speed() == kAhead && !gEx.colour);
+    CHECK(gEx.covers && mp4x_bossrush_speed() == kAhead);
     sPaused = true, mp4x_bossrush_frame(sWorld, 0.05f * kAhead);  // the button leaves it out: the step was a long one
     for (int i = 0; i < 20; i++) mp4x_bossrush_frame(sWorld, 0.05f * mp4x_bossrush_speed());
     CHECK(gEx.covers);
     sPaused = false;
-    sStep = 1040, Pass(0.05);
-    CHECK(!gEx.covers && !gEx.veils && Near(mp4x_bossrush_speed(), 0.7) && mp4x_bossrush_eye(sWorld, sEye, &angle));
-    sStep = 1115, Pass(0.05);
-    CHECK(gEx.veils && !gEx.covers);
-    sStep = 1130, Pass(0.05);
-    CHECK(gEx.covers && gEx.colour == kVeil && !gEx.veils);
+    for (const int step : {1600, 1690}) {
+        sStep = step, Pass(0.05);
+        CHECK(!gEx.covers && !gEx.veils && mp4x_bossrush_speed() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle) && mp4x_bossrush_aura(&aura) && aura.turned == 1);
+    }
     sActorInfo[0x10] ^= 0xFF, sScene = false, sStep = 0, Pass(2);
     CHECK(gEx.stands && !gEx.covers && mp4x_bossrush_speed() == 1);
     mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), slowly(0.5);
@@ -877,19 +875,19 @@ int main() {
         for (int i = 0; i < 40 && gEnd == End::Shows; i++) slowly(0.05);
         CHECK(gEnd == End::Falls && sFired == std::vector<const u8*>{sRelays[0]} && mp4x_bossrush_speed() == 1);
         Pass(0.05);
-        CHECK(sFired.size() == 2 && sFired[1] == sRelays[1] && gEx.covers && gEx.colour == kVeil && mp4x_bossrush_harder(true) == 0);
+        CHECK(sFired.size() == 2 && sFired[1] == sRelays[1] && gEx.keeps && !gEx.covers && !gEx.silent && mp4x_bossrush_harder(true) == 0);
     };
     won(), sSceneName = kFalling.bytes, sScene = true, sStep = 5, Pass(0.05);
-    CHECK(gEx.covers && sFired.size() == 3 && mp4x_bossrush_shows(kFalling.bytes) && !mp4x_bossrush_shows(kRest.bytes));
+    CHECK(gEx.keeps && sFired.size() == 3 && mp4x_bossrush_shows(kFalling.bytes) && !mp4x_bossrush_shows(kRest.bytes));
     sStep = 400, Pass(0.05);
-    CHECK(!gEx.covers && gEnd == End::Falls && mp4x_bossrush_pace() == 1 && !port::message::Choosing() && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount == 0);
+    CHECK(!gEx.covers && !gEx.keeps && gEnd == End::Falls && mp4x_bossrush_pace() == 1 && !port::message::Choosing() && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount == 0);
     sStep = 970, Pass(0.05);
     CHECK(gEx.veils && gEnd == End::Falls && !gEx.silent);  // its track is heard from the last hit on
     sStep = 990, Pass(0.05);
     CHECK(gEnd == End::Asks && port::message::Choosing() && mp4x_bossrush_pace() == kIdle && !mp4x_bossrush_aura(&aura) && On());
     port::message::Choose("", {}, {}), slowly(0.1);  // another window took its place, and is gone: it opens again
     CHECK(gEnd == End::Asks && port::message::Choosing());
-    // the same again: from the start, with the clock at zero, and only his blow for an entrance
+    // the same again: from the start, with the clock at zero, and the short entrance
     sSceneName = nullptr, sScene = false, sStep = 0, gRun.defeats = 2, take(1), slowly(kDims + 0.1), Pass(2);
     CHECK(On() && gVisitsEx && !gRun.won && !gRun.clock && !gRun.defeats && gEnd == End::Shows && kBosses[kEx].room.Is(sTo) && mp4x_bossrush_pace() == 1);
     Arrive(), Pass(3);

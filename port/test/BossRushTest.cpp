@@ -44,9 +44,11 @@ void mp4x_story_back() { sBacks++; }
 bool mp4x_story_been(u8*, const u8*) { return sBeen; }
 void mp4x_story_move(u8*, const double* at) { sMoved++, std::copy(at, at + 3, sAt); }
 bool mp4x_paused(const u8*) { return sPaused; }
-bool mp4x_scene_runs() { return sScene; }
-int sStep = 0;  // of his entrance
-const u8* mp4x_scene_name(int* steps) { return *steps = sStep, sScene && sStep ? kEntrance.bytes : nullptr; }
+bool sStands = false;  // it is over, but its name still there
+bool mp4x_scene_runs() { return sScene && !sStands; }
+int sStep = 0;  // of his entrance, or of
+const u8* sSceneName = nullptr;
+const u8* mp4x_scene_name(int* steps) { return *steps = sStep, sScene && sStep ? sSceneName ? sSceneName : kEntrance.bytes : nullptr; }
 const u8* mp4x_story_room(const u8*) { return sInRoom ? sRoom.bytes : nullptr; }
 constexpr int kVarmis = [] { int i = 0; while (!kBosses[i].roams) i++; return i; }();
 int& sStory = sBeaten[kVarmis];  // his stage of the story: 4 or more, he is dead
@@ -87,6 +89,8 @@ void __real_Fn_710060B754(u8* self, u8*, void*, u64) { sTold = At<int>(self, 0x8
 void __real_Fn_71012162C4(u8*) {}
 u8* sArmsHere = nullptr;  // the relay that lets the drone be used
 int sArmed = 0;
+const u8* sEnds[3] = {};           // the relays for the end of Sylux EX
+std::vector<const u8*> sFired;  // those that were, in order
 u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u8*) {
     if (component == sArmsHere) {
         CHECK(state == kFires);
@@ -103,11 +107,38 @@ u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u
         }
         return sLeft += sLinks[0].message != kPlays, 0;
     }
+    if (std::find(std::begin(sEnds), std::end(sEnds), component) != std::end(sEnds)) return sFired.push_back(component), 0;
     CHECK(component == sTimer && (state == 0x8B072938 || (state == kFires && IsEx())));
     return sBegun++, 0;
 }
 
+// The whole entrance with its track, which runs at its own pace: `fps` images a second, one of `hitch` seconds at a step, a pause at another
+void TestTrack(float fps, float hitchAt = -1, float hitch = 0, float pauseAt = -1) {
+    Ex ex;
+    float last = 0, worst = 0;
+    for (int image = 1; image < 4000 && ex.time < 1570; image++) {
+        const float was = ex.time;
+        const double before = ex.sound;
+        IntroStep(&ex, ex.pace / 60, image);
+        if (image > 1 && ex.time >= kHeardFrom) CHECK(ex.sound == before && !(ex.cut && ex.cut->shot == Shot::Hidden && !ex.cut->heard));  // nothing is left out of it
+        const auto crosses = [&](float at) { return was < at && ex.time >= at; };
+        float took = 1 / fps;
+        if (crosses(hitchAt)) took = hitch;
+        if (crosses(pauseAt)) ex.pace = 1;  // as ExFrame does; the track is taken along by TrackWaits
+        if (ex.time < kHeardFrom) ex.sound = -ex.time / 60;  // SoundGoesTo; port::SoundSeconds stays 0 here
+        for (const float line : {890.0f, 1460.0f}) {
+            if (crosses(line)) CHECK(ex.time < line + 3);  // the hidden part ends where it has to
+            if (ex.time > line + 20 && ex.time < line + 110) worst = std::max(worst, std::fabs(ex.time + (float)ex.sound * 60));
+        }
+        ex.sound -= took, last = (float)image / fps;
+    }
+    std::printf("track: %.0f images a second, %.1f s, at most %.1f steps apart while he speaks\n", (double)fps, (double)last, (double)worst);
+    CHECK(ex.time >= 1570 && worst <= (fps < 40 ? 18 : hitch > 0.4f ? 10 : 6.5f));
+}
+
 int main() {
+    TestTrack(60), TestTrack(58), TestTrack(45), TestTrack(40), TestTrack(30);
+    TestTrack(60, 750, 0.3f), TestTrack(60, 1115, 0.2f), TestTrack(60, 1300, 0.5f), TestTrack(60, -1, 0, 690), TestTrack(60, -1, 0, 1255);
     namespace settings = port::settings;
     CHECK(Bosses("ice,volt,ice,nobody") == (std::vector<int>{4, 3}) && Bosses(nullptr).size() == kEx && Bosses("nobody").size() == kEx && Bosses("ex") == std::vector<int>{kEx});
     CHECK(Time(0) == "0:00.00" && Time(59.96) == "0:59.96" && Time(125.34) == "2:05.34");
@@ -742,21 +773,40 @@ int main() {
     CHECK(gEx.covers && gEntered && mp4x_bossrush_speed() == kAhead && mp4x_bossrush_pace() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));
     CHECK(gEx.time == 400 && (sStep++, Pass(0.05), Near(gEx.time, 403)));  // a step of 0.05 s
     At<u32>(sWorld, 8) = 1, sStep = 546, Pass(0.4);  // the world that is played
-    CHECK(!gEx.covers && mp4x_bossrush_speed() == 1 && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount < 0.6f);
+    CHECK(!gEx.covers && mp4x_bossrush_speed() < 1 && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount < 0.6f);
     CHECK(mp4x_bossrush_eye(sWorld, sEye, &angle) && Near(angle, 0.9) && sEye[1][3] > kHisPlace.y && std::fabs(sEye[0][3] - kHisPlace.x) < 12);
+    // once it is heard the track never jumps: each slow shot takes as long as it needs until what follows is as far
+    for (const Cut* cut = kShots; cut < std::end(kShots); cut++) {
+        if (cut->sound <= 0) continue;
+        const Cut& next = cut[1];
+        CHECK(next.from == cut->to && (next.sound > 0 || next.heard));
+        if (next.heard) CHECK(Near(cut->sound + (next.to - next.from) / next.pace, next.to));
+        const float begins = cut > kShots && cut[-1].sound > 0 ? cut[-1].sound : cut->from, pace = (cut->to - cut->from) / (cut->sound - begins);
+        CHECK(pace > 0.4f && pace < 0.8f && std::fabs(pace - cut->pace) < 0.03f);  // and is not too slow to look at
+    }
     for (const Cut& cut : kShots)
-        for (int i = 0; i < 2; i++) CHECK(cut.shot == Shot::Hidden || (cut.eye[i].z > 0.3f && cut.eye[i].y > 3));  // over the floor, not within him
+        for (int i = 0; i < 2; i++) CHECK(cut.shot != Shot::Ours || (cut.eye[i].z > 0.3f && cut.eye[i].y > 3));  // over the floor, not within him
     sStep = kStrikes + 10, Pass(0.05);
-    CHECK(mp4x_bossrush_speed() == kSlowly && mp4x_bossrush_pace() == 1);
+    CHECK(mp4x_bossrush_speed() < 1 && mp4x_bossrush_speed() >= kSlowest && mp4x_bossrush_pace() == 1 && gEx.tone == 1);
+    // the slow shot lasts as long as its track needs for what is left out after it
+    gEx.sound = -gEx.time / 60, Pass(0.05);
+    CHECK(Near(mp4x_bossrush_speed() * 100, 100 * (1124 - gEx.time) / (gEx.cut->sound - gEx.time)));
     sPaused = true, Pass(0.05);  // the menu is not slow
     CHECK(mp4x_bossrush_speed() == 1);
     sPaused = false, sStep++, Pass(0.05);
-    CHECK(mp4x_bossrush_speed() == kSlowly);
+    CHECK(mp4x_bossrush_speed() < 0.5f);
+    // what is left out between two shots is hidden, but heard
+    sStep = 1300, gEx.time = 1300, gEx.counted = 1299, gEx.sound = -(1460 - 160 / kAhead) / 60, mp4x_bossrush_frame(sWorld, 0);
+    CHECK(gEx.covers && !gEx.silent && Near(mp4x_bossrush_speed(), kAhead));
+    gEx.sound = -1480 / 60.0, gEx.counted = 1299, mp4x_bossrush_frame(sWorld, 0);  // late
+    CHECK(mp4x_bossrush_speed() == kQuickly);
+    sStep = kStrikes + 20, Pass(0.05);
+    CHECK(!gEx.covers && mp4x_bossrush_speed() < 1);
     sActorInfo[0x10] ^= 0xFF, gEx.actor = 0, Pass(0.05);  // left out by a button: nothing of it stays
     CHECK(mp4x_bossrush_speed() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));
     sActorInfo[0x10] ^= 0xFF, Pass(0.4);
     sStep = kCalms, Pass(0.05);
-    CHECK(mp4x_bossrush_speed() == 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));  // the game's own shot
+    CHECK(mp4x_bossrush_speed() < 1 && !mp4x_bossrush_eye(sWorld, sEye, &angle));  // the game's own shot
     gEx.first = false, sStep = kClenches + 50, Pass(0.05);
     CHECK(mp4x_bossrush_aura(&aura) && aura.place[0] == 23 && aura.place[1] == 6 && aura.place[2] == 33);
     sStep = kStrikes, Pass(0.05);
@@ -801,16 +851,71 @@ int main() {
     CHECK(!gEx.covers && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.strict == 1);
     // a defeat, and on from the "last checkpoint": the room begins with the tunnel again, and he has no entrance
     sEnergy = 0, Pass(1), sEnergy = 99, Pass(3);
-    CHECK(!mp4x_bossrush_shows(kEntrance.bytes));
     CHECK(sBegun == started + 2 && Fights() && !gEx.fury);
+    // only his blow this time, and what comes before and after it is left out
+    CHECK(mp4x_bossrush_shows(kEntrance.bytes) && gEx.brief);
+    sScene = true, sStep = 600, Pass(0.05);
+    CHECK(gEx.covers && mp4x_bossrush_speed() == kAhead && !gEx.colour);
+    sPaused = true, mp4x_bossrush_frame(sWorld, 0.05f * kAhead);  // the button leaves it out: the step was a long one
+    for (int i = 0; i < 20; i++) mp4x_bossrush_frame(sWorld, 0.05f * mp4x_bossrush_speed());
+    CHECK(gEx.covers);
+    sPaused = false;
+    sStep = 1040, Pass(0.05);
+    CHECK(!gEx.covers && !gEx.veils && Near(mp4x_bossrush_speed(), 0.7) && mp4x_bossrush_eye(sWorld, sEye, &angle));
+    sStep = 1115, Pass(0.05);
+    CHECK(gEx.veils && !gEx.covers);
+    sStep = 1130, Pass(0.05);
+    CHECK(gEx.covers && gEx.colour == kVeil && !gEx.veils);
+    sActorInfo[0x10] ^= 0xFF, sScene = false, sStep = 0, Pass(2);
+    CHECK(gEx.stands && !gEx.covers && mp4x_bossrush_speed() == 1);
     mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), slowly(0.5);
     CHECK(mp4x_bossrush_aura(&aura) && aura.amount > 0 && aura.amount < 0.1f && aura.breaks > 0.2f && aura.breaks < 0.5f && aura.wave > 5 && gEx.tone == kDeep);  // it bursts
     gRun.blow = false, gPace = 1, Pass(0.05);  // ended early: it does not come back whole
     CHECK(!mp4x_bossrush_aura(&aura));
     gRun.blow = true, gPace = kSlow;
-    slowly(kBlow + kFades + 0.5);
+    // the room's scene of his end: what would lead on from it is put to sleep a step before
+    static u8 sRelays[3][0x20], sRelayInfo[3][0x40];
+    const Guid* const relays[3] = {&kStays, &kFells, &kMaySkip};
+    for (size_t i = 0; i < 3; i++) part(0x720 + i, sRelays[i], sRelayInfo[i], *relays[i]), sEnds[i] = sRelays[i];
+    const auto won = [&] {
+        sFired.clear(), slowly(kBlow - gRun.since);
+        CHECK(gEnd == End::Shows);
+        for (int i = 0; i < 40 && gEnd == End::Shows; i++) slowly(0.05);
+        CHECK(gEnd == End::Falls && sFired == std::vector<const u8*>{sRelays[0]} && mp4x_bossrush_speed() == 1);
+        Pass(0.05);
+        CHECK(sFired.size() == 2 && sFired[1] == sRelays[1] && gEx.covers && gEx.colour == kVeil && mp4x_bossrush_harder(true) == 0);
+    };
+    won(), sSceneName = kFalling.bytes, sScene = true, sStep = 5, Pass(0.05);
+    CHECK(gEx.covers && sFired.size() == 3 && mp4x_bossrush_shows(kFalling.bytes) && !mp4x_bossrush_shows(kRest.bytes));
+    sStep = 400, Pass(0.05);
+    CHECK(!gEx.covers && gEnd == End::Falls && mp4x_bossrush_pace() == 1 && !port::message::Choosing() && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount == 0);
+    sStep = 970, Pass(0.05);
+    CHECK(gEx.veils && gEnd == End::Falls && !gEx.silent);  // its track is heard from the last hit on
+    sStep = 990, Pass(0.05);
+    CHECK(gEnd == End::Asks && port::message::Choosing() && mp4x_bossrush_pace() == kIdle && !mp4x_bossrush_aura(&aura) && On());
+    port::message::Choose("", {}, {}), slowly(0.1);  // another window took its place, and is gone: it opens again
+    CHECK(gEnd == End::Asks && port::message::Choosing());
+    // the same again: from the start, with the clock at zero, and only his blow for an entrance
+    sSceneName = nullptr, sScene = false, sStep = 0, gRun.defeats = 2, take(1), slowly(kDims + 0.1), Pass(2);
+    CHECK(On() && gVisitsEx && !gRun.won && !gRun.clock && !gRun.defeats && gEnd == End::Shows && kBosses[kEx].room.Is(sTo) && mp4x_bossrush_pace() == 1);
+    Arrive(), Pass(3);
+    CHECK(Fights() && gEx.brief);
+    // the scene does not come: the window all the same; closed, it leads home, where nothing is left to be told
+    Pass(kNoScene + 2), mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), won(), Pass(kComes + 0.2);
+    CHECK(gEnd == End::Asks && port::message::Choosing());
+    take(1), slowly(kDims + 0.1), Pass(2), Arrive(), Pass(3 + kNoScene + 2);
+    // a button leaves it out: its name stays, but the scene runs no more
+    mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), won(), sSceneName = kFalling.bytes, sScene = true, sStep = 400, Pass(0.5);
+    CHECK(gEnd == End::Falls && !gEx.covers);
+    sStands = true, Pass(0.1), sStands = false, Pass(0.1);  // only a long image
+    CHECK(gEnd == End::Falls);
+    sStands = true, Pass(0.3), sStands = false;
+    CHECK(gEnd == End::Asks && gEx.covers && mp4x_bossrush_shows(kFalling.bytes));
+    take(-1), slowly(0.1);
+    CHECK(gEnd == End::Leaves && mp4x_bossrush_shows(kFalling.bytes));
+    sSceneName = nullptr, sScene = false, sStep = 0, slowly(kDims + 0.1), Pass(2);
     CHECK(!On() && !gVisitsEx);
-    CHECK(kCamp.Is(sTo) && !gNews.empty());
+    CHECK(kCamp.Is(sTo) && gNews.empty());
     CHECK(!mp4x_bossrush_aura(&aura));
     CHECK(mp4x_bossrush_harder(true) == 1 && phase(0) == 0);
     Arrive(), Pass(2);

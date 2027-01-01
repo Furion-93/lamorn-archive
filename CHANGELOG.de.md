@@ -68,7 +68,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   zwischen Auftritt und Kampf nicht mehr kurz aus, und sein Lebensbalken ist von Anfang an voll. Der Auftritt hat jetzt
   eigene Kameras in der Arena und dauert rund 17 statt 27 Sekunden; Stimme, Musik und Geräusche passen dazu. Beginnt eine Phase,
   laufen Spiel und Ton für etwa eine halbe Sekunde langsamer. Kurz vor seinem Ende klingt alles dumpfer, und ein Herz schlägt. Beim letzten
-  Treffer zerspringt seine Aura in Splitter, und der Ton zieht sich mit der Zeitlupe. Auf einer echten Grafikkarte wurde das noch nicht gesehen
+  Treffer zerspringt seine Aura in Splitter, und der Ton zieht sich mit der Zeitlupe. Zwischen den Einstellungen des Auftritts blendet das Bild
+  durch die Farbe seiner Aura, und die Musik läuft ohne Unterbrechung. Nach einer Niederlage und bei einem neuen Versuch dauert der Auftritt nur
+  zwei Sekunden. Nach einem Sieg kommt eine Szene, die sich überspringen lässt, und dann ein Ergebnisbild mit Zeit, Bestzeit und Versuchen:
+  zurück ins Basislager oder noch einmal kämpfen. Auf einer echten Grafikkarte wurde das noch nicht gesehen
 - Behoben: Wer genau beim letzten Treffer eines Bosses zum Titelbild ging, konnte danach im verlangsamten Spiel landen
 - **Vulkan mit manchen Grafiktreibern:** Das Wetter, die Tageszeit, das Licht im Zwischenraum des Boss-Rush und andere Effekte des Ports fehlten,
   wenn der Treiber sehr wenig Platz für die Werte eines Shaders bietet. Wir konnten das nachstellen und beheben, aber nicht auf so einer Karte testen

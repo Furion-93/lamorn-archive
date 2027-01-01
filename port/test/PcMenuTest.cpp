@@ -1094,5 +1094,11 @@ int main(int, char**) {
         const auto at = [&](size_t i) { return (unsigned)(uint8_t)b[i] | (unsigned)(uint8_t)b[i + 1] << 8; };
         CHECK(b.size() == 16 && at(0) == 0xFFFF && at(2) == 0xFFFF && at(8) > 0xE000 && at(10) < 0x1000 && at(12) == 0x5050 && at(14) == 0x5050);
     }
+    {  // which version this is, below the title's menu
+        using pcmenu::VersionText;
+        CHECK(VersionText("0.5.0 pre-release", "1234abcd", nullptr) == u"v0.5.0 (Pre-Release), Build 1234abcd" && VersionText("0.5.0 pre-release", "1234abcd", "0.5.0") == u"v0.5.0 (Pre-Release)");
+        CHECK(VersionText("0.5.0 pre-release", "1234abcd", "0.6.0") == u"v0.6.0" && VersionText("0.6.0", "1234abcd", "0.6.0") == u"v0.6.0");
+        CHECK(VersionText("", "1234abcd", "") == u"Build 1234abcd" && VersionText("", "", nullptr).empty());
+    }
     return Done();
 }

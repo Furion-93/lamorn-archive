@@ -91,9 +91,9 @@ GLuint PassSampler() {
     }
     return sampler;
 }
-void PassDraw(GLuint program, GLuint texture, const port::Rect& to, GLuint second = 0) {
+void PassDraw(GLuint program, GLuint texture, const port::Rect& to, GLuint second = 0, GLuint own = 0) {  // own: a sampler, else the one of all passes
     static GLuint vao = 0;
-    const GLuint sampler = PassSampler();
+    const GLuint sampler = own ? own : PassSampler();
     if (!vao) glf.CreateVertexArrays(1, &vao);
     glf.Viewport(to.x, to.y, to.w, to.h);
     glf.UseProgram(program);

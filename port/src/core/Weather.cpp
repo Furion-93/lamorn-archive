@@ -265,6 +265,8 @@ std::atomic<float> gThunderAway{1000};
 std::atomic<int64_t> gAlive{-100000};  // when the world last told of itself: for the sound, which fades
 
 int64_t Now() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+std::atomic<float> gBreeze{0};
+std::atomic<int64_t> gBreezed{-100000};
 bool Alive() { return Now() - gAlive < 700; }
 
 }  // namespace
@@ -362,6 +364,8 @@ struct Low {  // one-pole low pass
 };
 }  // namespace
 
+void Breeze(float level) { gBreeze = level, gBreezed = Now(); }
+
 void AddSound(float* left, float* right, int count, int rate) {
     static float wind = 0, rain = 0, rumble = 0, gust = 0, loud = 1;
     static int strikes = 0, wait = -1;
@@ -369,7 +373,7 @@ void AddSound(float* left, float* right, int count, int rate) {
     static Low windLow[2], windBody[2], rainLow[2], deep, deeper;
     static double phase = 0;
     const bool alive = Alive();
-    const float toWind = alive ? gWind.load() : 0.0f, toRain = alive ? gRain.load() : 0.0f;
+    const float toWind = std::max(alive ? gWind.load() : 0.0f, Now() - gBreezed < 700 ? gBreeze.load() : 0.0f), toRain = alive ? gRain.load() : 0.0f;
     if (const int s = gThunder; s != strikes) {  // the sound comes after the light, and from far away only a little of it
         const float away = gThunderAway;
         strikes = s, wait = (int)((float)rate * std::clamp(away / 343, 0.3f, 12.0f)), loud = 1.2f / (1 + away / 700);

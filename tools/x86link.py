@@ -1129,12 +1129,30 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 '_Z10Init978E2CP9Obj978E2CPhS1_',   # these seven: SaveSlots.cpp
                 'Fn_7100C43F7C',   # AfterFinish.cpp
                 'Fn_7100EB0BE8', 'Fn_7100EB0D64', 'Fn_710093E1C8',   # LiveEnding.cpp
-                '_Z11Init11DE168P10Obj11DE168f', 'Fn_7100975930', 'Fn_71005446B0', '_Z10InitEAFF1CP9ObjEAFF1CPhm',   # TitleWorld.cpp
+                '_Z11Init11DE168P10Obj11DE168f', 'Fn_7100975930', 'Fn_71005446B0', '_Z10InitEAFF1CP9ObjEAFF1CPhm', '_Z18UpdateSlotChannelsP9AudioSlotPvf',   # TitleWorld.cpp
                 '_Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose')   # LiveShots.cpp
 
 
 # not vectorized: g++ 13 for Windows ends with an internal error in big functions that keep such a value across calls
 LAUNCHER_FLAGS = ['-std=gnu++20', '-O2', '-fno-tree-vectorize', '-fno-tree-slp-vectorize', '-DMP4PORT_GAME_ABI=1']
+
+
+def commit():
+    """the commit this is built from, short; empty without git"""
+    try:
+        r = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--short=8', 'HEAD'], capture_output=True, text=True)
+    except OSError:
+        return ''
+    return r.stdout.strip() if not r.returncode else ''
+
+
+def release():
+    """the newest release, for the title's menu: '0.5.0' or '0.5.0 pre-release'"""
+    with open(os.path.join(ROOT, 'port', 'release.txt'), encoding='utf-8') as f:
+        text = f.read().strip()
+    if not re.fullmatch(r'\d+(\.\d+){1,3}( pre-release)?', text):
+        raise SystemExit(f'port/release.txt: {text!r} is no version')
+    return text
 
 
 def link_exe(objs, data_s, port_lib, extra=()):
@@ -1148,7 +1166,8 @@ def link_exe(objs, data_s, port_lib, extra=()):
     launcher = []
     for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Approach', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'LiveEnding', 'TitleWorld', 'LiveShots', 'SaveSlots', 'Stalls'):
         launcher.append(os.path.join(OUT, f'launcher_{name}.o'))
-        r = subprocess.run([gxx, *LAUNCHER_FLAGS, '-c', os.path.join(ROOT, 'port', 'launcher', name + '.cpp'),
+        build = [f'-DMP4_BUILD="{commit()}"', f'-DMP4_RELEASE="{release()}"'] if name == 'PcMenu' else []  # seen in the title's menu
+        r = subprocess.run([gxx, *LAUNCHER_FLAGS, *build, '-c', os.path.join(ROOT, 'port', 'launcher', name + '.cpp'),
                             '-I', os.path.join(ROOT, 'port', 'include')] + cflags + ['-o', launcher[-1]],
                            capture_output=True, text=True, env=env)
         if r.returncode:

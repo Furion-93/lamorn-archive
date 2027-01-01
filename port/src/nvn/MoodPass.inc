@@ -31,6 +31,7 @@ struct Before {
         return true;
     }
 };
+#include "SoftPass.inc"
 PassShader kMood{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
@@ -74,7 +75,7 @@ void main() {
         lit = pow(max(lit, vec3(0.0)), vec3(pool));  // deeper in the evening: only the sun stays as light as it is
         float left = pos.x / 0.32, right = (1.0 - pos.x) / 0.20, bright = dot(lit, vec3(0.2126, 0.7152, 0.0722));
         float open = (1.0 - exp(-left * left) * (1.0 - smoothstep(0.32, 0.52, pos.y))) * (1.0 - exp(-right * right) * (1.0 - smoothstep(0.03, 0.26, pos.y)));
-        lit *= mix(vec3(0.84, 0.76, 1.20) / (1.0 - wide * bright), vec3(1.0), open * (0.7 + 0.3 * smoothstep(0.0, 0.22, pos.y)));
+        lit *= mix(vec3(0.84, 0.76, 1.20) / (1.0 - wide * bright), vec3(1.0), max(open * (0.7 + 0.3 * smoothstep(0.0, 0.22, pos.y)), halfX));
     }
     lit = mix(lit, door * (0.07 + 2.2 * grey) + vec3(0.6 * grey * grey), is);  // brighter than it was: it glows
     lit = pow(max(lit, vec3(0.0)), vec3(1.0 / 2.2));
@@ -94,6 +95,7 @@ void Mood(GpuState& g, const MoodCmd& c) {
     const float* const part = world ? world->part : nullptr;
     if (!depth || !glf.IsTexture(depth)) return port::LogOnce("mood", "gl: no depth for the light of the rest room"), (void)0;
     if (!program && !(program = PassProgram(kMood, "the rest room keeps its light"))) return failed = true, (void)0;
+    if (c.mood.wide < 0) Soften(g, c, depth, part);
     if (cut != c.mood.cut) cut = c.mood.cut, std::swap(before, earlier);  // the last picture stays as it is
     if (!before.Take(g, "mood", "no picture for the light of the rest room")) return;
     glf.ProgramUniform1i(program, 0, 0);

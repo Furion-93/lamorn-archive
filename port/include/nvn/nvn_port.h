@@ -7,6 +7,7 @@
 #include <string>
 
 #include "port/BikeTune.h"
+#include "port/DustTrail.h"
 #include "port/DayTime.h"
 #include "port/Weather.h"
 
@@ -59,6 +60,8 @@ void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weat
 void DrawSky(NVNcommandBuffer* commands, const WeatherView& view, const daytime::Sky& sky);
 // The trail of light behind the bike over the same picture (port/BikeTune.h)
 void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketune::TrailPoint* points, int count, uint32_t rgb, float wide = 1);
+// The sand it throws up (port/DustTrail.h), behind the title's menu
+void DrawDust(NVNcommandBuffer* commands, const WeatherView& view, const dust::Light& light, const dust::Puff* puffs, int count);
 // The light at the front of the bike on the land, and its beam in the air; after the time of day, before the weather
 void DrawLamp(NVNcommandBuffer* commands, const WeatherView& view, const biketune::Lamp& lamp);
 // The gradients the bike glows with (src/nvn/Ramps.cpp): in this colour, 0..1 each; null: as the game has it. How many of its textures are there
@@ -75,10 +78,19 @@ struct Mood {  // the rest room of the boss rush
     float pool = 1;
     float lamp[2] = {}, wide = 0;           // and a light from above in the door's colour: its place from the door, along the wall and into the room; radius, 0 none
                                             // (below 0: the title's menu stands on the left, and so hard is bright sand held down there. Then lamp[0] is how much of
-                                            // the last picture before a cut is still seen, 0..1, and `cut` counts these. pool: above 1 what is not bright gets darker)
+                                            // the last picture before a cut is still seen, 0..1, and `cut` counts these. pool: above 1 what is not bright gets darker. half[0]: 0..1, so much
+                                            // of the menu is not there yet)
     int cut = 0;
+    float focus = 0, soft = 0;              // at the title: what is farther away than this (meters) gets out of focus, at most so much (heights of the picture)
 };
 void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& mood);
+struct TitleFilm {  // over the title (port/TitleFilm.h): the film whose ring opens, and the logo
+    int64_t us = -1;                  // its picture of this time; below 0: none
+    float fades = 0;                  // above 0: no ring in it, all of it is seen so much (0..1)
+    float logo = 0;                   // how much of it is seen
+    float x = 0, y = 0, width = 0;    // its middle in the picture, from the left and from the top, and its width as a part of a picture of 16:9
+};
+void DrawTitleFilm(NVNcommandBuffer* commands, const TitleFilm& title);
 struct Burst {  // the last blow of a fight in the boss rush: the picture runs outward from where it hit, with sparks
     float amount = 0, flash = 0;  // 0..1; flash: white where it hit
     float seconds = 0;            // since the blow, for the sparks

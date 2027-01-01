@@ -369,7 +369,8 @@ void TestWay() {
 }
 }  // namespace
 
-bool mp4x_title_place() { return false; }  // TitleWorld.cpp
+float mp4x_title_rolled() { return -1; }
+int mp4x_title_film() { return 0; }  // TitleWorld.cpp
 
 extern "C" {
 u8* gTheFilms __asm__("g_7101882698") = gFilms;

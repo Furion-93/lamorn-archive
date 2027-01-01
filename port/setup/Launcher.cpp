@@ -153,6 +153,7 @@ Process Play(std::wstring* problem, std::wstring* note = nullptr) {
     set(L"MP4_CACHE", setup::CacheFolder(gGame));
     if (!GetEnvironmentVariableW(L"MP4_MODS", nullptr, 0)) set(L"MP4_MODS", gGame / "mods");
     set(L"MP4X_LAUNCHER", L"1");
+    if (*setup::update::kVersion) set(L"MP4X_VERSION", setup::update::kVersion);  // seen in the title's menu
     const path log = LogFile();
     const Process p = Start(&log);
     if (!p.handle) *problem = StartProblem(p.error);

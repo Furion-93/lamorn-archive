@@ -135,6 +135,7 @@ const std::vector<Entry>* PageSet::Entries() const {
 int gTab = 0;                          // its place with the focus
 bool Overview() { return gTab == kTabOverview; }  // else the state that both share shows the page of the bike
 Ref gTabList, gLeftList, gFigure;
+bool gMainOpen = false;  // the first page of the title's menu
 struct {
     int tab = -1, left = -1;           // place in the bar, entry on the left of the options
     int pages[3] = {-1, -1, -1};       // of our pages: "PC Settings", bike, overview
@@ -755,6 +756,13 @@ void Upper(std::u16string* s) {
 
 bool gFocusChanged = false;  // the row with the focus is a setting that is not at its standard: Y sets it back
 
+#ifndef MP4_BUILD
+#define MP4_BUILD ""  // tools/x86link.py: the commit
+#endif
+#ifndef MP4_RELEASE
+#define MP4_RELEASE ""  // and port/release.txt
+#endif
+
 // changes the text the game looked up for a component; true: it depends on our state
 bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std::u16string* out) {
     Row row;
@@ -765,6 +773,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
     }
     if (ListText(key, out) || AchText(key, out)) return true;
     if (!BikeSource(key).empty()) return *out = in, true;
+    if (key == "Port_Version") return *out = port::pcmenu::VersionText(MP4_RELEASE, MP4_BUILD, std::getenv("MP4X_VERSION")), true;
     if (key == "HUD_ViolaSpeedLimitedArea") return *out = settings::Value(settings::BikeLimit) ? in : u"", true;
     if (const int title = TitleRowOf(key); title >= 0) {
         const TitleRows now = TitlesNow();
@@ -1269,6 +1278,8 @@ GAME u64 __wrap__ZN16COptionComponent13HandleMessageEP7MessageP12StateContext(u8
     return __real__ZN16COptionComponent13HandleMessageEP7MessageP12StateContext(self, world, message);
 }
 
+GAME bool mp4x_main_menu() { return gMainOpen; }  // TitleWorld.cpp
+
 GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message) {
     const u32 id = Id(message);
     if (id == kQuitGame) {
@@ -1288,6 +1299,7 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
         return 0;
     }
     if (id >= kListGallery && id < kListGallery + kGalleryTabs) return gGallery.lists[id - kListGallery].Set(self, world), 0;
+    if (id == kMainOpens || id == kMainCloses) return gMainOpen = id == kMainOpens, 0;
     if (id == kNoteLeft) return gLeftList.Set(self, world), 0;
     if (id >= kSlotRow && id < kSlotRow + port::slots::kRows) return port::slots::RowFocused(self, world), 0;
     for (PageSet* s : {&gTitle, &gPause, &gBike})

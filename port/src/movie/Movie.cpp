@@ -10,6 +10,7 @@
 #include "port/FilmRest.h"
 #include "port/Port.h"
 #include "port/Settings.h"
+#include "port/TitleFilm.h"
 
 #include <algorithm>
 #include <atomic>
@@ -1139,6 +1140,7 @@ private:
         size_t bytes = (size_t)w * h * 4;
         if (mTexels.size() < bytes) mTexels.resize(bytes);
         host::FrameToRgb32(f, w, h, mTexels.data(), order);
+        port::titlefilm::Take(mTexels.data(), w, h, order == kBgra, f.timeUs);
         struct {
             int xoffset, yoffset, zoffset, width, height, depth;
         } region = {0, 0, 0, w, h, 1};

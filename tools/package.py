@@ -120,6 +120,8 @@ def set_version(text):
     VERSION = text
     if not text:
         print('no --version: this launcher will not look for updates')
+    elif text != x86link.release().split()[0]:
+        print(f'port/release.txt says {x86link.release()}: change it, and link again, so that the title shows {text} as a pre-release or not')
 
 
 def version_flags():

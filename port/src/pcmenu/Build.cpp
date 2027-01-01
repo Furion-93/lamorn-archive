@@ -405,8 +405,26 @@ void TellMode(Scene& s) {
     s.Connect(kCloses, sRelay, mDeactivate, text);
 }
 
+// Below the main menu, small: which version this is (ChangeText in launcher/PcMenu.cpp). For reports of errors, and for pictures in them
+void TellVersion(Scene& s) {
+    constexpr int kMenu = 21061, kText = 20650, kTextc = 3617, kOpens = 6356, kCloses = 6358;
+    constexpr uint32_t pColour = 0x9BCEFD83, pBelow = 0xB95B016E;
+    for (uint32_t must : {(uint32_t)pTextKey, pColour}) Require(!s.Prop(kTextc, must).empty(), "a text for the version");
+    const Map m = s.Clone(kText, kMenu);
+    const int text = m.at(kText), textc = m.at(kTextc);
+    s.Move(text, -1.85f);
+    s.Shrink(text, 0.55f);
+    s.SetProp(textc, pTextKey, s.TextRef("Port_Version"));
+    for (uint32_t colour : {pColour, pBelow})
+        if (!s.Prop(textc, colour).empty()) s.SetProp(textc, colour, Pack(0.50f, 0.60f, 1.0f, 0.75f));
+    s.Connect(kOpens, sRelay, mActivate, text);
+    s.Connect(kCloses, sRelay, mDeactivate, text);
+}
+
 // The main menu over the desert (settings::TitlePlace): its blue is made for a dark film and gets lost on sand in the sun
 void BrightMenu(Scene& s) {
+    constexpr int kOpens = 6356, kCloses = 6358, kList = 2203;  // of its first page
+    s.Connect(kOpens, sRelay, kMainOpens, kList), s.Connect(kCloses, sRelay, kMainCloses, kList);  // the logo over the title is there with it only
     constexpr int kMenu = 21061, kPrompts[] = {3502, 3503, 3504, 3505, 3506, 3507, 3508, 3509};  // the latter: the texts of the buttons below, on the other pages too
     constexpr uint32_t pColour = 0x9BCEFD83, pBelow = 0xB95B016E;  // the colour, and what it turns into towards the foot of the letters
     const Bytes kWaits = Pack(0.50f, 0.60f, 1.0f, 1.0f);
@@ -444,6 +462,11 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vec
         } catch (const SceneError& e) {
             Log("title: its menu keeps its colours: %s", e.what());
         }
+    try {
+        TellVersion(s);
+    } catch (const SceneError& e) {
+        Log("title: it does not tell the version: %s", e.what());
+    }
     SkipIntro(s);
     if (settings::AtStart(settings::BossRush)) MenuWithoutSave(s), TellMode(s);
     UnlockHard(s);

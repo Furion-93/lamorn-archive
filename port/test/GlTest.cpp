@@ -17,6 +17,7 @@ int CompileThreads();
 #include "port/Port.h"
 #include "port/Settings.h"
 #include "port/ShadersAhead.h"
+#include "port/TitleFilm.h"
 
 #include "MaxwellAsm.h"
 #include "FeedbackLayout.h"
@@ -6195,6 +6196,108 @@ static void Run() {
             CHECK((texel[0] & 0xFF) > 150 && (texel[0] & 0xFF) > (texel[0] >> 16 & 0xFF) && !(texel[1] & 0xFFFFFF) && !(texel[2] & 0xFFFFFF));
             const uint32_t gateAt = texel[3] & 0xFFFFFF ? texel[3] : texel[4];
             CHECK((gateAt >> 16 & 0xFF) > 150 && (gateAt >> 16 & 0xFF) > (gateAt & 0xFF) + 50);
+        }
+        // the sand behind it (port/DustTrail.h): a cloud to the right, one behind the wall on the left; the sun behind it shines through, and the order they come in does not count
+        {
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            const auto cloud = [&](float sunAt, bool turned, const int (&at)[2]) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferClearColor(&cb, 0, black, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 384, 432);
+                nvnCommandBufferClearDepthStencil(&cb, 0.5f, 1, 0, 0xFF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                port::dust::Puff puffs[3] = {{{12, 2, 5}, 1.5f, 0.6f, 1, 0.3f, 1}, {{12, 2, 4}, 1.5f, 0.6f, 1, 0.7f, 1}, {{8, 2, 5}, 1.5f, 1, 1, 0.5f, 1}};
+                if (turned) std::swap(puffs[0], puffs[1]);
+                port::nvn::DrawDust(reinterpret_cast<NVNcommandBuffer*>(&cb), view, {{0, 0, sunAt}, {1, 0.7f, 0.5f}, {0.3f, 0.3f, 0.3f}}, puffs, 3);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                uint32_t texel = 0;
+                const CopyRegion region{at[0], at[1], 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &region, &texel);
+                return texel;
+            };
+            const int in[2] = {538, 216}, hidden[2] = {230, 216}, beside[2] = {538, 30};
+            const uint32_t against = cloud(-1, false, in), with = cloud(1, false, in);
+            std::printf("dust: %08X against the sun, %08X with it, behind the wall %08X\n", against, with, cloud(-1, false, hidden));
+            CHECK((with & 0xFF) > 60 && (with & 0xFF) > (with >> 16 & 0xFF) && !(cloud(-1, false, hidden) & 0xFFFFFF) && !(cloud(-1, false, beside) & 0xFFFFFF));
+            CHECK((against & 0xFF) > 60 && cloud(-1, true, in) == against);
+        }
+        // the title's film whose ring opens (port/TitleFilm.h): the world in the ring, the film around it, nothing beside a film of 16:9; and the logo the right way up
+        {
+            using namespace port::titlefilm;
+            std::vector<uint8_t> film((size_t)(4 * Cutter::kWide * Cutter::kHigh));
+            for (int y = 0; y < Cutter::kHigh; y++)
+                for (int x = 0; x < Cutter::kWide; x++) film[(size_t)(4 * (y * Cutter::kWide + x)) + (y < Cutter::kHigh / 2 ? 0 : 2)] = 200;  // red above, blue below
+            Watch(Film::Logo);
+            for (int n = 0; n < 80; n++) Take(film.data(), Cutter::kWide, Cutter::kHigh, false, 300000 + n);
+            Watch(Film::Opens);
+            Take(film.data(), Cutter::kWide, Cutter::kHigh, false, 667000);
+            for (int i = 0; i < 500 && !Logo(); i++) SDL_Delay(10);
+            Watch(Film::None);
+            CHECK(Logo() != nullptr);
+            const auto pixel = [&](const port::nvn::TitleFilm& title, int width, int x, int y) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferClearColor(&cb, 0, green, 0xF);
+                nvnCommandBufferSetViewport(&cb, 0, 0, (float)width, 432);
+                port::nvn::DrawTitleFilm(reinterpret_cast<NVNcommandBuffer*>(&cb), title);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                uint32_t texel = 0;
+                const CopyRegion region{x, y, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &region, &texel);
+                return texel & 0xFFFFFF;
+            };
+            const port::nvn::TitleFilm ring{667000}, logo{-1, 0, 1, 0.5f, 0.3f, 0.5f};
+            const uint32_t none = pixel({}, 768, 384, 216), inside = pixel(ring, 768, 384, 260), one_end = pixel(ring, 768, 30, 20), other_end = pixel(ring, 768, 30, 410);
+            std::printf("title film: world %06X, in the ring %06X, film %06X %06X\n", none, inside, one_end, other_end);
+            CHECK((inside >> 8 & 0xFF) > (none >> 8 & 0xFF) - 3 && !(one_end >> 8 & 0xFF) && !(other_end >> 8 & 0xFF));
+            CHECK((one_end == 0x0000C8 && other_end == 0xC80000) || (one_end == 0xC80000 && other_end == 0x0000C8));
+            CHECK(pixel(ring, 432, 216, 20) == 0 && pixel(ring, 432, 216, 410) == 0);  // a narrow picture: black over and under it
+            const bool low = other_end == 0x0000C8;  // the first row lies at the bottom
+            const int middle = (int)(432 * (low ? 0.7f : 0.3f)), up = low ? 30 : -30;  // the letters: 0.3 from the top
+            const uint32_t above = pixel(logo, 768, 384, middle + up), below = pixel(logo, 768, 384, middle - up), beside = pixel(logo, 768, 60, middle);
+            std::printf("title logo: %06X above, %06X below, %06X beside it\n", above, below, beside);
+            CHECK((above & 0xFF) > 150 && (below >> 16 & 0xFF) > 150 && beside == none);
+        }
+        // out of focus (Mood::soft): an edge far away gets soft, one as near as she is stays, and nothing of what is near runs into the land behind it
+        {
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {0, 2, 0}, -1.0f, -0.2f};
+            const auto edge = [&](float soft, int x, int y) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferClearColor(&cb, 0, black, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+                nvnCommandBufferSetScissor(&cb, 384, 0, 384, 432);
+                nvnCommandBufferClearColor(&cb, 0, green, 0xF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 768, 200);
+                nvnCommandBufferClearDepthStencil(&cb, 0.95f, 1, 0, 0xFF);  // 2 m away
+                nvnCommandBufferSetScissor(&cb, 0, 0, 300, 200);
+                nvnCommandBufferClearColor(&cb, 0, green, 0xF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                port::nvn::Mood mood;
+                mood.place[1] = -100000, mood.wide = -0.001f, mood.focus = 3, mood.soft = soft, mood.half[0] = 1;
+                port::nvn::DrawMood(reinterpret_cast<NVNcommandBuffer*>(&cb), view, mood);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                uint32_t texel = 0;
+                const CopyRegion region{x, y, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &region, &texel);
+                return (int)(texel >> 8 & 0xFF);
+            };
+            const int full = edge(0, 700, 300), sharp = edge(0, 382, 300), soft = edge(0.01f, 382, 300), near = edge(0.01f, 382, 100), behind = edge(0.01f, 150, 203);
+            std::printf("out of focus: %d of %d beside an edge far away, %d without, %d near, %d behind what is near\n", soft, full, sharp, near, behind);
+            CHECK(soft > full / 5 && soft < full && sharp < 4 && near < 4 && behind < 4 && edge(0.01f, 600, 300) > full - 4);
         }
         // everything at once with lightning in the middle of the sky: no pixel is black (not a number)
         {

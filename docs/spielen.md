@@ -114,7 +114,7 @@ gespeichert wurde.
 **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter, die man von Weitem kommen sieht. Wie oft und wie stark, stellen **Wetterwechsel** und **Wetterstärke** ein. Im Original gibt es das nicht.
 **Tageszeit im Sol-Tal** (ebenda, ab Werk aus) bringt Abendrot, Nacht mit Sternen und Mond und Morgen; „Wechselnd“ lässt in 40 Minuten einen Tag vergehen (**Länge eines Tages**: 20 bis 120). Die Schatten der Felsen wandern mit der Sonne.
 
-**Titelbild in Echtzeit (WIP)** (Seite System, im Launcher unter „Erweitert“, ab Werk aus, nach einem Neustart) lässt Samus hinter dem Titelmenü durch das Sol-Tal fahren, vom Nachmittag bis zum Sonnenuntergang. Es braucht mehr Speicher und Grafikleistung als der Film.
+**Titelbild in Echtzeit (WIP)** (Seite System, im Launcher unter „Erweitert“, ab Werk aus, nach einem Neustart) zeigt schon hinter dem Logo das Sol-Tal und lässt Samus dann hinter dem Titelmenü hindurchfahren, vom Nachmittag bis zum Sonnenuntergang. Es braucht mehr Speicher und Grafikleistung als der Film.
 
 ## Paket mit Launcher (Windows und Linux)
 
@@ -174,6 +174,9 @@ kopiert, es braucht also noch einmal so viel Platz; danach wird er nicht mehr ge
 Spiel und Spielstände.
 
 ### Updates
+
+Vor einer Veröffentlichung kommt ihre Nummer in `port/release.txt` (`0.5.0`, bei einem Pre-Release `0.5.0 pre-release`), danach wird neu gelinkt: Klein unter dem Hauptmenü
+steht dann `v0.5.0 (Pre-Release)`. Wer selbst baut, sieht dahinter noch den Commit.
 
 Mit `--version` gebaut, hält sich der Launcher selbst aktuell (Windows-Paket und AppImage):
 

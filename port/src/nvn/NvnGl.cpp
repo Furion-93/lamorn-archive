@@ -65,6 +65,7 @@
 #include "port/Port.h"
 #include "port/Settings.h"
 #include "port/ShadersAhead.h"
+#include "port/TitleFilm.h"
 
 namespace port::nvn {
 
@@ -7456,6 +7457,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "WeatherPass.inc"
 #include "LampPass.inc"
 #include "TrailPass.inc"
+#include "DustPass.inc"
 #include "ShaftPass.inc"
 #include "MoodPass.inc"
 #include "BurstPass.inc"
@@ -7463,6 +7465,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "ShipPass.inc"
 #include "BlastPass.inc"
 #include "OutsidePass.inc"
+#include "TitleFilmPass.inc"
 #include "MirrorPass.inc"
 #include "AmbientPass.inc"
 #include "MovePass.inc"

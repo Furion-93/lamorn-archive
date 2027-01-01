@@ -114,6 +114,8 @@ enum Op : uint32_t {
     OpShip,                  // ShipCmd: also
     OpBlast,                 // BlastCmd: also
     OpOutside,               // OutsideCmd: also
+    OpDust,                  // DustCmd: also
+    OpTitleFilm,             // TitleFilmCmd: also
 };
 
 // names for MP4_GLTRACE, in the order of the enum
@@ -129,9 +131,9 @@ const char* const kOpNames[] = {
     "SetDepthClamp", "SetPolygonOffset", "BindFeedbackBuffer", "BeginFeedback", "EndFeedback",
     "BindImages", "SetAlphaRef", "SetViewportArray", "SetDepthBounds", "BindSeparateTextures", "BindSeparateSamplers",
     "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky", "Lamp",
-    "Burst", "Aura", "Ship", "Blast", "Outside",
+    "Burst", "Aura", "Ship", "Blast", "Outside", "Dust", "TitleFilm",
 };
-static_assert(std::size(kOpNames) == OpOutside + 1);
+static_assert(std::size(kOpNames) == OpTitleFilm + 1);
 
 struct PatchCmd {
     int size, which;
@@ -1050,6 +1052,18 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             TrailCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (gl::Active()) gl::Trail(g, c);
+            break;
+        }
+        case OpDust: {
+            DustCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Dust(g, c);
+            break;
+        }
+        case OpTitleFilm: {
+            TitleFilmCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::TitleFilm(g, c);
             break;
         }
         case OpWorld: std::memcpy(&g.world, payload, sizeof(g.world)); break;
@@ -2075,6 +2089,18 @@ void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketu
     TrailCmd c{view, {(float)(rgb >> 16 & 255) / 255, (float)(rgb >> 8 & 255) / 255, (float)(rgb & 255) / 255}, wide, count, {}};
     std::copy(points, points + count, c.points);
     Emit(commands, OpTrail, &c, sizeof(c));
+}
+void DrawDust(NVNcommandBuffer* commands, const WeatherView& view, const dust::Light& light, const dust::Puff* puffs, int count) {
+    if (count < 1 || count > dust::kPuffs) return;
+    DustCmd c{view, light, count, {}};
+    std::copy(puffs, puffs + count, c.puffs);
+    const auto away = [&](const dust::Puff& p) { return -(p.at[0] - view.eye[0]) * view.back[0] - (p.at[1] - view.eye[1]) * view.back[1] - (p.at[2] - view.eye[2]) * view.back[2]; };
+    std::sort(c.puffs, c.puffs + count, [&](const dust::Puff& a, const dust::Puff& b) { return away(a) > away(b); });
+    Emit(commands, OpDust, &c, sizeof(c));
+}
+void DrawTitleFilm(NVNcommandBuffer* commands, const TitleFilm& title) {
+    const TitleFilmCmd c{title};
+    Emit(commands, OpTitleFilm, &c, sizeof(c));
 }
 void DrawLightShafts(NVNcommandBuffer* commands, const WeatherView& view, const float sun[3], float strength) {
     const auto dot = [&](const float* a) { return a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]; };

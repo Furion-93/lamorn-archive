@@ -65,7 +65,7 @@ Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/por
 Schon im Code, aber noch nicht im Download:
 - Noch nichts
 
-Neu in v0.5.0: [CHANGELOG.de.md](CHANGELOG.de.md#v050-pre-release-2027-01-01).
+Neu in v0.5.0: [CHANGELOG.de.md](CHANGELOG.de.md#v050-2027-01-01).
 
 ## Was die PC-Version mitbringt
 

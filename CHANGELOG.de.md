@@ -4,7 +4,7 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
-## v0.5.0 (Pre-Release, 2027-01-01)
+## v0.5.0 (2027-01-01)
 
 Flüssiger und sparsamer auf schwachen PCs, mehr Bild mit Vulkan und Korrekturen für das, was ihr gemeldet habt. Neu zum Ausprobieren, ab Werk aus: ein Titelbild und Szenen der Handlung, die das Spiel selbst zeichnet: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).
 

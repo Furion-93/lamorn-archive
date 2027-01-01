@@ -63,7 +63,7 @@ What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.m
 Already in the code, not in the download yet:
 - Nothing yet
 
-New in v0.5.0: [CHANGELOG.md](CHANGELOG.md#v050-pre-release-2027-01-01).
+New in v0.5.0: [CHANGELOG.md](CHANGELOG.md#v050-2027-01-01).
 
 ## What the PC version adds
 

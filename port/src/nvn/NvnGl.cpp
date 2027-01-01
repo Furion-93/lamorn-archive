@@ -6601,7 +6601,7 @@ std::atomic<bool> gMenuOpen{false};    // MenuOpen
 std::atomic<int64_t> gWorldTill{0};    // WorldShows, SteadyMs
 std::atomic<int64_t> gHiddenTill{0};   // HidePicture, SteadyMs
 std::atomic<bool> gHiddenSoftly{false};
-std::atomic<uint32_t> gHiddenColour{0};  // also of the way back
+std::atomic<int64_t> gKeptTill{0};     // KeepPicture, SteadyMs
 std::atomic<bool> gHideNext{false};    // black at least for the next image, however long it takes: the first one in a room waits for its programs
 std::atomic<uint64_t> gSceneRuns{0};  // calls of SceneRuns
 std::atomic<bool> gCovered{false};    // WorldCovered
@@ -6613,6 +6613,15 @@ int64_t SteadyMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+// KeepPicture: also for two more, as the game is up to two images ahead
+bool KeepsPicture() {
+    static int more = 0;
+    if (SteadyMs() < gKeptTill.load(std::memory_order_relaxed)) more = 2;
+    else if (!more) return false;
+    else more--;
+    gMissingNow = {};  // of a picture that nobody sees
+    return true;
+}
 // At a present: should the picture before stay on the screen, since this one lacks objects? Waits for their programs and pipelines, but
 // for each new view no longer than kSceneMs in all (kPlayMs while the player is in control, and only for many objects). A scene waits as
 // a whole, picture and sound: it used to go on in steps of 60 ms, one step of the game each, four times too slow for its sound.
@@ -7577,7 +7586,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     // behind the tunnel of a journey nothing is held back: it waits itself for what the picture lacks
     const bool lacks = gMissingNow.draws > 0, behind = port::journey::Covers();
     if (behind) gMissingNow = {};
-    if ((gMode == Mode::Sdl && !ShowImage()) || HoldPicture()) {
+    if ((gMode == Mode::Sdl && !ShowImage()) || KeepsPicture() || HoldPicture()) {
         gSceneSmooth = false;
         ApplyWritten();
         UploadAhead();
@@ -7639,7 +7648,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     if (instead && gUnseen) gHdr.have = false;  // it is the world's, and the film is what one sees
     if (instead) HdrKeep();
-    if (const uint32_t colour = gHiddenColour.load(std::memory_order_relaxed); dark > 0 && (dark < 1 || colour)) DrawFade(target, t->id, r, dark, colour);
+    if (dark > 0 && dark < 1) DrawFade(target, t->id, r, dark);
     if (port::journey::Shown shown; port::journey::Current(&shown, lacks || LoadingScreen())) DrawJourney(target, r, shown);
     gSceneSmooth = false;
     TakeScreenshot(target, r);
@@ -7965,11 +7974,11 @@ std::vector<int> QueuedLinks() {
 uint64_t DrawsLeftOut() { return gAsyncSkipped; }
 void MenuOpen(bool open) { gMenuOpen.store(open, std::memory_order_relaxed); }
 void WorldShows(bool shows) { gWorldTill.store(shows ? SteadyMs() + 1000 : 0, std::memory_order_relaxed); }  // the title has no world that would say it is over
-void HidePicture(int ms, bool softly, uint32_t colour) {
-    gHiddenColour.store(colour, std::memory_order_relaxed);
+void HidePicture(int ms, bool softly) {
     gHiddenSoftly.store(softly, std::memory_order_relaxed), gHiddenTill.store(SteadyMs() + ms, std::memory_order_relaxed);
     if (!softly) gHideNext = true;
 }
+void KeepPicture(int ms) { gKeptTill.store(ms > 0 ? SteadyMs() + ms : 0, std::memory_order_relaxed); }
 bool PictureHidden() { return SteadyMs() < gHiddenTill.load(std::memory_order_relaxed); }
 void WorldCovered(bool covered) {
     if (!covered) gCoveredTill.store(gLateClock.load(std::memory_order_relaxed), std::memory_order_relaxed);

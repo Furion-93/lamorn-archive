@@ -524,11 +524,11 @@ void GAME SetBefore(const u8* table, int i) {
     for (const auto& b : kBosses[i].before)
         if (int* v = b.variable.Is(kNone.bytes) ? nullptr : mp4x_story_variable_in(table, b.variable.bytes)) *v = b.value;
 }
-bool GAME Darkens(u8* world, u32 colour = 0) {  // before she is taken away: true once it is dark
+bool GAME Darkens(u8* world) {  // before she is taken away: true once it is dark
     if (!CanGo(world)) return false;
-    port::nvn::gl::HidePicture(400, true, colour);
+    port::nvn::gl::HidePicture(400, true);
     if ((gRun.leaves += gStep) < kFades) return false;
-    port::nvn::gl::HidePicture(1500, false, colour);  // until the loading screen is there
+    port::nvn::gl::HidePicture(1500);  // until the loading screen is there
     return true;
 }
 bool ExWaits();  // SyluxEx.inc: black already

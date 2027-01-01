@@ -4,7 +4,7 @@
 //  - His entrance is the story's own scene of him in this arena (Enters), from where the rift opens: he comes out of it, lands, and as he clenches his
 //    fist ("Just you and me, Samus") his aura breaks out, and with the ring of fire it is at its highest (Ignites). It is cut anew, with cameras of
 //    our own (SyluxIntro.inc). It comes once for each time the drone is asked, any button that skips scenes ends it. After a defeat, or when she
-//    faces him again, there is only his blow (kBrief).
+//    faces him again, there are only its last two seconds (kBrief).
 //    The clock runs from the fight on.
 //  - He is faster (Hastens). His figure has a pace of its own, which the game sets back in each step, and all pauses of his state machines are
 //    counted in the time of his animations, so one number makes the blows and the pauses shorter, and the warnings with them.
@@ -85,8 +85,8 @@ struct Ex {
     bool seen = false;    // he was, in that
     bool falls = false, sent = false;  // it is the scene of his end; it was called for
     bool again = false;   // chosen after the win
-    bool veils = false;   // the picture turns to the colour that hides the next part
-    uint32_t colour = 0;  // that it is hidden behind
+    bool veils = false;   // the picture gets dark before the next part, which is hidden
+    bool keeps = false;   // what is hidden is so behind the picture before it
     bool acts = false;    // he in it was found: when he is gone, the scene is over or was left out
 } gEx;
 #include "SyluxIntro.inc"
@@ -202,15 +202,19 @@ void Waves(port::nvn::Aura* aura) {
 // Black, and silent unless the track of his scene plays on. It is asked for anew in each step, but the first image with him and the end of his scene take longer than a step, and no step runs
 // while the scene is left out: so it is asked for much longer, and taken back at once when it is over
 constexpr int kBlack = 20000;
-void Cover(bool on, uint32_t colour = 0, bool silent = true) {
-    if (on) gEx.colour = colour, port::nvn::gl::HidePicture(kBlack, false, colour);
-    else if (gEx.covers) port::nvn::gl::HidePicture(1, false, gEx.colour);
+void Cover(bool on, bool silent = true) {
+    if (on) port::nvn::gl::HidePicture(kBlack);
+    else if (gEx.covers) port::nvn::gl::HidePicture(1);
     silent &= on;
     if (silent) port::QuietSound(kBlack);
     else if (gEx.silent) port::QuietSound(1), port::SoundGoesTo(-1);
     gEx.covers = on, gEx.silent = silent;
 }
-[[gnu::noinline]] void EndEx() { Cover(false), port::SoundGoesTo(-1), gEx = {}, gEnd = End::Shows, NoAura(), port::SoundDark(0); }  // the next fight begins from nothing
+void Keep(bool on) {  // the picture before stays, and then comes a cut; all is heard
+    if (on || gEx.keeps) port::nvn::gl::KeepPicture(on ? kBlack : 0);
+    gEx.keeps = on;
+}
+[[gnu::noinline]] void EndEx() { Cover(false), Keep(false), port::SoundGoesTo(-1), gEx = {}, gEnd = End::Shows, NoAura(), port::SoundDark(0); }  // the next fight begins from nothing
 // The drone in Base Camp that offers him: his last colour, and the place is its middle
 [[gnu::noinline]] void Hovers(port::nvn::Aura* aura, const float* m, float seconds) {  // without the lock, as Mixes
     aura->wide = 1.2f, aura->high = aura->size = 2.4f, aura->amount = 0.55f, aura->seconds += seconds, aura->rage = aura->turned = aura->wavy = aura->breaks = 0, aura->arcs = 0.35f;
@@ -283,7 +287,7 @@ void GAME ExFrame(u8* world, float seconds) {
     }
     if (mp4x_paused(world)) {  // his scene is left out, or it is the pause menu, which is to be seen
         if (gEx.covers && (gEx.halts += seconds / std::max(gEx.pace, 0.01f)) > kHalts) Cover(false);  // as they pass for the player
-        gEx.pace = 1, gEx.tone = 1, port::SoundDark(0);  // and heard as ever
+        Keep(false), gEx.pace = 1, gEx.tone = 1, port::SoundDark(0);  // and heard as ever
         TrackWaits(true);
         return;
     }
@@ -293,8 +297,7 @@ void GAME ExFrame(u8* world, float seconds) {
     u8 *const figure = Kept(world, &gEx.figure, kFigure, looks), *const heart = Kept(world, &gEx.heart, kBosses[kEx].heart, looks);
     const bool enters = Entrance(world, seconds), waits = Waits(world, seconds, figure && heart);
     const bool leaves = enters && gEx.cut && gEx.cut->shot == Shot::Hidden;
-    Cover(waits || leaves, leaves && gEx.cut->from > kBurnsFrom ? kVeil : 0, waits || !gEx.cut || !gEx.cut->heard);
-    if (enters && gEx.veils) port::nvn::gl::HidePicture(100, true, kVeil);
+    Cover(waits || leaves);
     u8* const phases = heart ? At<u8*>(heart, kPhases) : nullptr;
     // the most counts the parts of the finale before this one: his bar would begin at half. Already in his entrance, or the bar is seen to fill
     if (phases && !gEx.full && At<float>(phases, kLeft) > 0) gEx.full = true, At<float>(phases, kMost) = At<float>(phases, kLeft);
@@ -328,12 +331,7 @@ void GAME ExFrame(u8* world, float seconds) {
     port::message::Choose(InGameLanguage("R_ExWon"), {{InGameLanguage("R_CampHome"), InGameLanguage("R_ExHomeTip")}, {InGameLanguage("R_ExAgain"), InGameLanguage("R_ExAgainTip")}},
                           {{port::quick::ButtonName(1), InGameLanguage("R_CampHome")}, {port::quick::ButtonName(0), InGameLanguage("R_ChoiceTake")}}, facts);
 }
-constexpr float kDims = 0.4f;  // seconds from the colour to black, when the window is gone
-[[gnu::noinline]] u32 Dimmed(float part) {
-    u32 colour = 0;
-    for (int i = 0; i < 24; i += 8) colour |= (u32)((float)(kVeil >> i & 255) * std::clamp(1 - part, 0.0f, 1.0f)) << i;
-    return colour;
-}
+constexpr float kDims = 0.2f;  // seconds until the window is gone
 // The room has a scene for it, both of them in it, which his death would begin: this relay does, and it also clears his shots away and puts him of the
 // fight to sleep. Behind the scene the way leads on into the story, and its room is loaded meanwhile: another relay puts all of that to sleep before.
 constexpr Guid kFalling("4fa4116c330f880da80416e63360394f"), kFallen("7f29bf57295f8c049f018c33c6ad76e5");  // the scene, and he in it
@@ -372,7 +370,7 @@ bool GAME Fires(u8* world, const Guid& relay) {
     gEx.gone = gEx.acts && step == gEx.counted && (!mp4x_scene_runs() || (gEx.seen && !actor)) ? gEx.gone + 1 : 0;
     if (!Falling(scene) || gEx.gone > kGone) {
         if (gEx.acts || gRun.since > kComes) return false;
-        return Cover(true, kVeil, false), true;
+        return Keep(true), true;
     }
     if (!gEx.acts) gEx.acts = true, Fires(world, kMaySkip);
     IntroStep(&gEx, seconds, step);
@@ -380,24 +378,24 @@ bool GAME Fires(u8* world, const Guid& relay) {
     const bool hidden = gEx.cut && gEx.cut->shot == Shot::Hidden;
     FallAura(actor, seconds);
     if (hidden && gEx.time > kBurnsFrom) return false;
-    Cover(hidden, kVeil, false);  // heard all along
-    if (gEx.veils) port::nvn::gl::HidePicture(100, true, kVeil);
+    Keep(hidden);
+    if (gEx.veils) port::nvn::gl::HidePicture(100, true);  // as a film ends
     return true;
 }
 bool GAME ExEnds(u8* world, float seconds) {
     if (gEnd == End::Shows) {
-        if (gRun.since < kBlow || !Darkens(world, kVeil)) return false;
+        if (gRun.since < kBlow || !CanGo(world)) return false;
         gEnd = End::Falls, gRun.since = 0, EndBurst(1);
     }
     if (gEnd == End::Falls) {
         if (HisEnd(world, seconds)) return false;
-        gEx.cut = nullptr, gEx.veils = false, gEx.pace = 1, port::SoundGoesTo(-1);
+        Keep(false), gEx.cut = nullptr, gEx.veils = false, gEx.pace = 1, port::SoundGoesTo(-1);
         if (!port::message::Ready()) return gEnd = End::Shows, true;  // no window then
         gEnd = End::Asks, gRun.leaves = 0, EndBurst(kIdle);
     }
     NoAura();
     if (gEnd == End::Asks) {
-        Cover(true, kVeil);
+        Cover(true);
         const bool open = port::message::Choosing();  // before the answer: that is there when it closes
         if (!gEx.told) {
             if (!open) gEx.told = true, AskEnd();  // not over another one, as that of quitting
@@ -411,8 +409,8 @@ bool GAME ExEnds(u8* world, float seconds) {
         gEnd = End::Leaves, gEx.again = answer == 1;
     }
     gEx.covers = gEx.silent = false, port::QuietSound(300);  // it stays dark from here on
-    port::nvn::gl::HidePicture(1500, false, Dimmed((gRun.leaves += gStep) / kDims));
-    if (gRun.leaves < kDims) return false;
+    port::nvn::gl::HidePicture(1500);
+    if ((gRun.leaves += gStep) < kDims) return false;
     if (gEx.again) mp4x_bossrush_again(true);  // with the next step
     return !gEx.again;
 }

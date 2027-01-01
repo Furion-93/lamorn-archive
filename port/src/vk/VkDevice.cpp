@@ -26,6 +26,7 @@
 #include <utility>
 
 #include "Hitch.h"
+#include "port/Memory.h"
 #include "port/Port.h"
 
 namespace port::vk {
@@ -845,7 +846,7 @@ std::deque<std::unique_ptr<Batch>> gRunning;
 std::vector<std::unique_ptr<Batch>> gFree;
 std::vector<Chunk> gChunks;                // free
 std::vector<Chunk> gLargeChunks;           // free, of more than kChunk: the textures of a room come in several images
-constexpr size_t kMostLarge = 256 << 20;   // bytes of those
+const size_t kMostLarge = port::memory::Little() ? 96 << 20 : 256 << 20;  // bytes of those
 void (*gBegin)() = nullptr;
 struct PageBind {
     VkImage image;

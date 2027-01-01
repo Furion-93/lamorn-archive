@@ -400,6 +400,10 @@ static void TestNvn() {
         CHECK(shaders && shaders->size() == 1 && (*shaders)[0].ok);
         CHECK(shaders && (*shaders)[0].glsl.find("void main()") != std::string::npos);
         CHECK(shaders && (*shaders)[0].warnings.empty());
+        static Obj again;  // the same shader in another program: its text is in memory once
+        CHECK(nvnProgramInitialize(&again, &device) && nvnProgramSetShaders(&again, 1, &stage));
+        const auto* second = port::nvn::GetProgramShaders(reinterpret_cast<const NVNprogram*>(&again));
+        CHECK(shaders && second && second->size() == 1 && !(*second)[0].glsl.empty() && (*second)[0].glsl.data() == (*shaders)[0].glsl.data());
         int dumped = 0;
         for (auto& e : std::filesystem::directory_iterator(dumpDir)) {
             dumped += e.path().extension() == ".glsl";

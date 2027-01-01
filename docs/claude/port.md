@@ -630,6 +630,13 @@ RateAdvice; PcMenuTest). `KnowComputer` (NvnGl.cpp) tells it the card, `TellSlow
 Log: "advice: ...". The dynamic resolution belongs to Low and Handheld PC like the 40 images: beside kLevels (SetPosition), or players of "Low" would suddenly read "Custom".
 `port/Processor.h`: AVX2, FMA, BMI before the first v3 code runs (Main.cpp LoadGameData, both launchers' Play); MP4X_OLD_PROCESSOR=1 acts as if they were missing.
 
+## Memory of the computer
+`port/Memory.h`: below 10000 MiB (PCs of 8 GB) what the port keeps only to be faster is smaller: programs loaded ahead 128 instead of 512 to 1024 MiB (`ProgramsAhead`), programs
+without a user 1500 (or 500 more than came ahead: the lists of the first start stay, so that session saves less) instead of 6000; OpenGL loads 1000 ahead instead of 4000, stream ring at most 256 MiB, free staging 96 MiB, and with a graphics part of the processor 512 MiB of textures ahead. `MP4_MEMORY_MIB=7700` plays such a PC
+(with a software renderer add MP4_GL_PRELOAD_MB=128: nothing comes ahead there). Measured 01.01.2027 on llvmpipe in the first room of a saved game, resident: 4.15 GiB before, 4.0 now, 3.5 with little memory; 1.6 of it are the game's heap.
+For all PCs: `shader::SharedText` (the GLSL was in the cache and in every program object), patched package parts without the spare room of std::string (Overlay.cpp).
+Log: "memory: the game has ... GiB" beside "fps: at", every five minutes. Not done: dropping translations no program uses (50 MiB in that room; a hard disk would have to read them again at the next visit).
+
 ## HDR
 Setting `Hdr` (with `HdrWhite`, `HdrPeak`, cd/m2), Vulkan only, if the window's surface offers HDR10 (A2B10G10R10 + ST2084) or scRGB (`HdrKind`, VkSwap.cpp).
 `nvn/HdrPass.inc`: the game's tone mapping (pixel shader b1377ad77b3c25c4, constants in its bank 0) bends the light below 1 and writes RGBA8. Before that draw

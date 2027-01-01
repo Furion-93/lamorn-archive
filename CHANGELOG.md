@@ -48,6 +48,9 @@ What changed for players and for people who work on the code. The newest changes
   offers 40 or 30, at the normal speed of the game. Nothing changes without your answer. "Find Best Quality" picks such a rate as well if even its best level
   is too slow, and "Low" and "Handheld PC" switch the dynamic resolution on. A processor without AVX2 and FMA now gets a clear message instead of a crash.
   We could not test it on a real slow PC yet
+- **Less memory:** with 8 GB in the PC the port keeps smaller caches, by itself. In one room, drawn by a software renderer, the game took 3.5 instead of 4.15 GB; with more
+  memory it is 4.0. In exchange more shaders are loaded only when an area needs them, so it may stutter a little more there. The log now says how much
+  memory the game has and how much is free. We could not test it on a real PC with 8 GB yet
 - **Savings for slow PCs:** picture quality "Low" now saves more, with upscaling, simpler shadows and coarser distant models, and there is a new
   level "Handheld PC" below it, with 40 pictures per second. Shadow resolution and object detail have "Low" on their own, too. With a software
   renderer "Low" took about 30 % less time per picture than "Original"; on a real graphics card we have not measured it yet

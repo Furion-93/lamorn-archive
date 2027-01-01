@@ -19,6 +19,7 @@
 #include <SDL.h>
 
 #include "../vk/VkGl.h"
+#include "port/Memory.h"
 #include "port/Pause.h"
 #include "port/Port.h"
 
@@ -141,6 +142,12 @@ void Summary(Clock::time_point now) {
         port::Log("fps: at %.0f s: %.1f images per second, %llu over %.0f ms, longest %.1f ms; average: %s%s%s%s", Seconds(gLogStart, now),
                   (double)gSum.frame / gPlayed, (unsigned long long)gSlow, gLimitMs, gWorstMs,
                   Parts(gSum.own, (double)gSum.frame).c_str(), card, memory, waits);
+        static Clock::time_point memoryNext{};
+        if (now >= memoryNext) {  // for players' logs: whether the PC has too little of it
+            const port::memory::Use u = port::memory::Now();
+            port::Log("memory: the game has %.1f GiB, %.1f of %.1f GiB are free", (double)u.process / (1 << 30), (double)u.free / (1 << 30), (double)u.total / (1 << 30));
+            memoryNext = now + std::chrono::minutes(5);
+        }
         return NextSummary(now);
     }
     const double seconds = Seconds(gSummaryStart, now);

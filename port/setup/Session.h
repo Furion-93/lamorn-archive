@@ -101,8 +101,11 @@ constexpr int kCustom = 5;
 std::vector<const char*> QualityNames();    // the last: kCustom
 int QualityOf(const Values& values);    // kCustom: none of them
 Values QualityValues(int level);        // level < kCustom
-Values QualityChoice(int level, const Values& now);  // what choosing it writes: "Handheld PC" sets 40 images per second too, the next choice takes it back
+Values QualityChoice(int level, const Values& now);  // what choosing it writes: "Handheld PC" sets 40 images per second too, it and "Low" the dynamic resolution; the next choice takes it back
 const char* QualityTip(int level);
 Values StandardValues();                // of all kOptions
+
+// Empty, or why the game cannot run on this computer
+std::string ComputerProblem();
 
 }  // namespace setup

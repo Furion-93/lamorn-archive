@@ -26,6 +26,7 @@
 #include "nn/oe.h"
 #include "nn/settings.h"
 #include "nvn/nvn_port.h"
+#include "port/Advice.h"
 #include "port/BikeLog.h"
 #include "port/Challenges.h"
 #include "port/BikeRadio.h"
@@ -327,6 +328,7 @@ void ResetCategory(int category, u8* world) {
                 settings::Reset((settings::Id)e.n);
             }
     }
+    if (category < 0) settings::Reset(settings::RateAdvice);  // and if the game is too slow with them, it may be said again
 }
 
 // ---- the titles of the bike's radio: 24 at a time, and a row for the next ones
@@ -1136,6 +1138,7 @@ void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
         return;
     }
     ListRuns();
+    port::advice::ListRuns();
     if (RestartChosen()) port::Quit(true);
     MouseOnList(list, world, set ? set->Entries() : nullptr, set == &gBike && gBike.Parent() < 0);
     Remember(list, world);

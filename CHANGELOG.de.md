@@ -37,12 +37,17 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **HDR (Vulkan):** Auf einem HDR-Bildschirm leuchten Lampen, Sonnenkanten und der helle Himmel stärker; Anzeigen und Menüs bleiben, wie sie sind.
   Weißwert und Spitzenhelligkeit sind einstellbar. Ab Werk aus und noch nicht auf einem echten HDR-Bildschirm getestet
 - **Dynamische Auflösung (Vulkan):** Wird die Grafikkarte zu langsam, wird die 3D-Welt für eine Weile kleiner gezeichnet, bis 50 % pro Seite.
-  Anzeigen und Menüs bleiben scharf. Ab Werk aus und noch nicht auf einer echten Grafikkarte gemessen
+  Anzeigen und Menüs bleiben scharf. Ab Werk aus, außer bei „Niedrig“ und „Handheld-PC“, und noch nicht auf einer echten Grafikkarte gemessen
 - **FSR 3.1 (Vulkan):** In den PC-Einstellungen steht es unter „Verfahren“ neben FSR 1 zur Wahl. Es nutzt auch die Bilder davor, für
   ruhigere und feinere Kanten, braucht aber mehr Leistung. Bei 100 % glättet es nur die Kanten. Vorgabe bleibt FSR 1, das mit OpenGL auch für
   FSR 3.1 einspringt. Wie schnell FSR 3.1 auf einer echten Grafikkarte ist, wissen wir noch nicht
 - **Zeit der Grafikkarte (Vulkan):** Die Leistungsanzeige und die Zeilen `fps:` in log.txt sagen, wie viele Millisekunden je Bild die Grafikkarte
   arbeitet und wie viele davon das Hochskalieren braucht. Ein Log mit eingeschaltetem FSR 3.1 hilft uns sehr
+- **Vorschläge für schwache PCs:** Im ersten Titelmenü schlägt der Port bei schwacher Grafik die Bildqualität „Niedrig“ oder „Handheld-PC“ vor, wenn du noch
+  nichts gewählt hast. Bleibt das Spiel etwa eine Minute lang unter 60 Bildern pro Sekunde und läuft damit in Zeitlupe, sagt das eine Meldung, und das
+  Pausemenü bietet 40 oder 30 an, bei normalem Spieltempo. Ohne deine Antwort ändert sich nichts. „Beste Qualität suchen“ stellt so eine Bildrate ebenfalls
+  ein, wenn auch die beste Stufe zu langsam ist, und „Niedrig“ und „Handheld-PC“ schalten die dynamische Auflösung ein. Ein Prozessor ohne AVX2 und FMA
+  bekommt jetzt eine klare Meldung statt eines Absturzes. Auf einem echten schwachen PC konnten wir es noch nicht testen
 - **Sparen für schwache PCs:** Die Bildqualität „Niedrig“ spart jetzt mehr, mit Hochskalieren, einfacheren Schatten und gröberen Modellen in der
   Ferne, und darunter gibt es die neue Stufe „Handheld-PC“ mit 40 Bildern pro Sekunde. Schattenauflösung und Objektdetails haben auch einzeln
   „Niedrig“. Mit einem Software-Renderer brauchte „Niedrig“ rund 30 % weniger Zeit pro Bild als „Original“; auf einer echten Grafikkarte haben

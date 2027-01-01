@@ -1,4 +1,5 @@
 #include "Session.h"
+#include "../include/port/Processor.h"
 
 #include <algorithm>
 #include <chrono>
@@ -479,10 +480,17 @@ Values QualityValues(int level) {
     for (const auto& l : kLevels) out[l.key] = std::to_string(l.level[level]);
     return out;
 }
+std::string ComputerProblem() {
+    if (port::ProcessorFits()) return "";
+    return T("Dieser Prozessor ist zu alt für das Spiel: Es braucht AVX2 und FMA (Intel ab 2013, AMD ab 2015, nicht jeder Pentium oder Celeron).",
+             "This processor is too old for the game: it needs AVX2 and FMA (Intel since 2013, AMD since 2015, not every Pentium or Celeron).");
+}
 Values QualityChoice(int level, const Values& now) {
     Values out = QualityValues(level);
     if (level == 0) out["FrameRate"] = "40";
     else if (QualityOf(now) == 0 && NumberOf(now, "FrameRate", 60) == 40) out["FrameRate"] = "60";
+    if (level <= 1) out["DynamicScale"] = "1";
+    else if (QualityOf(now) <= 1) out["DynamicScale"] = "0";
     return out;
 }
 std::vector<const char*> QualityNames() {

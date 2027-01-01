@@ -134,6 +134,9 @@ NTFS-Laufwerk, sonst eine Kopie, etwa 27 GB) und startet danach das Spiel.
 Launcher und Spiel gibt es in allen zehn Sprachen des Spiels: Die Liste oben rechts im Launcher gilt für beide, „Automatisch“ nimmt die
 Sprache des Systems.
 
+Auf einem schwachen PC schlägt das Spiel im ersten Titelmenü eine passende Bildqualität vor und später, falls es keine 60 Bilder schafft, im Pausemenü
+40 oder 30. Ein Prozessor ohne AVX2 und FMA reicht nicht; der Launcher sagt das vor dem Start.
+
 Im Launcher lässt sich die Bildqualität in Stufen wählen (Handheld-PC, Niedrig, Original, Hoch, Ultra), unter „Erweitert“ auch einzeln, dazu Bildrate
 und V-Sync. Der Renderer (Vulkan, der Standard, oder OpenGL) steht auf der Startseite. Es sind dieselben Einstellungen wie unter „PC Settings“ im Spiel. Unter „Erweitert“
 stehen auch „Dateien prüfen“ und „Neu installieren“. „Spielstände“ holt einen früheren Stand zurück: Das Spiel kopiert ihn vor der ersten

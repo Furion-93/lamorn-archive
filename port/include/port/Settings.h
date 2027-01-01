@@ -24,6 +24,7 @@ enum Id {
     Horde,     // so many enemies at once in Sol Valley, 0: as in the game
     CrystalCount,  // every crystal of Sol Valley, that often; see freegame::CrystalTimes
     VarmisGuest, VarmisWon,  // launcher/Varmis.inc, work in progress: he comes back to Sol Valley; he was beaten there, which gives a paint
+    LevelAdvice, RateAdvice,  // port/Advice.h has asked: about the quality; about a lower frame rate, 2: also below 40
     MenuMemory,  // the pause menu opens where it was left
     ChipShots,  // the shot of a chip where the chip is found (src/pcmenu/ChipScenes.h); see ChipsAtOnce
     LiveAll,  // IntroFlight, LiveEnding and LiveScenes together: 0 off, 1 on, kCustomScenes; see Follows
@@ -58,6 +59,7 @@ int Position(Id id);  // the player's choice, also while Compare or TryQuality s
 int LastPosition(Id id);
 constexpr bool OfGame(Id id) { return id >= ControlType && id <= LockInvertY; }  // an option of the game, which keeps it itself (launcher/PcMenu.cpp): never in our file
 void Mirror(Id id, int value);          // of those: what the game has
+void SetValue(Id id, int value);        // SetPosition of the nearest one
 void SetPosition(Id id, int position);  // applies it at once where that is possible, and saves it
 bool Enabled(Id id);                    // false: has no effect now, shown grey
 bool Stored(Id id);                     // from the player's file, not from the start options
@@ -81,7 +83,8 @@ bool Differs(Id id);                    // the player's choice is not what Reset
 // Values in place of the player's for the settings of the picture. Neither is saved; changing one of those settings ends it.
 bool Compare();              // F4: all as in the original, or back. false: they are, there is nothing to compare
 bool Comparing();
-int UsualFrameRate();  // FrameRate, without the 40 that "Handheld PC" sets
+int UsualFrameRate();  // FrameRate, without the one that "Handheld PC" or LowerFrameRate set
+void LowerFrameRate(int rate);  // the search for the best quality: the next level that is chosen gives back the one before
 void TryQuality(int level);  // those of Quality at this level; -1: over
 int TriedQuality();
 

@@ -622,6 +622,14 @@ card's work (`vk::Times`, Busy.cpp, as in the performance display): timestamps i
 The time an image has: the frame rate limit, without one the display's rate. Films, menus and loading screens change nothing. FSR 3.1 keeps its history over
 a change of size (`Fsr3Textures` scales it). `MP4_DYNAMIC=<ms>`: on, with that time per image; `-<n>`: another size every n images, 100 to 50 %. Log: "gl: dynamic resolution: ...".
 
+## Suggestions for slow computers
+`port/Advice.h` has the rules without renderer and clock (`LevelFor`, `SlowerRate`, `SlowWatch`; UiTest), `pcmenu/Advice.cpp` asks with message::Choose, once each (settings LevelAdvice,
+RateAdvice; PcMenuTest). `KnowComputer` (NvnGl.cpp) tells it the card, `TellSlow` (QualityPass.inc) feeds the watch with images she plays in (WorldShows, no menu, no compiling, window in front),
+`advice::Plays` (FreeGame.cpp) and `advice::ListRuns` (PcMenu.cpp) say when a menu is there. Never set something here without an answer. 40 images are 80 game steps per second,
+30 are 60, so a slow processor gets 30. `LimitOf` compares vk::Times with the image's time; with OpenGL it is not known. "Find Best Quality" sets a rate by the same rule.
+Log: "advice: ...". The dynamic resolution belongs to Low and Handheld PC like the 40 images: beside kLevels (SetPosition), or players of "Low" would suddenly read "Custom".
+`port/Processor.h`: AVX2, FMA, BMI before the first v3 code runs (Main.cpp LoadGameData, both launchers' Play); MP4X_OLD_PROCESSOR=1 acts as if they were missing.
+
 ## HDR
 Setting `Hdr` (with `HdrWhite`, `HdrPeak`, cd/m2), Vulkan only, if the window's surface offers HDR10 (A2B10G10R10 + ST2084) or scRGB (`HdrKind`, VkSwap.cpp).
 `nvn/HdrPass.inc`: the game's tone mapping (pixel shader b1377ad77b3c25c4, constants in its bank 0) bends the light below 1 and writes RGBA8. Before that draw

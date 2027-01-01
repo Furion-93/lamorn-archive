@@ -37,12 +37,17 @@ What changed for players and for people who work on the code. The newest changes
 - **HDR (Vulkan):** on an HDR screen lamps, sunlit edges and the bright sky shine more; displays and menus stay as they are. Brightness of white and
   the peak can be set. Off by default, and not yet tested on a real HDR screen
 - **Dynamic resolution (Vulkan):** if the graphics card gets too slow, the 3D world is drawn smaller for a while, down to 50 % per side. Displays
-  and menus stay sharp. Off by default, and not yet measured on a real graphics card
+  and menus stay sharp. Off by default except with "Low" and "Handheld PC", and not yet measured on a real graphics card
 - **FSR 3.1 (Vulkan):** "Upscaling Method" in the PC settings offers it next to FSR 1. It also uses the images before, for calmer and finer
   edges, but needs more power. At 100 % it only smooths the edges. FSR 1 stays the standard, and with OpenGL it takes the place of FSR 3.1. How
   fast FSR 3.1 is on a real graphics card we do not know yet
 - **Graphics card time (Vulkan):** the performance display and the lines `fps:` of log.txt say how many milliseconds per picture the graphics card
   works, and how many of them upscaling needs. A log with FSR 3.1 switched on helps us a lot
+- **Suggestions for slow PCs:** at the first title menu the port suggests the picture quality "Low" or "Handheld PC" if the graphics are weak and you have
+  not chosen anything yet. If the game stays below 60 pictures per second for about a minute, and so runs in slow motion, a note says so and the pause menu
+  offers 40 or 30, at the normal speed of the game. Nothing changes without your answer. "Find Best Quality" picks such a rate as well if even its best level
+  is too slow, and "Low" and "Handheld PC" switch the dynamic resolution on. A processor without AVX2 and FMA now gets a clear message instead of a crash.
+  We could not test it on a real slow PC yet
 - **Savings for slow PCs:** picture quality "Low" now saves more, with upscaling, simpler shadows and coarser distant models, and there is a new
   level "Handheld PC" below it, with 40 pictures per second. Shadow resolution and object detail have "Low" on their own, too. With a software
   renderer "Low" took about 30 % less time per picture than "Original"; on a real graphics card we have not measured it yet

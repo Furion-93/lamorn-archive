@@ -2,6 +2,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -15,6 +16,7 @@
 
 #include "../src/hid/Battery.h"
 #include "../src/nvn/QualityTest.h"
+#include "port/Advice.h"
 #include "../src/nvn/ShaderProgress.h"
 #include "Check.h"
 #include "port/Pause.h"
@@ -113,6 +115,42 @@ int main(int, char**) {
         test.Start(60);
         CHECK(test.Look(t, true, false) == Test::kOver && test.level < 0);  // she chose one herself, or ended it
         CHECK(!test.Next(t + 1, true) && test.Look(t, false, true) == Test::kOver);
+    }
+    {  // suggestions for slow computers
+        using namespace advice;
+        const auto level = [](Card card, int vramMib, int ramMib, int threads) { return LevelFor({card, (uint64_t)vramMib << 20, ramMib, threads, ""}); };
+        CHECK(level(Card::Discrete, 8192, 16000, 12) == kNoLevel && level(Card::Discrete, 4096, 16000, 8) == kNoLevel);
+        CHECK(level(Card::Discrete, 2048, 16000, 8) == kLowLevel && level(Card::Discrete, 0, 16000, 8) == kNoLevel);  // 0: not known
+        CHECK(level(Card::Integrated, 0, 16000, 8) == kLowLevel && level(Card::Integrated, 0, 16000, 4) == kHandheldLevel && level(Card::Integrated, 0, 6000, 8) == kHandheldLevel);
+        CHECK(level(Card::Software, 0, 64000, 32) == kHandheldLevel && level(Card::Unknown, 0, 4000, 2) == kNoLevel);
+
+        CHECK(SlowerRate(60, 16.7, 16) == 0 && SlowerRate(0, 17, 0) == 0 && SlowerRate(120, 12, 11) == 0);  // below its own limit, but the game keeps its speed
+        CHECK(SlowerRate(60, 22, 21) == 40 && SlowerRate(60, 22, 9) == 30 && SlowerRate(60, 30, 29) == 30);  // the card; the processor; both rates too high but one
+        CHECK(SlowerRate(60, 19, 0) == 40 && SlowerRate(60, 22, 0) == 30);                                   // not known
+        CHECK(SlowerRate(40, 25, 20) == 0 && SlowerRate(40, 29, 28) == 30 && SlowerRate(30, 50, 40) == 0);
+
+        // an image of ms(seconds played) each: when it says so, -1 never
+        const auto said = [](auto ms, int fps) {
+            SlowWatch watch;
+            for (double t = 0; t < 400;) {
+                const double m = ms(t);
+                t += m / 1000;
+                if (watch.Next(m, m * 0.5, fps)) return t;
+            }
+            return -1.0;
+        };
+        CHECK(said([](double) { return 16.7; }, 60) < 0 && said([](double) { return 25.0; }, 40) < 0 && said([](double) { return 50.0; }, 30) > 0);
+        const double slow = said([](double) { return 21.0; }, 60);
+        CHECK(slow > 115 && slow < 125);
+        CHECK(said([](double t) { return std::fmod(t, 60) < 35 ? 25.0 : 16.7; }, 60) < 0);     // large fights
+        CHECK(said([](double t) { return t < 70 ? 40.0 : 16.7; }, 60) < 0);                      // the first minute
+        CHECK(said([n = 0](double) mutable { return ++n % 300 ? 16.7 : 240.0; }, 60) < 0);      // hitches
+        SlowWatch watch;
+        int times = 0;
+        for (int i = 0; i < 40000; i++) times += watch.Next(20, 19, 60);
+        CHECK(times == 1 && watch.Ms() > 19.9 && watch.Ms() < 20.1 && watch.CardMs() > 18.9);
+        for (int i = 0; i < 40000; i++) times += watch.Next(30, 19, 40);  // she took 40
+        CHECK(times == 2);
     }
     {  // the clock that stands still: no step at either end, never backwards on another thread
         pause::Clock clock;

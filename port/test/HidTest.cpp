@@ -288,8 +288,8 @@ int main(int, char**) {
                 port::PumpEvents();
                 std::this_thread::sleep_for(std::chrono::milliseconds(3));  // Poll reads at most every 2 ms
                 NpadFullKeyState v;
-                // a real controller plugged into this computer is player 1, the virtual one comes after it
-                GetNpadState(&v, (uint32_t)std::min(index, 7));
+                // player 1, also when a real controller is plugged into this computer: the one that is used takes over
+                GetNpadState(&v, 0);
                 uint64_t want = down ? 1ull << m.npad : 0;
                 if (v.buttons.bits != want)
                     printf("case %d button %d axis %d: buttons %llx, want %llx\n", test, m.button, m.axis,
@@ -297,12 +297,41 @@ int main(int, char**) {
                 CHECK(v.buttons.bits == want);
             }
         }
+        // a second controller: whose button is pressed is player 1, but for while the first one is used
+        {
+            SDL_VirtualJoystickDesc other = desc;
+            other.name = "second test";
+            other.Update = nullptr;
+            const int second = SDL_JoystickAttachVirtualEx(&other);
+            CHECK(second >= 0);
+            SDL_Joystick* js2 = SDL_JoystickOpen(second);
+            const auto press = [&](SDL_Joystick* j, int button, int down) {
+                SDL_JoystickSetVirtualButton(j, button, (Uint8)down);
+                readAgain();
+                port::PumpEvents();
+                std::this_thread::sleep_for(std::chrono::milliseconds(3));
+                NpadFullKeyState v;
+                GetNpadState(&v, 0);
+                return v.buttons.bits;
+            };
+            constexpr uint64_t kL = 1ull << NpadButton_L, kR = 1ull << NpadButton_R;
+            CHECK(press(js2, SDL_CONTROLLER_BUTTON_LEFTSHOULDER, 1) == kL);
+            CHECK(press(js, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, 1) == kL);  // the other is still held
+            CHECK(press(js, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, 0) == kL);
+            CHECK(press(js2, SDL_CONTROLLER_BUTTON_LEFTSHOULDER, 0) == 0);
+            CHECK(press(js, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, 1) == kR);  // and back
+            CHECK(press(js, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, 0) == 0);
+            SDL_JoystickClose(js2);
+            SDL_JoystickDetachVirtual(second);
+            readAgain();
+            port::PumpEvents();
+        }
         // while the devices are looked for the game goes on with what was held before
         SDL_JoystickSetVirtualButton(js, SDL_CONTROLLER_BUTTON_LEFTSHOULDER, 1);
         readAgain();
         std::this_thread::sleep_for(std::chrono::milliseconds(3));
         NpadFullKeyState held;
-        GetNpadState(&held, (uint32_t)std::min(index, 7));
+        GetNpadState(&held, 0);
         slow = 400;
         while (slow) std::this_thread::sleep_for(std::chrono::milliseconds(1));
         const uint64_t round = port::devices::Rounds();
@@ -311,8 +340,8 @@ int main(int, char**) {
             const auto start = std::chrono::steady_clock::now();
             port::PumpEvents();
             NpadFullKeyState v;
-            GetNpadState(&v, (uint32_t)std::min(index, 7));
-            port::RumblePad(std::min(index, 3), (float)(i % 2), 0);
+            GetNpadState(&v, 0);
+            port::RumblePad(0, (float)(i % 2), 0);
             CHECK(v.buttons.bits == 1ull << NpadButton_L);
             longest = std::max(longest, std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
             std::this_thread::sleep_for(std::chrono::milliseconds(3));

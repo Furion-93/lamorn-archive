@@ -154,6 +154,7 @@ std::optional<std::vector<Game>> Read(const sfs::path& file) {
         for (const Package& p : packages) {
             if (p.update != updates || !p.main) continue;
             Game game;
+            game.title = p.title;
             game.main = *p.main;
             std::map<std::string, File> all;
             const auto add = [&](const Package& from) {

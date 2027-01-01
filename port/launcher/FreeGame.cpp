@@ -93,6 +93,7 @@ bool mp4x_story_on();                                         // there
 GAME bool mp4x_paused(const u8* world);                       // for BossRush.cpp
 GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
 GAME void mp4x_scene_after(u8* world);  // SkipScenes.cpp
+GAME bool mp4x_viewer_step(u8* world, float seconds);  // SceneViewer.cpp: true, a scene of the gallery is watched and nothing of the game counts
 GAME void mp4x_approach_step(u8* world);  // Approach.cpp
 GAME void mp4x_live_shot_step(u8* world);  // LiveShots.cpp
 float mp4x_bossrush_force();
@@ -1622,6 +1623,10 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
     if (PauseOpen(world) || (Shared(world) && Room(world))) port::advice::Plays(PauseOpen(world));  // not the title, whose picture is a world too
     if (const bool hidden = PauseOpen(world) || mp4x_scene_runs() || port::journey::Runs(); hidden || (Shared(world) && Room(world)))
         port::nvn::gl::WorldShows(!hidden);  // more than one world comes here in an image, and the others have no rooms
+    if (Shared(world) && mp4x_viewer_step(world, seconds)) {
+        if (Position(world)) mp4x_story_frame(world), mp4x_shaders_room(mp4x_story_room(world)), mp4x_scene_after(world);
+        return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
+    }
     if (Shared(world) && Position(world)) {
         mp4x_bike_radio(world, Ms());
         const u8* room = Room(world);

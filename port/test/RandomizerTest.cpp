@@ -33,6 +33,10 @@ void Autosaved(u32) {}
 }  // namespace port::slots
 #include "Check.h"
 
+extern "C" {  // launcher/SceneViewer.cpp: nobody watches a scene
+bool mp4x_viewer_on() { return false; }
+}
+
 namespace {
 struct Call {
     int handler;  // 0 give, 1 refill

@@ -92,7 +92,8 @@ Read this before changing anything under port/.
   (BufferObject::hostWrites, by range). A copy out of the ring waits for the GPU only if it touches such a range; one flag
   for the whole ring made nearly every particle draw wait for the whole GPU (17 to 47 times per image in Volt Forge).
   A texture made again (nvnTextureInitialize; the game does it with its render targets in every frame) changes no memory: WroteTexture keeps a mirror
-  the GPU drew into if desc and memory (SampleHash) are the same and no other mirror was drawn there later. The log's "gl: uploaded again" names what is not kept.
+  the GPU drew into if desc and memory (SampleHash) are the same and no other mirror was drawn there later. The log's "gl: uploaded again" names what is not kept. Mirrors of other sizes there keep their picture too but are not the newest any more:
+  the Morph Ball's camera (a layer with share 0.6, flag 1) takes the 3D scene from 80 to 60 % of the pixels step by step, and every step sent the 32 MiB depth target of the window's size to the card.
   CopyTexture: a copy onto memory with a second mirror of the same picture (another format) fills both on the GPU. A partial
   copy stays on the GPU too when the target shares its memory, unless the newest picture there has another size (lava under the bike). A depth target
   counts as written only by draws that write depth or stencil (TargetsWritten). What still
@@ -140,6 +141,12 @@ Read this before changing anything under port/.
   --to S --thread ID --tree PERCENT]` prints where each spends its time. It costs a few percent.
   The translated shaders on disk are keyed on a hash of the translator's sources (cmake/TranslatorId.cmake), not on the
   time of the build: a new version of the port starts warm unless the translator changed.
+  What the drawing thread does only once: the smallest and largest index of a mesh per submit (DrawnVertices, by the generation of gUploaded), the FNV hash of a
+  GLSL text for all its copies (SharedText::Hash), the texts and the key of a program it linked before (gKnownLinks by LinkName: ProgramCacheKey itself must keep its
+  value, it names the files of players' caches). Text edits: ShaderEdits.cpp, one pass each. Copies of storage buffers for the write-back come from SpareBytes.cpp.
+  Whether a written buffer is a mapped page of a virtual pool (PoolMemoryMapped) is looked up in an ordered list made anew when the pages change: set gMappedChanged there.
+  Compiler options for the library, measured 2027-01 with the replay (Sol Valley, no rasterizing, `MP4_GL_PREWARM=0 MP4_VKSTATES=0 LP_NO_RAST=1`): -march=x86-64-v3 alone
+  nothing, with GCC's -fprofile-use 8 % of the drawing thread. Not used: a profile fits one compiler version and the sources it was made from.
   Measuring: MP4_SHADERCACHE=<folder> per program, else runs share the folder next to MP4_CACHE's.
   No such line for a loading screen: it draws more than 8 times per image, or reads less. HitchCause "file reads" = nn::fs::ReadFile.
   Tests: gl::SetHitchLog / LastHitchFrame. MP4_VSYNC=0/1 (Config::vsync, gl::SwapInterval) overrides the game's interval.
@@ -864,10 +871,13 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
 - Ambient occlusion (nvn/AmbientPass.inc): runs once per image, before the first blended draw without depth write after eight solid draws into an HDR target with depth
   (the game draws depth, solid things, then decals, sky, fog, transparent). Needs the camera: Weather.cpp's wrapper of fn_7100135F98 sends SetWorldCamera (OpWorld) for
   every image; captures made before that command show no effect. Samples outside the picture must not count, or its edges get dark.
+  Ultra: 32 instead of 14 samples, never at half size, and a second pass with a radius of 3 (half size, strength 0.8), multiplied with the first.
 - Reflections (nvn/MirrorPass.inc, `mirror()` in Translate.cpp): the materials read the probe of the room with textureLod(cube, direction in the world, roughness as level);
   the direction is not corrected for the room's size (checked over the shaders in the cache: the last step is one matrix, cb3 [19..21]). mirror() follows it through the depth
   and falls back to the probe. Light of the solid things: from the image before (camera of both in the table mirror_set), for blended draws from the same one. The table is a
   texture: push constants may be only 128 bytes. Pixel shaders of the game then use up to 29 of the 32 samplers a stage may have.
+  Ultra (last row of the table): mirror() sends four rays from places all over the pixel (by dFdx/dFdy of place and direction) and takes their mean; more steps on one ray hardly helped
+  (10 % less single odd pixels, four rays 20 %). mirror_ray() with one ray has to stay as it is: Low and High were the same to the bit before and after.
 - Soft shadow edges: every compare with a flat shadow map in a pixel shader is `shade()` (Translate.cpp), uniform shadow_soft (location 2) = width and grid in texels. Lights have
   maps of 128 or 256 or a square from 64 in the common map; the filter narrows towards each line of the 32 grid, else it reads the neighbour's square and draws thin lines.
 - Field of view (launcher/View.cpp, MP4_FOV): fn_7100153878 makes projection and culling planes of a camera from its vertical angle
@@ -1016,6 +1026,10 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   the full picture); counters C7867 (number with the focus: preview C9545, film to C9189) and C7868 (hint; 12 = "Find this cinematic in-game"). Each entry's counter: 0 locked, 1 new,
   2 looked at. A tab = a list and a switch (kShowGallery); GalleryRuns in launcher/PcMenu.cpp turns them. Added films: copies of group E20859 whose lock asks the runtime (kFilmAsk,
   Seen(): 'SYST' in save.bin lists the scenes seen). Their FMV0 are entries of the patch package with NewAsset::file: OverlayRead reads them out of the package that has them.
+- Scenes the engine draws, from the gallery (launcher/SceneViewer.cpp, `Film::watch`): each of the 531 scenes is an entity (its GUID is the one in the "seen" list) that a relay of its
+  own starts with 370125ae, so SendState(relay, 0xB4A0C8C1) plays it once room and layer are loaded. 225 of them lie in a part of the room (LUNT) with a condition; the viewer names the
+  variable it asks for, and StoryStart.cpp's wrap of Init3918D0 lets it load (its stream begins at the condition: no GUID before it). A press on an entry leaves by one of three
+  relays (C4669, C4670, C4671). Tests: MP4X_VIEW=<name> or <room>,<variable>,<scene>,<relay>,...
 - The page "Vi-O-La" there (Pages.cpp BikePages, end of BuildPause): copies of "Video" like the other pages, with a PageSet of their own (gBike). The machine C4357 sends its four
   relays C6439 (opens), C6440 (rows on, also after the designs), C6441 (the designs open), C6442 (closes); they lead to our pages instead of the game's list C1547. Show and
   input come at once there, so gBike waits a few updates before it takes input (PageSet::late). "Choose Design" sends 0x42B53B97 to C4357, as the game's row does.
@@ -1683,6 +1697,8 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
 - SDL works on the controllers on a thread of its own (hid/Devices.cpp): on Windows it looks for devices at once, 0.3 s and 2 s after any input device came
   or went, 120-185 ms each time, inside SDL_JoystickUpdate and under its lock (a player's log had that pattern as "game code / other"). Every call
   of SDL about a controller elsewhere is made under devices::Hold, and without Ok() it is left for the next image (Pad::read has the last state).
+- The game listens to the first pad only, so the controller whose button is pressed becomes it (TakeOver in Hid.cpp), but for while the first one is used.
+  Until 2027-01-01 the first one connected stayed player 1, and a pair of Joy-Con beside an Xbox controller that was switched on did nothing.
 - Controllers: SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS is 0 (Port.cpp), so SDL's names are positions for every
   controller; ReadController turns them into the Switch layout. With SDL's default, A / B and X / Y of a real Switch
   controller are swapped. Windows runs on SDL3 since 2026-12-30 (x86link.sdl_dlls, package.py; `--sdl2` packs the old one), Linux on SDL2 2.32.10

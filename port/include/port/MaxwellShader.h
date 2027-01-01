@@ -14,6 +14,8 @@
 #include <utility>
 #include <vector>
 
+#include "port/SharedText.h"
+
 namespace port::shader {
 
 enum class Stage { Vertex, TessControl, TessEval, Geometry, Fragment, Compute };
@@ -48,30 +50,6 @@ struct ImageBinding {
 
 // Every field is also in the translation cache (port/src/nvn/NvnObjects.cpp, WriteTranslation /
 // ReadTranslation): add new ones there and bump kCacheFormat.
-// A text that its copies share: the translation cache and every program object of the game with the same shader have it, 20 to 60 KB each
-class SharedText {
-public:
-    SharedText& operator=(std::string s) {
-        mText = std::make_shared<const std::string>(std::move(s));
-        return *this;
-    }
-    const std::string& str() const {
-        static const std::string none;
-        return mText ? *mText : none;
-    }
-    operator const std::string&() const { return str(); }
-    const char* data() const { return str().data(); }
-    const char* c_str() const { return str().c_str(); }
-    size_t size() const { return str().size(); }
-    bool empty() const { return str().empty(); }
-    template <typename... A>
-    size_t find(const A&... a) const { return str().find(a...); }
-    std::string substr(size_t at, size_t n = std::string::npos) const { return str().substr(at, n); }
-
-private:
-    std::shared_ptr<const std::string> mText;
-};
-
 struct Translation {
     bool ok = false;
     Stage stage = Stage::Compute;

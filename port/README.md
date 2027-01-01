@@ -515,7 +515,9 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Im Reiter **Zwischensequenzen** stehen alle Szenen, die das Spiel als Film hat, in der Reihenfolge der Handlung und mit einem Namen: die 17 der
   Galerie und zehn weitere aus den Paketen der Gebiete. Diese zehn gehen auf, sobald die Szene im Spiel gelaufen ist; das steht in der Liste
   gesehener Szenen, die das Spiel selbst in `save.bin` führt. Ihre Vorschaubilder entstehen beim ersten Start aus den Filmen und liegen dann im
-  Ordner des Shader-Caches unter `gallery`. Szenen, die das Spiel selbst zeichnet, fehlen: Sie brauchen ihr Gebiet und den Stand der Handlung.
+  Ordner des Shader-Caches unter `gallery`. Drei Szenen zeichnet
+  das Spiel selbst (Aberax' Angriff, die Rettung im Dschungel, Aberax' Ende): Dafür lädt der Titelbildschirm hinter Schwarz ihren Raum, startet die
+  Szene und kehrt danach zum Eintrag zurück. Gespeichert wird dabei nichts (`launcher/SceneViewer.cpp`). Nur im gewöhnlichen Spiel.
   `src/pcmenu/Gallery.cpp` (Szene), `src/pcmenu/Films.cpp` (Filme, Bilder). Geht etwas nicht, bleibt die Galerie, wie sie im Original ist.
 - **Letzte Seite merken** (Seite System, ab Werk an): Das Pausemenü öffnet sich dort, wo es verlassen wurde, mit derselben Zeile, auch in den
   PC-Einstellungen. Das gilt, solange das Spiel läuft. „Zurück“ führt zu der Zeile, aus der man kam. Aus: immer mit der Karte.
@@ -616,10 +618,12 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Kantenglättung** (Seite Grafik): FXAA glättet das fertige Bild und macht es etwas weich. SMAA (`nvn/CleanPass.inc`) ist genauer und läuft im Spiel, bevor die
   Anzeigen des Helms gezeichnet werden: Die bleiben scharf.
 - **Glatte Farbverläufe** (Seite Grafik): entfernt die Streifen, die 256 Stufen je Farbe in Nebel, Himmel und dunklen Räumen hinterlassen. Muster von Texturen bleiben.
-- **Umgebungsverdeckung** (Seite Grafik; Niedrig, Hoch): Ecken, Fugen und der Boden unter Dingen bekommen weniger Licht. Himmel, Nebel, Leuchten, Waffe und HUD
-  bleiben, wie sie sind (`nvn/AmbientPass.inc`). Voreinstellung: aus.
-- **Spiegelungen** (Seite Grafik; Niedrig, Hoch; `nvn/MirrorPass.inc`): Glatte Böden, Wasser und Metall spiegeln, was im Bild zu sehen ist. Was außerhalb des Bildes
-  oder verdeckt liegt, kommt wie im Original aus dem Umgebungsbild des Raums. Raue Flächen bleiben unverändert.
+- **Umgebungsverdeckung** (Seite Grafik; Niedrig, Hoch, Ultra): Ecken, Fugen und der Boden unter Dingen bekommen weniger Licht. Himmel, Nebel, Leuchten, Waffe und HUD
+  bleiben, wie sie sind (`nvn/AmbientPass.inc`). Ultra sieht an jedem Pixel genauer hin und ein zweites Mal weiter weg (3 statt 0,8 m): Auch große Nischen werden dunkler.
+  Voreinstellung: aus.
+- **Spiegelungen** (Seite Grafik; Niedrig, Hoch, Ultra; `nvn/MirrorPass.inc`): Glatte Böden, Wasser und Metall spiegeln, was im Bild zu sehen ist. Was außerhalb des Bildes
+  oder verdeckt liegt, kommt wie im Original aus dem Umgebungsbild des Raums. Raue Flächen bleiben unverändert. Ultra sucht je Pixel auf vier Wegen und weiter (150 statt 60 m): glattere Kanten,
+  weniger Flimmern, und nach außen hin weichere Spiegelbilder auf matteren Flächen. Was es auf einer echten Grafikkarte kostet, ist nicht gemessen.
 - **Leuchten** (Seite Grafik, 0 bis 300 %): wie stark helle Stellen – Schüsse, Lampen, Kristalle – in ihre Umgebung strahlen. 100 % ist das
   Spiel; darunter wird sein eigenes Leuchten schwächer bis aus, darüber stärker, und auch etwas weniger helle Stellen leuchten. Voreinstellung: 100 %.
 - **Sonnenstrahlen** (Seite Grafik, 0 bis 200 %): Im Sol-Tal scheint die Sonne an Felsen vorbei und durch Tore, wenn man in ihre

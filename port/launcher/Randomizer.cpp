@@ -46,6 +46,7 @@ using u32 = uint32_t;
 using u64 = uint64_t;
 
 extern "C" {
+bool mp4x_viewer_on();  // SceneViewer.cpp
 GAME u64 __real__ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue(u8* component, u8* world, const u8* message);
 GAME u64 __wrap__ZN24CVariableReaderComponent10SetMaximumEP12StateContextP12MessageValue(u8* component, u8* world, const u8* message);
 GAME u64 __real__ZN24CVariableReaderComponent11SetVariableEP12StateContextP12MessageValue(u8* component, u8* world, const u8* message);
@@ -225,7 +226,7 @@ u32 InPlaceOf(u32 item) {
     const Clock::time_point now = Clock::now();
     line = line.empty() || line.size() > 60 || now - last > std::chrono::seconds(2) ? name : line + ", " + name;
     last = now;
-    port::message::Show("R_MsgRandoItem", line);
+    if (!mp4x_viewer_on()) port::message::Show("R_MsgRandoItem", line);
 }
 void Announce(int content) { Announce(c_key(content), content < NKIND ? content : -1); }  // as in g_pk of the core
 

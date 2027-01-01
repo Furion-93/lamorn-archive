@@ -42,6 +42,10 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
   Betreten eines Gebiets etwas öfter ruckeln. Nicht auf einem echten PC mit 8 GB getestet
 - **Weniger Arbeit für den Prozessor (Vulkan):** Was das Spiel zeichnet, an den Grafiktreiber zu übergeben, braucht etwa ein Fünftel weniger
   Prozessorzeit, gemessen mit Testbildern
+- **Kein Ruckler mehr, wenn sich Samus zusammenrollt (Morphball) oder aufsteht:** Das Spiel zeichnet die 3D-Szene dann Stufe für Stufe etwas kleiner. Jede
+  Stufe schickte rund 40 MB nutzlose Daten an die Grafikkarte, 35 bis 50 ms pro Bild und mehrere Bilder nacheinander. Gefunden im Log eines Spielers mit
+  GTX 1650. Jetzt sind es höchstens 3 MB und nichts mehr, sobald jede Größe einmal da war. Im Spiel gezählt, auf einer echten Grafikkarte noch nicht gemessen
+- **Weniger Arbeit für den Prozessor (beide Renderer):** Das Zeichnen braucht in zwei Testszenen rund 5 % weniger Prozessorzeit
 - **Weniger Ruckler bei neuen Lichtern,** vor allem bei höchster Schatteneinstellung
 - Ein Prozessor ohne AVX2 und FMA bekommt eine klare Meldung statt eines Absturzes
 
@@ -59,13 +63,16 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
 
 **Bild (beide Renderer)**
 - Behoben: „Texturdetails“ machte bewegliche Dinge im Schatten bei „Weich“ (Teil von „Niedrig“) zu hell und bei „Scharf“ (Teil von „Ultra“) fast schwarz
+- **Spiegelungen und Umgebungsverdeckung haben eine Stufe „Ultra“:** Spiegelungen bekommen glattere Kanten und flimmern weniger, und auch große Ecken und
+  Nischen werden dunkler. Gedacht für schnelle Grafikkarten; „Niedrig“ und „Hoch“ sehen aus wie bisher. Auf einer echten Grafikkarte nicht gemessen
 - **Tageszeit im Sol-Tal:** Steht die Sonne woanders, bleiben Glanz und Ring der Nachmittagssonne nicht mehr am Himmel zurück,
   und der Schatten des Motorrads hat aus der Nähe weniger Streifen
 
 **Titelbild und Menüs**
 - **Extras:** Die 140 Einträge stehen jetzt in sechs Reitern. „Zwischensequenzen“ zeigt alle Szenen, die das Spiel als Film hat, in der Reihenfolge der
-  Handlung und mit Namen: die 17 der Galerie und zehn weitere, die aufgehen, sobald du sie im Spiel gesehen hast. Szenen, die das Spiel selbst zeichnet,
-  lassen sich dort nicht ansehen
+  Handlung und mit Namen: die 17 der Galerie und zehn weitere, die aufgehen, sobald du sie im Spiel gesehen hast. Auch drei Szenen, die das Spiel selbst
+  zeichnet, lassen sich ansehen, sobald du sie gesehen hast: der erste Boss greift an, die Rettung im Dschungel und der Showdown im Hangar. Das Laden
+  dauert etwa zehn Sekunden; gespeichert wird nichts. Nur im normalen Spiel, zwei zeigen noch eine Zeichnung statt eines Bildes, und mit OpenGL sind sie nicht getestet
 - **Version im Hauptmenü:** Klein unter dem Menü steht, welche Version du hast
 - **Schnellmenü:** „Spiel beenden“ ist der letzte Eintrag. Es fragt vorher nach, weil der Fortschritt seit dem letzten Speichern verloren geht
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels
@@ -93,6 +100,10 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
 - Behoben: Wer genau beim letzten Treffer eines Bosses zum Titelbild ging, konnte danach im verlangsamten Spiel landen
 
 **Launcher und Spiel**
+- **Dumps der Switch 2 Edition:** Wählst du den Switch-2-Teil, erkennt ihn der Launcher und nimmt den Switch-1-Teil aus einem Ordner daneben. Fehlt er, sagt
+  er, was gebraucht wird. Der Switch-2-Teil allein läuft weiterhin nicht
+- **Mehrere Controller:** Es spielt der, auf dem du eine Taste drückst. Bisher blieb es der zuerst verbundene, und ein Paar Joy-Con tat zum Beispiel nichts,
+  solange ein Xbox-Controller eingeschaltet war
 - **Windows:** Auf der Seite „Erweitert“ verdecken die Knöpfe nicht mehr die letzten Zeilen, Texturspeicher und Bildrate
 - **Linux:** Ist der Spielordner `MP4` ein Link auf ein anderes Laufwerk, entfernt der Launcher diesen Link beim Schließen nicht mehr. Die Spieldateien
   selbst waren nie betroffen. Ist der Link weg, leg ihn neu an

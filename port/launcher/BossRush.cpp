@@ -115,6 +115,7 @@ int mp4x_bossrush_slots();
 float mp4x_bossrush_force();
 float mp4x_bossrush_harder(bool player);     // for FreeGame.cpp: what a hit counts, on her or on others
 bool mp4x_bossrush_on();
+bool mp4x_viewer_on();                       // SceneViewer.cpp: a scene is watched, in a game of its own
 bool mp4x_bossrush_skips();                  // for SkipScenes.cpp: no scene is to be seen now
 bool mp4x_bossrush_shows(const u8* scene);   // the same: but this one is (SyluxEx.inc)
 void mp4x_bossrush_again(bool run);          // for FreeGame.cpp: once the pause menu is closed, the run or this fight begins anew
@@ -1018,7 +1019,7 @@ void mp4x_bossrush_home() { gCamp.visit = Visit::Returns, gRun.leaves = 0; }
 // While she is away from the player's own game, nothing goes into its file
 void __wrap__ZN6CWorld11RequestSaveEjPK12SaveLocation(u8* world, u32 flags, const u8* where) {
     if (mp4x_title_world(world)) return;  // nobody plays there
-    __real__ZN6CWorld11RequestSaveEjPK12SaveLocation(world, gVisits ? flags | 4 : flags, where);
+    __real__ZN6CWorld11RequestSaveEjPK12SaveLocation(world, gVisits || mp4x_viewer_on() ? flags | 4 : flags, where);
 }
 bool mp4x_bossrush_fallen(const u8* name, const float* hit, u32 who) {
     if (!IsHeart(name)) return false;

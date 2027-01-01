@@ -83,6 +83,9 @@ struct ShaderData {
     const void* control;
 };
 
+namespace port::nvn {
+bool PoolMemoryMapped(const void* address, size_t size);  // NvnInternal.h
+}
 using B = uint8_t;
 static PFNNVNGENERICFUNCPTRPROC (*gGetProc)(const NVNdevice*, const char*);
 template <typename F>
@@ -967,6 +970,28 @@ static void Run() {
         nvnTextureReadTexels(&rt, nullptr, &full, px.data());
         CHECK(at(10, 53) == magenta && at(32, 20) == 0x40404040u);
         CHECK(port::nvn::gl::TexturesKept() - before == 1);
+
+        // A target of another size over the same memory (the game's own dynamic resolution, when Samus curls up): what was drawn into
+        // the first one is used on, not the old bytes of the memory, which nobody wrote. Unless the CPU did
+        static Obj small;
+        const auto other = [&] {
+            const size_t offset = texOffset;
+            texOffset = 0;
+            texture(&small, 32, 32, 0x25);
+            texOffset = offset;
+        };
+        clearCorner(blue, true);
+        other();
+        clearCorner(blue, false);
+        nvnTextureReadTexels(&rt, nullptr, &full, px.data());
+        std::printf("another size made over it: %08X %08X\n", at(4, 60), at(32, 20));
+        CHECK(at(4, 60) == 0xFFFFFFFFu && at(32, 20) == 0xFFFF0000u);
+        clearCorner(blue, true);
+        std::memset(texMem.data(), 0x40, 64 * 64 * 4);
+        other();
+        clearCorner(blue, false);
+        nvnTextureReadTexels(&rt, nullptr, &full, px.data());
+        CHECK(at(4, 60) == 0xFFFFFFFFu && at(32, 20) == 0x40404040u);
     }
 
     // ASTC 8x8, 16x16 texels = 2x2 blocks, as packaged (pre-tiled) data: in a block linear GOB the
@@ -2999,7 +3024,11 @@ static void Run() {
     CHECK(sp[0] == 0 && sp[256 * 256 - 1] == 0);
     for (size_t i = 0; i < 0x10000; i += 4) std::memcpy(&pages[0x20000 + i], "\x00\xFF\x00\xFF", 4);
     Mapping map{&physicalPool, 0x20000, 0x10000, 0x10000, 0};  // the tile at (1, 0)
+    const auto mapped = [&](size_t at, size_t size) { return port::nvn::PoolMemoryMapped(&pages[at], size); };
+    CHECK(!mapped(0, pages.size()));
     CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 1, &map));
+    CHECK(mapped(0x20000, 1) && mapped(0x2FFFF, 1) && mapped(0x1FFFF, 2) && mapped(0, pages.size()));
+    CHECK(!mapped(0, 0x20000) && !mapped(0x30000, 0x10000));
     nvnTextureReadTexels(&sparse, nullptr, &whole, sp.data());
     const uint32_t green = 0xFF00FF00u;
     CHECK(sp[127] == 0 && sp[128] == green && sp[127 * 256 + 255] == green && sp[128 * 256 + 128] == 0);
@@ -3038,6 +3067,15 @@ static void Run() {
     CHECK(reds == 512 && blacks == 1536);
     Mapping unmap{nullptr, 0, 0x10000, 0x10000, 0};
     CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 1, &unmap));
+    CHECK(!mapped(0, pages.size()));
+    {
+        const Mapping two[3] = {{&physicalPool, 0, 0x40000, 0x10000, 0}, {&physicalPool, 0x30000, 0x50000, 0x10000, 0}, {&physicalPool, 0, 0x60000, 0x10000, 0}};
+        CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 3, two));
+        CHECK(mapped(0xFFFF, 1) && !mapped(0x10000, 0x20000) && mapped(0x2FFFF, 2) && mapped(0x3FFFF, 1));
+        const Mapping none[2] = {{nullptr, 0, 0x40000, 0x20000, 0}, {nullptr, 0, 0x60000, 0x10000, 0}};
+        CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 1, none) && mapped(0, 1) && !mapped(0x10000, 0x30000));  // still mapped once
+        CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 2, none) && !mapped(0, pages.size()));
+    }
     sparseDraw();
     count();
     CHECK(reds == 0 && blacks == 2048);
@@ -4053,6 +4091,18 @@ static void Run() {
                 nvnCommandBufferDrawElements(&levelCb, 4, 1, 9, base + 0x31080);
                 nvnCommandBufferSetPrimitiveRestart(&levelCb, 0, 0xFFFF);
             }), 1);
+            // other indices at the same place for the next submit: looked through again. In one submit the same ones with another base vertex
+            {
+                const uint16_t near16[6] = {0, 1, 2, 0, 2, 3};  // mesh 0
+                std::memcpy(at8, near16, 12);
+                CheckBlocks(picture([&] { nvnCommandBufferDrawElements(&levelCb, 4, 1, 6, base + 0x31000); }), 1);
+                std::memcpy(at8, far16, 12);
+                CheckBlocks(picture([&] { nvnCommandBufferDrawElements(&levelCb, 4, 1, 6, base + 0x31000); }), 1);
+                CheckBlocks(picture([&] {
+                    nvnCommandBufferDrawElementsBaseVertex(&levelCb, 4, 1, 6, base + 0x100, 77 * 256);
+                    nvnCommandBufferDrawElementsBaseVertex(&levelCb, 4, 1, 6, base + 0x100, 99 * 256);
+                }), 2);
+            }
             // several draws from one copy, one of them again and one with the tail of the memory
             CheckBlocks(picture([&] {
                 nvnCommandBufferDrawElements(&levelCb, 4, 1, 6, base + 0x31000);
@@ -5524,8 +5574,8 @@ static void Run() {
             nvnColorStateSetBlendEnable(&blended, 0, 1);
             const auto depthAt = [](float z) { return 0.046875f + 0.953125f * (2.0f - 0.2f / z) * 0.5f; };
             const float ones[4] = {1, 1, 1, 1};
-            float beside[3] = {};
-            for (int level = 0; level < 3; level++) {
+            float beside[4] = {};
+            for (int level = 0; level < 4; level++) {
                 port::settings::SetPosition(port::settings::Occlusion, level);
                 port::settings::SetPosition(port::settings::Reflections, level);  // its passes run too and leave the picture as it is
                 nvnQueuePresentTexture(&queue, &window, 0);  // a new image
@@ -5569,7 +5619,7 @@ static void Run() {
                 std::printf("ambient occlusion %d: beside the box %.3f, on it %.3f, far away %.3f, cannon %.3f, sky %.3f\n", level, beside[level], red11(400, 216), red11(60, 216), red11(380, 10), red11(380, 420));
                 CHECK(red11(400, 216) > 0.97f && red11(60, 216) > 0.97f && red11(380, 10) == 1.0f && red11(380, 420) == 1.0f);
             }
-            CHECK(beside[0] == 1.0f && beside[1] < 0.95f && beside[2] < beside[1] && beside[2] > 0.2f);
+            CHECK(beside[0] == 1.0f && beside[1] < 0.95f && beside[2] < beside[1] && beside[2] > 0.2f && beside[3] < beside[2] && beside[3] > 0.2f);
             port::settings::Reset(port::settings::Occlusion);
             port::settings::Reset(port::settings::Reflections);
             nvnQueuePresentTexture(&queue, &window, 0);

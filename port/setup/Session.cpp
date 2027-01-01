@@ -142,17 +142,27 @@ static std::string CheckMain(const Host& host, const sfs::path& main, bool* wron
     return Replace(T("Das Spielprogramm konnte die Spieldatei nicht prüfen (Code %).", "The game's program could not check the game's file (code %)."), text);
 }
 
+static const char* OnlySwitch2() {
+    return T("Das ist nur der Switch-2-Teil des Spiels, er läuft hier nicht. Bitte den Switch-1-Teil mit dem Update 1.1.0 entpacken und "
+             "auswählen. Das Update enthält beide.",
+             "This is only the Switch 2 part of the game, which does not run here. Please extract and choose the Switch 1 part with update 1.1.0. "
+             "The update holds both.");
+}
+
 Result LookAt(const sfs::path& folder, const sfs::path& game) {
     if (nup::IsPackage(folder))
         return {true, T("Paket (.nup) gefunden. Es wird entpackt, dafür sind etwa 27 GB nötig.",
                         "Package (.nup) found. It will be unpacked, which takes about 27 GB.")};
-    const auto dump = FindDump(folder);
+    const auto dump = FindDump(folder, game);
     if (!dump) return {false, T("Hier wurden exefs/main und romfs nicht gefunden.", "exefs/main and romfs were not found here.")};
+    if (IsSwitch2(*dump)) return {false, OnlySwitch2(), true};
+    const std::string note = !dump->instead ? "" : Replace(T("Das ist der Switch-2-Teil. Genommen wird der Switch-1-Teil daneben: %.",
+                                                             "This is the Switch 2 part. The Switch 1 part next to it is used: %."), Text(dump->romfs.parent_path().filename())) + " ";
     if (SameDrive(*dump, game))
-        return {true, T("Spielkopie gefunden. Sie liegt auf demselben Laufwerk: kein zusätzlicher Platz nötig.",
-                        "Copy of the game found. It is on the same drive: no extra space needed.")};
-    return {true, T("Spielkopie gefunden. Sie wird kopiert, dafür sind etwa 27 GB nötig.",
-                    "Copy of the game found. It will be copied, which takes about 27 GB.")};
+        return {true, note + T("Spielkopie gefunden. Sie liegt auf demselben Laufwerk: kein zusätzlicher Platz nötig.",
+                               "Copy of the game found. It is on the same drive: no extra space needed.")};
+    return {true, note + T("Spielkopie gefunden. Sie wird kopiert, dafür sind etwa 27 GB nötig.",
+                           "Copy of the game found. It will be copied, which takes about 27 GB.")};
 }
 
 static Result ResultOf(const Outcome& o, const Host& host, const sfs::path& game);
@@ -171,6 +181,8 @@ static Result InstallPackage(const Host& host, const sfs::path& package, const s
     const auto go = [&](uint64_t) { return !progress->cancel; };
     std::string problem = T("In diesem .nup-Paket liegt kein Spiel (exefs/main).", "This .nup package holds no game (exefs/main).");
     bool wrongCopy = true;
+    if (!games->empty() && std::all_of(games->begin(), games->end(), [](const nup::Game& g) { return g.title >> 56 == 4; }))
+        return {false, OnlySwitch2(), true};
     for (const nup::Game& g : *games) {
         std::error_code ec, ignored;
         const bool unpacked = nup::Unpack(package, g.main, probe, go, &ec);
@@ -196,12 +208,13 @@ static Result InstallPackage(const Host& host, const sfs::path& package, const s
 
 Result Install(const Host& host, const sfs::path& folder, const sfs::path& game, Progress* progress) {
     if (nup::IsPackage(folder)) return InstallPackage(host, folder, game, progress);
-    const auto dump = FindDump(folder);
+    const auto dump = FindDump(folder, game);
     if (!dump)
         return {false, T("Hier liegt keine entpackte Spielkopie. Gebraucht werden exefs (mit der Datei main) und romfs "
                          "nebeneinander, oder ein .nup-Paket. NSP- und XCI-Dateien müssen vorher entpackt werden.",
                          "This holds no extracted copy of the game. It needs exefs (with the file main) and romfs side by side, or a .nup package. "
                          "NSP and XCI files have to be extracted first."), true};
+    if (IsSwitch2(*dump)) return {false, OnlySwitch2(), true};
     bool wrongCopy = false;
     if (const std::string problem = CheckMain(host, dump->main, &wrongCopy); !problem.empty()) return {false, problem, wrongCopy};
     if (!HasUpdate(*dump)) return {false, NoUpdate(), true};
@@ -414,10 +427,10 @@ const std::vector<Option> kOptions = {
      {{0, "aus", "off"}, {50, "schwach", "weak"}, {100, "wie das Spiel", "like the game"}, {200, "stark", "strong"}, {300, "sehr stark", "very strong"}}},
     {"LightShafts", "Sonnenstrahlen", "Light shafts", "Im Sol-Tal scheint die Sonne an Felsen vorbei und durch Tore.", "In Sol Valley the sun shines past rocks and through gates.", 0,
      {{0, "aus", "off"}, {50, "schwach", "weak"}, {100, "mittel", "medium"}, {200, "stark", "strong"}}},
-    {"Occlusion", "Umgebungsverdeckung", "Ambient occlusion", "Dunkelt Ecken und den Boden unter Dingen ab. Räume wirken tiefer.",
-     "Darkens corners and the ground under things. Gives rooms more depth.", 0, {{0, "aus", "off"}, {1, "niedrig", "low"}, {2, "hoch", "high"}}},
+    {"Occlusion", "Umgebungsverdeckung", "Ambient occlusion", "Dunkelt Ecken und den Boden unter Dingen ab. Räume wirken tiefer. Ultra braucht eine schnelle Grafikkarte.",
+     "Darkens corners and the ground under things. Gives rooms more depth. Ultra needs a fast graphics card.", 0, {{0, "aus", "off"}, {1, "niedrig", "low"}, {2, "hoch", "high"}, {3, "ultra", "ultra"}}},
     {"Reflections", "Spiegelungen", "Reflections", "Glatte Böden, Wasser und Metall spiegeln, was im Bild zu sehen ist. Braucht eine schnellere Grafikkarte.",
-     "Smooth floors, water and metal mirror what the picture shows. Needs a faster graphics card.", 0, {{0, "aus", "off"}, {1, "niedrig", "low"}, {2, "hoch", "high"}}},
+     "Smooth floors, water and metal mirror what the picture shows. Needs a faster graphics card.", 0, {{0, "aus", "off"}, {1, "niedrig", "low"}, {2, "hoch", "high"}, {3, "ultra", "ultra"}}},
     {"Sharpening", "Nachschärfen", "Sharpening", "Schärft das fertige Bild nach.", "Makes the finished picture sharper.", 0,
      {{0, "aus", "off"}, {20, "20 %", "20 %"}, {40, "40 %", "40 %"}, {60, "60 %", "60 %"}, {80, "80 %", "80 %"}, {100, "100 %", "100 %"}}},
     {"Shadows", "Schattenauflösung", "Shadow resolution", "Wie fein die Schatten von beweglichen Dingen und Lampen sind. Niedrig hilft schwachen Grafikkarten, 2x und 4x brauchen mehr Speicher.",

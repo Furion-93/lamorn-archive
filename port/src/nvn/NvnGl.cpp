@@ -13,6 +13,8 @@
 #include "Hitch.h"
 #include "NvnExec.h"
 #include "ReadBack.h"
+#include "ShaderEdits.h"
+#include "SpareBytes.h"
 #include "../vk/VkGl.h"
 #include "StatusBox.h"
 #include "port/Message.h"
@@ -2320,6 +2322,7 @@ GLint gUniformAlign = 256;
 // open addressing, and clear (every submit) only starts a new generation.
 class UploadTable {
 public:
+    explicit UploadTable(size_t room = 65536) : slots(room) {}  // a power of two; 65536: 2 MiB
     const size_t* Find(uint64_t address, uint64_t size) const {
         for (size_t i = Slot(address, size);; i = (i + 1) & (slots.size() - 1)) {
             const Entry& e = slots[i];
@@ -2356,7 +2359,7 @@ private:
         for (const Entry& e : old)
             if (e.generation == generation) Put(e.address, e.size, e.offset);
     }
-    std::vector<Entry> slots = std::vector<Entry>(65536);  // a power of two, 2 MiB
+    std::vector<Entry> slots;
     uint64_t generation = 1;
     size_t used = 0;
 };
@@ -2951,56 +2954,6 @@ constexpr uint64_t kFeedbackVariant = 1ull << 32;  // the program captures its o
 constexpr uint64_t kDualSourceVariant = 1ull << 33;  // pixel output 1 is the second blend source of target 0
 constexpr int kIntegerOutputShift = 40;              // 2 bits per color target: 1 unsigned, 2 signed integer
 
-// The translation declares every color output vec4 and writes the registers' bits as floats; an integer
-// target needs a uvec4 / ivec4 output (GL leaves the values written through a float output undefined), so
-// the variant declares that and writes the same bits as integers.
-// Pixel shader inputs the previous stage does not write: the Switch reads a default there, Mesa links it, NVIDIA
-// refuses the program ("in_attr0 not declared as an output from the previous stage"). Such an input becomes a
-// constant (0, 0, 0, 1). Matched by location, as the hardware does.
-std::string MissingInputsToConstants(const std::string& src, const std::string& previous) {
-    std::set<int> written;
-    for (size_t at = 0; (at = previous.find(" out ", at)) != std::string::npos; at++) {
-        const size_t line = previous.rfind('\n', at) + 1;
-        int loc = -1;
-        if (std::sscanf(previous.c_str() + line, "layout(location = %d)", &loc) == 1) {
-            const size_t end = previous.find('\n', at);
-            if (previous.substr(at, end - at).find("out_attr") != std::string::npos) written.insert(loc);
-        }
-    }
-    std::string out;
-    out.reserve(src.size());
-    size_t pos = 0;
-    while (pos < src.size()) {
-        size_t end = src.find('\n', pos);
-        if (end == std::string::npos) end = src.size();
-        const std::string line = src.substr(pos, end - pos);
-        int loc = -1;
-        char type[16] = {}, name[32] = {};
-        bool replaced = false;
-        if (line.compare(0, 18, "layout(location = ") == 0 && line.find(" in ") != std::string::npos &&
-            line.find("in_attr") != std::string::npos && line.find('[') == std::string::npos &&
-            std::sscanf(line.c_str(), "layout(location = %d)", &loc) == 1 && !written.count(loc)) {
-            const size_t in = line.find(" in ");
-            if (std::sscanf(line.c_str() + in + 4, "%15s %31[A-Za-z0-9_]", type, name) == 2) {
-                const std::string t = type;
-                const char* one = t[0] == 'i' ? "1" : t[0] == 'u' ? "1u" : "1.0";
-                const char* zero = t[0] == 'i' ? "0" : t[0] == 'u' ? "0u" : "0.0";
-                std::string value;
-                if (t == "vec4" || t == "ivec4" || t == "uvec4")
-                    value = t + "(" + zero + ", " + zero + ", " + zero + ", " + one + ")";
-                else
-                    value = t + "(" + zero + ")";
-                out += "const " + t + " " + name + " = " + value + ";  // not written by the previous stage";
-                replaced = true;
-            }
-        }
-        if (!replaced) out += line;
-        if (end < src.size()) out += '\n';
-        pos = end + 1;
-    }
-    return out;
-}
-
 bool gForceNan = false;  // gl::SetNanCheck (tests)
 bool NanSearch() {
     static const bool on = EnvInt("MP4_GLNAN", 0) != 0;
@@ -3012,6 +2965,9 @@ std::string Unguarded(std::string src) {
     return src;
 }
 
+// The translation declares every color output vec4 and writes the registers' bits as floats; an integer
+// target needs a uvec4 / ivec4 output (GL leaves the values written through a float output undefined), so
+// the variant declares that and writes the same bits as integers.
 std::string PatchIntegerOutputs(std::string src, uint32_t key) {
     for (int t = 0; t < 8; t++) {
         uint32_t kind = (key >> (2 * t)) & 3;
@@ -3136,12 +3092,12 @@ uint64_t gAnnounced = 0, gAnnounceMissed = 0;  // tests
 uint64_t Fnv(uint64_t h, const void* data, size_t n);
 uint64_t VertexShaderHash(const ProgramImpl* impl) {  // of its GLSL: the same from a list (AheadPrograms.inc) and from the game's memory
     for (const auto& t : impl->stages)
-        if (t.stage == port::shader::Stage::Vertex) return Fnv(0xCBF29CE484222325ull, t.glsl.data(), t.glsl.size());
+        if (t.stage == port::shader::Stage::Vertex) return t.glsl.Hash();
     return 0;
 }
 uint64_t StagesHash(const ProgramImpl* impl) {
     uint64_t h = 0x84222325CBF29CE4ull;
-    for (const auto& t : impl->stages) h = Fnv(h, t.glsl.data(), t.glsl.size());
+    for (const auto& t : impl->stages) h = (h ^ t.glsl.Hash()) * 0x9E3779B97F4A7C15ull, h ^= h >> 32;
     return h;
 }
 void DrawnWith(const ProgramImpl* impl, uint64_t variant) {
@@ -3512,6 +3468,13 @@ bool gLinkingAhead = false;        // Link is called for a list (AheadPrograms.i
 uint32_t gAheadRaster = 2 << 2;    // the raster of that program (vk::PrepareProgram)
 int gAheadOpen = 0;                // jobs with LinkJob::ahead that are not done
 void AheadFinished(bool compiled);
+// The key of a program that was linked before, without its texts: a list makes it, then each of the game's objects with these shaders asks
+struct KnownLink {
+    std::string key;
+    bool pointSize;
+};
+std::unordered_map<uint64_t, KnownLink> gKnownLinks;  // by LinkName
+
 #include "Linker.inc"
 #include "AheadPrograms.inc"
 bool LinkReady(const GlProgram* p) { return p->job->done.load(); }
@@ -3686,49 +3649,6 @@ bool StoreThenDelete(GLuint id) {
     return false;
 }
 
-// An integer texture (R32UI light grid, RGBA32UI...) needs a usampler / isampler: GL leaves a float sampler on
-// it undefined (llvmpipe and most drivers return 0). The variant declares it so and passes the texel bits on
-// as floats, which the translation reads back with U(). intTextures: 2 bits per texture in the order of all
-// stages' TextureBinding lists (1 unsigned, 2 signed).
-std::string PatchIntegerTextures(std::string src, const std::vector<port::shader::TextureBinding>& list, uint64_t key,
-                                 int first) {
-    for (size_t i = 0; i < list.size(); i++) {
-        int bit = 2 * (first + (int)i);
-        if (bit >= 64) break;
-        uint32_t kind = (uint32_t)(key >> bit) & 3;
-        if (!kind || list[i].shadow) continue;
-        const std::string& name = list[i].name;
-        size_t decl = src.find(" " + name + ";");
-        if (decl == std::string::npos) continue;
-        size_t type = src.rfind("uniform sampler", decl);
-        if (type == std::string::npos || src.find('\n', type) < decl) continue;
-        src.insert(type + 8, kind == 1 ? "u" : "i");
-        const std::string conv = kind == 1 ? "uintBitsToFloat(" : "intBitsToFloat(";
-        static const char* const kCalls[] = {"texture(", "texelFetch(", "textureLod(", "textureGrad(", "textureOffset(",
-                                             "textureLodOffset(", "texelFetchOffset(", "textureGather(",
-                                             "textureGatherOffset(", "textureProj(", "textureGradOffset("};
-        for (const char* call : kCalls) {
-            const std::string pat = std::string(call) + name + ",";
-            for (size_t pos = 0; (pos = src.find(pat, pos)) != std::string::npos;) {
-                if (pos > 0 && (std::isalnum((unsigned char)src[pos - 1]) || src[pos - 1] == '_')) {
-                    pos += pat.size();
-                    continue;
-                }
-                size_t open = pos + std::strlen(call) - 1, end = open;
-                for (int depth = 0; end < src.size(); end++) {
-                    if (src[end] == '(') depth++;
-                    else if (src[end] == ')' && --depth == 0) break;
-                }
-                if (end >= src.size()) break;
-                src.insert(end + 1, ")");
-                src.insert(pos, conv);
-                pos = end + 1 + conv.size() + 1;
-            }
-        }
-    }
-    return src;
-}
-
 // The program with this key, if there is one that fits
 bool UseShared(ProgramImpl* impl, GlProgram* p, const std::string& key) {
     const auto it = gShared.find(key);
@@ -3742,58 +3662,72 @@ bool UseShared(ProgramImpl* impl, GlProgram* p, const std::string& key) {
     return true;
 }
 
+// What Link gives the compiler: per stage its number as the tag of ProgramCacheKey, a line break and the GLSL
+std::vector<std::string> LinkSources(const ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool* pointSize) {
+    const uint32_t intInputs = (uint32_t)variant;
+    std::vector<std::string> sources;
+    int firstTexture = 0;  // index of the stage's first TextureBinding in intTextures
+    const std::string* previous = nullptr;  // the stage before the pixel shader: geometry, else tessellation evaluation, else vertex
+    int best = -1;
+    for (const auto& t : impl->stages) {
+        if (!t.ok || t.stage == port::shader::Stage::Fragment) continue;
+        const int order = t.stage == port::shader::Stage::Geometry ? 3 : t.stage == port::shader::Stage::TessEval ? 2 : t.stage == port::shader::Stage::Vertex ? 1 : 0;
+        if (order > best) best = order, previous = &t.glsl.str();
+    }
+    for (const auto& t : impl->stages) {
+        const int first = firstTexture;
+        firstTexture += (int)t.textures.size();
+        if (!t.ok) continue;
+        const bool pixel = t.stage == port::shader::Stage::Fragment;
+        const uint32_t intOutputs = (uint32_t)(variant >> kIntegerOutputShift) & 0xFFFF;
+        std::string glsl = t.glsl;
+        if (t.stage == port::shader::Stage::Vertex && intInputs) glsl = PatchIntegerInputs(std::move(glsl), intInputs);
+        if (pixel && intOutputs) glsl = PatchIntegerOutputs(std::move(glsl), intOutputs);
+        if (pixel && NanSearch()) glsl = Unguarded(std::move(glsl));
+        if (pixel && (variant & kDualSourceVariant)) glsl = PatchDualSource(std::move(glsl));
+        if (intTextures) glsl = PatchIntegerTextures(std::move(glsl), t.textures, intTextures, first);
+        if (pixel && previous) glsl = MissingInputsToConstants(std::move(glsl), *previous);  // no edit above touches what the stage before writes
+        sources.push_back(std::move(glsl.insert(0, std::to_string((int)t.stage) + "\n")));
+    }
+    *pointSize = previous && previous->find("gl_PointSize = ") != std::string::npos;
+    return sources;
+}
+
+uint64_t LinkName(const ProgramImpl* impl, uint64_t variant, uint64_t intTextures) {
+    uint64_t h = 0xCBF29CE484222325ull;
+    const auto add = [&](uint64_t v) { h = (h ^ v) * 0x9E3779B97F4A7C15ull, h ^= h >> 32; };
+    add(variant), add(intTextures), add(NanSearch());
+    for (const auto& t : impl->stages) add((uint64_t)t.stage << 32 | t.textures.size()), add(t.glsl.Hash());
+    return h;
+}
+
 GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool background) {
     HitchTimer hitch(kHitchLink);
-    const uint32_t intInputs = (uint32_t)variant;
     auto* p = new GlProgram;
     p->generation = impl->generation;
     p->variant = variant, p->intTextures = intTextures;
     std::vector<GLuint> shaders;
     bool compiled = true;
-    std::vector<std::string> sources;
-    int firstTexture = 0;  // index of the stage's first TextureBinding in intTextures
     for (const auto& t : impl->stages) {
-        if (!t.ok) {
-            firstTexture += (int)t.textures.size();
-            compiled = false;
-            continue;
-        }
-        if (t.stage == port::shader::Stage::Compute) p->compute = true;
-        const uint32_t intOutputs = (uint32_t)(variant >> kIntegerOutputShift) & 0xFFFF;
-        std::string glsl = t.stage == port::shader::Stage::Vertex && intInputs     ? PatchIntegerInputs(t.glsl, intInputs)
-                           : t.stage == port::shader::Stage::Fragment && intOutputs ? PatchIntegerOutputs(t.glsl, intOutputs)
-                                                                                    : t.glsl;
-        if (t.stage == port::shader::Stage::Fragment && NanSearch()) glsl = Unguarded(std::move(glsl));
-        if (t.stage == port::shader::Stage::Fragment && (variant & kDualSourceVariant)) glsl = PatchDualSource(glsl);
-        if (intTextures) glsl = PatchIntegerTextures(glsl, t.textures, intTextures, firstTexture);
-        firstTexture += (int)t.textures.size();
-        sources.push_back(std::to_string((int)t.stage) + "\n" + glsl);
-    }
-    {  // the stage before the pixel shader: geometry, else tessellation evaluation, else vertex
-        const std::string* previous = nullptr;
-        std::string* fragment = nullptr;
-        int best = -1;
-        size_t si = 0;
-        for (const auto& t : impl->stages) {
-            if (!t.ok) continue;
-            std::string& text = sources[si++];
-            const int order = t.stage == port::shader::Stage::Geometry   ? 3
-                              : t.stage == port::shader::Stage::TessEval ? 2
-                              : t.stage == port::shader::Stage::Vertex   ? 1
-                                                                         : 0;
-            if (t.stage == port::shader::Stage::Fragment) fragment = &text;
-            else if (order > best) best = order, previous = &text;
-        }
-        p->pointSize = previous && previous->find("gl_PointSize = ") != std::string::npos;
-        if (fragment && previous) {
-            const size_t f = fragment->find('\n') + 1, q = previous->find('\n') + 1;
-            *fragment = fragment->substr(0, f) + MissingInputsToConstants(fragment->substr(f), previous->substr(q));
-        }
+        compiled &= t.ok;
+        if (t.ok && t.stage == port::shader::Stage::Compute) p->compute = true;
     }
     const bool feedback = (variant & kFeedbackVariant) != 0;
     if (feedback) p->id = glf.CreateProgram(), CaptureOutputs(impl, p);
     std::string key;
-    if (compiled) key = ProgramCacheKey(variant, p->feedbackWords.size() && p->feedbackWords.back() < 0x20, sources);
+    std::vector<std::string> sources;
+    const uint64_t name = compiled && !feedback ? LinkName(impl, variant, intTextures) : 0;
+    const auto known = name ? gKnownLinks.find(name) : gKnownLinks.end();
+    if (known != gKnownLinks.end()) {
+        key = known->second.key, p->pointSize = known->second.pointSize;
+    } else {
+        sources = LinkSources(impl, variant, intTextures, &p->pointSize);
+        if (compiled) key = ProgramCacheKey(variant, p->feedbackWords.size() && p->feedbackWords.back() < 0x20, sources);
+        if (name) gKnownLinks[name] = {key, p->pointSize};
+    }
+    const auto needSources = [&] {
+        if (sources.empty()) sources = LinkSources(impl, variant, intTextures, &p->pointSize);
+    };
     if (gLinkingAhead && (!compiled || gShared.count(key) || gLinkJobs.count(key))) {
         // known, but perhaps not for this raster
         if (const auto there = gShared.find(key); gVulkan && there != gShared.end()) vk::PrepareProgram(there->second.id, gAheadRaster);
@@ -3817,6 +3751,7 @@ GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool 
                 p->job = running->second;
                 AskedFor(p->job);
             } else {
+                needSources();
                 std::vector<std::pair<GLenum, std::string>> texts;
                 size_t at = 0;
                 for (const auto& t : impl->stages) {
@@ -3842,6 +3777,7 @@ GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool 
         }
         glf.ProgramParameteri(p->id, GL_PROGRAM_BINARY_RETRIEVABLE_HINT, GL_TRUE);
     }
+    needSources();
     size_t si = 0;
     for (const auto& t : impl->stages) {
         if (!t.ok) continue;
@@ -4935,7 +4871,7 @@ bool BuildGmemHomes(GlProgram* p, size_t total) {
         const uint8_t* memory = reinterpret_cast<const uint8_t*>((uintptr_t)s.host);
         patches.clear();
         FinishReads(memory, (size_t)s.size, &patches);
-        s.uploaded = std::make_shared<std::vector<uint8_t>>(memory, memory + s.size);  // what the CPU writes later is not the draw's
+        s.uploaded = spare::CopyOf(memory, (size_t)s.size);  // what the CPU writes later is not the draw's
         glf.NamedBufferSubData(gArena, at, (GLsizeiptr)s.size, s.uploaded->data());
         for (const ReadPatch& r : patches)
             glf.CopyNamedBufferSubData(r.buffer, gArena, (GLintptr)r.from, at + (GLintptr)r.to, (GLsizeiptr)r.size);
@@ -5062,7 +4998,7 @@ void BuildGmem(GpuState& g, GlProgram* p) {
     gGmemWhole++, gGmemWholeBytes += total;
     LogWhole(p, total);
     // one copy of host memory, uploaded and kept: what the CPU writes later does not count as the draw's
-    gGmemUploaded.assign(total, 0);
+    gGmemUploaded.resize(total);
     gGmemLater = p->writesGmem && total <= kReadRing / 16 && ReadsLater();
     for (const auto& s : gGmemSlots)
         gGmemLater = gGmemLater && !(s.writable && PoolMemoryMapped(reinterpret_cast<const void*>((uintptr_t)s.host), (size_t)s.size));
@@ -5075,8 +5011,11 @@ void BuildGmem(GpuState& g, GlProgram* p) {
                     !p->writesGmem || gGmemLater ? &slotPatches : nullptr);
         for (const ReadPatch& r : slotPatches) patches.push_back({s.offset + r.to, r.from, r.size, r.buffer});
     }
-    for (const auto& s : gGmemSlots)
-        std::memcpy(gGmemUploaded.data() + s.offset, reinterpret_cast<const void*>((uintptr_t)s.host), (size_t)s.size);
+    for (const auto& s : gGmemSlots) {
+        uint8_t* to = gGmemUploaded.data() + s.offset;
+        std::memcpy(to, reinterpret_cast<const void*>((uintptr_t)s.host), (size_t)s.size);
+        std::memset(to + s.size, 0, std::min(-(size_t)s.size & 255, total - s.offset - (size_t)s.size));  // up to the next slot
+    }
     const uint32_t header[4] = {0xFFFFFFFFu, 0, 0, 0};  // nothing written yet
     glf.NamedBufferData(gGmem, (GLsizeiptr)(kGmemHeader + total), nullptr, GL_STREAM_COPY);
     glf.NamedBufferSubData(gGmem, 0, kGmemHeader, header);
@@ -5088,7 +5027,7 @@ void BuildGmem(GpuState& g, GlProgram* p) {
         for (auto& s : gGmemSlots) {
             if (!s.writable) continue;
             const uint8_t* bytes = gGmemUploaded.data() + s.offset;
-            s.uploaded = std::make_shared<std::vector<uint8_t>>(bytes, bytes + s.size);
+            s.uploaded = spare::CopyOf(bytes, (size_t)s.size);
             const bool patched = std::any_of(patches.begin(), patches.end(), [&](const ReadPatch& r) {
                 return r.to < s.offset + s.size && s.offset < r.to + r.size;
             });
@@ -5702,9 +5641,20 @@ std::pair<uint64_t, uint64_t> DrawnVertices(const GpuState& g, const DrawCmd& d)
     FinishReads(p, n * (size_t)NvnEnums::IndexSize(d.indexType), &patches);
     if (!patches.empty()) return all;  // only the GPU has them
     const bool restart = g.primitiveRestart && g.restartIndex == (d.indexType == 0 ? 0xFFu : d.indexType == 1 ? 0xFFFFu : ~0u);
-    const auto [least, most] = d.indexType == 0   ? IndexRange(static_cast<const uint8_t*>(p), n, restart)
-                               : d.indexType == 1 ? IndexRange(static_cast<const uint16_t*>(p), n, restart)
-                                                  : IndexRange(static_cast<const uint32_t*>(p), n, restart);
+    // shadow maps, depth and colors draw the same mesh: looked through once per submit, as its indices are copied once (Stream)
+    static UploadTable looked(4096);
+    static uint64_t lookedOf = 0;  // the generation of gUploaded it belongs to
+    if (lookedOf != gUploaded.Generation()) looked.clear(), lookedOf = gUploaded.Generation();
+    const uint64_t what = (uint64_t)n << 3 | (uint64_t)d.indexType << 1 | (uint64_t)restart;
+    uint32_t least, most;
+    if (const size_t* known = looked.Find(d.indexAddress, what)) {
+        least = (uint32_t)(*known >> 32), most = (uint32_t)*known;
+    } else {
+        std::tie(least, most) = d.indexType == 0   ? IndexRange(static_cast<const uint8_t*>(p), n, restart)
+                                : d.indexType == 1 ? IndexRange(static_cast<const uint16_t*>(p), n, restart)
+                                                   : IndexRange(static_cast<const uint32_t*>(p), n, restart);
+        looked.Put(d.indexAddress, what, (size_t)least << 32 | most);
+    }
     const int64_t from = (int64_t)least + d.baseVertex, to = (int64_t)most + d.baseVertex;
     return from < 0 || to < from ? all : std::pair<uint64_t, uint64_t>{(uint64_t)from, (uint64_t)to};
 }
@@ -6028,9 +5978,12 @@ static void WroteTexture(const uint8_t* data, size_t filled, const TextureDesc* 
     auto range = gTexturesByData.equal_range(data);
     for (auto it = range.first; it != range.second; ++it) {
         GlTexture& t = *it->second;
-        if (made && t.wrote && t.known && !t.cpuDirty && t.pages.empty() && std::memcmp(&t.desc, made, sizeof(TextureDesc)) == 0 &&
-            t.known == SampleHash(t.data, t.size) && !DrawnOverLater(t)) {
-            gTexturesKept++;
+        if (made && t.wrote && t.known && !t.cpuDirty && t.pages.empty() && t.known == SampleHash(t.data, t.size)) {
+            // Another size over this memory, made now or drawn later: this picture is no longer the newest, but the memory holds only
+            // what was there before it. The game's own dynamic resolution makes its targets again with every step: 32 MiB of that went
+            // to the card each time, for the depth target of the window's size alone
+            if (std::memcmp(&t.desc, made, sizeof(TextureDesc)) != 0 || DrawnOverLater(t)) t.gpuNewer = false;
+            else gTexturesKept++;
             continue;
         }
         t.known = 0;

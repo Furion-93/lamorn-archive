@@ -54,7 +54,7 @@ langsameren Karte helfen eine kleinere Auflösung, FSR oder eine niedrigere Qual
 |---|---|
 | Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
 | PC-Version | Testversion. Das erste Level, Chrono Tower, Fury Green und Volt Forge sind bis zum Ende gespielt, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley und Flare Pool sind zum Teil gespielt. 40 Räume aus allen Gebieten sind je etwa zwei Minuten angesehen. Im Boss-Rush sind alle zehn Bosse erschienen, aber nicht jeder Kampf wurde gewonnen. Noch nicht gespielt: Ice Belt und Great Mines |
-| Grafik | Vulkan ist Standard für neue Spieler, OpenGL ist wählbar und springt ein, wenn Vulkan nicht startet. Vulkan lief bisher nur auf einer echten Grafikkarte (RTX 4080 SUPER) und ist noch nicht vollständig geprüft |
+| Grafik | Vulkan ist Standard für neue Spieler, OpenGL ist wählbar und springt ein, wenn Vulkan nicht startet. Vulkan lief unseres Wissens bisher auf zwei echten Grafikkarten (RTX 4080 SUPER und GTX 1650) und ist noch nicht vollständig geprüft |
 | Fertige Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): Testversionen für Windows und Linux, nicht signiert, ohne Spieldaten. Selbst bauen geht auch, siehe [docs/spielen.md](docs/spielen.md) |
 
 Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Genaue Zahlen: `tools/progress.py`.
@@ -195,6 +195,9 @@ keine Spieldateien, schau ihn aber vorher durch.
 
 Die Switch-1-Version mit dem passenden Update, beim Entpacken zusammengeführt. Der Launcher prüft sie und sagt dir, wenn sie nicht passt. Die
 Switch-2-Version geht nicht.
+
+Du hast die Switch 2 Edition? Das Update 1.1.0 enthält die Programme für beide Konsolen. Entpacke auch das für Switch 1: Liegt sein Ordner
+neben dem für Switch 2, nimmt der Launcher von selbst den richtigen.
 </details>
 
 <details><summary><b>Warum nicht die Switch-2-Version?</b></summary>

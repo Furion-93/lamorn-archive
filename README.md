@@ -52,7 +52,7 @@ card a lower resolution, FSR or a lower quality level helps. Does it run on your
 |---|---|
 | Decompilation | Every function has source or is an exact duplicate of one that has. Only a part matches so far, see the picture above. The others are meant to do the same, but are not equal byte for byte and may still contain errors |
 | PC version | Test version. The first level, Chrono Tower, Fury Green and Volt Forge have been played to their end, including the bosses Aberax, Flight Drone MCU, Sylux and Xelios (in test runs, partly with energy refilled). Sol Valley and Flare Pool have been played in part. 40 rooms across all areas have had a short look, about two minutes each. In the boss rush all ten bosses have appeared, but not every fight was won. Not played yet: Ice Belt and Great Mines |
-| Graphics | Vulkan is the default for new players, OpenGL can be chosen and takes over if Vulkan does not start. So far Vulkan has run on one real graphics card only (RTX 4080 SUPER) and is not fully checked yet |
+| Graphics | Vulkan is the default for new players, OpenGL can be chosen and takes over if Vulkan does not start. So far we know of two real graphics cards Vulkan has run on (RTX 4080 SUPER and GTX 1650), and it is not fully checked yet |
 | Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): test versions for Windows and Linux, not signed, without game data. You can also build it yourself, see [docs/spielen.md](docs/spielen.md) (German, the commands stand on their own) |
 
 What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.md](docs/claude/port-tasks.md). Exact numbers: `tools/progress.py`.
@@ -193,6 +193,9 @@ game files, but look through it first.
 
 The Switch 1 version with the matching update, merged when extracting. The launcher checks it and tells you if it does not fit. The
 Switch 2 version does not work.
+
+Do you have the Switch 2 Edition? Update 1.1.0 holds the programs for both consoles. Extract the one for Switch 1 as well: with its folder next
+to the one for Switch 2, the launcher takes the right one by itself.
 </details>
 
 <details><summary><b>Why not the Switch 2 version?</b></summary>

@@ -1164,7 +1164,7 @@ def link_exe(objs, data_s, port_lib, extra=()):
         print(r.stderr[-4000:])
         return 1
     launcher = []
-    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'Approach', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'LiveEnding', 'TitleWorld', 'LiveShots', 'SaveSlots', 'Stalls'):
+    for name in ('Main', 'Module', 'Runtime', 'Fixes', 'FrameStep', 'Resolution', 'View', 'Shadows', 'Detail', 'DrawOrder', 'Test', 'PcMenu', 'SkipScenes', 'SceneViewer', 'Approach', 'Radio', 'BikeRadio', 'BikeLog', 'BikeTune', 'ShadersAhead', 'Weather', 'Memo', 'Hud', 'Photo', 'Randomizer', 'FreeGame', 'Encounters', 'BossRush', 'StoryStart', 'AfterFinish', 'LiveEnding', 'TitleWorld', 'LiveShots', 'SaveSlots', 'Stalls'):
         launcher.append(os.path.join(OUT, f'launcher_{name}.o'))
         build = [f'-DMP4_BUILD="{commit()}"', f'-DMP4_RELEASE="{release()}"'] if name == 'PcMenu' else []  # seen in the title's menu
         r = subprocess.run([gxx, *LAUNCHER_FLAGS, *build, '-c', os.path.join(ROOT, 'port', 'launcher', name + '.cpp'),

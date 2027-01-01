@@ -161,6 +161,7 @@ struct Pad {
     bool injected = false;
     PadState given;  // injected
     PadState read;   // the controller's, as of the last time SDL was free
+    bool used = false;  // something on it is pressed in `read`
     PadState state;
     float rumble[2] = {};
     Uint16 sentRumble[2] = {};
@@ -283,6 +284,7 @@ void CloseController(Pad* p) {
     p->drift = {};
     p->battery = {};
     p->read = {};
+    p->used = false;
     p->id = -1;
     p->gyro = p->accelerometer = false;
 }
@@ -493,6 +495,24 @@ void IntegrateMotion(Pad* p, float seconds) {
     cross(p->axes[0], p->axes[1], p->axes[2]);
 }
 
+bool InUse(const PadState& s) {
+    return s.buttons || std::hypot((float)s.leftX, (float)s.leftY) > 16000 || std::hypot((float)s.rightX, (float)s.rightY) > 16000;
+}
+
+// The game has one player, and only listens to the first pad: with several controllers (one that is merely switched on, a pair of
+// Joy-Con that came later) the one whose button is pressed becomes the first. Not while the first is used itself.
+// devices::Hold held
+void TakeOver(Pad& p) {
+    Pad& first = gPads[0];
+    std::swap(first, p);
+    for (Pad* pad : {&first, &p})
+        if (pad->controller) {
+            SDL_GameControllerSetPlayerIndex(pad->controller, (int)(pad - gPads));
+            if (pad->playStation) SetLightBar(*pad);
+        }
+    Log("hid: player 1 is now: %s", NameOf(first).c_str());
+}
+
 void Poll() {  // gLock held
     int64_t now = NowNs();
     int64_t elapsed = now - gPolled;
@@ -509,6 +529,15 @@ void Poll() {  // gLock held
                     Log("hid: player %d: the motion sensor lies still at %.2f %.2f %.2f degrees per second, taken off from now on", (int)(&p - gPads) + 1,
                         (double)p.drift.zero[0] * 360, (double)p.drift.zero[1] * 360, (double)p.drift.zero[2] * 360);
             }
+        if (free.Ok()) {
+            Pad* next = nullptr;
+            for (Pad& p : gPads) {
+                const bool before = p.used;
+                p.used = p.controller && InUse(p.read);
+                if (&p != gPads && p.used && !before && !p.injected && !next) next = &p;
+            }
+            if (next && !gPads[0].used && !gPads[0].injected) TakeOver(*next);
+        }
     }
     for (Pad& p : gPads) {
         const bool first = &p == gPads;
@@ -519,8 +548,7 @@ void Poll() {  // gLock held
             PadState s;
             if (p.injected) s = p.given;
             else if (p.controller) s = p.read;
-            const bool sticks = std::hypot((float)s.leftX, (float)s.leftY) > 16000 || std::hypot((float)s.rightX, (float)s.rightY) > 16000;
-            if (first && (s.buttons || sticks)) pcmenu::Used(KindOf(p));
+            if (first && InUse(s)) pcmenu::Used(KindOf(p));
             s.buttons = pcmenu::MapPad(s.buttons, first);
             if (first) {
                 ReadKeyboard(&s, &p, seconds);
@@ -723,6 +751,9 @@ void HidHandleEvent(const SDL_Event& event) {
         break;
     case SDL_CONTROLLERDEVICEREMOVED:
         gWent.push_back(event.cdevice.which);
+        break;
+    case SDL_CONTROLLERBUTTONDOWN:
+        if (WindowInFront()) pause::PadBack();  // the player goes on with another controller: TakeOver
         break;
     case SDL_KEYDOWN:
         if (event.key.repeat || event.key.keysym.scancode >= SDL_NUM_SCANCODES) break;

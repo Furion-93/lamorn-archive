@@ -88,6 +88,8 @@ Liegt ein anderes Fenster vorn oder verliert der Controller die Verbindung, mach
 Controller funktionieren über SDL, die Tasten liegen an den Positionen wie bei Nintendo. Texte und Menüs zeigen die Symbole des Controllers
 (Switch, Xbox, PlayStation).
 
+Sind mehrere Controller verbunden, spielt der, auf dem zuletzt eine Taste gedrückt wurde. Joy-Cons beide mit Windows koppeln, dann gelten sie als ein Controller.
+
 Wandert der Blick mit Bewegungssteuerung von selbst, den Controller ein paar Sekunden ruhig hinlegen (Joy-Cons beide): Das Spiel nimmt
 dann den Nullpunkt seines Bewegungssensors neu auf, wie die Konsole.
 
@@ -222,6 +224,12 @@ bleibt ein schmaler Rand. Steam gibt die Tasten des Decks als Xbox-Controller we
 Zielen per Gyro in Steam den Gyro auf den rechten Stick legen.
 
 Mit einem echten Steam Deck ist das noch nicht probiert, nur nachgestellt.
+
+### Dump der Switch 2 Edition
+
+Das Update 1.1.0 enthält zwei Programme, eines für Switch 1 (`010019A01E2F2000`) und eines für Switch 2 (`040019A01E2F2001`). Gebraucht wird
+das für Switch 1, mit dem Spiel zusammengeführt. Wählt man den entpackten Switch-2-Teil, erkennt ihn der Launcher (`main.npdm`) und nimmt den
+Switch-1-Teil, wenn er in einem Ordner daneben liegt. Fehlt er, sagt er das. Der Switch-2-Teil allein läuft nicht.
 
 ### `.nup`-Pakete
 

@@ -266,6 +266,12 @@ int main(int, char**) {
     CHECK(Compare() && Value(ObjectDetail) == 1);  // F4 shows the original
     CHECK(Compare() && Value(ObjectDetail) == 4);
     Reset(ObjectDetail);
+    for (const auto id : {Occlusion, Reflections}) {  // off, low, high, ultra
+        CHECK(Value(id) == 0 && LastPosition(id) == 3);
+        SetPosition(id, 3);
+        CHECK(Value(id) == 3 && !Pending(id) && Compare() && Value(id) == 0 && Compare() && Value(id) == 3);
+        Reset(id);
+    }
     CHECK(!Pending(Speakers));
     SetPosition(Speakers, 1);
     CHECK(Pending(Speakers));
@@ -1185,10 +1191,14 @@ int main(int, char**) {
     for (size_t i = 0; i < pcmenu::Films().size(); i++) {
         const pcmenu::Film& film = pcmenu::Films()[i];
         CHECK(pcmenu::Text(("Film_" + std::to_string(i)).c_str(), pcmenu::kDe) != nullptr);
+        if (film.watch) {  // the game draws it, with a picture of the gallery's own or out of a film
+            CHECK(film.scene && std::strlen(film.scene) == 32 && (film.movie ? film.package && !film.picture : std::strlen(film.picture) == 32 && std::strlen(film.large) == 32));
+            continue;
+        }
         CHECK(film.movie ? film.scene && std::strlen(film.scene) == 32 && std::strlen(film.movie) == 32 && film.package && !film.picture : std::strlen(film.picture) == 8);
         own += film.movie != nullptr;
     }
-    CHECK(own == 10 && pcmenu::Films().size() == 27);
+    CHECK(own == 10 && pcmenu::Films().size() == 30 && pcmenu::FilmOrder().size() == 30);
     {
         const std::filesystem::path save = std::filesystem::temp_directory_path() / "mp4port_gallery_test";
         std::filesystem::create_directories(save);

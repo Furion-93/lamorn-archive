@@ -41,6 +41,10 @@ Most of the new things for the picture ran with a software renderer only so far.
   more when you enter an area. Not tested on a real PC with 8 GB
 - **Less work for the processor (Vulkan):** handing what the game draws to the graphics driver takes about a fifth less processor time, measured
   with test pictures
+- **No more stutter when Samus curls up (Morph Ball) or stands up:** the game then draws the 3D scene a little smaller, step by step. Each step sent about
+  40 MB of useless data to the graphics card, 35 to 50 ms per picture for several pictures in a row. Found in a player's log with a GTX 1650. Now it is at
+  most 3 MB, and nothing once every size was there. Counted in the game, not yet measured on a real graphics card
+- **Less work for the processor (both renderers):** drawing takes about 5 % less processor time in two test scenes
 - **Fewer stutters when new lights appear,** above all at the highest shadow setting
 - A processor without AVX2 and FMA gets a clear message instead of a crash
 
@@ -58,12 +62,16 @@ Most of the new things for the picture ran with a software renderer only so far.
 
 **Picture (both renderers)**
 - Fixed: "Texture Detail" made movable things in the shade too bright at "Soft" (part of "Low") and almost black at "Sharp" (part of "Ultra")
+- **Reflections and ambient occlusion have a level "Ultra":** reflections have smoother edges and flicker less, and large corners and niches get darker
+  as well. Made for fast graphics cards; "Low" and "High" look as before. Not measured on a real graphics card
 - **Time of day in Sol Valley:** when the sun stands somewhere else, the glare and the ring of the afternoon sun no longer stay behind in the sky,
   and the shadow of the bike close by has fewer stripes
 
 **Title and menus**
 - **Gallery:** its 140 entries are in six tabs now. "Cutscenes" has every scene the game keeps as a film, in the order of the story and with a name: the
-  17 of the gallery and ten more, which open once you have seen them in the game. Scenes that the game draws itself cannot be watched there
+  17 of the gallery and ten more, which open once you have seen them in the game. Three scenes that the game draws itself can be
+  watched too, once you have seen them: the first boss attacks, the rescue in the jungle and the showdown in the hangar. That takes about ten seconds to
+  load; nothing is saved. Only in the normal game, two of them still show a drawing instead of a picture, and they are not tested with OpenGL
 - **Version in the main menu:** small below the menu you see which version you have
 - **Quick menu:** "Quit Game" is the last entry. It asks first, because the progress since the last save is lost
 - **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
@@ -89,6 +97,10 @@ Most of the new things for the picture ran with a software renderer only so far.
 - Fixed: going to the title screen in the moment of a boss's last hit could leave the game in slow motion
 
 **Launcher and game**
+- **Dumps of the Switch 2 Edition:** if you choose the Switch 2 part, the launcher recognizes it and takes the Switch 1 part from a folder next to it. If
+  there is none, it says what is needed. The Switch 2 part alone still does not run
+- **Several controllers:** the one whose button you press plays. Before, the one connected first stayed in charge, and a pair of Joy-Con did nothing while an
+  Xbox controller was switched on, for example
 - **Windows:** on the page "Advanced" the buttons no longer cover the last rows, texture memory and frame rate
 - **Linux:** if the game's folder `MP4` is a link to another drive, the launcher no longer removes that link when it closes. The game files themselves
   were never touched. If the link is gone, create it again

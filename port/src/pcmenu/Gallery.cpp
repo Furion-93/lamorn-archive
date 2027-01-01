@@ -174,6 +174,14 @@ int AddFilm(Builder& b, const GalleryFilm& film, int number) {
     s.Connect(seen, sTrue, mCount, counter, -1, s.AddParams("SDAP", kCountParams, {{0xE845EDF4, Pack(2)}}));
     s.Connect(seen, sFalse, mCount, counter, -1, s.AddParams("SDAP", kCountParams, {}));
     s.Connect(kAsk, sRelay, mRelay, ask);
+    if (film.movie.empty()) {  // a press does not start the player, but the viewer
+        int ways = 0;  // three ways to it, by what the entry is
+        for (const int shows : {4669, 4670, 4671})
+            for (const auto& [from, to] : m)
+                if (s.Type(to) == kRelay && s.Disconnect(to, sRelay, s.Guid(shows))) s.Connect(to, sRelay, kFilmWatch + (uint32_t)film.film, seen), ways++;
+        Require(ways == 3, "press of an entry");
+        return m.at(kFilmGroup);
+    }
     // the large picture and the film
     const int is = s.AddParams("SDEC", kIsCount, {{0x4AEB1E08, Pack(number)}});
     s.Connect(kWhich, sCount, mFilm, kPlayer, is, s.AddParams("SDAP", kFilmParams, {{0xD973EB4B, film.movie}}));
@@ -237,9 +245,9 @@ void BuildGallery(Scene& s, const std::vector<GalleryFilm>& added) {
             tabs[(size_t)k].push_back(it->second);
         }
     }
-    for (int n = 0; n < (int)Films().size(); n++) {
+    for (const int n : FilmOrder()) {
         const Film& film = Films()[(size_t)n];
-        if (film.picture) {
+        if (film.picture && !film.watch) {
             const auto it = buttons.find(Hex(film.picture));
             Require(it != buttons.end(), "a film is missing");
             films.emplace_back(n, it->second), used++;

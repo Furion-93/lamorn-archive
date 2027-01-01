@@ -202,6 +202,30 @@ std::map<uintptr_t, VirtualPool> gVirtualPools;  // by address; under gPoolMutex
 
 size_t PageBytes(const VirtualPool& v, size_t page) { return std::min(kSparsePage, v.size - page * kSparsePage); }
 
+// The physical memory of all mapped pages, in order and without overlaps: every draw that writes a buffer asks for it,
+// and the virtual pools have thousands of pages
+std::vector<std::pair<uintptr_t, uintptr_t>> gMappedMemory;
+bool gMappedChanged = false;  // the pages changed since; both under gPoolMutex
+
+bool AnyPageOf(const void* address, size_t size) {  // gPoolMutex held
+    if (gMappedChanged) {
+        gMappedChanged = false;
+        std::vector<std::pair<uintptr_t, uintptr_t>> all;
+        for (const auto& [base, v] : gVirtualPools)
+            for (size_t i = 0; i < v.pages.size(); i++)
+                if (const uintptr_t p = (uintptr_t)v.pages[i]) all.push_back({p, p + PageBytes(v, i)});
+        std::sort(all.begin(), all.end());
+        gMappedMemory.clear();
+        for (const auto& [from, to] : all)
+            if (!gMappedMemory.empty() && from <= gMappedMemory.back().second) gMappedMemory.back().second = std::max(gMappedMemory.back().second, to);
+            else gMappedMemory.push_back({from, to});
+    }
+    const uintptr_t a = (uintptr_t)address;
+    // the first one that ends past the start
+    const auto it = std::upper_bound(gMappedMemory.begin(), gMappedMemory.end(), a, [](uintptr_t at, const auto& m) { return at < m.second; });
+    return it != gMappedMemory.end() && it->first < a + size;
+}
+
 NVNboolean nvnMemoryPoolInitialize(NVNmemoryPool* pool, const NVNmemoryPoolBuilder* b) {
     const auto* bs = State<MemoryPoolBuilderState>(b);
     // Virtual / GPU-only pools come without storage: give them host memory.
@@ -212,6 +236,7 @@ NVNboolean nvnMemoryPoolInitialize(NVNmemoryPool* pool, const NVNmemoryPoolBuild
         std::lock_guard<std::mutex> lock(gPoolMutex);
         gPools[(uintptr_t)storage] = bs->size;
         if (bs->flags & kPoolVirtual)
+            gMappedChanged = true,
             gVirtualPools[(uintptr_t)storage] =
                 VirtualPool{bs->size, std::vector<uint8_t*>((bs->size + kSparsePage - 1) / kSparsePage)};
     }
@@ -227,6 +252,7 @@ void nvnMemoryPoolFinalize(NVNmemoryPool* pool) {
         std::lock_guard<std::mutex> lock(gPoolMutex);
         gPools.erase((uintptr_t)s->storage);
         gVirtualPools.erase((uintptr_t)s->storage);
+        gMappedChanged = true;
         for (auto& [address, v] : gVirtualPools)
             for (uint8_t*& page : v.pages)
                 if (page >= s->storage && page < s->storage + s->size) page = nullptr;
@@ -276,6 +302,7 @@ NVNboolean nvnMemoryPoolMapVirtual(NVNmemoryPool* pool, int count, const Mapping
                 if (!p->storage || (size_t)r.physicalOffset > p->size || r.size > p->size - (size_t)r.physicalOffset) return 0;
             }
         }
+        gMappedChanged = true;
         for (int i = 0; i < count; i++) {
             const MappingRequest& r = requests[i];
             for (size_t at = 0; at < r.size; at += kSparsePage) {
@@ -1223,12 +1250,8 @@ bool PoolHolds(const uint8_t* address, size_t size) {
 }
 
 bool PoolMemoryMapped(const void* address, size_t size) {
-    const uint8_t* a = static_cast<const uint8_t*>(address);
     std::lock_guard<std::mutex> lock(gPoolMutex);
-    for (auto& [base, v] : gVirtualPools)
-        for (size_t i = 0; i < v.pages.size(); i++)
-            if (const uint8_t* p = v.pages[i]; p && p < a + size && a < p + PageBytes(v, i)) return true;
-    return false;
+    return AnyPageOf(address, size);
 }
 
 void PoolMemoryWritten(const void* address, size_t size) {
@@ -1236,16 +1259,17 @@ void PoolMemoryWritten(const void* address, size_t size) {
     std::vector<std::pair<uint8_t*, size_t>> copies;
     {
         std::lock_guard<std::mutex> lock(gPoolMutex);
-        for (auto& [base, v] : gVirtualPools)
-            for (size_t i = 0; i < v.pages.size(); i++) {
-                const uint8_t* p = v.pages[i];
-                if (!p || p >= a + size || a >= p + PageBytes(v, i)) continue;
-                const uint8_t* from = std::max(a, p);
-                size_t n = (size_t)(std::min(a + size, p + PageBytes(v, i)) - from);
-                uint8_t* to = reinterpret_cast<uint8_t*>(base) + i * kSparsePage + (from - p);
-                std::memcpy(to, from, n);
-                copies.push_back({to, n});
-            }
+        if (AnyPageOf(a, size))
+            for (auto& [base, v] : gVirtualPools)
+                for (size_t i = 0; i < v.pages.size(); i++) {
+                    const uint8_t* p = v.pages[i];
+                    if (!p || p >= a + size || a >= p + PageBytes(v, i)) continue;
+                    const uint8_t* from = std::max(a, p);
+                    size_t n = (size_t)(std::min(a + size, p + PageBytes(v, i)) - from);
+                    uint8_t* to = reinterpret_cast<uint8_t*>(base) + i * kSparsePage + (from - p);
+                    std::memcpy(to, from, n);
+                    copies.push_back({to, n});
+                }
     }
     GlCpuWroteRange(address, size);
     for (auto& [to, n] : copies) GlCpuWroteRange(to, n);
@@ -1393,6 +1417,7 @@ size_t ReplayRestoreSlots(const void* data, size_t size) {
 void ReplayPool(const PoolInfo& p) {
     std::lock_guard<std::mutex> lock(gPoolMutex);
     gPools[p.storage] = p.size;
+    gMappedChanged = true;
     if (p.isVirtual) gVirtualPools[p.storage] = VirtualPool{p.size, p.pages};
     else gVirtualPools.erase(p.storage);
 }

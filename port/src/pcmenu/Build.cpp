@@ -768,6 +768,103 @@ void OpenDesigns(Scene& s) {
     for (int i = 0; i < kDesigns; i++) open(kFirstGate + i, kFirstSwitch + i), open(kFirstShownGate + i, kFirstShown + i);
 }
 
+// The names of what is not chosen: the game draws them at 2.4 to 3.1 to 1 against the ground, and 4.5 is what one reads with ease. Brighter, and still
+// far from what is chosen. What cannot be chosen stays as it is
+void Readable(Scene& s) {
+    constexpr uint32_t pColour = 0x9BCEFD83, pTo = 0x7A77A3DA;
+    struct {
+        float from[3], to[3];
+    } kBrighter[] = {{{0.012f, 0.100f, 0.138f}, {0.07f, 0.27f, 0.34f}},    // entries and rows
+                     {{0.013f, 0.102f, 0.141f}, {0.07f, 0.27f, 0.34f}},    // answers
+                     {{0.089f, 0.147f, 0.147f}, {0.15f, 0.30f, 0.31f}}};   // headings, and the list of the inventory
+    const auto change = [&](Bytes& value) {
+        if (value.size() != 16) return false;
+        for (const auto& b : kBrighter) {
+            bool same = true;
+            for (int i = 0; i < 3; i++) same &= std::fabs(Get<float>(value, 4 * (size_t)i) - b.from[i]) < 0.001f;
+            if (!same) continue;
+            for (int i = 0; i < 3; i++) Set(value, 4 * (size_t)i, b.to[i]);
+            return true;
+        }
+        return false;
+    };
+    int texts = 0;
+    for (int c = 0; c < s.Count(); c++)
+        if (s.Type(c) == kMenuText)
+            if (Bytes colour = s.Prop(c, pColour); change(colour)) s.SetProp(c, pColour, colour), texts++;
+    Require(texts > 0 && s.ChangeParams("SDAP", kColorParams, pTo, change) > 0, "colours of the names");
+}
+
+// The pause menu beyond our pages: names in the database stand on a dark edge, the inventory counts the expansions of each area, and the pages to
+// the left and right of this one have their names beside L and R. What the texts say comes from the launcher (PcMenu.cpp)
+void ClearPause(Scene& s) {
+    constexpr uint32_t pColour = 0x9BCEFD83, pBelow = 0xB95B016E, pAlign = 0x569604AD, kLeft = 0x410873F7, kRight = 0x745BE276;
+    constexpr int kCells = 20980, kCellTexts = 42;
+    const int edge = s.AddParams("SDAP", kColorParams, {{0xB4FA4AC1, Bytes(1, 1)}, {0x7A77A3DA, Pack(0.30f, 0.80f, 1.0f, 1.0f)}, {0xF069B2EF, Bytes(1, 1)}, {0x5D23FCE1, Bytes(1, 1)},
+                                                       {0xD87F57DC, Pack(0.0f, 0.006f, 0.012f, 1.0f)}, {0x3F7185DB, Pack(64)}});
+    int texts = 0;
+    for (int cell : s.Children(kCells)) {
+        int item = -1;
+        std::vector<int> names;
+        for (int e : s.Children(cell))
+            for (int c : s.Components(e))
+                if (s.Type(c) == kMenuItem) item = c;
+                else if (s.Type(c) == kMenuText) names.push_back(c);
+        for (int c : names) {
+            Require(item >= 0, "entry of the database");
+            s.SetProp(c, pColour, Pack(0.30f, 0.80f, 1.0f, 1.0f)), s.SetProp(c, pBelow, Pack(0.14f, 0.62f, 0.95f, 1.0f));
+            s.Connect(item, sShown, mColor, c, -1, edge);
+            texts++;
+        }
+    }
+    Is(texts, kCellTexts, "names of the database");
+
+    constexpr int kItems = 19313, kItemsText = 3628, kRelays[] = {6193, 6194};
+    for (int n = 0; n < 2 * kAreaRows; n++) {  // a text for each line: the font's own line distance is too small to read
+        const bool count = n >= kAreaRows;
+        const Map m = s.Clone(kItems, s.Parent(kItems));
+        const int entity = m.at(kItems), text = m.at(kItemsText);
+        s.SetProp(text, pTextKey, s.TextRef((count ? kAreaCounts : kAreaNames) + std::to_string(n % kAreaRows)));
+        if (count) s.SetProp(text, pColour, Pack(0.0f, 0.956f, 0.94f, 1.0f));
+        Vec3 at = s.Position(kItems);
+        at.x = count ? 7.41f : 6.55f, at.y = -1.4f - 0.29f * (float)(n % kAreaRows);
+        s.SetPosition(entity, at);
+        s.Shrink(entity, 0.72f);
+        for (int relay : kRelays)
+            for (const Conn& c : s.Conns(relay))
+                if (c.target == s.Guid(kItems)) s.Connect(relay, c.state, c.msg, entity, c.sdec, c.sdap);
+    }
+
+    // the bar hides and shows its own two signs, so these are copies of a plain text, which the pages turn on
+    constexpr int kLogGroup = 21489;
+    const int bar = s.Parent(kLogGroup);
+    constexpr struct {
+        float x;
+        uint32_t align;
+        const char* key;
+    } kSides[] = {{-2.07f, kRight, kTabLeft}, {2.03f, kLeft, kTabRight}};
+    for (const auto& side : kSides) {
+        const Map m = s.Clone(kItems, bar);
+        const int text = m.at(kItemsText), entity = m.at(kItems);
+        s.SetProp(text, pTextKey, s.TextRef(side.key));
+        s.SetProp(text, pAlign, Pack(side.align));
+        s.SetPosition(entity, {side.x, 3.42f, s.Position(kItems).z});
+        s.Shrink(entity, 0.78f);
+        int places = 0;
+        for (int group : s.Children(bar))
+            for (int e : s.Children(group))
+                for (int c : s.Components(e))
+                    if (s.Type(c) == kMenuItem) s.Connect(c, sFocus, mActivate, entity), places++;
+        Require(places >= 7, "pages of the menu");
+    }
+    std::set<Bytes> categories;
+    for (char n : {'0', '1', '2', '5', '6', '7', '8'}) categories.insert(s.TextRef(std::string("Menu_LogbookCategory") + n));
+    for (int e = 0, n = s.Count(); e < n; e++)  // room for the count behind the name of a category
+        if (s.Type(e) == kEntity)
+            for (int c : s.Components(e))
+                if (s.Type(c) == kMenuText && categories.count(s.Prop(c, pTextKey))) s.Shrink(e, 0.93f);
+}
+
 Bytes BuildPause(const Bytes& file, bool ownTabs, Bytes* scrollingLayout) {
     Scene s(file);
     UnlockHardInGame(s);
@@ -1098,6 +1195,8 @@ Bytes BuildPause(const Bytes& file, bool ownTabs, Bytes* scrollingLayout) {
     s.Connect(kStates, 0xBF96760A, kResetAll, options);
     s.Connect(kStates, 0x2F9A3A50, mRelay, host[kDisable]);
     for (uint32_t state : {0x721277CBu, 0x3DF3FC1Cu}) s.Connect(kStates, state, mRelay, host[kHide]);
+    ClearPause(s);
+    Readable(s);
     return s.Write();
 }
 

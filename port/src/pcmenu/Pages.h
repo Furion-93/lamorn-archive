@@ -39,7 +39,8 @@ constexpr float kCardWidth = 5.78f, kCardHeight = 1.03f;  // of the cards for th
 constexpr int kLogRows = 12;  // of the page "RadioLog": the newest lines
 constexpr int kTitleRows = 25;  // of the bike's list of titles: 24 at a time and the row for the next ones
 constexpr int kDareRows = 8;  // the records of port/Challenges.h: a time for each course, then three feats
-constexpr int kListRows = 11;  // of the page "RandoList" (launcher/RandoList.inc): keys, hint, items, areas
+constexpr int kListRows = 11;  // of the page "RandoList" (launcher/RandoList.inc): keys, hint, items, areas. Without a round the first ones are the areas (launcher/Areas.h)
+constexpr int kAreaRows = 7;
 enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kHistoryRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kListRow = kLogRow + kLogRows, kDesignRow = kListRow + kListRows, kTitlesRow, kKmRow, kTimeRow, kSpeedRow, kDareRow /* courses, jump, drift, row */, kTitleRow = kDareRow + kDareRows,
        kAchRow = kTitleRow + kTitleRows, kActions = kAchRow + achievements::kRows };
 constexpr int kPages = 20;  // the list of categories, then the categories
@@ -61,8 +62,10 @@ int ParentOf(int category);  // -1: the list
 std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; "Achievements", the last one, is only there on the title screen: the pause menu has "Overview"
 const std::vector<std::vector<Entry>>& BikePages();  // of the page "Vi-O-La": [0] itself, [1] the titles of the radio; [kOverview] the page "Overview" and those below it
 enum { kBikePage, kTitlesPage, kOverview, kAchPage, kLogPage };  // Row::Go there leads to one of these
-constexpr int kTabMap = 0, kTabOverview = 3, kTabSettings = 5, kTabBike = 6;  // places in the bar
+constexpr int kTabMap = 0, kTabOverview = 3, kTabDatabase = 4, kTabSettings = 5, kTabBike = 6;  // places in the bar
 constexpr char kOverviewTitle[] = "Port_MenuTitle";
+constexpr char kAreaNames[] = "Port_AreaNames", kAreaCounts[] = "Port_AreaCounts";  // of the inventory, with the number of the area's line behind
+constexpr char kTabLeft[] = "Port_TabLeft", kTabRight[] = "Port_TabRight";          // the pages before and after the one that is open
 int SettingOf(const std::string& key);  // of the text that names the setting in its row; -1: none, or one that the game keeps
 constexpr int kBinds = settings::kKeyActions + settings::kPadActions;
 

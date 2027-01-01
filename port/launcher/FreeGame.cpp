@@ -15,11 +15,16 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <map>
 #include <mutex>
+#include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <system_error>
 
+#include "Areas.h"
 #include "Bosses.h"
 #include "SaveSlots.h"
 #include "port/Achievements.h"
@@ -1520,6 +1525,7 @@ void GAME LeaveBehind(u8* director, u8* world) {
 #include "Challenges.inc"
 #include "Varmis.inc"
 #include "Achievements.inc"
+#include "Areas.inc"
 
 // ============================================================================ each frame
 
@@ -1581,6 +1587,28 @@ bool Gone(const u8* door, const u8* world, const char* step) {
 }
 
 }  // namespace
+
+// ---- port/launcher/Areas.h
+std::vector<port::areas::Area> port::areas::Now() {
+    std::lock_guard lock(gCounts.lock);
+    return gCounts.areas;
+}
+port::areas::Count port::areas::Scans(int tab) {
+    std::lock_guard lock(gCounts.lock);
+    return tab >= 0 && tab < kLogTabs ? gCounts.scans[tab] : Count{};
+}
+bool port::areas::NewIn(int tab) {
+    std::lock_guard lock(gCounts.lock);
+    return std::any_of(gCounts.fresh.begin(), gCounts.fresh.end(), [&](const Scan& e) { return e.tab == tab; });
+}
+bool port::areas::IsNew(const std::string& key) {
+    std::lock_guard lock(gCounts.lock);
+    return std::any_of(gCounts.fresh.begin(), gCounts.fresh.end(), [&](const Scan& e) { return std::find(std::begin(e.texts), std::end(e.texts), key) != std::end(e.texts); });
+}
+void port::areas::DatabaseOpen() {
+    std::lock_guard lock(gCounts.lock);
+    gCounts.shown = true;
+}
 
 // ============================================================================ the game's functions
 
@@ -1655,6 +1683,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         mp4x_live_shot_step(world);
         if (!freegame::Active()) MarkCrystals(world);
         Challenges(world, seconds);
+        CountAreas(world);
         Achievements(world, seconds);
     }
     return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);

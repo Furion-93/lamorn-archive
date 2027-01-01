@@ -87,6 +87,7 @@ public:
 
     bool Has(int id) const { return mDone.count(id) != 0; }
     int Done() const { return (int)mDone.size(); }
+    int Latest() const;              // the one that was reached last; -1: none
     std::string Date(int id) const;  // 2026-12-28, empty: not reached
     Progress How(int id) const;      // of the game that runs
     // For RecompLauncher, which keeps a list of its own: all that is so in this game, once after each load, also what mDone has already.

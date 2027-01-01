@@ -217,6 +217,10 @@ std::string Book::Date(int id) const {
     return text;
 }
 
+int Book::Latest() const {
+    const auto last = std::max_element(mDone.begin(), mDone.end(), [](const auto& a, const auto& b) { return a.second < b.second; });
+    return last == mDone.end() ? -1 : last->first;
+}
 bool Book::Changed() {
     const bool changed = mChanged;
     mChanged = false;

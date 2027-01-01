@@ -302,6 +302,28 @@ int Scene::AddParams(const char* pool, uint32_t kind, const Props& props) {
     d += Bytes(1, '\0') + Pack(kind, (uint16_t)body.size()) + body + Bytes(4, '\0');
     return (int)n;
 }
+int Scene::ChangeParams(const char* pool, uint32_t kind, uint32_t prop, const std::function<bool(Bytes&)>& change) {
+    Bytes& d = mSdta->First(pool)->data;
+    int changed = 0;
+    size_t q = 4;
+    for (uint32_t i = 0, n = Get<uint32_t>(d, 0); i < n; i++) {
+        const size_t size = Get<uint16_t>(d, q + 5), body = q + 7;
+        if (Get<uint32_t>(d, q + 1) == kind && size >= 2) {
+            size_t at = body + 2;
+            for (int k = 0, props = Get<uint16_t>(d, body); k < props; k++) {
+                const size_t length = Get<uint16_t>(d, at + 4);
+                Bytes value = d.substr(at + 6, length);
+                if (Get<uint32_t>(d, at) == prop && change(value)) {
+                    Require(value.size() == length, "size of a parameter");
+                    d.replace(at + 6, length, value), changed++;
+                }
+                at += 6 + length;
+            }
+        }
+        q = body + size + 4;
+    }
+    return changed;
+}
 std::pair<Bytes, Bytes> Scene::Params(const char* pool, int index) {
     const Bytes& d = mSdta->First(pool)->data;
     size_t q = 4;

@@ -4,6 +4,7 @@
 // player's own RomFS while the game runs. Everything the code does not understand is written back byte for byte.
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
@@ -104,6 +105,7 @@ public:
     Bytes TextRef(const Bytes& key);                         // in the string pool, added if new
     int AddParams(const char* pool, uint32_t kind, const Props& props);  // "SDAP" / "SDEC": index
     std::pair<Bytes, Bytes> Params(const char* pool, int index);         // kind, body
+    int ChangeParams(const char* pool, uint32_t kind, uint32_t prop, const std::function<bool(Bytes&)>& change);  // a property in all sets of a kind, same size; how many were changed
 
     std::vector<Conn> Conns(int i) const;
     void Connect(int i, uint32_t state, uint32_t msg, int target, int sdec = -1, int sdap = -1);

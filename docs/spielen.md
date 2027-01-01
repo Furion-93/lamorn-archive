@@ -94,7 +94,7 @@ Wandert der Blick mit Bewegungssteuerung von selbst, den Controller ein paar Sek
 dann den Nullpunkt seines Bewegungssensors neu auf, wie die Konsole.
 
 Eine Raute hinter einer Einstellung heißt: geändert. „Y“ setzt nur diese Zeile zurück. Ein Kreispfeil heißt: gilt erst nach einem Neustart.
-Ziele, Erfolge, Funde und das Funkprotokoll stehen im Pausemenü auf der Seite „Übersicht“.
+Ziele, Erfolge, Funde, das Funkprotokoll und die gefundenen Erweiterungen pro Gebiet stehen im Pausemenü auf der Seite „Übersicht“.
 
 Unter „PC-Einstellungen“, Anzeige, stehen auch das Bildformat (16:9, 21:9 oder wie das Fenster) sowie Größe und Deckkraft des HUDs.
 

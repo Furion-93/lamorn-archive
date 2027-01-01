@@ -112,7 +112,7 @@ void Rooms() {
         const auto id = [](const Place& p, int i) { return p.parts[(size_t)i].guid; };
         const int walks = first.Add(kRelay, G('b', 1)), shows = first.Add(kRelay, G('b', 2)), begin = first.Add(kRelay, G('b', 3)), end = first.Add(kRelay, G('b', 4)), film_ = first.Add(kPlain, G('b', 5)),
                   door_ = first.Add(kPlain, G('b', 6));
-        first.Send(walks, kRun, id(first, shows)), first.Send(begin, 0x55, id(first, door_)), first.Send(begin, 0x56, id(first, film_)), first.Send(end, 0x57, id(first, door_));
+        first.Send(walks, kRun, id(first, shows)), first.Send(end, 0x55, id(first, door_)), first.Send(end, 0x56, id(first, film_)), first.Send(begin, 0x57, id(first, door_));
         second.NewFloor('F');
         second.Add(kPlain, G('x', 1));
         second.NewFloor('F');
@@ -124,10 +124,45 @@ void Rooms() {
                       .less = {{second.Number(one), second.Number(state)}}, .packages = {}, .far = {}, .without = {}};
         const Seen there(AddLiveScene(second.Make(), way, {variable}, &library)), here(AddBefore(first.Make(), way));
         CHECK(there.parts.at(id(second, one)).conns.size() == 1 && To(there.parts.at(id(second, one)).conns[0]) == id(second, two));
-        const auto &goes = here.parts.at(id(first, walks)).conns, &readies = here.parts.at(id(first, begin)).conns;
+        const auto &goes = here.parts.at(id(first, walks)).conns, &leaves = here.parts.at(id(first, end)).conns;
         CHECK(goes.size() == 2 && Get<uint32_t>(goes[0], 4) == kRun && To(goes[0]) == id(first, begin) && To(goes[1]) == id(first, end) && Get<uint32_t>(goes[1], 4) == kRun);
-        CHECK(readies.size() == 1 && To(readies[0]) == id(first, door_) && here.parts.at(id(first, end)).conns == first.parts[(size_t)end].conns);
-        way.before.count++;
+        CHECK(leaves.size() == 1 && To(leaves[0]) == id(first, door_) && here.parts.at(id(first, begin)).conns == first.parts[(size_t)begin].conns);
+        // that room has something that gets the film ready and then starts it, and what the film sends on its way; what goes to `also` can leave its old place
+        {
+            const int ready = first.Add(kRelay, G('b', 7)), music = first.Add(kRelay, G('b', 8));
+            first.Send(ready, kRun, id(first, walks));
+            LiveScene on = way;
+            on.before.count = (int)first.parts.size();
+            on.before.from = first.Number(walks), on.before.scene = first.Number(shows), on.before.begin = first.Number(begin), on.before.end = first.Number(end);
+            on.before.film = -1, on.before.ready = first.Number(ready), on.before.more = {first.Number(music)};
+            const Seen gone(AddBefore(first.Make(), on));
+            const auto& sends = gone.parts.at(id(first, walks)).conns;
+            CHECK(gone.parts.at(id(first, ready)).conns.empty() && sends.size() == 3 && To(sends[2]) == id(first, music) && Get<uint32_t>(sends[2], 4) == kRun);
+            CHECK(gone.parts.at(id(first, end)).conns.size() == 2);
+            on.also = {{second.Number(one), second.Number(two), second.Number(state)}, {second.Number(one), second.Number(state), second.Number(state), second.Number(one), 0x99}};
+            const Seen moved(AddLiveScene(second.Make(), on, {variable}, &library));
+            const auto &late = moved.parts.at(id(second, two)).conns, &shot = moved.parts.at(id(second, state)).conns;
+            CHECK(moved.parts.at(id(second, one)).conns.size() == 1 && late.size() == 1 && Get<uint32_t>(late[0], 4) == 0x58 && To(late[0]) == id(second, state));
+            CHECK(shot.size() == 1 && Get<uint32_t>(shot[0], 0) == 0x99 && Get<uint32_t>(shot[0], 4) == 0x58 && To(shot[0]) == id(second, one));
+            // a second scene in the same room keeps the first
+            second.NewFloor('F');
+            const int more = second.Add(kRelay, G('w', 1), actor), its = second.Add(kPlain, G('w', 2));
+            second.Send(more, kRun, id(second, its));
+            const Bytes unit2 = G('U', 3), variable2 = G('V', 3);
+            second.units.push_back({unit2 + head.substr(16, 14) + variable2 + head.substr(46), {2}});
+            on.count = (int)second.parts.size(), on.starts = second.Number(one), on.less = {{second.Number(one), second.Number(state)}};
+            on.also = {{second.Number(one), second.Number(two), second.Number(state)}};
+            LiveScene next = on;
+            next.loads = {{unit2, {second.floors[2].guid}}}, next.also = {{second.Number(one), second.Number(its), second.Number(two)}}, next.less = {{second.Number(one), second.Number(two)}};
+            const Bytes twice = AddLiveScene(AddLiveScene(second.Make(), on, {variable}, &library), next, {variable2}, &library);
+            const Seen both(twice);
+            CHECK(both.parts.at(id(second, one)).conns.empty() && both.parts.at(id(second, two)).conns.size() == 1 && both.parts.at(id(second, its)).conns.size() == 1);
+            const auto whole = Chunk::Parse(twice, 0);
+            std::vector<Chunk*> units;
+            whole->Find("LUHD", &units);
+            CHECK(std::count_if(units.begin(), units.end(), [](const Chunk* c) { return c->data[16] == kLoads; }) == 2);
+        }
+        way.before.count = (int)first.parts.size() + 1;
         CHECK(Stops([&] { AddBefore(first.Make(), way); }));
         way.before.count--, way.before.film = way.before.end;
         CHECK(Stops([&] { AddBefore(first.Make(), way); }));

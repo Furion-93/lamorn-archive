@@ -51,14 +51,15 @@ What changed for players and for people who work on the code. The newest changes
   shoots down a pirate fighter over the base, her ship bursts through the smoke and goes straight into the landing. The film's sound runs on, and the flight can be skipped. Seen on a
   software renderer only so far. PC settings, page Game Mode; it shows when a new game starts
 - **Story films in real time** (off by default, PC settings, page Game Mode, after a restart): "Scenes in the Game (WIP)" plays the doors of the
-  Chrono Tower, the green energy's rain over Sol Valley and the arrival at the Great Mines in the level itself, "Aberax' End in the Game" the scene
-  after the first boss, up to the shots outside. Samus wears the suit that is active in the inventory. The sound comes from the film. Only in the
-  normal game, not with the randomizer, free roam or boss rush. The music of the fight ends when the scene after the first boss begins. The picture
-  stays dark for about 3 seconds before the arrival at the Great Mines, while the next room loads. The rain is still a little brighter than in the
-  film. So far only the scene after the first boss was seen on a real graphics card, the others on a software renderer. New in the scene after the
-  first boss: one of the shots outside is real time too, about 1.5 seconds. It is rebuilt as close to the film as we could, but not the same. If the
-  PC is too slow or not all is loaded at that moment, the film shows it, which is likely the first time. It needs about 160 MB more memory in that
-  room and was only seen on a software renderer so far
+  Chrono Tower, the green energy's rain over Sol Valley, the arrival at the Great Mines and the end of the Great Mines in the level itself, "Aberax'
+  End in the Game" the scene after the first boss, up to the shots outside. Samus wears the suit that is active in the inventory. The sound comes from
+  the film. Only in the normal game, not with the randomizer, free roam or boss rush. The music of the fight ends when the scene after the first boss
+  begins. The picture stays dark for about 3 seconds before the arrival at the Great Mines, while the next room loads. Before their end it stays dark
+  as well; on our slow test machine that took about 12 seconds of game time. The rain is still a little brighter than in the film. So far only the
+  scene after the first boss was seen on a real graphics card, the others on a software renderer. New in the scene after the first boss: one of the
+  shots outside is real time too, about 1.5 seconds. It is rebuilt as close to the film as we could, but not the same. If the PC is too slow or not
+  all is loaded at that moment, the film shows it, which is likely the first time. It needs about 160 MB more memory in that room and was only seen on
+  a software renderer so far
 - **Fewer stutters when new lights appear:** a new shadow map is no longer filled with old data that the game deletes at once, up to 128 MiB
   each time at the highest shadow setting. In the scene after the first boss, whose shaders are now prepared ahead too, the longest stutter
   fell from 63 to 29 ms in one comparison (Vulkan, NVIDIA card); a later run had one of 57 ms

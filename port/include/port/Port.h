@@ -83,6 +83,9 @@ void PictureSize(int* width, int* height);
 // The world in this share of its size per side, put together by FSR 3.1 (nvn/Fsr3Pass.inc); 0: not. The settings
 // Upscaling and Upscaler, or MP4_FSR3=<33..100>. Any thread
 int Fsr3Share();
+// The share of the pixels to hand to the game for `percent` of each side of a picture `height` high. The game rounds the world's height up to a
+// multiple of 4: 990 became 992, larger than the picture, and FSR 3.1 left it out or lit leaves wrongly. So at most the multiple of 4 at or below `height`
+float WorldShare(int percent, int height);
 bool Fsr3Possible();  // with this renderer
 void Fsr3Failed();    // the driver cannot
 // "Dynamic Resolution": how much of the usual size of the world per side, percent (nvn/Fsr3Pass.inc). Any thread

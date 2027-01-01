@@ -871,6 +871,32 @@ static void TestLoadWatch() {
     SetEnv("MP4_LOAD_FPS", nullptr);
 }
 
+// The size the game makes of a share (Init3312B8, src/ctor/Ctor3312B8.cpp)
+static void WorldSize(float share, int width, int height, int* w, int* h) {
+    *h = ((int)std::ceil(std::sqrt(share) * (float)height) + 3) & ~3;
+    *w = ((int)((float)width / (float)height * (float)*h) + 3) & ~3;
+}
+
+static void TestWorldShare() {
+    int w, h;
+    WorldSize(1.0f - 0x1p-15f, 1760, 990, &w, &h);
+    CHECK(w == 1764 && h == 992);  // what it did without WorldShare
+    WorldSize(port::WorldShare(100, 990), 1760, 990, &w, &h);
+    CHECK(w == 1756 && h == 988);
+    WorldSize(port::WorldShare(67, 2160), 3840, 2160, &w, &h);
+    CHECK(w == 2576 && h == 1448);
+    for (int format : {port::kStandard, port::kWide, port::kAsWindow})
+        for (int windowH = 360; windowH <= 2160; ++windowH) {
+            int pw, ph;
+            port::PictureSizeFor(0, windowH * 43 / 18, windowH, &pw, &ph, 100, format);
+            for (int percent : {100, 99, 77, 67, 50, 33}) {
+                WorldSize(port::WorldShare(percent, ph), pw, ph, &w, &h);
+                CHECK(w <= pw && h <= ph && h >= ph * percent / 100 - 2);
+                if (percent == 100) CHECK(ph % 4 || (w == pw && h == ph));
+            }
+        }
+}
+
 static void TestPictureSize() {
     struct {
         int setting, windowW, windowH, w, h;
@@ -957,6 +983,7 @@ int main(int, char**) {
     TestFitRectAndConfig();
     TestFrameLimit();
     TestPictureSize();
+    TestWorldShare();
     TestGameStep();
     TestSceneClock();
     TestLoadWatch();

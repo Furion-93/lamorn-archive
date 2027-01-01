@@ -510,6 +510,10 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Reiter neben den sechs des Spiels. Dessen Bild hat nur sechs Plätze: `src/pcmenu/TabBar.cpp` macht daraus im Speicher eines mit sieben und
   zeichnet das Symbol. Geht das nicht, nimmt der Reiter die Bilder des Spiels.
   Das Menü des Spiels lässt nur Wechsel zu möglichen Nachbarn zu; `src/pcmenu/PagePaths.cpp` ergänzt die fehlenden Wege zwischen allen Seiten.
+- **Klares Pausemenü** (ohne Schalter): Nicht gewählte Zeilen sind heller, und die Namen in der Datenbank haben einen dunklen Rand. Unter L und R
+  stehen die Namen der Nachbarseiten. Die Übersicht und das Inventar zählen die Erweiterungen pro Gebiet, gefunden und gesamt und nach Art, aber
+  ohne die Orte zu verraten. Die Datenbank zeigt zu jeder Kategorie, wie viele Einträge bekannt sind, und markiert die, die seit dem letzten Blick
+  dazugekommen sind. Wer zum ersten Mal mit dieser Fassung spielt, sieht keine alten Einträge als neu. (`launcher/Areas.inc`)
 - **Extras (Galerie) im Titelmenü**: Die 140 Einträge des Spiels stehen in sechs Reitern statt in einem langen Raster: Figuren, Technik, Kreaturen,
   Orte, Storyboards und Zwischensequenzen. L und R (oder ein Klick auf den Namen) blättern. Jeder Eintrag behält Bild, Sperre und Hinweis des Spiels.
   Im Reiter **Zwischensequenzen** stehen alle Szenen, die das Spiel als Film hat, in der Reihenfolge der Handlung und mit einem Namen: die 17 der

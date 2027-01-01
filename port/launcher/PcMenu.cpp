@@ -20,6 +20,7 @@
 #include "../src/pcmenu/Font.h"
 #include "../src/pcmenu/Gallery.h"
 #include "../src/pcmenu/Pages.h"
+#include "Areas.h"
 #include "Radio.h"
 #include "RandoList.h"
 #include "SaveSlots.h"
@@ -138,6 +139,7 @@ const std::vector<Entry>* PageSet::Entries() const {
 int gTab = 0;                          // its place with the focus
 bool Overview() { return gTab == kTabOverview; }  // else the state that both share shows the page of the bike
 Ref gTabList, gLeftList, gFigure;
+int gBeside[2] = {-1, -1};             // the places that L and R lead to
 bool gMainOpen = false;  // the first page of the title's menu
 struct {
     int tab = -1, left = -1;           // place in the bar, entry on the left of the options
@@ -224,11 +226,11 @@ void NoteControl(int id, bool slider, u8* self, u8* world) {
     gControls.push_back({id, slider, {}});
     gControls.back().ref.Set(self, world);
 }
-void TellControl(const Control& c, u8* world) {  // the row reads its value again
-    u8* o = c.ref.Get(world);
+void GAME TellControl(size_t k, u8* world) {  // the row reads its value again
+    u8* o = gControls[k].ref.Get(world);
     if (!o) return;
-    Message m(kRow + (u32)c.id);
-    if (c.slider) __wrap__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(o, world, m.bytes);
+    Message m(kRow + (u32)gControls[k].id);
+    if (gControls[k].slider) __wrap__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(o, world, m.bytes);
     else __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(o, world, m.bytes, 0);
 }
 struct GreyRow {
@@ -294,15 +296,14 @@ int ParentOfPage(PageSet& s, int page) {
     return parent;
 }
 
-void Go(PageSet& s, u8* world, int to) {  // also to the same page: off and on again, its rows read their values
+void GAME Go(PageSet& s, u8* world, int to) {  // also to the same page: off and on again, its rows read their values
     const int from = s.current;
     if (to < 0 || to >= s.count) return;
     for (int k = 0; k < s.count; k++)
         if (!s.shows[k].Get(world)) return;
     s.busy = true;
     if (to == from && &s == &gTitle)  // the title's rows read their values only when the menu opens
-        for (const Control& c : gControls)
-            TellControl(c, world);
+        for (size_t k = 0; k < gControls.size(); k++) TellControl(k, world);
     s.current = -1;
     if (s.input) SendSwitch(s.inputs[from].Get(world), world, s.input + (u32)from);
     SendSwitch(s.shows[from].Get(world), world, s.show + (u32)from);
@@ -688,6 +689,12 @@ std::string BikeSource(const std::string& key) {  // the page of the bike: names
 std::string LogSource(const std::string& key) {  // the key of the game's text that belongs there
     int row;
     if (const std::string s = BikeSource(key); !s.empty()) return s;
+    if (key == kTabLeft || key == kTabRight) {
+        static constexpr const char* kTitles[] = {"MenuTitle_Map", "MenuTitle_Inventory", "MenuTitle_Items", "", "MenuTitle_Logbook", "MenuTitle_Settings", ""};
+        const int tab = gBeside[key == kTabRight];
+        return tab >= 0 && tab < (int)std::size(kTitles) ? kTitles[tab] : "";
+    }
+    if (key == TipKey("RadioLog", false)) return port::radio::Line(0).text;
     const LogPart part = key.compare(0, 5, "Port_") ? LogPart::None : LogRow(key, &row);
     if (part == LogPart::None) return "";
     const port::radio::Said said = port::radio::Line(row);
@@ -725,14 +732,89 @@ std::u16string LogText(LogPart part, int row, const std::u16string& in) {
     return s.substr(0, cut) + u"...";
 }
 
-// the page of the randomizer (RandoList.inc): label, value and description of a row
+void Upper(std::u16string* s) {
+    for (char16_t& c : *s)
+        if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xF6) || (c >= 0xF8 && c <= 0xFC)) {
+            const char16_t up = (char16_t)(c - 32);
+            if (Fit(up, Language()) == up) c = up;
+        }
+}
+
+// ---- what Areas.h counts
+std::string Of(const port::areas::Count& c) { return std::to_string(c.has) + "/" + std::to_string(c.of); }
+std::vector<port::rando::ListRow> AreaRows(Lang lang) {
+    static constexpr const char* kNames[port::areas::kKindsOf] = {"R_AreaMissiles", "R_AreaAmmo", "R_AreaTanks", "R_AreaBombs", "R_AreaBoosts"};
+    std::vector<port::rando::ListRow> rows;
+    for (const port::areas::Area& a : port::areas::Now()) {
+        std::string tip;
+        for (int k = 0; a.seen && k < port::areas::kKindsOf; k++)
+            if (a.kinds[k].of) tip += (tip.empty() ? "" : ", ") + std::string(Text(kNames[k], lang)) + " " + Of(a.kinds[k]);
+        rows.push_back({Text(("Zone_" + std::to_string(a.zone)).c_str(), lang), a.seen ? Of(a.all) : "-", a.seen ? tip : Text("R_AreaUnseen", lang)});
+    }
+    return rows;
+}
+bool CountText(const std::string& key, const std::u16string& in, std::u16string* out) {
+    const Lang lang = Language();
+    for (const std::string_view area : {kAreaNames, kAreaCounts})  // of the inventory
+        if (key.size() == area.size() + 1 && key.starts_with(area)) {
+            const auto rows = AreaRows(lang);
+            const size_t n = (size_t)(key.back() - '0');
+            *out = n >= rows.size() ? u"" : Fitted(area == kAreaNames ? rows[n].label : rows[n].value, lang);
+            return true;
+        }
+    if (key == kTabLeft || key == kTabRight) {
+        const int tab = gBeside[key == kTabRight];
+        *out = tab < 0 ? u"" : tab == kTabOverview ? Fitted(Text("Overview", lang), lang) : tab == kTabBike ? u"VI-O-LA" : in;
+        Upper(out);
+        return true;
+    }
+    if (key == LabelKey("Achievements")) {
+        *out = in + u"  " + Fitted(port::achievements::LineOf(0, lang).value, lang);
+        return true;
+    }
+    if (key == TipKey("Achievements", false)) {
+        std::string text = Text("Achievements_Tip", lang);
+        int last = -1;
+        {
+            std::lock_guard lock(port::achievements::TheLock());
+            last = port::achievements::TheBook().Latest();
+        }
+        if (last >= 0) {
+            std::string said = Text("R_AchLast", lang);
+            if (const size_t at = said.find('%'); at != said.npos) said.replace(at, 1, port::achievements::LineOf(last + 1, lang).label);
+            text += (lang >= kJa && lang != kKo ? "" : " ") + said;
+        }
+        *out = Fitted(Wrap(text, lang), lang);
+        return true;
+    }
+    if (key == TipKey("RadioLog", false)) {  // the newest message, if there is one
+        *out = port::radio::Line(0).text.empty() ? in : Utf16(Wrap(Utf8(Plain(in)), lang));
+        return true;
+    }
+    static const std::string kCategory = "Menu_LogbookCategory";
+    static const std::u16string kMark{0x0E, 0, 3, 4, 0xFF00, 0xFF9D}, kEnd{0x0E, 0, 3, 4, 0, 0xFF00};  // the colour the game gives the name of a find
+    const std::u16string kSign = lang < kJa ? u"\u00BB" : u"!";
+    if (key.size() == kCategory.size() + 1 && !key.compare(0, kCategory.size(), kCategory)) {
+        const int tab = key.back() - '0';
+        const port::areas::Count c = port::areas::Scans(tab);
+        const std::u16string count = Fitted(Of(c), lang);
+        *out = in;
+        if (c.of && in.size() + count.size() <= 28) *out += u" " + count;  // the pictures begin right behind
+        if (port::areas::NewIn(tab)) *out += u" " + kMark + kSign + kEnd;
+        return true;
+    }
+    if (gTab == kTabDatabase && port::areas::IsNew(key)) return *out = kMark + kSign + kEnd + u" " + in, true;
+    return false;
+}
+
+// the page of the randomizer (RandoList.inc), or the areas: label, value and description of a row
 bool ListText(const std::string& key, std::u16string* out) {
     if (key.compare(0, 5, "Port_")) return false;
     for (int n = 0; n < kListRows; n++) {
         const bool value = key == ValueKey(Row::Action, kListRow + n), tip = key == TipKey(ListKey(n), false);
         if (!value && !tip && key != LabelKey(ListKey(n))) continue;
-        const std::vector<port::rando::ListRow> rows = port::rando::List();
         const Lang lang = Language();
+        const std::vector<port::rando::ListRow> rows = settings::AtStart(settings::Randomizer) && !port::freegame::On() ? port::rando::List() : AreaRows(lang);
         out->clear();
         if (n < (int)rows.size()) *out = Fitted(value ? rows[(size_t)n].value : tip ? Wrap(rows[(size_t)n].tip, lang) : rows[(size_t)n].label, lang);
         return true;
@@ -750,14 +832,6 @@ bool AchText(const std::string& key, std::u16string* out) {
     const port::achievements::Line line = port::achievements::LineOf(row, lang);
     *out = Fitted(end.empty() ? line.label : end == "_TipP" ? Wrap(line.tip, lang) : line.tip, lang);
     return true;
-}
-
-void Upper(std::u16string* s) {
-    for (char16_t& c : *s)
-        if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xF6) || (c >= 0xF8 && c <= 0xFC)) {
-            const char16_t up = (char16_t)(c - 32);
-            if (Fit(up, Language()) == up) c = up;
-        }
 }
 
 bool gFocusChanged = false;  // the row with the focus is a setting that is not at its standard: Y sets it back
@@ -783,7 +857,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         *out = LogText(part, n, in);
         return true;
     }
-    if (ListText(key, out) || AchText(key, out)) return true;
+    if (ListText(key, out) || AchText(key, out) || CountText(key, in, out)) return true;
     if (!BikeSource(key).empty()) return *out = in, true;
     if (key == "Port_Version") return *out = port::pcmenu::VersionText(MP4_RELEASE, MP4_BUILD, std::getenv("MP4X_VERSION")), true;
     if (key == "HUD_ViolaSpeedLimitedArea") return *out = settings::Value(settings::BikeLimit) ? in : u"", true;
@@ -860,7 +934,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
     return any;
 }
 
-void UpdateTexts(u8* world) {
+[[gnu::noinline]] void UpdateTexts(u8* world) {
     static u32 done = 0;
     static i64 again = 0;
     if (Ms() - std::max({gAsked[kResetAllRow], gAsked[kRestartRow], gResetDone + 1000}) < 4200)
@@ -935,7 +1009,7 @@ int GalleryTabAt(u8* list, u8* world, const Pointer& p) {  // the name under the
 
 // The pointer: the row under it gets the focus with the game's own function, so cursor, sound and description follow.
 // The menus are 16 x 9 units, the middle is 0, 0. Which kind of list it is shows in the distance of its rows.
-void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries, bool root) {  // entries: of the page, null: none of ours; root: no page before it
+[[gnu::noinline]] void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries, bool root) {  // entries: of the page, null: none of ours; root: no page before it
     if (Current() != kMouse) return;
     const Pointer p = Where();
     const int n = At<int>(list, 0xC8);
@@ -1056,6 +1130,7 @@ void Remember(u8* list, u8* world) {
     if (list == gTabList.Get(world)) {
         const int focus = FocusOf(list, world);
         if (focus < 0) return;
+        if (now - gTabsAt > 500) settings::Touch();  // what the pages count has changed since
         if (now - gTabsAt > 500 && Remembers() && gLeft.tab >= 0 && gLeft.tab != focus) {
             gOpened = now;
             FocusRow(list, world, gLeft.tab);
@@ -1064,6 +1139,14 @@ void Remember(u8* list, u8* world) {
             gLeft.tab = focus;
         }
         gTabsAt = now;
+        int beside[2] = {-1, -1};
+        const int places = std::min(At<int>(list, 0xC8), kTabBike + 1);
+        for (int side = 0; side < 2; side++)
+            for (int step = 1; step < places && beside[side] < 0; step++) {
+                const int at = (gTab + (side ? step : places - step)) % places;
+                if (u8* o = ItemOf(list, world, at); o && At<int>(o, 0x80)) beside[side] = at;  // 0: greyed out
+            }
+        if (std::memcmp(beside, gBeside, sizeof(beside))) std::memcpy(gBeside, beside, sizeof(beside)), settings::Touch();
     } else if (list == gLeftList.Get(world)) {
         const int focus = FocusOf(list, world);
         if (focus < 0) return;
@@ -1217,9 +1300,8 @@ void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
     static u32 grey = 0;
     if (const u32 g = settings::Generation(); g != grey) {  // rows that depend on another one
         grey = g;
-        const std::vector<Control> controls = gControls;
-        for (const Control& c : controls)  // changed by another row (Quality) or a key: else the next press counts from the old value
-            if (gTold[c.id] != settings::Position((settings::Id)c.id)) TellControl(c, world);
+        for (size_t k = 0; k < gControls.size(); k++)  // changed by another row (Quality) or a key: else the next press counts from the old value. A row can add itself meanwhile
+            if (const int id = gControls[k].id; gTold[id] != settings::Position((settings::Id)id)) TellControl(k, world);
         for (int i = 0; i < settings::kIds; i++)
             if (gGrey[i].set == set && gGrey[i].page == s.current && gGrey[i].on != settings::Enabled((settings::Id)i))  // the message takes the focus away
                 SendSwitch(gGrey[i].ref.Get(world), world, kGrey + (u32)i);
@@ -1339,6 +1421,7 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
         gTabList.Set(self, world);
         const bool before = Overview();
         gTab = (int)(id - kNoteTab);
+        if (gTab == kTabDatabase) port::areas::DatabaseOpen();
         // the pointer can go from one of the two to the other: the game's machine stays as it is, so the page changes here
         if (before != Overview() && (gTab == kTabBike || Overview()) && Ms() - gBike.runs < 300) {
             gBike.want = FirstPage(gBike);
@@ -1360,9 +1443,9 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
     return __real__ZN15CListController13HandleMessageEP12StateContextP7Message(self, world, message);
 }
 
-// The work of the two functions below is in functions of the host's calling convention: GCC 13's MinGW makes code for a
-// sysv_abi function with cleanups (string, vector) that its assembler refuses.
-[[gnu::noinline]] static void Update(u8* list, u8* world, float seconds) {
+// GCC 13's MinGW makes code for a sysv_abi function with cleanups (string, vector) that its assembler refuses, and stops at a function of the host's
+// convention that calls the game's ("choose_baseaddr"). So what leads from here to the game's functions is GAME, and what cleans up is noinline
+[[gnu::noinline]] static void GAME Update(u8* list, u8* world, float seconds) {
     PageSet* set = nullptr;
     for (PageSet* s : {&gTitle, &gPause, &gBike})
         if (s->current >= 0 && s->lists[s->current].Get(world) == list) set = s;

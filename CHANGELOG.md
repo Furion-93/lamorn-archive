@@ -4,6 +4,15 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## Not released yet
+
+- **Clearer pause menu:** rows that are not chosen are brighter, and the names in the database have a dark edge. The names of the neighbouring pages
+  stand below L and R
+- **What is still missing:** the overview and the inventory show the expansions found in each area, such as 2/17, without giving away the places. In a
+  randomizer without Free Mode the overview keeps its list of finds
+- **Database:** each category shows how many entries you have, and new ones carry a mark until you have opened the database
+- **Quick menu:** it no longer covers the weapon display
+
 ## v0.5.0 (2027-01-01)
 
 Smoother and lighter on slow PCs, more picture with Vulkan, and fixes for what you reported. New to try, off by default: a title screen and story scenes drawn by the game itself: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).

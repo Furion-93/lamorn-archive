@@ -166,6 +166,9 @@ const std::vector<std::vector<Entry>>& BikePages() {
         if (!freegame::On() && AtStart(Randomizer)) {
             overview.push_back({Row::Head, 0, "RandoList", ""});
             for (int n = 0; n < kListRows; n++) overview.push_back({Row::Action, kListRow + n, ListKey(n), ListKey(n)});
+        } else {
+            overview.push_back({Row::Head, 0, "Areas", ""});
+            for (int n = 0; n < kAreaRows; n++) overview.push_back({Row::Action, kListRow + n, ListKey(n), ListKey(n)});
         }
         for (int n = 0; n < kLogRows; n++) log.push_back({Row::Action, kLogRow + n, LogKey(n), LogKey(n)});
         return std::vector<std::vector<Entry>>{
@@ -290,6 +293,9 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     put("Port_Gal_L", std::string("\x0E\x01\0\x02\uCD77", 7), kLabel), put("Port_Gal_R", std::string("\x0E\x01\0\x02\uCD78", 7), kLabel);  // the pictures of L and R
     put("Port_MenuMode", fitted(Text("R_MenuRush", lang)), kLabel);
     put("Port_Version", "-", kLabel);
+    for (const char* key : {kTabLeft, kTabRight}) put(key, "-", kLabel);
+    for (const char* key : {kAreaNames, kAreaCounts})
+        for (int row = 0; row < kAreaRows; row++) put(key + std::to_string(row), "-", kLabel);
     for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);
     for (int row = 0; row < achievements::kRows; row++) put(LabelKey(AchKey(row)), "-", kLabel), put(TipKey(AchKey(row), false), "-", kTip), put(TipKey(AchKey(row), true), "-", kTip);
     for (int row = 0; row < kTitleRows; row++) put(LabelKey(TitleKey(row)), "-", kLabel);

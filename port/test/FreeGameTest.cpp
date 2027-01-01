@@ -783,6 +783,7 @@ static void TestAchievements() {
     Book again;
     again.Read(file);
     CHECK(again.Done() == book.Done() && again.Has(kPerfect) && !again.Has(port::achievements::kShots) && again.How(kUntouchable).now == 5 && again.How(kHunter).now == 13 && again.Counts(3) && again.Knows(1) && again.Date(kPerfect).size() == 10);
+    CHECK(port::achievements::Book().Latest() == -1 && book.Latest() >= 0 && book.Has(book.Latest()) && again.Latest() == book.Latest());
     std::stringstream out;
     again.Write(out);
     CHECK(out.str().find("done Unknown 5") != std::string::npos);
@@ -1347,10 +1348,10 @@ int main(int argc, char** argv) {
         const auto pages = Pages();
         const auto& bike = BikePages();
         CHECK(Pages(true).size() == pages.size() + 1 && Pages(true).size() <= (size_t)kPages && bike.size() == kLogPage + 1u && bike[kLogPage].size() == (size_t)kLogRows);
-        CHECK(bike[kOverview].size() == 3 && bike[kOverview][0].row == Row::Action && bike[kOverview][0].n == kGoalsRow);
+        CHECK(bike[kOverview].size() == 4 + kAreaRows && bike[kOverview][0].row == Row::Action && bike[kOverview][0].n == kGoalsRow);
         for (const auto& e : bike[kOverview]) {
             if (e.row == Row::Go) CHECK((e.n == kAchPage || e.n == kLogPage) && !bike[(size_t)e.n].empty());
-            for (int l = 0; l < kLangs; l++) CHECK(Text(e.label.c_str(), (Lang)l) && Text((e.tip + "_Tip").c_str(), (Lang)l));
+            for (int l = 0; l < kLangs; l++) CHECK((e.row == Row::Action && e.n >= kListRow) || (Text(e.label.c_str(), (Lang)l) && (e.tip.empty() || Text((e.tip + "_Tip").c_str(), (Lang)l))));  // the areas get theirs while the game runs
         }
         for (const auto& page : Pages(true))
             for (const auto& e : page) CHECK(e.row != Row::Action || e.n < kGoalsRow || e.n >= kAchRow);

@@ -61,7 +61,7 @@ struct Picture {
     std::vector<uint32_t> pixels;  // RGBA8, first row on top
     uint32_t number = 0;           // changes with the contents
     bool middle = false;           // in the middle of the picture
-    bool left = false;             // at the left edge, halfway up
+    bool left = false;             // in the left half, beside the cross of the weapons
     bool low = false;              // in the middle at the lower edge
     bool corner = false;           // at the lower right, clear of the game's own texts; else in the middle near the top
 };

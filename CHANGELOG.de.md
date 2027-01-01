@@ -4,6 +4,15 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## Noch nicht veröffentlicht
+
+- **Klareres Pausemenü:** Nicht gewählte Zeilen sind heller, und die Namen in der Datenbank haben einen dunklen Rand. Unter L und R stehen die Namen
+  der Nachbarseiten
+- **Was noch fehlt:** Die Übersicht und das Inventar zeigen die gefundenen Erweiterungen pro Gebiet, zum Beispiel 2/17, ohne die Orte zu verraten. Im
+  Randomizer ohne Freien Modus behält die Übersicht ihre Fundliste
+- **Datenbank:** Jede Kategorie zeigt, wie viele Einträge du hast, und neue tragen ein Zeichen, bis du die Datenbank geöffnet hast
+- **Schnellmenü:** Es verdeckt die Waffenanzeige nicht mehr
+
 ## v0.5.0 (2027-01-01)
 
 Flüssiger und sparsamer auf schwachen PCs, mehr Bild mit Vulkan und Korrekturen für das, was ihr gemeldet habt. Neu zum Ausprobieren, ab Werk aus: ein Titelbild und Szenen der Handlung, die das Spiel selbst zeichnet: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).

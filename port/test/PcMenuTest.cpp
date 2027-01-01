@@ -956,6 +956,11 @@ int main(int, char**) {
         for (int l = 0; l < pcmenu::kLangs; l++)
             CHECK(pcmenu::Text(e.label.c_str(), (pcmenu::Lang)l) && (e.tip.empty() || pcmenu::Text((e.tip + "_Tip").c_str(), (pcmenu::Lang)l)));
     CHECK(pcmenu::BikePages()[1].size() == pcmenu::kTitleRows && pcmenu::kActions < 0x100 && settings::kIds < 0x100);  // the messages of the rows
+    {  // "Overview" ends with the areas, and the launcher fills these rows as those of the randomizer's list
+        const auto& rows = pcmenu::BikePages()[pcmenu::kOverview];
+        CHECK(rows.size() > (size_t)pcmenu::kAreaRows + 2 && rows[rows.size() - pcmenu::kAreaRows - 1].label == "Areas" && pcmenu::kAreaRows <= pcmenu::kListRows);
+        for (int n = 0; n < pcmenu::kAreaRows; n++) CHECK(rows[rows.size() - pcmenu::kAreaRows + (size_t)n].n == pcmenu::kListRow + n);
+    }
     // the rows of the radio log get theirs while the game runs: a place for each in the game's table
     for (int l = 0; l < pcmenu::kLangs; l++) {
         std::set<std::string> keys;

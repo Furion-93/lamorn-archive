@@ -55,7 +55,8 @@ constexpr int kLogTabs = 10, kViewros = 2, kLamorn = 6, kLamornLogs = 7;  // its
 }
 
 // what is known of a tab of the logbook
-void CountScans(const u8* log, int tab, int* known, int* of) {
+template <class Each>
+void CountScans(const u8* log, int tab, int* known, int* of, Each each) {  // each: called with every one that is known
     const int n = At<int>(log, kTabs + 16 * (size_t)tab), count = At<int>(log, kKnown);
     const u8 *items = At<u8*>(log, kTabs + 16 * (size_t)tab + 8), *keys = At<u8*>(log, kKnown + 8), *values = At<u8*>(log, kKnown + 24);
     if (!items || !keys || !values || n < 0 || n > 4096 || count < 0 || count > 65536) return;
@@ -66,9 +67,10 @@ void CountScans(const u8* log, int tab, int* known, int* of) {
         while (from < to)
             if (const int middle = (from + to) / 2; At<u32>(keys, 20 * (size_t)middle) < id) from = middle + 1;
             else to = middle;
-        if (from < count && At<u32>(keys, 20 * (size_t)from) == id && At<float>(values, 8 * (size_t)from) == 1) ++*known;
+        if (from < count && At<u32>(keys, 20 * (size_t)from) == id && At<u32>(values, 8 * (size_t)from) == 0x3F800000 /* 1.0: GCC 13 for MinGW stops at a float kept over the call */) ++*known, each(items + 0xD0 * (size_t)i);
     }
 }
+void CountScans(const u8* log, int tab, int* known, int* of) { CountScans(log, tab, known, of, [](const u8*) {}); }
 achievements::Part PartOfItem(const u8* inventory, u32 hash) {
     const u8 *key = At<u8*>(inventory, 0x50), *value = At<u8*>(inventory, 0x60);
     for (int left = key && value ? At<int>(inventory, 0x48) : 0; left > 0; left--, key += 20, value += 24)

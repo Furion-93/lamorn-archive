@@ -1054,10 +1054,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     RECT r = {0, 0, S(setup::art::kWidth), S(setup::art::kHeight)};
     AdjustWindowRect(&r, style, FALSE);
     const int w = r.right - r.left, h = r.bottom - r.top;
-    RECT screen = {0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
-    SystemParametersInfoW(SPI_GETWORKAREA, 0, &screen, 0);  // without the taskbar
-    const int above = (screen.bottom - screen.top - h) / 2;
-    if (!CreateWindowW(wc.lpszClassName, kTitle, style, (screen.left + screen.right - w) / 2, screen.top + (above > 0 ? above : 0), w, h,
+    RECT work = {0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
+    SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);  // without the taskbar
+    const int above = (work.bottom - work.top - h) / 2;
+    if (!CreateWindowW(wc.lpszClassName, kTitle, style, (work.left + work.right - w) / 2, work.top + (above > 0 ? above : 0), w, h,
                        nullptr, nullptr, instance, nullptr))
         return 1;
     const BOOL dark = TRUE;

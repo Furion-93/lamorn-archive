@@ -1696,6 +1696,8 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
 - SDL works on the controllers on a thread of its own (hid/Devices.cpp): on Windows it looks for devices at once, 0.3 s and 2 s after any input device came
   or went, 120-185 ms each time, inside SDL_JoystickUpdate and under its lock (a player's log had that pattern as "game code / other"). Every call
   of SDL about a controller elsewhere is made under devices::Hold, and without Ok() it is left for the next image (Pad::read has the last state).
+- The game listens to the first pad only, so the controller whose button is pressed becomes it (TakeOver in Hid.cpp), but for while the first one is used.
+  Until 2027-01-01 the first one connected stayed player 1, and a pair of Joy-Con beside an Xbox controller that was switched on did nothing.
 - Controllers: SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS is 0 (Port.cpp), so SDL's names are positions for every
   controller; ReadController turns them into the Switch layout. With SDL's default, A / B and X / Y of a real Switch
   controller are swapped. Windows runs on SDL3 since 2026-12-30 (x86link.sdl_dlls, package.py; `--sdl2` packs the old one), Linux on SDL2 2.32.10

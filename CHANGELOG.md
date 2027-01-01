@@ -36,6 +36,8 @@ What changed for players and for people who work on the code. The newest changes
   darker as well, not only the small ones. Made for fast graphics cards; "Low" and "High" look as before. We could not measure on a real graphics
   card what it costs
 - **Wide field of view:** rooms and objects no longer pop in and out at the sides of the picture
+- **Several controllers:** the one whose button you press plays. Before, the one connected first stayed in charge, and a pair of Joy-Con did nothing while an
+  Xbox controller was switched on, for example
 - **Mouse as motion sensor:** the pointer stops at the edge of the picture and comes back at once, and no movement is lost. Before, aiming drifted
   away over time
 - **White patches of light (Vulkan, reported with AMD cards):** a single broken pixel could turn a large part of the picture white, for example in

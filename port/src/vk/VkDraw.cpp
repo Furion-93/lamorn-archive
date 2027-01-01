@@ -397,7 +397,8 @@ void Collect(const Program& prog, const Image* target = nullptr, VkImageAspectFl
                 if (r.size) size = std::min<VkDeviceSize>(size, r.size);
                 if (uniforms) size = std::min<VkDeviceSize>(size, gDev.props.limits.maxUniformBufferRange);
                 info = {b.buffer, r.offset, size};
-                gUses.push_back({&b.track, s.writes ? Use::Store : Use::ShaderRead});
+                const Use use = s.writes ? Use::Store : Use::ShaderRead;
+                if (gUses.empty() || gUses.back().first != &b.track || gUses.back().second != use) gUses.push_back({&b.track, use});  // mostly all in one ring
             } else if (!gDev.nullDescriptor) {
                 info = {Dummy()->buffer, 256, 65536 - 256};
             }
@@ -462,8 +463,17 @@ void BindDescriptors(const Program& prog, bool compute) {
             if (w.pBufferInfo) now.insert(now.end(), {(uint64_t)w.pBufferInfo->buffer, w.pBufferInfo->offset, w.pBufferInfo->range});
             else now.insert(now.end(), {(uint64_t)w.pImageInfo->sampler, (uint64_t)w.pImageInfo->imageView, 0});
         }
-        if (gBound.layout[compute] != l || gBound.descriptors[compute] != now) {
-            gBound.layout[compute] = l, gBound.descriptors[compute] = now;
+        std::vector<uint64_t>& last = gBound.descriptors[compute];
+        const bool keeps = gBound.layout[compute] == l && last.size() == now.size();
+        if (!keeps || last != now) {
+            if (l->push) {
+                // only those that changed: with the same layout the others stay as they were pushed before
+                size_t n = 0;
+                for (size_t i = 0; i < gWrites.size(); i++)
+                    if (!keeps || std::memcmp(&now[3 * i], &last[3 * i], 24)) gWrites[n++] = gWrites[i];
+                gWrites.resize(n);
+            }
+            gBound.layout[compute] = l, last.swap(now);
             if (l->push) {
                 vk.CmdPushDescriptorSetKHR(Main(), point, l->layout, 0, (uint32_t)gWrites.size(), gWrites.data());
             } else {
@@ -881,6 +891,10 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
         }
     }
     if (!gQueriesOff) gLastFront.store(FrontKey(k), std::memory_order_relaxed);  // no OwnDraw
+    if (prog.lastLine && !std::memcmp(&k, &prog.lastKey, sizeof(k)) && !prog.lastLine->whole.load(std::memory_order_relaxed)) {
+        if (ready) *ready = true;
+        return prog.lastLine->line;
+    }
     auto it = prog.pipelines.find(k);
     const bool fresh = it == prog.pipelines.end();
     if (fresh) it = prog.pipelines.emplace(k, std::make_shared<Line>()).first;
@@ -902,6 +916,7 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
             Later([old = l.line] { vk.DestroyPipeline(gDev.device, old, nullptr); });
             l.line = l.whole.exchange(VK_NULL_HANDLE);
         }
+        prog.lastKey = k, prog.lastLine = &l;  // entries that are done stay
         if (ready) *ready = true;
         return l.line;
     }
@@ -1253,10 +1268,10 @@ void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint base
     // indices
     Indices ix;
     bool restart = false;
-    std::shared_ptr<Buffer> elements;
+    Buffer* elements = nullptr;
     if (indexType) {
         if (!va.elements || !va.elements->store) return SetError(GL_INVALID_OPERATION);
-        elements = va.elements->store;
+        elements = va.elements->store.get();
         const uint32_t size = indexType == GL_UNSIGNED_BYTE ? 1 : indexType == GL_UNSIGNED_SHORT ? 2 : 4;
         const uint32_t last = size == 1 ? 0xFF : size == 2 ? 0xFFFF : ~0u;
         if (indices >= va.elements->size) return;

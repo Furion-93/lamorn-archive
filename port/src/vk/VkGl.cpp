@@ -426,7 +426,7 @@ void APIENTRY TexturePageCommitmentEXT(GLuint id, GLint level, GLint x, GLint y,
     CommitPages(*t->image, {x, y, z}, {(uint32_t)w, (uint32_t)h, (uint32_t)d}, commit);
 }
 void APIENTRY BindTextureUnit(GLuint unit, GLuint id) {
-    if (unit < gState.textures.size()) gState.textures[unit] = gTextures.Get(id);
+    if (unit < gState.textures.size()) gTextures.Set(gState.textures[unit], id);
 }
 void APIENTRY BindImageTexture(GLuint unit, GLuint id, GLint level, GLboolean layered, GLint layer, GLenum, GLenum format) {
     if (unit < gState.images.size()) gState.images[unit] = {gTextures.Get(id), (uint32_t)std::max(0, level), layered ? -1 : layer, format};
@@ -763,7 +763,7 @@ void APIENTRY GetSamplerParameterIiv(GLuint id, GLenum name, GLint* v) {
     else GetSamplerParameteriv(id, name, v);
 }
 void APIENTRY BindSampler(GLuint unit, GLuint id) {
-    if (unit < gState.samplers.size()) gState.samplers[unit] = gSamplers.Get(id);
+    if (unit < gState.samplers.size()) gSamplers.Set(gState.samplers[unit], id);
 }
 
 // ============================================================================ framebuffers
@@ -977,11 +977,13 @@ void APIENTRY BindBuffer(GLenum target, GLuint id) {
     else SetError(GL_INVALID_ENUM);
 }
 void APIENTRY BindBufferRange(GLenum target, GLuint i, GLuint id, GLintptr offset, GLsizeiptr size) {
-    BufferRange r{gBuffers.Get(id), (size_t)offset, (size_t)size};
-    if (target == GL_UNIFORM_BUFFER && i < gState.uniforms.size()) gState.uniforms[i] = std::move(r);
-    else if (target == GL_SHADER_STORAGE_BUFFER && i < gState.storage.size()) gState.storage[i] = std::move(r);
-    else if (target == GL_TRANSFORM_FEEDBACK_BUFFER && i == 0) gState.feedback = std::move(r);
-    else SetError(GL_INVALID_VALUE);
+    BufferRange* r = nullptr;
+    if (target == GL_UNIFORM_BUFFER && i < gState.uniforms.size()) r = &gState.uniforms[i];
+    else if (target == GL_SHADER_STORAGE_BUFFER && i < gState.storage.size()) r = &gState.storage[i];
+    else if (target == GL_TRANSFORM_FEEDBACK_BUFFER && i == 0) r = &gState.feedback;
+    else return SetError(GL_INVALID_VALUE);
+    gBuffers.Set(r->buffer, id);
+    r->offset = (size_t)offset, r->size = (size_t)size;
 }
 void APIENTRY BindBufferBase(GLenum target, GLuint i, GLuint id) { BindBufferRange(target, i, id, 0, 0); }
 
@@ -994,7 +996,7 @@ VertexArray* ArrayOf(GLuint id, GLuint i) {
     return nullptr;
 }
 void APIENTRY VertexArrayVertexBuffer(GLuint id, GLuint i, GLuint buffer, GLintptr offset, GLsizei stride) {
-    if (VertexArray* a = ArrayOf(id, i)) a->binding[i].buffer = gBuffers.Get(buffer), a->binding[i].offset = (size_t)offset, a->binding[i].stride = (uint32_t)stride;
+    if (VertexArray* a = ArrayOf(id, i)) gBuffers.Set(a->binding[i].buffer, buffer), a->binding[i].offset = (size_t)offset, a->binding[i].stride = (uint32_t)stride;
 }
 void AttribSet(GLuint id, GLuint i, GLint size, GLenum type, bool normalized, bool integer, GLuint offset) {
     VertexArray* a = ArrayOf(id, i);

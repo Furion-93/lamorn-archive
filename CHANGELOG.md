@@ -17,6 +17,8 @@ What changed for players and for people who work on the code. The newest changes
 - **Fewer stutters at doors (Vulkan):** the port remembers what a room needed for drawing and prepares it in the background while the room
   loads. This helps from the second visit on; on the first one the work is spread over several pictures. We could not measure it on a real
   graphics card yet
+- **Less work for the processor (Vulkan):** handing what the game draws to the graphics driver takes about a fifth less processor time. That is
+  measured with test pictures on a software driver; how many more pictures per second the game gets from it is not measured yet
 - **Wide field of view:** rooms and objects no longer pop in and out at the sides of the picture
 - **Mouse as motion sensor:** the pointer stops at the edge of the picture and comes back at once, and no movement is lost. Before, aiming drifted
   away over time

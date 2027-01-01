@@ -1133,6 +1133,28 @@ bool mp4x_bossrush_aura(port::nvn::Aura* aura) {
     *aura = gAura;
     return gGlows && ++gImages < gStays;
 }
+// for LiveShots.cpp, by the jobs that draw: the joints of a character are ready
+void mp4x_bossrush_posed(const u8* pose, const u8* made, const u8* matrices) {
+    if (!gLitNow.load(std::memory_order_acquire)) return;
+    std::lock_guard lock(gMoodLock);
+    for (int i = 0; i < gLit.count; i++)
+        if (auto& v = gLit.vines[i]; v.pose == pose) v.known = Lights(made, matrices, v.place, v.lit, gLit.phase, &v.line);
+}
+// for Weather.cpp, once per image: the vines of Carvex EX that are about to strike
+int mp4x_bossrush_vines(port::challenges::Light* lines, int most, const float eye[3]) {
+    std::lock_guard lock(gMoodLock);
+    int count = 0;
+    for (int i = 0; i < gLit.count && count < most && gLit.images < 8; i++)
+        if (gLit.vines[i].known) lines[count++] = gLit.vines[i].line;
+    gLit.images++;
+    for (int i = 0; i < count; i++)
+        for (int k = 0; k < lines[i].count; k++) {  // before its skin, or the vine would hide it
+            float* const at = lines[i].points[k].at;
+            const float x = eye[0] - at[0], y = eye[1] - at[1], z = eye[2] - at[2], part = kThick / std::max(std::sqrt(x * x + y * y + z * z), 2 * kThick);
+            at[0] += x * part, at[1] += y * part, at[2] += z * part;
+        }
+    return count;
+}
 // for Weather.cpp, once per image: the fence, lines of light one above the other
 int mp4x_bossrush_fence(port::challenges::Light* lines, int most) {
     gFenceLock.lock();

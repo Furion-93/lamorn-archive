@@ -416,6 +416,7 @@ void TestJump() {
 }  // namespace
 
 float mp4x_title_rolled() { return -1; }
+void mp4x_bossrush_posed(const u8*, const u8*, const u8*) {}
 int mp4x_title_film() { return 0; }  // TitleWorld.cpp
 
 extern "C" {

@@ -35,6 +35,7 @@ bool mp4x_approach_blast(port::nvn::Blast* blast, port::nvn::ShipLight* other);
 bool mp4x_bossrush_burst(port::nvn::Burst* burst);  // there
 bool mp4x_bossrush_aura(port::nvn::Aura* aura);     // there
 int mp4x_bossrush_fence(port::challenges::Light* lines, int most);  // there
+int mp4x_bossrush_vines(port::challenges::Light* lines, int most, const float eye[3]);  // there, never both
 bool mp4x_live_shot_seconds(float* seconds);  // LiveShots.cpp: where the combat mech's shot in Aberax' end is
 bool mp4x_live_shot_lamps(float (&chest)[3][4], float (&gun)[3][4]);  // and its lamps
 
@@ -263,7 +264,8 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             gNext.dust = mp4x_title_dust(gNext.puffs, &gNext.dustLight, kSun);
             port::challenges::Light (&own)[port::challenges::kLights] = reinterpret_cast<port::challenges::Light (&)[port::challenges::kLights]>(gNext.light);
             gNext.lights = port::challenges::Lights(own);
-            gNext.lights += mp4x_bossrush_fence(gNext.light + gNext.lights, 4);
+            const int fence = mp4x_bossrush_fence(gNext.light + gNext.lights, 4);
+            gNext.lights += fence ? fence : mp4x_bossrush_vines(gNext.light + gNext.lights, 4, view.eye);
             draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.dust || gNext.lights || gNext.moody || gNext.title.us >= 0 || gNext.title.logo > 0 || gNext.bursts || gNext.glows || gNext.flies || gNext.blasts || gNext.outsides;
         }
     }

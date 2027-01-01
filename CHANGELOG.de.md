@@ -14,7 +14,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Hochskalierung 100 % mit FSR 3.1 (Vulkan):** In manchen Fenstergrößen, zum Beispiel 1760 x 990, tat sie nichts, und die Kanten blieben rau. Jetzt
   wirkt sie in jeder Größe. Vollbild mit 1920 x 1080 und 3840 x 2160 war nicht betroffen
 - **Eine zweite schwerere Herausforderung** (WIP): Die zweite Drohne im Basislager fragt jetzt, welcher Boss es sein soll. Neu ist der von Fury Green,
-  schneller und mit mehr Ranken, mit eigener Bestzeit. Bisher nur in Testläufen mit Hilfen gespielt: Schreib uns gern, ob er zu schwer oder zu leicht ist
+  schneller und mit mehr Ranken, mit eigener Bestzeit. Eine Ranke leuchtet auf, bevor sie zuschlägt, und der Kampf wird
+  von Phase zu Phase härter. Bisher nur in Testläufen mit Hilfen gespielt: Schreib uns gern, ob er zu schwer oder zu leicht ist
 - **Schwerere Herausforderung, behoben:** Nach einem Hänger beim Auftritt des Bosses konnten die Anzeigen den ganzen Kampf über fehlen
 - **Klareres Pausemenü:** Nicht gewählte Zeilen sind heller, und die Namen in der Datenbank haben einen dunklen Rand. Unter L und R stehen die Namen
   der Nachbarseiten

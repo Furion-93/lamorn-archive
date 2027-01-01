@@ -187,7 +187,8 @@ Ende 50 %, auch die Pausen zwischen seinen Angriffen werden so kürzer. Seine An
 `src/nvn/AuraPass.inc`; zum Testen: `MP4X_BOSSRUSH=ex`, `MP4X_EX_PACE=<x>`, `MP4X_EX_LOG=1`.
 
 **Carvex EX (WIP):** Derselbe zweite Wächter bietet auch eine schwerere Fassung von Carvex an; sein Fenster fragt, gegen wen es geht. Er ruft in jeder Phase schon die Ranken der nächsten: zwei ab Beginn, und in der letzten eine Gruppe, die im Raum liegt, in der Geschichte aber nie erscheint. Er und seine Ranken sind 15, 20,
-30 und 40 % schneller, in seiner Wut (unter 40 % in der letzten Phase) 55 %. Sein Kern schließt sich nach 12,5 statt 20 Sekunden. Treffer und Schaden wie bei Sylux EX. Seine Aura wechselt von Giftgrün über Gold und Orange zu Rot. Einen eigenen Auftritt hat er nicht: Seine Szene wird übersprungen, danach beginnen Kampf und Uhr. Am Ende stehen dasselbe
+30 und 50 % schneller, in seiner Wut (unter der Hälfte in der letzten Phase) 65 %. Sein Kern schließt sich je Phase nach 15, 13,5, 12 und 10 statt immer 20 Sekunden. In den
+letzten beiden Phasen kommt auch bei offenem Kern eine Ranke zurück, nach 5 und 3 Sekunden. Eine Ranke leuchtet auf, bevor sie zuschlägt. Treffer und Schaden wie bei Sylux EX. Seine Aura wechselt von Giftgrün über Gold und Orange zu Rot. Einen eigenen Auftritt hat er nicht: Seine Szene wird übersprungen, danach beginnen Kampf und Uhr. Am Ende stehen dasselbe
 Ergebnisbild und eine eigene Bestzeit (`excarvex`). `launcher/CarvexEx.inc`; zum Testen: `MP4X_BOSSRUSH=excarvex`.
 
 ## Grüne Kristalle

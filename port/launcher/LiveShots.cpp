@@ -40,6 +40,7 @@ Show mp4x_live_shot_show(int64_t picture, double played);  // for it: each image
 void mp4x_live_shot_end();                             // the scene is over, or skipped
 bool mp4x_live_shot_covers();                          // it is at one of the two cameras outside
 bool mp4x_live_shot_seconds(float* seconds);           // for the light: since the shot began, it is seen; less than 0: in so long, it is drawn already
+void mp4x_bossrush_posed(const u8* pose, const u8* made, const u8* matrices);  // BossRush.cpp
 bool mp4x_live_shot_lamps(float (&chest)[3][4], float (&gun)[3][4]);  // for it: from the world to where the mech's chest and gun were made, as it stands now
 
 namespace {
@@ -269,6 +270,7 @@ GAME u8* __wrap__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8M
     if ((ours || rolls) && *last) At<int64_t>(*last, kVersion) = kNoVersion;  // or it gives back what we have changed already, or nothing new while the character stands still
     u8* const made = __real__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose(asset, pose, matrices, last);
     if (ours && made) Remade(made, matrices);
+    if (made) mp4x_bossrush_posed(pose, made, matrices);
     if (rolled >= 0 && made && IsBike(made)) Rolls(made, matrices, rolled);
     return made;
 }

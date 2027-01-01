@@ -229,6 +229,7 @@ bool mp4x_bossrush_aura(port::nvn::Aura*) { return false; }
 float mp4x_bossrush_harder(bool) { return 1; }
 bool mp4x_bossrush_fallen(const u8*, const float*, u32) { return false; }
 int mp4x_bossrush_fence(port::challenges::Light*, int) { return 0; }
+int mp4x_bossrush_vines(port::challenges::Light*, int, const float*) { return 0; }
 static bool sFight = true, sRun = false;
 static int sAgain = -1;
 bool mp4x_bossrush_can(bool run) { return run ? sRun : sFight; }

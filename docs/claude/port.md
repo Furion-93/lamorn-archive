@@ -1089,7 +1089,8 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
 - Photo mode (launcher/Photo.cpp): Fn_7100BB4900 runs a world's step (world + 8: 1 level, 2 displays, 3 menus). In its place only Fn_7100024228 runs for the
   level (the camera and what it sees); right after its Fn_7100146E60 set the camera, the wrapper moves
   that object's matrix until the next step and has the view and its planes worked out again (its virtual function + 0x10) (columns right, up, back, place; y is up). Nothing else in the game reads the devices then, so the
-  wrapper does it itself. The arm cannon would hang where Samus stands: a line in CullIsVisible (PORT) asks mp4x_photo_hides, which drops boxes close
+  wrapper does it itself. Then Fn_7100035AF0 has to run as well (world + 0x6F02E8; the game calls it later in its step): it picks the rooms seen through openings
+  and the parts of the desert's ground and rocks. Without it only what was in sight before the photo mode was there. The arm cannon would hang where Samus stands: a line in CullIsVisible (PORT) asks mp4x_photo_hides, which drops boxes close
   around the game's camera, in first person only. MP4X_PHOTO=1 logs these boxes.
 - "Subtitle Size" (Hud.cpp): everything low in the middle belongs to the subtitle while a text was drawn there in the last 0.2 s.
 - Randomizer (launcher/Randomizer.cpp; settings Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoKeys, RandoSmall, RandoColours, RandoHints, RandoShots, MP4_RANDOMIZER* are their start values): wraps the inventory's give and refill handlers (Fn_7100370CE4, Fn_7100370818) and

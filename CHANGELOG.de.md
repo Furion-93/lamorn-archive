@@ -38,6 +38,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Spiegelungen und Umgebungsverdeckung haben eine Stufe „Ultra“:** Spiegelungen bekommen glattere Kanten und flimmern weniger, und auch große
   Ecken und Nischen werden dunkler, nicht nur kleine. Gedacht für schnelle Grafikkarten; „Niedrig“ und „Hoch“ sehen aus wie bisher. Was es auf einer
   echten Grafikkarte kostet, konnten wir nicht messen
+- **Fotomodus:** Boden und Felsen des Sol-Tals sind jetzt ringsum da, nicht nur dort, wohin Samus vorher geschaut hat
 - **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes
 - **Mehrere Controller:** Es spielt der, auf dem du eine Taste drückst. Bisher blieb es der zuerst verbundene, und ein Paar Joy-Con tat zum Beispiel nichts,
   solange ein Xbox-Controller eingeschaltet war

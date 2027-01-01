@@ -36,6 +36,7 @@ GAME bool mp4x_title_eye(u8* world, float (*matrix)[4], float* angle);  // Title
 GAME bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle);  // BossRush.cpp
 GAME bool mp4x_bike_eye(u8* world, float (*matrix)[4]);  // BikeTune.cpp
 GAME void Fn_7100024228(u8* world, float seconds);  // the camera of a world, and what is seen from it
+GAME void Fn_7100035AF0(u8* openings, u8* world);  // which rooms and parts of the desert that camera sees
 }
 
 namespace {
@@ -116,6 +117,8 @@ void Back(u8* world) {  // gives the game its camera again
     gView.on = true;
     Fn_7100024228(world, 0);
     gView.on = false;
+    // the game does this later in its step; without it only what was in sight before is there, and the ground of the desert ends
+    if (u8* const openings = At<u8*>(world, 0x6F02E8)) Fn_7100035AF0(openings, world);
     return true;
 }
 

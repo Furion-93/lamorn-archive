@@ -29,6 +29,7 @@ constexpr uint32_t kDead = 0xD1C0E907;                              // state of 
 constexpr uint32_t kHurt = 0x101D2090, kGone = 0xA7E8A08C;          // to the spawner: the copy is dead; it can go, which counts it down
 constexpr uint32_t kWake = 0x41435456;                              // message to an entity that sleeps
 constexpr uint32_t kMost = 0x0A6B2115;                              // property of a spawner: so many at once
+constexpr uint32_t kHealth = 0x91E6BDC4, kTakes = 0xD1076D29;       // type of a component, and its property: what it can take
 constexpr uint8_t kOwnRoom = 60, kOwnPirate = 61, kOwnIds = 90;     // for OwnGuid
 
 // ---- places: position and angles of an entity, the angles about x, y and z
@@ -192,6 +193,16 @@ void Put(World* to, Layer* into, const World& from, const PirateBand& band, uint
             ToOrigin(&n->data, at, rooms.height);
             if (awake.count(p->guid)) n->data[4] = 1;
             if (p == pirate[0]) n->data.replace(4, 3, root->data, 4, 3);
+            for (size_t k = 0; k < 3; k++) {  // grown from the feet
+                const float feet = k == 1 ? rooms.height : 0;
+                Set(n->data, 23 + 4 * k, feet + (Get<float>(n->data, 23 + 4 * k) - feet) * band.size);
+                Set(n->data, 47 + 4 * k, Get<float>(n->data, 47 + 4 * k) * band.size);
+            }
+        }
+        if (p->type == kHealth && band.health > 0) {
+            const size_t takes = n->data.find(Pack(kTakes, (uint16_t)4));
+            Require(takes != Bytes::npos, "what a pirate can take");
+            Set(n->data, takes + 6, band.health);
         }
         Rename(&n->guid, names);
         for (Bytes& c : n->conns) Rename(&c, names);
@@ -255,7 +266,7 @@ void Put(World* to, Layer* into, const World& from, const PirateBand& band, uint
 
 const PirateRooms& ThePirates() {
     static const PirateRooms rooms{Hex("621fe2f44e10f04baee782d3ca2ffcfa"), Hex("c196177c5a1b2542bb8855e0ed2c4055"), Hex("c9af341ea357094ba9fefb4d0cda20f8"),
-                                   996, 5308, 2, 3, {{957, 5300, 3}, {958, 5300, 3}}, 0.5f};
+                                   996, 5308, 2, 3, {{957, 5300, 3, {954, 955}}, {958, 5300, 1, {}, 130, 1.5f}}, 0.5f};
     return rooms;
 }
 
@@ -263,10 +274,12 @@ Bytes MakePirateRoom(const Bytes& like, const Bytes& from, const PirateRooms& ro
     World to(like), theirs(from);
     Require((int)to.all.size() == rooms.likeCount && (int)theirs.all.size() == rooms.fromCount, "rooms of another version");
     std::vector<Bytes> spawners;
+    std::vector<std::pair<Bytes, Bytes>> starts;  // points that start another spawner
     for (const PirateBand& b : rooms.bands) {
         const Part* const p = to.At(b.spawner);
         Require(p->type == kSpawner && to.layers.at((size_t)rooms.group).Has(p), "a spawner of the gullbats");
         spawners.push_back(OwnGuid(p->guid, kOwnRoom));
+        for (const int n : b.points) starts.emplace_back(OwnGuid(to.At(n)->guid, kOwnRoom), spawners.back());
     }
     // its own names: both rooms can be there at once, and a GUID twice makes both silent
     std::unordered_map<Bytes, Bytes> names{{rooms.like, rooms.into}};
@@ -281,6 +294,11 @@ Bytes MakePirateRoom(const Bytes& like, const Bytes& from, const PirateRooms& ro
     Layer& layer = OneGroup(&to, rooms);
     Pools pools{Strings(Leaf(theirs.Root(), "STRP"), Leaf(to.Root(), "STRP")), Pool(Leaf(to.Root()->Form("SDTA"), "SDEC")), Pool(Leaf(to.Root()->Form("SDTA"), "SDAP")),
                 Pool(Leaf(theirs.Root()->Form("SDTA"), "SDEC")), Pool(Leaf(theirs.Root()->Form("SDTA"), "SDAP"))};
+    for (const auto& [guid, spawner] : starts) {
+        Part* const point = to.byGuid.at(guid);
+        Require(point->type == kPoint && point->conns.size() == 1, "a point of the gullbats");
+        point->conns[0].replace(8, 16, spawner);
+    }
     for (size_t i = 0; i < rooms.bands.size(); i++) Put(&to, &layer, theirs, rooms.bands[i], (uint8_t)(kOwnPirate + i), rooms, spawners[i], &pools);
 
     // only what is still there gets a message, and only what is used stays

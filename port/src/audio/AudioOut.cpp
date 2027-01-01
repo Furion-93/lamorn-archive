@@ -50,6 +50,16 @@ void SDLCALL Callback(void*, Uint8* stream, int bytes) {
     sNeeded.notify_all();
 }
 
+// SDL3 (sdl2-compat) opens every device with the channels asked for and mixes them down itself, the front at 0.29: 10 dB too
+// quiet on a stereo device. So the device is asked first; true if nothing is known of it.
+bool HasSurround() {
+#if SDL_VERSION_ATLEAST(2, 24, 0)
+    SDL_AudioSpec spec = {};
+    if (!SDL_GetDefaultAudioInfo(nullptr, &spec, 0) && spec.channels) return spec.channels >= 6;
+#endif
+    return true;
+}
+
 // 5.1 if the device has it, else stereo, mixed down here
 SDL_AudioDeviceID Open(int rate, int frame) {
     if (!GetConfig().audio || !SDL_WasInit(SDL_INIT_AUDIO))
@@ -57,7 +67,7 @@ SDL_AudioDeviceID Open(int rate, int frame) {
     SDL_AudioSpec want = {}, have = {};
     want.freq = rate;
     want.format = AUDIO_F32SYS;
-    want.channels = port::settings::Value(port::settings::Speakers) ? 2 : 6;
+    want.channels = port::settings::Value(port::settings::Speakers) || !HasSurround() ? 2 : 6;
     want.samples = (Uint16)(frame * 2);
     want.callback = Callback;
     // Not SDL_AUDIO_ALLOW_SAMPLES_CHANGE: with it SDL 2.30.0 never returns from here (dummy driver, 15 of 15 tries).

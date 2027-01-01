@@ -1877,8 +1877,30 @@ int main(int argc, char** argv) {
         CHECK(drawn(false) == 5);
         At<int>(director.data(), 0xD4) = 3;
         CHECK(drawn(false) == 20);
-        set::SetPosition(set::Horde, 1);
-        CHECK(drawn(false) == 0);
+        // as often as wanted, and nobody else in the stages that they come in
+        const auto often = [&](int position, int before) {
+            set::SetPosition(set::PiratesOften, position), At<int>(director.data(), 0xD4) = before;
+            return drawn(false);
+        };
+        CHECK(often(0, port::pirates::kEncounter) == 0);
+        for (int i = 1; i <= 4; i++) CHECK(often(0, -1) == (i > 3 ? 20 : 0) && often(0, 3) == (i >= 3 ? 20 : 0));  // three others first
+        CHECK(often(2, 3) == 80 && often(2, port::pirates::kEncounter) == 40);
+        const auto other = [&](bool hunting) {
+            u32& stages = At<u32>(&encounters[0x100 * 2], 0x20);
+            const u32 was = std::exchange(stages, 0x00060003u);
+            mp4x_encounters_begin(director.data(), hunting);
+            const u32 now = stages;
+            mp4x_encounters_end();
+            CHECK(stages == 0x00060003u);
+            stages = was;
+            return now;
+        };
+        CHECK(other(false) == 0x00060003);
+        CHECK(often(3, 3) == 40 && often(3, port::pirates::kEncounter) == 40 && other(false) == 0x00040000 && other(true) == 0x00060003);
+        CHECK(often(1, 3) == 20);
+        set::SetPosition(set::Horde, 1), set::SetPosition(set::PiratesOften, 3);
+        CHECK(drawn(false) == 0 && other(false) == 0x00060003);
+        set::SetPosition(set::PiratesOften, 1);
         set::SetPosition(set::Horde, 0), set::SetPosition(set::Pirates, 0);
         CHECK(drawn(false) == 0);
         At<int>(director.data(), 0xD4) = -1;
@@ -2338,6 +2360,34 @@ int main(int argc, char** argv) {
         if (!visited) At<int>(g.table.data(), 0) = --g.known;
         for (u32 i = 300; i < 306; i++) At<u8*>(w, kComponents + 16 * (size_t)i) = nullptr;
         port::bikeradio::sRides = false;
+    }
+
+    {  // the setting ChargeShot
+        using namespace port::settings;
+        std::vector<u8> info(0x4A8);
+        auto shot = [&](u32 type, int dealer, float amount, int kind = 0) {
+            std::fill(info.begin(), info.end(), 0);
+            At<float>(info.data(), 4 * (size_t)kind) = At<float>(info.data(), 0x3DC) = amount, At<int>(info.data(), 0x84) = dealer, At<u32>(info.data(), 0x8C) = type;
+            auto deal = [&] {
+                CHECK(__wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(nullptr, w, nullptr, info.data()));
+                CHECK(std::abs(At<float>(info.data(), 4 * (size_t)kind) - At<float>(info.data(), 0x3DC)) < 1e-3f);
+                return At<float>(info.data(), 0x3DC);
+            };
+            const float once = deal();
+            CHECK(deal() == once);  // the game asks more than once with the same one
+            return once;
+        };
+        const bool varmis = gVarmis.early;
+        gVarmis.early = false;
+        CHECK(Value(ChargeShot) == 0 && shot(0x9E9E9C0F, 3, 30) == 30 && shot(0x9E9E9C0F, 3, 35) == 35);  // as in the game
+        SetPosition(ChargeShot, 1);
+        CHECK(!Pending(ChargeShot) && shot(0x9E9E9C0F, 3, 30) == 50 && shot(0x9E9E9C0F, 3, 35) == 58 && shot(0x9E9E9C0F, 3, 30, 2) == 50);
+        CHECK(shot(0x9E9E9C0F, 3, 10) == 10 && shot(0x9E9E9C0F, 3, 12) == 12);  // not fully charged
+        for (const int other : {-1, 0, 1, 2, 4, 5}) CHECK(shot(0x9E9E9C0F, other, 30) == 30);
+        CHECK(shot(0xD5A1486E, 3, 30) == 30 && shot(0x9E9E9C0F, 3, 0) == 0);
+        SetPosition(ChargeShot, 0);
+        CHECK(shot(0x9E9E9C0F, 3, 30) == 30);
+        gVarmis.early = varmis;
     }
 
     {  // the setting Horde

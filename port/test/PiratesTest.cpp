@@ -13,10 +13,12 @@ namespace {
 using port::pcmenu::world::OwnGuid;
 constexpr uint32_t kDamage = 0xE860F513, kLife = 0xC0AF4F1D, kSenses = 0x7C9B685C, kSpawner = 0xDE522669, kTargetable = 0x3254E042, kPoints = 0xCEAFD99C, kTemplate = 0x4EDF8F0F;
 constexpr uint32_t kDead = 0xD1C0E907, kHurt = 0x101D2090, kGone = 0xA7E8A08C, kWake = 0x41435456, kMost = 0x0A6B2115;
+constexpr uint32_t kPoint = 0xD898656D, kHealth = 0x91E6BDC4, kTakes = 0xD1076D29;
 
 void Turn(Place* p, int e, float x, float y, float z, float turn) {
     Bytes& d = p->parts[(size_t)e].data;
     Set(d, 23, x), Set(d, 27, y), Set(d, 31, z), Set(d, 35, 0.0f), Set(d, 39, turn), Set(d, 43, 0.0f);
+    for (size_t k = 0; k < 3; k++) Set(d, 47 + 4 * k, 1.0f);
 }
 void State(Place* p, int part, size_t conn, uint32_t state) { Set(p->parts[(size_t)part].conns[conn], 0, state), Set(p->parts[(size_t)part].conns[conn], 24, (uint16_t)0); }
 
@@ -34,7 +36,7 @@ void Rooms() {
     Place like;
     like.whole = true, like.strings = Bytes("gull\0", 5);
     struct Of {
-        int spawner, root, main, senses, aim, point, starts;
+        int spawner, root, main, senses, aim, point, starts, others;
     } group[2];
     for (int k = 0; k < 2; k++) {
         like.NewFloor('F');
@@ -51,6 +53,7 @@ void Rooms() {
         like.Entity(n('P'), {g.spawner});
         g.point = like.Add(kPlain, n('o')), g.starts = like.Add(kPlain, n('t'));
         like.Send(g.point, 0x55, like.parts[(size_t)g.spawner].guid), like.Send(g.starts, 0x66, like.parts[(size_t)life].guid), like.Send(g.starts, 0x67, like.parts[(size_t)g.point].guid);
+        g.others = like.Add(kPoint, n('x')), like.Send(g.others, 0x55, like.parts[(size_t)g.starts].guid);
         like.Send(life, kHurt, like.parts[(size_t)g.spawner].guid, -1, 0);
         for (const int e : {g.root, g.main}) like.Link(g.spawner, Pack(kTemplate), e);
         like.units.push_back({n('U') + "head", {k}, "LDMC" + gull});
@@ -68,7 +71,8 @@ void Rooms() {
     const Bytes bone = level.Text("bone");
     level.conditions = {Place::Entry("another"), Place::Entry("it is over " + levelRoom)}, level.values = {Place::Entry(level.Text("roar"))};
     const int damage = level.Add(kDamage, G('1', 1), body + bone), life = level.Add(kLife, G('1', 2), levelRoom), senses = level.Add(kSenses, G('1', 3)), relay = level.Add(kPlain, G('1', 4)), points = level.Add(kPoints, G('1', 5));
-    const int root = level.Entity(G('2', 1), {life, relay}), main = level.Entity(G('2', 2), {damage, senses, points}, root), other = level.Add(kPlain, G('3', 1), skin);
+    const int health = level.Add(kHealth, G('1', 6), List({{kTakes, Pack(100.0f)}}));
+    const int root = level.Entity(G('2', 1), {life, relay, health}), main = level.Entity(G('2', 2), {damage, senses, points}, root), other = level.Add(kPlain, G('3', 1), skin);
     Turn(&level, root, 101, 20, 50, 90), Turn(&level, main, 100, 20, 50, 90);  // the root is one metre ahead of the body, or behind it
     level.parts[(size_t)main].data[4] = 0;
     level.Send(other, kWake, level.parts[(size_t)main].guid);
@@ -76,7 +80,7 @@ void Rooms() {
     level.Send(relay, 0x99, level.parts[(size_t)other].guid), level.Send(relay, 0x9A, level.parts[(size_t)senses].guid, -1, 0);
     level.loads = {"RPHC" + body, "LDMC" + skin, "RTXT" + known, "LDMC" + gull};
 
-    const PirateRooms what{mine, likeRoom, levelRoom, (int)like.parts.size(), (int)level.parts.size(), 1, 2, {{like.Number(group[1].spawner), level.Number(root), 3}}, 0.5f};
+    const PirateRooms what{mine, likeRoom, levelRoom, (int)like.parts.size(), (int)level.parts.size(), 1, 2, {{like.Number(group[1].spawner), level.Number(root), 3, {}}}, 0.5f};
     std::map<Bytes, Bytes> loads;
     const Bytes file = MakePirateRoom(like.Make(), level.Make(), what, &library, &loads);
     const Seen now(file);
@@ -84,7 +88,7 @@ void Rooms() {
     const auto own = [&](int i) { return OwnGuid(like.parts[(size_t)i].guid, 60); };
     const auto pirate = [&](int i) { return i == senses ? own(group[1].senses) : OwnGuid(level.parts[(size_t)i].guid, 61); };
     // of the gullbats only one group, without the bats, and nothing under a name that their own room has
-    CHECK(now.parts.size() == 5 + 1 + 6 + 2);  // spawner with its entity, point, what starts it, the one in a group; what both share; the pirate
+    CHECK(now.parts.size() == 6 + 1 + 7 + 2);  // spawner with its entity, points, what starts it, the one in a group; what both share; the pirate
     for (const auto& p : like.parts) CHECK(!now.parts.count(p.guid));
     for (const auto& p : level.parts) CHECK(!now.parts.count(p.guid));
     CHECK(!now.parts.count(own(group[0].spawner)) && !now.parts.count(own(group[1].root)) && now.parts.count(own(over)));
@@ -138,6 +142,19 @@ void Rooms() {
     for (const auto& [guid, p] : now.parts)
         for (const Bytes& c : p.conns) CHECK(ids.insert(c.substr(39, 4)).second);
 
+    // as it is in the game, and a leader: bigger, takes more, and comes from a point of the others
+    const auto takes = [&](const Seen& room) { return room.parts.at(pirate(health)).data.find(List({{kTakes, Pack(100.0f)}})) != Bytes::npos; };
+    CHECK(takes(now) && Get<float>(m.data, 47) == 1 && now.parts.at(own(group[1].others)).conns.at(0).substr(8, 16) == own(group[1].starts));
+    PirateRooms leads = what;
+    leads.bands[0].points = {like.Number(group[1].others)}, leads.bands[0].health = 130, leads.bands[0].size = 2;
+    std::map<Bytes, Bytes> again;
+    const Seen leader(MakePirateRoom(like.Make(), level.Make(), leads, &library, &again));
+    const Bytes &lm = leader.parts.at(pirate(main)).data, &lr = leader.parts.at(pirate(root)).data;
+    CHECK(near(lm, 0, 0.5f, 0) && near(lr, 0, 0.5f, 2));
+    for (size_t k = 0; k < 3; k++) CHECK(Get<float>(lm, 47 + 4 * k) == 2 && Get<float>(lr, 47 + 4 * k) == 2);
+    CHECK(!takes(leader) && leader.parts.at(pirate(health)).data.find(List({{kTakes, Pack(130.0f)}})) != Bytes::npos);
+    CHECK(leader.parts.at(own(group[1].others)).conns.at(0).substr(8, 16) == own(group[1].spawner) && leader.parts.size() == now.parts.size());
+
     // for the overlay: read from the package while the game runs
     const NewAsset a = library.InFile(body);
     CHECK(a.data.empty() && a.entry.substr(4, 16) == body && a.about.substr(4) == "its sizes");
@@ -145,9 +162,9 @@ void Rooms() {
     CHECK(ReadPart(f, a.from, 3) == "of " && !library.Always(body) && library.Always(known));
 
     // another version of the game: as it is
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         PirateRooms wrong = what;
-        i == 0 ? (void)wrong.likeCount++ : i == 1 ? (void)wrong.fromCount++ : i == 2 ? (void)wrong.bands[0].spawner++ : (void)(wrong.group = 0);
+        i == 0 ? (void)wrong.likeCount++ : i == 1 ? (void)wrong.fromCount++ : i == 2 ? (void)wrong.bands[0].spawner++ : i == 3 ? (void)(wrong.group = 0) : (void)(wrong.bands[0].points = {like.Number(group[1].point)});
         bool stopped = false;
         try {
             MakePirateRoom(like.Make(), level.Make(), wrong, &library, &loads);

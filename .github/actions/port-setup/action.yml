@@ -1,0 +1,75 @@
+# What the jobs of check.yml that build port/ need: packages, toolchains, and ccache with what master last built.
+name: Setup for port/
+description: Packages, toolchains and ccache for a build of port/
+inputs:
+  target:
+    description: linux or windows, which have a cache each
+    required: true
+  packages:
+    description: Packages of Ubuntu
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v5
+      if: runner.environment == 'github-hosted'
+      with:
+        path: ~/debs
+        key: debs-${{ inputs.target }}-${{ hashFiles('.github/workflows/check.yml') }}
+        restore-keys: debs-${{ inputs.target }}-
+    - name: Packages
+      if: runner.environment == 'github-hosted'
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        # the runners' own mirror was at times slower than 100 KB/s; what is in ~/debs is not fetched again
+        echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt
+        sudo rm -f /var/lib/man-db/auto-update   # saves the slow index of the manual pages
+        mkdir -p ~/debs/partial
+        sudo apt-get update -q
+        sudo apt-get install -y -q --no-install-recommends -o Dir::Cache::Archives="$HOME/debs" -o APT::Keep-Downloaded-Packages=true $PACKAGES
+        sudo rm -rf ~/debs/partial ~/debs/lock
+        sudo chown -R "$USER" ~/debs
+    - name: Toolchains of this PC
+      id: local
+      if: runner.environment == 'self-hosted'
+      shell: bash
+      run: |
+        dir="$HOME/toolchains/port-${{ env.SDL2_VERSION }}-${{ hashFiles('tools/fetch_vulkan.py', 'port/cmake/mingw-w64.cmake') }}"
+        mkdir -p "$dir"
+        ln -sfn "$dir" toolchains
+        if [ -e toolchains/.complete ]; then echo "complete=true" >> "$GITHUB_OUTPUT"; fi
+    - uses: actions/cache@v5
+      id: toolchains
+      if: runner.environment == 'github-hosted'
+      with:
+        path: toolchains
+        key: port-${{ env.SDL2_VERSION }}-${{ hashFiles('tools/fetch_vulkan.py', 'port/cmake/mingw-w64.cmake') }}
+    - name: Vulkan headers, glslang, SDL2 for Windows
+      if: steps.toolchains.outputs.cache-hit != 'true' && steps.local.outputs.complete != 'true'
+      shell: bash
+      run: |
+        python3 tools/fetch_vulkan.py
+        python3 tools/fetch_vulkan.py --target windows
+        rm -rf toolchains/vulkan/build-*
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/sdl2.tar.gz" \
+          "https://github.com/libsdl-org/SDL/releases/download/release-$SDL2_VERSION/SDL2-devel-$SDL2_VERSION-mingw.tar.gz"
+        echo "$SDL2_SHA256  $RUNNER_TEMP/sdl2.tar.gz" | sha256sum -c
+        mkdir -p toolchains/sdl2 && tar -xzf "$RUNNER_TEMP/sdl2.tar.gz" -C toolchains/sdl2
+        touch toolchains/.complete
+    - name: ccache
+      shell: bash
+      run: |
+        echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+        echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+        if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
+          echo "CCACHE_DIR=$HOME/ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_MAXSIZE=400M" >> "$GITHUB_ENV"
+        fi
+    - uses: actions/cache/restore@v5    # saved by check.yml, and never by a pull request
+      if: runner.environment == 'github-hosted'
+      with:
+        path: ~/ccache
+        key: ccache-${{ inputs.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: ccache-${{ inputs.target }}-

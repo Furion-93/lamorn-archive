@@ -14,6 +14,8 @@ struct PirateBand {
     int spawner;      // of the gullbats
     int pirate;       // in the first level: the root of one
     uint32_t most;    // so many at once
+    std::vector<int> points;      // of the other spawner that start this one. The game draws one of both, each with points of its own
+    float health = 0, size = 1;   // of a leader: what it can take, 0 as in the game; times as big
 };
 struct PirateRooms {
     Bytes into, like, from;     // GUIDs of the rooms: the encounter's, the gullbats', the one in the first level

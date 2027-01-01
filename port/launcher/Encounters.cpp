@@ -69,23 +69,30 @@ int Only() {
     return only;
 }
 
-// The pirates as an encounter: in the stages that have riders for more than one energy tank, everywhere, on the bike and on foot, half as
-// often as the others are on average (in many places only they and the gullbats can come), and seldom twice in a row. Not at a bounty, and not while hordes come, which keep to their own kinds.
+// The pirates as an encounter: in the stages that have riders for more than one energy tank, everywhere, on the bike and on foot. How often, the
+// setting PiratesOften says: against the others' average weight (in many places only they and the gullbats can come), and less when they were the last.
+// In places where only the gullbats can come as well a small weight is not seldom: then three others have to come first.
+// Not at a bounty, and not while hordes come, which keep to their own kinds.
+constexpr u32 kPirateStages = 0x21EBF;
+constexpr int kOthersFirst = 3;
 const Encounter* Pirates(const u8* director, const u8* list, bool hunting) {
     constexpr int kThey = port::pirates::kEncounter;
-    static int last = -1, was[3] = {-1, -1, -1};
+    static int last = -1, others = 0, was[3] = {-1, -1, -1};
     for (int k = 0; k < std::min(3, At<int>(director, kSlotCount)); k++) {
         const int now = At<int>(director, kSlots + kSlotSize * (size_t)k + 8);
-        if (now != was[k] && now >= 0) last = now;
+        if (now != was[k] && now >= 0) last = now, others = now == kThey ? 0 : others + 1;
         was[k] = now;
     }
     if (hunting || !port::pirates::Built() || !port::settings::Value(port::settings::Pirates) || port::settings::Value(port::settings::Horde)) return nullptr;
+    const int often = std::clamp(port::settings::Value(port::settings::PiratesOften), 0, 3);
+    if (!often && others < kOthersFirst) return nullptr;
     u32 sum = 0, count = 0;
     for (int i = 0; i < kEncounters; i++)
         if (const u8* e = At<u8*>(list, 0x28 * (size_t)i); e && i != kThey) sum += At<u32>(e, kWeight), count++;
     static Encounter they;
-    they.stages = 0x21EBF, they.everywhere = they.always = true, they.riding = they.foot = true;
-    they.weight = std::max(1u, count ? sum / count / (last == kThey ? 8 : 2) : 1);
+    they.stages = kPirateStages, they.everywhere = they.always = true, they.riding = they.foot = true;
+    static constexpr float kShare[][2] = {{1 / 2.0f, 0}, {1 / 2.0f, 1 / 8.0f}, {2, 1}, {1, 1}};  // and when they were the last
+    they.weight = count ? std::max(1u, (u32)((float)sum / (float)count * kShare[often][last == kThey])) : 1;
     return &they;
 }
 
@@ -110,6 +117,7 @@ void Tell(const u8* director) {
     const bool first = known != director;
     known = director;
     const Encounter* const pirates = Pirates(director, list, hunting);
+    const bool alone = pirates && only < 0 && port::settings::Value(port::settings::PiratesOften) == 3;
     for (int i = 0; i < kEncounters; i++) {
         u8* e = At<u8*>(list, 0x28 * (size_t)i);
         if (!e) continue;
@@ -126,6 +134,7 @@ void Tell(const u8* director) {
         const bool test = only == i;
         if (only >= 0) Put(e, kStages, test ? ~0u : 0);
         else if (want && want->stages && !hunting) Put(e, kStages, *want->stages);  // at a bounty the choice is made
+        if (alone && want != pirates) Put(e, kStages, At<u32>(e, kStages) & ~kPirateStages);  // before, the others come as ever
         if (!want && !test) continue;
         if (want && want->weight) Put(e, kWeight, *want->weight);
         if (test || want->everywhere) Put(e, kAreas, 0);

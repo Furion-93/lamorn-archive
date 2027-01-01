@@ -7,9 +7,11 @@ name: Check
 
 on:
   pull_request:
-  push:     # fills the toolchain cache, which pull requests can only read from master
+  push:     # fills the caches (toolchains, ccache), which pull requests can only read from master
     branches: [master]
     paths:
+      - port/**
+      - .github/actions/port-setup/**
       - tools/fetch_llvm.py
       - tools/fetch_vulkan.py
       - .github/workflows/check.yml
@@ -27,6 +29,10 @@ concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  SDL2_VERSION: 2.32.10
+  SDL2_SHA256: 83a5d74012311edc3c0d40ea6faecbe57ad692aa033fa5dc273cc937e3938ff2
+
 jobs:
   code:
     name: Repository and src
@@ -34,6 +40,8 @@ jobs:
     timeout-minutes: 25
     outputs:
       port: ${{ steps.plan.outputs.port }}
+    env:    # the first parent of a pull request's merge, or of a merge on master
+      BASE: ${{ github.event_name != 'workflow_dispatch' && '--base HEAD^1' || '' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -44,7 +52,7 @@ jobs:
       - name: What the change needs
         id: plan
         if: ${{ !cancelled() }}
-        run: python3 tools/ci_check.py plan ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '' }} | tee -a "$GITHUB_OUTPUT"
+        run: python3 tools/ci_check.py plan $BASE | tee -a "$GITHUB_OUTPUT"
       - name: Toolchains of this PC
         if: ${{ !cancelled() && runner.environment == 'self-hosted' }}
         run: |
@@ -59,7 +67,7 @@ jobs:
         if: ${{ !cancelled() && steps.plan.outputs.code == 'true' }}
         run: |
           python3 tools/fetch_llvm.py
-          python3 tools/ci_check.py code ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '' }}
+          python3 tools/ci_check.py code $BASE
       - name: Tests of equiv.py
         if: ${{ !cancelled() && steps.plan.outputs.equiv == 'true' }}
         run: |
@@ -68,86 +76,85 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install -q -r requirements.txt
           "$RUNNER_TEMP/venv/bin/python" tools/equivtest/run.py
 
-  port:
-    name: PC version
+  # Linux and Windows at the same time, and the tests in two groups: each test is in exactly one (-R and -E with the same pattern)
+  linux:
+    name: PC version (Linux, ${{ matrix.group }})
     needs: code
     if: ${{ !cancelled() && needs.code.outputs.port == 'true' }}
     runs-on: ${{ fromJSON(inputs.own_pc && '["self-hosted","mp4"]' || vars.CHECK_RUNNER || '"ubuntu-24.04"') }}
     timeout-minutes: 30
-    env:
-      SDL2_VERSION: 2.32.10
-      SDL2_SHA256: 83a5d74012311edc3c0d40ea6faecbe57ad692aa033fa5dc273cc937e3938ff2
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: Vulkan and shader caches
+            tests: -R
+          - group: other tests and launcher
+            tests: -E
+            launcher: true
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/cache@v5
-        if: runner.environment == 'github-hosted'
+      - uses: ./.github/actions/port-setup
         with:
-          path: ~/debs
-          key: debs-${{ hashFiles('.github/workflows/check.yml') }}
-          restore-keys: debs-
-      - name: Packages
-        if: runner.environment == 'github-hosted'
-        run: |
-          # the runners' own mirror was at times slower than 100 KB/s; what is in ~/debs is not fetched again
-          echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt
-          sudo rm -f /var/lib/man-db/auto-update   # saves the slow index of the manual pages
-          mkdir -p ~/debs/partial
-          sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends -o Dir::Cache::Archives="$HOME/debs" -o APT::Keep-Downloaded-Packages=true \
-            ninja-build pkg-config libsdl2-dev libgl-dev libegl-dev \
-            libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers vulkan-validationlayers ffmpeg libavformat-dev libavcodec-dev \
-            libavutil-dev libswscale-dev libgtk-3-dev clang-18 g++-mingw-w64-x86-64-posix
-          sudo rm -rf ~/debs/partial ~/debs/lock
-          sudo chown -R "$USER" ~/debs
-      - name: Toolchains of this PC
-        id: local
-        if: runner.environment == 'self-hosted'
-        run: |
-          dir="$HOME/toolchains/port-${{ env.SDL2_VERSION }}-${{ hashFiles('tools/fetch_vulkan.py', 'port/cmake/mingw-w64.cmake') }}"
-          mkdir -p "$dir"
-          ln -sfn "$dir" toolchains
-          if [ -e toolchains/.complete ]; then echo "complete=true" >> "$GITHUB_OUTPUT"; fi
-          echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
-          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
-      - uses: actions/cache@v5
-        id: toolchains
-        if: runner.environment == 'github-hosted'
-        with:
-          path: toolchains
-          key: port-${{ env.SDL2_VERSION }}-${{ hashFiles('tools/fetch_vulkan.py', 'port/cmake/mingw-w64.cmake') }}
-      - name: Vulkan headers, glslang, SDL2 for Windows
-        if: steps.toolchains.outputs.cache-hit != 'true' && steps.local.outputs.complete != 'true'
-        run: |
-          python3 tools/fetch_vulkan.py
-          python3 tools/fetch_vulkan.py --target windows
-          rm -rf toolchains/vulkan/build-*
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/sdl2.tar.gz" \
-            "https://github.com/libsdl-org/SDL/releases/download/release-$SDL2_VERSION/SDL2-devel-$SDL2_VERSION-mingw.tar.gz"
-          echo "$SDL2_SHA256  $RUNNER_TEMP/sdl2.tar.gz" | sha256sum -c
-          mkdir -p toolchains/sdl2 && tar -xzf "$RUNNER_TEMP/sdl2.tar.gz" -C toolchains/sdl2
-          touch toolchains/.complete
-      - name: Build for Linux
+          target: linux
+          packages: >-
+            ccache ninja-build pkg-config libsdl2-dev libgl-dev libegl-dev
+            libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers vulkan-validationlayers ffmpeg libavformat-dev libavcodec-dev
+            libavutil-dev libswscale-dev libgtk-3-dev
+      - name: Build
         run: |
           cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build/port
+          ccache -s
+      - uses: actions/cache/save@v5
+        if: ${{ runner.environment == 'github-hosted' && github.event_name != 'pull_request' && matrix.launcher }}
+        with:
+          path: ~/ccache
+          key: ccache-linux-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Tests
+        run: ctest --test-dir build/port --output-on-failure -j "$(nproc)" ${{ matrix.tests }} '^mp4port_(vk_|cache_reuse_)'
+      - name: Launcher
+        if: ${{ !cancelled() && matrix.launcher }}
+        run: |
           python3 tools/ci_check.py launcher --target linux
           python3 tools/package.py --launcher --target linux
-      - name: Tests
-        run: ctest --test-dir build/port --output-on-failure -j "$(nproc)"
-      - name: Build for Windows
-        if: ${{ !cancelled() }}
+
+  windows:
+    name: PC version (Windows)
+    needs: code
+    if: ${{ !cancelled() && needs.code.outputs.port == 'true' }}
+    runs-on: ${{ fromJSON(inputs.own_pc && '["self-hosted","mp4"]' || vars.CHECK_RUNNER || '"ubuntu-24.04"') }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/port-setup
+        with:
+          target: windows
+          packages: ccache ninja-build clang-18 g++-mingw-w64-x86-64-posix
+      - name: Build
         run: |
           cmake -S port -B build/port-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DMP4PORT_GAME_ABI=ON -DMP4PORT_FFMPEG=OFF \
             -DCMAKE_TOOLCHAIN_FILE="$PWD/port/cmake/mingw-w64.cmake" -DMP4_MINGW_CLANG=clang++-18
           cmake --build build/port-win
+      - name: Launcher
+        if: ${{ !cancelled() }}
+        run: |
           python3 tools/ci_check.py launcher --target windows
           python3 tools/package.py --launcher
-      - name: Tests for Windows, compiled and linked only
+      - name: Tests, compiled and linked only
         if: ${{ !cancelled() }}
         run: |
           # the build above has none (MP4PORT_GAME_ABI); no build type = no optimization, which is all this needs
           cmake -S port -B build/port-win-tests -G Ninja -DMP4PORT_FFMPEG=OFF -DCMAKE_EXE_LINKER_FLAGS=-s \
             -DCMAKE_TOOLCHAIN_FILE="$PWD/port/cmake/mingw-w64.cmake" -DMP4_MINGW_CLANG=clang++-18
           cmake --build build/port-win-tests -- -k 0
+          ccache -s
+      - uses: actions/cache/save@v5
+        if: ${{ runner.environment == 'github-hosted' && github.event_name != 'pull_request' }}
+        with:
+          path: ~/ccache
+          key: ccache-windows-${{ github.run_id }}-${{ github.run_attempt }}

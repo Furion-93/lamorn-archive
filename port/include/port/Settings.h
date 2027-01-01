@@ -23,11 +23,13 @@ enum Id {
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     Horde,     // so many enemies at once in Sol Valley, 0: as in the game
     Pirates,   // port/Pirates.h: Space Pirates as one more encounter of Sol Valley
+    PiratesOften,  // 0 seldom, 1, 2 often, 3 nobody else; at once
     CrystalCount,  // every crystal of Sol Valley, that often; see freegame::CrystalTimes
     VarmisGuest, VarmisWon,  // launcher/Varmis.inc, work in progress: he comes back to Sol Valley; he was beaten there, which gives a paint
     LevelAdvice, RateAdvice,  // port/Advice.h has asked: about the quality; about a lower frame rate, 2: also below 40
     MenuMemory,  // the pause menu opens where it was left
     ChipShots,  // the shot of a chip where the chip is found (src/pcmenu/ChipScenes.h); see ChipsAtOnce
+    ChargeShot,  // the full charge of the power beam: 0 as in the game, 1 more damage (port/ChargeShot.h)
     LiveAll,  // IntroFlight, LiveEnding and LiveScenes together: 0 off, 1 on, kCustomScenes; see Follows
     LiveEnding,  // what follows the fight with Aberax plays in the hangar, not as a film (src/pcmenu/LiveEnding.h); see LiveEndings
     LiveScenes,  // other films of the story whose scene is still in the level (port/LiveScenes.h); see ScenesInGame

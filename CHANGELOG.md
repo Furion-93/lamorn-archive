@@ -6,6 +6,12 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Charge Beam** (off by default): PC Settings > Game Mode > Charge Beam > Stronger. A full charge deals 50 in place of 30 damage, 58 in place of 35
+  with the last upgrade. Many of you said that charging is not worth it, and we measured it: in the original, tapping deals more damage in the same time
+- **Sound no longer too quiet on stereo (Windows):** since v0.4.2 the game was about 10 dB too quiet on headphones, monitors and stereo speakers.
+  With v0.4.2 or v0.5.0, set PC Settings > Audio > Speakers to Stereo and restart the game
+- **Upscaling 100 % with FSR 3.1 (Vulkan):** in some window sizes, such as 1760 x 990, it did nothing and the edges stayed jagged. It now works in every
+  size. Full screen at 1920 x 1080 and 3840 x 2160 was not affected
 - **A second harder challenge** (WIP): the second drone in Base Camp now asks which boss it should be. New is the one of Fury Green, faster and with more
   vines, with a best time of its own. Played in test runs with help, so please tell us if it is too hard or too easy
 - **Harder challenge, fixed:** after a stall during the entrance of the boss, the displays could stay away for the whole fight
@@ -18,9 +24,10 @@ What changed for players and for people who work on the code. The newest changes
   category with a new entry
 - **Title screen:** the rows of its settings are easier to read
 - **Quick menu:** it no longer covers the weapon display
-- **Space Pirates in Sol Valley:** groups of up to three come in turn with the desert's own enemies. You can fight them on foot, or with the charged throw
-  of the Vi-O-La. "Space Pirates" on the page "Game Mode", off by default, not together with Desert Hordes. Takes effect after a restart. Played on
-  Linux only so far
+- **Space Pirates in Sol Valley:** groups of up to three come in turn with the desert's own enemies, some of them with a leader, who is bigger and has five
+  times the energy. You can fight them on foot, or with the charged throw of the Vi-O-La. "Space Pirates" on the page "Game Mode", off by default, not
+  together with Desert Hordes. Takes effect after a restart. "How Often Pirates Come" has Seldom, Normal, Often and Only Pirates, and takes effect at
+  once. Played on Linux only so far
 
 ## v0.5.0 (2027-01-01)
 

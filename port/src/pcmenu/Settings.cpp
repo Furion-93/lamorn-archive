@@ -125,6 +125,7 @@ const Info kInfo[kIds] = {
     {"FreeGame", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Horde", Kind::Named, 0, 0, 0, 0, {0, 10, 25, 50}, {"V_Off", "=10", "=25", "=50"}},
     {"Pirates", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"PiratesOften", Kind::Named, 1, 0, 0, 0, {0, 1, 2, 3}, {"V_Seldom", "V_Normal", "V_Often", "V_OnlyPirates"}},
     {"CrystalCount", Kind::Named, 1, 0, 0, 0, {1, 2, 3, 5, 10}, {"=1x", "=2x", "=3x", "=5x", "=10x"}},
     {"VarmisGuest", Kind::Switch, 0},
     {"VarmisWon", Kind::Number, 0, 0, 1, 1},
@@ -132,6 +133,7 @@ const Info kInfo[kIds] = {
     {"RateAdvice", Kind::Number, 0, 0, 1, 2},
     {"MenuMemory", Kind::Switch, 1},
     {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"ChargeShot", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Original", "V_Stronger"}},
     {"LiveAll", Kind::Named, 0, 0, 0, 0, {0, 1, kCustomScenes}, {"V_Off", "V_On", "V_Custom"}, true},
     {"LiveEnding", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"LiveScenes", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
@@ -475,6 +477,7 @@ bool Enabled(Id id) {
     case LoadRate: return Value(FrameRate) != 0;
     case WeatherOften: return Own(Weather) == 1;  // only while it changes
     case WeatherStrength: return Own(Weather) != 0;
+    case PiratesOften: return Own(Pirates) != 0;
     case DayLength: return Own(DayTime) == 1;
     case Layout: return pcmenu::Controllers() & pcmenu::kOtherPad;
     case Vibration: case DeadZone: return pcmenu::Controllers() != 0;
@@ -660,6 +663,7 @@ void Load() {
         for (const int n : Of(CrystalCount).values)
             if (std::atoi(v) == n) gValue[CrystalCount] = n;
     if (const char* v = std::getenv("MP4_CHIPSHOTS"); v && *v) gValue[ChipShots] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_CHARGESHOT"); v && *v) gValue[ChargeShot] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_TITLEPLACE"); v && *v) gValue[TitlePlace] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_LIVESCENES"); v && *v) gValue[LiveScenes] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_LIVEENDING"); v && *v) gValue[LiveEnding] = std::strcmp(v, "0") != 0;

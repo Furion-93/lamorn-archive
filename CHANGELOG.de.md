@@ -6,6 +6,13 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Charge Beam** (ab Werk aus): PC-Einstellungen > Spielmodus > Charge Beam > Stärker. Ein voller Ladeschuss macht 50 statt 30 Schaden, mit der letzten
+  Ausbaustufe 58 statt 35. Viele von euch haben gemeldet, dass sich das Laden nicht lohnt. Die Messung gibt euch recht: Im Original macht Tippen in
+  derselben Zeit mehr Schaden
+- **Ton bei Stereo nicht mehr zu leise (Windows):** seit v0.4.2 war das Spiel auf Kopfhörern, Monitoren und Stereo-Lautsprechern etwa 10 dB zu
+  leise. Mit v0.4.2 oder v0.5.0 hilft PC Settings > Audio > Lautsprecher auf Stereo, danach das Spiel neu starten
+- **Hochskalierung 100 % mit FSR 3.1 (Vulkan):** In manchen Fenstergrößen, zum Beispiel 1760 x 990, tat sie nichts, und die Kanten blieben rau. Jetzt
+  wirkt sie in jeder Größe. Vollbild mit 1920 x 1080 und 3840 x 2160 war nicht betroffen
 - **Eine zweite schwerere Herausforderung** (WIP): Die zweite Drohne im Basislager fragt jetzt, welcher Boss es sein soll. Neu ist der von Fury Green,
   schneller und mit mehr Ranken, mit eigener Bestzeit. Bisher nur in Testläufen mit Hilfen gespielt: Schreib uns gern, ob er zu schwer oder zu leicht ist
 - **Schwerere Herausforderung, behoben:** Nach einem Hänger beim Auftritt des Bosses konnten die Anzeigen den ganzen Kampf über fehlen
@@ -18,9 +25,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   es zur nächsten Kategorie mit einem neuen Eintrag
 - **Titelmenü:** Die Zeilen in den Optionen sind besser lesbar
 - **Schnellmenü:** Es verdeckt die Waffenanzeige nicht mehr
-- **Weltraumpiraten im Sol-Tal:** Gruppen von bis zu drei kommen im Wechsel mit den Gegnern der Wüste. Bekämpfen kannst du sie zu Fuß oder mit dem
-  aufgeladenen Wurf der Vi-O-La. „Weltraumpiraten“ auf der Seite „Spielmodus“, ab Werk aus, nicht zusammen mit Wüstenhorden. Gilt nach einem
-  Neustart. Bisher nur unter Linux gespielt
+- **Weltraumpiraten im Sol-Tal:** Gruppen von bis zu drei kommen im Wechsel mit den Gegnern der Wüste, manche mit einem Anführer, der größer ist und
+  fünfmal so viel Energie hat. Bekämpfen kannst du sie zu Fuß oder mit dem aufgeladenen Wurf der Vi-O-La. „Weltraumpiraten“ auf der Seite
+  „Spielmodus“, ab Werk aus, nicht zusammen mit Wüstenhorden. Gilt nach einem Neustart. „Häufigkeit der Piraten“ kennt selten, normal, oft und nur
+  Piraten und wirkt sofort. Bisher nur unter Linux gespielt
 
 ## v0.5.0 (2027-01-01)
 

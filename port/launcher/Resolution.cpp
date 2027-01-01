@@ -87,7 +87,11 @@ GAME void HandOverScale(uint8_t* layer) {
     SceneScale s;
     std::memcpy(&s, layer + 0x64, sizeof(s));
     if (s.kind == 0 || port::settings::Value(port::settings::FullScale) || port::Fsr3Share()) s = {2, {}, 0, {}, kWhole, {0.0f, 1.0f, 0x1.02e85cp-1f, 1.0f, 0.2f}};
-    if (const int side = port::Fsr3Share()) s.share = (float)(side * side) / 10000.0f;  // of the pixels
+    if (const int percent = port::Fsr3Share()) {
+        int w, h;
+        port::PictureSize(&w, &h);
+        s.share = port::WorldShare(percent, h);
+    }
     if (const int side = port::DynamicSide(); side < 100) {  // at once (flag 0), and not below a third of a side
         const float most = s.kind == 2 ? s.share : 1.0f;
         s = {2, {}, 0, {}, std::max(most * (float)(side * side) / 10000.0f, std::min(most, 0.33f * 0.33f)), {0.0f, 1.0f, 0x1.02e85cp-1f, 1.0f, 0.2f}};

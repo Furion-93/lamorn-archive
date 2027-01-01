@@ -109,7 +109,7 @@ Most of the new things for the picture ran with a software renderer only so far.
 - Fixed: four calls of the game were answered with 0. That made angles of turns in some animations wrong and could mute single sounds
 
 **Code**
-- 997 more functions match byte for byte (75,120 now)
+- 994 more functions match byte for byte (75,117 now)
 - New tool `tools/massfit.py`: tries thousands of forms of a function in half a minute
 
 ## v0.4.2 (2026-12-30)

@@ -27209,7 +27209,6 @@ u32 F_7100BA814C(u8* p0, u8* p1, u8* p2, f32 s0) {  // hot 100000
     return x0;  // count 50000
     L_C4:;
     *(u64*)(L_8) = (u64)x0;  // count 1
-    s0 = *(f32*)(L_2C);  // count 1
     x0 = x19;  // count 1
     *(u64*)(L_28) = (u64)x1;  // count 1
     *(f32*)(L_2C) = (f32)s0;  // count 1

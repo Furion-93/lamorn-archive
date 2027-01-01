@@ -112,7 +112,7 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
 - Behoben: Vier Aufrufe des Spiels wurden mit 0 beantwortet. Dadurch waren Drehwinkel in manchen Animationen falsch, und einzelne Töne konnten stumm bleiben
 
 **Code**
-- 997 Funktionen mehr stimmen Byte für Byte (jetzt 75.120)
+- 994 Funktionen mehr stimmen Byte für Byte (jetzt 75.117)
 - Neues Werkzeug `tools/massfit.py`: probiert in einer halben Minute tausende Schreibweisen einer Funktion
 
 ## v0.4.2 (2026-12-30)

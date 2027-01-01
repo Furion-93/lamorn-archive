@@ -242,6 +242,16 @@ void Scene::Shrink(int e, float factor) {
     SetData(e, d);
 }
 
+Bytes Scene::Prop(int i, uint32_t prop) const {
+    const Bytes& d = Data(i);
+    size_t q = 6;
+    for (int k = 0, n = Get<uint16_t>(d, 4); k < n; k++) {
+        const size_t size = Get<uint16_t>(d, q + 4);
+        if (Get<uint32_t>(d, q) == prop) return d.substr(q + 6, size);
+        q += 6 + size;
+    }
+    return {};
+}
 void Scene::SetProp(int i, uint32_t prop, const Bytes& value) {
     Bytes d = Data(i);
     size_t q = 6;

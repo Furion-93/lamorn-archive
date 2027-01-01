@@ -32,6 +32,7 @@ GAME void __real_Fn_7100146E60(u8* view, u8* world, float seconds);
 GAME void __wrap_Fn_7100146E60(u8* view, u8* world, float seconds);
 extern u8 g_7101852190[];  // per kind of world 0x48 bytes, the camera's matrix first
 GAME bool mp4x_approach_eye(u8* world, float (*matrix)[4], float* angle);  // Approach.cpp
+GAME bool mp4x_title_eye(u8* world, float (*matrix)[4], float* angle);  // TitleWorld.cpp
 GAME bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle);  // BossRush.cpp
 GAME bool mp4x_bike_eye(u8* world, float (*matrix)[4]);  // BikeTune.cpp
 GAME void Fn_7100024228(u8* world, float seconds);  // the camera of a world, and what is seen from it
@@ -151,7 +152,7 @@ void Moved(u8* view, u8* world, const Matrix* matrix) {
     Moved(view, world, matrix);
 }
 
-// The flight before the landing
+// The flight before the landing, and that behind the title's menu
 [[gnu::noinline]] bool Flight(u8* view, u8* world) {
     u8* const camera = At<u32>(world, 8) == 1 ? CameraObject(world) : nullptr;
     Matrix* const matrix = camera ? At<Matrix*>(camera, 0x38) : nullptr;
@@ -159,7 +160,8 @@ void Moved(u8* view, u8* world, const Matrix* matrix) {
     Matrix own;
     std::memcpy(&own, matrix, sizeof(Matrix));
     const float angle = At<float>(camera, 0x394);
-    if (!mp4x_approach_eye(world, *matrix, &At<float>(camera, 0x394)) && !mp4x_bossrush_eye(world, *matrix, &At<float>(camera, 0x394))) return false;
+    float* const now = &At<float>(camera, 0x394);
+    if (!mp4x_title_eye(world, *matrix, now) && !mp4x_approach_eye(world, *matrix, now) && !mp4x_bossrush_eye(world, *matrix, now)) return false;
     gView.camera = camera, gView.angle = angle;
     std::memcpy(&gView.own, &own, sizeof(Matrix));
     Moved(view, world, matrix);

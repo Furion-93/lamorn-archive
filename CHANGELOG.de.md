@@ -6,6 +6,15 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Titelbild in Echtzeit (WIP):** Das Titelbild zeichnet das Spiel selbst, statt den Film zu zeigen. Hinter dem Logo liegt die Wüste des Sol-Tals im Abendrot, und Samus wartet auf ihrem Motorrad.
+  Nach dem Tastendruck gleitet das Logo in die Ecke, und sie fährt los, hinter dem Menü vorbei, vom Nachmittag bis zum Sonnenuntergang. Elf Einstellungen, nah und weit; in zweien steht die Kamera am Weg,
+  und sie fährt vorbei. Hinter dem Motorrad staubt der Sand, seine Räder drehen sich, nahe Einstellungen haben einen unscharfen Hintergrund, und unter der Musik sind leiser Wind und das Motorrad zu hören.
+  Das Menü ist heller, damit es auf dem Sand lesbar bleibt. Ab Werk aus („Titelbild in Echtzeit“ auf der Seite System, nach einem
+  Neustart, oder vor dem Start unter „Erweitert“ im Launcher und in RecompLauncher). Es braucht mehr Speicher und eine schnellere Grafikkarte als der Film. Auf einer echten Grafikkarte konnten wir es noch nicht messen
+- **Version im Hauptmenü:** Klein unter dem Menü steht, welche Version du hast, zum Beispiel „v0.5.0 (Pre-Release)“. Wer selbst gebaut hat, sieht dahinter den Commit
+- **Launcher für Windows:** Auf der Seite „Erweitert“ verdecken die Knöpfe nicht mehr die letzten Zeilen, Texturspeicher und Bildrate
+- **Tageszeit im Sol-Tal:** Steht die Sonne woanders, bleiben Glanz und Ring der Nachmittagssonne nicht mehr am Himmel zurück,
+  und der Schatten des Motorrads hat aus der Nähe weniger Streifen
 - **Extras im Titelmenü:** Die 140 Einträge stehen jetzt in sechs Reitern: Figuren, Technik, Kreaturen, Orte, Storyboards und
   Zwischensequenzen. Geblättert wird mit L und R oder einem Klick auf den Namen. „Zwischensequenzen“ zeigt alle Szenen, die das Spiel als Film hat,
   in der Reihenfolge der Handlung und mit Namen: die 17 der Galerie und zehn weitere, die aufgehen, sobald du sie im Spiel gesehen hast. Für die

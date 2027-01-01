@@ -65,6 +65,7 @@
 #include "port/Port.h"
 #include "port/Settings.h"
 #include "port/ShadersAhead.h"
+#include "port/TitleFilm.h"
 
 namespace port::nvn {
 
@@ -7097,13 +7098,40 @@ void HdrBefore(GpuState& g, GlProgram* p);
 void Fsr3Present();
 void MoveNote(GpuState& g, const DrawCmd& d, size_t indices, uint32_t integers);
 void MirrorBind(GpuState& g, GLuint unit);
+// The afternoon sun of Sol Valley shines with a halo around it: an effect of its room, over all else. The halo has a shader of its own, the shine is
+// one quad (known by its colour: the place is in the vertices), and the rings in the lens have their place first in their own uniforms, about 11 km
+// away; no other effect is farther than the valley is wide. With "Time of Day" the sun is somewhere else
+bool ShineOfPaintedSun(const GpuState& g, const DrawCmd& d) {
+    constexpr uint32_t kTested = 1;
+    constexpr float kShine[3] = {2.22f, 1.16f, 0.82f};
+    constexpr uint64_t kHalo = 0x7c98194c5e1571cf;
+    if (!(g.color.blendEnable & 1)) return false;
+    const auto moved = [] {
+        daytime::Sky sky;
+        return daytime::Current(&sky) && sky.amount > 0.5f && !daytime::InPaintedPlace(sky.sun);
+    };
+    if ((d.count == 24 || d.count == 120) && g.program && PixelShader(g.program) == kHalo) return moved();
+    if (d.count > 18 || !(g.depthStencil.flags & kTested) || NvnEnums::Compare(g.depthStencil.depthFunc) != GL_ALWAYS) return false;
+    const auto first = [&](int stage, int slot, float (&to)[3]) {
+        const BufferRange& own = g.uniforms[stage][slot];
+        if (own.address == 0 || own.size < sizeof to) return false;
+        std::memcpy(to, reinterpret_cast<const void*>((uintptr_t)own.address), sizeof to);
+        return true;
+    };
+    float at[3], colour[3];
+    const bool ring = first(0, 1, at) && std::hypot(at[0], at[2]) > 8000 && std::hypot(at[0], at[2]) < 30000;
+    const bool shine = d.count == 6 && first(1, 0, colour) && std::abs(colour[0] - kShine[0]) + std::abs(colour[1] - kShine[1]) + std::abs(colour[2] - kShine[2]) < 0.02f;
+    return (ring || shine) && moved();
+}
+
 void Draw(GpuState& g, const DrawCmd& d) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     if (!Ensure()) return;
     gDrawsAsked++;
+    if (ShineOfPaintedSun(g, d)) return;
     const bool feedback = g.feedbackActive && g.feedback[0].address;
     if (!feedback && ScreenSkipped(g)) {
-        gCounters[1].total++;  // occlusion tests in it count as visible
+        gCounters[1].total += 1 << 16;  // occlusion tests in it count as visible
         return;
     }
     PhaseTo(kPhProgram);
@@ -7458,6 +7486,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "WeatherPass.inc"
 #include "LampPass.inc"
 #include "TrailPass.inc"
+#include "DustPass.inc"
 #include "ShaftPass.inc"
 #include "MoodPass.inc"
 #include "BurstPass.inc"
@@ -7465,6 +7494,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "ShipPass.inc"
 #include "BlastPass.inc"
 #include "OutsidePass.inc"
+#include "TitleFilmPass.inc"
 #include "MirrorPass.inc"
 #include "AmbientPass.inc"
 #include "MovePass.inc"

@@ -174,6 +174,15 @@ struct TrailCmd {
     int count;
     biketune::TrailPoint points[biketune::kTrail];
 };
+struct DustCmd {
+    WeatherView view;
+    dust::Light light;
+    int count;
+    dust::Puff puffs[dust::kPuffs];  // the farthest first
+};
+struct TitleFilmCmd {
+    nvn::TitleFilm title;
+};
 struct ShaftsCmd {  // where the sun is in the picture (-1..1; may lie beside it), how strong its light is, and [10], [11] of the projection
     float x, y, strength, depthA, depthB;
 };
@@ -234,6 +243,8 @@ void Ship(GpuState& g, const ShipCmd& c);
 void Blast(GpuState& g, const BlastCmd& c);
 void Outside(GpuState& g, const OutsideCmd& c);
 void Trail(GpuState& g, const TrailCmd& c);
+void Dust(GpuState& g, const DustCmd& c);
+void TitleFilm(GpuState& g, const TitleFilmCmd& c);
 void Lamp(GpuState& g, const LampCmd& c);
 bool CopyTexture(const ViewRef& src, const CopyRegion& srcRegion, const ViewRef& dst, const CopyRegion& dstRegion);
 bool Present(const TextureState* t, const int crop[4], int presentInterval);

@@ -43,6 +43,7 @@ double mp4x_live_ending_played();  // for LiveShots.cpp: seconds of the film whi
 Seen mp4x_live_shot_show(int64_t picture, double played);  // LiveShots.cpp
 void mp4x_live_shot_end();
 bool mp4x_live_shot_covers();
+int mp4x_title_film();  // TitleWorld.cpp: 1, a place of the game is drawn behind the title's film; 2, it is seen, and the film runs unseen, for its music
 
 namespace {
 
@@ -266,7 +267,9 @@ u64 __wrap_Fn_710093E1C8(void* world, const u8* order) {
 
 double mp4x_live_ending_played() { return gNow.outside && gNow.hidden && !gNow.skipped ? Played(Film()) : -1; }
 
+static int gTitle = 0;  // of this image
 u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1) {
+    if ((gTitle = mp4x_title_film())) return 0;
     if (gNow.runs && gNow.dark) port::nvn::gl::HidePicture(kBlack);  // each image: the world does no step while the game fades out what was skipped
     gNow.seen = Shows();  // decided here for the whole image: the other one comes later in it. Without the 1 the world is drawn, and the film on it if it is asked to
     if (gTravels >= 0) return 0;  // on the way, the film would keep the world from going on
@@ -274,7 +277,7 @@ u32 __wrap_Fn_7100EB0BE8(void* window, u64 a1) {
 }
 
 void __wrap_Fn_7100EB0D64(void* window, u64 a1) {
-    u8* const film = gNow.hidden || gNow.outside ? Film() : nullptr;
+    u8* const film = gTitle ? At<u8*>(mp4x_films, kFirst) : gNow.hidden || gNow.outside ? Film() : nullptr;
     if (!film) {
         if (!gNow.runs) gNow.outside = false;  // it is closed
         return __real_Fn_7100EB0D64(window, a1);
@@ -283,7 +286,7 @@ void __wrap_Fn_7100EB0D64(void* window, u64 a1) {
     u8* const picture = At<u8*>(film, kPicture);
     const auto next = [&] { At<Hand>(At<void*>(picture, 0), 0x38)(picture, nullptr); };  // it goes on, and nobody draws it
     // The game takes one picture of 60 a second for each image and lets none out: with fewer images the film would fall behind its sound
-    if (gNow.outside && (gNow.seen != Seen::World || !gNow.hidden)) {
+    if (gTitle == 1 || (gNow.outside && (gNow.seen != Seen::World || !gNow.hidden))) {
         for (int left = kPictures; picture && --left && Behind(film) > kPictureTime;) next();
         return __real_Fn_7100EB0D64(window, a1);
     }

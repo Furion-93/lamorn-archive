@@ -53,7 +53,7 @@ std::vector<Category> Make() {
         {"GameMode", {Set(FreeGame), Set(BossRush), Set(Randomizer), Set(CrystalCount), Set(Horde), Set(VarmisGuest), Set(ChipShots), Set(LiveAll), Set(IntroFlight), Set(LiveEnding), Set(LiveScenes), Set(FastTravel), Set(AfterFinish)}},  // and a row for each page below it
         {"Profiles", {{Row::Action, kProfileRow, "Profile1", "Profile"}, {Row::Action, kProfileRow + 1, "Profile2", "Profile"},
                       {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
-        {"System", {Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
+        {"System", {Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(TitlePlace), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
     };
     c.push_back({"PicturePage", {Set(FieldOfView), Set(Upscaling), Set(Upscaler), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening), Set(Smoothing), Set(Gradients),
                                  Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(TextureMemory), Set(ObjectDetail)}, "Graphics"});
@@ -288,6 +288,7 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     put(kOverviewTitle, fitted(Text("Overview", lang)), "MenuTitle_Settings");  // in capitals while it runs, as every title
     put("Port_Gal_L", std::string("\x0E\x01\0\x02\uCD77", 7), kLabel), put("Port_Gal_R", std::string("\x0E\x01\0\x02\uCD78", 7), kLabel);  // the pictures of L and R
     put("Port_MenuMode", fitted(Text("R_MenuRush", lang)), kLabel);
+    put("Port_Version", "-", kLabel);
     for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);
     for (int row = 0; row < achievements::kRows; row++) put(LabelKey(AchKey(row)), "-", kLabel), put(TipKey(AchKey(row), false), "-", kTip), put(TipKey(AchKey(row), true), "-", kTip);
     for (int row = 0; row < kTitleRows; row++) put(LabelKey(TitleKey(row)), "-", kLabel);
@@ -389,6 +390,14 @@ std::vector<Variant> FoundTexts() {
                            return Fitted(s.substr(0, at), lang) + kFindColour + Fitted(name, lang) + kPlainColour + Fitted(s.substr(at + 1), lang);
                        }});
     return out;
+}
+
+std::u16string VersionText(const char* newest, const char* commit, const char* release) {
+    const std::string known = newest, number = known.substr(0, known.find(' ')), from = release ? release : "", shown = from.empty() ? number : from;
+    std::string text = shown.empty() ? "" : "v" + shown;
+    if (!shown.empty() && shown == number && known.size() > number.size()) text += " (Pre-Release)";
+    if (from.empty() && *commit) text += (text.empty() ? "Build " : ", Build ") + std::string(commit);
+    return {text.begin(), text.end()};
 }
 
 }  // namespace port::pcmenu

@@ -133,6 +133,7 @@ void Wall(float strength);  // before Update: a sandstorm that stands somewhere,
 bool Rains();  // somewhere in the desert, or the ground is still wet
 bool Current(Shown* shown);  // once per image. false: nothing to draw
 // wind, rain and thunder, made here: the game has no such sounds in this place. Added to a frame of samples for the left and the right front
+void Breeze(float level);  // only wind, so strong (0..1): at the title, where no weather is. Ends when it is not told again
 void AddSound(float* left, float* right, int count, int rate);
 
 }  // namespace port::weather

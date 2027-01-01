@@ -6,6 +6,15 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Title screen in real time (WIP):** the title is drawn by the game itself instead of the film. Behind the logo lies the desert of Sol Valley at sunset, and Samus waits on her bike.
+  After the button is pressed the logo goes to the corner and she rides off, past the menu, from the afternoon to the sunset. Eleven shots, close and wide; in two of them the camera stands beside the way
+  and she rides by. Sand flies up behind the bike, its wheels turn, close shots have a soft background, and a quiet wind and the bike are heard beneath the music. The menu is lighter so that it stays
+  readable on the sand. Off by default ("Real-Time Title Screen" on the page System, after a restart, or before the start
+  under "Advanced" in the launcher and in RecompLauncher). It needs more memory and a faster graphics card than the film. We could not measure it on a real graphics card yet
+- **Version in the main menu:** small below the menu you see which version you have, for example "v0.5.0 (Pre-Release)". If you built it yourself, the commit stands behind it
+- **Launcher for Windows:** on the page "Advanced" the buttons no longer cover the last rows, texture memory and frame rate
+- **Time of day in Sol Valley:** when the sun stands somewhere else, the glare and the ring of the afternoon sun no longer stay behind in the sky,
+  and the shadow of the bike close by has fewer stripes
 - **Gallery in the title menu:** its 140 entries are in six tabs now: Characters, Technology, Creatures, Places, Storyboards and Cutscenes. L and R
   or a click on a name turn them. "Cutscenes" has every scene the game keeps as a film, in the order of the story and with a name: the 17 of the
   gallery and ten more, which open once you have seen them in the game. The conditions of the 17 are the game's own. Scenes that the game draws

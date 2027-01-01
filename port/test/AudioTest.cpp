@@ -275,6 +275,25 @@ static void TestDsp() {
         GetAuxLightLimiterInputOutput(in, out, &count, &l, 6);
         CHECK(count == 2 && in[1] == 1);
     }
+    {  // the game's limiter: it gives attack, release and a whole number for the threshold, and behind them lies something else
+        AuxLimiterType l;
+        const TimeSpan most = TimeSpan::FromMilliSeconds(300);
+        size_t n = GetRequiredBufferSizeForAuxLimiter(most, rate, 2);
+        auto mem = buffer(n);
+        InitializeAuxLimiter(&l, mem.get(), n, most, most, rate, 2);
+        struct { LimiterParameterSet p; float behind[4]; } p = {{TimeSpan::FromMilliSeconds(3), TimeSpan::FromMilliSeconds(30), 16384}, {0, 1e-40f, 0, 0}};
+        static_assert(sizeof(LimiterParameterSet) == 0x18);
+        SetAuxLimiterParameters(&l, &p.p);
+        SetAuxLimiterInputOutput(&l, map, map, 2);
+        int peak = 0, quiet = 0;
+        for (int f = 0; f < 200; ++f) {
+            for (int i = 0; i < 240; ++i) x[(size_t)i] = x[(size_t)i + 240] = (int)(std::sin((f * 240 + i) * 0.05) * (f < 100 ? 4000 : 30000));
+            ProcessAuxLimiter(&l, x.data(), x.data(), 240);
+            for (int s : x) (f < 100 ? quiet : peak) = std::max(f < 100 ? quiet : peak, std::abs(s));
+        }
+        CHECK(quiet >= 3990 && quiet <= 4000);
+        CHECK(peak <= 16385 && peak > 14000);
+    }
     {  // compressor: 4:1 above -20 dB, so 0 dB becomes -15 dB
         AuxCompressorType c;
         size_t n = GetRequiredBufferSizeForAuxCompressor();

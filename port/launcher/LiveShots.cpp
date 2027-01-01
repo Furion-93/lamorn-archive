@@ -2,6 +2,7 @@
 // hangar's last: one that nobody sees, behind the film, and the one of the shot with the combat mech. Here: which picture is seen, the scene's clock
 // against the film's, and how the mech stands. Whatever is not ready at the cut, the shot stays the film.
 // The world's steps and the images come on the game's own thread; models get their pose in a job, the light is drawn elsewhere too: those only read what is atomic.
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -13,6 +14,7 @@
 #include "nvn/nvn_port.h"
 #include "port/LiveEnding.h"
 #include "port/Port.h"
+#include "port/TitleRide.h"
 
 #define GAME __attribute__((sysv_abi))
 
@@ -30,6 +32,7 @@ GAME void mp4x_live_shot_step(u8* world);              // FreeGame.cpp, after ea
 GAME u8* __real__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose(u8* asset, u8* pose, u8* matrices, u8** last);
 GAME u8* __wrap__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose(u8* asset, u8* pose, u8* matrices, u8** last);
 }
+float mp4x_title_rolled();                             // TitleWorld.cpp: how far the wheels of the bike at the title have turned, radians; below 0: it is not there
 void mp4x_live_ending_camera(const u8* guid);          // LiveEnding.cpp, for the scenes of port/LiveScenes.h
 float mp4x_live_ending_jumps();
 double mp4x_live_ending_played();                      // LiveEnding.cpp: seconds of the film while the scene is to go on outside, else -1
@@ -175,6 +178,28 @@ bool Good(double played) {
     if (n == port::ending::kJoints || gMatrices.load(std::memory_order_relaxed) != port::ending::kJoints) gMatrices.store(n, std::memory_order_relaxed);
 }
 
+// The bike at the title stands on wheels whose joints the game never turns. The bike is drawn alone and, for what shines on her, as one with her: its joints are the last ones then.
+// Three joints carry the rear wheel, three the front one (both sides and the axle). Parts of the fork stand on others at the same places, so the number counts; the place is only asked for to be sure
+constexpr int kBikeJoints = 51, kBothJoints = 116;
+bool IsBike(const u8* made) {
+    const int n = At<u16>(made, kNumMatrices);
+    return n == kBikeJoints || n == kBothJoints;
+}
+[[gnu::noinline]] void Rolls(u8* made, const u8* matrices, float angle) noexcept {
+    constexpr int kWheels[] = {32, 33, 34, 36, 37, 38};
+    const int16_t toJoint = At<int16_t>(matrices, kToJoint);
+    if (!toJoint) return;
+    using Rows = float[3][4];
+    const Rows* const model = reinterpret_cast<const Rows*>(matrices + toJoint);
+    Rows* const to = At<Rows*>(made, kMatrices);
+    for (const int wheel : kWheels) {
+        const int j = At<u16>(made, kNumMatrices) - kBikeJoints + wheel;
+        float at[3];  // where the joint is in the model: what its matrix takes to 0
+        for (int i = 0; i < 3; i++) at[i] = -(model[j][0][i] * model[j][0][3] + model[j][1][i] * model[j][1][3] + model[j][2][i] * model[j][2][3]);
+        if (std::abs(at[0]) < 0.02f && std::abs(at[1] - port::titleride::kWheel) < 0.03f && std::abs(std::abs(at[2]) - 2.4f) < 0.03f) port::titleride::Roll(to[j], at, angle);
+    }
+}
+
 }  // namespace
 
 void mp4x_live_shot_cut(u8* world, u32 camera) {
@@ -239,8 +264,11 @@ bool mp4x_live_shot_seconds(float* seconds) { return *seconds = gLight.load(std:
 
 GAME u8* __wrap__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose(u8* asset, u8* pose, u8* matrices, u8** last) {
     const bool ours = pose && pose == gPose.load(std::memory_order_acquire);
-    if (ours && *last) At<int64_t>(*last, kVersion) = kNoVersion;  // or it gives back what we have changed already, or nothing new while the character stands still
+    const float rolled = mp4x_title_rolled();
+    const bool rolls = rolled >= 0 && *last && IsBike(*last);
+    if ((ours || rolls) && *last) At<int64_t>(*last, kVersion) = kNoVersion;  // or it gives back what we have changed already, or nothing new while the character stands still
     u8* const made = __real__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose(asset, pose, matrices, last);
     if (ours && made) Remade(made, matrices);
+    if (rolled >= 0 && made && IsBike(made)) Rolls(made, matrices, rolled);
     return made;
 }

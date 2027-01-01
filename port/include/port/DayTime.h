@@ -24,6 +24,7 @@ class Clock {
 public:
     void Step(float seconds, int setting, bool outside, float speed = 1);  // speed 1: a day of 40 minutes
     Sky Now() const;
+    void Set(float angle, float time) { mAngle = angle, mTime = time, mOpen = 1; }  // the sun stands there
     float Angle() const { return mAngle; }  // of the sun, in degrees: 0 it sets, 180 it rises, below 0 night
 
 private:
@@ -59,6 +60,8 @@ private:
 
 // The running game. Update: the thread that steps the world; Current: any other, false: nothing to draw
 void Update(float seconds, bool outside);
+void Show(float angle, float time);  // in place of Update, without the setting: the sun stands there. angle 1000: nothing to draw. Of any thread
+bool InPaintedPlace(const float sun[3]);  // is that way to it near the one the game's own afternoon has, whose light and shadows are in its textures
 float SunAngle();  // of the clock, 1000 without a time of day; the world's thread
 bool Current(Sky* sky);
 void UpdateRelief(const float at[3], Relief::Ray ray, void* world, bool also = false);  // after Update; without a time of day only if `also`

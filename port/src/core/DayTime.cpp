@@ -2,6 +2,7 @@
 #include "port/DayTime.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <iterator>
 #include <mutex>
@@ -26,7 +27,7 @@ float Around(float angle) { return angle < -180 ? angle + 360 : angle > 180 ? an
 
 std::mutex gLock;
 Sky gSky;
-float gAngle = 1000;
+std::atomic<float> gAngle{1000};
 std::vector<float> gHeights;
 float gMiddle[2] = {};
 uint32_t gReliefVersion = 0;
@@ -172,7 +173,7 @@ void UpdateRelief(const float at[3], Relief::Ray ray, void* world, bool also) {
     static Relief relief;
     static bool used = false, changed = false;
     static int steps = 0;
-    if (gSky.amount <= 0 && !also) {  // written by this thread only
+    if (!also && gSky.amount <= 0) {  // but for the title (`also`) written by this thread only
         if (used) relief.Forget();
         used = false;
         return;
@@ -198,11 +199,20 @@ bool ReliefNow(uint32_t* version, std::vector<float>* heights, float middle[2]) 
 }
 
 float SunAngle() { return gAngle; }
+bool InPaintedPlace(const float sun[3]) { return sun[0] * -0.788f + sun[1] * 0.342f + sun[2] * 0.512f > 0.97f; }  // kPainted in SkyPass.inc
 void Update(float seconds, bool outside) {
     static Clock clock;
     const int setting = settings::Value(settings::DayTime);
     clock.Step(seconds, setting, outside, 40.0f / (float)std::max(settings::Value(settings::DayLength), 1));
     gAngle = setting ? clock.Angle() : 1000;
+    std::lock_guard lock(gLock);
+    gSky = clock.Now();
+}
+
+void Show(float angle, float time) {
+    Clock clock;
+    if (angle <= 360) clock.Set(angle, time);
+    gAngle = angle;
     std::lock_guard lock(gLock);
     gSky = clock.Now();
 }

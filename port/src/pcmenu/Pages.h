@@ -20,6 +20,7 @@ enum : uint32_t {
     kGrey = 0x50434700,       // + settings::Id: is the row usable
     kGoTitle = 0x50435400, kGoPause = 0x50435000,        // + page: open it
     kShowTitle = 0x50437400, kListTitle = 0x50436C00,    // + page: is it the current one; here is my list
+    kMainOpens = 0x50436D80, kMainCloses = 0x50436D81,    // to the list of the title's first page
     kShowPause = 0x50437000, kListPause = 0x50436D00, kInputPause = 0x50436900,
     kShowBike = 0x50437800, kInputBike = 0x50437C00, kListBike = 0x50436500, kGoBike = 0x50435C00,  // the pause menu's page "Vi-O-La"
     kUse = 0x50434800,        // + row of its list of titles: is there one
@@ -81,6 +82,9 @@ std::u16string Fitted(const std::string& utf8, Lang lang);
 void AddMenuTexts(Lang lang, const PutText& put);
 constexpr char kTravelKey[] = "Port_MapTravel", kTravelOffKey[] = "Port_MapTravel_Disabled", kTravelLineKey[] = "Port_MapTravelLine", kAgainKey[] = "Port_MapAgain";  // the map's second line of buttons
 std::vector<Variant> FoundTexts();
+// Small below the title's menu. newest: of port/release.txt, "0.5.0" or "0.5.0 pre-release"; commit: this was built from; release: what the launcher of a release says, or null.
+// "v0.5.0 (Pre-Release)", and in a build of one's own the commit behind it
+std::u16string VersionText(const char* newest, const char* commit, const char* release);
 
 struct GalleryFilm;  // Gallery.h
 // The game's two menus with our pages; throws SceneError if they are not the ones this was made for

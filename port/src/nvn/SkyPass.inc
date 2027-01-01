@@ -36,10 +36,13 @@ vec3 Place(vec2 at) {  // from her eye to what is seen there
     return (vec3(rx, ry, rz) * p.x + vec3(ux, uy, uz) * p.y - vec3(bx, by, bz)) * depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0);
 }
 float Near(vec3 from, vec3 to) {  // the same for what is smaller than the cells: along the depth of the picture, a few meters far
-    float open = 1.0, r = 0.12;
+    // something thin lies between two steps: four pixels take turns (Shared), and what is left becomes grain, not a comb
+    ivec2 at4 = ivec2(gl_FragCoord.xy);
+    float turn = float((at4.x & 1) * 2 ^ (at4.y & 1) * 3) + fract(52.9829189 * fract(dot(vec2(at4 >> 1), vec2(0.06711056, 0.00583715))));
+    float open = 1.0, r = 0.12 * pow(1.12, turn * 0.25);
     vec3 right = vec3(rx, ry, rz), up = vec3(ux, uy, uz), back = vec3(bx, by, bz);
     float rr = dot(right, right), uu = dot(up, up);
-    for (int i = 0; i < 26; i++) {
+    for (int i = 0; i < 40; i++) {
         vec3 p = from + to * r;
         float z = -dot(p, back);  // before her
         if (z < 0.3) break;
@@ -51,9 +54,15 @@ float Near(vec3 from, vec3 to) {  // the same for what is smaller than the cells
             if (behind > 0.0 && behind < 0.7 + r * 0.35) open = min(open, 1.0 - smoothstep(0.0, soft, behind - 0.035 - z * 0.003) * (1.0 - smoothstep(6.0, 11.0, r)));
         }
         if (open <= 0.0) break;
-        r *= 1.19;
+        r *= 1.12;
     }
     return open;
+}
+float Shared(float open, float dist) {  // the mean of the 2 x 2 pixels that are drawn together, as far as they show the same thing
+    vec2 aside = 1.0 - 2.0 * vec2(ivec2(gl_FragCoord.xy) & 1), own = vec2(open, min(dist, 1e4));
+    vec2 x = own + dFdxFine(own) * aside.x, y = own + dFdyFine(own) * aside.y, xy = x + dFdyFine(x) * aside.y;
+    vec3 same = step(abs(vec3(x.y, y.y, xy.y) - own.y), vec3(0.1 + own.y * 0.03));
+    return clamp((own.x + dot(vec3(x.x, y.x, xy.x), same)) / (1.0 + same.x + same.y + same.z), 0.0, 1.0);
 }
 vec3 Nearer(vec3 a, vec3 b) { return dot(a, a) < dot(b, b) ? a : b; }  // of two neighbours the one on the same thing
 )"
@@ -191,6 +200,10 @@ void main() {
     vec3 own = pow(was.rgb, vec3(2.2)), c = own;
     float grey = dot(c, vec3(0.2126, 0.7152, 0.0722)), most = max(c.r, max(c.g, c.b)), full = (most - min(c.r, min(c.g, c.b))) / max(most, 0.001);
     float toSun = max(dot(normalize(dir.xz + vec2(1e-5)), normalize(sun.xz + vec2(1e-5))), 0.0);
+    vec3 to = sun.y > 0.0 ? sun : normalize(vec3(-sun.x, -sun.y, -sun.z - 0.45));  // to the sun, or at night the moon
+    float dist = gun ? 1.0 : depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0) * far, close = 1.0;
+    if (!back && !gun && dist < 90.0) close = mix(Near(dir * dist, to), 1.0, smoothstep(50.0, 90.0, dist));
+    close = Shared(close, back ? 1e4 : dist);
     if (back) {
         float clear = smoothstep(0.2, 0.55, full);  // the sky of the game is violet, its clouds are pale
         float low = exp(-max(dir.y, 0.0) * 4.5);
@@ -222,14 +235,13 @@ void main() {
         float away = length(dir - sun), red = smoothstep(0.30, 0.02, sun.y), seen = 1.0 - smoothstep(0.14, 0.30, sun.y);
         vec3 light = mix(vec3(1.0, 0.94, 0.80), vec3(1.0, 0.42, 0.12), red);
         c += light * (exp(-away * mix(26.0, 15.0, red)) * 0.55 + exp(-away * 5.0) * 0.12) * smoothstep(-0.16, 0.02, sun.y) * seen;
-        c = mix(c, mix(vec3(1.0, 0.98, 0.92), vec3(1.0, 0.70, 0.36), red), (1.0 - smoothstep(0.024, 0.0275, away)) * seen);
+        c = mix(c, mix(vec3(1.0, 0.98, 0.92), mix(vec3(1.0, 0.92, 0.70), vec3(1.0, 0.62, 0.26), smoothstep(0.3, 1.0, away / 0.0275)), red), (1.0 - smoothstep(0.024, 0.0275, away)) * seen);
     } else {
         // cold and strong colours near by: lamps, crystals, shots, the bike's light. The desert has none
         float shines = smoothstep(0.10, 0.35, max(c.g, c.b) - c.r) * smoothstep(0.55, 0.75, full);
-        float dist = gun ? 1.0 : depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0) * far;
         if (!gun) {
             vec3 eye = vec3(ex, ey, ez), place = eye + dir * dist;
-            float a = Lit(place, sun.y > 0.0 ? sun : normalize(vec3(-sun.x, -sun.y, -sun.z - 0.45)));
+            float a = min(Lit(place, to), close);
             // the light painted on the land has shadows of its own, from one and the same sun: those out, ours in
             float edge = (1.0 - smoothstep(500.0, 740.0, max(abs(place.x - midX), abs(place.z - midZ)))) * Sure(place.xz);  // Relief knows no more
             const vec3 kShade = vec3(0.63, 0.40, 0.35);  // measured: what the game leaves of the light
@@ -244,12 +256,11 @@ void main() {
             float known = edge, steep = (1.0 - smoothstep(0.45, 0.75, abs(n.y))) * (1.0 - stands);
             edge *= max(smoothstep(0.45, 0.75, abs(n.y)), stands) * (1.0 - smoothstep(2.5, 5.0, abs(over)));  // nor about a ledge
             float b = Lit(place, kPainted), hidden = texelFetch(more, ivec2(0, 0), 0).r, strong = smoothstep(0.0, 0.07, abs(sun.y)) * (1.0 - 0.9 * hidden);
-            vec3 shade = mix(kShade, vec3(0.62), max(dusk, night)), to = sun.y > 0.0 ? sun : normalize(vec3(-sun.x, -sun.y, -sun.z - 0.45));
+            vec3 shade = mix(kShade, vec3(0.62), max(dusk, night));
             // a slope toward the sun gets more of it than level ground, one away from it less: what the painted light has of that out, too
             vec3 slope = normalize(vec3(Land(place.xz - vec2(6.0, 0.0)) - Land(place.xz + vec2(6.0, 0.0)), 12.0, Land(place.xz - vec2(0.0, 6.0)) - Land(place.xz + vec2(0.0, 6.0))));
             float ours = clamp(dot(slope, to) / max(to.y, 0.2), 0.0, 2.0), theirs = mix(1.0, clamp(dot(slope, kPainted) / kPainted.y, 0.0, 2.0), b);
             float tilt = clamp((0.65 + 0.35 * mix(1.0, ours, strong)) / (0.65 + 0.35 * theirs), 0.7, 1.25);
-            if (dist < 90.0 && a > 0.0) a = min(a, mix(Near(here, to), 1.0, smoothstep(50.0, 90.0, dist)));
             vec3 open = mix(shade, vec3(1.0), mix(0.6, 1.0, strong));  // where nothing is known of shadows: the light all the land has now
             // the painted shadow out: but nothing gets lighter than sand in the sun is. What is as light as that lies in no shadow, whatever the heights say
             vec3 undo = 1.0 / mix(kShade, vec3(1.0), b);

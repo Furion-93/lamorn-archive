@@ -405,6 +405,47 @@ void TellMode(Scene& s) {
     s.Connect(kCloses, sRelay, mDeactivate, text);
 }
 
+// Below the main menu, small: which version this is (ChangeText in launcher/PcMenu.cpp). For reports of errors, and for pictures in them
+void TellVersion(Scene& s) {
+    constexpr int kMenu = 21061, kText = 20650, kTextc = 3617, kOpens = 6356, kCloses = 6358;
+    constexpr uint32_t pColour = 0x9BCEFD83, pBelow = 0xB95B016E;
+    for (uint32_t must : {(uint32_t)pTextKey, pColour}) Require(!s.Prop(kTextc, must).empty(), "a text for the version");
+    const Map m = s.Clone(kText, kMenu);
+    const int text = m.at(kText), textc = m.at(kTextc);
+    s.Move(text, -1.85f);
+    s.Shrink(text, 0.55f);
+    s.SetProp(textc, pTextKey, s.TextRef("Port_Version"));
+    for (uint32_t colour : {pColour, pBelow})
+        if (!s.Prop(textc, colour).empty()) s.SetProp(textc, colour, Pack(0.50f, 0.60f, 1.0f, 0.75f));
+    s.Connect(kOpens, sRelay, mActivate, text);
+    s.Connect(kCloses, sRelay, mDeactivate, text);
+}
+
+// The main menu over the desert (settings::TitlePlace): its blue is made for a dark film and gets lost on sand in the sun
+void BrightMenu(Scene& s) {
+    constexpr int kOpens = 6356, kCloses = 6358, kList = 2203;  // of its first page
+    s.Connect(kOpens, sRelay, kMainOpens, kList), s.Connect(kCloses, sRelay, kMainCloses, kList);  // the logo over the title is there with it only
+    constexpr int kMenu = 21061, kPrompts[] = {3502, 3503, 3504, 3505, 3506, 3507, 3508, 3509};  // the latter: the texts of the buttons below, on the other pages too
+    constexpr uint32_t pColour = 0x9BCEFD83, pBelow = 0xB95B016E;  // the colour, and what it turns into towards the foot of the letters
+    const Bytes kWaits = Pack(0.50f, 0.60f, 1.0f, 1.0f);
+    std::vector<int> waits, chosen;  // each entry has a text for each state it can be in
+    for (int e : s.Subtree(kMenu))
+        for (int c : s.Components(e)) {
+            if (s.Type(c) != kMenuText) continue;
+            const Bytes was = s.Prop(c, pColour);
+            Require(was.size() == 16, "colour of a main menu entry");
+            if (Get<float>(was, 8) < 0.9f) continue;
+            Require(s.Prop(c, pBelow).size() == 16, "second colour of a main menu entry");
+            (Get<float>(was, 0) > 0.3f ? chosen : waits).push_back(c);
+        }
+    Is((int)waits.size(), 5, "entries of the main menu"), Is((int)chosen.size(), 5, "entries of the main menu");
+    for (int c : kPrompts) Require(s.Type(c) == kMenuText && s.Prop(c, pColour).size() == 16, "texts of the buttons");
+    // nothing is changed before all of it is known to be there
+    for (int c : waits) s.SetProp(c, pColour, kWaits), s.SetProp(c, pBelow, Pack(0.32f, 0.36f, 0.95f, 1.0f));
+    for (int c : chosen) s.SetProp(c, pColour, Pack(0.80f, 0.97f, 1.0f, 1.0f)), s.SetProp(c, pBelow, Pack(0.45f, 0.62f, 1.0f, 1.0f));
+    for (int c : kPrompts) s.SetProp(c, pColour, kWaits);
+}
+
 struct GalleryError : SceneError {
     using SceneError::SceneError;
 };
@@ -416,6 +457,16 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vec
         throw GalleryError(e.what());
     }
     AddMainEntries(s);
+    if (settings::AtStart(settings::TitlePlace)) try {
+            BrightMenu(s);
+        } catch (const SceneError& e) {
+            Log("title: its menu keeps its colours: %s", e.what());
+        }
+    try {
+        TellVersion(s);
+    } catch (const SceneError& e) {
+        Log("title: it does not tell the version: %s", e.what());
+    }
     SkipIntro(s);
     if (settings::AtStart(settings::BossRush)) MenuWithoutSave(s), TellMode(s);
     UnlockHard(s);

@@ -71,6 +71,8 @@ GAME void __real_Fn_71012162C4(u8* bike);
 GAME void __wrap_Fn_71012162C4(u8* bike);
 GAME void __real__ZN6CWorld11RequestSaveEjPK12SaveLocation(u8* world, u32 flags, const u8* where);
 GAME void __wrap__ZN6CWorld11RequestSaveEjPK12SaveLocation(u8* world, u32 flags, const u8* where);
+GAME bool mp4x_title_mounts(bool done);                            // is she to sit on the bike there at once; done: she does
+GAME bool mp4x_title_world(const u8* world);                      // TitleWorld.cpp: this one is only seen, behind the title's menu
 GAME void mp4x_story_anew(u8* world);                             // StoryStart.cpp: the running game becomes one after the story
 GAME void mp4x_story_anew_over(u8* world);                        // there: once a save of that is made, the game goes on as it was until it is loaded
 void mp4x_story_back();                                          // there: back in the player's own game
@@ -992,8 +994,8 @@ u64 __wrap_Fn_71009B9730(u8* change, u8* world, u8* request) {
     mp4x_story_changes(world, request + 0x14);
     return __real_Fn_71009B9730(change, world, request);
 }
-u32 __wrap_Fn_7101214F48(u8* bike) { return gRun.mounts ? 1 : __real_Fn_7101214F48(bike); }
-void __wrap_Fn_71012162C4(u8* bike) { gRun.mounts = false, __real_Fn_71012162C4(bike); }
+u32 __wrap_Fn_7101214F48(u8* bike) { return gRun.mounts || mp4x_title_mounts(false) ? 1 : __real_Fn_7101214F48(bike); }
+void __wrap_Fn_71012162C4(u8* bike) { gRun.mounts = false, mp4x_title_mounts(true), __real_Fn_71012162C4(bike); }
 
 bool mp4x_bossrush_on() { return On(); }
 BossPlace mp4x_boss_place(int n) {
@@ -1014,7 +1016,10 @@ void mp4x_bossrush_left() {
 }
 void mp4x_bossrush_home() { gCamp.visit = Visit::Returns, gRun.leaves = 0; }
 // While she is away from the player's own game, nothing goes into its file
-void __wrap__ZN6CWorld11RequestSaveEjPK12SaveLocation(u8* world, u32 flags, const u8* where) { __real__ZN6CWorld11RequestSaveEjPK12SaveLocation(world, gVisits ? flags | 4 : flags, where); }
+void __wrap__ZN6CWorld11RequestSaveEjPK12SaveLocation(u8* world, u32 flags, const u8* where) {
+    if (mp4x_title_world(world)) return;  // nobody plays there
+    __real__ZN6CWorld11RequestSaveEjPK12SaveLocation(world, gVisits ? flags | 4 : flags, where);
+}
 bool mp4x_bossrush_fallen(const u8* name, const float* hit, u32 who) {
     if (!IsHeart(name)) return false;
     if (!gRun.won) Falls(), AimBurst(hit, who), gRun.blow = true, gRun.since = 0, gPace = kSlow;

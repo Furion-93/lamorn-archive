@@ -560,10 +560,20 @@ void LogFrame(Renderer* r, const Block* out, int n) {
                     std::fprintf(stderr, "[port] audio:   voice rate %d ch %d format %d pitch %g volume %g send %p splitter %p played %lld\n",
                                  v->rate, v->channels, (int)v->format, v->now.pitch, v->now.volume, (void*)v->now.send.mix,
                                  (void*)v->now.splitter, (long long)v->played);
+                if (voices <= 2 && v->now.splitter)
+                    for (auto& send : v->now.splitter->now)
+                        if (send.mix) std::fprintf(stderr, "[port] audio:     to %p gain %g %g\n", (void*)send.mix, send.gains[0][0], send.gains[0][1]);
             }
             for (auto& m : g->mixes) {
                 mixes++;
                 if (m->final) finals++, finalVolume = m->now.volume;
+                float most = 0;
+                for (auto& row : m->now.gains)
+                    for (float gain : row) most = std::max(most, gain);
+                std::fprintf(stderr, "[port] audio:   mix %p to %p volume %g gain %g effects %d\n", (void*)m.get(), (void*)m->now.destination, m->now.volume, most, (int)m->effects.size());
+                for (auto& e : m->effects)
+                    std::fprintf(stderr, "[port] audio:     effect kind %d (0: the game's own) on %d buffers %d, of the game's %d frames back\n", (int)e->kind, e->now.enabled,
+                                 e->now.count, e->now.count ? (int)e->retFill / e->now.count : 0);
             }
             pools = (int)g->pools.size();
         }
@@ -1539,7 +1549,7 @@ void InitializeAuxLimiter(AuxLimiterType* l, void* buffer, size_t size, TimeSpan
     InitializeAux<LimiterDsp>(l, buffer, size, maxLookAhead, rate, channels);
 }
 void SetAuxLimiterParameters(AuxLimiterType* l, const LimiterParameterSet* p) {
-    ((LimiterDsp*)P(l->info))->Set({p->attackTime, p->releaseTime, p->lookAheadTime, p->threshold, p->inputGain, p->outputGain});
+    ((LimiterDsp*)P(l->info))->Set({p->attackTime, p->releaseTime, p->attackTime, (float)p->threshold / 32767, 1, 1});  // it sees a peak the attack ahead
 }
 void SetAuxLimiterInputOutput(AuxLimiterType* l, const int8_t* in, const int8_t* out, int n) { SetAuxMap(l->info, in, out, n); }
 void ProcessAuxLimiter(AuxLimiterType* l, int* out, const int* in, uint32_t n) { ProcessAux(l->info, out, in, n); }

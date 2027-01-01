@@ -211,6 +211,12 @@ float mp4x_bossrush_force() { return 1; }
 bool mp4x_bossrush_on() { return false; }
 BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo, kNo, kNo, 1, true}; }
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
+bool mp4x_title_mood(port::nvn::Mood*) { return false; }
+bool mp4x_title_place() { return false; }
+void mp4x_title_drawn(const port::nvn::WeatherView&) {}
+void mp4x_title_over(port::nvn::TitleFilm*) {}
+int mp4x_title_dust(port::dust::Puff (&)[port::dust::kPuffs], port::dust::Light*, const float*) { return 0; }
+extern "C" GAME bool mp4x_title_world(const u8*) { return false; }
 bool mp4x_bossrush_burst(port::nvn::Burst*) { return false; }
 extern "C" [[gnu::sysv_abi]] void mp4x_approach_step(u8*) {}
 extern "C" [[gnu::sysv_abi]] void mp4x_live_shot_step(u8*) {}
@@ -588,6 +594,13 @@ void TestWeather() {
         }
         return most;
     };
+    CHECK(loud() == 0);
+    Breeze(0.3f);
+    const float breeze = loud();
+    CHECK(breeze > 0.001f && breeze < 0.2f);
+    Breeze(0);
+    for (int i = 0; i < 8; i++) loud();
+    CHECK(loud() < 0.001f);
     long long ms = 1000;
     const auto run = [&](const Guid& room, bool valley, bool paused = false) {
         for (int i = 0; i < 60; i++) mp4x_weather(room.bytes, valley, paused, ms += 100);

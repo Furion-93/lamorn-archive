@@ -151,6 +151,7 @@ pid_t Play(std::string* problem, std::string* note = nullptr) {
     setup::sfs::rename(setup::LogFile(gGame), setup::PreviousLog(gGame), ec);
     Variables v = {{"MP4_MAIN", (gGame / "exefs" / "main").string()}, {"MP4_ROMFS", (gGame / "romfs").string()},
                    {"MP4_SAVE", (gGame / "save").string()}, {"MP4_CACHE", setup::CacheFolder(gGame).string()}};
+    if (*setup::update::kVersion) v.push_back({"MP4X_VERSION", setup::update::kVersion});  // seen in the title's menu
     if (!g_getenv("MP4_MODS")) v.push_back({"MP4_MODS", (gGame / "mods").string()});
     // WSL draws in software without this; the Flatpak's OpenGL does not see WSL's libraries
     if (!gFlatpak && access("/dev/dxg", F_OK) == 0 && !g_getenv("GALLIUM_DRIVER")) v.push_back({"GALLIUM_DRIVER", "d3d12"});
@@ -765,7 +766,7 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gMore = Button(T("_Erweitert …", "Ad_vanced …"), G_CALLBACK(+[](GtkWidget*, gpointer) { Say("", Tone::Plain); Show(Page::Advanced); }));
 
     GtkWidget* options = gtk_grid_new();
-    gtk_grid_set_row_spacing(GTK_GRID(options), 10);
+    gtk_grid_set_row_spacing(GTK_GRID(options), 3);
     gtk_grid_set_column_spacing(GTK_GRID(options), 12);
     const int rows = ((int)setup::kOptions.size() + 1) / 2;
     for (int i = 0; i < (int)setup::kOptions.size(); i++) {

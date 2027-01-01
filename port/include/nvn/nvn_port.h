@@ -259,8 +259,9 @@ struct HitchFrame {
 void MenuOpen(bool open);     // the game, in every image: the pause menu or the map hides the world
 void WorldShows(bool shows);  // the game, in every image: she can play, so no menu, no title and no cutscene
 void SceneRuns();             // the game, in every image of a cutscene
-// Black for so long in place of the game's picture, which then fades in; what the port draws on it stays. softly: it fades out first, about half a second
-void HidePicture(int ms, bool softly = false);
+// Black for so long in place of the game's picture, which then fades in; what the port draws on it stays. softly: it fades out first, about half a second.
+// colour: 0xRRGGBB instead of black, also on the way back, until the next call
+void HidePicture(int ms, bool softly = false, uint32_t colour = 0);
 bool PictureHidden();  // it is asked for right now
 void WorldCovered(bool covered);  // the game draws the world behind a film: whatever it lacks, the film goes on, and its programs are made meanwhile
 int MissingLately();          // objects without a program in the last picture

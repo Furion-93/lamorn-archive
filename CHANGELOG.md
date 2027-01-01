@@ -6,6 +6,8 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Launcher: dumps of the Switch 2 Edition:** if you choose the Switch 2 part, the launcher recognizes it and takes the Switch 1 part from a folder
+  next to it. If there is none, it says what is needed. The Switch 2 part alone still does not run
 - **Title screen in real time (WIP):** the title is drawn by the game itself instead of the film. Behind the logo lies the desert of Sol Valley at sunset, and Samus waits on her bike.
   After the button is pressed the logo goes to the corner and she rides off, past the menu, from the afternoon to the sunset. Eleven shots, close and wide; in two of them the camera stands beside the way
   and she rides by. Sand flies up behind the bike, its wheels turn, close shots have a soft background, and a quiet wind and the bike are heard beneath the music. The menu is lighter so that it stays

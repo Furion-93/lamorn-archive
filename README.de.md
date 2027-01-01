@@ -194,6 +194,9 @@ keine Spieldateien, schau ihn aber vorher durch.
 
 Die Switch-1-Version mit dem passenden Update, beim Entpacken zusammengeführt. Der Launcher prüft sie und sagt dir, wenn sie nicht passt. Die
 Switch-2-Version geht nicht.
+
+Du hast die Switch 2 Edition? Das Update 1.1.0 enthält die Programme für beide Konsolen. Entpacke auch das für Switch 1: Liegt sein Ordner
+neben dem für Switch 2, nimmt der Launcher von selbst den richtigen.
 </details>
 
 <details><summary><b>Warum nicht die Switch-2-Version?</b></summary>

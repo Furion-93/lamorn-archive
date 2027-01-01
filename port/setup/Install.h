@@ -18,9 +18,13 @@ namespace sfs = std::filesystem;
 struct Dump {
     sfs::path main;     // exefs/main
     sfs::path romfs;
+    bool instead = false;   // lies next to the dump for Switch 2 that was chosen
 };
-// In the folder itself, one level down, or beside it (the player picked exefs or romfs)
-std::optional<Dump> FindDump(const sfs::path& folder);
+// In the folder itself, one level down, or beside it (the player picked exefs or romfs). The program for Switch 2 does not do: when it
+// is the one found, the game's part for Switch 1 is looked for next to it too, and only without one it is the answer.
+// skip: the folder the game is installed in, which may hold half a copy
+std::optional<Dump> FindDump(const sfs::path& folder, const sfs::path& skip = {});
+bool IsSwitch2(const Dump& dump);
 bool HasUpdate(const Dump& dump);   // the RomFS holds the update's files too
 bool HasUpdate(const nup::Game& game);
 

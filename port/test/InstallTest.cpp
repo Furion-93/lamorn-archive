@@ -165,7 +165,7 @@ static void Packages(const sfs::path& base) {
         std::error_code ec;
         for (const auto& e : sfs::recursive_directory_iterator(to, ec)) CHECK(e.path().extension() != ".part");
     };
-    bad(Package({other, extra}), "version");
+    bad(Package({other, extra}), "Switch 1 part");
     bad(Package({game}), "version");
     bad(Package({extra}), "no game");
     bad(Package({update}), "only holds the update");
@@ -198,6 +198,53 @@ static void Packages(const sfs::path& base) {
     Write(LogFile(to), "hosted log\n");
     CHECK(Read(MakeReport(to, file, "", {})).find("hosted log") != std::string::npos);
     gHosted = false;
+}
+
+// The Switch 2 Edition's dump: its own program is refused, the one for Switch 1 next to it is taken
+static void Switch2(const sfs::path& base) {
+    const sfs::path all = base / "s2", two = all / "B Switch2", one = all / "C Switch1", game = all / "D game";
+    const auto npdm = [](uint64_t program) {
+        std::string s(0xA0, '\0');
+        s[0x70] = (char)0x80;
+        for (int i = 0; i < 8; i++) s[0x90 + i] = (char)(program >> 8 * i);
+        return s;
+    };
+    const auto make = [&](const sfs::path& at, uint64_t program, const char* main) {
+        Write(at / "exefs/main", main);
+        Write(at / "exefs/main.npdm", npdm(program));
+        Write(at / "romfs/Patch/Z_198_NXPatch.pak.patch", "p");
+    };
+    const auto at = [](const std::optional<Dump>& d) { return d ? d->romfs.parent_path().filename() : sfs::path(); };
+    int asked = 0;
+    const Host host = {[&](const sfs::path& main, std::string*) { return asked++, Read(main) == "NSO0 right" ? 0 : launcher::kCheckExit + (int)launcher::Fit::OtherVersion; },
+                       [](std::error_code e) { return e.message(); }};
+    Progress p;
+    const auto refused = [&](const sfs::path& folder) {
+        const Result look = LookAt(folder, game), r = Install(host, folder, game, &p);
+        return !look.ok && !r.ok && r.wrongCopy && look.text == r.text && r.text.find("Switch 1 part") != std::string::npos && !Installed(game);
+    };
+    sfs::create_directories(game);
+    make(two, 0x0400000000002001, "NSO0 two");
+    CHECK(FindDump(two) && IsSwitch2(*FindDump(two)) && refused(two) && refused(all) && refused(two / "romfs") && asked == 0);
+    // next to it: another game, half a copy in the game's own folder
+    Write(all / "A other/exefs/main", "NSO0 other");
+    Write(all / "A other/romfs/x", "x");
+    make(game, 0x0100000000002000, "NSO0 right");
+    CHECK(refused(two) && asked == 0);
+    make(one, 0x0100000000002000, "NSO0 right");
+    for (const sfs::path& chosen : {two, two / "", two / "exefs", two / "romfs", all, one}) CHECK(at(FindDump(chosen, game)) == "C Switch1");
+    CHECK(FindDump(two, game)->instead && !FindDump(all, game)->instead && !FindDump(one, game)->instead);
+    CHECK(LookAt(two, game).ok && LookAt(two, game).text.find("is used: C Switch1.") != std::string::npos && LookAt(one, game).text.find("Switch") == std::string::npos);
+    CHECK(Install(host, two, game, &p).ok && Installed(game) && Read(game / "exefs/main") == "NSO0 right" && Read(two / "exefs/main") == "NSO0 two");
+    // without main.npdm: the build ID
+    std::string nso(0x60, '\0');
+    nso.replace(0x40, 8, "\xB4\xD2\x9F\x87\x73\x2C\xAE\x04");
+    Write(two / "exefs/main", nso);
+    sfs::remove(two / "exefs/main.npdm");
+    CHECK(at(FindDump(two, game)) == "C Switch1");
+    nso[0x40] = 0;
+    Write(two / "exefs/main", nso);
+    CHECK(at(FindDump(two, game)) == "B Switch2");
 }
 
 static void Languages(const sfs::path& base) {
@@ -369,6 +416,7 @@ int main() {
     }
 
     Packages(base);
+    Switch2(base);
     Languages(base);
 
     // the error report

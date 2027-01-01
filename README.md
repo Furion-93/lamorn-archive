@@ -192,6 +192,9 @@ game files, but look through it first.
 
 The Switch 1 version with the matching update, merged when extracting. The launcher checks it and tells you if it does not fit. The
 Switch 2 version does not work.
+
+Do you have the Switch 2 Edition? Update 1.1.0 holds the programs for both consoles. Extract the one for Switch 1 as well: with its folder next
+to the one for Switch 2, the launcher takes the right one by itself.
 </details>
 
 <details><summary><b>Why not the Switch 2 version?</b></summary>

@@ -88,7 +88,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   laufen Spiel und Ton für etwa eine halbe Sekunde langsamer. Kurz vor seinem Ende klingt alles dumpfer, und ein Herz schlägt. Beim letzten
   Treffer zerspringt seine Aura in Splitter, und der Ton zieht sich mit der Zeitlupe. Im Auftritt wechselt die Kamera ohne Blende direkt
   zwischen den beiden, und Bild und Musik laufen ohne Unterbrechung. Nach einer Niederlage und bei einem neuen Versuch dauert der Auftritt nur
-  zwei Sekunden. Nach einem Sieg kommt eine Szene, die sich überspringen lässt, und dann ein Ergebnisbild mit Zeit, Bestzeit und Versuchen:
+  zwei Sekunden. Nach einem Sieg folgt mit direktem Schnitt eine Szene, die sich überspringen lässt, und dann ein Ergebnisbild mit Zeit, Bestzeit und Versuchen:
   zurück ins Basislager oder noch einmal kämpfen. Auf einer echten Grafikkarte wurde das noch nicht gesehen
 - Behoben: Wer genau beim letzten Treffer eines Bosses zum Titelbild ging, konnte danach im verlangsamten Spiel landen
 - **Vulkan mit manchen Grafiktreibern:** Das Wetter, die Tageszeit, das Licht im Zwischenraum des Boss-Rush und andere Effekte des Ports fehlten,

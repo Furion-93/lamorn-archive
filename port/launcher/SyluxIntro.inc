@@ -28,22 +28,17 @@ constexpr Cut kShots[] = {
     // the ring of fire, and Samus takes aim. Then "Come on! Let's end this"
     {1422, 1572, Shot::Ours, 1, {{165, 10, 0.5f}, {182, 5.2f, 1.6f}}, {{0, 0, 2.8f}, {0, 0, 3.9f}}, {0.7f, 0.65f}, 0.03f, false, true},
 };
-// Once it has been seen: only his blow, from close in front of him, on the way off
+// Once it has been seen: only its last two seconds, face to face, which lead into the fight without a cut
 constexpr Cut kBrief[] = {
     {0, 20, Shot::Hidden, 1},
-    {20, 1036, Shot::Hidden, kAhead},
-    {1036, 1124, Shot::Ours, 0.7f, {{174, 5, 0.9f}, {192, 10, 1.7f}}, {{0, 0, 2.9f}, {0, 0, 2.5f}}, {0.8f, 0.9f}, 0.04f},
-    {1124, 99999, Shot::Hidden, kAhead},
+    {20, 1596, Shot::Hidden, kAhead},  // his words end there, also below the picture
 };
 // His end, as the story has it: first he is not there yet, and it is left before its last steps
 constexpr Cut kFall[] = {
     {.from = 0, .to = 12, .shot = Shot::Hidden, .pace = 1, .heard = true},
     {.from = 985, .to = 99999, .shot = Shot::Hidden, .pace = 1, .heard = true},
 };
-// What is left out of the short entrance and of his end goes by behind the colour of his aura: the picture turns to it before, and comes back out of
-// it. The first part is black, as the loading before it
-constexpr uint32_t kVeil = 0x4A12A0;
-constexpr float kVeils = 0.5f;  // seconds before it
+constexpr float kVeils = 0.5f;  // seconds before a hidden part after he was seen: the picture gets dark
 constexpr float kBurnsFrom = 500, kGathers = 0.45f;  // his aura is seen from here on; how much of it before his fist
 constexpr float kOff = 6, kOn = 2, kCatches = 6;         // steps: how far picture and track may be apart; until they are together again; how soon
 // The pace by which the picture stays with its track, whatever the images take. It holds for a whole image, which can have more steps than one

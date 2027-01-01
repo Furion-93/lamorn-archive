@@ -502,6 +502,7 @@ int AtStart(Id id) { return gStart[id]; }
 bool StoryStarts() { return AtStart(BossRush) || (AtStart(Randomizer) && AtStart(RandoStory)); }
 bool DroneInCamp() { return AtStart(RushCamp) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool ChipsAtOnce() { return AtStart(ChipShots) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
+bool NormalGame() { return !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool LiveEndings() { return AtStart(LiveEnding) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool ScenesInGame() { return AtStart(LiveScenes) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool Pending(Id id) {

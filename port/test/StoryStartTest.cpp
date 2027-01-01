@@ -5,6 +5,12 @@
 #include "../launcher/StoryStart.cpp"
 #include "Check.h"
 
+extern "C" {  // launcher/SceneViewer.cpp: nobody watches a scene
+bool mp4x_viewer_on() { return false; }
+bool mp4x_viewer_loads(const u8*, const u8*, u64) { return false; }
+void mp4x_viewer_title() {}
+}
+
 namespace {
 struct Table {  // as in the game: a count, 40 bytes for each room at 0x4800
     alignas(8) u8 bytes[0x4808] = {};
@@ -81,7 +87,7 @@ u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { retu
 
 int main() {
     namespace settings = port::settings;
-    settings::StartValue(settings::Randomizer, 1), settings::StartValue(settings::RandoStory, 1);
+    settings::StartValue(settings::Randomizer, 1), settings::StartValue(settings::RandoStory, 1), settings::StartValue(settings::LiveEnding, 1);
     settings::Load();
     // ---- a world: one room, a body, an inventory with crystals only, the statue's scan
     static u8 world[0x6F0400], game[16], shared[0x7F600], change[0x80], rooms[8], room[0x80], owner[0x18], body[0x40], inventory[0x70], key[20], value[24], statue[0x20], info[0x40];  // info: a ComponentDef (include/ui/Component.h), no connections

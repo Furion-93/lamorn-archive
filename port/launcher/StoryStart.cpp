@@ -56,6 +56,9 @@ GAME void mp4x_story_loaded(u8* game);
 GAME void mp4x_story_frame(u8* world);
 bool mp4x_story_on();
 GAME int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine);  // FreeGame.cpp (Varmis.inc): 1 as a guest, 2 as a herald
+bool mp4x_viewer_on();     // SceneViewer.cpp: a scene of the gallery is watched
+bool mp4x_viewer_loads(const u8* room, const u8* data, u64 at);  // there: the condition that is read at data + at is that of the part with the scene
+void mp4x_viewer_title();  // there: the title screen is back
 GAME void mp4x_bossrush_loaded(bool fresh, const u8* table);  // BossRush.cpp: a new game begins, or one goes on from a save
 GAME void mp4x_bossrush_beaten(u8* table);              // there: all of them, and what they had is taken
 bool mp4x_bossrush_on();                                      // there
@@ -243,7 +246,7 @@ int NewMark() { return kMode | kReopened | std::clamp(port::settings::Value(port
 constexpr Guid kTitle("f18946f8b257de4297d766a9af787a2a");
 void GAME BeforeRoom(u8* table, const u8* room) {
     namespace settings = port::settings;
-    if (kTitle.Is(room)) return mp4x_bossrush_left();
+    if (kTitle.Is(room)) return mp4x_viewer_title(), mp4x_bossrush_left();
     if (At<int>(table, 0) > 2) return;
     gOn = settings::StoryStarts(), gFinished = false;
     if (gOn) gLoaded = true, FillStory(table, NewMark()), mp4x_bossrush_loaded(true, table);
@@ -266,7 +269,7 @@ void GAME Set(u8* inventory, u32 item, int capacity, int amount) {
     __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(inventory, key, (u64)capacity);
     if ((key = KeyOf(inventory, item))) _ZN17GameVariableTable8SetValueERK15GameVariableRefi(inventory, key, (u64)amount);
 }
-constexpr u32 kGreenEnergy = 0x1A035166, kEnergy = 0x97FB12A6, kMissiles = 0x49519C06, kShotAmmo = 0xA6D529A3, kBikeBoost = 0x0CEA6A79, kBikeWeapon = 0xA4496BE3;
+constexpr u32 kGreenEnergy = 0x1A035166, kEnergy = 0x97FB12A6, kMissiles = 0x49519C06, kShotAmmo = 0xA6D529A3, kBikeBoost = 0x0CEA6A79, kBikeWeapon = 0xA4496BE3, kBikeSuit = 0x744F5299;
 constexpr struct {
     u32 item;
     int amount;
@@ -275,7 +278,7 @@ constexpr struct {
     {0xF0404E1B, 1}, {0x258077E5, 1}, {0x29B57C05, 1}, {0xABA47C6A, 1}, {0x0E9DAA35, 1}, {0x5E9954DD, 1},
     {0x23FE82BD, 100}, {0xD540C4FC, 6}, {kEnergy, 99}, {kMissiles, 10},
     // the Vi-O-La, her suit for it and a first tank for the boost; what the first two test circuits of the Volt Forge unlock: boost and weapon
-    {0xED100AD6, 1}, {0x744F5299, 1}, {0x4D5141CE, 1}, {0x2D6C3CA0, 1}, {kBikeBoost, 1}, {kBikeWeapon, 1},
+    {0xED100AD6, 1}, {kBikeSuit, 1}, {0x4D5141CE, 1}, {0x2D6C3CA0, 1}, {kBikeBoost, 1}, {kBikeWeapon, 1},
     // what the story gave in Base Camp, and the parts that were built in there
     {0x3D7FD75A, 1}, {0x089F2B1C, 6}, {0x2321A964, 1}, {0x258F04FD, 1}, {0xDECD0606, 1}, {0x6AE304FE, 1}, {0x2673BC07, 1}, {0x53235D1C, 1},
 };
@@ -286,7 +289,8 @@ void GAME Equip(u8* world, u8* inventory) {  // whatever the start room gave goe
     for (int i = 0; key && i < At<int>(inventory, 0x48) && n < 128; i++) all[n++] = At<u32>(key, 20 * (size_t)i);
     for (int i = 0; i < n; i++) {
         const auto* e = std::find_if(std::begin(kEquipment), std::end(kEquipment), [&](const auto& x) { return x.item == all[i]; });
-        const int amount = e == std::end(kEquipment) ? 0 : e->amount;
+        const bool late = mp4x_viewer_on() && all[i] == kBikeSuit;  // the scenes the gallery shows are from before it
+        const int amount = e == std::end(kEquipment) || late ? 0 : e->amount;
         Set(inventory, all[i], amount, amount);
     }
     if (!mp4x_bossrush_on()) mp4x_give_prologue(world);  // that mode gives her all of them, without a word
@@ -612,7 +616,9 @@ static u32 GAME WithScene(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u
     return loads | 1;
 }
 u32 __wrap__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u64 a5) {
-    if (port::ending::Built() && stream && kHangar.Is(room) && !mp4x_bossrush_on()) return WithScene(stream, a1, tables, rooms, room, a5, &kEnding, 1);
+    if (stream && mp4x_viewer_on() && stream[0x29] && At<u8*>(stream, 0x20) && mp4x_viewer_loads(room, At<u8*>(stream, 0x20), At<u64>(stream, 0x08)))
+        return __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(stream, a1, tables, rooms, room, a5) | 1;
+    if (port::ending::Built() && port::settings::AtStart(port::settings::LiveEnding) && stream && kHangar.Is(room) && !mp4x_bossrush_on() && !mp4x_viewer_on()) return WithScene(stream, a1, tables, rooms, room, a5, &kEnding, 1);
     struct Live {
         Guid room, variables[2];
         bool around;
@@ -985,5 +991,5 @@ void mp4x_story_frame(u8* world) {
             break;
         }
     }
-    if (!mp4x_bossrush_on()) Places(world, mark);  // there she has it all
+    if (!mp4x_bossrush_on() && !mp4x_viewer_on()) Places(world, mark);  // there she has it all
 }

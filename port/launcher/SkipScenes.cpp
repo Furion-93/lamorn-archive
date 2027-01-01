@@ -41,6 +41,7 @@ GAME u64 __wrap_Fn_71001103A4(u8* input, const u8* action, u64 a2, u64 a3);
 bool GAME mp4x_story_spot(const u8* world, double* at);
 void GAME mp4x_story_move(u8* world, const double* at);
 GAME const u8* mp4x_story_room(const u8* world);  // StoryStart.cpp: the room she is in, null: it changes
+bool mp4x_viewer_skips();  // SceneViewer.cpp: not the one that is watched
 bool mp4x_bossrush_skips();  // BossRush.cpp
 bool mp4x_live_ending_skips();  // LiveEnding.cpp: as in a boss rush, for the scene that runs
 void mp4x_live_ending_step(const u8* scene, bool skipped);
@@ -85,7 +86,7 @@ bool gNamed = false;
 constexpr float kRunsFirst = 0.3f, kLongEnough = 1000;  // seconds a scene runs before it is skipped by itself; and what the game takes for more than its 2
 bool gStepped = false;  // a scene did a step since the last look
 bool gPresses = false;  // the skip button, for the call that asks for it
-bool On() { return port::settings::Value(port::settings::SkipScenes) != 0 || mp4x_bossrush_skips() || mp4x_live_ending_skips(); }
+bool On() { return port::settings::Value(port::settings::SkipScenes) != 0 || mp4x_bossrush_skips() || mp4x_viewer_skips() || mp4x_live_ending_skips(); }
 
 // the scene's component of the room: its camera is made for it and has no name of its own. Its GUID is the one in the room's file
 const u8* Scene(u8* world, u8* camera) {
@@ -188,7 +189,7 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     u64 result;
     {
         Always always(world, camera);
-        const bool skips = !before && (mp4x_bossrush_skips() || mp4x_live_ending_skips()) && !(gNamed && mp4x_bossrush_shows(gName)) && !Fights(world, camera) && At<float>(player, kPlayerTime) >= kRunsFirst;
+        const bool skips = !before && (mp4x_bossrush_skips() || mp4x_viewer_skips() || mp4x_live_ending_skips()) && !(gNamed && mp4x_bossrush_shows(gName)) && !Fights(world, camera) && At<float>(player, kPlayerTime) >= kRunsFirst;
         const float time = At<float>(player, kPlayerTime), held = mp4x_approach_held();
         gPresses = skips;
         if (skips || held > 0) At<float>(player, kPlayerTime) = skips ? kLongEnough : held;

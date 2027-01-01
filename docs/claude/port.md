@@ -1022,6 +1022,10 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   the full picture); counters C7867 (number with the focus: preview C9545, film to C9189) and C7868 (hint; 12 = "Find this cinematic in-game"). Each entry's counter: 0 locked, 1 new,
   2 looked at. A tab = a list and a switch (kShowGallery); GalleryRuns in launcher/PcMenu.cpp turns them. Added films: copies of group E20859 whose lock asks the runtime (kFilmAsk,
   Seen(): 'SYST' in save.bin lists the scenes seen). Their FMV0 are entries of the patch package with NewAsset::file: OverlayRead reads them out of the package that has them.
+- Scenes the engine draws, from the gallery (launcher/SceneViewer.cpp, `Film::watch`): each of the 531 scenes is an entity (its GUID is the one in the "seen" list) that a relay of its
+  own starts with 370125ae, so SendState(relay, 0xB4A0C8C1) plays it once room and layer are loaded. 225 of them lie in a part of the room (LUNT) with a condition; the viewer names the
+  variable it asks for, and StoryStart.cpp's wrap of Init3918D0 lets it load (its stream begins at the condition: no GUID before it). A press on an entry leaves by one of three
+  relays (C4669, C4670, C4671). Tests: MP4X_VIEW=<name> or <room>,<variable>,<scene>,<relay>,...
 - The page "Vi-O-La" there (Pages.cpp BikePages, end of BuildPause): copies of "Video" like the other pages, with a PageSet of their own (gBike). The machine C4357 sends its four
   relays C6439 (opens), C6440 (rows on, also after the designs), C6441 (the designs open), C6442 (closes); they lead to our pages instead of the game's list C1547. Show and
   input come at once there, so gBike waits a few updates before it takes input (PageSet::late). "Choose Design" sends 0x42B53B97 to C4357, as the game's row does.

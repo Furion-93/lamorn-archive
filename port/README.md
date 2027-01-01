@@ -513,7 +513,9 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Im Reiter **Zwischensequenzen** stehen alle Szenen, die das Spiel als Film hat, in der Reihenfolge der Handlung und mit einem Namen: die 17 der
   Galerie und zehn weitere aus den Paketen der Gebiete. Diese zehn gehen auf, sobald die Szene im Spiel gelaufen ist; das steht in der Liste
   gesehener Szenen, die das Spiel selbst in `save.bin` führt. Ihre Vorschaubilder entstehen beim ersten Start aus den Filmen und liegen dann im
-  Ordner des Shader-Caches unter `gallery`. Szenen, die das Spiel selbst zeichnet, fehlen: Sie brauchen ihr Gebiet und den Stand der Handlung.
+  Ordner des Shader-Caches unter `gallery`. Drei Szenen zeichnet
+  das Spiel selbst (Aberax' Angriff, die Rettung im Dschungel, Aberax' Ende): Dafür lädt der Titelbildschirm hinter Schwarz ihren Raum, startet die
+  Szene und kehrt danach zum Eintrag zurück. Gespeichert wird dabei nichts (`launcher/SceneViewer.cpp`). Nur im gewöhnlichen Spiel.
   `src/pcmenu/Gallery.cpp` (Szene), `src/pcmenu/Films.cpp` (Filme, Bilder). Geht etwas nicht, bleibt die Galerie, wie sie im Original ist.
 - **Letzte Seite merken** (Seite System, ab Werk an): Das Pausemenü öffnet sich dort, wo es verlassen wurde, mit derselben Zeile, auch in den
   PC-Einstellungen. Das gilt, solange das Spiel läuft. „Zurück“ führt zu der Zeile, aus der man kam. Aus: immer mit der Karte.

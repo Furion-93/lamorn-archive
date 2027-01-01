@@ -65,7 +65,7 @@ Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/por
 Schon im Code, aber noch nicht im Download:
 - **Vulkan:** FSR 3.1, HDR und eine dynamische Auflösung, die sich nach dem Tempo der Grafikkarte richtet
 - **Schwächere PCs:** eine Qualitätsstufe „Handheld-PC“, weniger Texturspeicher und Bildraten von 30 und 40
-- **Extras** im Titelmenü mit Reitern und einer Seite, auf der du gesehene Film-Zwischensequenzen noch einmal ansehen kannst
+- **Extras** im Titelmenü mit Reitern und einer Seite, auf der du gesehene Film-Zwischensequenzen noch einmal ansehen kannst, dazu drei, die das Spiel selbst zeichnet
 - **In Arbeit:** einige Videos der Handlung in Echtzeit, mit einem Schalter für alle, ab Werk aus
 
 Alles: [CHANGELOG.de.md](CHANGELOG.de.md#noch-nicht-veröffentlicht).

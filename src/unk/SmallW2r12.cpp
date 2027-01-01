@@ -607,15 +607,17 @@ Slots57D77C::Slots57D77C() {}
 Box OffsetBox(const Box* box, const Vec3* d)
     __asm__("_Z15OffsetBox5B040CPK9Box5B040CPK11Vec3_5B040C");  // 0x71005B040C
 
-// m: same operations, the z sums are scheduled and allocated differently.
 // 0x71005B040C
 Box OffsetBox(const Box* box, const Vec3* d) {
     Box r;
     r.mMin.x = box->mMin.x + d->x;
     r.mMin.y = box->mMin.y + d->y;
+    auto minZ = box->mMin.z;
+    auto dZ = d->z;
+    auto maxY = box->mMax.y;
     r.mMax.x = d->x + box->mMax.x;
-    r.mMax.y = d->y + box->mMax.y;
-    r.mMin.z = box->mMin.z + d->z;
+    r.mMax.y = d->y + maxY;
+    r.mMin.z = minZ + dZ;
     r.mMax.z = d->z + box->mMax.z;
     return r;
 }
@@ -790,7 +792,6 @@ struct Value12 {
 void SetSlotValue12(SlotValues* s, const s16* key, const Value12* value)
     __asm__("_Z21SetSlotValue12_58A1D4P16SlotValues58A168PKsPK14Value12_58A1D4");  // 0x710058A1D4
 
-// m: x9/x10 swapped for the values pointer and the copied word (as in 0x710058A168).
 // 0x710058A1D4
 void SetSlotValue12(SlotValues* s, const s16* key, const Value12* value) {
     if (!s->mTable)
@@ -798,11 +799,11 @@ void SetSlotValue12(SlotValues* s, const s16* key, const Value12* value) {
     s64 k = *key;
     if (k == -1)
         return;
-    KeyEntry* e = &s->mTable->mEntries[k];  // cold
-    u32* values = s->mValues;  // cold
-    Value12* dst = (Value12*)&values[ValueIndexOf(e->mSlot)];  // cold
-    dst->b = value->b;  // cold
+    auto valueB = value->b;  // cold
+    auto slot = (&s->mTable->mEntries[k])->mSlot;  // cold
+    Value12* dst = (Value12*)&s->mValues[ValueIndexOf(slot)];  // cold
     dst->a = value->a;  // cold
+    dst->b = valueB;  // cold
 }
 
 // --- 0x71005D5338: three empty ids, a zero pair and a flag

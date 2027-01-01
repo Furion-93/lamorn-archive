@@ -17,17 +17,19 @@ struct Aimer {
 void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up)
     __asm__("_Z11AimAt77F2B0PK9AudioVec3P11Aimer77F2B0S1_");  // 0x710077F2B0
 
-// m: float and integer register choice (eye / target loads)
 // 0x710077F2B0
-void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up) {  // hot
-    AudioVec3 eye = {self->mMatrix.m[0][3], self->mMatrix.m[1][3], self->mMatrix.m[2][3]};
+void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up) {
+    auto matrix03 = self->mMatrix.m[0][3];
+    auto matrix23 = self->mMatrix.m[2][3];
+    AudioVec3 eye = {matrix03, self->mMatrix.m[1][3], matrix23};
     AudioVec3 d = *target - eye;
     if (!IsFinite(d.x) || !IsFinite(d.y) || !IsFinite(d.z))
-        return;  // cold
+        return;
     if (!(Dot(d, d) >= kMinLengthSq))
-        return;  // cold
+        return;
+    auto hasTarget = self->mHasTarget;  // warm 100
     self->mTarget = *target;
-    if (!self->mHasTarget)
+    if (!hasTarget)
         self->mHasTarget = true;
     Matrix34 m = LookAt(&eye, target, up);
     CopyBytes(&self->mMatrix, &m, sizeof(m));

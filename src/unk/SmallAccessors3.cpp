@@ -209,17 +209,17 @@ struct ArenaSlice {
 void AllocSlice(ArenaSlice* out, ArenaOwner* owner, u32 rows, u32 cols)
     __asm__("_Z16AllocSliceB71BC8P16ArenaSliceB71BC8P16ArenaOwnerB71BC8jj");  // 0x7100B71BC8
 
-// m: scheduling and register choice differ
 // 0x7100B71BC8
 void AllocSlice(ArenaSlice* out, ArenaOwner* owner, u32 rows, u32 cols) {
+    auto amount = cols * rows;
     Arena* arena = owner->mArena;
-    u32 used = arena->mUsed;
-    u8* data = arena->mData + used;
-    arena->mUsed = cols * rows * arena->mStride + used;
-    u32 stride = owner->mArena->mStride;
+    u64 stride2 = arena->mStride;
+    u8* data = arena->mData + arena->mUsed;
+    arena->mUsed = amount * stride2 + arena->mUsed;
+    s32 stride = owner->mArena->mStride;
     out->mData = data;
     out->mCursor = data;
-    out->mPitch = stride * cols;
+    out->mPitch = cols * stride;
 }
 
 class MatrixSource {

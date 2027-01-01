@@ -20,6 +20,11 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
   hilft ab dem zweiten Besuch; beim ersten verteilt sich die Arbeit auf mehrere Bilder. Nicht gemessen ([#42](https://github.com/Furion-93/lamorn-archive/issues/42))
 
 **Spielstände**
+- **Sicheres Speichern:** Ein Spielstand wird als Kopie geschrieben und in einem Schritt eingesetzt. Nach einem Absturz oder Stromausfall ist der alte
+  oder der neue Stand ganz da
+- **Frühere automatische Stände:** Das Spiel behält je Platz einen automatischen Stand, der Port jetzt die letzten sechs. Lädst du einen Platz mit mehreren,
+  stehen sie unter dem Stand der Speicherstation als Karten mit Bild, Gebiet, Spielzeit und Datum. „Frühere automatische Stände“ auf der Seite System
+  holt im Titelmenü einen zurück. Dein Stand von der Speicherstation ändert sich nicht. Gesammelt wird ab dieser Version, im Boss-Rush gar nicht
 - **Nach dem Finale bleibt die Welt, wie sie war:** Ein abgeschlossenes Spiel behält Welt, Karte und alle Scans wie vor dem Chrono-Turm, auch die
   aus dem Turm. Bisher wurde die Welt zurückgesetzt und die Karte war weg. Schon zurückgesetzte Spielstände werden nicht repariert
 
@@ -94,7 +99,8 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
 - Behoben: Vier Aufrufe des Spiels wurden mit 0 beantwortet. Dadurch waren Drehwinkel in manchen Animationen falsch, und einzelne Töne konnten stumm bleiben
 
 **Code**
-- 273 Funktionen mehr stimmen Byte für Byte (jetzt 74.396)
+- 697 Funktionen mehr stimmen Byte für Byte (jetzt 74.820)
+- Neues Werkzeug `tools/massfit.py`: probiert in einer halben Minute tausende Schreibweisen einer Funktion
 
 ## v0.4.2 (2026-12-30)
 

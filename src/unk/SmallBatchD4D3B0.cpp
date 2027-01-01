@@ -22,10 +22,13 @@ Vec3 TopCenter(const Box* b) {
     return {(b->mMin.x + b->mMax.x) * 0.5f, b->mMax.y, (b->mMin.z + b->mMax.z) * 0.5f};
 }
 
-// m: s3/s4 swapped
 // 0x7100D5B8B8: the center of the bottom face
 Vec3 BottomCenter(const Box* b) {
-    f32 nz = b->mMin.z, xx = b->mMax.x, xz = b->mMax.z, nx = b->mMin.x, ny = b->mMin.y;
+    auto minZ = b->mMin.z;
+    auto minX = b->mMin.x;
+    auto maxX = b->mMax.x;
+    auto minY = b->mMin.y;
+    f32 nz = minZ, xx = maxX, xz = b->mMax.z, nx = minX, ny = minY;
     return {(nx + xx) * 0.5f, ny, (nz + xz) * 0.5f};
 }
 

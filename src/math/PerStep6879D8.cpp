@@ -18,7 +18,6 @@ struct Object {
     f32 PerStep() const __asm__("_ZNK9Obj6879D87PerStepEv");  // 0x71006879D8
 };
 
-// m: scheduling and register choice only (the original loads the value before the reciprocal).
 // 0x71006879D8
 f32 Object::PerStep() const {
     f32 steps = mOwner->mSteps;
@@ -27,6 +26,6 @@ f32 Object::PerStep() const {
     s32 n = (s32)__builtin_ceilf(steps);
     if (n < 1)
         return 0.0f;
-    f32 r = FastRecip((f32)n);
-    return mValue * r;
+    auto value = (f32)n;
+    return mValue * FastRecip(value);
 }

@@ -14,10 +14,14 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "port/PcMenu.h"
 #include "port/Port.h"
+#include "port/SafeWrite.h"
+#include "port/SaveHistory.h"
 #include "port/Settings.h"
 
 #define GAME __attribute__((sysv_abi))
@@ -42,6 +46,7 @@ GAME void Fn_71008F76EC(u8* game, u64 entry);                                  /
 GAME u8* Fn_71004DB120(u8* world);                                             // its game
 GAME void Fn_710092BABC(u8* driver, u8* world, const u32* row);                // the page: this row is the chosen one
 GAME void Fn_710092CE54(u8* row, u8* world, u64 how);                          // 0: has the focus, 1: can get it, 2: cannot
+GAME void Fn_710092CE9C(u8* row, u8* world, void* saves);                       // fills one row
 GAME void __real_Fn_710092CD64(u8* driver, u8* world);                         // fills the rows
 GAME void __wrap_Fn_710092CD64(u8* driver, u8* world);
 GAME u64 __real_Fn_710092C954(u8* driver, u8* world, const u8* payload);       // another mode of the page
@@ -56,6 +61,7 @@ GAME void __real_Fn_7100EC8D6C(u8* saves, u64 result);                         /
 GAME void __wrap_Fn_7100EC8D6C(u8* saves, u64 result);
 GAME void __real__Z10Init978E2CP9Obj978E2CPhS1_(u8* self, u8* out, const u8* what);  // loads a save, -1: the one of the last time
 GAME void __wrap__Z10Init978E2CP9Obj978E2CPhS1_(u8* self, u8* out, const u8* what);
+GAME void _Z10Init92C2A0P9Obj92C2A0Phm(u8* saves, u8* game, u64 options);      // table -> bytes of save.bin; options 1: those of the game too
 void mp4x_bossrush_start(u8* room);  // BossRush.cpp
 int mp4x_bossrush_slots();           // there
 bool mp4x_finish_is(const u8* state);  // AfterFinish.cpp
@@ -69,7 +75,7 @@ T& At(const void* p, size_t offset) { return *reinterpret_cast<T*>(static_cast<u
 
 enum : size_t {
     // the save file system
-    kTable = 0x4020, kCurrent = 0x4098, kFile = 0x40A8, kContext = 0x40B8,
+    kTable = 0x4020, kCurrent = 0x4098, kFile = 0x40A8, kFileSize = 0x40B0, kContext = 0x40B8,
     // a save: size of its buffer, the buffer, bytes in it, the game made of them, version
     kStateSize = 0x7F570, kBytes = 4, kBuffer = 0x7F54F, kLength = 0x7F554, kGameOf = 0x7F560, kVersion = 0x7F568, kOptions = 0x81C08,
     // the page of the slots
@@ -77,7 +83,9 @@ enum : size_t {
     kData = 48, kEntry = 88, kHolds = 64,  // of a row; holds 0: nothing
     kDataRoom = 0x38,  // of its properties: the room a new game begins in
 };
-enum { kPick = 1, kPickTarget = 2 };  // modes
+enum { kPick = 1, kPickTarget = 2, kPickSave = 3 };  // modes
+constexpr u32 kComponents = 0x18000;  // places in the world's table of components
+constexpr u32 kIdle = 1;                // state of the save file system: nothing is read or written
 
 struct Entry {
     u64 owned = 0;
@@ -234,6 +242,7 @@ ALONE void Load(u8* saves) {  // with slots 1-3 in the table
     gWritten.clear();
     std::fill(std::begin(gKnown), std::end(gKnown), false);
     const std::filesystem::path name = FileName();
+    safe::Wait();
     std::ifstream f(name, std::ios::binary);
     if (!f) return;
     std::string file((std::istreambuf_iterator<char>(f)), {});
@@ -260,7 +269,7 @@ ALONE void Load(u8* saves) {  // with slots 1-3 in the table
     if (head.last >= 0 && head.last < kStates && head.of == At<u32>(At<u8*>(saves, kFile), 0) && State(head.last)) gLast = head.last;
     Log("slots: %d saves of slots 4-10, %d ms", (int)all.size(), (int)(Ms() - start));
 }
-void NeedLoaded(u8* saves) {
+ALONE void NeedLoaded(u8* saves) {
     if (gLoaded) return;
     const std::array<int, kRows> rows = gRow;
     SetRows(saves, {0, 1, 2});
@@ -269,22 +278,6 @@ void NeedLoaded(u8* saves) {
 }
 
 ALONE void BringUpToDate(u8* state) { Fn_710071E90C(state); }
-
-ALONE bool WriteSlots(const std::string& file) {
-    const std::filesystem::path name = FileName();
-    std::filesystem::path fresh = name;
-    fresh += ".new";
-    std::error_code ec;
-    {
-        std::ofstream f(fresh, std::ios::binary | std::ios::trunc);
-        f.write(file.data(), (std::streamsize)file.size());
-        f.close();
-        if (!f) return Log("slots: %s cannot be written", Utf8Path(fresh).c_str()), false;
-    }
-    std::filesystem::rename(fresh, name, ec);
-    if (ec) return Log("slots: %s cannot be replaced: %s", Utf8Path(name).c_str(), ec.message().c_str()), false;
-    return true;
-}
 
 ALONE void Save(u8* saves) {  // with slots 1-3 in the table
     std::string body(sizeof(Head) - 16, '\0');
@@ -308,10 +301,167 @@ ALONE void Save(u8* saves) {  // with slots 1-3 in the table
     head.crc = Crc(body.data(), body.size());
     std::string file((const char*)&head, 16);
     file += body;
+    if (safe::Failed(FileName())) gWritten.clear();
     if (file == gWritten) return;
-    if (!WriteSlots(file)) return;
+    safe::Write(FileName(), file);
     gWritten = std::move(file);
     Log("slots: wrote %u saves of slots 4-10, %u bytes", head.count, (u32)gWritten.size());
+}
+
+// ============================================================================ earlier automatic saves (src/core/SaveHistory.cpp)
+
+ALONE double Played(const u8* state) {
+    const u8* game = state ? At<u8*>(state, kGameOf) : nullptr;
+    return game ? At<double>(game, 0x7F600) : -1;  // GameState::mPlayTime
+}
+ALONE int ZoneIn(const u8* state) {  // the variable kZoneNow of FreeGame.cpp, in the save's own table
+    static constexpr u8 kEverywhere[16] = {0x4c, 0xc3, 0x2d, 0x0a, 0x4f, 0xc4, 0xae, 0x42, 0x83, 0x9a, 0x4c, 0x34, 0x9b, 0xd1, 0xe8, 0x65};
+    static constexpr u8 kZoneNow[16] = {0xab, 0xd9, 0x73, 0x62, 0x54, 0x36, 0xab, 0x43, 0xaa, 0x84, 0x18, 0x54, 0xb7, 0x95, 0x98, 0xfc};
+    const u8* game = state ? At<u8*>(state, kGameOf) : nullptr;
+    const u8* table = game ? At<u8*>(game, 0x7F5E8) : nullptr;
+    if (!table) return -1;
+    const int rooms = At<int>(table, 0);
+    const u8* room = At<u8*>(table, 0x4800);
+    for (int i = 0; room && rooms <= 4096 && i < rooms; i++, room += 0x28) {
+        if (std::memcmp(room, kEverywhere, 16)) continue;
+        const u8* v = At<u8*>(room, 0x20);
+        for (int k = 0; v && k < std::min(At<int>(room, 0x18), 4096); k++, v += 0x24)
+            if (!std::memcmp(v, kZoneNow, 16)) return At<int>(v, 0x14) >= 1 && At<int>(v, 0x14) <= 8 ? At<int>(v, 0x14) - 1 : -1;
+    }
+    return -1;
+}
+
+int gAuto = -1, gStation = -1;  // the slot of the automatic save, and of the one of a station, that was made since the file was written last
+
+ALONE void KeepAuto(int slot, bool now) {
+    u8* const state = State(slot + kSlots);
+    if (!state) return;
+    BringUpToDate(state);
+    const size_t size = std::min<size_t>(At<u32>(state, kLength), kBuffer);
+    history::Keep(slot, Played(state), ZoneIn(state), {At<u32>(state, kVersion), std::string((const char*)state + kBytes, size), RoundOf((u32)(slot + kSlots))}, now);
+}
+ALONE void NoteStation(int slot) {
+    if (!State(slot)) return;
+    BringUpToDate(State(slot));
+    history::NoteStation(Played(State(slot)));
+}
+void KeepAutoOnce() {
+    if (const int slot = std::exchange(gStation, -1); slot >= 0) NoteStation(slot);
+    const int slot = std::exchange(gAuto, -1);
+    if (slot >= 0 && !settings::AtStart(settings::BossRush)) KeepAuto(slot, true);
+}
+
+// The game's own way to its file takes a task of a component that runs; here nothing else is written, so the bytes go there at once
+ALONE void MakeFile(u8* saves) { _Z10Init92C2A0P9Obj92C2A0Phm(saves, nullptr, 0); }  // 0: the options stay as they were read
+ALONE bool WriteAll(u8* saves) {
+    MakeFile(saves);
+    const char* bytes = At<char*>(saves, kFile);
+    const u32 size = At<u32>(saves, kFileSize);
+    if (!bytes || !size) return false;
+    const std::filesystem::path name = HostPath(GetConfig().savePath) / "save.bin";
+    safe::Write(name, std::string(bytes, size));  // whoever reads it waits for it (Fs.cpp)
+    return true;
+}
+ALONE bool Written() {
+    safe::Wait();
+    return !safe::Failed(HostPath(GetConfig().savePath) / "save.bin");
+}
+Entry& AutoOf(int slot) {
+    const int row = RowOf(slot);
+    return row >= 0 ? Table(gSaves)[row + kRows] : gStore[slot + kSlots];
+}
+ALONE void Take(int slot, const Loaded& save) {
+    const int state = slot + kSlots;
+    Options options;
+    const Entry made{1, MakeState(gSaves, save, options.Get(gSaves))};
+    Entry& entry = AutoOf(slot);
+    if (entry.state) Fn_71000410C8(&entry);
+    entry = made;
+    SetRoundOf((u32)state, save.more);
+    gKnown[state] = false;
+}
+ALONE double PlayedAuto(int slot) {
+    if (gSaves) NeedLoaded(gSaves);
+    return gSaves ? Played(State(slot + kSlots)) : -1;
+}
+ALONE bool KeptAuto(int slot) { return history::Has(slot, PlayedAuto(slot)); }
+ALONE bool PutBack(int slot, const history::Content& kept) {
+    if (!gSaves || At<u32>(gSaves, 0) != kIdle || SaveBusy() || kept.bytes.size() > kBuffer) return false;
+    NeedLoaded(gSaves);
+    if (State(slot + kSlots) && !KeptAuto(slot)) KeepAuto(slot, false);  // from before there was this list: it goes into it first
+    Loaded save{};
+    save.head.version = kept.stateVersion;
+    save.bytes = kept.bytes;
+    save.more = kept.more;
+    Take(slot, save);
+    settings::Touch();
+    return WriteAll(gSaves) && Written();
+}
+constexpr history::Game kHistory{PlayedAuto, PutBack};
+
+// ---- the page "Select Save Type". The game draws, and loads, the save its table has. So the one that has the focus goes into the table, and the
+// slot's own is put aside: it comes back when the page is left without a choice.
+struct {
+    int slot = -1;  // -1: the page is not open
+    int at = 0, own = 0;  // cards: whose save is in the table; the slot's own
+    int count = 0;
+    int64_t dates[2] = {};  // of the station's save and of the slot's own automatic one
+    bool aside = false;
+    Entry entry;  // its own, while it is aside
+    std::string round;
+} gView;
+
+ALONE void PutAside(int slot) {
+    if (gView.aside) return;
+    gView.entry = AutoOf(slot), gView.round = RoundOf((u32)(slot + kSlots)), gView.aside = true;
+    AutoOf(slot) = {};
+}
+ALONE void TakeOwn() {
+    if (!gView.aside) return;
+    Entry& entry = AutoOf(gView.slot);
+    if (entry.state) Fn_71000410C8(&entry);
+    entry = std::exchange(gView.entry, {});
+    SetRoundOf((u32)(gView.slot + kSlots), gView.round);
+    gKnown[gView.slot + kSlots] = false;
+    gView.aside = false, gView.at = gView.own;
+}
+ALONE void CloseView() {
+    TakeOwn();
+    gView.slot = -1, gView.count = 0, gView.dates[0] = gView.dates[1] = 0;
+}
+ALONE int64_t StationDate(int slot) { return State(slot) ? history::StationDate(Played(State(slot))) : 0; }
+ALONE void OpenView(int slot) {
+    CloseView();
+    u8* const own = slot < 0 ? nullptr : State(slot + kSlots);
+    if (!own || settings::AtStart(settings::BossRush)) return;
+    const double played = Played(own);
+    int place = history::Gather(slot, played);
+    if (place < 0 && history::Gathered()) KeepAuto(slot, false), place = history::Gather(slot, played);  // from before there was this list
+    gView.slot = slot, gView.at = gView.own = std::max(place, 0);
+    gView.dates[0] = StationDate(slot), gView.dates[1] = history::DateOf(place);
+    gView.count = place < 0 ? 1 : std::min(history::Gathered(), kCards);
+}
+ALONE void TakeKept(history::Content& kept) {
+    Loaded save{};
+    save.head.version = kept.stateVersion;
+    save.bytes.swap(kept.bytes);
+    save.more.swap(kept.more);
+    PutAside(gView.slot);
+    Take(gView.slot, save);
+}
+// true: the table has this one now. One that cannot be read leaves the list
+ALONE bool View(int card) {
+    if (card == gView.at) return true;
+    if (card == gView.own) return TakeOwn(), true;
+    history::Content kept;
+    if (!history::Fetch(card, &kept) || kept.bytes.size() > kBuffer) {
+        gView.count = std::min(history::Gathered(), kCards);
+        gView.at -= gView.at > card, gView.own -= gView.own > card;
+        return false;
+    }
+    TakeKept(kept);
+    gView.at = card;
+    return true;
 }
 
 // ============================================================================ the page
@@ -328,7 +478,7 @@ u8* Component(u8* world, u32 handle) {
 Ref MakeRef(u8* object, u8* world) { return {object, world, At<u32>(object, 0x18)}; }
 bool Lives(const Ref& r, u8* world) { return r.object && r.world == world && Component(world, r.handle) == r.object; }
 
-Ref gDriver, gList;
+Ref gDriver, gList, gSaveList;
 struct Copy {
     int source = -1;  // slot; -1: none is being copied
     bool done = false;
@@ -350,7 +500,7 @@ int NextEmpty(int slot, int step) {
     return -1;
 }
 
-void Refill(u8* driver, u8* world) {
+ALONE void Refill(u8* driver, u8* world) {
     settings::Touch();  // the numbers
     __wrap_Fn_710092CD64(driver, world);
 }
@@ -358,6 +508,54 @@ void Scroll(u8* driver, u8* world, int step) {
     ShowFrom(gSaves, gRow[0] + step);
     Refill(driver, world);
     Fn_710092BABC(driver, world, &At<u32>(driver, kChosen));
+}
+ALONE int SlotOfSaves(u8* driver, u8* world) {  // whose two saves the page shows
+    for (int r = kRows; r < At<int>(driver, kRowCount); r++)
+        if (u8* row = Component(world, Handle(driver, r)); row && At<u32>(row, kEntry) - kRows < (u32)kRows) return gRow[At<u32>(row, kEntry) - kRows];
+    return -1;
+}
+constexpr char kCardMark[] = "Port card ";  // and its number: where a card has the room for a new game (Build.cpp)
+// The cards are copies of the game's row; its driver knows five rows only. Each is filled as the driver does it, with its save in the table.
+u8* gCard[kCards];
+ALONE void FindCards(u8* own, u8* world) {
+    for (u8*& card : gCard) card = nullptr;
+    for (u32 i = 0; i < kComponents; i++) {
+        u8* const o = At<u8*>(world, 0x570160 + (size_t)i * 16);
+        if (!o || (At<u32>(o, 0x18) & 0x1FFFF) != i || At<u8*>(o, 0) != At<u8*>(own, 0) || !At<u8*>(o, kData)) continue;
+        const char* const mark = &At<char>(At<u8*>(o, kData), kDataRoom);
+        const int card = std::strncmp(mark, kCardMark, sizeof kCardMark - 1) ? -1 : mark[sizeof kCardMark - 1] - '0';
+        if (card >= 0 && card < kCards) gCard[card] = o;
+    }
+}
+ALONE void FillCard(u8* card, u8* own, u8* driver, u8* world) {
+    At<u32>(card, kEntry) = At<u32>(own, kEntry);
+    Fn_710092CE9C(card, world, &At<u8*>(driver, 192));
+}
+u8* OwnRow(u8* driver, u8* world) {  // the automatic save's
+    for (int r = kRows; r < At<int>(driver, kRowCount); r++)
+        if (u8* row = Component(world, Handle(driver, r)); row && At<u32>(row, kEntry) >= (u32)kRows) return row;
+    return nullptr;
+}
+ALONE void NoFocus(u8* card, u8* world) {  // as the game does it with its rows: one can have it from the last time
+    if (card) Fn_710092CE54(card, world, 1);
+}
+ALONE void FillCards(u8* driver, u8* world) {
+    u8* const own = OwnRow(driver, world);
+    if (!own) return;
+    FindCards(own, world);
+    for (int k = 0; k < kCards; k++) NoFocus(gCard[k], world);
+    if (gView.count < 2) return;
+    for (int k = 0; k < gView.count;) {
+        if (!View(k)) continue;
+        if (gCard[k]) FillCard(gCard[k], own, driver, world);
+        k++;
+    }
+    TakeOwn();
+}
+int CardAt(u8* list, u8* world) {  // what has the focus: 0 the save of the station, 1 the game's own row, from 2 on the cards; -1: nothing
+    for (int i = 0; i < 2 + kCards; i++)
+        if (u8* o = Component(world, At<u32*>(list, 0xD0)[i]); o && At<int>(o, 0x80) == 4) return i;
+    return -1;
 }
 void ScrollTarget(u8* driver, u8* world, int slot, bool down) {
     ShowFrom(gSaves, down ? slot - (kRows - 1) : slot);
@@ -375,6 +573,7 @@ void ScrollTarget(u8* driver, u8* world, int slot, bool down) {
 
 void Mode(u8* driver, u8* world, int mode) {
     gDriver = MakeRef(driver, world);
+    if (mode != kPickSave) CloseView();
     NeedLoaded(gSaves);
     if (mode == kPick) {
         if (gCopy.source >= 0 && !gCopy.done) SetRows(gSaves, gCopy.rows);  // given up
@@ -433,6 +632,7 @@ void Changed(u32 entry, bool current) {
 static std::array<int, kRows> gBeforeRead;
 void BeforeRead(u8* saves) {
     gSaves = saves;
+    CloseView();
     DropStore();
     gBeforeRead = gRow;
     SetRows(saves, {0, 1, 2});
@@ -446,17 +646,22 @@ void AfterRead(u8* saves) {
         gLast = played;
         SetRows(saves, gBeforeRead);
         SetCurrent(saves);
+        // the next automatic save takes the place of one from before there was the list of them
+        if (const int slot = played % kSlots; State(slot + kSlots) && !settings::AtStart(settings::BossRush) && !KeptAuto(slot)) KeepAuto(slot, false);
     } else if (gLast >= 0 && RowOf(gLast % kSlots) < 0) {
         ShowFrom(saves, gLast % kSlots - 1);
     }
 }
 void Emptied(u8* saves) {
     gSaves = saves;
+    if (std::exchange(gView.aside, false)) Fn_71000410C8(&gView.entry), gView.entry = {};
+    CloseView();
     DropStore();
     gLoaded = false;
 }
 void JustStarted() {
     gRow = {0, 1, 2}, gLast = -1, gLoaded = false;
+    gView = {};
 }
 
 ALONE bool HasRoom() {
@@ -494,6 +699,7 @@ static std::array<int, kRows> gBefore;
 static u32 gBeforeCurrent;
 void BeforeWrite(u8* saves) {
     gSaves = saves;
+    TakeOwn();
     NeedLoaded(saves);
     gBefore = gRow, gBeforeCurrent = At<u32>(saves, kCurrent);
     SetRows(saves, {0, 1, 2});
@@ -501,9 +707,16 @@ void BeforeWrite(u8* saves) {
 }
 void AfterWrite(u8* saves) {
     Save(saves);
+    KeepAutoOnce();
     SetRows(saves, gBefore);
     At<u32>(saves, kCurrent) = gBeforeCurrent;
 }
+
+void Autosaved(u32 entry) {
+    if (entry < 2 * kRows) (entry < (u32)kRows ? gStation : gAuto) = (int)StateOf(entry) % kSlots;
+}
+void AskHistory(bool title) { history::Open(title, kHistory); }
+void TickHistory() { history::Follow(kHistory); }
 
 int Slot() { return gLast < 0 ? -1 : gLast % kSlots; }
 int Seen() { return gSeen; }
@@ -561,6 +774,68 @@ bool TickList(u8* list, u8* world) {
     return false;
 }
 
+bool CardUsed(int card, u8* world) {
+    if (!gSaves || !Lives(gDriver, world) || !IsPage(gDriver.object)) return card < 0;
+    if (const int slot = SlotOfSaves(gDriver.object, world); card < 0 && slot != gView.slot) {
+        OpenView(slot);
+        FillCards(gDriver.object, world);
+        settings::Touch();  // the dates
+    }
+    return card < 0 ? gView.count < 2 : gView.count > 1 && card < gView.count;
+}
+bool HasCards(u8* list) { return gView.count > 1 && gSaveList.object == list; }
+int64_t SaveDate(int item) { return item < 2 ? gView.dates[item] : gView.count > 1 && item - 2 < gView.count ? history::DateOf(item - 2) : 0; }
+void CardFocused(u8* list, u8* world, int card) {
+    gSaveList = MakeRef(list, world);
+    if (card < 0 || card >= gView.count || gView.count < 2 || card == gView.at || !Lives(gDriver, world)) return;
+    View(card);
+    Refill(gDriver.object, world);  // the game's row, whose state decides what A leads to
+}
+ALONE void DropOwn() {
+    Fn_71000410C8(&gView.entry);
+    gView.entry = {}, gView.aside = false, gView.own = gView.at;
+}
+ALONE void NoteChosen(bool good) { Log("slots: automatic save %d of %d is the one of slot %d now%s", gView.at + 1, gView.count, gView.slot + 1, good ? "" : ", but not in the file"); }
+void CardChosen() {
+    if (!gView.aside || !gSaves) return;
+    // now, not with its first save: the game reads its file again before the level starts, and whoever falls there comes back to this one
+    DropOwn();
+    NoteChosen(WriteAll(gSaves));
+}
+bool TickSaves(u8* list, u8* world) {
+    static int before = 0, there = -1;
+    static int64_t at = 0, again = 0;
+    if (gSaveList.object != list || !Lives(gSaveList, world) || At<int>(list, 0xC8) < 2 || At<int>(list, 0xC8) > 2 + kCards) return false;
+    const bool cards = gView.count > 1;
+    const int items = cards ? 2 + gView.count : 2;  // its items that show: the game and the pointer go to all it has
+    At<int>(list, 0xC8) = items;
+    if (!At<u8>(list, 0x105)) return false;
+    const int64_t now = Ms();
+    const int across = pcmenu::LeftRight(), dir = across ? 2 * across : pcmenu::UpDown();  // -2 left, 2 right, -1 up, 1 down
+    if (now - at > 200) before = dir;  // held since before the list took input: no press
+    const bool fresh = dir != before;
+    before = dir, at = now;
+    const auto go = [&](int from, int to) {
+        const u32* items = At<u32*>(list, 0xD0);
+        u8 *a = Component(world, items[from]), *b = Component(world, items[to]);
+        if (a && b) pcmenu::Focus(a, b, world);
+    };
+    const int focus = CardAt(list, world), was = std::exchange(there, focus);
+    if (focus != was) again = now + 350;  // the press can reach the list before it is seen here, or the pointer did it
+    if (const int own = cards ? 2 + gView.own : 1; focus >= items || (cards && focus == 1)) return go(focus, there = own), true;  // on one that does not show
+    if (!cards || focus < 0 || !dir) return false;
+    if ((!fresh || focus != was) && now < again) return true;
+    again = now + (fresh ? 350 : 130);
+    const int card = focus - 2, last = gView.count - 1;
+    int to = focus;
+    if (focus == 0) to = dir == 1 ? 2 : 0;
+    else if (across) to = (card % kCardColumns == 0) == (across > 0) && card + across <= last ? focus + across : focus;
+    else if (dir < 0) to = card < kCardColumns ? 0 : focus - kCardColumns;
+    else if (card / kCardColumns < last / kCardColumns) to = 2 + std::min(card + kCardColumns, last);
+    if (to != focus) go(focus, there = to);
+    return true;
+}
+
 }  // namespace port::slots
 
 // ============================================================================ the game's functions
@@ -582,7 +857,9 @@ void __wrap_Fn_710092CD64(u8* driver, u8* world) {
 }
 
 u64 __wrap_Fn_710092C954(u8* driver, u8* world, const u8* payload) {
-    if (gSaves && IsPage(driver)) Mode(driver, world, At<int>(payload, 8));
+    if (!gSaves || !IsPage(driver)) return __real_Fn_710092C954(driver, world, payload);
+    const int mode = At<int>(payload, 8);
+    Mode(driver, world, mode);
     return __real_Fn_710092C954(driver, world, payload);
 }
 

@@ -20,3 +20,33 @@
     f32 s = sinf(half);
     return {c, s * ax, s * ay, s * az};
 }
+
+// v turned by q: q * v * conj(q)
+[[gnu::always_inline]] inline Vec3 Rotate(const Quat& q, const Vec3& v) {
+    f32 vx = v.x, vy = v.y, vz = v.z;
+    f32 qy = q.y, qz = q.z, qx = q.x, qw = q.w;
+    f32 tw = qx * vx + vy * qy + qz * vz;
+    f32 tx = qw * vx + qy * vz - vy * qz;
+    f32 ty = qw * vy + vx * qz - vz * qx;
+    f32 tz = qw * vz + qx * vy - vx * qy;
+    Vec3 r;
+    r.x = tx * qw + qx * tw - ty * qz + qy * tz;
+    r.y = ty * qw + qy * tw - tz * qx + qz * tx;
+    r.z = tz * qw + qz * tw - tx * qy + qx * ty;
+    return r;
+}
+
+// v turned back by q: conj(q) * v * q
+[[gnu::always_inline]] inline Vec3 RotateBack(const Quat& q, const Vec3& v) {
+    f32 vx = v.x, vy = v.y, vz = v.z;
+    f32 qy = q.y, qz = q.z, qx = q.x, qw = q.w;
+    f32 tw = qx * vx + vy * qy + qz * vz;
+    f32 tx = qw * vx - qy * vz + vy * qz;
+    f32 ty = qw * vy - qz * vx + vz * qx;
+    f32 tz = qw * vz - qx * vy + vx * qy;
+    Vec3 r;
+    r.x = tx * qw + qx * tw + ty * qz - qy * tz;
+    r.y = ty * qw + qy * tw + tz * qx - qz * tx;
+    r.z = tz * qw + qz * tw + tx * qy - qx * ty;
+    return r;
+}

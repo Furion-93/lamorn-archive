@@ -93,7 +93,7 @@ console; what changes is up to you.
 **Quality of life**
 - Every cutscene can be skipped, even the first time, and so can the film before the title; the gallery in the title menu shows the film cutscenes you have seen again
 - Work in progress, off by default: a title screen and some story scenes that the game draws itself instead of playing a film
-- Ten save slots instead of three, plus automatic backups that the launcher can restore
+- Ten save slots instead of three, plus automatic backups that the launcher can restore; the last six autosaves of a slot to choose from
 - Quick menu over the running game and up to four settings profiles, for example for TV and laptop
 - Photo mode with a free camera, and screenshots as PNG
 - Loading without a frame rate limit; the game pauses when you switch windows or the controller drops out

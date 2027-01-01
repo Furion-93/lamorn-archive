@@ -200,8 +200,9 @@ struct IdQuad {
 
 // 0x71001C92C4
 bool IdQuad::Equals(const IdQuad& other) const {
-    return mId == other.mId && mWords[0] == other.mWords[0] && mWords[1] == other.mWords[1] &&
-           mWords[2] == other.mWords[2] && mWords[3] == other.mWords[3];
+    auto value = mWords[0];
+    return mId == other.mId && value == other.mWords[0] && mWords[1] == other.mWords[1] &&
+           mWords[2] == other.mWords[2] && mWords[3] == other.mWords[3];  // warm 5
 }
 
 struct U32Pair {

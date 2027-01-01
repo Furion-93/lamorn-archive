@@ -10,6 +10,9 @@ void SmallArray<EnumRef, 32>::Reserve(size_t count);
 template <>
 void SmallArray<EnumRef, 32>::Add(EnumRef&& item);
 
+// HeapItems::Add as a function of its own
+void AddToHeap(HeapItems<EnumRef>* items, EnumRef& item) __asm__("Fn_710064FB24");  // 0x710064FB24
+
 struct EntityTable;  // a part of the world, at 0x38 of it
 // the names of the bits
 struct MarkNames;
@@ -62,9 +65,16 @@ template <>
     ReserveInline(count);
 }
 // 0x71008E0848
-template <>
-[[gnu::noinline]] void SmallArray<EnumRef, 32>::Add(EnumRef&& item) {
-    AddInline(static_cast<EnumRef&&>(item));
+template <> [[gnu::noinline]] void SmallArray<EnumRef, 32>::Add(EnumRef&& item) {  // hot
+    [[clang::noinline]] MoveToHeapFor((s64)mState.mCount + 1);
+    if (mState.mIsOnHeap) {
+        AddToHeap(&mHeap, item);
+        mItems = mHeap.mItems;
+    } else {
+        new (mInline.Data() + mInline.mCount) EnumRef(static_cast<EnumRef&&>(item));  // cold
+        ++mInline.mCount;  // cold
+    }
+    ++mState.mCount;
 }
 
 // M: equiv EQUAL (100 %)

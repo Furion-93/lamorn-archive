@@ -126,10 +126,10 @@ struct AppResUnk18Item {
 
 void DestroyAppResUnk18Items(u8* begin, u8* end) __asm__("Fn_710030DB10");
 // 0x710030DB10
-void DestroyAppResUnk18Items(u8* begin, u8* end) {
+[[gnu::cold]] void DestroyAppResUnk18Items(u8* begin, u8* end) {
     for (AppResUnk18Item* it = (AppResUnk18Item*)begin; it != (AppResUnk18Item*)end; it++) {
         if (it->mCtrl && DropCount((s32*)(it->mCtrl + 8)) == 0)
-            Free(it->mCtrl);
+            Free(it->mCtrl);  // warm 100
     }
 }
 

@@ -94,7 +94,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 **Komfort**
 - Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal, ebenso der Film vor dem Titelbild; gesehene Film-Zwischensequenzen zeigen die Extras im Titelmenü noch einmal
 - In Arbeit, ab Werk aus: ein Titelbild und einige Szenen der Handlung, die das Spiel selbst zeichnet, statt einen Film zu zeigen
-- Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt
+- Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt; die letzten sechs automatischen Stände eines Platzes zur Auswahl
 - Schnellmenü über dem laufenden Spiel und bis zu vier Einstellungsprofile, etwa für Fernseher und Laptop
 - Fotomodus mit freier Kamera und Bildschirmfotos als PNG
 - Laden ohne Bildratengrenze; Pause, wenn du das Fenster wechselst oder der Controller ausfällt

@@ -7,10 +7,10 @@ void InitPool(Pool96* pool) __asm__("_Z15InitFixedPool58P11FixedPool58");  // 0x
 
 // 0x7100A6B594
 void InitPool(Pool96* pool) {
-    pool->mSlots[95].mNextFree = nullptr;
 #pragma clang loop unroll(full)
     for (s32 i = 0; i < 95; i++)
         pool->mSlots[i].mNextFree = &pool->mSlots[i + 1];
-    pool->mMap.Clear();
     pool->UseSlots();
+    pool->mSlots[95].mNextFree = nullptr;
+    pool->mMap.Clear();
 }

@@ -20,7 +20,7 @@ public:
     u32 GetType() const;                                  // 0x7100F9F324
     void Activate(StateContext* ctx);                     // 0x7100C21BC4, vtable slot 4
     void OnStateChange(StateContext* ctx, Message* msg);  // 0x7100F9F1C0, vtable slot 7, empty
-    bool InitState(StateContext* ctx);                    // 0x7100F9F1C4, vtable slot 10, true: no timer found
+    u32 InitState(StateContext* ctx);                     // 0x7100F9F1C4, vtable slot 10, true: no timer found
 
     // called through the BlendTargetList of a counter or timer: ApplyBlend, ActivateTargets and PrepareTargets
     void ApplyBlend(StateContext* ctx, SenderInfo* sender, BlendTargetData* data, f32 blend);  // 0x7100C21CE8, vtable slot 13

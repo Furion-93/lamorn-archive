@@ -4,6 +4,7 @@
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
 #include "ui/LoopTimerComponent.h"
+#include "util/Opaque.h"
 
 u32 CCurveDriverComponent::GetType() const {
     return kTypeCurveDriver;
@@ -32,12 +33,43 @@ void CCurveDriverComponent::Activate(StateContext* ctx) {
 
 void CCurveDriverComponent::OnStateChange(StateContext* ctx, Message* msg) {}
 
+// FindTimer written out: the original's search is not the one of FindSibling.
 // 0x7100F9F1C4
-bool CCurveDriverComponent::InitState(StateContext* ctx) {
-    if (!FindTimer(ctx))
-        return true;  // cold
-    mActive = false;
-    return false;
+[[gnu::cold]] u32 CCurveDriverComponent::InitState(StateContext* ctx) {
+    const Entity* entity = Opaque(mEntity);
+    const u32* types = entity->mTypes;
+    u64 count = entity->mTypeCount;
+    const u32* handle;
+    const u32* it = types;
+    if (count) {
+        const u32* end = types + count;  // cold
+        do {                             // cold
+            if (*it == kTypeLoopTimer)   // cold
+                goto found;              // cold
+            ++it;                        // cold
+        } while (it != end);             // cold
+        handle = &kNoComponent;          // cold
+        goto done;                       // cold
+    } else {                             // cold
+        it = Opaque(types);              // cold
+    }
+found:
+    if (it != types + count)
+        handle = &entity->mComponents[it - types];
+    else
+        handle = Opaque(Opaque(&kNoComponent));  // cold
+done:
+    u32 timer = *handle;  // hot
+    mTimer = timer;
+    u32 isMissing;
+    if (timer == kNullHandle) {                        // cold
+        ActivateLater(EntitiesOf(ctx), this, nullptr);  // cold
+        isMissing = 1;                                 // cold
+    } else {
+        isMissing = Opaque(0u);
+        mActive = false;
+    }
+    return isMissing;
 }
 
 // 0x7100C21CE8

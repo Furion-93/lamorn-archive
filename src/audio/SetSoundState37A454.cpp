@@ -41,12 +41,9 @@ Handle PlayAt(Entity* entity, const Matrix34* at, u8* desc, u32 flags, f32 volum
 Vec3 Position(Beam* self, void* arg) __asm__("_Z9Get3E6530P9Obj3E6530Ph");
 void SetBeamSound(Beam* self, void* arg, s32 state) __asm__("fn_710037A454");
 
-// M: the matrix copy is inlined (the original calls memcpy for 0x2C bytes) and the frame differs;
-// Status M: equiv --no-step-in (Dec 2026): 0 different, 100 % covered in 57 inputs (only the matrix's
-// stack address differs; its contents agree).
 // 0x710037A454
-void SetBeamSound(Beam* self, void* arg, s32 state) {
-    if (self->mSoundState == state && IsSlotPlayingInline(&self->mMainSlot))
+[[gnu::cold]] void SetBeamSound(Beam* self, void* arg, s32 state) {
+    if (state == self->mSoundState && IsSlotPlayingInline(&self->mMainSlot))
         return;
     self->mSoundState = state;
     switch (state) {
@@ -54,11 +51,12 @@ void SetBeamSound(Beam* self, void* arg, s32 state) {
         if (self->mHasStartSound)
             self->mMainSlot = Play(self->mEntity, self->mStartSound, 0, 1.0f).mId;
         if (self->mHasPlacedSound) {
+            auto placedSound = self->mPlacedSound;
             Vec3 pos = Position(self, arg);
             Entity* entity = self->mEntity;
             Matrix34 at = entity->mPlace->mToWorld;
             SetPositionOf(at, pos);
-            self->mPlacedSlot = PlayAt(entity, &at, self->mPlacedSound, 0, 1.0f).mId;
+            self->mPlacedSlot = PlayAt(entity, &at, placedSound, 0, 1.0f).mId;
         }
         break;
     case kBeamRunning:

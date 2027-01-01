@@ -1102,7 +1102,7 @@ u64 __wrap__Z10Init8F7564P9Obj8F7564Phjj(u8* saves, u8* game, u32 slot, u32 head
     mp4x_finish_saved(game, finishes);
     SetRound(slot, Now());
     if (slot < port::slots::kRows) sHintWanted = true;  // the player saved, not the game by itself
-    if (slot < kSlotCount) SetTaken(&sSlotTaken[StateOf(slot)], &sTaken), port::slots::Changed(slot, true);
+    if (slot < kSlotCount) SetTaken(&sSlotTaken[StateOf(slot)], &sTaken), port::slots::Changed(slot, true), port::slots::Autosaved(slot);
     return result;
 }
 

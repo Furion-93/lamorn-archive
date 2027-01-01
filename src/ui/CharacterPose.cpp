@@ -31,7 +31,6 @@ typedef AnimatedCharacter::ValueBlock PoseValueBlock;
     } while (next);  // cold
 }
 
-// M: the order of rare blocks; equiv EQUAL (100 %)
 // 0x71000A7C9C
 [[gnu::noinline]] void FrameMemory::Swap() {
     SwapMemory(this);  // hot

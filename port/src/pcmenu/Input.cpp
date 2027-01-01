@@ -373,12 +373,15 @@ int TakeTabs() { return gTabPress.exchange(0); }
 void PressForGame(int button) { gCloseWith = button, gCloseAt = Ms(); }
 void CloseMap() { PressForGame(NpadButton_Minus); }
 
-static std::atomic<int> gUpDown{0};
-void Gave(uint64_t buttons, int32_t leftY) {
+static std::atomic<int> gUpDown{0}, gLeftRight{0};
+void Gave(uint64_t buttons, int32_t leftY, int32_t leftX) {
     const bool down = buttons & Bit(NpadButton_Down) || leftY < -AnalogStickMax / 2, up = buttons & Bit(NpadButton_Up) || leftY > AnalogStickMax / 2;
     gUpDown = (int)down - (int)up;
+    const bool right = buttons & Bit(NpadButton_Right) || leftX > AnalogStickMax / 2, left = buttons & Bit(NpadButton_Left) || leftX < -AnalogStickMax / 2;
+    gLeftRight = (int)right - (int)left;
 }
 int UpDown() { return gUpDown; }
+int LeftRight() { return gLeftRight; }
 
 void HoldBack() { gRelease = true; }
 

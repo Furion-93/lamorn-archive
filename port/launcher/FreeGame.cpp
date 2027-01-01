@@ -35,6 +35,7 @@
 #include "port/PcMenu.h"
 #include "port/Port.h"
 #include "port/RecompLauncher.h"
+#include "port/SafeWrite.h"
 #include "port/SaveCopies.h"
 #include "port/Settings.h"
 #include "port/Weather.h"
@@ -853,12 +854,13 @@ bool Unfinished(const u8* world) {
 }
 
 [[gnu::noinline]] void KeepSaves() noexcept {  // before a journey, beside the copies of src/fs/Fs.cpp
+    port::safe::Wait();
     std::error_code ec;
     std::string folder = port::GetConfig().savePath;
     while (folder.size() > 1 && (folder.back() == '/' || folder.back() == '\\')) folder.pop_back();
     for (std::filesystem::directory_iterator it(port::HostPath(folder), ec), end; !ec && it != end; it.increment(ec)) {
         std::error_code one;
-        if (it->is_regular_file(one)) port::saves::KeepDated(it->path(), port::HostPath(folder + "_backup"), one);
+        if (it->is_regular_file(one) && it->path().extension() != ".new") port::saves::KeepDated(it->path(), port::HostPath(folder + "_backup"), one);
         if (one) port::Log("free roam: no copy of the save before the journey: %s", one.message().c_str());
     }
 }

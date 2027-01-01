@@ -8,9 +8,8 @@
 void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, TwoReferences* msg) __asm__(
     "_Z18FireMatchingCEE484P16CEntityComponentP12StateContextPvP9MsgCEE484");
 
-// m: the fire blocks are not split and tail-duplicated like in the original (block layout only)
 // 0x7100CEE484
-void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, TwoReferences* msg) {
+[[gnu::cold]] void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, TwoReferences* msg) {
     if (!IsActiveState(self->mFlags))
         return;
     {
@@ -18,26 +17,26 @@ void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, 
         FilteredConnectionIter it = BeginConnectionsOf(self, 0x2BCF040C, kFilterReference, &query);
         Connection* end = query.mList->End();
         {
-            while (it.mConnection != end) {                           // warm 1
-                Connection* conn = it.mConnection;                    // warm 1
+            while (it.mConnection != end) {
+                Connection* conn = it.mConnection;
                 if (GetReference(conn) == msg->mFirstReference) {     // warm 1
-                    ConnectionArgs args(&gEmptyKeyedObject);          // cold
-                    SenderInfo sender;                                // cold
+                    ConnectionArgs args(&gEmptyKeyedObject);  // cold
+                    SenderInfo sender;
                     FillSender(sender, self->mId);  // cold
                     FireConnection(self, ctx, conn, &args, &sender);  // cold
                 }  // cold
-                it.Next();  // warm 1
+                it.Next();  // warm 5
             }
         }
     }
     FilteredConnectionQuery query;
     FilteredConnectionIter it = BeginConnectionsOf(self, 0xD90A4AE3, 0xA2CB6284, &query);
     Connection* end = query.mList->End();
-    while (it.mConnection != end) {                           // warm 1
-        Connection* conn = it.mConnection;                    // warm 1
+    while (it.mConnection != end) {
+        Connection* conn = it.mConnection;
         if (GetReference(conn) == msg->mSecondReference) {    // warm 1
             ConnectionArgs args(&gEmptyKeyedObject);          // cold
-            SenderInfo sender;                                // cold
+            SenderInfo sender;
             FillSender(sender, self->mId);  // cold
             FireConnection(self, ctx, conn, &args, &sender);  // cold
         }  // cold

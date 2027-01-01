@@ -23,6 +23,7 @@
 #include "Radio.h"
 #include "RandoList.h"
 #include "SaveSlots.h"
+#include "port/SaveHistory.h"
 #include "nn/oe.h"
 #include "nn/settings.h"
 #include "nvn/nvn_port.h"
@@ -395,6 +396,8 @@ bool OurOption(u8* message, u8* world) {
             EditSeed();
         } else if (n == kNewSeedRow) {
             settings::NewSeed();
+        } else if (n == kHistoryRow) {
+            port::slots::AskHistory(&Newest() == &gTitle);
         } else if (n >= kAchRow) {
             return true;  // only to be read
         } else if (n >= kTitleRow) {
@@ -514,7 +517,7 @@ std::u16string Value(Row row, int n) {
             }
             return Fitted(s, lang);
         }
-        if (n == kNewSeedRow) return u"";
+        if (n == kNewSeedRow || n == kHistoryRow) return u"";
         if (n >= kAchRow) return Fitted(port::achievements::LineOf(n - kAchRow, lang).value, lang);
         if (n >= kDesignRow) return BikeValue(n, lang);
         if (n >= kLogRow) return u"";  // LogText, ListText
@@ -758,6 +761,12 @@ void Upper(std::u16string* s) {
 
 bool gFocusChanged = false;  // the row with the focus is a setting that is not at its standard: Y sets it back
 
+// "Select Save Type": when a save was made (SaveSlots.cpp)
+[[gnu::noinline]] void SaveDateText(int item, std::u16string* out) {
+    const std::string text = port::history::DateText(port::slots::SaveDate(item));
+    *out = std::u16string(text.begin(), text.end());
+}
+
 #ifndef MP4_BUILD
 #define MP4_BUILD ""  // tools/x86link.py: the commit
 #endif
@@ -798,6 +807,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         if (const char* mark = port::slots::MarkInRow(key[13] - '0')) *out = Fitted(Text(mark, Language()), Language());
         return true;
     }
+    if (key.size() == 14 && !key.compare(0, 13, "Port_SaveDate")) return SaveDateText(key[13] - '0', out), true;
     const int category = Newest().Category();
     if (key == "MenuTitle_Settings") {  // the heading of the pause menu names our page
         const bool ours = &Newest() == &gPause && category >= 0 && Ms() - gPause.runs < 600;
@@ -856,6 +866,7 @@ void UpdateTexts(u8* world) {
         if (Ms() - again > 250) again = Ms(), settings::Touch();  // these words go away by themselves
     for (int n = 0; n < settings::kKeyActions; n++) InUse(n);
     port::profiles::Follow();
+    port::slots::TickHistory();
     const u32 g = settings::Generation();
     if (done == g) return;
     std::vector<u8*> build;
@@ -894,11 +905,14 @@ bool Place(u8* o, float* x, float* y) {
     return *x > -40 && *x < 40 && *y > -400 && *y < 400;
 }
 
-void FocusOn(u8* from, u8* to, u8* world) {
+}  // namespace
+void port::pcmenu::Focus(u8* from, u8* to, u8* world) {
     At<u32>(from, 0x2AC) = At<u32>(to, 0x18);
     At<float>(from, 0x2B0) = 0;
     MoveFocus(from, world, At<u32>(from, 0x18));
 }
+namespace {
+void FocusOn(u8* from, u8* to, u8* world) { port::pcmenu::Focus(from, to, world); }
 
 // ---- the tabs of the gallery (src/pcmenu/Gallery.cpp)
 struct {
@@ -967,6 +981,16 @@ void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries, bool ro
     }
     const int view = it[0].x < -3 ? 9 : 7;
     int hit = -1;
+    if (port::slots::HasCards(list)) {
+        for (int a = 0; a < (int)it.size(); a++) {
+            const Item& i = it[(size_t)a];
+            if (i.index == 1 || !Place(i.o, &dx, &dy)) continue;
+            if (i.index ? port::slots::CardUsed(i.index - 2, world) && p.x > dx && p.x < dx + kCardWidth && p.y < dy && p.y > dy - kCardHeight
+                        : p.x > -6.2f && p.x < 5.6f && p.y > 0.55f && p.y < 2.35f) hit = a;
+        }
+        it.resize(hit < 0 ? 0 : it.size());
+        rows = 0;
+    }
     for (int a = 0; a < (int)it.size() && hit < 0; a++) {
         const Item& i = it[(size_t)a];
         if (i.index >= rows || (options && (i.index < first || i.index >= first + view))) continue;
@@ -1213,6 +1237,7 @@ GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messag
         if (id == kResetAsk) return SwitchTo(self, world, message, f, gTitle.current == 0);
         if (PageSwitch(gTitle, self, world, message, f) || PageSwitch(gPause, self, world, message, f) || PageSwitch(gBike, self, world, message, f)) return 0;
         if (id == kFigure) return gFigure.Set(self, world), SwitchTo(self, world, message, f, !Overview());
+        if (id >= kCardRow && id <= kCardRow + port::slots::kCards) return SwitchTo(self, world, message, f, port::slots::CardUsed((int)(id - kCardRow) - 1, world));
         if (id == kCovers) return SwitchTo(self, world, message, f, gTab == kTabSettings);
         if (id >= kUse && id < kUse + kTitleRows) return SwitchTo(self, world, message, f, TitleUsed((int)(id - kUse)));
         if (id >= kGrey && id < kGrey + settings::kIds) {
@@ -1305,6 +1330,8 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
     if (id == kMainOpens || id == kMainCloses) return gMainOpen = id == kMainOpens, 0;
     if (id == kNoteLeft) return gLeftList.Set(self, world), 0;
     if (id >= kSlotRow && id < kSlotRow + port::slots::kRows) return port::slots::RowFocused(self, world), 0;
+    if (id >= kCardRow && id <= kCardRow + port::slots::kCards) return port::slots::CardFocused(self, world, (int)(id - kCardRow) - 1), 0;
+    if (id == kCardPress) return port::slots::CardChosen(), 0;
     for (PageSet* s : {&gTitle, &gPause, &gBike})
         if (id >= s->list && id < s->list + kPages + 1) {
             s->lists[id - s->list].Set(self, world);
@@ -1320,7 +1347,7 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
     for (PageSet* s : {&gTitle, &gPause, &gBike})
         if (s->current >= 0 && s->lists[s->current].Get(world) == list) set = s;
     port::slots::TickList(list, world);
-    const bool focus = UpdateList(list, world, seconds, At<u8>(list, 0x105) && (set || LongColumn(list)));
+    const bool focus = port::slots::TickSaves(list, world) ? false : UpdateList(list, world, seconds, At<u8>(list, 0x105) && (set || LongColumn(list)));
     AfterList(list, world, set, focus);
 }
 GAME void __wrap__ZN15CListController4TickEP12StateContextf(u8* list, u8* world, float seconds) {

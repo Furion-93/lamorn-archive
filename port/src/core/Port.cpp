@@ -5,6 +5,7 @@
 #include "port/Screenshot.h"
 #include "port/Port.h"
 #include "port/Profiles.h"
+#include "port/SafeWrite.h"
 #include "port/SaveCopies.h"
 #include "port/SaveShared.h"
 #include "port/Settings.h"
@@ -479,6 +480,7 @@ bool Initialize(const Config& config) {
 void Shutdown() {
     if (!gInitialized) return;
     settings::Flush();
+    safe::Wait();
     HidShutdownDevices();
     nvn::gl::StopReadBacks();
     nvn::gl::FinishStores(3);

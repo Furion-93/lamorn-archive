@@ -33,24 +33,26 @@ struct SmallTarget {
     void Set(const Source* src) __asm__("_ZN12TargetDD7C603SetEPK12SourceDD7C60");  // 0x7100DD7C60
 };
 
-// M: the original keeps a separate sxtw for the table index (not folded into the load); the
-// volatile floats reproduce its unpaired, in-order stores
 // 0x7100DD7C60
 void SmallTarget::Set(const Source* src) {
     mParams = src->mParams;
     mIndex = mParams.mIndex;
-    s32 value = mParams.mMode;
-    if (value == -1)
-        value = kTable[mIndex];
-    mTableValue = value;
+    auto mode = mParams.mMode;
+    if (mode == -1)
+        mode = kTable[mIndex];
+    mTableValue = mode;
     m68 = 1.0f;
+    auto mParamsF0 = mParams.mF[0];
     m6C = 1.0f;
     m5C = mParams.mF[1];
-    m50 = mParams.mF[0];
+    auto mParamsF5 = mParams.mF[5];
+    m50 = mParamsF0;
+    auto mParamsF2 = mParams.mF[2];
     m64 = mParams.mF[3];
-    m60 = mParams.mF[2];
-    m58 = mParams.mF[5];
-    m4C = mParams.mF[4];
+    m60 = mParamsF2;
+    auto mParamsF4 = mParams.mF[4];
+    m58 = mParamsF5;
+    m4C = mParamsF4;
 }
 
 extern const s32 kModeOfIndex[] __asm__("kTableDD97EC");  // 0x71013CE304

@@ -531,7 +531,7 @@ void Poll() {  // gLock held
                 if (blocked) s.buttons = 0, pcmenu::HoldBack();
                 else s.buttons = pcmenu::Filter(s.buttons, &blocked);
                 if (blocked) s.leftX = s.leftY = s.rightX = s.rightY = 0;
-                pcmenu::Gave(s.buttons, s.leftY);
+                pcmenu::Gave(s.buttons, s.leftY, s.leftX);
             }
             LimitStick(&s.leftX, &s.leftY);
             LimitStick(&s.rightX, &s.rightY);

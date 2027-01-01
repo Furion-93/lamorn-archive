@@ -96,6 +96,7 @@ public:
     void SetPosition(int entity, Vec3 v);
     void Move(int entity, float dy);  // one entity, not its children
     void Shrink(int entity, float factor);
+    void Scale(int entity, float x, float y);
 
     Bytes Prop(int i, uint32_t prop) const;                  // empty: none
     void SetProp(int i, uint32_t prop, const Bytes& value);  // same size as before

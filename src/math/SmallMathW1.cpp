@@ -50,15 +50,17 @@ struct RayFrame {
 Vec3 RayFramePoint(const RayFrame* f);  // 0x71004DA3E8
 
 // origin + column 1 * distance
-// m: load/multiply scheduling differs
 // 0x71004DA3E8
 Vec3 RayFramePoint(const RayFrame* f) {
+    auto frame03 = f->mFrame.m[0][3];
+    auto frame13 = f->mFrame.m[1][3];
+    auto frame23 = f->mFrame.m[2][3];
     Vec3 dir = UpOf(f->mFrame);
     f32 d = f->mDistance;
     f32 x = dir.x * d;
-    f32 y = dir.y * d;
+    f32 y = d * dir.y;
     f32 z = dir.z * d;
-    return {f->mFrame.m[0][3] + x, f->mFrame.m[1][3] + y, f->mFrame.m[2][3] + z};
+    return {x + frame03, y + frame13, z + frame23};
 }
 
 // v minus its projection on axis (axis of unit length), arguments swapped against RejectFromAxis

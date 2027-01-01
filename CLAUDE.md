@@ -33,7 +33,7 @@ tool output stay English, README is English, README.de.md is its longer German f
   Large functions: `inlines.py <name>` lists inline copies of done functions with their offsets;
   `inlines.py --shared` finds blocks shared with other (also open) functions, `--pairs` groups the
   open functions that share code: give one group to one session.
-- Nearly matching? Try `permute.py` (up to about 5 instructions off), `refit.py`, `rewrite.py`, `blockfit.py` (block order, loops), `formfit.py` (small generic functions from a template), `switchfit.py` (if-trees over ids -> switch), `rarefit.py` (lifted code with blocks behind the `ret`), `liftfix.py` (lifted calls, searches, ParamSet lookups, element loops, blocks behind the function, stack buffers) or `coldsearch.py <name>` before editing by hand.
+- Nearly matching? Try `massfit.py 20 <name> --write` first (thousands of forms in half a minute), then `permute.py` (up to about 5 instructions off), `refit.py`, `rewrite.py`, `blockfit.py` (block order, loops), `formfit.py` (small generic functions from a template), `switchfit.py` (if-trees over ids -> switch), `rarefit.py` (lifted code with blocks behind the `ret`), `liftfix.py` (lifted calls, searches, ParamSet lookups, element loops, blocks behind the function, stack buffers) or `coldsearch.py <name>` before editing by hand.
 - M->O: `matchsrc.py` lists M/m whose original code equals an O function's up to addresses/immediates
   (copy that O source form); `matchsrc.py <name>` shows the template and the differing instructions.
 - Behaviour check of M/m: `equiv.py <name|addr>`.

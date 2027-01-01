@@ -4,6 +4,7 @@
 #include "math/Abs.h"
 #include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/QuatMath.h"
 #include "math/RowSum.h"
 #include "util/FastMath.h"
 
@@ -89,17 +90,7 @@ Quat QuatFromEuler(const EulerAngles& e) {
 
 // 0x71001FC7D0: q * v * conj(q)
 Vec3 QuatRotate(const Quat& q, const Vec3& v) {
-    f32 vx = v.x, vy = v.y, vz = v.z;
-    f32 qy = q.y, qz = q.z, qx = q.x, qw = q.w;
-    f32 tw = qx * vx + vy * qy + qz * vz;
-    f32 tx = qw * vx + qy * vz - vy * qz;
-    f32 ty = qw * vy + vx * qz - vz * qx;
-    f32 tz = qw * vz + qx * vy - vx * qy;
-    Vec3 r;
-    r.x = tx * qw + qx * tw - ty * qz + qy * tz;
-    r.y = ty * qw + qy * tw - tz * qx + qz * tx;
-    r.z = tz * qw + qz * tw - tx * qy + qx * ty;
-    return r;
+    return Rotate(q, v);
 }
 
 static inline void LerpNormalize(Quat* out, const Quat& a, const Quat& b, f32 s) {
@@ -218,17 +209,7 @@ Vec3 QuatRotateInv(const Quat& q, const Vec3& v) __asm__("_Z19QuatRotateInvDDADF
 
 // 0x7100DDADF4: conj(q) * v * q
 Vec3 QuatRotateInv(const Quat& q, const Vec3& v) {
-    f32 vx = v.x, vy = v.y, vz = v.z;
-    f32 qy = q.y, qz = q.z, qx = q.x, qw = q.w;
-    f32 tw = qx * vx + vy * qy + qz * vz;
-    f32 tx = qw * vx - qy * vz + vy * qz;
-    f32 ty = qw * vy - qz * vx + vz * qx;
-    f32 tz = qw * vz - qx * vy + vx * qy;
-    Vec3 r;
-    r.x = tx * qw + qx * tw + ty * qz - qy * tz;
-    r.y = ty * qw + qy * tw + tz * qx - qz * tx;
-    r.z = tz * qw + qz * tw + tx * qy - qx * ty;
-    return r;
+    return RotateBack(q, v);
 }
 
 Quat QuatFromAxisAngle(const Vec3& axis, const f32& angle) __asm__("_Z17QuatFromAxisAngleRK5QVec3RKf");  // 0x71006A0250

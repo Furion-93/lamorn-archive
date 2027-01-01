@@ -115,8 +115,6 @@ const ResourceTypeDesc* GetResourceTypeDesc(u32 type) {
     case 'LSCN': desc = &kLegacyScanResourceDesc; break;
     case 'ELC2': desc = &kElectric2ParticleSystemResourceDesc; break;
     case 'SHGR': desc = &kShaderGraphResourceDesc; break;
-    case 'CMID': desc = &kMIDIResourceDesc; break;
-    case 'MPHC': desc = &kMemoryPlaceholderContentDesc; break;
     case 'LDTA': desc = &kLooseDataResourceDesc; break;
     case 'TERR': desc = &kTerrainResourceDesc; break;
     case 'CBNK': desc = &kAudioSampleBankResourceDesc; break;
@@ -143,6 +141,8 @@ const ResourceTypeDesc* GetResourceTypeDesc(u32 type) {
     case 'ROOM': desc = &kRoomResourceDesc; break;
     case 'LPT2': desc = &kLegacyPathfinding2ResourceDesc; break;
     default: break;
+    case 'CMID': desc = &kMIDIResourceDesc; break;
+    case 'MPHC': desc = &kMemoryPlaceholderContentDesc; break;
     }
     return desc;
 }

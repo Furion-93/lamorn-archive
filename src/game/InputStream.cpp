@@ -64,18 +64,17 @@ u64 CInputStream::ReadLongLong() {  // hot 100000
 bool CInputStream::Skip(u64 count) {
     u64 pos = mPos;
     for (u64 left = count; left != 0;) {
-        u64 avail = mSize - pos;
-        u64 step = SmallerOf(left, avail);
-        if (step == 0) {
+        u64 step = SmallerOf(left, (mSize - pos));  // cold
+        if (step == 0) {  // cold
             if (!SkipUnbuffered(left))  // cold
-                return false;  // cold
-            break;  // cold
+                return false;
+            break;
         }
         pos += step;
         left -= step;
     }
-    mPos = pos;
     mTotalRead += count;
+    mPos = pos;
     return true;
 }
 

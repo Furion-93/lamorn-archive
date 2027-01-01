@@ -376,6 +376,105 @@ void FinishedAutosave(Scene& s) {
     s.AddLink(kAutomatic, lSecond, s.Guid(kIsFinished));
 }
 
+// The same page: all automatic saves the port has kept of the slot (launcher/SaveSlots.cpp), as cards in two columns. A card is the game's row, smaller:
+// picture, area, play time, and when it was made. With one save only the game's row shows as ever.
+void EarlierAutosaves(Scene& s) {
+    constexpr int kList = 2197, kGroupOfRow = 20934, kItem = 18672, kItemc = 3820, kPress = 8493, kOpens = 6141, kEntry = 4580, kName = 2501, kPlain = 18835, kCards = 6;
+    constexpr int kFrame = 18692, kGlow = 18693, kBack = 18694, kPicture = 18698, kTitle = 18690, kTime = 18691, kItems = 18695, kScans = 18696, kDifficulty = 18697, kDifficultyc = 3561, kStation = 18705, kStationDifficulty = 18730, kStationTitle = 18723;
+    constexpr int kFilled = 8496, kDetails[] = {8497, 6145};
+    constexpr uint32_t kSaveText = 0x1C99566A, kFades = 0xB85D6790;
+    constexpr float kSize = 0.6f, kText = 0.65f;
+    Require(s.ComponentOf(kItem, kMenuItem) == kItemc && s.ComponentOf(kDifficulty, kMenuText) == kDifficultyc && s.ComponentOf(kStationDifficulty, kMenuText) >= 0 && s.Type(kEntry) == 0x8B306E38, "row of the automatic save");
+    Require(s.Type(kList) == 0x07EDF6B2 && s.Links(kList).size() == 2 && s.Find(s.Links(kList)[1].target) == kItem, "list of the save types");
+    // whether it shows is asked when the page opens
+    Is(s.Disconnect(kItem, mActivate, s.Guid(kFilled)), 1, "automatic save");
+    std::vector<Map> cards;
+    for (int k = 0; k < kCards; k++) cards.push_back(s.Clone(kGroupOfRow, s.Parent(kGroupOfRow)));
+    auto ask = [&](uint32_t message, const Map* card) {
+        const auto of = [&](int i) { return card ? card->at(i) : i; };
+        const Map m = s.Clone(kPlain, s.Parent(kGroupOfRow));
+        int sw = -1;
+        for (const auto& [from, to] : m)
+            if (s.Type(to) == kSwitch) sw = to;
+        Require(sw >= 0, "switch");
+        s.ClearConns(sw);
+        s.Connect(kOpens, sRelay, message, sw);
+        s.Connect(sw, sTrue, mActivate, of(kBack));
+        s.Connect(sw, sTrue, mEval, of(kFilled));
+        for (int e : {kBack, kTitle, kTime, kScans, kItems, kDifficulty, kPicture, kFrame, kGlow}) s.Connect(sw, sFalse, mDeactivate, of(e));
+        return sw;
+    };
+    const int own = ask(kCardRow, nullptr);
+    // when the save was made: one more text, which does what the difficulty does
+    auto addDate = [&](int item, int difficulty, int n) {
+        const int text = s.ComponentOf(difficulty, kMenuText), row = s.Parent(item);
+        std::vector<int> parts;
+        for (int e : s.Subtree(row)) {
+            parts.push_back(e);
+            for (int c : s.Components(e)) parts.push_back(c);
+        }
+        const Map m = s.Clone(difficulty, s.Parent(difficulty));
+        s.SetProp(m.at(text), pTextKey, s.TextRef("Port_SaveDate" + std::to_string(n)));
+        int faded = 0;
+        for (int i : parts) {
+            if (s.Type(i) != kSaveText)
+                for (const Conn& c : s.Conns(i))
+                    if (c.target == s.Guid(difficulty) || c.target == s.Guid(text)) s.Connect(i, c.state, c.msg, m.at(c.target == s.Guid(text) ? text : difficulty), c.sdec, c.sdap);
+            if (s.Type(i) != kFades) continue;
+            for (const Link& l : s.Links(i))
+                if (l.target == s.Guid(difficulty)) s.AddLink(i, l.kind, s.Guid(m.at(difficulty))), faded++;
+        }
+        Require(faded == 1, "colours of a save");
+        return m.at(difficulty);
+    };
+    const int ownDate = addDate(kItem, kDifficulty, 1), stationDate = addDate(kStation, kStationDifficulty, 0);
+    s.Connect(own, sFalse, mDeactivate, ownDate);
+    for (const auto& [date, title] : {std::pair{ownDate, kTitle}, std::pair{stationDate, kStationTitle}}) {
+        const Vec3 at = s.Position(title);
+        s.SetPosition(date, {2.68f, at.y + 0.19f, at.z});
+    }
+    std::vector<int> asks;
+    for (int item : {kItem, kStation}) s.Connect(s.ComponentOf(item, kMenuItem), sFocus, kCardRow, kList);
+
+    const Vec3 corner = s.Position(kBack);
+    for (int k = 0; k < kCards; k++) {
+        const Map& m = cards[(size_t)k];
+        asks.push_back(ask(kCardRow + 1 + (uint32_t)k, &m));
+        s.SetProp(m.at(kEntry), 0x7C78847F, "Port card " + std::to_string(k) + "     ");
+        const int itemc = m.at(kItemc);
+        s.Connect(itemc, sFocus, kCardRow + 1 + (uint32_t)k, kList);
+        Is(s.Disconnect(itemc, sPress, s.Guid(kPress)), 1, "press on the automatic save");  // ours first: the game loads what is there then
+        s.Connect(itemc, sPress, kCardPress, kList);
+        s.Connect(itemc, sPress, mEval, kPress);
+        const int difficulty = m.at(kDifficulty), date = addDate(m.at(kItem), difficulty, 2 + k);
+        s.Connect(asks[(size_t)k], sFalse, mDeactivate, date);
+
+        const float x = corner.x + (float)(k % 2) * (11.72f - kCardWidth), y = corner.y - (float)(k / 2) * (kCardHeight + 0.1f);
+        for (int e : {kFrame, kBack}) s.Scale(m.at(e), kCardWidth / 11.72f, kSize);
+        s.Scale(m.at(kGlow), kSize, kSize);
+        s.Scale(m.at(kPicture), kSize, kSize);
+        for (int e : {kFrame, kGlow, kBack, kPicture}) {
+            Vec3 p = s.Position(e);
+            p.x = x + kSize * (p.x - corner.x), p.y = y + kSize * (p.y - corner.y);
+            s.SetPosition(m.at(e), p);
+        }
+        const float left = x + 1.95f;
+        const auto text = [&](int from, int e, float dx, float dy) {
+            s.Shrink(e, kText);
+            s.SetPosition(e, {left + dx, y - dy, s.Position(from).z});
+        };
+        constexpr float kSecond = 1.72f;  // two columns as in the big rows, and the date below them
+        text(kTitle, m.at(kTitle), kText * (s.Position(kTitle).x - s.Position(kScans).x), 0.18f);
+        text(kScans, m.at(kScans), 0, 0.49f);
+        text(kItems, m.at(kItems), 0, 0.67f);
+        text(kTime, m.at(kTime), kSecond, 0.49f);
+        text(kDifficulty, difficulty, kSecond, 0.67f);
+        text(kDifficulty, date, 0, 0.85f);
+        s.SetPosition(m.at(kItem), {x, y, corner.z});  // for the pointer
+        s.AddListEntry(kList, m.at(kItem), 2 + k, k ? cards[(size_t)k - 1].at(kItem) : kItem);
+    }
+}
+
 // The film before the title screen: a second after its start a listener waits for a button, but only once there is a save. Now always.
 void SkipIntro(Scene& s) {
     constexpr int kFilmRuns = 6172, kHasSave = 8051, kListens = 7414;
@@ -472,6 +571,7 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vec
     UnlockHard(s);
     AddSaveSlots(s);
     FinishedAutosave(s);
+    EarlierAutosaves(s);
     constexpr int kPage = 20945, kListEntity = 18820, kList = 2199, kOptions = 7622;
     constexpr int kOpen = 6191, kClose = 6199, kReset = 6195, kResetEntity = 18821, kHidePage = 6192, kPageLayout = 3329, kPlain = 18835;
     constexpr int kInputOn = 6193, kInputOff = 6194, kHiddenItem = 19188, kTestPicture = 18830;

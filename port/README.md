@@ -393,8 +393,10 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
   abgebildet; `..` wird abgelehnt, damit nichts aus dem Mount herausführt.
 - Dateien (64-Bit-Offsets, RomFS-Archive über 2 GB gehen), Verzeichnisse, Anlegen/Löschen/Umbenennen,
   `SetFileSize`, Speicherplatzabfragen, `GetSaveDataSize`. Eine Datei kann nur einmal zum Schreiben offen sein.
-- Spielstände werden direkt geschrieben: `Commit`/`CommitSaveData` tun nichts, und das Journal der Konsole
-  (nicht übernommene Änderungen verwerfen) ist nicht nachgebaut.
+- Spielstände werden sicher geschrieben (`port/SafeWrite.h`): Eine zum Schreiben geöffnete Datei im Save-Ordner ist eine Kopie, `<Name>.new`.
+  Nach dem Schließen bringt ein eigener Thread sie auf die Platte und setzt sie in einem Schritt an die Stelle der alten. Bei einem Absturz oder
+  Stromausfall ist also immer der alte oder der neue Stand ganz da. Ging das Schreiben schief, bleibt der alte. Lesen, Löschen und das Ende des Programms
+  warten darauf. `Commit`/`CommitSaveData` tun sonst nichts, das Journal der Konsole ist nicht nachgebaut.
 - Vor der ersten Änderung eines Laufs wird die Spielstand-Datei in `<Save-Ordner>_backup` gesichert: `.first` ist der
   älteste Stand und wird nie ersetzt, `.last` der Stand vor dem letzten Lauf, der gespeichert hat. Dazu kommen bis zu zehn Kopien mit
   Datum (`save.bin.2026-12-22_19-15-31`, `port/SaveCopies.h`); der Launcher zeigt sie auf der Seite „Spielstände“ und holt sie zurück. Diese Spielversion
@@ -671,6 +673,17 @@ Plätze, deshalb rollt die Liste nach der Wahl der Quelle zum nächsten leeren.
   (`FinishedAutosave` in `src/pcmenu/Build.cpp`).
 - Oben rechts in der Zeile steht „Randomizer“ oder „Freies Spiel“, wenn der Stand zuletzt damit gespeichert wurde (beides zugleich
   gibt es nicht). Stände aus „Freies Spiel“ von vor dieser Anzeige bekommen sie beim nächsten Speichern.
+- **Frühere automatische Stände** (PC-Einstellungen, Seite System): Das Spiel behält je Platz nur einen automatischen Stand. Die letzten sechs, also
+  den jetzigen und fünf davor, legt der PC-Bau in `<Save-Ordner>/autosaves` ab, ein Stand je Datei (`src/core/SaveHistory.cpp`). Im Titelmenü lässt sich einer
+  in seinen Platz zurückholen, die Liste zeigt Datum, Gebiet und Spielzeit. Der bisherige bleibt in der Liste, der Stand von der Speicherstation ändert sich
+  nicht. Im Pausemenü geht das nicht, weil das laufende Spiel ihn beim nächsten automatischen Speichern ersetzen würde. Löscht man einen Platz, bleiben
+  seine früheren Stände liegen. Im Boss-Rush gibt es keine.
+- **Alle automatischen Stände auf „Wähle eine Speichermethode“**: Hat ein Platz mehrere, stehen sie unter dem Stand der Speicherstation als Karten in zwei
+  Spalten, der neueste zuerst (`EarlierAutosaves` in `src/pcmenu/Build.cpp`, Ablauf in `launcher/SaveSlots.cpp`). Man wählt mit oben/unten und links/rechts oder
+  der Maus. Jede Karte ist eine verkleinerte Kopie der Zeile des Spiels und zeigt Bild, Gebiet, Scans, Items, Spielzeit, Schwierigkeit und Datum. A lädt den Stand, er ist
+  dann der automatische des Platzes; „Zurück“ ändert nichts. Mit nur einem Stand bleibt die große Zeile des Spiels.
+  Das Datum steht auch beim Stand der Speicherstation. Das Spiel merkt es sich nicht, der PC-Bau hält es beim Speichern in `autosaves/stations.txt` fest;
+  bei Ständen von vorher bleibt das Feld leer.
 - `save.bin` enthält immer die Plätze 1–3 im Format des Spiels. Ein älterer Bau liest sie unverändert.
 - Die Plätze 4–10 stehen in `slots_4_to_10.bin` daneben (Kennung, Version, Prüfsumme). Die Datei entsteht erst, wenn
   einer dieser Plätze benutzt wird, und wird erst vollständig neu geschrieben und dann umbenannt. Lässt sie sich nicht

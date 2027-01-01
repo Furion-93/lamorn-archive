@@ -31,13 +31,16 @@ enum : uint32_t {
     kFigure = 0x50435A00,     // is the picture of Vi-O-La to be seen: "Overview" shares the state of her page
     kCovers = 0x50435A01,     // her page closes: do the parts it shares with the options stay
     kSlotRow = 0x50435500,    // + row of the page with the save slots: it got the focus, to its list
+    kCardRow = 0x50435510,    // the page behind it, + 0 one of the game's own rows, + 1 + card: it got the focus, to its list; does it show, to a switch
+    kCardPress = 0x50435508,  // A was pressed on a card
     kQuitGame = 0x50435100,   // "Quit Game" in the main menu, to its list
 };
+constexpr float kCardWidth = 5.78f, kCardHeight = 1.03f;  // of the cards for the automatic saves of a slot
 constexpr int kLogRows = 12;  // of the page "RadioLog": the newest lines
 constexpr int kTitleRows = 25;  // of the bike's list of titles: 24 at a time and the row for the next ones
 constexpr int kDareRows = 8;  // the records of port/Challenges.h: a time for each course, then three feats
 constexpr int kListRows = 11;  // of the page "RandoList" (launcher/RandoList.inc): keys, hint, items, areas
-enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kListRow = kLogRow + kLogRows, kDesignRow = kListRow + kListRows, kTitlesRow, kKmRow, kTimeRow, kSpeedRow, kDareRow /* courses, jump, drift, row */, kTitleRow = kDareRow + kDareRows,
+enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kHistoryRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kListRow = kLogRow + kLogRows, kDesignRow = kListRow + kListRows, kTitlesRow, kKmRow, kTimeRow, kSpeedRow, kDareRow /* courses, jump, drift, row */, kTitleRow = kDareRow + kDareRows,
        kAchRow = kTitleRow + kTitleRows, kActions = kAchRow + achievements::kRows };
 constexpr int kPages = 20;  // the list of categories, then the categories
 

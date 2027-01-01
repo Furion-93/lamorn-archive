@@ -347,16 +347,15 @@ struct RectList {
     bool Contains(const u8* pos) const __asm__("_ZNK15RectList10318108ContainsEPKh");  // 0x7101031810
 };
 
-// M: the original tests the x range with one ccmp and walks the entries with two pointers.
 // 0x7101031810
-bool RectList::Contains(const u8* pos) const {
+[[gnu::cold]] bool RectList::Contains(const u8* pos) const {
     if (mCount == 0)
         return false;
+    RectEntry* end = mRects + mCount;
     s32 x = pos[0];
     s32 y = pos[1];
-    RectEntry* end = mRects + mCount;
     for (RectEntry* r = mRects; r != end; r++) {
-        if (r->mMinX <= x && x <= r->mMaxX && r->mMinY <= y && y <= r->mMaxY)
+        if (r->mMinX <= x & x <= r->mMaxX && r->mMinY <= y & y <= r->mMaxY)
             return true;
     }
     return false;

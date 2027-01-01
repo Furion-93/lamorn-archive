@@ -20,6 +20,10 @@ Most of the new things for the picture ran with a software renderer only so far.
   second visit on; on the first one the work is spread over several pictures. Not measured ([#42](https://github.com/Furion-93/lamorn-archive/issues/42))
 
 **Saves**
+- **Safe saving:** a save is written as a copy and put in place in one step. After a crash or a power cut the old save or the new one is there, whole
+- **Earlier autosaves:** the game keeps one autosave for each slot, the port now the last six. When you load a slot with more than one, they stand below the
+  save of the station as cards with picture, area, play time and date. "Earlier Autosaves" on the page System puts one back on the title screen. Your
+  save from the station does not change. They begin with this version, and the boss rush has none
 - **After the finale the world stays as it was:** a finished game keeps its world, its map and all scans as before the Chrono Tower, those of the
   tower included. Until now the world was reset and the map was gone. Games that were already reset are not repaired
 
@@ -91,7 +95,8 @@ Most of the new things for the picture ran with a software renderer only so far.
 - Fixed: four calls of the game were answered with 0. That made angles of turns in some animations wrong and could mute single sounds
 
 **Code**
-- 273 more functions match byte for byte (74,396 now)
+- 697 more functions match byte for byte (74,820 now)
+- New tool `tools/massfit.py`: tries thousands of forms of a function in half a minute
 
 ## v0.4.2 (2026-12-30)
 

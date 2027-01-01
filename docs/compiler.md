@@ -3443,3 +3443,125 @@ dahinter. `include/stream/ReadRare.h` hat dafür `ReadLongRareLast`, `ReadLongRa
   ausgeschrieben, sonst fällt der Schutz (`__cxa_guard_acquire`) weg (`0x71008661D0`).
 - **Größenvergleich mit gerundeter Differenz:** `cset` aus `fnmul`/`fmsub` heißt: Eine Seite des Skalarprodukts ist negiert, nicht der
   Vergleich gedreht (`0x71012CCD24`).
+
+## Hunderte Formen in einem Compilerlauf; gezählte Datensätze (`tools/massfit.py`, 31.12.2026)
+
+- **`tools/massfit.py`** übersetzt bis zu 1200 Fassungen einer Funktion in einer Datei, jede mit eigenem Eintrag im Profil. Das sind
+  einige tausend Versuche in einer halben Minute statt etwa 40. Das Profil enthält nur diese Einträge: Die Schwellen für heiß und
+  kalt stehen in den Schaltern (`build.profile_flags`), das 41 MB große Gesamtprofil ändert den Code nicht. Treffer werden danach
+  vereinfacht, solange sie weiter passen.
+- **Listen aus Schlüssel, Ziel und Pflicht** (`KeyBinding`, `ResolveBindings`): Alle Felder der Reihe nach, aber ein Ziel oder ein
+  Pflichtfeld früher oder später gesetzt als die Nachbarn. Die Reihenfolge der `str` ist nur mit einer Suche zu finden, die Form
+  selbst ist überall dieselbe (`src/unk/SmallBindings1.cpp`).
+- **Gezählte Datensätze** (Basistabelle `g_7101788160`): zuerst die Werte in lokale Variablen lesen, dann Tabelle der Basisklasse,
+  Typnummer und Zähler, danach die Werte, zuletzt die Tabelle der Klasse (`src/unk/SmallRecords2.cpp`).
+- **`[[gnu::cold]]`** erklärt Konstanten, die aus dem Speicher geladen statt mit `mov`/`movk` gebaut werden, und ein gemeinsames `ret`
+  für mehrere Rückgaben.
+- **Aufruf am Ende trotz Zeiger auf eine lokale Variable:** Der Parameter der gerufenen Funktion braucht `NOCAPTURE`.
+- **`adrp; add; ldr` auf eine Globale, wo wir `adrp; ldr` haben:** Das Original griff über die GOT zu, die Variable braucht
+  `ENGINE_API` (sichtbar nach außen); der Linker macht aus dem Laden der Adresse ein `add` (`0x7100D5A6FC`).
+- **Tabelle mit `sxtw` als Index:** ein `switch`, kein Feld.
+- **Listen von Mitgliedszeigern** passen direkt mit `(object->*method)(a)`.
+- **Nicht initialisierter Wert, zurückgegeben als `has & result`:** zwei `u32`, von denen nur einer in beiden Zweigen gesetzt wird.
+
+## Übersetzter Code mit `massfit.py`; Suchen in ungeordneten Feldern (`tools/liftrules.py`, 01.01.2027)
+
+`src/lifted` besteht aus Registern als Variablen, Sprungmarken und Umwandlungen um jeden Ausdruck. Die Regeln für
+geschriebenen Code greifen dort kaum. `massfit.py` nimmt für diese Dateien eigene Regeln: Zähler für die Abschnitte
+zwischen Sprungmarken, Operanden vertauscht oder beide hinter `Opaque()`, `Opaque()` an anderer Stelle, eine eigene
+Variable für einen Wert, `c ? a : b` als Sprung. Von 260 Funktionen, die nur noch 1 oder 2 Befehle entfernt waren, löste das
+28 in je 12 Sekunden. Große Funktionen (über etwa 1500 Byte) brachten in dieser Zeit nichts.
+
+Ein allein stehendes `sxtw x10, w8; lsl x11, x10, #2; mov x10, x9` vor einer Suchschleife ist eine Hilfsfunktion, die einen
+Wert in einem Feld sucht und sonst das Ende liefert:
+
+```cpp
+T* FindValue(T* it, T* end, V value) { for (; it != end; ++it) if (*it == value) return it; return end; }
+u32* it = FindValue(ids, ids + count, id);
+if (it != ids + count) { if (it + 1 != ids + count) *it = ids[count - 1]; --self->mCount; }
+```
+
+Steht die Schleife direkt in der Funktion, fasst der Compiler beides zu `sbfiz` zusammen (`src/unk/SmallErase1.cpp`).
+
+## Kleine Funktionen in Gruppen: Aufrufe je Zweig, Anlegen mit Zähler, Sortierhilfen (01.01.2027)
+
+Runde 37 (M nach O) hat rund 80 kleine Funktionen neu geschrieben, die vorher nur als übersetzter Code dastanden. Was
+dabei fehlte, war fast immer eine dieser Formen:
+
+- **Ein Aufruf steht in jedem Zweig und wird erst spät zusammengelegt** (`include/fs/FileRequests.h`, `FindInfo`): den
+  Aufruf je Zweig schreiben und das gemeinsame Ende als eigenen Block behalten, `return Opaque(&gNone);`. Wählt das
+  Original dort mit `csel`, hilft im Zweig für „nicht gefunden“ ein `__builtin_assume(id != 0)`: so bleibt er ein
+  eigener Block, bis der späte Durchgang ihn zusammenlegt.
+- **Objekt und Zähler in einem Block anlegen** (`src/util/MakeOwnedObjects.cpp`, neun Funktionen, alle auf Anhieb): erst
+  der Zähler, dann die vtable des Blocks, dann das Objekt mit seiner vtable als erstem Eintrag der Initialisiererliste.
+  Zurückgegeben wird ein Typ mit eigenem Kopierkonstruktor, damit er über `x8` läuft.
+- **Umzug auf den Heap** (`src/util/SmallArrayMove.cpp`): der Code steht fest, offen sind nur die Häufigkeiten; eine
+  Suche über wenige Werte je Block findet sie in Sekunden.
+- **Drei Elemente sortieren** (`src/util/SortThree.cpp`): `[[gnu::cold]]` und gewöhnliches Vertauschen. Liest das
+  Original 16 Bytes, schreibt aber 8 + 4, hat der Typ einen eigenen Konstruktor: dann gehören die Füllbytes am Ende
+  nicht zur Kopie.
+- **Summen über Elemente eines Feldes** (`src/physics/HullPoints1AD394.cpp`): die Elemente zuerst als benannte Referenz
+  nehmen, dann stehen alle Adressrechnungen vorn.
+- **„Setzen, wenn der andere gesetzt ist“** (`src/physics/ShapeBoundsInit.cpp`): in beiden Zweigen nur den Wert der
+  Markierung bestimmen und ihn am Ende einmal speichern; die alte Markierung vor dem Kopieren lesen.
+- **Zeiger auf eine lokale Variable als Argument:** mit `__attribute__((noescape))` am Parameter darf danach wieder ein
+  Endaufruf stehen.
+- **Viele `const`-Referenzen auf Zwischenwerte** (`Update6A5C64`, `Start8B5970`): die Werte im Aufruf selbst bilden statt
+  in Variablen davor; die Plätze auf dem Stack und die Reihenfolge der Speicherungen folgen dann dem Original.
+- **`[[clang::noinline]] Aufruf();`** als Anweisung hält einen einzelnen Aufruf außen, ohne die Funktion zu ändern.
+- **Markierungen bei `template <>`:** pgo.py findet die Funktion nur, wenn `template <>` in derselben Zeile steht wie der
+  Name (`SmallArray<EnumRef, 32>::Add` in `src/game/DamageFilter.cpp`).
+
+Die Suche nach Varianten liefert bei einem Rest größer null auch Fassungen mit anderer Bedeutung (vertauschte
+Konstanten, fehlende Zweige). Nur eine Fassung ohne jeden Unterschied darf ungelesen bleiben.
+
+## Kleine Funktionen in Gruppen: Drehungen, Löschen in kleinen Feldern, sortierte Karten (01.01.2027)
+
+Runde 38 (M nach O) hat rund 70 weitere kleine Funktionen von Hand geschrieben. Die Formen, die dabei gefehlt haben:
+
+- **Drehen mit einem Quaternion** (`include/math/QuatMath.h`, `Rotate` und `RotateBack`): die Werte in der Reihenfolge
+  y, z, x, w lesen und die Teilsummen benennen; dann stimmt der eingesetzte Code auch in den Aufrufern
+  (`src/math/FrameTransforms31CB70.cpp`).
+- **Vektorrechnung ohne `fmadd`:** Operatoren als kleine Funktionen mit `[[gnu::always_inline, gnu::nodebug]]`, und jeden
+  Zwischenschritt als benannten Vektor.
+- **Löschen in einem Feld mit Platz im Inneren** (`src/util/SmallArrayErase.cpp`, sieben Funktionen): den Unterschied der
+  beiden Stellen mit `Opaque((s32)first - (s32)last)` zusammenhalten, sonst wird er auf den Zähler verteilt.
+- **Einfügen in eine sortierte Karte** (`src/util/SortedMapInsert.cpp`): den Index der Stelle zuerst in eine eigene Variable
+  legen und danach erst zum Anfang der Werte zählen.
+- **Ein Aufruf behält die Adresse seiner Argumente nicht**, wenn die gerufene Funktion im Original in derselben Datei stand:
+  `__attribute__((noescape))` an den Parametern und `noexcept` (`ListensTo`, 0x71009C86A0). `[[gnu::pure]]` allein
+  genügt nicht.
+- **Ziel vor dem Aufruf berechnen** (`ConstructA49C48`): `*to = *NoGuid();` mit `to` als Variable davor; in
+  `self->mSecond = *NoGuid();` kommt die Adresse erst nach dem Aufruf.
+- **`ldrsw` für einen Zähler, der danach größer null ist:** `Opaque((s64)count)`, und den Vergleich mit 32 Bits
+  (`TakeRow`, 0x71009005AC).
+- **`nop; adr` im Original** ist `adrp; add`, vom Linker verkürzt: kein Unterschied im Quelltext.
+
+## Kleine Funktionen in Gruppen: Objekte hinter einem Handle, Suchen bis zum Endzeiger (01.01.2027)
+
+Runde 39 (M nach O) hat 50 weitere kleine Funktionen von Hand geschrieben. Die Formen, die dabei gefehlt haben:
+
+- **Frage an das Objekt hinter einem Handle** („es ist da und sagt ja“, `src/world/ObjectLookups2B97FC.cpp`):
+  `[[gnu::cold]]` und zwei Variablen `isThere` und `result`. Die Zweige ohne Objekt setzen nur
+  `isThere = Opaque(0u)` mit eigenen Zählern (`// count 500` für das leere Handle, `// count 200` für nicht gefunden),
+  am Ende steht `return isThere & result;`. Gegenstück „fehlt oder ja“: `isMissing = Opaque(1u)` und
+  `return (isMissing | result) & 1;` (`src/world/ObjectPosts8A81F4.cpp`).
+- **`mov x0, xzr; b <zurück zum Aufruf>`:** der Aufruf bekommt auch das leere Objekt. Treffer springen mit `goto found`,
+  davor steht `t = Opaque((Thing*)nullptr); // count 200` (`src/world/ObjectActions65BBB4.cpp`).
+- **Zeiger wählen statt Werte** (`csel` zweier Adressen, dann ein `ldr`): beide Zeiger vorher als Variablen anlegen und
+  `*(bedingung ? own : common)` schreiben; `Opaque(&feld)` hält das `add`.
+- **Suche in einer Liste mit `subs` statt `adds`:** mit Endzeiger und `do … while (it != end)`. Mit einem eigenen
+  Restzähler zählt clang von minus n aufwärts (`CCurveDriverComponent::InitState`).
+- **Reihenfolge der Parameter:** die Sicherungen am Anfang (`mov x19, x4; …; fmov s9, s0; mov w23, w1`) stehen in
+  umgekehrter Reihenfolge der Signatur, Kommazahlen eingeschlossen.
+- **`mov w0, w0` oder `and x2, x20, #0xffffffff` vor einem Aufruf:** das Argument ist eine Struktur aus einem `u32`
+  (`struct Word`, `src/unk/SmallMethodsEC40E8.cpp`).
+- **Zwischenwerte im Aufruf selbst** (`SendEF20C`): eine Nachricht, die nur für einen Aufruf gebaut wird, direkt als
+  Argument bilden; dann liegt der leere Zeiger darin vor ihr auf dem Stack.
+- **Nicht gesetztes Ergebnis auf einem seltenen Weg:** `else __asm__("" : "=r"(r)); // cold` ergibt den Block, der nur
+  zurückspringt (`Test89C2C`).
+- **Produkt ohne `fmadd`:** das Produkt in einer eigenen Anweisung benennen (`f32 flat = up * 0.0f;`).
+- **Bits nachladen** (`Next50450`): beide Wege bestimmen nur Rest und Verschiebung, die gemeinsame Rechnung steht danach.
+
+Die schnelle Suche vergleicht keine Ziele von Aufrufen und Endaufrufen: bei Verteilern mit vielen Zielen vertauscht sie
+die Fälle. Solche Fassungen erst mit `check.py` glauben.

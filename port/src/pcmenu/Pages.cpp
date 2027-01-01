@@ -53,7 +53,7 @@ std::vector<Category> Make() {
         {"GameMode", {Set(FreeGame), Set(BossRush), Set(Randomizer), Set(CrystalCount), Set(Horde), Set(VarmisGuest), Set(ChipShots), Set(LiveAll), Set(IntroFlight), Set(LiveEnding), Set(LiveScenes), Set(FastTravel), Set(AfterFinish)}},  // and a row for each page below it
         {"Profiles", {{Row::Action, kProfileRow, "Profile1", "Profile"}, {Row::Action, kProfileRow + 1, "Profile2", "Profile"},
                       {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
-        {"System", {Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(TitlePlace), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
+        {"System", {Head("Saves"), {Row::Action, kHistoryRow, "SaveHistory", "SaveHistory"}, Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(TitlePlace), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
     };
     c.push_back({"PicturePage", {Set(FieldOfView), Set(Upscaling), Set(Upscaler), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening), Set(Smoothing), Set(Gradients),
                                  Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(TextureMemory), Set(ObjectDetail)}, "Graphics"});
@@ -285,6 +285,7 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     for (int a = 0; a < kKeyActions; a++)
         if (kActionLabels[a][0] == '=') put(LabelKey("Bind_" + std::to_string(a)), fitted(kActionLabels[a] + 1), kLabel);
     for (int row = 0; row < 3; row++) for (const char* key : {"Port_SlotNo", "Port_SlotMark"}) put(key + std::to_string(row), "-", kValue);  // save slots
+    for (int item = 0; item < 8; item++) put("Port_SaveDate" + std::to_string(item), "-", kValue);
     put(kOverviewTitle, fitted(Text("Overview", lang)), "MenuTitle_Settings");  // in capitals while it runs, as every title
     put("Port_Gal_L", std::string("\x0E\x01\0\x02\uCD77", 7), kLabel), put("Port_Gal_R", std::string("\x0E\x01\0\x02\uCD78", 7), kLabel);  // the pictures of L and R
     put("Port_MenuMode", fitted(Text("R_MenuRush", lang)), kLabel);

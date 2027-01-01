@@ -191,20 +191,20 @@ bool MoveCrowdSound(CrowdSound* self, CharacterInstances*, const CrowdSoundStep*
 }
 
 // the place 0 counts as none if there are animations
-// M: block order; no difference on 240 hand-made states (100 %)
 // 0x710014C618
 [[gnu::noinline]] bool CrowdSoundOptions::Move(CharacterInstances* instances, CrowdSound* sound,
                                                const CrowdSoundStep* step) const {
     bool goesOn = true;
     if (mFlag != (u32)-1) {
-        bool value = true;
-        goesOn = GetPoseFlag(GetUsedCharacterAt(instances, sound->mPlace), mFlag, &value);
-    } else if (sound->mIds) {
-        goesOn = sound->mPlace &&
-                 HasAnyId(AtOffset<CrowdSoundIds>(sound, sound->mIds), GetUsedCharacterAt(instances, sound->mPlace));
+        auto place = GetUsedCharacterAt(instances, sound->mPlace);  // cold
+        bool value = true;  // cold
+        goesOn = GetPoseFlag(place, mFlag, &value);  // cold
+    } else if (sound->mIds) {  // hot 100000
+        goesOn = sound->mPlace &&  // cold
+                 HasAnyId(AtOffset<CrowdSoundIds>(sound, sound->mIds), GetUsedCharacterAt(instances, sound->mPlace));  // cold
     }
     if (!goesOn)
-        sound->Stop();
+        sound->Stop();  // cold
     Place(instances, sound);
     return sound->Move(instances, step);
 }

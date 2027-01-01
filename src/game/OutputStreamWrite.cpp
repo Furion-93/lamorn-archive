@@ -36,14 +36,14 @@ void COutputStream::Write(const void* src, u64 size) {
 
 void PutU32(const u32* value, COutputStream& out);  // 0x71002CE004
 
-// Status M: the original keeps out in x19 from the start and orders the flush blocks differently.
 // 0x71002CE004
 void PutU32(const u32* value, COutputStream& out) {
     u32 v;
+    auto amount = *value;
     if (out.mNativeOrder != 0)
         v = *value;
     else
-        v = __builtin_bswap32(*value);  // cold
+        v = __builtin_bswap32(amount);  // cold
     out.mTotalWritten += 4;
     if (out.mPos + 4 <= out.mCapacity) {
         __builtin_memcpy(out.mData + out.mPos, &v, 4);
@@ -51,23 +51,22 @@ void PutU32(const u32* value, COutputStream& out) {
         return;
     }
     const u8* end = (const u8*)&v + 4;  // cold
-    u64 left = 4;  // cold
-    do {  // cold
-        u64 avail = out.mCapacity - out.mPos;  // cold
-        u64 step = SmallerOf(left, avail);  // cold
-        if (step == 0) {  // cold
+    u64 left = 4;
+    do {
+        u64 step = SmallerOf(left, (out.mCapacity - out.mPos));
+        if (step == 0) {
             if (out.mPos != 0) {  // cold
-                out.Flush(out.mData, out.mPos);  // cold
-                if (out.mAdvance) {  // cold
+                out.Flush(out.mData, out.mPos);
+                if (out.mAdvance) {
                     out.mData += out.mPos;  // cold
                     out.mCapacity = out.mPos <= out.mCapacity ? out.mCapacity - out.mPos : 0;  // cold
                 }
+            out.mPos = 0;
             }
-            out.mPos = 0;  // cold
         } else {
-            __builtin_memcpy(out.mData + out.mPos, end - left, step);  // cold
-            out.mPos += step;  // cold
-            left -= step;  // cold
+            __builtin_memcpy(out.mData + out.mPos, end - left, step);
+            left -= step;
+            out.mPos += step;
         }
     } while (left != 0);
 }

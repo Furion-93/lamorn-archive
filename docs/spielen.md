@@ -140,7 +140,8 @@ Auf einem schwachen PC schlägt das Spiel im ersten Titelmenü eine passende Bil
 Im Launcher lässt sich die Bildqualität in Stufen wählen (Handheld-PC, Niedrig, Original, Hoch, Ultra), unter „Erweitert“ auch einzeln, dazu Bildrate
 und V-Sync. Der Renderer (Vulkan, der Standard, oder OpenGL) steht auf der Startseite. Es sind dieselben Einstellungen wie unter „PC Settings“ im Spiel. Unter „Erweitert“
 stehen auch „Dateien prüfen“ und „Neu installieren“. „Spielstände“ holt einen früheren Stand zurück: Das Spiel kopiert ihn vor der ersten
-Änderung jedes Starts nach `save_backup`, die letzten zehn und der älteste bleiben. „Bildschirmfotos“ öffnet den Ordner der F12-Bilder. „Fehlerbericht“ speichert Log, Einstellungen und
+Änderung jedes Starts nach `save_backup`, die letzten zehn und der älteste bleiben. Automatische Stände von vorhin holt das Spiel selbst zurück: im Titelmenü unter
+PC-Einstellungen, System, „Frühere automatische Stände“, bis zu fünf je Platz, oder beim Laden: Nach der Wahl des Platzes stehen alle automatischen Stände zur Auswahl. „Bildschirmfotos“ öffnet den Ordner der F12-Bilder. „Fehlerbericht“ speichert Log, Einstellungen und
 Systemdaten als `MP4-report-<Zeit>.zip` im Spielordner: ohne Spieldateien, Benutzername und Benutzerordner sind ersetzt.
 
 Für Linux (auf Linux oder in WSL, braucht `libgtk-3-dev`):

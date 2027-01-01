@@ -10,15 +10,16 @@ struct Holder {
     void Set(RefCounted* p) __asm__("_ZN12Holder7298143SetEP13Counted729814");  // 0x7100729814
 };
 
-// M: clang threads the null check of the new pointer into the same-pointer test and duplicates the release.
 // 0x7100729814
-void Holder::Set(RefCounted* p) {
+[[gnu::cold]] void Holder::Set(RefCounted* p) {
     RefCounted* old = mPtr;
     if (old == p)
         return;
-    if (old && --old->mRefCount <= 0)
-        old->Destroy();
-    mPtr = p;
+    if (old) {
+        if (--old->mRefCount <= 0)
+            old->Destroy();  // cold
+    }
+    mPtr = p;  // count 3000
     if (p)
         p->mRefCount++;
 }

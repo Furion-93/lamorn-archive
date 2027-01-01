@@ -242,6 +242,12 @@ void Scene::Shrink(int e, float factor) {
     SetData(e, d);
 }
 
+void Scene::Scale(int e, float x, float y) {
+    Bytes d = Data(e);
+    Set(d, 47, Get<float>(d, 47) * x), Set(d, 51, Get<float>(d, 51) * y);
+    SetData(e, d);
+}
+
 Bytes Scene::Prop(int i, uint32_t prop) const {
     const Bytes& d = Data(i);
     size_t q = 6;

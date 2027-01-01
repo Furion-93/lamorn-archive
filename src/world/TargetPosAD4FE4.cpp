@@ -25,7 +25,10 @@ Vec3 TargetPos(EntityWorld* world, const TargetRef* ref) {
         return ref->mPos;  // cold
     PlayerBaseComponent* obj = LiveOfClass<PlayerBaseComponent>(world, ref->mHandle, kPlayerBaseClass);
     if (!obj)
-        return {0.0f, 0.0f, 0.0f};  // cold
+        return {0.0f, 0.0f, 0.0f};
     const Matrix34* m = obj->GetTransform(world);
-    return {m->m[0][3] + 0.0f, m->m[1][3] + kHeightOffset, m->m[2][3] + 0.0f};
+    auto mM03 = m->m[0][3];
+    auto mM13 = m->m[1][3];
+    auto mM23 = m->m[2][3];
+    return {mM03 + 0.0f, mM13 + kHeightOffset, mM23 + 0.0f};
 }

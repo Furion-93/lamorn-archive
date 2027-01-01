@@ -623,14 +623,13 @@ bool HasKey(KeyListOwner* self, const u32* key) {
 f32* FindPoseNumber(CharacterPose* self, u32 value)
     __asm__("_Z18LookupHandleABAE08P17HandleTableABAE08j");  // 0x7100ABAE08
 
-// m: clang drops the redundant value == -1 test (the original keeps it as a separate early return)
 // 0x7100ABAE08
 f32* FindPoseNumber(CharacterPose* self, u32 value) {
     if (value == PoseValue::kNowhere)
         return nullptr;
+    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[PoseValue::KindOf(value)];
     if (!PoseValue::IsOfType(value, PoseValue::kNumber))
         return nullptr;
-    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[PoseValue::KindOf(value)];
     if (!blocks)
         return nullptr;
     return &blocks[PoseValue::BlockOf(value)]->mNumbers[PoseValue::IndexOf(value)];
@@ -715,14 +714,13 @@ void SetAnimationRate(AnimatedCharacter* self, f32 value) {  // hot
 f32* FindPoseRotation(CharacterPose* self, u32 value)
     __asm__("_Z18LookupHandleE56BBCP17HandleTableABAE08j");  // 0x7100E56BBC
 
-// m: clang drops the redundant value == -1 test (the original keeps it as a separate early return)
 // 0x7100E56BBC
 f32* FindPoseRotation(CharacterPose* self, u32 value) {
     if (value == PoseValue::kNowhere)
         return nullptr;
+    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[PoseValue::KindOf(value)];
     if (!PoseValue::IsOfType(value, PoseValue::kRotation))
         return nullptr;
-    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[PoseValue::KindOf(value)];
     if (!blocks)
         return nullptr;
     return &blocks[PoseValue::BlockOf(value)]->mNumbers[PoseValue::IndexOf(value)];

@@ -26,9 +26,11 @@ find_package(SDL2 REQUIRED)
 add_library(mp4port STATIC
     src/core/Memory.cpp
     src/core/Port.cpp
+    src/core/SaveHistory.cpp
     src/os/Os.cpp
     src/applet/Applet.cpp
     src/fs/Fs.cpp
+    src/fs/SafeWrite.cpp
     src/hid/Devices.cpp
     src/hid/Hid.cpp
     src/hid/Vibration.cpp

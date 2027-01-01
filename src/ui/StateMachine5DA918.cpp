@@ -44,7 +44,6 @@ struct StateMachine : CEntityComponent {
     void Advance(StateContext* ctx, void* arg) __asm__("_ZN13Machine5DA9187AdvanceEP12StateContextPv");  // 0x71005DA918
 };
 
-// m: scheduling of the condition context stores
 // 0x71005DA918
 void StateMachine::Advance(StateContext* ctx, void* arg) {
     MachineState* states = mStates;
@@ -53,18 +52,18 @@ void StateMachine::Advance(StateContext* ctx, void* arg) {
         return;
     ConditionInput input;
     input.mOwner = mUnk348;
-    input.mArg = arg;
-    input.mTime = cur->mTime;
-    input.mA = mUnk340;
     input.mB = mUnk30;
-    input.mData = cur->mData;
+    input.mA = mUnk340;
+    auto data = cur->mData;
+    input.mArg = arg;
+    input.mData = data;
+    input.mTime = cur->mTime;
     s32 next = FindNextState(&input, cur->mConditions, cur->mConditionCount);
     if (next == -1)
         return;
-    mCurrent = next;                        // cold
-    cur->mPhase = kLeft;                    // cold
-    MachineState* entered = &states[next];  // cold
-    entered->mPhase = kRunning;             // cold
-    if (u32 msg = entered->mEnterState)     // cold
-        SendState(msg, ctx);                // cold
+    mCurrent = next;  // warm 100
+    cur->mPhase = kLeft;  // warm 100
+    states[next].mPhase = kRunning;  // warm 5
+    if (u32 msg = states[next].mEnterState)     // cold
+        SendState(msg, ctx);
 }

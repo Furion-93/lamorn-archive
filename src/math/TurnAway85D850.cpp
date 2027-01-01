@@ -30,6 +30,9 @@ AudioVec3 TurnAway(const TurnUser* self, f32 unused, f32 dt, const Pose1B7C1C& p
 AudioVec3 TurnAway(const TurnUser* self, f32 unused, f32 dt, const Pose1B7C1C& pose,
                    const Matrix34& m) {
     TurnRate rate = {self->mParams->mDegPerSecond * kDegToRad};
-    Vec3 dir = {-m.m[0][0], -m.m[1][0], -m.m[2][0]};
+    auto mM00 = m.m[0][0];
+    auto mM10 = m.m[1][0];
+    auto mM20 = m.m[2][0];
+    Vec3 dir = {-mM00, -mM10, -mM20};
     return rate.GetVelocity(dt, dir, pose, 1);
 }

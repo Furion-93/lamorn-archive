@@ -29,6 +29,7 @@ void BeforeRead(u8*) {}
 void AfterRead(u8*) {}
 void BeforeWrite(u8*) {}
 void AfterWrite(u8*) {}
+void Autosaved(u32) {}
 }  // namespace port::slots
 #include "Check.h"
 

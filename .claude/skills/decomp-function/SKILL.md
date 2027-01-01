@@ -95,6 +95,7 @@ If check.py says something unexpected (NOT COMPILED, data addresses), read docs/
 Is it nearly matching (only block order, registers, cold paths)? Then don't edit by hand first:
 
 ```bash
+py tools/massfit.py 20 <name> --write    # thousands of source forms in half a minute; first choice
 py tools/refit.py <name>                 # small source variations
 py tools/coldsearch.py <name>            # // cold markers; --hot for register choice
 ```

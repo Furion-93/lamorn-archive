@@ -39,7 +39,7 @@ static inline void SetFromInfoNx(FsPath& path, const MountInfo* info) {
 void SetupMountA() {
     if (gMountA.mMounted) {
         MountInfo* info = GetMountInfo(&gMountA);  // cold
-        FormatString(gPathNx.mPath, sizeof(gPathNx.mPath), "%s", info->mRoot);  // cold
+        FormatString(gPathNx.mPath, sizeof(gPathNx.mPath), "%s", info->mRoot);  // warm 5
         SetFromInfoNx(gPathNx, info);  // cold
     } else if (gMountC.mMounted) {
         MountInfo* info = GetMountInfo(&gMountC);
@@ -47,7 +47,7 @@ void SetupMountA() {
         SetFromInfoNx(gPathNx, info);
         if (gStartupWorkDir[0])
             FormatString(gPathNx.mHostPath, sizeof(gPathNx.mHostPath), "%s\\%s", gStartupWorkDir, "NX\\");
-    } else if (gMountD.mMounted) {  // cold
+    } else if (gMountD.mMounted) {
         MountInfo* info = GetMountInfo(&gMountD);  // cold
         FormatString(gPathNx.mPath, sizeof(gPathNx.mPath), "%s%s%s", info->mRoot, "RS15\\", "NX\\");  // cold
         SetFromInfoNx(gPathNx, info);  // cold

@@ -34,7 +34,7 @@ int Controllers();
 void ReadKeyNames();                        // main thread: the names of the keys in the player's layout
 bool KeyPressed(int key);                   // true: it belongs to a running capture and nobody else gets it
 uint64_t MapPad(uint64_t buttons, bool first);  // buttons by place -> the game's buttons; first: player 1, whose press can be captured
-void Gave(uint64_t buttons, int32_t leftY);  // what the game got of player 1 in the end
+void Gave(uint64_t buttons, int32_t leftY, int32_t leftX = 0);  // what the game got of player 1 in the end
 uint64_t Filter(uint64_t buttons, bool* blocked);  // what the game gets of player 1; blocked: nothing at all, sticks too
 void HoldBack();                            // what is held now stays away from the game until all of it is let go
 void PointerMoved(float x, float y);        // 0..1 in the picture
@@ -49,6 +49,8 @@ Device Current();
 Device ShownDevice();  // whose buttons the game shows: the one used last, or the setting "Button Symbols"
 Device PadDevice();           // kind of the controller, also while the keyboard is in use
 int UpDown();                 // what the game has of player 1 now: 1 down, -1 up
+int LeftRight();              // the same: 1 right, -1 left
+void Focus(uint8_t* from, uint8_t* to, uint8_t* world);  // from one item of a menu to another (launcher/PcMenu.cpp)
 bool Editing();               // any capture runs
 bool Capturing(int bind);     // this row waits for a key
 void StartCapture(int bind);

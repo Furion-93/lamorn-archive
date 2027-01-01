@@ -10,6 +10,7 @@
 
 #include "Check.h"
 #include "port/Port.h"
+#include "port/SafeWrite.h"
 #include "port/SaveCopies.h"
 
 using namespace nn;
@@ -163,6 +164,52 @@ int main(int, char**) {
     CHECK(!sfs::exists(base / "saves_backup/old.bin.last.part"));
     std::error_code none;
     CHECK(!port::saves::CopyOver(base / "saves/none", base / "saves_backup/old.bin.last", none) && none && sfs::file_size(base / "saves_backup/old.bin.last") == 6);
+    // the old file stays whole until the new one is there
+    const auto now = [&] {
+        std::ifstream in(base / "saves/old.bin", std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(in), {});
+    };
+    port::safe::Wait();
+    CHECK(now() == "second" && !sfs::exists(base / "saves/old.bin.new"));
+    std::ofstream(base / "saves/old.bin.new", std::ios::binary) << "cut off, and longer than all others";  // of a run that ended in the middle
+    CHECK(fs::OpenFile(&f, "user:/old.bin", 6).IsSuccess());
+    CHECK(fs::SetFileSize(f, 0).IsSuccess() && fs::WriteFile(f, 0, "thi", 3, nn::fs::WriteOption{1}).IsSuccess());
+    CHECK(now() == "second" && port::SaveBusy());
+    CHECK(fs::WriteFile(f, 3, "rd", 2, nn::fs::WriteOption{1}).IsSuccess());
+    fs::CloseFile(f);
+    CHECK(fs::OpenFile(&f, "user:/old.bin", 1).IsSuccess());  // the game reads it at once
+    CHECK(fs::ReadFile(&got, f, 0, buf, 32).IsSuccess() && got == 5 && !memcmp(buf, "third", 5));
+    fs::CloseFile(f);
+    CHECK(now() == "third" && !sfs::exists(base / "saves/old.bin.new") && !port::safe::Busy());
+    CHECK(fs::OpenFile(&f, "user:/old.bin", 6).IsSuccess());  // only a part of it: the rest is as it was
+    CHECK(fs::WriteFile(f, 1, "H", 1, nn::fs::WriteOption{0}).IsSuccess());
+    fs::CloseFile(f);
+    port::safe::Wait();
+    CHECK(now() == "tHird");
+    CHECK(fs::OpenFile(&f, "user:/old.bin", 6).IsSuccess());  // something goes wrong on the way
+    CHECK(fs::WriteFile(f, 0, "half", 4, nn::fs::WriteOption{0}).IsSuccess() && fs::SetFileSize(f, -1).IsFailure());
+    fs::CloseFile(f);
+    port::safe::Wait();
+    CHECK(now() == "tHird" && !sfs::exists(base / "saves/old.bin.new"));
+    {   // another program has it open
+        std::ifstream held(base / "saves/old.bin", std::ios::binary);
+        CHECK(fs::OpenFile(&f, "user:/old.bin", 6).IsSuccess());
+        CHECK(fs::SetFileSize(f, 0).IsSuccess() && fs::WriteFile(f, 0, "4th", 3, nn::fs::WriteOption{0}).IsSuccess());
+        fs::CloseFile(f);
+        port::safe::Wait();
+        CHECK(now() == "4th" && !sfs::exists(base / "saves/old.bin.new"));
+    }
+    port::safe::Write(base / "saves/none/x.bin", "x");  // no such folder
+    port::safe::Wait();
+    CHECK(port::safe::Failed(base / "saves/none/x.bin") && !port::safe::Failed(base / "saves/none/x.bin"));
+#ifndef _WIN32
+    sfs::rename(base / "saves/old.bin", base / "elsewhere.bin");  // a link stays one
+    sfs::create_symlink(base / "elsewhere.bin", base / "saves/old.bin");
+    CHECK(fs::OpenFile(&f, "user:/old.bin", 6).IsSuccess() && fs::WriteFile(f, 0, "5th", 3, nn::fs::WriteOption{0}).IsSuccess());
+    fs::CloseFile(f);
+    port::safe::Wait();
+    CHECK(now() == "5th" && sfs::is_symlink(base / "saves/old.bin") && sfs::file_size(base / "elsewhere.bin") == 3);
+#endif
     CHECK(fs::DeleteFile("user:/old.bin").IsSuccess());
     CHECK(fs::DeleteFile("user:/slot/s.bin").IsSuccess());
     CHECK(fs::DeleteFile("user:/slot/s.bin").mValue == fs::ResultPathNotFound().mValue);

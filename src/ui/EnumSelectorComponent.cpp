@@ -210,9 +210,13 @@ void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
 }
 
 // 0x710077D1C0
-String CEnumSelectorComponent::GetSelectedName() {
-    if (mValues.Contains(mIndex)) {
-        String name(EnumValueMap::ValueOf(Values()->FindAgain(mIndex).mNode).Name());  // a plain copy
+[[gnu::cold]] String CEnumSelectorComponent::GetSelectedName() {
+    if (mValues.Contains(mIndex)) {  // hot
+        const String& from = EnumValueMap::ValueOf(Values()->FindAgain(mIndex).mNode).Name();
+        String name;
+        name.mData = from.mData;
+        name.mBuffer = from.mBuffer;
+        name.mLength = from.mLength;
         if (name.mBuffer)
             AddCount(&name.mBuffer->refCount);
         return name;

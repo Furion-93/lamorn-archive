@@ -500,7 +500,7 @@ Ergebnisse: `equal` nur, wenn auf beiden Seiten mindestens 90 % der Befehle gela
 
 ### 8. `m`-Funktionen per Suche lösen (CPU über Nacht) (Cold-Marker-Suche umgesetzt: `tools/coldsearch.py`)
 
-Der Permuter fehlt noch.
+Umgesetzt: `tools/permute.py` und, viel schneller, `tools/massfit.py` (`docs/compiler.md`).
 
 
 - **Cold-Marker-Suche**: Bei Abweichungen in der Blockanordnung pro Zeile `// cold` probeweise

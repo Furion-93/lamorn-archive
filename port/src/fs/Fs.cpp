@@ -4,6 +4,7 @@
 #include "../nvn/Hitch.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
+#include "port/SafeWrite.h"
 #include "port/SaveCopies.h"
 #include "port/Settings.h"
 
@@ -22,6 +23,7 @@
 #include <string>
 #include <system_error>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -67,6 +69,8 @@ struct File {
     std::mutex mutex;  // offset + read/write must stay one step
     std::string name;  // the game's path ("rom:/..."), for the access log
     std::shared_ptr<const port::pcmenu::Overlay> overlay;  // our menus in the game's package
+    stdfs::path target = {};  // of a save that is written: fp is a copy, which takes this one's place when it is closed (port/SafeWrite.h)
+    bool broken = false;      // something could not be written: it does not
 };
 
 // MP4_FILELOG=<file>: every open, read range, directory listing and entry query, one line each, as
@@ -200,19 +204,28 @@ bool Truncate(std::FILE* fp, int64_t size) {
 
 File* ToFile(FileHandle h) { return static_cast<File*>(h.handle); }
 
+// The path of a file in the save folder; empty: it is not in there (cache storage)
+stdfs::path InSaves(const stdfs::path& host, std::string* saves = nullptr) {
+    std::string folder = port::GetConfig().savePath;
+    while (folder.size() > 1 && (folder.back() == '/' || folder.back() == '\\'))
+        folder.pop_back();
+    if (saves) *saves = folder;
+    std::error_code ec;
+    const stdfs::path relative = stdfs::absolute(host, ec).lexically_relative(stdfs::absolute(Utf8(folder), ec));
+    return relative.empty() || *relative.begin() == ".." ? stdfs::path() : relative;
+}
+
 // Copies of a save file next to the save folder (<save folder>_backup), made before a run changes it for the first
 // time: <file>.first is the oldest one and never replaced, <file>.last is the state before the latest run that saved.
 // Dated ones keep the states before the last runs (port/SaveCopies.h).
-// The game rewrites its save in place, and it keeps 6 slots only: a save of a newer game version with 10 loses the rest.
+// The game keeps 6 slots only: a save of a newer game version with 10 loses the rest.
 void BackupSave(const stdfs::path& host) {
     if (port::settings::AtStart(port::settings::BossRush)) return;  // nothing to keep (Port.cpp)
     static std::mutex mutex;
     static std::set<stdfs::path> done;
-    std::string folder = port::GetConfig().savePath;
-    while (folder.size() > 1 && (folder.back() == '/' || folder.back() == '\\'))
-        folder.pop_back();
-    stdfs::path relative = host.lexically_relative(Utf8(folder));
-    if (relative.empty() || *relative.begin() == "..") return;  // not in the save folder (cache storage)
+    std::string folder;
+    const stdfs::path relative = InSaves(host, &folder);
+    if (relative.empty()) return;
     std::lock_guard<std::mutex> lock(mutex);
     std::error_code ec;
     if (stdfs::file_size(host, ec) == 0 || ec || !done.insert(host).second) return;
@@ -264,7 +277,7 @@ static int64_t NowMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
-// Writes go straight to the files, so a commit only flushes the open ones (no journal to fall back to).
+// A save is whole and in its place some time after it was closed (port/SafeWrite.h), so a commit only flushes the open files.
 Result Commit(const char* name) {
     port::nvn::HitchTimer hitch(port::nvn::gl::kHitchSave);
     std::lock_guard<std::mutex> lock(gFilesMutex);
@@ -293,15 +306,26 @@ static Result OpenFileImpl(FileHandle* out, const char* path, int mode) {
         return ResultPathNotFound();
     }
     LogAccess("open", path, (int64_t)stdfs::file_size(host, ec));
+    const bool save = !readOnly && !InSaves(host).empty();
+    if (save) port::safe::Wait();
     if (mode & OpenMode_Write) BackupSave(host);
     std::shared_ptr<const port::pcmenu::Overlay> overlay;
     if (readOnly) overlay = port::pcmenu::OverlayFor(path, port::Utf8Path(host));
     std::lock_guard<std::mutex> lock(gFilesMutex);
     for (File* f : gFiles)  // a file that is written has one user, as on the console
         if (((mode | f->mode) & OpenMode_Write) && f->path == host) return ResultTargetLocked();
-    std::FILE* fp = Open(host, (mode & OpenMode_Write) ? "r+b" : "rb");
+    stdfs::path target;
+    std::FILE* fp = nullptr;
+    if (save && (mode & OpenMode_Write)) {  // no room for a copy: in place, as on a console without its journal
+        target = port::safe::Target(host);
+        const stdfs::path fresh = port::safe::Fresh(target);
+        stdfs::remove(fresh, ec);  // of a run that was cut off; copy_file cannot write over it (port/SaveCopies.h)
+        if (stdfs::copy_file(target, fresh, ec) && !ec) fp = Open(fresh, "r+b");
+        if (!fp) stdfs::remove(fresh, ec), target.clear(), port::Log("fs: no copy of %s to write to", path);
+    }
+    if (!fp) fp = Open(host, (mode & OpenMode_Write) ? "r+b" : "rb");
     if (!fp) return ResultTargetLocked();
-    File* f = new File{fp, mode, mount, host, {}, path, overlay};
+    File* f = new File{fp, mode, mount, host, {}, path, overlay, target};
     gFiles.push_back(f);
     out->handle = f;
     return ResultSuccess();
@@ -324,8 +348,14 @@ void CloseFile(FileHandle handle) {
     {
         std::lock_guard<std::mutex> lock(gFilesMutex);
         gFiles.erase(std::find(gFiles.begin(), gFiles.end(), f));
+        if (!f->target.empty() && !f->broken) port::safe::Replace(std::exchange(f->fp, nullptr), f->target);
     }
-    std::fclose(f->fp);
+    if (f->fp) std::fclose(f->fp);
+    if (f->broken && !f->target.empty()) {
+        std::error_code ec;
+        stdfs::remove(port::safe::Fresh(f->target), ec);
+        port::Log("fs: %s could not be written, the file from before stays", f->name.c_str());
+    }
     delete f;
 }
 
@@ -370,7 +400,7 @@ Result WriteFile(FileHandle handle, int64_t offset, const void* buffer, size_t s
     int64_t end = Tell(f->fp);
     if (offset + (int64_t)size > end && !(f->mode & OpenMode_AllowAppend)) return ResultOpenModeWithoutAppend();
     if (Seek(f->fp, offset, SEEK_SET) != 0) return ResultOutOfRange();
-    if (std::fwrite(buffer, 1, size, f->fp) != size) return ResultUsableSpaceNotEnough();
+    if (std::fwrite(buffer, 1, size, f->fp) != size) return f->broken = true, ResultUsableSpaceNotEnough();
     if (option.flags & WriteOptionFlag_Flush) std::fflush(f->fp);
     return ResultSuccess();
 }
@@ -401,7 +431,9 @@ Result SetFileSize(FileHandle handle, int64_t size) {
     if (!f || !(f->mode & OpenMode_Write)) return ResultWriteNotPermitted();
     std::lock_guard<std::mutex> lock(f->mutex);
     std::fflush(f->fp);
-    return Truncate(f->fp, size) ? ResultSuccess() : ResultOutOfRange();
+    if (Truncate(f->fp, size)) return ResultSuccess();
+    f->broken = true;
+    return ResultOutOfRange();
 }
 
 int GetFileOpenMode(FileHandle handle) {
@@ -431,6 +463,7 @@ Result DeleteFile(const char* path) {
     if (readOnly) return ResultUnsupportedOperation();
     std::error_code ec;
     if (!stdfs::is_regular_file(host, ec)) return ResultPathNotFound();
+    port::safe::Wait();
     BackupSave(host);
     return stdfs::remove(host, ec) ? ResultSuccess() : ResultTargetLocked();
 }
@@ -441,6 +474,7 @@ static Result RenameEntry(const char* from, const char* to) {
     if (Result r = Resolve(from, &a, &roA); r.IsFailure()) return r;
     if (Result r = Resolve(to, &b, &roB); r.IsFailure()) return r;
     if (roA || roB) return ResultUnsupportedOperation();
+    port::safe::Wait();
     std::error_code ec;
     if (!stdfs::exists(a, ec)) return ResultPathNotFound();
     if (stdfs::exists(b, ec)) return ResultPathAlreadyExists();
@@ -467,6 +501,7 @@ Result DeleteDirectory(const char* path) {
     if (Result r = Resolve(path, &host, &readOnly); r.IsFailure()) return r;
     if (readOnly) return ResultUnsupportedOperation();
     std::error_code ec;
+    port::safe::Wait();
     if (!stdfs::is_directory(host, ec)) return ResultPathNotFound();
     if (!stdfs::is_empty(host, ec)) return ResultDirectoryNotEmpty();
     return stdfs::remove(host, ec) ? ResultSuccess() : ResultTargetLocked();
@@ -478,6 +513,7 @@ Result DeleteDirectoryRecursively(const char* path) {
     if (Result r = Resolve(path, &host, &readOnly); r.IsFailure()) return r;
     if (readOnly) return ResultUnsupportedOperation();
     std::error_code ec;
+    port::safe::Wait();
     if (!stdfs::is_directory(host, ec)) return ResultPathNotFound();
     stdfs::remove_all(host, ec);
     return ec ? ResultTargetLocked() : ResultSuccess();
@@ -489,6 +525,7 @@ Result CleanDirectoryRecursively(const char* path) {
     if (Result r = Resolve(path, &host, &readOnly); r.IsFailure()) return r;
     if (readOnly) return ResultUnsupportedOperation();
     std::error_code ec;
+    port::safe::Wait();
     if (!stdfs::is_directory(host, ec)) return ResultPathNotFound();
     for (auto& entry : stdfs::directory_iterator(host, ec)) stdfs::remove_all(entry.path(), ec);
     return ResultSuccess();
@@ -536,8 +573,11 @@ Result OpenDirectory(DirectoryHandle* out, const char* path, int mode) {
         return ResultPathNotFound();
     }
     LogAccess("dir", path);
+    const bool saves = !InSaves(host).empty();
+    if (saves) port::safe::Wait();
     auto* dir = new Directory;
     for (auto& entry : stdfs::directory_iterator(host, ec)) {
+        if (saves && entry.path().extension() == ".new") continue;  // the port's own (port/SafeWrite.h)
         bool isDir = entry.is_directory(ec);
         if (isDir && !(mode & OpenDirectoryMode_Directory)) continue;
         if (!isDir && !(mode & OpenDirectoryMode_File)) continue;
@@ -573,11 +613,12 @@ void CloseDirectory(DirectoryHandle handle) { delete static_cast<Directory*>(han
 
 }  // namespace nn::fs
 
-bool port::SaveBusy() {  // the game rewrites its save in place: ending in the middle of that would leave half of it
+bool port::SaveBusy() {  // ending in the middle of a save would lose it
     using namespace nn::fs;
     std::lock_guard<std::mutex> lock(gFilesMutex);
     for (const File* f : gFiles)
         if (f->mode & OpenMode_Write) return true;
+    if (port::safe::Busy()) return true;
     const int64_t last = gLastWrite;
     return last != INT64_MIN && NowMs() - last < 700;
 }

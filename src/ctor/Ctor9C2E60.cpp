@@ -15,38 +15,38 @@ struct Obj9C2E60 {
     u64 mUnk18;  // 0x18
 };
 
-u64 Fn_71009C2E60(Obj9C2E60* self, u64 a1) __asm__("Fn_71009C2E60");
+void Fn_71009C2E60(Obj9C2E60* self, u64 a1) __asm__("Fn_71009C2E60");
 
 // 0x71009C2E60
-u64 Fn_71009C2E60(Obj9C2E60* self, u64 a1) {
+void Fn_71009C2E60(Obj9C2E60* self, u64 a1) {
     alignas(8) u8 loc8[0x8];
-    u64 v0 = (u64)(s32)self->mUnk14;
+    u64 v0 = (s32)self->mUnk14;
     u64 m14;
-    if (v0 >= (u64)a1) {
+    if (v0 >= a1) {
         m14 = (u64)self;
     } else {
-        u64 t0 = (u64)((u64)a1 + ((u64)a1 << 1));
+        auto t0 = a1 + (a1 << 1);
         u64 r0 = Fn_71009C2F64(self, (loc8 + 0), t0 << 4);
         u64 v1 = self->mUnk18;
-        u64 v2 = (u64)(s32)self->mUnk10;
+        u64 v2 = (s32)self->mUnk10;
         u64 m11;
         u64 m9;
-        if ((u32)v2 != 0) {
-            u8* t2 = (u8*)((u64)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x30u));
+        if (v2 != 0) {
+            u8* t2 = (u8*)(v1 + (s32)v2 * (s32)0x30u);  // count 1
             u64 l0 = v1;
-            u64 l1 = At<u64>(loc8, 0);
+            u64 l1 = At<u64>(loc8, 0);  // count 1
             for (;;) {
-                u64 v4 = At<u64>((void*)l0, 0);
-                u64 v5 = At<u64>((void*)l0, 0x8);
-                At<u32>((void*)l1, 0x10) = At<u32>((void*)l0, 0x10);
-                At<u64>((void*)l1, 0) = v4;
-                At<u64>((void*)l1, 0x8) = v5;
-                At<u64>((void*)l1, 0x18) = At<u64>((void*)l0, 0x18);
-                At<u64>((void*)l1, 0x20) = At<u64>((void*)l0, 0x20);
-                At<u64>((void*)l1, 0x28) = At<u64>((void*)l0, 0x28);
-                At<void*>((void*)l0, 0x18) = G_71013BF994;
-                At<u64>((void*)l0, 0x20) = 0;
-                At<u64>((void*)l0, 0x28) = 0;
+                u64 v4 = At<u64>(l0, 0);
+                u64 v5 = At<u64>(l0, 0x8);
+                At<u32>(l1, 0x10) = At<u32>(l0, 0x10);
+                At<u64>(l1, 0) = v4;
+                At<u64>(l1, 0x8) = v5;
+                At<u64>(l1, 0x18) = At<u64>(l0, 0x18);
+                At<u64>(l1, 0x20) = At<u64>(l0, 0x20);
+                At<u64>((void*)l1, 0x28) = At<u64>(l0, 0x28);
+                At<void*>(l0, 0x18) = G_71013BF994;
+                At<u64>(l0, 0x20) = 0;
+                At<u64>(l0, 0x28) = 0;
                 if ((u8*)((u8*)l0 + 0x30) != t2) {
                     l0 = (u64)(u8*)l0 + 0x30;
                     l1 = (u64)(u8*)l1 + 0x30;
@@ -54,27 +54,25 @@ u64 Fn_71009C2E60(Obj9C2E60* self, u64 a1) {
                 }
                 break;
             }
-            u64 v10 = self->mUnk18;
-            u64 v11 = (u64)(s32)self->mUnk10;
-            u64 m8;
+            u64 v10 = self->mUnk18;  // count 1
+            u64 v11 = (s32)self->mUnk10;  // count 1
             u64 m6;
-            if ((u32)v11 == 0) {
+            u64 m8;
+            if (v11 == 0) {  // count 1
                 m8 = v10;
                 m6 = r0;
             } else {
-                u64 t3 = (u64)(v11 + (v11 << 1));
                 u64 m3;
-                u64 l2 = v10;
-                u64 l3 = t3 << 4;
+                u64 l3 = (v11 + (v11 << 1)) << 4;
+                asm("" : "+r"(l3));
                 for (;;) {
-                    u64 r1 = Fn_71009C2D64(l2);
-                    u64 t5 = l3 - 0x30ull;
-                    if (l3 == 0x30ull) {
+                    u64 r1 = Fn_71009C2D64(v10);
+                    if (l3 == 0x30) {
                         m3 = r1;
                         break;
                     }
-                    l2 = (u64)(u8*)l2 + 0x30;
-                    l3 = t5;
+                    v10 = (u64)(u8*)v10 + 0x30;
+                    l3 = l3 - 0x30;
                 }
                 m8 = self->mUnk18;
                 m6 = m3;
@@ -91,13 +89,13 @@ u64 Fn_71009C2E60(Obj9C2E60* self, u64 a1) {
             u64 r2 = Free(m11);
             m12 = r2;
         } else {
-            At<void*>(self, 0x8) = self;
+            At<void*>(self, 0x8) = self;  // count 10000
             m12 = m9;
         }
         u64 v14 = At<u64>(loc8, 0);
-        self->mUnk14 = (u32)a1;
         self->mUnk18 = v14;
+        self->mUnk14 = a1;
         m14 = m12;
     }
-    return m14;
+
 }

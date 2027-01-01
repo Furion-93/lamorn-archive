@@ -63,7 +63,7 @@ struct EnumValueMap : RBTreeMap {
 
     RBTreeIter Find(s32 index) __asm__("Fn_710102958C");              // 0x710102958C
     RBTreeIter FindAgain(s32 index) __asm__("_ZN10Tree77D2604FindEi");  // 0x710077D260, a second copy of Find
-    EnumValue& GetOrAdd(const s32& index) __asm__("Fn_71010294A4");  // 0x71010294A4
+    EnumValue& GetOrAdd([[clang::noescape]] const s32& index) __asm__("Fn_71010294A4");  // 0x71010294A4
     void Erase(s32 index) __asm__("Fn_71010295D8");               // 0x71010295D8
     [[gnu::always_inline]] void Clear();
 };

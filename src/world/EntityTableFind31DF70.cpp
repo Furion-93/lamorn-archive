@@ -82,22 +82,13 @@ TypedValue LinkedOwner::GetValue(EntityWorld* world, const SlotValue* slots, u32
 struct ValueList {
     s32 mCount;
     TypedValue mItems[8];  // 0x04
-
-    ValueList(const ValueList& other) : mCount(other.mCount) {
-        // field by field (no memcpy)
-#pragma nounroll
-        for (s64 i = 0; i != mCount; i++) {
-            mItems[i].mValue = other.mItems[i].mValue;
-            mItems[i].mKind = other.mItems[i].mKind;
-        }
-    }
 };
 
 struct TaggedValueList {
     u32 mTag;
     ValueList mList;  // 0x04
 
-    TaggedValueList(u32 tag, const ValueList& list) : mTag(tag), mList(list) {}
+    TaggedValueList() {}
 };
 
 TaggedValueList WithLinkedValue(const LinkedOwner* self, EntityWorld* world, u32 tag, const TaggedValueList* list)
@@ -105,14 +96,48 @@ TaggedValueList WithLinkedValue(const LinkedOwner* self, EntityWorld* world, u32
 
 // a copy of the list (of a tagged list) whose second value is replaced by the owner's value for slot 1 (read from the
 // list itself, as GetValue's slots), tagged; GetValue is in this file, so its slot pointer is known to be only read. 5
-// copies. Names are guesses. Status M: the original's two copies differ (an index loop into the local, a pointer loop
-// into the result, with the local's count loaded again before the call); here both are the same copy constructor and
-// the count stays in a register.
+// copies. Names are guesses.
 // 0x7100BD5C80
-TaggedValueList WithLinkedValue(const LinkedOwner* self, EntityWorld* world, u32 tag, const TaggedValueList* list) {
-    ValueList copy(list->mList);
+[[gnu::cold]] TaggedValueList WithLinkedValue(const LinkedOwner* self, EntityWorld* world, u32 tag,
+                                              const TaggedValueList* list) {
+    TaggedValueList out;
+    ValueList copy;
+    s64 left = list->mList.mCount;
+    copy.mCount = left;
+    s32 count;
+    if (left != 0) {
+        s64 offset = 0;
+        do {
+            auto* item = (const TypedValue*)((uintptr_t)list->mList.mItems + offset);
+            u32 value = item->mValue;
+            s32 kind = item->mKind;
+            auto* to = (ValueList*)((u8*)&copy + offset);
+            left--;
+            offset += sizeof(TypedValue);
+            to->mItems[0].mValue = value;
+            to->mItems[0].mKind = kind;
+        } while (left != 0);
+        count = copy.mCount;
+    } else {
+        count = Opaque(0);  // cold
+    }
     copy.mItems[1] = self->GetValue(world, (const SlotValue*)&copy, 1);
-    return TaggedValueList(tag, copy);
+    out.mTag = tag;
+    TypedValue* d = out.mList.mItems;
+    out.mList.mCount = count;
+    if (count == 0)
+        return out;
+    const TypedValue* p = copy.mItems;
+    s64 rest = count;
+    do {
+        u32 value = p->mValue;
+        u32 kind = p->mKind;
+        p++;
+        d->mValue = value;
+        d->mKind = kind;
+        d++;
+    } while (--rest != 0);
+    return out;
 }
 
 EntityBase* FindParamEntity7469D0(const ParamSet* p, EntityWorld* world);  // 0x71007469D0
@@ -140,20 +165,26 @@ EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world)
 // (M: the key lookup selects the default with csel; the original keeps the GetSel branches, as in the
 // gen_params loaders)
 // 0x71007BEFA4
-EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world) {
+[[gnu::cold]] EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+    const Entity* entity;
+    EntityEntry* table = world->mEntries;
+    if (handle == kNullHandle || !(e = table[SlotOf(handle)].mEntity) || e->mHandle != handle ||
         !IsAlive(e))
-        return nullptr;
-    const Entity* entity = e->mEntity;
+        goto none;
+    entity = e->mEntity;
     if (!entity)
-        return nullptr;
-    handle = entity->GetSel(0x2871BE2A);
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        goto none;
+    handle = entity->GetCounted(0x2871BE2A);  // inline GetCounted
+    if (handle == kNullHandle || !(e = table[SlotOf(handle)].mEntity) || e->mHandle != handle ||
         !IsAlive(e))
-        return nullptr;
-    return e;
+        goto none;
+done:
+    return Opaque(e);
+none:
+    e = nullptr;  // count 2
+    goto done;    // count 2
 }
 
 EntityBase* FindParamEntity7BE030(const Entity* p, EntityWorld* world);  // 0x71007BE030

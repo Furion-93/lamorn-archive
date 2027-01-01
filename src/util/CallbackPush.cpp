@@ -24,6 +24,7 @@ void ReserveCallbacks63608C(CallbackArray* a, u64 count);  // 0x710063608C
 void ReserveCallbacks638D1C(CallbackArray* a, u64 count);  // 0x7100638D1C
 void ReserveCallbacks6F8104(CallbackArray* a, u64 count);  // 0x71006F8104
 void ReserveCallbacks6F9760(CallbackArray* a, u64 count);  // 0x71006F9760
+void ReserveCallbacks8B1644(CallbackArray* a, u64 count);  // 0x71008B1644
 
 // an object with an array of callbacks at the given offset
 template <u32 At>
@@ -38,6 +39,20 @@ void AddCallback(CallbackHolder<0x170>* self, const InlineCallback& cb)
 // 0x710072DE3C
 void AddCallback(CallbackHolder<0x170>* self, const InlineCallback& cb) {  // hot 100000
     PushCallback<ReserveCallbacks6F8104>(&self->mCallbacks, cb);  // inline PushCallback
+}
+
+void AddCallback74A1E8(CallbackHolder<0x170>* self, const InlineCallback& cb) __asm__("Fn_710074A1E8");
+
+// 0x710074A1E8
+void AddCallback74A1E8(CallbackHolder<0x170>* self, const InlineCallback& cb) {  // hot 100000
+    PushCallbackFreeFirst<ReserveCallbacks5C5C40>(&self->mCallbacks, cb);  // inline PushCallbackFreeFirst
+}
+
+void AddCallback(CallbackHolder<0x120>* self, const InlineCallback& cb) __asm__("Fn_71008B1498");
+
+// 0x71008B1498
+void AddCallback(CallbackHolder<0x120>* self, const InlineCallback& cb) {  // hot 100000
+    PushCallbackFreeFirst<ReserveCallbacks8B1644>(&self->mCallbacks, cb);  // inline PushCallbackFreeFirst
 }
 
 void AddCallback(CallbackHolder<0x3E0>* self, const InlineCallback& cb)

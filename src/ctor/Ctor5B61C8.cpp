@@ -22,6 +22,7 @@ void Init5B61C8(Obj5B61C8* self, u32 a1, u8* a2) {
     At<u64>(r0, 0x2C) = At<u64>(a2, 0x10);
     At<u64>(r0, 0x34) = At<u64>(a2, 0x18);
     At<u64>(a2, 0x18) = 0;
+    asm("" : "+r"(a2));
     At<void*>(a2, 0x8) = G_71013BF994;
     At<u64>(a2, 0x10) = 0;
     At<u64>(r0, 0x3C) = At<u64>(a2, 0x20);

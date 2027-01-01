@@ -26,29 +26,29 @@ void T_Unlink_7100B4FBB8(void*, void*) __asm__("Fn_7100B4FBB8");
 
 void F_7100E862D8(void* self) __asm__("Fn_7100E862D8");
 // 0x7100E862D8
-[[gnu::noinline]] void F_7100E862D8(void* self) { DeletingQueueOwner<G_71017B7688, T_Unlink_71006D2B04, T_Pop_710069E200>(self); }
+[[gnu::noinline, gnu::cold]] void F_7100E862D8(void* self) { DeletingQueueOwner<G_71017B7688, T_Unlink_71006D2B04, T_Pop_710069E200>(self); }  // hot 204000 // inline DeletingQueueOwner
 
 void F_7100E865E8(void* self) __asm__("Fn_7100E865E8");
 // 0x7100E865E8
-[[gnu::noinline]] void F_7100E865E8(void* self) { DeletingQueueOwner<G_71017B76D0, T_Unlink_7100B4FA78, T_Pop_71002E3D3C>(self); }
+[[gnu::noinline, gnu::cold]] void F_7100E865E8(void* self) { DeletingQueueOwner<G_71017B76D0, T_Unlink_7100B4FA78, T_Pop_71002E3D3C>(self); }  // hot 204000 // inline DeletingQueueOwner
 
 void F_7100E86B18(void* self) __asm__("Fn_7100E86B18");
 // 0x7100E86B18
-[[gnu::noinline]] void F_7100E86B18(void* self) { DeletingQueueOwner<G_71017B7718, T_Unlink_71006D2B60, T_Pop_71001BF9B0>(self); }
+[[gnu::noinline, gnu::cold]] void F_7100E86B18(void* self) { DeletingQueueOwner<G_71017B7718, T_Unlink_71006D2B60, T_Pop_71001BF9B0>(self); }  // hot 204000 // inline DeletingQueueOwner
 
 void F_7100E8704C(void* self) __asm__("Fn_7100E8704C");
 // 0x7100E8704C
-[[gnu::noinline]] void F_7100E8704C(void* self) { DeletingQueueOwner<G_71017B7760, T_Unlink_7100B4FBB8, T_Pop_71002E49F4>(self); }
+[[gnu::noinline, gnu::cold]] void F_7100E8704C(void* self) { DeletingQueueOwner<G_71017B7760, T_Unlink_7100B4FBB8, T_Pop_71002E49F4>(self); }  // hot 204000 // inline DeletingQueueOwner
 
 void F_7100E879FC(void* self) __asm__("Fn_7100E879FC");
 // 0x7100E879FC
-[[gnu::noinline]] void F_7100E879FC(void* self) { DeletingQueueOwner<G_71017B78C8, T_Unlink_71006D2BBC, T_Pop_7100042F44>(self); }
+[[gnu::noinline, gnu::cold]] void F_7100E879FC(void* self) { DeletingQueueOwner<G_71017B78C8, T_Unlink_71006D2BBC, T_Pop_7100042F44>(self); }  // hot 204000 // inline DeletingQueueOwner
 
 void F_7100F93DE8(void* self) __asm__("Fn_7100F93DE8");
 // 0x7100F93DE8
-[[gnu::noinline]] void F_7100F93DE8(void* self) { DeletingQueueOwner<G_71017CDA08, T_Unlink_7100AD3644, T_Pop_71001CEDE8>(self); }
+[[gnu::noinline, gnu::cold]] void F_7100F93DE8(void* self) { DeletingQueueOwner<G_71017CDA08, T_Unlink_7100AD3644, T_Pop_71001CEDE8>(self); }  // hot 204000 // inline DeletingQueueOwner
 
 void F_7100F94500(void* self) __asm__("Fn_7100F94500");
 // 0x7100F94500
-[[gnu::noinline]] void F_7100F94500(void* self) { DeletingQueueOwner<G_71017CDA50, T_Unlink_7100B3E894, T_Pop_7100B3E84C>(self); }
+[[gnu::noinline, gnu::cold]] void F_7100F94500(void* self) { DeletingQueueOwner<G_71017CDA50, T_Unlink_7100B3E894, T_Pop_7100B3E84C>(self); }  // hot 204000 // inline DeletingQueueOwner
 

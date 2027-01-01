@@ -30,55 +30,54 @@ u64 InitBBBD00(ObjBBBD00* self) {
         At<void*>(frame, 0x18) = self;  // cold
         u64 r0 = AllocTagged(0xC0, kAllocTag, 0);  // cold
         u64 v1 = At<u64>(frame, 0x18);  // cold
-        m2 = r0;  // cold
-        m0 = v1;  // cold
+        m2 = r0;
+        m0 = v1;
     } else {
         u64 v2 = At<u64>(v0, 0x8);
         u64 v3 = At<u64>(v0, 0x18);
-        u64 t0 = v2 + v3;
-        u64 t3 = (t0 + 0x3Full) & 0xFFFFFFFFFFFFFFC0ull;
-        At<u64>(v0, 0x18) = (t3 + (v3 - t0)) + 0xC0ull;
-        m2 = t3;
+        u64 t0 = (u64)((u8*)(v2) + (v3));
+        u64 t3 = (t0 + 0x3F) & 0xFFFFFFFFFFFFFFC0;
+        At<u64>(v0, 0x18) = ((u64)((u8*)(t3) + (v3 - t0))) + 0xC0;
+        m2 = t3;  // hot 100000
         m0 = (u64)self;
     }
-    At<void*>((void*)m2, 0) = Vtable_71017BDA60;
-    At<u8>((void*)m2, 0x8) = (u8)((u32)At<u8>((void*)m0, 0x40));
-    At<u64>((void*)m2, 0x10) = At<u64>((void*)m0, 0x48);
-    At<u8>((void*)m0, 0x40) = 0;
-    At<u32>((void*)m2, 0x18) = At<u32>((void*)m0, 0x18);
-    u32 t6 = (u32)(((u32)At<u8>((void*)m2, 0x1C)) & 0xF8u);
-    At<u8>((void*)m2, 0x1C) = (u8)t6;
-    u32 v8 = (u32)At<u8>((void*)m0, 0x3C);
-    At<u64>((void*)m2, 0x20) = 0;
-    u32 t7 = (u32)(0xD0u | (v8 << 3));
-    At<u8>((void*)m2, 0x1C) = (u8)t7;
-    At<u8>((void*)m2, 0x28) = (u8)((u32)At<u8>((void*)m0, 0x50));
-    At<u64>((void*)m2, 0x30) = At<u64>((void*)m0, 0x58);
-    At<u8>((void*)m0, 0x50) = 0;
-    At<u64>((void*)m2, 0x40) = 0;
-    At<u64>((void*)m2, 0x48) = 0;
-    At<u64>((void*)m2, 0x50) = 0;
-    At<u64>((void*)m2, 0x58) = 0;
-    u8* v11 = At<u8*>((void*)m2, 0x30);
-    At<void*>((void*)m2, 0) = Vtable_71017DD610;
-    At<u64>((void*)m2, 0x60) = 0;
-    At<u64>((void*)m2, 0x68) = m2;
-    At<void*>((void*)m2, 0x70) = G_7100212400;
-    At<u64>((void*)m2, 0x78) = 0;
+    At<void*>(m2, 0) = Vtable_71017BDA60;
+    At<u8>(m2, 0x8) = (u8)(At<u8>(m0, 0x40));
+    At<u64>(m2, 0x10) = At<u64>(m0, 0x48);
+    At<u8>(m0, 0x40) = 0;
+    At<u32>(m2, 0x18) = At<u32>(m0, 0x18);
+    u32 t6 = (At<u8>(m2, 0x1C)) & 0xF8u;
+    At<u8>(m2, 0x1C) = (u8)t6;
+    u32 v8 = At<u8>(m0, 0x3C);
+    At<u64>(m2, 0x20) = 0;
+    u32 t7 = 0xD0u | (v8 << 3);
+    At<u8>(m2, 0x1C) = (u8)t7;
+    At<u8>(m2, 0x28) = (u8)(At<u8>(m0, 0x50));
+    At<u64>(m2, 0x30) = At<u64>(m0, 0x58);
+    At<u8>(m0, 0x50) = 0;
+    At<u64>(m2, 0x40) = 0;
+    At<u64>(m2, 0x58) = 0;
+    At<u64>(m2, 0x48) = 0;
+    u8* v11 = At<u8*>(m2, 0x30);
+    At<void*>(m2, 0) = Vtable_71017DD610;
+    At<u64>(m2, 0x50) = 0;
+    At<u64>(m2, 0x68) = m2;
+    At<void*>(m2, 0x70) = G_7100212400;
+    At<u64>(m2, 0x60) = 0;
+    At<u64>(m2, 0x78) = 0;
     u64 v12 = At<u64>(v11, 0x8);
-    if (v12 == 0) {
-        At<u8>((void*)m2, 0x80) = 0;  // warm 1
-        At<u64>((void*)m2, 0x88) = 0;  // warm 1
+    if (0 == v12) {
+        At<u8>(m2, 0x80) = 0;  // warm 1
+        At<u64>(m2, 0x88) = 0;  // warm 1
     } else {
-        u64 v14 = (u64)VtableEntry(v12, 0x28);
-        new ((u8*)m2 + 0x80) Result(((Result (*)(u64, void*))v14)(v12, v11 + 0x8));
+        new ((u8*)m2 + 0x80) Result(((Result (*)(u64, void*))(VtableEntry(v12, 0x28)))(v12, v11 + 0x8));
     }
-    At<u64>((void*)m2, 0xA0) = 0;
-    At<u64>((void*)m2, 0xA8) = 0;
-    At<u32>((void*)m2, 0xB0) = 0xFFFFFFFF;
-    At<u64>((void*)m2, 0xB4) = 0;
-    At<u32>((void*)m2, 0xBB) = 0;
-    At<u64>((void*)m2, 0x90) = 0;
-    At<u64>((void*)m2, 0x98) = 0;
+    At<u64>(m2, 0xA0) = 0;
+    At<u64>(m2, 0xA8) = 0;
+    At<u32>(m2, 0xB0) = 0xFFFFFFFF;
+    At<u64>(m2, 0xB4) = 0;
+    At<u32>(m2, 0xBB) = 0;
+    At<u64>(m2, 0x90) = 0;
+    At<u64>(m2, 0x98) = 0;
     return m2;
 }

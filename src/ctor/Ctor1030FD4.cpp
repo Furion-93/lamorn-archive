@@ -16,103 +16,104 @@ struct Arg2_1030FD4 {
     u32 mUnk00;  // 0x00
 };
 
-void Fn_7101030FD4(Obj1030FD4* self, u64 a1, Arg2_1030FD4* a2) __asm__("Fn_7101030FD4");
+u64 Fn_7101030FD4(Obj1030FD4* self, u64 a1, Arg2_1030FD4* a2) __asm__("Fn_7101030FD4");
 
 // 0x7101030FD4
-void Fn_7101030FD4(Obj1030FD4* self, u64 a1, Arg2_1030FD4* a2) {
-    u64 v0 = (u64)(s32)self->mUnk00;
-    u64 v1 = (u64)(s32)self->mUnk04;
+[[gnu::cold]] u64 Fn_7101030FD4(Obj1030FD4* self, u64 a1, Arg2_1030FD4* a2) {
+    u64 v0 = (s32)self->mUnk00;
     u64 v2 = self->mUnk08;
-    if ((u64)((u8*)v0 + 0x1) <= v1) {
-        u64 t0 = (u64)a1 - v2;
-        u64 t1 = (s64)t0 >> 2;
-        u64 t2 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (u64)((s64)t0 >> 2));
-        if (!((s64)(u64)(t2 + v0) < 0)) {
-            u64 l0 = v0;
-            for (;;) {
-                u8* t3 = (u8*)((u64)&((f32*)(self->mUnk08))[l0]);
-                u32 v4 = At<u32>(t3, -4);
-                u8* t4 = (u8*)((u64)&((f32*)(v2))[l0]);
-                At<u32>(t4, 0) = v4;
-                if (t1 != (u64)((u8*)l0 - 1)) {
-                    l0 = (u64)l0 - 1;
-                    continue;
-                }
-                break;
-            }
-        }
-        u32 v5 = a2->mUnk00;
-        u8* t5 = (u8*)((u64)&((f32*)(v2))[t1]);
-        At<u32>(t5, 0) = v5;
-    } else {
-        u32 t7 = (u32)(((u32)v1 == 0) ? 4 : ((u32)v1 << 1));
-        u64 t8 = (u64)(s32)t7;
-        u64 l1 = t8;
+    u64 m42;
+    u64 v1 = (s32)self->mUnk04;
+    if ((u64)((u8*)v0 + 0x1) > v1) {
+        u32 t1 = (v1 == 0) ? 4 : (v1 << 1);  // count 1
+        u64 t2 = (s32)t1;  // count 1
+        u64 l0 = t2;
         for (;;) {
-            u64 t9 = l1 << 1;
-            if (l1 < (u64)((u8*)v0 + 0x1)) {
-                l1 = t9;
+            u64 t3 = l0 << 1;
+            if ((u64)((u8*)v0 + 0x1) > l0) {
+                l0 = t3;
                 continue;
             }
             break;
         }
-        u64 t10 = l1 << 2;
-        u64 m23;
-        u64 m17;
-        if (t10 == 0) {
-            m23 = v2;
-            m17 = 0;
+        u64 t4 = l0 << 2;  // count 1
+        s64 m20;
+        u64 m14;
+        if (t4 == 0) {  // count 1
+            m20 = v2;
+            m14 = 0;
         } else {
-            u64 r0 = AllocArrayTagged(t10, kAllocTag, 0);
-            m23 = self->mUnk08;
-            m17 = r0;
+            u64 r0 = AllocArrayTagged(t4, kAllocTag, 0);  // count 1
+            m20 = self->mUnk08;  // count 1
+            m14 = r0;
         }
-        u64 t11 = (u64)a1 - m23;
-        u64 t12 = (s64)t11 >> 2;
-        u64 m29;
-        if ((s64)t11 < (s64)1) {
-            m29 = 0;
+        u64 t5 = a1 - m20;  // count 1
+        u64 t6 = (Words<0x4>*)a1 - (Words<0x4>*)m20;  // count 1
+        u64 m26;
+        if (1 > (s64)t5) {  // count 1
+            m26 = 0;
         } else {
-            u64 t13 = (u64)(((s64)t12 > (s64)1) ? t12 : 0 + 1);
-            u64 t14 = t13 << 2;
-            u64 l2 = 0;
+            u64 t7 = ((s64)t6 > 1) ? t6 : 0 + 1;  // count 1
+            u64 t8 = t7 << 2;  // count 1
+            u64 l1 = 0;
             for (;;) {
-                u8* t15 = (u8*)((u64)((u8*)self->mUnk08) + l2);
-                u32 v8 = At<u32>(t15, 0);
-                u8* t16 = (u8*)((u64)((u8*)m17) + l2);
-                At<u32>(t16, 0) = v8;
-                if (t14 != (u64)((u8*)l2 + 0x4)) {
-                    l2 = (u64)l2 + 0x4;
+                u8* t9 = (u8*)((((u8*)((u8*)self->mUnk08) + (l1))));
+                u32 v5 = At<u32>(t9, 0);
+                u8* t10 = (u8*)((u64)((u8*)m14) + l1);
+                At<u32>(t10, 0) = v5;
+                if (t8 != (u64)(0x4 + (u8*)l1)) {
+                    l1 = l1 + 0x4;
                     continue;
                 }
                 break;
             }
-            m29 = t13;
+            m26 = t7;
         }
-        u32 v9 = a2->mUnk00;
-        u8* t17 = (u8*)((u64)&((f32*)(m17))[m29]);
-        At<u32>(t17, 0) = v9;
-        u64 v10 = (u64)(s32)self->mUnk00;
-        if (!(t12 >= v10)) {
-            u64 t18 = (u64)&((f32*)(m17))[m29];
-            u64 l3 = t12;
-            u64 l4 = t18 + 4;
+        u32 v6 = a2->mUnk00;
+        u8* t11 = (u8*)(&((f32*)(m14))[m26]);
+        At<u32>(t11, 0) = v6;
+        u64 v7 = (s32)self->mUnk00;
+        if (!(t6 >= v7)) {
+            u64 l2 = t6;
+            u64 l3 = ((u64)&((f32*)(m14))[m26]) + 4;
             for (;;) {
-                u8* t20 = (u8*)((u64)&((f32*)(self->mUnk08))[l3]);
-                At<u32>(l4, 0) = At<u32>(t20, 0);
-                u64 v13 = (u64)(s32)self->mUnk00;
-                if ((u64)((u8*)l3 + 0x1) < v13) {
-                    l3 = (u64)l3 + 0x1;
-                    l4 = (u64)l4 + 0x4;
+                u8* t14 = (u8*)(&((f32*)(self->mUnk08))[l2]);
+                At<u32>(l3, 0) = At<u32>(t14, 0);
+                u64 v10 = (s32)self->mUnk00;
+                if ((u64)((u8*)l2 + 0x1) < v10) {
+                    l2 = l2 + 0x1;
+                    l3 = l3 + 0x4;
                     continue;
                 }
                 break;
             }
         }
-        Free(self->mUnk08);
-        self->mUnk08 = m17;
-        self->mUnk04 = (u32)l1;
+        u64 r1 = Free(self->mUnk08);
+        self->mUnk08 = m14;
+        self->mUnk04 = l0;
+        m42 = r1;
+    } else {
+        u64 t15 = a1 - v2;  // count 1
+        s64 t17 = 0xFFFFFFFFFFFFFFFF ^ ((s64)t15 >> 2);  // count 1
+        s64 t16 = (Words<0x4>*)a1 - (Words<0x4>*)v2;  // count 1
+        if (!((s64)(t17 + v0) < 0)) {  // count 1
+            u64 l4 = v0;
+            for (;;) {
+                u8* t18 = (u8*)(&((f32*)(self->mUnk08))[l4]);
+                u32 v13 = At<u32>(t18, -4);
+                u8* t19 = (u8*)(&((f32*)(v2))[l4]);
+                At<u32>(t19, 0) = v13;
+                if (t16 != (u64)((u8*)l4 - 1)) {
+                    l4 = l4 - 1;
+                    continue;
+                }
+                break;
+            }
+        }
+        u32 v14 = a2->mUnk00;
+        u8* t20 = (u8*)(&((f32*)(v2))[t16]);
+        At<u32>(t20, 0) = v14;
     }
-    u32 v15 = self->mUnk00;
-    self->mUnk00 = v15 + 1;
+    self->mUnk00 = (self->mUnk00) + 1;
+    return m42;
 }

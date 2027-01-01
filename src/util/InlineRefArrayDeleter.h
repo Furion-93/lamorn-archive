@@ -27,7 +27,7 @@ struct DeleterRefArray {
 }
 
 template <int Base>
-[[gnu::always_inline]] inline void DeleteWithInlineRefArray(u8* self) {
+[[gnu::always_inline]] inline void ReleaseInlineRefArray(u8* self) {
     DeleterRefArray* a = (DeleterRefArray*)(self + Base);
     DeleterRefItem* data = a->mData;
     if (a->mCount != 0) {
@@ -41,5 +41,10 @@ template <int Base>
         a->mPtr = a;  // warm
     else if (data)  // warm
         HeapFree(data);  // cold
+}
+
+template <int Base>
+[[gnu::always_inline]] inline void DeleteWithInlineRefArray(u8* self) {
+    ReleaseInlineRefArray<Base>(self);  // inline ReleaseInlineRefArray
     DeleterFreeSelf(self);
 }

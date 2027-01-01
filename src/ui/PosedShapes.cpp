@@ -139,17 +139,38 @@ PosedShapeRef MakePosedShape(const PosedShapeDesc* desc) {
         ReleaseShape((PosedShapeRef*)shape);  // warm 100
 }
 
-// M: the original keeps mData in a register, blocks in another order
 // 0x7100533190
-[[gnu::noinline]] void ReserveShapes(PosedShapes* shapes, s64 capacity) {
+[[gnu::cold, gnu::noinline]] void ReserveShapes(PosedShapes* shapes, s64 capacity) {  // hot 100000
     if ((u64)shapes->mCapacity >= (u64)capacity)
         return;
-    PosedShape** data = HeapAllocItems<PosedShape*>(capacity);
-    if (shapes->mCount)
-        MoveShapes(shapes, data);  // warm 100 // inline MoveShapes
-    Free(shapes->mData);
-    shapes->mData = data;
-    shapes->mCapacity = (s32)capacity;
+    u64 size = capacity * sizeof(PosedShape*);  // count 50000
+    PosedShape** data;  // count 50000
+    if (size == 0)  // count 50000
+        data = nullptr;  // cold
+    else  // count 50000
+        data = (PosedShape**)HeapAllocArray(size);  // count 50000
+    PosedShape** old = shapes->mData;  // count 50000
+    s64 count = shapes->mCount;  // count 50000
+    if (count) {  // count 50000
+        PosedShape** to = data;  // count 1
+        PosedShape** from = old;  // count 1
+#pragma nounroll
+        for (PosedShape** end = from + count; from != end; ++from, ++to) {  // count 1
+            PosedShape* shape = *from;  // count 1
+            *from = nullptr;  // count 1
+            *to = shape;  // count 1
+        }
+        old = shapes->mData;  // count 1
+        if (s64 left = shapes->mCount) {  // count 1
+#pragma nounroll
+            for (PosedShape **shape = old, **end = shape + left; shape != end; ++shape)  // count 1
+                ReleaseShape((PosedShapeRef*)shape);  // count 1
+            old = shapes->mData;  // count 1
+        }
+    }
+    Free(old);  // count 50000
+    shapes->mData = data;  // count 50000
+    shapes->mCapacity = (s32)capacity;  // count 50000
 }
 
 // M: the original releases the old array in line, blocks in another order

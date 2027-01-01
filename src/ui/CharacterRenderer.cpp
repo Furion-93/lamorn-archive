@@ -432,7 +432,7 @@ const AnimatedCharacter* CharacterRenderer::GetCharacterConst() {
 // --- the nodes
 
 // asks for the list again each time, as a visitor could change it
-// M (all three): the original keeps the second test of the index; equiv EQUAL (100 %)
+// M (VisitNodes2 and 3): the original keeps the second test of the index; equiv EQUAL (100 %)
 extern const TSharedPtr<ImageNode> kNoNode2 __asm__("g_7101875E58");  // 0x7101875E58
 // profile: _ZL5VisitP17AnimatedCharacterPvP16ImageNodeVisitor
 [[gnu::always_inline]] static inline void Visit(AnimatedCharacter* character, void* arg, ImageNodeVisitor* visitor) {
@@ -449,8 +449,34 @@ extern const TSharedPtr<ImageNode> kNoNode2 __asm__("g_7101875E58");  // 0x71018
 }
 
 // 0x710114E2F4
-void CharacterRenderer::VisitNodes(void* arg, ImageNodeVisitor* visitor) {
-    Visit(mCharacter, arg, visitor);  // inline Visit
+[[gnu::cold]] void CharacterRenderer::VisitNodes(void* arg, ImageNodeVisitor* visitor) {  // hot 100000
+    AnimatedCharacter* character = mCharacter;
+    if (!character)
+        return;
+    u64 offset = character->mNodes;
+    if (offset == 0)
+        return;
+    auto* nodes = (AnimatedCharacter::Nodes*)((u8*)character + offset);
+#pragma nounroll
+    do {
+        u8 count = nodes->mCount;
+        if (count) {
+            u64 i = 0;
+            u8* at = (u8*)nodes;
+#pragma nounroll
+            do {
+                auto* slot = (const TSharedPtr<ImageNode>*)(at + nodes->mData);
+                slot = i < count ? slot : &kNoNode2;  // count 300000
+                if (slot->mPtr) {  // count 300000
+                    visitor->Visit(arg, slot->mPtr);  // count 30000
+                    count = nodes->mCount;  // count 30000
+                }
+                ++i;  // count 300000
+                at += sizeof(*slot);  // count 300000
+            } while (i < count);
+        }
+        nodes = nodes->mNext;
+    } while (nodes);
 }
 
 // 0x710114E3A8

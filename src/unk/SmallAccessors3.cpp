@@ -7,6 +7,7 @@
 #include "math/Types.h"
 #include "physics/Physics.h"
 #include "unk/ShapeParams.h"
+#include "util/Opaque.h"
 #include "util/HeapArray.h"
 
 // 0x7100A4FB44
@@ -50,10 +51,10 @@ struct Flags {
 
 u32 PackFlags(const Flags* self) __asm__("_Z15PackFlagsA5EDD0PK11FlagsA5EDD0");  // 0x7100A5EDD0
 
-// m: the original loads the last byte earlier (scheduling)
 // 0x7100A5EDD0
 u32 PackFlags(const Flags* self) {
-    return (u8)(self->mBits[0] | self->mBits[1] << 1 | self->mBits[2] << 2 | self->mBits[3] << 3 | self->mBits[4] << 4 |
+    const u8* bits = Opaque(self->mBits);  // fixes the order of the loads
+    return (u8)(self->mBits[0] | self->mBits[1] << 1 | self->mBits[2] << 2 | self->mBits[3] << 3 | bits[4] << 4 |
            self->mBits[5] << 5);
 }
 

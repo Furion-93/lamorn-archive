@@ -1,5 +1,6 @@
 // The shapes that follow a character's pose (ui/PosedShapes.h): how they are written, their bounds, and what the scale
 // of a matrix does to them. Names are guesses.
+#include "math/BoxRows.h"
 #include "game/OutputStream.h"
 #include "math/FloatBits.h"
 #include "math/MatrixRows.h"
@@ -86,13 +87,12 @@ void BoxShape::PutTo(COutputStream& out) const {
     out.WriteBool(mUnk44);
 }
 
-// M: the order of some instructions
 // 0x7100E6185C
 Box BoxShape::GetBounds() const {
     f32 x = mHalfSize.x, y = mHalfSize.y, z = mHalfSize.z;
-    float32x4_t min = vcombine_f32((float32x2_t){-x, -y}, (float32x2_t){-z, 1.0f});
-    float32x4_t max = vcombine_f32(vld1_f32(&mHalfSize.x), (float32x2_t){z, 1.0f});
-    return MoveBounds(mToWorld, min, max);
+    float32x4_t min = vcombine_f32(vset_lane_f32(-y, vdup_n_f32(-x), 1), vset_lane_f32(-z, vdup_n_f32(1.0f), 0));
+    float32x4_t max = vcombine_f32(vld1_f32(&mHalfSize.x), vset_lane_f32(z, vdup_n_f32(1.0f), 0));
+    return TransformBox(min, max, vld1q_f32(mToWorld.m[0]), vld1q_f32(mToWorld.m[1]), vld1q_f32(mToWorld.m[2]));
 }
 
 // --- capsule

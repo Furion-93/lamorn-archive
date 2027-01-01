@@ -16,23 +16,23 @@ void Reserve(SmallVec* v, s64 capacity) __asm__("Fn_7100776F6C");  // 0x7100776F
 
 void Grow(SmallVec* v, u64 need, u64 hint) __asm__("_Z10Grow776F20P14SmallVec776F20mm");  // 0x7100776F20
 
-// m: the original tests the inline case first (heap path after the early ret) and compares hint with
-// the base in the other operand order
 // 0x7100776F20
-void Grow(SmallVec* v, u64 need, u64 hint) {
-    u64 base;
+[[gnu::cold]] void Grow(SmallVec* v, u64 need, u64 hint) {
+    u64 base;  // hot 100000
     if (!v->mOnHeap) {
-        if (need <= 8)
-            return;
         base = 16;
+        if (need > 8)
+            goto big;
+        return;
+    big:;
     } else {
-        u64 cap = (s64)v->mCapacity;
-        if (cap >= need)
+        if ((u64)(s64)v->mCapacity >= need)  // cold
             return;
-        base = cap * 2;
+        base = (s64)v->mCapacity * 2;
     }
+    asm("" : "+r"(base));
     u64 n = LargerOf(hint, base);
     while (n < need)
-        n *= 2;
+        n *= 2;  // cold
     Reserve(v, n);
 }

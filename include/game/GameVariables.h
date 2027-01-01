@@ -70,6 +70,43 @@ struct GameVariableTable {
         const GameVariable* found = Find(variable);
         return found && found->mValue > 0.0f;
     }
+    // the same with the search from the first to the last key instead of over their number
+    [[gnu::always_inline]] bool IsSetInRange(const GameVariableRef& variable) const {
+        GameVariableRef *end, *first, *at;
+        s64 left;
+        if (variable.IsNone())
+            goto none;
+        end = mKeys + mCount;  // count 50000
+        if (mCount < 1)        // count 50000
+            goto empty;        // count 50000
+        at = mKeys;            // count 50000
+        left = (u64)((u8*)end - (u8*)mKeys) / sizeof(GameVariableRef);  // count 50000
+        do {
+            s64 half = (u64)left >> 1;         // count 50000
+            GameVariableRef* mid = at + half;  // count 50000
+            if (mid->mId < variable.mId) {     // count 50000
+                at = mid + 1;                  // count 50000
+                left += ~half;                 // count 50000
+            } else {
+                left = half;  // count 50000
+            }
+        } while (left > 0);  // count 50000
+        first = at;          // count 50000
+    search:
+        if (end == first)  // count 50000
+            goto none;     // count 50000
+        if (variable.mId >= first->mId)  // count 50000
+            goto found;                  // count 50000
+    none:
+        return false;  // count 50000
+    empty:
+        first = mKeys;  // cold
+        goto search;    // cold
+    found:
+        if (!mValues)   // cold
+            goto none;  // cold
+        return mValues[first - mKeys].mValue > 0.0f;  // cold
+    }
     [[gnu::always_inline]] s32 GetValueInline(const GameVariableRef& variable) const {
         f32 rounded = 0.5f;
         if (const GameVariable* found = Find(variable))
@@ -81,6 +118,49 @@ struct GameVariableTable {
         if (const GameVariable* found = Find(variable))
             rounded = found->mMaximum + 0.5f;
         return (s32)__builtin_floorf(rounded);
+    }
+    // a number of the variable with `add` on top, or `add` alone without the variable: for functions that never ran
+    [[gnu::always_inline]] f32 ReadRare(const GameVariableRef& variable, f32 GameVariable::* number, f32 add) const {
+        const GameVariableRef *end, *first, *at;
+        u32 wanted;
+        s64 left;
+        f32 value;
+        end = mKeys + mCount;  // count 50000
+        if (mCount < 1)        // count 50000
+            goto empty;        // count 50000
+        wanted = variable.mId;  // count 50000
+        at = mKeys;            // count 50000
+        left = (u64)((u8*)end - (u8*)mKeys) / sizeof(GameVariableRef);  // count 50000
+        do {
+            s64 half = (u64)left >> 1;               // count 50000
+            const GameVariableRef* mid = at + half;  // count 50000
+            if (mid->mId < wanted) {                 // count 50000
+                at = mid + 1;                        // count 50000
+                left += ~half;                       // count 50000
+            } else {
+                left = half;  // count 50000
+            }
+        } while (left > 0);  // count 50000
+        first = at;          // count 50000
+    search:
+        if (end == first)  // count 50000
+            goto none;     // count 50000
+        if (variable.mId >= first->mId)  // count 50000
+            goto found;                  // count 50000
+    none:
+        value = add;  // count 50000
+    done:
+        return value;  // count 50000
+    empty:
+        first = mKeys;  // cold
+        goto search;    // cold
+    found:
+        if (!mValues)   // cold
+            goto none;  // cold
+        value = mValues[first - mKeys].*number;  // cold
+        if (add != 0.0f)  // cold
+            value += add;  // cold
+        goto done;  // cold
     }
 
     GameVariableListeners mOnValueChanged;    // 0x00

@@ -4,7 +4,7 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
-## v0.5.0 (pre-release)
+## v0.5.0 (pre-release, 2027-01-01)
 
 Smoother and lighter on slow PCs, more picture with Vulkan, and fixes for what you reported. New to try, off by default: a title screen and story scenes drawn by the game itself: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).
 
@@ -64,6 +64,7 @@ Most of the new things for the picture ran with a software renderer only so far.
 - Fixed: "Texture Detail" made movable things in the shade too bright at "Soft" (part of "Low") and almost black at "Sharp" (part of "Ultra")
 - **Reflections and ambient occlusion have a level "Ultra":** reflections have smoother edges and flicker less, and large corners and niches get darker
   as well. Made for fast graphics cards; "Low" and "High" look as before. Not measured on a real graphics card
+- **Photo mode:** the ground and the rocks of Sol Valley are there all around now, not only where Samus looked before
 - **Time of day in Sol Valley:** when the sun stands somewhere else, the glare and the ring of the afternoon sun no longer stay behind in the sky,
   and the shadow of the bike close by has fewer stripes
 
@@ -80,7 +81,7 @@ Most of the new things for the picture ran with a software renderer only so far.
 - **Title screen in real time:** behind the logo lies the desert of Sol Valley at sunset, and Samus waits on her bike. After the button is pressed she
   rides off behind the menu, from the afternoon to the sunset, in eleven shots, with wind and bike beneath the music. "Real-Time Title Screen" on the
   page System, after a restart, or before the start under "Advanced" in the launcher and in RecompLauncher. It needs more memory and a faster graphics
-  card than the film. Not measured
+  card than the film. On an RTX 4080 SUPER it ran at the limit of 90 pictures per second, on slower cards it is not measured
 - **Story scenes in real time:** some scenes that were films play in the level itself, and Samus wears the suit that is active in the inventory: the
   approach to the base at the start of a new game, the doors of the Chrono Tower, the green energy's rain over Sol Valley, arrival and end of the Great Mines, and
   the scene after the first boss. "Real-Time Scenes (WIP)" on the page Game Mode turns all of them on or off, each has a row of its own below; after a
@@ -99,6 +100,7 @@ Most of the new things for the picture ran with a software renderer only so far.
 **Launcher and game**
 - **Dumps of the Switch 2 Edition:** if you choose the Switch 2 part, the launcher recognizes it and takes the Switch 1 part from a folder next to it. If
   there is none, it says what is needed. The Switch 2 part alone still does not run
+- **Sound with two controllers:** with two controllers connected the sound had holes in the whole game, and the rumble stopped. Both are fixed
 - **Several controllers:** the one whose button you press plays. Before, the one connected first stayed in charge, and a pair of Joy-Con did nothing while an
   Xbox controller was switched on, for example
 - **Windows:** on the page "Advanced" the buttons no longer cover the last rows, texture memory and frame rate
@@ -107,7 +109,7 @@ Most of the new things for the picture ran with a software renderer only so far.
 - Fixed: four calls of the game were answered with 0. That made angles of turns in some animations wrong and could mute single sounds
 
 **Code**
-- 697 more functions match byte for byte (74,820 now)
+- 997 more functions match byte for byte (75,120 now)
 - New tool `tools/massfit.py`: tries thousands of forms of a function in half a minute
 
 ## v0.4.2 (2026-12-30)

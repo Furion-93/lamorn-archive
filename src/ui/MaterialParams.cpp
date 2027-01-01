@@ -216,17 +216,37 @@ void FindInNode(const ModelNode* node, ParamQuery* query) __asm__("Fn_710114EEBC
         query->mFound = Find(node, &query->mName, query->mUnk28);
 }
 
-// M: the order of the blocks; equiv EQUAL (100 %)
 // 0x7100047BFC
-[[gnu::cold]] const void* CharacterNodes::FindParam(const u64* name, bool unk28) {
-    ParamQuery query = {*name, unk28, nullptr};
-    ForEachNode(
-        mCharacter,
-        [&](SkinnedNode* node) {
-            if (!query.mFound)
-                query.mFound = node->FindParam(&query.mName, query.mUnk28);
-        },
-        [&](ModelNode* node) { FindInNode(node, &query); });
+[[gnu::cold]] const void* CharacterNodes::FindParam(const u64* name, bool unk28) {  // hot 100000
+    ParamQuery query;
+    query.mName = *name;
+    query.mUnk28 = unk28;
+    query.mFound = nullptr;
+    AnimatedCharacter* character = mCharacter;
+    u64 offset = character->mNodes;
+    if (offset == 0)
+        return nullptr;  // count 50
+    auto* nodes = (Nodes*)((u8*)character + offset);
+#pragma nounroll
+    do {
+        if (nodes->mCount) {
+            u64 at = nodes->mData;
+            u64 i = 0;
+#pragma nounroll
+            do {
+                if (ImageNode* node = *(ImageNode**)((u8*)nodes + at)) {  // count 300000
+                    if (!(nodes->mFlags & Nodes::kSkinned)) {  // count 30000
+                        FindInNode((ModelNode*)node, &query);  // cold
+                    } else if (!query.mFound) {  // cold
+                        query.mFound = ((SkinnedNode*)node)->FindParam(&query.mName, query.mUnk28);  // count 20000
+                    }
+                }
+                ++i;  // count 300000
+                at += sizeof(TSharedPtr<ImageNode>);  // count 300000
+            } while (i < nodes->mCount);
+        }
+        nodes = nodes->mNext;
+    } while (nodes);
     return query.mFound;
 }
 

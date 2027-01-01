@@ -4,6 +4,7 @@
 // guesses.
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
+#include "stream/SkipPropsRare.h"
 
 struct LoadResultP {
     bool ok;
@@ -65,8 +66,8 @@ AllocSize SkipPropsSizeAlign(CInputStream& in) {
 AllocSize SkipPropsSizeAlignB(CInputStream& in);  // 0x710105FC60
 
 // 0x710105FC60
-AllocSize SkipPropsSizeAlignB(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlignB(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x40};
 }
 
@@ -100,56 +101,56 @@ AllocSize SkipPropsSizeAlign107D050(CInputStream& in) {
 AllocSize SkipPropsSizeAlign10FE5D0(CInputStream& in);  // 0x71010FE5D0
 
 // 0x71010FE5D0
-AllocSize SkipPropsSizeAlign10FE5D0(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlign10FE5D0(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x78};
 }
 
 AllocSize SkipPropsSizeAlign10FDCD0(CInputStream& in);  // 0x71010FDCD0
 
 // 0x71010FDCD0
-AllocSize SkipPropsSizeAlign10FDCD0(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlign10FDCD0(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x80};
 }
 
 AllocSize SkipPropsSizeAlign10FCC70(CInputStream& in);  // 0x71010FCC70
 
 // 0x71010FCC70
-AllocSize SkipPropsSizeAlign10FCC70(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlign10FCC70(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x70};
 }
 
 AllocSize SkipPropsSizeAlignC73520(CInputStream& in);  // 0x7100C73520
 
 // 0x7100C73520
-AllocSize SkipPropsSizeAlignC73520(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlignC73520(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x50};
 }
 
 AllocSize SkipPropsSizeAlignC64F30(CInputStream& in);  // 0x7100C64F30
 
 // 0x7100C64F30
-AllocSize SkipPropsSizeAlignC64F30(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlignC64F30(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x48};
 }
 
 AllocSize SkipPropsSizeAlignC66500(CInputStream& in);  // 0x7100C66500
 
 // 0x7100C66500
-AllocSize SkipPropsSizeAlignC66500(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlignC66500(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x68};
 }
 
 AllocSize SkipPropsSizeAlignC69350(CInputStream& in);  // 0x7100C69350
 
 // 0x7100C69350
-AllocSize SkipPropsSizeAlignC69350(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlignC69350(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x58};
 }
 
@@ -172,8 +173,8 @@ AllocSize SkipPropsSizeAlignC7C2B0(CInputStream& in) {
 AllocSize SkipPropsSizeAlignC81090(CInputStream& in);  // 0x7100C81090
 
 // 0x7100C81090
-AllocSize SkipPropsSizeAlignC81090(CInputStream& in) {
-    SkipPropsBody(in);
+[[gnu::cold]] AllocSize SkipPropsSizeAlignC81090(CInputStream& in) {  // hot 1000000000
+    SkipPropsRare(in);  // inline SkipPropsRare
     return {8, 0x60};
 }
 

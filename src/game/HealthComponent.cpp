@@ -92,9 +92,28 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
 }
 
 // 0x7100A8A780
-[[gnu::cold]] bool CHealthComponent::Restart(StateContext* ctx) {
-    mWatcher = FindSibling(mEntity, kTypeDamageWatcher);
-    FindLinksOfType(this, EntitiesOf(ctx), kLinkModifier, kTypeDamageModifier, &mModifiers);
+[[gnu::cold]] bool CHealthComponent::Restart(StateContext* ctx) {  // hot 100000
+    // FindSibling, written out: with the inline function the code is not the original's
+    const Entity* entity = mEntity;
+    const u32* watcher = &kNoComponent;
+    const u32* types = entity->mTypes;
+    s64 count = entity->mTypeCount;
+    const u32* it = types;
+    if (count != 0) {
+#pragma nounroll
+        for (const u32* end = it + count; it != end; ++it) {
+            if (*it == kTypeDamageWatcher)
+                goto found;
+        }
+        goto done;
+    }
+found:
+    if (it != types + count)
+        watcher = &entity->mComponents[it - types];
+done:
+    auto* entities = EntitiesOf(ctx);
+    mWatcher = *watcher;
+    FindLinksOfType(this, entities, kLinkModifier, kTypeDamageModifier, &mModifiers);
     Reset(ctx);
     return false;
 }
@@ -117,13 +136,18 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
 }
 
 // 0x7100C477C0
-[[gnu::cold]] void CHealthComponent::OnStateChange(StateContext* ctx) {
+void CHealthComponent::OnStateChange(StateContext* ctx) {  // hot 100000
     if (IsActive())
         return;
     if (RecentDamages* recent = mRecent.mPtr)
-        recent->RemoveListener({this, &CHealthComponent::OnRecentDamage});
+        recent->RemoveListener({this, &CHealthComponent::OnRecentDamage});  // count 10000
     if (mProps->mHasOverTime) {
-        mOverTime.Clear();
+        if (mOverTime.mCount != 0) {
+#pragma nounroll
+            for (DamageOverTime *it = mOverTime.begin(), *end = mOverTime.end(); it != end; ++it)  // count 20000
+                it->~DamageOverTime();  // cold
+        }
+        mOverTime.mCount = 0;
         mTicker.SetActive(false);
     }
 }

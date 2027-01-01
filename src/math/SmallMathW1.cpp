@@ -64,11 +64,9 @@ Vec3 RayFramePoint(const RayFrame* f) {
 }
 
 // v minus its projection on axis (axis of unit length), arguments swapped against RejectFromAxis
-// m: float register choice only (same as RejectFromAxis)
 // 0x7100FF8310
 Vec3 WithoutPartAlong(const Vec3* v, const Vec3* axis) {
-    f32 x = v->x, y = v->y, z = v->z;
-    f32 d = x * axis->x + y * axis->y + z * axis->z;
+    f32 d = Dot(*v, *axis);
     Vec3 p = *axis * d;
-    return {x - p.x, y - p.y, z - p.z};
+    return *v - p;
 }

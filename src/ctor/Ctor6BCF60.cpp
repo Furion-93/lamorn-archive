@@ -20,15 +20,15 @@ Ret6BCF60 Fn_71006BCF60(Obj6BCF60* self, f32 f0, f32 f1, f32 f2, f32 f3) __asm__
 // 0x71006BCF60
 Ret6BCF60 Fn_71006BCF60(Obj6BCF60* self, f32 f0, f32 f1, f32 f2, f32 f3) {
     alignas(8) u8 loc20[0x20];
-    alignas(4) u8 loc4[0x1C];
     Ret6BCF60 ret;
     At<u64>(loc20, 0x8) = 0;
     At<u64>(loc20, 0x10) = 0;
     At<u64>(loc20, 0) = 0;
+    alignas(4) u8 loc4[0x1C];
     u64 r0 = AllocArrayTagged(0x38, kAllocTag, 0);
-    At<u64>(loc20, 0x18) = r0;
     At<void*>(loc20, 0x8) = loc20;
     At<u32>(loc20, 0x14) = 2;
+    At<u64>(loc20, 0x18) = r0;
     At<f32>(loc4, 0) = f0;
     At<f32>(loc4, 0x4) = f1;
     At<u32>(loc4, 0x8) = 0x10202;

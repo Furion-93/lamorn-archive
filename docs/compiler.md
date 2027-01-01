@@ -3242,6 +3242,41 @@ Neun Funktionen aus `src/ctor/`. Gemeinsam sind jetzt `include/stream/BlockMeasu
 - 0x7100B56980 (`cmp` mit vertauschten Operanden) und 0x7100F5B9C8 (`fadd` mit vertauschten Operanden): Clang ordnet sie
   selbst, die Schreibweise ist ohne Wirkung.
 
+### Vierunddreißigste Runde
+
+73 Funktionen aus `src/ctor/`. Die meisten kamen aus einer Kette, die jede offene Funktion durchläuft: bekannte Formen
+einsetzen, dann Zähler suchen, dann einzelne Änderungen. Jeder Schritt allein fand wenig.
+
+- **Bekannte Formen zuerst** (alle 4.347 offenen Entwürfe in zwei Minuten, 1.344 rückten näher). Nach Wirkung geordnet:
+  - **`void` statt `u64`** (1.021): Der Entwurf gibt zurück, was zuletzt in x0 stand. Mit `void` fallen die Ketten aus
+    `m…`-Variablen weg, und die Register stimmen.
+  - **Referenzzähler als CAS-Schleife** (233): `DROP_REF_COUNT` oder `__atomic_sub_fetch`, wie in der zweiten Runde.
+  - **`u32` als Ergebnis eines Aufrufs** (84), wenn jede Verwendung `(u32)r` lautet: `mov w3, w0` statt
+    `and x3, x0, #0xffffffff` (0x71001295FC, 0x7100825110).
+  - **`ParamSet::GetCounted`** statt der ausgeschriebenen Suche mit `kNoParam` (51).
+  - **`if (!(v > 6)) { switch (v) … }`** prüft den Bereich doppelt. Es ist ein `switch` mit `default` (0x71012E6F18).
+- **Danach einzelne Änderungen durchprobieren**, mit den Zählern der besten Fassung: Operanden tauschen (bei Adressen auch
+  über `(u8*)a + b`), `u32`/`s64` statt `u64` an Variablen, Parametern und Ergebnissen, `asm("" : "+r"(x))`, Zeilen um
+  bis zu sechs Plätze verschieben, lokale Puffer verkleinern. Was nur in Registern abweicht, löst sich so oft sofort.
+- **Ende einer Schleife `b.eq raus; b schleife`:** Die Schleife läuft meist nur einmal. Alle Zeilen haben denselben Zähler
+  (zum Beispiel 30), das Weiterzählen den doppelten. Das löst 0x7101041068 und die fünf gleichen Destruktoren, die in der
+  vorigen Runde offen blieben.
+- **Einfügen in einen Vektor** (0x710125E55C, 0x71007FEBD4, 0x71002DF49C, 0x71002DF2CC, 0x71003EF9E0, 0x7100461C50): die Körper
+  aus `util/SharedPtrVectorInsert.cpp` mit anderem Typ und Allocator, danach die Zähler. Für ein einzelnes Element passen
+  die Zähler einer Schwester unverändert (0x7100AB65A8, 0x7100E8D118 und 0x7101030FD4).
+- **Mehrere Fälle eines `switch` mit gleichem Code:** Die Reihenfolge der Blöcke folgt den Zählern. Der Vergleich der
+  Befehle sieht nicht, *welche* Funktion ein Fall aufruft; das zeigt erst der Bau (0x71012E6F18).
+- **`add x3, sp, #7` vor dem Konstruktor von `String`:** ein viertes Argument, der leere Allocator
+  (`alignas(1) u8 a[1]`, 0x71011D8F90).
+
+**Offen (M):**
+
+- 0x7100A5B124, 0x7100B265C8, 0x71003DC3D4, 0x71007F243C und 0x71006E45FC: Ein einzelnes `add` steht um eine bis drei Zeilen
+  verschoben. Die Reihenfolge im Quelltext ändert daran nichts.
+- 0x7100957AA0 (`adrp x4` statt `adrp x8`) und 0x7101248EF4: ein Befehl, keine Schreibweise wirkt.
+- 0x7100AC94C8, 0x7100987E04, 0x7100FB427C und 0x71005AE67C: Einfügen von 16-Byte-Elementen, nur die Register weichen ab.
+- 0x7100B7AFE4: Schleifenende `b.eq; b`, aber mit mehreren Umläufen; gleiche Zähler helfen hier nicht.
+
 ## Form und Zähler gemeinsam suchen (`tools/formfit.py`, 28.12.2026)
 
 Kleine allgemeine Funktionen (`Reserve`, `InsertElements`, `MeasureList`) blieben lange bei 2 bis 40 Abweichungen, weil
@@ -3565,3 +3600,83 @@ Runde 39 (M nach O) hat 50 weitere kleine Funktionen von Hand geschrieben. Die F
 
 Die schnelle Suche vergleicht keine Ziele von Aufrufen und Endaufrufen: bei Verteilern mit vielen Zielen vertauscht sie
 die Fälle. Solche Fassungen erst mit `check.py` glauben.
+
+## Schleifen mit meist nur einem Durchlauf, Speicheraufrufe, seltene Zweige ohne gesicherte Register (01.01.2027)
+
+Runde 40 (M nach O). Die Formen, die dabei gefehlt haben:
+
+- **Schleifenende `b.ge hinaus; b Anfang`** (statt `b.lt Anfang`): das Profil des Originals sagt, dass die Schleife meist nur
+  einmal läuft. Die Funktion bekommt `[[gnu::cold]]`, der Block davor `// count 900` (in übersetztem Code ein
+  `asm volatile("")` als eigene Zeile) und alle Zeilen der Schleife `// count 1000`. `tools/massfit.py` probiert das jetzt
+  selbst aus (`once` in `tools/liftrules.py`). Schleifen mit eigenen Blöcken im Inneren löst es noch nicht.
+- **Zähler sind Zähler je Zeile:** ein Block bekommt den höchsten Wert seiner Zeilen, die Wege dazwischen rechnet clang aus.
+- **Reihenfolge der Operanden bei `+`, `*`, `|`:** vorne steht, was später entstanden ist. Eine leere Anweisung
+  `asm("" : "+r"(x))` (Kommazahlen `"+w"`) an den Variablen selbst legt das fest, in der gewünschten Reihenfolge.
+- **Argumente auf dem Stack gesichert statt in `x19`, `x20`** (`str x0, [sp, #8]` vor einem seltenen Aufruf): der Anfang der
+  Funktion ist viel häufiger als der Aufruf. `// hot 100000` an der Kopfzeile, der seltene Weg `// cold`.
+- **`bl memset` mit kleiner fester Größe:** die Funktion ist `[[gnu::cold]]`; sonst setzt clang die Speicherbefehle selbst ein.
+- **Endaufruf trotz Adresse einer lokalen Variable:** der Parameter, der sie bekommt, braucht `__attribute__((noescape))`.
+- **`switch` statt `if`-Kette:** mit gleich häufigen Fällen vergleicht clang von selbst zuerst mit dem größeren Wert
+  (`Event1249ECC`, `src/world/ObjectEvents225F60.cpp`).
+- **`and w9, w0, #0xffff; cbz`** statt `tst; b.eq`: `Opaque(kind & 0xFFFF) == 0`.
+- **Einfügen in ein Feld mit Platz im Inneren** (`src/util/VectorInserts2E2FF0.cpp`): den Index vor allem anderen aus dem
+  alten Anfang bilden, dann zählen, dann wachsen; die beiden Wege rufen verschiedene Funktionen.
+- **Markierungen in Hilfsklassen einer `.cpp`-Datei zählen nicht:** die schnelle Suche liest sie mit, der echte Bau
+  (`tools/pgo.py`) nur in Headern. Solche Klassen gehören in einen Header; für kopierte Rückrufe gibt es dort schon
+  `InlineCallback` (`include/util/CallbackReserve.h`).
+
+## Vergrößern von Feldern, lange Konstruktoren, Suchen mit Zeigern (01.01.2027)
+
+Runde 41 (M nach O). Die Formen, die dabei gefehlt haben:
+
+- **Vergrößern eines Feldes** (`src/util/VectorReserves3E2518.cpp`): immer `[[gnu::cold]]`, Kopfzeile `// hot 100` oder
+  `// hot 100000`; die Zähler der übrigen Blöcke stammen aus wenigen Mustern (`5`, `100`, `50000`, `1`). Welches passt,
+  findet nur das Durchprobieren. Der Endzeiger gehört in die Schleife (`for (T* e = in + count; in != e; …)`), und nach der
+  Schleife werden Anfang und Anzahl neu gelesen. Liest das Original sie in dieser Reihenfolge, hält ein `asm("")`
+  dazwischen sie fest.
+- **Umziehen eines Zeigers:** `void* p = in->p; in->p = nullptr; out->p = p;` (lesen, löschen, schreiben).
+- **Kopieren mit `ldp`/`stp` über Feldgrenzen:** die Teile als gepackte Unterstruktur
+  (`struct [[gnu::packed, gnu::aligned(4)]]`) zuweisen, nicht das ganze Element; die Reihenfolge der Zuweisungen bestimmt,
+  ob das letzte Wort vor oder nach dem Paar gespeichert wird.
+- **Kommazahl aus dem Speicher statt `mov; movk; fmov`:** die Funktion ist `[[gnu::cold]]`. Dasselbe gilt für
+  `lsl; subs` als Zähler einer Schleife; `neg; adds` entsteht ohne das Attribut.
+- **Zeiger behalten:** rechnet das Original mit Anfang und Länge (`base + used`), müssen es Zeiger sein. Mit `u64` tauscht
+  clang die Operanden von `add`.
+- **Drei Nullen für einen Vektor einzeln setzen** (`m.x = 0; m.y = 0; m.z = 0`): eine Liste `= {0, 0, 0}` richtet den
+  Vektor auf dem Stack auf 8 Byte aus. Umgekehrt braucht ein Puffer, der bei `sp+8` liegen soll, `alignas(8)`.
+- **Ein Handle als Struktur übergeben** (`struct { u32 m; }` als Wert): ergibt `mov x1, x21` statt `mov w1, w21`.
+- **Bytes drehen mit `csel …, ne`:** `t = v; if (!f) t = __builtin_bswap32(t);`.
+- **Schleife über Ebenen mit Zugriff auf den Kopf:** den Zeiger auf die Struktur vor der Schleife in eine Variable laden und
+  Zähler, Maske und Zeiger in der Reihenfolge des Originals weiterschalten (`VisibleAC20`).
+- **Inline-Helfer, der nicht passt:** `FindSibling`, `RefreshFixed` und `Visit` stehen in manchen Funktionen ausgeschrieben,
+  weil das Original dort andere Häufigkeiten hat (`CHealthComponent::Restart`).
+- **`adrp; add` statt `nop; adr`:** das macht erst der Linker. Die schnelle Suche zeigt dafür (2, 2); `check.py` sieht
+  keinen Unterschied.
+
+## Fast gleiche Vorlagen: seltene Funktionen, Zähler gegen Auslagern, geteilte Nullblöcke (01.01.2027)
+
+Runde 42 (M nach O). Viele offene Funktionen unterscheiden sich nur in wenigen Befehlen von einer fertigen. Den Code der
+Vorlage übernehmen und nur diese Stellen ändern ist der kürzeste Weg. Die Formen, die dabei gefehlt haben:
+
+- **`[[gnu::cold]]` an der Definition** ist meist der Schlüssel, sobald das Original Blöcke nicht verdoppelt (ein
+  gemeinsamer Nullblock, ein `ret` am Ende, zu dem zurückgesprungen wird).
+- **Geteilter Nullblock am Ende:** `none: e = Opaque((T*)nullptr); goto done;` mit `done: return Opaque(e);`. Steht im
+  Original `mov w0, wzr` statt `mov x0, xzr`, gibt die Funktion 32 Bit zurück.
+- **Kein `cmp; cset` beim Ergebnis:** der Rückgabetyp ist `u32`, nicht `bool`.
+- **Schlüssel in einem gesicherten Register über zwei virtuelle Aufrufe:** `asm("" : "+r"(type));` vor der Suche
+  (`src/world/ObjectLookup.cpp`).
+- **Tabelle zuerst gebildet** (`add x8, x1, #0x570, lsl #12; add x8, x8, #0x160`): den Zeiger auf die Einträge einmal in
+  eine Variable legen und beide Suchen darüber laufen lassen (`src/world/LinkedEntity61E20C.cpp`).
+- **Werte auf dem Stack statt in `x19` …:** sie leben nur über einen viel selteneren Aufruf. Die Funktion ist kalt, die
+  Kopfzeile sehr häufig (`// hot 1000000000`), der Aufruf hat Zähler von 1 bis 500.
+- **Schleife, die selten ganz übersprungen wird:** liegt der Hauptteil hinter dem frühen `ret`, sind seine Zähler unter
+  der Hälfte der Kopfzeile; liegt der `ret` ganz am Ende, sind sie darüber (`src/util/U32VectorGrow.cpp` hat beide).
+- **`rev16; cmp; csel …, ne`:** `if (native == 0) v = (u16)(v >> 8 | v << 8);  // count 7`.
+- **Zeiger, der im Original schon vor dem Sprung weitergezählt ist:** `asm("" : "+r"(next));` am Kopf der Schleife
+  (`src/util/SortByScore9862B0.cpp`).
+- **Übergebene Größe:** steht die Größe einer Eigenschaft in `w2` statt in `w9`, bekommt der Aufruf sie als drittes
+  Argument, auch wenn die gerufene Funktion sie nicht liest (`src/props/Props6E6664.cpp`).
+- **Zähler in Hilfsfunktionen** wirken nur, wenn die Aufrufzeile `// inline Name` trägt und der Helfer in einem Header oder
+  mit `// profile:` markiert in der Datei steht.
+- **Destruktor mit Warteschlange** (`src/shapes/DeletingQueueOwner.h`): kalt, Kopfzeile `// hot 204000`, Zähler 2 für das
+  Leeren, 30 für die Knoten, 1000000 für das Ziel.

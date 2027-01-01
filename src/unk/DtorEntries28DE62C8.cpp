@@ -1,9 +1,7 @@
 // Destructor of an object with a flag-guarded array of 0x28-byte entries (count +0x10, data +0x18; each
 // with an owned object at +0x08 that is released and cleared) and three more blocks released by
 // DtorBaseFBF14 (src/util/Reserve28B5ED28.cpp), the object itself last. 4 identical copies (D). Names
-// are guesses. The loop is written rotated by hand so that the sample profile reaches its guard.
-// M: LLVM 19 carries the count load around the loop (PRE) where the original loads it again in the
-// latch (ldrsw after the increment).
+// are guesses.
 #include "memory/GameMemory.h"
 #include "types.h"
 #include "util/OwnedObject.h"
@@ -32,21 +30,30 @@ struct Self {
 
 void Dtor(Self* self) __asm__("Fn_7100DE62C8");
 // 0x7100DE62C8
-void Dtor(Self* self) { // hot
+[[gnu::cold]] void Dtor(Self* self) {  // hot 100000
     self->mVtable = kVtable;
-    if (self->mOwnsEntries) {
-        if (self->mCount >= 1) {  // warm 400
-            s64 i = 0;  // warm 400
-            do {
-                if (OwnedObject* obj = self->mEntries[i].mObj) {  // warm 400
-                    obj->Delete();  // warm 400
-                    self->mEntries[i].mObj = nullptr;  // warm 400
-                }
-            } while (++i < self->mCount);  // warm 400
-        }
-    }
+    if (self->mOwnsEntries)
+        goto entries;
+release:
     FreeGameMemory(self->mBlock38);
     FreeGameMemory(self->mBlock28);
     FreeGameMemory(self->mEntries);
     FreeGameMemory(self);
+    return;
+entries:
+    if (self->mCount >= 1) {  // count 3
+        s64 i = 0;  // count 3
+        u64 offset = offsetof(Entry, mObj);  // count 3
+        asm volatile("" : : "r"(offset));  // count 3
+        do {
+            u8* entries = (u8*)self->mEntries;  // count 2
+            if (OwnedObject* obj = *(OwnedObject**)(entries + offset)) {  // count 2
+                obj->Delete();  // count 2
+                entries = (u8*)self->mEntries;  // count 2
+            }
+            *(OwnedObject**)(entries + offset) = nullptr;  // count 1
+            offset += sizeof(Entry);  // count 1
+        } while (++i < self->mCount);  // count 1
+    }
+    goto release;  // count 1
 }

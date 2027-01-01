@@ -8,9 +8,9 @@
 extern u8 gTargetCommandVtbl[] __asm__("g_7101775518");  // 0x7101775518
 extern u8 gSceneCommand1Vtbl[] __asm__("g_7101784178");  // 0x7101784178
 
-// the render ring pointer, reached directly in these translation units (not through the GOT) and
-// with no known alignment (adrp + add, then the load)
-extern u8 gRenderRingLocal[] __asm__("gRenderRing");  // 0x710182CAF0
+// the render ring pointer with no known alignment: the linker turns the GOT load into adrp + add, then the
+// pointer is loaded
+extern ENGINE_API u8 gRenderRingLocal[] __asm__("gRenderRing");  // 0x710182CAF0
 
 struct CommandWithRef {
     void* mVtable;       // 0x00
@@ -24,20 +24,18 @@ struct CommandWithRef {
     if (DropCount(&self->mOwner->mRefCount) <= 0)
         self->mOwner->Destroy();  // cold
     RenderRing* ring = *(RenderRing**)gRenderRingLocal;
-    u32 size = ((u32*)self)[-1];
-    StoreRelease(&ring->mRead, size + (u8*)self);
+    u8* end = (u8*)self + ((u32*)self)[-1];
+    StoreRelease(&ring->mRead, end);
 }
 
 void DeleteTargetCommand(CommandWithRef* self) __asm__("_Z25DeleteTargetCommandD53018P9RefHolder");
 void DeleteSceneCommand1(CommandWithRef* self) __asm__("_Z19DeleteCommandDAA5DCP9RefHolder");
 
-// M: scheduling only: the ring pointer is loaded before the new read position is computed
 // 0x7100D53018
 void DeleteTargetCommand(CommandWithRef* self) {  // hot 100000
     DeleteCommand(self, gTargetCommandVtbl);
 }
 
-// M: scheduling only (as DeleteTargetCommand)
 // 0x7100DAA5DC
 void DeleteSceneCommand1(CommandWithRef* self) {  // hot 100000
     DeleteCommand(self, gSceneCommand1Vtbl);

@@ -34,28 +34,28 @@ void Fn_71012E6F18(Obj12E6F18* self, u8* a1, f32 f0) __asm__("Fn_71012E6F18");
 
 // 0x71012E6F18
 void Fn_71012E6F18(Obj12E6F18* self, u8* a1, f32 f0) {
-    alignas(4) u8 loc4[0xC];
     u32 r0 = Fn_71012E715C(self, a1);
-    u64 r1 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)r0);
+    alignas(4) u8 loc4[0xC];
+    u64 r1 = FindAliveEntity31DF70((u8*)a1 + 0x38, r0);
     if (r1 == 0) {
-        f32 v0 = self->mUnk34;
-        self->mUnk58 = 0;
-        u64 v1 = self->mUnk68;
-        self->mUnk70 = v1;
-        self->mUnk78 = v1;
-        self->mUnk34 = v0 + f0;
-        Fn_71012E76B0(self, a1);
+        f32 v0 = self->mUnk34;  // count 250
+        self->mUnk58 = 0;  // count 250
+        u64 v1 = self->mUnk68;  // count 250
+        self->mUnk70 = v1;  // count 250
+        self->mUnk78 = v1;  // count 250
+        self->mUnk34 = v0 + f0;  // count 250
+        Fn_71012E76B0(self, a1);  // count 250
         return;
     }
     u64 v2 = At<u64>(r1, 0x20);
     if (v2 == 0) {
-        f32 v3 = self->mUnk34;
-        self->mUnk58 = 0;
-        u64 v4 = self->mUnk68;
-        self->mUnk70 = v4;
-        self->mUnk78 = v4;
-        self->mUnk34 = v3 + f0;
-        Fn_71012E76B0(self, a1);
+        f32 v3 = self->mUnk34;  // count 8
+        self->mUnk58 = 0;  // count 8
+        u64 v4 = self->mUnk68;  // count 8
+        self->mUnk70 = v4;  // count 8
+        self->mUnk78 = v4;  // count 8
+        self->mUnk34 = v3 + f0;  // count 8
+        Fn_71012E76B0(self, a1);  // count 8
         return;
     }
     At<u32>(self, 0x34) = 0;
@@ -68,34 +68,26 @@ void Fn_71012E6F18(Obj12E6F18* self, u8* a1, f32 f0) {
     At<f32>(loc4, 0x4) = r4.f1;
     At<f32>(loc4, 0x8) = r4.f2;
     Fn_71012E72DC((u8*)self + 0x58, loc4);
-    u64 r6 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnk20);
+    u64 r6 = FindAliveEntity31DF70((u8*)a1 + 0x38, self->mUnk20);
     u64 r7 = Fn_71012D8F68(r6);
     u32 v9 = At<u32>(r7, 0x98);
-    if (!(v9 > 6)) {
-        switch (v9) {
-        case 0:
-        case 2:
-        case 3:
-        case 6:
-            {
-                Fn_71012E7364(self, v2, a1, f0);
-            }
-            break;
-        case 4:
-            {
-                Fn_71012E75D4(self, a1);
-            }
-            break;
-        case 5:
-            {
-                Fn_71012E7554(self, v2, a1, f0);
-            }
-            break;
-        case 1:
-            {
-                Init12E73F4(self, v2, a1, f0);
-            }
-            break;
-        }
+    switch (v9) {
+    case 0:
+    case 2:
+    case 3:
+    case 6:
+        Fn_71012E7364(self, v2, a1, f0);
+        break;
+    case 4:
+        Fn_71012E75D4(self, a1);
+        break;
+    case 5:
+        Fn_71012E7554(self, v2, a1, f0);
+        break;
+    case 1:
+        Init12E73F4(self, v2, a1, f0);
+        break;
+    default:
+        break;
     }
 }

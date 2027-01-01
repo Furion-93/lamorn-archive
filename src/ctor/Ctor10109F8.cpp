@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
@@ -44,13 +45,14 @@ Ret10109F8 Init10109F8(Obj10109F8* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3,
     Floats3f r1 = BoxCenter048F28(loc8);
     f32 v0 = At<f32>(loc8, 0);
     f32 v1 = At<f32>(loc8, 0x4);
-    f32 v2 = At<f32>(loc8, 0x14);
     f32 v3 = At<f32>(loc8, 0x8);
-    f32 v4 = At<f32>(loc8, 0xC);
-    u64 v5 = self->mUnkB0;
+    auto tmp1 = self->mUnkB0;
+    u64 v5 = Opaque(tmp1);
+    f32 v2 = At<f32>(loc8, 0x14);
     f32 m7;
     f32 m6;
     f32 m8;
+    f32 v4 = At<f32>(loc8, 0xC);
     if (v5 == 0) {
         m7 = v1;
         m6 = r1.f0;
@@ -60,13 +62,13 @@ Ret10109F8 Init10109F8(Obj10109F8* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3,
         f32 m1;
         f32 m0;
         f32 m2;
-        if ((u32)(v6 + 1) == 0) {
+        if ((v6 + 1) == 0) {
             m1 = v1;
             m0 = r1.f0;
             m2 = r1.f2;
         } else {
             PrepareSkeleton(v5);
-            Floats3f r3 = Fn_7100BA8F14(self->mUnkB0, (u64)self->mUnkB8);
+            Floats3f r3 = Fn_7100BA8F14(self->mUnkB0, self->mUnkB8);
             m1 = r3.f1;
             m0 = r3.f0;
             m2 = r3.f2;
@@ -75,19 +77,18 @@ Ret10109F8 Init10109F8(Obj10109F8* self, u64 a1, f32 f0, f32 f1, f32 f2, f32 f3,
         m6 = m0;
         m8 = m2;
     }
-    f32 t0 = v4 - v0;
     u64 v9 = self->mUnk30;
     f32 t1 = v2 - v3;
     ret.mUnk04 = m7;
-    f32 t2 = t0 * 0.5f;
+    f32 t2 = 0.5f * (v4 - v0);
     f32 t3 = t1 * 0.5f;
     f32 t4 = m7 + At<f32>(v9, 0x4C);
     f32 t5 = m6 - t2;
     ret.mUnk10 = t4;
-    ret.mUnk0C = t2 + m6;
     f32 t8 = t3 + m8;
     ret.mUnk00 = t5;
     ret.mUnk08 = m8 - t3;
+    ret.mUnk0C = t2 + m6;
     ret.mUnk14 = t8;
     return ret;
 }

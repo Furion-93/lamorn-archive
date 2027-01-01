@@ -78,5 +78,6 @@ void Init1002E74(Obj1002E74* self, u8* a1, u8* a2) {
         }
         m5 = m4;
     }
+    asm("" : "+r"(self));
     self->mUnkA08 = m5;
 }

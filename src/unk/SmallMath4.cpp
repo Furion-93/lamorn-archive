@@ -221,3 +221,39 @@ bool IsBeyondAngle30B1F8(const Entity30B1F8* self, const EntityWorld* world, con
     }
     return false;
 }
+
+bool IsBeyondAngleD0DFB4(const Entity30B1F8* self, const EntityWorld* world, const Message30B1F8* const* message)
+    __asm__("Fn_7100D0DFB4");
+
+// 0x7100D0DFB4
+[[gnu::cold]] bool IsBeyondAngleD0DFB4(const Entity30B1F8* self, const EntityWorld* world, const Message30B1F8* const* message) {
+    const Message30B1F8* m = *message;
+    if (m) {
+        auto type = m->mType;
+        if (type == 0x93A7ECC9) {  // cold
+            f32 degrees = AngleToPlayer6E1550(world, self->mBody->mPlace, 0.0f) * 57.295776f;
+            if (__builtin_fabsf(degrees) > m->mLimit)
+                return true;
+        }
+    }
+    return false;
+}
+
+// the same without a prediction
+f32 AngleToPlayerAAE880(const EntityWorld* world, const f32* place) __asm__("Fn_7100AAE880");
+bool IsBeyondAngleAAE808(const Entity30B1F8* self, const EntityWorld* world, const Message30B1F8* const* message)
+    __asm__("Fn_7100AAE808");
+
+// 0x7100AAE808
+[[gnu::cold]] bool IsBeyondAngleAAE808(const Entity30B1F8* self, const EntityWorld* world, const Message30B1F8* const* message) {
+    const Message30B1F8* m = *message;
+    if (m) {
+        auto type = m->mType;
+        if (type == 0x93A7ECC9) {  // cold
+            f32 degrees = AngleToPlayerAAE880(world, self->mBody->mPlace) * 57.295776f;
+            if (__builtin_fabsf(degrees) > m->mLimit)
+                return true;
+        }
+    }
+    return false;
+}

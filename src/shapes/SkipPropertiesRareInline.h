@@ -29,8 +29,8 @@
 
 [[gnu::always_inline]] inline LoadResult SkipPropertiesRareInline(CInputStream& in) {
     u32 count = SkipRareReadShort(in);
-    for (u32 i = 0; i != count; i++) {  // cold
-        in.ReadLong();  // cold
+    for (u32 i = 0; i != count; i++) {  // warm 1
+        in.ReadLong();  // warm 1
         in.Skip(in.ReadShort());  // cold
     }
     return {true, nullptr};

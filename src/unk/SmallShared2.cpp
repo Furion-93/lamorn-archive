@@ -4,6 +4,7 @@
 #include "util/Atomic.h"
 #include "util/LinkedNodes.h"
 #include "util/MadePtrs.h"
+#include "util/Opaque.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
@@ -40,7 +41,10 @@ void* MatchKeys(Keyed* e, u32 a, u32 b) __asm__("_Z15MatchKeysD6189CP11KeyedD618
 
 // 0x7100D6189C
 void* MatchKeys(Keyed* e, u32 a, u32 b) {
-    return (e->mKeyB == b) & (e->mKeyA == a) ? e->mPayload : nullptr;
+    u32 keyA = e->mKeyA;
+    void* payload = e->mPayload;
+    u32 keyB = e->mKeyB;
+    return (keyA == Opaque(a)) & (keyB == b) ? payload : nullptr;
 }
 
 // --- 0x71005B5E00 (12 exact copies): drop a shared buffer (count at +8), freeing it with the last one

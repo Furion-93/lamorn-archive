@@ -133,6 +133,27 @@ struct ParamSet {
             result = &mComponents[it - begin];
         return *result;
     }
+    // the same with the default taken in a block of its own
+    [[gnu::always_inline]] u32 GetCountedApart(u32 wanted) const {
+        const u32* begin = mTypes;
+        s32 n = mTypeCount;
+        u32 key = wanted;
+        const u32* it = begin;
+        const u32* end = begin + n;
+        if (n != 0) {
+            for (; it != end; ++it)  // count 10000
+                if (*it == key)  // count 10000
+                    break;
+        } else {
+            asm("");  // count 500
+        }
+        const u32* result;
+        if (it == end)
+            result = &kParamDefault;  // count 2
+        else
+            result = &mComponents[it - begin];
+        return *result;
+    }
 };
 static_assert(sizeof(ParamSet) == 0xF8);
 

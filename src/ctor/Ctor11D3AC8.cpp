@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 void Fn_71005F2330(void*, void*) __asm__("Fn_71005F2330");
@@ -31,7 +32,7 @@ struct Obj11D3AC8 {
 void Init11D3AC8(Obj11D3AC8* self, u8* a1);
 
 // 0x71011D3AC8
-void Init11D3AC8(Obj11D3AC8* self, u8* a1) {
+void Init11D3AC8(Obj11D3AC8* self, u8* a1) {  // hot 1000000
     alignas(8) u8 loc8[0x18];
     alignas(1) u8 loc7[0x1];
     Fn_71005F2330(a1, self);
@@ -41,22 +42,13 @@ void Init11D3AC8(Obj11D3AC8* self, u8* a1) {
     u8* v1 = At<u8*>(loc8, 0x8);
     if (v1 != 0) {
         u32 m2;
-        for (;;) {
-            u32 t0 = __atomic_load_n(&At<u32>(v1, 0x8), __ATOMIC_ACQUIRE);
-            u32 t1 = t0 - 1;
-            u32 t2 = t0;
-            u32 t3 = (u32)!__atomic_compare_exchange_n(&At<u32>(v1, 0x8), &t2, t1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t3 == 0) {
-                m2 = (u32)(t0 != 1);
-                break;
-            }
-        }
-        if (m2 == 0) {
+        m2 = __atomic_sub_fetch(&At<u32>(v1, 0x8), 1, __ATOMIC_ACQ_REL) != 0;  // count 1100
+        if (m2 == 0) {  // count 1100
             u64 v2 = At<u64>(loc8, 0x8);
             Free(v2);
         }
     }
-    u64 v3 = (u64)(s32)self->mUnk58;
+    u64 v3 = (s32)self->mUnk58;
     Fn_71010CE124((u8*)a1 + 0x48, v3);
     u32 v4 = self->mUnk58;
     if (!((s32)v4 < (s32)1)) {
@@ -64,13 +56,15 @@ void Init11D3AC8(Obj11D3AC8* self, u8* a1) {
         u64 l1 = 0;
         for (;;) {
             u64 v5 = self->mUnk60;
+            asm("" : "+r"(v5));
             u64 t4 = v5 + l0;
             u64 v6 = At<u64>(a1, 0x60);
+            asm("" : "+r"(v6));
             Fn_71011D4AD8(t4, v6 + l0);
-            u64 v7 = (u64)(s32)self->mUnk58;
-            if ((s64)(u64)((u8*)l1 + 0x1) < (s64)v7) {
-                l0 = (u64)l0 + 0xC;
-                l1 = (u64)l1 + 0x1;
+            u64 v7 = (s32)self->mUnk58;
+            if ((s64)((u8*)l1 + 0x1) < (s64)v7) {
+                l0 = (u64)((u8*)(0xC) + (l0));
+                l1 = l1 + 0x1;
                 continue;
             }
             break;
@@ -82,38 +76,29 @@ void Init11D3AC8(Obj11D3AC8* self, u8* a1) {
     u8* v9 = At<u8*>(loc8, 0x8);
     if (v9 != 0) {
         u32 m15;
-        for (;;) {
-            u32 t6 = __atomic_load_n(&At<u32>(v9, 0x8), __ATOMIC_ACQUIRE);
-            u32 t7 = t6 - 1;
-            u32 t8 = t6;
-            u32 t9 = (u32)!__atomic_compare_exchange_n(&At<u32>(v9, 0x8), &t8, t7, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-            if (t9 == 0) {
-                m15 = (u32)(t6 != 1);
-                break;
-            }
-        }
-        if (m15 == 0) {
+        m15 = __atomic_sub_fetch(&At<u32>(v9, 0x8), 1, __ATOMIC_ACQ_REL) != 0;  // count 120
+        if (m15 == 0) {  // count 120
             u64 v10 = At<u64>(loc8, 0x8);
             Free(v10);
         }
     }
-    u64 v11 = (u64)(s32)self->mUnk90;
-    u64 r9 = Fn_71010CE124((u8*)a1 + 0x80, v11);
+    u64 v11 = (s32)self->mUnk90;
+    Fn_71010CE124((u8*)a1 + 0x80, v11);
     u32 v12 = self->mUnk90;
-    if ((s32)v12 < (s32)1) {
-    } else {
-        u64 l2 = 0;
+    if (!((s32)v12 < (s32)1)) {
         u64 l3 = 0;
+        u64 l2 = 0;
         for (;;) {
-            u64 v13 = self->mUnk98;
+            u64 v13 = Opaque(self->mUnk98);
             u64 t10 = v13 + l2;
             u64 v14 = At<u64>(a1, 0x98);
+            asm("" : "+r"(v14));
             u64 t11 = v14 + l2;
-            u64 r10 = Fn_71011D4AD8(t10, t11);
-            u64 v15 = (u64)(s32)self->mUnk90;
-            if ((s64)(u64)((u8*)l3 + 0x1) < (s64)v15) {
-                l2 = (u64)l2 + 0xC;
-                l3 = (u64)l3 + 0x1;
+            Fn_71011D4AD8(t10, t11);
+            u64 v15 = (s32)self->mUnk90;
+            if ((s64)((u8*)l3 + 0x1) < (s64)v15) {
+                l2 = l2 + 0xC;
+                l3 = l3 + 0x1;
                 continue;
             }
             break;

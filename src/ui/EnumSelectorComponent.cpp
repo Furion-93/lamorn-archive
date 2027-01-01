@@ -93,14 +93,17 @@ void CEnumSelectorComponent::Activate(StateContext* ctx) {
 }
 
 // 0x7100C4DC48
-void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
+void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {  // hot 1000
     if (IsActive()) {
-        if (mIndex == -1 && mValues.mCount > 0)
-            mIndex = mValues.GetOrAdd(0).mIndex;
+        if (mIndex == -1 & mValues.mCount >= 1) {
+            s32 first = 0;  // cold
+            mIndex = mValues.GetOrAdd(first).mIndex;  // cold
+        }
         if (mProps->mReportOnActivate)
             FireIndexSelected(ctx, mIndex);
-    } else if (mProps->mReportOnDeactivate) {
-        FireIndexLeft(ctx, mIndex);
+    } else {
+        if (mProps->mReportOnDeactivate)  // count 300
+            FireIndexLeft(ctx, mIndex);  // count 50
     }
 }
 
@@ -159,14 +162,25 @@ void CEnumSelectorComponent::OnStateChange(StateContext* ctx, Message* msg) {
 }
 
 // 0x7100920B78
-[[gnu::noinline]] void CEnumSelectorComponent::ReplaceValue(const EnumValueProps& props) {
-    if (!mValues.Contains(props.mIndex))
+[[gnu::cold, gnu::noinline]] void CEnumSelectorComponent::ReplaceValue(const EnumValueProps& props) {  // hot 100000
+    RBNode* node = mValues.mTree.root;
+    if (!node)
         return;
-    EnumValue& old = EnumValueMap::ValueOf(Values()->Find(props.mIndex).mNode);
-    EnumValue value = MakeEnumValue(props);
-    old.Name() = static_cast<String&&>(value.Name());
-    old.mIndex = value.mIndex;
-    old.mValue = value.mValue;
+    s32 index = props.mIndex;
+    RBNode* found = nullptr;
+#pragma nounroll
+    do {
+        bool isLess = KeyOf<s32>(node) < index;
+        RBNode** right = &node->right;
+        found = isLess ? found : node;
+        node = *(isLess ? right : &node->left);
+    } while (node);
+    if (found && !(KeyOf<s32>(found) > index)) {
+        RBNode* old = Values()->Find(index).mNode;
+        EnumValue value = MakeEnumValue(props);
+        EnumValueMap::ValueOf(old).Name() = static_cast<String&&>(value.Name());
+        __builtin_memcpy(&EnumValueMap::ValueOf(old).mIndex, &value.mIndex, sizeof(s32) * 2);  // and mValue
+    }
 }
 
 // 0x7100920AE4

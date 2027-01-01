@@ -84,6 +84,13 @@ int main(int, char**) {
     uint32_t one = 0, two = 1, handheld = NpadId::Handheld;
     CHECK(GetNpadStyleSet(one).storage[0] == NpadStyleFullKey);
     CHECK(GetNpadStyleSet(two).storage[0] == 0 && GetNpadStyleSet(handheld).storage[0] == 0);
+    // A second controller: with two players the game asks for its controller window in every step, and stops all sounds for it
+    port::PadState second;
+    second.connected = true;
+    port::InjectPad(1, &second);
+    CHECK(GetNpadStyleSet(one).storage[0] == NpadStyleFullKey && GetNpadStyleSet(two).storage[0] == 0);
+    second.connected = false;
+    port::InjectPad(1, &second);
     NpadFullKeyState s;
     GetNpadState(&s, one);
     CHECK(s.buttons.bits == (1ull << NpadButton_A | 1ull << NpadButton_ZR | 1ull << NpadButton_StickLLeft));

@@ -6,6 +6,7 @@
 #include "util/CopyItems.h"
 #include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
+#include "util/Opaque.h"
 #include "util/String.h"
 #include "util/TaggedAlloc.h"
 
@@ -45,14 +46,31 @@ void PushTimerHeap(void* heap, const SlotEvent* event) {
 }
 
 // 0x7100DD4CA4
-void MoveTimersToHeap(SlotTimerVector* timers, s64 capacity) {
-    if ((u64)capacity < 5 || timers->mOnHeap)
+void MoveTimersToHeap(SlotTimerVector* timers, s64 capacity) {  // hot 100000
+    if ((u64)capacity < 5)
         return;
-    timers->mOnHeap = 1;
-    ReserveTimerHeap(&timers->mHeap, capacity);
-    for (SlotEvent *it = timers->mInline.mItems, *end = it + timers->mInline.mCount; it != end; it++)
-        MoveTimerToHeap(&timers->mHeap, it);
-    timers->mBegin = timers->mHeap.mData;
+    if (timers->mOnHeap)  // count 50000
+        return;           // count 50000
+    auto* heap = Opaque(&timers->mHeap);  // cold
+    timers->mOnHeap = 1;  // cold
+    ReserveTimerHeap(heap, capacity);  // cold
+    s64 count = timers->mInline.mCount;  // cold
+    alignas(8) u8 kept[8];  // cold
+    *(SlotTimerVector**)kept = timers;  // cold
+    if (count != 0) {  // cold
+        auto* self = Opaque(*(SlotTimerVector**)kept);  // cold
+        u64 left = (u64)count * sizeof(SlotEvent);  // cold
+        SlotEvent* it = self->mInline.mItems;  // cold
+        u64 before;
+        do {
+            MoveTimerToHeap(heap, it);  // cold
+            it++;  // cold
+            before = left;  // cold
+            left = (uintptr_t)((u8*)left - sizeof(SlotEvent));  // cold
+        } while (before != sizeof(SlotEvent));  // cold
+    }
+    SlotTimerVector* self = *(SlotTimerVector**)kept;  // cold
+    self->mBegin = self->mHeap.mData;  // cold
 }
 
 // 0x71000BA6C4

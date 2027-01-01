@@ -34,6 +34,7 @@ u64 GetB56980(ObjB56980* self, u64 a1, u64 a2, u64 a3, u64 a4) {
             } else {
                 m7 = r2;
             }
+            asm("" : "+r"(a1));
             u64 t0 = (u64)(((u64)a1 < m7) ? (u64)a1 : m7);
             CopyMemory(m2, self, t0);
             u64 v6 = At<u64>(G_7101882690, 0);

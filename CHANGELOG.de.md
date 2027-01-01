@@ -4,7 +4,7 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
-## v0.5.0 (Pre-Release)
+## v0.5.0 (Pre-Release, 2027-01-01)
 
 Flüssiger und sparsamer auf schwachen PCs, mehr Bild mit Vulkan und Korrekturen für das, was ihr gemeldet habt. Neu zum Ausprobieren, ab Werk aus: ein Titelbild und Szenen der Handlung, die das Spiel selbst zeichnet: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).
 
@@ -65,6 +65,7 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
 - Behoben: „Texturdetails“ machte bewegliche Dinge im Schatten bei „Weich“ (Teil von „Niedrig“) zu hell und bei „Scharf“ (Teil von „Ultra“) fast schwarz
 - **Spiegelungen und Umgebungsverdeckung haben eine Stufe „Ultra“:** Spiegelungen bekommen glattere Kanten und flimmern weniger, und auch große Ecken und
   Nischen werden dunkler. Gedacht für schnelle Grafikkarten; „Niedrig“ und „Hoch“ sehen aus wie bisher. Auf einer echten Grafikkarte nicht gemessen
+- **Fotomodus:** Boden und Felsen des Sol-Tals sind jetzt ringsum da, nicht nur dort, wohin Samus vorher geschaut hat
 - **Tageszeit im Sol-Tal:** Steht die Sonne woanders, bleiben Glanz und Ring der Nachmittagssonne nicht mehr am Himmel zurück,
   und der Schatten des Motorrads hat aus der Nähe weniger Streifen
 
@@ -82,7 +83,7 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
 - **Titelbild in Echtzeit:** Hinter dem Logo liegt die Wüste des Sol-Tals im Abendrot, und Samus wartet auf ihrem Motorrad. Nach dem Tastendruck fährt
   sie hinter dem Menü los, vom Nachmittag bis zum Sonnenuntergang, in elf Einstellungen, mit Wind und Motorrad unter der Musik. „Titelbild in Echtzeit“ auf
   der Seite System, nach einem Neustart, oder vor dem Start unter „Erweitert“ im Launcher und in RecompLauncher. Es braucht mehr Speicher und eine
-  schnellere Grafikkarte als der Film. Nicht gemessen
+  schnellere Grafikkarte als der Film. Auf einer RTX 4080 SUPER lief es mit den eingestellten 90 Bildern pro Sekunde, auf langsameren Karten ist es nicht gemessen
 - **Szenen der Handlung in Echtzeit:** Einige Szenen, die bisher Filme waren, spielen direkt im Level, und Samus trägt den Anzug, der im Inventar aktiv ist:
   der Anflug auf die Basis zu Beginn eines neuen Spiels, die Tore des Chrono-Turms, der Regen der grünen Energie über dem Sol-Tal, Ankunft und Ende der Großen Minen und
   die Szene nach dem ersten Boss. „Echtzeit-Szenen (WIP)“ auf der Seite Spielmodus schaltet alle ein oder aus, darunter hat jede ihre eigene Zeile; nach
@@ -102,6 +103,7 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
 **Launcher und Spiel**
 - **Dumps der Switch 2 Edition:** Wählst du den Switch-2-Teil, erkennt ihn der Launcher und nimmt den Switch-1-Teil aus einem Ordner daneben. Fehlt er, sagt
   er, was gebraucht wird. Der Switch-2-Teil allein läuft weiterhin nicht
+- **Ton mit zwei Controllern:** Waren zwei Controller verbunden, hatte der Ton im ganzen Spiel Aussetzer und die Vibration fiel aus. Beides ist behoben
 - **Mehrere Controller:** Es spielt der, auf dem du eine Taste drückst. Bisher blieb es der zuerst verbundene, und ein Paar Joy-Con tat zum Beispiel nichts,
   solange ein Xbox-Controller eingeschaltet war
 - **Windows:** Auf der Seite „Erweitert“ verdecken die Knöpfe nicht mehr die letzten Zeilen, Texturspeicher und Bildrate
@@ -110,7 +112,7 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
 - Behoben: Vier Aufrufe des Spiels wurden mit 0 beantwortet. Dadurch waren Drehwinkel in manchen Animationen falsch, und einzelne Töne konnten stumm bleiben
 
 **Code**
-- 697 Funktionen mehr stimmen Byte für Byte (jetzt 74.820)
+- 997 Funktionen mehr stimmen Byte für Byte (jetzt 75.120)
 - Neues Werkzeug `tools/massfit.py`: probiert in einer halben Minute tausende Schreibweisen einer Funktion
 
 ## v0.4.2 (2026-12-30)

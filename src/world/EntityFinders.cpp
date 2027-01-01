@@ -5,6 +5,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "shapes/ParamTypedEntity.h"
+#include "util/Opaque.h"
 #include "world/Entity.h"
 #include "world/ParamEntityFind.h"
 
@@ -99,19 +100,30 @@ EntityBase* FindType986AD9EA(const Entity* entity, EntityWorld* world) {  // hot
     return FindRareParamEntity(entity, world, 0x986AD9EA);  // inline FindRareParamEntity
 }
 
+// FindTypedEntityOnce with one place that clears the result; the type stays in a register
+[[gnu::always_inline]] static inline EntityBase* FindTypedOrNull(const Entity& entity, EntityWorld* world, u32 type) {
+    asm("" : "+r"(type));
+    u32 handle = entity.Lookup(type);
+    EntityBase* e;
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e) || e->GetTypeId() != type)
+        e = Opaque((EntityBase*)nullptr);
+    return Opaque(e);
+}
+
 // 0x7100711580
-EntityBase* FindType556AF09A_2(const Entity& entity, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, entity.Lookup(0x556AF09A), 0x556AF09A);
+[[gnu::cold]] EntityBase* FindType556AF09A_2(const Entity& entity, EntityWorld* world) {
+    return FindTypedOrNull(entity, world, 0x556AF09A);
 }
 
 // 0x71005FB7BC
-EntityBase* FindInteractionUser2(const Entity& entity, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, entity.Lookup(kTypeInteractionUser), kTypeInteractionUser);
+[[gnu::cold]] EntityBase* FindInteractionUser2(const Entity& entity, EntityWorld* world) {
+    return FindTypedOrNull(entity, world, kTypeInteractionUser);
 }
 
 // 0x71004758B0
-EntityBase* FindRestarter(const Entity& entity, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, entity.Lookup(kTypeRestarter), kTypeRestarter);
+[[gnu::cold]] EntityBase* FindRestarter(const Entity& entity, EntityWorld* world) {
+    return FindTypedOrNull(entity, world, kTypeRestarter);
 }
 
 // the type asked once

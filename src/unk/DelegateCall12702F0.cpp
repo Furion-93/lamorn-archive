@@ -1,7 +1,8 @@
-// Calls the owner's member-function delegate at +0xCF0 unless it is empty (the emptiness test compares
-// against a default-constructed delegate, which keeps the general member-pointer equality).
+// Calls the owner's member-function delegate at +0xCF0 unless it is empty.
 // Names are guesses.
 #include "util/Delegate.h"
+#include "util/DelegateCall.h"
+#include "util/Opaque.h"
 #include "world/Entity.h"
 
 using ValueDelegate = Delegate<void(void*, u32, void*)>;
@@ -16,12 +17,19 @@ struct Owner {
 void CallDelegate(Owner* o, void* a, void* b)
     __asm__("_Z19CallDelegate12702F0P12Owner12702F0PvS1_");  // 0x71012702F0
 
-// M: the original merges the member-pointer and the extra-field tests with ccmp and loads the call
-// arguments before resolving the virtual member pointer.
 // 0x71012702F0
-void CallDelegate(Owner* o, void* a, void* b) {
-    if (!o->mDelegate.IsEmpty())
-        o->mDelegate(a, o->mEntity->mHandle, b);  // cold
+void CallDelegate(Owner* o, void* a, void* b) {  // hot
+    typedef HeldDelegate<void, void*, u32, void*> Held;
+    const Held& call = (const Held&)o->mDelegate;
+    DelegateTarget* self = call.mSelf;
+    u64 code = call.mCode;
+    u64 adjust = call.mAdjust;
+    Held none = {};
+    if (!(!self && (call.mFunction == none.mFunction) & (call.mPlain == none.mPlain))) {
+        u32 handle = o->mEntity->mHandle;             // cold
+        u8* target = (u8*)self + ((s64)adjust >> 1);  // cold
+        Held::Call(target, code, adjust, a, handle, b);        // cold
+    }
 }
 
 using PointerDelegate = Delegate<const void*()>;

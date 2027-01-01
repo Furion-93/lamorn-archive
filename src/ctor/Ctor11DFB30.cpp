@@ -16,48 +16,43 @@ struct Arg1_11DFB30 {
 u64 Fn_71011DFB30(Obj11DFB30* self, Arg1_11DFB30* a1) __asm__("Fn_71011DFB30");
 
 // 0x71011DFB30
-u64 Fn_71011DFB30(Obj11DFB30* self, Arg1_11DFB30* a1) {
+[[gnu::cold]] u64 Fn_71011DFB30(Obj11DFB30* self, Arg1_11DFB30* a1) {
     u8* early2 = (u8*)self + 0x750;
     u64 r0 = Fn_71011E02FC((u8*)self + 0x748, ((u8*)a1->mUnk30) + 0x8);
-    if (r0 == 0) {
+    if (0 == r0) {
         return r0;
     }
     u64 v1 = At<u64>(r0, 0x3C);
-    u64 v2 = (u64)(s32)At<u32>(r0, 0x34);
+    u64 v2 = (s32)At<u32>(r0, 0x34);
     u64 t0 = (u64)&((f32*)(v1))[v2];
     u64 r1 = FindSortedU32_1DFA80(v1, t0, (u8*)a1 + 0x18);
     u32 m4;
     if ((u8*)t0 == (u8*)r1) {
-        m4 = (u64)(u32)v2;
+        m4 = (u64)(u32)v2;  // count 1
     } else {
-        u64 t2 = (s64)(r1 - v1) >> 2;
         u64 m2;
-        if (t0 == (u64)((u8*)r1 + 0x4)) {
-            m2 = t2;
+        if (t0 == (u64)((u8*)r1 + 0x4)) {  // count 30
+            m2 = (s64)(r1 - v1) >> 2;
         } else {
-            u64 l0 = t2;
-            u64 l1 = (u64)r1 + 0x4;
+            u64 l0 = (s64)(r1 - v1) >> 2;
+            u64 l1 = r1 + 0x4;
             for (;;) {
-                u32 v3 = At<u32>(l1, 0);
-                u64 t3 = (u64)&((f32*)(v1))[l0];
-                At<u32>(t3, 0) = v3;
-                u64 v4 = At<u64>(r0, 0x3C);
-                u64 v5 = (u64)(s32)At<u32>(r0, 0x34);
-                u8* t4 = (u8*)((u64)&((f32*)(v4))[v5]);
+                At<u32>(&((f32*)(v1))[l0], 0) = At<u32>(l1, 0);
+                u8* t4 = (u8*)(&((f32*)(At<u64>(r0, 0x3C)))[(s32)At<u32>(r0, 0x34)]);
                 if ((u8*)((u8*)l1 + 0x4) != t4) {
-                    l0 = (u64)l0 + 0x1;
-                    l1 = (u64)l1 + 0x4;
+                    l0 = l0 + 0x1;
+                    l1 = l1 + 0x4;
                     continue;
                 }
                 break;
             }
-            m2 = (u64)l0 + 0x1;
+            m2 = l0 + 0x1;
         }
-        At<u32>(r0, 0x34) = (u32)m2;
+        At<u32>(r0, 0x34) = m2;
         m4 = m2;
     }
-    if ((u32)m4 == 0) {
-        return Fn_71011DFC10((u8*)self + 0x748, r0, early2);
+    if (m4 == 0) {
+        return Fn_71011DFC10((u8*)self + 0x748, r0, early2);  // count 4
     }
     return r1;
 }

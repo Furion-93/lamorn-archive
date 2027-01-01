@@ -73,12 +73,15 @@ f32 Track::Duration() const {
 // whether the player does none of what the bits 0x78 stand for
 bool HasNoAimMode(StateContext* ctx) __asm__("_ZNK11OwnerAC59A06IsFreeEv");  // 0x7100AC59A0
 
-// m: the original keeps `return true` after the test and puts `return false` last
 // 0x7100AC59A0
 bool HasNoAimMode(StateContext* ctx) {
     const PlayerState* player = GetState(ctx)->mSession->mPlayer;
-    if (player && (*(const u8*)&player->mModes & 0x78))
-        return false;
+    if (!player)
+        return true;
+    if (*(const u8*)&player->mModes & 0x78) {
+        asm("");  // cold
+        return false;  // cold
+    }
     return true;
 }
 

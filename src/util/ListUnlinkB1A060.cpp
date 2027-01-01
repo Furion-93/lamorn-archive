@@ -64,24 +64,25 @@ void UnlinkEAD81C(CallbackNode* node) { // hot
 }
 
 void UnlinkEFB1A8(CallbackNode* node) __asm__("Fn_7100EFB1A8");
-// the same with other block weights; M like UnlinkEAD81C
+// the same with other block weights
 // 0x7100EFB1A8
-void UnlinkEFB1A8(CallbackNode* node) { // hot
+[[gnu::cold]] void UnlinkEFB1A8(CallbackNode* node) {  // hot 1000
     CallbackList* list = node->mList;
     if (!list)
         return;
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    list->mCount--;
-    if (node->mPrev)
-        node->mPrev->mNext = node->mNext;  // cold
-    if (node->mNext)
-        node->mNext->mPrev = node->mPrev;  // cold
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
-    node->mList = nullptr;
+    if (list->mHead == node)       // count 300
+        list->mHead = node->mNext;  // count 300
+    if (list->mTail == node)       // count 300
+        list->mTail = node->mPrev;  // count 300
+    list->mCount--;                // count 300
+    if (node->mPrev)               // count 300
+        node->mPrev->mNext = node->mNext;  // count 84
+    if (node->mNext)                       // count 300
+        node->mNext->mPrev = node->mPrev;  // count 92
+    node->mPrev = nullptr;  // count 300
+    node->mNext = nullptr;  // count 300
+    asm("" : "+r"(node));   // count 300
+    node->mList = nullptr;  // count 300
 }
 
 // --- a node (links at +0x08/+0x10) that knows its list (+0x38): taken out and forgotten

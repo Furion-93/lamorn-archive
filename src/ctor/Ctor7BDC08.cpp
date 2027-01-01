@@ -31,32 +31,30 @@ Floats3f Fn_71007BDC08(Obj7BDC08* self, Arg1_7BDC08* a1, u8* a2) __asm__("Fn_710
 
 // 0x71007BDC08
 Floats3f Fn_71007BDC08(Obj7BDC08* self, Arg1_7BDC08* a1, u8* a2) {
-    alignas(16) u8 frame[0x40];
+    alignas(16) u8 frame[0x10];
     f32 v1 = self->mUnk18;
     At<Copy4<12>>(frame, 0) = At<Copy4<12>>(a2, 0);
     At<f32>(frame, 0) = v1 + At<f32>(frame, 0);
     u64 r0 = AabbContains((u8*)a1 + 0xEC, frame);
     u64 m12;
-    if ((((u32)r0 >> 0) & 1) == 0) {
-        f32 t1 = v1 + At<f32>(frame, 0x8);  // cold
+    if (((r0 >> 0) & 1) == 0) {
         f32 v6 = a1->mUnkEC;  // cold
         u32 v7 = At<u8>(self->mUnk08, 0x10);  // cold
         At<f32>(frame, 0) = v6;  // cold
-        At<f32>(frame, 0x8) = t1;  // cold
-        u64 m6;  // cold
+        At<f32>(frame, 0x8) = v1 + At<f32>(frame, 0x8);  // cold
+        u64 m6;
         if (v7 == 0) {  // cold
             m6 = r0;
-        } else {  // cold
+        } else {
             u64 r1 = AabbContains((u8*)a1 + 0xEC, frame);
-            if (!((((u32)r1 >> 0) & 1) != 0)) {
-                f32 t2 = At<f32>(frame, 0x4) - v1;
+            if (!(((r1 >> 0) & 1) != 0)) {
                 f32 v9 = a1->mUnkF4;
-                At<f32>(frame, 0x4) = t2;
+                At<f32>(frame, 0x4) = At<f32>(frame, 0x4) - v1;
                 At<f32>(frame, 0x8) = v9;
             }
             m6 = r1;
         }
-        m12 = m6;  // cold
+        m12 = m6;
     } else {
         m12 = r0;
     }

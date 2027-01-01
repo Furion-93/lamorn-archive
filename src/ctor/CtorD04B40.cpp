@@ -18,49 +18,49 @@ u32 Fn_7100D04B40(ObjD04B40* self, u64 a1) {
     alignas(16) u8 loc10[0x10];
     alignas(16) u8 loc0[0x10];
     u32 v0 = self->mUnk20;
-    u64 t0 = (u32)v0 & 0x1FFFFu;
-    u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
-    u64 t2 = (u64)((u8*)t1) + 0x570160ull;
-    u64 v1 = At<u64>((void*)t2, 0);
-    u64 v2 = At<u64>((void*)v1, 0);
-    u64 v3 = At<u64>((void*)v2, 0x10);
-    ((void (*)(u64))v3)(v1);
-    u64 v4 = At<u64>((void*)v1, 0xF0);
-    u32 v5 = At<u32>((void*)v4, 0);
-    f32 m10;
+    u64 t0 = v0 & 0x1FFFFu;
+    u64 t1 = (u64)((Stride<16>*)a1 + t0);
+    u64 t2 = (u64)((u8*)t1) + 0x570160;
+    u64 v1 = At<u64>(t2, 0);
+    u64 v2 = At<u64>(v1, 0);
+    u64 v3 = At<u64>(v2, 0x10);
     f32 m9;
+    ((void (*)(u64))v3)(v1);
+    u64 v4 = At<u64>(v1, 0xF0);
+    u32 v5 = At<u32>(v4, 0);
+    f32 m10;
     if (v5 == 0) {
         m10 = 0.0f;
         m9 = 0.0f;
     } else {
-        u64 v6 = At<u64>((void*)v4, 0x170);
+        u64 v6 = At<u64>(v4, 0x170);
         At<u64>(loc0, 0) = v4;
         At<u64>(loc0, 0x8) = 0;
         At<u64>(loc10, 0) = v4;
         At<u64>(loc10, 0x8) = v6;
         u64 r1 = Init2A11D0((loc0 + 0), (loc10 + 0));
-        f32 v7 = At<f32>((void*)v6, 0);
-        u64 t3 = (u64)((u64)((u8*)v4 + 0x16C) - v6);
-        f32 v8 = At<f32>((void*)v6, 0x8);
-        u64 t4 = (u64)(((s64)t3 > (s64)0xCull) ? 0xCull : 0xFFFFFFFFFFFFFEA4ull);
-        u64 t5 = v6 + t4;
-        u64 v9 = At<u64>((void*)v4, 0x178);
+        f32 v7 = At<f32>(v6, 0);
+        f32 v8 = At<f32>(v6, 0x8);
+        u64 t4 = (((s64)(((u8*)v4 + 0x16C) - v6) > 0xC) ? 0xC : 0xFFFFFFFFFFFFFEA4);
+        u64 t5 = (u64)((u8*)(v6) + (t4));
+        u64 v9 = At<u64>(v4, 0x178);
         f32 m5;
         f32 m4;
         if ((u8*)t5 == (u8*)v9) {
             m5 = v7;
             m4 = v8;
         } else {
-            f32 m1;
-            f32 m0;
             f32 l0 = v8;
+            f32 m1;
             f32 l1 = v7;
+            f32 m0;
             u64 l2 = t5;
             for (;;) {
-                f32 v10 = At<f32>((void*)l2, 0);
+                f32 v10 = At<f32>(l2, 0);
                 f32 t6 = l1 + v10;
-                f32 v11 = At<f32>((void*)l2, 0x8);
-                u64 t7 = (u64)(((u64)((u8*)l2 + 0xC) == (u64)((u8*)v4 + 0x16C)) ? (u64)((u8*)v4 + 0x4) : (u64)((u8*)l2 + 0xC));
+                f32 v11 = At<f32>(l2, 0x8);
+                u64 t7 = (((u64)((u8*)l2 + 0xC) == (u64)((u8*)v4 + 0x16C)) ? (u64)((u8*)v4 + 0x4)
+                    : (u64)((u8*)l2 + 0xC));
                 f32 t8 = l0 + v11;
                 if ((u8*)t7 != (u8*)v9) {
                     l0 = t8;
@@ -76,17 +76,13 @@ u32 Fn_7100D04B40(ObjD04B40* self, u64 a1) {
             m4 = m0;
         }
         f32 t9 = (f32)(s64)r1;
-        f32 t10 = 1.0f / t9;
-        f32 t11 = t10 * m5;
-        f32 t12 = t10 * m4;
+        f32 t11 = (1.0f / t9) * m5;
         m10 = t11;
-        m9 = t12;
+        m9 = (1.0f / t9) * m4;
     }
     u64 v12 = self->mUnk08;
-    f32 t13 = __builtin_elementwise_fma(m10, m10, 0.0f);
-    f32 t14 = __builtin_elementwise_fma(m9, m9, t13);
-    f32 v13 = At<f32>((void*)v12, 0x68);
+    f32 t14 = __builtin_elementwise_fma(m9, m9, (__builtin_elementwise_fma(m10, m10, 0.0f)));
+    f32 v13 = At<f32>(v12, 0x68);
     f32 t15 = v13 * v13;
-    u32 t16 = (u32)((t14 >= t15) ? 1 : 0);
-    return t16;
+    return ((t14 >= t15) ? 1 : 0);
 }

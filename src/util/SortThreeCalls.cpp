@@ -66,3 +66,11 @@ void SortThreeF4EC70(NumberedCall* a, NumberedCall* b, NumberedCall* c) __asm__(
 [[gnu::cold]] void SortThreeF4EC70(NumberedCall* a, NumberedCall* b, NumberedCall* c) {
     SortThree<Swap62F690>(a, b, c);
 }
+
+void Swap569820(NumberedCall* a, NumberedCall* b) __asm__("_Z17SwapSelfRef569820R13SelfRef569820S0_");  // 0x7100569820
+void SortThree5698B0(NumberedCall* a, NumberedCall* b, NumberedCall* c)
+    __asm__("_Z18Sort3SelfRef5698B0P13SelfRef569820S0_S0_");
+// 0x71005698B0
+[[gnu::cold]] void SortThree5698B0(NumberedCall* a, NumberedCall* b, NumberedCall* c) {
+    SortThree<Swap569820>(a, b, c);
+}

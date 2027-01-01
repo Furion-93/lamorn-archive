@@ -1,5 +1,6 @@
 // Lookup in a map of sorted u32 keys with a parallel array of 16-byte values. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/SortedMap.h"
 #include "util/SortedSearch.h"
 
@@ -11,13 +12,38 @@ struct SortedValue {
 SortedValue* SortedMapFind(SortedMap<SortedValue>* m, u32 key)
     __asm__("_Z19SortedMapFind87321CP15SortedMap87321Cj");  // 0x710087321C
 
-// M: lower_bound eor form (unreachable with LLVM 19). EQUAL on hand-made maps (tools/synth/SortedMapFind87321C.py).
 // 0x710087321C
-SortedValue* SortedMapFind(SortedMap<SortedValue>* m, u32 key) {
+[[gnu::cold]] SortedValue* SortedMapFind(SortedMap<SortedValue>* m, u32 key) {  // hot
     u32* begin = m->mKeys;
-    u32* end = begin + m->mCount;
-    u32* it = LowerBoundOf(begin, m->mCount, key);
-    if (it != end && key < *it)
-        it = end;
-    return it == end ? nullptr : &m->mValues[it - begin];
+    s64 count = (s32)m->mCount;
+    u32* end = begin + count;
+    u32* it;
+    SortedValue* value;
+    if ((s32)count < 1)
+        goto empty;
+    {
+        u32* at = begin;
+        s64 left = count & 0x3FFFFFFFFFFFFFFF;
+#pragma nounroll
+        do {
+            s64 half = (u64)left >> 1;
+            u32* mid = at + half;
+            if (*mid < key) {
+                at = mid + 1;
+                left += ~half;
+            } else {
+                left = half;
+            }
+        } while (left > 0);
+        it = at;
+    }
+search:
+    asm volatile("" : "+r"(end));
+    if (end == it || *it > key)
+        it = Opaque(end);  // count 500
+    value = (SortedValue*)((u8*)m->mValues + ((u8*)it - (u8*)begin) * 4);
+    return end == it ? nullptr : value;
+empty:  // cold
+    it = Opaque(begin);  // cold
+    goto search;  // cold
 }

@@ -42,24 +42,23 @@ void Fn_7100F5B9C8(ObjF5B9C8* self, u8* a1) {
         return;
     }
     u32 r0 = Fn_7100F55FB0();
-    u32 r1 = Fn_7100F5C4FC(self, a1, (u64)r0);
+    u32 r1 = Fn_7100F5C4FC(self, a1, r0);
     self->mUnkE8 = r1;
-    if ((u32)(r1 + 1) == 0) {
+    if ((r1 + 1) == 0) {
         return;
     }
-    u64 r2 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnkE4);
+    u64 r2 = FindAliveEntity31DF70((u8*)a1 + 0x38, self->mUnkE4);
     u64 r3 = CastEntity6A07E4(r2);
     if (r3 == 0) {
         return;
     }
-    Fn_71007D2FD8(r3, a1, (u64)self->mUnkE8);
-    u64 r5 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnkE8);
+    Fn_71007D2FD8(r3, a1, self->mUnkE8);
+    u64 r5 = FindAliveEntity31DF70((u8*)a1 + 0x38, self->mUnkE8);
     u64 r6 = CastEntity6B0DF4(r5);
     if (r6 == 0) {
         return;
     }
-    u32 r7 = Fn_7100672814(r6, a1);
-    u64 r8 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)r7);
+    u64 r8 = FindAliveEntity31DF70((u8*)a1 + 0x38, Fn_7100672814(r6, a1));
     if (r8 == 0) {
         return;
     }
@@ -67,19 +66,15 @@ void Fn_7100F5B9C8(ObjF5B9C8* self, u8* a1) {
     if (v4 == 0) {
         return;
     }
-    u32 v6 = self->mUnkC8;
     At<Copy4<12>>(self, 0x158) = At<Copy4<12>>(At<u64>(v4, 0x38), 0x3C);
     u64 v9 = At<u64>(v4, 0x38);
-    f32 v10 = self->mUnk158;
-    f32 v11 = self->mUnk15C;
-    f32 v12 = self->mUnk160;
-    f32 t0 = At<f32>(v9, 0x8) + v10;
-    f32 t1 = At<f32>(v9, 0x18) + v11;
+    f32 t0 = At<f32>(v9, 0x8) + self->mUnk158;
+    f32 t1 = At<f32>(v9, 0x18) + self->mUnk15C;
     f32 v15 = At<f32>(v9, 0x28);
+    self->mUnk16C = v15 + self->mUnk160;
     self->mUnk164 = t0;
     self->mUnk168 = t1;
-    self->mUnk16C = v15 + v12;
-    u64 r9 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)v6);
+    u64 r9 = FindAliveEntity31DF70((u8*)a1 + 0x38, self->mUnkC8);
     u64 r10 = CastBody(r9);
     TargetPointOwner_SetTarget(r10, (u8*)self + 0x158);
 }

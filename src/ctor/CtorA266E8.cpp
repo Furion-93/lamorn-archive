@@ -45,14 +45,15 @@ void Fn_7100A266E8(ObjA266E8* self) {
     u32 v0 = At<u32>(kNoRef, 0x10);
     At<Copy8<16>>(self, 0x8) = At<Copy8<16>>(kNoRef, 0);
     self->mUnk18 = v0;
+    u8* cleared = (u8*)self + 0x20;
     u8* early1 = (u8*)self + 0x2C;
-    RawMemset((u8*)self + 0x20, 0, 0xF8);
+    RawMemset(cleared, 0, 0xF8);
     self->mUnkC0 = early1;
     self->mUnkF8 = 0;
     self->mUnk100 = 0;
     self->mUnk108 = (u8*)self + 0xD4;
-    self->mUnk118 = 0;
     self->mUnk120 = 0;
+    self->mUnk118 = 0;
     Fn_710053A430((u8*)self + 0x128);
     new ((u8*)self + 0x810) Result(MakeString(G_71013A7364));
     new ((u8*)self + 0x828) Result(MakeString(G_71013AF69E));

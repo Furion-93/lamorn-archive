@@ -300,7 +300,23 @@ struct MatrixAnimation {
 
 // 0x7100B456E0
 [[gnu::noinline]] void FixedUvs::Refresh() {
-    RefreshFixed(this);
+    // RefreshFixed, written out: with the inline function the code is not the original's
+    struct {
+        f32 x, y, z;
+    } times;
+    times.x = 0;
+    times.y = 0;
+    times.z = 0;
+    u64 i = 0;
+    u32 overridden = 0;
+    for (; i < (u32)mParams.mCount; ++i) {
+        UvParams* params = &mParams.mData[i];
+        u32 mask = params->mOverridden;
+        overridden |= mask;
+        const UvClip* clip = LoadAcquire(&mAsset.mPtr->mClips[i].mPtr->mLoaded)->mData->mClip;  // GetClip
+        clip->Evaluate(&times.x, params->mMatrices, UvParams::kNumMatrices, mask);
+    }
+    mHasOverrides = overridden != 0;
 }
 
 // 0x7100BA0AC0

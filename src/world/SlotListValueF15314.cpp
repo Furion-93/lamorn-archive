@@ -2,6 +2,7 @@
 // Copies a fixed list of up to 8 tagged values, replaces its first entry with the slot value of
 // GetSlotValue (read from the list itself) and returns it with a key in front. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 
 struct EntityWorld;
 
@@ -49,33 +50,47 @@ struct KeyedTaggedList {
 KeyedTaggedList WithSlotValue(HandleOwner* owner, EntityWorld* world, u32 key,
                               const KeyedTaggedList* src) __asm__("Fn_7100F15314");
 
-// M: the original reloads the count after the first copy and places the call result at sp
 // 0x7100F15314
-KeyedTaggedList WithSlotValue(HandleOwner* owner, EntityWorld* world, u32 key,
-                              const KeyedTaggedList* src) {  // hot 2
-    TaggedList list;
-    s64 n = src->mList.mCount;
-    list.mCount = n;
-    for (s64 i = 0; n != 0; i++, n--) {
-        u32 v = src->mList.mItems[i].mValue;  // count 2
-        u32 t = src->mList.mItems[i].mTag;
-        list.mItems[i].mValue = v;
-        list.mItems[i].mTag = t;
-    }
-    s32 count = list.mCount;
-    list.mItems[0] = GetSlotValue(owner, world, (const Slot*)&list, 0);
+[[gnu::cold]] KeyedTaggedList WithSlotValue(HandleOwner* owner, EntityWorld* world, u32 key,
+                                            const KeyedTaggedList* src) {
     KeyedTaggedList out;
+    alignas(4) u8 local[sizeof(TaggedList)];
+    TaggedList& list = *(TaggedList*)local;
+    s64 left = src->mList.mCount;
+    list.mCount = left;
+    s32 count;
+    if (left != 0) {
+        s64 offset = 0;
+        uintptr_t from = (uintptr_t)src->mList.mItems;
+        do {
+            auto* item = (const TaggedValue*)(from + offset);
+            u32 value = item->mValue;
+            u32 tag = item->mTag;
+            auto* to = (TaggedList*)(local + offset);
+            left--;
+            offset += sizeof(TaggedValue);
+            to->mItems[0].mValue = value;
+            to->mItems[0].mTag = tag;
+        } while (left != 0);
+        count = list.mCount;
+    } else {
+        count = Opaque(0);  // cold
+    }
+    list.mItems[0] = GetSlotValue(owner, world, (const Slot*)&list, 0);
     out.mKey = key;
     out.mList.mCount = count;
-    TaggedValue* d = out.mList.mItems;
-    const TaggedValue* p = list.mItems;
-    for (s64 m = count; m != 0; m--) {
-        u32 v = p->mValue;  // count 2
-        u32 t = p->mTag;
-        p++;
-        d->mValue = v;
-        d->mTag = t;
-        d++;
+    if (count != 0) {
+        const TaggedValue* p = list.mItems;
+        TaggedValue* d = out.mList.mItems;
+        s64 rest = count;
+        do {
+            u32 value = p->mValue;
+            u32 tag = p->mTag;
+            p++;
+            d->mValue = value;
+            d->mTag = tag;
+            d++;
+        } while (--rest != 0);
     }
     return out;
 }

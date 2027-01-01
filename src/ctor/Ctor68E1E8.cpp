@@ -20,36 +20,35 @@ struct Ret68E1E8 {
 Ret68E1E8 Init68E1E8(Obj68E1E8* self, u8* a1);
 
 // 0x710068E1E8
-Ret68E1E8 Init68E1E8(Obj68E1E8* self, u8* a1) {
+Ret68E1E8 Init68E1E8(Obj68E1E8* self, u8* a1) {  // hot 30000
     Ret68E1E8 ret;
     if (At<u64>(a1, 0x10) == 0) {
-        u64 v1 = At<u64>(a1, 0);
-        u64 r0 = RawStrlen(v1);
-        ret.mUnk10 = 0;
-        ret.mUnk00 = kEmpty;
-        ret.mUnk08 = 0;
-        if ((u32)r0 != 0) {
-            u64 t0 = (u64)(s32)(u32)r0;
-            u64 r1 = Fn_710018F034(&ret, t0);
-            if ((s32)(u32)r0 < (s32)1) {
+        u64 v1 = At<u64>(a1, 0);  // count 10000
+        u64 r0 = RawStrlen(v1);  // count 10000
+        ret.mUnk00 = kEmpty;  // count 10000
+        ret.mUnk08 = 0;  // count 10000
+        ret.mUnk10 = 0;  // count 10000
+        if ((u32)r0 != 0) {  // count 10000
+            u64 t0 = (s32)r0;  // count 2
+            Fn_710018F034(&ret, t0);  // count 2
+            if ((s32)r0 < (s32)1) {  // count 2
             } else {
-                u64 l0 = v1;
-                u64 l1 = r0 & 0xFFFFFFFFull;
+                u64 l1 = r0 & 0xFFFFFFFF;
                 for (;;) {
-                    u64 r2 = Fn_710018E7A8(&ret, (u64)At<u8>(l0, 0));
+                    Fn_710018E7A8(&ret, At<u8>(v1, 0));
                     u64 t2 = l1 - 1;
-                    if (l1 == 1) {
+                    if (1 == l1) {
                         break;
                     }
-                    l0 = (u64)l0 + 0x1;
+                    v1 = v1 + 0x1;
                     l1 = t2;
                 }
             }
         }
         return ret;
     }
-    ret.mUnk10 = 0;
     ret.mUnk00 = kEmpty;
+    ret.mUnk10 = 0;
     ret.mUnk08 = 0;
     Fn_710018BDA8(At<u64>(G_7101874988, 0), At<u64>(a1, 0), (u8*)self + 0xE8, 0, &ret);
     return ret;

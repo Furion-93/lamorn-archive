@@ -11,7 +11,7 @@ struct Result {
 
 extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
 void Free(u64) __asm__("_Z4FreePv");
-void ConstructString(void*, u64, u64) __asm__("_ZN6StringC1EPKcm");
+void ConstructString(void*, u64, u64, void*) __asm__("_ZN6StringC1EPKcm");
 void Fn_String_aSEOS_(void*, void*) __asm__("_ZN6StringaSEOS_");
 
 struct Obj11D8F90 {
@@ -34,7 +34,8 @@ f32 Fn_71011D8F90(Obj11D8F90* self, Arg1_11D8F90* a1) __asm__("Fn_71011D8F90");
 // 0x71011D8F90
 f32 Fn_71011D8F90(Obj11D8F90* self, Arg1_11D8F90* a1) {
     alignas(8) u8 loc8[0x18];
-    ConstructString(loc8, self->mUnk00, 0xFFFFFFFFFFFFFFFF);
+    alignas(1) u8 loc7[1];
+    ConstructString(loc8, self->mUnk00, 0xFFFFFFFFFFFFFFFF, loc7);
     Fn_String_aSEOS_(a1, loc8);
     u64 v1 = At<u64>(loc8, 0x8);
     if (v1 != 0) {
@@ -48,8 +49,8 @@ f32 Fn_71011D8F90(Obj11D8F90* self, Arg1_11D8F90* a1) {
     u64 m8;
     u64 m7;
     if (v3 == 0) {
-        m8 = 0;  // warm 1
-        m7 = v4;  // warm 1
+        m8 = 0;
+        m7 = v4;
     } else {
         new (loc8) Result(((Result (*)(u64))VtableEntry(v3, 0x20))(v3));
         u64 v7 = At<u64>(loc8, 0);

@@ -20,10 +20,12 @@ void InitA5DBD4(ObjA5DBD4* self);
 void InitA5DBD4(ObjA5DBD4* self) {
     self->mUnk04 = 0;
     self->mUnk00 = 0xFFFFFFFF;
+    asm volatile("" : : "r"(self));
     Fn_7100A5DC2C((u8*)self + 0x8);
     RawMemcpy((u8*)self + 0x10, G_71013BFA50, 0x24);
-    self->mUnk48 = 1;
-    self->mUnk44 = 0;
-    At<u64>(self, 0x3C) = 0;
     At<u64>(self, 0x34) = 0;
+    asm("" : "+r"(self));
+    At<u64>(self, 0x3C) = 0;
+    self->mUnk44 = 0;
+    self->mUnk48 = 1;
 }

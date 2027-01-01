@@ -29,7 +29,7 @@ struct Obj3578F8 {
 u64 Init3578F8(Obj3578F8* self, u8* a1);
 
 // 0x71003578F8
-u64 Init3578F8(Obj3578F8* self, u8* a1) {
+[[gnu::cold]] u64 Init3578F8(Obj3578F8* self, u8* a1) {
     alignas(4) u8 loc14[0xC];
     alignas(8) u8 loc8[0xC];
     u8* r0 = (u8*)LinkedValue35747C(self, a1);
@@ -39,9 +39,9 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
     u64 m20;
     if (v2 == 0 && v1 != 0) {
         u32 v3 = self->mUnk18;
-        u64 t0 = (u32)v3 & 0x1FFFFu;
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
-        u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
+        u64 t0 = v3 & 0x1FFFFu;
+        u8* t1 = (u8*)((Stride<16>*)a1 + t0);
+        u8* t2 = (u8*)((t1) + 0x570160);
         u64 v4 = At<u64>(t2, 0);
         u8* v5 = At<u8*>(v4, 0);
         u64 v6 = At<u64>(v5, 0x10);
@@ -56,9 +56,9 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
         f32 v12 = self->mUnk44;
         f32 t4 = v12 - v11;
         u32 t5 = __builtin_bit_cast(u32, t3);
+        u32 t7 = 0x7F800000u & ~ t5;
         At<f32>(loc14, 0) = t3;
         u32 t6 = __builtin_bit_cast(u32, t4);
-        u32 t7 = 0x7F800000u & ~ t5;
         At<f32>(loc14, 0x8) = t4;
         u32 t8 = t6 & 0x7F800000u;
         u64 m2;
@@ -94,8 +94,8 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
                 m14 = r5;
             } else {
                 u32 v17 = self->mUnk18;
-                u64 t11 = (u32)v17 & 0x1FFFFu;
-                u8* t13 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t11]);
+                u64 t11 = v17 & 0x1FFFFu;
+                u8* t13 = (u8*)(&((Elem10*)((u8*)a1 + 0x570160))[t11]);
                 u64 v18 = At<u64>(t13, 0);
                 u8* v19 = At<u8*>(v18, 0);
                 u64 v20 = At<u64>(v19, 0x10);
@@ -107,8 +107,8 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
                     m10 = r8;
                 } else {
                     u32 v21 = self->mUnk18;
-                    u64 t14 = (u32)v21 & 0x1FFFFu;
-                    u8* t16 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t14]);
+                    u64 t14 = v21 & 0x1FFFFu;
+                    u8* t16 = (u8*)(&((Elem10*)((u8*)a1 + 0x570160))[t14]);
                     u64 v22 = At<u64>(t16, 0);
                     u8* v23 = At<u8*>(v22, 0);
                     u64 v24 = At<u64>(v23, 0x10);
@@ -123,9 +123,9 @@ u64 Init3578F8(Obj3578F8* self, u8* a1) {
                     f32 v30 = self->mUnk44;
                     f32 t18 = v30 - v29;
                     u32 t19 = __builtin_bit_cast(u32, t17);
+                    u32 t21 = 0x7F800000u & ~ t19;
                     At<f32>(loc14, 0) = t17;
                     u32 t20 = __builtin_bit_cast(u32, t18);
-                    u32 t21 = 0x7F800000u & ~ t19;
                     At<f32>(loc14, 0x8) = t18;
                     u32 t22 = t20 & 0x7F800000u;
                     u64 m8;

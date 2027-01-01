@@ -45,3 +45,14 @@ void DeleteWithInlineRefArrayF57620(u8* self);  // 0x7100F57620
 void DeleteWithInlineRefArrayF57620(u8* self) {  // hot
     DeleteWithInlineRefArray<0x18>(self);
 }
+
+void DestroyMemberF4C694(u8* member) __asm__("Fn_710059BA78");
+
+void DeleteWithInlineRefArrayF4C694(u8* self) __asm__("_Z10InitF4C694P9ObjF4C694mmmmmmmffffffff");  // 0x7100F4C694
+
+// 0x7100F4C694
+void DeleteWithInlineRefArrayF4C694(u8* self) {  // hot
+    ReleaseInlineRefArray<0x108>(self);  // inline ReleaseInlineRefArray
+    DestroyMemberF4C694(self + 8);
+    DeleterFreeSelf(self);
+}

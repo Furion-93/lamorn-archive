@@ -10,7 +10,9 @@ bool IsSlotPlaying(const u32* id) {
     if (handle == AudioSlot::kNoSlot)
         return false;
     AudioSlot* slot = &gAudioSlotTable.mSlots[AudioSlot::IndexOf(handle)];
-    if ((u32)slot->mId != handle)
+    u32 current = slot->mId;
+    slot = Opaque(slot);
+    if (current != handle)
         return false;
     return (slot->mFlags & AudioSlot::kFinishing) == 0;
 }

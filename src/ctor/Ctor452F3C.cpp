@@ -39,13 +39,12 @@ Floats3f Init452F3C(Obj452F3C* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5, f32
         if ((u32)r1 != 0x3FFFCCB4u) {
             m2 = self;
         } else {
-            u32 v8 = At<u32>(v1, 0x590);
-            u64 t4 = (u64)(a1) + 0x6F0924ull;
+            u64 t4 = (u64)(a1) + 0x6F0924;
             u32 v9 = At<u32>(t4, 0);
             void* m0;
-            if (v8 == v9) {
+            if (v9 == (At<u32>(v1, 0x590))) {
                 self->mUnk00 = FloatBits(1.95f);  // warm 10
-                m0 = self;  // warm 10
+                m0 = self;
             } else {
                 m0 = self;
             }
@@ -61,7 +60,6 @@ Floats3f Init452F3C(Obj452F3C* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5, f32
         m20 = m15;
     }
     m27 = m22;
-    m25 = m20;
     f32 t5 = At<f32>(m27, 0) - f0;
     At<f32>(m27, 0) = (t5 >= 0.0f) ? t5 : 0.0f;
     f32 t7 = At<f32>(m27, 0x108) - f0;
@@ -70,6 +68,7 @@ Floats3f Init452F3C(Obj452F3C* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5, f32
     f32 v12 = At<f32>(m27, 0x108);
     f32 t10 = r2 - v12;
     f32 t11 = (t10 >= 0.0f) ? r2 : v12;
+    m25 = m20;
     At<f32>(m27, 0x108) = t11;
     return {t11, v12, t10};
 }

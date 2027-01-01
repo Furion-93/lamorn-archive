@@ -1090,7 +1090,8 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
 - Photo mode (launcher/Photo.cpp): Fn_7100BB4900 runs a world's step (world + 8: 1 level, 2 displays, 3 menus). In its place only Fn_7100024228 runs for the
   level (the camera and what it sees); right after its Fn_7100146E60 set the camera, the wrapper moves
   that object's matrix until the next step and has the view and its planes worked out again (its virtual function + 0x10) (columns right, up, back, place; y is up). Nothing else in the game reads the devices then, so the
-  wrapper does it itself. The arm cannon would hang where Samus stands: a line in CullIsVisible (PORT) asks mp4x_photo_hides, which drops boxes close
+  wrapper does it itself. Then Fn_7100035AF0 has to run as well (world + 0x6F02E8; the game calls it later in its step): it picks the rooms seen through openings
+  and the parts of the desert's ground and rocks. Without it only what was in sight before the photo mode was there. The arm cannon would hang where Samus stands: a line in CullIsVisible (PORT) asks mp4x_photo_hides, which drops boxes close
   around the game's camera, in first person only. MP4X_PHOTO=1 logs these boxes.
 - "Subtitle Size" (Hud.cpp): everything low in the middle belongs to the subtitle while a text was drawn there in the last 0.2 s.
 - Randomizer (launcher/Randomizer.cpp; settings Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoKeys, RandoSmall, RandoColours, RandoHints, RandoShots, MP4_RANDOMIZER* are their start values): wraps the inventory's give and refill handlers (Fn_7100370CE4, Fn_7100370818) and
@@ -1699,6 +1700,10 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   of SDL about a controller elsewhere is made under devices::Hold, and without Ok() it is left for the next image (Pad::read has the last state).
 - The game listens to the first pad only, so the controller whose button is pressed becomes it (TakeOver in Hid.cpp), but for while the first one is used.
   Until 2027-01-01 the first one connected stayed player 1, and a pair of Joy-Con beside an Xbox controller that was switched on did nothing.
+- Two controllers and the sound (2027-01-01): with a second pad connected `InputDevices::BeginStep` asks for the window "choose a controller" in every step and
+  pauses all voices and the rumble for it: sound with holes. `StyleOf` (Hid.cpp) therefore shows the game player 1 only; HidTest has the case.
+- The title in real time: its level moves twice for a picture, with message 8 and again with message 10. TitleWorld.cpp `Rides` makes the camera's step after the
+  second one. A new shadow map (depth, 32 MiB and more) is cleared on the card, its memory is not copied there (`FreshShadowMap`, NvnGl.cpp).
 - Controllers: SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS is 0 (Port.cpp), so SDL's names are positions for every
   controller; ReadController turns them into the Switch layout. With SDL's default, A / B and X / Y of a real Switch
   controller are swapped. Windows runs on SDL3 since 2026-12-30 (x86link.sdl_dlls, package.py; `--sdl2` packs the old one), Linux on SDL2 2.32.10

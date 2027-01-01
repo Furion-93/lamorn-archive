@@ -17,10 +17,10 @@ struct ObjF1B320;
 Floats3f GetF1B320(ObjF1B320* self, u8* a1, u8* a2);
 
 // 0x7100F1B320
-Floats3f GetF1B320(ObjF1B320* self, u8* a1, u8* a2) {
+[[gnu::cold]] Floats3f GetF1B320(ObjF1B320* self, u8* a1, u8* a2) {
     u32 v0 = At<u16>(a1, 0x8C);
-    f32 m0;
     f32 m1;
+    f32 m0;
     f32 m2;
     if (((v0 >> 7) & 1) != 0) {
         Floats3f r0 = ParamEntityPos2AD430(a1, self);
@@ -29,12 +29,12 @@ Floats3f GetF1B320(ObjF1B320* self, u8* a1, u8* a2) {
         m2 = r0.f2;
     } else {
         f64 v1 = At<f64>(a2, 0x28);
-        f64 v2 = At<f64>(a2, 0x30);
-        f64 v3 = At<f64>(a2, 0x38);
         f64 v4 = At<f64>(a2, 0x120);
+        f64 v2 = At<f64>(a2, 0x30);
         f64 v5 = At<f64>(a2, 0x128);
-        f64 t0 = v2 - v5;
         f64 v6 = At<f64>(a2, 0x50);
+        f64 t0 = v2 - v5;
+        f64 v3 = At<f64>(a2, 0x38);
         f64 t1 = At<f64>(a2, 0x58) - v5;
         f64 v8 = At<f64>(a2, 0x60);
         f64 t2 = v1 - v4;
@@ -46,10 +46,10 @@ Floats3f GetF1B320(ObjF1B320* self, u8* a1, u8* a2) {
         f64 t7 = v8 - v9;
         f32 t8 = (f32)t2;
         f32 t9 = (f32)t3;
-        f32 t10 = t4 - t5;
         f32 t11 = (f32)t6;
         f32 t12 = (f32)t7;
         f32 t13 = t8 - t9;
+        f32 t10 = t4 - t5;
         f32 t14 = t11 - t12;
         f32 r1 = GetFrameTime();
         v4f t15 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));

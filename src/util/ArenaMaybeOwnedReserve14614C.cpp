@@ -2,6 +2,7 @@
 // elements are moved over (the old ones lose ownership) and the old ones released. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/ArenaArray.h"
+#include "util/ArenaPlainReserve.h"
 #include "util/CopyItems.h"
 #include "util/FreeToHeap.h"
 #include "util/Heap.h"
@@ -152,34 +153,5 @@ void ReserveArenaPairs(ArenaPairArray* a, u64 count)
 // the same for 16-byte items (arena buffers aligned to 4)
 // 0x710011F5E4
 [[gnu::cold]] void ReserveArenaPairs(ArenaPairArray* a, u64 count) {  // hot
-    if ((u64)a->mCapacity >= count)
-        return;
-    u64 bytes = count * 16;
-    Pair16* data;
-    ShapeArena* arena;
-    if (!a->mArenaData && (arena = a->mArena) && HasRoom(arena, bytes)) {
-        data = (Pair16*)TakeFromArena<4>(arena, bytes);
-        a->mArenaData = data;
-    } else if (bytes != 0) {  // warm 3
-        data = (Pair16*)HeapAllocArray(bytes);  // warm 3
-    } else {
-        data = nullptr;  // cold
-    }
-    Pair16* src = a->mData;
-    if (a->mCount != 0) {
-        s64 left = Opaque(a->mCount * (s64)16);  // warm 2
-        Pair16* dst = Opaque(data);  // warm 2
-#pragma nounroll
-        do {  // warm 2
-            *dst++ = *src++;  // warm 2
-        } while ((left -= 16) != 0);  // warm 2
-        src = a->mData;  // warm 2
-    }
-    if (a->mArenaData == src) {
-        a->mArenaData = a;
-    } else if (src) {  // warm 300
-        FreeToHeapSel(src);  // warm 300
-    }
-    a->mData = data;
-    a->mCapacity = count;
+    ReserveArenaPlain(a, count);  // inline ReserveArenaPlain
 }

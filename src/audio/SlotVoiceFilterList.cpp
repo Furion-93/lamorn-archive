@@ -59,14 +59,27 @@ void PushEmptyVoiceFilterHeap(void* heap) {
 }
 
 // 0x7100B4670C
-void MoveVoiceFiltersToHeap(VoiceFilters* filters, s64 capacity) {
-    if ((u64)capacity < 17 || filters->mOnHeap)
+[[gnu::cold]] void MoveVoiceFiltersToHeap(VoiceFilters* filters, s64 capacity) {  // hot 100000
+    if ((u64)capacity < 17)
         return;
-    filters->mOnHeap = 1;
-    ReserveVoiceFilterHeap(&filters->mHeap, capacity);
-    for (VoiceFilter *it = filters->mInline.mItems, *end = it + filters->mInline.mCount; it != end; it++)
-        PushVoiceFilterHeap(&filters->mHeap, it);
-    filters->mBegin = filters->mHeap.mData;
+    if (filters->mOnHeap)  // count 50000
+        return;            // count 50000
+    filters->mOnHeap = 1;  // cold
+    auto* heap = &filters->mHeap;  // cold
+    ReserveVoiceFilterHeap(heap, capacity);  // cold
+    s64 count = filters->mInline.mCount;  // cold
+    alignas(8) u8 kept[8];  // cold
+    *(VoiceFilters**)kept = filters;  // cold
+    if (count != 0) {  // cold
+        VoiceFilter* it = (*(VoiceFilters**)kept)->mInline.mItems;  // cold
+        VoiceFilter* end = it + count;  // cold
+        do {
+            PushVoiceFilterHeap(heap, it);  // cold
+            it++;  // cold
+        } while (it != end);  // cold
+    }
+    VoiceFilters* self = *(VoiceFilters**)kept;  // cold
+    self->mBegin = self->mHeap.mData;  // cold
 }
 
 // 0x7100DD5334

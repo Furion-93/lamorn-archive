@@ -2,16 +2,18 @@
 #include "game/PlayerGun.h"
 
 // 0x710121091C
-bool PlayerGun::HasPowerBeam(StateContext* ctx) const { return GetGameVariables(ctx)->IsSetInline(mProps->mPowerBeam); }
+[[gnu::cold]] bool PlayerGun::HasPowerBeam(StateContext* ctx) const {  // hot 100000
+    return GetGameVariables(ctx)->IsSetInRange(mProps->mPowerBeam);
+}
 
 // 0x7101210A44
-bool PlayerGun::HasChargeBeam(StateContext* ctx) const {
-    return GetGameVariables(ctx)->IsSetInline(mProps->mChargeBeam);
+[[gnu::cold]] bool PlayerGun::HasChargeBeam(StateContext* ctx) const {  // hot 100000
+    return GetGameVariables(ctx)->IsSetInRange(mProps->mChargeBeam);
 }
 
 // 0x7101211034
-bool PlayerGun::HasControlBeam(StateContext* ctx) const {
-    return GetGameVariables(ctx)->IsSetInline(mProps->mControlBeam);
+[[gnu::cold]] bool PlayerGun::HasControlBeam(StateContext* ctx) const {  // hot 100000
+    return GetGameVariables(ctx)->IsSetInRange(mProps->mControlBeam);
 }
 
 // 0x7100299914

@@ -18,7 +18,9 @@ TSharedPtr<Fence> MakeFence();  // at 0x710027B020 (left unnamed: an auto thunk 
 // commands for the render/loader thread queue (allocated in the queue by their operator new)
 class IDevice {
 public:
-    explicit IDevice(u32 type) : mType(type), mUnk0C(-1) {}
+    enum class InlineType : u32 {};
+    explicit IDevice(u32 type);  // 0x71009622FC
+    explicit IDevice(InlineType type) : mType((u32)type), mUnk0C(-1) {}  // the same without a call
     virtual ~IDevice();
     static void* operator new(size_t size, const char* tag, void* heap);  // in the queue: 0x710067BF74
     static void operator delete(void* ptr);
@@ -33,7 +35,7 @@ void ShutdownDevice(IDevice** cmd);  // 0x710067BDB8
 // signals its fence when the worker reaches it
 class FenceCommand : public IDevice {
 public:
-    explicit FenceCommand(const TSharedPtr<Fence>& fence) : IDevice(7), mFence(fence) {}
+    explicit FenceCommand(const TSharedPtr<Fence>& fence) : IDevice(InlineType(7)), mFence(fence) {}
     ~FenceCommand() override;
 
     TSharedPtr<Fence> mFence;  // 0x10

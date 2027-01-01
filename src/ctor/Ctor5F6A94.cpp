@@ -14,8 +14,10 @@ extern u8 G_7100BFCB1C[] __asm__("g_7100BFCB1C");
 extern u8 G_7100F60948[] __asm__("g_7100F60948");
 void RemoveRegistryEntry(void*, void*) __asm__("Fn_71001C2404");
 void AddCallback(u64, void*) __asm__("Fn_71003AFF20");
-Result CallbackOwner4CC270_AddCallback(u64, void*) __asm__("_ZN19CallbackOwner4CC27011AddCallbackERK14InlineCallback");
-Result CallbackOwner5F6D24_AddCallback(u64, void*) __asm__("_ZN19CallbackOwner5F6D2411AddCallbackERK14InlineCallback");
+Result CallbackOwner4CC270_AddCallback(u64,
+    void*) __asm__("_ZN19CallbackOwner4CC27011AddCallbackERK14InlineCallback");
+Result CallbackOwner5F6D24_AddCallback(u64,
+    void*) __asm__("_ZN19CallbackOwner5F6D2411AddCallbackERK14InlineCallback");
 u64 FindEntity42418C(u64, u64) __asm__("_Z16FindEntity42418CRK8ParamSetP11EntityWorld");
 u64 FindEntity4758B0(u64, u64) __asm__("_Z16FindEntity4758B0RK8ParamSetP11EntityWorld");
 u64 FindEntity53E2F0(u64, u64) __asm__("_Z16FindEntity53E2F0RK8ParamSetP11EntityWorld");
@@ -40,9 +42,9 @@ u64 Init5F6A94(Obj5F6A94* self, u64 a1);
 u64 Init5F6A94(Obj5F6A94* self, u64 a1) {
     alignas(16) u8 loc20[0x20];
     alignas(8) u8 loc58[0x8];
-    alignas(16) u8 loc0[0x20];
     u64 v0 = self->mUnk20;
     u64 r0 = FindEntity4758B0(v0, a1);
+    alignas(16) u8 loc0[0x20];
     if (r0 != 0) {
         At<void*>(loc20, 0) = self;
         At<void*>(loc20, 0x8) = G_7100F60948;
@@ -69,13 +71,13 @@ u64 Init5F6A94(Obj5F6A94* self, u64 a1) {
         At<u64>(loc58, 0) = 0;
         u64 v2 = self->mUnk40;
         if ((u8*)v2 != (u8*)v1) {
-            self->mUnk40 = v1;  // cold
-            if (v2 != 0) {  // cold
-                ((void (*)(u64))VtableEntry(v2, 0x8))(v2);  // cold
-                u64 v5 = At<u64>(loc58, 0);  // cold
-                if (v5 != 0) {  // cold
-                    At<u64>(loc58, 0) = 0;  // cold
-                    ((void (*)(u64))VtableEntry(v5, 0x8))(v5);  // cold
+            self->mUnk40 = v1;  // count 250
+            if (v2 != 0) {  // count 250
+                ((void (*)(u64))VtableEntry(v2, 0x8))(v2);
+                u64 v5 = At<u64>(loc58, 0);
+                if (v5 != 0) {
+                    At<u64>(loc58, 0) = 0;
+                    ((void (*)(u64))VtableEntry(v5, 0x8))(v5);
                 }
             }
         }
@@ -85,17 +87,16 @@ u64 Init5F6A94(Obj5F6A94* self, u64 a1) {
     if (r8 == 0) {
         RemoveRegistryEntry(At<u8*>((u8*)self->mUnk20, 0x90) + 0x3C0, (u8*)self + 0x80);  // cold
         u64 v11 = self->mUnk88;  // cold
-        u64 m17;  // cold
+        u64 m17;
         if (v11 == 0) {  // cold
-            m17 = v11;  // cold
+            m17 = v11;
         } else {
-            u32 t0 = self->mUnk1C & 0xF8u;  // cold
-            u8* v13 = At<u8*>(v11, 0);  // cold
-            u32 t1 = t0 == 0xD8u;  // cold
-            u64 r10 = ((u64 (*)(u64, void*, u64))At<u64>(v13, 0x10))(v11, (u8*)self + 0x80, (u64)t1);  // cold
-            m17 = r10;  // cold
+            u32 t0 = self->mUnk1C & 0xF8u;
+            u32 t1 = t0 == 0xD8u;
+            u64 r10 = ((u64 (*)(u64, void*, u64))At<u64>((At<u8*>(v11, 0)), 0x10))(v11, (u8*)self + 0x80, t1);
+            m17 = r10;
         }
-        m27 = m17;  // cold
+        m27 = m17;
     } else {
         At<void*>(loc0, 0) = self;
         At<void*>(loc0, 0x8) = G_71002C467C;
@@ -107,24 +108,24 @@ u64 Init5F6A94(Obj5F6A94* self, u64 a1) {
         u64 v16 = self->mUnk38;
         u64 m26;
         if ((u8*)v16 != (u8*)v15) {
-            self->mUnk38 = v15;  // cold
-            u64 m25;  // cold
-            if (v16 == 0) {  // cold
-                m25 = v16;  // cold
+            self->mUnk38 = v15;  // count 1
+            u64 m25;
+            if (v16 == 0) {  // count 1
+                m25 = v16;
             } else {
+                u64 m23;
                 ((void (*)(u64))VtableEntry(v16, 0x8))(v16);  // cold
                 u64 v19 = At<u64>(loc20, 0);  // cold
-                u64 m23;  // cold
                 if (v19 == 0) {  // cold
-                    m23 = v19;  // cold
+                    m23 = v19;
                 } else {
-                    At<u64>(loc20, 0) = 0;  // cold
-                    u64 r13 = ((u64 (*)(u64))VtableEntry(v19, 0x8))(v19);  // cold
-                    m23 = r13;  // cold
+                    At<u64>(loc20, 0) = 0;
+                    u64 r13 = ((u64 (*)(u64))VtableEntry(v19, 0x8))(v19);
+                    m23 = r13;
                 }
-                m25 = m23;  // cold
+                m25 = m23;
             }
-            m26 = m25;  // cold
+            m26 = m25;
         } else {
             m26 = v16;
         }

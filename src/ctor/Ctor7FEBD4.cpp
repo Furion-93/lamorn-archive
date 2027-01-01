@@ -1,152 +1,63 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/RawMemory.h"
+// Matched by hand; names are guesses.
+#include "util/AllocTag.h"
 
-extern u8 G_710139F555[] __asm__("g_710139F555");  // "uint8"
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-u64 AllocTagged(u64, u64, u64, u64, void*, void*) __asm__("_Z11AllocTaggedmiimPKcPKv");
-u64 Free(u64) __asm__("_Z4FreePv");
+using Item = u32;
 
-struct Obj7FEBD4 {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
-    u64 mUnk08;  // 0x08
+struct ItemVec {
+    s32 mCount;
+    s32 mCapacity;
+    Item* mData;
 };
-
-u64 Fn_71007FEBD4(Obj7FEBD4* self, u64 a1, u64 a2, u64 a3) __asm__("Fn_71007FEBD4");
+extern const u8 kTypeName[] __asm__("g_710139F555");
+void* AllocTagged(u64, int, int, u64, const char*, const void*) __asm__("_Z11AllocTaggedmiimPKcPKv");
+void Free(void* data) __asm__("_Z4FreePv");
+void InsertItems(ItemVec* vec, Item* pos, s64 count, const Item* values) __asm__("Fn_71007FEBD4");
 
 // 0x71007FEBD4
-u64 Fn_71007FEBD4(Obj7FEBD4* self, u64 a1, u64 a2, u64 a3) {
-    u64 v0 = (u64)(s32)self->mUnk00;
-    u64 v1 = (u64)(s32)self->mUnk04;
-    u64 v2 = self->mUnk08;
-    u64 t0 = v0 + (u64)a2;
-    u64 m33;
-    if (t0 > v1) {
-        u32 t2 = (u32)(((u32)v1 == 0) ? 4 : ((u32)v1 << 1));
-        u64 t3 = (u64)(s32)t2;
-        u64 l0 = t3;
-        for (;;) {
-            u64 t4 = l0 << 1;
-            if (l0 < t0) {
-                l0 = t4;
-                continue;
-            }
-            break;
+[[gnu::cold]] void InsertItems(ItemVec* vec, Item* pos, s64 count, const Item* values) {
+    using T = Item;
+    T* old2 = vec->mData; u64 need = vec->mCount + count;
+    if (need > vec->mCapacity) {
+        u64 cap = vec->mCapacity != 0 ? (vec->mCapacity << 1) : 4;  // cold
+#pragma nounroll
+        while (cap < need)
+            cap <<= 1;
+        u64 bytes = cap * sizeof(T);  // cold
+        T* data;
+        if (bytes)  // cold
+            data = (T*)AllocTagged(bytes, 2, 1, 8, (const char*)kAllocTag, kTypeName);
+        else
+            data = nullptr;
+        s64 at = pos - vec->mData;  // cold
+        u64 out = 0;
+        if (at > 0) {  // cold
+#pragma nounroll
+            do
+                data[out] = vec->mData[out];
+            while ((s64)++out < at);
         }
-        u64 t5 = l0 << 2;
-        u64 m8;
-        u64 m7;
-        if (t5 == 0) {
-            m8 = v2;
-            m7 = 0;
-        } else {
-            u64 r0 = AllocTagged(t5, 2, 1, 8, kAllocTag, G_710139F555);
-            m8 = self->mUnk08;
-            m7 = r0;
+        if (count != 0) {  // cold
+            u64 e = out + count; T* to = data + out;
+            _Pragma("nounroll") for (; out != e; out++)
+                *to++ = *values++;
+            out = e;
         }
-        u64 t6 = (u64)a1 - m8;
-        u64 t7 = (s64)t6 >> 2;
-        u64 m10;
-        if ((s64)t6 < (s64)1) {
-            m10 = 0;
-        } else {
-            u64 t8 = (u64)(((s64)t7 > (s64)1) ? t7 : 0 + 1);
-            u64 t9 = t8 << 2;
-            u64 l1 = 0;
-            for (;;) {
-                u8* t10 = (u8*)((u64)((u8*)self->mUnk08) + l1);
-                u32 v5 = At<u32>(t10, 0);
-                u8* t11 = (u8*)((u64)((u8*)m7) + l1);
-                At<u32>(t11, 0) = v5;
-                if (t9 != (u64)((u8*)l1 + 0x4)) {
-                    l1 = (u64)l1 + 0x4;
-                    continue;
-                }
-                break;
-            }
-            m10 = t8;
-        }
-        u64 m14;
-        if ((u64)a2 == 0) {
-            m14 = m10;
-        } else {
-            u64 t12 = m10 + (u64)a2;
-            u64 t13 = (u64)&((f32*)(m7))[m10];
-            u64 l2 = a2;
-            u64 l3 = a3;
-            u64 l4 = t13;
-            for (;;) {
-                u64 t14 = l2 - 1;
-                At<u32>(l4, 0) = At<u32>(l3, 0);
-                if (l2 == 1) {
-                    break;
-                }
-                l2 = t14;
-                l3 = (u64)l3 + 0x4;
-                l4 = (u64)l4 + 0x4;
-            }
-            m14 = t12;
-        }
-        u64 v7 = (u64)(s32)self->mUnk00;
-        if (!(t7 >= v7)) {
-            u64 t15 = (u64)&((f32*)(m7))[m14];
-            u64 l5 = t7;
-            u64 l6 = t15;
-            for (;;) {
-                u8* t16 = (u8*)((u64)&((f32*)(self->mUnk08))[l5]);
-                At<u32>(l6, 0) = At<u32>(t16, 0);
-                u64 v10 = (u64)(s32)self->mUnk00;
-                if ((u64)((u8*)l5 + 0x1) < v10) {
-                    l5 = (u64)l5 + 0x1;
-                    l6 = (u64)l6 + 0x4;
-                    continue;
-                }
-                break;
-            }
-        }
-        u64 r1 = Free(self->mUnk08);
-        self->mUnk08 = m7;
-        self->mUnk04 = (u32)l0;
-        m33 = r1;
+        T* to2 = data + out;  // cold
+#pragma nounroll
+        for (u64 i = at; i < vec->mCount; i++)
+            *to2++ = vec->mData[i];
+
+        Free(vec->mData);  // cold
+        vec->mData = data;  // cold
+        vec->mCapacity = (s32)cap;  // cold
     } else {
-        u64 t17 = (u64)a1 - v2;
-        u64 t18 = (s64)t17 >> 2;
-        u64 t19 = (u64)(0xFFFFFFFFFFFFFFFFull ^ (u64)((s64)t17 >> 2));
-        if ((s64)(u64)(t19 + v0) >= 0) {
-            u64 t20 = (u64)&((f32*)(v2))[(u64)a2];
-            u64 t21 = t20 - 4;
-            u64 l7 = v0;
-            for (;;) {
-                u8* t22 = (u8*)((u64)&((f32*)(self->mUnk08))[l7]);
-                u32 v13 = At<u32>(t22, -4);
-                u8* t23 = (u8*)((u64)&((f32*)(t21))[l7]);
-                At<u32>(t23, 0) = v13;
-                if (t18 == (u64)((u8*)l7 - 1)) {
-                    break;
-                }
-                l7 = (u64)l7 - 1;
-            }
-        }
-        if ((u64)a2 != 0) {
-            u64 t24 = (u64)&((f32*)(v2))[t18];
-            u64 l8 = a3;
-            u64 l9 = t24;
-            u64 l10 = a2;
-            for (;;) {
-                u64 t25 = l10 - 1;
-                At<u32>(l9, 0) = At<u32>(l8, 0);
-                if (l10 == 1) {
-                    break;
-                }
-                l8 = (u64)l8 + 0x4;
-                l9 = (u64)l9 + 0x4;
-                l10 = t25;
-            }
-        }
-        m33 = (u64)self;
+        u64 at = pos - old2;
+#pragma nounroll
+        for (s64 i = vec->mCount + ~at; i >= 0; i--)
+            old2[at + count + i] = vec->mData[at + i];  // cold
+#pragma nounroll
+        for (s64 i = 0; i != count; i++)
+            old2[at + i] = values[i];
     }
-    u32 v15 = self->mUnk00;
-    self->mUnk00 = v15 + (u32)a2;
-    return m33;
+    vec->mCount += (s32)count;
 }

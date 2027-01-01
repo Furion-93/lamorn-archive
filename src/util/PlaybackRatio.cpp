@@ -44,16 +44,16 @@ void UpdatePlaybackRatio118A2B0(u8* self) {
     UpdatePlaybackRatio<0xE0, 0x20, 0x140>(self);
 }
 
-void UpdatePlaybackRatio1184708(u8* self) __asm__("Fn_7101184708");
+PlaybackRatioResult UpdatePlaybackRatio1184708(u8* self) __asm__("Fn_7101184708");
 
 // 0x7101184708
-void UpdatePlaybackRatio1184708(u8* self) {
-    UpdatePlaybackRatioLooping<0x48, 0x8, 0xA8>(self);
+PlaybackRatioResult UpdatePlaybackRatio1184708(u8* self) {
+    return UpdatePlaybackRatioLooping<0x48, 0x8, 0xA8>(self);
 }
 
-void UpdatePlaybackRatio1184694(u8* self) __asm__("Fn_7101184694");
+PlaybackRatioResult UpdatePlaybackRatio1184694(u8* self) __asm__("Fn_7101184694");
 
 // 0x7101184694
-void UpdatePlaybackRatio1184694(u8* self) {
-    UpdatePlaybackRatioLooping<0x60, 0x20, 0xC0>(self);
+PlaybackRatioResult UpdatePlaybackRatio1184694(u8* self) {
+    return UpdatePlaybackRatioLooping<0x60, 0x20, 0xC0>(self);
 }

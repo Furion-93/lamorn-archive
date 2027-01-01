@@ -1,5 +1,5 @@
 """Random changes of lifted code for massfit.py (src/lifted: registers as variables, labels, casts around everything):
-counts for the stretches between labels, operands swapped or hidden, Opaque() moved, a variable of its own for one value."""
+counts for the stretches between labels, loops that usually run once, operands swapped or hidden, Opaque() moved, a variable of its own for one value."""
 import re
 MK=re.compile(r'\s*// (hot|cold|warm|count)( \d+)?$')
 MARKS=('','','  // cold','  // cold','  // count 1','  // count 100','  // count 10000','  // count 300000','  // hot','  // warm 5')
@@ -39,10 +39,22 @@ def setmark(q,m):
     return MK.sub('',q)+m
 ST=re.compile(r'^(\s+)(x\d+|[ts]\d+) = (.+);(\s*//.*)?$')
 ANY=re.compile(r'^(\s+)([^=(]*|\*\([^=]*) = (.+);(\s*//.*)?$')
+def once(L,h,R):
+    """a loop that usually ends after one turn: its exit is the likely way (b.eq out; b loop)"""
+    lab={m[1]:i for i,q in enumerate(L) if (m:=re.match(r'\s*(L_\w+):;',q))}
+    C=[(lab[m[1]],j) for j in range(h+1,len(L)-1) if (m:=re.search(r'\bgoto (L_\w+);',L[j])) and lab.get(m[1],j)<j]
+    if not C:return False
+    i,j=R.choice(C);a,c=R.choice(((1000,900),(1000,900),(300,280),(1,1),(1000,300)))
+    for k in range(i,j+1):L[k]=setmark(L[k],'  // count %d'%a)
+    if R.random()<.7:L.insert(i,'    asm volatile("");  // count %d'%c)
+    elif i-1>h:L[i-1]=setmark(L[i-1],'  // count %d'%c)
+    if R.random()<.6 and '[[gnu::cold]]' not in L[h]:L[h]='[[gnu::cold]] '+L[h]
+    return True
 def one(t,R):
     L=t.rstrip('\n').split('\n');h=next(i for i,q in enumerate(L) if q.split('//')[0].rstrip().endswith('{'))
     B=[i for i in range(h+1,len(L)-1) if re.search(r' = |^\s+(if|return)',L[i]) and '//' not in MK.sub('',L[i])]
     if not B:return t
+    if 'goto' in t and R.random()<.03 and once(L,h,R):return '\n'.join(L)+'\n'
     k=R.random()
     if k<.20:                                     # other operand order
         i=R.choice(B)

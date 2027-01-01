@@ -2,22 +2,25 @@
 #include "game/HealthComponent.h"
 #include "ui/Message.h"
 
+// the handle of the component's entity; the two functions below call it instead of having it inline
+const EntityHandle* GetEntityHandle(const CEntityComponent* component) __asm__("_Z14ParamUserUnk18PK9ParamUser");
+
 // 0x7100B572D8
-[[gnu::cold, gnu::noinline]] void CHealthComponent::KillByMsg(StateContext* ctx, Message* msg) {
+[[gnu::cold, gnu::noinline]] void CHealthComponent::KillByMsg(StateContext* ctx, Message* msg) {  // hot 100000
     if (!IsActive())
         return;
-    DamageSource source({msg->sender.sender}, {GetEntityId()}, &kNoHandle, 0);
+    EntityHandle sender = {msg->sender.sender};
+    DamageSource source(sender, *GetEntityHandle(this), &kNoHandle, 0);
     HealthResult result;
     Kill((EntityWorld*)ctx, source, &result);
 }
 
 // 0x7100B5736C
-[[gnu::cold, gnu::noinline]] void CHealthComponent::DamageByMsg(StateContext* ctx, Message* msg,
-                                                                const MessageValue* value) {
+[[gnu::noinline]] void CHealthComponent::DamageByMsg(StateContext* ctx, Message* msg, const MessageValue* value) {
     if (!IsActive())
         return;
     EntityWorld* world = (EntityWorld*)ctx;
-    DamageSource source({msg->sender.sender}, {GetEntityId()}, &kNoHandle, 0);
+    DamageSource source({msg->sender.sender}, *GetEntityHandle(this), &kNoHandle, 0);
     HealthResult result;
     DamageInfo info(*(const DamageInfoProps*)&value->u, world->mUnk6F0288, this);
     TakeDamage(world, source, info, &result);

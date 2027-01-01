@@ -16,8 +16,9 @@ struct VariableSource {
     VariableSourceProps* mProps;  // 0x08
 };
 
-// M: the search of the original is written without branches
 // 0x710027F358
-f32 VariableSource::GetMaximum(const GameContext* ctx) const {
-    return (f32)ctx->mGame->mState->mVariables->GetMaximumInline(mProps->mVariable);
+[[gnu::cold]] f32 VariableSource::GetMaximum(const GameContext* ctx) const {
+    const GameVariableTable* variables = ctx->mGame->mState->mVariables;
+    f32 rounded = variables->ReadRare(mProps->mVariable, &GameVariable::mMaximum, 0.5f);  // inline ReadRare
+    return (f32)(s32)__builtin_floorf(rounded);
 }

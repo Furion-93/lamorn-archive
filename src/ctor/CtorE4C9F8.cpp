@@ -39,12 +39,12 @@ void Fn_7100E4C9F8(ObjE4C9F8* self) {
     ConstructRecordE58EEC(self, G_71018751F0);
     At<u64>(self, 0x44) = 0;
     self->mVtable = Vtable_71017B27F0;
-    At<u32>(frame, 0x18) = 0xF10202FC;
     self->mUnk40 = 1;
+    At<void*>(frame, 0) = Vtable_71013B6AF7;
+    At<u32>(frame, 0x18) = 0xF10202FC;
+    At<u64>(frame, 0x8) = 0;
     self->mUnk4C = 0;
     At<u64>(frame, 0x10) = 0xF;
-    At<void*>(frame, 0) = Vtable_71013B6AF7;
-    At<u64>(frame, 0x8) = 0;
     self->mUnk50 = 0x7FFFFFFFF10202FC;
     DestroyHashedCStr(frame);
     At<void*>(frame, 0) = Vtable_71013B4CDD;

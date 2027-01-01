@@ -1,90 +1,63 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/HeapOwner.h"
-#include "util/InlineBufRelease.h"
-#include "util/InlineRelease.h"
-#include "util/RawMemory.h"
+// Matched by hand; names are guesses.
+#include "util/ArenaVec.h"
+#include "util/Atomic.h"
+#include "util/Heap.h"
 
-extern u8 Vtable_71017DF830[] __asm__("g_71017DF830");
-
-struct Obj104169C {
-    void* mVtable;  // 0x00
-    u8 mPad08[0x18];
-    u64 mUnk20;  // 0x20
-    u8 mPad28[0x18];
-    u32 mUnk40;  // 0x40
-    u8 mPad44[0x4];
-    u64 mUnk48;  // 0x48
+struct StringBlock {
+    u64 mUnk00;
+    s32 mRefCount;  // 0x08
 };
 
-void Init104169C(Obj104169C* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-                 f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
+struct StringRef {
+    const char* mText;
+    StringBlock* mOwner;  // 0x08
+    u64 mLength;
+};
+
+struct Object {
+    void* mVtable;
+    u8 mPad08[0x10];
+    StringRef mName;
+    ArenaVecOf<StringRef> mStrings;
+};
+extern void* kVtable[] __asm__("g_71017DF830");
+void DeleteObject(Object* self) __asm__("_Z11Init104169CP10Obj104169Cmmmmmmmffffffff");
 
 // 0x710104169C
-void Init104169C(Obj104169C* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-                 f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
-    alignas(16) u8 frame[0x40];
-    u64 v0 = self->mUnk48;
-    self->mVtable = Vtable_71017DF830;
-    u64 v1 = (u64)(s32)self->mUnk40;
-    if ((u32)v1 != 0) {
-        u64 t0 = v0 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x18u;  // warm 1
-        u64 l9 = v0;  // warm 1
-        u64 l16 = t0;  // warm 1
-        for (;;) {  // warm 1
-            u64 v2 = At<u64>(l9, 0x8);
-            u64 m29;
-            u64 m30;
-            if (v2 != 0) {
-                u32 t1 = __atomic_fetch_sub(&At<u32>(v2, 0x8), 1, __ATOMIC_ACQ_REL);  // cold
-                u64 m22;  // cold
-                u64 m23;  // cold
-                if ((t1 != 1) != 0) {  // cold
-                    m22 = l9;
-                    m23 = l16;
-                } else {  // cold
-                    u64 v3 = At<u64>(l9, 0x8);
-                    u64 m15;
-                    u64 m16;
-                    if (v3 == 0) {
-                        m15 = l9;
-                        m16 = l16;
-                    } else {
-                        u64 t9 = (u64)HeapOwner((void*)v3);
-                        u64 m8;
-                        u64 m9;
-                        if (t9 == 0) {
-                            m8 = l9;
-                            m9 = l16;
-                        } else {
-                            u64 v8 = At<u64>(t9, 0);
-                            At<u64>(frame, 0x28) = l9;
-                            At<u64>(frame, 0x8) = l16;
-                            ((u64 (*)(u64, u64))At<u64>(v8, 0x30))(t9, v3);
-                            u64 v10 = At<u64>(frame, 0x8);
-                            m8 = At<u64>(frame, 0x28);
-                            m9 = v10;
-                        }
-                        m15 = m8;
-                        m16 = m9;
-                    }
-                    m22 = m15;
-                    m23 = m16;
+[[gnu::cold]] void DeleteObject(Object* self) {  // hot 168682
+    self->mVtable = kVtable;
+    StringRef* data;
+    data = self->mStrings.mData;
+    s64 count = self->mStrings.mCount;
+    if (count != 0) {
+        StringRef* text = data;
+        StringRef* last = data + count;  // count 30
+#pragma nounroll
+        do {
+            if (text->mOwner) {  // count 30
+                if (DropCount(&text->mOwner->mRefCount) == 0) {  // count 30
+                    HeapFree(text->mOwner);  // count 30
                 }
-                m29 = m22;  // cold
-                m30 = m23;  // cold
-            } else {
-                m29 = l9;
-                m30 = l16;
             }
-            if ((u64)((u64)m29 + 0x18) == m30) {
-                break;
-            }
-            l9 = (u64)m29 + 0x18;
-            l16 = m30;
+            text++;  // count 60
+        } while (text != last);
+        data = self->mStrings.mData;  // count 60
+    }
+    if (self->mStrings.mBuffer != data) {
+        if (data) {  // count 30000
+            HeapFree(data);  // count 27
+        }
+    } else {
+        self->mStrings.mBuffer = &self->mStrings;  // count 30000
+    }
+    if (self->mName.mOwner) {
+        if (DropCount(&self->mName.mOwner->mRefCount) == 0) {  // count 66150
+            HeapFree(self->mName.mOwner);
         }
     }
-    InlineBufRelease((u8*)self + 0x30);
-    ReleaseBlockAt((u8*)self + 0x20);
-    HeapFreeNonNull(self);
+    Allocator* owner = gHeapRegions.owners[((uintptr_t)self - gHeapRegions.base) >> 20];
+    owner = owner ? owner : gDefaultAllocator;
+    if (!owner)
+        return;
+    owner->Free(self);
 }

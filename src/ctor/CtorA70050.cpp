@@ -24,7 +24,8 @@ void Fn_710096C3AC(u64, void*, u64) __asm__("Fn_710096C3AC");
 u64 Fn_7100A702EC(u64) __asm__("Fn_7100A702EC");
 Result Fn_7100A702F8(u64, void*) __asm__("Fn_7100A702F8");
 u64 Fn_7100A703D0(u64, void*) __asm__("Fn_7100A703D0");
-void CallbackHolder3B00CC_AddCallback(u64, void*) __asm__("_ZN20CallbackHolder3B00CC11AddCallbackERK14InlineCallback");
+void CallbackHolder3B00CC_AddCallback(u64,
+    void*) __asm__("_ZN20CallbackHolder3B00CC11AddCallbackERK14InlineCallback");
 u64 FindEntity4758B0(u64, void*) __asm__("_Z16FindEntity4758B0RK8ParamSetP11EntityWorld");
 u64 FindEntity4EA0D0(u64, void*) __asm__("_Z16FindEntity4EA0D0RK8ParamSetP11EntityWorld");
 u64 FindEntity4EA1F0(u64, void*) __asm__("_Z16FindEntity4EA1F0RK8ParamSetP11EntityWorld");
@@ -84,9 +85,9 @@ u64 InitA70050(ObjA70050* self, u8* a1) {
                 ((void (*)(u64))VtableEntry(v2, 0x8))(v2);  // cold
                 u64 v5 = At<u64>(loc28, 0);  // cold
                 if (v5 != 0) {  // cold
-                    At<u64>(loc28, 0) = 0;  // cold
-                    u8* v6 = At<u8*>(v5, 0);  // cold
-                    ((void (*)(u64))At<u64>(v6, 0x8))(v5);  // cold
+                    At<u64>(loc28, 0) = 0;
+                    u8* v6 = At<u8*>(v5, 0);
+                    ((void (*)(u64))At<u64>(v6, 0x8))(v5);
                 }
             }
         }
@@ -94,13 +95,13 @@ u64 InitA70050(ObjA70050* self, u8* a1) {
         new (loc30) Result(MakeString(G_71013A72F0));
         u64 r9 = LookupName632F00(r7, loc30, 3);
         u8* v9 = At<u8*>(loc30, 0x8);
-        self->mUnkCC = (u32)r9;
+        self->mUnkCC = r9;
         if (v9 != 0) {
-            u32 t0 = __atomic_fetch_sub(&At<u32>(v9, 0x8), 1, __ATOMIC_ACQ_REL);  // cold
-            u32 m12 = (u32)(t0 != 1);  // cold
-            if (m12 == 0) {  // cold
-                u64 v10 = At<u64>(loc30, 0x8);  // cold
-                Free(v10);  // cold
+            u32 t0 = __atomic_fetch_sub(&At<u32>(v9, 0x8), 1, __ATOMIC_ACQ_REL);  // count 8
+            u32 m12 = t0 != 1;  // count 8
+            if (m12 == 0) {  // count 8
+                u64 v10 = At<u64>(loc30, 0x8);
+                Free(v10);
             }
         }
     }
@@ -122,9 +123,9 @@ u64 InitA70050(ObjA70050* self, u8* a1) {
                 ((void (*)(u64))v14)(v12);  // cold
                 u64 v15 = At<u64>(loc28, 0);  // cold
                 if (v15 != 0) {  // cold
-                    At<u64>(loc28, 0) = 0;  // cold
-                    u64 v17 = (u64)VtableEntry(v15, 0x8);  // cold
-                    ((void (*)(u64))v17)(v15);  // cold
+                    At<u64>(loc28, 0) = 0;
+                    u64 v17 = (u64)VtableEntry(v15, 0x8);
+                    ((void (*)(u64))v17)(v15);
                 }
             }
         }
@@ -146,8 +147,8 @@ u64 InitA70050(ObjA70050* self, u8* a1) {
                 ((void (*)(u64))v21)(v19);  // cold
                 u64 v22 = At<u64>(loc30, 0);  // cold
                 if (v22 != 0) {  // cold
-                    At<u64>(loc30, 0) = 0;  // cold
-                    ((void (*)(u64))VtableEntry(v22, 0x8))(v22);  // cold
+                    At<u64>(loc30, 0) = 0;
+                    ((void (*)(u64))VtableEntry(v22, 0x8))(v22);
                 }
             }
         }
@@ -169,9 +170,8 @@ u64 InitA70050(ObjA70050* self, u8* a1) {
         m43 = v28;
     } else {
         u32 v29 = self->mUnk1C;
-        u8* v30 = At<u8*>(v28, 0);
         u32 t5 = (v29 & 0xF8u) == 0xD8u;
-        u64 r22 = ((u64 (*)(u64, void*, u64))At<u64>(v30, 0x10))(v28, (u8*)self + 0x40, (u64)t5);
+        u64 r22 = ((u64 (*)(u64, void*, u64))At<u64>(At<u8*>(v28, 0), 0x10))(v28, (u8*)self + 0x40, t5);
         m43 = r22;
     }
     return m43;

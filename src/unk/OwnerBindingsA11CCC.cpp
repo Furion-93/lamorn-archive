@@ -18,17 +18,23 @@ struct BoundOwner {
 bool ResolveOwnerBindings(BoundOwner* owner, EntityWorld* world)
     __asm__("_Z26ResolveOwnerBindingsA11CCCP16BoundOwnerA11CCCP11EntityWorld");  // 0x7100A11CCC
 
-// Status m: the binding stores are scheduled in another order.
 // 0x7100A11CCC
 bool ResolveOwnerBindings(BoundOwner* owner, EntityWorld* world) {
     EntityBase* e = GetEntityAt(world, owner->mHandle);
     const Entity* set = ((EntityComponent*)e)->mEntity;
     KeyBindingList list;
-    KeyBinding b[3] = {
-        {kTypeMovement, &owner->mA, 1},
-        {kTypePhysics, &owner->mB, 1},
-        {0xBB5E2061, &owner->mC, 0},
-    };
+    KeyBinding b[3];
+    b[0].mKey = kTypeMovement;
+    b[0].mOut = &owner->mA;
+    b[0].mRequired = 1;
+    auto* second = &owner->mB;
+    b[1].mKey = kTypePhysics;
+    b[1].mOut = second;
+    b[1].mRequired = 1;
+    auto* third = &owner->mC;
+    b[2].mKey = 0xBB5E2061;
+    b[2].mOut = third;
+    b[2].mRequired = 0;
     list.mData = b;
     list.mCount = 3;
     return ResolveBindings(set, &list);

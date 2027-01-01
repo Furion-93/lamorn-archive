@@ -58,24 +58,30 @@ template <int Sub, int Iface, int Out>
 }
 
 // the same without the active / looping check: always the looping branch. The output is a member of
-// the source object (addressed from it). m: the original restores x29/x30 after the fcsel.
+// the source object (addressed from it).
 template <int OutOff>
 struct PlaybackRatioSourceWithOut : PlaybackRatioSource {
     u8 pad[OutOff - 8];
     PlaybackRatioOut out;
 };
 
+// what the caller finds in the float registers: the epilogue comes after the ratio is chosen
+struct PlaybackRatioResult {
+    float chosen, ratio, one;
+};
+
 template <int Sub, int Iface, int Out>
-[[gnu::always_inline]] inline void UpdatePlaybackRatioLooping(u8* self) {
+[[gnu::always_inline]] inline PlaybackRatioResult UpdatePlaybackRatioLooping(u8* self) {
     UpdateCurve(self + Sub);
     auto* src = (PlaybackRatioSourceWithOut<Out - Iface>*)(self + Iface);
     float v = src->GetValue();
-    asm("" : "+r"(src));  // the original keeps only src from here on
     float len = src->GetLength();
     float r = v / len;
-    asm("" : "+w"(r), "+w"(len));
-    src->out.ratio = len > 0.0f ? r : 1.0f;
+    float one = 1.0f;
+    float chosen = len > 0.0f ? r : one;
+    src->out.ratio = chosen;
     src->out.unk04 = 0;
     src->out.scale = 1.0f;
     src->out.looping = 1;
+    return {chosen, r, one};
 }

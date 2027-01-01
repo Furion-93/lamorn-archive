@@ -36,17 +36,17 @@ void InitF81E5C(ObjF81E5C* self, u8* a1, u64 a2);
 
 // 0x7100F81E5C
 void InitF81E5C(ObjF81E5C* self, u8* a1, u64 a2) {
-    alignas(8) u8 loc8[0xC];
     alignas(4) u8 loc14[0xC];
+    alignas(8) u8 loc8[0xC];
     u8* r0 = (u8*)CastEnumRef(a2);
     if (r0 != 0) {
-        u64 t0 = (u32)self->mUnkC8 & 0x1FFFFu;
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
+        u64 t0 = self->mUnkC8 & 0x1FFFFu;
+        u8* t2 = (u8*)(&((Elem10*)((u8*)a1 + 0x570160))[t0]);
         u64 v1 = At<u64>(t2, 0);
         ((void (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x10)))(v1);
         u8* v4 = At<u8*>(v1, 0x2E8);
-        u64 r2 = FindEnumValue(At<u8*>(At<u8*>(v4, 0), 0x18) + 0x3F8, (u64)At<u32>(r0, 0xC));
-        if (!((u64)(r2 & 0xFF00000000ull) == 0)) {
+        u64 r2 = FindEnumValue(At<u8*>(At<u8*>(v4, 0), 0x18) + 0x3F8, At<u32>(r0, 0xC));
+        if (!((r2 & 0xFF00000000) == 0)) {
             u64 r3 = Fn_71005D6348(self->mUnk20, a1);
             if (r3 != 0) {
                 u8* r4 = (u8*)Fn_71007427C0(r3, a1);
@@ -54,31 +54,31 @@ void InitF81E5C(ObjF81E5C* self, u8* a1, u64 a2) {
                     u8* v9 = (u8*)self->mUnk20;
                     At<u32>(loc14, 0x4) = 0;
                     u8* v10 = At<u8*>(r4, 0x38);
-                    f32 t3 = __builtin_bit_cast(f32, (u32)r2);
                     u8* v11 = At<u8*>(v9, 0x38);
                     f32 v12 = At<f32>(v10, 0x3C);
                     f32 v13 = At<f32>(v10, 0x44);
                     f32 v14 = At<f32>(v11, 0x3C);
+                    f32 t3 = __builtin_bit_cast(f32, (u32)r2);
                     f32 v15 = At<f32>(v11, 0x44);
                     At<f32>(loc14, 0) = v14 - v12;
                     At<f32>(loc14, 0x8) = v15 - v13;
                     Floats3f r5 = SafeNormalized(loc14);
-                    f32 t6 = r5.f0 * t3;
+                    auto tmp1 = r5.f0;
+                    f32 t6 = tmp1 * t3;
                     f32 t7 = r5.f1 * t3;
-                    f32 v16 = At<f32>(v10, 0x40);
                     f32 t8 = r5.f2 * t3;
                     f32 t9 = v12 + t6;
-                    f32 t10 = t7 + v16;
                     f32 t11 = v13 + t8;
                     At<f32>(loc14, 0) = t9;
-                    At<f32>(loc14, 0x4) = t10;
+                    f32 v16 = At<f32>(v10, 0x40);
+                    At<f32>(loc14, 0x4) = t7 + v16;
                     At<f32>(loc14, 0x8) = t11;
                     At<Copy4<12>>(loc8, 0) = At<Copy4<12>>(loc14, 0);
-                    u64 t12 = (u32)self->mUnkDC & 0x1FFFFu;
-                    u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);
+                    u64 t12 = self->mUnkDC & 0x1FFFFu;
+                    u8* t14 = (u8*)(&((Elem10*)((u8*)a1 + 0x570160))[t12]);
                     u64 v19 = At<u64>(t14, 0);
                     u64 v22 = (u64)VtableEntry(v19, 0x10);
-                    ((void (*)(u64, f32, f32, f32, f32))v22)(v19, t9, t10, t11, v16);
+                    ((void (*)(u64, f32, f32, f32, f32))v22)(v19, t9, (t7 + v16), t11, v16);
                     u64 r7 = Fn_71005A7C04(At<u64>(v19, 0xA8), loc14, loc8);
                     if ((u32)r7 == 0) {
                         TargetPointOwner_SetTarget(self, loc8);

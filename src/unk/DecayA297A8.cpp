@@ -27,7 +27,6 @@ u8* FindMovingObject(u8* world, u64 id, u64 mode) __asm__("Fn_71000F4770");
 void* AddVelocity(u8* object, Velocity* v) __asm__("_Z10InitA29898P9ObjA29898Ph");
 
 void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) __asm__("fn_7100A297A8");
-// M: register choice only (equiv EQUAL, 100 % covered)
 // 0x7100A297A8
 void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) {  // hot 1000
     if (IsSmall(dt, kEpsilon))
@@ -38,6 +37,7 @@ void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) {  // hot 1000
     if (!object)
         return;
     f32 steps = dt / kFadeTime;
+    asm("" : "+w"(steps));
     f32 offset = self->mHeightOffset;
     f32 factor = powf(kFactor, steps);
     f32 part = 1.0f - factor;
@@ -48,9 +48,12 @@ void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) {  // hot 1000
     bool snap = IsNear(now, taken, kEpsilon);
     f32 change = snap ? delta : taken;
     Velocity v;
-    v.x = change * 0.0f * perSecond;
-    v.y = change * perSecond;
+    f32 zero = change * 0.0f;
+    v.x = zero * perSecond;
     self->mHeightOffset = snap ? 0.0f : delta;
+    f32 rise = change * perSecond;
+    v.y = rise;
+    asm("" : "+r"(perSecond));
     v.z = v.x;
     AddVelocity(object + 0x10, &v);
 }

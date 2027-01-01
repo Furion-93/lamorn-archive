@@ -1,65 +1,56 @@
-// Destructor of an object with a block queue of 32-item blocks at +0x88 (BlockQueue.cpp's
-// BlockQueue32: emptied item by item, then its blocks unlinked and freed) and a callback slot at
-// +0x40 (its implementation, if any, destroys the storage and is cleared). Layout only from this
-// function; names are guesses.
-// Status m: the original places the free loop before the pop loop, spills the list's address around
-// the calls and loads the default allocator's address in the loop (no weights found for that).
-#include "util/Heap.h"
-
-struct QueueBlock {
-    QueueBlock* prev;
-    QueueBlock* next;
-};
-
-// the queue's block list (out of line, 0x7100AD3644: one of many copies)
-struct QueueBlockList {
-    QueueBlock* head;
-    QueueBlock* tail;  // 0x08
-    u64 count;  // 0x10
-
-    void Remove(QueueBlock* b) __asm__("Fn_7100AD3644");
-};
-
-struct Queue {
-    QueueBlock* beginBlock;
-    s64 beginIndex;  // 0x08
-    QueueBlock* lastBlock;  // 0x10
-    s64 lastIndex;  // 0x18
-    QueueBlockList blocks;  // 0x20
-    s32 size;  // 0x38
-
-    void PopFront() __asm__("Fn_71001CEDE8");  // BlockQueue32::PopFront
-};
-
-struct CallbackImpl {
-    virtual void Slot0();
-    virtual void Destroy(void* storage);
-};
+// Destructor of an object with a block queue of 32-item blocks (BlockQueue.cpp's BlockQueue32: emptied item by
+// item, then its blocks unlinked and freed) and a target it is linked to. The same as CtorB3E770.cpp for another
+// queue. Names are guesses.
+#include "util/QueuedOwner.h"
 
 extern u8 gQueueOwnerVtbl[] __asm__("g_71017CDA08");
+void PopQueued(void* queue) __asm__("Fn_71001CEDE8");  // BlockQueue32::PopFront
+void Unlink(QueuedNodeList* list, QueuedNode* node) __asm__("Fn_7100AD3644");
 
-struct QueueOwnerAD3568 {
-    u8* mVtbl;
-    u8 pad08[0x40 - 0x08];
-    u8 mCallbackStorage[8];  // 0x40
-    CallbackImpl* mCallback;  // 0x48
-    u8 pad50[0x88 - 0x50];
-    Queue mQueue;  // 0x88
-
+struct QueueOwnerAD3568 : QueuedOwner {
     ~QueueOwnerAD3568();  // 0x7100AD3568
 };
-static_assert(offsetof(QueueOwnerAD3568, mQueue) == 0x88);
 
 // 0x7100AD3568
-QueueOwnerAD3568::~QueueOwnerAD3568() {  // hot
-    mVtbl = gQueueOwnerVtbl;
-    while (mQueue.size != 0)
-        mQueue.PopFront();  // cold
-    while (QueueBlock* b = mQueue.blocks.head) {
-        mQueue.blocks.Remove(b);  // cold
-        HeapFree(b);  // cold
+[[gnu::cold]] QueueOwnerAD3568::~QueueOwnerAD3568() {  // hot 204000
+    mVtable = gQueueOwnerVtbl;
+#pragma nounroll
+    while (mQueued != 0) {
+        PopQueued(mQueue);  // count 2
     }
-    if (mCallback)
-        mCallback->Destroy(mCallbackStorage);
-    mCallback = nullptr;
+    QueuedNodeList* list = &mNodes;
+#pragma nounroll
+    while (QueuedNode* node = list->mHead) {
+        Unlink(list, node);  // count 30
+        HeapFree(node);  // count 30
+    }
+    if (mTarget)
+        mTarget->Forget(&mLink40);  // count 1000000
+    mTarget = nullptr;
+}
+
+// --- the same for another queue
+extern u8 gQueueOwnerBVtbl[] __asm__("g_71017B78C8");
+void PopQueuedB(void* queue) __asm__("_ZN12BlockQueue328PopFrontEv");
+void UnlinkB(QueuedNodeList* list, QueuedNode* node) __asm__("Fn_71006D2BBC");
+
+void DestroyQueueOwnerB(QueuedOwner* self) __asm__("_Z10InitBAECC0P9ObjBAECC0f");  // 0x7100BAECC0
+
+// M: the original keeps the list on the stack before the loop instead of in it
+// 0x7100BAECC0
+[[gnu::cold]] void DestroyQueueOwnerB(QueuedOwner* self) {  // hot 204000
+    self->mVtable = gQueueOwnerBVtbl;
+#pragma nounroll
+    while (self->mQueued != 0) {
+        PopQueuedB(self->mQueue);  // count 2
+    }
+    QueuedNodeList* list = &self->mNodes;
+#pragma nounroll
+    while (QueuedNode* node = list->mHead) {
+        UnlinkB(list, node);  // count 30
+        HeapFree(node);  // count 30
+    }
+    if (self->mTarget)
+        self->mTarget->Forget(&self->mLink40);  // count 1000000
+    self->mTarget = nullptr;
 }

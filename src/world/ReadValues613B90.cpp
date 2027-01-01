@@ -12,18 +12,20 @@ struct Reader {
     u32 mValueB;  // 0xB0
 };
 
-bool ReadValues(Reader* self, EntityWorld* world)
+u32 ReadValues(Reader* self, EntityWorld* world)
     __asm__("_Z16ReadValues613B90P12Reader613B90P11World613B90");  // 0x7100613B90
 
-// M: the original keeps a branch for the second test (early SimplifyCFG folds it into ccmn/cset
-// before the profile applies); x19/x20 swapped
 // 0x7100613B90
-bool ReadValues(Reader* self, EntityWorld* world) {
+u32 ReadValues(Reader* self, EntityWorld* world) {  // hot
     EntityBase* e = GetEntityAt(world, self->mHandle);
     const Entity* entity = e->mEntity;
-    bool ok = (self->mValueA = GetComponentOfType(entity, kTypeSight)) != kNullHandle;
-    if ((self->mValueB = GetComponentOfType(entity, kTypeMovement)) == kNullHandle)
-        return false;
+    self->mValueA = GetComponentOfType(entity, kTypeSight);
+    u32 ok = self->mValueA != kNullHandle;
+    self->mValueB = GetComponentOfType(entity, kTypeMovement);
+    if (self->mValueB == kNullHandle) {
+        ok = Opaque(0u);  // cold
+        asm volatile("" : : "r"(ok));  // cold
+    }
     return ok;
 }
 

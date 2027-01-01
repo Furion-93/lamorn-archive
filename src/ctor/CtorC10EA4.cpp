@@ -45,22 +45,20 @@ void InitC10EA4(ObjC10EA4* self, u8* a1) {
     u64 v0 = self->mUnk20;
     u64 v1 = At<u64>(v0, 0x90);
     u32 t0 = 0x3039u + At<u32>(v1, 0) * 0x41C64E6Du;
-    f32 t2 = (f32)(u32)(t0 & 0xFFFFFFFu);
+    f32 t2 = (f32)(0xFFFFFFFu & t0);
     u64 v3 = self->mUnk30;
     f32 v4 = At<f32>(v3, 0x4C);
     f32 v5 = At<f32>(v3, 0x50);
     At<u32>(v1, 0) = t0;
-    self->mUnk22C = 0;
-    At<void*>(frame, 0) = Vtable_71017BDB50;
     f32 t3 = t2 * 3.725290298461914e-09f;
-    f32 t4 = __builtin_elementwise_fma(t3, v5, 0.0f);
-    self->mUnk220 = v4 + t4;
+    self->mUnk220 = v4 + __builtin_elementwise_fma(t3, v5, 0.0f);
+    At<void*>(frame, 0) = Vtable_71017BDB50;
+    self->mUnk22C = 0;
     u64 r0 = FindNamed(self, (u8*)a1 + 0x38, 0x5D139ADF, 0x44ED3D2, frame);
-    self->mUnkC4 = (u32)r0;
+    self->mUnkC4 = r0;
     self->mUnk204 = 0xFFFFFFFF;
-    u64 v6 = self->mUnk30;
     self->mUnk200 = 0;
-    u32 v7 = At<u8>(v6, 0x67);
+    u8 v7 = At<u8>(self->mUnk30, 0x67);
     self->mUnk238 = (u8)v7;
     new (frame) Result(Owner2F3A74_GetValue(self));
     u32 v8 = At<u8>(frame, 0xC);
@@ -70,12 +68,12 @@ void InitC10EA4(ObjC10EA4* self, u8* a1) {
     u32 v9 = self->mUnkA0;
     u32 m0;
     if (v9 == 0) {
-        m0 = 0xFFFFFFFF;  // cold
+        m0 = 0xFFFFFFFF;
     } else {
         u32 t6 = v9 - 1;
         u32 v11 = At<u32>(self->mUnk30, 0x60);
-        u32 t7 = (u32)(((s32)t6 < (s32)v11) ? t6 : v11);
-        u32 t8 = (u32)(((s32)v11 < 0) ? 0 : t7);
+        u32 t7 = ((s32)t6 < (s32)v11) ? t6 : v11;
+        u32 t8 = ((s32)v11 < 0) ? 0 : t7;
         m0 = t8;
     }
     self->mUnkCC = m0;

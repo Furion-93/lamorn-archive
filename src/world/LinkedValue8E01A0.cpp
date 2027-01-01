@@ -24,15 +24,30 @@ struct Link {
 };
 
 // 0x71008E01A0
-[[gnu::cold]] TypedValue Link::Value(EntityWorld* world, const Arg& arg) const {
-    u32 id = arg.id;  // hot
-    if (!id) {
-        u32 handle = mHandle;  // cold
-        EntityBase* e;  // cold
-        if (handle == kNullHandle || !(e = LiveAtNonNull(world, handle)))  // cold
-            e = nullptr;  // cold
-        IdComponent* c = CastEntity(e);  // cold
-        id = c ? c->mId : 0;  // cold
-    }
-    return TypedValue(id, 4);
+[[gnu::cold]] TypedValue Link::Value(EntityWorld* world, const Arg& arg) const {  // hot 1000
+    u32 id = arg.id;
+    EntityBase* e;
+    IdComponent* c;
+    u32 handle;
+    if (!id)
+        goto linked;
+done:
+    return TypedValue(id, 4);  // count 300
+linked:
+    handle = mHandle;  // count 92
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) ||  // count 84
+        e->mHandle != handle || !IsAlive(e))  // count 70
+        goto none;  // count 70
+cast:
+    c = CastEntity(e);  // count 60
+    if (!c)             // count 60
+        goto noId;      // count 60
+    id = c->mId;        // count 40
+    goto done;          // count 40
+noId:
+    id = 0;     // count 44
+    goto done;  // count 44
+none:
+    e = nullptr;  // count 36
+    goto cast;    // count 36
 }

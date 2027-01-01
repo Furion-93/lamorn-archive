@@ -595,20 +595,38 @@ void ReservePodElemsF1EF90(PodElemArray<0x20>* a, u64 count) {
 }
 
 struct ElemA {
-    u32 v[5];
+    struct [[gnu::packed, gnu::aligned(4)]] {
+        u64 v[2];
+    } mFirst;
+    u32 mLast;
 };
 void ReservePodElems(HeapArray<ElemA>* a, u64 count)
     __asm__("_Z21ReservePodElemsDE5CC0P11ArrayDE5CC0m");  // 0x7100DE5CC0
 
-// M: clang counts the copy loop down in bytes; the original compares against an end pointer.
+// The loop compares against an end pointer, kept in a variable of its own.
 // 0x7100DE5CC0
-void ReservePodElems(HeapArray<ElemA>* a, u64 count) {
+[[gnu::cold]] void ReservePodElems(HeapArray<ElemA>* a, u64 count) {  // hot 100
     if ((u64)a->mCapacity >= count)
         return;
-    ElemA* data = HeapAllocItems<ElemA>(count);  // hot
+    u64 size = count * sizeof(ElemA);
+    ElemA* data;
+    if (size == 0)
+        data = nullptr;  // count 5
+    else
+        data = (ElemA*)HeapAllocArray(size);
     ElemA* src = a->mData;
-    if (a->mCount != 0)
-        src = CopyItemRangeTo(a, data);
+    s64 old = a->mCount;
+    if (old) {
+        ElemA* out = data;
+        ElemA* in = src;
+        ElemA* end = in + old;  // count 5000
+#pragma nounroll
+        for (; in != end; ++in, ++out) {  // count 5000
+            out->mFirst = in->mFirst;  // count 5000
+            out->mLast = in->mLast;  // count 5000
+        }
+        src = a->mData;
+    }
     Free(src);
     a->mData = data;
     a->mCapacity = count;

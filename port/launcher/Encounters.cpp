@@ -3,14 +3,18 @@
 // the list only while it does so, so nothing else has to know of them, and Free Roam's own mix (FreeGame.cpp) goes on below.
 //   encounter: + 0 GUID of its room, + 0x20 stages (bits), + 0x28 its conditions of the story, + 0x48 number of its areas, + 0x70 weight,
 //              + 0x74 riding, + 0x75 on foot, + 0x76 not close to a zone without riders
+// The Space Pirates (the setting Pirates, port/Pirates.h) are the one that the game never uses: it gets its numbers the same way.
 // MP4X_ENCOUNTER=<0 to 11>, for tests: only this one comes, soon, riding or on foot, wherever the story is; the log names the states of the places.
+// Anything else ("all"): they come as they do in the game, only sooner, and the log names them too.
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 
 #include "port/Mods.h"
+#include "port/Pirates.h"
 #include "port/Port.h"
+#include "port/Settings.h"
 
 #define GAME __attribute__((sysv_abi))
 
@@ -56,12 +60,33 @@ void Put(u8* e, size_t offset, u32 value) {
     *at = value;
 }
 
+const char* Asked() {
+    static const char* const v = std::getenv("MP4X_ENCOUNTER");
+    return v && *v ? v : nullptr;
+}
 int Only() {
-    static const int only = [] {
-        const char* v = std::getenv("MP4X_ENCOUNTER");
-        return v && *v ? std::atoi(v) : -1;
-    }();
+    static const int only = Asked() && *Asked() >= '0' && *Asked() <= '9' ? std::atoi(Asked()) : -1;
     return only;
+}
+
+// The pirates as an encounter: in the stages that have riders for more than one energy tank, everywhere, on the bike and on foot, half as
+// often as the others are on average (in many places only they and the gullbats can come), and seldom twice in a row. Not at a bounty, and not while hordes come, which keep to their own kinds.
+const Encounter* Pirates(const u8* director, const u8* list, bool hunting) {
+    constexpr int kThey = port::pirates::kEncounter;
+    static int last = -1, was[3] = {-1, -1, -1};
+    for (int k = 0; k < std::min(3, At<int>(director, kSlotCount)); k++) {
+        const int now = At<int>(director, kSlots + kSlotSize * (size_t)k + 8);
+        if (now != was[k] && now >= 0) last = now;
+        was[k] = now;
+    }
+    if (hunting || !port::pirates::Built() || !port::settings::Value(port::settings::Pirates) || port::settings::Value(port::settings::Horde)) return nullptr;
+    u32 sum = 0, count = 0;
+    for (int i = 0; i < kEncounters; i++)
+        if (const u8* e = At<u8*>(list, 0x28 * (size_t)i); e && i != kThey) sum += At<u32>(e, kWeight), count++;
+    static Encounter they;
+    they.stages = 0x21EBF, they.everywhere = they.always = true, they.riding = they.foot = true;
+    they.weight = std::max(1u, count ? sum / count / (last == kThey ? 8 : 2) : 1);
+    return &they;
 }
 
 void Tell(const u8* director) {
@@ -78,20 +103,21 @@ void Tell(const u8* director) {
     static const auto& wanted = port::mods::All().encounters;
     gChanged = 0;
     const int only = Only();
-    if (wanted.empty() && only < 0) return;
+    if (wanted.empty() && !Asked() && !port::pirates::Built()) return;
     const u8* list = At<u8*>(director, kList);
     if (!list || At<int>(director, kCount) != kKnown) return;
     static const u8* known = nullptr;
     const bool first = known != director;
     known = director;
+    const Encounter* const pirates = Pirates(director, list, hunting);
     for (int i = 0; i < kEncounters; i++) {
         u8* e = At<u8*>(list, 0x28 * (size_t)i);
         if (!e) continue;
-        if (first && only >= 0)
+        if (first && Asked())
             port::Log("encounter %d: room %02x%02x%02x%02x, stages %x, areas %d, weight %u, riding %d, on foot %d", i, e[0], e[1], e[2], e[3], At<u32>(e, kStages), At<int>(e, kAreas), At<u32>(e, kWeight),
                       e[kWay], e[kWay + 1]);
         const auto it = wanted.find(i);
-        const Encounter* want = it == wanted.end() ? nullptr : &it->second;
+        const Encounter* want = it != wanted.end() ? &it->second : i == port::pirates::kEncounter ? pirates : nullptr;
         if (first) {
             std::memcpy(gHarder[i].room, e, 16);
             gHarder[i].health = want ? want->health : 1, gHarder[i].damage = want ? want->damage : 1;
@@ -113,7 +139,7 @@ void Tell(const u8* director) {
         }
     }
     if (first && !wanted.empty()) port::Log("mods: %zu encounters of the desert are changed", wanted.size());
-    if (only < 0) return;
+    if (!Asked()) return;
     At<float>(director, kPause) = std::min(At<float>(director, kPause), 4.0f);
     Tell(director);
 }

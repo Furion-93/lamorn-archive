@@ -22,6 +22,7 @@ enum Id {
     Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints, RandoShots,
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     Horde,     // so many enemies at once in Sol Valley, 0: as in the game
+    Pirates,   // port/Pirates.h: Space Pirates as one more encounter of Sol Valley
     CrystalCount,  // every crystal of Sol Valley, that often; see freegame::CrystalTimes
     VarmisGuest, VarmisWon,  // launcher/Varmis.inc, work in progress: he comes back to Sol Valley; he was beaten there, which gives a paint
     LevelAdvice, RateAdvice,  // port/Advice.h has asked: about the quality; about a lower frame rate, 2: also below 40

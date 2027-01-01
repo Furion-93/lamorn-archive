@@ -204,6 +204,14 @@ solange sie auf der Vi-O-La fährt, Grievers zu Fuß (als Rudel an einer Stelle,
 Dauert ein Bild länger als 45 ms, kommt kein Nachschub, bis es wieder schneller geht; auf einem langsamen Rechner werden es also weniger. Mit gesetztem `MP4_HORDE`
 gilt diese Grenze nicht (für Tests). In Gebieten, unter einem Dach und beim Kampf um ein Kopfgeld bleibt alles wie sonst. `launcher/Horde.inc`.
 
+## Weltraumpiraten im Sol-Tal
+
+Seite „Spielmodus“ der PC-Einstellungen (`Pirates`), ab Werk aus, gilt nach einem Neustart. Die Weltraumpiraten, die das Spiel nur im ersten Level zeigt, kommen dann auch im
+Sol-Tal: bis zu drei Kämpfer gleichzeitig, während der Fahrt und zu Fuß, im Wechsel mit den Gegnern des Spiels, die alle bleiben, wie sie sind. Sie bekommen den Platz einer Begegnung, die es
+im Spiel gibt, die aber nie drankommt. Raum und Gegner entstehen beim Start aus den eigenen Spieldaten. Der aufgeladene Wurf der Vi-O-La visiert sie an wie
+die Gegner des Spiels; Rammen schadet ihnen nicht. Zu Fuß geht es auch, und wer davonfährt, lässt sie hinter sich: Dann geben sie den Platz wieder frei. Solange
+Wüstenhorden an sind oder ein Kopfgeld läuft, kommen sie nicht, und eine Mod mit derselben Begegnung (`sv_5000_vehicular_06`) geht vor. `src/pcmenu/Pirates.cpp`, `launcher/Encounters.cpp`.
+
 ## Varmis-Jagd (in Arbeit)
 
 Seite „Spielmodus“ der PC-Einstellungen (`VarmisGuest`), ab Werk aus. **Noch in Arbeit**, im Menü mit „WIP“ gekennzeichnet: Ort, Stärke und Belohnung können sich noch ändern.

@@ -39,7 +39,7 @@ const std::vector<ChipScene>& ChipScenes() {
 
 void AssetLibrary::Add(const std::filesystem::path& package, bool always) {
     auto s = std::make_unique<Source>();
-    s->file.open(package, std::ios::binary), s->always = always;
+    s->file.open(package, std::ios::binary), s->path = Utf8Path(package), s->always = always;
     s->contents = ReadContents(s->file);
     for (Asset& a : Assets(s->contents)) {
         mHeads[Get<uint32_t>(a.guid, 0) & 0xFFFFFF] = true;
@@ -73,6 +73,10 @@ Bytes AssetLibrary::Content(const Bytes& guid) {
     Bytes d = Stored(guid);
     const Asset& a = *Find(guid);
     return a.stored == a.size ? d : Unpack(d, a.size, CodeTables());
+}
+NewAsset AssetLibrary::InFile(const Bytes& guid) const {
+    const auto& [source, a] = mAssets.at(guid);
+    return {Entry(guid), About(guid), {}, mSources[(size_t)source]->path, a.offset};
 }
 std::vector<Bytes> AssetLibrary::Named(const Bytes& data) const {
     std::vector<Bytes> out;

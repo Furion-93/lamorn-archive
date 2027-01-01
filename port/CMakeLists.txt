@@ -51,7 +51,7 @@ add_library(mp4port STATIC
     src/nvn/Hitch.cpp src/nvn/FrameLimit.cpp src/nvn/ReadBack.cpp src/nvn/SpareBytes.cpp src/nvn/ShaderEdits.cpp src/nvn/CopyThreads.cpp src/nvn/FeedbackLayout.cpp
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
-    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/TabBar.cpp src/pcmenu/Gallery.cpp src/pcmenu/Films.cpp src/pcmenu/PagePaths.cpp src/pcmenu/Restart.cpp src/pcmenu/ChipScenes.cpp src/pcmenu/CampDrone.cpp src/pcmenu/LiveEnding.cpp src/pcmenu/LiveOutside.cpp src/pcmenu/LiveScenes.cpp src/pcmenu/FreeGame.cpp
+    src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/TabBar.cpp src/pcmenu/Gallery.cpp src/pcmenu/Films.cpp src/pcmenu/PagePaths.cpp src/pcmenu/Restart.cpp src/pcmenu/ChipScenes.cpp src/pcmenu/CampDrone.cpp src/pcmenu/Pirates.cpp src/pcmenu/LiveEnding.cpp src/pcmenu/LiveOutside.cpp src/pcmenu/LiveScenes.cpp src/pcmenu/FreeGame.cpp
     src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Advice.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/Journey.cpp src/core/DayTime.cpp src/core/TitleRide.cpp src/core/DustTrail.cpp src/core/TitleFilm.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/core/Achievements.cpp src/core/RecompLauncher.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -225,7 +225,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart AfterFinish BossRush SaveSlots Looks ChipScenes CampDrone LiveEnding LiveOutside LiveScenes Mods BikeRadio RecompLauncher Approach EndingParts TitleRide DustTrail TitleFilm)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart AfterFinish BossRush SaveSlots Looks ChipScenes CampDrone Pirates LiveEnding LiveOutside LiveScenes Mods BikeRadio RecompLauncher Approach EndingParts TitleRide DustTrail TitleFilm)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)

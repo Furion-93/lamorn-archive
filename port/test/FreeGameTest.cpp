@@ -1854,6 +1854,35 @@ int main(int argc, char** argv) {
     At<int>(set.data(), 0x18) = 18, At<u8*>(set.data(), 0x20) = stages.data(), At<int>(set.data(), 0x94) = 10;
     At<int>(director.data(), 0x288) = 18, At<u8*>(director.data(), 0x290) = reinterpret_cast<u8*>(bits.data()), At<int>(director.data(), 0xC8) = 1;
     At<int>(director.data(), 0xD4) = -1;
+    {  // the pirates: the encounter nobody uses gets its numbers only while the director draws, half as often as the others, seldom twice; not at a bounty or with hordes
+        namespace set = port::settings;
+        u8* const they = &encounters[0x100 * port::pirates::kEncounter];
+        for (size_t i = 0; i < 12; i++) At<u32>(&encounters[0x100 * i], 0x70) = 40;
+        At<u32>(they, 0x70) = 7;
+        const auto as = [&](u32 stages, u32 weight, int areas) { return At<u32>(they, 0x20) == stages && At<u32>(they, 0x70) == weight && At<int>(they, 0x48) == areas; };
+        const auto drawn = [&](bool hunting) {
+            mp4x_encounters_begin(director.data(), hunting);
+            const u32 weight = as(0x21EBF, At<u32>(they, 0x70), 0) && they[0x74] && they[0x75] ? At<u32>(they, 0x70) : as(0, 7, 15) ? 0 : ~0u;
+            mp4x_encounters_end();
+            CHECK(as(0, 7, 15) && !they[0x74] && !they[0x75]);
+            return weight;
+        };
+        set::SetPosition(set::Pirates, 1);
+        CHECK(drawn(false) == 0 && HasHorde(8));  // without their room
+        port::pirates::SetBuilt();
+        CHECK(drawn(false) == 20 && drawn(true) == 0 && !HasHorde(8) && HasHorde(7));
+        At<int>(director.data(), 0xD4) = port::pirates::kEncounter;
+        CHECK(drawn(false) == 5);
+        At<int>(director.data(), 0xD4) = -1;
+        CHECK(drawn(false) == 5);
+        At<int>(director.data(), 0xD4) = 3;
+        CHECK(drawn(false) == 20);
+        set::SetPosition(set::Horde, 1);
+        CHECK(drawn(false) == 0);
+        set::SetPosition(set::Horde, 0), set::SetPosition(set::Pirates, 0);
+        CHECK(drawn(false) == 0);
+        At<int>(director.data(), 0xD4) = -1;
+    }
     // fights: what fell of the encounter's own room is paid when it ends, each one once
     {
         std::vector<u8> d(0x400), all(0x28 * 26), info(26 * 16), holder(0x40), being(0x100), home(0x40);

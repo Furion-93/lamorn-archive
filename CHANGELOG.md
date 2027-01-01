@@ -18,6 +18,9 @@ What changed for players and for people who work on the code. The newest changes
   category with a new entry
 - **Title screen:** the rows of its settings are easier to read
 - **Quick menu:** it no longer covers the weapon display
+- **Space Pirates in Sol Valley:** groups of up to three come in turn with the desert's own enemies. You can fight them on foot, or with the charged throw
+  of the Vi-O-La. "Space Pirates" on the page "Game Mode", off by default, not together with Desert Hordes. Takes effect after a restart. Played on
+  Linux only so far
 
 ## v0.5.0 (2027-01-01)
 

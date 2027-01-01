@@ -124,6 +124,7 @@ const Info kInfo[kIds] = {
     {"RandoShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"FreeGame", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Horde", Kind::Named, 0, 0, 0, 0, {0, 10, 25, 50}, {"V_Off", "=10", "=25", "=50"}},
+    {"Pirates", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"CrystalCount", Kind::Named, 1, 0, 0, 0, {1, 2, 3, 5, 10}, {"=1x", "=2x", "=3x", "=5x", "=10x"}},
     {"VarmisGuest", Kind::Switch, 0},
     {"VarmisWon", Kind::Number, 0, 0, 1, 1},

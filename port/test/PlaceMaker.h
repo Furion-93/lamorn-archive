@@ -1,5 +1,5 @@
 #pragma once
-// Rooms of the world made by the tests (no game data), and what the game would find in one: for ChipScenesTest and CampDroneTest
+// Rooms of the world made by the tests (no game data), and what the game would find in one: for ChipScenesTest, CampDroneTest and PiratesTest
 #include <map>
 #include <set>
 
@@ -25,12 +25,14 @@ struct Place {
     struct Unit {  // a part of the room with floors of its own, which the room does not always load
         Bytes head;    // its GUID first
         std::vector<int> floors;
+        Bytes loads = {};
     };
     std::vector<Part> parts;
     std::vector<Floor> floors;
     std::vector<Unit> units;
     std::vector<Bytes> conditions, values, loads;
     Bytes strings;
+    bool whole = false;  // with the lists of the layers and units that a room of the game has
 
     void NewFloor(char kind) { floors.push_back({G(kind, (int)floors.size()), {}, {}}); }
     int Add(uint32_t type, const Bytes& guid, const Bytes& more = {}) {
@@ -100,10 +102,18 @@ struct Place {
         for (const Unit& u : units) {
             Bytes in;
             for (const int i : u.floors) in += floors[(size_t)i].guid;
-            others += FormOf("LUNT", Leaf("LUHD", u.head) + Leaf("LLYR", in) + Leaf("LRES", Pack(0u)));
+            if (whole) in = Pack((uint32_t)u.floors.size()) + in;
+            others += FormOf("LUNT", Leaf("LUHD", u.head) + Leaf("LLYR", in) + Leaf("LRES", u.loads.empty() ? Pack(0u) : Pack((uint32_t)(u.loads.size() / 20)) + u.loads));
+        }
+        Bytes lists;
+        if (whole) {
+            Bytes every;
+            for (const Floor& f : floors) every += f.guid;
+            lists = Leaf("PGRP", Bytes(40, 'p') + Pack((uint16_t)floors.size()) + every) + Leaf("LUNS", Pack((uint16_t)(units.size() + 1)));
+            guids = Pack((uint32_t)(guids.size() / 16)) + guids, layers = FormOf("LYRS", layers);
         }
         const Bytes unit = FormOf("LUNT", Leaf("LUHD", Bytes(16, '\0') + "head") + Leaf("LLYR", guids) + Leaf("LRES", loading));
-        return FormOf("ROOM", FormOf("HEAD", unit + others) + Leaf("LGEN", Pack((uint16_t)0)) + Leaf("STRP", Pack(0u, 1u, (uint32_t)text.size()) + text) + layers +
+        return FormOf("ROOM", FormOf("HEAD", lists + unit + others) + Leaf("LGEN", Pack((uint16_t)0)) + Leaf("STRP", Pack(0u, 1u, (uint32_t)text.size()) + text) + layers +
                                   FormOf("SDTA", Leaf("SDHR", header) + data + Leaf("SDEC", pool(conditions)) + Leaf("SDAP", pool(values)) + ids)) + "tail";
     }
     int Number(int part) const {

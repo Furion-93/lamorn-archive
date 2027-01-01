@@ -18,6 +18,9 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   es zur nächsten Kategorie mit einem neuen Eintrag
 - **Titelmenü:** Die Zeilen in den Optionen sind besser lesbar
 - **Schnellmenü:** Es verdeckt die Waffenanzeige nicht mehr
+- **Weltraumpiraten im Sol-Tal:** Gruppen von bis zu drei kommen im Wechsel mit den Gegnern der Wüste. Bekämpfen kannst du sie zu Fuß oder mit dem
+  aufgeladenen Wurf der Vi-O-La. „Weltraumpiraten“ auf der Seite „Spielmodus“, ab Werk aus, nicht zusammen mit Wüstenhorden. Gilt nach einem
+  Neustart. Bisher nur unter Linux gespielt
 
 ## v0.5.0 (2027-01-01)
 

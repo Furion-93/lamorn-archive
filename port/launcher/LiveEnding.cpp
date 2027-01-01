@@ -35,6 +35,10 @@ bool mp4x_live_ending_skips();                              // for it: this one 
 bool mp4x_live_ending_loaded(const u8* scene);              // and whatever the game says, nothing is still loading that this one waits for
 }
 void mp4x_live_ending_travels(size_t scene);  // for StoryStart.cpp: she is on the way to the room with the scene
+bool mp4x_live_ending_waits(size_t scene);    // for it: she is in the room with the film, it is dark; can the film be opened once more
+void mp4x_live_ending_stays();                // for it: she goes nowhere, another game has been loaded
+void mp4x_live_ending_camera(const u8* guid); // for LiveShots.cpp: the scene goes on to this one
+float mp4x_live_ending_jumps();               // for it: seconds the camera leaves out in this step
 double mp4x_live_ending_played();  // for LiveShots.cpp: seconds of the film while the scene goes on outside, else -1
 Seen mp4x_live_shot_show(int64_t picture, double played);  // LiveShots.cpp
 void mp4x_live_shot_end();
@@ -95,6 +99,7 @@ struct State {
     int apart;
     int show;            // of ShowOf
     int waits;           // steps without its film
+    bool jumps;          // the camera of now is the one that is cut short (live::Scene::Jump)
     bool closes;         // the scene is over, and the film is on its way out
     bool outside;        // it goes on outside: until the film is closed it keeps up with its sound
     Seen seen;           // of this image
@@ -222,6 +227,27 @@ void mp4x_live_ending_step(const u8* scene, bool skipped) {
     else if (film) gNow.skip = true, port::nvn::gl::HidePicture(kBlack);
 }
 void mp4x_live_ending_travels(size_t scene) { gTravels = (int)scene; }
+bool mp4x_live_ending_waits(size_t scene) {
+    port::nvn::gl::HidePicture(100);
+    return gOrders[scene].known;
+}
+void mp4x_live_ending_stays() {
+    const int to = gTravels.exchange(-1);
+    if (u8* const film = to >= 0 && mp4x_films ? mp4x_film(mp4x_films, ShowOf((size_t)to + 1).film.bytes) : nullptr) At<u8>(film, kClose) = 1;
+}
+void mp4x_live_ending_camera(const u8* guid) {
+    const char* const camera = gNow.runs && gNow.show ? port::live::kScenes[gNow.show - 1].jump.camera : nullptr;
+    gNow.jumps = camera && Guid(camera).Is(guid);
+}
+float mp4x_live_ending_jumps() {
+    if (!gNow.jumps || !gNow.runs || !gNow.hidden || gNow.skipped) return 0;
+    const port::live::Scene::Jump& jump = port::live::kScenes[gNow.show - 1].jump;
+    const double played = Played(Film());
+    if (played < jump.at) return 0;
+    gNow.jumps = false;
+    port::Log("ending: at %.2f s of the film the next shot comes, %.2f s early", played, (double)jump.by);
+    return jump.by;
+}
 bool mp4x_live_ending_skips() { return gNow.skip; }
 // Both scenes lock the skip button until a relay of their room says that the way on is loaded. In the hangar nothing asks that relay, and the one of
 // the film's room never answered in a test of the original either. The room with the film is there already, the one after it the game waits for itself

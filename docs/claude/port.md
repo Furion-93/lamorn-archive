@@ -1150,10 +1150,18 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   A scene can be spread over two of them (the green energy's rain): shots (89f426f2) wake their own actors, so the next-shot links (bca7fcf8) alone make one cut; the first scene also gets the other one's links
   and runs its begin and end relays. The suit: CCharacterVariantComponent (fc6f9a0c) takes the first item above 0 of Legacy suit, fb46b8f5, Vi-O-La IC, Vi-O-La, psychic glove, crystal, in every scene
   with Samus and for the player herself, and listens for changes, so a real-time scene always shows the active one.
-  The scene can be in the room after the film's (the Great Mines: 79eb9067 plays d05a95c9, 157157c2 has C6653; live::Scene::before, AddBefore): the film's relay runs the begin (without the film) and the end at once, 47567095 to
-  7fae7590 (another room) waits for that room by itself. No part of that room says that she has arrived, so StoryStart.cpp runs the scene's start relay (C6554) once she is there. The film sets
+  The scene can be in the room after the film's (the Great Mines: 79eb9067 plays d05a95c9, 157157c2 has C6653; live::Scene::before, AddBefore): the film's relay runs the begin (without the film) and the end at once, b052dbde to
+  7fae7590 (another room) is the way there and waits for that room by itself (47567095 only loads and holds it). No part of that room says that she has arrived, so StoryStart.cpp runs the scene's start relay (C6554) once she is there. The film sets
   the first room's variable (GUID of its 91c301a5) before the second room loads, and closes with its room. So StoryStart.cpp remembers that she was in the first room while it was 0 (mp4x_live_ending_goes), and LiveEnding.cpp
-  opens the film once more on the way (Fn_710093E1C8, with the order the room had given) with its gate shut; it is dark until the scene begins.
+  opens the film once more on the way (Fn_710093E1C8, with the order the room had given) with its gate shut; it is dark until the scene begins. By then the film's package can be closed: the film's thread
+  then crashes on a null stream. So the patch package names the film too, as a part of the player's own file (LiveScene::Before::package).
+  The end of the Great Mine (96f2d39c): its film's room 324f3687 has nothing else in it and no variable that is set as the film begins, and b052dbde is dropped while a change of rooms is still going on. So the launcher
+  runs its relay C29 once she has arrived there (Before::goes; the film's component C24 no longer does). The scene (C5101, 26 shots) is in 157157c2 like the arrival's: RoomsWithScenes builds the second into the first's
+  result. The desert's music, which her arrival starts (C924), waits for the scene's end; until then the film's own piece plays, from the third shot on. The film fades from shot 21 to 22 for 2 s, both running: the
+  scene cuts, and Scene::jump leaves out the first one's last 2 s so that the sound still fits.
+  She stands on the lift while the scene runs, and its glow (C990 on, C987 off) is not in the film: the scene's begin and end switch it. Shot 11 (25.2 s) turns on the scene's colours E5513/E5514 and later shots turn
+  them off; her skip ends no shot, so the end turns them off as well. In every scene begin is the relay of the state DF511F63 and end that of E7BF4DB7. A scene with a room that a mod replaces stays a film
+  (RoomsWithScenes, `taken`).
   Left over from its makers, who played such a part alone (KeepHer takes it out): connections to 7a38cc26, which sets all 70 items of the inventory, and to ea30e0b1, which puts her somewhere; and c108a141 in the latter, the place
   for all who come into the room without one. The sky: rooms listen to a state of the world (3e9f6170; a482e214 sends 93e048cb with an enum and its value). Of f9a8f6b8 the shots send dcc4462a (it turns green slowly), dbe84d64 (at once),
   0663b4e3 / 96abe792 (the clouds come and go), 68f59081 (over), and only a part of the desert 1946abd6 that never loads hears them (ffe73c69: dome 5112a065, fog 1b9cd84f, colours 6b091e44): live::Scene::around loads it while the

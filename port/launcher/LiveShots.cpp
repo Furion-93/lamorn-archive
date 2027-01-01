@@ -30,6 +30,8 @@ GAME void mp4x_live_shot_step(u8* world);              // FreeGame.cpp, after ea
 GAME u8* __real__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose(u8* asset, u8* pose, u8* matrices, u8** last);
 GAME u8* __wrap__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8MatricesEPP9JointPose(u8* asset, u8* pose, u8* matrices, u8** last);
 }
+void mp4x_live_ending_camera(const u8* guid);          // LiveEnding.cpp, for the scenes of port/LiveScenes.h
+float mp4x_live_ending_jumps();
 double mp4x_live_ending_played();                      // LiveEnding.cpp: seconds of the film while the scene is to go on outside, else -1
 Show mp4x_live_shot_show(int64_t picture, double played);  // for it: each image, with the time of the film's picture that is due
 void mp4x_live_shot_end();                             // the scene is over, or skipped
@@ -176,6 +178,8 @@ bool Good(double played) {
 }  // namespace
 
 void mp4x_live_shot_cut(u8* world, u32 camera) {
+    if (At<u32>(world, kWorldKind) == kLevel)
+        if (const u8* const next = Get(world, camera); next && Guid(next)) mp4x_live_ending_camera(Guid(next));
     const port::ending::OutsideParts* const parts = port::ending::Outside();
     const double played = parts ? mp4x_live_ending_played() : -1;
     const u8* const c = played < 0 ? nullptr : Get(world, camera);
@@ -195,7 +199,8 @@ void mp4x_live_shot_cut(u8* world, u32 camera) {
     }
 }
 GAME float mp4x_live_shot_time(const u8* world, float seconds) {  // the menus' and the visor's worlds have cameras too: only the level's makes up time
-    return gNow.covers && !gNow.begun && At<u32>(world, kWorldKind) == kLevel ? gNow.debt.Step(seconds) : seconds;
+    if (At<u32>(world, kWorldKind) != kLevel) return seconds;
+    return gNow.covers && !gNow.begun ? gNow.debt.Step(seconds) : seconds + mp4x_live_ending_jumps();
 }
 bool mp4x_live_shot_covers() { return gNow.covers; }
 GAME void mp4x_live_shot_step(u8* world) {

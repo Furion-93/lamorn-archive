@@ -32,6 +32,8 @@ GAME float mp4x_live_shot_time(const u8* world, float seconds);
 GAME void mp4x_live_shot_step(u8* world);
 }
 void mp4x_live_ending_travels(size_t scene);
+bool mp4x_live_ending_waits(size_t scene);
+void mp4x_live_ending_stays();
 bool mp4x_live_shot_seconds(float* seconds);
 bool mp4x_live_shot_lamps(float (&chest)[3][4], float (&gun)[3][4]);
 
@@ -367,6 +369,50 @@ void TestWay() {
     CHECK(!port::nvn::gl::PictureHidden());
     gOpen = false, At<u8*>(gFilms, 0x30) = nullptr, At<u8>(gFilm, 0xf4) = 0;
 }
+// The film fades from one camera to the next and the scene cuts: once, what the first one has left then is left out
+void TestJump() {
+    using port::live::kScenes;
+    size_t i = 0;
+    while (i < port::live::kCount && !kScenes[i].jump.camera) i++;
+    CHECK(i < port::live::kCount);
+    port::live::SetBuilt(i);
+    const auto name = [](const char* hex, u8* to) {
+        for (int k = 0; k < 16; k++) to[k] = (u8)std::stoi(std::string(hex + 2 * k, 2), nullptr, 16);
+    };
+    u8 scene[16], order[0x28] = {};
+    name(kScenes[i].scene, scene), name(kScenes[i].film, order);
+    const u32 camera = 3 << 17 | kFirstSlot, other = camera + 1;
+    const float step = 1 / 60.0f;
+    for (const bool skips : {false, true}) {
+        MakeWorld(false), name(kScenes[i].jump.camera, gInfo[0] + 0x10);
+        Open(kScenes[i].jump.at - 0.05);
+        mp4x_live_ending_step(scene, false), mp4x_live_shot_cut(gWorld.data(), other);
+        Film(0.1);
+        CHECK(mp4x_live_shot_time(gWorld.data(), step) == step);  // another camera
+        mp4x_live_shot_cut(gWorld.data(), camera), Open(kScenes[i].jump.at - 0.05);
+        CHECK(mp4x_live_shot_time(gWorld.data(), step) == step);  // not yet
+        if (skips) mp4x_live_ending_step(scene, true);
+        Film(0.1);
+        gWorld[8] = 2;
+        CHECK(mp4x_live_shot_time(gWorld.data(), step) == step);  // the menus' world
+        gWorld[8] = 1;
+        CHECK(mp4x_live_shot_time(gWorld.data(), step) == (skips ? step : step + kScenes[i].jump.by));
+        CHECK(mp4x_live_shot_time(gWorld.data(), step) == step);  // once
+        mp4x_live_ending_step(nullptr, false), mp4x_live_ending_step(nullptr, false), mp4x_live_ending_step(nullptr, false);
+        gOpen = false, At<u8*>(gFilms, 0x30) = nullptr, At<u8>(gFilm, 0xf4) = 0, mp4x_live_ending_step(nullptr, false);
+    }
+    // on the way there another game is loaded: the film goes, and it is dark no longer
+    CHECK(!mp4x_live_ending_waits(i) && port::nvn::gl::PictureHidden());
+    __wrap_Fn_710093E1C8(nullptr, order);
+    CHECK(mp4x_live_ending_waits(i));
+    mp4x_live_ending_travels(i), mp4x_live_ending_step(nullptr, false);
+    CHECK(!__wrap_Fn_7100EB0BE8(nullptr, 0));
+    mp4x_live_ending_stays();
+    CHECK(At<u8>(gFilm, 0xf4) == 1 && __wrap_Fn_7100EB0BE8(nullptr, 0));
+    gOpen = false, At<u8*>(gFilms, 0x30) = nullptr, At<u8>(gFilm, 0xf4) = 0;
+    std::this_thread::sleep_for(std::chrono::milliseconds(150));
+    CHECK(!port::nvn::gl::PictureHidden());
+}
 }  // namespace
 
 extern "C" {
@@ -392,6 +438,6 @@ GAME u8* __real__Z10UpdatePoseP14CharacterAssetPN17AnimatedCharacter4PoseEPNS_8M
 }
 
 int main() {
-    TestCuts(), TestDebt(), TestCurve(), TestPose(), TestShown(), TestWay();
+    TestCuts(), TestDebt(), TestCurve(), TestPose(), TestShown(), TestWay(), TestJump();
     return Done();
 }

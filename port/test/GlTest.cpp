@@ -4084,6 +4084,53 @@ static void Run() {
             std::printf("%s frame: %.2f us CPU per draw in the submit (median of %zu, minimum %.2f)\n", v ? "varied" : "level",
                         times[times.size() / 2] * 1000 / draws, times.size(), times[0] * 1000 / draws);
         }
+        // draws that change one binding of 17 each (a uniform buffer, a texture, both back): the picture is the one of the same
+        // draws in submits of their own, where nothing is bound yet
+        {
+            // the pixel is the sum of the textures times the sum of the buffers: one buffer of 1/9, the others 0, and for the
+            // second draw one of -1/18; the third one's texture has red and blue exchanged
+            for (int i = 0; i < 64; i++) {
+                const float none = 0, less = -ninth / 2;
+                std::memcpy(bufMem.data() + 0x31200 + 4 * i, &none, 4), std::memcpy(bufMem.data() + 0x31300 + 4 * i, &less, 4);
+            }
+            static Obj exchanged;
+            nvnTextureViewSetDefaults(&exchanged);
+            nvnTextureViewSetSwizzle(&exchanged, 4, 3, 2, 5);
+            nvnTexturePoolRegisterTexture(&texPool, 484, &tex, &exchanged);
+            auto draws4 = [&](int first, int last) {
+                nvnCommandBufferBeginRecording(&levelCb);
+                nvnCommandBufferSetRenderTargets(&levelCb, 1, colors, nullptr, &depth, nullptr);
+                nvnCommandBufferSetScissor(&levelCb, 0, 0, 1 << 30, 1 << 30);
+                if (!first) nvnCommandBufferClearColor(&levelCb, 0, blue, 0xF), nvnCommandBufferClearDepthStencil(&levelCb, 1.0f, 1, 0, 0xFF);
+                nvnCommandBufferSetTexturePool(&levelCb, &texPool);
+                nvnCommandBufferSetSamplerPool(&levelCb, &smpPool);
+                nvnCommandBufferBindProgram(&levelCb, &levelProgram, 3);
+                nvnCommandBufferBindVertexAttribState(&levelCb, 4, levelAttribData);
+                nvnCommandBufferBindVertexStreamState(&levelCb, 1, &levelStream);
+                nvnCommandBufferBindVertexBuffer(&levelCb, 0, base + 0x30000, 256);
+                nvnCommandBufferBindDepthStencilState(&levelCb, &dss);
+                nvnCommandBufferBindColorState(&levelCb, &color);
+                nvnCommandBufferBindBlendState(&levelCb, &blend);
+                for (int b = 0; b < 9; b++) nvnCommandBufferBindUniformBuffer(&levelCb, 1, b, b ? base + 0x31200 : base + window, 256);
+                for (int s = 0; s < 8; s++) nvnCommandBufferBindTexture(&levelCb, 1, s, nvnDeviceGetTextureHandle(&device, 400 + s, 300));
+                for (int i = first; i < last; i++) {
+                    nvnCommandBufferSetViewport(&levelCb, i % 2 * 32, i / 2 * 32, 32, 32);
+                    nvnCommandBufferBindUniformBuffer(&levelCb, 1, 4, base + (i == 1 ? 0x31300 : 0x31200), 256);
+                    nvnCommandBufferBindTexture(&levelCb, 1, 5, nvnDeviceGetTextureHandle(&device, i == 2 ? 484 : 405, 300));
+                    nvnCommandBufferDrawElements(&levelCb, 4, 1, 6, base + 0x100);
+                }
+                cmds = nvnCommandBufferEndRecording(&levelCb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                nvnTextureReadTexels(&rt, nullptr, &full, px.data());
+            };
+            for (int i = 0; i < 4; i++) draws4(i, i + 1);
+            const std::vector<uint32_t> apart = px;
+            draws4(0, 4);
+            CHECK(px == apart);
+            auto quarter = [&](int i) { return px[(size_t)(i / 2 * 32 + 24) * 64 + (size_t)(i % 2 * 32 + 4)]; };
+            std::printf("one binding changed per draw: %08X %08X %08X %08X\n", quarter(0), quarter(1), quarter(2), quarter(3));
+            CHECK(quarter(0) == quarter(3) && quarter(1) != quarter(0) && quarter(2) != quarter(0) && quarter(1) != quarter(2));
+        }
         varied = false;
         frame();
         // the same frame without the GL state cache: the same picture, more GL calls

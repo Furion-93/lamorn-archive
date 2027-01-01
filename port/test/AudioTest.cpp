@@ -1,6 +1,7 @@
 // The renderer with the set-up of the engine (voice -> splitter -> sub mix -> sub mix -> final mix), the
 // sample formats, the buffer queue, aux, and every effect. With MP4_PLAY=VOLUME (0..1) the sound is
 // also played on the audio device.
+#include "../src/audio/Darker.h"
 #include "nn/audio.h"
 
 #include <algorithm>
@@ -903,6 +904,45 @@ int main(int, char**) {
     Record();
     later(40);
     CHECK_NEAR(Frequency(Out(0), 0, 7200) / usual, 1, 0.02);
+    CHECK_NEAR(Peak(Out(0)), loud, 1e-3);
+    // a boss's fury: what is low gets louder, not by more than half; one low blow, as loud as the game; then nothing of it stays
+    const auto power = [](const std::vector<float>& v) { double sum = 0; for (float x : v) sum += x * x; return std::sqrt(sum / (double)std::max<size_t>(v.size(), 1)); };
+    Record();
+    later(100);
+    const double plain = power(Out(0));
+    port::SoundDark(1);
+    later(130);
+    Record();
+    later(100);
+    const double dark = power(Out(0));
+    CHECK(dark < 1.5 * plain && dark > 0.5 * plain);
+    for (const float tone : {60.0f, 6000.0f}) {
+        static float block[6][240];
+        port::audio_out::Darker darker;
+        double first = 0, then = 0;
+        for (int k = 0; k < 400; k++) {
+            for (auto& c : block)
+                for (int i = 0; i < 240; i++) c[i] = 0.5f * std::sin(6.2831853f * tone * (float)(k * 240 + i) / 48000);
+            darker.Process(block, 240, 48000, k < 100 ? 0.0f : 1.0f, 0);
+            for (float x : block[0]) (k < 100 ? first : then) += k < 100 || k >= 300 ? x * x : 0;
+        }
+        for (int k = 0; k < 100; k++) {  // as loud as can be, and blows on top: never over the edge
+            for (auto& c : block)
+                for (int i = 0; i < 240; i++) c[i] = 0.94f * std::sin(6.2831853f * 60 * (float)(k * 240 + i) / 48000);
+            darker.Process(block, 240, 48000, 1, k % 30 ? 0.0f : 1.0f);
+            for (float x : block[0]) CHECK(std::fabs(x) <= 0.951f);
+        }
+        CHECK_NEAR(std::sqrt(then / first), tone < 100 ? 1.4 : 0.57, 0.06);
+    }
+    port::SoundDark(0);
+    later(130);
+    port::SoundBlow(1);
+    Record();
+    later(90);
+    CHECK(power(Out(0)) > plain * 1.03 && Peak(Out(0)) < loud + 0.41f);
+    later(30);
+    Record();
+    later(10);
     CHECK_NEAR(Peak(Out(0)), loud, 1e-3);
     CHECK(IsBiquadFilterRemovable(&filter));
     RemoveBiquadFilter(&config, &filter, &master);

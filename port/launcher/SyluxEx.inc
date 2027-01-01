@@ -38,6 +38,11 @@ constexpr float kTips[][3] = {{0.2f, 0.03f, 1}, {0.5f, 0, 0.5f}, {0.85f, 0.02f, 
 constexpr float kWaveLasts = 0.55f, kWaveGoes = 7, kFirstLasts = 1.3f, kFirstGoes = 22;  // seconds, meters
 constexpr float kFlares = 1.6f;  // seconds the aura is wild after it
 constexpr float kGoesOut = 1.2f;   // seconds it takes to go out when he is beaten
+// A phase begins, or his fury: the game is slow for a moment, some 0.6 s, and its sound with it. Of its own time (that is slow too): so long, and as fast as ever by then
+constexpr float kHolds = 0.12f, kHeld = 0.3f, kTurns = 0.3f;
+constexpr float kDeep = 0.3f;    // the sound of the last hit; the picture is slower still, but at its pace nothing is left to be heard
+constexpr float kBreaks = 1.5f;  // seconds until the last splinter of his aura is gone after it
+constexpr float kBeats = 10;     // the aura's light in his fury, in radians per second (AuraPass.inc, beat): his heart goes with it
 constexpr float kLeap = 6, kTrails = 0.11f, kTrail = 1.8f;  // meters in one frame; seconds of his way the flames trail behind, at most so many meters
 using namespace port::shots;
 struct Cut;
@@ -64,6 +69,9 @@ struct Ex {
     int counted = 0;      // the steps it has taken, and its time, the pace and the shot by it (SyluxIntro.inc)
     float time = 0, pace = 1;
     double sound = 0;     // port::SoundSeconds at its beginning
+    float tone = 1;       // the pace of the sound
+    bool bursts = false;  // his aura has, at the last hit
+    int beat = 0;         // of his heart
     const Cut* cut = nullptr;
     bool acts = false;    // he in it was found: when he is gone, the scene is over or was left out
 } gEx;
@@ -126,6 +134,12 @@ void Waves(port::nvn::Aura* aura) {
     const float part = gEx.flared / (gEx.first ? kFirstLasts : kWaveLasts), left = std::max(1 - part, 0.0f);
     aura->wave = 0.8f + (gEx.first ? kFirstGoes : kWaveGoes) * (1 - left * left), aura->wavy = left > 0 ? gEx.first ? left : 0.6f * left : 0;  // quick at first
 }
+// The last hit: his aura flares up, bursts, and a wave takes it over the ground. By the time of the one who looks on, not by that of the game
+[[gnu::noinline]] void Bursts(port::nvn::Aura* aura) {
+    const float part = std::clamp(gRun.since / kBreaks, 0.0f, 1.0f), left = 1 - part;
+    aura->breaks = part, aura->amount = std::max(0.02f, aura->amount * (1 - Rises(gRun.since, 0.04f, 0.4f))), aura->arcs *= 1 - Rises(gRun.since, 0.1f, 0.6f);
+    aura->wave = 0.8f + kFirstGoes * (1 - left * left), aura->wavy = left;
+}
 [[gnu::noinline]] void Mixes(port::nvn::Aura* aura, const Room& room, float seconds) {
     aura->wide = room.wide, aura->high = room.high, aura->size = kTall;
     const float step = std::min(1.0f, seconds * 2), soon = std::min(1.0f, seconds * 9);
@@ -144,6 +158,8 @@ void Waves(port::nvn::Aura* aura) {
     aura->seconds = gEx.seconds, aura->amount = gEx.shows * std::min(1.0f, (gEx.fury ? 1.0f : 0.6f + 0.12f * (float)gEx.phase) + 0.4f * flare);
     aura->arcs = gEx.shows * std::min(1.0f, (gEx.fury ? 1.0f : 0.3f + 0.2f * (float)gEx.phase) + flare);
     Waves(aura);
+    aura->breaks = 0;
+    if (gRun.blow) Bursts(aura);
 }
 [[gnu::noinline]] void SetAura(const u8* figure, const float* m, float seconds) {
     const Room room = m ? RoomOf(At<const u8*>(figure, kRenderer), m) : Room{};
@@ -177,10 +193,10 @@ void Cover(bool on) {
     else if (gEx.covers) port::nvn::gl::HidePicture(1), port::QuietSound(1), port::SoundGoesTo(-1);
     gEx.covers = on;
 }
-[[gnu::noinline]] void EndEx() { Cover(false), gEx = {}, NoAura(); }  // the next fight begins from nothing
+[[gnu::noinline]] void EndEx() { Cover(false), gEx = {}, NoAura(), port::SoundDark(0); }  // the next fight begins from nothing
 // The drone in Base Camp that offers him: his last colour, and the place is its middle
 [[gnu::noinline]] void Hovers(port::nvn::Aura* aura, const float* m, float seconds) {  // without the lock, as Mixes
-    aura->wide = 1.2f, aura->high = aura->size = 2.4f, aura->amount = 0.55f, aura->seconds += seconds, aura->rage = aura->turned = aura->wavy = 0, aura->arcs = 0.35f;
+    aura->wide = 1.2f, aura->high = aura->size = 2.4f, aura->amount = 0.55f, aura->seconds += seconds, aura->rage = aura->turned = aura->wavy = aura->breaks = 0, aura->arcs = 0.35f;
     for (int i = 0; i < 3; i++) aura->tip[i] = kTips[kLastPhase][i], aura->core[i] = kCores[kLastPhase][i], aura->place[i] = m[4 * i + 3] - (i == 1 ? aura->high / 2 : 0), aura->colour[i] = kAuras[kLastPhase][i], aura->trail[i] = 0;
 }
 [[gnu::noinline]] void DroneAura(const float* m, float seconds) {
@@ -188,7 +204,15 @@ void Cover(bool on) {
     gImages = 0, gStays = 60, gGlows = m != nullptr;
     if (m) Hovers(&gAura, m, seconds);
 }
-void Flares() { gEx.flared = 0, gEx.first = false; }
+void Flares() { gEx.flared = 0, gEx.first = false, port::SoundBlow(1); }
+[[gnu::noinline]] float Holds() { return gEx.first ? 1 : kTurns + (1 - kTurns) * Rises(gEx.flared, kHolds, kHeld); }
+// His fury is heard: all is darker, and his heart beats whenever the light of the aura is at its most
+[[gnu::noinline]] void Heart() {
+    const bool rages = gEx.fury && !gEx.fell;
+    port::SoundDark(rages ? 1.0f : 0.0f);
+    const int beat = (int)std::floor((gEx.seconds * kBeats - 1.5707963f) / 6.2831853f);
+    if (beat != std::exchange(gEx.beat, beat) && rages && gEx.flared > kFlares / 2) port::SoundBlow(0.85f);
+}
 void GAME Hastens(u8* figure) {
     u8** const to = At<u8**>(figure, kModel);
     u8* const model = to ? *to : nullptr;
@@ -236,7 +260,7 @@ void GAME ExFrame(u8* world, float seconds) {
         return EndEx();
     }
     if (mp4x_paused(world)) {  // his scene is left out, or it is the pause menu, which is to be seen
-        gEx.pace = std::max(gEx.pace, 1.0f);  // and heard as ever
+        gEx.pace = std::max(gEx.pace, 1.0f), gEx.tone = 1, port::SoundDark(0);  // and heard as ever
         if (gEx.covers && (gEx.halts += seconds) > kHalts) Cover(false);
         return;
     }
@@ -249,7 +273,11 @@ void GAME ExFrame(u8* world, float seconds) {
     u8* const phases = heart ? At<u8*>(heart, kPhases) : nullptr;
     // the most counts the parts of the finale before this one: his bar would begin at half. Already in his entrance, or the bar is seen to fill
     if (phases && !gEx.full && At<float>(phases, kLeft) > 0) gEx.full = true, At<float>(phases, kMost) = At<float>(phases, kLeft);
+    gEx.tone = gRun.blow ? kDeep : std::min(gEx.pace, 1.0f);
     if (enters) return;
+    if (gRun.won) port::SoundDark(0);
+    if (gRun.blow) gEx.bursts = true;
+    else if (gEx.bursts) gEx.shows = 0;  // the picture of the hit was ended early: it does not come back
     if (gRun.won && figure) return gEx.shows = std::max(0.0f, gEx.shows - seconds / kGoesOut), Seen(figure, seconds);  // it goes out with him
     if (!Fights() || !figure || !phases) return gRun.won ? (void)0 : NoAura();
     const int phase = std::clamp(At<int>(phases, kPhase), 0, kLastPhase);
@@ -257,7 +285,7 @@ void GAME ExFrame(u8* world, float seconds) {
     const float health = Fn_7100701694(heart, world);
     gEx.most = std::max(gEx.most, health);
     if (phase == kLastPhase && !gEx.fury && gEx.most > 0 && health < kFury * gEx.most) gEx.fury = true, Flares(), port::Log("sylux ex: furious");
-    if (gEx.stands) Hastens(figure);
+    if (gEx.stands) Hastens(figure), gEx.pace = gEx.tone = Holds(), Heart();
     gEx.shows = std::min(1.0f, gEx.shows + seconds);
     Seen(figure, seconds);
     LogEx(health);

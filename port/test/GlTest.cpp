@@ -6044,6 +6044,29 @@ static void Run() {
             if (stands) CHECK(more[0] > 15 && more[1] > 30 && more[2] == 0);
             else CHECK(!more[0] && !more[1] && !more[2]);
         }
+        // his last hit: the aura is gone, and splinters of it fly from him; all over the picture some, before a wall that hides him none
+        for (const int breaks : {0, 1, 2}) {
+            static const float dim[4] = {0.2f, 0.2f, 0.2f, 1};
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearColor(&cb, 0, dim, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / (breaks == 2 ? 2.0f : 50.0f) + 1.0f) / 2, 1, 0, 0xFF);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            port::nvn::Aura aura;
+            aura.place[0] = 10, aura.place[1] = 0.55f, aura.place[2] = 5, aura.colour[0] = 1, aura.colour[1] = 0.05f, aura.colour[2] = 0.1f, aura.amount = 0.02f, aura.breaks = breaks ? 0.3f : 0.0f;
+            port::nvn::DrawAura(reinterpret_cast<NVNcommandBuffer*>(&cb), view, aura);
+            cmds = nvnCommandBufferEndRecording(&cb), nvnQueueSubmitCommands(&queue, 1, &cmds);
+            static uint32_t texels[768 * 432];
+            const CopyRegion where{0, 0, 0, 768, 432, 1};
+            nvnTextureReadTexels(&wide, nullptr, &where, texels);
+            int bright = 0;
+            for (const uint32_t texel : texels) bright += (int)(texel & 0xFF) - (int)(texel >> 8 & 0xFF) > 50;
+            std::printf("splinters%s: %d texels\n", breaks == 2 ? " behind a wall" : breaks ? "" : ", whole", bright);
+            CHECK(breaks == 1 ? bright > 300 && bright < 60000 : bright == 0);
+        }
         // his green light turns into the colour, with him out of the picture too; grey and blue stay
         for (const int turns : {2, 1, 0}) {  // 2: in the fight, where the green metal of her cannon stays too
             const float colours[3][4] = {{0.05f, 0.8f, 0.5f, 1}, {0.5f, 0.5f, 0.5f, 1}, {turns == 2 ? 0.24f : 0.1f, turns == 2 ? 0.39f : 0.3f, turns == 2 ? 0.31f : 0.8f, 1}};

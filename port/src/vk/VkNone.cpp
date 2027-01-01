@@ -28,7 +28,6 @@ void LogClocks(const char*) {}
 WorkTimes Times() { return {}; }
 void MarkUpscale(bool) {}
 void MemoryTaken(uint64_t* kept, uint64_t* asked) { *kept = *asked = 0; }
-int CompilesOpen() { return 0; }
 void ReserveMemory(uint64_t) {}
 uint64_t MemoryAhead() { return 0; }
 void Stop() {}

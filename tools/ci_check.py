@@ -33,7 +33,7 @@ PRIVATE = [    # what, a quick test, the test
 ALL_SWITCH = re.compile(r'config/compile_flags\.txt|tools/(?:build|fetch_llvm)\.py')
 ALL_X86 = re.compile(r'config/x86_.*|port/compat/.*|port/tools/(?:x86_\w+|frame_step)\.py|tools/(?:x86check|fetch_llvm)\.py')
 # what decides whether port/ builds and passes its tests
-PORT = re.compile(r'(?:port/(?!README|tools/x86_).*|tools/(?:fetch_vulkan|port_imports|saveinfo|refmatch|package|appimage|x86link|ci_check)\.py|\.github/workflows/check\.yml)')
+PORT = re.compile(r'(?:port/(?!README|tools/x86_).*|tools/(?:fetch_vulkan|port_imports|saveinfo|refmatch|package|appimage|x86link|ci_check)\.py|\.github/(?:workflows/check\.yml|actions/port-setup/.*))')
 
 
 def git(*args):
@@ -281,7 +281,7 @@ def check_code(base, jobs):
 
 # ---- launcher
 
-def check_launcher(target):
+def check_launcher(target, jobs):
     """port/launcher is compiled by tools/x86link.py, which needs the game; this only compiles it"""
     import x86link
     x86link.set_target(target)
@@ -290,13 +290,17 @@ def check_launcher(target):
     else:
         cflags = ['-I', os.path.join(x86link.SDL2, 'include', 'SDL2'), '-D_WIN32_WINNT=0x0A00']
     folder, bad = os.path.join(ROOT, 'port', 'launcher'), 0
-    for name in sorted(n for n in os.listdir(folder) if n.endswith('.cpp')):
-        r = subprocess.run([x86link.system_tool('g++'), *x86link.LAUNCHER_FLAGS, '-c', os.path.join(folder, name), '-I',
-                            os.path.join(ROOT, 'port', 'include'), *cflags, '-o', os.devnull],
-                           capture_output=True, text=True, errors='replace', env=x86link.tool_env())
-        if r.returncode:
-            bad += 1
-            print(f'==== {name}\n{r.stderr[:5000]}')
+
+    def compile_one(name):
+        return name, subprocess.run([x86link.system_tool('g++'), *x86link.LAUNCHER_FLAGS, '-c', os.path.join(folder, name), '-I',
+                                     os.path.join(ROOT, 'port', 'include'), *cflags, '-o', os.devnull],
+                                    capture_output=True, text=True, errors='replace', env=x86link.tool_env())
+
+    with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
+        for name, r in ex.map(compile_one, sorted(n for n in os.listdir(folder) if n.endswith('.cpp'))):
+            if r.returncode:
+                bad += 1
+                print(f'==== {name}\n{r.stderr[:5000]}')
     print(f'port/launcher for {target}: {bad} files do not compile')
     return bad
 
@@ -315,7 +319,7 @@ def main():
     if a.part == 'code':
         return 1 if check_code(a.base, a.jobs) else 0
     if a.part == 'launcher':
-        return 1 if check_launcher(a.target) else 0
+        return 1 if check_launcher(a.target, a.jobs) else 0
     paths = changed(a.base) if a.base else None
     code = paths is None or any(ALL_SWITCH.fullmatch(p) or ALL_X86.fullmatch(p) or p.startswith(('src/', 'include/')) for p in paths)
     port = paths is None or any(PORT.fullmatch(p) for p in paths)

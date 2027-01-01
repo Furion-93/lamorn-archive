@@ -371,6 +371,11 @@ if(MP4PORT_TESTS)
         # COST: started early under -j, everything else of the group waits for it
         set_tests_properties(mp4port_cache_reuse_cold PROPERTIES FIXTURES_REQUIRED "" FIXTURES_SETUP shader_cache COST 1000)
         set_tests_properties(mp4port_cache_reuse_changed PROPERTIES COST 900)
+        if(MP4PORT_GLSLANG_LIBS)  # the longest of all, also early
+            set_tests_properties(mp4port_vk_gl_test PROPERTIES COST 990)
+            set_tests_properties(mp4port_vk_gl_test_link_thread PROPERTIES COST 980)
+            set_tests_properties(mp4port_vk_gl_test_small_arena PROPERTIES COST 970)
+        endif()
         set_tests_properties(mp4port_cache_reuse_clean PROPERTIES FIXTURES_REQUIRED "" FIXTURES_CLEANUP shader_cache)
         # warp ops without host subgroups (Mesa: extensions switched off; other drivers ignore the variable)
         add_test(NAME mp4port_shader_test_no_subgroup COMMAND mp4port_shader_test)

@@ -6,6 +6,8 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Sound with two controllers:** with two controllers connected the sound had holes in the whole game, and the rumble stopped. Both are fixed
+- **Title screen in real time:** the bike no longer jumps in the picture when pictures come unevenly, and the hitch when the ride starts is gone
 - **Launcher: dumps of the Switch 2 Edition:** if you choose the Switch 2 part, the launcher recognizes it and takes the Switch 1 part from a folder
   next to it. If there is none, it says what is needed. The Switch 2 part alone still does not run
 - **Title screen in real time (WIP):** the title is drawn by the game itself instead of the film. Behind the logo lies the desert of Sol Valley at sunset, and Samus waits on her bike.

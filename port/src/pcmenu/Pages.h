@@ -28,6 +28,7 @@ enum : uint32_t {
     kActionRow = 0x50434100,  // + one of the numbers below: A was pressed on it
     kNoteTab = 0x50435900,    // + place in the bar at the top of the pause menu: this page got the focus; to the list of them
     kNoteLeft = 0x50435980,   // to the list of the game's options: it is that one
+    kNoteLog = 0x50435981,    // to the list of the database's categories: the same. Its rows have the numbers of the categories
     kFigure = 0x50435A00,     // is the picture of Vi-O-La to be seen: "Overview" shares the state of her page
     kCovers = 0x50435A01,     // her page closes: do the parts it shares with the options stay
     kSlotRow = 0x50435500,    // + row of the page with the save slots: it got the focus, to its list
@@ -65,6 +66,7 @@ enum { kBikePage, kTitlesPage, kOverview, kAchPage, kLogPage };  // Row::Go ther
 constexpr int kTabMap = 0, kTabOverview = 3, kTabDatabase = 4, kTabSettings = 5, kTabBike = 6;  // places in the bar
 constexpr char kOverviewTitle[] = "Port_MenuTitle";
 constexpr char kAreaNames[] = "Port_AreaNames", kAreaCounts[] = "Port_AreaCounts";  // of the inventory, with the number of the area's line behind
+constexpr char kMapCount[] = "Port_MapCount";                                        // of the map: the expansions of the area it shows
 constexpr char kTabLeft[] = "Port_TabLeft", kTabRight[] = "Port_TabRight";          // the pages before and after the one that is open
 int SettingOf(const std::string& key);  // of the text that names the setting in its row; -1: none, or one that the game keeps
 constexpr int kBinds = settings::kKeyActions + settings::kPadActions;

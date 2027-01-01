@@ -91,14 +91,14 @@ void AmbientPass(GpuState& g) {
         int step, samples;
         float radius, strength;
     };
-    const Look near{level < 3 && h > 1200 ? 2 : 1, level < 3 ? 14 : 32, 0.8f, level == 1 ? 0.8f : 1.6f}, far{h > 1200 ? 4 : 2, 24, 3.0f, 0.8f};
+    const Look close{level < 3 && h > 1200 ? 2 : 1, level < 3 ? 14 : 32, 0.8f, level == 1 ? 0.8f : 1.6f}, wide{h > 1200 ? 4 : 2, 24, 3.0f, 0.8f};
     for (int i = 0; i < (level < 3 ? 1 : 2); i++)
-        if (const Look& l = i ? far : near; !Prepare(part[i], GL_R8, (w + l.step - 1) / l.step, (h + l.step - 1) / l.step)) return;
+        if (const Look& l = i ? wide : close; !Prepare(part[i], GL_R8, (w + l.step - 1) / l.step, (h + l.step - 1) / l.step)) return;
     InvalidateState();
     PassState();
     glf.Disable(GL_SCISSOR_TEST);
     for (int i = 0; i < (level < 3 ? 1 : 2); i++) {
-        const Look& l = i ? far : near;
+        const Look& l = i ? wide : close;
         glf.Disablei(GL_BLEND, 0);
         glf.ProgramUniform1f(cover, 4, g.world.tanX), glf.ProgramUniform1f(cover, 5, g.world.tanY);
         glf.ProgramUniform1f(cover, 6, g.world.depthA), glf.ProgramUniform1f(cover, 7, g.world.depthB);

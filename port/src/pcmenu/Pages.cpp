@@ -71,7 +71,7 @@ std::vector<Category> Make() {
         return Entry{Row::Go, n, key, key};
     };
     c[6].entries = {Head("General"), Set(PlayMode), to("RushPage"), to("RandoPage"), Set(ChargeShot),
-                    Head("SolValley"), Set(CrystalCount), Set(Horde), Set(VarmisGuest),
+                    Head("SolValley"), Set(CrystalCount), Set(Horde), Set(Pirates), Set(PiratesOften), Set(VarmisGuest),
                     Head("AchStory"), Set(FastTravel), Set(ChipShots), Set(AfterFinish), to("ScenesPage"), kRestart};
     // what the pause menu has on the game's own pages, here for the title screen too
     c[4].entries.push_back({Row::Go, (int)c.size(), "GameControls", "GameControls"});

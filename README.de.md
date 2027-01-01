@@ -130,6 +130,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
   - **Im Basislager:** Eine Drohne startet dort einen Lauf aus deinem eigenen Spiel, gegen die Bosse, die du schon besiegt hast, und bringt
     dich danach zurück. Standardmäßig aus
 - **Wüstenhorden:** bis zu 50 Gegner gleichzeitig im Sol-Tal, mit jeder Spielweise
+- **Weltraumpiraten:** kommen auch im Sol-Tal, im Wechsel mit den Gegnern der Wüste (noch nicht in v0.5.0)
 - **Grüne Kristalle:** Jeder im Sol-Tal kann bis zu zehnmal zählen, mit jeder Spielweise
 - **Mods für die Gegner der Wüste:** wie oft sie kommen, wie stark sie sind, oder Gegner aus anderen Räumen
   ([docs/gegner-mods.md](docs/gegner-mods.md))

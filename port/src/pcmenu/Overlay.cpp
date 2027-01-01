@@ -20,10 +20,12 @@
 #include "Package.h"
 #include "PagePaths.h"
 #include "Pages.h"
+#include "Pirates.h"
 #include "TabBar.h"
 #include "port/FreeGame.h"
 #include "port/Mods.h"
 #include "port/PcMenu.h"
+#include "port/Pirates.h"
 #include "port/Port.h"
 
 namespace port::movie {
@@ -307,7 +309,9 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
         live = RoomsWithScenes(f, toc, path, &added, taken);
         for (auto& room : live.rooms) rooms.push_back(std::move(room));
     }
+    PirateRoom pirates;
     const auto mended = [&] {
+        if (pirates.entry) pirates::SetBuilt();
         if (unit && outside) ending::SetOutside(*outside);
         if (unit) ending::SetBuilt();
         for (const size_t i : live.scenes) live::SetBuilt(i);
@@ -351,6 +355,19 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
         } catch (const std::exception& e) {
             rooms.clear(), added.clear();
             Log("looks: every place looks as in the original: %s", e.what());
+        }
+    }
+    if (settings::AtStart(settings::Pirates)) {  // behind the looks, which only come where no other room has changed
+        const auto& theirs = mods::All().rooms;
+        try {
+            Require(std::none_of(theirs.begin(), theirs.end(), [](const mods::Room& r) { return r.guid == ThePirates().into; }), "a mod has their encounter");
+            pirates = PiratesForValley(f, toc, path);
+            rooms.emplace_back(pirates.entry, std::move(pirates.room));
+            for (NewAsset& a : pirates.added)
+                if (std::none_of(added.begin(), added.end(), [&](const NewAsset& x) { return !x.entry.compare(4, 16, a.entry, 4, 16); })) added.push_back(std::move(a));
+        } catch (const std::exception& e) {
+            pirates = {};
+            Log("pirates: none in Sol Valley: %s", e.what());
         }
     }
     if (const mods::Mods& mods = mods::All(); !mods.rooms.empty()) {

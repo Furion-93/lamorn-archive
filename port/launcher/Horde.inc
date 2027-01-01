@@ -61,6 +61,7 @@ bool GAME Lives(u8* holder, u8* world) {
 }
 
 bool HasHorde(int encounter) {
+    if (encounter == port::pirates::kEncounter && port::pirates::Built()) return false;  // its room has another spawner now
     return std::any_of(std::begin(kHordes), std::end(kHordes), [&](const auto& x) { return x.encounter == encounter; });
 }
 

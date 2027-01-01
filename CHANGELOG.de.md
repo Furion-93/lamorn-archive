@@ -25,6 +25,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   es zur nächsten Kategorie mit einem neuen Eintrag
 - **Titelmenü:** Die Zeilen in den Optionen sind besser lesbar
 - **Schnellmenü:** Es verdeckt die Waffenanzeige nicht mehr
+- **Weltraumpiraten im Sol-Tal:** Gruppen von bis zu drei kommen im Wechsel mit den Gegnern der Wüste, manche mit einem Anführer, der größer ist und
+  fünfmal so viel Energie hat. Bekämpfen kannst du sie zu Fuß oder mit dem aufgeladenen Wurf der Vi-O-La. „Weltraumpiraten“ auf der Seite
+  „Spielmodus“, ab Werk aus, nicht zusammen mit Wüstenhorden. Gilt nach einem Neustart. „Häufigkeit der Piraten“ kennt selten, normal, oft und nur
+  Piraten und wirkt sofort. Bisher nur unter Linux gespielt
 - **Seite „Spielmodus“:** Die Seite der PC-Einstellungen ist in Gruppen geordnet. Freies Spiel, Boss-Rush und Randomizer sind jetzt eine Auswahl, weil nur
   eines davon an sein kann. Die Echtzeit-Szenen haben eine eigene Seite
 - **Hängender Cursor in den PC-Einstellungen:** Wer eine Seite verließ und wieder öffnete, sah den Cursor manchmal nicht mehr, und das Scrollen ging nicht

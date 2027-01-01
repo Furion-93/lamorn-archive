@@ -24,6 +24,10 @@ What changed for players and for people who work on the code. The newest changes
   category with a new entry
 - **Title screen:** the rows of its settings are easier to read
 - **Quick menu:** it no longer covers the weapon display
+- **Space Pirates in Sol Valley:** groups of up to three come in turn with the desert's own enemies, some of them with a leader, who is bigger and has five
+  times the energy. You can fight them on foot, or with the charged throw of the Vi-O-La. "Space Pirates" on the page "Game Mode", off by default, not
+  together with Desert Hordes. Takes effect after a restart. "How Often Pirates Come" has Seldom, Normal, Often and Only Pirates, and takes effect at
+  once. Played on Linux only so far
 - **Game mode page:** the PC Settings page is in groups, and Free Mode, Boss Rush and Randomizer are now one choice, as only one of them can be on. The
   settings of the real-time scenes have a page of their own
 - **Cursor stuck in PC Settings:** opening a page again after going back could leave the cursor out of sight, and scrolling no longer worked

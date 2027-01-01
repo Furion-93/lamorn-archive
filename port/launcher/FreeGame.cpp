@@ -40,6 +40,7 @@
 #include "nvn/nvn_port.h"
 #include "port/Mods.h"
 #include "port/PcMenu.h"
+#include "port/Pirates.h"
 #include "port/Port.h"
 #include "port/RecompLauncher.h"
 #include "port/SafeWrite.h"
@@ -1488,7 +1489,7 @@ float GAME NearestFoe(u8* world, const u8* guid) {
     }
     return (float)nearest;
 }
-void GAME LeaveBehind(u8* director, u8* world) {
+void GAME LeaveBehind(u8* director, u8* world, bool all) {  // or only the pirates, who cannot follow her in any kind of game
     static struct {
         int encounter = -1;
         i64 since = 0, near = 0;  // looked at since, and when it was near
@@ -1508,7 +1509,7 @@ void GAME LeaveBehind(u8* director, u8* world) {
         const u32 state = At<u32>(slot, 0);
         const int now = state == 4 ? At<int>(slot, 8) : -1;
         if (s[k].left && state == 6) s[k].left = false, At<float>(slot, 4) = std::max(0.0f, At<float>(director, 0x238) - kAfterLeft);
-        const u8* encounter = now >= 0 && now < kWithEnemies ? At<u8*>(list, 0x28 * (size_t)now) : nullptr;
+        const u8* encounter = now >= 0 && now < kWithEnemies && (all || now == port::pirates::kEncounter) ? At<u8*>(list, 0x28 * (size_t)now) : nullptr;
         if (!encounter || now != s[k].encounter || again) s[k] = {encounter ? now : -1, last, last, 1e9f, s[k].left};
         if (!encounter) continue;
         const float foe = NearestFoe(world, encounter);
@@ -1518,7 +1519,7 @@ void GAME LeaveBehind(u8* director, u8* world) {
         if (away < kLeftBehind || away < s[k].least + kFurther) s[k].near = last;
         if (missed ? last - s[k].since < kRodeOff : last - s[k].near < kLeftFor) continue;
         At<u8>(slot, 0x61) = 1;
-        port::Log("story start: encounter %d is left behind (%.0f m)", now, away);
+        port::Log("desert: encounter %d is left behind (%.0f m)", now, away);
         s[k].since = s[k].near = last, s[k].left = true;
     }
 }
@@ -1722,7 +1723,8 @@ void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
 void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds) {
     if (mp4x_title_world(world)) return;  // no enemies behind the menu
     if (freegame::Active()) Mix(director, world, false), PayFights(director, world);
-    else if (mp4x_story_on()) Mix(director, world, true), LeaveBehind(director, world);
+    else if (mp4x_story_on()) Mix(director, world, true);
+    if (const bool story = !freegame::Active() && mp4x_story_on(); story || port::pirates::Built()) LeaveBehind(director, world, story);
     if (Shared(world)) RunHorde(director, world, seconds);
     mp4x_encounters_begin(director, freegame::Active() && gHunt >= 0);
     const float pause = At<float>(director, 0x238);

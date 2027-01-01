@@ -124,6 +124,8 @@ const Info kInfo[kIds] = {
     {"RandoShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"FreeGame", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Horde", Kind::Named, 0, 0, 0, 0, {0, 10, 25, 50}, {"V_Off", "=10", "=25", "=50"}},
+    {"Pirates", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"PiratesOften", Kind::Named, 1, 0, 0, 0, {0, 1, 2, 3}, {"V_Seldom", "V_Normal", "V_Often", "V_OnlyPirates"}},
     {"CrystalCount", Kind::Named, 1, 0, 0, 0, {1, 2, 3, 5, 10}, {"=1x", "=2x", "=3x", "=5x", "=10x"}},
     {"VarmisGuest", Kind::Switch, 0},
     {"VarmisWon", Kind::Number, 0, 0, 1, 1},
@@ -493,6 +495,7 @@ bool Enabled(Id id) {
     case LoadRate: return Value(FrameRate) != 0;
     case WeatherOften: return Own(Weather) == 1;  // only while it changes
     case WeatherStrength: return Own(Weather) != 0;
+    case PiratesOften: return Own(Pirates) != 0;
     case DayLength: return Own(DayTime) == 1;
     case Layout: return pcmenu::Controllers() & pcmenu::kOtherPad;
     case Vibration: case DeadZone: return pcmenu::Controllers() != 0;

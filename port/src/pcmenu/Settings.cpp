@@ -131,6 +131,7 @@ const Info kInfo[kIds] = {
     {"RateAdvice", Kind::Number, 0, 0, 1, 2},
     {"MenuMemory", Kind::Switch, 1},
     {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
+    {"ChargeShot", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Original", "V_Stronger"}},
     {"LiveAll", Kind::Named, 0, 0, 0, 0, {0, 1, kCustomScenes}, {"V_Off", "V_On", "V_Custom"}, true},
     {"LiveEnding", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"LiveScenes", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
@@ -659,6 +660,7 @@ void Load() {
         for (const int n : Of(CrystalCount).values)
             if (std::atoi(v) == n) gValue[CrystalCount] = n;
     if (const char* v = std::getenv("MP4_CHIPSHOTS"); v && *v) gValue[ChipShots] = std::strcmp(v, "0") != 0;
+    if (const char* v = std::getenv("MP4_CHARGESHOT"); v && *v) gValue[ChargeShot] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_TITLEPLACE"); v && *v) gValue[TitlePlace] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_LIVESCENES"); v && *v) gValue[LiveScenes] = std::strcmp(v, "0") != 0;
     if (const char* v = std::getenv("MP4_LIVEENDING"); v && *v) gValue[LiveEnding] = std::strcmp(v, "0") != 0;

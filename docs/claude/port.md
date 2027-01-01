@@ -1192,6 +1192,8 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   never wakes), groups and LGEN sorted by GUID words, the scene's assets into that LRES (only what the camp's own lists name) and those that no always loaded package has into the overlay, strings into STRP,
   SDEC/SDAP entries renumbered, camera sounds cut (they run beside the whole scene). Starters: the relay after the chip's message, for thunder the end of Sylux's last scene. Fire's hand-over SETS the
   ammo's maximum to 30, so mp4x_first_ammo keeps what is there when Myles' own scene comes later. "ChipScenesTest <romfs> <out>" writes the three rooms of the real game.
+  Stronger charge shot (settings::ChargeShot, MP4_CHARGESHOT; include/port/ChargeShot.h, StrongerCharge in launcher/FreeGame.cpp): the DamageInfo of a full charge has type 9E9E9C0F, dealer 3 and 30 or 35
+  (item BCD8C361); AcceptsDamage is asked first, so the amount is raised there, in mAmounts too. Measured: tapping fires every 0.183 s (60 images), full charges follow each other every 1.6 s. MP4X_CHARGELOG=1 logs each.
   Aberax' end in the hangar (settings::LiveEnding, LiveEndings(), MP4_LIVEENDING; src/pcmenu/LiveEnding.cpp from Overlay.cpp, launcher/LiveEnding.cpp, port/LiveEnding.h): gf_1080_hangar has the scene
   behind the film (00b7402c) as layer 2, scene 14fd52ee (C4545), 29 shots, 53.5 s. Shipped it never loads: its unit abe1f656 has flags 3 (2: the condition's answer does not count), asks for e1a4d1dd,
   which nothing sets, and its LRES is empty. The overlay sets the flags to 1 in the room and in the META of the patch package, fills the LRES (388 assets, all in packages the room has open) and wires it: C1101, the fight's

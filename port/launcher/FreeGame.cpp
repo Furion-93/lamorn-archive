@@ -12,6 +12,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -32,6 +33,7 @@
 #include "port/BikeLog.h"
 #include "port/BikeRadio.h"
 #include "port/Challenges.h"
+#include "port/ChargeShot.h"
 #include "port/FreeGame.h"
 #include "port/Journey.h"
 #include "port/Message.h"
@@ -1750,8 +1752,21 @@ void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* ho
     __real__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(holder, world, places, flag, health);
 }
 
+// The setting ChargeShot. CDamageComponent asks AcceptsDamage before it works anything out, and it reads the amount only afterwards (DamageInfo:
+// mAmounts from 0, mKind.mDealer 0x84 and mType 0x8C, mTotalAmount 0x3DC). For those around a hit it is the same amount, in a DamageInfo of their own
+static void StrongerCharge(const u8* info) {
+    static const bool logs = std::getenv("MP4X_CHARGELOG") != nullptr;
+    if (logs && info && At<u32>(info, 0x8C) == port::chargeshot::kType) port::Log("charge shot: damage %.1f, radius %.1f, dealer %d", (double)At<float>(info, 0x3DC), (double)At<float>(info, 0x3E0), At<int>(info, 0x84));
+    if (!port::settings::Value(port::settings::ChargeShot)) return;
+    const float amount = At<float>(info, 0x3DC), stronger = port::chargeshot::Stronger(At<u32>(info, 0x8C), At<int>(info, 0x84), amount);
+    if (stronger == amount) return;
+    float* const amounts = reinterpret_cast<float*>(const_cast<u8*>(info));
+    for (int i = 0; i < 5; i++) amounts[i] *= stronger / amount;
+    amounts[0x3DC / 4] = stronger;
+}
 bool __wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(u8* component, u8* world, const u8* source, const u8* info) {
     if (mp4x_title_world(world)) return false;
+    StrongerCharge(info);
     const bool accepted = __real__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(component, world, source, info);
     tHit = {};
     if (accepted && gVarmis.early && !VarmisTakes(component, world, source)) return false;

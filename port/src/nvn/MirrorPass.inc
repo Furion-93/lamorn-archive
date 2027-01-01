@@ -24,10 +24,11 @@ bool MirrorSet(GpuState& g) {  // the table for draws with the camera of now
         to[i][3] = dot(old[i], moved) * sign[i];
     }
     if (dot(c.back, o.back) < 0.7f || dot(moved, moved) > 25.0f) return false;  // another view: nothing of it can be known
-    const float steps = port::settings::Value(port::settings::Reflections) == 1 ? 24.0f : 48.0f;
+    const int level = port::settings::Value(port::settings::Reflections);
+    const float most[3][4] = {{24, 60, 0, 1}, {48, 60, 0, 1}, {64, 150, 4, 4}}, *const m = most[std::clamp(level, 1, 3) - 1];  // steps, how far, looks, ways
     const float table[8][4] = {{c.right[0], c.right[1], c.right[2], c.tanX}, {c.up[0], c.up[1], c.up[2], c.tanY}, {c.back[0], c.back[1], c.back[2], 1.0f},
                                {c.depthA, c.depthB, (float)gMirror.depth.w, (float)gMirror.depth.h},
-                               {to[0][0], to[0][1], to[0][2], to[0][3]}, {to[1][0], to[1][1], to[1][2], to[1][3]}, {to[2][0], to[2][1], to[2][2], to[2][3]}, {steps, 0, 0, 0}};
+                               {to[0][0], to[0][1], to[0][2], to[0][3]}, {to[1][0], to[1][1], to[1][2], to[1][3]}, {to[2][0], to[2][1], to[2][2], to[2][3]}, {m[0], m[1], m[2], m[3]}};
     glf.TextureSubImage2D(gMirror.set, 0, 0, 0, 8, 1, GL_RGBA, GL_FLOAT, table);
     return true;
 }

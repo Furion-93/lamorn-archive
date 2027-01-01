@@ -1,6 +1,7 @@
 #include "Install.h"
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <cstdio>
 #include <fstream>
@@ -117,17 +118,49 @@ bool LinksWork(const sfs::path& from, const sfs::path& folder) {
 }
 }  // namespace
 
-std::optional<Dump> FindDump(const sfs::path& folder) {
+// main.npdm names the program: 0100... for Switch 1, 0400... for Switch 2. Without it the build ID of update 1.1.0 has to do
+bool IsSwitch2(const Dump& dump) {
+    const auto read = [](const sfs::path& file, uint64_t at, auto* out) {
+        std::ifstream in(file, std::ios::binary);
+        return in.seekg((std::streamoff)at) && in.read((char*)out, sizeof(*out));
+    };
+    const sfs::path npdm = dump.main.parent_path() / "main.npdm";
+    uint32_t aci = 0;
+    uint64_t program = 0;
+    if (read(npdm, 0x70, &aci) && read(npdm, (uint64_t)aci + 0x10, &program)) return program >> 56 == 4;
+    constexpr std::array<uint8_t, 8> known = {0xB4, 0xD2, 0x9F, 0x87, 0x73, 0x2C, 0xAE, 0x04};
+    std::array<uint8_t, 8> build{};
+    return read(dump.main, 0x40, &build) && build == known;
+}
+
+// The dumps one level down. The one with the update and for Switch 1 if there is one
+static std::optional<Dump> Below(const sfs::path& folder, const sfs::path& skip, bool mustFit) {
     std::error_code ec;
-    if (auto dump = DumpAt(folder)) return dump;
-    if (auto dump = DumpAt(folder.has_filename() ? folder.parent_path() : folder.parent_path().parent_path())) return dump;
     std::vector<sfs::path> below;
     for (sfs::directory_iterator it(folder, sfs::directory_options::skip_permission_denied, ec), end; !ec && it != end; it.increment(ec))
-        if (std::error_code no; it->is_directory(no)) below.push_back(it->path());
+        if (std::error_code no; it->is_directory(no) && (skip.empty() || !sfs::equivalent(it->path(), skip, no))) below.push_back(it->path());
     std::sort(below.begin(), below.end());
-    for (const sfs::path& p : below)
-        if (auto dump = DumpAt(p)) return dump;
-    return {};
+    std::optional<Dump> first;
+    for (const sfs::path& p : below) {
+        const auto dump = DumpAt(p);
+        if (!dump) continue;
+        if (HasUpdate(*dump) && !IsSwitch2(*dump)) return dump;
+        if (!first) first = dump;
+    }
+    return mustFit ? std::nullopt : first;
+}
+
+std::optional<Dump> FindDump(const sfs::path& folder, const sfs::path& skip) {
+    auto dump = DumpAt(folder);
+    if (!dump) dump = DumpAt(folder.has_filename() ? folder.parent_path() : folder.parent_path().parent_path());
+    if (!dump) dump = Below(folder, skip, false);
+    if (!dump || !IsSwitch2(*dump)) return dump;
+    std::error_code ec;
+    const sfs::path around = sfs::absolute(dump->romfs, ec).lexically_normal().parent_path().parent_path();
+    auto fits = Below(around, skip, true);
+    if (!fits) return dump;
+    fits->instead = true;
+    return fits;
 }
 
 bool HasUpdate(const Dump& dump) {

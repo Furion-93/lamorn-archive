@@ -22,6 +22,7 @@ struct File {
 };
 // A program with the RomFS it sees: an update's files lie over those of its game
 struct Game {
+    uint64_t title = 0;     // 0400...: for Switch 2
     File main;              // exefs/main
     std::vector<File> romfs;
     bool lacksBase = false; // an update, and the package does not have its game

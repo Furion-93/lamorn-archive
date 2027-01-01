@@ -222,6 +222,12 @@ Zielen per Gyro in Steam den Gyro auf den rechten Stick legen.
 
 Mit einem echten Steam Deck ist das noch nicht probiert, nur nachgestellt.
 
+### Dump der Switch 2 Edition
+
+Das Update 1.1.0 enthält zwei Programme, eines für Switch 1 (`010019A01E2F2000`) und eines für Switch 2 (`040019A01E2F2001`). Gebraucht wird
+das für Switch 1, mit dem Spiel zusammengeführt. Wählt man den entpackten Switch-2-Teil, erkennt ihn der Launcher (`main.npdm`) und nimmt den
+Switch-1-Teil, wenn er in einem Ordner daneben liegt. Fehlt er, sagt er das. Der Switch-2-Teil allein läuft nicht.
+
 ### `.nup`-Pakete
 
 Statt des entpackten Dumps nimmt der Launcher auch ein [`.nup`-Paket](https://github.com/a55uka/nup) (Spiel und Update, unverschlüsselt): auf

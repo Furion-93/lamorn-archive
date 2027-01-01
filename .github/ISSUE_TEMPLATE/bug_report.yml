@@ -28,7 +28,7 @@ body:
     id: version
     attributes:
       label: Version of the port / Version des Ports
-      placeholder: v0.4.2
+      placeholder: v0.5.0
     validations:
       required: true
   - type: input

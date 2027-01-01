@@ -4,103 +4,97 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
-## Noch nicht veröffentlicht
+## v0.5.0 (Pre-Release)
 
-- **Titelbild in Echtzeit (WIP):** Das Titelbild zeichnet das Spiel selbst, statt den Film zu zeigen. Hinter dem Logo liegt die Wüste des Sol-Tals im Abendrot, und Samus wartet auf ihrem Motorrad.
-  Nach dem Tastendruck gleitet das Logo in die Ecke, und sie fährt los, hinter dem Menü vorbei, vom Nachmittag bis zum Sonnenuntergang. Elf Einstellungen, nah und weit; in zweien steht die Kamera am Weg,
-  und sie fährt vorbei. Hinter dem Motorrad staubt der Sand, seine Räder drehen sich, nahe Einstellungen haben einen unscharfen Hintergrund, und unter der Musik sind leiser Wind und das Motorrad zu hören.
-  Das Menü ist heller, damit es auf dem Sand lesbar bleibt. Ab Werk aus („Titelbild in Echtzeit“ auf der Seite System, nach einem
-  Neustart, oder vor dem Start unter „Erweitert“ im Launcher und in RecompLauncher). Es braucht mehr Speicher und eine schnellere Grafikkarte als der Film. Auf einer echten Grafikkarte konnten wir es noch nicht messen
-- **Version im Hauptmenü:** Klein unter dem Menü steht, welche Version du hast, zum Beispiel „v0.5.0 (Pre-Release)“. Wer selbst gebaut hat, sieht dahinter den Commit
-- **Launcher für Windows:** Auf der Seite „Erweitert“ verdecken die Knöpfe nicht mehr die letzten Zeilen, Texturspeicher und Bildrate
-- **Tageszeit im Sol-Tal:** Steht die Sonne woanders, bleiben Glanz und Ring der Nachmittagssonne nicht mehr am Himmel zurück,
-  und der Schatten des Motorrads hat aus der Nähe weniger Streifen
-- **Extras im Titelmenü:** Die 140 Einträge stehen jetzt in sechs Reitern: Figuren, Technik, Kreaturen, Orte, Storyboards und
-  Zwischensequenzen. Geblättert wird mit L und R oder einem Klick auf den Namen. „Zwischensequenzen“ zeigt alle Szenen, die das Spiel als Film hat,
-  in der Reihenfolge der Handlung und mit Namen: die 17 der Galerie und zehn weitere, die aufgehen, sobald du sie im Spiel gesehen hast. Für die
-  17 gelten die Bedingungen des Spiels. Szenen, die das Spiel selbst zeichnet, lassen sich dort nicht ansehen
-- **Linux:** Ist der Spielordner `MP4` ein Link auf ein anderes Laufwerk, entfernt der Launcher diesen Link beim Schließen nicht mehr. Die
-  Spieldateien selbst waren nie betroffen. Ist der Link weg, leg ihn neu an
+Flüssiger und sparsamer auf schwachen PCs, mehr Bild mit Vulkan und Korrekturen für das, was ihr gemeldet habt. Neu zum Ausprobieren, ab Werk aus: ein Titelbild und Szenen der Handlung, die das Spiel selbst zeichnet: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).
+
+Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht gemessen“ steht, wissen wir noch nicht, wie schnell es auf einer echten Grafikkarte ist. Schreib uns gern, wie es läuft, am besten mit Log.
+
+**Behoben nach euren Meldungen**
+- **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes ([#75](https://github.com/Furion-93/lamorn-archive/issues/75))
+- **Weiße Lichtflecken (Vulkan, mit AMD-Karten gemeldet):** Ein einziger kaputter Pixel konnte einen großen Teil des Bildes weiß färben, zum
+  Beispiel im Sol-Tal. Wir konnten das nachstellen und beheben, aber nicht auf einer AMD-Karte testen ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
+- **Maus als Bewegungssensor:** Das Zielen verschiebt sich nicht mehr mit der Zeit. Der Zeiger hält am Bildrand an und kommt sofort zurück
+  ([#42](https://github.com/Furion-93/lamorn-archive/issues/42))
+- **Weniger Ruckler an Türen (Vulkan):** Der Port merkt sich, was ein Raum zum Zeichnen brauchte, und bereitet es vor, während der Raum lädt. Das
+  hilft ab dem zweiten Besuch; beim ersten verteilt sich die Arbeit auf mehrere Bilder. Nicht gemessen ([#42](https://github.com/Furion-93/lamorn-archive/issues/42))
+
+**Spielstände**
 - **Nach dem Finale bleibt die Welt, wie sie war:** Ein abgeschlossenes Spiel behält Welt, Karte und alle Scans wie vor dem Chrono-Turm, auch die
   aus dem Turm. Bisher wurde die Welt zurückgesetzt und die Karte war weg. Schon zurückgesetzte Spielstände werden nicht repariert
-- **Weniger Ruckler an Türen (Vulkan):** Der Port merkt sich, was ein Raum zum Zeichnen brauchte, und bereitet es im Hintergrund vor, während
-  der Raum lädt. Das hilft ab dem zweiten Besuch; beim ersten verteilt sich die Arbeit auf mehrere Bilder. Auf einer echten Grafikkarte konnten
-  wir es noch nicht messen
-- **Weniger Arbeit für den Prozessor (Vulkan):** Was das Spiel zeichnet, an den Grafiktreiber zu übergeben, braucht etwa ein Fünftel weniger
-  Prozessorzeit. Gemessen ist das mit Testbildern auf einem Software-Treiber; wie viel mehr Bilder pro Sekunde das im Spiel bringt, ist noch nicht gemessen
-- **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes
-- **Maus als Bewegungssensor:** Der Zeiger hält am Bildrand an und kommt sofort zurück, und keine Bewegung geht verloren. Bisher verschob sich das
-  Zielen mit der Zeit
-- **Weiße Lichtflecken (Vulkan, mit AMD-Karten gemeldet):** Ein einziger kaputter Pixel konnte einen großen Teil des Bildes weiß färben, zum
-  Beispiel im Sol-Tal. Solche Pixel kommen nicht mehr ins Bild. Wir konnten die Flecken nachstellen und beheben, aber nicht auf einer AMD-Karte
-  testen ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
-- **HDR (Vulkan):** Auf einem HDR-Bildschirm leuchten Lampen, Sonnenkanten und der helle Himmel stärker; Anzeigen und Menüs bleiben, wie sie sind.
-  Weißwert und Spitzenhelligkeit sind einstellbar. Ab Werk aus und noch nicht auf einem echten HDR-Bildschirm getestet
-- **Dynamische Auflösung (Vulkan):** Wird die Grafikkarte zu langsam, wird die 3D-Welt für eine Weile kleiner gezeichnet, bis 50 % pro Seite.
-  Anzeigen und Menüs bleiben scharf. Ab Werk aus, außer bei „Niedrig“ und „Handheld-PC“, und noch nicht auf einer echten Grafikkarte gemessen
-- **FSR 3.1 (Vulkan):** In den PC-Einstellungen steht es unter „Verfahren“ neben FSR 1 zur Wahl. Es nutzt auch die Bilder davor, für
-  ruhigere und feinere Kanten, braucht aber mehr Leistung. Bei 100 % glättet es nur die Kanten. Vorgabe bleibt FSR 1, das mit OpenGL auch für
-  FSR 3.1 einspringt. Wie schnell FSR 3.1 auf einer echten Grafikkarte ist, wissen wir noch nicht
-- **Zeit der Grafikkarte (Vulkan):** Die Leistungsanzeige und die Zeilen `fps:` in log.txt sagen, wie viele Millisekunden je Bild die Grafikkarte
-  arbeitet und wie viele davon das Hochskalieren braucht. Ein Log mit eingeschaltetem FSR 3.1 hilft uns sehr
-- **Vorschläge für schwache PCs:** Im ersten Titelmenü schlägt der Port bei schwacher Grafik die Bildqualität „Niedrig“ oder „Handheld-PC“ vor, wenn du noch
-  nichts gewählt hast. Bleibt das Spiel etwa eine Minute lang unter 60 Bildern pro Sekunde und läuft damit in Zeitlupe, sagt das eine Meldung, und das
-  Pausemenü bietet 40 oder 30 an, bei normalem Spieltempo. Ohne deine Antwort ändert sich nichts. „Beste Qualität suchen“ stellt so eine Bildrate ebenfalls
-  ein, wenn auch die beste Stufe zu langsam ist, und „Niedrig“ und „Handheld-PC“ schalten die dynamische Auflösung ein. Ein Prozessor ohne AVX2 und FMA
-  bekommt jetzt eine klare Meldung statt eines Absturzes. Auf einem echten schwachen PC konnten wir es noch nicht testen
-- **Weniger Arbeitsspeicher:** Hat der PC 8 GB, hält der Port von selbst kleinere Zwischenspeicher. In einem Raum, gezeichnet von einem Software-Renderer, brauchte das Spiel
-  3,5 statt 4,15 GB; mit mehr Speicher sind es 4,0. Dafür lädt es mehr Shader erst, wenn ein Gebiet sie braucht, und kann dort etwas öfter ruckeln. Im
-  Log steht jetzt, wie viel Speicher das Spiel hat und wie viel frei ist. Auf einem echten PC mit 8 GB konnten wir es noch nicht testen
-- **Sparen für schwache PCs:** Die Bildqualität „Niedrig“ spart jetzt mehr, mit Hochskalieren, einfacheren Schatten und gröberen Modellen in der
-  Ferne, und darunter gibt es die neue Stufe „Handheld-PC“ mit 40 Bildern pro Sekunde. Schattenauflösung und Objektdetails haben auch einzeln
-  „Niedrig“. Mit einem Software-Renderer brauchte „Niedrig“ rund 30 % weniger Zeit pro Bild als „Original“; auf einer echten Grafikkarte haben
-  wir es noch nicht gemessen
-- **Texturspeicher:** „Sparsam“ packt die Texturen auf der Grafikkarte neu, für Karten mit 4 GB und weniger. Die Bilder in ihrem Speicher brauchten
-  weniger als halb so viel Platz (395 statt 972 MiB und 344 statt 726 MiB in zwei Räumen), ohne sichtbaren Unterschied. Teil von „Niedrig“ und
-  „Handheld-PC“, sonst bleibt „Voll“ die Vorgabe. Wie viel Zeit es beim Laden auf einer echten Grafikkarte kostet, wissen wir noch nicht
+
+**Schwächere PCs**
+- **Neue Qualitätsstufe „Handheld-PC“** unter „Niedrig“, mit 40 Bildern pro Sekunde. „Niedrig“ selbst spart jetzt mehr, mit Hochskalieren, einfacheren
+  Schatten und gröberen Modellen in der Ferne: mit einem Software-Renderer rund 30 % weniger Zeit pro Bild als „Original“, auf einer Grafikkarte nicht gemessen
 - **30 und 40 Bilder pro Sekunde:** Mit diesen Grenzen behält das Spiel sein normales Tempo bis hinunter zu 20 Bildern pro Sekunde. Mit 60 läuft
   es in Zeitlupe, wenn der PC nicht mitkommt, wie auf der Konsole
-- **Texturdetails und Licht:** „Weich“ (Teil von „Niedrig“) machte bewegliche Dinge im Schatten zu hell, „Scharf“ (Teil von „Ultra“) fast schwarz.
-  Jetzt ist ihr Licht bei jeder Stufe gleich
-- **Ein Schalter für alle Szenen in Echtzeit:** „Echtzeit-Szenen (WIP)“ in den PC-Einstellungen, Seite Spielmodus, schaltet den Anflug, die Szenen im
-  Spiel und Aberax' Ende zusammen ein oder aus. „Eigene“ steht dort, wenn nur einzelne an sind; jede behält darunter ihre eigene Zeile. Ab Werk aus.
-  Die Szenen der Handlung laufen weiterhin nur im gewöhnlichen Spiel
-- **Anflug in Echtzeit** (in Arbeit, ab Werk aus): Die letzten 12,8 Sekunden des Introvideos zeigt das Spiel selbst. Samus schießt über der
-  Basis einen Piratenjäger ab, ihr Schiff bricht durch den Rauch und geht direkt in die Landung über. Der Ton des Videos läuft weiter, und der Flug lässt sich überspringen. Bisher nur mit einem
-  Software-Renderer gesehen. PC-Einstellungen, Seite Spielmodus; zu sehen beim Start eines neuen Spiels
-- **Videos der Handlung in Echtzeit** (ab Werk aus, PC-Einstellungen, Seite Spielmodus, nach einem Neustart): „Szenen im Spiel (WIP)“ zeigt die Tore
-  des Chrono-Turms, den Regen der grünen Energie über dem Sol-Tal, die Ankunft an den Großen Minen und das Ende der Großen Minen direkt im Level,
-  „Aberax' Ende im Spiel“ die Szene nach dem ersten Boss bis zu den Außenaufnahmen. Samus trägt den Anzug, der im Inventar gerade aktiv ist. Der Ton
-  kommt aus dem Video. Nur im gewöhnlichen Spiel, nicht mit Randomizer, Freiem Spiel oder Boss-Rush. Die Kampfmusik endet, wenn die Szene nach dem
-  ersten Boss beginnt. Vor der Ankunft an den Großen Minen bleibt das Bild etwa 3 Sekunden dunkel, weil der nächste Raum lädt. Auch vor ihrem Ende
-  bleibt es dunkel; auf unserem langsamen Testrechner waren das rund 12 Sekunden Spielzeit. Der Regen ist noch etwas heller als im Video. Auf einer
-  echten Grafikkarte wurde bisher nur die Szene nach dem ersten Boss gesehen, die anderen mit einem Software-Renderer. Neu in der Szene nach dem
-  ersten Boss: Eine der Außenaufnahmen läuft ebenfalls in Echtzeit, rund 1,5 Sekunden. Sie ist dem Video so nah wie möglich nachgebaut, aber nicht
-  gleich. Ist der PC zu langsam oder in dem Moment nicht alles geladen, zeigt das Video die Stelle, beim ersten Mal ist das wahrscheinlich. Das kostet
-  in diesem Raum rund 160 MB mehr Speicher und wurde bisher nur mit einem Software-Renderer gesehen
-- **Weniger Ruckler bei neuen Lichtern:** Eine neue Schattenkarte wird nicht mehr mit alten Daten gefüllt, die das Spiel sofort löscht, bei
-  höchster Schatteneinstellung bis zu 128 MiB jedes Mal. In der Szene nach dem ersten Boss, deren Shader jetzt auch vorab vorbereitet werden,
-  sank der längste Ruckler in einem Vergleich von 63 auf 29 ms (Vulkan, NVIDIA-Karte); ein späterer Lauf hatte einen von 57 ms
-- **Die schwerere Herausforderung** der zweiten Drohne (in Arbeit): Der Boss hat einen eigenen Auftritt, und sein Licht und seine Schläge haben
-  die Farbe der Phase. Seine Aura hat schönere Flammen, kleine Blitze und Funken und lodert mit einer Welle über den Boden auf, wenn eine Phase beginnt. Sie geht
-  zwischen Auftritt und Kampf nicht mehr kurz aus, und sein Lebensbalken ist von Anfang an voll. Der Auftritt hat jetzt
-  eigene Kameras in der Arena und dauert rund 19 statt 27 Sekunden; Stimme, Musik und Geräusche passen dazu. Beginnt eine Phase,
-  laufen Spiel und Ton für etwa eine halbe Sekunde langsamer. Kurz vor seinem Ende klingt alles dumpfer, und ein Herz schlägt. Beim letzten
-  Treffer zerspringt seine Aura in Splitter, und der Ton zieht sich mit der Zeitlupe. Im Auftritt wechselt die Kamera ohne Blende direkt
-  zwischen den beiden, und Bild und Musik laufen ohne Unterbrechung. Nach einer Niederlage und bei einem neuen Versuch dauert der Auftritt nur
-  zwei Sekunden. Nach einem Sieg kommt eine Szene, die sich überspringen lässt, und dann ein Ergebnisbild mit Zeit, Bestzeit und Versuchen:
-  zurück ins Basislager oder noch einmal kämpfen. Auf einer echten Grafikkarte wurde das noch nicht gesehen
-- Behoben: Wer genau beim letzten Treffer eines Bosses zum Titelbild ging, konnte danach im verlangsamten Spiel landen
-- **Vulkan mit manchen Grafiktreibern:** Das Wetter, die Tageszeit, das Licht im Zwischenraum des Boss-Rush und andere Effekte des Ports fehlten,
-  wenn der Treiber sehr wenig Platz für die Werte eines Shaders bietet. Wir konnten das nachstellen und beheben, aber nicht auf so einer Karte testen
+- **Vorschläge:** Bei schwacher Grafik schlägt der Port im ersten Titelmenü eine Stufe vor. Bleibt das Spiel etwa eine Minute lang unter 60 Bildern
+  pro Sekunde, sagt das eine Meldung, und das Pausemenü bietet 40 oder 30 an. Ohne deine Antwort ändert sich nichts
+- **Beste Qualität suchen** stellt auch 40 oder 30 Bilder pro Sekunde ein, wenn selbst die beste Stufe zu langsam ist
+- **Texturspeicher:** „Sparsam“ packt die Texturen neu, für Karten mit 4 GB und weniger. In zwei Räumen brauchten sie weniger als halb so viel Platz,
+  ohne sichtbaren Unterschied. Teil von „Niedrig“ und „Handheld-PC“. Was es beim Laden kostet, ist nicht gemessen
+- **Weniger Arbeitsspeicher:** Hat der PC 8 GB, hält der Port von selbst kleinere Zwischenspeicher: 3,5 statt 4,15 GB in einem Raum. Dafür kann es beim
+  Betreten eines Gebiets etwas öfter ruckeln. Nicht auf einem echten PC mit 8 GB getestet
+- **Weniger Arbeit für den Prozessor (Vulkan):** Was das Spiel zeichnet, an den Grafiktreiber zu übergeben, braucht etwa ein Fünftel weniger
+  Prozessorzeit, gemessen mit Testbildern
+- **Weniger Ruckler bei neuen Lichtern,** vor allem bei höchster Schatteneinstellung
+- Ein Prozessor ohne AVX2 und FMA bekommt eine klare Meldung statt eines Absturzes
+
+**Bild (Vulkan)**
+- **FSR 3.1:** In den PC-Einstellungen steht es unter „Verfahren“ neben FSR 1 zur Wahl. Es nutzt auch die Bilder davor, für ruhigere und feinere Kanten,
+  braucht aber mehr Leistung. Bei 100 % glättet es nur die Kanten. Vorgabe bleibt FSR 1. Nicht gemessen
+- **HDR:** Lampen, Sonnenkanten und der helle Himmel leuchten stärker; Anzeigen und Menüs bleiben, wie sie sind. Weißwert und Spitzenhelligkeit sind
+  einstellbar. Ab Werk aus, nicht auf einem echten HDR-Bildschirm getestet
+- **Dynamische Auflösung:** Wird die Grafikkarte zu langsam, wird die 3D-Welt für eine Weile kleiner gezeichnet, bis 50 % pro Seite. Anzeigen und Menüs
+  bleiben scharf. Ab Werk aus, außer bei „Niedrig“ und „Handheld-PC“. Nicht gemessen
+- **Zeit der Grafikkarte:** Leistungsanzeige und Log sagen, wie viele Millisekunden je Bild die Grafikkarte arbeitet und wie viele davon das
+  Hochskalieren braucht. Ein Log mit eingeschaltetem FSR 3.1 hilft uns sehr
+- Behoben: Mit Grafiktreibern, die sehr wenig Platz für die Werte eines Shaders bieten, fehlten Wetter, Tageszeit und andere Effekte des Ports. Nicht auf
+  so einer Karte getestet
+
+**Bild (beide Renderer)**
+- Behoben: „Texturdetails“ machte bewegliche Dinge im Schatten bei „Weich“ (Teil von „Niedrig“) zu hell und bei „Scharf“ (Teil von „Ultra“) fast schwarz
+- **Tageszeit im Sol-Tal:** Steht die Sonne woanders, bleiben Glanz und Ring der Nachmittagssonne nicht mehr am Himmel zurück,
+  und der Schatten des Motorrads hat aus der Nähe weniger Streifen
+
+**Titelbild und Menüs**
+- **Extras:** Die 140 Einträge stehen jetzt in sechs Reitern. „Zwischensequenzen“ zeigt alle Szenen, die das Spiel als Film hat, in der Reihenfolge der
+  Handlung und mit Namen: die 17 der Galerie und zehn weitere, die aufgehen, sobald du sie im Spiel gesehen hast. Szenen, die das Spiel selbst zeichnet,
+  lassen sich dort nicht ansehen
+- **Version im Hauptmenü:** Klein unter dem Menü steht, welche Version du hast
+- **Schnellmenü:** „Spiel beenden“ ist der letzte Eintrag. Es fragt vorher nach, weil der Fortschritt seit dem letzten Speichern verloren geht
 - **Japanisch, Chinesisch und Koreanisch:** 35 Texte der PC-Einstellungen und des Boss-Rushs haben keine Lücken mehr, wo den Schriften des Spiels
   ein Zeichen fehlt
+
+**Zum Ausprobieren: vom Spiel selbst gezeichnet (WIP, alles ab Werk aus)**
+- **Titelbild in Echtzeit:** Hinter dem Logo liegt die Wüste des Sol-Tals im Abendrot, und Samus wartet auf ihrem Motorrad. Nach dem Tastendruck fährt
+  sie hinter dem Menü los, vom Nachmittag bis zum Sonnenuntergang, in elf Einstellungen, mit Wind und Motorrad unter der Musik. „Titelbild in Echtzeit“ auf
+  der Seite System, nach einem Neustart, oder vor dem Start unter „Erweitert“ im Launcher und in RecompLauncher. Es braucht mehr Speicher und eine
+  schnellere Grafikkarte als der Film. Nicht gemessen
+- **Szenen der Handlung in Echtzeit:** Einige Szenen, die bisher Filme waren, spielen direkt im Level, und Samus trägt den Anzug, der im Inventar aktiv ist:
+  der Anflug auf die Basis zu Beginn eines neuen Spiels, die Tore des Chrono-Turms, der Regen der grünen Energie über dem Sol-Tal, Ankunft und Ende der Großen Minen und
+  die Szene nach dem ersten Boss. „Echtzeit-Szenen (WIP)“ auf der Seite Spielmodus schaltet alle ein oder aus, darunter hat jede ihre eigene Zeile; nach
+  einem Neustart. Nur im gewöhnlichen Spiel. Bekannt: Vor den beiden Szenen der Großen Minen kann das Bild einige Sekunden dunkel bleiben, der Regen ist
+  etwas heller als im Film, und ist nicht alles rechtzeitig geladen, zeigt der Film eine Einstellung. Auf einer echten Grafikkarte wurde bisher nur die
+  Szene nach dem ersten Boss gesehen
+
+**Boss-Rush und zweite Drohne**
+- **Boss-Rush vom Titelbild:** Steuerungsart, Empfindlichkeit, Tutorials und die übrigen Optionen des Spiels sind jetzt die deines normalen Spielstands
+- **Die schwerere Herausforderung** der zweiten Drohne (WIP): Der Boss hat einen eigenen Auftritt mit Kameras in der Arena, und sein Licht, seine Schläge und
+  seine Aura haben die Farbe der Phase. Du siehst und hörst, wenn eine Phase beginnt, wenn sein Ende naht und den letzten Treffer. Nach einer Niederlage
+  dauert der Auftritt nur zwei Sekunden. Nach einem Sieg kommen eine Szene, die sich überspringen lässt, und ein Ergebnisbild mit Zeit, Bestzeit und
+  Versuchen. Noch nicht auf einer echten Grafikkarte gesehen
 - Die zwei Drohnen im Basislager geben beim Benutzen einen Ton von sich
-- **Boss-Rush vom Titelbild:** Steuerungsart, Empfindlichkeit, Tutorials und die übrigen Optionen des Spiels sind jetzt die deines normalen
-  Spielstands. Bisher begann der Modus mit den Standardwerten
-- Behoben: Die PC-Version beantwortete vier Aufrufe des Spiels mit 0. Dadurch waren Drehwinkel in manchen Animationen falsch, und einzelne Töne
-  konnten stumm bleiben
-- **Schnellmenü:** „Spiel beenden“ ist der letzte Eintrag. Es fragt vorher nach, weil der Fortschritt seit dem letzten Speichern verloren geht
+- Behoben: Wer genau beim letzten Treffer eines Bosses zum Titelbild ging, konnte danach im verlangsamten Spiel landen
+
+**Launcher und Spiel**
+- **Windows:** Auf der Seite „Erweitert“ verdecken die Knöpfe nicht mehr die letzten Zeilen, Texturspeicher und Bildrate
+- **Linux:** Ist der Spielordner `MP4` ein Link auf ein anderes Laufwerk, entfernt der Launcher diesen Link beim Schließen nicht mehr. Die Spieldateien
+  selbst waren nie betroffen. Ist der Link weg, leg ihn neu an
+- Behoben: Vier Aufrufe des Spiels wurden mit 0 beantwortet. Dadurch waren Drehwinkel in manchen Animationen falsch, und einzelne Töne konnten stumm bleiben
+
+**Code**
+- 273 Funktionen mehr stimmen Byte für Byte (jetzt 74.396)
 
 ## v0.4.2 (2026-12-30)
 

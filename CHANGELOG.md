@@ -4,99 +4,94 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
-## Not released yet
+## v0.5.0 (pre-release)
 
-- **Title screen in real time (WIP):** the title is drawn by the game itself instead of the film. Behind the logo lies the desert of Sol Valley at sunset, and Samus waits on her bike.
-  After the button is pressed the logo goes to the corner and she rides off, past the menu, from the afternoon to the sunset. Eleven shots, close and wide; in two of them the camera stands beside the way
-  and she rides by. Sand flies up behind the bike, its wheels turn, close shots have a soft background, and a quiet wind and the bike are heard beneath the music. The menu is lighter so that it stays
-  readable on the sand. Off by default ("Real-Time Title Screen" on the page System, after a restart, or before the start
-  under "Advanced" in the launcher and in RecompLauncher). It needs more memory and a faster graphics card than the film. We could not measure it on a real graphics card yet
-- **Version in the main menu:** small below the menu you see which version you have, for example "v0.5.0 (Pre-Release)". If you built it yourself, the commit stands behind it
-- **Launcher for Windows:** on the page "Advanced" the buttons no longer cover the last rows, texture memory and frame rate
-- **Time of day in Sol Valley:** when the sun stands somewhere else, the glare and the ring of the afternoon sun no longer stay behind in the sky,
-  and the shadow of the bike close by has fewer stripes
-- **Gallery in the title menu:** its 140 entries are in six tabs now: Characters, Technology, Creatures, Places, Storyboards and Cutscenes. L and R
-  or a click on a name turn them. "Cutscenes" has every scene the game keeps as a film, in the order of the story and with a name: the 17 of the
-  gallery and ten more, which open once you have seen them in the game. The conditions of the 17 are the game's own. Scenes that the game draws
-  itself cannot be watched there
-- **Linux:** if the game's folder `MP4` is a link to another drive, the launcher no longer removes that link when it closes. The game files
-  themselves were never touched. If the link is gone, create it again
+Smoother and lighter on slow PCs, more picture with Vulkan, and fixes for what you reported. New to try, off by default: a title screen and story scenes drawn by the game itself: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).
+
+Most of the new things for the picture ran with a software renderer only so far. Where it says "not measured", we do not know yet how fast it is on a real graphics card. Please tell us how it goes, best with the log.
+
+**Fixed after your reports**
+- **Wide field of view:** rooms and objects no longer pop in and out at the sides of the picture ([#75](https://github.com/Furion-93/lamorn-archive/issues/75))
+- **White patches of light (Vulkan, reported with AMD cards):** a single broken pixel could turn a large part of the picture white, for example in
+  Sol Valley. We could recreate and fix it, but not test it on an AMD card ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
+- **Mouse as motion sensor:** aiming no longer drifts away over time. The pointer stops at the edge of the picture and comes back at once
+  ([#42](https://github.com/Furion-93/lamorn-archive/issues/42))
+- **Fewer stutters at doors (Vulkan):** the port remembers what a room needed for drawing and prepares it while the room loads. This helps from the
+  second visit on; on the first one the work is spread over several pictures. Not measured ([#42](https://github.com/Furion-93/lamorn-archive/issues/42))
+
+**Saves**
 - **After the finale the world stays as it was:** a finished game keeps its world, its map and all scans as before the Chrono Tower, those of the
   tower included. Until now the world was reset and the map was gone. Games that were already reset are not repaired
-- **Fewer stutters at doors (Vulkan):** the port remembers what a room needed for drawing and prepares it in the background while the room
-  loads. This helps from the second visit on; on the first one the work is spread over several pictures. We could not measure it on a real
-  graphics card yet
-- **Less work for the processor (Vulkan):** handing what the game draws to the graphics driver takes about a fifth less processor time. That is
-  measured with test pictures on a software driver; how many more pictures per second the game gets from it is not measured yet
-- **Wide field of view:** rooms and objects no longer pop in and out at the sides of the picture
-- **Mouse as motion sensor:** the pointer stops at the edge of the picture and comes back at once, and no movement is lost. Before, aiming drifted
-  away over time
-- **White patches of light (Vulkan, reported with AMD cards):** a single broken pixel could turn a large part of the picture white, for example in
-  Sol Valley. Such pixels no longer reach the picture. We could recreate the patches and remove them, but not test on an AMD card
-  ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
-- **HDR (Vulkan):** on an HDR screen lamps, sunlit edges and the bright sky shine more; displays and menus stay as they are. Brightness of white and
-  the peak can be set. Off by default, and not yet tested on a real HDR screen
-- **Dynamic resolution (Vulkan):** if the graphics card gets too slow, the 3D world is drawn smaller for a while, down to 50 % per side. Displays
-  and menus stay sharp. Off by default except with "Low" and "Handheld PC", and not yet measured on a real graphics card
-- **FSR 3.1 (Vulkan):** "Upscaling Method" in the PC settings offers it next to FSR 1. It also uses the images before, for calmer and finer
-  edges, but needs more power. At 100 % it only smooths the edges. FSR 1 stays the standard, and with OpenGL it takes the place of FSR 3.1. How
-  fast FSR 3.1 is on a real graphics card we do not know yet
-- **Graphics card time (Vulkan):** the performance display and the lines `fps:` of log.txt say how many milliseconds per picture the graphics card
-  works, and how many of them upscaling needs. A log with FSR 3.1 switched on helps us a lot
-- **Suggestions for slow PCs:** at the first title menu the port suggests the picture quality "Low" or "Handheld PC" if the graphics are weak and you have
-  not chosen anything yet. If the game stays below 60 pictures per second for about a minute, and so runs in slow motion, a note says so and the pause menu
-  offers 40 or 30, at the normal speed of the game. Nothing changes without your answer. "Find Best Quality" picks such a rate as well if even its best level
-  is too slow, and "Low" and "Handheld PC" switch the dynamic resolution on. A processor without AVX2 and FMA now gets a clear message instead of a crash.
-  We could not test it on a real slow PC yet
-- **Less memory:** with 8 GB in the PC the port keeps smaller caches, by itself. In one room, drawn by a software renderer, the game took 3.5 instead of 4.15 GB; with more
-  memory it is 4.0. In exchange more shaders are loaded only when an area needs them, so it may stutter a little more there. The log now says how much
-  memory the game has and how much is free. We could not test it on a real PC with 8 GB yet
-- **Savings for slow PCs:** picture quality "Low" now saves more, with upscaling, simpler shadows and coarser distant models, and there is a new
-  level "Handheld PC" below it, with 40 pictures per second. Shadow resolution and object detail have "Low" on their own, too. With a software
-  renderer "Low" took about 30 % less time per picture than "Original"; on a real graphics card we have not measured it yet
-- **Texture memory:** "Saving" packs the textures again on the graphics card, for cards with 4 GB and less. The pictures in its memory took less than
-  half the space (395 instead of 972 MiB and 344 instead of 726 MiB in two rooms), without a visible difference. Part of "Low" and "Handheld PC",
-  otherwise "Full" stays the standard. How much time it costs while loading on a real graphics card we do not know yet
+
+**Slower PCs**
+- **New quality level "Handheld PC"** below "Low", with 40 pictures per second. "Low" itself saves more now, with upscaling, simpler shadows and coarser
+  distant models: about 30 % less time per picture than "Original" with a software renderer, not measured on a graphics card
 - **30 and 40 pictures per second:** with these limits the game keeps its normal speed down to 20 pictures per second. With 60 it runs in slow
   motion when the PC cannot keep up, as on the console
-- **Texture detail and light:** "Soft" (part of "Low") made movable things in the shade too bright, "Sharp" (part of "Ultra") almost black. Now their
-  light is the same at every level
-- **One switch for all scenes in real time:** "Real-Time Scenes (WIP)" in the PC settings, page Game Mode, turns the approach to the base, the scenes in
-  the game and Aberax' end on or off together. "Custom" stands there when only some of them are on; each keeps its own row below. Off by default.
-  The scenes of the story still play in the normal game only
-- **Approach to the base in real time** (work in progress, off by default): the game itself shows the last 12.8 seconds of the opening film. Samus
-  shoots down a pirate fighter over the base, her ship bursts through the smoke and goes straight into the landing. The film's sound runs on, and the flight can be skipped. Seen on a
-  software renderer only so far. PC settings, page Game Mode; it shows when a new game starts
-- **Story films in real time** (off by default, PC settings, page Game Mode, after a restart): "Scenes in the Game (WIP)" plays the doors of the
-  Chrono Tower, the green energy's rain over Sol Valley, the arrival at the Great Mines and the end of the Great Mines in the level itself, "Aberax'
-  End in the Game" the scene after the first boss, up to the shots outside. Samus wears the suit that is active in the inventory. The sound comes from
-  the film. Only in the normal game, not with the randomizer, free roam or boss rush. The music of the fight ends when the scene after the first boss
-  begins. The picture stays dark for about 3 seconds before the arrival at the Great Mines, while the next room loads. Before their end it stays dark
-  as well; on our slow test machine that took about 12 seconds of game time. The rain is still a little brighter than in the film. So far only the
-  scene after the first boss was seen on a real graphics card, the others on a software renderer. New in the scene after the first boss: one of the
-  shots outside is real time too, about 1.5 seconds. It is rebuilt as close to the film as we could, but not the same. If the PC is too slow or not
-  all is loaded at that moment, the film shows it, which is likely the first time. It needs about 160 MB more memory in that room and was only seen on
-  a software renderer so far
-- **Fewer stutters when new lights appear:** a new shadow map is no longer filled with old data that the game deletes at once, up to 128 MiB
-  each time at the highest shadow setting. In the scene after the first boss, whose shaders are now prepared ahead too, the longest stutter
-  fell from 63 to 29 ms in one comparison (Vulkan, NVIDIA card); a later run had one of 57 ms
-- **The harder challenge** of the second drone (work in progress): the boss has an entrance of his own, and his light and blows take the colour
-  of the phase. His aura has better flames, small lightnings and embers, and flares up with a wave over the ground when a phase begins. It no longer goes out for a
-  moment between the entrance and the fight, and his health bar is full from the start. The entrance
-  now has cameras of its own in the arena and takes some 19 instead of 27 seconds; his voice, the music and the noises go with it. When a phase
-  begins, the game and its sound are slow for about half a second. Near his end all sounds darker, and a heart beats. At the last hit his aura
-  breaks into splinters, and the sound goes along with the slow motion. The entrance cuts straight between the two of them, without a fade
-  in between, and picture and music run on without a break. After a defeat and for another try the entrance takes only two seconds. After a win comes a scene, which can be
-  skipped, and then a window with time, best time and tries: back to Base Camp or fight again. Not yet seen on a real graphics card
-- Fixed: going to the title screen in the moment of a boss's last hit could leave the game in slow motion
-- **Vulkan on some graphics drivers:** the weather, the time of day, the light in the rest room of the boss rush and other effects of the port were
-  missing where the driver has very little room for the values of a shader. We could recreate this and fix it, but not test on such a card
-- **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
-- The two drones in Base Camp make a sound when you use them
-- **Boss rush from the title screen:** control type, sensitivity, tutorials and the other options of the game are those of your normal save now.
-  Before, the mode began with the standard ones
-- Fixed: the PC version answered four calls of the game with 0. That made angles of turns in some animations wrong and could mute single sounds
+- **Suggestions:** if the graphics are weak, the port suggests a level at the first title menu. If the game stays below 60 pictures per second for
+  about a minute, a note says so, and the pause menu offers 40 or 30. Nothing changes without your answer
+- **Find Best Quality** also picks 40 or 30 pictures per second if even its best level is too slow
+- **Texture memory:** "Saving" packs the textures again, for cards with 4 GB and less. They took less than half the space in two rooms, without a
+  visible difference. Part of "Low" and "Handheld PC". What it costs while loading is not measured
+- **Less memory:** with 8 GB in the PC the port keeps smaller caches by itself: 3.5 instead of 4.15 GB in one room. In exchange it may stutter a little
+  more when you enter an area. Not tested on a real PC with 8 GB
+- **Less work for the processor (Vulkan):** handing what the game draws to the graphics driver takes about a fifth less processor time, measured
+  with test pictures
+- **Fewer stutters when new lights appear,** above all at the highest shadow setting
+- A processor without AVX2 and FMA gets a clear message instead of a crash
+
+**Picture (Vulkan)**
+- **FSR 3.1:** "Upscaling Method" in the PC settings offers it next to FSR 1. It also uses the images before, for calmer and finer edges, but needs
+  more power. At 100 % it only smooths the edges. FSR 1 stays the standard. Not measured
+- **HDR:** lamps, sunlit edges and the bright sky shine more; displays and menus stay as they are. White and the peak can be set. Off by default, not
+  tested on a real HDR screen
+- **Dynamic resolution:** if the graphics card gets too slow, the 3D world is drawn smaller for a while, down to 50 % per side. Displays and menus stay
+  sharp. Off by default except with "Low" and "Handheld PC". Not measured
+- **Graphics card time:** the performance display and the log say how many milliseconds per picture the graphics card works, and how many of them
+  upscaling needs. A log with FSR 3.1 switched on helps us a lot
+- Fixed: on graphics drivers with very little room for the values of a shader, weather, time of day and other effects of the port were missing. Not
+  tested on such a card
+
+**Picture (both renderers)**
+- Fixed: "Texture Detail" made movable things in the shade too bright at "Soft" (part of "Low") and almost black at "Sharp" (part of "Ultra")
+- **Time of day in Sol Valley:** when the sun stands somewhere else, the glare and the ring of the afternoon sun no longer stay behind in the sky,
+  and the shadow of the bike close by has fewer stripes
+
+**Title and menus**
+- **Gallery:** its 140 entries are in six tabs now. "Cutscenes" has every scene the game keeps as a film, in the order of the story and with a name: the
+  17 of the gallery and ten more, which open once you have seen them in the game. Scenes that the game draws itself cannot be watched there
+- **Version in the main menu:** small below the menu you see which version you have
 - **Quick menu:** "Quit Game" is the last entry. It asks first, because the progress since the last save is lost
+- **Japanese, Chinese and Korean:** 35 texts of the PC settings and the boss rush no longer have gaps where the game's fonts lack a sign
+
+**To try: drawn by the game itself (WIP, all off by default)**
+- **Title screen in real time:** behind the logo lies the desert of Sol Valley at sunset, and Samus waits on her bike. After the button is pressed she
+  rides off behind the menu, from the afternoon to the sunset, in eleven shots, with wind and bike beneath the music. "Real-Time Title Screen" on the
+  page System, after a restart, or before the start under "Advanced" in the launcher and in RecompLauncher. It needs more memory and a faster graphics
+  card than the film. Not measured
+- **Story scenes in real time:** some scenes that were films play in the level itself, and Samus wears the suit that is active in the inventory: the
+  approach to the base at the start of a new game, the doors of the Chrono Tower, the green energy's rain over Sol Valley, arrival and end of the Great Mines, and
+  the scene after the first boss. "Real-Time Scenes (WIP)" on the page Game Mode turns all of them on or off, each has a row of its own below; after a
+  restart. Only in the normal game. Known: the picture can stay dark for some seconds before the two scenes of the Great Mines, the rain is a little
+  brighter than in the film, and where not all is loaded in time the film shows a shot. Only the scene after the first boss was seen on a real
+  graphics card so far
+
+**Boss rush and second drone**
+- **Boss rush from the title screen:** control type, sensitivity, tutorials and the other options of the game are those of your normal save now
+- **The harder challenge** of the second drone (WIP): the boss has an entrance of his own with cameras in the arena, and his light, his blows and his aura
+  take the colour of the phase. You see and hear when a phase begins, when his end is near and the last hit. After a defeat the entrance takes only two
+  seconds. After a win come a scene, which can be skipped, and a window with time, best time and tries. Not seen on a real graphics card yet
+- The two drones in Base Camp make a sound when you use them
+- Fixed: going to the title screen in the moment of a boss's last hit could leave the game in slow motion
+
+**Launcher and game**
+- **Windows:** on the page "Advanced" the buttons no longer cover the last rows, texture memory and frame rate
+- **Linux:** if the game's folder `MP4` is a link to another drive, the launcher no longer removes that link when it closes. The game files themselves
+  were never touched. If the link is gone, create it again
+- Fixed: four calls of the game were answered with 0. That made angles of turns in some animations wrong and could mute single sounds
+
+**Code**
+- 273 more functions match byte for byte (74,396 now)
 
 ## v0.4.2 (2026-12-30)
 

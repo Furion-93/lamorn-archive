@@ -63,12 +63,9 @@ Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/por
 
 <!-- Nur was schon im Code ist, ohne Datum und Version. Beim Release: Punkte in die Liste darunter verschieben und den Abschnitt leeren. -->
 Schon im Code, aber noch nicht im Download:
-- **Vulkan:** FSR 3.1, HDR und eine dynamische Auflösung, die sich nach dem Tempo der Grafikkarte richtet
-- **Schwächere PCs:** eine Qualitätsstufe „Handheld-PC“, weniger Texturspeicher und Bildraten von 30 und 40
-- **Extras** im Titelmenü mit Reitern und einer Seite, auf der du gesehene Film-Zwischensequenzen noch einmal ansehen kannst
-- **In Arbeit:** einige Videos der Handlung in Echtzeit, mit einem Schalter für alle, ab Werk aus
+- Noch nichts
 
-Alles: [CHANGELOG.de.md](CHANGELOG.de.md#noch-nicht-veröffentlicht).
+Neu in v0.5.0: [CHANGELOG.de.md](CHANGELOG.de.md#v050-pre-release).
 
 ## Was die PC-Version mitbringt
 
@@ -77,15 +74,16 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 
 **Bild**
 - Interne Auflösung bis 3840 × 2160, dazu Supersampling bis 200 %
-- Bildrate 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
+- Bildrate 30, 40, 60, 90, 120, 144 oder unbegrenzt, das Spieltempo bleibt gleich
 - Bildformat 16:9, 21:9 oder passend zum Fenster (bis 32:9): mehr Bild an den Seiten statt gestreckt
 - Sichtfeld von 70 bis 120 Grad
 - Schärfere Schatten und Texturen, mehr Details in der Ferne, Nachschärfen, Kantenglättung mit FXAA oder SMAA
-- Hochskalieren mit AMD FSR 1 für langsamere Grafikkarten
+- Hochskalieren mit AMD FSR 1 oder FSR 3.1 (Vulkan) für langsamere Grafikkarten und eine Auflösung, die sich nach dem Tempo der Karte richtet (Vulkan)
+- HDR (Vulkan), ab Werk aus
 - Spiegelungen, Umgebungsverdeckung, weiche Schattenränder, glatte Farbverläufe und einstellbares Leuchten, jedes für sich
 - Sol-Tal mit wechselndem Wetter: Wolken, Sandstürme und Gewitter, die durch die Wüste ziehen, nasser Boden, dazu Sonnenstrahlen
 - Tageszeit im Sol-Tal: Tag, Abend, Nacht, Morgen oder ein wechselnder Tag, mit Sternen, Mond und Schatten, die mitwandern
-- Vier Qualitätsstufen und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
+- Fünf Qualitätsstufen bis hinunter zu „Handheld-PC“, sparsamer Texturspeicher für kleine Grafikkarten und eine Suche nach der besten Stufe für deinen PC; F4 vergleicht mit dem Originalbild
 
 **Steuerung**
 - Maus und Tastatur mit der am PC üblichen Belegung, auch in den Menüs; Tasten und Controller-Knöpfe frei belegbar
@@ -94,7 +92,8 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
 - Einstellbar: Mausgeschwindigkeit, Vibration, tote Zone der Sticks
 
 **Komfort**
-- Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal, ebenso der Film vor dem Titelbild
+- Jede Zwischensequenz lässt sich überspringen, auch beim ersten Mal, ebenso der Film vor dem Titelbild; gesehene Film-Zwischensequenzen zeigen die Extras im Titelmenü noch einmal
+- In Arbeit, ab Werk aus: ein Titelbild und einige Szenen der Handlung, die das Spiel selbst zeichnet, statt einen Film zu zeigen
 - Zehn Speicherplätze statt drei, dazu automatische Sicherungen, die der Launcher zurückholt
 - Schnellmenü über dem laufenden Spiel und bis zu vier Einstellungsprofile, etwa für Fernseher und Laptop
 - Fotomodus mit freier Kamera und Bildschirmfotos als PNG
@@ -172,7 +171,7 @@ einer Funktion prüft es nur diese.
 
 ## Bekannte Probleme
 
-Stand v0.4.2:
+Stand v0.5.0:
 
 - **Erster Start:** Ab dem Titelbild werden Shader vorbereitet. Am flüssigsten läuft es, wenn du wartest, bis die
   Prozentanzeige verschwindet. Spielst du gleich los, kann der Ladebildschirm eines neuen Gebiets bis zu 60 Sekunden länger dauern. Einige
@@ -181,6 +180,8 @@ Stand v0.4.2:
   Spielstände auf
 - **Linux in WSL** (unter Windows): Das Spiel stürzt auf dem Weg ins erste Level ab, in Mesas Grafiktreiber für WSL. Nimm dort die
   Windows-Version
+- **Neu in v0.5.0 und noch nicht auf echten Grafikkarten gemessen:** FSR 3.1, HDR, die dynamische Auflösung, „Handheld-PC“ und alles mit WIP, etwa das
+  Titelbild in Echtzeit. Ab Werk ist das alles aus (die dynamische Auflösung gehört zu „Niedrig“ und „Handheld-PC“)
 - **Vulkan** ist nicht vollständig geprüft. Sieht etwas falsch aus, stell im Launcher auf OpenGL um
 - **Controller:** Die der Switch 2 gehen unter Windows vielleicht am USB-Kabel, das ist ungeprüft, aber nicht über Bluetooth. Switch-Controller und DualSense brauchen noch Tests mit echten Geräten
 - **Wenig Hardware getestet:** meist ein PC mit NVIDIA-Karte. Berichte von AMD, Intel und echten Linux-PCs helfen sehr
@@ -207,7 +208,7 @@ Das wäre viel Arbeit für wenig Gewinn. Wir haben die beiden Programme verglich
 - **Sie baut auf den Switch-1-Daten auf:** Die Switch-2-Version bringt nur drei kleine Zusatzpakete mit, alles andere kommt aus der
   Switch-1-Version.
 - **Kaum Neues:** Hinweise auf neue Spielinhalte haben wir nicht gefunden, schärfere Texturen oder bessere Modelle auch nicht. Höhere
-  Bildraten, 4K und Maussteuerung hat dieser Port schon, HDR kommt [als Nächstes](#als-nächstes).
+  Bildraten, 4K und Maussteuerung hat dieser Port schon, HDR auch.
 </details>
 
 <details><summary><b>Kann ich eine NSP- oder XCI-Datei nehmen?</b></summary>

@@ -61,12 +61,9 @@ What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.m
 
 <!-- Only what is in the code already, without a date or version. At a release: move the points to the list below and empty this section. -->
 Already in the code, not in the download yet:
-- **Vulkan:** FSR 3.1, HDR and a dynamic resolution that follows the speed of the graphics card
-- **Slower PCs:** a "Handheld PC" quality level, less texture memory, and frame rates of 30 and 40
-- **Gallery** in the title menu with tabs, and a page to watch the film cutscenes you have seen again
-- **Work in progress:** some story films in real time, with one switch for all of them, off by default
+- Nothing yet
 
-Everything: [CHANGELOG.md](CHANGELOG.md#not-released-yet).
+New in v0.5.0: [CHANGELOG.md](CHANGELOG.md#v050-pre-release).
 
 ## What the PC version adds
 
@@ -75,15 +72,16 @@ console; what changes is up to you.
 
 **Picture**
 - Internal resolution up to 3840 × 2160, plus supersampling up to 200 %
-- Frame rate 60, 90, 120, 144 or unlimited, the game speed stays the same
+- Frame rate 30, 40, 60, 90, 120, 144 or unlimited, the game speed stays the same
 - Aspect ratio 16:9, 21:9 or that of the window (up to 32:9): more picture at the sides, not stretched
 - Field of view from 70 to 120 degrees
 - Sharper shadows and textures, more detail in the distance, sharpening, edge smoothing with FXAA or SMAA
-- Upscaling with AMD FSR 1 for slower graphics cards
+- Upscaling with AMD FSR 1 or FSR 3.1 (Vulkan) for slower graphics cards, and a resolution that follows the speed of the card (Vulkan)
+- HDR (Vulkan), off by default
 - Reflections, ambient occlusion, soft shadow edges, smooth gradients and adjustable glow, each on its own
 - Sol Valley with changing weather: clouds, and storms of sand or thunder that cross the desert; wet ground, and light shafts of the sun
 - Time of day in Sol Valley: day, evening, night, morning or a changing day, with stars, a moon and shadows that move along
-- Four quality levels and a search for the best one on your PC; F4 compares with the original picture
+- Five quality levels, down to "Handheld PC", a texture memory setting for small graphics cards, and a search for the best one on your PC; F4 compares with the original picture
 
 **Controls**
 - Mouse and keyboard with the usual PC keys, in the menus too; keys and controller buttons can be reassigned
@@ -93,7 +91,8 @@ console; what changes is up to you.
 - The game's own options for camera and aiming on one page
 
 **Quality of life**
-- Every cutscene can be skipped, even the first time, and so can the film before the title
+- Every cutscene can be skipped, even the first time, and so can the film before the title; the gallery in the title menu shows the film cutscenes you have seen again
+- Work in progress, off by default: a title screen and some story scenes that the game draws itself instead of playing a film
 - Ten save slots instead of three, plus automatic backups that the launcher can restore
 - Quick menu over the running game and up to four settings profiles, for example for TV and laptop
 - Photo mode with a free camera, and screenshots as PNG
@@ -171,7 +170,7 @@ function it checks only that one.
 
 ## Known problems
 
-State of v0.4.2:
+State of v0.5.0:
 
 - **First start:** shaders are prepared from the title on. For the smoothest game wait until the percentage is gone. If
   you play at once, the loading screen of a new area can take up to 60 seconds longer. A few shaders are not known ahead and can still cause a
@@ -179,6 +178,8 @@ State of v0.4.2:
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
 - **Linux in WSL** (inside Windows): the game crashes on the way into the first level, in Mesa's graphics driver for WSL. Use the Windows
   version there
+- **New in v0.5.0 and not measured on real graphics cards yet:** FSR 3.1, HDR, the dynamic resolution, "Handheld PC", and everything marked WIP, such as the
+  title screen in real time. All of it is off by default (the dynamic resolution is part of "Low" and "Handheld PC")
 - **Vulkan** is not fully checked. If something looks wrong, switch to OpenGL in the launcher
 - **Controllers:** those of the Switch 2 may work on Windows with a USB cable, which is untested, but not over Bluetooth. Switch controllers and the DualSense still need tests with real ones
 - **Tested on little hardware:** mostly one PC with an NVIDIA card. Reports from AMD, Intel and real Linux PCs help a lot
@@ -204,7 +205,7 @@ It would be a lot of work for little gain. We compared the two programs:
   translator does not know them.
 - **It builds on the Switch 1 data:** the Switch 2 version adds three small packages, everything else comes from the Switch 1 version.
 - **Little new:** we found no sign of new game content and no sharper textures or better models. Higher frame rates, 4K and mouse control
-  are in this port already, and HDR is [coming next](#coming-next).
+  are in this port already, and so is HDR.
 </details>
 
 <details><summary><b>Can I use an NSP or XCI file?</b></summary>

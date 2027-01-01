@@ -58,6 +58,8 @@ Das meiste Neue am Bild lief bisher nur mit einem Software-Renderer. Wo „nicht
   bleiben scharf. Ab Werk aus, außer bei „Niedrig“ und „Handheld-PC“. Nicht gemessen
 - **Zeit der Grafikkarte:** Leistungsanzeige und Log sagen, wie viele Millisekunden je Bild die Grafikkarte arbeitet und wie viele davon das
   Hochskalieren braucht. Ein Log mit eingeschaltetem FSR 3.1 hilft uns sehr
+- Behoben: Nach einem Update konnte der Ladebildschirm bis zu einer Minute schwarz bleiben, während der Grafiktreiber Shader vorbereitet,
+  ohne jeden Hinweis. Jetzt steht dort die Prozentanzeige (Vulkan)
 - Behoben: Mit Grafiktreibern, die sehr wenig Platz für die Werte eines Shaders bieten, fehlten Wetter, Tageszeit und andere Effekte des Ports. Nicht auf
   so einer Karte getestet
 

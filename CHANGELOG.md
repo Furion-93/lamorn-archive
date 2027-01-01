@@ -57,6 +57,8 @@ Most of the new things for the picture ran with a software renderer only so far.
   sharp. Off by default except with "Low" and "Handheld PC". Not measured
 - **Graphics card time:** the performance display and the log say how many milliseconds per picture the graphics card works, and how many of them
   upscaling needs. A log with FSR 3.1 switched on helps us a lot
+- Fixed: after an update the loading screen could stay black for up to a minute while the graphics driver prepared shaders, without a word.
+  Now the percentage is there (Vulkan)
 - Fixed: on graphics drivers with very little room for the values of a shader, weather, time of day and other effects of the port were missing. Not
   tested on such a card
 

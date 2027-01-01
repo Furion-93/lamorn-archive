@@ -3278,8 +3278,12 @@ void TellShaders() {
     const double now = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     progress.Next(now, (int)(queued + gLinking.size() + LinksOpen()), gLinksDone, gLinksMade, LoadingScreen());
     const ahead::Progress list = ahead::Now();
-    if (list.waits && list.waitsCompiled >= ShaderProgress::kFew) {  // the loading screen stays for them
-        const int percent = std::min(100 * list.waitsDone / list.waits, 99);
+    // After an update the driver first compiles what the shader cache holds, and the list waits for that: it counts as well
+    static int most = 0;  // that were open while the loading screen stayed
+    const int open = list.waits && gVulkan ? vk::CompilesOpen() : 0;
+    most = list.waits ? std::max(most, open) : 0;
+    if (list.waits && std::max(list.waitsCompiled, most) >= ShaderProgress::kFew) {  // the loading screen stays for them
+        const int percent = std::clamp(100 * (list.waitsDone + most - open) / (list.waits + most), 0, 99);
         port::message::Progress("R_MsgPrepare", std::to_string(percent) + " %", percent);
     } else if ((list.active || list.plannedDone < list.planned) && !list.inPlay && list.plannedCompiled >= ShaderProgress::kFew) {  // how much of all; who does not want to wait just plays
         const int percent = std::min(100 * list.plannedDone / std::max(list.planned, 1), 99);

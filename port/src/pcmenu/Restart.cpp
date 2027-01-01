@@ -12,12 +12,16 @@
 namespace port::pcmenu {
 
 static bool gAsks = false;
+static bool Named(settings::Id id) {  // the mode by its own name, not as the switches behind it
+    if (id == settings::FreeGame || id == settings::BossRush || id == settings::Randomizer) return false;
+    return id == settings::PlayMode || (!settings::Follows(id) && settings::Of(id).kind != settings::Kind::Number);
+}
 
 void AskRestart() {
     static std::vector<std::pair<int, int>> asked;  // once for each set of changes
     std::vector<std::pair<int, int>> now;
     for (int id = 0; id < settings::kIds; id++)
-        if (settings::Pending((settings::Id)id) && !settings::Follows((settings::Id)id) && settings::Of((settings::Id)id).kind != settings::Kind::Number) now.emplace_back(id, settings::Position((settings::Id)id));
+        if (settings::Pending((settings::Id)id) && Named((settings::Id)id)) now.emplace_back(id, settings::Position((settings::Id)id));
     if (now == asked) return;
     asked = now;
     if (now.empty() || message::Choosing()) return;

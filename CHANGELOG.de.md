@@ -29,6 +29,12 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   fünfmal so viel Energie hat. Bekämpfen kannst du sie zu Fuß oder mit dem aufgeladenen Wurf der Vi-O-La. „Weltraumpiraten“ auf der Seite
   „Spielmodus“, ab Werk aus, nicht zusammen mit Wüstenhorden. Gilt nach einem Neustart. „Häufigkeit der Piraten“ kennt selten, normal, oft und nur
   Piraten und wirkt sofort. Bisher nur unter Linux gespielt
+- **Seite „Spielmodus“:** Die Seite der PC-Einstellungen ist in Gruppen geordnet. Freies Spiel, Boss-Rush und Randomizer sind jetzt eine Auswahl, weil nur
+  eines davon an sein kann. Die Echtzeit-Szenen haben eine eigene Seite
+- **Hängender Cursor in den PC-Einstellungen:** Wer eine Seite verließ und wieder öffnete, sah den Cursor manchmal nicht mehr, und das Scrollen ging nicht
+- **Neues Ziel auf der Karte:** Markiert die Story einen Ort, öffnet sich das Pausemenü wieder auf der Karte und zeigt ihn. Die Einstellung, die
+  sich die letzte Seite merkt, kam dazwischen
+- **Seite „Vi-O-La“:** Im Pausemenü steht dort ein Bild des Motorrads statt des amiibo-Zeichens
 
 ## v0.5.0 (2027-01-01)
 

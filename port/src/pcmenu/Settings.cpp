@@ -151,6 +151,7 @@ const Info kInfo[kIds] = {
     {"RushFinale", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"RushAberax", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"RushVarmis", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"PlayMode", Kind::Named, 0, 0, 0, 0, {kPlayNormal, kPlayFree, kPlayRush, kPlayRando}, {"V_Normal", "FreeGame", "BossRush", "Randomizer"}, true},
     {"RushCamp", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RushRest", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"ControlType", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_DualStick", "V_Pointer"}},
@@ -260,6 +261,15 @@ void ReadScenes() {  // likewise for LiveAll
     if (gValue[LiveAll] != kCustomScenes) return;
     for (size_t i = 0; i < std::size(kLiveParts); i++) gCustomScenes[i] = gValue[kLiveParts[i]];
     gHasCustomScenes = true;
+}
+
+constexpr Id kPlayParts[] = {FreeGame, BossRush, Randomizer};  // kPlayFree and the next ones; one of them at a time
+bool IsPlayPart(Id id) { return std::find(std::begin(kPlayParts), std::end(kPlayParts), id) != std::end(kPlayParts); }
+void ReadPlay() {
+    int mode = kPlayNormal;
+    for (int i = 0; i < (int)std::size(kPlayParts); i++)
+        if (gValue[kPlayParts[i]]) mode = kPlayFree + i;
+    gValue[PlayMode] = mode;
 }
 
 void KeysOfSet() {  // gives up the player's own keys
@@ -396,6 +406,10 @@ void SetPosition(Id id, int position) {
         Log("settings: LiveAll = %d", v);
         return Changed();
     }
+    if (id == PlayMode) {
+        const Id part = kPlayParts[(v ? v : Own(PlayMode)) - kPlayFree];
+        return SetPosition(part, v != kPlayNormal);  // which switches the others off
+    }
     gValue[id] = v;
     gStored[id] = true;
     if (id == FrameRate) gRateBefore = -1;
@@ -406,9 +420,10 @@ void SetPosition(Id id, int position) {
     Apply(id);
     Changed();
     if (id == Randomizer && v && !Seed()) NewSeed();  // switched on for the first time
-    if (v && (id == Randomizer || id == FreeGame || id == BossRush))  // one of them at a time
-        for (const Id other : {Randomizer, FreeGame, BossRush})
+    if (v && IsPlayPart(id))
+        for (const Id other : kPlayParts)
             if (other != id && Own(other)) SetPosition(other, 0);
+    if (IsPlayPart(id)) ReadPlay();
 }
 
 uint32_t Seed() { return (uint32_t)Own(RandoSeed); }
@@ -423,6 +438,7 @@ void NewSeed() {
 void SetValue(Id id, int value) { SetPosition(id, NearestPosition(id, value)); }
 
 void Reset(Id id) {
+    if (id == PlayMode) return SetPosition(id, kPlayNormal);
     if (Follows(id) || id == VarmisWon || !(Own(id) != kInfo[id].standard || (id == KeySet && Differs(id)))) return;  // some follow from others, this one is won
     OwnAgain(id);
     gValue[id] = kInfo[id].standard;
@@ -430,6 +446,7 @@ void Reset(Id id) {
     Log("settings: %s back to %d", kInfo[id].key, Own(id));
     if (QualityValue(id, 0) != -1000) ReadQuality();
     if (IsLivePart(id)) ReadScenes();
+    if (IsPlayPart(id)) ReadPlay();
     Apply(id);
     Changed();
 }
@@ -439,6 +456,7 @@ bool Differs(Id id) {
         std::lock_guard lock(gLock);
         if (gKeysStored) return true;
     }
+    if (id == PlayMode) return Own(id) != kPlayNormal;
     return !Follows(id) && !OfGame(id) && kInfo[id].kind != Kind::Number && Own(id) != kInfo[id].standard;
 }
 
@@ -734,6 +752,7 @@ void Load() {
     if (Value(BossRush)) gValue[Randomizer] = gValue[FreeGame] = 0;  // one of the three, whatever the file or the variables say
     if (Value(Randomizer) && !Seed()) Log("settings: the randomizer is on but has no seed, it stays off");
     if (Value(Randomizer)) gValue[FreeGame] = 0;
+    ReadPlay();
     for (int i = 0; i < kIds; i++) gStart[i] = gValue[i];
 }
 

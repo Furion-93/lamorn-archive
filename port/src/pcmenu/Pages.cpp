@@ -50,7 +50,7 @@ std::vector<Category> Make() {
         {"Controls", {Head("Mouse"), Set(MouseLook), Set(MouseSteers), Set(MouseSpeed), Set(MouseInvert),
                       Head("Controller"), Set(ButtonSymbols), Set(QuickButton), Set(Layout), Set(Vibration), Set(DeadZone), Set(LightBar), Set(Triggers)}},
         {"Keys", {}},
-        {"GameMode", {Set(FreeGame), Set(BossRush), Set(Randomizer), Set(CrystalCount), Set(Horde), Set(Pirates), Set(PiratesOften), Set(VarmisGuest), Set(ChipShots), Set(ChargeShot), Set(LiveAll), Set(IntroFlight), Set(LiveEnding), Set(LiveScenes), Set(FastTravel), Set(AfterFinish)}},  // and a row for each page below it
+        {"GameMode", {}},  // below
         {"Profiles", {{Row::Action, kProfileRow, "Profile1", "Profile"}, {Row::Action, kProfileRow + 1, "Profile2", "Profile"},
                       {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
         {"System", {Head("Saves"), {Row::Action, kHistoryRow, "SaveHistory", "SaveHistory"}, Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(TitlePlace), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
@@ -59,17 +59,26 @@ std::vector<Category> Make() {
                                  Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(TextureMemory), Set(ObjectDetail)}, "Graphics"});
     c.push_back({"LightPage", {Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges)}, "Graphics"});
     c.push_back({"SolPage", {Set(Weather), Set(WeatherOften), Set(WeatherStrength), Set(DayTime), Set(DayLength)}, "Graphics"});
-    c.push_back({"RushPage", {Set(RushCamp), Set(RushRest), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale), kRestart}, "GameMode"});
-    c.push_back({"RandoPage", {{Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), Set(RandoStory), Set(RandoKeys),
-                               Set(RandoShots), Set(RandoSmall), Set(RandoColours), Set(RandoHints), kRestart}, "GameMode"});
+    c.push_back({"RushPage", {Head("General"), Set(RushCamp), Set(RushRest),
+                              Head("Bosses"), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale), kRestart}, "GameMode"});
+    c.push_back({"RandoPage", {Head("General"), {Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"},
+                               Head("Rules"), Set(RandoLogic), Set(RandoFree), Set(RandoStory), Set(RandoKeys),
+                               Head("Items"), Set(RandoShots), Set(RandoSmall), Set(RandoColours), Set(RandoHints), kRestart}, "GameMode"});
+    c.push_back({"ScenesPage", {Head("General"), Set(LiveAll), Head("Scenes"), Set(IntroFlight), Set(LiveEnding), Set(LiveScenes), kRestart}, "GameMode"});
+    const auto to = [&c](const char* key) {
+        int n = 0;
+        while (c[(size_t)n].key != key) n++;
+        return Entry{Row::Go, n, key, key};
+    };
+    c[6].entries = {Head("General"), Set(PlayMode), to("RushPage"), to("RandoPage"), Set(ChargeShot),
+                    Head("SolValley"), Set(CrystalCount), Set(Horde), Set(Pirates), Set(PiratesOften), Set(VarmisGuest),
+                    Head("AchStory"), Set(FastTravel), Set(ChipShots), Set(AfterFinish), to("ScenesPage"), kRestart};
     // what the pause menu has on the game's own pages, here for the title screen too
     c[4].entries.push_back({Row::Go, (int)c.size(), "GameControls", "GameControls"});
     c.push_back({"GameControls", {Set(ControlType), Head("Camera"), Set(LookX), Set(LookY), Set(LookInvertX), Set(LookInvertY), Set(GyroAim),
                                   Head("LockOn"), Set(LockX, "LookX"), Set(LockY, "LookY"), Set(LockInvertX, "LookInvertX"), Set(LockInvertY, "LookInvertY")}, "Controls"});
-    for (const size_t above : {1, 6})
-        for (int n = 0; n < (int)c.size(); n++)
-            if (c[(size_t)n].parent == c[above].key) c[above].entries.push_back({Row::Go, n, c[(size_t)n].key, c[(size_t)n].key});
-    c[6].entries.push_back(kRestart);
+    for (int n = 0; n < (int)c.size(); n++)
+        if (c[(size_t)n].parent == c[1].key) c[1].entries.push_back({Row::Go, n, c[(size_t)n].key, c[(size_t)n].key});
     c.push_back({"Achievements", AchRows()});
 
     std::vector<Entry>& k = c[5].entries;

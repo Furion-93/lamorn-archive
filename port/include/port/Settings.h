@@ -38,6 +38,7 @@ enum Id {
     Dares,     // races and feats on the bike (port/Challenges.h); Free Roam always has them
     BossRush,  // launcher/BossRush.cpp: one boss after the other against the clock; it, Randomizer and FreeGame switch each other off
     RushCarvex, RushXelios, RushKeratos, RushPhenoros, RushArchive, RushCore, RushGriever, RushFinale, RushAberax, RushVarmis,  // its bosses, as in the story
+    PlayMode,  // which of FreeGame, BossRush and Randomizer is on, kPlay...; see Follows
     RushCamp,  // a guardian in Base Camp offers the mode in a game of the story (launcher/RushCamp.inc); see DroneInCamp
     RushRest,  // a room to rest in between two of them
     ControlType, LookX, LookY, LookInvertX, LookInvertY, GyroAim, LockX, LockY, LockInvertX, LockInvertY,  // OfGame
@@ -68,7 +69,8 @@ bool Enabled(Id id);                    // false: has no effect now, shown grey
 bool Stored(Id id);                     // from the player's file, not from the start options
 constexpr int kCustomQuality = 5;       // Quality: 0 handheld PC, 1 low, 2 original, 3 high, 4 ultra: the values of a few other settings, never in the file
 constexpr int kCustomScenes = 2;        // LiveAll: only some of them
-constexpr bool Follows(Id id) { return id == Quality || id == LiveAll; }  // stands for a few other settings and follows from them: never in the file, nothing to reset
+enum { kPlayNormal, kPlayFree, kPlayRush, kPlayRando };  // PlayMode
+constexpr bool Follows(Id id) { return id == Quality || id == LiveAll || id == PlayMode; }  // stands for a few other settings and follows from them: never in the file, nothing to reset
 constexpr int kSeedDigits = 7;          // RandoSeed: what the menu sets, 1..9999999 as in mp4-recomp; MP4_RANDOMIZER may give any 32 bits
 uint32_t Seed();                        // RandoSeed as it is; 0: none
 void NewSeed();                         // a random one

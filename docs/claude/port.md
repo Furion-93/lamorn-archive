@@ -902,6 +902,10 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   mp4x_shadow_halves is twice the factor: "Low" (0) halves both. Changed while playing, the next image makes the texture again. Spot lights have textures of their own, sizes from the table at
   0x71013C3420 (Init1627B0, InitB88728); none was made in the five places tried, so that part is untested. The light on the level itself is baked; the shadow target in the size of the picture
   follows "Resolution".
+- A list of the game scrolls to the row with the focus only after a press, and a row out of view reads no input. Who moves the focus by hand (FocusRow) must scroll too:
+  KeepInView in launcher/PcMenu.cpp does it for our pages and the long columns, else the cursor is gone and the list is stuck.
+- The map shows a new place of the story by itself when it opens (Fn_710087E7A4): the first entry of the MapDirectory (state +0x81C20, states at +0xA228) that is announced (3) or
+  not yet finished (4); afterwards it is 6. The menu opens with the map for it: MapHasNews keeps "MenuMemory" from going to the last page. CHintSystem::AnnounceNext makes 3 of 2.
 - "PC Settings" in the game's menus: port/README.md. Pages.h holds the message numbers, Build.cpp copies parts of the two menu
   scenes, launcher/PcMenu.cpp answers. Traps: --wrap only sees names of other objects,
   so x86check.to_wrappers sends uses in the defining file to the wrapper; a wrapped game function that returns a struct over 16 bytes has its place in r10

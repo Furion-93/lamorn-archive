@@ -12,10 +12,9 @@ layout(binding = 0) uniform sampler2D depths;
 layout(location = 1) uniform int uStep; layout(location = 2) uniform int uW; layout(location = 3) uniform int uH;
 layout(location = 4) uniform float tanX; layout(location = 5) uniform float tanY;
 layout(location = 6) uniform float depthA; layout(location = 7) uniform float depthB;
+layout(location = 8) uniform int samples; layout(location = 9) uniform float radius;  // in the world
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
-const int kSamples = 14;
-const float kRadius = 0.8;  // in the world
 bool Solid(float d) { return d >= 0.046875 && d < 0.999999; }  // in front the arm cannon, at the very back the sky
 vec3 At(ivec2 to, out bool solid) {
     ivec2 p = clamp(to, ivec2(0), ivec2(uW, uH) - 1);
@@ -33,24 +32,24 @@ void main() {
     ivec2 p = ivec2(gl_FragCoord.xy) * uStep;
     bool solid;
     vec3 c = At(p, solid);
-    float reach = kRadius / (tanY * c.z) * 0.5 * float(uH);  // in pixels
+    float reach = radius / (tanY * c.z) * 0.5 * float(uH);  // in pixels
     color = vec4(1);
     if (!solid || reach < 2.0) return;
     vec3 n = normalize(cross(Along(p, ivec2(1, 0), c), Along(p, ivec2(0, 1), c)));
     if (dot(n, c) > 0.0) n = -n;
-    float shown = min(reach, 0.12 * float(uH)), radius = kRadius * shown / reach;
+    float shown = min(reach, 0.12 * float(uH)), within = radius * shown / reach;
     ivec2 cell = ivec2(gl_FragCoord.xy) & 3;  // each of 4 x 4 pixels looks in other directions; the next step takes their mean
     float turn = float((cell.x * 5 + cell.y * 7 + (cell.x ^ cell.y) * 3) & 15) / 16.0;
     float sum = 0.0, seen = 0.0;
-    for (int i = 0; i < kSamples; i++) {
-        float r = (float(i) + 0.5 + turn * 0.5) / float(kSamples), a = (float(i) * 0.38196601 + turn) * 6.2831853;
+    for (int i = 0; i < samples; i++) {
+        float r = (float(i) + 0.5 + turn * 0.5) / float(samples), a = (float(i) * 0.38196601 + turn) * 6.2831853;
         ivec2 to = p + ivec2(round(vec2(cos(a), sin(a)) * max(r * shown, 1.5)));
         if (to.x < 0 || to.y < 0 || to.x >= uW || to.y >= uH) continue;  // beside the picture: nothing known
         bool there;
         vec3 v = At(to, there) - c;
         seen += 1.0;
         float l = length(v);
-        if (there && l > 0.0) sum += max(dot(v, n) / l - 0.12, 0.0) * max(1.0 - l * l / (radius * radius), 0.0);
+        if (there && l > 0.0) sum += max(dot(v, n) / l - 0.12, 0.0) * max(1.0 - l * l / (within * within), 0.0);
     }
     color = vec4(1.0 - min(sum / max(seen, 1.0) * 3.0 * smoothstep(2.0, 6.0, reach), 1.0));
 })"};
@@ -79,29 +78,42 @@ void Fsr3Begin(const GpuState& g);  // Fsr3Pass.inc
 void AmbientPass(GpuState& g) {
     static GLuint cover = 0, mean = 0;
     static bool failed = false;
-    static PassTarget part;
+    static PassTarget part[2];
     if (failed) return;
     if (!cover && !((cover = PassProgram(kAmbientCover, "Ambient Occlusion has no effect")) && (mean = PassProgram(kAmbientMean, "Ambient Occlusion has no effect")))) return failed = true, (void)0;
     const GLuint fbo = BindTargets(g);
     if (gBoundTargets.size() != 2) return;
     const GlTexture &color = *gBoundTargets[0], &depth = *gBoundTargets[1];
-    const int w = std::min((int)g.viewports[0][2], color.desc.width), h = std::min((int)g.viewports[0][3], color.desc.height), step = h > 1200 ? 2 : 1;
-    if (color.target != GL_TEXTURE_2D || depth.target != GL_TEXTURE_2D || gBoundLevels[0] || gBoundLevels[1] || !Prepare(part, GL_R8, (w + step - 1) / step, (h + step - 1) / step)) return;
+    const int w = std::min((int)g.viewports[0][2], color.desc.width), h = std::min((int)g.viewports[0][3], color.desc.height), level = port::settings::Value(port::settings::Occlusion);
+    if (color.target != GL_TEXTURE_2D || depth.target != GL_TEXTURE_2D || gBoundLevels[0] || gBoundLevels[1]) return;
+    // Ultra: each pixel looks for itself, in more directions, and a second time farther away, for what stands beside a wall or under a roof
+    struct Look {
+        int step, samples;
+        float radius, strength;
+    };
+    const Look near{level < 3 && h > 1200 ? 2 : 1, level < 3 ? 14 : 32, 0.8f, level == 1 ? 0.8f : 1.6f}, far{h > 1200 ? 4 : 2, 24, 3.0f, 0.8f};
+    for (int i = 0; i < (level < 3 ? 1 : 2); i++)
+        if (const Look& l = i ? far : near; !Prepare(part[i], GL_R8, (w + l.step - 1) / l.step, (h + l.step - 1) / l.step)) return;
     InvalidateState();
     PassState();
     glf.Disable(GL_SCISSOR_TEST);
-    glf.ProgramUniform1f(cover, 4, g.world.tanX), glf.ProgramUniform1f(cover, 5, g.world.tanY);
-    glf.ProgramUniform1f(cover, 6, g.world.depthA), glf.ProgramUniform1f(cover, 7, g.world.depthB);
-    PassInto(part, cover, depth.id, 0, {step, w, h});
-    glf.BindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
-    glf.Enablei(GL_BLEND, 0);
-    glf.BlendEquationSeparatei(0, GL_FUNC_ADD, GL_FUNC_ADD);
-    glf.BlendFuncSeparatei(0, GL_ZERO, GL_SRC_COLOR, GL_ZERO, GL_ONE);
-    int at = 0;
-    for (int v : {0, step, w, h}) glf.ProgramUniform1i(mean, at++, v);
-    glf.ProgramUniform1f(mean, 4, g.world.depthA), glf.ProgramUniform1f(mean, 5, g.world.depthB);
-    glf.ProgramUniform1f(mean, 6, port::settings::Value(port::settings::Occlusion) == 1 ? 0.8f : 1.6f);
-    PassDraw(mean, part.texture, {0, 0, w, h}, depth.id);
+    for (int i = 0; i < (level < 3 ? 1 : 2); i++) {
+        const Look& l = i ? far : near;
+        glf.Disablei(GL_BLEND, 0);
+        glf.ProgramUniform1f(cover, 4, g.world.tanX), glf.ProgramUniform1f(cover, 5, g.world.tanY);
+        glf.ProgramUniform1f(cover, 6, g.world.depthA), glf.ProgramUniform1f(cover, 7, g.world.depthB);
+        glf.ProgramUniform1i(cover, 8, l.samples), glf.ProgramUniform1f(cover, 9, l.radius);
+        PassInto(part[i], cover, depth.id, 0, {l.step, w, h});
+        glf.BindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
+        glf.Enablei(GL_BLEND, 0);
+        glf.BlendEquationSeparatei(0, GL_FUNC_ADD, GL_FUNC_ADD);
+        glf.BlendFuncSeparatei(0, GL_ZERO, GL_SRC_COLOR, GL_ZERO, GL_ONE);
+        int at = 0;
+        for (int v : {0, l.step, w, h}) glf.ProgramUniform1i(mean, at++, v);
+        glf.ProgramUniform1f(mean, 4, g.world.depthA), glf.ProgramUniform1f(mean, 5, g.world.depthB);
+        glf.ProgramUniform1f(mean, 6, l.strength);
+        PassDraw(mean, part[i].texture, {0, 0, w, h}, depth.id);
+    }
     GpuWrote(*gBoundTargets[0]);
     DrawDone();
     InvalidateState();

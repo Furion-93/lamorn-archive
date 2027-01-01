@@ -266,6 +266,12 @@ int main(int, char**) {
     CHECK(Compare() && Value(ObjectDetail) == 1);  // F4 shows the original
     CHECK(Compare() && Value(ObjectDetail) == 4);
     Reset(ObjectDetail);
+    for (const auto id : {Occlusion, Reflections}) {  // off, low, high, ultra
+        CHECK(Value(id) == 0 && LastPosition(id) == 3);
+        SetPosition(id, 3);
+        CHECK(Value(id) == 3 && !Pending(id) && Compare() && Value(id) == 0 && Compare() && Value(id) == 3);
+        Reset(id);
+    }
     CHECK(!Pending(Speakers));
     SetPosition(Speakers, 1);
     CHECK(Pending(Speakers));

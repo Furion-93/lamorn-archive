@@ -2642,7 +2642,7 @@ static void TestMirror() {
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     std::vector<float> wall(64 * 64 * 4, 10.0f), light(64 * 64 * 4);
     for (int i = 0; i < 64 * 64; i++) light[i * 4] = (i % 64 + 0.5f) / 64, light[i * 4 + 1] = (i / 64 + 0.5f) / 64, light[i * 4 + 3] = 1;
-    float set[8][4] = {{1, 0, 0, 1}, {0, 1, 0, 1}, {0, 0, 1, 0}, {-1.0f, -0.2f, 64, 64}, {1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {48, 0, 0, 0}};
+    float set[8][4] = {{1, 0, 0, 1}, {0, 1, 0, 1}, {0, 0, 1, 0}, {-1.0f, -0.2f, 64, 64}, {1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {48, 60, 0, 0}};
     glUseProgram(prog);
     glUniform1i(glGetUniformLocation(prog, tf.textures[0].name.c_str()), 0);
     glGenTextures(4, tex);
@@ -2673,8 +2673,9 @@ static void TestMirror() {
     glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 16, nullptr);
     glEnableVertexAttribArray(0);
     glViewport(0, 0, 64, 64);
-    for (int round = 0; round < 4; round++) {  // off, on, the camera of the light one step to the left, nothing there but sky
+    for (const int round : {0, 1, 4, 2, 3}) {  // off, on, Ultra, the camera of the light one step to the left, nothing there but sky
         set[2][3] = round ? 1.0f : 0.0f, set[4][3] = round == 2 ? 1.0f : 0.0f;
+        set[7][0] = round == 4 ? 64.0f : 48.0f, set[7][1] = round == 4 ? 150.0f : 60.0f, set[7][2] = set[7][3] = round == 4 ? 4.0f : 0.0f;
         glActiveTexture(GL_TEXTURE1);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, 8, 1, 0, GL_RGBA, GL_FLOAT, set);
         glActiveTexture(GL_TEXTURE2);

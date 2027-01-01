@@ -870,10 +870,13 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
 - Ambient occlusion (nvn/AmbientPass.inc): runs once per image, before the first blended draw without depth write after eight solid draws into an HDR target with depth
   (the game draws depth, solid things, then decals, sky, fog, transparent). Needs the camera: Weather.cpp's wrapper of fn_7100135F98 sends SetWorldCamera (OpWorld) for
   every image; captures made before that command show no effect. Samples outside the picture must not count, or its edges get dark.
+  Ultra: 32 instead of 14 samples, never at half size, and a second pass with a radius of 3 (half size, strength 0.8), multiplied with the first.
 - Reflections (nvn/MirrorPass.inc, `mirror()` in Translate.cpp): the materials read the probe of the room with textureLod(cube, direction in the world, roughness as level);
   the direction is not corrected for the room's size (checked over the shaders in the cache: the last step is one matrix, cb3 [19..21]). mirror() follows it through the depth
   and falls back to the probe. Light of the solid things: from the image before (camera of both in the table mirror_set), for blended draws from the same one. The table is a
   texture: push constants may be only 128 bytes. Pixel shaders of the game then use up to 29 of the 32 samplers a stage may have.
+  Ultra (last row of the table): mirror() sends four rays from places all over the pixel (by dFdx/dFdy of place and direction) and takes their mean; more steps on one ray hardly helped
+  (10 % less single odd pixels, four rays 20 %). mirror_ray() with one ray has to stay as it is: Low and High were the same to the bit before and after.
 - Soft shadow edges: every compare with a flat shadow map in a pixel shader is `shade()` (Translate.cpp), uniform shadow_soft (location 2) = width and grid in texels. Lights have
   maps of 128 or 256 or a square from 64 in the common map; the filter narrows towards each line of the 32 grid, else it reads the neighbour's square and draws thin lines.
 - Field of view (launcher/View.cpp, MP4_FOV): fn_7100153878 makes projection and culling planes of a camera from its vertical angle

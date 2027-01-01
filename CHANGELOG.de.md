@@ -33,6 +33,9 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   wir es noch nicht messen
 - **Weniger Arbeit für den Prozessor (Vulkan):** Was das Spiel zeichnet, an den Grafiktreiber zu übergeben, braucht etwa ein Fünftel weniger
   Prozessorzeit. Gemessen ist das mit Testbildern auf einem Software-Treiber; wie viel mehr Bilder pro Sekunde das im Spiel bringt, ist noch nicht gemessen
+- **Spiegelungen und Umgebungsverdeckung haben eine Stufe „Ultra“:** Spiegelungen bekommen glattere Kanten und flimmern weniger, und auch große
+  Ecken und Nischen werden dunkler, nicht nur kleine. Gedacht für schnelle Grafikkarten; „Niedrig“ und „Hoch“ sehen aus wie bisher. Was es auf einer
+  echten Grafikkarte kostet, konnten wir nicht messen
 - **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes
 - **Maus als Bewegungssensor:** Der Zeiger hält am Bildrand an und kommt sofort zurück, und keine Bewegung geht verloren. Bisher verschob sich das
   Zielen mit der Zeit

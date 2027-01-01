@@ -32,6 +32,9 @@ What changed for players and for people who work on the code. The newest changes
   graphics card yet
 - **Less work for the processor (Vulkan):** handing what the game draws to the graphics driver takes about a fifth less processor time. That is
   measured with test pictures on a software driver; how many more pictures per second the game gets from it is not measured yet
+- **Reflections and ambient occlusion have a level "Ultra":** reflections have smoother edges and flicker less, and large corners and niches get
+  darker as well, not only the small ones. Made for fast graphics cards; "Low" and "High" look as before. We could not measure on a real graphics
+  card what it costs
 - **Wide field of view:** rooms and objects no longer pop in and out at the sides of the picture
 - **Mouse as motion sensor:** the pointer stops at the edge of the picture and comes back at once, and no movement is lost. Before, aiming drifted
   away over time

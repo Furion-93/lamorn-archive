@@ -5552,8 +5552,8 @@ static void Run() {
             nvnColorStateSetBlendEnable(&blended, 0, 1);
             const auto depthAt = [](float z) { return 0.046875f + 0.953125f * (2.0f - 0.2f / z) * 0.5f; };
             const float ones[4] = {1, 1, 1, 1};
-            float beside[3] = {};
-            for (int level = 0; level < 3; level++) {
+            float beside[4] = {};
+            for (int level = 0; level < 4; level++) {
                 port::settings::SetPosition(port::settings::Occlusion, level);
                 port::settings::SetPosition(port::settings::Reflections, level);  // its passes run too and leave the picture as it is
                 nvnQueuePresentTexture(&queue, &window, 0);  // a new image
@@ -5597,7 +5597,7 @@ static void Run() {
                 std::printf("ambient occlusion %d: beside the box %.3f, on it %.3f, far away %.3f, cannon %.3f, sky %.3f\n", level, beside[level], red11(400, 216), red11(60, 216), red11(380, 10), red11(380, 420));
                 CHECK(red11(400, 216) > 0.97f && red11(60, 216) > 0.97f && red11(380, 10) == 1.0f && red11(380, 420) == 1.0f);
             }
-            CHECK(beside[0] == 1.0f && beside[1] < 0.95f && beside[2] < beside[1] && beside[2] > 0.2f);
+            CHECK(beside[0] == 1.0f && beside[1] < 0.95f && beside[2] < beside[1] && beside[2] > 0.2f && beside[3] < beside[2] && beside[3] > 0.2f);
             port::settings::Reset(port::settings::Occlusion);
             port::settings::Reset(port::settings::Reflections);
             nvnQueuePresentTexture(&queue, &window, 0);

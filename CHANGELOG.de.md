@@ -6,6 +6,9 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Eine zweite schwerere Herausforderung** (WIP): Die zweite Drohne im Basislager fragt jetzt, welcher Boss es sein soll. Neu ist der von Fury Green,
+  schneller und mit mehr Ranken, mit eigener Bestzeit. Bisher nur in Testläufen mit Hilfen gespielt: Schreib uns gern, ob er zu schwer oder zu leicht ist
+- **Schwerere Herausforderung, behoben:** Nach einem Hänger beim Auftritt des Bosses konnten die Anzeigen den ganzen Kampf über fehlen
 - **Klareres Pausemenü:** Nicht gewählte Zeilen sind heller, und die Namen in der Datenbank haben einen dunklen Rand. Unter L und R stehen die Namen
   der Nachbarseiten
 - **Was noch fehlt:** Die Übersicht und das Inventar zeigen die gefundenen Erweiterungen pro Gebiet, zum Beispiel 2/17, ohne die Orte zu verraten. Im

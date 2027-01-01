@@ -16,7 +16,7 @@ layout(location = 16) uniform float size; layout(location = 17) uniform float wi
 layout(location = 19) uniform float trailX; layout(location = 20) uniform float trailY; layout(location = 21) uniform float rage;
 layout(location = 22) uniform float turned; layout(location = 23) uniform float strict; layout(location = 24) uniform float wave;
 layout(location = 25) uniform float wavy; layout(location = 26) uniform float arcs; layout(location = 27) uniform uint colour;
-layout(location = 28) uniform uint tips; layout(location = 29) uniform uint cores;
+layout(location = 28) uniform uint tips; layout(location = 29) uniform uint cores; layout(location = 30) uniform float breaks;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
 vec3 back, own, tip, core;  // Ready: against the way she looks; the colours
@@ -76,6 +76,19 @@ float Embers(vec2 d, float size, float speed) {  // small lights that rise, sway
     float own = Hash(cell), life = fract(seconds * (0.5 + own) + own * 7.0), big = 0.45 + 0.75 * Hash(cell + 5.3) * Hash(cell + 1.9);
     vec2 at = q - cell - 0.2 - 0.6 * vec2(Hash(cell + 3.1), Hash(cell + 7.7));
     return step(0.84 - 0.24 * rage, own) * smoothstep(0.12 * big, 0.0, length(at * vec2(1.35, 0.5))) * sin(life * 3.14159) * (1.0 - 0.6 * life);
+}
+float Splinters(vec2 d) {  // of the aura that has burst: sharp pieces that turn, quick at first, and go out; three rings of them. Each stays within its part of the ring
+    float far = length(d), turn = atan(d.y, d.x) / 6.2831853 + 0.5, sum = 0.0;
+    for (int ring = 0; ring < 3; ring++) {
+        float count = 11.0 + 5.0 * float(ring), at = turn * count, cell = floor(at);
+        vec2 seed = vec2(cell + 1.7, float(ring) * 13.0 + 2.0);
+        float luck = Hash(seed), out_ = 0.12 + (0.35 + 1.05 * luck) * (1.0 - exp(-3.2 * breaks)), spin = (Hash(seed + 4.1) - 0.5) * 9.0 * breaks + luck * 6.0;
+        vec2 p = vec2((at - cell - 0.35 - 0.3 * Hash(seed + 8.3)) * 6.2831853 / count * far, far - out_);
+        p = vec2(cos(spin) * p.x - sin(spin) * p.y, sin(spin) * p.x + cos(spin) * p.y);
+        float big = min((0.035 + 0.07 * Hash(seed + 6.7)) * (1.0 - 0.6 * breaks), 1.75 * out_ / count), off = max(abs(p.x) * 2.4 + p.y * 0.8, -p.y * 1.3) / big;  // a long triangle
+        sum += (smoothstep(1.0, 0.75, off) * (0.55 + 0.6 * smoothstep(0.55, 0.95, off)) + 0.25 * exp(-max(off - 1.0, 0.0) * 1.6) * smoothstep(0.0, 0.15, min(at - cell, 1.0 - at + cell))) * step(0.25, Hash(seed + 2.9));
+    }
+    return sum * smoothstep(0.0, 0.03, breaks) * smoothstep(1.0, 0.45, breaks);
 }
 void Ready() {
     vec3 right = vec3(rx, ry, rz), up = vec3(ux, uy, uz), middle = vec3(ex, ey - high / 2.0, ez);
@@ -155,6 +168,7 @@ void main() {
         c += mix(own, core, 0.35) * pow(rim, 2.6) * run * body * amount * beat * (0.75 + 0.5 * rage);
         c += mix(own, core, 0.8) * Arc(d + 5.0, 0.005) * body * arcs * 1.8;
     }
+    if (breaks > 0.0 && here > away - wide) c += Flame(min(Splinters(d), 1.2)) * 2.2 * edge;
     color = vec4(clamp(pow(c, vec3(1.0 / 2.2)), 0.0, 1.0), was.a);
 })"};
 void Aura(GpuState& g, const AuraCmd& c) {
@@ -191,6 +205,7 @@ void Aura(GpuState& g, const AuraCmd& c) {
         for (int i = 0; i < 3; i++) packed |= (GLuint)std::lround(std::clamp(colour[i], 0.0f, 1.0f) * 255) << 8 * i;
         glf.ProgramUniform1ui(program, at++, packed);
     }
+    glf.ProgramUniform1f(program, at, a.breaks);
     PassDraw(program, before.copy, before.at, world->id);
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     TargetsWritten();

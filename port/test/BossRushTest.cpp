@@ -787,7 +787,12 @@ int main() {
     };
     CHECK(phase(0) == 1 && phase(1) == 1 && phase(1) == 2 && phase(2) == 2 && phase(2) == 2);
     At<int>(sPhases, kPhase) = 2, At<float>(sModel, kPace) = 1, Pass(0.1);
-    CHECK(mp4x_bossrush_aura(&aura) && aura.wavy > 0.2f && aura.arcs == 1);  // a wave as it begins, and wild for a moment
+    CHECK(mp4x_bossrush_aura(&aura) && aura.wavy > 0.2f && aura.arcs == 1 && aura.breaks == 0);  // a wave as it begins, and wild for a moment
+    CHECK(mp4x_bossrush_speed() == kTurns && gEx.tone == kTurns && mp4x_bossrush_pace() == 1);  // slow, sound and all, with the displays
+    sPaused = true, Pass(0.05);
+    CHECK(mp4x_bossrush_speed() == 1 && gEx.tone == 1);
+    sPaused = false, Pass(kHeld);
+    CHECK(mp4x_bossrush_speed() == 1);
     Pass(3);
     CHECK(mp4x_bossrush_aura(&aura) && aura.wavy == 0 && aura.arcs < 1 && aura.core[1] > 0.8f && aura.tip[0] > 0.8f);
     CHECK(gEx.phase == 2 && !gEx.fury && aura.amount < 1);
@@ -799,7 +804,10 @@ int main() {
     CHECK(!mp4x_bossrush_shows(kEntrance.bytes));
     CHECK(sBegun == started + 2 && Fights() && !gEx.fury);
     mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), slowly(0.5);
-    CHECK(mp4x_bossrush_aura(&aura) && aura.amount > 0 && aura.amount < 0.95f);  // it goes out with him
+    CHECK(mp4x_bossrush_aura(&aura) && aura.amount > 0 && aura.amount < 0.1f && aura.breaks > 0.2f && aura.breaks < 0.5f && aura.wave > 5 && gEx.tone == kDeep);  // it bursts
+    gRun.blow = false, gPace = 1, Pass(0.05);  // ended early: it does not come back whole
+    CHECK(!mp4x_bossrush_aura(&aura));
+    gRun.blow = true, gPace = kSlow;
     slowly(kBlow + kFades + 0.5);
     CHECK(!On() && !gVisitsEx);
     CHECK(kCamp.Is(sTo) && !gNews.empty());

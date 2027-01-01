@@ -38,6 +38,7 @@
 #include <mutex>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Bosses.h"
@@ -999,7 +1000,7 @@ bool mp4x_bossrush_visits() { return gVisits && !gHome.empty(); }
 void mp4x_bossrush_left() {
     if (gVisits) port::Log("boss rush: left for the title"), Forget();
     gCamp = {};
-    EndEx();
+    EndEx(), EndBlow();
 }
 void mp4x_bossrush_home() { gCamp.visit = Visit::Returns, gRun.leaves = 0; }
 // While she is away from the player's own game, nothing goes into its file
@@ -1021,7 +1022,7 @@ Health __wrap__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInf
     return health;
 }
 float mp4x_bossrush_pace() { return gPace; }
-float mp4x_bossrush_speed() { return port::SoundPace(std::min(gEx.pace, 1.0f)), gPace * gEx.pace; }
+float mp4x_bossrush_speed() { return port::SoundPace(gEx.tone), gPace * gEx.pace; }
 bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle) { return IsEx() && At<u32>(world, 8) == 1 && IntroEye(gEx, matrix, angle); }
 float mp4x_bossrush_harder(bool player) { return Fights() ? player ? kHurts : kTough : 1; }
 // He is a phase ahead of his health; but when it has just changed the script that chooses his attacks asks first, and gets the true one

@@ -332,6 +332,6 @@ void StopLinks() {  // before FinishStores: what is linked still goes to the cac
     CollectLinks(false);
     w.usable = 0;  // after the end the game's threads may still draw
     w.jobs.clear(), w.preload.clear(), w.finished.clear(), w.hurried = 0;
-    gLinkJobs.clear(), gAheadOpen = 0;
+    gLinkJobs.clear(), gKnownLinks.clear(), gAheadOpen = 0;
     w.current = nullptr;
 }

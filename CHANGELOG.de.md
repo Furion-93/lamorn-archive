@@ -101,6 +101,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - Behoben: Die PC-Version beantwortete vier Aufrufe des Spiels mit 0. Dadurch waren Drehwinkel in manchen Animationen falsch, und einzelne Töne
   konnten stumm bleiben
 - **Schnellmenü:** „Spiel beenden“ ist der letzte Eintrag. Es fragt vorher nach, weil der Fortschritt seit dem letzten Speichern verloren geht
+- **Weniger Arbeit für den Prozessor:** Das Zeichnen braucht in unseren zwei Testszenen rund 5 % weniger Prozessorzeit. 3D-Modelle werden nur noch einmal statt für jeden
+  Durchgang durchsucht, Speicher für Kopien wird wiederverwendet, und Shader-Texte sind in etwa einem Drittel der Zeit angepasst. Die Shader-Caches bleiben gültig. Gemessen ohne echte Grafikkarte
 
 ## v0.4.2 (2026-12-30)
 

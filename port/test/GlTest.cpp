@@ -83,6 +83,9 @@ struct ShaderData {
     const void* control;
 };
 
+namespace port::nvn {
+bool PoolMemoryMapped(const void* address, size_t size);  // NvnInternal.h
+}
 using B = uint8_t;
 static PFNNVNGENERICFUNCPTRPROC (*gGetProc)(const NVNdevice*, const char*);
 template <typename F>
@@ -2999,7 +3002,11 @@ static void Run() {
     CHECK(sp[0] == 0 && sp[256 * 256 - 1] == 0);
     for (size_t i = 0; i < 0x10000; i += 4) std::memcpy(&pages[0x20000 + i], "\x00\xFF\x00\xFF", 4);
     Mapping map{&physicalPool, 0x20000, 0x10000, 0x10000, 0};  // the tile at (1, 0)
+    const auto mapped = [&](size_t at, size_t size) { return port::nvn::PoolMemoryMapped(&pages[at], size); };
+    CHECK(!mapped(0, pages.size()));
     CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 1, &map));
+    CHECK(mapped(0x20000, 1) && mapped(0x2FFFF, 1) && mapped(0x1FFFF, 2) && mapped(0, pages.size()));
+    CHECK(!mapped(0, 0x20000) && !mapped(0x30000, 0x10000));
     nvnTextureReadTexels(&sparse, nullptr, &whole, sp.data());
     const uint32_t green = 0xFF00FF00u;
     CHECK(sp[127] == 0 && sp[128] == green && sp[127 * 256 + 255] == green && sp[128 * 256 + 128] == 0);
@@ -3038,6 +3045,15 @@ static void Run() {
     CHECK(reds == 512 && blacks == 1536);
     Mapping unmap{nullptr, 0, 0x10000, 0x10000, 0};
     CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 1, &unmap));
+    CHECK(!mapped(0, pages.size()));
+    {
+        const Mapping two[3] = {{&physicalPool, 0, 0x40000, 0x10000, 0}, {&physicalPool, 0x30000, 0x50000, 0x10000, 0}, {&physicalPool, 0, 0x60000, 0x10000, 0}};
+        CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 3, two));
+        CHECK(mapped(0xFFFF, 1) && !mapped(0x10000, 0x20000) && mapped(0x2FFFF, 2) && mapped(0x3FFFF, 1));
+        const Mapping none[2] = {{nullptr, 0, 0x40000, 0x20000, 0}, {nullptr, 0, 0x60000, 0x10000, 0}};
+        CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 1, none) && mapped(0, 1) && !mapped(0x10000, 0x30000));  // still mapped once
+        CHECK(nvnMemoryPoolMapVirtual(&virtualPool, 2, none) && !mapped(0, pages.size()));
+    }
     sparseDraw();
     count();
     CHECK(reds == 0 && blacks == 2048);
@@ -4053,6 +4069,18 @@ static void Run() {
                 nvnCommandBufferDrawElements(&levelCb, 4, 1, 9, base + 0x31080);
                 nvnCommandBufferSetPrimitiveRestart(&levelCb, 0, 0xFFFF);
             }), 1);
+            // other indices at the same place for the next submit: looked through again. In one submit the same ones with another base vertex
+            {
+                const uint16_t near16[6] = {0, 1, 2, 0, 2, 3};  // mesh 0
+                std::memcpy(at8, near16, 12);
+                CheckBlocks(picture([&] { nvnCommandBufferDrawElements(&levelCb, 4, 1, 6, base + 0x31000); }), 1);
+                std::memcpy(at8, far16, 12);
+                CheckBlocks(picture([&] { nvnCommandBufferDrawElements(&levelCb, 4, 1, 6, base + 0x31000); }), 1);
+                CheckBlocks(picture([&] {
+                    nvnCommandBufferDrawElementsBaseVertex(&levelCb, 4, 1, 6, base + 0x100, 77 * 256);
+                    nvnCommandBufferDrawElementsBaseVertex(&levelCb, 4, 1, 6, base + 0x100, 99 * 256);
+                }), 2);
+            }
             // several draws from one copy, one of them again and one with the tail of the memory
             CheckBlocks(picture([&] {
                 nvnCommandBufferDrawElements(&levelCb, 4, 1, 6, base + 0x31000);

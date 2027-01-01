@@ -204,6 +204,10 @@ int Fsr3Share() {
     return side != 100 && settings::Value(settings::Upscaler) == 3 && gVulkanRuns ? std::min(side, 100) : 0;
 }
 void Fsr3Failed() { gFsr3Failed = true; }
+float WorldShare(int percent, int height) {
+    const float side = std::min((float)percent / 100.0f, (float)(height / 4 * 4 - 1) / (float)height);  // one line less: the game rounds it up again
+    return side * side;
+}
 
 void PictureSize(int* width, int* height) {
     const uint64_t size = gPicture;

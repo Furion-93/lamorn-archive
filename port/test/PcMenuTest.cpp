@@ -909,6 +909,11 @@ int main(int, char**) {
         const auto alpha = [](const std::vector<uint8_t>& q, int x, int y) { return q[(size_t)(y * 80 + x) * 4 + 3]; };
         CHECK(alpha(plain, 25, 25) == 255 && alpha(plain, 40, 40) == 0 && alpha(plain, 0, 0) == 0 && alpha(lit, 0, 0) == 0 && alpha(lit, 12, 25) > alpha(plain, 12, 25));
         for (int i = 0; i < 80; i++) CHECK(alpha(lit, i, 25) == alpha(lit, 79 - i, 25) && alpha(lit, i, 25) == alpha(lit, 25, i));
+        // the bike's: two wheels open in the middle on one line, a body between and above them, clear at the edge. The lowest row comes first
+        pcmenu::DrawBike(plain.data(), 80, 80, false), pcmenu::DrawBike(lit.data(), 80, 80, true);
+        for (const int x : {19, 61}) CHECK(alpha(plain, x, 33) == 0 && alpha(plain, x, 23) == 255 && alpha(plain, x - 10, 33) == 255 && alpha(plain, x + 10, 33) == 255);
+        CHECK(alpha(plain, 40, 52) == 255 && alpha(plain, 40, 11) == 0 && alpha(plain, 78, 61) == 0);
+        for (int i = 0; i < 80; i++) CHECK(!alpha(lit, i, 0) && !alpha(lit, i, 79));
     }
     // the pages of single modes: not in the list, a row of "GameMode" leads to each, and back leads there
     {
@@ -924,7 +929,7 @@ int main(int, char**) {
             if (parent < 0) continue;
             CHECK((all[(size_t)parent].key == "GameMode" || all[(size_t)parent].key == "Graphics" || all[(size_t)n].key == "GameControls") && leads(pages[(size_t)parent + 1], n) == 1 && ++below);
         }
-        CHECK(below == 6 && (int)pages.size() <= pcmenu::kPages);
+        CHECK(below == 7 && (int)pages.size() <= pcmenu::kPages);
         for (const auto& e : pages[0]) CHECK(e.label == all[(size_t)e.n].key);
     }
     // a setting is on one page only, and its name leads to it
@@ -1080,9 +1085,9 @@ int main(int, char**) {
         CHECK(are(1, 1, 1, 1) && Pending(LiveAll));
         // one page has all of them, the switch first
         const auto& all = pcmenu::Categories();
-        const auto page = std::find_if(all.begin(), all.end(), [](const auto& c) { return c.key == "GameMode"; });
+        const auto page = std::find_if(all.begin(), all.end(), [](const auto& c) { return c.key == "ScenesPage"; });
         const auto row = std::find_if(page->entries.begin(), page->entries.end(), [](const auto& e) { return e.row == pcmenu::Row::Setting && e.n == LiveAll; });
-        CHECK(page->entries.end() - row > 3 && row[1].n == IntroFlight && row[2].n == LiveEnding && row[3].n == LiveScenes);
+        CHECK(page->entries.end() - row > 4 && row[2].n == IntroFlight && row[3].n == LiveEnding && row[4].n == LiveScenes);
         for (Id id : {IntroFlight, LiveEnding, LiveScenes}) Reset(id);
         CHECK(are(0, 0, 0, 0));
         // a profile leaves them alone, as all of this page
@@ -1093,6 +1098,32 @@ int main(int, char**) {
         CHECK(are(1, 1, 1, 1));
         profiles::Delete(3);
         SetPosition(LiveAll, 0);
+    }
+    // one row for the mode: it follows the three switches, and sets them
+    {
+        const auto are = [](int mode, int free, int rush, int rando) { return Value(PlayMode) == mode && Value(FreeGame) == free && Value(BossRush) == rush && Value(Randomizer) == rando; };
+        const int seed = Value(RandoSeed);
+        CHECK(are(kPlayNormal, 0, 0, 0) && !Pending(PlayMode) && !Differs(PlayMode));
+        SetPosition(PlayMode, kPlayRush);
+        CHECK(are(kPlayRush, 0, 1, 0) && Pending(PlayMode) && Differs(PlayMode));
+        SetPosition(PlayMode, kPlayRando);
+        CHECK(are(kPlayRando, 0, 0, 1) && Seed());
+        SetPosition(PlayMode, kPlayFree);
+        CHECK(are(kPlayFree, 1, 0, 0));
+        SetPosition(BossRush, 1);
+        CHECK(are(kPlayRush, 0, 1, 0));
+        Flush();
+        CHECK(File(path).find("PlayMode") == std::string::npos && File(path).find("BossRush = 1") != std::string::npos);
+        Load();
+        CHECK(are(kPlayRush, 0, 1, 0) && !Pending(PlayMode));
+        SetPosition(PlayMode, kPlayNormal);
+        CHECK(are(kPlayNormal, 0, 0, 0) && Pending(PlayMode));
+        SetPosition(FreeGame, 1), Reset(PlayMode);
+        CHECK(are(kPlayNormal, 0, 0, 0));
+        SetPosition(FreeGame, 1), Reset(FreeGame);
+        CHECK(are(kPlayNormal, 0, 0, 0));
+        SetPosition(RandoSeed, seed), Flush(), Load();
+        CHECK(!Pending(PlayMode));
     }
     Advice();
     // the end: after the settings are written, once, and it says whether to start again

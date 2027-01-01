@@ -25,6 +25,12 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   es zur nächsten Kategorie mit einem neuen Eintrag
 - **Titelmenü:** Die Zeilen in den Optionen sind besser lesbar
 - **Schnellmenü:** Es verdeckt die Waffenanzeige nicht mehr
+- **Seite „Spielmodus“:** Die Seite der PC-Einstellungen ist in Gruppen geordnet. Freies Spiel, Boss-Rush und Randomizer sind jetzt eine Auswahl, weil nur
+  eines davon an sein kann. Die Echtzeit-Szenen haben eine eigene Seite
+- **Hängender Cursor in den PC-Einstellungen:** Wer eine Seite verließ und wieder öffnete, sah den Cursor manchmal nicht mehr, und das Scrollen ging nicht
+- **Neues Ziel auf der Karte:** Markiert die Story einen Ort, öffnet sich das Pausemenü wieder auf der Karte und zeigt ihn. Die Einstellung, die
+  sich die letzte Seite merkt, kam dazwischen
+- **Seite „Vi-O-La“:** Im Pausemenü steht dort ein Bild des Motorrads statt des amiibo-Zeichens
 
 ## v0.5.0 (2027-01-01)
 

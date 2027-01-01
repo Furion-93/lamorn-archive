@@ -51,7 +51,7 @@ struct Uses {
 
 IntegerUse FindIntegers(const port::shader::Translation& t) {
     IntegerUse all;
-    const std::string_view text = t.glsl;
+    const std::string_view text = t.glsl.str();
     size_t p = text.find("void main()");
     if (!t.ok || p == std::string_view::npos) return all;
     std::vector<std::string_view> lines;

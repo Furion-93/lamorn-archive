@@ -3367,7 +3367,7 @@ static void TestCodeOffset() {
     for (const auto& c : cases) {
         Translation t = Translate(c.bin.data(), c.bin.size());
         size_t offset = CodeOffset(c.bin.data(), c.bin.size());
-        if (offset != c.offset || t.stage != c.stage || !t.ok || !t.warnings.empty() || t.glsl != plain[c.stage == Stage::Vertex]) {
+        if (offset != c.offset || t.stage != c.stage || !t.ok || !t.warnings.empty() || t.glsl.str() != plain[c.stage == Stage::Vertex]) {
             std::fprintf(stderr, "code offset, %s: 0x%zX, stage %d, %zu warnings (%s)\n", c.what, offset, (int)t.stage,
                          t.warnings.size(), t.warnings.empty() ? "" : t.warnings[0].c_str());
             gFailures++;

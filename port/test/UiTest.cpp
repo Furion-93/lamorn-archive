@@ -17,6 +17,7 @@
 #include "../src/hid/Battery.h"
 #include "../src/nvn/QualityTest.h"
 #include "port/Advice.h"
+#include "port/Memory.h"
 #include "../src/nvn/ShaderProgress.h"
 #include "Check.h"
 #include "port/Pause.h"
@@ -124,6 +125,11 @@ int main(int, char**) {
         CHECK(level(Card::Integrated, 0, 16000, 8) == kLowLevel && level(Card::Integrated, 0, 16000, 4) == kHandheldLevel && level(Card::Integrated, 0, 6000, 8) == kHandheldLevel);
         CHECK(level(Card::Software, 0, 64000, 32) == kHandheldLevel && level(Card::Unknown, 0, 4000, 2) == kNoLevel);
 
+        using port::memory::IsLittle, port::memory::ProgramsAhead;
+        CHECK(!IsLittle(0) && IsLittle(4000) && IsLittle(7600) && IsLittle(8192) && !IsLittle(12000) && !IsLittle(16000));
+        CHECK(ProgramsAhead(7600) == 128u << 20 && ProgramsAhead(0) == 512u << 20 && ProgramsAhead(12000) == 750u << 20 && ProgramsAhead(32000) == 1024u << 20);
+        const auto memory = port::memory::Now();
+        CHECK(memory.process > 1 << 20 && memory.process < memory.total && memory.free > 0 && memory.free <= memory.total);
         CHECK(SlowerRate(60, 16.7, 16) == 0 && SlowerRate(0, 17, 0) == 0 && SlowerRate(120, 12, 11) == 0);  // below its own limit, but the game keeps its speed
         CHECK(SlowerRate(60, 22, 21) == 40 && SlowerRate(60, 22, 9) == 30 && SlowerRate(60, 30, 29) == 30);  // the card; the processor; both rates too high but one
         CHECK(SlowerRate(60, 19, 0) == 40 && SlowerRate(60, 22, 0) == 30);                                   // not known

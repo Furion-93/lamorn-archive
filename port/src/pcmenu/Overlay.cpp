@@ -115,7 +115,10 @@ void AddFonts(std::ifstream& f, const Bytes& toc, Overlay* o, uint64_t* at) {
 void Append(Overlay* o, uint64_t* at, size_t entry, Bytes data) {
     const uint64_t size = data.size();
     o->parts.emplace_back((int64_t)entry + 28, Pack(*at, size, size, (uint64_t)0));
-    data.append((32 - (*at + size) % 32) % 32, '\0');
+    const size_t padding = (32 - (*at + size) % 32) % 32;
+    data.reserve(size + padding);  // append alone takes twice the size, and these stay: some 50 MB
+    data.append(padding, '\0');
+    data.shrink_to_fit();
     const uint64_t next = *at + data.size();
     o->parts.emplace_back((int64_t)*at, std::move(data));
     *at = next;

@@ -62,6 +62,7 @@
 #include "port/Advice.h"
 #include "port/DynamicScale.h"
 #include "port/Journey.h"
+#include "port/Memory.h"
 #include "port/Pause.h"
 #include "port/Port.h"
 #include "port/Settings.h"
@@ -2021,12 +2022,12 @@ bool MemoryShort() {
 
 // Bytes of textures uploaded ahead that no draw has used yet. Most of the title's are never drawn: 1 GiB was full with
 // them, and the textures of the next room waited for their draw. So a quarter of the card's memory, 1 to 4 GiB; 1 GiB
-// where the driver does not tell its size.
+// where the driver does not tell its size. Half of that if the "card" is part of the processor in a PC with little memory: it takes it from there.
 size_t AheadLimit() {  // GL thread
     static const size_t limit = [] {
         GLint kib = 0;
         if (gMemoryInfo) glf.GetIntegerv(0x9047 /*GL_GPU_MEMORY_INFO_DEDICATED_VIDMEM_NVX*/, &kib);
-        return (size_t)std::max(0, EnvInt("MP4_GL_AHEAD_MB", std::clamp(kib / 4096, 1024, 4096))) << 20;
+        return (size_t)std::max(0, EnvInt("MP4_GL_AHEAD_MB", port::memory::Little() && port::vk::CardKind() == (int)port::advice::Card::Integrated ? 512 : std::clamp(kib / 4096, 1024, 4096))) << 20;
     }();
     return limit;
 }
@@ -2614,7 +2615,7 @@ void CreateRing(size_t size) {
 
 // The ring has to hold the images the GPU is behind (two or three), else the copies wait for it in every image though
 // there is other work to do. Rooms differ: some 10 to 40 MiB per image.
-constexpr size_t kMostRing = 512 << 20;
+const size_t kMostRing = port::memory::Little() ? 256 << 20 : 512 << 20;
 size_t gRingAsked = 0, gRingPerImage = 0, gRingWanted = 0;  // bytes reserved in all, in the last image; the size to grow to
 void MeasureRing() {  // at a present
     static const bool fixed = std::getenv("MP4_GLRING_KB") != nullptr;
@@ -3441,8 +3442,8 @@ std::unordered_map<std::string, SharedProgram> gShared;  // by ProgramCacheKey
 size_t gSharedIdle = 0;
 std::atomic<uint64_t> gSharedHits{0};
 int gShareOn = -1;  // -1: MP4_GL_SHARE (default on); gl::SetSharedPrograms
-constexpr size_t kIdlePrograms = 6000;
-constexpr size_t kPreload = 4000;  // OpenGL: the newest of the binary cache; some 80 KB each
+constexpr size_t kIdlePrograms = 6000, kIdleProgramsLittle = 1500;  // the latter: port/Memory.h
+constexpr size_t kPreload = 4000, kPreloadLittle = 1000;  // OpenGL: the newest of the binary cache; some 80 KB each. Fewer than may be idle
 size_t gPreloaded = 0;             // programs that came ahead
 // Vulkan: as much of the cache as this computer's memory has room for (MP4_GL_PRELOAD_MB). A program is there in 1.6 ms of a
 // thread, one that has to be looked for when a room needs it comes too late for the first images
@@ -3450,7 +3451,7 @@ int PreloadSet() {  // also with a software renderer (tests)
     static const int mb = EnvInt("MP4_GL_PRELOAD_MB", -1);
     return mb;
 }
-size_t PreloadBytes() { return (size_t)(PreloadSet() >= 0 ? PreloadSet() : std::clamp(SDL_GetSystemRAM() / 16, 512, 1024)) << 20; }
+size_t PreloadBytes() { return PreloadSet() >= 0 ? (size_t)PreloadSet() << 20 : port::memory::ProgramsAhead(port::memory::Mib()); }
 // A software renderer keeps the machine code of every program in this process (some MB each): 1000 programs loaded
 // ahead took 2 GB, and a level that needs 12 GB was killed for lack of memory. There only a few stay, none come ahead.
 constexpr size_t kIdleProgramsSoftware = 64;
@@ -3478,7 +3479,10 @@ void ReleaseShared(SharedProgram* s) {
 }
 
 void DropIdlePrograms() {  // GL thread, once per present
-    const size_t limit = gSoftwareRenderer ? kIdleProgramsSoftware + gPreloaded : std::max(kIdlePrograms, gPreloaded + 2000);
+    // what came ahead stays until it is used: the oldest go first, and those are it
+    const size_t limit = gSoftwareRenderer          ? kIdleProgramsSoftware + gPreloaded
+                         : port::memory::Little() ? std::max(kIdleProgramsLittle, gPreloaded + 500)
+                                                  : std::max(kIdlePrograms, gPreloaded + 2000);
     if (gSharedIdle <= limit) return;
     std::vector<std::pair<uint64_t, const std::string*>> idle;
     for (const auto& [key, s] : gShared)
@@ -3528,7 +3532,8 @@ void PreloadPrograms() {  // GL thread, once per present
         for (std::filesystem::directory_iterator it(port::HostPath(dir), ec), end; !ec && it != end; it.increment(ec))
             if (it->path().extension() == ".bin") all.push_back({it->last_write_time(bad), it->path().filename().string()});
         std::sort(all.begin(), all.end());
-        if (!gVulkan && all.size() > kPreload) all.erase(all.begin(), all.end() - kPreload);
+        const size_t most = port::memory::Little() ? kPreloadLittle : kPreload;
+        if (!gVulkan && all.size() > most) all.erase(all.begin(), all.end() - (ptrdiff_t)most);
         for (auto& [time, name] : all) files.push_back(std::move(name));
         if (!gVulkan) port::Log("gl: %zu programs of the shader cache are loaded ahead", files.size());  // else the link thread knows
     }
@@ -5815,7 +5820,7 @@ void KnowComputer() {  // for port/Advice.h
     else if (nvidia) c.card = Card::Discrete;
     else if (text(GL_VENDOR).find("Intel") != std::string::npos && c.cardName.find("Arc") == std::string::npos) c.card = Card::Integrated;
     if (c.card == Card::Discrete) c.videoMemory = (uint64_t)std::max(kib, 0) << 10;
-    c.memoryMib = SDL_GetSystemRAM(), c.threads = SDL_GetCPUCount();
+    c.memoryMib = port::memory::Mib(), c.threads = SDL_GetCPUCount();
     port::advice::Know(c);
 }
 
@@ -5832,7 +5837,7 @@ void Setup() {
 #endif
     copies::Start();
     // Most levels end at 256 MiB, Sol Valley at 512 (MeasureRing), and growing took 0.2 s in the middle of a room (log of an RX 7600)
-    const int ram = gSoftwareRenderer ? 0 : SDL_GetSystemRAM();
+    const int ram = gSoftwareRenderer ? 0 : port::memory::Mib();
     CreateRing((size_t)std::max(256, EnvInt("MP4_GLRING_KB", (ram >= 15000 ? 512 : ram >= 12000 ? 256 : 64) << 10)) << 10);
     glf.CreateVertexArrays(1, &gVao);
     glf.GetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &gUniformAlign);

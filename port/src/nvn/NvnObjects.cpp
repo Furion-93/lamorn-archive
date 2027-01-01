@@ -1055,7 +1055,7 @@ void DumpShader(const uint8_t* program, size_t size, const void* control, const 
     std::filesystem::path path = std::filesystem::path(dir) / base;
     if (std::filesystem::exists(path.string() + ".glsl")) return;
     std::ofstream(path.string() + ".bin", std::ios::binary).write(reinterpret_cast<const char*>(program), (std::streamsize)used);
-    std::ofstream(path.string() + ".glsl") << t.glsl;
+    std::ofstream(path.string() + ".glsl") << t.glsl.str();
     if (control) std::ofstream(path.string() + ".control", std::ios::binary).write(static_cast<const char*>(control), 0x800);
     std::ofstream txt(path.string() + ".txt");
     for (const std::string& w : t.warnings) txt << "warning: " << w << "\n";
@@ -1089,7 +1089,7 @@ void OverrideGlsl(uint64_t hash, port::shader::Translation& t) {
     std::snprintf(base, sizeof(base), "/%016llx.glsl", (unsigned long long)hash);
     std::ifstream in(port::HostPath(std::string(dir) + base), std::ios::binary);
     if (!in) return;
-    t.glsl.assign((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    t.glsl = std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     port::Log("nvn: GLSL of shader %016llx replaced from %s", (unsigned long long)hash, dir);
 }
 

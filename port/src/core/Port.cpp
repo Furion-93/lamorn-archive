@@ -1,4 +1,5 @@
 #include "port/FirstRenderer.h"
+#include "port/Memory.h"
 #include "port/Message.h"
 #include "port/Pause.h"
 #include "port/Screenshot.h"
@@ -368,7 +369,8 @@ static void LogComputer() {
         while (!name.empty() && name.back() == ' ') name.pop_back();
     }
 #endif
-    Log("computer: %s, %d threads, %.0f GiB of memory", name.empty() ? "unknown processor" : name.c_str(), SDL_GetCPUCount(), SDL_GetSystemRAM() / 1024.0);
+    Log("computer: %s, %d threads, %.0f GiB of memory", name.empty() ? "unknown processor" : name.c_str(), SDL_GetCPUCount(), memory::Mib() / 1024.0);
+    if (memory::Little()) Log("memory: little, so the port keeps less in it");
 }
 
 bool Initialize(const Config& config) {

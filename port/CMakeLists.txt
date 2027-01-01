@@ -24,6 +24,7 @@ endif()
 find_package(SDL2 REQUIRED)
 
 add_library(mp4port STATIC
+    src/core/Memory.cpp
     src/core/Port.cpp
     src/os/Os.cpp
     src/applet/Applet.cpp

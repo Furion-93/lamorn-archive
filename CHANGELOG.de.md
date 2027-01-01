@@ -48,6 +48,9 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   Pausemenü bietet 40 oder 30 an, bei normalem Spieltempo. Ohne deine Antwort ändert sich nichts. „Beste Qualität suchen“ stellt so eine Bildrate ebenfalls
   ein, wenn auch die beste Stufe zu langsam ist, und „Niedrig“ und „Handheld-PC“ schalten die dynamische Auflösung ein. Ein Prozessor ohne AVX2 und FMA
   bekommt jetzt eine klare Meldung statt eines Absturzes. Auf einem echten schwachen PC konnten wir es noch nicht testen
+- **Weniger Arbeitsspeicher:** Hat der PC 8 GB, hält der Port von selbst kleinere Zwischenspeicher. In einem Raum, gezeichnet von einem Software-Renderer, brauchte das Spiel
+  3,5 statt 4,15 GB; mit mehr Speicher sind es 4,0. Dafür lädt es mehr Shader erst, wenn ein Gebiet sie braucht, und kann dort etwas öfter ruckeln. Im
+  Log steht jetzt, wie viel Speicher das Spiel hat und wie viel frei ist. Auf einem echten PC mit 8 GB konnten wir es noch nicht testen
 - **Sparen für schwache PCs:** Die Bildqualität „Niedrig“ spart jetzt mehr, mit Hochskalieren, einfacheren Schatten und gröberen Modellen in der
   Ferne, und darunter gibt es die neue Stufe „Handheld-PC“ mit 40 Bildern pro Sekunde. Schattenauflösung und Objektdetails haben auch einzeln
   „Niedrig“. Mit einem Software-Renderer brauchte „Niedrig“ rund 30 % weniger Zeit pro Bild als „Original“; auf einer echten Grafikkarte haben

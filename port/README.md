@@ -102,7 +102,7 @@ bleiben, wie sie sind), `MP4_SHADOWS` (`1` Standard, `0` halb so viele, `2`, `4`
 den des Treibers), `MP4_LANGUAGE` (z. B. `de`, `en-GB`; sonst die
 Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HANDHELD` (Handheld-Modus),
 `MP4_HORDE=0…50`, `MP4_CHIPSHOTS=1` (siehe [Schüsse direkt beim Chip](#schüsse-direkt-beim-chip)), `MP4_LIVEENDING=1` (siehe [Aberax' Ende im Spiel](#aberax-ende-im-spiel)), `MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SHOTS=1`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)), `MP4_BOSSRUSH=1` (siehe [Boss-Rush](#boss-rush)),
-`MP4_GLCACHE=0` (Programm-Cache des OpenGL-Backends aus), `MP4_GLSLCACHE=0` (Übersetzungs-Cache aus),
+`MP4_MEMORY_MIB=<n>` (so tun, als hätte der PC so viel Arbeitsspeicher; unter 10000 hält der Port weniger vor), `MP4_GLCACHE=0` (Programm-Cache des OpenGL-Backends aus), `MP4_GLSLCACHE=0` (Übersetzungs-Cache aus),
 `MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
 (jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
 `glNamedBufferSubData` statt gemappt), `MP4_GLSHADOW=0` (GL-Zustand bei jedem Draw komplett setzen),
@@ -941,6 +941,8 @@ Command Buffer werden damit ausgeführt.
   vorigen Bild darin stehen); Schatten, Nachbearbeitung und 2D warten immer (`MP4_GL_ASYNC`).
 - **Speichern im Hintergrund:** Den Programm-Cache schreibt ein eigener Thread mit einem zweiten OpenGL-Kontext, denn
   das Auslesen eines Programms dauert bei NVIDIA etwa 40 ms. Er startet erst, wenn es etwas zu speichern gibt.
+- **PCs mit 8 GB:** Was der Port nur der Geschwindigkeit wegen im Arbeitsspeicher hält, ist dort kleiner (`port/Memory.h`): vor allem 128 statt 512 MiB
+  vorgeladene Programme. Die übrigen lädt er, wenn ein Raum sie braucht. Gemessen in einem Raum mit einem Software-Renderer: 3,5 statt 4,15 GiB. Das Log nennt den Verbrauch alle fünf Minuten („memory: the game has …“).
 - **Übersetzungs-Cache:** Auch die Übersetzung Maxwell → GLSL wird gespeichert, im Speicher und in
   `<MP4_SHADERCACHE>/glsl/<Hash>.bin`. Wie lang ein Programm ist, weiß der Übersetzer erst hinterher; deshalb
   findet der Hash der ersten 128 Bytes (Header und Code-Anfang) die Kandidaten, und jeder Eintrag prüft

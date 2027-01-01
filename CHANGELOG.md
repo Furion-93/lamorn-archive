@@ -9,8 +9,11 @@ What changed for players and for people who work on the code. The newest changes
 - **Clearer pause menu:** rows that are not chosen are brighter, and the names in the database have a dark edge. The names of the neighbouring pages
   stand below L and R
 - **What is still missing:** the overview and the inventory show the expansions found in each area, such as 2/17, without giving away the places. In a
-  randomizer without Free Mode the overview keeps its list of finds
-- **Database:** each category shows how many entries you have, and new ones carry a mark until you have opened the database
+  randomizer without Free Mode the overview keeps its list of finds. The map shows the same count above the name of the area,
+  and complete areas are green
+- **Database:** each category shows how many entries you have, and new ones carry a mark until you have opened the database. Y goes to the next
+  category with a new entry
+- **Title screen:** the rows of its settings are easier to read
 - **Quick menu:** it no longer covers the weapon display
 
 ## v0.5.0 (2027-01-01)

@@ -293,7 +293,7 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     put("Port_Gal_L", std::string("\x0E\x01\0\x02\uCD77", 7), kLabel), put("Port_Gal_R", std::string("\x0E\x01\0\x02\uCD78", 7), kLabel);  // the pictures of L and R
     put("Port_MenuMode", fitted(Text("R_MenuRush", lang)), kLabel);
     put("Port_Version", "-", kLabel);
-    for (const char* key : {kTabLeft, kTabRight}) put(key, "-", kLabel);
+    for (const char* key : {kMapCount, kTabLeft, kTabRight}) put(key, "-", kLabel);
     for (const char* key : {kAreaNames, kAreaCounts})
         for (int row = 0; row < kAreaRows; row++) put(key + std::to_string(row), "-", kLabel);
     for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);

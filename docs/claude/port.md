@@ -1021,6 +1021,9 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   Entries that are new since the database was last open: scans.txt beside the saves, ids per slot. Build.cpp, ClearPause and Readable: colours of what is not chosen (in the texts and
   in the sets C33CCAAE that set them with each focus), a dark edge on the names in the database, two texts per area in the inventory, the neighbours' names below L and R
   (copies of a plain text that each page turns on: the bar fades its own).
+  They turn grey with the signs of the bar (items 4133/4134, states A9FAD299 and 4F3FF594). Readable also does the title screen, whose rows and keys have blues of their own. The map shows the
+  count of its area above the area's name: a copy of the text for the room (E20833, turned on and off by C7284/C4582), filled by the launcher, which learns the area from the game asking for
+  VF_Zone and the like. Y in the database goes to the next category with a new entry (NextNew, while the list of the categories, C1502, has the input: each category tells it with kNoteLog).
 - "Overview", the seventh place of the pause menu's bar (Build.cpp, after the bike): a copy of the logbook's group (E21489) in list C1543. It sends the state message of
   the bike's page (0x11DAC449), so C4357 opens the same relays; every place says kNoteTab + n to the list first, and PcMenu.cpp picks the page of gBike (kOverview) by it.
   The bike's figures come through a switch (kFigure). The two must not be neighbours in the bar: the machine would not leave and enter its state (only the pointer can jump).

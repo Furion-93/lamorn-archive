@@ -9,8 +9,11 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Klareres Pausemenü:** Nicht gewählte Zeilen sind heller, und die Namen in der Datenbank haben einen dunklen Rand. Unter L und R stehen die Namen
   der Nachbarseiten
 - **Was noch fehlt:** Die Übersicht und das Inventar zeigen die gefundenen Erweiterungen pro Gebiet, zum Beispiel 2/17, ohne die Orte zu verraten. Im
-  Randomizer ohne Freien Modus behält die Übersicht ihre Fundliste
-- **Datenbank:** Jede Kategorie zeigt, wie viele Einträge du hast, und neue tragen ein Zeichen, bis du die Datenbank geöffnet hast
+  Randomizer ohne Freien Modus behält die Übersicht ihre Fundliste. Die Karte zeigt dieselbe Zahl über dem Namen des Gebiets, und vollständige Gebiete
+  sind grün
+- **Datenbank:** Jede Kategorie zeigt, wie viele Einträge du hast, und neue tragen ein Zeichen, bis du die Datenbank geöffnet hast. Mit Y geht
+  es zur nächsten Kategorie mit einem neuen Eintrag
+- **Titelmenü:** Die Zeilen in den Optionen sind besser lesbar
 - **Schnellmenü:** Es verdeckt die Waffenanzeige nicht mehr
 
 ## v0.5.0 (2027-01-01)

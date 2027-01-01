@@ -138,8 +138,12 @@ const std::vector<Entry>* PageSet::Entries() const {
 // ---- the bar at the top of the pause menu, and where the menu was left
 int gTab = 0;                          // its place with the focus
 bool Overview() { return gTab == kTabOverview; }  // else the state that both share shows the page of the bike
-Ref gTabList, gLeftList, gFigure;
+Ref gTabList, gLeftList, gLogList, gFigure;
 int gBeside[2] = {-1, -1};             // the places that L and R lead to
+int gNextNew = -1;                     // the category of the database that Y leads to: the next one with a new entry
+i64 gLogAt = 0;                        // they had the input
+int gMapZone = -1;                     // Zone_<n> of the area that the map names; -1: one you do not know yet
+const u8 *gTextNow = nullptr, *gMapName = nullptr;  // the text that asks (ChangeText), and the one with that name
 bool gMainOpen = false;  // the first page of the title's menu
 struct {
     int tab = -1, left = -1;           // place in the bar, entry on the left of the options
@@ -741,6 +745,12 @@ void Upper(std::u16string* s) {
 }
 
 // ---- what Areas.h counts
+const std::u16string kMark{0x0E, 0, 3, 4, 0xFF3C, 0xFF50}, kMarkEnd{0x0E, 0, 3, 4, 0, 0xFF00};  // the green of the page "Mission" for what is complete
+std::u16string Counted(const std::string& value, Lang lang) {  // "16/16" has that colour too: nothing is missing
+    const std::u16string s = Fitted(value, lang);
+    const size_t cut = value.find('/');
+    return cut != value.npos && !value.compare(0, cut, value, cut + 1) ? kMark + s + kMarkEnd : s;
+}
 std::string Of(const port::areas::Count& c) { return std::to_string(c.has) + "/" + std::to_string(c.of); }
 std::vector<port::rando::ListRow> AreaRows(Lang lang) {
     static constexpr const char* kNames[port::areas::kKindsOf] = {"R_AreaMissiles", "R_AreaAmmo", "R_AreaTanks", "R_AreaBombs", "R_AreaBoosts"};
@@ -759,9 +769,25 @@ bool CountText(const std::string& key, const std::u16string& in, std::u16string*
         if (key.size() == area.size() + 1 && key.starts_with(area)) {
             const auto rows = AreaRows(lang);
             const size_t n = (size_t)(key.back() - '0');
-            *out = n >= rows.size() ? u"" : Fitted(area == kAreaNames ? rows[n].label : rows[n].value, lang);
+            *out = n >= rows.size() ? u"" : area == kAreaNames ? Fitted(rows[n].label, lang) : Counted(rows[n].value, lang);
             return true;
         }
+    if (const size_t at = key.find("_Zone"); at == 2 && key.size() == 7) {  // the game's name of an area
+        static constexpr const char* kCodes[] = {"CT", "FG", "VF", "FP", "IB", "GM", "SV", "GF"};
+        for (int zone = 0; zone < (int)std::size(kCodes); zone++)
+            if (!key.compare(0, 2, kCodes[zone]) && Ms() - gTabsAt < 1000) {
+                gMapName = gTextNow;
+                if (std::exchange(gMapZone, zone) != zone) settings::Touch();
+            }
+        return false;
+    }
+    if (gMapZone >= 0 && gTextNow == gMapName && key == "NameUnknown") return gMapZone = -1, settings::Touch(), false;
+    if (key == kMapCount) {
+        out->clear();
+        for (const port::areas::Area& a : port::areas::Now())
+            if (a.zone == gMapZone && a.seen) *out = Fitted(Text("R_MapCount", lang), lang) + u"  " + Counted(Of(a.all), lang);
+        return true;
+    }
     if (key == kTabLeft || key == kTabRight) {
         const int tab = gBeside[key == kTabRight];
         *out = tab < 0 ? u"" : tab == kTabOverview ? Fitted(Text("Overview", lang), lang) : tab == kTabBike ? u"VI-O-LA" : in;
@@ -792,18 +818,24 @@ bool CountText(const std::string& key, const std::u16string& in, std::u16string*
         return true;
     }
     static const std::string kCategory = "Menu_LogbookCategory";
-    static const std::u16string kMark{0x0E, 0, 3, 4, 0xFF00, 0xFF9D}, kEnd{0x0E, 0, 3, 4, 0, 0xFF00};  // the colour the game gives the name of a find
     const std::u16string kSign = lang < kJa ? u"\u00BB" : u"!";
     if (key.size() == kCategory.size() + 1 && !key.compare(0, kCategory.size(), kCategory)) {
         const int tab = key.back() - '0';
         const port::areas::Count c = port::areas::Scans(tab);
         const std::u16string count = Fitted(Of(c), lang);
         *out = in;
-        if (c.of && in.size() + count.size() <= 28) *out += u" " + count;  // the pictures begin right behind
-        if (port::areas::NewIn(tab)) *out += u" " + kMark + kSign + kEnd;
+        const bool isNew = port::areas::NewIn(tab), wide = lang >= kJa;
+        // in letters of the Latin font; the pictures begin right behind
+        const size_t width = (wide ? 2 * in.size() + 4 : in.size()) + count.size();
+        const std::u16string small{0x0E, 0, 2, 2, (char16_t)(wide ? 70 : 85)}, kFull{0x0E, 0, 2, 2, 100};  // percent
+        const bool tight = width + (isNew ? 2 : 0) > 26;
+        if (tight) *out += small;
+        if (c.of && width <= 28) *out += u" " + count;
+        if (isNew) *out += u" " + kMark + kSign + kMarkEnd;
+        if (tight) *out += kFull;
         return true;
     }
-    if (gTab == kTabDatabase && port::areas::IsNew(key)) return *out = kMark + kSign + kEnd + u" " + in, true;
+    if (gTab == kTabDatabase && port::areas::IsNew(key)) return *out = kMark + kSign + kMarkEnd + u" " + in, true;
     return false;
 }
 
@@ -814,9 +846,11 @@ bool ListText(const std::string& key, std::u16string* out) {
         const bool value = key == ValueKey(Row::Action, kListRow + n), tip = key == TipKey(ListKey(n), false);
         if (!value && !tip && key != LabelKey(ListKey(n))) continue;
         const Lang lang = Language();
-        const std::vector<port::rando::ListRow> rows = settings::AtStart(settings::Randomizer) && !port::freegame::On() ? port::rando::List() : AreaRows(lang);
+        const bool areas = !settings::AtStart(settings::Randomizer) || port::freegame::On();
+        const std::vector<port::rando::ListRow> rows = areas ? AreaRows(lang) : port::rando::List();
         out->clear();
-        if (n < (int)rows.size()) *out = Fitted(value ? rows[(size_t)n].value : tip ? Wrap(rows[(size_t)n].tip, lang) : rows[(size_t)n].label, lang);
+        if (areas && value && n < (int)rows.size()) *out = Counted(rows[(size_t)n].value, lang);
+        else if (n < (int)rows.size()) *out = Fitted(value ? rows[(size_t)n].value : tip ? Wrap(rows[(size_t)n].tip, lang) : rows[(size_t)n].label, lang);
         return true;
     }
     return false;
@@ -931,6 +965,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         if (gFocusChanged) *out += u"  ", Button(out, 3, device), *out += u" " + Fitted(Text("R_ResetRow", Language()), Language());
         return true;
     }
+    if (key == "Menu_LogbookControls" && gNextNew >= 0) return *out += u"  ", Button(out, 3, device), *out += u" " + Fitted(Text("R_NextNew", Language()), Language()), true;
     return any;
 }
 
@@ -942,6 +977,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
     for (int n = 0; n < settings::kKeyActions; n++) InUse(n);
     port::profiles::Follow();
     port::slots::TickHistory();
+    if (gNextNew >= 0 && Ms() - gLogAt > 300) gNextNew = -1, settings::Touch();  // the entries have the input now, or the page closed
     const u32 g = settings::Generation();
     if (done == g) return;
     std::vector<u8*> build;
@@ -1123,6 +1159,20 @@ bool FocusRow(u8* list, u8* world, int row) {
     if (now != row && to && At<int>(to, 0x80)) FocusOn(ItemOf(list, world, now), to, world);
     return true;
 }
+void NextNew(u8* list, u8* world) {  // the categories of the database, one of them has the focus
+    gLogAt = Ms();
+    const int focus = FocusOf(list, world), rows = std::min(At<int>(list, 0xC8), 10);
+    int next = -1;
+    for (int step = 1; focus >= 0 && step < rows && next < 0; step++) {
+        const int row = (focus + step) % rows;
+        if (u8* o = ItemOf(list, world, row); o && At<int>(o, 0x80) && port::areas::NewIn(row)) next = row;
+    }
+    if (next != gNextNew) gNextNew = next, settings::Touch();
+    const bool go = TakeReset();
+    if (next < 0) return;
+    OfferReset();
+    if (go) FocusRow(list, world, next);
+}
 // The bar and the entries of the options: they get back what they had when the menu was closed. An entry is not opened by itself: with its rows
 // taking the input, L and R do not lead on to the other places of the bar
 void Remember(u8* list, u8* world) {
@@ -1153,6 +1203,8 @@ void Remember(u8* list, u8* world) {
         if (now - gLeftAt > 500 && now - gOpened < 3000 && Remembers() && gLeft.left >= 0 && gLeft.left != focus) FocusRow(list, world, gLeft.left);
         else gLeft.left = focus;
         gLeftAt = now;
+    } else if (list == gLogList.Get(world)) {
+        NextNew(list, world);
     }
 }
 
@@ -1432,6 +1484,7 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
     if (id >= kListGallery && id < kListGallery + kGalleryTabs) return gGallery.lists[id - kListGallery].Set(self, world), 0;
     if (id == kMainOpens || id == kMainCloses) return gMainOpen = id == kMainOpens, 0;
     if (id == kNoteLeft) return gLeftList.Set(self, world), 0;
+    if (id == kNoteLog) return gLogList.Set(self, world), 0;
     if (id >= kSlotRow && id < kSlotRow + port::slots::kRows) return port::slots::RowFocused(self, world), 0;
     if (id >= kCardRow && id <= kCardRow + port::slots::kCards) return port::slots::CardFocused(self, world, (int)(id - kCardRow) - 1), 0;
     if (id == kCardPress) return port::slots::CardChosen(), 0;
@@ -1503,6 +1556,7 @@ static void WriteText(u8* out, const std::u16string& text) {
     std::u16string changed;
     const std::string key(name, (size_t)length);
     const bool memo = port::message::GameText(key, &changed);  // writes itself letter by letter: not made again when a setting changes
+    gTextNow = self;
     if (!memo && !ChangeText(key, in, tWorld, &changed)) return r;
     if (!memo) {
         std::lock_guard lock(gShownLock);

@@ -548,6 +548,7 @@ void BrightMenu(Scene& s) {
 struct GalleryError : SceneError {
     using SceneError::SceneError;
 };
+void Readable(Scene& s);
 Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vector<GalleryFilm>* films) {  // films: of the gallery; null: it stays as it is
     Scene s(file);
     try {
@@ -740,6 +741,7 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vec
     s.Connect(kReset, sRelay, kResetAsk, ask);
     s.Connect(ask, sTrue, mRelay, ownReset);
     s.Connect(ask, sFalse, kResetPage, kOptions);
+    Readable(s);
     return s.Write();
 }
 
@@ -776,7 +778,9 @@ void Readable(Scene& s) {
         float from[3], to[3];
     } kBrighter[] = {{{0.012f, 0.100f, 0.138f}, {0.07f, 0.27f, 0.34f}},    // entries and rows
                      {{0.013f, 0.102f, 0.141f}, {0.07f, 0.27f, 0.34f}},    // answers
-                     {{0.089f, 0.147f, 0.147f}, {0.15f, 0.30f, 0.31f}}};   // headings, and the list of the inventory
+                     {{0.089f, 0.147f, 0.147f}, {0.15f, 0.30f, 0.31f}},    // headings, and the list of the inventory
+                     {{0.067f, 0.153f, 0.651f}, {0.12f, 0.25f, 0.82f}},    // the title screen: rows, what a row does
+                     {{0.068f, 0.102f, 0.366f}, {0.12f, 0.19f, 0.56f}}};   // and its keys
     const auto change = [&](Bytes& value) {
         if (value.size() != 16) return false;
         for (const auto& b : kBrighter) {
@@ -827,13 +831,24 @@ void ClearPause(Scene& s) {
         s.SetProp(text, pTextKey, s.TextRef((count ? kAreaCounts : kAreaNames) + std::to_string(n % kAreaRows)));
         if (count) s.SetProp(text, pColour, Pack(0.0f, 0.956f, 0.94f, 1.0f));
         Vec3 at = s.Position(kItems);
-        at.x = count ? 7.41f : 6.55f, at.y = -1.4f - 0.29f * (float)(n % kAreaRows);
+        at.x = count ? 7.41f : 6.45f, at.y = -1.3f - 0.32f * (float)(n % kAreaRows);
         s.SetPosition(entity, at);
-        s.Shrink(entity, 0.72f);
+        s.Shrink(entity, 0.82f);
         for (int relay : kRelays)
             for (const Conn& c : s.Conns(relay))
                 if (c.target == s.Guid(kItems)) s.Connect(relay, c.state, c.msg, entity, c.sdec, c.sdap);
     }
+
+    // the map: above the name of the area, shown and hidden like what stands behind the name of the room
+    constexpr int kRoom = 20833, kRoomText = 3811, kRoomShow = 7284, kRoomHide = 4582;
+    const Map room = s.Clone(kRoom, s.Parent(kRoom));
+    const int count = room.at(kRoom);
+    s.SetProp(room.at(kRoomText), pTextKey, s.TextRef(kMapCount));
+    Vec3 above = s.Position(kRoom);
+    above.x -= 0.66f, above.y += 1.3f;  // a smaller text shrinks towards its middle
+    s.SetPosition(count, above), s.Shrink(count, 0.8f);
+    Require(s.Type(kRoomShow) == 0xABBCFC6A && s.Type(kRoomHide) == 0x8FE0BFC9, "names on the map");
+    s.Connect(kRoomShow, sYes, mActivate, count), s.Connect(kRoomHide, sRelay, mDeactivate, count);
 
     // the bar hides and shows its own two signs, so these are copies of a plain text, which the pages turn on
     constexpr int kLogGroup = 21489;
@@ -842,7 +857,10 @@ void ClearPause(Scene& s) {
         float x;
         uint32_t align;
         const char* key;
-    } kSides[] = {{-2.07f, kRight, kTabLeft}, {2.03f, kLeft, kTabRight}};
+        int sign;  // L or R: it turns grey where it does nothing, and so does the name
+    } kSides[] = {{-2.07f, kRight, kTabLeft, 4133}, {2.03f, kLeft, kTabRight, 4134}};
+    const auto colour = [&](float red, float green, float blue) { return s.AddParams("SDAP", kColorParams, {{0xB4FA4AC1, Bytes(1, 1)}, {0x7A77A3DA, Pack(red, green, blue, 1.0f)}}); };
+    const int grey = colour(0.02f, 0.045f, 0.055f), plain = colour(0.15f, 0.30f, 0.31f);
     for (const auto& side : kSides) {
         const Map m = s.Clone(kItems, bar);
         const int text = m.at(kItemsText), entity = m.at(kItems);
@@ -856,7 +874,11 @@ void ClearPause(Scene& s) {
                 for (int c : s.Components(e))
                     if (s.Type(c) == kMenuItem) s.Connect(c, sFocus, mActivate, entity), places++;
         Require(places >= 7, "pages of the menu");
+        Require(s.Type(side.sign) == kMenuItem, "signs of the bar");
+        s.Connect(side.sign, sBlur, mColor, text, -1, grey), s.Connect(side.sign, sFocus, mColor, text, -1, plain);
     }
+    constexpr int kLogList = 1502, kLogItems[] = {3839, 3840, 3841, 3842, 3843, 3844, 3845};
+    for (int item : kLogItems) s.Connect(item, sFocus, kNoteLog, kLogList);
     std::set<Bytes> categories;
     for (char n : {'0', '1', '2', '5', '6', '7', '8'}) categories.insert(s.TextRef(std::string("Menu_LogbookCategory") + n));
     for (int e = 0, n = s.Count(); e < n; e++)  // room for the count behind the name of a category

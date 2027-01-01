@@ -6,6 +6,9 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **A second harder challenge** (WIP): the second drone in Base Camp now asks which boss it should be. New is the one of Fury Green, faster and with more
+  vines, with a best time of its own. Played in test runs with help, so please tell us if it is too hard or too easy
+- **Harder challenge, fixed:** after a stall during the entrance of the boss, the displays could stay away for the whole fight
 - **Clearer pause menu:** rows that are not chosen are brighter, and the names in the database have a dark edge. The names of the neighbouring pages
   stand below L and R
 - **What is still missing:** the overview and the inventory show the expansions found in each area, such as 2/17, without giving away the places. In a

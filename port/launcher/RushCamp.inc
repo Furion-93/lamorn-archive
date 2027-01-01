@@ -8,7 +8,7 @@
 //    a game that began after the story does not know the room behind him.
 //  - Quit to the title: the run is over (mp4x_bossrush_left; there is no player then, and no frame of ours), and "continue" reads the player's file.
 constexpr Guid kCamp("c5623a5931097b4c95859399cd031957");
-//  - A second one beside it offers Sylux EX (SyluxEx.inc) once the story is finished. That run has no rests, and leads back here at once.
+//  - A second one beside it offers Sylux EX and Carvex EX (SyluxEx.inc, CarvexEx.inc) once the story is finished. That run has no rests, and leads back here at once.
 constexpr Guid kAsks[] = {port::kDroneAsks, port::kDroneExAsks}, kArms[] = {port::kDroneArms, port::kDroneExArms};  // awake while a drone can be talked to
 constexpr Guid kFigureEx(port::kDroneExFigure);
 constexpr int kDrones = (int)std::size(kAsks);
@@ -67,13 +67,15 @@ void GAME LookForBeaten(u8* world) {
                           {{port::quick::ButtonName(1), InGameLanguage("R_Close")}, {port::quick::ButtonName(0), InGameLanguage("R_ChoiceTake")}}, facts);
     gCamp.asks = true;
 }
+[[gnu::noinline]] void ChooseEx(int boss) { gWhichEx = boss, gVisitsEx = true, ChooseBosses(), gVisitsEx = false; }
 [[gnu::noinline]] void AskEx() {
     using port::message::InGameLanguage;
     if (!mp4x_story_ended()) return port::message::ShowText(InGameLanguage("R_ExNone"));
-    gVisitsEx = true, ChooseBosses(), gVisitsEx = false;
     std::vector<port::message::Fact> facts;
-    if (const double best = Best(); best > 0) facts.push_back({InGameLanguage("R_CampBest"), Time(best)});
-    port::message::Choose(InGameLanguage("R_Ex"), {{InGameLanguage("R_CampYes"), InGameLanguage("R_ExYesTip")}, {InGameLanguage("R_CampNo"), InGameLanguage("R_CampNoTip")}},
+    for (int boss = kEx; boss < kCount; boss++)
+        if (ChooseEx(boss); Best() > 0) facts.push_back({ExName(boss, false), Time(Best())});
+    if (!facts.empty()) facts.insert(facts.begin(), {InGameLanguage("R_CampBest"), ""});
+    port::message::Choose("EX (WIP)", {{ExName(kEx), InGameLanguage("R_ExYesTip")}, {ExName(kExCarvex), InGameLanguage("R_ExCarvexTip")}, {InGameLanguage("R_CampNo"), InGameLanguage("R_CampNoTip")}},
                           {{port::quick::ButtonName(1), InGameLanguage("R_Close")}, {port::quick::ButtonName(0), InGameLanguage("R_ChoiceTake")}}, facts);
     gCamp.asks = true;
 }
@@ -179,7 +181,9 @@ bool GAME CampFrame(u8* world, float seconds) {
         const int answer = port::message::Answer();
         if (answer == port::message::kNoAnswer) return true;
         gCamp.asks = false;
-        if (answer == 0) gCamp.visit = Visit::Leaves, gRun.leaves = 0;
+        if (answer < 0 || answer >= (gCamp.which ? kCount - kEx : 1)) return true;
+        if (gCamp.which) ChooseEx(kEx + answer);
+        gCamp.visit = Visit::Leaves, gRun.leaves = 0;
         return true;
     }
     if (gCamp.rests > 0) {

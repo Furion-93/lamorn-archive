@@ -89,6 +89,8 @@ GAME float mp4x_story_amount(const u8* world, u32 item);          // there
 GAME float Fn_7100701694(u8* heart, u8* world);                   // the health in a component
 GAME void __real_Fn_710060B754(u8* self, u8* world, void* variable, u64 a);  // HealthPhases_GetPhase of the scripts: self + 0x84 into a variable
 GAME void __wrap_Fn_710060B754(u8* self, u8* world, void* variable, u64 a);
+GAME void __real_Fn_71009F7DA8(u8* self, u8* world, u64 a, u64 b, u64 c, u64 d, u64 e, u64 f);  // CarvexCore_SpawnVinesForPhase of the scripts
+GAME void __wrap_Fn_71009F7DA8(u8* self, u8* world, u64 a, u64 b, u64 c, u64 d, u64 e, u64 f);
 GAME bool mp4x_story_equipped(const u8* world);                   // there
 GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);  // there
 GAME void mp4x_story_keep(u8* world, bool back);  // there: remembers what she has, or puts it back
@@ -174,8 +176,10 @@ constexpr struct {
     // Sylux EX (SyluxEx.inc): the last part of the finale alone, in no list of the menu
     {"ex", port::settings::RushFinale, "7adc29ccd002b243841b206c316e78a1", "b93fc29ada939b489b2eb5a98a4bb18a", 3, kNone, "956457f9de5aa74ea23b4cb89d41198d", 0xB4A0C8C1, kNone, {{"b93fc29ada939b489b2eb5a98a4bb18a", 1}}, false, false,
      "7b5582635c8ab70d8400806c22c434a4"},
+    // Carvex EX (CarvexEx.inc): his fight as in the story, harder
+    {"excarvex", port::settings::RushCarvex, "53cea646bd5d0a46b857618e179a01af", "9fa4c5bd5fc6cc468729a827c026890b", 1, kNone, kNone, 0, kNone, {}, false, false, "a479c08c9bcb9e07b30f6891d7cc5029"},
 };
-constexpr int kCount = (int)std::size(kBosses), kEx = kCount - 1;  // those before kEx are the story's
+constexpr int kCount = (int)std::size(kBosses), kEx = kCount - 2, kExCarvex = kEx + 1;  // those before kEx are the story's
 // What lies in the bosses' rooms, or appears there after a win: she has all there is to fight with, so it is as if she had taken it. The room keeps that
 // in a switch of its own. No win depends on them: the variables in kBosses are set by his death
 constexpr struct {
@@ -208,9 +212,10 @@ constexpr float kColours[][3] = {  // of the door that leads to each
     {1, 0.7f, 0.35f},   // varmis
     {0.65f, 0.25f, 1},  // finale
     {1, 0.12f, 0.3f},   // ex
+    {0.8f, 1, 0.1f},    // excarvex
 };
 static_assert(std::size(kColours) == kCount);
-constexpr float kReach[] = {8, 10, 2.6f, 9, 14, 10, 2.6f, 10, 9, 2.6f, 2.6f};  // meters: so far from the last hit it is still him, and glows red
+constexpr float kReach[] = {8, 10, 2.6f, 9, 14, 10, 2.6f, 10, 9, 2.6f, 2.6f, 10};  // meters: so far from the last hit it is still him, and glows red
 static_assert(std::size(kReach) == kCount);
 
 constexpr Guid kStation("e5bccb3abca3e743b77dc01d354b633a");  // where a new game after the story begins (src/pcmenu/Build.cpp)
@@ -315,7 +320,7 @@ constexpr float kLeast = 0.05f;  // health of a boss after his last hit
 constexpr float kTells = 1, kGoes = 6;  // after a boss's last scene: the message, the way to the next one
 
 std::atomic<bool> gVisits{false};  // a run out of a game of the story (RushCamp.inc)
-bool gVisitsEx = false;            // that of Sylux EX
+bool gVisitsEx = false;            // that of one of the EX
 bool On() { return gVisits || port::settings::AtStart(port::settings::BossRush); }
 float Force() {
     static const float force = [] {
@@ -324,6 +329,8 @@ float Force() {
     }();
     return force;
 }
+
+std::string ExName(int boss, bool whole = true) { return port::message::InGameLanguage(boss == kExCarvex ? "RushCarvex" : "R_Sylux") + (whole ? " EX (WIP)" : " EX"); }
 
 // ---- the bosses of this run, as indices of kBosses
 [[gnu::noinline]] std::vector<int> Bosses(const char* list) {  // names, or null: as chosen in the menu; none: all
@@ -343,8 +350,9 @@ std::vector<int>& Order() {  // of the run, chosen anew with each new game (Choo
     return order;
 }
 bool gRests = false;  // this run has rests
+int gWhichEx = kEx;   // the one the second drone was asked for
 [[gnu::noinline]] void ChooseBosses() {
-    if (gVisitsEx) return Order() = {kEx}, gRests = false, (void)0;
+    if (gVisitsEx) return Order() = {gWhichEx}, gRests = false, (void)0;
     Order() = Bosses(std::getenv("MP4X_BOSSRUSH")), gRests = port::settings::Value(port::settings::RushRest);
 }
 
@@ -441,7 +449,7 @@ double Best(std::string* others = nullptr, std::vector<double>* wins = nullptr) 
     port::message::ShowText(port::message::With("R_RushBoss", std::to_string(gRun.now + 1) + "/" + std::to_string(Order().size())) + "\n" + Time(gRun.clock));
 }
 [[gnu::noinline]] void TellStart() {
-    if (Order()[0] == kEx) return port::message::ShowText(port::message::InGameLanguage("R_Ex"));
+    if (Order()[0] >= kEx) return port::message::ShowText(ExName(Order()[0]));
     const double best = Best();
     port::message::ShowText(port::message::InGameLanguage("BossRush") + " (" + std::to_string(Order().size()) + ")" + (best > 0 ? "\n" + port::message::With("R_RushBest", Time(best)) : ""));
 }
@@ -449,7 +457,7 @@ double Best(std::string* others = nullptr, std::vector<double>* wins = nullptr) 
 [[gnu::noinline]] std::string EndText() {
     const double before = gRun.before;
     const bool best = gRun.best;
-    std::string text = port::message::With(gVisitsEx ? "R_ExDone" : "R_RushTotal", Time(gRun.clock));
+    std::string text = gVisitsEx ? port::message::With("R_ExWon", ExName(Order()[0], false)) + ": " + Time(gRun.clock) : port::message::With("R_RushTotal", Time(gRun.clock));
     for (size_t i = 0; i < Order().size() && !gVisitsEx; i++) text += "\n" + std::to_string(i + 1) + ".  " + Time(gRun.split[i] - (i ? gRun.split[i - 1] : 0));
     if (best) text += "\n" + port::message::InGameLanguage("R_RushNew");
     else if (before > 0) text += "\n" + port::message::With("R_RushBest", Time(before));
@@ -638,7 +646,7 @@ void GAME SendAway(u8* world) {  // her companions; one that the game wakes agai
     if (!gRun.quiet) gRun.quiet = true, _ZN16CEntityComponent9SendStateEjP12StateContext(relay, kFires, world);
     if (Tell(world, relay, kSleep, awake, count)) port::Log("boss rush: %d companions leave", count);
 }
-bool IsEx();   // SyluxEx.inc
+bool IsEx();   // SyluxEx.inc: one of the two
 void EndEx();
 void GAME WithBoss(u8* world, float seconds) {
     const auto& boss = kBosses[Order()[(size_t)gRun.now]];
@@ -861,7 +869,7 @@ void GAME FollowHurt(u8* world) {
     gImages = 0, gBursts = true, gBurst.seconds = gRun.since, std::copy_n(gHurt.place, 3, gBurst.place);
     Fade(&gBurst.flash, kFlash), Fade(&gBurst.amount, kAmount), Fade(&gBurst.beam, kBeam), Fade(&gBurst.red, kRed);
 }
-enum class End { Shows, Falls, Asks, Leaves } gEnd = End::Shows;  // of the fight against Sylux EX: the last hit, his scene, the window, and away
+enum class End { Shows, Falls, Asks, Leaves } gEnd = End::Shows;  // of a fight against an EX: the last hit, his scene, the window, and away
 bool GAME ExEnds(u8* world, float seconds);  // SyluxEx.inc: true once it is over and dark
 [[gnu::noinline]] void NoBurst() {  // without numbers: GCC 13 for Windows
     std::lock_guard lock(gMoodLock);
@@ -952,6 +960,7 @@ void GAME Rest(u8* world) {
 }
 
 #include "SyluxEx.inc"
+#include "CarvexEx.inc"
 #include "RushCamp.inc"
 
 [[gnu::noinline]] void KeepNews() { gNews = EndText(); }
@@ -1039,16 +1048,23 @@ Health __wrap__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInf
 }
 float mp4x_bossrush_pace() { return gPace; }
 float mp4x_bossrush_speed() { return port::SoundPace(gEx.tone), gPace * gEx.pace; }
-bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle) { return IsEx() && At<u32>(world, 8) == 1 && IntroEye(gEx, matrix, angle); }
+bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle) { return IsSylux() && At<u32>(world, 8) == 1 && IntroEye(gEx, matrix, angle); }
 float mp4x_bossrush_harder(bool player) { return Fights() ? player ? kHurts : kTough : player && IsEx() && gRun.won ? 0 : 1; }
 // He is a phase ahead of his health; but when it has just changed the script that chooses his attacks asks first, and gets the true one
 void __wrap_Fn_710060B754(u8* self, u8* world, void* variable, u64 a) {
     int& phase = At<int>(self, kPhase);  // self is what is behind his heart; +0x84 is who gets the answer
     const int was = phase;
-    if (Fights() && was == gEx.asked) phase = std::min(was + 1, kLastPhase);
+    if (Fights() && IsSylux() && was == gEx.asked) phase = std::min(was + 1, kLastPhase);
     gEx.asked = was;
     __real_Fn_710060B754(self, world, variable, a);
     phase = was;
+}
+// Carvex EX calls the vines of the phase after this one (CarvexEx.inc). self: his core
+void __wrap_Fn_71009F7DA8(u8* self, u8* world, u64 a, u64 b, u64 c, u64 d, u64 e, u64 f) {
+    int* const phase = VinesPhase(self, world);
+    if (phase) ++*phase;
+    __real_Fn_71009F7DA8(self, world, a, b, c, d, e, f);
+    if (phase) --*phase;
 }
 float mp4x_bossrush_force() { return On() ? Force() : 1; }
 
@@ -1158,7 +1174,7 @@ void mp4x_bossrush_frame(u8* world, float seconds) {
         gRun.arrives = gRun.settled < kShows && gRun.hidden < kDark;
         if (gRun.arrives) gRun.hidden += seconds, port::nvn::gl::HidePicture(300);
     }
-    Covers(world, seconds), ExFrame(world, seconds);
+    Covers(world, seconds), IsCarvex() ? CarvexFrame(world, seconds) : ExFrame(world, seconds);
     if (gRun.quits) return mp4x_paused(world) ? (void)0 : GiveUp(world, seconds);
     if (gRun.again && !mp4x_paused(world)) return EndBlow(), Again(world);
     if (gRun.now >= (int)Order().size()) return gRun.rests ? AtEnd(world, mp4x_story_room(world), seconds) : (void)0;

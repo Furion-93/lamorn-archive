@@ -92,6 +92,9 @@ float sHealthNow = 600;
 float Fn_7100701694(u8*, u8*) { return sHealthNow; }
 int sTold = -1;  // the phase a script got
 void __real_Fn_710060B754(u8* self, u8*, void*, u64) { sTold = At<int>(self, 0x84) == 77 ? At<int>(self, 0x18) : -1; }
+int sCalled = -1;  // the phase whose vines Carvex called, from 0
+u8* sPhasesHere = nullptr;
+void __real_Fn_71009F7DA8(u8*, u8*, u64, u64, u64, u64, u64, u64) { sCalled = At<int>(sPhasesHere, 0x18); }
 void __real_Fn_71012162C4(u8*) {}
 u8* sArmsHere = nullptr;  // the relay that lets the drone be used
 int sArmed = 0;
@@ -142,8 +145,19 @@ void TestTrack(float fps, float hitchAt = -1, float hitch = 0, float pauseAt = -
     CHECK(ex.time >= 1570 && worst <= (fps < 40 ? 18 : hitch > 0.4f ? 10 : 6.5f));
 }
 
+// Behind its track by a long way, it still ends at pace 1: the game brings her displays back there
+void TestTrackEnd() {
+    Ex ex;
+    for (int image = 1; image < 4000 && ex.time < 1660; image++) {
+        IntroStep(&ex, ex.pace / 60, image);
+        CHECK(ex.time < kSaid || ex.pace == 1);
+        ex.sound = ex.time < kHeardFrom ? -ex.time / 60 : -ex.time / 60 - 3;
+    }
+    CHECK(ex.time >= 1660);
+}
+
 int main() {
-    TestTrack(60), TestTrack(58), TestTrack(45), TestTrack(40), TestTrack(30);
+    TestTrackEnd(), TestTrack(60), TestTrack(58), TestTrack(45), TestTrack(40), TestTrack(30);
     TestTrack(60, 750, 0.3f), TestTrack(60, 1115, 0.2f), TestTrack(60, 1300, 0.5f), TestTrack(60, -1, 0, 690), TestTrack(60, -1, 0, 1255);
     namespace settings = port::settings;
     CHECK(Bosses("ice,volt,ice,nobody") == (std::vector<int>{4, 3}) && Bosses(nullptr).size() == kEx && Bosses("nobody").size() == kEx && Bosses("ex") == std::vector<int>{kEx});
@@ -756,8 +770,8 @@ int main() {
     other();
     CHECK(!On() && !port::message::Choosing() && gCamp.which == 1);
     sEnded = true, other();
-    CHECK(port::message::Choosing() && Order() == std::vector<int>{kEx} && !gVisitsEx);
-    take(1), Pass(3);
+    CHECK(port::message::Choosing() && Order()[0] >= kEx && !gVisitsEx);
+    take(2), Pass(3);
     CHECK(!On());
     other(), ways = sWays, take(0), Pass(2);
     CHECK(On() && gVisitsEx && IsEx() && !gRests && Name() == "ex" && kBosses[kEx].room.Is(sTo) && sWays == ways + 2);
@@ -916,6 +930,38 @@ int main() {
     CHECK(mp4x_bossrush_harder(true) == 1 && phase(0) == 0);
     Arrive(), Pass(2);
     CHECK(gNews.empty() && gCamp.visit == Visit::None && sAt[0] == 7);
+    // ---- Carvex EX: the second row of the same window. His fight begins after his scene, which is left out; before that no clock and no aura
+    static u8 sCore[0xE0], sCoreInfo[0x20], sVine[0x100], sVineFigure[0x300], sVineInfo[0x20], sVineModel[0x7C0];
+    static u8* sVineModels = sVineModel;
+    static u32 sVines[1] = {0x731}, sTypes[2] = {1, (u32)kFigureType}, sParts[2] = {~0u, 0x732};
+    other(), take(1), Pass(2);
+    CHECK(On() && gVisitsEx && IsCarvex() && !IsSylux() && Name() == "excarvex" && kBosses[kExCarvex].room.Is(sTo));
+    part(0x710, sFigure, sFigureInfo, kCarvexFigure), part(0x711, sHeart, sHeartInfo, kBosses[kExCarvex].heart), part(0x730, sCore, sCoreInfo, kCarvexCore), part(0x732, sVineFigure, sVineInfo, kNone);
+    At<u8*>(sWorld, 0x570160 + 16 * 0x731) = sVine, At<u32>(sVine, 0x18) = 0x731, At<int>(sVine, kTypeCount) = 2, At<u32*>(sVine, kTypes) = sTypes, At<u32*>(sVine, kComponents) = sParts;
+    At<u8**>(sVineFigure, kModel) = &sVineModels, At<u32>(sCore, kCoreHeart) = 0x711, At<int>(sCore, kVineCount) = 1, At<u32*>(sCore, kVines) = sVines;
+    At<int>(sPhases, kPhase) = 0, sPhasesHere = sPhases, sHealthNow = 160;
+    part(0x720, sRelays[0], sRelayInfo[0], kSecondVines), sFired.clear();
+    const auto calls = [&] { return __wrap_Fn_71009F7DA8(sCore, sWorld, 0, 0, 0, 0, 0, 0), sCalled; };
+    CHECK(calls() == 1 && At<int>(sPhases, kPhase) == 0);  // already while she comes
+    Arrive(), Pass(3);
+    CHECK(gRun.there && !Fights() && gRun.clock == 0 && !mp4x_bossrush_aura(&aura) && !gEx.covers && mp4x_bossrush_harder(true) == 1);
+    CHECK(sFired.empty());
+    sScene = true, Pass(0.2), sScene = false, Pass(2);
+    CHECK(sFired == std::vector<const u8*>{sRelays[0]});
+    At<float>(sModel, kPace) = At<float>(sVineModel, kPace) = 1, At<float>(sCore, kCoreOpen) = gCarvex.open + 1, Pass(0.05);
+    CHECK(Fights() && gRun.clock > 0 && mp4x_bossrush_aura(&aura) && aura.turned == 0 && aura.colour[1] > 0.9f && aura.size == kLookCarvex.size && mp4x_bossrush_harder(true) == kHurts);
+    CHECK(Near(At<float>(sModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sCore, kCoreOpen) * 10, (1 + kCloses) * 10));
+    At<int>(sPhases, kPhase) = kCarvexLast, At<float>(sModel, kPace) = At<float>(sVineModel, kPace) = 1, Pass(0.05);
+    CHECK(gEx.phase == kCarvexLast && !gEx.fury && calls() == kCarvexLast + 1 && mp4x_bossrush_speed() == kTurns && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[kCarvexLast] * 10));
+    sHealthNow = 50, Pass(2);
+    CHECK(gEx.fury && mp4x_bossrush_speed() == 1 && mp4x_bossrush_aura(&aura) && aura.amount == 1 && aura.colour[1] < 0.2f);
+    // beaten: no scene, the window at once
+    mp4x_bossrush_fallen(kBosses[kExCarvex].heart.bytes, nullptr, ~0u), sFired.clear();
+    for (int i = 0; i < 200 && gEnd == End::Shows; i++) slowly(0.05);
+    slowly(0.05);
+    CHECK(gEnd == End::Asks && port::message::Choosing() && sFired.empty() && gEx.covers && !mp4x_bossrush_aura(&aura));
+    take(0), slowly(kDims + 0.1), Pass(2);
+    CHECK(!On() && !gVisitsEx && kCamp.Is(sTo) && calls() == kCarvexLast);
     std::filesystem::remove_all(folder);
     return Done();
 }

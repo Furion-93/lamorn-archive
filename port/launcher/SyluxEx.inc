@@ -95,9 +95,20 @@ port::nvn::Aura gAura;  // under gMoodLock
 bool gGlows = false;
 int gStays = 60;  // images without a step of the world until it goes; longer in his entrance, which gets black slowly when a button leaves it out
 
-bool IsEx() { return On() && gRun.now < (int)Order().size() && Order()[(size_t)gRun.now] == kEx; }
+int Ex_() { return On() && gRun.now < (int)Order().size() ? Order()[(size_t)gRun.now] : -1; }
+bool IsSylux() { return Ex_() == kEx; }
+bool IsCarvex() { return Ex_() == kExCarvex; }
+bool IsEx() { return Ex_() >= kEx; }
 bool ExWaits() { return IsEx() && !gEx.stands; }
-bool Fights() { return IsEx() && gRun.there && !gRun.won && gRun.begun; }
+bool Fights() { return IsEx() && gRun.there && !gRun.won && (IsSylux() ? gRun.begun : gEx.stands); }
+// What the aura is made of: for each phase its colour, the tips of the flames and where they are hottest; his height in meters, and how wide and high his box may be
+struct Look {
+    const float (*colour)[3], (*tip)[3], (*core)[3];
+    float size, narrow, wide, most, spare;  // spare: the box is so much wider than he is, to each side
+    float turned;  // how much of the green light of the picture is his
+};
+constexpr Look kLookSylux{kAuras, kTips, kCores, kTall, 1.9f, 3.2f, 12, kSpare, 1};
+const Look* gLook = &kLookSylux;
 [[gnu::noinline]] float TestPace() {
     static const float pace = [] { const char* v = std::getenv("MP4X_EX_PACE"); return v ? (float)std::atof(v) : 0.0f; }();
     return pace;
@@ -113,7 +124,7 @@ u8* Kept(u8* world, u32* handle, const Guid& guid, bool looks) {  // the compone
     static float told = 0;
     if (!on || gEx.seconds - told < 1) return told = std::min(told, gEx.seconds), (void)0;
     told = gEx.seconds;
-    port::Log("sylux ex: phase %d, health %.0f of %.0f, pace %.2f%s", gEx.phase, health, gEx.most, gEx.set, gEx.fury ? ", furious" : "");
+    port::Log("%s: phase %d, health %.0f of %.0f, pace %.2f%s", kBosses[Ex_()].name, gEx.phase, health, gEx.most, gEx.set, gEx.fury ? ", furious" : "");
 }
 [[gnu::noinline]] void SetAura(const u8* figure, const float* m, float seconds);
 void GAME Seen(const u8* figure, float seconds) {
@@ -123,14 +134,14 @@ void GAME Seen(const u8* figure, float seconds) {
 // The numbers on their own, without the lock: g++ 13 for Windows ends with an internal error (choose_baseaddr) otherwise
 struct Room { float place[3], wide, high; };  // where he is seen, and how much of it is his
 [[gnu::noinline]] Room RoomOf(const u8* renderer, const float* m) {  // m: where his entity is, null: not known, and wide 0 if the box is not either
-    Room room = {{m ? m[3] : 0, m ? m[7] : 0, m ? m[11] : 0}, m ? 1.9f : 0, kTall};
+    Room room = {{m ? m[3] : 0, m ? m[7] : 0, m ? m[11] : 0}, m ? gLook->narrow : 0, gLook->size};
     const u8* const node = renderer ? At<const u8*>(renderer, kNode) : nullptr;
     const float* const box = node && At<u8>(node, kBoxKind) == kInWorld ? At<const float*>(node, kBox) : nullptr;  // least and most x, y, z
     if (!box) return room;
     const float half = std::max(box[3] - box[0], box[5] - box[2]) / 2;
     const float low = std::max(m ? m[7] : -1e9f, box[1] + kSpare), top = box[4] - kSpare / 2;
-    if (!(half > 0 && half < 12 && top > low && top - low < 12)) return room;
-    return {{(box[0] + box[3]) / 2, low, (box[2] + box[5]) / 2}, std::clamp(half - kSpare, 1.9f, 3.2f), top - low};
+    if (!(half > 0 && half < gLook->most && top > low && top - low < 1.5f * gLook->most)) return room;
+    return {{(box[0] + box[3]) / 2, low, (box[2] + box[5]) / 2}, std::clamp(half - gLook->spare, gLook->narrow, gLook->wide), top - low};
 }
 [[gnu::always_inline]] inline float Rises(float at, float from, float to) {  // inline: a call to it is too much for g++ 13 (Windows) as well
     const float x = std::clamp((at - from) / (to - from), 0.0f, 1.0f);
@@ -155,20 +166,20 @@ void Waves(port::nvn::Aura* aura) {
     aura->wave = 0.8f + kFirstGoes * (1 - left * left), aura->wavy = left;
 }
 [[gnu::noinline]] void Mixes(port::nvn::Aura* aura, const Room& room, float seconds) {
-    aura->wide = room.wide, aura->high = room.high, aura->size = kTall;
+    aura->wide = room.wide, aura->high = room.high, aura->size = gLook->size;
     const float step = std::min(1.0f, seconds * 2), soon = std::min(1.0f, seconds * 9);
     float way[3], far = 0;
     for (int i = 0; i < 3; i++) way[i] = room.place[i] - aura->place[i], far = std::max(far, std::fabs(way[i]));
     for (int i = 0; i < 3; i++) {
         const float to = far < kLeap && seconds > 0 ? std::clamp(-way[i] / seconds * kTrails, -kTrail, kTrail) : 0;  // he was put elsewhere: none
         aura->trail[i] += (to - aura->trail[i]) * soon;
-        aura->place[i] = room.place[i], aura->colour[i] += (kAuras[gEx.phase][i] - aura->colour[i]) * step;
+        aura->place[i] = room.place[i], aura->colour[i] += (gLook->colour[gEx.phase][i] - aura->colour[i]) * step;
     }
     const auto turns = [&](float* to, const float* colour) { for (int i = 0; i < 3; i++) to[i] += (colour[i] - to[i]) * step; };
-    turns(aura->tip, kTips[gEx.phase]), turns(aura->core, kCores[gEx.phase]);
+    turns(aura->tip, gLook->tip[gEx.phase]), turns(aura->core, gLook->core[gEx.phase]);
     const float flare = 1 - Rises(gEx.flared, 0.2f, kFlares);
     aura->rage += (std::max(gEx.fury ? 1.0f : 0.25f * (float)gEx.phase, flare) - aura->rage) * (flare > 0.5f ? soon : step);
-    aura->turned = gEx.shows, aura->strict = 1;  // his blows too
+    aura->turned = gEx.shows * gLook->turned, aura->strict = 1;  // his blows too
     aura->seconds = gEx.seconds, aura->amount = gEx.shows * std::min(1.0f, (gEx.fury ? 1.0f : 0.6f + 0.12f * (float)gEx.phase) + 0.4f * flare);
     aura->arcs = gEx.shows * std::min(1.0f, (gEx.fury ? 1.0f : 0.3f + 0.2f * (float)gEx.phase) + flare);
     Waves(aura);
@@ -234,16 +245,16 @@ void Flares() { gEx.flared = 0, gEx.first = false, port::SoundBlow(1); }
     const int beat = (int)std::floor((gEx.seconds * kBeats - 1.5707963f) / 6.2831853f);
     if (beat != std::exchange(gEx.beat, beat) && rages && gEx.flared > kFlares / 2) port::SoundBlow(0.85f);
 }
-void GAME Hastens(u8* figure) {
+void GAME Hastens(u8* figure, float by, float* set) {
     u8** const to = At<u8**>(figure, kModel);
     u8* const model = to ? *to : nullptr;
     if (!model) return;
     float& pace = At<float>(model, kPace);
-    if (pace == gEx.set) return;  // the game has not set it back yet
-    pace *= TestPace() > 0 ? TestPace() : gEx.fury ? kFurious : kPaces[gEx.phase];
-    gEx.set = pace;
+    if (pace == *set) return;  // the game has not set it back yet
+    pace *= TestPace() > 0 ? TestPace() : by;
+    *set = pace;
 }
-bool Enters(const u8* scene) { return IsEx() && gEx.enters && scene && kEntrance.Is(scene); }
+bool Enters(const u8* scene) { return IsSylux() && gEx.enters && scene && kEntrance.Is(scene); }
 bool GAME Entrance(u8* world, float seconds) {  // true while it is to be seen
     int step = 0;
     const u8* const scene = mp4x_scene_name(&step);
@@ -280,8 +291,9 @@ bool GAME Waits(u8* world, float seconds, bool found) {
     gEx.mixed = now;
 }
 void GAME ExFrame(u8* world, float seconds) {
-    if (!IsEx() || !gRun.there) {
-        const u8* const room = IsEx() ? mp4x_story_room(world) : nullptr;
+    gLook = &kLookSylux;
+    if (!IsSylux() || !gRun.there) {
+        const u8* const room = IsSylux() ? mp4x_story_room(world) : nullptr;
         if (room && kBosses[kEx].room.Is(room)) return Cover(true);  // the room is there, and she not yet in control: the tunnel
         return EndEx();
     }
@@ -313,7 +325,7 @@ void GAME ExFrame(u8* world, float seconds) {
     const float health = Fn_7100701694(heart, world);
     gEx.most = std::max(gEx.most, health);
     if (phase == kLastPhase && !gEx.fury && gEx.most > 0 && health < kFury * gEx.most) gEx.fury = true, Flares(), port::Log("sylux ex: furious");
-    if (gEx.stands) Hastens(figure), gEx.pace = gEx.tone = Holds(), Heart();
+    if (gEx.stands) Hastens(figure, gEx.fury ? kFurious : kPaces[gEx.phase], &gEx.set), gEx.pace = gEx.tone = Holds(), Heart();
     gEx.shows = std::min(1.0f, gEx.shows + seconds);
     Seen(figure, seconds);
     LogEx(health);
@@ -328,7 +340,7 @@ void GAME ExFrame(u8* world, float seconds) {
     if (gRun.best) facts.push_back({InGameLanguage("R_RushNew"), before > 0 ? "-" + Time(-gap) : "", 1});
     else if (before > 0) facts.push_back({InGameLanguage("R_CampBest"), Time(before)}), facts.push_back({InGameLanguage("R_RushGap"), (gap < 0 ? "-" : "+") + Time(std::fabs(gap)), gap < 0 ? 1 : -1});
     facts.push_back({InGameLanguage("R_ExTries"), std::to_string(gRun.defeats + 1)});
-    port::message::Choose(InGameLanguage("R_ExWon"), {{InGameLanguage("R_CampHome"), InGameLanguage("R_ExHomeTip")}, {InGameLanguage("R_ExAgain"), InGameLanguage("R_ExAgainTip")}},
+    port::message::Choose(port::message::With("R_ExWon", ExName(Order()[0], false)), {{InGameLanguage("R_CampHome"), InGameLanguage("R_ExHomeTip")}, {InGameLanguage("R_ExAgain"), InGameLanguage("R_ExAgainTip")}},
                           {{port::quick::ButtonName(1), InGameLanguage("R_CampHome")}, {port::quick::ButtonName(0), InGameLanguage("R_ChoiceTake")}}, facts);
 }
 constexpr float kDims = 0.2f;  // seconds until the window is gone
@@ -344,7 +356,7 @@ bool Falling(const u8* scene) { return gVisitsEx && gEnd != End::Shows && scene 
 bool GAME Fires(u8* world, const Guid& relay) {
     u8* const c = Awake(world, relay);
     if (c) _ZN16CEntityComponent9SendStateEjP12StateContext(c, kFires, world);
-    else port::Log("sylux ex: a relay of his end is missing");
+    else port::Log("%s: a relay is missing", kBosses[Ex_()].name);
     return c != nullptr;
 }
 [[gnu::noinline]] void FallAura(const u8* actor, float seconds) {  // what is left of it, and his own light in its colour
@@ -388,7 +400,7 @@ bool GAME ExEnds(u8* world, float seconds) {
         gEnd = End::Falls, gRun.since = 0, EndBurst(1);
     }
     if (gEnd == End::Falls) {
-        if (HisEnd(world, seconds)) return false;
+        if (IsSylux() && HisEnd(world, seconds)) return false;
         Keep(false), gEx.cut = nullptr, gEx.veils = false, gEx.pace = 1, port::SoundGoesTo(-1);
         if (!port::message::Ready()) return gEnd = End::Shows, true;  // no window then
         gEnd = End::Asks, gRun.leaves = 0, EndBurst(kIdle);

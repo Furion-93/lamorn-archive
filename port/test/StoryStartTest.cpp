@@ -65,6 +65,10 @@ static bool sRush = false;
 bool mp4x_bossrush_on() { return sRush; }
 static int sTravels;   // how often she went there
 void mp4x_live_ending_travels(size_t) { sTravels++; }
+bool sReady = false;
+int sStayed = 0;
+bool mp4x_live_ending_waits(size_t) { return sReady; }
+void mp4x_live_ending_stays() { sStayed++; }
 GAME void mp4x_bossrush_loaded(bool, const u8*) {}
 GAME void mp4x_bossrush_beaten(u8*) {}
 static bool sRoom = false;
@@ -191,18 +195,45 @@ int main() {
         };
         const bool on = gOn;
         gOn = false;
-        CHECK(loads(kHangar, kEnding[0]) == 4);
+        CHECK(loads(kHangar, kEnding) == 4);
         port::ending::SetBuilt();
-        CHECK(loads(kHangar, kEnding[0]) == 5 && loads(kHangar, kMineKey) == 4 && loads(kDesert, kEnding[0]) == 4);
+        CHECK(loads(kHangar, kEnding) == 5 && loads(kHangar, kMineKey) == 4 && loads(kDesert, kEnding) == 4);
         sRush = true;
-        CHECK(loads(kHangar, kEnding[0]) == 4);
+        CHECK(loads(kHangar, kEnding) == 4);
         sRush = false;
         // the same for the other scenes, some of them in two parts that ask for one variable each
         for (size_t i = 0; i < port::live::kCount; i++) {
             const port::live::Scene& s = port::live::kScenes[i];
             CHECK(loads(Guid(s.room), Guid(s.variables[0])) == 4);
             port::live::SetBuilt(i);
-            if (s.before.room) {  // only for who comes from the room with the film, or could still
+            if (s.before.goes) {  // the room with the film is only there for it: she goes on as soon as she can
+                const Guid other(s.before.room), first(s.variables[0]);
+                const auto awake = [&](const char* relay) { std::memcpy(info + 0x10, Guid(relay).bytes, 16); };
+                u8 had[16];
+                std::memcpy(had, info + 0x10, 16);
+                gWaits = gLeft = 0, sTravels = 0, sSent.clear();
+                CHECK(!s.before.variable && loads(Guid(s.room), first) == 4);
+                stand(other, 0), sReady = true;
+                mp4x_live_ending_goes(world);
+                CHECK(gWaits == 1u << i && !gLeft && sSent.empty() && !sTravels && loads(Guid(s.room), first) == 5);  // its relay is not there yet
+                sReady = false, awake(s.before.goes);
+                mp4x_live_ending_goes(world);
+                CHECK(sSent.empty() && !gLeft);  // nor its film
+                sReady = true;
+                mp4x_live_ending_goes(world), mp4x_live_ending_goes(world);
+                CHECK(sSent.size() == 1 && sSent[0] == kSent && gWaits == 1u << i && gLeft == 1u << i && sTravels == 1);
+                stand(Guid(s.room), 0), mp4x_live_ending_goes(world);
+                CHECK(sSent.size() == 1 && gLeft == 1u << i);
+                awake(s.before.starts), mp4x_live_ending_goes(world), mp4x_live_ending_goes(world);
+                CHECK(sSent.size() == 2 && !gWaits && !gLeft && sTravels == 1 && loads(Guid(s.room), first) == 4);
+                // the film cannot be opened: she goes all the same, but not at once
+                stand(other, 0), sReady = false, sSent.clear(), awake(s.before.goes);
+                for (int k = 0; k < kStays; k++) mp4x_live_ending_goes(world);
+                CHECK(sSent.empty());
+                mp4x_live_ending_goes(world), mp4x_live_ending_goes(world);
+                CHECK(sSent.size() == 1 && sTravels == 2);
+                std::memcpy(info + 0x10, had, 16), sSent.clear(), gLeft = 0, gWaits = 1u << i;
+            } else if (s.before.room) {  // only for who comes from the room with the film, or could still
                 const Guid other(s.before.room), shown(s.before.variable), first(s.variables[0]);
                 u8* const entry = RoomIn(table.bytes, other);
                 CHECK(entry);
@@ -241,6 +272,15 @@ int main() {
             }
             *item = hadItem, *over = hadOver;
         }
+        // two scenes in one room: each part loads for its own
+        for (size_t i = 0; i < port::live::kCount; i++)
+            for (size_t k = 0; k < i; k++) {
+                const auto &a = port::live::kScenes[i], &b = port::live::kScenes[k];
+                if (std::strcmp(a.room, b.room) || !a.before.room || !b.before.room) continue;
+                gWaits = 1u << i | 1u << k;
+                CHECK(loads(Guid(a.room), Guid(a.variables[0])) == 5 && loads(Guid(a.room), Guid(b.variables[0])) == 5 && loads(Guid(a.room), kMineKey) == 4);
+                gWaits = 0;
+            }
         gOn = on, sLoads = 1;
     }
 
@@ -375,8 +415,9 @@ int main() {
         CHECK(sLeft == left);
         __wrap_Fn_7100658484(hers.bytes, kTitle.bytes);
         CHECK(sLeft == left + 1);
+        gWaits = 4, gLeft = 4, sStayed = 0;  // on the way to a scene
         mp4x_story_loaded(game);
-        CHECK(sLeft == left + 2);
+        CHECK(sLeft == left + 2 && sStayed == 1 && !gWaits && !gLeft);
         At<u8*>(shared, 0x7F5E8) = table.bytes;
     }
     return Done();

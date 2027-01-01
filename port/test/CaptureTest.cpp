@@ -364,6 +364,12 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 20; k++) CHECK(green(true) == 255);  // its sign is to be seen, and the way back has not begun
     CHECK(green() < 128);
     CHECK(fades(255) >= 4);
+    // of a colour instead of black, and the way back is out of that colour
+    port::nvn::gl::HidePicture(60, false, 0x6020C0);
+    CHECK(green() > 10 && at(48, 48)[2] > 80 && at(48, 48)[0] > 40 && at(48, 48)[0] < at(48, 48)[2]);
+    CHECK(at(2, 2)[2] > at(32, 32)[2] + 20);  // brighter towards the edges
+    std::this_thread::sleep_for(std::chrono::milliseconds(80));
+    CHECK(fades(255) >= 4);
     // a journey: the tunnel covers the picture, also a loading screen behind it, and opens again on a real one
     const auto wait = [&](auto until, bool empty) {
         for (int k = 0; k < 2000 && !until(); k++) green(empty), std::this_thread::sleep_for(std::chrono::milliseconds(5));

@@ -524,11 +524,11 @@ void GAME SetBefore(const u8* table, int i) {
     for (const auto& b : kBosses[i].before)
         if (int* v = b.variable.Is(kNone.bytes) ? nullptr : mp4x_story_variable_in(table, b.variable.bytes)) *v = b.value;
 }
-bool GAME Darkens(u8* world) {  // before she is taken away: true once it is dark
+bool GAME Darkens(u8* world, u32 colour = 0) {  // before she is taken away: true once it is dark
     if (!CanGo(world)) return false;
-    port::nvn::gl::HidePicture(400, true);
+    port::nvn::gl::HidePicture(400, true, colour);
     if ((gRun.leaves += gStep) < kFades) return false;
-    port::nvn::gl::HidePicture(1500);  // until the loading screen is there
+    port::nvn::gl::HidePicture(1500, false, colour);  // until the loading screen is there
     return true;
 }
 bool ExWaits();  // SyluxEx.inc: black already
@@ -798,7 +798,7 @@ void GAME Won(u8* world) {  // his last scene may take her to another room; the 
     const bool last = gRun.now + 1 == (int)Order().size();
     port::message::Clock(gRun.clock);
     if (!last && !gRun.told && gRun.settled >= kTells) gRun.told = true, TellBoss();
-    if (last ? gRun.settled >= kTells : gRun.told && gRun.settled >= kGoes) Next(world);
+    if (last ? gRun.settled >= kTells : gRun.told && gRun.settled >= kGoes) Next(world), gVisitsEx ? OnFromHere(world) : (void)0;  // she fell together with Sylux EX: home
 }
 
 std::mutex gMoodLock;
@@ -860,17 +860,26 @@ void GAME FollowHurt(u8* world) {
     gImages = 0, gBursts = true, gBurst.seconds = gRun.since, std::copy_n(gHurt.place, 3, gBurst.place);
     Fade(&gBurst.flash, kFlash), Fade(&gBurst.amount, kAmount), Fade(&gBurst.beam, kBeam), Fade(&gBurst.red, kRed);
 }
-void GAME Blow(u8* world, float seconds) {
-    const bool last = gRun.now + 1 == (int)Order().size();
-    gRun.since += seconds / gPace;
-    port::message::ClockStands(gRun.clock, last && gRun.best ? "R_RushNew" : nullptr);
-    FollowHurt(world), SetBurst();
-    gStep = seconds / kSlow;
-    if (gRun.since < kBlow || !Darkens(world)) return;
+enum class End { Shows, Falls, Asks, Leaves } gEnd = End::Shows;  // of the fight against Sylux EX: the last hit, his scene, the window, and away
+bool GAME ExEnds(u8* world, float seconds);  // SyluxEx.inc: true once it is over and dark
+[[gnu::noinline]] void NoBurst() {  // without numbers: GCC 13 for Windows
+    std::lock_guard lock(gMoodLock);
+    gBursts = false;
+}
+void EndBurst(float pace) { gPace = pace, NoBurst(); }  // the picture of the last hit alone
+void GAME Blown(u8* world, bool last) {
     if (!gRests && !last) TellBoss();
     const auto& boss = kBosses[Order()[(size_t)gRun.now]];  // what his death would have left in the save
     if (int* v = boss.beaten.Is(kNone.bytes) ? nullptr : mp4x_story_variable(world, boss.beaten.bytes)) *v = std::max(*v, boss.value);
     EndBlow(), Next(world), OnFromHere(world);
+}
+void GAME Blow(u8* world, float seconds) {
+    const bool last = gRun.now + 1 == (int)Order().size();
+    gStep = seconds / gPace, gRun.since += gStep;
+    if (gEnd != End::Shows) return ExEnds(world, seconds) ? Blown(world, last) : (void)0;
+    port::message::ClockStands(gRun.clock, last && gRun.best ? "R_RushNew" : nullptr);
+    FollowHurt(world), SetBurst();
+    if (gVisitsEx ? ExEnds(world, seconds) : gRun.since >= kBlow && Darkens(world)) Blown(world, last);
 }
 [[gnu::noinline]] void SetMood(const u8* room) {
     std::lock_guard lock(gMoodLock);
@@ -947,7 +956,8 @@ void GAME Rest(u8* world) {
 [[gnu::noinline]] void KeepNews() { gNews = EndText(); }
 void GAME OnFromHere(u8* world) {  // it is dark: to the next boss, the rest or the end; from Sylux EX straight home
     if (!gVisitsEx || gHome.empty()) return Go(world);
-    KeepNews(), EndEx(), gCamp.visit = Visit::Returns;
+    if (gEnd == End::Shows) KeepNews();  // the window has not told it
+    EndEx(), gCamp.visit = Visit::Returns;
 }
 
 // All are beaten: here it ends, with the times of the run. What she does now is hers; the pause menu has the run again
@@ -971,7 +981,7 @@ void GAME Again(u8* world) {
     const auto& boss = kBosses[Order()[run ? 0 : (size_t)gRun.now]];
     if (!Darkens(world) || !GoBack(world, (run && gRests ? kRest : boss.room).bytes, run)) return;
     port::Log("boss rush: %s again, from %s", run ? "the run" : "the fight", boss.name);
-    if (run) gRun = {}, gRun.equipped = gRun.greeted = true, gRun.rests = gRests, gRun.waits = kAgainAfter;
+    if (run) gRun = {}, gRun.equipped = gRun.greeted = true, gRun.rests = gRests, gRun.waits = kAgainAfter, EndEx();
     else gRun.again = false, gRun.retry = gRun.lost = true, gRun.settled = 0, gRun.seated = gRun.mounts = false;
     Leaves();
 }
@@ -994,7 +1004,7 @@ BossPlace mp4x_boss_place(int n) {
     return {b.room.bytes, b.next.bytes, b.leaves.bytes, variable ? b.beaten.bytes : nullptr, b.value, b.roams};
 }
 bool mp4x_bossrush_skips() { return On() && (gRun.now < (int)Order().size() || (gRun.rests && !gRun.told)); }
-bool mp4x_bossrush_shows(const u8* scene) { return Enters(scene); }
+bool mp4x_bossrush_shows(const u8* scene) { return Enters(scene) || Falling(scene); }
 bool mp4x_bossrush_can(bool run) { return On() && (run ? !gRunSave.empty() : gRun.there && !gRun.won && gRun.now < (int)Order().size() && !gFightSave.empty()); }
 void mp4x_bossrush_again(bool run) { gRun.again = true, gRun.againRun = run; }
 bool mp4x_bossrush_visits() { return gVisits && !gHome.empty(); }
@@ -1029,7 +1039,7 @@ Health __wrap__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInf
 float mp4x_bossrush_pace() { return gPace; }
 float mp4x_bossrush_speed() { return port::SoundPace(gEx.tone), gPace * gEx.pace; }
 bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle) { return IsEx() && At<u32>(world, 8) == 1 && IntroEye(gEx, matrix, angle); }
-float mp4x_bossrush_harder(bool player) { return Fights() ? player ? kHurts : kTough : 1; }
+float mp4x_bossrush_harder(bool player) { return Fights() ? player ? kHurts : kTough : player && IsEx() && gRun.won ? 0 : 1; }
 // He is a phase ahead of his health; but when it has just changed the script that chooses his attacks asks first, and gets the true one
 void __wrap_Fn_710060B754(u8* self, u8* world, void* variable, u64 a) {
     int& phase = At<int>(self, kPhase);  // self is what is behind his heart; +0x84 is who gets the answer

@@ -6572,6 +6572,7 @@ std::atomic<bool> gMenuOpen{false};    // MenuOpen
 std::atomic<int64_t> gWorldTill{0};    // WorldShows, SteadyMs
 std::atomic<int64_t> gHiddenTill{0};   // HidePicture, SteadyMs
 std::atomic<bool> gHiddenSoftly{false};
+std::atomic<uint32_t> gHiddenColour{0};  // also of the way back
 std::atomic<bool> gHideNext{false};    // black at least for the next image, however long it takes: the first one in a room waits for its programs
 std::atomic<uint64_t> gSceneRuns{0};  // calls of SceneRuns
 std::atomic<bool> gCovered{false};    // WorldCovered
@@ -7609,7 +7610,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     if (instead && gUnseen) gHdr.have = false;  // it is the world's, and the film is what one sees
     if (instead) HdrKeep();
-    if (dark > 0 && dark < 1) DrawFade(target, t->id, r, dark);
+    if (const uint32_t colour = gHiddenColour.load(std::memory_order_relaxed); dark > 0 && (dark < 1 || colour)) DrawFade(target, t->id, r, dark, colour);
     if (port::journey::Shown shown; port::journey::Current(&shown, lacks || LoadingScreen())) DrawJourney(target, r, shown);
     gSceneSmooth = false;
     TakeScreenshot(target, r);
@@ -7935,7 +7936,8 @@ std::vector<int> QueuedLinks() {
 uint64_t DrawsLeftOut() { return gAsyncSkipped; }
 void MenuOpen(bool open) { gMenuOpen.store(open, std::memory_order_relaxed); }
 void WorldShows(bool shows) { gWorldTill.store(shows ? SteadyMs() + 1000 : 0, std::memory_order_relaxed); }  // the title has no world that would say it is over
-void HidePicture(int ms, bool softly) {
+void HidePicture(int ms, bool softly, uint32_t colour) {
+    gHiddenColour.store(colour, std::memory_order_relaxed);
     gHiddenSoftly.store(softly, std::memory_order_relaxed), gHiddenTill.store(SteadyMs() + ms, std::memory_order_relaxed);
     if (!softly) gHideNext = true;
 }

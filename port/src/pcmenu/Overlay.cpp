@@ -291,7 +291,9 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
     }
     LiveRooms live;
     if (settings::ScenesInGame() && port::movie::HasBackend()) {
-        live = RoomsWithScenes(f, toc, path, &added);
+        std::set<Bytes> taken;  // a scene can need two rooms: with one of a mod, the other one would wait for it for ever
+        for (const mods::Room& room : mods::All().rooms) taken.insert(room.guid);
+        live = RoomsWithScenes(f, toc, path, &added, taken);
         for (auto& room : live.rooms) rooms.push_back(std::move(room));
     }
     const auto mended = [&] {
@@ -349,11 +351,6 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
             for (auto& room : more) {
                 std::erase_if(both, [&](const auto& r) { return r.first == room.first; });
                 if (toc.compare(room.first + 4, 16, TheEnding().room) == 0) unit = 0;  // the mod's own hangar
-                std::erase_if(live.scenes, [&](size_t i) {
-                    const live::Scene& s = live::kScenes[i];
-                    return toc.compare(room.first + 4, 16, world::Hex(s.room)) == 0 || (s.around.room && toc.compare(room.first + 4, 16, world::Hex(s.around.room)) == 0) ||
-                           (s.before.room && toc.compare(room.first + 4, 16, world::Hex(s.before.room)) == 0);
-                });
                 both.push_back(std::move(room));
             }
             const size_t count = extras.size();

@@ -1786,6 +1786,9 @@ void LogAgain(GlTexture& t) {
     list.clear(), since = gPresents, last = now;
 }
 
+// A new depth texture of this size is a shadow map: only the GPU writes one, and what its memory holds is left from others
+bool FreshShadowMap(const GlTexture& t) { return !t.uploaded && t.format.format == GL_DEPTH_COMPONENT && t.bytes >= 32u << 20; }
+
 void Upload(GlTexture& t) {
     if (t.uploaded) LogAgain(t);
     MarkGpu("upload", 0, t.desc.width, t.desc.height, (int64_t)t.bytes);
@@ -1802,6 +1805,12 @@ void Upload(GlTexture& t) {
     if (Multisampled(t)) return;  // samples only come from rendering (no CPU layout for them)
     glf.PixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glf.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    if (FreshShadowMap(t)) {  // the sun's in the desert: copying its 128 MiB held a picture for 0.1 s
+        const float zero = 0;
+        for (int lv = 0; lv < std::max(1, t.desc.levels); lv++) glf.ClearTexImage(t.id, lv, GL_DEPTH_COMPONENT, GL_FLOAT, &zero);
+        t.uploaded = true;
+        return;
+    }
     const bool astcDone = t.format.astcDecode && UploadAstc(t);
     t.uploaded = true;
     if (astcDone) return;

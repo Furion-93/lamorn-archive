@@ -582,9 +582,11 @@ int PadOf(uint32_t id) {
     return (int)id;
 }
 
+// Only player 1 is there for the game, as on the console after its window "choose a controller". With a second one it asks for that window in every
+// step (InputDevices::BeginStep), and stops all sounds and the rumble for it: sound with holes. Whose button is pressed is player 1: TakeOver
 uint32_t StyleOf(uint32_t id) {
     int pad = PadOf(id);
-    if (pad < 0 || !gPads[pad].state.connected) return 0;
+    if (pad != 0 || !gPads[pad].state.connected) return 0;
     uint32_t styles = gStyles.storage[0];
     if (id == NpadId::Handheld) return styles & NpadStyleHandheld;
     return (styles & NpadStyleFullKey) ? (uint32_t)NpadStyleFullKey : styles & NpadStyleJoyDual;

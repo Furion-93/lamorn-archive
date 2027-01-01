@@ -106,7 +106,7 @@ void Drop(Handle handle) {  // a THandle: data and its owner
 }
 
 constexpr int kWorlds = 0x20, kGame = 0x70, kIntro = 0x80, kGameHandler = 0xC8, kLevel = 0x7F580, kStrong = 0x14;
-constexpr u32 kStep = 8, kInput = 0xC;  // GameMessage
+constexpr u32 kStep = 8, kAgain = 10, kInput = 0xC;  // GameMessage
 constexpr u32 kLevelWorld = 1, kMovieWorld = 4;
 
 constexpr char kSolValley[] = "1eea6c7e3c0d1d429a6f4881aea1062d";  // a part of its desert, the Chrono Tower at the horizon
@@ -138,6 +138,8 @@ constexpr float kBikeLoud = 0.25f, kWindLoud = 0.3f;
 constexpr float kWarm = 1;      // and so long it has to be drawn before the ring opens
 port::titleride::Ride gRide;
 float gHer[3];  // where she is
+float gRideFor = -1;  // seconds of a step the camera has not made yet (Rides), below 0: none
+bool gAgain;          // the level moves for the second time
 bool gMounted, gRides;
 float gStick[2];
 // The pictures are drawn beside the steps, one or two behind: light and dissolve go by the camera a picture is really drawn with. By the step alone a hard
@@ -222,6 +224,7 @@ void Forget() {
     if (old.a) Fn_710014D814(&old);
     old = {gControl.exchange(nullptr), gWorld};
     gWorld = gLoader = gHandler = nullptr;
+    gRideFor = -1;
     gSteps = 0, gSeconds = gSeen = gMenu = gWarm = gFirst = gFrontFor = gLeaves = 0, gBehind = 0, gFront = gOver = false, gPage = 1, gMounted = gRides = gThrough = gMainSeen = false, gFadeUs = -1, gFilmSeen = 0, gRide = {};
     if (gShows.exchange(Shows::No) == Shows::Behind) port::nvn::gl::WorldCovered(false);
     gOpens = -1, gLogo = 0, gHeard = gBike = 1, gRolled = -1;
@@ -419,26 +422,38 @@ u32 __wrap_Fn_71005446B0(void* pools) { return __real_Fn_71005446B0(pools) || gT
 
 static void Steers(u8* event, u64 commands);
 static const port::titleride::Shot& TestFront();
+// The camera's step. The level moves twice for a picture, with the step and with a message of the title's (kAgain), and only after that she is where the
+// picture shows her. From her place before, she jumped in the picture with every image that took longer or shorter than the last one
+static void Rides() {
+    const float seconds = std::exchange(gRideFor, -1.0f);
+    if (seconds < 0) return;
+    const float* const her = gMounted ? mp4x_her_matrix(gWorld) : nullptr;
+    for (int i = 0; her && i < 3; i++) gHer[i] = her[3 + 4 * i];
+    if (her && gRides) {
+        const float place[3] = {her[3], her[7], her[11]}, faces[2] = {her[2], her[10]};
+        gRide.Step(seconds, place, faces, GroundAt, gWorld);
+        Dusts(place, faces, seconds);
+    } else if (her && gShows != Shows::No) {  // she waits
+        const float place[3] = {her[3], her[7], her[11]};
+        gRide.Wait(gFront ? seconds : 0, place, GroundAt, gWorld, TestFront());
+    }
+    Sounds(seconds, her);
+}
+
 // The title's handler comes first and keeps what makes a world run and draw to itself. The level's gets that too, but no buttons: they are the menu's.
 u64 __wrap__Z10InitEAFF1CP9ObjEAFF1CPhm(u8* handler, u8* event, u64 commands) {
+    gAgain = handler == gHandler && At<u32>(event, 4) == kAgain;
     const u64 done = __real__Z10InitEAFF1CP9ObjEAFF1CPhm(handler, event, commands);
+    gAgain = false;
     const u8* world = At<u8*>(handler, 0x38);
     if (!gHandler || handler == gHandler || !world || At<u32>(const_cast<u8*>(world), 8) != kMovieWorld || !Lives()) return done;
     const u32 what = At<u32>(event, 4);
     if (what == kStep) {
-        const float seconds = At<float>(At<u8*>(event, 8), 8), *const her = gMounted ? mp4x_her_matrix(gWorld) : nullptr;
+        Rides();  // the last one's, if its world has not been looked at
+        const float seconds = At<float>(At<u8*>(event, 8), 8);
         gSeconds += seconds;
         Films(seconds);
-        for (int i = 0; her && i < 3; i++) gHer[i] = her[3 + 4 * i];
-        if (her && gRides) {
-            const float place[3] = {her[3], her[7], her[11]}, faces[2] = {her[2], her[10]};
-            gRide.Step(seconds, place, faces, GroundAt, gWorld);
-            Dusts(place, faces, seconds);
-        } else if (her && gShows != Shows::No) {  // she waits
-            const float place[3] = {her[3], her[7], her[11]};
-            gRide.Wait(gFront ? seconds : 0, place, GroundAt, gWorld, TestFront());
-        }
-        Sounds(seconds, her);
+        gRideFor = seconds;
     }
     if (what == kInput) return Steers(event, commands), done;
     if (done || what == kStep) __real__Z10InitEAFF1CP9ObjEAFF1CPhm(gHandler, event, commands);
@@ -489,6 +504,7 @@ static const port::titleride::Shot& TestFront() {
 bool mp4x_title_eye(u8* world, float (*matrix)[4], float* angle) {
     if (!mp4x_title_world(world)) return false;
     TestShots();
+    if (gAgain) Rides();
     const port::titleride::View& view = gRide.Now();
     if (view.shot < 0) return true;
     for (int i = 0; i < 3; i++) matrix[i][0] = view.left[i], matrix[i][1] = view.up[i], matrix[i][2] = view.ahead[i], matrix[i][3] = view.place[i];

@@ -6,6 +6,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Ton mit zwei Controllern:** Waren zwei Controller verbunden, hatte der Ton im ganzen Spiel Aussetzer und die Vibration fiel aus. Beides ist behoben
+- **Titelbild in Echtzeit:** Das Motorrad springt nicht mehr im Bild, wenn die Bilder ungleichmäßig kommen, und der Hänger beim Losfahren ist weg
 - **Launcher: Dumps der Switch 2 Edition:** Wählst du den Switch-2-Teil, erkennt ihn der Launcher und nimmt den Switch-1-Teil aus einem Ordner
   daneben. Fehlt er, sagt er, was gebraucht wird. Der Switch-2-Teil allein läuft weiterhin nicht
 - **Titelbild in Echtzeit (WIP):** Das Titelbild zeichnet das Spiel selbst, statt den Film zu zeigen. Hinter dem Logo liegt die Wüste des Sol-Tals im Abendrot, und Samus wartet auf ihrem Motorrad.

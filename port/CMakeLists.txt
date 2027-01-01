@@ -46,7 +46,7 @@ add_library(mp4port STATIC
     src/nvn/Vi.cpp
     src/nvn/NvGraphics.cpp
     src/nvn/Capture.cpp
-    src/nvn/Hitch.cpp src/nvn/FrameLimit.cpp src/nvn/ReadBack.cpp src/nvn/CopyThreads.cpp src/nvn/FeedbackLayout.cpp
+    src/nvn/Hitch.cpp src/nvn/FrameLimit.cpp src/nvn/ReadBack.cpp src/nvn/SpareBytes.cpp src/nvn/ShaderEdits.cpp src/nvn/CopyThreads.cpp src/nvn/FeedbackLayout.cpp
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
     src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/TabBar.cpp src/pcmenu/Gallery.cpp src/pcmenu/Films.cpp src/pcmenu/PagePaths.cpp src/pcmenu/Restart.cpp src/pcmenu/ChipScenes.cpp src/pcmenu/CampDrone.cpp src/pcmenu/LiveEnding.cpp src/pcmenu/LiveOutside.cpp src/pcmenu/LiveScenes.cpp src/pcmenu/FreeGame.cpp

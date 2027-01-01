@@ -97,6 +97,8 @@ What changed for players and for people who work on the code. The newest changes
   Before, the mode began with the standard ones
 - Fixed: the PC version answered four calls of the game with 0. That made angles of turns in some animations wrong and could mute single sounds
 - **Quick menu:** "Quit Game" is the last entry. It asks first, because the progress since the last save is lost
+- **Less work for the processor:** drawing takes about 5 % less processor time in our two test scenes. Meshes are looked through once instead of for every pass,
+  memory of copies is used again, and shader texts are adapted in about a third of the time. Shader caches stay valid. Measured without a real graphics card
 
 ## v0.4.2 (2026-12-30)
 

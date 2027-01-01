@@ -140,6 +140,12 @@ Read this before changing anything under port/.
   --to S --thread ID --tree PERCENT]` prints where each spends its time. It costs a few percent.
   The translated shaders on disk are keyed on a hash of the translator's sources (cmake/TranslatorId.cmake), not on the
   time of the build: a new version of the port starts warm unless the translator changed.
+  What the drawing thread does only once: the smallest and largest index of a mesh per submit (DrawnVertices, by the generation of gUploaded), the FNV hash of a
+  GLSL text for all its copies (SharedText::Hash), the texts and the key of a program it linked before (gKnownLinks by LinkName: ProgramCacheKey itself must keep its
+  value, it names the files of players' caches). Text edits: ShaderEdits.cpp, one pass each. Copies of storage buffers for the write-back come from SpareBytes.cpp.
+  Whether a written buffer is a mapped page of a virtual pool (PoolMemoryMapped) is looked up in an ordered list made anew when the pages change: set gMappedChanged there.
+  Compiler options for the library, measured 2027-01 with the replay (Sol Valley, no rasterizing, `MP4_GL_PREWARM=0 MP4_VKSTATES=0 LP_NO_RAST=1`): -march=x86-64-v3 alone
+  nothing, with GCC's -fprofile-use 8 % of the drawing thread. Not used: a profile fits one compiler version and the sources it was made from.
   Measuring: MP4_SHADERCACHE=<folder> per program, else runs share the folder next to MP4_CACHE's.
   No such line for a loading screen: it draws more than 8 times per image, or reads less. HitchCause "file reads" = nn::fs::ReadFile.
   Tests: gl::SetHitchLog / LastHitchFrame. MP4_VSYNC=0/1 (Config::vsync, gl::SwapInterval) overrides the game's interval.

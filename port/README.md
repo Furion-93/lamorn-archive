@@ -120,7 +120,7 @@ Konsole auch tut), `MP4_GL_AHEAD=<ms>`
 
 ## Freies Spiel
 
-Ein Schalter in den [PC-Einstellungen](#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh), Seite „Spielmodus“: **Freies Spiel** (`FreeGame` in `pc_settings.ini`). Er schaltet
+Ein Schalter in den [PC-Einstellungen](#pc-einstellungen-im-spielmenü-portpcmenuh-portsettingsh), Seite „Spielmodus“: „Spielart“ auf **Freies Spiel** (`FreeGame` in `pc_settings.ini`). Er schaltet
 alles zusammen um und gilt ab dem nächsten Start (**Jetzt neu starten** auf derselben Seite), denn das Spiel liest die geänderten Bedingungen nur einmal. Bis zur Volt-Schmiede bleibt
 die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
 
@@ -155,7 +155,7 @@ wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spi
 
 ## Boss-Rush
 
-Schalter **Boss-Rush** auf der Seite „Spielmodus“ (`BossRush`, Anfangswert `MP4_BOSSRUSH`), gilt ab dem nächsten Start und schaltet Freies Spiel und Randomizer aus.
+**Boss-Rush** als „Spielart“ auf der Seite „Spielmodus“ (`BossRush`, Anfangswert `MP4_BOSSRUSH`), gilt ab dem nächsten Start und schaltet Freies Spiel und Randomizer aus.
 Das Titelbild zeigt dann gleich das Hauptmenü mit Spielstart, Optionen und „Spiel beenden“, darüber den Hinweis, dass der Modus an ist: Dort lässt sich vor dem Lauf alles einstellen (Steuerung unter „PC-Einstellungen“, „Steuerung“, „Kamera und Zielen“)
 und der Modus auch wieder ausschalten („Spielmodus“, „Jetzt neu starten“).
 **Spielen** führt ohne die Auswahl des Spielstands zum Schwierigkeitsgrad und beginnt einen Lauf im Zwischenraum vor dem ersten Boss (ist er aus, direkt beim Boss): Samus hat alle Fähigkeiten und sieben Energietanks und wird von Boss zu Boss gebracht, in dieser Reihenfolge: Aberax, Carvex,
@@ -233,14 +233,14 @@ bleiben, wie sie sind; Schwierigkeitsgrad und Panzerung zählen wie sonst. `port
 
 ## Echtzeit-Szenen (WIP)
 
-Seite „Spielmodus“ der PC-Einstellungen (`LiveAll`), ab Werk aus. Ein Schalter für alle Szenen, die das Spiel selbst statt als Video zeigen kann: Anflug in Echtzeit (`IntroFlight`),
+Seite „Spielmodus“, „Echtzeit-Szenen“ der PC-Einstellungen, Zeile „Alle Szenen“ (`LiveAll`), ab Werk aus. Ein Schalter für alle Szenen, die das Spiel selbst statt als Video zeigen kann, darunter jede einzeln: „Anflug im Intro“ (`IntroFlight`),
 [Aberax' Ende im Spiel](#aberax-ende-im-spiel) (`LiveEnding`) und [Szenen im Spiel](#szenen-im-spiel-wip) (`LiveScenes`). „Ein“ und „Aus“ stellen alle drei, „Eigene“ steht da, wenn nur einzelne an sind,
 und holt die letzte eigene Auswahl zurück. Wie die Bildqualität folgt er aus den anderen und steht nicht in `pc_settings.ini`. Der Anflug wirkt ab dem nächsten neuen Spiel, die anderen zwei nach einem
 Neustart und nur im gewöhnlichen Spiel. Eine neue Szene mit eigenem Schalter kommt in `kLiveParts` (`src/pcmenu/Settings.cpp`). Geprüft von `test/PcMenuTest.cpp`.
 
 ## Aberax' Ende im Spiel
 
-Seite „Spielmodus“ der PC-Einstellungen (`LiveEnding`, Anfangswert `MP4_LIVEENDING`), ab Werk aus, gilt nach einem Neustart. Was nach dem Kampf gegen Aberax kommt, ist im Original ein
+Seite „Echtzeit-Szenen“ unter „Spielmodus“, Zeile „Aberax' Ende“ (`LiveEnding`, Anfangswert `MP4_LIVEENDING`), ab Werk aus, gilt nach einem Neustart. Was nach dem Kampf gegen Aberax kommt, ist im Original ein
 Video. Das Spiel enthält den größten Teil davon aber auch als Szene im Hangar, die es nie startet. Mit der Einstellung läuft sie dort in Echtzeit, rund 53 Sekunden lang, mit dem Anzug, den Samus
 gerade trägt. Der Ton kommt aus dem Video, das unsichtbar mitläuft; ab den Außenaufnahmen zeigt es auch wieder sein Bild.
 Eine der Außenaufnahmen läuft ebenfalls in Echtzeit: der Kampfmech vor der wachsenden Lichtkuppel, rund 1,5 Sekunden. Ist dafür beim Schnitt nicht alles bereit (etwa beim ersten Mal, wenn noch Shader fehlen, oder auf einem
@@ -251,7 +251,7 @@ des Nutzers. `src/pcmenu/LiveEnding.cpp` und `LiveOutside.cpp`, `launcher/LiveEn
 
 ## Szenen im Spiel (WIP)
 
-Seite „Spielmodus“ der PC-Einstellungen (`LiveScenes`, Anfangswert `MP4_LIVESCENES`), ab Werk aus, gilt nach einem Neustart. Auch andere Videos der Handlung stecken noch als Szene im Level,
+Seite „Echtzeit-Szenen“ unter „Spielmodus“, Zeile „Weitere Szenen“ (`LiveScenes`, Anfangswert `MP4_LIVESCENES`), ab Werk aus, gilt nach einem Neustart. Auch andere Videos der Handlung stecken noch als Szene im Level,
 in einem Teil des Raums, der nie lädt. Mit der Einstellung laufen sie dort in Echtzeit:
 
 - die Tore des Chrono-Turms (23 Sekunden)
@@ -294,7 +294,7 @@ Seite „Spielmodus“. Er vertauscht die 28 Einzel-Gegenstände (Anzüge, Strah
 Boost- und Energietanks) und die 92 großen grünen Kristalle im Sol Valley: Dort kann dann auch eine Fähigkeit liegen, mit Logik nur eine, die man zum Weiterkommen nicht braucht (außer mit [freier Reihenfolge](#freie-reihenfolge)).
 Mit „Kleine Kristalle“ kommen auch die 907 Kristalle zu 6 dazu; die zu 1 und 3 bleiben, wie sie sind. `launcher/Randomizer.cpp`.
 
-- **Im Menü:** an/aus auf der Seite „Spielmodus“, alles andere darunter in „Randomizer-Einstellungen“: Seed, „Neuer Seed“ (würfelt einen), Logik, freie Reihenfolge, „Nach der Story“, Schlüssel für den Turm, kleine Kristalle, Kristallfarben und Hinweise. Fast alles gilt nach einem Neustart („Jetzt neu starten“ steht auf derselben Seite);
+- **Im Menü:** an/aus mit „Spielart“ auf der Seite „Spielmodus“, alles andere darunter in „Randomizer-Einstellungen“: Seed, „Neuer Seed“ (würfelt einen), Logik, freie Reihenfolge, „Nach der Story“, Schlüssel für den Turm, kleine Kristalle, Kristallfarben und Hinweise. Fast alles gilt nach einem Neustart („Jetzt neu starten“ steht auf derselben Seite);
   die Hinweise wirken sofort, die Schlüsselzahl beim nächsten neuen Spiel.
   Beim ersten Einschalten kommt von selbst ein Seed. Einen bestimmten gibt man in der Zeile „Seed“ ein: bestätigen, Ziffern tippen oder mit dem
   Steuerkreuz einstellen (links/rechts wählt die Stelle, hoch/runter die Ziffer), noch mal bestätigen; B oder Esc bricht ab. Möglich ist 1 bis 9999999,
@@ -471,7 +471,7 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
 ### PC-Einstellungen im Spielmenü (`port/PcMenu.h`, `port/Settings.h`)
 
 In den Einstellungen des Spiels, im Titelbildschirm und im Pausemenü, steht ein Eintrag „PC-Einstellungen“ mit den Seiten Anzeige,
-Grafik (mit eigenen Seiten für Bild, Licht und Schatten, Sol-Tal), Leistung, Ton, Steuerung, Tasten und Knöpfe, Spielmodus (mit eigenen Seiten für Boss-Rush und Randomizer) und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
+Grafik (mit eigenen Seiten für Bild, Licht und Schatten, Sol-Tal), Leistung, Ton, Steuerung, Tasten und Knöpfe, Spielmodus (mit eigenen Seiten für Boss-Rush, Randomizer und Echtzeit-Szenen; „Spielart“, `PlayMode`, wählt zwischen Normal, Freiem Spiel, Boss-Rush und Randomizer und folgt deren drei Schaltern, die weiter in `pc_settings.ini` stehen) und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
 Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 
 - **Keine Spieldaten im Repository.** Öffnet das Spiel sein Patch-Paket (`Z_198_NXPatch.pak.patch`), liest das Port daraus die beiden
@@ -497,7 +497,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Titelbild in Echtzeit (WIP)** (Seite System, auch unter „Erweitert“ im Launcher und in RecompLauncher, ab Werk aus, `MP4_TITLEPLACE`, gilt nach einem Neustart): Hinter dem Titelmenü fährt Samus auf ihrem Motorrad durch das Sol-Tal, vom Spiel selbst
   gezeichnet statt als Film; dessen Musik läuft weiter. Schon hinter dem Logo steht die Wüste im Abendrot, Samus wartet auf dem Motorrad. Nach dem Tastendruck gleitet das Logo in die Ecke, und sie fährt los. Dazu kommen leiser Wind und das Motorrad unter der Musik, in nahen Einstellungen ein unscharfer Hintergrund und Räder, die sich mit der Fahrt drehen. Elf Einstellungen, nah und weit, in zweien steht die Kamera am Weg und Samus fährt vorbei, mit harten Schnitten und zwei Überblendungen; hinter dem Motorrad staubt der Sand. Eine Runde geht vom Nachmittag bis zum Sonnenuntergang über den Dünen und dauert etwa 80 Sekunden. Das Menü ist dort heller, damit es auf dem Sand lesbar bleibt. Alles kommt aus den Spieldaten des
   Nutzers. Braucht mehr Speicher und Grafikleistung als der Film (`launcher/TitleWorld.cpp`, Strecke und Kamera: `src/core/TitleRide.cpp`).
-- **Anflug in Echtzeit (WIP)** (Seite Spielmodus, ab Werk aus): Die letzten 12,8 Sekunden vom Introvideo zeigt das Spiel selbst: Samus schießt über der Basis
+- **Anflug im Intro (WIP)** (Seite „Echtzeit-Szenen“ unter „Spielmodus“, ab Werk aus): Die letzten 12,8 Sekunden vom Introvideo zeigt das Spiel selbst: Samus schießt über der Basis
   einen Piratenjäger ab, ihr Schiff bricht durch Feuer und Rauch, zieht an der Basis vorbei und geht direkt in die Landung über. Der Ton vom Video läuft dabei weiter. Auch der Flug lässt sich überspringen. Wer schon das Video überspringt, sieht die Landung wie im Original.
 - **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original hat die Wüste immer dasselbe Wetter. „Wechselnd“ lässt nach und nach Wolken mit
   Schatten, Staubdunst, Sandstürme und Gewitter mit Regen und Blitzen aufziehen; Bewölkt, Staubdunst, Sandsturm und Gewitter bleiben stehen. Wind, Regen
@@ -538,7 +538,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   PC-Einstellungen. Das gilt, solange das Spiel läuft. „Zurück“ führt zu der Zeile, aus der man kam. Aus: immer mit der Karte.
 - **Zeichen hinter dem Namen:** Eine Raute heißt, dass der Wert nicht der ab Werk ist; „Y“ setzt dann nur diese Zeile zurück. Ein Kreispfeil heißt, dass
   die Einstellung erst nach einem Neustart gilt. Wurde so eine geändert, fragt das Menü beim Verlassen der Seiten einmal, ob es gleich neu starten soll.
-- **Seite „Vi-O-La“** (Pausemenü, ganz rechts; im Original „amiibo“, die Zeile „amiibo scannen“ fehlt, weil es keinen Leser gibt). `BikePages` in `src/pcmenu/Pages.cpp`.
+- **Seite „Vi-O-La“** (Pausemenü, ganz rechts; im Original „amiibo“, die Zeile „amiibo scannen“ fehlt, weil es keinen Leser gibt; das Symbol oben zeigt die Vi-O-La, `DrawBike` in `src/pcmenu/TabBar.cpp`). `BikePages` in `src/pcmenu/Pages.cpp`.
   - **Design:** Alle acht Farben sind von Anfang an wählbar, ohne amiibo und ohne die 50 km Fahrt je Design. „Bei jeder Fahrt“ (ab Werk: Gleich) gibt der
     Vi-O-La nach jedem Absteigen ein anderes, per Zufall oder der Reihe nach. Gespeichert wird nur die Farbe, die Freigaben im Spielstand bleiben, wie sie sind.
   - **Lack, Leuchtfarbe, Lichtspur** (ab Werk aus): Zehn Farben für den Lack und neun für alles, was leuchtet (Linien, Reifen, Spur). Für den Lack trägt die

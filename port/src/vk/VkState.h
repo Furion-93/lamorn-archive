@@ -35,6 +35,10 @@ struct Names {
         return id;
     }
     const std::shared_ptr<T>& Get(GLuint id) const { return list[id < list.size() ? id : 0]; }
+    // Binds it: the count of a shared_ptr is an atomic operation each way, and most binds of a draw name what is bound already
+    void Set(std::shared_ptr<T>& place, GLuint id) const {
+        if (const std::shared_ptr<T>& o = Get(id); place != o) place = o;
+    }
     void Remove(GLuint id) {
         if (id == 0 || id >= list.size() || !list[id]) return;
         list[id].reset();
@@ -232,6 +236,8 @@ struct Program {
     uint64_t askedFront = ~0ull;  // the last FrontKey whose parts were given to the threads
     bool partsFail = false;       // whole pipelines only
     std::unordered_map<PipelineKey, std::shared_ptr<Line>, BytesHash, BytesHash> pipelines;
+    PipelineKey lastKey;             // of the last draw whose pipeline was done, and its entry in `pipelines`; null: none
+    Line* lastLine = nullptr;
     uint64_t name = 0;  // the same in every start (PrepareStates); 0: its states are not remembered
     std::unordered_map<PipelineKey, std::shared_ptr<Line>, BytesHash, BytesHash> ahead;  // from States.inc: a draw moves them to `pipelines`
     std::shared_ptr<Line> compute;  // a compute program's only pipeline: a thread begins with it when the link is done

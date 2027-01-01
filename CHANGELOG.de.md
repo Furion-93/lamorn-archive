@@ -17,6 +17,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Weniger Ruckler an Türen (Vulkan):** Der Port merkt sich, was ein Raum zum Zeichnen brauchte, und bereitet es im Hintergrund vor, während
   der Raum lädt. Das hilft ab dem zweiten Besuch; beim ersten verteilt sich die Arbeit auf mehrere Bilder. Auf einer echten Grafikkarte konnten
   wir es noch nicht messen
+- **Weniger Arbeit für den Prozessor (Vulkan):** Was das Spiel zeichnet, an den Grafiktreiber zu übergeben, braucht etwa ein Fünftel weniger
+  Prozessorzeit. Gemessen ist das mit Testbildern auf einem Software-Treiber; wie viel mehr Bilder pro Sekunde das im Spiel bringt, ist noch nicht gemessen
 - **Weites Sichtfeld:** Räume und Objekte verschwinden nicht mehr an den Seiten des Bildes
 - **Maus als Bewegungssensor:** Der Zeiger hält am Bildrand an und kommt sofort zurück, und keine Bewegung geht verloren. Bisher verschob sich das
   Zielen mit der Zeit

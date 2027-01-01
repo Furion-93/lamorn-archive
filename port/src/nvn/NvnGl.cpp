@@ -1166,6 +1166,8 @@ struct GlTexture {
     const uint8_t* staleAt = nullptr;
     size_t staleSize = 0;
     int again = 0;                                 // uploads after the first since the last line of LogAgain
+    TextureViewState lastView{};                   // what ViewFor was asked for last, and its answer (0: none yet). Views go with the texture
+    GLuint lastViewId = 0;
 };
 constexpr uint8_t kPageDirty = 1, kPageCommitted = 2;
 
@@ -2092,9 +2094,10 @@ std::unordered_map<ViewKey, GLuint, BytesHash<ViewKey>, BytesEqual<ViewKey>> gVi
 GLuint ViewFor(GlTexture* t, const TextureViewState& v) {
     const uint32_t m = v.setMask;
     if (!(m & 0x3F)) return t->id;
+    if (t->lastViewId && !std::memcmp(&t->lastView, &v, sizeof(v))) return t->lastViewId;
     const ViewKey vk{t, v};
     auto it = gViews.find(vk);
-    if (it != gViews.end()) return it->second;
+    if (it != gViews.end()) return t->lastView = v, t->lastViewId = it->second;
     const TextureDesc& d = t->desc;
     TextureDesc vd = d;
     if (m & 32) vd.target = v.target;
@@ -2244,7 +2247,7 @@ SamplerDescState WithTextureSettings(SamplerDescState s) {
     return s;
 }
 
-GLuint SamplerFor(const SamplerDescState& given) {
+GLuint MakeSampler(const SamplerDescState& given) {
     const SamplerDescState s = WithTextureSettings(given);
     SamplerKey k;
     std::memset(&k, 0, sizeof(k));
@@ -2281,6 +2284,26 @@ GLuint SamplerFor(const SamplerDescState& given) {
     }
     glf.GetError();  // anisotropy may be unsupported: ignore
     gSamplers[k] = id;
+    return id;
+}
+
+// Every texture of every draw asks, mostly for one of a few descriptors in the game's pool: the answer of the last time stands
+// by the descriptor's place, good while its bytes and the settings are the same (samplers are never deleted)
+GLuint SamplerFor(const SamplerDescState& given) {
+    struct Known {
+        SamplerDescState state;
+        int aniso, detail;
+        float finer;
+        GLuint id;  // 0: nothing yet
+    };
+    static Known known[256] = {};
+    const int aniso = gOnSurface ? port::settings::Value(port::settings::Anisotropy) : 0, detail = gOnSurface ? port::settings::Value(port::settings::TextureDetail) : 0;
+    const float finer = gOnSurface ? gFinerMips : 0;
+    Known& k = known[(uintptr_t)&given / sizeof(SamplerDescState) % std::size(known)];
+    if (k.id && !std::memcmp(&k.state, &given, sizeof(given)) && k.aniso == aniso && k.detail == detail && k.finer == finer) return k.id;
+    const GLuint id = MakeSampler(given);
+    std::memcpy(&k.state, &given, sizeof(given));
+    k.aniso = aniso, k.detail = detail, k.finer = finer, k.id = id;
     return id;
 }
 
@@ -2631,7 +2654,11 @@ void DrawReads(size_t off, size_t size) {
     gDrawHasCopies = true;
     const size_t segmentSize = gRingSize / kRingSegments;
     const int last = (int)std::min((off + size + kUniformWindow - 1) / segmentSize, (size_t)kRingSegments - 1);
+    const uint32_t before = gDrawSegments;
     for (int s = (int)(off / segmentSize); s <= last; s++) gDrawSegments |= 1u << s;
+    static int noted = -1;  // the segment the marks below were made for
+    if (gDrawSegments == before && noted == gSegment) return;
+    noted = gSegment;
     for (int s = 0; s < kRingSegments; s++)
         if (gDrawSegments >> s & 1) gSegmentReadIn[s] = std::max(gSegmentReadIn[s], gSegment);
 }
@@ -4083,7 +4110,8 @@ void NoteDepth(const GpuState& g, const GlTexture* depth) {
 GLuint BindTargets(GpuState& g, bool allLayers = false, bool dualSource = false) {
     gBoundTargets.clear();
     gBoundLevels.clear();
-    std::string key;
+    static std::string key;  // keeps its memory
+    key.clear();
     GlTexture* colors[8] = {};
     GlTexture* depth = nullptr;
     for (int i = 0; i < g.targets.numColors; i++) {

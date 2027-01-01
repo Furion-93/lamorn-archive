@@ -26,7 +26,10 @@ Read this before changing anything under port/.
   samplers, 256 meshes of 16 KiB) print the profile and the submit's CPU time per draw without the profile's timers;
   MP4_TEST_FRAMES=<n> runs more frames: compare builds with alternating runs. Per draw nothing may allocate: views and
   samplers are found by BytesHash keys, copies of the submit in UploadTable (neighbouring addresses in neighbouring
-  slots), textures are looked up once (gResolved). Vertex buffers are copied once per submit, changed or not
+  slots), textures are looked up once (gResolved). What was asked last is remembered where the next draw asks: the sampler
+  by its place in the pool (SamplerFor), the view in its GlTexture (lastView), the pipeline in its Program (lastLine). With
+  Vulkan only the descriptors that changed are pushed (BindDescriptors; the others stay while the layout is the same) and
+  binding what is bound already leaves the shared_ptr alone (Names::Set). Vertex buffers are copied once per submit, changed or not
   (StreamVertices): the game binds "offset to the end of the memory", so the ring has room for the whole range, but only
   the 4 KiB blocks with vertices of a draw (its smallest to largest index) are copied; a range that ends where an earlier
   one ends is the tail of its copy.

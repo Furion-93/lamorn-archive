@@ -8,6 +8,8 @@ What changed for players and for people who work on the code. The newest changes
 
 - **Charge Beam** (off by default): PC Settings > Game Mode > Charge Beam > Stronger. A full charge deals 50 in place of 30 damage, 58 in place of 35
   with the last upgrade. Many of you said that charging is not worth it, and we measured it: in the original, tapping deals more damage in the same time
+- **Sound no longer too quiet on stereo (Windows):** since v0.4.2 the game was about 10 dB too quiet on headphones, monitors and stereo speakers.
+  With v0.4.2 or v0.5.0, set PC Settings > Audio > Speakers to Stereo and restart the game
 - **A second harder challenge** (WIP): the second drone in Base Camp now asks which boss it should be. New is the one of Fury Green, faster and with more
   vines, with a best time of its own. Played in test runs with help, so please tell us if it is too hard or too easy
 - **Harder challenge, fixed:** after a stall during the entrance of the boss, the displays could stay away for the whole fight

@@ -9,6 +9,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Charge Beam** (ab Werk aus): PC-Einstellungen > Spielmodus > Charge Beam > Stärker. Ein voller Ladeschuss macht 50 statt 30 Schaden, mit der letzten
   Ausbaustufe 58 statt 35. Viele von euch haben gemeldet, dass sich das Laden nicht lohnt. Die Messung gibt euch recht: Im Original macht Tippen in
   derselben Zeit mehr Schaden
+- **Ton bei Stereo nicht mehr zu leise (Windows):** seit v0.4.2 war das Spiel auf Kopfhörern, Monitoren und Stereo-Lautsprechern etwa 10 dB zu
+  leise. Mit v0.4.2 oder v0.5.0 hilft PC Settings > Audio > Lautsprecher auf Stereo, danach das Spiel neu starten
 - **Eine zweite schwerere Herausforderung** (WIP): Die zweite Drohne im Basislager fragt jetzt, welcher Boss es sein soll. Neu ist der von Fury Green,
   schneller und mit mehr Ranken, mit eigener Bestzeit. Bisher nur in Testläufen mit Hilfen gespielt: Schreib uns gern, ob er zu schwer oder zu leicht ist
 - **Schwerere Herausforderung, behoben:** Nach einem Hänger beim Auftritt des Bosses konnten die Anzeigen den ganzen Kampf über fehlen

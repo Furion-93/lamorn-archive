@@ -6,6 +6,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Weniger Wartezeiten auf langsamen Prozessoren:** Effekte, die ihre Teilchen auf der Grafikkarte selbst zählen, ließen das Spiel ein- bis zweimal
+  pro Bild auf sie warten, meist um nichts zu zeichnen. Das entfällt jetzt. Das Protokoll nennt außerdem die Stelle im Code, die wartet
 - **Schwarzer Boden im Sol-Tal:** Auf manchen Grafikkarten wurde der Sand dort schwarz, wo zwei Bodenarten aneinanderstoßen, meist abseits von Lampen.
   Behoben und auf Intel Iris Xe getestet. Der schwarze Boden, der mit einer RX 9060 XT gemeldet wurde, hat sehr wahrscheinlich dieselbe Ursache. Diese
   Karte konnten wir nicht testen, also gebt uns gern Bescheid ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))

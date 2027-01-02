@@ -1255,7 +1255,7 @@ void StartDrawing() {
 
 // ============================================================================ draws
 
-void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint baseVertex, GLuint baseInstance, GLenum indexType, size_t indices) {
+void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint baseVertex, GLuint baseInstance, GLenum indexType, size_t indices, Buffer* args, size_t argsAt) {
     State& g = gState;
     if (count <= 0 || instances <= 0) return;
     if (!g.program || !Ready(*g.program) || !g.vao) return SetError(GL_INVALID_OPERATION);
@@ -1303,6 +1303,7 @@ void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint base
     if (g.stencilTest && (g.face[0].writeMask | g.face[1].writeMask)) writes |= VK_IMAGE_ASPECT_STENCIL_BIT;
     writes &= t.depth ? t.depth->aspects : 0;
     Collect(prog, t.depth.get(), writes);
+    if (args) gUses.push_back({&args->track, Use::Read});
     if (elements && ix.buffer == elements->buffer) gUses.push_back({&elements->track, Use::Read});
     for (uint32_t i = 0; i < 16; i++)
         if ((p.inputs & va.enabled) >> i & 1)
@@ -1342,7 +1343,8 @@ void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint base
         vk.CmdBindTransformFeedbackBuffersEXT(cmd, 0, 1, &r.buffer->store->buffer, &offset, &size);
         vk.CmdBeginTransformFeedbackEXT(cmd, 0, g.feedbackStarted ? 1 : 0, &gCounterBuffer, &zero);
     }
-    if (indexType) vk.CmdDrawIndexed(cmd, (uint32_t)ix.count, (uint32_t)instances, 0, baseVertex, baseInstance);
+    if (args) vk.CmdDrawIndirect(cmd, args->buffer, argsAt, 1, 16);
+    else if (indexType) vk.CmdDrawIndexed(cmd, (uint32_t)ix.count, (uint32_t)instances, 0, baseVertex, baseInstance);
     else if (ix.buffer) vk.CmdDrawIndexed(cmd, (uint32_t)ix.count, (uint32_t)instances, 0, 0, baseInstance);
     else vk.CmdDraw(cmd, (uint32_t)count, (uint32_t)instances, (uint32_t)first, baseInstance);
     if (feedback) {

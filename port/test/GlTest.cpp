@@ -579,6 +579,7 @@ static void Run() {
     PROC(void (*)(void*, int, int, int, int), nvnTextureViewSetSwizzle);
     PROC(void (*)(void*, int, int, int), nvnCommandBufferDrawArrays);
     PROC(void (*)(void*, int, int, uint64_t, uint64_t), nvnCommandBufferDrawElementsIndirect);
+    PROC(void (*)(void*, int, uint64_t), nvnCommandBufferDrawArraysIndirect);
     PROC(void (*)(void*, int, uint64_t, uint64_t, int, ptrdiff_t), nvnCommandBufferMultiDrawArraysIndirectCount);
     PROC(void (*)(void*, int, int, uint64_t, size_t), nvnCommandBufferBindStorageBuffer);
     PROC(void (*)(void*, int), nvnTextureBuilderSetSamples);
@@ -2229,6 +2230,64 @@ static void Run() {
         CHECK(r(56, 30) == 148);  // first 4, base instance 5, draw 1: 4 + 80 + 64
         paramDraw(false);
         CHECK(r(56, 30) == 4);    // first 4, nothing else
+
+        // Particles that count themselves: a shader writes how many vertices the next draw has. With the GPU behind the draw takes the
+        // number there, nothing waits; 0 draws nothing. A first vertex other than 0 must be read, as must the numbers of quads.
+        {
+            static Obj count;
+            const std::vector<uint8_t> ccs = ComputeShaderCopy();
+            std::memcpy(bufMem.data() + 0x61000, ccs.data(), ccs.size());
+            ShaderData stage[1] = {{base + 0x61000, nullptr}};
+            CHECK(nvnProgramInitialize(&count, &device) && nvnProgramSetShaders(&count, 1, stage));
+            const uint32_t one[3] = {1, 1, 1};
+            uint32_t* args = reinterpret_cast<uint32_t*>(bufMem.data() + 0x62000);
+            uint32_t* from = reinterpret_cast<uint32_t*>(bufMem.data() + 0x63000);
+            PROC(void (*)(void*), nvnQueueFinish);
+            const struct { int primitive; uint32_t count, first; bool onGpu; } cases[] = {{6, 4, 0, true}, {6, 0, 0, true}, {6, 4, 4, false}, {7, 4, 0, false}};
+            port::nvn::gl::SetBackgroundLinks(false);
+            port::nvn::gl::SetReadBackContext(MakeSharedContext());
+            for (const auto& c : cases)
+                for (int round = 0; round < 2; ++round) {  // the pipeline may be new in the first
+                    drawQuads(&scaledProg, 0x6F /*RGBA8_UI2F*/, 64, (int8_t)128);
+                    nvnQueueFinish(&queue);
+                    std::memcpy(bufMem.data() + 0x9200, one, sizeof(one));
+                    for (int i = 0; i < 16; i++) args[i] = 0, from[i] = 0;
+                    args[0] = 77, args[1] = 1, args[2] = c.first;  // 77: nobody may draw this
+                    from[0] = c.count - 100;
+                    static std::atomic<bool> hold;
+                    hold = true;
+                    port::nvn::readback::SetBeforeStore([] {
+                        const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(300);
+                        while (hold && std::chrono::steady_clock::now() < end) std::this_thread::sleep_for(std::chrono::microseconds(200));
+                    });
+                    const auto before = port::nvn::gl::ReadBacks();
+                    nvnCommandBufferBeginRecording(&cb);
+                    nvnCommandBufferClearColor(&cb, 0, blue, 0xF);
+                    nvnCommandBufferBindProgram(&cb, &count, 0x20 /*compute*/);
+                    nvnCommandBufferBindStorageBuffer(&cb, 5, 0, base + 0x62000, 64);
+                    nvnCommandBufferBindStorageBuffer(&cb, 5, 1, base + 0x63000, 64);
+                    nvnCommandBufferDispatchComputeIndirect(&cb, base + 0x9200);
+                    nvnCommandBufferBindProgram(&cb, &scaledProg, 3);
+                    nvnCommandBufferDrawArraysIndirect(&cb, c.primitive, base + 0x62000);
+                    cmds = nvnCommandBufferEndRecording(&cb);
+                    nvnQueueSubmitCommands(&queue, 1, &cmds);
+                    const auto after = port::nvn::gl::ReadBacks();
+                    hold = false;
+                    nvnQueueFinish(&queue);
+                    port::nvn::readback::SetBeforeStore(nullptr);
+                    nvnTextureReadTexels(&rt, nullptr, &full, px.data());
+                    std::printf("indirect draw, count from a shader (primitive %d, %u vertices from %u): (8,30) %08X (56,30) %08X, %llu on the GPU, %llu waits\n", c.primitive, c.count, c.first,
+                                at(8, 30), at(56, 30), (unsigned long long)(after.indirect - before.indirect), (unsigned long long)(after.waits - before.waits));
+                    CHECK(args[0] == c.count);
+                    CHECK(c.count && !c.first ? r(8, 30) == 0x40 : at(8, 30) == 0xFFFF0000u);
+                    CHECK(c.count && c.first ? r(56, 30) == 0x80 : at(56, 30) == 0xFFFF0000u);
+                    if (round) CHECK(after.indirect - before.indirect == (c.onGpu ? 1u : 0u) && (c.onGpu ? after.waits == before.waits : after.waits > before.waits));
+                }
+            port::nvn::gl::SetReadBackContext({});
+            drawQuads(&scaledProg, 0x27 /*RGBA8UI*/, 64, (int8_t)128);  // as it was before
+            std::memcpy(bufMem.data() + 0x800, quads, sizeof(quads));
+            paramDraw(false);
+        }
     }
 
     // Compute through NVN: storage buffers, driver constant buffer descriptors, atomics, indirect

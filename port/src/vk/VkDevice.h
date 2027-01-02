@@ -37,7 +37,7 @@ namespace port::vk {
     X(CmdWriteTimestamp2) X(CmdPipelineBarrier2) X(CmdCopyBuffer) X(CmdFillBuffer) X(CmdCopyBufferToImage) X(CmdCopyImageToBuffer)    \
     X(CmdCopyImage) X(CmdBlitImage) X(CmdResolveImage) X(CmdClearColorImage) X(CmdClearDepthStencilImage)            \
     X(CmdClearAttachments) X(CmdBeginRendering) X(CmdEndRendering) X(CmdBindPipeline) X(CmdBindDescriptorSets)       \
-    X(CmdPushConstants) X(CmdBindVertexBuffers2) X(CmdBindIndexBuffer) X(CmdDraw) X(CmdDrawIndexed) X(CmdDispatch)   \
+    X(CmdPushConstants) X(CmdBindVertexBuffers2) X(CmdBindIndexBuffer) X(CmdDraw) X(CmdDrawIndirect) X(CmdDrawIndexed) X(CmdDispatch)   \
     X(CmdSetViewportWithCount) X(CmdSetScissorWithCount) X(CmdSetLineWidth) X(CmdSetDepthBias)                       \
     X(CmdSetBlendConstants) X(CmdSetDepthBounds) X(CmdSetStencilCompareMask) X(CmdSetStencilWriteMask)               \
     X(CmdSetStencilReference) X(CmdSetCullMode) X(CmdSetFrontFace) X(CmdSetPrimitiveTopology)                        \

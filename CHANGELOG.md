@@ -6,6 +6,8 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Fewer waits on slow processors:** effects that count their own particles on the graphics card made the game wait for it once or twice per picture,
+  mostly to draw nothing. They no longer do. The log now also names the place in the code that waits
 - **Black ground in Sol Valley:** on some graphics cards the sand turned black wherever two kinds of ground meet, mostly away from lamps. Fixed and tested
   on Intel Iris Xe. The black ground reported with an RX 9060 XT very likely has the same cause, but we could not test that card, so please tell us
   ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))

@@ -872,7 +872,12 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             for (int i = 0; i < draws; i++) {
                 const uint8_t* a = reinterpret_cast<const uint8_t*>((uintptr_t)(c.indirect + (uint64_t)(c.stride * i)));
                 uint32_t v[5] = {};
-                gl::FinishReads(a, 20);
+                if (i == 0 && draws == 1 && c.indexType < 0 && g.renderEnable && (g.renderCondition < 0 || !g.renderCounters) &&
+                    gl::DrawIndirect(g, c.primitive, a)) {
+                    gDraws++;
+                    break;
+                }
+                gl::FinishReads(a, c.indexType < 0 ? 16 : 20);
                 std::memcpy(v, a, c.indexType < 0 ? 16 : 20);
                 DrawCmd d;
                 if (c.indexType < 0)  // count, instanceCount, first, baseInstance

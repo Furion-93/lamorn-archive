@@ -391,6 +391,8 @@ struct ReadBackStats {
     uint64_t homes = 0, homeBytes = 0;  // large storage kept on the GPU: copies to the game's memory started, bytes the CPU changed
     // of `waits`: the game changed the memory, nothing on the GPU has all of it, the game reads it, the ring is full
     uint64_t waitsFor[4] = {};
+    uint64_t indirect = 0;     // draws that took their numbers on the GPU
+    uint64_t waitsAt[8] = {};  // waitsFor[2] by place: line in the source << 40 | waits
     uint64_t waits = 0;                 // a later command needed the memory before it was there
 };
 ReadBackStats ReadBacks();

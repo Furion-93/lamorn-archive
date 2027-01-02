@@ -327,7 +327,7 @@ struct State {
     std::array<ImageUnit, 32> images;
     std::array<BufferRange, 128> uniforms, storage;
     BufferRange feedback;
-    std::shared_ptr<BufferObject> pack, unpack, queryBuffer;
+    std::shared_ptr<BufferObject> pack, unpack, queryBuffer, indirect;
     int packAlignment = 4, unpackAlignment = 4, unpackRow = 0;
     bool feedbackOn = false, feedbackStarted = false;
     State() {
@@ -362,7 +362,8 @@ void LoadStates();           // with the pipeline cache
 void StoreStates();
 void StatesNextPicture();
 void ForgetLeftOut();
-void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint baseVertex, GLuint baseInstance, GLenum indexType, size_t indices);
+void Draw(GLenum mode, GLint first, GLsizei count, GLsizei instances, GLint baseVertex, GLuint baseInstance, GLenum indexType, size_t indices,
+          Buffer* args = nullptr, size_t argsAt = 0);  // `args`: count, instances, first and base instance are there
 void Dispatch(GLuint x, GLuint y, GLuint z);
 void Clear(Framebuffer& f, VkImageAspectFlags aspects, int buffer, const VkClearValue& v);
 void Blit(Framebuffer& from, Framebuffer& to, const int s[4], const int d[4], GLbitfield mask, bool linear);

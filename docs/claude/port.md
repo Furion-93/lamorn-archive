@@ -112,6 +112,10 @@ Read this before changing anything under port/.
   memory too: the read-back thread notes it in the later jobs' `expect` (StoreFor), otherwise every such draw waited for the GPU
   (RTX 4080 at 3840 x 2160: 3 waits, 3.7 ms per image). Such lag does not occur on llvmpipe; GlTest holds the thread (SetBeforeStore).
   More than one wait in four images: the player's "fps: at" line says how many for which reason (ReadBackStats::waitsFor).
+  "read by the game" also names the source lines that waited (waitsAt).
+  Particles that count themselves (a shader writes count, instances, first, base instance, then OpDrawIndirect): gl::DrawIndirect lets the GPU
+  take the numbers from the read-back buffer (glDrawArraysIndirect). Reading them waited once or twice per image, mostly to draw nothing. Still
+  read: quads, line loops, transform feedback, indexed and multi draws, a first vertex or instance other than 0, programs not ready yet.
   Not covered: other transform feedback, whole textures. Captures and traces wait as before; an embedder's context (UseCurrentContext) too,
   unless gl::SetReadBackContext. How the game asks: a read-back keeps its command buffer's number (+0x348, DC5328) and is
   used once the finished number (+0x350, DC5370) reached it. llvmpipe waits inside glGetTextureSubImage and

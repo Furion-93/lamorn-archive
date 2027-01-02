@@ -16,6 +16,7 @@
 #include "port/Port.h"
 #include "port/Settings.h"
 #include "port/Weather.h"
+#include "port/Zones.h"
 
 #define GAME __attribute__((sysv_abi))
 
@@ -113,6 +114,8 @@ struct {
     bool weather = false;
     bool day = false;  // the time of day
     port::daytime::Sky sky;
+    bool zoned = false;  // the zones of the valley
+    port::zones::Shown zones;
     float sun = 0;  // strength of the light shafts
     bool moody = false;  // the light of the boss rush's rest room
     port::nvn::Mood mood;
@@ -154,6 +157,7 @@ void Draw(u8* context) {
     u8* const buffer = At<u8*>(context, 0x978);
     if (!buffer) return;
     auto* const commands = reinterpret_cast<NVNcommandBuffer*>(buffer + 0x28);
+    if (gNext.zoned) port::nvn::DrawZones(commands, gNext.view, gNext.zones, gNext.day ? gNext.sky.night * gNext.sky.amount : 0.0f);
     if (gNext.day) port::nvn::DrawSky(commands, gNext.view, gNext.sky);  // first: a trail shines at night too
     if (gNext.blasts) port::nvn::DrawShipLight(commands, gNext.view, gNext.other);
     if (gNext.flies) port::nvn::DrawShipLight(commands, gNext.view, gNext.ship);
@@ -188,6 +192,7 @@ void GAME mp4x_weather(const u8* room, bool valley, bool paused, long long ms) {
     if (room || !valley) gOutside = valley && !Roofed(room);
     const float seconds = last ? (float)(ms - last) * 0.001f : 0.0f;
     port::daytime::Update(seconds, gOutside);
+    port::zones::Update(seconds, gOutside);
     port::weather::Update(seconds, gOutside, mp4x_scene_runs(), port::daytime::SunAngle());
     last = ms;
 }
@@ -220,8 +225,9 @@ bool GAME mp4x_ground(u8* world, const float from[3], float length, float* heigh
 void GAME mp4x_weather_cover(u8* world, const double* at) {
     const float p[3] = {(float)at[0], (float)at[1], (float)at[2]};
     port::weather::Move(p);
-    port::daytime::UpdateRelief(p, RayDown, world, port::weather::Rains());  // lightning throws shadows too
-    port::weather::UpdateCover(p, RayDown, world);
+    port::zones::Move(p);
+    port::daytime::UpdateRelief(p, RayDown, world, port::weather::Rains() || port::zones::On());  // lightning throws shadows too
+    port::weather::UpdateCover(p, RayDown, world, port::zones::On());
 }
 
 void GAME mp4x_weather_land(u8* world, const float* at) { port::daytime::UpdateRelief(at, RayDown, world, true); }  // TitleWorld.cpp
@@ -263,6 +269,7 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
                 gNext.sky.hidden = gNext.weather ? Hidden(shown.look) : 0.0f;
                 for (int i = 0; i < 3; i++) shown.light[i] = 1 + ((gNext.sky.sky[i] + gNext.sky.ground[i]) * 0.5f - 1) * gNext.sky.amount;
             }
+            gNext.zoned = !mp4x_title_place() && port::zones::Current(&gNext.zones);
             shown.sunlight = 1;
             for (int i = 0; i < 3; i++) shown.sun[i] = gNext.day ? gNext.sky.sun[i] : kSun[i];
             if (gNext.day) shown.sunlight = 1 + (std::clamp(gNext.sky.sun[1] / 0.12f, 0.0f, 1.0f) - 1) * gNext.sky.amount;
@@ -278,7 +285,7 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             gNext.lights = port::challenges::Lights(own);
             const int fence = mp4x_bossrush_fence(gNext.light + gNext.lights, 4);
             gNext.lights += fence ? fence : mp4x_bossrush_vines(gNext.light + gNext.lights, 4, view.eye);
-            draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.dust || gNext.lights || gNext.moody || gNext.title.us >= 0 || gNext.title.logo > 0 || gNext.bursts || gNext.glows || gNext.flies || gNext.blasts || gNext.outsides;
+            draw = gNext.weather || gNext.day || gNext.zoned || gNext.sun > 0 || gNext.trail || gNext.dust || gNext.lights || gNext.moody || gNext.title.us >= 0 || gNext.title.logo > 0 || gNext.bursts || gNext.glows || gNext.flies || gNext.blasts || gNext.outsides;
         }
     }
     gNext.context = draw ? context : nullptr;

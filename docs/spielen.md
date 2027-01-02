@@ -117,6 +117,7 @@ gespeichert wurde.
 
 **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter, die man von Weitem kommen sieht. Wie oft und wie stark, stellen **Wetterwechsel** und **Wetterstärke** ein. Im Original gibt es das nicht.
 **Tageszeit im Sol-Tal** (ebenda, ab Werk aus) bringt Abendrot, Nacht mit Sternen und Mond und Morgen; „Wechselnd“ lässt in 40 Minuten einen Tag vergehen (**Länge eines Tages**: 20 bis 120). Die Schatten der Felsen wandern mit der Sonne.
+**Zonen im Sol-Tal (WIP)** (ebenda, ab Werk aus) ist ein Versuch: Schnee vor dem Eisgürtel, Asche vor dem Flammenpfuhl und Gras vor Fury Green statt überall Sand. Nur das Bild ändert sich, Gegner und Fahrverhalten bleiben gleich.
 
 **Titelbild in Echtzeit (WIP)** (Seite System, im Launcher unter „Erweitert“, ab Werk aus, nach einem Neustart) zeigt schon hinter dem Logo das Sol-Tal und lässt Samus dann hinter dem Titelmenü hindurchfahren, vom Nachmittag bis zum Sonnenuntergang. Es braucht mehr Speicher und Grafikleistung als der Film.
 

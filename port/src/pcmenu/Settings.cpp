@@ -68,6 +68,7 @@ const Info kInfo[kIds] = {
     {"WeatherStrength", Kind::Named, 1, 0, 0, 0, {0, 1, 2}, {"V_Weak", "V_Normal", "V_Strong"}},
     {"DayTime", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_Off", "V_Changing", "V_Day", "V_Evening", "V_Night", "V_Morning"}},
     {"DayLength", Kind::Named, 40, 0, 0, 0, {20, 40, 60, 90, 120}, {"=20 min", "=40 min", "=60 min", "=90 min", "=120 min"}},
+    {"Zones", Kind::Switch},
     {"FrameRate", Kind::Named, 60, 0, 0, 0, {30, 40, 60, 90, 120, 144, 0}, {"=30", "=40", "=60", "=90", "=120", "=144", "V_Unlimited"}},
     {"LoadRate", Kind::Named, 1000, 0, 0, 0, {0, 240, 1000}, {"V_Same", "=240", "V_Unlimited"}},
     {"Overlay", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "=FPS", "V_Details"}},

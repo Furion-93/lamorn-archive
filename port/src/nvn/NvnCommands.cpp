@@ -108,6 +108,7 @@ enum Op : uint32_t {
     OpMood,                  // MoodCmd: also
     OpTrail,                 // TrailCmd: also
     OpSky,                   // SkyCmd: also
+    OpZone,                  // ZoneCmd: also
     OpLamp,                  // LampCmd: also
     OpBurst,                 // BurstCmd: also
     OpAura,                  // AuraCmd: also
@@ -130,7 +131,7 @@ const char* const kOpNames[] = {
     "SetStencilMask", "SetLineWidth", "SetPointSize", "SetTexturePool", "SetSamplerPool", "SetRasterizerDiscard",
     "SetDepthClamp", "SetPolygonOffset", "BindFeedbackBuffer", "BeginFeedback", "EndFeedback",
     "BindImages", "SetAlphaRef", "SetViewportArray", "SetDepthBounds", "BindSeparateTextures", "BindSeparateSamplers",
-    "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky", "Lamp",
+    "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky", "Zone", "Lamp",
     "Burst", "Aura", "Ship", "Blast", "Outside", "Dust", "TitleFilm",
 };
 static_assert(std::size(kOpNames) == OpTitleFilm + 1);
@@ -1040,6 +1041,12 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             SkyCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (gl::Active()) gl::Sky(g, c);
+            break;
+        }
+        case OpZone: {
+            ZoneCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Zone(g, c);
             break;
         }
         case OpLamp: {
@@ -2055,6 +2062,10 @@ void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weat
 void DrawSky(NVNcommandBuffer* commands, const WeatherView& view, const daytime::Sky& sky) {
     const SkyCmd c{view, sky};
     Emit(commands, OpSky, &c, sizeof(c));
+}
+void DrawZones(NVNcommandBuffer* commands, const WeatherView& view, const zones::Shown& shown, float night) {
+    const ZoneCmd c{view, shown, night};
+    Emit(commands, OpZone, &c, sizeof(c));
 }
 void DrawLamp(NVNcommandBuffer* commands, const WeatherView& view, const biketune::Lamp& lamp) {
     const LampCmd c{view, lamp};

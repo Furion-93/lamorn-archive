@@ -164,6 +164,11 @@ struct SkyCmd {
     WeatherView view;
     daytime::Sky sky;
 };
+struct ZoneCmd {
+    WeatherView view;
+    zones::Shown shown;
+    float night;
+};
 struct LampCmd {
     WeatherView view;
     biketune::Lamp lamp;
@@ -235,6 +240,7 @@ void Dispatch(GpuState& g, int x, int y, int z);
 void Hud(GpuState& g, const HudCmd& c);
 void Weather(GpuState& g, const WeatherCmd& c);
 void Sky(GpuState& g, const SkyCmd& c);
+void Zone(GpuState& g, const ZoneCmd& c);
 void Shafts(GpuState& g, const ShaftsCmd& c);
 void Mood(GpuState& g, const MoodCmd& c);
 void Burst(GpuState& g, const BurstCmd& c);

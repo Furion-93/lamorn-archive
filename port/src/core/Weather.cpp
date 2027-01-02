@@ -327,10 +327,10 @@ void Move(const float at[3]) {
     gShown.leanX = air.LeanX() - kWind[0] * blown, gShown.leanZ = air.LeanZ() - kWind[1] * blown, gShown.sandAt = air.SandAt(), gShown.rainFlow = air.Rain(), gShown.sandFlow = air.Sand();
 }
 
-void UpdateCover(const float at[3], Cover::Ray ray, void* world) {
+void UpdateCover(const float at[3], Cover::Ray ray, void* world, bool also) {
     static Cover cover;
     static bool fresh = true;
-    if (gRain <= 0 && gWet <= 0) {
+    if (!also && gRain <= 0 && gWet <= 0) {
         if (!fresh) cover.Forget();
         fresh = true;
         return;

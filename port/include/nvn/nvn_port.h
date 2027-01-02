@@ -10,6 +10,7 @@
 #include "port/DustTrail.h"
 #include "port/DayTime.h"
 #include "port/Weather.h"
+#include "port/Zones.h"
 
 struct NVNdevice;
 struct NVNcommandBuffer;
@@ -58,6 +59,8 @@ struct WeatherView {  // y is up; the ray of a pixel at x, y (-1..1) is right * 
 void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weather::Shown& shown);
 // The time of day (port/DayTime.h) over the same picture, before the weather
 void DrawSky(NVNcommandBuffer* commands, const WeatherView& view, const daytime::Sky& sky);
+// The zones of Sol Valley (port/Zones.h) over the same picture, before the time of day. night: 0..1, for the sky
+void DrawZones(NVNcommandBuffer* commands, const WeatherView& view, const zones::Shown& shown, float night);
 // The trail of light behind the bike over the same picture (port/BikeTune.h)
 void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketune::TrailPoint* points, int count, uint32_t rgb, float wide = 1);
 // The sand it throws up (port/DustTrail.h), behind the title's menu

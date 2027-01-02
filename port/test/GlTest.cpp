@@ -5795,6 +5795,42 @@ static void Run() {
             std::printf("in a storm: open %d, wall in the east %d\n", green[0][2], green[2][2]);
             CHECK(green[2][2] < green[0][2] && (green[0][2] - green[2][2]) * 3 < green[0][1] - green[2][1]);
         }
+        // the zones of Sol Valley: sand in each becomes snow, ash, grass; outside, and with no amount, the picture stays; so does a cold blue thing in the snow
+        {
+            const auto show = [&](float x, float z, float amount, const float (&paint)[4]) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferClearColor(&cb, 0, paint, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 0.99f, 1, 0, 0xFF);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                // from above: 20 m under her, the whole picture is land that lies flat
+                const port::nvn::WeatherView view{{1, 0, 0}, {0, 0, -0.56f}, {0, 1, 0}, {x, 50, z}, -1.0f, -0.2f};
+                port::zones::Shown shown;
+                shown.amount = amount, shown.at[0] = x, shown.at[1] = 50, shown.at[2] = z;
+                port::nvn::DrawZones(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown, 0);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                static std::vector<uint32_t> all(768 * 432);
+                const CopyRegion whole{0, 0, 0, 768, 432, 1};
+                nvnTextureReadTexels(&wide, nullptr, &whole, all.data());
+                std::array<int, 3> mean{};
+                for (int c = 0; c < 3; c++) {
+                    long long sum = 0;
+                    for (const uint32_t texel : all) sum += texel >> (8 * c) & 0xFF;
+                    mean[(size_t)c] = (int)(sum / (768 * 432));
+                }
+                return mean;
+            };
+            const float sand[4] = {0.8f, 0.55f, 0.35f, 1}, ice[4] = {0.1f, 0.5f, 0.9f, 1};
+            const auto& p = port::zones::kPlaces;
+            const auto none = show(0, 0, 1, sand), off = show(p[0].x, p[0].z, 0, sand), snow = show(p[0].x, p[0].z, 1, sand), ash = show(p[1].x, p[1].z, 1, sand), grass = show(p[2].x, p[2].z, 1, sand), cold = show(p[0].x, p[0].z, 1, ice);
+            for (const auto& [name, c] : {std::pair{"outside", none}, {"no amount", off}, {"snow", snow}, {"ash", ash}, {"grass", grass}, {"ice in the snow", cold}}) std::printf("zones, %s: %d %d %d\n", name, c[0], c[1], c[2]);
+            CHECK(std::abs(none[0] - 204) <= 1 && std::abs(none[1] - 140) <= 1 && std::abs(none[2] - 89) <= 1 && off == none);
+            CHECK(snow[2] >= snow[0] && snow[0] > 140);
+            CHECK(ash[0] < 130 && ash[2] < 110);
+            CHECK(grass[1] > grass[0] * 9 / 10 && grass[1] > grass[2] + 15);
+            CHECK(std::abs(cold[0] - 26) <= 3 && std::abs(cold[1] - 128) <= 3 && std::abs(cold[2] - 230) <= 3);
+        }
         // the sun is seen when it is low; by day the sky there is that of the game
         for (const int kind : {(int)port::daytime::kEvening, (int)port::daytime::kDay}) {
             port::daytime::Clock clock;

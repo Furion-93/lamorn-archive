@@ -528,6 +528,8 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Samus): die gemalten des Originals werden herausgerechnet und neue eingesetzt; Felswände sind zur Sonne hin heller, auf der anderen Seite dunkler. Steine und andere
   kleine Dinge in der Nähe werfen eigene Schatten, Hänge zur Sonne hin sind heller als die abgewandten, und unter Wolken, im Sandsturm und im Regen werden die Schatten weich. Nur das Bild:
   Gegner und Spielstand bleiben, wie sie sind. Nachts und in Stürmen leuchtet der Scheinwerfer der Vi-O-La auf den Sand, im Staub und Regen sieht man seinen Kegel (`src/nvn/LampPass.inc`). `src/core/DayTime.cpp` (Ablauf), `src/nvn/SkyPass.inc` (Bild).
+- **Zonen im Sol-Tal (WIP)** (Seite Grafik, ab Werk aus): ein Versuch. Rund um den Eisgürtel liegt Schnee, um den Flammenpfuhl Asche mit glühenden Rissen, um Fury Green wächst Gras, mit eigenem Himmel,
+  Flocken und Glut in der Luft. Nur das Bild: `src/core/Zones.cpp` (wo), `src/nvn/ZonePass.inc` (wie).
 - **Schwer** ist immer sofort wählbar (ohne Schalter), für ein neues Spiel und im laufenden unter „Schwierigkeitsgrad anpassen“. Im Original muss man das
   Spiel dafür einmal abgeschlossen haben.
 - **Seite „Übersicht“** (Pausemenü, in der Mitte der Leiste): offene Ziele (Freies Spiel), Erfolge, Funkprotokoll und die Funde des Randomizers. Ein siebter

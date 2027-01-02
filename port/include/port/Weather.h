@@ -127,7 +127,7 @@ void Update(float seconds, bool outside, bool calm, float sun = Climate::kNoSun)
 void Guest(bool on, float x, float z);  // for the next Update on: a sandstorm over that place
 void Hold();  // instead of it behind the pause menu: the picture stays, the sound goes
 void Move(const float at[3]);  // after Update, the same step
-void UpdateCover(const float at[3], Cover::Ray ray, void* world);  // after Update; does nothing on dry ground
+void UpdateCover(const float at[3], Cover::Ray ray, void* world, bool also = false);  // after Update; does nothing on dry ground, but for snow (`also`)
 bool CoverNow(uint32_t* version, float heights[Cover::kSize * Cover::kSize]);  // false: still that version
 void Wall(float strength);  // before Update: a sandstorm that stands somewhere, so thick (0..1) where she is. Also with the weather off; ends when it is not told again
 bool Rains();  // somewhere in the desert, or the ground is still wet

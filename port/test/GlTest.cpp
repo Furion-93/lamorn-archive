@@ -5797,7 +5797,8 @@ static void Run() {
         }
         // the zones of Sol Valley: sand in each becomes snow, ash, grass; outside, and with no amount, the picture stays; so does a cold blue thing in the snow
         {
-            const auto show = [&](float x, float z, float amount, const float (&paint)[4]) {
+            enum After { Nothing, Wet, Sandstorm, Night };  // drawn after it, which knows the zones too; Night: without the zone's own pass
+            const auto show = [&](float x, float z, float amount, const float (&paint)[4], After after = Nothing) {
                 nvnCommandBufferBeginRecording(&cb);
                 nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
                 nvnCommandBufferClearColor(&cb, 0, paint, 0xF);
@@ -5807,7 +5808,19 @@ static void Run() {
                 const port::nvn::WeatherView view{{1, 0, 0}, {0, 0, -0.56f}, {0, 1, 0}, {x, 50, z}, -1.0f, -0.2f};
                 port::zones::Shown shown;
                 shown.amount = amount, shown.at[0] = x, shown.at[1] = 50, shown.at[2] = z;
-                port::nvn::DrawZones(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown, 0);
+                for (int i = 0; i < port::zones::kKinds; i++) shown.eye[i] = after == Nothing ? 0.0f : port::zones::Share(port::zones::kPlaces[i], x, z);
+                if (after != Night) port::nvn::DrawZones(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown, 0);
+                if (after == Night) {
+                    port::daytime::Clock clock;
+                    for (int i = 0; i < 200; i++) clock.Step(0.1f, port::daytime::kNight, true);
+                    port::daytime::Sky sky = clock.Now();
+                    sky.zones = shown;
+                    port::nvn::DrawSky(reinterpret_cast<NVNcommandBuffer*>(&cb), view, sky);
+                } else if (after != Nothing) {
+                    port::weather::Shown weather;
+                    (after == Wet ? weather.look.wet : weather.look.sand) = 1, weather.zones = shown;
+                    port::nvn::DrawWeather(reinterpret_cast<NVNcommandBuffer*>(&cb), view, weather);
+                }
                 cmds = nvnCommandBufferEndRecording(&cb);
                 nvnQueueSubmitCommands(&queue, 1, &cmds);
                 static std::vector<uint32_t> all(768 * 432);
@@ -5830,6 +5843,16 @@ static void Run() {
             CHECK(ash[0] < 130 && ash[2] < 110);
             CHECK(grass[1] > grass[0] * 9 / 10 && grass[1] > grass[2] + 15);
             CHECK(std::abs(cold[0] - 26) <= 3 && std::abs(cold[1] - 128) <= 3 && std::abs(cold[2] - 230) <= 3);
+            // no water on the snow; storms of sand, of snow, of ash; what glows in the ash does so at night, and only there
+            const float fire[4] = {1, 0.6f, 0.2f, 1};
+            const auto wet = show(p[0].x, p[0].z, 1, sand, Wet), rained = show(0, 0, 1, sand, Wet);
+            const auto dusty = show(0, 0, 1, sand, Sandstorm), blizzard = show(p[0].x, p[0].z, 1, sand, Sandstorm), cinders = show(p[1].x, p[1].z, 1, sand, Sandstorm);
+            const auto embers = show(p[1].x, p[1].z, 1, fire, Night), dark = show(0, 0, 1, fire, Night);
+            for (const auto& [name, c] : {std::pair{"wet snow", wet}, {"wet sand", rained}, {"sandstorm", dusty}, {"of snow", blizzard}, {"of ash", cinders}, {"fire at night in the ash", embers}, {"the same on sand", dark}})
+                std::printf("zones, %s: %d %d %d\n", name, c[0], c[1], c[2]);
+            CHECK(wet[0] > 205 && wet[2] > 205 && rained[0] < none[0] * 9 / 10);
+            CHECK(dusty[0] > dusty[2] + 40 && blizzard[2] + 4 >= blizzard[0] && blizzard[2] > 170 && cinders[0] < 120 && cinders[0] < cinders[2] + 25);
+            CHECK(embers[0] > 200 && embers[0] > embers[2] + 100 && dark[0] < 130);
         }
         // the sun is seen when it is low; by day the sky there is that of the game
         for (const int kind : {(int)port::daytime::kEvening, (int)port::daytime::kDay}) {

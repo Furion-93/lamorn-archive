@@ -3,6 +3,7 @@
 // shadows move over the ground, dust in the air, sandstorms, thunderstorms with rain. Only the picture and the sound: nothing of the level, the enemies or
 // the save knows of it. launcher/Weather.cpp says where Samus is and gives each image its camera, src/nvn/WeatherPass.inc draws.
 #include <cstdint>
+#include "port/Zones.h"
 
 namespace port::weather {
 
@@ -122,6 +123,7 @@ struct Shown {
     float light[3] = {1, 1, 1};  // of the time of day, on clouds and dust
     float sun[3] = {-0.788f, 0.342f, 0.512f}, sunlight = 1;  // the way to it, and how much of it the time of day has
     float lamp[3] = {}, lampWay[3] = {0, 0, -1}, lampLight = 0;  // the light of the bike (biketune::Lamp), which rain and sand fly through
+    zones::Shown zones;  // where snow lies it snows, and storms are of snow or ash
 };
 void Update(float seconds, bool outside, bool calm, float sun = Climate::kNoSun);  // sun: its angle, as in Climate
 void Guest(bool on, float x, float z);  // for the next Update on: a sandstorm over that place

@@ -226,8 +226,8 @@ void GAME mp4x_weather_cover(u8* world, const double* at) {
     const float p[3] = {(float)at[0], (float)at[1], (float)at[2]};
     port::weather::Move(p);
     port::zones::Move(p);
-    port::daytime::UpdateRelief(p, RayDown, world, port::weather::Rains() || port::zones::On());  // lightning throws shadows too
-    port::weather::UpdateCover(p, RayDown, world, port::zones::On());
+    port::daytime::UpdateRelief(p, RayDown, world, port::weather::Rains() || port::zones::Near());  // lightning throws shadows too
+    port::weather::UpdateCover(p, RayDown, world, port::zones::Near());
 }
 
 void GAME mp4x_weather_land(u8* world, const float* at) { port::daytime::UpdateRelief(at, RayDown, world, true); }  // TitleWorld.cpp
@@ -270,9 +270,14 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
                 for (int i = 0; i < 3; i++) shown.light[i] = 1 + ((gNext.sky.sky[i] + gNext.sky.ground[i]) * 0.5f - 1) * gNext.sky.amount;
             }
             gNext.zoned = !mp4x_title_place() && port::zones::Current(&gNext.zones);
+            shown.zones = gNext.sky.zones = gNext.zoned ? gNext.zones : port::zones::Shown{};
             shown.sunlight = 1;
             for (int i = 0; i < 3; i++) shown.sun[i] = gNext.day ? gNext.sky.sun[i] : kSun[i];
             if (gNext.day) shown.sunlight = 1 + (std::clamp(gNext.sky.sun[1] / 0.12f, 0.0f, 1.0f) - 1) * gNext.sky.amount;
+            if (gNext.zoned) {  // the smoke over the ash lets little of the sun through
+                const float open = 1 - 0.85f * gNext.zones.amount * gNext.zones.eye[port::zones::kAsh];
+                shown.sunlight *= open, gNext.sun *= open;
+            }
             gNext.lamp = gNext.weather || gNext.day ? LampFor(gNext.weather ? shown.look : port::weather::Look{}, gNext.day ? gNext.sky : port::daytime::Sky{}) : port::biketune::Lamp{};
             shown.lampLight = gNext.lamp.strength;
             for (int i = 0; i < 3; i++) shown.lamp[i] = gNext.lamp.at[i], shown.lampWay[i] = gNext.lamp.way[i];

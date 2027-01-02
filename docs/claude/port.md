@@ -963,6 +963,9 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   light falls on it (its shadows are painted), and that goes on the new ground. What is land: red before green and blue (also under the violet of the psychic visor, which is in the picture by then: a narrower mask
   left sand at the edges), the way it faces, and up to 70 m away daytime::Relief; she herself by her place. Only the picture: tyres, steps and enemies stay those of the desert. Flakes keep weather::Cover going,
   so none fall under a roof; they come along on the bike (Air, as with the weather).
+  The passes after it know the zones too (ZoneNumbers, ZONES_GLSL in SkyPass.inc; Shown::zones of the weather, Sky::zones): SkyPass takes the painted shadow out with the numbers of snow, ash or grass
+  (those of sand made it green), leaves the glow of the cracks alone and draws the northern lights of the night itself, since it darkens all that is in the picture before. In the snow it snows where it would
+  rain, and a sandstorm is one of snow, or of ash (WeatherPass.inc). Flakes of a storm are drawn there: those of ZonePass lie behind its fog.
 - "Time of Day in Sol Valley" (port/DayTime.h, SkyPass.inc, command OpSky): a pass of our own before the weather's, over the finished picture. Sky is depth 1 (the far mountains
   are level with a depth of their own, about 10 km away), it is dyed and keeps the game's clouds: they are pale, the sky is violet. Everything else is dyed too, except cold strong
   colours near by (lamps, crystals, shots: the desert has none). Colours come from DayTime.cpp; the weather gets them as Shown::light, which fills its 32 uniforms: more go through PassMore, see below.

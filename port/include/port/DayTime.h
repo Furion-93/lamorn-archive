@@ -5,6 +5,7 @@
 // "Time of Day in Sol Valley" of the PC settings: the game's desert has one and the same afternoon. Here the sun moves, evening and night come, with
 // stars and a moon. Only the picture: the light of the level is baked, so shadows of rocks stay where they are. launcher/Weather.cpp says where
 // Samus is and draws, src/nvn/SkyPass.inc is the picture.
+#include "port/Zones.h"
 
 namespace port::daytime {
 
@@ -17,6 +18,7 @@ struct Sky {
     float dusk = 0, night = 0;
     float time = 0;  // seconds, for the stars
     float hidden = 0;          // how much of the sun the weather hides (launcher/Weather.cpp): under clouds and in a storm nothing has a sharp shadow
+    zones::Shown zones;        // other ground than sand, drawn before
 };
 
 // The same steps give the same sky

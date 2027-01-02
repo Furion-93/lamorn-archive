@@ -37,8 +37,16 @@ float gAt[3] = {};
 bool gThere = false;
 }  // namespace
 
-bool On() { return settings::Value(settings::Zones) != 0; }
-void Move(const float at[3]) { std::copy_n(at, 3, gAt), gThere = true; }
+static bool On() { return settings::Value(settings::Zones) != 0; }
+void Move(const float at[3]) {
+    std::copy_n(at, 3, gAt), gThere = true;
+    std::lock_guard lock(gLock);
+    gAir.At(at);
+}
+bool Near() {
+    const Shown& now = gAir.Now();
+    return now.amount > 0 && now.eye[kSnow] + now.eye[kAsh] + now.eye[kGrass] > 0;
+}
 void Update(float seconds, bool outside) {
     std::lock_guard lock(gLock);
     gAir.Step(seconds, On() && outside && gThere, gThere ? gAt : nullptr);

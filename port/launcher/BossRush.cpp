@@ -35,6 +35,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <mutex>
 #include <span>
 #include <sstream>
@@ -246,6 +247,10 @@ constexpr u32 kFires = 0xB4A0C8C1, kSleep = 0x49435456;  // a relay's state for 
 constexpr Guid kFolk[] = {"ec9f813453f9b40ca308a638cdc8f4b0", "67b428e325d9ad02b50d12a131a0e3a7", "446390eca4b6c0049b02ab689c08bfaa",
                           "79585b8211d9f00da00546b02775f342", "c70eb7fc7e00de04a509d7435e219287"};
 constexpr int kFolks = (int)std::size(kFolk);
+// What sleeps in there, all entities of the room: the relay that the scan of the statue fires, which alone starts the scene of the story; and the three
+// points of each of the two doors. The statue itself can be scanned: it tells of the next boss (TellStatue)
+constexpr Guid kPoints[] = {"80b7e3fce0f256011d040e0d7c5c05a4", "08b6382b0070a10e100be38c6e0c58a6", "9ca615b757714602000f00e64377d196",
+                            "4e709c91bbc1f50d1b03b0af91900035", "19c4f9b77f05ff061508483796202447", "8dd4d42b2804180a050cab5dbb5bad77", "5f025d0dc4b4ab051e001b1469bc7cd4"};
 struct Link {  // Connection of include/ui/Component.h
     u32 state, message;
     u64 key[2];
@@ -385,7 +390,6 @@ struct Run {
     float since = 0;         // seconds of that, as they pass for the player
     bool again = false, againRun = false;  // asked for in the pause menu: this fight, or the whole run
     bool retry = false;      // the defeat is one of these
-    int scans = 0;  // scan points put to sleep the last time
     bool rests = false, rested = false;  // the way leads to the room between two fights, or she is in it; she is
     bool plays = false;                  // its music was chosen, since she came
     bool quiet = false;                  // her companions there say nothing
@@ -453,6 +457,31 @@ double Best(std::string* others = nullptr, std::vector<double>* wins = nullptr) 
     std::ofstream(File()) << text + Name() + line + "\n";
     return true;
 }
+// What is kept of each boss over all runs, foes.txt beside best.txt: "<name> <best time of a fight> <defeats>"; 0: not beaten yet
+struct Foe {
+    double best = 0;
+    int defeats = 0;
+};
+std::map<std::string, Foe> Foes() {
+    std::map<std::string, Foe> foes;
+    std::ifstream in(File().replace_filename("foes.txt"));
+    std::string name;
+    for (Foe foe; in >> name >> foe.best >> foe.defeats;) foes[name] = foe;
+    return foes;
+}
+[[gnu::noinline]] void KeepFoe(bool won) {  // the boss she is with
+    if (Force() > 1) return;
+    std::map<std::string, Foe> foes = Foes();
+    Foe& foe = foes[kBosses[Order()[(size_t)gRun.now]].name];
+    const double time = gRun.clock - (gRun.now ? gRun.split[gRun.now - 1] : 0);
+    if (!won) foe.defeats++;
+    else if (foe.best <= 0 || time < foe.best) foe.best = time;
+    std::error_code ec;
+    std::filesystem::create_directories(File().parent_path(), ec);
+    std::ofstream out(File().replace_filename("foes.txt"));
+    char line[64];
+    for (const auto& [name, f] : foes) std::snprintf(line, sizeof line, " %.2f %d\n", f.best, f.defeats), out << name << line;
+}
 [[gnu::noinline]] void TellBoss() {
     port::message::ShowText(port::message::With("R_RushBoss", std::to_string(gRun.now + 1) + "/" + std::to_string(Order().size())) + "\n" + Time(gRun.clock));
 }
@@ -519,6 +548,20 @@ std::vector<Row> gRows;  // of the window
     row(Row::GiveUp, InGameLanguage("R_RushQuit"), InGameLanguage(gVisits ? "R_CampHomeTip" : "R_RushQuitTip"));
     port::message::Choose(Plain("R_RushNumber", std::to_string(gRun.now + 1) + " / " + std::to_string(Order().size())) + ": " + NextBoss(), rows,
                           {{port::quick::ButtonName(1), InGameLanguage("R_ChoiceLater")}, {port::quick::ButtonName(0), InGameLanguage("R_ChoiceTake")}}, Standing());
+}
+std::mutex gStatueLock;
+std::vector<std::string> gStatue;  // the pages that a scan of the statue shows
+[[gnu::noinline]] void TellStatue() {  // what the Lamorn say of the next boss, how to beat him, and how it went with him so far
+    using port::message::InGameLanguage;
+    using port::message::With;
+    const std::string name = kBosses[Order()[(size_t)gRun.now]].name;
+    const Foe foe = Foes()[name];
+    const auto head = [](const std::string& text) { return "\1" + text + "\2\n"; };
+    std::vector<std::string> pages = {head(NextBoss()) + InGameLanguage(("R_RushWords_" + name).c_str()), head(InGameLanguage("R_RushWeak")) + InGameLanguage(("R_RushHint_" + name).c_str()),
+                                      head(Plain("R_RushNumber", std::to_string(gRun.now + 1) + " / " + std::to_string(Order().size()))) +
+                                          (foe.best > 0 ? With("R_RushBest", Time(foe.best)) : InGameLanguage("R_RushNever")) + "\n" + With("R_RushDefeats", std::to_string(foe.defeats))};
+    std::lock_guard lock(gStatueLock);
+    gStatue = std::move(pages);
 }
 [[gnu::noinline]] Row Chosen(int answer) { return gRows[(size_t)answer]; }
 [[gnu::noinline]] void AskSure() {
@@ -663,6 +706,7 @@ void GAME WithBoss(u8* world, float seconds) {
     if (!gRun.greeted && gRun.settled >= kTells) gRun.greeted = true, TellStart();
     if (gRun.lost && gRun.settled >= kTells) {
         gRun.lost = false, gRun.defeats++, gRun.clock += kPenalty;
+        if (!gRun.retry) KeepFoe(false);
         if (IsEx()) gRun.begun = false, EndEx();  // his tunnel again: a "last checkpoint" does not come by mp4x_bossrush_loaded
         Fill(world);  // she would be as weak as she came, again and again
         TellDefeat();
@@ -722,7 +766,6 @@ bool GAME Outside(const u8* room, const double* p) {
 // dead, so they are told anew each time she gets back into control. In the room of the rests both are shut too: only its window leads on.
 // Any relay that is there lends its links
 constexpr u32 kDoorType = 0x3984067F, kRelay = 0x8FE0BFC9, kLock = 0x9B134890;
-constexpr u32 kScanType = 0x157533DD;  // what the scan visor reads
 struct Awakes {
     u32 found[16];
     u8* relays[8];
@@ -753,17 +796,22 @@ void GAME LockDoors(u8* world) {
     const int told = TellEach(world, kLock, doors);
     port::Log("boss rush: %d of %d doors locked", told, doors.count);
 }
-// In the room of the rests nothing is to be scanned: the statue would play its scene of the story, and the doors have nothing to say here. What helps
-// in the run (the times, the next boss and how to beat him) the window at the statue tells. The doors wake their points again with each change of theirs
-void GAME NoScans(u8* world) {
+// In the room of the rests a scan must not start the scene of the story, and the doors have nothing to say here. They wake their points again with each
+// change of theirs.
+// The entities have to be told: their components keep what they do when they alone get the message
+void GAME NoScene(u8* world) {
     static u32 frames = 0;
-    if (++frames % 16) return;
-    Awakes scans;
-    FindAwake(world, kScanType, &scans);
-    if (!scans.count) return;
-    const int told = TellEach(world, kSleep, scans);
-    if (scans.count != gRun.scans) port::Log("boss rush: %d of %d scan points asleep", told, scans.count);
-    gRun.scans = scans.count;
+    if (++frames % 8) return;
+    u8* const relay = Awake(world, kSilence);
+    int told = 0;
+    for (size_t i = 0; relay && i < 0x18000; i++) {
+        u8* const c = Awake(world, i);
+        const u8* const info = c ? At<u8*>(c, 0x10) : nullptr;
+        if (!info || std::none_of(std::begin(kPoints), std::end(kPoints), [&](const Guid& g) { return g.Is(info + 0x10); })) continue;
+        const u32 point = At<u32>(c, 0x18);
+        told += Tell(world, relay, kSleep, &point, 1);
+    }
+    if (told) port::Log("boss rush: %d asleep: the scene and what the doors say", told);
 }
 void GAME ShutIn(u8* world, float seconds) {  // in the room of the rests, each frame after settled has grown
     if (gRun.settled >= kShows && gRun.settled - seconds < kShows) LockDoors(world);
@@ -829,6 +877,7 @@ int gImages = 0;  // drawn since the last step of the world
     const auto& boss = kBosses[Order()[(size_t)gRun.now]];
     gRun.won = true, gRun.told = gRun.lost = false, gRun.settled = gRun.scene = 0, gRun.split[gRun.now] = gRun.clock;
     port::Log("boss rush: %s is beaten, %.1f s", boss.name, gRun.clock);
+    KeepFoe(true);
     if (gRun.now + 1 == (int)Order().size()) KeepEnd();
 }
 float Smooth(float x) { return x = std::clamp(x, 0.0f, 1.0f), x * x * (3 - 2 * x); }
@@ -934,7 +983,7 @@ void GAME GiveUp(u8* world, float seconds) {
     port::Log("boss rush: given up, %.1f s", gRun.clock);
 }
 void GAME Rest(u8* world) {
-    if (!gRun.rested) gRun.rested = true, gRun.waits = 0, port::Log("boss rush: at rest");
+    if (!gRun.rested) gRun.rested = true, gRun.waits = 0, TellStatue(), port::Log("boss rush: at rest");
     port::message::ClockStands(gRun.clock);
     if (gRun.asks) {
         const int answer = port::message::Answer();
@@ -982,7 +1031,7 @@ void GAME OnFromHere(u8* world) {  // it is dark: to the next boss, the rest or 
 // All are beaten: here it ends, with the times of the run. What she does now is hers; the pause menu has the run again
 void GAME AtEnd(u8* world, const u8* room, float seconds) {
     const bool here = room && kRest.Is(room);
-    if (here) SendAway(world), Play(world), NoScans(world);
+    if (here) SendAway(world), Play(world), NoScene(world);
     if (gRun.told && room && !here) return gVisits ? (void)(gCamp.visit = Visit::Returns) : (void)(gRun.rests = false);  // she has left
     if (!room || mp4x_paused(world) || mp4x_scene_runs()) return gRun.settled = 0, (void)0;
     gRun.settled += seconds;
@@ -1006,6 +1055,12 @@ void GAME Again(u8* world) {
 }
 
 }  // namespace
+
+std::vector<std::string> mp4x_bossrush_statue() {  // PcMenu.cpp; empty: the statue says what it does in the story
+    if (!On()) return {};
+    std::lock_guard lock(gStatueLock);
+    return gStatue;
+}
 
 u64 __wrap_Fn_71009B9730(u8* change, u8* world, u8* request) {
     const bool here = On() && gRun.there && !gRun.rests && !gRun.passes && gRun.now < (int)Order().size() && !mp4x_scene_runs();
@@ -1240,7 +1295,7 @@ void mp4x_bossrush_frame(u8* world, float seconds) {
         }
     }
     if (!room) gRun.begun = false;
-    if (gRun.rests && room && kRest.Is(room)) SendAway(world), Play(world), NoScans(world);
+    if (gRun.rests && room && kRest.Is(room)) SendAway(world), Play(world), NoScene(world);
     if (gRun.won && room && !mp4x_paused(world) && mp4x_scene_runs()) return gRun.settled = 0, WonInScene(world, seconds);
     if (mp4x_scene_runs() || !gRun.there || gRun.rests) NoFence();
     if (!room || mp4x_paused(world) || mp4x_scene_runs()) return gRun.settled = 0, (void)0;

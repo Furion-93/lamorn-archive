@@ -21,6 +21,8 @@ std::string With(const char* key, const std::string& value);
 void GameShows();
 const char* ForGame(float* seconds);                          // the key of a message that is to be sent; null: none
 bool GameText(const std::string& key, std::u16string* text);  // false: not one of those keys
+// The same for the box of the scan visor, which has room for four lines and ends them itself; each page waits for A
+std::u16string ScanText(const std::vector<std::string>& pages);
 // A line that stays as long as something runs; no key: it is over. With a percent of 0..100 it has a bar and stands where the
 // messages do; without one it can last for minutes in the middle of the game, so it is small and in the corner. Messages go first.
 // Only for whoever calls Next

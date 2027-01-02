@@ -1134,7 +1134,10 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
 
 
 # not vectorized: g++ 13 for Windows ends with an internal error in big functions that keep such a value across calls
-LAUNCHER_FLAGS = ['-std=gnu++20', '-O2', '-fno-tree-vectorize', '-fno-tree-slp-vectorize', '-DMP4PORT_GAME_ABI=1']
+# stack boundary: 16 bytes, as both systems have it at every call. Said aloud, or g++ 13 for Windows takes less for a function that only calls others of
+# the same file, and ends with an internal error (choose_baseaddr) where such a one keeps floating point numbers
+LAUNCHER_FLAGS = ['-std=gnu++20', '-O2', '-fno-tree-vectorize', '-fno-tree-slp-vectorize', '-mpreferred-stack-boundary=4', '-mincoming-stack-boundary=4',
+                  '-DMP4PORT_GAME_ABI=1']
 
 
 def commit():

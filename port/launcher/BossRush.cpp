@@ -36,6 +36,7 @@
 #include <filesystem>
 #include <fstream>
 #include <mutex>
+#include <span>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -176,8 +177,8 @@ constexpr struct {
     // Sylux EX (SyluxEx.inc): the last part of the finale alone, in no list of the menu
     {"ex", port::settings::RushFinale, "7adc29ccd002b243841b206c316e78a1", "b93fc29ada939b489b2eb5a98a4bb18a", 3, kNone, "956457f9de5aa74ea23b4cb89d41198d", 0xB4A0C8C1, kNone, {{"b93fc29ada939b489b2eb5a98a4bb18a", 1}}, false, false,
      "7b5582635c8ab70d8400806c22c434a4"},
-    // Carvex EX (CarvexEx.inc): his fight as in the story, harder
-    {"excarvex", port::settings::RushCarvex, "53cea646bd5d0a46b857618e179a01af", "9fa4c5bd5fc6cc468729a827c026890b", 1, kNone, kNone, 0, kNone, {}, false, false, "a479c08c9bcb9e07b30f6891d7cc5029"},
+    // Carvex EX (CarvexEx.inc): his fight as in the story, harder. What begins it is the place in the room where his scene would begin
+    {"excarvex", port::settings::RushCarvex, "53cea646bd5d0a46b857618e179a01af", "9fa4c5bd5fc6cc468729a827c026890b", 1, kNone, "480d4c19fcb24c479457e8f8690176ef", 0x6C428446, kNone, {}, false, false, "a479c08c9bcb9e07b30f6891d7cc5029"},
 };
 constexpr int kCount = (int)std::size(kBosses), kEx = kCount - 2, kExCarvex = kEx + 1;  // those before kEx are the story's
 // What lies in the bosses' rooms, or appears there after a win: she has all there is to fight with, so it is as if she had taken it. The room keeps that
@@ -1049,7 +1050,7 @@ Health __wrap__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInf
 }
 float mp4x_bossrush_pace() { return gPace; }
 float mp4x_bossrush_speed() { return port::SoundPace(gEx.tone), gPace * gEx.pace; }
-bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle) { return IsSylux() && At<u32>(world, 8) == 1 && IntroEye(gEx, matrix, angle); }
+bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle) { return IsEx() && At<u32>(world, 8) == 1 && IntroEye(gEx, matrix, angle); }
 float mp4x_bossrush_harder(bool player) { return Fights() ? player ? kHurts : kTough : player && IsEx() && gRun.won ? 0 : 1; }
 // He is a phase ahead of his health; but when it has just changed the script that chooses his attacks asks first, and gets the true one
 void __wrap_Fn_710060B754(u8* self, u8* world, void* variable, u64 a) {

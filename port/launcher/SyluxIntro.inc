@@ -1,4 +1,4 @@
-// The entrance of Sylux EX, cut anew out of the story's scene. Part of SyluxEx.inc.
+// The entrance of Sylux EX, cut anew out of the story's scene, and what it shares with that of Carvex EX (CarvexIntro.inc). Part of SyluxEx.inc.
 // The scene has its actors and its light in place for the shot of the moment only, so it runs on as it is, and only three things are ours: where it is
 // seen from, how fast it runs, and what of it is left out (hidden and silent, while it is let run ahead). Shots without a line here are the game's.
 // Its music, noises and voices are one track that begins with it and knows nothing of that. Unheard it is taken along (port::SoundGoesTo); once it is
@@ -39,6 +39,20 @@ constexpr Cut kFall[] = {
     {.from = 0, .to = 12, .shot = Shot::Hidden, .pace = 1, .heard = true},
     {.from = 985, .to = 99999, .shot = Shot::Hidden, .pace = 1, .heard = true},
 };
+// What a boss has of the story's scenes: that of his coming, he in it, the place our cameras look at, and its steps (1/60 s)
+struct Film {
+    Guid scene, actor;
+    V3 place;
+    int shows, gathers, strikes, calms;  // he is to be seen; his aura begins to stir; it breaks out, with a wave; it is as in the fight
+    float heard, said, burns;            // from here on the picture follows the track, until there; the aura is seen from here on
+    std::span<const Cut> whole, brief, fall;
+    Guid falling, fallen;                // the scene of his end, and he in it
+    Guid stays, fells, maySkip;          // relays for it: what has to be asleep before; that begins it; that allows the button. kNone: there is none
+    float ends;                          // of the picture of it: the window comes
+    float out[2];                        // his aura goes out in it; the same: there is none
+    bool parts;                          // he is not there in all shots of his coming
+};
+const Film& TheFilm();
 constexpr float kVeils = 0.5f;  // seconds before a hidden part after he was seen: the picture gets dark
 constexpr float kBurnsFrom = 500, kGathers = 0.45f;  // his aura is seen from here on; how much of it before his fist
 constexpr float kOff = 6, kOn = 2, kCatches = 6;         // steps: how far picture and track may be apart; until they are together again; how soon
@@ -55,18 +69,20 @@ constexpr float kOff = 6, kOn = 2, kCatches = 6;         // steps: how far pictu
     else if (step != ex->counted) ex->time += seconds * 60;  // it stands at its end
     ex->counted = step, ex->step = (int)ex->time, ex->cut = nullptr;
     const Cut* next = nullptr;
-    const Cut* const first = ex->falls ? kFall : ex->brief ? kBrief : kShots;
-    for (const Cut* cut = first; cut < first + (ex->falls ? std::size(kFall) : ex->brief ? std::size(kBrief) : std::size(kShots)); cut++) {
-        if (ex->time >= cut->from && ex->time < cut->to) ex->cut = cut;
-        if (!next && cut->from > ex->time && cut->shot == Shot::Hidden) next = cut;
+    const Film& film = TheFilm();
+    for (const Cut& cut : ex->falls ? film.fall : ex->brief ? film.brief : film.whole) {
+        if (ex->time >= cut.from && ex->time < cut.to) ex->cut = &cut;
+        if (!next && cut.from > ex->time && cut.shot == Shot::Hidden) next = &cut;
     }
+    static const bool log = std::getenv("MP4X_EX_LOG") != nullptr;
+    if (log && ex->step / 6 != ex->told6) ex->told6 = ex->step / 6, port::Log("ex scene: %.0f, track %+.0f", ex->time, ex->time - (port::SoundSeconds() - ex->sound) * 60);
     ex->pace = ex->cut ? ex->cut->pace : 1;
-    if (!ex->falls && !ex->brief && ex->time >= kHeardFrom && ex->time < kSaid) Follows(ex);
-    ex->veils = next && ex->time > kBurnsFrom && ex->time >= next->from - kVeils * 60 * ex->pace && !(ex->cut && ex->cut->shot == Shot::Hidden);
+    if (!ex->falls && !ex->brief && ex->time >= film.heard && ex->time < film.said) Follows(ex);
+    ex->veils = next && ex->time > film.burns && ex->time >= next->from - kVeils * 60 * ex->pace && !(ex->cut && ex->cut->shot == Shot::Hidden);
     // also in the first step after a hidden part, before Cover lets go: that one was still a long one
     if (ex->silent || (ex->cut && ex->cut->shot == Shot::Hidden && !ex->cut->heard)) port::SoundGoesTo(ex->sound + ex->time / 60);
 }
-V3 Around(V3 c) { return kHisPlace + V3{std::cos(c.x * 0.0174533f) * c.y, c.z, std::sin(c.x * 0.0174533f) * c.y}; }
+V3 Around(V3 c) { return TheFilm().place + V3{std::cos(c.x * 0.0174533f) * c.y, c.z, std::sin(c.x * 0.0174533f) * c.y}; }
 [[gnu::noinline]] bool IntroEye(Ex& ex, float (*matrix)[4], float* angle) {
     const V3 theirs{matrix[0][3], matrix[1][3], matrix[2][3]}, way = theirs - ex.theirs;  // where the game sees it from
     if (Dot(way, way) > kLeaps * kLeaps) ex.leapt = ex.time;

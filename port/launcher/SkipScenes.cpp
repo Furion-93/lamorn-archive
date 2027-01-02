@@ -159,6 +159,10 @@ void GAME StandOnLift(u8* world) {
 
 bool Asked(u8* player) { return At<u32>(player, kPlayerSkipTo) != ~0u || At<u8>(player, kPlayerSkip); }
 
+void WithoutScene() {  // the same scene counts from 1 when it comes again, as after a defeat
+    if (gNamed && ++gApart > kApart) gNamed = false, gOfScene = 0;
+}
+
 }  // namespace
 
 bool mp4x_scene_runs() { return std::chrono::steady_clock::now() - gScene < std::chrono::milliseconds(700); }
@@ -181,8 +185,8 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
         gOfScene++, gApart = 0;
         port::nvn::gl::SceneRuns(), gScene = std::chrono::steady_clock::now();
         if (!gSteps++) gFirstStep = gScene;
-    } else if (gNamed && ++gApart > kApart) {
-        gNamed = false, gOfScene = 0;
+    } else {
+        WithoutScene();
     }
     if (log && camera != last) TellStart(scene, camera, gOfScene);
     const bool before = Asked(player);
@@ -242,5 +246,5 @@ u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot) {
 GAME void mp4x_scene_after(u8* world) {
     StandOnLift(world);
     mp4x_live_ending_goes(world);
-    if (!std::exchange(gStepped, false) && !mp4x_paused(world)) mp4x_live_ending_step(nullptr, false);  // the game asks for the button only while a scene runs
+    if (!std::exchange(gStepped, false) && !mp4x_paused(world)) mp4x_live_ending_step(nullptr, false), WithoutScene();  // the game asks for the button only while a scene runs
 }

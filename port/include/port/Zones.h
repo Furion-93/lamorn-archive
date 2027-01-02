@@ -27,6 +27,7 @@ struct Shown {
 class Air {
 public:
     void Step(float seconds, bool on, const float* at);  // at: her place; null: unknown
+    void At(const float at[3]) { mNow.at[0] = at[0], mNow.at[1] = at[1], mNow.at[2] = at[2]; }  // the picture is drawn after the step: her newest place
     const Shown& Now() const { return mNow; }
 
 private:
@@ -38,8 +39,8 @@ private:
 
 // The running game. Update, Move: the thread that steps the world; Current: any other, false: nothing to draw
 void Update(float seconds, bool outside);
-void Move(const float at[3]);  // before Update
-bool On();                     // the heights around her are needed (port/DayTime.h, Relief)
+void Move(const float at[3]);
+bool Near();                   // she is in one of them: its picture needs the heights around her (port/DayTime.h, Relief; port/Weather.h, Cover)
 bool Current(Shown* shown);
 
 }  // namespace port::zones

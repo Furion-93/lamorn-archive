@@ -6,7 +6,7 @@ PassShader kZone{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
 layout(binding = 2) uniform sampler2D heights;  // daytime::Relief: the height, how sure it is
-layout(binding = 3) uniform sampler2D more;     // four numbers of each zone: Place in port/Zones.h; then the way from the eye to her
+layout(binding = 3) uniform sampler2D more;     // ZoneNumbers, then the way from the eye to her
 layout(binding = 4) uniform sampler2D covers;   // weather::Cover
 layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
 layout(location = 4) uniform float ux; layout(location = 5) uniform float uy; layout(location = 6) uniform float uz;
@@ -45,13 +45,8 @@ float Cracks(vec2 p) {
 }
 vec2 Middle() { return vec2(midX, midZ); }
 )" LAND_GLSL R"(vec3 Closer(vec3 a, vec3 b) { return dot(a, a) < dot(b, b) ? a : b; }
-float Share(int zone, vec2 at, float ragged) {
-    vec4 z = vec4(texelFetch(more, ivec2(zone * 4, 0), 0).r, texelFetch(more, ivec2(zone * 4 + 1, 0), 0).r, texelFetch(more, ivec2(zone * 4 + 2, 0), 0).r, texelFetch(more, ivec2(zone * 4 + 3, 0), 0).r);
-    float t = (z.w - length(at - z.xy)) / (z.w - z.z);  // 0 to 1 between the two
-    // the edge: first in patches, which grow together. What is far over an edge has none
-    return smoothstep(0.0, 0.16, clamp(t, -1.0, 2.0) * 1.16 - ragged) * step(0.0, t);
-}
-const vec3 kSun = vec3(-0.788, 0.342, 0.512);  // kPainted in SkyPass.inc
+const int kZonesAt = 0;
+)" ZONES_GLSL ZONES_EDGE_GLSL FLYING_GLSL R"(const vec3 kSun = vec3(-0.788, 0.342, 0.512);  // kPainted in SkyPass.inc
 const float kSand = 0.30;                       // how light the sand of the game is in the sun
 vec3 Snow(vec2 p, vec3 n, float lit, float t, float flatness, inout float glitter) {
     float fine = exp(-t / 90.0);
@@ -108,40 +103,11 @@ vec3 Grass(vec3 place, vec3 n, vec3 dir, float lit, float t, float pixel, inout 
     }
     return c * shade * mix(vec3(0.40, 0.48, 0.44), vec3(1.75, 1.60, 1.25), clamp(lit, 0.0, 1.15));
 }
-#define eyeAt vec3(ex, ey, ez)
-// flakes or embers: cells of the air, one of them in some; those near by, in front of what is seen
-float Flying(vec3 dir, float far, float cell, float size, float share, vec3 move, float pixel) {
-    vec3 from = mod(vec3(driftX, driftY, driftZ) - move, 64.0) / cell;
-    float all = 0.0, count = 64.0 / cell;
-    vec3 ahead = step(0.0, dir), way = mix(vec3(-1.0), vec3(1.0), ahead) * max(abs(dir), vec3(1e-4)), at = floor(from);
-    for (int i = 0; i < 20; i++) {
-        vec3 next = (at + ahead - from) / way;
-        ivec3 k = ivec3(mod(at, count)) + ivec3(0, 0, int(cell * 64.0));
-        float h = Hash(k);
-        if (h < share) {
-            vec3 mid = at + 0.25 + 0.5 * vec3(Hash(k + ivec3(97, 0, 0)), Hash(k + ivec3(0, 97, 0)), Hash(k + ivec3(0, 0, 97))) - from;
-            float along = dot(mid, dir) * cell, wide = max(size * (0.6 + 0.8 * h / share), along * pixel * 0.8), thin = size / wide;
-            vec3 there = eyeAt + dir * along;
-            if (texelFetch(covers, ivec2(floor(there.xz)) & 63, 0).r > there.y) along = -1.0;  // under a roof
-            if (along > 0.5 && along < far) all += smoothstep(1.0, 0.3, length(mid * cell - dir * along) / wide) * min(thin * thin, 1.0) * smoothstep(0.5, 1.2, along) * (1.0 - smoothstep(10.0, 18.0 * cell, along));
-        }
-        if (next.x < next.y && next.x < next.z) at.x += way.x > 0.0 ? 1.0 : -1.0;
-        else if (next.y < next.z) at.y += way.y > 0.0 ? 1.0 : -1.0;
-        else at.z += way.z > 0.0 ? 1.0 : -1.0;
-    }
-    return min(all, 1.0);
-}
 vec3 Sky(vec3 dir, vec3 own) {  // what the picture has there keeps its clouds
     float grey = dot(own, vec3(0.2126, 0.7152, 0.0722)), up = max(dir.y, 0.0);
     float full = (max(own.r, max(own.g, own.b)) - min(own.r, min(own.g, own.b))) / max(max(own.r, max(own.g, own.b)), 0.001), cloud = 1.0 - smoothstep(0.25, 0.62, full);
     vec3 cold = mix(mix(vec3(0.52, 0.64, 0.80), vec3(0.085, 0.17, 0.36), pow(up, 0.45)), vec3(0.60, 0.67, 0.78), cloud * 0.55);
-    float turn = atan(dir.x, dir.z);
-    for (int i = 0; i < 2; i++) {  // the northern lights
-        float f = float(i), w = turn * 3.0 + f * 2.1 + 1.5 * Noise(vec2(turn * 3.0 + f * 5.0, time * 0.03)), x = up - 0.16 - 0.09 * f - 0.05 * sin(w);
-        float a = x > 0.0 ? exp(-x * 9.0) : exp(x * 60.0);
-        vec2 curtain = vec2(sin(turn), cos(turn)) * 26.0;
-        cold += a * (0.35 + 0.9 * Noise(curtain + vec2(time * 0.10, f * 9.0))) * mix(vec3(0.08, 0.80, 0.46), vec3(0.40, 0.18, 0.80), clamp(x * 5.0, 0.0, 1.0)) * (0.5 + 0.5 * sin(w * 1.3 + f)) * mix(0.16, 0.55, night);
-    }
+    cold += NorthernLights(dir) * 0.16 * (1.0 - night);  // those of the night: SkyPass.inc
     vec2 q = dir.xz / (up + 0.10) * 0.6;
     float smoke = Rough(q + vec2(time * 0.006, 0.0) + 0.9 * Rough(q * 1.4 + 3.0, 3), 5);
     vec3 hot = mix(mix(vec3(0.42, 0.125, 0.050), vec3(0.060, 0.036, 0.042), pow(up, 0.40)), vec3(0.040, 0.030, 0.032), smoothstep(0.36, 0.66, smoke) * 0.85 * smoothstep(0.0, 0.10, up));
@@ -168,9 +134,7 @@ void main() {
         c *= mix(vec3(1.0), snowy * vec3(0.92, 1.0, 1.15) + ashen * vec3(0.78, 0.60, 0.54) + green * vec3(0.98, 1.03, 1.0) + (1.0 - min(snowy + ashen + green, 1.0)), 0.8);
     } else {
         vec3 place = eye + dir * dist;
-        float ragged = Rough(place.xz * 0.006, 4) * 0.6 + Noise(place.xz * 0.09) * 0.25 * exp(-dist / 600.0) + 0.06;
-        ragged = clamp((ragged - 0.22) * 1.7, 0.0, 1.0);
-        vec3 share = dist > 7000.0 ? vec3(0.0) : vec3(Share(0, place.xz, ragged), Share(1, place.xz, ragged), Share(2, place.xz, ragged));
+        vec3 share = dist > 7000.0 ? vec3(0.0) : Shares(place.xz, Ragged(place.xz, dist));
         float any = share.x + share.y + share.z;
         if (any > 0.0) {
             vec2 texel = 1.0 / vec2(textureSize(before, 0));
@@ -180,7 +144,7 @@ void main() {
             n *= dot(n, dir) > 0.0 ? -1.0 : 1.0;
             // sand and its rock: red before green and blue, at every light and under her visors. Lamps, crystals, the blue and green of her suit and of the machines are not
             float warm = smoothstep(0.02, 0.12, (own.r - own.g) / max(own.r, 0.002)) * smoothstep(-1.20, -0.80, (own.g - own.b) / max(own.r, 0.002));
-            vec3 her = vec3(texelFetch(more, ivec2(12, 0), 0).r, texelFetch(more, ivec2(13, 0), 0).r, texelFetch(more, ivec2(14, 0), 0).r);  // seen from behind: on the bike, as a ball
+            vec3 her = vec3(texelFetch(more, ivec2(16, 0), 0).r, texelFetch(more, ivec2(17, 0), 0).r, texelFetch(more, ivec2(18, 0), 0).r);  // seen from behind: on the bike, as a ball
             float known = Sure(place.xz) * (1.0 - smoothstep(45.0, 70.0, dist)), over = place.y - Land(place.xz);
             vec2 hue = vec2(own.r - own.g, own.g - own.b) / max(own.r, 0.002);
             float other = 1.0 - smoothstep(0.30, 0.42, hue.x) * smoothstep(-0.02, 0.03, hue.y) * step(0.02, own.r);  // not just like the sand: a stone higher than the coarse heights is
@@ -188,7 +152,7 @@ void main() {
             warm = max(warm, known * (1.0 - smoothstep(0.25, 0.6, abs(over))) * smoothstep(0.45, 0.7, n.y) * (1.0 - smoothstep(0.03, 0.09, max(own.g, own.b))));
             warm *= 1.0 - known * smoothstep(0.55, 1.1, over) * step(over, 8.0) * step(0.5, n.y) * other;  // an enemy: what faces up but is not the ground
             if (length(her.xz) > 1.2) {  // her place is that of the front wheel: from there 4 m towards the eye
-                vec2 to = at0.xz - her.xz, way = -normalize(her.xz + vec2(1e-4)), off = to - way * clamp(dot(to, way), 0.2, 3.8);
+                vec2 to = at0.xz - her.xz, way = -normalize(her.xz + vec2(1e-4)), off = to - way * clamp(dot(to, way), -0.3, 3.8);
                 float high = at0.y - her.y;
                 warm *= 1.0 - (1.0 - smoothstep(1.0, 1.25, length(off))) * max(other * smoothstep(0.05, 0.15, high), smoothstep(0.30, 0.45, high)) * step(high, 3.0);
             }
@@ -222,9 +186,9 @@ void main() {
     }
     if (!gun && snowy > 0.01) {
         vec3 fall = vec3(0.9 * sin(time * 0.3) + time * 0.6, -time * 1.1, time * 0.35);
-        c = mix(c, vec3(0.86, 0.90, 0.97), snowy * 0.85 * max(Flying(dir, dist, 1.0, 0.011, 0.45, fall, pixel), Flying(dir, dist, 2.0, 0.018, 0.55, fall * 1.15 + 9.0, pixel)));
+        c = mix(c, vec3(0.86, 0.90, 0.97), snowy * 0.85 * max(Flying(vec3(driftX, driftY, driftZ), dir, dist, 1.0, 0.011, 0.45, fall, pixel), Flying(vec3(driftX, driftY, driftZ), dir, dist, 2.0, 0.018, 0.55, fall * 1.15 + 9.0, pixel)));
     }
-    if (!gun && ashen > 0.01) c += vec3(1.5, 0.42, 0.07) * ashen * Flying(dir, dist, 2.0, 0.010, 0.16, vec3(time * 0.8, time * 0.7, 0.6 * sin(time * 0.5)), pixel);
+    if (!gun && ashen > 0.01) c += vec3(1.5, 0.42, 0.07) * ashen * Flying(vec3(driftX, driftY, driftZ), dir, dist, 2.0, 0.010, 0.16, vec3(time * 0.8, time * 0.7, 0.6 * sin(time * 0.5)), pixel);
     c = pow(max(mix(own, c, amount), vec3(0.0)), vec3(1.0 / 2.2)) + (Hash(ivec3(gl_FragCoord.xy, int(time * 60.0))) - 0.5) / 255.0 * amount * here;  // no bands
     color = vec4(clamp(c, 0.0, 1.0), was.a);
 })"};
@@ -268,10 +232,9 @@ void Zone(GpuState& g, const ZoneCmd& c) {
     const float values[] = {e.right[0], e.right[1], e.right[2], e.up[0], e.up[1], e.up[2], e.back[0], e.back[1], e.back[2], e.depthA, e.depthB, part[0], part[1],
                             e.eye[0], e.eye[1], e.eye[2], middle[0], middle[1], z.amount, z.time, z.eye[0], z.eye[1], z.eye[2], z.drift[0], z.drift[1], z.drift[2], c.night};
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
-    static_assert(sizeof(zones::kPlaces) == 4 * zones::kKinds * sizeof(float));
-    float others[4 * zones::kKinds + 3];
-    std::memcpy(others, zones::kPlaces, sizeof(zones::kPlaces));
-    for (int i = 0; i < 3; i++) others[4 * zones::kKinds + i] = z.at[i] - e.eye[i];
+    float others[kZoneNumbers + 3];
+    ZoneNumbers(z, others);
+    for (int i = 0; i < 3; i++) others[kZoneNumbers + i] = z.at[i] - e.eye[i];
     PassMore(&more, others, (int)std::size(others));
     BindCover(4);
     PassDraw(program, copy, r, depth);

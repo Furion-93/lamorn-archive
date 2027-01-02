@@ -60,7 +60,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   Wartezeit, wo eine sein sollte. Gefunden durch den Vergleich mit dem Originalcode, eine sichtbare Auswirkung ist uns nicht bekannt
 - **Zonen im Sol-Tal** (WIP, ab Werk aus): PC-Einstellungen > Grafik > Sol-Tal. Schnee rund um den Eisgürtel, Asche mit glühenden Rissen rund um den
   Flammenpfuhl und Gras rund um Fury Green statt überall Sand. Nur das Bild ändert sich. Was es auf einer echten Grafikkarte kostet, konnten wir noch
-  nicht messen: Schreib uns gern, wie es bei dir läuft
+  nicht messen: Schreib uns gern, wie es bei dir läuft. Sie passen zu Wetter und Tageszeit: Im Schnee schneit es, Stürme bringen Schnee oder Asche, und
+  nachts leuchten Nordlicht und Risse in der Asche
 
 ## v0.5.0 (2027-01-01)
 

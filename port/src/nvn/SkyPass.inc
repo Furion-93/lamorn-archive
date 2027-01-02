@@ -99,6 +99,66 @@ void BindLand(GLuint unit, float middle[2]) {
     glf.BindTextureUnit(unit, land);
     glf.BindSampler(unit, sampler);
 }
+// The zones of Sol Valley (port/Zones.h), for the passes that come after theirs too. The shader has `more` and kZonesAt, where ZoneNumbers stand in it
+#define ZONES_GLSL R"(float OfZones(int i) { return texelFetch(more, ivec2(kZonesAt + i, 0), 0).r; }
+float Share(int zone, vec2 at, float ragged) {
+    vec4 z = vec4(OfZones(zone * 4), OfZones(zone * 4 + 1), OfZones(zone * 4 + 2), OfZones(zone * 4 + 3));
+    float t = (z.w - length(at - z.xy)) / (z.w - z.z);  // 0 to 1 between the two
+    // the edge: first in patches, which grow together. What is far over an edge has none
+    return smoothstep(0.0, 0.16, clamp(t, -1.0, 2.0) * 1.16 - ragged) * step(0.0, t);
+}
+vec3 Shares(vec2 at, float ragged) { return vec3(Share(0, at, ragged), Share(1, at, ragged), Share(2, at, ragged)); }
+vec3 HerZones() {  // how much she is in each, 1 at most in all
+    vec3 s = vec3(OfZones(12), OfZones(13), OfZones(14));
+    return s / max(s.x + s.y + s.z, 1.0);
+}
+)"
+// The ragged edge, with Noise and Rough of two numbers
+#define ZONES_EDGE_GLSL R"(float Ragged(vec2 at, float dist) { return clamp((Rough(at * 0.006, 4) * 0.6 + Noise(at * 0.09) * 0.25 * exp(-dist / 600.0) + 0.06 - 0.22) * 1.7, 0.0, 1.0); }
+vec3 NorthernLights(vec3 dir) {
+    float turn = atan(dir.x, dir.z), up = max(dir.y, 0.0);
+    vec3 all = vec3(0.0);
+    for (int i = 0; i < 2; i++) {
+        float f = float(i), w = turn * 3.0 + f * 2.1 + 1.5 * Noise(vec2(turn * 3.0 + f * 5.0, time * 0.03)), x = up - 0.16 - 0.09 * f - 0.05 * sin(w);
+        float a = x > 0.0 ? exp(-x * 9.0) : exp(x * 60.0);
+        vec2 curtain = vec2(sin(turn), cos(turn)) * 26.0;
+        all += a * (0.35 + 0.9 * Noise(curtain + vec2(time * 0.10, f * 9.0))) * mix(vec3(0.08, 0.80, 0.46), vec3(0.40, 0.18, 0.80), clamp(x * 5.0, 0.0, 1.0)) * (0.5 + 0.5 * sin(w * 1.3 + f));
+    }
+    return all;
+}
+)"
+// What flies in the air there. The shader has `covers`, and the eye as ex, ey, ez
+#define FLYING_GLSL R"(#define eyeAt vec3(ex, ey, ez)
+// flakes or embers: cells of the air, one of them in some; those near by, in front of what is seen
+float Flying(vec3 drift, vec3 dir, float far, float cell, float size, float share, vec3 move, float pixel) {
+    vec3 from = mod(drift - move, 64.0) / cell;
+    float all = 0.0, count = 64.0 / cell;
+    vec3 ahead = step(0.0, dir), way = mix(vec3(-1.0), vec3(1.0), ahead) * max(abs(dir), vec3(1e-4)), at = floor(from);
+    for (int i = 0; i < 20; i++) {
+        vec3 next = (at + ahead - from) / way;
+        ivec3 k = ivec3(mod(at, count)) + ivec3(0, 0, int(cell * 64.0));
+        float h = Hash(k);
+        if (h < share) {
+            vec3 mid = at + 0.25 + 0.5 * vec3(Hash(k + ivec3(97, 0, 0)), Hash(k + ivec3(0, 97, 0)), Hash(k + ivec3(0, 0, 97))) - from;
+            float along = dot(mid, dir) * cell, wide = max(size * (0.6 + 0.8 * h / share), along * pixel * 0.8), thin = size / wide;
+            vec3 there = eyeAt + dir * along;
+            if (texelFetch(covers, ivec2(floor(there.xz)) & 63, 0).r > there.y) along = -1.0;  // under a roof
+            if (along > 0.5 && along < far) all += smoothstep(1.0, 0.3, length(mid * cell - dir * along) / wide) * min(thin * thin, 1.0) * smoothstep(0.5, 1.2, along) * (1.0 - smoothstep(10.0, 18.0 * cell, along));
+        }
+        if (next.x < next.y && next.x < next.z) at.x += way.x > 0.0 ? 1.0 : -1.0;
+        else if (next.y < next.z) at.y += way.y > 0.0 ? 1.0 : -1.0;
+        else at.z += way.z > 0.0 ? 1.0 : -1.0;
+    }
+    return min(all, 1.0);
+}
+)"
+constexpr int kZoneNumbers = 16;
+void ZoneNumbers(const zones::Shown& z, float* to) {
+    static_assert(sizeof(zones::kPlaces) == 12 * sizeof(float));
+    std::memcpy(to, zones::kPlaces, sizeof(zones::kPlaces));
+    for (int i = 0; i < 3; i++) to[12 + i] = z.eye[i] * z.amount;
+    to[15] = z.amount;
+}
 PassShader kSky{R"(#version 450
 layout(binding = 0) uniform sampler2D before;
 layout(binding = 1) uniform sampler2D depths;
@@ -189,7 +249,8 @@ vec2 Middle() { return vec2(midX, midZ); }
     }
     return sum / max(length(sum), 1e-9);
 }
-void main() {
+const int kZonesAt = 1;
+)" ZONES_GLSL ZONES_EDGE_GLSL R"(void main() {
     vec4 was = textureLod(before, pos, 0);
     float d = textureLod(depths, pos * vec2(partX, partY), 0).r;
     vec2 at = pos * 2.0 - 1.0;
@@ -204,6 +265,9 @@ void main() {
     float dist = gun ? 1.0 : depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0) * far, close = 1.0;
     if (!back && !gun && dist < 90.0) close = mix(Near(dir * dist, to), 1.0, smoothstep(50.0, 90.0, dist));
     close = Shared(close, back ? 1e4 : dist);
+    vec3 zones = HerZones();
+    float snow = 0.0;
+    float fire = smoothstep(0.25, 0.5, own.r - own.b) * smoothstep(0.75, 0.9, full) * smoothstep(0.15, 0.35, own.r);  // the glow in the ash, its embers
     if (back) {
         float clear = smoothstep(0.2, 0.55, full);  // the sky of the game is violet, its clouds are pale
         float low = exp(-max(dir.y, 0.0) * 4.5);
@@ -211,6 +275,7 @@ void main() {
         // evening: fire where the sun goes down, violet above it, and light on the clouds from below
         c += dusk * (vec3(0.95, 0.30, 0.07) * low * (0.16 + 0.60 * toSun * toSun * toSun) + vec3(0.28, 0.06, 0.16) * 0.35 * exp(-abs(dir.y - 0.32) * 5.0));
         c += dusk * (1.0 - clear) * grey * vec3(0.55, 0.20, 0.12);
+        c = mix(c, own, fire * zones.y * 0.6 * night);
         float up = smoothstep(0.0, 0.18, dir.y);
         if (night > 0.0) {
             float turn = atan(sun.y, -sun.x), cs = cos(turn), sn = sin(turn);  // the stars move as the sun does
@@ -221,6 +286,7 @@ void main() {
             vec2 q = vec2(dot(r, vec3(0.94, -0.23, -0.26)) * 6.0, dot(r, vec3(0.0, -0.75, 0.66)) * 6.0);  // in the plane of the band: no seam
             float dust = 0.55 * Noise(q) + 0.3 * Noise(q * 2.3 + 5.0) + 0.15 * Noise(q * 5.1 + 9.0);
             c += night * up * (0.35 + 0.65 * clear) * (Stars(r, pixel) * (0.8 + band) + vec3(0.030, 0.034, 0.060) * band * smoothstep(0.25, 0.8, dust));
+            if (zones.x > 0.0) c += night * zones.x * NorthernLights(dir) * 0.30;
             // the moon rises as the sun sets
             vec3 moon = normalize(vec3(-sun.x, -sun.y, -sun.z - 0.45)), side = normalize(cross(moon, vec3(0.0, 0.0, 1.0)));
             vec2 m = vec2(dot(dir, side), dot(dir, cross(side, moon))) / 0.042;
@@ -244,8 +310,16 @@ void main() {
             float a = min(Lit(place, to), close);
             // the light painted on the land has shadows of its own, from one and the same sun: those out, ours in
             float edge = (1.0 - smoothstep(500.0, 740.0, max(abs(place.x - midX), abs(place.z - midZ)))) * Sure(place.xz);  // Relief knows no more
-            const vec3 kShade = vec3(0.63, 0.40, 0.35);  // measured: what the game leaves of the light
-            const float kSunlit = 0.38;                  // also: how light its sand is in the sun
+            vec3 kShade = vec3(0.63, 0.40, 0.35);  // measured: what the game leaves of the light
+            float kSunlit = 0.38;                  // also: how light its sand is in the sun
+            if (OfZones(15) > 0.0) {  // snow, ash and grass have other ones, see Snow, Ash and Grass in ZonePass.inc
+                vec3 s = Shares(place.xz, Ragged(place.xz, dist)) * OfZones(15);
+                s /= max(s.x + s.y + s.z, 1.0);
+                float rest = 1.0 - s.x - s.y - s.z;
+                kShade = rest * kShade + s.x * vec3(0.64, 0.70, 0.81) + s.y * vec3(0.63) + s.z * vec3(0.61, 0.64, 0.67);
+                kSunlit = rest * kSunlit + s.x * 0.72 + s.y * 0.08 + s.z * 0.25;
+                fire *= smoothstep(0.3, 0.8, s.y), snow = s.x;
+            } else fire = 0.0;
             // heights every 6 m say nothing about a steep wall: it keeps its light. What stands on the ground near by, she herself, goes with the ground
             vec2 texel = 1.0 / vec2(textureSize(before, 0));
             vec3 here = dir * dist, across = Nearer(Place(pos + vec2(texel.x, 0.0)) - here, here - Place(pos - vec2(texel.x, 0.0)));
@@ -279,9 +353,10 @@ void main() {
             c = mix(c, own, smoothstep(0.985, 0.999, dot(to, kPainted)) * (1.0 - max(dusk, night)) * (1.0 - hidden));
         }
         float distant = 1.0 - exp(-dist / 2500.0);
-        shines *= exp(-dist / 90.0);
+        shines = max(shines * exp(-dist / 90.0), gun ? 0.0 : fire);
         c = mix(c, own, shines);
         vec3 light = mix(groundLight, skyLight, distant * 0.75);
+        light = mix(light, dot(light, vec3(0.2126, 0.7152, 0.0722)) * vec3(1.10, 0.96, 1.12), 0.75 * snow * dusk);  // white in the light of a low sun was the colour of sand: rose
         light = mix(light, vec3(1.0), max(shines * 0.85, gun ? 0.3 : 0.0));
         c = mix(c, mix(c, vec3(grey), 0.45) * pow(max(grey, 0.0005), -0.3) * 0.72, night * (1.0 - shines)) * light;  // what lies in shadow stays visible at night
         c += dusk * vec3(0.55, 0.20, 0.07) * distant * (0.10 + 0.40 * toSun * toSun);  // air between here and there
@@ -332,7 +407,9 @@ void Sky(GpuState& g, const SkyCmd& c) {
                             k.sun[0], k.sun[1], k.sun[2], k.amount, k.time, k.ground[0], k.ground[1], k.ground[2], k.sky[0], k.sky[1], k.sky[2], k.dusk, k.night, e.eye[0], e.eye[1], e.eye[2], middle[0], middle[1]};
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
     static GLuint more = 0;
-    PassMore(&more, &k.hidden, 1);
+    float others[1 + kZoneNumbers] = {k.hidden};
+    ZoneNumbers(k.zones, others + 1);
+    PassMore(&more, others, (int)std::size(others));
     PassDraw(program, copy, r, depth);
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     TargetsWritten();

@@ -58,7 +58,8 @@ What changed for players and for people who work on the code. The newest changes
   where there should be one. We found them by comparing with the original code and do not know of a visible effect
 - **Zones in Sol Valley** (WIP, off by default): PC Settings > Graphics > Sol Valley. Snow around the Ice Belt, ash with glowing cracks around the
   Flare Pool and grass around Fury Green, in place of sand everywhere. Only the picture changes. We could not measure yet what it costs on a real
-  graphics card, so please tell us how it runs
+  graphics card, so please tell us how it runs. They go with the weather and the time of day: it snows in the snow, storms bring snow or ash, and at
+  night the northern lights and the cracks in the ash glow
 
 ## v0.5.0 (2027-01-01)
 

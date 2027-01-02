@@ -94,6 +94,10 @@ GAME void __real_Fn_71009F7DA8(u8* self, u8* world, u64 a, u64 b, u64 c, u64 d, 
 GAME void __wrap_Fn_71009F7DA8(u8* self, u8* world, u64 a, u64 b, u64 c, u64 d, u64 e, u64 f);
 GAME void __real_fn_7100317204(u8* self, u8* world);  // CarvexVine_UpdateVineFacingForIdle: where a vine turns while it waits
 GAME void __wrap_fn_7100317204(u8* self, u8* world);
+GAME void __real__Z10Init419BB0ffffffffP9Obj419BB0PhS1_(float seconds, float, float, float, float, float, float, float, u8* flight, u8* shot, u8* world);  // a shot flies on, after her
+GAME void __wrap__Z10Init419BB0ffffffffP9Obj419BB0PhS1_(float seconds, float, float, float, float, float, float, float, u8* flight, u8* shot, u8* world);
+GAME void __real_Fn_71006560C0(u8* self, u8* world, const u8* message);  // a message to what leaves energy and ammunition behind
+GAME void __wrap_Fn_71006560C0(u8* self, u8* world, const u8* message);
 GAME bool mp4x_story_equipped(const u8* world);                   // there
 GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);  // there
 GAME void mp4x_story_keep(u8* world, bool back);  // there: remembers what she has, or puts it back
@@ -1077,6 +1081,14 @@ void __wrap_fn_7100317204(u8* self, u8* world) {
     if (phase) ++*phase;
     __real_fn_7100317204(self, world);
     if (phase) --*phase;
+}
+void __wrap_Fn_71006560C0(u8* self, u8* world, const u8* message) {
+    if (SeedGives(self, message)) __real_Fn_71006560C0(self, world, message);
+}
+void __wrap__Z10Init419BB0ffffffffP9Obj419BB0PhS1_(float seconds, float b, float c, float d, float e, float f, float g, float h, u8* flight, u8* shot, u8* world) {
+    Faster faster(flight, Flies(shot));
+    __real__Z10Init419BB0ffffffffP9Obj419BB0PhS1_(seconds, b, c, d, e, f, g, h, flight, shot, world);
+    faster.Ends();
 }
 float mp4x_bossrush_force() { return On() ? Force() : 1; }
 

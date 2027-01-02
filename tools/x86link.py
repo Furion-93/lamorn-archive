@@ -1105,7 +1105,7 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 '_ZN16COptionComponent13HandleMessageEP7MessageP12StateContext', '_ZN15CListController13HandleMessageEP12StateContextP7Message', '_ZN15CListController4TickEP12StateContextf',
                 '_Z10Init18B9B4P9Obj18B9B4Ph', 'Fn_710018BDA8',
                 'Fn_710003A208', 'Fn_7100602134', '_Z10Init147764P9Obj147764Phf', 'Fn_710003D7A8', 'Fn_71001103A4',   # these five: SkipScenes.cpp
-                'Fn_7101214F48', 'Fn_71012162C4', 'Fn_710060B754', 'Fn_71009B9730', 'Fn_71009F7DA8', 'fn_7100317204', '_ZN6CWorld11RequestSaveEjPK12SaveLocation',
+                'Fn_7101214F48', 'Fn_71012162C4', 'Fn_710060B754', 'Fn_71009B9730', 'Fn_71009F7DA8', 'fn_7100317204', 'Fn_71006560C0', '_Z10Init419BB0ffffffffP9Obj419BB0PhS1_', '_ZN6CWorld11RequestSaveEjPK12SaveLocation',
                 '_ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInfo12EntityHandlebRK12DamageEffectPif',   # these seven: BossRush.cpp
                 'Fn_7100769BDC', '_Z10Init5E4B60P9Obj5E4B60Phmm', '_Z10Init525498P9Obj525498mmmmmmmffffffff', 'Fn_710074DB30', 'Fn_7100241B50',   # these five: Radio.cpp
                 '_Z9InitDED10P8ObjDED10mPhS1_', '_Z10Init1F4530P9Obj1F4530PhS1_S1_', 'Fn_710011848C', '_Z10Init12DD10P9Obj12DD10PhS1_',

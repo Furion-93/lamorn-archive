@@ -10,11 +10,25 @@
 //  - In the last two phases a vine comes back while it is open (Joins), and she has to look out for it besides the thorns, which the story has too.
 //    While it is closed the story itself brings a vine back after some 3 seconds, as long as another one stands (CarvexVine_ShouldRevive).
 //  - A vine that is about to strike lights up from its root to its head (Warns), about two seconds before the blow.
+//  - What she shoots out of the air gives nothing (SeedGives): in the story each of his slow shots leaves energy and ammunition. A vine she has
+//    brought down still does, and so does he.
+//  - Those shots fly faster from phase to phase (Flies): the story's leave him quickly and then come after her
+//    with 8 meters in a second.
 //  - His aura goes from the green of his poison over gold and orange to red. Nothing else in the picture is turned: the whole place is green.
 // The fight, and the clock with it, begins after his entrance; that and his end are cut out of the story's scenes (CarvexIntro.inc).
 // Tests: MP4X_BOSSRUSH=excarvex, MP4X_EX_PACE=<n>, MP4X_EX_LOG=1.
 constexpr Guid kCarvexFigure("d1e518b2c684020dae0a1d6c34339ab0"), kCarvexCore("56461c5033a5ba0caa0514b072bc936f");
 constexpr Guid kSecondVines("7bca6a1ea28b1d0dbe01dfdec47bec43");  // the relay of the room that brings those of phase 2
+constexpr Guid kSeeds[] = {  // what leaves something behind for each of his six slow shots
+    Guid("9f31c2ae2c83e90ba30449a8b13fc2ef"), Guid("bc76828a8080210a9b08ecb3ef55753d"), Guid("ac6662d64f94a8038605f0cec030281b"),
+    Guid("26f352302a24f60c9804c42c1becf258"), Guid("05b4121486273e0da00861374586458a"), Guid("36e3b26ce5307f058509d8513489af7e")};
+constexpr Guid kSlowShots[] = {  // the shots themselves
+    Guid("64b66201dc17f803b101f8e19bd4fad0"), Guid("47f1222570143002890d5dfac5be4d02"), Guid("57e1c279bf00b90b94004187eadb1024"),
+    Guid("dd74f29fdab0e7048a0175653107ca67"), Guid("fe33b2bb76b32f05b20dd07e6f6d7db5"), Guid("cd6412c315a46e0d970c69181e629741")};
+constexpr float kShotPaces[] = {1.6f, 1.8f, 2, 2.2f}, kShotFurious = 2.4f;
+constexpr size_t kFlightProperties = 8, kFlightSpeed = 0x68;  // of a flight after her; of those: the speed over time, a curve (math/KeyedCurve.h)
+constexpr u32 kLeaves = 0x9BF6B141;  // the message to it
+constexpr size_t kMessageId = 0x40;
 constexpr size_t kCoreHeart = 0x8C, kVineCount = 0xB0, kVines = 0xB8, kCoreOpen = 0xC8;  // include/ai/Carvex.h; seconds it has been open
 constexpr size_t kTypeCount = 0xE8, kTypes = 0xF0, kComponents = 0xB0, kFigureType = 0xBCA078F7;  // of an entity
 constexpr size_t kCoreState = 0xC0, kVineHealth = 0x91E6BDC4, kVineLeft = 0x1C, kVineTurns = 0xB1A28758, kTurnsNow = 0x125;  // VineFacing: three flags, while it aims at her to strike
@@ -77,6 +91,41 @@ int* GAME FacingPhase(u8* world) {
     u8* const phases = heart ? At<u8*>(heart, kPhases) : nullptr;
     return phases && At<int>(phases, kPhase) > 0 ? &At<int>(phases, kPhase) : nullptr;
 }
+// Whether something may be left behind now: false for his slow shots
+bool GAME SeedGives(const u8* leaves, const u8* message) {
+    if (At<u32>(message, kMessageId) != kLeaves || !IsCarvex() || !On()) return true;
+    const u8* const guid = At<u8*>(leaves, 0x10) + 0x10;
+    if (std::none_of(std::begin(kSeeds), std::end(kSeeds), [&](const Guid& seed) { return seed.Is(guid); })) return true;
+    port::Log("excarvex: a shot of his was hit and leaves nothing");
+    return false;
+}
+// How much faster than in the story a shot flies, 1 for any other
+float GAME Flies(const u8* shot) {
+    if (!IsCarvex() || !Fights()) return 1;
+    const u8* const entity = At<u8*>(shot, 0x20);
+    const u8* const guid = entity ? At<u8*>(entity, 0x10) : nullptr;
+    if (!guid || std::none_of(std::begin(kSlowShots), std::end(kSlowShots), [&](const Guid& own) { return own.Is(guid + 0x10); })) return 1;
+    return gEx.fury ? kShotFurious : kShotPaces[std::clamp(gEx.phase, 0, kCarvexLast)];
+}
+// The speed of a flight is so much higher until Ends. No destructor: g++ for Windows makes wrong code of one in a function of the game
+struct Faster {
+    static constexpr int kMost = 4;
+    struct Key {
+        float x, y;
+        u8 rest[0x14];
+    }* keys = nullptr;
+    float was[kMost];
+    int count = 0;
+    GAME Faster(u8* flight, float by) {
+        u8* const properties = by == 1 ? nullptr : At<u8*>(flight, kFlightProperties);
+        if (!properties) return;
+        keys = At<Key*>(properties, kFlightSpeed + 0x18), count = keys ? std::clamp(At<int>(properties, kFlightSpeed + 0x10), 0, kMost) : 0;
+        for (int i = 0; i < count; i++) was[i] = keys[i].y, keys[i].y *= by;
+    }
+    void GAME Ends() {
+        for (int i = 0; i < count; i++) keys[i].y = was[i];
+    }
+};
 void GAME Closes(u8* core, int phase) {
     float& open = At<float>(core, kCoreOpen);
     if (open > gCarvex.open) open += (open - gCarvex.open) * kCloses[phase];

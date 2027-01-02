@@ -6,6 +6,13 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Schwarzer Boden im Sol-Tal:** Auf manchen Grafikkarten wurde der Sand dort schwarz, wo zwei Bodenarten aneinanderstoßen, meist abseits von Lampen.
+  Behoben und auf Intel Iris Xe getestet. Der schwarze Boden, der mit einer RX 9060 XT gemeldet wurde, hat sehr wahrscheinlich dieselbe Ursache. Diese
+  Karte konnten wir nicht testen, also gebt uns gern Bescheid ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
+- **Intel-Grafik (Vulkan):** Texturen mit Tiefe, die diese Karten nicht im Format des Spiels lesen können, werden jetzt umgewandelt
+- **Scharfes Vollbild (Windows):** Bei einer Windows-Skalierung wie 125 % wurde das Bild kleiner gezeichnet und vergrößert. Jetzt nutzt es die echten Pixel
+  des Bildschirms. Auf langsamen PCs kann das Tempo kosten
+- **Absturzberichte (Windows):** Fehler, die ein Grafiktreiber selbst behandelt, gelten im Log nicht mehr als Absturz
 - **Charge Beam** (ab Werk aus): PC-Einstellungen > Spielmodus > Charge Beam > Stärker. Ein voller Ladeschuss macht 50 statt 30 Schaden, mit der letzten
   Ausbaustufe 58 statt 35. Viele von euch haben gemeldet, dass sich das Laden nicht lohnt. Die Messung gibt euch recht: Im Original macht Tippen in
   derselben Zeit mehr Schaden

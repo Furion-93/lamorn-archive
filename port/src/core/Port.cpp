@@ -422,6 +422,8 @@ bool Initialize(const Config& config) {
     // those of Nintendo controllers by their label, which would swap A / B and X / Y on a real Switch controller.
     SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");
     devices::Hints();
+    // Windows: in pixels of the screen. Without it a screen at 125 % shows a picture of 1536 x 864 made larger, and sizes of windows are not real
+    SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
     if (SDL_Init(flags) != 0) {
         Log("SDL_Init failed: %s", SDL_GetError());
         return false;

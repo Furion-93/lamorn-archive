@@ -116,6 +116,20 @@ bool Possible(const VkImageCreateInfo& ci) {
 }
 }  // namespace
 
+// Of 3D textures the feature textureCompressionASTC_LDR promises nothing (Intel has none)
+bool AstcVolumes() {
+    if (!gDev.features.textureCompressionASTC_LDR) return false;
+    VkImageCreateInfo ci{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
+    ci.imageType = VK_IMAGE_TYPE_3D, ci.extent = {128, 128, 128}, ci.mipLevels = ci.arrayLayers = 1, ci.samples = VK_SAMPLE_COUNT_1_BIT;
+    ci.tiling = VK_IMAGE_TILING_OPTIMAL, ci.flags = VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT;
+    ci.usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    for (int f = VK_FORMAT_ASTC_4x4_UNORM_BLOCK; f <= VK_FORMAT_ASTC_12x12_SRGB_BLOCK; f++) {
+        ci.format = (VkFormat)f;
+        if (!Possible(ci)) return false;
+    }
+    return true;
+}
+
 bool SparsePage(const Format& f, VkExtent3D* texels) {
     if (!gDev.sparse3D) return false;
     VkSparseImageFormatProperties p[4];

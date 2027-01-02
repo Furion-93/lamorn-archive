@@ -819,7 +819,8 @@ void WatchCompileStall(bool shown = true) {  // GL thread, once per present; not
     glr.MaxShaderCompilerThreadsKHR(0xFFFFFFFFu);
 }
 std::atomic<uint64_t> gAsyncSkipped{0};  // draws left out while their program still links (MP4_GL_ASYNC)
-bool gAstcNative = false;  // GL_KHR_texture_compression_astc_ldr (MP4_ASTC=gpu / decode / native overrides)
+bool gAstcNative = false;  // GL_KHR_texture_compression_astc_ldr (MP4_ASTC=gpu / decode / flat / native overrides)
+bool gAstcVolumes = false;  // ... 3D textures too: Intel has only the others. Those are decoded then (MP4_ASTC=flat: everywhere)
 
 
 // ============================================================================ CPU profile
@@ -1012,7 +1013,7 @@ struct GlFormat {
     int packed = 0;            // and then packed again: 7 = BC7, 5 = BC5 (PackAstc)
 };
 
-GlFormat FormatOf(int f) {
+GlFormat FormatOf(int f, bool volume = false) {
     switch (f) {
     case 0x01: return {GL_R8, GL_RED, GL_UNSIGNED_BYTE, false, 1, GL_UNSIGNED_BYTE, true};
     case 0x02: return {GL_R8_SNORM, GL_RED, GL_BYTE, false, 1, GL_BYTE, true};
@@ -1132,7 +1133,7 @@ GlFormat FormatOf(int f) {
         bool srgb;
         if (!IsAstc(f, nullptr, nullptr, &srgb)) return {0, 0, 0, false, 0, 0, false};
         if (srgb) index = f - kFormatASTC_4x4_SRGB;
-        if (gAstcNative) return {(GLenum)((srgb ? 0x93D0 : 0x93B0) + index), 0, 0, true, 0, 0, false};
+        if (volume ? gAstcVolumes : gAstcNative) return {(GLenum)((srgb ? 0x93D0 : 0x93B0) + index), 0, 0, true, 0, 0, false};
         // decoded on upload (UploadAstc, Astc.cpp)
         return {srgb ? (GLenum)GL_SRGB8_ALPHA8 : (GLenum)GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, false, 0, 0, false, false,
                 true};
@@ -1971,7 +1972,7 @@ GlTexture* TextureFor(const TextureState* ts, bool upload = true) {
         t->data = ts->data;
         t->size = ts->storageSize;
         t->target = TargetOf(ts->desc);
-        t->format = FormatOf(ts->desc.format);
+        t->format = FormatOf(ts->desc.format, t->target == GL_TEXTURE_3D);
         if (!t->format.internal) {
             char k[40];
             std::snprintf(k, sizeof(k), "gl-format-%d", ts->desc.format);
@@ -5809,14 +5810,13 @@ void Setup() {
     glf.Enable(GL_TEXTURE_CUBE_MAP_SEAMLESS);  // the GPU filters across cube faces (deko3d: always on)
     GLint n = 0;
     glf.GetIntegerv(GL_NUM_EXTENSIONS, &n);
-    gAstcNative = false;
-    for (GLint i = 0; i < n; i++)
-        if (!std::strcmp((const char*)glf.GetStringi(GL_EXTENSIONS, (GLuint)i), "GL_KHR_texture_compression_astc_ldr"))
-            gAstcNative = true;
+    gAstcNative = gAstcVolumes = false;
     gSampleLocations = gDepthBounds = gMinMaxFilter = gMirrorClamp = gConservative = gConservativeDilate = false;
     gParallelCompile = gMemoryInfo = false;
     for (GLint i = 0; i < n; i++) {
         const char* e = (const char*)glf.GetStringi(GL_EXTENSIONS, (GLuint)i);
+        if (!std::strcmp(e, "GL_KHR_texture_compression_astc_ldr")) gAstcNative = true;
+        if (!std::strcmp(e, "GL_KHR_texture_compression_astc_sliced_3d") || !std::strcmp(e, "GL_KHR_texture_compression_astc_hdr")) gAstcVolumes = true;
         if (!std::strcmp(e, "GL_ARB_sample_locations"))
             gSampleLocations = glr.NamedFramebufferParameteri && glr.NamedFramebufferSampleLocationsfvARB;
         if (!std::strcmp(e, "GL_EXT_depth_bounds_test")) gDepthBounds = glr.DepthBoundsEXT != nullptr;
@@ -5832,8 +5832,11 @@ void Setup() {
     if (gParallelCompile) LimitCompileThreads();
     if (const char* v = std::getenv("MP4_ASTC")) {
         if (!std::strcmp(v, "decode") || !std::strcmp(v, "gpu")) gAstcNative = false;
-        if (!std::strcmp(v, "native")) gAstcNative = true;
+        if (!std::strcmp(v, "native")) gAstcNative = gAstcVolumes = true;
+        if (!std::strcmp(v, "flat")) gAstcVolumes = false;
     }
+    gAstcVolumes = gAstcVolumes && gAstcNative;
+    if (gAstcNative && !gAstcVolumes) port::Log("gl: the device reads ASTC, but not in 3D textures: those are decoded on the CPU");
     SetupAstc();
     if (gMode == Mode::Sdl) KnowComputer();
 }
@@ -7389,7 +7392,7 @@ bool CopyTexture(const ViewRef& src, const CopyRegion& sr, const ViewRef& dst, c
                z + depth <= LayerCount(ts->desc, level);
     };
     if (!inside(a, sr, la, za) || !inside(b, dr, lb, zb)) return no("region");
-    const GlFormat fa = FormatOf(a->desc.format), fb = FormatOf(b->desc.format);
+    const GlFormat fa = FormatOf(a->desc.format, a->desc.target == kTarget3D), fb = FormatOf(b->desc.format, b->desc.target == kTarget3D);
     auto usable = [](GLenum target) {  // 1D arrays count layers in y
         return target == GL_TEXTURE_2D || target == GL_TEXTURE_2D_ARRAY || target == GL_TEXTURE_3D ||
                target == GL_TEXTURE_CUBE_MAP || target == GL_TEXTURE_CUBE_MAP_ARRAY;

@@ -34,6 +34,8 @@ What changed for players and for people who work on the code. The newest changes
 - **New destination on the map:** when the story marks a place, the pause menu opens on the map and shows it again. The setting that remembers
   the last page got in the way
 - **Vi-O-La page:** it has a picture of the bike in the pause menu instead of the amiibo sign
+- **PC Settings at a glance:** long pages show where you are with the game's own bar, and rows that open a page have an arrow. A number beside it says how
+  many settings are changed there. "Restart Now" shows how many changes wait for it, and which
 
 ## v0.5.0 (2027-01-01)
 

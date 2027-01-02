@@ -126,15 +126,15 @@ struct PageSet {
         return current > first ? first + 1 + ParentOf(Category()) : current == first ? first - 1 : -1;
     }
     int Category() const { return !late && current > first ? current - first - 1 : -1; }  // -1: not on one of ours
-    const std::vector<Entry>* Entries() const;                                            // the rows of the page; null: a list of categories
+    const std::vector<Entry>* Entries() const;                                            // the rows of the page
 };
 PageSet gTitle{"title", kShowTitle, 0, kListTitle, kGoTitle, 1};
 PageSet gPause{"pause", kShowPause, kInputPause, kListPause, kGoPause, 0};
 PageSet gBike{"bike", kShowBike, kInputBike, kListBike, kGoBike, 0, true};
 const std::vector<Entry>* PageSet::Entries() const {
     if (late) return current >= 0 && current < (int)BikePages().size() ? &BikePages()[(size_t)current] : nullptr;
-    const int c = Category();
-    return c >= 0 ? &Categories()[(size_t)c].entries : nullptr;
+    if (const int c = Category(); c >= 0) return &Categories()[(size_t)c].entries;
+    return &ListRows(this == &gTitle, current < first);
 }
 // ---- the bar at the top of the pause menu, and where the menu was left
 int gTab = 0;                          // its place with the focus
@@ -479,11 +479,13 @@ std::u16string BikeValue(int n, Lang lang) {  // the page of the bike, except fo
         const size_t row = (size_t)(n - kTitleRow);
         return row < now.titles.size() && now.titles[row].now ? Fitted(Text("R_TitleNow", lang), lang) : u"";
     }
+    if (n == kDesignRow) return LeadsTo(kBikeGo);  // no design yet
     const port::bikelog::Log log = port::bikelog::Now();
     std::string s;
     if (n == kTitlesRow) {
         for (const auto& t : port::bikeradio::Titles(nullptr))
-            if (t.now) return TitleOf(t.piece);
+            if (t.now) return LeadsTo(kBikeGo) + u"  " + TitleOf(t.piece);
+        return LeadsTo(kBikeGo);  // as a row that leads to a page, which it is
     } else if (n == kKmRow) {
         s = log.metres < 1000 ? std::to_string(log.metres) + " m" : Number(log.metres / 1000.0, log.metres < 100000 ? 1 : 0, lang) + " km";
     } else if (n == kTimeRow) {
@@ -514,6 +516,7 @@ std::u16string Value(Row row, int n) {
         if (settings::Pending(id)) s += std::string(" (") + Text("R_Restart", lang) + ")";
         return Fitted(s, lang);
     }
+    if (row == Row::Go) return LeadsTo(n);
     if (row == Row::Action) {
         const i64 now = Ms();
         if (n == kSeedRow) {
@@ -524,6 +527,7 @@ std::u16string Value(Row row, int n) {
             }
             return Fitted(s, lang);
         }
+        if (n == kRestartRow && now - gAsked[n] >= 4000) return Waits();
         if (n == kNewSeedRow || n == kHistoryRow) return u"";
         if (n >= kAchRow) return Fitted(port::achievements::LineOf(n - kAchRow, lang).value, lang);
         if (n >= kDesignRow) return BikeValue(n, lang);
@@ -893,7 +897,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         return true;
     }
     if (ListText(key, out) || AchText(key, out) || CountText(key, in, out)) return true;
-    if (!BikeSource(key).empty()) return *out = in, true;
+    if (!BikeSource(key).empty()) return *out = BikeLeads(key) + in, true;
     if (key == "Port_Version") return *out = port::pcmenu::VersionText(MP4_RELEASE, MP4_BUILD, std::getenv("MP4X_VERSION")), true;
     if (key == "HUD_ViolaSpeedLimitedArea") return *out = settings::Value(settings::BikeLimit) ? in : u"", true;
     if (const int title = TitleRowOf(key); title >= 0) {
@@ -945,6 +949,7 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
             *out = Fitted(title ? tip : Wrap(tip, Language()), Language());
             return true;
         }
+    if (RestartTip(key, out)) return true;
     if (const int id = SettingOf(key); id >= 0) {
         *out = in;
         const auto s = (settings::Id)id;

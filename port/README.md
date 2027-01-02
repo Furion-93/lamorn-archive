@@ -549,6 +549,9 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   PC-Einstellungen. Das gilt, solange das Spiel läuft. „Zurück“ führt zu der Zeile, aus der man kam. Aus: immer mit der Karte.
 - **Zeichen hinter dem Namen:** Eine Raute heißt, dass der Wert nicht der ab Werk ist; „Y“ setzt dann nur diese Zeile zurück. Ein Kreispfeil heißt, dass
   die Einstellung erst nach einem Neustart gilt. Wurde so eine geändert, fragt das Menü beim Verlassen der Seiten einmal, ob es gleich neu starten soll.
+  Neben „Jetzt neu starten“ steht, wie viele Änderungen darauf warten, und in der Beschreibung, welche.
+- **Zeilen mit Pfeil** öffnen eine Seite. Die Zahl mit Raute daneben sagt, wie viele Einstellungen dort geändert sind, die Seiten darunter mitgezählt.
+- **Lange Seiten** zeigen am Rand mit dem Balken des Spiels, wo man ist.
 - **Seite „Vi-O-La“** (Pausemenü, ganz rechts; im Original „amiibo“, die Zeile „amiibo scannen“ fehlt, weil es keinen Leser gibt; das Symbol oben zeigt die Vi-O-La, `DrawBike` in `src/pcmenu/TabBar.cpp`). `BikePages` in `src/pcmenu/Pages.cpp`.
   - **Design:** Alle acht Farben sind von Anfang an wählbar, ohne amiibo und ohne die 50 km Fahrt je Design. „Bei jeder Fahrt“ (ab Werk: Gleich) gibt der
     Vi-O-La nach jedem Absteigen ein anderes, per Zufall oder der Reihe nach. Gespeichert wird nur die Farbe, die Freigaben im Spielstand bleiben, wie sie sind.

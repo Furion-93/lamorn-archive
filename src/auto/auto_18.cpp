@@ -415,8 +415,8 @@ u32 F_71011C2864() __asm__("Fn_71011C2864");
 u32 F_71011C2864() { return 0x40392935; }
 
 // 0x71011C2BA4 member-vcall
-void F_71011C2BA4(u64 a0, u64 a1, u64 a2, u64 a3) __asm__("Fn_71011C2BA4");
-void F_71011C2BA4(u64 a0, u64 a1, u64 a2, u64 a3) { u64 m = *(u64*)((u8*)a0 + 32); if (m) (*(void (***)(u64, u64, u64, u64))m)[3](m, a1, a2, a3); }
+u64 F_71011C2BA4(u64 a0, u64 a1, u64 a2, u64 a3) __asm__("Fn_71011C2BA4");
+u64 F_71011C2BA4(u64 a0, u64 a1, u64 a2, u64 a3) { u64 m = *(u64*)((u8*)a0 + 32); return m ? (*(u64 (***)(u64, u64, u64, u64))m)[3](m, a1, a2, a3) : 0; }
 
 // 0x71011C2C38 const
 u32 F_71011C2C38() __asm__("Fn_71011C2C38");

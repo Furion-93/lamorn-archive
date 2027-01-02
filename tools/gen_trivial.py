@@ -302,9 +302,12 @@ class Gen:
                     and off % 8 == 0 and (not checked or ops[1][1][0] == 'x0'):
                 body = 'u64 m = *(u64*)(a0 + %d); ' % a
                 call = self.vcall_code(n, 'm', off)
-                body += ('if (m) ' + call) if checked else call
-                return 'member-vcall', 'void %s(%s)%s;\nvoid %s(%s) { %s }' % (
-                    label, params(n), asm, label, params(n), body.replace('(a0 + ', '((u8*)a0 + ')), []
+                ret = 'void'
+                if checked:  # the caller gets the null pointer: void would leave the first argument there (x86)
+                    ret = 'u64'
+                    call = 'return m ? %s : 0;' % call.rstrip(';').replace('(void (***)', '(u64 (***)')
+                return 'member-vcall', '%s %s(%s)%s;\n%s %s(%s) { %s }' % (
+                    ret, label, params(n), asm, ret, label, params(n), (body + call).replace('(a0 + ', '((u8*)a0 + ')), []
 
         # vtable (or other global address) store: adrp x8, G; add x8, x8, #lo; str x8, [x0, #off]; ret
         if m == ['adrp', 'add', 'str', 'ret'] and ops[0][1][0] == 'x8' and ops[1][1][:2] == ['x8', 'x8'] \

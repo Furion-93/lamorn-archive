@@ -1249,16 +1249,16 @@ void F_71010C17E0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void F_71010C17E0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71010C17E4(a0, a1, a2, a3, a4, a5, a6, a7); }
 
 // 0x71010C1A98 member-vcall
-void F_71010C1A98(u64 a0, u64 a1, u64 a2) __asm__("Fn_71010C1A98");
-void F_71010C1A98(u64 a0, u64 a1, u64 a2) { u64 m = *(u64*)((u8*)a0 + 32); if (m) (*(void (***)(u64, u64, u64))m)[3](m, a1, a2); }
+u64 F_71010C1A98(u64 a0, u64 a1, u64 a2) __asm__("Fn_71010C1A98");
+u64 F_71010C1A98(u64 a0, u64 a1, u64 a2) { u64 m = *(u64*)((u8*)a0 + 32); return m ? (*(u64 (***)(u64, u64, u64))m)[3](m, a1, a2) : 0; }
 
 // 0x71010C1B7C member-vcall
 void F_71010C1B7C(u64 a0) __asm__("Fn_71010C1B7C");
 void F_71010C1B7C(u64 a0) { u64 m = *(u64*)((u8*)a0 + 40); (*(void (***)(u64))m)[10](m); }
 
 // 0x71010C1B8C member-vcall
-void F_71010C1B8C(u64 a0, u64 a1) __asm__("Fn_71010C1B8C");
-void F_71010C1B8C(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 32); if (m) (*(void (***)(u64, u64))m)[7](m, a1); }
+u64 F_71010C1B8C(u64 a0, u64 a1) __asm__("Fn_71010C1B8C");
+u64 F_71010C1B8C(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 32); return m ? (*(u64 (***)(u64, u64))m)[7](m, a1) : 0; }
 
 // 0x71010C1BA4 const
 u32 F_71010C1BA4() __asm__("Fn_71010C1BA4");
@@ -1285,12 +1285,12 @@ void F_71010C25D8(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void F_71010C25D8(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71010C25DC(a0, a1, a2, a3, a4, a5, a6, a7); }
 
 // 0x71010C2904 member-vcall
-void F_71010C2904(u64 a0, u64 a1, u64 a2) __asm__("Fn_71010C2904");
-void F_71010C2904(u64 a0, u64 a1, u64 a2) { u64 m = *(u64*)((u8*)a0 + 32); if (m) (*(void (***)(u64, u64, u64))m)[3](m, a1, a2); }
+u64 F_71010C2904(u64 a0, u64 a1, u64 a2) __asm__("Fn_71010C2904");
+u64 F_71010C2904(u64 a0, u64 a1, u64 a2) { u64 m = *(u64*)((u8*)a0 + 32); return m ? (*(u64 (***)(u64, u64, u64))m)[3](m, a1, a2) : 0; }
 
 // 0x71010C2AC0 member-vcall
-void F_71010C2AC0(u64 a0, u64 a1) __asm__("Fn_71010C2AC0");
-void F_71010C2AC0(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 32); if (m) (*(void (***)(u64, u64))m)[7](m, a1); }
+u64 F_71010C2AC0(u64 a0, u64 a1) __asm__("Fn_71010C2AC0");
+u64 F_71010C2AC0(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 32); return m ? (*(u64 (***)(u64, u64))m)[7](m, a1) : 0; }
 
 // 0x71010C2AD8 const
 u32 F_71010C2AD8() __asm__("Fn_71010C2AD8");
@@ -3669,8 +3669,8 @@ void F_71010EFFD0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void F_71010EFFD0(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71010EFFD4(a0, a1, a2, a3, a4, a5, a6, a7); }
 
 // 0x71010F0474 member-vcall
-void F_71010F0474(u64 a0, u64 a1) __asm__("Fn_71010F0474");
-void F_71010F0474(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 24); if (m) (*(void (***)(u64, u64))m)[8](m, a1); }
+u64 F_71010F0474(u64 a0, u64 a1) __asm__("Fn_71010F0474");
+u64 F_71010F0474(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 24); return m ? (*(u64 (***)(u64, u64))m)[8](m, a1) : 0; }
 
 // 0x71010F04B0 const
 u32 F_71010F04B0() __asm__("Fn_71010F04B0");
@@ -3705,8 +3705,8 @@ void F_71010F1B3C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void F_71010F1B3C(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71010F1B40(a0, a1, a2, a3, a4, a5, a6, a7); }
 
 // 0x71010F1DF0 member-vcall
-void F_71010F1DF0(u64 a0, u64 a1) __asm__("Fn_71010F1DF0");
-void F_71010F1DF0(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 24); if (m) (*(void (***)(u64, u64))m)[8](m, a1); }
+u64 F_71010F1DF0(u64 a0, u64 a1) __asm__("Fn_71010F1DF0");
+u64 F_71010F1DF0(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 24); return m ? (*(u64 (***)(u64, u64))m)[8](m, a1) : 0; }
 
 // 0x71010F1E2C const
 u32 F_71010F1E2C() __asm__("Fn_71010F1E2C");
@@ -3769,8 +3769,8 @@ void F_71010F2DF8(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void F_71010F2DF8(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_71010F2DFC(a0, a1, a2, a3, a4, a5, a6, a7); }
 
 // 0x71010F3110 member-vcall
-void F_71010F3110(u64 a0, u64 a1) __asm__("Fn_71010F3110");
-void F_71010F3110(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 24); if (m) (*(void (***)(u64, u64))m)[7](m, a1); }
+u64 F_71010F3110(u64 a0, u64 a1) __asm__("Fn_71010F3110");
+u64 F_71010F3110(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 24); return m ? (*(u64 (***)(u64, u64))m)[7](m, a1) : 0; }
 
 // 0x71010F3194 const
 u32 F_71010F3194() __asm__("Fn_71010F3194");
@@ -4017,16 +4017,16 @@ void F_71010F9754(u8* p) __asm__("Fn_71010F9754");
 void F_71010F9754(u8* p) { *(void**)(p + 0) = G_71017F0A10; }
 
 // 0x71010F9970 member-vcall
-void F_71010F9970(u64 a0, u64 a1) __asm__("Fn_71010F9970");
-void F_71010F9970(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 0); if (m) (*(void (***)(u64, u64))m)[5](m, a1); }
+u64 F_71010F9970(u64 a0, u64 a1) __asm__("Fn_71010F9970");
+u64 F_71010F9970(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 0); return m ? (*(u64 (***)(u64, u64))m)[5](m, a1) : 0; }
 
 // 0x71010F9990 member-vcall
-void F_71010F9990(u64 a0, u64 a1) __asm__("Fn_71010F9990");
-void F_71010F9990(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 0); if (m) (*(void (***)(u64, u64))m)[6](m, a1); }
+u64 F_71010F9990(u64 a0, u64 a1) __asm__("Fn_71010F9990");
+u64 F_71010F9990(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 0); return m ? (*(u64 (***)(u64, u64))m)[6](m, a1) : 0; }
 
 // 0x71010F99B0 member-vcall
-void F_71010F99B0(u64 a0, u64 a1) __asm__("Fn_71010F99B0");
-void F_71010F99B0(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 0); if (m) (*(void (***)(u64, u64))m)[7](m, a1); }
+u64 F_71010F99B0(u64 a0, u64 a1) __asm__("Fn_71010F99B0");
+u64 F_71010F99B0(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 0); return m ? (*(u64 (***)(u64, u64))m)[7](m, a1) : 0; }
 
 // 0x71010F99CC empty
 void F_71010F99CC() __asm__("Fn_71010F99CC");

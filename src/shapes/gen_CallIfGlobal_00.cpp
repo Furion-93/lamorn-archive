@@ -3,39 +3,39 @@
 #include "shapes/CallIfGlobal.h"
 
 extern u8 G_7101882698[] __asm__("g_7101882698") __attribute__((aligned(8)));
-void T_Fn_71008D5D7C(void*, f32) __asm__("Fn_71008D5D7C");
-void T_Fn_710091A194(void*, f32) __asm__("Fn_710091A194");
-void T_Fn_710091A250(void*, f32) __asm__("Fn_710091A250");
-void T_Fn_71009386D0(void*, f32) __asm__("Fn_71009386D0");
-void T_Fn_7100A646B0(void*, f32) __asm__("Fn_7100A646B0");
-void T_Fn_7100A756C0(void*, f32) __asm__("Fn_7100A756C0");
-void T_Fn_7100AE0B0C(void*, f32) __asm__("Fn_7100AE0B0C");
+u64 T_Fn_71008D5D7C(void*, f32) __asm__("Fn_71008D5D7C");
+u64 T_Fn_710091A194(void*, f32) __asm__("Fn_710091A194");
+u64 T_Fn_710091A250(void*, f32) __asm__("Fn_710091A250");
+u64 T_Fn_71009386D0(void*, f32) __asm__("Fn_71009386D0");
+u64 T_Fn_7100A646B0(void*, f32) __asm__("Fn_7100A646B0");
+u64 T_Fn_7100A756C0(void*, f32) __asm__("Fn_7100A756C0");
+u64 T_Fn_7100AE0B0C(void*, f32) __asm__("Fn_7100AE0B0C");
 
-void F_71008D5D0C(f32 value) __asm__("Fn_71008D5D0C");
+u64 F_71008D5D0C(f32 value) __asm__("Fn_71008D5D0C");
 // 0x71008D5D0C
-[[gnu::noinline]] void F_71008D5D0C(f32 value) { CallIfGlobal<G_7101882698, T_Fn_71008D5D7C>(value); }
+[[gnu::noinline]] u64 F_71008D5D0C(f32 value) { return CallIfGlobal<G_7101882698, T_Fn_71008D5D7C>(value); }
 
-void F_710091A16C(f32 value) __asm__("Fn_710091A16C");
+u64 F_710091A16C(f32 value) __asm__("Fn_710091A16C");
 // 0x710091A16C
-[[gnu::noinline]] void F_710091A16C(f32 value) { CallIfGlobal<G_7101882698, T_Fn_710091A250>(value); }
+[[gnu::noinline]] u64 F_710091A16C(f32 value) { return CallIfGlobal<G_7101882698, T_Fn_710091A250>(value); }
 
-void F_710091A180(f32 value) __asm__("Fn_710091A180");
+u64 F_710091A180(f32 value) __asm__("Fn_710091A180");
 // 0x710091A180
-[[gnu::noinline]] void F_710091A180(f32 value) { CallIfGlobal<G_7101882698, T_Fn_710091A194>(value); }
+[[gnu::noinline]] u64 F_710091A180(f32 value) { return CallIfGlobal<G_7101882698, T_Fn_710091A194>(value); }
 
-void F_71009385EC(f32 value) __asm__("Fn_71009385EC");
+u64 F_71009385EC(f32 value) __asm__("Fn_71009385EC");
 // 0x71009385EC
-[[gnu::noinline]] void F_71009385EC(f32 value) { CallIfGlobal<G_7101882698, T_Fn_71009386D0>(value); }
+[[gnu::noinline]] u64 F_71009385EC(f32 value) { return CallIfGlobal<G_7101882698, T_Fn_71009386D0>(value); }
 
-void F_7100A6469C(f32 value) __asm__("Fn_7100A6469C");
+u64 F_7100A6469C(f32 value) __asm__("Fn_7100A6469C");
 // 0x7100A6469C
-[[gnu::noinline]] void F_7100A6469C(f32 value) { CallIfGlobal<G_7101882698, T_Fn_7100A646B0>(value); }
+[[gnu::noinline]] u64 F_7100A6469C(f32 value) { return CallIfGlobal<G_7101882698, T_Fn_7100A646B0>(value); }
 
-void F_7100A756AC(f32 value) __asm__("Fn_7100A756AC");
+u64 F_7100A756AC(f32 value) __asm__("Fn_7100A756AC");
 // 0x7100A756AC
-[[gnu::noinline]] void F_7100A756AC(f32 value) { CallIfGlobal<G_7101882698, T_Fn_7100A756C0>(value); }
+[[gnu::noinline]] u64 F_7100A756AC(f32 value) { return CallIfGlobal<G_7101882698, T_Fn_7100A756C0>(value); }
 
-void F_7100AE0AF8(f32 value) __asm__("Fn_7100AE0AF8");
+u64 F_7100AE0AF8(f32 value) __asm__("Fn_7100AE0AF8");
 // 0x7100AE0AF8
-[[gnu::noinline]] void F_7100AE0AF8(f32 value) { CallIfGlobal<G_7101882698, T_Fn_7100AE0B0C>(value); }
+[[gnu::noinline]] u64 F_7100AE0AF8(f32 value) { return CallIfGlobal<G_7101882698, T_Fn_7100AE0B0C>(value); }
 

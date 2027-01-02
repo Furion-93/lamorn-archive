@@ -4519,8 +4519,8 @@ void F_7100A9E5F0() __asm__("Fn_7100A9E5F0");
 void F_7100A9E5F0() {}
 
 // 0x7100A9E638 member-vcall
-void F_7100A9E638(u64 a0, u64 a1) __asm__("Fn_7100A9E638");
-void F_7100A9E638(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 216); if (m) (*(void (***)(u64, u64))m)[5](m, a1); }
+u64 F_7100A9E638(u64 a0, u64 a1) __asm__("Fn_7100A9E638");
+u64 F_7100A9E638(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 216); return m ? (*(u64 (***)(u64, u64))m)[5](m, a1) : 0; }
 
 // 0x7100A9E860 jump
 void F_7100A9E860(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A9E860");

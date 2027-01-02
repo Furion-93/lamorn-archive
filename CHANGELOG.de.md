@@ -48,6 +48,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   Eine Zahl daneben sagt, wie viele Einstellungen dort geändert sind. „Jetzt neu starten“ zeigt, wie viele Änderungen darauf warten, und welche
 - **Beschreibungen in den PC-Einstellungen:** Manche waren länger als die drei Zeilen, die im Pausemenü Platz haben, und wurden abgeschnitten. Sie sind jetzt
   kürzer, in allen Sprachen
+- **Falsche Antworten im Spielcode:** Elf Funktionen gaben auf dem PC einen falschen Wert zurück, zum Beispiel „ja“, obwohl nichts da war, oder keine
+  Wartezeit, wo eine sein sollte. Gefunden durch den Vergleich mit dem Originalcode, eine sichtbare Auswirkung ist uns nicht bekannt
 
 ## v0.5.0 (2027-01-01)
 

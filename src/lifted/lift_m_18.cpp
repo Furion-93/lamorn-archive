@@ -7110,9 +7110,9 @@ void F_7100FB3AD0(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     goto L_AC;  // cold
 }
 
-// 0x7100FB3F38 equal
-void F_7100FB3F38(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100FB3F38");
-void F_7100FB3F38(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
+// 0x7100FB3F38 equal; how long to wait, drawn once
+f32 F_7100FB3F38(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100FB3F38");
+f32 F_7100FB3F38(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
     f32 s0, t0, t1, s1;
     u64 x8, x19;
     s0 = *(f32*)((u8*)x0 + 1200);
@@ -7127,7 +7127,7 @@ void F_7100FB3F38(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     s0 = ((f32 (*)(u64, u64, u64, u64, u64, u64, u64, u64, f32, f32))C_71005D1974)(x0, x1, x2, x3, x4, x5, x6, x7, s0, s1);
     *(f32*)((u8*)x19 + 1200) = (f32)s0;
     L_3C:;
-    return;
+    return s0;
 }
 
 // 0x7100FB3F78 equal

@@ -214,7 +214,10 @@ BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo,
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
 bool mp4x_title_mood(port::nvn::Mood*) { return false; }
 bool mp4x_title_place() { return false; }
-void mp4x_title_drawn(const port::nvn::WeatherView&) {}
+static bool Near(double a, double b) { return std::fabs(a - b) < 1e-4; }
+static port::nvn::WeatherView sSeenFrom;
+void mp4x_title_drawn(const port::nvn::WeatherView& view) { sSeenFrom = view; }
+void mp4x_world_covered(const float*, const float*, float);  // Weather.cpp
 void mp4x_title_over(port::nvn::TitleFilm*) {}
 int mp4x_title_dust(port::dust::Puff (&)[port::dust::kPuffs], port::dust::Light*, const float*) { return 0; }
 extern "C" GAME bool mp4x_title_world(const u8*) { return false; }
@@ -628,6 +631,21 @@ void TestWeather() {
     __wrap_fn_7100135F98(nullptr, context.data(), nullptr, nullptr, nullptr, nullptr);  // no command buffer
     sDisplays = true, __wrap_fn_7100135F98(nullptr, context.data(), nullptr, nullptr, nullptr, nullptr), sDisplays = false;
     CHECK(sPosts == 3);
+    // what lies over the world was drawn last, with a camera of its own (her quick dash): the world is seen from where it is all the same
+    const float world34[12] = {1, 0, 0, 10, 0, 1, 0, 20, 0, 0, 1, 30}, over[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 8.64f};
+    const auto from = [&](const float* set) {
+        std::copy_n(set, 12, &At<float>(context.data(), 0x10 + 0x22C));
+        view[0] = -set[0], view[5] = set[5], view[10] = -set[10], view[3] = set[3], view[7] = -set[7], view[11] = set[11];
+        __wrap_fn_7100135F98(nullptr, context.data(), nullptr, nullptr, nullptr, nullptr);
+    };
+    from(world34);
+    const port::nvn::WeatherView plain = sSeenFrom;
+    CHECK(plain.eye[0] == 10 && plain.eye[1] == 20 && plain.eye[2] == 30 && plain.right[0] < 0 && plain.back[2] == -1);
+    mp4x_world_covered(world34, over, 1.25f), view[24] = 1.08f / 1.25f, view[29] = 1.92f / 1.25f, from(over);
+    for (int i = 0; i < 3; i++) CHECK(Near(sSeenFrom.eye[i], plain.eye[i]) && Near(sSeenFrom.right[i], plain.right[i]) && Near(sSeenFrom.up[i], plain.up[i]) && Near(sSeenFrom.back[i], plain.back[i]));
+    view[24] = 1.08f, view[29] = 1.92f, from(world34);  // the next image, without it
+    CHECK(sSeenFrom.eye[0] == 10 && sSeenFrom.right[0] == plain.right[0]);
+    std::fill_n(view, 12, 0.0f), view[0] = view[5] = view[10] = 1;
     run(tunnel, true);
     CHECK(!Current(&shown));
     run(desert, true);

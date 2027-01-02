@@ -25,6 +25,9 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   von Phase zu Phase härter. Er hat einen Auftritt und eine Niederlage-Szene, beide überspringbar. Nach einer Niederlage
   kommen nur die letzten Sekunden des Auftritts. Bisher nur in Testläufen mit Hilfen gespielt: Schreib uns gern, ob er zu schwer oder zu leicht ist
 - **Schwerere Herausforderung, behoben:** Nach einem Hänger beim Auftritt des Bosses konnten die Anzeigen den ganzen Kampf über fehlen
+- **Schwerere Herausforderungen, flüssiger:** Die Zeitlupe beim Phasenwechsel und beim letzten Treffer setzt weich ein statt schlagartig, und Ton und Musik
+  werden nicht mehr tiefer. Die Aura des Bosses bleibt auch sichtbar, wenn du beim Anvisieren schnell zur Seite springst
+- **Drohnen im Basislager:** Sie summen, solange Samus die Hand auf ihnen hat, und der Ton beim Benutzen ist besser zu hören
 - **Klareres Pausemenü:** Nicht gewählte Zeilen sind heller, und die Namen in der Datenbank haben einen dunklen Rand. Unter L und R stehen die Namen
   der Nachbarseiten
 - **Was noch fehlt:** Die Übersicht und das Inventar zeigen die gefundenen Erweiterungen pro Gebiet, zum Beispiel 2/17, ohne die Orte zu verraten. Im

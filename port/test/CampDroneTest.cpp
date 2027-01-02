@@ -61,7 +61,8 @@ void Rooms() {
     const Drone what{G('R', 1), (int)camp.parts.size(), G('R', 2), (int)tower.parts.size(), tower.Number(body), camp.Number(place), camp.Number(asks), camp.Number(arms), camp.Number(rests), camp.Number(done), camp.Number(broken), own(asks), own(arms),
                      "hover", {10, 20, 30}, 90, 4, 18};
     std::map<Bytes, Bytes> loads;
-    const Seen now(AddDrone(camp.Make(), tower.Make(), {what}, &library, &loads));
+    std::vector<NewAsset> none;  // without sounds nothing is made
+    const Seen now(AddDrone(camp.Make(), tower.Make(), {what}, &library, &loads, &none));
     CHECK(now.parts.size() == camp.parts.size() + 9 + 2 && now.layer.size() == now.parts.size() - 2);  // the place and the drone; two in groups
 
     // the drone, without the scene, awake, and it begins with the animation
@@ -104,7 +105,7 @@ void Rooms() {
         const auto ids = [&](int i) { return OwnGuid(camp.parts[(size_t)i].guid, 8); };
         Drone other = what;
         other.own = 8, other.ownAsks = ids(asks), other.ownArms = ids(arms), other.ownFigure = OwnGuid(tower.parts[(size_t)figure].guid, 8), other.at[0] = 50;
-        const Seen both(AddDrone(camp.Make(), tower.Make(), {what, other}, &library, &loads));
+        const Seen both(AddDrone(camp.Make(), tower.Make(), {what, other}, &library, &loads, &none));
         CHECK(both.parts.size() == camp.parts.size() + 2 * (9 + 2));
         for (const auto& [guid, c] : now.parts) CHECK(both.parts.at(guid).data == c.data && both.parts.at(guid).conns == c.conns && both.parts.at(guid).links == c.links);
         CHECK(both.parts.count(other.ownFigure) && Get<float>(both.parts.at(OwnGuid(tower.parts[(size_t)body].guid, 8)).data, 23) == 50 && near(both.parts.at(ids(asks)).data, 48, 19.5f, 30, 90));
@@ -113,7 +114,7 @@ void Rooms() {
         bool stopped = false;
         other.ownFigure = ids(asks);  // the launcher would look for another one
         try {
-            AddDrone(camp.Make(), tower.Make(), {what, other}, &library, &loads);
+            AddDrone(camp.Make(), tower.Make(), {what, other}, &library, &loads, &none);
         } catch (const SceneError&) {
             stopped = true;
         }
@@ -122,9 +123,16 @@ void Rooms() {
 
     // with what is heard when it is used: from where the drone is, with what the device's sound has beside it, and sent by the relay for her hand on it
     {
-        constexpr uint32_t kSound = 0xFDD83489, kPlays = 0x73263FA4;
+        constexpr uint32_t kSound = 0xFDD83489, kPlays = 0x73263FA4, kStops = 0xA6396EF1;
         const Bytes tone = G('A', 6), stir = G('A', 7), sample = G('A', 8);
-        Put(dir / "sounds.pak", Pack_({{"CAUD", tone, "tone"}, {"CAUD", stir, "of " + sample}, {"CSMP", sample, "sample"}}));
+        const auto event = [](const Bytes& guid, const Bytes& plays, float loud) {  // as long as the game's, which names itself
+            Bytes d(333, '\0');
+            d.replace(64, 16, guid), d.replace(93, 16, plays), Set(d, 129, loud);
+            return d;
+        };
+        const auto louder = [](const Bytes& of) { return OwnGuid(of, 5); };
+        const Bytes toned = G('A', 11);
+        Put(dir / "sounds.pak", Pack_({{"CAUD", tone, event(tone, toned, 0.2f)}, {"CAUD", stir, "of " + sample}, {"CSMP", sample, "sample"}, {"CSMP", toned, "its sample"}}));
         library.Add(dir / "sounds.pak", true);
         const int near1 = camp.Add(kPlain, G('n', 1), "how near"), sound = camp.Add(kSound, G('n', 2), tone), device = camp.Entity(G('n', 3), {near1, sound}), plays = camp.Add(kRelay, G('n', 6)), begins = camp.Add(kRelay, G('n', 7)), starts = camp.Entity(G('n', 8), {begins}, place);
         const int moves = tower.Add(kSound, G('n', 4), stir), mover = tower.Entity(G('n', 5), {moves}, root);
@@ -132,7 +140,8 @@ void Rooms() {
         Drone with{what.camp, (int)camp.parts.size(), what.tower, (int)tower.parts.size(), tower.Number(body), camp.Number(place), camp.Number(asks), camp.Number(arms), camp.Number(rests), camp.Number(done), camp.Number(broken),
                    own(asks), own(arms), "hover", {10, 20, 30}, 90, 4, 18, 7, {}, camp.Number(begins), camp.Number(plays), camp.Number(device), tower.Number(mover)};
         std::map<Bytes, Bytes> more;
-        const Seen heard(AddDrone(camp.Make(), tower.Make(), {with}, &library, &more));
+        std::vector<NewAsset> made;
+        const Seen heard(AddDrone(camp.Make(), tower.Make(), {with}, &library, &more, &made));
         const auto& sends = heard.parts.at(own(begins)).conns;
         CHECK(sends.size() == 3 && sends[0].substr(8, 16) == own(asks) && Get<uint32_t>(sends[0], 4) == kRun);
         for (int i = 0; i < 2 && sends.size() == 3; i++) {
@@ -143,11 +152,43 @@ void Rooms() {
             const auto& entity = heard.parts.at(at);
             CHECK(entity.data[4] == 1 && entity.data.substr(67) == beside + heardOne && entity.links.empty() && entity.data.substr(7, 16) == Bytes(16, '\0'));
             CHECK(Get<float>(entity.data, 23) == 10 && Get<float>(entity.data, 27) == 20 && Get<float>(entity.data, 31) == 30);
-            CHECK(heard.parts.at(heardOne).type == kSound && heard.parts.at(heardOne).data.substr(4) == (i ? stir : tone) && heard.parts.at(heardOne).conns.empty() && heard.parts.at(beside).data.substr(4) == "how near");
+            CHECK(heard.parts.at(heardOne).type == kSound && heard.parts.at(heardOne).data.substr(4) == (i ? stir : louder(tone)) && heard.parts.at(heardOne).conns.empty() && heard.parts.at(beside).data.substr(4) == "how near");
         }
+        // and with the device's hum: it begins there too, and ends with the use, or before the next
+        const Bytes hums[2] = {G('A', 9), G('A', 10)}, humming = G('A', 12);
+        library.Add((Put(dir / "hums.pak", Pack_({{"CAUD", hums[0], event(hums[0], humming, 0.1f)}, {"CAUD", hums[1], event(hums[1], humming, 0.1f)}, {"CSMP", humming, "hm"}})), dir / "hums.pak"), true);
+        const int ends = camp.Add(kRelay, G('n', 9));
+        with.ends = camp.Number(ends);
+        for (int i = 0; i < 2; i++) {
+            const int hum = camp.Add(kSound, G('h', i), hums[i]);
+            with.hums[i] = camp.Number(camp.Entity(G('h', i + 2), {hum}));
+            camp.Send(ends, kStops, camp.parts[(size_t)hum].guid);
+        }
+        camp.Send(ends, kRun, camp.parts[(size_t)plays].guid), with.campCount = (int)camp.parts.size();
+        const Seen hummed(AddDrone(camp.Make(), tower.Make(), {with}, &library, &more, &made));
+        const auto sent = [&](int relay, uint32_t what) {
+            std::vector<Bytes> to;
+            for (const Bytes& c : hummed.parts.at(own(relay)).conns)
+                if (Get<uint32_t>(c, 4) == what) to.push_back(c.substr(8, 16));
+            return to;
+        };
+        const std::vector<Bytes> both = {OwnGuid(G('h', 0), 39), OwnGuid(G('h', 1), 55)};
+        const auto begun = sent(begins, kPlays);
+        CHECK(begun.size() == 4 && std::equal(both.begin(), both.end(), begun.begin() + 2));
+        CHECK(sent(done, kStops) == both && sent(broken, kStops) == both && sent(arms, kStops) == both && sent(done, kRun).size() == 1);
+        CHECK(hummed.parts.at(both[0]).data.substr(4) == louder(hums[0]) && hummed.parts.at(both[1]).data.substr(4) == louder(hums[1]) && more.count(humming));
+
         CHECK(!heard.parts.count(own(plays)) && heard.parts.count(own(starts)) && heard.parts.at(own(done)).conns.size() == 1);
-        CHECK(more.count(tone) && more.count(stir) && more.count(sample));
+        CHECK(!more.count(tone) && more.count(toned) && more.count(stir) && more.count(sample));
+        const auto loads = [](const Seen& room, const Bytes& event) { return room.loads.count("DUAC" + event) || room.loads.count("CAUD" + event); };
+        CHECK(loads(heard, louder(tone)) && !loads(heard, tone) && loads(heard, stir) && made.size() == 3);
+        for (size_t i = 0; i < 3 && made.size() == 3; i++) {  // the same sounds, louder; each once, though two rooms were made
+            const Bytes was = i ? hums[i - 1] : tone;
+            CHECK(made[i].entry.substr(4, 16) == louder(was) && Get<uint64_t>(made[i].entry, 36) == 333 && made[i].data == event(louder(was), i ? humming : toned, i ? 0.35f : 0.4f));
+        }
     }
+
+    CHECK(none.empty());
 
     // another version of the game: as it is
     for (int i = 0; i < 3; i++) {
@@ -155,7 +196,7 @@ void Rooms() {
         i == 0 ? wrong.campCount++ : i == 1 ? wrong.towerCount++ : wrong.asks++;
         bool stopped = false;
         try {
-            AddDrone(camp.Make(), tower.Make(), {wrong}, &library, &loads);
+            AddDrone(camp.Make(), tower.Make(), {wrong}, &library, &loads, &none);
         } catch (const SceneError&) {
             stopped = true;
         }
@@ -170,7 +211,8 @@ int Real(const std::string& romfs, const std::filesystem::path& out) {
     if (std::ifstream f(out / "codes.bin", std::ios::binary); f.read(codes.data(), (std::streamsize)codes.size())) GiveCodes((const uint8_t*)codes.data());
     const std::string path = romfs + "/Patch/Z_198_NXPatch.pak.patch";
     std::ifstream f(path, std::ios::binary);
-    const auto room = CampWithDrone(f, ReadContents(f), path);
+    std::vector<NewAsset> made;
+    const auto room = CampWithDrone(f, ReadContents(f), path, &made);
     CHECK(!room.second.empty());
     std::ofstream(out / "camp.room", std::ios::binary) << room.second;
     return Done();

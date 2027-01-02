@@ -41,9 +41,11 @@ constexpr float kTips[][3] = {{0.2f, 0.03f, 1}, {0.5f, 0, 0.5f}, {0.85f, 0.02f, 
 constexpr float kWaveLasts = 0.55f, kWaveGoes = 7, kFirstLasts = 1.3f, kFirstGoes = 22;  // seconds, meters
 constexpr float kFlares = 1.6f;  // seconds the aura is wild after it
 constexpr float kGoesOut = 1.2f;   // seconds it takes to go out when he is beaten
-// A phase begins, or his fury: the game is slow for a moment, some 0.6 s, and its sound with it. Of its own time (that is slow too): so long, and as fast as ever by then
-constexpr float kHolds = 0.12f, kHeld = 0.3f, kTurns = 0.3f;
-constexpr float kDeep = 0.3f;    // the sound of the last hit; the picture is slower still, but at its pace nothing is left to be heard
+// A phase begins, or his fury: the game slows down, stays slow for a moment and gets up to its pace again, all of it softly. In seconds of the one who looks on:
+// slow by then, until then, and as fast as ever by then. The music keeps its tempo and its pitch (slowed with the picture it sounded like a broken tape); it is dull meanwhile
+constexpr float kSlows = 0.18f, kHolds = 0.45f, kHeld = 1.15f, kTurns = 0.35f, kDull = 0.7f;
+// The last hit, in seconds of the one who looks on: the game brakes within the first; the music goes under, deeper than in his fury, and comes up again until the scene of his end cuts in
+constexpr float kBrakes = 0.15f, kSinks = 1.5f, kRises = 1.1f, kRisen = 1.9f;
 constexpr float kBreaks = 1.5f;  // seconds until the last splinter of his aura is gone after it
 constexpr float kBeats = 10;     // the aura's light in his fury, in radians per second (AuraPass.inc, beat): his heart goes with it
 constexpr float kLeap = 6, kTrails = 0.11f, kTrail = 1.8f;  // meters in one frame; seconds of his way the flames trail behind, at most so many meters
@@ -59,6 +61,8 @@ struct Ex {
     bool full = false;          // his bar was made to begin full
     float shows = 0;            // 0..1: how much of the aura
     float flared = 99;          // seconds since a phase began
+    float slowed = 99;          // the same, in seconds of the one who looks on
+    float held = 1;             // the pace then, as Holds gave it: others set `pace` too
     bool first = false;         // it was his entrance
     float black = 0;            // seconds the picture has been hidden
     float halts = 0;            // seconds in a pause, while it is hidden
@@ -82,7 +86,6 @@ struct Ex {
     int was = 0, still = 0;  // the scene's step in the step before, and for how many steps it has been that
     int left = 0;         // steps without him in that of his coming
     bool told = false;    // the window at the end was opened
-    float tone = 1;       // the pace of the sound
     bool bursts = false;  // his aura has, at the last hit
     int beat = 0;         // of his heart
     const Cut* cut = nullptr;
@@ -247,14 +250,24 @@ void Keep(bool on) {  // the picture before stays, and then comes a cut; all is 
     gImages = 0, gStays = 60, gGlows = m != nullptr;
     if (m) Hovers(&gAura, m, seconds);
 }
-void Flares() { gEx.flared = 0, gEx.first = false, port::SoundBlow(1); }
-[[gnu::noinline]] float Holds() { return gEx.first ? 1 : kTurns + (1 - kTurns) * Rises(gEx.flared, kHolds, kHeld); }
+void Flares() { gEx.flared = gEx.slowed = 0, gEx.first = false, port::SoundBlow(1); }
+[[gnu::noinline]] void Holds(float seconds) {  // of the game
+    gEx.slowed += seconds / gEx.held;
+    gEx.pace = gEx.held = gEx.first ? 1 : 1 - (1 - kTurns) * Rises(gEx.slowed, 0, kSlows) * (1 - Rises(gEx.slowed, kHolds, kHeld));
+}
 // His fury is heard: all is darker, and his heart beats whenever the light of the aura is at its most
 [[gnu::noinline]] void Heart() {
     const bool rages = gEx.fury && !gEx.fell;
-    port::SoundDark(rages ? 1.0f : 0.0f);
+    port::SoundDark(rages ? 1.0f : kDull * (1 - gEx.pace) / (1 - kTurns));
     const int beat = (int)std::floor((gEx.seconds * kBeats - 1.5707963f) / 6.2831853f);
     if (beat != std::exchange(gEx.beat, beat) && rages && gEx.flared > kFlares / 2) port::SoundBlow(0.85f);
+}
+[[gnu::noinline]] void LastHit() {
+    if (!gRun.blow && gEx.bursts) gEx.shows = 0;  // the picture of the hit was ended early: it does not come back
+    if (gRun.blow && !std::exchange(gEx.bursts, true)) port::SoundBlow(1);
+    if (!gRun.won) return;
+    if (gEnd == End::Shows) gEx.pace = 1;  // he may be beaten while it is slow
+    port::SoundDark(gRun.blow && gEnd == End::Shows ? kSinks * (1 - Rises(gRun.since, kRises, kRisen)) : 0);
 }
 void GAME Hastens(u8* figure, float by, float* set) {
     u8** const to = At<u8**>(figure, kModel);
@@ -310,7 +323,7 @@ bool GAME Waits(u8* world, float seconds, bool found) {
 }
 [[gnu::noinline]] void Halts(float seconds) {  // his scene is left out, or it is the pause menu, which is to be seen
     if (gEx.covers && (gEx.halts += seconds / std::max(gEx.pace, 0.01f)) > kHalts) Cover(false);  // as they pass for the player
-    Keep(false), gEx.pace = 1, gEx.tone = 1, port::SoundDark(0);  // and heard as ever
+    Keep(false), gEx.pace = gEx.held = 1, port::SoundDark(0);  // and heard as ever
     TrackWaits(true);
 }
 void GAME ExFrame(u8* world, float seconds) {
@@ -331,11 +344,8 @@ void GAME ExFrame(u8* world, float seconds) {
     u8* const phases = heart ? At<u8*>(heart, kPhases) : nullptr;
     // the most counts the parts of the finale before this one: his bar would begin at half. Already in his entrance, or the bar is seen to fill
     if (phases && !gEx.full && At<float>(phases, kLeft) > 0) gEx.full = true, At<float>(phases, kMost) = At<float>(phases, kLeft);
-    gEx.tone = gRun.blow && gEnd == End::Shows ? kDeep : 1;  // in his entrance the music plays on, however slow the picture is
     if (enters) return;
-    if (gRun.won) port::SoundDark(0);
-    if (gRun.blow) gEx.bursts = true;
-    else if (gEx.bursts) gEx.shows = 0;  // the picture of the hit was ended early: it does not come back
+    LastHit();
     if (gRun.won && figure) return gEx.shows = std::max(0.0f, gEx.shows - seconds / kGoesOut), Seen(figure, seconds);  // it goes out with him
     if (!Fights() || !figure || !phases) return gRun.won ? (void)0 : NoAura();
     const int phase = std::clamp(At<int>(phases, kPhase), 0, kLastPhase);
@@ -343,7 +353,7 @@ void GAME ExFrame(u8* world, float seconds) {
     const float health = Fn_7100701694(heart, world);
     gEx.most = std::max(gEx.most, health);
     if (phase == kLastPhase && !gEx.fury && gEx.most > 0 && health < kFury * gEx.most) gEx.fury = true, Flares(), port::Log("sylux ex: furious");
-    if (gEx.stands) Hastens(figure, gEx.fury ? kFurious : kPaces[gEx.phase], &gEx.set), gEx.pace = gEx.tone = Holds(), Heart();
+    if (gEx.stands) Hastens(figure, gEx.fury ? kFurious : kPaces[gEx.phase], &gEx.set), Holds(seconds), Heart();
     gEx.shows = std::min(1.0f, gEx.shows + seconds);
     Seen(figure, seconds);
     LogEx(health);
@@ -406,7 +416,6 @@ bool GAME Fires(u8* world, const Guid& relay) {
     }
     if (!gEx.acts) gEx.acts = true, Fires(world, film.maySkip);
     IntroStep(&gEx, seconds, step);
-    gEx.tone = 1;
     const bool hidden = gEx.cut && gEx.cut->shot == Shot::Hidden;
     FallAura(actor, seconds);
     if (hidden && gEx.time >= film.ends) return false;
@@ -416,6 +425,7 @@ bool GAME Fires(u8* world, const Guid& relay) {
 }
 bool GAME ExEnds(u8* world, float seconds) {
     if (gEnd == End::Shows) {
+        gPace = 1 - (1 - kSlow) * Rises(gRun.since, 0, kBrakes);
         if (gRun.since < kBlow || !CanGo(world)) return false;
         gEnd = End::Falls, gRun.since = 0, EndBurst(1);
     }

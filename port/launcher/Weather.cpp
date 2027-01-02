@@ -226,18 +226,30 @@ void GAME mp4x_weather_cover(u8* world, const double* at) {
 
 void GAME mp4x_weather_land(u8* world, const float* at) { port::daytime::UpdateRelief(at, RayDown, world, true); }  // TitleWorld.cpp
 
+// What lies over the world (the streaks of her quick dash, the red of a hit) is drawn before the last steps too, and its camera is still set then: the aura of a
+// boss was sought 185 m away and went out for the time of a dash. So both are kept, and the one of the world is taken where the other one stands
+static struct { float world[12] = {}, over[12] = {}, wider = 1; } gCovered;
+void mp4x_world_covered(const float* main_view, const float* view, float wider) {  // View.cpp; 3x4, camera to world
+    std::copy_n(main_view, 12, gCovered.world), std::copy_n(view, 12, gCovered.over), gCovered.wider = wider;
+}
+
 void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, const void* from, const void* to) {
     port::weather::Shown& shown = gNext.shown;
     port::nvn::WeatherView& view = gNext.view;
     bool draw = false;
     if (!mp4x_in_displays()) {  // before: the steps in there set a camera of their own
-        const float* const v = &At<float>(context, 0x10 + (int8_t)context[0xC] * 0x2CC + 0x100);  // 3x4, world to camera; y is up
+        u8* const views = context + 0x10 + (int8_t)context[0xC] * 0x2CC;
+        const float* const v = &At<float>(views, 0x100);      // 3x4, world to camera; y is up
         const float* const p = v + 0x60 / 4;                                                      // 4x4
         draw = p[14] == -1.0f && p[0] > 0 && p[5] > 0 && p[11] < 0;
         if (draw) {
             for (int i = 0; i < 3; i++) {
                 view.right[i] = v[i] / p[0], view.up[i] = v[4 + i] / p[5], view.back[i] = v[8 + i];
                 view.eye[i] = -(v[i] * v[3] + v[4 + i] * v[7] + v[8 + i] * v[11]);
+            }
+            if (!std::memcmp(views + 0x22C, gCovered.over, sizeof(gCovered.over))) {  // where the game keeps the matrix v was made from
+                const float *const m = gCovered.world, x = p[0] * gCovered.wider, y = p[5] * gCovered.wider;
+                for (int i = 0; i < 3; i++) view.right[i] = -m[4 * i] / x, view.up[i] = m[4 * i + 1] / y, view.back[i] = -m[4 * i + 2], view.eye[i] = m[4 * i + 3];
             }
             view.depthA = p[10], view.depthB = p[11];
             if (u8* const buffer = At<u8*>(context, 0x978))

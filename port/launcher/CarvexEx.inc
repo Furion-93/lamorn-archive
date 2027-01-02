@@ -176,15 +176,12 @@ void GAME CarvexFrame(u8* world, float seconds) {
     u8* const phases = heart ? At<u8*>(heart, kPhases) : nullptr;
     const bool enters = Entrance(world, seconds), waits = Waits(world, seconds, figure && phases && core);
     Cover(waits || (enters && gEx.cut && gEx.cut->shot == Shot::Hidden));
-    if (gRun.blow) gEx.bursts = true;
-    else if (gEx.bursts) gEx.shows = 0;
-    gEx.tone = gRun.blow && gEnd == End::Shows ? kDeep : 1;
     if (enters) {
         if (gEx.step >= kBoth && gEx.acts && !std::exchange(gCarvex.second, true)) Fires(world, kSecondVines), port::Log("excarvex: both vines grow");
         return;
     }
+    LastHit();
     if (gRun.won) {
-        port::SoundDark(0);
         if (figure && gEnd == End::Shows) gEx.shows = std::max(0.0f, gEx.shows - seconds / kGoesOut), Seen(figure, seconds);
         return;
     }
@@ -203,7 +200,7 @@ void GAME CarvexFrame(u8* world, float seconds) {
     const float by = gEx.fury ? kCarvexFurious : kCarvexPaces[phase];
     Hastens(figure, by, &gEx.set), HastensVines(world, core, by), Closes(core, phase);
     if (!gRun.blow) Joins(world, core, phase, seconds), Warns(world, core, phase, seconds);
-    gEx.pace = gEx.tone = Holds(), Heart();
+    Holds(seconds), Heart();
     gEx.shows = std::min(1.0f, gEx.shows + seconds);
     Seen(figure, seconds);
     LogEx(health);

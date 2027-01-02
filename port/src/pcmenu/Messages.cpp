@@ -259,6 +259,17 @@ bool GameText(const std::string& key, std::u16string* text) {
     return true;
 }
 
+std::u16string ScanText(const std::vector<std::string>& pages) {
+    std::u16string text;
+    for (const std::string& page : pages) {
+        if (!text.empty()) text += {0xE, 0, 4, 0};
+        for (char16_t c : FittedMarked(page))
+            if (c == kMark || c == kEnd) ColourTag(&text, c == kMark);
+            else text += c;
+    }
+    return text;
+}
+
 void Progress(const char* key, const std::string& value, int percent) {
     gRunning.key = key;
     if (key) gRunning.value = value, gRunning.percent = percent;

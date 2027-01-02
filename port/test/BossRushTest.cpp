@@ -18,7 +18,7 @@ float sEnergy = 99;
 double sAt[3] = {50, 0, 50}, sPlace[3] = {50, 0, 50};  // in the room, in the world
 int sChanges = 0;
 int sBeaten[kEx], sWays = 0, sFilled = 0, sAmmo = 0, sBegun = 0, sSaves = 0, sLeft = 0;
-u8 sTimer[0x20], sTimerInfo[0x20], sRelay[0x20], sRelayInfo[0x40], sFolk[kFolks][0x20], sFolkInfo[kFolks][0x20];
+u8 sTimer[0x20], sTimerInfo[0x20], sRelay[0x20], sRelayInfo[0x40], sFolk[kFolks][0x20], sFolkInfo[kFolks][0x20], sPoints[std::size(kPoints)][0x20], sPointsInfo[std::size(kPoints)][0x20];
 Link sLinks[10];
 u8 sHolder[0x40], sHolderInfo[0x20], sMusic[0x40], sMusicInfo[0x20], sMusicData[0x20];
 int sPlayed = 0;
@@ -116,6 +116,7 @@ u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u
     }
     if (component == sRelay) {
         CHECK(state == kFires);
+        if (sLinks[0].message == kSleep && sLinks[0].target >= 0x600) return sPoints[sLinks[0].target - 0x600][0x1C] = 0xC3, 0;
         for (const Link& l : sLinks) {
             CHECK(l.state == kFires || !l.state);
             if (!l.state) continue;
@@ -228,6 +229,10 @@ int main() {
     for (int i = 0; i < kFolks; i++) {
         At<u8*>(sWorld, 0x570160 + 16 * (0x400 + i)) = sFolk[i], At<u32>(sFolk[i], 0x18) = 0x400 + i, sFolk[i][0x1C] = 0xDB, At<u8*>(sFolk[i], 0x10) = sFolkInfo[i];
         std::memcpy(sFolkInfo[i] + 0x10, kFolk[i].bytes, 16);
+    }
+    for (size_t i = 0; i < std::size(kPoints); i++) {
+        At<u8*>(sWorld, 0x570160 + 16 * (0x600 + i)) = sPoints[i], At<u32>(sPoints[i], 0x18) = 0x600 + (u32)i, sPoints[i][0x1C] = 0xDB, At<u8*>(sPoints[i], 0x10) = sPointsInfo[i];
+        std::memcpy(sPointsInfo[i] + 0x10, kPoints[i].bytes, 16);
     }
     At<u8*>(sWorld, 0x570160 + 16 * 0x500) = sMusic, At<u32>(sMusic, 0x18) = 0x500, sMusic[0x1C] = 0xDB, At<u8*>(sMusic, 0x10) = sMusicInfo, At<u8*>(sMusic, 0x30) = sMusicData;
     std::memcpy(sMusicInfo + 0x10, kMusic.bytes, 16);
@@ -529,12 +534,13 @@ int main() {
     CHECK(sWays == ways + 1 && kBosses[Order()[0]].room.Is(sTo) && gRunSave[0] == begins && gFightSave[0] != begins && !gRun.clock);
     sLeft = sPlayed = 0, gBests.clear();
     for (auto& folk : sFolk) folk[0x1C] = 0xDB;
+    for (auto& point : sPoints) point[0x1C] = 0xDB;
     at(40), Arrive(), Pass(8), sBeaten[Order()[0]] = 1, ways = sWays;
     CHECK(kBosses[Order()[0]].room.Is(sRoom.bytes) && Near(gRun.clock, 8));
     const int kept = gFightSave[0];
     Pass(kGoes + 2);
     CHECK(sWays == ways + 1 && kRest.Is(sTo) && gRun.now == 1 && gRun.rests && !gRun.rested && gFightSave[0] == kept);
-    CHECK(!sLeft && gBests.empty());
+    CHECK(!sLeft && gBests.empty() && std::all_of(std::begin(sPoints), std::end(sPoints), [](const u8* c) { return c[0x1C] == 0xDB; }));
     port::nvn::Mood mood;
     CHECK(!mp4x_bossrush_mood(&mood));  // on the way there
     sRelay[0x1C] = 0, Arrive(), Pass(0.05);
@@ -547,8 +553,23 @@ int main() {
     CHECK(sLeft == 3 && sFolk[4][0x1C] == 0xC3);
     sFolk[1][0x1C] = 0xDB, Pass(0.05);
     CHECK(sLeft == 4 && sFolk[1][0x1C] == 0xC3);
+    // a scan cannot start the scene of the statue, and the doors say nothing; a door wakes its point again
+    const auto shut = [] { return std::all_of(std::begin(sPoints), std::end(sPoints), [](const u8* c) { return c[0x1C] == 0xC3; }); };
+    CHECK(shut() && sLinks[0].message == 5 && sLinks[9].target == 77);
+    sPoints[3][0x1C] = 0xDB, Pass(0.5);
+    CHECK(shut());
     sEnergy = 40, Pass(9);
     CHECK(sLeft == 4 && sPlayed == 1);
+    // the statue tells of the next boss: the words, how to beat him, and how it went so far
+    const std::string next = kBosses[Order()[1]].name;
+    std::vector<std::string> told = mp4x_bossrush_statue();
+    CHECK(told.size() == 3 && told[0].find(NextBoss()) == 1 && told[0].find(port::message::InGameLanguage(("R_RushWords_" + next).c_str())) != told[0].npos);
+    CHECK(told[1].find(port::message::InGameLanguage(("R_RushHint_" + next).c_str())) != told[1].npos && told[2].find("2 / 2") != told[2].npos);
+    const Foe earlier = Foes()[next];
+    KeepFoe(false), TellStatue(), told = mp4x_bossrush_statue();
+    CHECK(Foes()[next].defeats == earlier.defeats + 1 && Near(Foes()[next].best, earlier.best));
+    CHECK(told[2].find("\1" + std::to_string(earlier.defeats + 1) + "\2") != told[2].npos);
+    CHECK(Foes()[kBosses[Order()[0]].name].best > 0);  // the one that fell
     auto standing = Standing();
     CHECK(standing.size() == 2 && standing[1].value == Time(gRun.clock) && standing[0].value == Time(gRun.split[0]));
     gBests = {gRun.split[0] + 4.2, 99}, standing = Standing();

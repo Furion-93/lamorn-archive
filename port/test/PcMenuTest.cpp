@@ -658,6 +658,10 @@ int main(int, char**) {
         CHECK(message::GameText("Port_Memo0", &text) && !text.compare(0, 5, std::u16string({0xE, 0, 2, 2, 200})));
         Reset(MessageSize);
         CHECK(message::GameText("Port_Memo0", &text) && !text.compare(0, 10, u"Controller"));  // an older one is still there
+        // the pages of the scan visor: the game's own page end between them, the heading in the colour of what matters
+        CHECK(message::ScanText({"\1Varmis\2\nA", "B"}) == on + u"Varmis" + off + u"\nA" + std::u16string({0xE, 0, 4, 0}) + u"B" && message::ScanText({}).empty());
+        for (const char* boss : {"aberax", "fury", "archive", "volt", "ice", "pool", "core", "mines", "varmis", "finale"})
+            CHECK(!message::InGameLanguage((std::string("R_RushWords_") + boss).c_str()).empty());
         message::Show("R_MsgTv");
         CHECK(seen(1200, false).empty() && !message::Next(1280, 720, &picture, &alpha));
         CHECK(seen(500, false).empty() && shows(1280, 720) && !picture->corner && !message::ForGame(&seconds));  // no world took it: drawn

@@ -47,6 +47,7 @@ using u32 = uint32_t;
 using u64 = uint64_t;
 using i64 = int64_t;
 
+std::vector<std::string> mp4x_bossrush_statue();  // BossRush.cpp
 extern "C" {
 GAME u64 __real__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message, float f);
 GAME u64 __real__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message);                    // slider
@@ -899,6 +900,10 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
     if (ListText(key, out) || AchText(key, out) || CountText(key, in, out)) return true;
     if (!BikeSource(key).empty()) return *out = BikeLeads(key) + in, true;
     if (key == "Port_Version") return *out = port::pcmenu::VersionText(MP4_RELEASE, MP4_BUILD, std::getenv("MP4X_VERSION")), true;
+    if (key == "CT_3040_LastLamornStatue") {  // in the boss rush it tells of the next boss
+        const std::vector<std::string> pages = mp4x_bossrush_statue();
+        return !pages.empty() && (*out = port::message::ScanText(pages), true);
+    }
     if (key == "HUD_ViolaSpeedLimitedArea") return *out = settings::Value(settings::BikeLimit) ? in : u"", true;
     if (const int title = TitleRowOf(key); title >= 0) {
         const TitleRows now = TitlesNow();

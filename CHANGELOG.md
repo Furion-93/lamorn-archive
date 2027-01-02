@@ -38,6 +38,7 @@ What changed for players and for people who work on the code. The newest changes
 - **Vi-O-La page:** it has a picture of the bike in the pause menu instead of the amiibo sign
 - **PC Settings at a glance:** long pages show where you are with the game's own bar, and rows that open a page have an arrow. A number beside it says how
   many settings are changed there. "Restart Now" shows how many changes wait for it, and which
+- **Descriptions in PC Settings:** some were longer than the three lines the pause menu has room for and were cut off. They are shorter now, in all languages
 
 ## v0.5.0 (2027-01-01)
 

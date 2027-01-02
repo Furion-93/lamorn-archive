@@ -39,6 +39,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Seite „Vi-O-La“:** Im Pausemenü steht dort ein Bild des Motorrads statt des amiibo-Zeichens
 - **PC-Einstellungen auf einen Blick:** Lange Seiten zeigen mit dem Balken des Spiels, wo man ist, und Zeilen, die eine Seite öffnen, haben einen Pfeil.
   Eine Zahl daneben sagt, wie viele Einstellungen dort geändert sind. „Jetzt neu starten“ zeigt, wie viele Änderungen darauf warten, und welche
+- **Beschreibungen in den PC-Einstellungen:** Manche waren länger als die drei Zeilen, die im Pausemenü Platz haben, und wurden abgeschnitten. Sie sind jetzt
+  kürzer, in allen Sprachen
 
 ## v0.5.0 (2027-01-01)
 

@@ -27,7 +27,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Schwerere Herausforderung, behoben:** Nach einem Hänger beim Auftritt des Bosses konnten die Anzeigen den ganzen Kampf über fehlen
 - **Schwerere Herausforderungen, flüssiger:** Die Zeitlupe beim Phasenwechsel und beim letzten Treffer setzt weich ein statt schlagartig, und Ton und Musik
   werden nicht mehr tiefer. Die Aura des Bosses bleibt auch sichtbar, wenn du beim Anvisieren schnell zur Seite springst
-- **Boss-Rush, Zwischenraum:** Ein Scan der Statue startet keine Szene der Geschichte mehr. Er zeigt jetzt im Scan-Visier die Akte des nächsten Bosses:
+- **Prüfung der Lamorn:** Der Boss-Rush hat jetzt einen eigenen Namen, in allen Sprachen. Spielstände und Bestzeiten bleiben
+- **Prüfung der Lamorn, Zwischenraum:** Ein Scan der Statue startet keine Szene der Geschichte mehr. Er zeigt jetzt im Scan-Visier die Akte des nächsten Bosses:
   Worte der Lamorn, die Schwachstelle, deine Bestzeit gegen ihn und deine Niederlagen. Zeiten und Niederlagen zählen ab dieser Version
 - **Drohnen im Basislager:** Sie summen, solange Samus die Hand auf ihnen hat, und der Ton beim Benutzen ist besser zu hören
 - **Klareres Pausemenü:** Nicht gewählte Zeilen sind heller, und die Namen in der Datenbank haben einen dunklen Rand. Unter L und R stehen die Namen

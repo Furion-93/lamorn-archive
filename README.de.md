@@ -135,7 +135,7 @@ weitgehend wie auf der Konsole; was du änderst, bestimmst du selbst.
     5 davon
   - **Kleine Kristalle** können auch Gegenstände enthalten, die Weltkarte markiert die mit einem Einzel-Gegenstand; **Kristallfarben** zeigen, was drin ist.
   - **Progressive Schüsse:** Jeden der drei Elementschüsse gibt es dreimal, mit jedem Fund wird er stärker
-- **Boss-Rush:** bis zu zehn Bosse deiner Wahl nacheinander, mit voller Ausrüstung, gegen die Uhr und deine Bestzeit. Vor jedem Kampf
+- **Boss-Rush**, ab der nächsten Version „Prüfung der Lamorn“: bis zu zehn Bosse deiner Wahl nacheinander, mit voller Ausrüstung, gegen die Uhr und deine Bestzeit. Vor jedem Kampf
   gibt es einen Raum zum Ausruhen, mit einem Tipp zum Boss. Einen Lauf kannst du neu starten oder aufgeben; der Modus hat eigene Spielstände
   - **Im Basislager:** Eine Drohne startet dort einen Lauf aus deinem eigenen Spiel, gegen die Bosse, die du schon besiegt hast, und bringt
     dich danach zurück. Standardmäßig aus

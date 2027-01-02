@@ -1,5 +1,7 @@
 #include "ShaderEdits.h"
 
+#include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -26,6 +28,46 @@ int Location(const std::string& line) {
     return std::sscanf(line.c_str(), "layout(location = %d)", &loc) == 1 ? loc : -1;
 }
 bool Word(char c) { return std::isalnum((unsigned char)c) || c == '_'; }
+
+constexpr std::string_view kComponents = "xyzw";
+// The components of each out_attr<n> a stage writes, one bit each; whole vectors (also through an index) count as all four
+std::array<uint8_t, 32> WrittenComponents(std::string_view text) {
+    std::array<uint8_t, 32> written{};
+    constexpr std::string_view kOut = "out_attr";
+    for (size_t at = text.find(kOut); at != std::string_view::npos; at = text.find(kOut, at)) {
+        const bool own = at == 0 || !Word(text[at - 1]);
+        at += kOut.size();
+        size_t loc = 0, digits = 0;
+        for (; at < text.size() && std::isdigit((unsigned char)text[at]); at++, digits++) loc = loc * 10 + (size_t)(text[at] - '0');
+        if (!own || !digits || loc >= written.size()) continue;
+        if (at < text.size() && text[at] == '[') at = std::min(text.find(']', at), text.size() - 1) + 1;
+        if (text.substr(at, 1) == ";" || text.substr(at, 3) == "[];") continue;  // its declaration
+        const size_t c = text.substr(at, 1) == "." && at + 2 < text.size() && !Word(text[at + 2]) ? kComponents.find(text[at + 1]) : std::string_view::npos;
+        written[loc] |= c == std::string_view::npos ? 15 : (uint8_t)(1u << c);
+    }
+    return written;
+}
+
+// Reads of single components nobody writes become constants
+std::string MissingComponents(std::string src, const std::array<uint8_t, 32>& written) {
+    constexpr std::string_view kIn = "in_attr";
+    std::string out;
+    size_t done = 0;
+    for (size_t at = src.find(kIn); at != std::string::npos; at = src.find(kIn, at)) {
+        const size_t from = at;
+        at += kIn.size();
+        size_t loc = 0, digits = 0;
+        for (; at < src.size() && std::isdigit((unsigned char)src[at]); at++, digits++) loc = loc * 10 + (size_t)(src[at] - '0');
+        if ((from && Word(src[from - 1])) || !digits || loc >= written.size() || !written[loc] || written[loc] == 15) continue;
+        if (at + 2 >= src.size() || src[at] != '.' || Word(src[at + 2])) continue;
+        const size_t c = kComponents.find(src[at + 1]);
+        if (c == std::string_view::npos || (written[loc] >> c & 1)) continue;
+        at += 2;
+        out.append(src, done, from - done).append(c == 3 ? "1.0" : "0.0");
+        done = at;
+    }
+    return done ? out.append(src, done) : src;
+}
 }  // namespace
 
 std::string MissingInputsToConstants(std::string src, const std::string& previous) {
@@ -56,7 +98,7 @@ std::string MissingInputsToConstants(std::string src, const std::string& previou
         changes.push_back({at, view.size(), "const " + t + " " + name + " = " + value + ";  // not written by the previous stage"});
     });
     for (size_t i = changes.size(); i-- > 0;) src.replace(changes[i].at, changes[i].size, changes[i].text);
-    return src;
+    return MissingComponents(std::move(src), WrittenComponents(previous));
 }
 
 std::string PatchIntegerTextures(std::string src, const std::vector<port::shader::TextureBinding>& list, uint64_t key, int first) {

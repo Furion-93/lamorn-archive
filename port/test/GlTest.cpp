@@ -437,6 +437,19 @@ static void TestMissingInputs() {
     CHECK(out.find("const vec4 in_attr1 = vec4(0.0, 0.0, 0.0, 1.0);") != std::string::npos);
     CHECK(out.find("const uvec2 in_attr3 = uvec2(0u);") != std::string::npos);
     CHECK(out.find("void main() {}") != std::string::npos);
+    // single components: undefined where the stage before leaves them out (Intel: black ground)
+    const std::string some = "layout(location = 6) out vec4 out_attr6;\nlayout(location = 7) out vec4 out_attr7;\nlayout(location = 8) out vec4 out_attr8;\nlayout(location = 16) out vec4 out_attr16;\n"
+                             "void main() {\n    out_attr6.y = F(r1);\n    out_attr6.z = F(r2);\n    out_attr7 = in_attr7[i];\n    out_attr16.x = F(r3);\n}\n";
+    const std::string reads = "layout(location = 6) flat in vec4 in_attr6;\nlayout(location = 7) in vec4 in_attr7;\nlayout(location = 8) in vec4 in_attr8;\nlayout(location = 16) in vec4 in_attr16;\n"
+                              "void main() {\n    r0 = U(in_attr6.x);\n    r1 = U(in_attr6.y);\n    r2 = U(in_attr6.w);\n    r3 = U(in_attr7.x);\n    r4 = U(in_attr16.x);\n    r5 = U(in_attr16.y);\n}\n";
+    const std::string whole = port::nvn::gl::PatchMissingInputs(reads, some);
+    CHECK(whole.find("r0 = U(0.0);") != std::string::npos);
+    CHECK(whole.find("r1 = U(in_attr6.y);") != std::string::npos);
+    CHECK(whole.find("r2 = U(1.0);") != std::string::npos);
+    CHECK(whole.find("r3 = U(in_attr7.x);") != std::string::npos);
+    CHECK(whole.find("r4 = U(in_attr16.x);") != std::string::npos);
+    CHECK(whole.find("r5 = U(0.0);") != std::string::npos);
+    CHECK(whole.find("layout(location = 6) flat in vec4 in_attr6;") != std::string::npos);
 }
 
 // CPU time of the calling thread (wall time where that clock does not exist)
@@ -3153,6 +3166,31 @@ static void Run() {
         CHECK(nvnMemoryPoolMapVirtual(&volumePool, 1, maps));
         CHECK(sample(1, 1, 0) == 0 && sample(2, 0, 1) == 0xFF0000);
         std::printf("sparse volume: pages in place\n");
+
+        // ASTC in a volume: devices that read ASTC need not do so in 3D textures (Intel). Four slices of one 8x8 block each
+        {
+            static Obj astcPool, astcVolume;
+            static std::vector<uint8_t> astcMem(0x10000);
+            pool(&astcPool, astcMem);
+            nvnTextureBuilderSetDefaults(&builder);
+            nvnTextureBuilderSetDevice(&builder, &device);
+            nvnTextureBuilderSetTarget(&builder, 2);
+            nvnTextureBuilderSetSize3D(&builder, 8, 8, 4);
+            nvnTextureBuilderSetFormat(&builder, 0x80 /*ASTC 8x8*/);
+            nvnTextureBuilderSetStorage(&builder, &astcPool, 0);
+            CHECK(nvnTextureInitialize(&astcVolume, &builder));
+            uint8_t slices[64];
+            for (int z = 0; z < 4; z++) voidExtent(slices + 16 * z, z & 1 ? 0xFFFF : 0, z & 2 ? 0xFFFF : 0, 0xFFFF, 0xFFFF);
+            CopyRegion whole{0, 0, 0, 8, 8, 4};
+            nvnTextureWriteTexels(&astcVolume, nullptr, &whole, slices);
+            nvnTexturePoolRegisterTexture(&texPool, 323, &astcVolume, nullptr);
+            for (int z = 0; z < 4; z++) {
+                const float c[3] = {0.5f, 0.5f, ((float)z + 0.5f) / 4};
+                const uint32_t seen = draw(10 /*3D*/, c);
+                std::printf("astc volume, slice %d: %06X\n", z, seen);
+                CHECK(seen == (0xFF0000u | (z & 1 ? 0xFFu : 0u) | (z & 2 ? 0xFF00u : 0u)));
+            }
+        }
 
         // compressed cube map: every face, not only the first
         static Obj cubePool, cube;

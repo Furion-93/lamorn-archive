@@ -111,6 +111,7 @@ struct Texture {
 };
 std::shared_ptr<Texture> MakeTexture(GLenum target, GLsizei levels, GLenum internal, GLsizei w, GLsizei h, GLsizei d, GLsizei samples,
                                      bool sparse = false);
+bool AstcVolumes();  // the device reads ASTC in 3D textures
 bool SparsePage(const Format& f, VkExtent3D* texels);  // of a volume; false: the device has none in this format
 void LogMemory();  // MP4_GPUMEM=<s>: every s seconds what takes the device's memory
 void CommitPages(Image& im, VkOffset3D offset, VkExtent3D extent, bool commit);

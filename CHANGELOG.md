@@ -6,6 +6,13 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Black ground in Sol Valley:** on some graphics cards the sand turned black wherever two kinds of ground meet, mostly away from lamps. Fixed and tested
+  on Intel Iris Xe. The black ground reported with an RX 9060 XT very likely has the same cause, but we could not test that card, so please tell us
+  ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
+- **Intel graphics (Vulkan):** textures with depth, which these cards cannot read in the game's own format, are now converted
+- **Sharp full screen (Windows):** with Windows scaling such as 125 % the picture was drawn smaller and enlarged. It now uses the real pixels of the screen.
+  This can cost speed on slow PCs
+- **Crash reports (Windows):** errors that a graphics driver handles itself no longer count as a crash in the log
 - **Charge Beam** (off by default): PC Settings > Game Mode > Charge Beam > Stronger. A full charge deals 50 in place of 30 damage, 58 in place of 35
   with the last upgrade. Many of you said that charging is not worth it, and we measured it: in the original, tapping deals more damage in the same time
 - **Sound no longer too quiet on stereo (Windows):** since v0.4.2 the game was about 10 dB too quiet on headphones, monitors and stereo speakers.

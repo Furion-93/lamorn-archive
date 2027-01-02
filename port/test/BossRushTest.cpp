@@ -97,6 +97,12 @@ int sCalled = -1;  // the phase whose vines Carvex called, from 0
 u8* sPhasesHere = nullptr;
 void __real_Fn_71009F7DA8(u8*, u8*, u64, u64, u64, u64, u64, u64) { sCalled = At<int>(sPhasesHere, 0x18); }
 void __real_fn_7100317204(u8*, u8*) { sTurned = At<int>(sPhasesHere, 0x18); }
+float sSpeed = 0;  // of a shot, by the curve it has
+void __real__Z10Init419BB0ffffffffP9Obj419BB0PhS1_(float, float, float, float, float, float, float, float, u8* flight, u8*, u8*) {
+    sSpeed = At<Faster::Key*>(At<u8*>(flight, kFlightProperties), kFlightSpeed + 0x18)->y;
+}
+int sGiven = 0;  // times something was left behind
+void __real_Fn_71006560C0(u8*, u8*, const u8*) { sGiven++; }
 void __real_Fn_71012162C4(u8*) {}
 u8* sArmsHere = nullptr;  // the relay that lets the drone be used
 int sArmed = 0;
@@ -990,6 +996,24 @@ int main() {
     CHECK(sTurned == kCarvexLast + 1 && At<int>(sPhases, kPhase) == kCarvexLast);
     At<int>(sPhases, kPhase) = 0, __wrap_fn_7100317204(sVineModel, sWorld), At<int>(sPhases, kPhase) = kCarvexLast;
     CHECK(sTurned == 0);
+    // his slow shots leave nothing when they are hit; a vine does, and another message goes on
+    static u8 sLeaves[0x20], sLeavesInfo[0x20], sHit[0x50];
+    At<u8*>(sLeaves, 0x10) = sLeavesInfo, At<u32>(sHit, 0x40) = kLeaves;
+    const auto left = [&](const Guid& which) { return std::memcpy(sLeavesInfo + 0x10, which.bytes, 16), sGiven = 0, __wrap_Fn_71006560C0(sLeaves, sWorld, sHit), sGiven; };
+    for (const Guid& seed : kSeeds) CHECK(left(seed) == 0);
+    CHECK(left(Guid("0b1ffc69c96860078e0a85644734e095")) == 1);
+    At<u32>(sHit, 0x40) = kFires;
+    CHECK(left(kSeeds[0]) == 1);
+    // and they fly faster, no other shot does; the curve stays as it was
+    static u8 sFlight[0x10], sFlightHas[0x100], sShot[0x30], sShotEntity[0x20], sShotInfo[0x20];
+    static Faster::Key sKey{0, 8, {}};
+    At<u8*>(sShot, 0x20) = sShotEntity, At<u8*>(sShotEntity, 0x10) = sShotInfo, At<u8*>(sFlight, kFlightProperties) = sFlightHas;
+    At<Faster::Key*>(sFlightHas, kFlightSpeed + 0x18) = &sKey, At<int>(sFlightHas, kFlightSpeed + 0x10) = 1;
+    const auto flies = [&](const Guid& which) {
+        return std::memcpy(sShotInfo + 0x10, which.bytes, 16), __wrap__Z10Init419BB0ffffffffP9Obj419BB0PhS1_(0.1f, 0, 0, 0, 0, 0, 0, 0, sFlight, sShot, sWorld), sSpeed;
+    };
+    for (const Guid& shot : kSlowShots) CHECK(Near(flies(shot), 8 * kShotPaces[kCarvexLast]) && sKey.y == 8);
+    CHECK(flies(kSeeds[0]) == 8);
     // his vines: in the last phases one that lies comes back while the core is open, once
     constexpr int kClosed = 2;
     static u8 sSecond[0x100], sHealths[2][0x100], sHealthInfo[2][0x20], sLefts[2][0x40], sTurns[2][0x140], sTurnsInfo[2][0x20];

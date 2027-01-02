@@ -349,6 +349,36 @@ void main() {
     c = pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)) + (Hash(ivec3(gl_FragCoord.xy, int(time * 60.0))) - 0.5) / 255.0;  // no bands
     color = vec4(clamp(c, 0.0, 1.0), was.a);
 })"};
+// What lies over her (weather::Cover), and the sampler for it
+GLuint BindCover(GLuint unit) {
+    static GLuint nearest = 0;
+    if (!nearest) {
+        glf.CreateSamplers(1, &nearest);
+        glf.SamplerParameteri(nearest, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glf.SamplerParameteri(nearest, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glf.SamplerParameteri(nearest, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glf.SamplerParameteri(nearest, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    }
+    static GLuint cover = 0;
+    static uint32_t version = 0;
+    static bool fresh = false;
+    static float heights[weather::Cover::kSize * weather::Cover::kSize];
+    if (!cover) {
+        glf.CreateTextures(GL_TEXTURE_2D, 1, &cover);
+        glf.TextureStorage2D(cover, 1, GL_R32F, weather::Cover::kSize, weather::Cover::kSize);
+        std::fill(std::begin(heights), std::end(heights), weather::Cover::kOpen);
+        fresh = true;
+    }
+    if (weather::CoverNow(&version, heights) || fresh) {
+        fresh = false;
+        glf.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        glf.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        glf.TextureSubImage2D(cover, 0, 0, 0, weather::Cover::kSize, weather::Cover::kSize, GL_RED, GL_FLOAT, heights);
+    }
+    glf.BindTextureUnit(unit, cover);
+    glf.BindSampler(unit, nearest);
+    return nearest;
+}
 void Weather(GpuState& g, const WeatherCmd& c) {
     static GLuint program = 0, copy = 0;
     static bool failed = false;
@@ -388,32 +418,7 @@ void Weather(GpuState& g, const WeatherCmd& c) {
                             e.depthA, e.depthB, part[0], part[1], c.shown.time, c.shown.drift, std::atan2(c.shown.strike[1] - e.eye[2], c.shown.strike[0] - e.eye[0]), l.cloud, l.haze, l.sand, l.rain, l.flash,
                             c.shown.leanX, c.shown.leanZ, c.shown.sandAt, c.shown.rainFlow, c.shown.sandFlow, c.shown.light[0], c.shown.light[1], c.shown.light[2]};
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
-    static GLuint nearest = 0;
-    if (!nearest) {
-        glf.CreateSamplers(1, &nearest);
-        glf.SamplerParameteri(nearest, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glf.SamplerParameteri(nearest, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glf.SamplerParameteri(nearest, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glf.SamplerParameteri(nearest, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    }
-    static GLuint cover = 0;
-    static uint32_t version = 0;
-    static bool fresh = false;
-    static float heights[weather::Cover::kSize * weather::Cover::kSize];
-    if (!cover) {
-        glf.CreateTextures(GL_TEXTURE_2D, 1, &cover);
-        glf.TextureStorage2D(cover, 1, GL_R32F, weather::Cover::kSize, weather::Cover::kSize);
-        std::fill(std::begin(heights), std::end(heights), weather::Cover::kOpen);
-        fresh = true;
-    }
-    if (weather::CoverNow(&version, heights) || fresh) {
-        fresh = false;
-        glf.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        glf.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-        glf.TextureSubImage2D(cover, 0, 0, 0, weather::Cover::kSize, weather::Cover::kSize, GL_RED, GL_FLOAT, heights);
-    }
-    glf.BindTextureUnit(2, cover);
-    glf.BindSampler(2, nearest);
+    const GLuint nearest = BindCover(2);
     glf.BindTextureUnit(1, depth);
     glf.BindSampler(1, nearest);
     static GLuint more = 0;

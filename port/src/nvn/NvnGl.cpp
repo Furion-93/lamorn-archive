@@ -7491,6 +7491,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "HudPass.inc"
 #include "SkyPass.inc"
 #include "WeatherPass.inc"
+#include "ZonePass.inc"
 #include "LampPass.inc"
 #include "TrailPass.inc"
 #include "DustPass.inc"

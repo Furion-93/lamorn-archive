@@ -56,6 +56,9 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
   kürzer, in allen Sprachen
 - **Falsche Antworten im Spielcode:** Elf Funktionen gaben auf dem PC einen falschen Wert zurück, zum Beispiel „ja“, obwohl nichts da war, oder keine
   Wartezeit, wo eine sein sollte. Gefunden durch den Vergleich mit dem Originalcode, eine sichtbare Auswirkung ist uns nicht bekannt
+- **Zonen im Sol-Tal** (WIP, ab Werk aus): PC-Einstellungen > Grafik > Sol-Tal. Schnee rund um den Eisgürtel, Asche mit glühenden Rissen rund um den
+  Flammenpfuhl und Gras rund um Fury Green statt überall Sand. Nur das Bild ändert sich. Was es auf einer echten Grafikkarte kostet, konnten wir noch
+  nicht messen: Schreib uns gern, wie es bei dir läuft
 
 ## v0.5.0 (2027-01-01)
 

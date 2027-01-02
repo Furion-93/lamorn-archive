@@ -79,6 +79,7 @@ static void CloseMap2() { sClosed++; }
 #include "port/BikeTune.h"
 #include "port/DayTime.h"
 #include "port/Weather.h"
+#include "port/Zones.h"
 
 namespace {
 int sSteps, sUpdates, sPosts;
@@ -393,6 +394,33 @@ void TestCover() {
     CHECK(over([](void*, const float f[3], float, float* h) { return *h = f[2] > 0 && f[2] < 1 ? 1.0f : 20.0f, true; }) == 1);
     cover.Forget();
     CHECK(height(5, 0) == Cover::kOpen);
+}
+
+// the zones there (port/Zones.h)
+void TestZones() {
+    using namespace port::zones;
+    for (const Place& p : kPlaces) {
+        CHECK(Share(p, p.x, p.z) == 1 && Share(p, p.x + p.whole - 1, p.z) == 1 && Share(p, p.x, p.z + p.gone + 1) == 0);
+        const float half = Share(p, p.x + (p.whole + p.gone) / 2, p.z);
+        CHECK(half > 0.45f && half < 0.55f && Share(p, 306, 234) == 0);  // none at the Chrono Tower
+    }
+    Air air;
+    const float snow[3] = {kPlaces[kSnow].x, 20, kPlaces[kSnow].z};
+    for (int i = 0; i < 20; i++) air.Step(0.1f, false, snow);
+    CHECK(air.Now().amount == 0);
+    for (int i = 0; i < 20; i++) air.Step(0.1f, true, snow);
+    CHECK(air.Now().amount == 1 && air.Now().eye[kSnow] == 1 && air.Now().eye[kAsh] == 0);
+    // what flies there stays in its place for one who walks, and comes along with one on the bike
+    Shown before = air.Now();
+    float at[3] = {snow[0] + 0.05f, 20, snow[2]};
+    air.Step(1 / 60.0f, true, at);
+    CHECK(std::abs(air.Now().drift[0] - before.drift[0] - 0.05f) < 0.001f);
+    before = air.Now(), at[0] += 0.5f;
+    air.Step(1 / 60.0f, true, at);
+    CHECK(air.Now().drift[0] - before.drift[0] < 0.13f && air.Now().drift[0] > before.drift[0] + 0.1f);
+    before = air.Now(), at[0] += 300;
+    air.Step(1 / 60.0f, true, at);
+    CHECK(air.Now().drift[0] == before.drift[0]);  // put there
 }
 
 // the time of day there (port/DayTime.h)
@@ -1567,6 +1595,7 @@ int main(int argc, char** argv) {
     TestCover();
     TestWeather();
     TestDayTime();
+    TestZones();
     TestRelief();
 
     // a save station: the shot of a chip that was found, then a word about journeys

@@ -958,6 +958,11 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   How they look: a drop is mixed in with the colour of the sky, not added (bright before the land, hardly seen before the clouds); its density follows gusts in world coordinates, the wind leans it (Move() in
   core/Weather.cpp, on top of Air's). Sand is mostly wisps (noise along the way the air moves, on shells around her), single grains only between them: many bright lines looked like rain. Beam() is the light of the bike on
   both, the same cone as in LampPass.inc. To tune the shader without linking the game again: let Weather() load it from a file when that changes (locally, not kept).
+- "Zones in Sol Valley" (port/Zones.h, ZonePass.inc, command OpZone; a trial, off): snow before the Ice Belt, ash before the Flare Pool, grass before Fury Green. A pass of our own before the
+  time of day, which dyes it too. The places are those of the levels' ways in, found in the tables of the packages. The place of each pixel comes from the depth; how light the game's sand is there says how much
+  light falls on it (its shadows are painted), and that goes on the new ground. What is land: red before green and blue (also under the violet of the psychic visor, which is in the picture by then: a narrower mask
+  left sand at the edges), the way it faces, and up to 70 m away daytime::Relief; she herself by her place. Only the picture: tyres, steps and enemies stay those of the desert. Flakes keep weather::Cover going,
+  so none fall under a roof; they come along on the bike (Air, as with the weather).
 - "Time of Day in Sol Valley" (port/DayTime.h, SkyPass.inc, command OpSky): a pass of our own before the weather's, over the finished picture. Sky is depth 1 (the far mountains
   are level with a depth of their own, about 10 km away), it is dyed and keeps the game's clouds: they are pale, the sky is violet. Everything else is dyed too, except cold strong
   colours near by (lamps, crystals, shots: the desert has none). Colours come from DayTime.cpp; the weather gets them as Shown::light, which fills its 32 uniforms: more go through PassMore, see below.

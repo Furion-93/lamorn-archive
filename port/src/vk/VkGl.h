@@ -23,13 +23,19 @@ void ForgetMissing();
 // The picture waits for everything (a cut of a scene, a loading screen): the largest shaders are compiled first and on all cores,
 // else the smallest first and on some of them. Every present says it anew
 void AllAtOnce(bool all);
-// A draw was left out because this program (glCreateProgram) is not linked yet: its link goes before those nothing has asked for
-void HurryProgram(unsigned program, bool effect);
+void LaterAtOnce(bool all);  // with AllAtOnce: the loading screen waits for what can wait elsewhere (after a new driver: the whole shader cache), so that may use as many threads as a room's work
+// Who asks for a program, the least urgent first: a list of what may come (or the port for itself), the game that has made an object of it for a
+// room, an object that is missing until then, an effect that is, a draw that cannot be left out and will wait
+enum class Asks { List, Room, Object, Effect, Needed };
+// This program (glCreateProgram) is not linked yet: its link goes before those of less urgent ones
+void HurryProgram(unsigned program, Asks asks);
 // A draw with this linked program comes soon: its shaders are compiled before what can wait. raster: what the vertex shader is
 // compiled for: depth 0..1 (else -1..1) | depth clamp << 1 | polygon mode (0 points, 1 lines, 2 filled) << 2
-void PrepareProgram(unsigned program, unsigned raster);
-// The game has made an object of this linked program, so it will be drawn soon: threads make the pipelines it was drawn with
-// before, also in earlier starts, if the driver has them in its cache. name: the same for the same program in every start
+constexpr unsigned kUsualRaster = ~0u;  // as in the draws before
+void PrepareProgram(unsigned program, unsigned raster, Asks asks);
+bool ShadersReady(unsigned program, unsigned raster);  // nothing to hurry any more
+// The game has made an object of this linked program, so it will be drawn soon: threads compile its shaders (Asks::Room) and make the
+// pipelines it was drawn with before, also in earlier starts, if the driver has them in its cache. name: the same for the same program in every start
 void PrepareStates(unsigned program, uint64_t name);
 uint64_t StatesTaken();  // tests: pipelines a draw found made by PrepareStates
 int CompilesOpen();   // shaders and pipelines the threads have not finished, whoever asked for them

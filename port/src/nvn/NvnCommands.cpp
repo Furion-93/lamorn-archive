@@ -582,7 +582,7 @@ bool RenderAllowed(const GpuState& g) {
     return g.renderCondition == 0 ? a == b : a != b;
 }
 
-// Does a draw or dispatch in there use a program gl::Announce has not seen? Nearly always not, so this looks at nothing else
+// Does a draw or dispatch in there use a program gl::Announce has not seen, or would see again? Nearly always not, so this looks at nothing else
 bool NewPrograms(const uint8_t* p, int depth, const ProgramImpl** bound) {
     if (!p || depth > 16) return false;
     for (;;) {
@@ -610,7 +610,7 @@ bool NewPrograms(const uint8_t* p, int depth, const ProgramImpl** bound) {
         case OpDrawIndirect:
         case OpDispatch:
         case OpDispatchIndirect:
-            if (*bound && (*bound)->announced != (*bound)->generation + 1) return true;
+            if (*bound && ((*bound)->announced != (*bound)->generation + 1 || (*bound)->announceAgain)) return true;
             break;
         default: break;
         }
@@ -622,7 +622,7 @@ bool NewPrograms(const uint8_t* p, int depth, const ProgramImpl** bound) {
 struct LookAhead {
     std::vector<gl::ComingProgram> programs;
     void Add(GpuState& g, const DrawCmd* d) {
-        if (!g.program || g.program->announced == g.program->generation + 1) return;
+        if (!g.program || (g.program->announced == g.program->generation + 1 && !g.program->announceAgain)) return;
         gl::ComingProgram c;
         if (!gl::Coming(g, d, &c)) return;
         for (auto& o : programs)

@@ -59,7 +59,7 @@ void OwnPrograms() {
         GLint complete = GL_TRUE;
         if (s.program) glf.GetProgramiv(s.program, 0x91B1 /*GL_COMPLETION_STATUS_KHR*/, &complete);
         if (!complete) continue;
-        if (gVulkan && s.program) vk::PrepareProgram(s.program, 2 << 2);
+        if (gVulkan && s.program) vk::PrepareProgram(s.program, 2 << 2, vk::Asks::Room);
         linking.erase(linking.begin() + (ptrdiff_t)i--);
     }
     for (PassShader* s : PassShader::All()) {

@@ -14,13 +14,15 @@ bool PipelineReady(unsigned) { return true; }
 bool MissingReady() { return true; }
 void ForgetMissing() {}
 void AllAtOnce(bool) {}
+void LaterAtOnce(bool) {}
 void SetSlowCompile(int) {}
 void PrepareStates(unsigned, uint64_t) {}
 uint64_t StatesTaken() { return 0; }
 int CompilesOpen() { return 0; }
 bool DriverFresh() { return false; }
-void HurryProgram(unsigned, bool) {}
-void PrepareProgram(unsigned, unsigned) {}
+void HurryProgram(unsigned, Asks) {}
+void PrepareProgram(unsigned, unsigned, Asks) {}
+bool ShadersReady(unsigned, unsigned) { return true; }
 void DrawableSize(int* w, int* h) { *w = *h = 0; }
 void Swap(int, unsigned) {}
 int HdrKind() { return 0; }

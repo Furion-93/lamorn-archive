@@ -490,13 +490,27 @@ void BindDescriptors(const Program& prog, bool compute) {
     }
 }
 
+// MP4_VKSALT=<1..65535>: the driver sees shaders it has never compiled, so a start is like the first on a new PC although its own
+// cache on disk knows them all (tests). Only the tool's version number in the header changes.
+VkShaderModule Module(const std::vector<uint32_t>& code) {
+    static const uint32_t salt = [] {
+        const char* v = std::getenv("MP4_VKSALT");
+        return v ? (uint32_t)std::atoi(v) & 0xFFFF : 0u;
+    }();
+    VkShaderModuleCreateInfo ci{VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
+    ci.codeSize = code.size() * 4, ci.pCode = code.data();
+    std::vector<uint32_t> salted;
+    if (salt && code.size() > 2) salted = code, salted[2] ^= salt, ci.pCode = salted.data();
+    VkShaderModule m = VK_NULL_HANDLE;
+    Ok(vk.CreateShaderModule(gDev.device, &ci, nullptr, &m), "vkCreateShaderModule");
+    return m;
+}
+
 // the modules and the layout of a linked program
 bool MakeLayout(Program& prog) {
     for (const auto& s : prog.p.stages) {
-        VkShaderModuleCreateInfo ci{VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
-        ci.codeSize = s.code.size() * 4, ci.pCode = s.code.data();
-        VkShaderModule m = VK_NULL_HANDLE;
-        if (!Ok(vk.CreateShaderModule(gDev.device, &ci, nullptr, &m), "vkCreateShaderModule")) return prog.p.ok = false;
+        const VkShaderModule m = Module(s.code);
+        if (!m) return prog.p.ok = false;
         prog.modules.push_back(m);
     }
     return (prog.layout = LayoutFor(prog.p)) != nullptr || (prog.p.ok = false);
@@ -616,15 +630,17 @@ void SlowCompile(int shaders) {
     if (gDev.slowCompile > 0) std::this_thread::sleep_for(std::chrono::milliseconds(gDev.slowCompile * shaders));
 }
 
-// The drawing thread waits for a compiler: counted as pipelines, and with MP4_HITCHLOG=<ms> a line for each
+// The drawing thread waits for a compiler: counted as pipelines, and a line for each: of 20 ms or more, with MP4_HITCHLOG=<ms> of 2
 struct DrawWaits {
-    explicit DrawWaits(const char* w) : what(w), hitch(nvn::gl::kHitchPipeline, 0), start(std::chrono::steady_clock::now()) {}
+    explicit DrawWaits(const char* w, uint64_t n = 0) : what(w), name(n), hitch(nvn::gl::kHitchPipeline, 0), start(std::chrono::steady_clock::now()) {}
     ~DrawWaits() {
-        if (!nvn::gHitchDetails.load(std::memory_order_relaxed)) return;
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-        if (ms >= 2) port::Log("hitch: drawing waited %.1f ms for %s", ms, what);
+        static int lines = 0;
+        if (!nvn::gHitchDetails.load(std::memory_order_relaxed) && (ms < 20 || ++lines > 100)) return;
+        if (ms >= 2) port::Log("hitch: drawing waited %.1f ms for %s, program %016llx", ms, what, (unsigned long long)name);
     }
     const char* what;
+    uint64_t name;
     nvn::HitchTimer hitch;
     std::chrono::steady_clock::time_point start;
 };
@@ -806,10 +822,11 @@ VkPipeline FromParts(Program& prog, const PipelineKey& k, bool wait) {
                                                 {"shaders (vertex runs, pixel not begun)", "shaders (vertex runs, pixel runs)", "shaders (vertex runs)"},
                                                 {"shaders (pixel not begun)", "shaders (pixel runs)", "shaders"}};
         static thread_local char what[200];
-        const int64_t asked = prog.parts->hurried;
         const int64_t now = std::chrono::steady_clock::now().time_since_epoch().count();
-        std::snprintf(what, sizeof(what), "%s, hurried %.1f ms ago, open %s", kLate[began][pixel.state.load()], asked ? (now - asked) / 1e6 : -1.0, WorkOpen().c_str());
-        DrawWaits waits(what);
+        const auto ago = [now](int64_t at) { return at ? (double)(now - at) / 1e6 : -1.0; };
+        std::snprintf(what, sizeof(what), "%s, seen coming %.1f ms ago, made by the game %.0f ms ago, open %s", kLate[began][pixel.state.load()], ago(prog.parts->hurried),
+                      ago(prog.parts->made), WorkOpen().c_str());
+        DrawWaits waits(what, prog.name);
         if (!RunPart(*prog.parts, pixel, true, key)) pixel.state.wait(Line::kRuns);
         if (!RunPart(*prog.parts, *front, false, key)) front->state.wait(Line::kRuns);
     }
@@ -974,7 +991,7 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
         }
         return VK_NULL_HANDLE;
     }
-    DrawWaits drawWaits("a whole pipeline");  // also for a thread
+    DrawWaits drawWaits(prog.p.stages.size() > 2 ? "a whole pipeline of more than two shaders" : "a whole pipeline", prog.name);  // also for a thread
     int waits = Line::kWaits;
     if (l.state.compare_exchange_strong(waits, Line::kRuns)) {  // no thread has begun with it
         l.line = MakePipeline(prog, k);
@@ -1154,10 +1171,8 @@ std::shared_ptr<Parts> MakeParts(const Linked& p) {
         if (s.stage != VK_SHADER_STAGE_VERTEX_BIT && s.stage != VK_SHADER_STAGE_FRAGMENT_BIT) return nullptr;
     auto parts = std::make_shared<Parts>();
     for (const auto& s : p.stages) {
-        VkShaderModuleCreateInfo ci{VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
-        ci.codeSize = s.code.size() * 4, ci.pCode = s.code.data();
-        VkShaderModule m = VK_NULL_HANDLE;
-        if (!Ok(vk.CreateShaderModule(gDev.device, &ci, nullptr, &m), "vkCreateShaderModule")) return nullptr;
+        const VkShaderModule m = Module(s.code);
+        if (!m) return nullptr;
         parts->modules.push_back(m), parts->stages.push_back(s.stage), parts->words.push_back(s.words);
     }
     return (parts->layout = LayoutFor(p)) ? parts : nullptr;
@@ -1168,16 +1183,22 @@ size_t Parts::Weight(bool pixel) const {
         if ((stages[i] == VK_SHADER_STAGE_FRAGMENT_BIT) == pixel) n += words[i];
     return n;
 }
-void CompileParts(const std::shared_ptr<Parts>& parts, bool hurried) {
-    const uint32_t front = gLastFront.load(std::memory_order_relaxed);  // most likely the next draw's
-    if (hurried) StartWork([parts, front] { RunPart(*parts, *parts->Front(front), false, front); }, parts->Weight(false));
+void CompileParts(const std::shared_ptr<Parts>& parts, bool hurried, Asks asks) {
+    const uint32_t front = UsualFront();
+    if (hurried) StartWork([parts, front] { RunPart(*parts, *parts->Front(front), false, front); }, parts->Weight(false), asks);
     // the pixel shader is nearly always the large one: with it first another thread has the other meanwhile
     if (RunPart(*parts, parts->pixel, true, front) | RunPart(*parts, *parts->Front(front), false, front)) StoreNowAndThen();
 }
-void HurryParts(const std::shared_ptr<Parts>& parts, uint32_t key) {
-    parts->hurried = std::chrono::steady_clock::now().time_since_epoch().count();
-    if (parts->pixel.state == Line::kWaits) StartWork([parts, key] { RunPart(*parts, parts->pixel, true, key); }, parts->Weight(true));
-    if (parts->Front(key)->state == Line::kWaits) StartWork([parts, key] { RunPart(*parts, *parts->Front(key), false, key); }, parts->Weight(false));
+uint32_t UsualFront() { return gLastFront.load(std::memory_order_relaxed); }  // most likely the next draw's
+void HurryParts(const std::shared_ptr<Parts>& parts, uint32_t key, Asks asks) {
+    if (asks == Asks::Room || (asks > Asks::Room && parts->pixel.asks < (int)asks)) (asks == Asks::Room ? parts->made : parts->hurried) = std::chrono::steady_clock::now().time_since_epoch().count();
+    const auto start = [&](Line& l, bool pixel) {
+        int was = l.asks;
+        while (was < (int)asks && !l.asks.compare_exchange_weak(was, (int)asks)) {}
+        if (was >= (int)asks || l.state != Line::kWaits) return;  // it is in that queue, or done
+        StartWork([parts, key, pixel] { RunPart(*parts, pixel ? parts->pixel : *parts->Front(key), pixel, key); }, parts->Weight(pixel), asks);
+    };
+    start(parts->pixel, true), start(*parts->Front(key), false);
 }
 
 // ============================================================================ outside of passes
@@ -1365,8 +1386,9 @@ bool Prepared(GLenum mode) {
 
 // ---- States.inc for the others
 void MakeAhead(const std::shared_ptr<Program>& p, uint64_t name) {
-    if (p->name || !Remembers() || !Ready(*p) || p->compute) return;
-    p->name = name;
+    if (p->name || !Ready(*p) || p->compute) return;
+    p->name = name;  // also for the log
+    if (!Remembers()) return;
     std::vector<PipelineKey> known;
     {
         std::lock_guard<std::mutex> lock(gKnown.mutex);
@@ -1379,7 +1401,7 @@ void MakeAhead(const std::shared_ptr<Program>& p, uint64_t name) {
     // ~Program ends all lines, and with them this
     StartWork([all = std::move(all), prog = p.get()] {
         for (const auto& [k, l] : all) MakeQuick(*prog, k, *l);
-    }, 1);
+    }, 1, Asks::Room);
 }
 uint64_t StatesTaken() { return gStatesTaken; }
 
@@ -1464,7 +1486,7 @@ void StartCompute(Program& prog) {
     prog.compute = std::make_shared<Line>();
     StartWork([l = prog.compute, module = prog.modules[0], layout = prog.layout->layout] {  // ~Program waits for it
         if (MakeCompute(*l, module, layout)) StoreNowAndThen();
-    }, Words(prog.p));
+    }, Words(prog.p), Asks::Needed);  // no dispatch can be left out
 }
 
 void Dispatch(GLuint x, GLuint y, GLuint z) {

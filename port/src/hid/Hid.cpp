@@ -58,7 +58,7 @@ struct Bindings {
     std::vector<int> keys[kActions];
     bool named = false;  // the key file has some of them
     float mouseSpeed = 1.0f;
-    bool mouseGyro = false;  // the mouse turns the motion sensor instead of the right stick
+    int mouseActs = settings::kMouseView;
     // controllers: face buttons by position as on a Switch controller (east A, south B, north X, west Y), or by
     // the Xbox / PlayStation labels (south = A / Cross, east = B / Circle, west = X / Square, north = Y / Triangle)
     bool labelLayout = false;
@@ -111,7 +111,7 @@ Bindings LoadBindings() {
         if (eq == std::string::npos) continue;
         std::string name = Trim(line.substr(0, eq)), value = Trim(line.substr(eq + 1));
         if (name == "Mouse") {
-            b.mouseGyro = value == "gyro";
+            b.mouseActs = value == "gyro" ? settings::kMouseMotion : value == "stick" ? settings::kMouseStick : settings::kMouseView;
             continue;
         }
         if (name == "MouseSpeed") {
@@ -191,6 +191,7 @@ struct Latch {
 };
 Latch gLatched[SDL_NUM_SCANCODES] = {};
 MouseSmoother gMouseSmoother;
+MouseAim gMouseAim;
 float gMouseTurned[2] = {};  // right and up, in turns, since MouseTurn
 
 struct Touch {
@@ -329,12 +330,19 @@ void ReportControllers() {
     pcmenu::SetControllers(kinds, kind);
 }
 
+// A scripted run that moves the mouse (launcher/Test.cpp): it plays without the window in front, and the person's own stays free
+bool ScriptedMouse() {
+    static const bool on = std::getenv("MP4X_MOUSE") != nullptr;
+    return on;
+}
+
 void Capture(bool on) {
-    gCaptured = on && SDL_SetRelativeMouseMode(SDL_TRUE) == 0;
+    gCaptured = on && (ScriptedMouse() || SDL_SetRelativeMouseMode(SDL_TRUE) == 0);
     if (!gCaptured) SDL_SetRelativeMouseMode(SDL_FALSE);
     gTouch.down = false;
     gMouseButtons = 0;
     gMouseMotion[0] = gMouseMotion[1] = 0;
+    gMouseAim.Clear();
 }
 
 void ReadController(const Pad& pad, PadState* s) {
@@ -424,7 +432,10 @@ void ReadKeyboard(PadState* s, Pad* pad, float seconds) {
         float t = std::clamp(seconds, 0.001f, 0.1f);
         float rate[2];
         gMouseSmoother.Take(gMouseMotion, t, rate);
-        if (settings::Value(settings::MouseSteers)) {
+        const int acts = settings::Value(settings::MouseSteers);
+        if (acts == settings::kMouseView && gMouseAim.InUse(NowNs())) {
+            gMouseSmoother.Clear();
+        } else if (acts == settings::kMouseMotion) {
             const float right = rate[0] * speed / 4000, high = -rate[1] * speed * up / 4000;
             s->gyro[0] += pad->mouse[0] = high;
             s->gyro[2] += pad->mouse[2] = -right;
@@ -652,7 +663,7 @@ void HidReadKeyFile() {
     settings::DefaultKeys(1, b.keys);
     if (b.named) settings::StartValue(settings::KeySet, 1), settings::StartValue(settings::MouseLook, 0);  // such a file changes the keys of the console
     settings::StartValue(settings::MouseSpeed, (int)std::lround(b.mouseSpeed * 100));
-    settings::StartValue(settings::MouseSteers, b.mouseGyro);
+    settings::StartValue(settings::MouseSteers, b.mouseActs);
     settings::StartValue(settings::Layout, b.labelLayout);
     settings::StartValue(settings::LightBar, b.lightBar);
     settings::StartValue(settings::Triggers, b.triggers);
@@ -699,7 +710,7 @@ void HidUpdate() {
     ReportControllers();
     static int look = settings::Value(settings::MouseLook);
     if (const int v = settings::Value(settings::MouseLook); v != look) look = v, gWantCaptured = -1;
-    const bool want = (gWantCaptured < 0 ? look != 0 && !(pcmenu::Installed() && !pcmenu::MenuSeen()) : gWantCaptured == 1) && !pcmenu::MenuOpen() && !quick::Open() && WindowInFront();
+    const bool want = (gWantCaptured < 0 ? look != 0 && !(pcmenu::Installed() && !pcmenu::MenuSeen()) : gWantCaptured == 1) && !pcmenu::MenuOpen() && !quick::Open() && (WindowInFront() || ScriptedMouse());
     if (want != gCaptured && GetWindow()) {
         Capture(want);
         if (gTellCapture && want == gCaptured) message::Show(gCaptured ? "R_MsgMouse" : "R_MsgMouseFree");
@@ -710,7 +721,19 @@ void HidUpdate() {
 bool MouseTurn(float* turned) {
     std::lock_guard lock(gLock);
     for (int i = 0; i < 2; i++) turned[i] = std::exchange(gMouseTurned[i], 0.0f);
-    return gCaptured && settings::Value(settings::MouseSteers) != 0;
+    return gCaptured && settings::Value(settings::MouseSteers) == settings::kMouseMotion;
+}
+
+bool MouseView(int part, float* degrees) {
+    std::lock_guard lock(gLock);
+    degrees[0] = degrees[1] = 0;
+    if (!gCaptured || settings::Value(settings::MouseSteers) != settings::kMouseView) return false;
+    int counts[2];
+    if (!gMouseAim.Take((MouseAim::Part)part, NowNs(), counts)) return false;
+    const float speed = MouseAim::kDegrees * (float)settings::Value(settings::MouseSpeed) * 0.01f;
+    degrees[0] = (float)counts[0] * speed;
+    degrees[1] = (float)counts[1] * (settings::Value(settings::MouseInvert) ? speed : -speed);
+    return true;
 }
 
 void HidShutdownDevices() {
@@ -808,6 +831,7 @@ void HidHandleEvent(const SDL_Event& event) {
         if (gCaptured) {
             gMouseMotion[0] += event.motion.xrel;
             gMouseMotion[1] += event.motion.yrel;
+            gMouseAim.counts[0] += event.motion.xrel, gMouseAim.counts[1] += event.motion.yrel;
             if (std::abs(event.motion.xrel) + std::abs(event.motion.yrel) > 3) pcmenu::Used(pcmenu::kMouse);
         } else {
             if (PointAt(event.motion.x, event.motion.y) && pcmenu::MenuOpen()) pcmenu::Used(pcmenu::kMouse);

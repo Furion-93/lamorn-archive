@@ -5,10 +5,11 @@
 //                             12.5 0.15 A             20-90/3 0.15 A             100 4 LY=1 ZR
 //                           buttons: A B X Y L R ZL ZR StickL StickR Plus Minus Left Up Right Down; sticks LX LY RX RY
 //                             Key:<SDL name of the key, _ for a space>  Mouse:<x>,<y> (0..1 of the window)  Click:<SDL button>
-//                             Wheel:<steps>  Kind:<port/PcMenu.h Device: 2 Xbox, 3 PlayStation, 4 Switch>, from then on
+//                             Move:<right>,<down> (counts of a mouse that plays)  Wheel:<steps>  Kind:<port/PcMenu.h Device: 2 Xbox, 3 PlayStation, 4 Switch>, from then on
 //                             Shot:<name>  Exit:<code>  Set:<name in port/src/pcmenu/Settings.cpp>=<position>
 //                           a time with "m" in front counts from the first menu that takes input, "u": only until then
 //                           without any button, stick or Kind in the file there is no controller
+//   MP4X_MOUSE=1            "Move" plays although another window is in front, and the real mouse stays free
 //   MP4X_LIVE=<file>        the same lines, read again whenever the file changes; their times count from that moment.
 //                           For playing step by step. Replace the file in one go (write another one, then rename it)
 //   MP4X_STEP=1             times in the live file are game seconds (60 frames each), whatever the frame rate, and lines can
@@ -105,6 +106,9 @@ bool AddEvent(const std::string& t, Action* a) {
         float x, y;
         if (std::sscanf(value.c_str(), "%f,%f", &x, &y) != 2) return false;
         e.type = SDL_MOUSEMOTION, e.motion.x = (int)(x * 10000), e.motion.y = (int)(y * 10000);  // of the window: Input
+    } else if (what == "Move") {
+        e.type = SDL_MOUSEMOTION;
+        if (std::sscanf(value.c_str(), "%d,%d", &e.motion.xrel, &e.motion.yrel) != 2) return false;
     } else if (what == "Click") {
         e.type = SDL_MOUSEBUTTONDOWN, e.button.button = (Uint8)std::atoi(value.c_str()), e.button.state = SDL_PRESSED;
     } else if (what == "Wheel") {
@@ -268,7 +272,7 @@ void Play(const TestRun& run, std::vector<Action>& actions, double now, double m
                 std::_Exit(a.exit);
             }
             for (SDL_Event e : a.events) {
-                if (e.type == SDL_MOUSEMOTION) {
+                if (e.type == SDL_MOUSEMOTION && !e.motion.xrel && !e.motion.yrel) {
                     int w = 0, h = 0;
                     SDL_GetWindowSize(window, &w, &h);
                     e.motion.x = gMouse.x = e.motion.x * w / 10000, e.motion.y = gMouse.y = e.motion.y * h / 10000;

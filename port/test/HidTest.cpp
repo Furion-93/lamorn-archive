@@ -59,8 +59,71 @@ static void TestMouseMotion() {
     CHECK(std::fabs(step(0.02f, 0, false, 0.25f)[0] - kEdge) < 1e-5f);    // with a controller that points to the right
 }
 
+// The mouse turns the view itself: every count once, none from before a break, and the aim point takes them over while a target is locked.
+static void TestMouseAim() {
+    using port::MouseAim;
+    MouseAim aim;
+    int got[2];
+    int64_t now = 1000000000;
+    const auto move = [&](int right, int down) { aim.counts[0] += right, aim.counts[1] += down; };
+    CHECK(!aim.InUse(now));
+    move(500, 500);  // in a menu, as a ball
+    CHECK(aim.Take(MouseAim::kView, now, got) && got[0] == 0 && got[1] == 0 && aim.InUse(now));
+    int sum = 0;
+    for (int i = 0; i < 100; i++) {
+        move(i % 7, -1);
+        CHECK(aim.Take(MouseAim::kView, now += i % 9 * 4000000, got) && got[1] == -1);
+        sum += got[0];
+    }
+    move(20000, 0);  // as fast as it likes
+    CHECK(aim.Take(MouseAim::kView, now += 8000000, got) && got[0] == 20000 && sum == 14 * 21 + 1);
+    CHECK(!aim.Take(MouseAim::kPoint, now, got));  // no target
+    move(9, 9);
+    CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got));  // locked now: what turned the view does not move the aim point
+    CHECK(aim.Take(MouseAim::kPoint, now, got) && got[0] == 0);
+    move(5, 6);
+    CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got));
+    CHECK(aim.Take(MouseAim::kPoint, now, got) && got[0] == 5 && got[1] == 6);
+    CHECK(aim.Take(MouseAim::kView, now += 8000000, got) && got[0] == 0);
+    // locked, and nothing moves the aim point (a scene has her, she fires rockets): what comes in meanwhile turns no view afterwards
+    for (int i = 0; i < 20; i++) {
+        move(100, 50);
+        CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got));
+    }
+    CHECK(aim.counts[0] == 0);
+    move(7, 0);
+    CHECK(aim.Take(MouseAim::kPoint, now, got) && got[0] == 7);  // it goes on with what is new
+    for (const bool asks : {false, true}) {  // let go: one step stands still, then the view turns again
+        CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got));
+        move(2000, 2000);
+        if (asks) CHECK(aim.Take(MouseAim::kPoint, now, got) && got[0] == 2000);
+        move(2000, 2000);
+        CHECK(aim.Take(MouseAim::kView, now += 8000000, got) && got[0] == 0 && got[1] == 0);
+        move(3, 4);
+        CHECK(aim.Take(MouseAim::kView, now += 8000000, got) && got[0] == 3 && got[1] == 4);
+    }
+    // while the stick picks a point of the target the mouse is the stick, and none of its counts come twice
+    CHECK(!aim.Take(MouseAim::kPick, now, got) && aim.InUse(now));  // no target
+    CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got) && aim.InUse(now));
+    for (int i = 0; i < 3; i++) {
+        move(40, 0);
+        CHECK(!aim.Take(MouseAim::kPick, now, got) && got[0] == 0 && !aim.InUse(now));
+        CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got) && !aim.InUse(now));
+    }
+    move(40, 0);
+    CHECK(aim.Take(MouseAim::kPoint, now, got) && got[0] == 0 && aim.InUse(now));
+    move(6, 0);
+    CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got) && aim.Take(MouseAim::kPoint, now, got) && got[0] == 6);
+    CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got) && !aim.Take(MouseAim::kPick, now, got));
+    CHECK(!aim.InUse(now) && !aim.Take(MouseAim::kLocked, now += 8000000, got) && !aim.InUse(now));
+    CHECK(!aim.Take(MouseAim::kLocked, now += 8000000, got) && aim.InUse(now));  // it stopped picking, and nothing moves the aim point
+    CHECK(aim.Take(MouseAim::kView, now += 8000000, got) && aim.InUse(now));  // let go meanwhile
+    CHECK(!aim.InUse(now += MouseAim::kFresh) && !aim.Take(MouseAim::kPoint, now, got));  // on the bike: the right stick again
+}
+
 int main(int, char**) {
     TestMouseMotion();
+    TestMouseAim();
     port::Config config;
     config.video = config.audio = false;
     CHECK(port::Initialize(config));

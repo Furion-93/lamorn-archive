@@ -311,6 +311,7 @@ struct ProgramImpl {
     uint64_t generation = 0;                        // bumped by nvnProgramSetShaders
     GlProgram* gl = nullptr;                        // linked GL program (GL backend)
     uint64_t announced = 0;                         // generation + 1 that gl::Announce has seen
+    bool announceAgain = false;                     // its shaders are not done, and no draw so far had to have them: the next one may
     FeedbackLayout feedback;                        // of the last stage before the rasterizer
     std::string feedbackNote;                       // what its control section holds, for the log
     std::vector<ShaderSource> sources;              // nvnProgramSetShaders' stages (frame capture)

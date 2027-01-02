@@ -545,58 +545,75 @@ struct Work {
     std::function<void()> run;
     size_t weight = 0;
 };
-std::deque<Work> gWork;                              // before the links
-std::deque<std::function<void()>> gLater;            // after them
-std::deque<std::shared_ptr<LinkJob>> gLinkQueue[3];  // by LinkJob::rank; a hurried one also stays in its old queue
+constexpr int kAsks = (int)Asks::Needed + 1;
+std::deque<Work> gWork[kAsks];                           // pipelines and parts of them, by Asks; those of left out objects with the effects'
+std::deque<std::shared_ptr<LinkJob>> gLinkQueue[kAsks];  // a hurried one also stays in its old queue
+std::deque<std::function<void()>> gLater;                // after everything
 std::vector<std::thread> gThreads;
 bool gStop = false;
 bool gAll = false;    // AllAtOnce
+bool gAllLater = false;  // LaterAtOnce
 int gMost = 0;        // threads that work while the game is played
 int gBusy = 0;        // threads that work now
 int gUnhurried = 0;   // of them with something nobody waits for yet
+int gLaterRuns = 0;   // of those with what can wait (StartLater)
 
 // What a thread takes next. A driver takes 100 to 200 ms for a large shader, so what a draw was left out for must not find
-// every thread at something nobody has asked for: a quarter of them stays free of that
+// every thread at something nobody has asked for: a quarter of them stays free of that. Behind a loading screen everybody waits for
+// the whole, so there kSpare threads more than it uses are ready for what the screen itself draws and the first picture after it.
+// What can wait never has all of the others either: at the start it is thousands of shaders, and the links of a room waited behind those
+// that ran, and a draw behind the links
 struct Next {
     std::function<void()> work;
     std::shared_ptr<LinkJob> job;
-    bool unhurried = false;
+    bool unhurried = false, later = false;
 };
-int Unhurried(int n) { return n < 2 ? 1 : n - std::max(1, n / 4); }
+constexpr int kSpare = 2;
+int Unhurried(int n) { return gAll ? n - kSpare : n < 2 ? 1 : n - std::max(1, n / 4); }
+int Latest(int n) { return gAll && gAllLater ? Unhurried(n) : gAll ? std::max(1, n - kSpare - std::max(1, (n - kSpare) / 4)) : std::max(1, Unhurried(n) - std::max(1, n / 8)); }
 int Allowed() { return gAll ? (int)gThreads.size() : gMost; }
 template <typename Q, typename W>
-size_t Pick(const Q& queue, const W& weight) {  // the oldest of equal ones
+size_t Pick(const Q& queue, const W& weight, bool largest) {  // the oldest of equal ones
     size_t best = 0;
     for (size_t i = 1; i < queue.size(); i++)
-        if (gAll ? weight(queue[i]) > weight(queue[best]) : weight(queue[i]) < weight(queue[best])) best = i;
+        if (largest ? weight(queue[i]) > weight(queue[best]) : weight(queue[i]) < weight(queue[best])) best = i;
     return best;
 }
 bool CanTake() {  // gQueueMutex held
     const int n = Allowed();
-    if (gBusy >= n) return false;
-    if (!gWork.empty() || !gLinkQueue[2].empty() || !gLinkQueue[1].empty()) return true;
-    if (gAll && !gLinkQueue[0].empty()) return true;
-    return gUnhurried < Unhurried(n) && (!gLinkQueue[0].empty() || !gLater.empty());
+    if (gBusy >= (int)gThreads.size()) return false;
+    const auto any = [](Asks a) { return !gWork[(int)a].empty() || !gLinkQueue[(int)a].empty(); };
+    if (any(Asks::Needed)) return true;  // the game stands still for it, so it needs no core of its own
+    // just after a loading screen more run than may: what was kept free of the less urgent stays so until they have ended
+    const int most = Unhurried(n), latest = Latest(n);
+    if (any(Asks::Effect) || any(Asks::Object)) return gBusy < n || gBusy - gUnhurried < n - most;
+    if (any(Asks::Room) || any(Asks::List)) return (gBusy < n && gUnhurried < most) || (gLaterRuns > latest && gUnhurried - gLaterRuns < most - latest && gBusy < (int)gThreads.size() - 1);
+    return !gLater.empty() && gBusy < n && gUnhurried < most && gLaterRuns < latest;
 }
 Next Take() {  // gQueueMutex held, CanTake said yes
     Next next;
-    if (!gWork.empty()) {
+    for (int asks = kAsks - 1; asks >= 0; asks--) {
+        auto& work = gWork[asks];
+        auto& links = gLinkQueue[asks];
+        next.unhurried = asks <= (int)Asks::Room;
+        // the picture waits for all of them: the largest first ends soonest. Else the smallest, so that half of what is missing is there soon
+        const bool largest = gAll || asks == (int)Asks::Needed;
         size_t i = 0;
-        while (i < gWork.size() && gWork[i].weight) i++;  // a draw waits
-        if (i == gWork.size()) i = Pick(gWork, [](const Work& w) { return w.weight; });
-        next.work = std::move(gWork[i].run);
-        gWork.erase(gWork.begin() + (ptrdiff_t)i);
+        while (i < work.size() && work[i].weight) i++;  // a draw waits
+        // a link that a draw needs is only the first half of its way to the driver, so it goes before shaders that are there already
+        if (i < work.size() || (!work.empty() && (links.empty() || asks != (int)Asks::Needed))) {
+            if (i == work.size()) i = Pick(work, [&](const Work& w) { return w.weight > 1 ? w.weight : largest ? ~(size_t)0 : 0; }, largest);  // 1: takes no time (MakeAhead)
+            next.work = std::move(work[i].run);
+            work.erase(work.begin() + (ptrdiff_t)i);
+            return next;
+        }
+        if (links.empty()) continue;
+        i = Pick(links, [](const std::shared_ptr<LinkJob>& j) { return j->weight; }, largest);
+        next.job = std::move(links[i]);
+        links.erase(links.begin() + (ptrdiff_t)i);
         return next;
     }
-    for (int rank = 2; rank >= 0; rank--) {
-        auto& queue = gLinkQueue[rank];
-        if (queue.empty()) continue;
-        const size_t i = Pick(queue, [](const std::shared_ptr<LinkJob>& j) { return j->weight; });
-        next.job = std::move(queue[i]), next.unhurried = rank == 0;
-        queue.erase(queue.begin() + (ptrdiff_t)i);
-        return next;
-    }
-    next.work = std::move(gLater.front()), next.unhurried = true;
+    next.work = std::move(gLater.front()), next.unhurried = next.later = true;
     gLater.pop_front();
     return next;
 }
@@ -609,7 +626,8 @@ bool LinkJob::Run(bool worker) {
     parts = MakeParts(result);
     const std::shared_ptr<Parts> made = parts;  // the program takes its own as soon as this is done
     Finished();
-    if (made && worker) CompileParts(made, rank.load(std::memory_order_relaxed) > 0);
+    const Asks who = asks.load(std::memory_order_relaxed);
+    if (made && worker) CompileParts(made, who > Asks::Room, who);
     else if (made) StartLater([made] { CompileParts(made, false); });
     return true;
 }
@@ -628,14 +646,14 @@ void RunLinks() {
         gQueued.wait(lock, [] { return gStop || CanTake(); });
         if (gStop) return;
         Next next = Take();
-        gBusy++, gUnhurried += next.unhurried;
+        gBusy++, gUnhurried += next.unhurried, gLaterRuns += next.later;
         lock.unlock();
         if (next.work) next.work();
         else next.job->Run(true);
-        const bool unhurried = next.unhurried;
+        const bool unhurried = next.unhurried, later = next.later;
         next = Next();  // may be the last user of a program
         lock.lock();
-        gBusy--, gUnhurried -= unhurried;
+        gBusy--, gUnhurried -= unhurried, gLaterRuns -= later;
         if (CanTake()) gQueued.notify_one();  // for a thread that was not allowed to
     }
 }
@@ -645,7 +663,7 @@ static void StartThreads() {  // gQueueMutex held
     // in a new room hundreds of links wait, and effects and objects are missing until theirs are done
     const int cores = (int)std::thread::hardware_concurrency();
     gMost = gDev.slowCompile ? 12 : std::clamp(cores * 3 / 4, 1, 12);  // those only sleep
-    const int n = std::clamp(cores - 1, gMost, 24);
+    const int n = std::clamp(cores - 1, gMost, 24) + kSpare;
     std::atexit(StopLinks);  // for programs that end without Stop
     for (int i = 0; i < n; i++) gThreads.emplace_back(RunLinks);
 }
@@ -654,22 +672,21 @@ void StartLink(std::shared_ptr<LinkJob> job) {
     std::lock_guard<std::mutex> lock(gQueueMutex);
     StartThreads();
     for (const ShaderSource& s : job->sources) job->weight += s.text.size();
-    gLinkQueue[0].push_back(std::move(job));
+    gLinkQueue[(int)Asks::Room].push_back(std::move(job));
     gQueued.notify_one();
 }
-void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect) {
-    const int rank = effect ? 2 : 1;
-    if (!job || job->rank.load(std::memory_order_relaxed) >= rank || job->state.load() != LinkJob::kWaits) return;
-    job->rank = rank;
+void HurryLink(const std::shared_ptr<LinkJob>& job, Asks asks) {
+    if (!job || job->asks.load(std::memory_order_relaxed) >= asks || job->state.load() != LinkJob::kWaits) return;
+    job->asks = asks;
     std::lock_guard<std::mutex> lock(gQueueMutex);
     if (gStop) return;
-    gLinkQueue[rank].push_back(job);
+    gLinkQueue[(int)asks].push_back(job);
     gQueued.notify_one();
 }
-void StartWork(std::function<void()> work, size_t weight) {
+void StartWork(std::function<void()> work, size_t weight, Asks asks) {
     std::lock_guard<std::mutex> lock(gQueueMutex);
     StartThreads();
-    gWork.push_back({std::move(work), weight});
+    gWork[(int)(weight ? asks : Asks::Needed)].push_back({std::move(work), weight});
     gQueued.notify_one();
 }
 void StartLater(std::function<void()> work) {
@@ -682,20 +699,28 @@ void AllAtOnce(bool all) {
     std::lock_guard<std::mutex> lock(gQueueMutex);
     if (std::exchange(gAll, all) != all && all) gQueued.notify_all();
 }
-int CompileThreads() {
+void LaterAtOnce(bool all) {
+    std::lock_guard<std::mutex> lock(gQueueMutex);
+    if (std::exchange(gAllLater, all) != all && all) gQueued.notify_all();
+}
+int CompileThreads(bool needed) {
     std::lock_guard<std::mutex> lock(gQueueMutex);
     StartThreads();
-    return Allowed();
+    return needed ? (int)gThreads.size() : Allowed();
 }
 
 int CompilesOpen() {
     std::lock_guard<std::mutex> lock(gQueueMutex);
-    return (int)(gWork.size() + gLater.size()) + gBusy;
+    size_t n = gLater.size();
+    for (const auto& queue : gWork) n += queue.size();
+    return (int)n + gBusy;
 }
 std::string WorkOpen() {
     std::lock_guard<std::mutex> lock(gQueueMutex);
-    return std::to_string(gWork.size()) + "+" + std::to_string(gLinkQueue[2].size() + gLinkQueue[1].size() + gLinkQueue[0].size()) + "+" +
-           std::to_string(gLater.size());
+    std::string s;
+    size_t links = 0;
+    for (int i = kAsks - 1; i >= 0; i--) s += std::to_string(gWork[i].size()) + "+", links += gLinkQueue[i].size();
+    return s + std::to_string(gLater.size()) + ", links " + std::to_string(links);
 }
 
 void StopLinks() {

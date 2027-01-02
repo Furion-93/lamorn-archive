@@ -9,6 +9,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 
 #include "port/MouseMotion.h"
@@ -78,6 +79,51 @@ GAME void mp4x_mouse_pointer(float* pointers, int i, bool centred) {
     port::MouseCursor other = cursor;  // both hands of a pair of controllers
     cursor.Step(centred, turned, pointers, pointers + 4);
     other.Step(centred, turned, pointers + 2, pointers + 6);
+}
+
+// The mouse turns the view itself (port::MouseAim). One step of it: `rate` is how fast she turns to the left, in degrees per second; `fade` is less
+// than 1 while the game takes the view over. Up and down comes with the next call, the game stops that at its own limit
+static float gMouseUp = 0;
+static const bool gAimLog = std::getenv("MP4X_AIMLOG") != nullptr;  // tests: angles and aim point
+GAME float mp4x_mouse_yaw(const u8* look, float rate, float step, float fade) {
+    float turned[2];
+    gMouseUp = 0;
+    const bool mine = step > 1e-5f && port::MouseView(port::MouseAim::kView, turned);
+    if (mine) {
+        if (!(fade >= 0 && fade <= 1)) fade = 1;
+        rate -= turned[0] / step * fade;
+        gMouseUp = turned[1] * fade;
+    }
+    static int steps = 0;
+    if (gAimLog && ++steps % 6 == 0) {
+        const float* m = At<const float*>(At<const u8*>(look, 0x20), 0x38);
+        port::Log("aim: yaw %.3f pitch %.3f step %.5f fade %.2f rate %.2f mouse %d", std::atan2(m[2], m[10]) * 57.29578f, At<float>(look, 0x358), step, fade, rate, mine);
+    }
+    return rate;
+}
+GAME float mp4x_mouse_pitch(float angle) { return angle + gMouseUp; }
+GAME void mp4x_mouse_locked() {
+    float turned[2];
+    port::MouseView(port::MouseAim::kLocked, turned);
+}
+// The aim point while a target is locked: 1 is from the middle of the picture to its edge. The game multiplies this by step / (1/60 s)
+// turn: of this step, by which the game also tells how far its direction changes; cursor: the same as the cursor goes; last: the last one that was any
+GAME void mp4x_mouse_point(float* turn, float* cursor, float* last, float step) {
+    float turned[2];
+    const bool mine = step > 1e-5f && port::MouseView(port::MouseAim::kPoint, turned);
+    static int steps = 0;
+    if (gAimLog && (mine ? ++steps % 6 : 1) == 0) port::Log("aim point: %.4f %.4f", turn[11], turn[12]);  // FreeAim::mCursor, 0x388
+    if (!mine) return;
+    const float way[2] = {turned[0] / 45 / (step * 60), turned[1] / 25 / (step * 60)};
+    if (way[0] == 0 && way[1] == 0) return;
+    for (int i = 0; i < 2; i++) cursor[i] += way[i], turn[i] += way[i], last[i] = turn[i];
+}
+// The aim picks points of the target with the right stick (FreeAimProps::mSelectCommand is held): the mouse is that stick then
+GAME void mp4x_mouse_pick() {
+    float turned[2];
+    port::MouseView(port::MouseAim::kPick, turned);
+    static int steps = 0;
+    if (gAimLog && ++steps % 6 == 0) port::Log("aim: the stick picks");
 }
 
 // projection: a copy of the main camera's {mode, angle, aspect, right, left, bottom, top, near, far}; the views are 3x4 matrices

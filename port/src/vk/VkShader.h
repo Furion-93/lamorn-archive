@@ -1,5 +1,7 @@
 #pragma once
 // GLSL as the OpenGL backend writes it -> SPIR-V for Vulkan, with what an OpenGL program tells about itself
+#include "VkGl.h"
+
 #include <SDL_opengl.h>
 #undef near
 #undef far
@@ -80,24 +82,24 @@ struct LinkJob {
 
 private:
     friend void StartLink(std::shared_ptr<LinkJob>);
-    friend void HurryLink(const std::shared_ptr<LinkJob>&, bool);
+    friend void HurryLink(const std::shared_ptr<LinkJob>&, Asks);
     friend void RunLinks();
     enum : int { kWaits, kRuns, kDone };
     bool Run(bool worker);  // false: another thread has begun with it
     void Finished();
     std::atomic<int> state{kWaits};
-    std::atomic<int> rank{0};  // 2 an effect was left out for it, 1 an object
+    std::atomic<Asks> asks{Asks::Room};  // of a list, too: the renderer hands those over last
 };
 void StartLink(std::shared_ptr<LinkJob> job);
-// A draw was left out for it: it goes before those nothing has asked for yet, one of an effect before all others
-void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect);
-// On the same threads, before every link that waits. weight: words of SPIR-V the driver compiles for it; 0: a draw waits
-void StartWork(std::function<void()> work, size_t weight);
+void HurryLink(const std::shared_ptr<LinkJob>& job, Asks asks);  // it goes before the links of less urgent ones
+// On the same threads, by who asks for it (VkShader.cpp, Take). weight: words of SPIR-V the driver compiles for it; 0: a draw waits
+void StartWork(std::function<void()> work, size_t weight, Asks asks = Asks::Effect);
 void StartLater(std::function<void()> work);  // after everything else
 // The picture waits until everything is there (a cut of a scene, a loading screen): the largest shaders begin, on all cores.
 // Else the smallest, so that most of what is missing shows up soon, and the game keeps some of the cores
 void AllAtOnce(bool all);  // also in VkGl.h
-int CompileThreads();  // that may work now
+void LaterAtOnce(bool all);  // also in VkGl.h
+int CompileThreads(bool needed = false);  // that may work now; needed: on what a draw waits for
 int CompilesOpen();    // also in VkGl.h
 std::string WorkOpen();  // what waits in the queues, for the log
 void StopLinks();  // work that has not begun by then never does

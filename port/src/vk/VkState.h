@@ -204,6 +204,7 @@ struct Line {
     bool asked = false;  // given to a thread
     std::atomic<int> wholeState{kDone};
     std::atomic<VkPipeline> whole{VK_NULL_HANDLE};
+    std::atomic<int> asks{-1};  // the most urgent vk::Asks it is in the queue for, of a part
 };
 // The shaders of a program compiled by the driver on their own (VK_EXT_graphics_pipeline_library), before anything is drawn:
 // what a draw adds to them (vertex formats, blending, target formats) needs no compiler. Without it the driver compiles at the
@@ -218,12 +219,13 @@ struct Parts {
     std::mutex mutex;
     std::vector<std::pair<uint32_t, std::shared_ptr<Line>>> front;  // up to the rasterizer, by FrontKey
     std::shared_ptr<Line> Front(uint32_t key);
-    std::atomic<int64_t> hurried{0};  // when HurryParts was called, for the log
+    std::atomic<int64_t> made{0}, hurried{0};  // for the log: when the game made an object of the program, when a draw was seen coming
     ~Parts();
 };
 std::shared_ptr<Parts> MakeParts(const Linked& p);  // null: other stages than vertex and pixel, no such driver, an error
-void CompileParts(const std::shared_ptr<Parts>& parts, bool hurried);  // hurried: both parts at once if a thread is free
-void HurryParts(const std::shared_ptr<Parts>& parts, uint32_t key);  // each on a thread, before every link that waits
+void CompileParts(const std::shared_ptr<Parts>& parts, bool hurried, Asks asks = Asks::List);  // hurried: both parts at once if a thread is free
+void HurryParts(const std::shared_ptr<Parts>& parts, uint32_t key, Asks asks);  // each on a thread
+uint32_t UsualFront();  // the key of most draws
 struct Program {
     std::vector<std::shared_ptr<Shader>> shaders;
     std::vector<std::string> feedback;

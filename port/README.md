@@ -432,8 +432,9 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
   Lichtleiste zeigt die Spielerfarbe (1 orange, 2 blau, 3 grün, 4 lila); beim DualSense geben die adaptiven
   Trigger Widerstand (ZR stärker als ZL) und werden beim Beenden zurückgesetzt. Steam Input sollte für den
   Controller aus sein, sonst sieht das Spiel einen Xbox-Controller ohne Sensoren.
-- Beim Spielen ist die Maus ab Werk gefangen (`MouseLook`), **F1** gibt sie frei und fängt sie wieder: Sie steuert den rechten Stick (mit
-  `Mouse=gyro` den Bewegungssensor), die linke Taste ist ZR, die rechte ZL. Ohne Fang ist die Maus der Touchscreen (1280×720).
+- Beim Spielen ist die Maus ab Werk gefangen (`MouseLook`), **F1** gibt sie frei und fängt sie wieder: Sie dreht den Blick direkt, ohne
+  Höchstgeschwindigkeit, tote Zone und Glättung (`MouseAim` in `port/MouseMotion.h`; bei erfasstem Ziel bewegt sie den Zielpunkt). Als Kugel, auf dem
+  Motorrad, in Szenen und solange der Stick eine Stelle des Ziels wählt, ist sie der rechte Stick; `Mouse=stick`: immer, `Mouse=gyro`: der Bewegungssensor. Die linke Taste ist ZR, die rechte ZL. Ohne Fang ist die Maus der Touchscreen (1280×720).
 - Bewegungssensor: `GetSixAxisSensorState` liefert Beschleunigung, Drehrate, Winkel und Lage aus dem Sensor des
   Controllers (sofern SDL ihn kennt) oder aus der Maus. Ist die Maus der Bewegungssensor, führt der Port den Zeiger der Hände selbst
   (`port/MouseMotion.h`): Er hält am Rand des Bildes an und kommt beim Zurückziehen sofort wieder, statt sich wie ein echter Controller immer
@@ -446,7 +447,7 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
   A=Space, F          # A B X Y StickL StickR L R ZL ZR Plus Minus Left Up Right Down
   LUp=W               # LLeft LUp LRight LDown RLeft RUp RRight RDown
   ZR=Mouse1           # Mouse1 .. Mouse5, nur bei gefangener Maus
-  Mouse=gyro          # Vorgabe: stick
+  Mouse=gyro          # Vorgabe: view; stick
   MouseSpeed=1
   Buttons=playstation # nintendo (Vorgabe), xbox, playstation
   LightBar=FF5000     # player (Vorgabe), off, RRGGBB

@@ -7,12 +7,8 @@
 #include "../launcher/OutsideLook.h"
 #include "../src/vk/Awake.h"
 #include "../src/vk/VkGl.h"
-#ifdef MP4PORT_HAS_VULKAN  // of src/vk/VkShader.h
-namespace port::vk {
-void StartWork(std::function<void()> work, size_t weight);
-void StartLater(std::function<void()> work);
-int CompileThreads();
-}  // namespace port::vk
+#ifdef MP4PORT_HAS_VULKAN
+#include "../src/vk/VkShader.h"
 #endif
 #include "port/Port.h"
 #include "port/Settings.h"
@@ -4870,7 +4866,7 @@ static void Run() {
             target(&screen, 640, 360, 0x25), target(&screenDepth, 640, 360, 0x35);
             std::memcpy(bufMem.data() + 0x3F000, bufMem.data() + 0x100, 12);  // the quad's indices twice
             std::memcpy(bufMem.data() + 0x3F00C, bufMem.data() + 0x100, 12);
-            auto shader = [&](int i, float red) {  // a program no other check links: one color
+            auto shader = [&](int i, float red, Obj* to = nullptr) {  // a program no other check links: one color
                 SphBuilder ps(2, 5);
                 ps.Set(576, 0xF, 4);
                 Program pp;
@@ -4884,7 +4880,8 @@ static void Run() {
                 CHECK(code.size() <= 0x100);
                 std::memcpy(bufMem.data() + at, code.data(), code.size());
                 ShaderData st[2] = {{base + 0x1000, nullptr}, {base + at, nullptr}};
-                CHECK(nvnProgramInitialize(&linking[i], &device) && nvnProgramSetShaders(&linking[i], 2, st));
+                if (!to) to = &linking[i];
+                CHECK(nvnProgramInitialize(to, &device) && nvnProgramSetShaders(to, 2, st));
             };
             nvnDepthStencilStateSetDepthTestEnable(&tds, 1);
             nvnDepthStencilStateSetDepthFunc(&tds, 8 /*ALWAYS*/);
@@ -5130,6 +5127,67 @@ static void Run() {
                     CHECK(nvnProgramInitialize(&linking[5], &device) && nvnProgramSetShaders(&linking[5], 2, both));
                     CHECK(drawOn(&screen, &screenDepth, 5, 12) == 1 && DrawsLeftOut() == left && SharedPrograms() == hits + 1);
                     HoldLinks(false), SetAsyncDraws(2);
+#ifdef MP4PORT_HAS_VULKAN
+                    // As many links as the link thread has under way at most, and nobody waits for them: every thread they may have is busy for
+                    // long. A program a draw needs now must not wait for one of them to end
+                    if (const char* gpu = std::getenv("MP4_TEST_GPU"); gpu && std::string(gpu) == "vulkan") {
+                        std::mutex mutex;
+                        std::condition_variable changed;
+                        bool go = false;
+                        int ended = 0;
+                        const int blockers = port::vk::CompileThreads();
+                        for (int i = 0; i < blockers; i++)
+                            port::vk::StartWork([&] {
+                                std::unique_lock<std::mutex> lock(mutex);
+                                changed.wait(lock, [&] { return go; });
+                                ended++;
+                                changed.notify_all();
+                            }, 2, port::vk::Asks::Room);
+                        static Obj idle[48];
+                        for (int i = 0; i < 48; i++) shader(5, 0.001f * (float)(i + 1), &idle[i]);
+                        size_t waiting = 0;
+                        for (int i = 0, same = 0; i < 400 && same < 10; i++) {  // a draw hands them over; then the thread takes as many as it may
+                            frame();
+                            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                            const size_t now = QueuedLinks().size();
+                            same = now >= 8 && now == waiting ? same + 1 : 0;
+                            waiting = now;
+                        }
+                        shader(5, 0.4375f + 0.001f);
+                        bool late = false;
+                        std::thread watch([&] {
+                            std::unique_lock<std::mutex> lock(mutex);
+                            late = !changed.wait_for(lock, std::chrono::seconds(8), [&] { return go; });
+                            go = true;
+                            changed.notify_all();
+                        });
+                        const auto start = std::chrono::steady_clock::now();
+                        CHECK(drawOn(&screen, &screenDepth, 5, 6) == 1);
+                        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+                        {
+                            std::lock_guard<std::mutex> lock(mutex);
+                            go = true;
+                            changed.notify_all();
+                        }
+                        watch.join();
+                        std::printf("a needed link behind %d idle ones (%d not begun): %.0f ms\n", 48, (int)waiting, ms);
+                        CHECK(waiting >= 8 && !late);
+                        {
+                            std::unique_lock<std::mutex> lock(mutex);
+                            CHECK(changed.wait_for(lock, std::chrono::seconds(20), [&] { return ended == blockers; }));
+                        }
+                        for (Obj& object : idle) nvnProgramFinalize(&object);
+                        // The loading screen stays for a list of programs, although no file is read any more: every thread works for it
+                        const int all = port::vk::CompileThreads(true);
+                        frame();
+                        const int plays = port::vk::CompileThreads();
+                        port::ahead::Wait(1), frame();
+                        const int waits = port::vk::CompileThreads();
+                        port::ahead::Wait(0), frame();
+                        std::printf("compiler threads while the loading screen waits for programs: %d of %d, else %d\n", waits, all, plays);
+                        CHECK(plays < all && waits == all && port::vk::CompileThreads() == plays);
+                    }
+#endif
                     SetBackgroundLinks(false), SetSharedPrograms(false);
                     SetPresentTarget(0, 0, 0);
                 }
@@ -6788,7 +6846,7 @@ static void TestBufferOrder() {
 
 #ifdef MP4PORT_HAS_VULKAN
 // What the compiler threads of src/vk take first: a draw that waits, then the smallest shader, or the largest when the picture
-// waits for all of them. What nobody has asked for leaves a quarter of the threads free
+// waits for all of them. What nobody has asked for leaves a quarter of the threads free, behind a loading screen two
 static void TestCompileOrder() {
     std::mutex mutex;
     std::condition_variable changed;
@@ -6814,22 +6872,50 @@ static void TestCompileOrder() {
     for (const bool all : {false, true}) {
         port::vk::AllAtOnce(all);
         const int n = port::vk::CompileThreads();
+        const int most = all ? n - 2 : n < 2 ? n : n - std::max(1, n / 4);
+        const auto link = std::make_shared<port::vk::LinkJob>();  // of nothing: an error, but at its turn
+        std::vector<int> unlinked;
         open = let = ended = 0, order.clear();
-        for (int i = 0; i < n; i++) port::vk::StartWork(blocker, 1);
-        CHECK(until([&] { return open == n; }));
-        for (int weight : {30, 10, 0, 20})
-            port::vk::StartWork([&, weight] {
+        using port::vk::Asks;
+        const int every = port::vk::CompileThreads(true);  // what a draw waits for may have all of them
+        for (int i = 0; i < every; i++) port::vk::StartWork(blocker, 1, Asks::Needed);
+        CHECK(until([&] { return open == every; }));
+        const std::pair<int, Asks> works[] = {{30, Asks::Effect}, {5, Asks::List}, {10, Asks::Effect}, {8, Asks::Room}, {1, Asks::Room}, {41, Asks::Needed},
+                                              {0, Asks::Effect}, {42, Asks::Needed}, {20, Asks::Effect}};
+        for (const auto& [weight, asks] : works)
+            port::vk::StartWork([&, weight = weight] {
                 std::lock_guard<std::mutex> lock(mutex);
                 order.push_back(weight);
+                if (!link->Done()) unlinked.push_back(weight);
                 changed.notify_all();
-            }, (size_t)weight);
-        release(1);  // one thread does all four
-        CHECK(until([&] { return order.size() == 4; }));
-        CHECK(order == (all ? std::vector<int>{0, 30, 20, 10} : std::vector<int>{0, 10, 20, 30}));
-        release(n);
-        CHECK(until([&] { return ended == n; }));
-        // later work on every thread it may have, and still something urgent begins
-        const int most = n < 2 ? 1 : n - std::max(1, n / 4);
+            }, (size_t)weight, asks);
+        port::vk::StartLink(link), port::vk::HurryLink(link, Asks::Needed);
+        release(1);  // one thread does those that cannot wait, then as many end that one thread may do the others
+        CHECK(until([&] { return order.size() >= 3; }));
+        release(every - n + 1);
+        CHECK(until([&] { return order.size() == std::size(works); }));
+        // a draw waits; what cannot be left out, the largest first; what was left out; the next room, what takes no time first; what may come
+        CHECK(order == (all ? std::vector<int>{0, 42, 41, 30, 20, 10, 1, 8, 5} : std::vector<int>{0, 42, 41, 10, 20, 30, 1, 8, 5}));
+        CHECK(unlinked == std::vector<int>{0});  // a link that cannot wait: only a draw that waits goes before it
+        release(every);
+        CHECK(until([&] { return ended == every; }));
+        for (const Asks asks : {Asks::Room, Asks::List}) {  // nobody waits for these: not on every thread
+            {
+                std::unique_lock<std::mutex> lock(mutex);
+                open = let = ended = 0;
+            }
+            for (int i = 0; i < n; i++) port::vk::StartWork(blocker, 1, asks);
+            CHECK(until([&] { return open == most; }));
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            {
+                std::unique_lock<std::mutex> lock(mutex);
+                CHECK(open == most);
+            }
+            release(n);
+            CHECK(until([&] { return ended == n; }));
+        }
+        // later work on every thread it may have, and still something of the next room and something urgent begin
+        const int later = all ? std::max(1, n - 2 - std::max(1, (n - 2) / 4)) : std::max(1, most - std::max(1, n / 8));
         int first = 0, done = 0;
         {
             std::unique_lock<std::mutex> lock(mutex);
@@ -6842,19 +6928,49 @@ static void TestCompileOrder() {
                 done++;
                 changed.notify_all();
             });
-        CHECK(until([&] { return open == most; }));
-        if (most < n) {
+        CHECK(until([&] { return open == later; }));
+        bool room = later == most;  // few cores: no thread for it
+        if (!room) port::vk::StartWork([&] {
+            std::lock_guard<std::mutex> lock(mutex);
+            room = true;
+            changed.notify_all();
+        }, 5, Asks::Room);
+        CHECK(until([&] { return room; }));
+        if (later < n) {
             port::vk::StartWork([&] {
                 std::lock_guard<std::mutex> lock(mutex);
                 first = open;
                 changed.notify_all();
             }, 1);
             CHECK(until([&] { return first != 0; }));
-            CHECK(first == most);
+            CHECK(first == later);
+        }
+        if (all) {  // the loading screen waits for that work: all threads but the spare ones; no longer, and the next room gets one again
+            port::vk::LaterAtOnce(true);
+            CHECK(until([&] { return open == most; }));
+            port::vk::LaterAtOnce(false);
+            bool next = later == most;
+            if (!next) port::vk::StartWork([&] {
+                std::lock_guard<std::mutex> lock(mutex);
+                next = true;
+                changed.notify_all();
+            }, 5, Asks::Room);
+            CHECK(until([&] { return next; }));
+        }
+        if (all) {  // the loading screen ends and all of that still runs: the next room does not wait for it
+            port::vk::AllAtOnce(false);
+            const int play = port::vk::CompileThreads(), may = play < 2 ? 1 : play - std::max(1, play / 4);
+            bool next = may == std::max(1, may - std::max(1, play / 8));
+            if (!next) port::vk::StartWork([&] {
+                std::lock_guard<std::mutex> lock(mutex);
+                next = true;
+                changed.notify_all();
+            }, 5, Asks::Room);
+            CHECK(until([&] { return next; }));
         }
         release(1000);
         CHECK(until([&] { return done == n + 2; }));
-        std::printf("compiler threads: %d, %d of them for what can wait; first of all %d, then %d\n", n, most, order.empty() ? -1 : order[0], order.size() < 2 ? -1 : order[1]);
+        std::printf("compiler threads: %d, %d of them for what can wait; first of all %d, then %d\n", n, later, order.empty() ? -1 : order[0], order.size() < 2 ? -1 : order[1]);
     }
     port::vk::AllAtOnce(false);
 }

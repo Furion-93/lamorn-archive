@@ -264,11 +264,12 @@ int main() {
             CHECK(!gRun.won);
             if (kBosses[i].leaves.Is(kNone.bytes)) sBeaten[i] = kBosses[i].value;
             else sRoom = kBosses[i].leaves;  // no variable: he is beaten when she gets to the next room
+            CHECK(gRun.named);  // his name was shown
             Pass(0.05);
-            CHECK(gRun.won && gRun.now == i);
+            CHECK(gRun.won && gRun.now == i && gSinceWin < 1);
         }
         Pass(kTells + 0.2);
-        CHECK(gRun.now == kEx && gRun.rests);
+        CHECK(gRun.now == kEx && gRun.rests && !gRun.named);
         const int ways = sWays;
         Pass(2);
         CHECK(sWays == ways + 1 && kRest.Is(sTo));  // where the run ends
@@ -575,6 +576,7 @@ int main() {
     gBests = {gRun.split[0] + 4.2, 99}, standing = Standing();
     CHECK(standing.size() == 3 && standing[2].value == "-0:04.20" && standing[2].tone == 1);
     gBests[0] = gRun.split[0] - 61;
+    CHECK(GapText(Gap(0)) == "+1:01.00" && ToneOf(Gap(0)) == -1);
     CHECK(Standing()[2].value == "+1:01.00" && Standing()[2].tone == -1);
     gBests[0] = gRun.split[0];
     CHECK(Standing()[2].value == "0:00.00" && !Standing()[2].tone);

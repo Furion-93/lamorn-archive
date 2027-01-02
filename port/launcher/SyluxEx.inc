@@ -121,6 +121,9 @@ constexpr Film kFilmSylux{kEntrance, kActor, kHisPlace, kRift, kClenches, kStrik
 const Film& TheFilm() { return IsCarvex() ? kFilmCarvex : kFilmSylux; }
 constexpr Look kLookSylux{kAuras, kTips, kCores, kTall, 1.9f, 3.2f, 12, kSpare, 1};
 const Look* gLook = &kLookSylux;
+void ExColour(float (&to)[3]) {  // bright enough to read
+    for (int i = 0; i < 3; i++) to[i] = 0.65f * gLook->colour[0][i] + 0.35f * gLook->core[0][i];
+}
 [[gnu::noinline]] float TestPace() {
     static const float pace = [] { const char* v = std::getenv("MP4X_EX_PACE"); return v ? (float)std::atof(v) : 0.0f; }();
     return pace;

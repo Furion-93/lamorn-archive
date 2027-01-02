@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cmath>
 #include <future>
+#include <memory>
 #include <mutex>
 #include <thread>
 #include <utility>
@@ -61,9 +62,6 @@ struct {
 } gRunning;  // of Progress
 std::atomic<int> gClock{0};             // of Clock
 std::atomic<double> gClockAt{-10};
-std::atomic<int> gClockPart{-1};        // it stands: hundredths, shown too
-std::atomic<bool> gClockPale{false};
-std::atomic<const char*> gClockKey{nullptr};
 std::atomic<const char*> gHeld{nullptr};  // of Hold
 Font gFont;
 std::atomic<int> gState{0};            // of the font: 0 not asked for, 1 being read, 2 there, 3 failed
@@ -275,11 +273,7 @@ void Progress(const char* key, const std::string& value, int percent) {
     if (key) gRunning.value = value, gRunning.percent = percent;
 }
 
-void Clock(double seconds) { gClockPart = -1, gClockPale = false, gClockKey = nullptr, gClock = (int)seconds, gClockAt = Now(); }
-void ClockStands(double seconds, const char* key, bool pale) {
-    const int all = (int)(seconds * 100 + 0.5);
-    gClockPart = all % 100, gClockPale = pale && !key, gClockKey = key, gClock = all / 100, gClockAt = Now();
-}
+void Clock(double seconds) { gClock = (int)seconds, gClockAt = Now(); }
 
 void Hold(const char* key) { gHeld = key; }
 bool Ready() { return gState == 2; }
@@ -587,6 +581,8 @@ bool NextHelp(int width, int height, const Picture** picture, float* alpha) {
     return true;
 }
 
+#include "RunHud.inc"
+
 // The line of Progress, else the clock; `free`: no message shows
 bool NextProgress(int width, int height, bool free, double now, const Picture** picture, float* alpha) {
     static bool made = false;           // its picture is the one in gShown
@@ -602,8 +598,6 @@ bool NextProgress(int width, int height, bool free, double now, const Picture** 
         if (clock) {
             const int s = gClock;
             value = std::to_string(s / 60) + (s % 60 < 10 ? ":0" : ":") + std::to_string(s % 60);
-            if (const int part = gClockPart; part >= 0) value += (part < 10 ? ".0" : ".") + std::to_string(part);
-            if (const char* const key = gClockKey) value += "\n\1" + InGameLanguage(key) + "\2";
         }
         if (!made || Resized(width, height) || (shown != value && now - madeAt > 0.2)) {  // drawing the letters takes some ms
             const std::string text = clock ? "%" : Text(gRunning.key, GameLanguage());
@@ -617,11 +611,21 @@ bool NextProgress(int width, int height, bool free, double now, const Picture** 
         }
     }
     *picture = &gShown;
-    *alpha = (float)std::clamp(std::min((now - since) / kFade, 1 - (now - last) / kFade), 0.0, 1.0) * (!progress && gClockPale ? 0.6f : 1.0f);
+    *alpha = (float)std::clamp(std::min((now - since) / kFade, 1 - (now - last) / kFade), 0.0, 1.0);
     return true;
 }
 
 }  // namespace
+
+void RunClock(const RunState& run) {
+    std::lock_guard lock(gRunLock);
+    gRun = run, gRunAt = Now();
+}
+void Title(const std::string& name, const std::string& below, const float (&color)[3]) {
+    std::lock_guard lock(gRunLock);
+    gName.name = name, gName.below = below, gName.number++;
+    for (int i = 0; i < 3; i++) gName.color[i] = color[i] * 255;
+}
 
 void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts, const std::vector<Fact>& facts, void (*taken)(int)) {
     std::lock_guard lock(gChoice.lock);
@@ -670,7 +674,7 @@ bool Next(int width, int height, const Picture** picture, float* alpha) {
     }
     const uint32_t newest = gNumber.load();
     if (width < 64 || height < 64) return false;
-    if (gState == 0 && (newest || gRunning.key || gClockAt > 0 || gHeld || gOpen || quick::Open() || photo::HelpShows())) ReadFont();
+    if (gState == 0 && (newest || gRunning.key || gClockAt > 0 || gRunAt > 0 || gHeld || gOpen || quick::Open() || photo::HelpShows())) ReadFont();
     if (gState != 2) return false;
     static const char* held = nullptr;
     if (const char* key = gHeld) {
@@ -709,9 +713,11 @@ bool Next(int width, int height, const Picture** picture, float* alpha) {
     }
     if (choice) choice = 0, gMadeW = 0;
     if (NextPanel(width, height, now, picture, alpha)) return true;
+    if (NextTitle(width, height, now, picture, alpha)) return NextRun(width, height, false, now, nullptr, nullptr), true;
     if ((!newest || (current == newest && now - since > stays)) && NextHelp(width, height, picture, alpha)) return true;
-    if (current == newest && (!newest || now - since > stays)) return NextProgress(width, height, true, now, picture, alpha);
-    NextProgress(width, height, false, now, picture, alpha);
+    if (current == newest && (!newest || now - since > stays))
+        return NextProgress(width, height, true, now, picture, alpha) || NextRun(width, height, true, now, picture, alpha);
+    NextProgress(width, height, false, now, picture, alpha), NextRun(width, height, false, now, picture, alpha);
     // one that shows makes room without fading in again
     const bool fresh = current != newest;
     if (fresh) since = current && now - since < stays - kFade ? now - kFade : now;

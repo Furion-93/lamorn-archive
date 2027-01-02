@@ -349,6 +349,27 @@ PORT = {
         ('        ReadMotion(motion, left, right, step);\n',
          '        const bool centred = ((u8*)motion)[0xE8] != 0; ReadMotion(motion, left, right, step); '
          'mp4x_mouse_pointer(motion->mPointer[0], i, centred);\n')],
+    # the mouse turns the view itself (View.cpp, port/MouseMotion.h): how fast she turns, how far up she looks; three copies of one step in the original
+    'src/ctor/Ctor1206224.cpp': [
+        ('u64 Fn_Init3C5ED0(void*, u64, f32) __asm__("_Z10Init3C5ED0P9Obj3C5ED0Phf");\n',
+         'u64 Fn_Init3C5ED0(void*, u64, f32) __asm__("_Z10Init3C5ED0P9Obj3C5ED0Phf"); '
+         'extern "C" f32 mp4x_mouse_yaw(const void* look, f32 rate, f32 step, f32 fade); extern "C" f32 mp4x_mouse_pitch(f32 angle); '
+         'extern "C" void mp4x_mouse_locked();\n'),
+        ('u64 r46 = Fn_Init3C5ED0(self, a1, t33);', 'mp4x_mouse_locked(); u64 r46 = Fn_Init3C5ED0(self, a1, t33);'),
+        ('self->mUnk35C = m390;', 'self->mUnk35C = mp4x_mouse_yaw(self, m390, t33, m334);'),
+        ('f32 t280 = __builtin_elementwise_fma(t279, v180, v181);', 'f32 t280 = mp4x_mouse_pitch(__builtin_elementwise_fma(t279, v180, v181));'),
+        ('self->mUnk35C = m670;', 'self->mUnk35C = mp4x_mouse_yaw(self, m670, t33, m614);'),
+        ('f32 t399 = __builtin_elementwise_fma(t398, v272, v273);', 'f32 t399 = mp4x_mouse_pitch(__builtin_elementwise_fma(t398, v272, v273));'),
+        ('self->mUnk35C = m995;', 'self->mUnk35C = mp4x_mouse_yaw(self, m995, t33, m939);'),
+        ('f32 t522 = __builtin_elementwise_fma(t521, v368, v369);', 'f32 t522 = mp4x_mouse_pitch(__builtin_elementwise_fma(t521, v368, v369));')],
+    'src/world/AimUpdate1208C5C.cpp': [
+        ('Vec3 ReadGyro(FreeAim* self, EntityWorld* world) __asm__("Fn_7100186F30");',
+         'extern "C" void mp4x_mouse_point(f32* turn, f32* cursor, f32* last, f32 step); extern "C" void mp4x_mouse_pick(); '
+         'Vec3 ReadGyro(FreeAim* self, EntityWorld* world) __asm__("Fn_7100186F30");'),
+        # after UpdateCursorTurn, which keeps the direction of the step before for one more: meant for a stick
+        ('    *aim = GetTurn(self, world);\n    UpdateCursorTurn(self, aim);\n',
+         '    *aim = GetTurn(self, world);\n    UpdateCursorTurn(self, aim); mp4x_mouse_point(&aim->x, &self->mCursorTurn.x, &self->mLastTurn.x, dt);\n'),
+        ('        if (hasInput & selects) {\n', '        if (hasInput & selects) { mp4x_mouse_pick();\n')],
     # what is seen through the openings between the rooms, and what may appear only in view: the game adds up the camera's angle again there
     'src/ctor/Ctor35AF0.cpp': [
         ('f32 Fn_SumPhase22F684(u64, u64) __asm__("_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684");\n',

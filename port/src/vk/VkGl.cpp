@@ -1357,12 +1357,13 @@ bool PipelineReady(unsigned mode) { return Prepared(mode); }
 bool MissingReady() { return LeftOutReady(); }
 void SetSlowCompile(int ms) { gDev.slowCompile = ms, gDev.cacheControl = false; }
 void ForgetMissing() { ForgetLeftOut(); }
-void HurryProgram(unsigned program, bool effect) {
+void HurryProgram(unsigned program, Asks asks) {
     const auto p = ProgramOf(program, false);
-    if (p && p->job) HurryLink(p->job, effect);
+    if (p && p->job) HurryLink(p->job, asks);
 }
 
-void PrepareProgram(unsigned program, unsigned raster) {
+static uint32_t FrontOf(unsigned raster) { return raster == kUsualRaster ? UsualFront() : gDev.clampState ? raster & ~2u : raster; }
+void PrepareProgram(unsigned program, unsigned raster, Asks asks) {
     std::shared_ptr<Parts> parts;
     {
         std::lock_guard<std::recursive_mutex> lock(gLock);
@@ -1370,12 +1371,24 @@ void PrepareProgram(unsigned program, unsigned raster) {
         if (!p || (p->job && !p->job->Done())) return;  // the thread that links compiles the shaders, too
         parts = p->job ? p->job->parts : p->parts;
     }
-    if (parts) HurryParts(parts, gDev.clampState ? raster & ~2u : raster);
+    if (parts) HurryParts(parts, FrontOf(raster), asks);
+}
+
+bool ShadersReady(unsigned program, unsigned raster) {
+    std::lock_guard<std::recursive_mutex> lock(gLock);
+    const auto p = ProgramOf(program, false);
+    if (!p) return true;
+    if (p->job && !p->job->Done()) return false;
+    const auto& parts = p->job ? p->job->parts : p->parts;
+    return !parts || (parts->pixel.state == Line::kDone && parts->Front(FrontOf(raster))->state == Line::kDone);
 }
 
 void PrepareStates(unsigned program, uint64_t name) {
     std::lock_guard<std::recursive_mutex> lock(gLock);
-    if (const auto p = ProgramOf(program, false); p && (!p->job || p->job->Done()) && name) MakeAhead(p, name);
+    const auto p = ProgramOf(program, false);
+    if (!p || (p->job && !p->job->Done())) return;
+    if (const auto& parts = p->job ? p->job->parts : p->parts) HurryParts(parts, UsualFront(), Asks::Room);
+    if (name) MakeAhead(p, name);
 }
 
 void Stop() {

@@ -6,6 +6,10 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
+- **Direct mouse aiming:** the mouse now turns the view itself, without the top speed, dead zone and smoothing of the stick. While a target is locked it moves
+  the aim point. In ball form, on the bike, in scenes and while you pick a point of the target it stays the right stick. Tested on Windows and Linux
+- **Fewer stops at doors (Vulkan):** the shaders the picture needs right now are compiled first, so the game stands still less often when a new room
+  appears. With a busy processor the picture could stand still for many seconds after loading, which no longer happened in our tests
 - **Fewer waits on slow processors:** effects that count their own particles on the graphics card made the game wait for it once or twice per picture,
   mostly to draw nothing. They no longer do. The log now also names the place in the code that waits
 - **Black ground in Sol Valley:** on some graphics cards the sand turned black wherever two kinds of ground meet, mostly away from lamps. Fixed and tested

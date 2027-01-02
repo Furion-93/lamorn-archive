@@ -1636,9 +1636,24 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   lavapipe a geometry shader that emits nothing draws leftover memory if no clear command came before, so clears in front of
   geometry shaders stay commands there (TestClears, TestGeometry in ShaderTest.cpp). On a real GPU
   (RTX 4080 SUPER, 2026-12-23) effects were missing and the rate was uneven; what came of it:
-  - Order of the link threads (VkShader.cpp): pipelines (StartWork), then programs of left out effects, of left out objects, the
-    rest (LinkJob::rank, HurryProgram), then what can wait (StartLater). A draw that has to wait for a link nobody began does it itself.
-    Within one kind the smallest shader comes first, so that half of what is missing is there a third sooner; while the picture waits for all
+  - Order of the threads (VkShader.cpp, Take): by who asks (vk::Asks in VkGl.h), first a draw that waits, then draws that cannot be left out (Needed: the look
+    ahead saw them), left out effects, left out objects, programs the game has made an object of (Room: PrepareStates, LinkJob::Prepare), lists and the port's own
+    (List), then what can wait (StartLater: the cache read at the start). Of one kind pipelines and their parts (StartWork) come before links,
+    but a Needed link goes before Needed shaders: it is short, and its own shaders wait for it. Nobody waits for Room and List yet, so a quarter of the threads
+    stays free of them, behind a loading screen two more threads (kSpare) than it uses. MakeAhead's work (weight 1: pipelines the driver has) goes first of
+    its kind in either order. What can wait (StartLater) has a lower limit of its own (Latest): while it shared that of Room, the thousands of shaders of the
+    cache could hold every thread behind a loading screen, and no link of the room began; nor did one after it until enough of them had ended.
+    Only while the loading screen waits for that very work (ahead::Progress::waits, LaterAtOnce) may it have as many threads as Room. LoadingScreen() does not tell of
+    that wait, it ends with the reading of files after some 9 s: HoldPicture turns AllAtOnce on for both, or the 30 s and more behind it have the threads of the game.
+    Needed work may use every thread there is. The link thread has at most 32 links under way, but one somebody waits for goes past that (MayBegin): 32 that
+    nobody waited for held a draw for up to 14 s (GlTest: "a needed link behind"). A draw that has to wait for a link nobody began does it itself; with the
+    link thread that one does (LinkThread, urgent). Logged from 20 ms on, with MP4_HITCHLOG from 2 ms: "drawing waited ... for the link of a program".
+    gl::Announce sees a program a second time (announceAgain) while its shaders are not done and only draws that may be missing have asked: a later draw that
+    cannot be left out raises it to Needed. Dispatches are always Needed.
+    Until 2027-01-02 the game's objects of a program from the cache changed nothing in the order, and lists stood among what draws had asked for. Measured with lavapipe, a
+    driver of 60 ms per shader (MP4_VKSLOWCOMPILE) and a full shader cache: programs the game had made 3.2, 4.6 and 9.9 s before were begun 0.6 to 5 ms before
+    their draw, behind 1300 to 1400 others. Needed ones: the largest first, the image waits for all of them.
+    Of everything else the smallest shader comes first, so that half of what is missing is there a third sooner; while the picture waits for all
     of it (HoldPicture, loading screen: AllAtOnce) the largest, and all cores but one work instead of 3/4 (at most 12). The driver takes 100 to
     200 ms for a large shader (RTX 4080 SUPER) and 1 to 2 ms for one of its cache. What nobody has asked for never has all threads. Measured with
     the sizes of 3630 stored programs and a driver that sleeps, 12 threads, 40 programs: all there after 340 -> 275 ms when the picture waits, half
@@ -1656,7 +1671,8 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
     variant, integer textures and raster state its draws will ask for. All go to the threads at once, those whose draws cannot be
     left out first. A state that decides about the variant or FrontKey has to be in LookAhead::Takes. MP4_VKANNOUNCE=0: off.
     With MP4_HITCHLOG and details the log has `a submit has N new programs` and `drawing waited N ms for ...`, with what was missing, how
-    long ago it was hurried (-1: never) and the open work of the threads (now + links + later).
+    long ago the look ahead saw it and the game made it (-1: never), and the open work of the threads (needed + effects and objects + 0 + room + lists + later, links).
+    Without MP4_HITCHLOG: waits of 20 ms or more.
   - HoldPicture (NvnGl.cpp, both renderers): at a cut of a scene the picture before stays while objects have no program, at most 3 s per view, then
     what is there is shown. A scene waits as a whole: port::pause::SceneWaits stops the sound after 60 ms, SceneClock leaves the time out. Until 2026-12-30 the scene
     went on by one step per 60 ms, and with OpenGL the link thread had 1 ms of work per 50 ms meanwhile (its budget comes with the shown images; now

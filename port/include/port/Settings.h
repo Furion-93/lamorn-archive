@@ -8,6 +8,7 @@
 
 namespace port::settings {
 
+enum MouseActs { kMouseMotion = 1, kMouseView = 2, kMouseStick = 3 };  // MouseSteers; 0 was the stick in earlier versions
 enum Id {
     Fullscreen, WindowSize, PictureFormat, Resolution, Upscaling, Upscaler /* 1: FSR 1, 3: FSR 3.1, see port::Fsr3Share */, Supersampling, FullScale, DynamicScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength, Hdr, HdrWhite, HdrPeak /* cd/m2 */,
     Quality, Renderer, Anisotropy, TextureDetail, TextureMemory /* 1: packed, see src/nvn/BcPack.cpp */, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather, WeatherOften, WeatherStrength, DayTime, DayLength /* minutes */, Zones,

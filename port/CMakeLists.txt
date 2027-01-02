@@ -341,6 +341,9 @@ if(MP4PORT_TESTS)
         add_test(NAME mp4port_gl_test_astc_gpu COMMAND mp4port_gl_test)  # ASTC through the compute shader
         set_tests_properties(mp4port_gl_test_astc_gpu PROPERTIES
                              ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;SDL_AUDIODRIVER=dummy;MP4_ASTC=gpu")
+        add_test(NAME mp4port_gl_test_astc_flat COMMAND mp4port_gl_test)  # the driver reads ASTC, but not in volumes (Intel)
+        set_tests_properties(mp4port_gl_test_astc_flat PROPERTIES
+                             ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;SDL_AUDIODRIVER=dummy;MP4_ASTC=flat")
         add_test(NAME mp4port_gl_test_link_thread COMMAND mp4port_gl_test)  # programs linked by the thread of Linker.inc
         set_tests_properties(mp4port_gl_test_link_thread PROPERTIES
                              ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;SDL_AUDIODRIVER=dummy;MP4_TEST_LINK_THREAD=1")

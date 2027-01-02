@@ -1304,6 +1304,7 @@ bool Start(SDL_Window* window, bool noSoftware) {
     if (gDev.features.shaderStorageImageReadWithoutFormat) gExtensions.push_back("GL_EXT_shader_image_load_formatted");
     if (gDev.features.depthBounds) gExtensions.push_back("GL_EXT_depth_bounds_test");
     if (gDev.features.textureCompressionASTC_LDR) gExtensions.push_back("GL_KHR_texture_compression_astc_ldr");
+    if (AstcVolumes()) gExtensions.push_back("GL_KHR_texture_compression_astc_sliced_3d");
     int w = 64, h = 64;
     if (window) WindowSize(&w, &h);
     MakeScreen(w, h);

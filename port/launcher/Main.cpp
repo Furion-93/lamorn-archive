@@ -219,11 +219,18 @@ static DWORD WINAPI ProfileThread(void* file) {
 static CONTEXT sInitContext;
 static volatile bool sInitGuard = false, sInitCrashed = false;
 
-static LONG WINAPI Crash(EXCEPTION_POINTERS* e) {
+// Called for every exception, also for one that somebody handles: a driver that throws in C++ and catches it (codes with the bit
+// 0x20000000, E06D7363 of Visual C++) is no crash, and one report for it would leave none for the real one. What nobody handles
+// comes again as `last`, unless it was reported already.
+static LONG Report(EXCEPTION_POINTERS* e, bool last) {
     static std::atomic<int> once{0};
-    if (e->ExceptionRecord->ExceptionCode < 0xC0000000u) return EXCEPTION_CONTINUE_SEARCH;  // debug output, C++ throw
-    const bool skip = sInitGuard;
-    if (!skip && once.exchange(1)) return EXCEPTION_CONTINUE_SEARCH;
+    static std::atomic<const void*> reported{nullptr};
+    const DWORD code = e->ExceptionRecord->ExceptionCode;
+    if (!last && (code < 0xC0000000u || code & 0x20000000u)) return EXCEPTION_CONTINUE_SEARCH;  // debug output, a throw
+    const bool skip = !last && sInitGuard;
+    if (last && reported.load() == e->ExceptionRecord->ExceptionAddress) return EXCEPTION_CONTINUE_SEARCH;
+    if (!last && !skip && once.exchange(1)) return EXCEPTION_CONTINUE_SEARCH;
+    reported = e->ExceptionRecord->ExceptionAddress;
     const uint64_t base = (uint64_t)(uintptr_t)GetModuleHandleA(nullptr);
     auto rel = [&](uint64_t a) { return a - base < 0x10000000 ? a - base + 0x140000000ull : a; };
     const EXCEPTION_RECORD* r = e->ExceptionRecord;
@@ -286,7 +293,16 @@ static LONG WINAPI Crash(EXCEPTION_POINTERS* e) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-static void InstallCrashHandler() { AddVectoredExceptionHandler(1, Crash); }
+static LPTOP_LEVEL_EXCEPTION_FILTER sFilterBefore = nullptr;
+static LONG WINAPI Crash(EXCEPTION_POINTERS* e) { return Report(e, false); }
+static LONG WINAPI Unhandled(EXCEPTION_POINTERS* e) {
+    Report(e, true);
+    return sFilterBefore ? sFilterBefore(e) : EXCEPTION_CONTINUE_SEARCH;
+}
+static void InstallCrashHandler() {
+    AddVectoredExceptionHandler(1, Crash);
+    sFilterBefore = SetUnhandledExceptionFilter(Unhandled);
+}
 static void StartStackWatch(int seconds) { CreateThread(nullptr, 0, StackWatch, (void*)(uintptr_t)seconds, 0, nullptr); }
 
 // a macro: the saved frame must be the caller's

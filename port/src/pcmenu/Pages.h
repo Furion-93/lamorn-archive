@@ -77,7 +77,14 @@ std::string LogKey(int row);  // Entry::label and tip of a row of "RadioLog"
 std::string ListKey(int row);  // and of "RandoList"
 std::string AchKey(int row);  // and of "Achievements"
 std::string TitleKey(int row);  // and of the titles of the radio
-std::string ValueKey(Row row, int n);  // text next to a row that shows a name instead of a bar
+std::string ValueKey(Row row, int n);  // text next to a row that shows a name instead of a bar. Row::Go: the category, kBikeGo + page or kAllGo
+constexpr int kBikeGo = 50, kAllGo = 99;
+int ChangedOn(int category);  // how many settings there and on the pages below it are not as they come; kAllGo: on all
+std::u16string LeadsTo(int n);           // the text of Row::Go: a sign, and how many settings are changed there
+std::u16string BikeLeads(const std::string& key);  // the same sign before the value of "Radio Titles" and "Vi-O-La Design"; empty: another key
+std::u16string Waits();                  // the text of "Restart Now": how many changes wait for it
+bool RestartTip(const std::string& key, std::u16string* out);  // its description names them; false: another key
+const std::vector<Entry>& ListRows(bool title, bool own);      // the rows of the list of categories; own: of the title's first page, the game's seven and ours
 bool ValueOf(const std::string& key, Row* row, int* n);
 bool Greyable(int id);
 

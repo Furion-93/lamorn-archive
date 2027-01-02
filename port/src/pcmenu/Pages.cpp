@@ -209,14 +209,32 @@ std::string AchKey(int row) { return "Ach" + std::to_string(row); }
 std::string ListKey(int row) { return "Found" + std::to_string(row); }
 std::string ValueKey(Row row, int n) {
     char s[24];
-    std::snprintf(s, sizeof(s), "Port_Val_%c%02d", row == Row::Setting ? 'S' : row == Row::Bind ? 'K' : 'R', n);
+    std::snprintf(s, sizeof(s), "Port_Val_%c%02d", row == Row::Setting ? 'S' : row == Row::Bind ? 'K' : row == Row::Go ? 'G' : 'R', n);
     return s;
 }
 bool ValueOf(const std::string& key, Row* row, int* n) {
     if (key.compare(0, 9, "Port_Val_") || key.size() < 12) return false;
-    *row = key[9] == 'S' ? Row::Setting : key[9] == 'K' ? Row::Bind : Row::Action;
+    *row = key[9] == 'S' ? Row::Setting : key[9] == 'K' ? Row::Bind : key[9] == 'G' ? Row::Go : Row::Action;
     *n = std::atoi(key.c_str() + 10);
     return true;
+}
+int ChangedOn(int category) {
+    const auto& all = Categories();
+    std::set<int> ids;  // a setting can be on several pages
+    for (const Category& c : all)
+        if (category == kAllGo || (category >= 0 && category < (int)all.size() && (&c == &all[(size_t)category] || c.parent == all[(size_t)category].key)))
+            for (const Entry& e : c.entries)
+                if (e.row == Row::Setting && Differs((Id)e.n)) ids.insert(e.n);
+    return (int)ids.size();
+}
+const std::vector<Entry>& ListRows(bool title, bool own) {
+    static const std::vector<Entry> lists[] = {Pages(false)[0], Pages(true)[0]};
+    static const std::vector<Entry> first = [] {
+        std::vector<Entry> rows(7, Entry{Row::Setting, ControlType, "", ""});
+        rows.push_back({Row::Go, 0, "PcSettings", "PcSettings"});
+        return rows;
+    }();
+    return own ? first : lists[title];
 }
 bool Greyable(int id) {
     return id == WindowSize || id == Upscaler || id == Supersampling || id == FullScale || id == Smoothing || id == FilterStrength || id == DynamicScale || id == Hdr || id == HdrWhite || id == HdrPeak || id == LoadRate || id == Layout || id == Vibration || id == DeadZone || id == LightBar || id == Triggers ||
@@ -318,6 +336,9 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     std::set<std::string> values;  // a row can be on several pages
     std::vector<std::vector<Entry>> pages = BikePages();
     for (const Category& c : Categories()) pages.push_back(c.entries);
+    put(ValueKey(Row::Go, kAllGo), "-", kValue);
+    for (size_t n = 0; n < Categories().size(); n++) put(ValueKey(Row::Go, (int)n), "-", kValue);
+    for (size_t n = 0; n < BikePages().size(); n++) put(ValueKey(Row::Go, kBikeGo + (int)n), "-", kValue);
     for (const auto& entries : pages)
         for (const Entry& e : entries)
             if ((e.row == Row::Setting && Of((Id)e.n).kind == Kind::Named) || e.row == Row::Bind || e.row == Row::Action)

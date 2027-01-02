@@ -1,8 +1,10 @@
-// Signs for the buttons of Xbox and PlayStation controllers, and two for settings (changed, needs a restart), added to the game's font: its own ones show a Switch controller. The
+// Signs for the buttons of Xbox and PlayStation controllers, and three for the rows of our pages (changed, needs a restart, leads on),
+// added to the game's font: its own ones show a Switch controller. The
 // picture of the font holds distances, so a sign is a formula: strokes and rounded boxes, nothing is copied. They go into new rows
 // below the game's signs (AddSymbols), and the table of the font gets their places under numbers the game does not use.
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 #include "Font.h"
 #include "port/PcMenu.h"
@@ -53,7 +55,8 @@ struct Shape {
 };
 
 void Draw(Symbol s, Shape* p) {
-    static const char* const kLetters[] = {"LB", "RB", "LT", "RT", "LS", "RS", "", "", "", "", "", "", "L1", "R1", "L2", "R2", "L3", "R3", "", "", "", ""};
+    static const char* const kLetters[] = {"LB", "RB", "LT", "RT", "LS", "RS", "", "", "", "", "", "", "L1", "R1", "L2", "R2", "L3", "R3", "", "", "", "", ""};
+    static_assert(std::size(kLetters) == kSymbols);
     if (const char* t = kLetters[s]; *t) {
         const char c = t[1];
         if (c == 'S' || c == '3') p->Circle(kRing + 2, kEdge);
@@ -63,6 +66,7 @@ void Draw(Symbol s, Shape* p) {
         return p->Letter(c, 9, c == 'T' || c == '2' ? 2.0f : 0.0f);
     }
     if (s == kChanged) return p->Add(11 - std::fabs(p->x + 11) - std::fabs(p->y));  // a diamond, as the game's switches have it, near the text before it
+    if (s == kLeads) return p->Lines({{0, -1}, {1, 0}, {0, 1}}, -16, 0, 10, 12, 3);
     if (s == kNeedsStart) {  // a circle that is open at the upper right, with the head of an arrow
         const float x = p->x + 8, y = p->y, angle = std::atan2(-y, x);
         if (angle < 0.1f || angle > 1.15f) p->Add(2.6f - std::fabs(std::hypot(x, y) - 13));

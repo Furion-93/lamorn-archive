@@ -753,6 +753,8 @@ int main(int, char**) {
         SetPosition(Renderer, was ? 0 : 1);
         pcmenu::AskRestart();
         CHECK(Pending(Renderer) && message::Choosing() && !pcmenu::RestartChosen());
+        const auto waits = pcmenu::Waiting();
+        CHECK(waits.size() == 1 && waits[0] == std::pair((int)Renderer, Position(Renderer)) && pcmenu::WaitingNames() == message::InGameLanguage("Renderer"));
         answer(false, false);
         CHECK(!message::Choosing() && !pcmenu::RestartChosen());
         pcmenu::AskRestart();
@@ -947,8 +949,17 @@ int main(int, char**) {
         CHECK(!Differs(Glow));
         SetPosition(Glow, Position(Glow) ? 0 : 1);
         CHECK(Differs(Glow) && !Differs(Quality) && !Differs(LookX) && !Differs(RandoSeed));
+        // the rows that lead there count it: the page itself, the one above, and all together
+        const auto at = [](const char* key) {
+            int n = 0;
+            while (pcmenu::Categories()[(size_t)n].key != key) n++;
+            return n;
+        };
+        const int light = at("LightPage"), graphics = at("Graphics"), audio = at("Audio");
+        const int counts[] = {pcmenu::ChangedOn(light), pcmenu::ChangedOn(graphics), pcmenu::ChangedOn(pcmenu::kAllGo), pcmenu::ChangedOn(audio)};
         Reset(Glow);
-        CHECK(!Differs(Glow));
+        CHECK(!Differs(Glow) && pcmenu::ChangedOn(light) == counts[0] - 1 && pcmenu::ChangedOn(graphics) == counts[1] - 1);
+        CHECK(pcmenu::ChangedOn(pcmenu::kAllGo) == counts[2] - 1 && pcmenu::ChangedOn(audio) == counts[3] && !pcmenu::ChangedOn(pcmenu::kBikeGo));
         SetPosition(Glow, was);
     }
     // every text of every page is there
@@ -970,6 +981,12 @@ int main(int, char**) {
     for (int l = 0; l < pcmenu::kLangs; l++) {
         std::set<std::string> keys;
         pcmenu::AddMenuTexts((pcmenu::Lang)l, [&](const std::string& key, const std::string&, const char*) { keys.insert(key); });
+        for (const int n : {0, (int)pcmenu::Categories().size() - 1, pcmenu::kBikeGo + (int)pcmenu::kLogPage, pcmenu::kAllGo}) {  // rows that lead to a page
+            pcmenu::Row row;
+            int number;
+            const std::string key = pcmenu::ValueKey(pcmenu::Row::Go, n);
+            CHECK(keys.count(key) && pcmenu::ValueOf(key, &row, &number) && row == pcmenu::Row::Go && number == n);
+        }
         for (int row = 0; row < pcmenu::kLogRows; row++) {
             const std::string name = pcmenu::LogKey(row);
             CHECK(keys.count(pcmenu::LabelKey(name)) && keys.count(pcmenu::TipKey(name, false)) &&

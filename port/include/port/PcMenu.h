@@ -12,6 +12,8 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace port::pcmenu {
 
@@ -72,6 +74,8 @@ bool TakeReset();             // it was pressed
 void OfferTabs();             // for a moment L and R are ours: they turn the tabs of the gallery
 constexpr int kTabAt = 100;
 int TakeTabs();               // -1 L, 1 R, kTabAt + number: a click on it, 0 nothing
+std::vector<std::pair<int, int>> Waiting();  // the settings whose change waits for a restart, with their position
+std::string WaitingNames();                  // two of them by name, in the game's language, and how many more; empty: none
 void AskRestart();            // the player leaves the pages: a window, if changes wait for a restart it has not asked about
 bool RestartChosen();         // its answer was "restart now", once
 void CloseMap();              // presses "-" for the game, which closes the map

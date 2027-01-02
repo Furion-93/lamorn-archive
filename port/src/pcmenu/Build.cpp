@@ -27,7 +27,7 @@ enum : uint32_t {
     kTooltip = 0x4F0CD05E, kColorParams = 0xC33CCAAE, kItemState = 0x781CF6A7, pItemState = 0x6668E057, kNormal = 0xEC25DB43,
 };
 const Bytes lItem("\x9e\x75\xad\x96", 4), lLayout("\x6e\x7f\x51\x68", 4), lPicture("\xab\x27\x7c\x2f", 4), lNumber("\xfe\x7d\x26\xad", 4),
-    lScroll("\xe2\xe6\x07\xa1", 4);
+    lScroll("\xe2\xe6\x07\xa1", 4), lPosition("\xbf\x49\xd3\xab", 4);
 constexpr float kRowHeight = 0.62f;
 
 void Is(int n, int expected, const char* what) { Require(n == expected, what); }
@@ -156,7 +156,7 @@ public:
     void NoPicture(const Map& m) { Is(s.DropLink(m.at(slider.itemc), lPicture, s.Guid(picture)), 1, "test picture of the brightness"); }
 
     static bool IsSlider(const Entry& e) {
-        return e.row == Row::Bind || e.row == Row::Action || (e.row == Row::Setting && Of((Id)e.n).kind != Kind::Switch);
+        return e.row == Row::Bind || e.row == Row::Action || e.row == Row::Go || (e.row == Row::Setting && Of((Id)e.n).kind != Kind::Switch);
     }
     // everything of a row but its place and its read-back
     void MakeRow(const Map& m, const Entry& e, uint32_t go, int options) {
@@ -167,8 +167,8 @@ public:
         switch (e.row) {
         case Row::Head: MakeHead(m); break;
         case Row::Go:
-            NoValue(m);
-            s.Connect(m.at(toggle.subc), sPress, go + e.n, options);
+            ShowName(m, ValueKey(Row::Go, go == kGoBike ? kBikeGo + e.n : go == kGoTitle + 1 ? kAllGo : e.n));  // the sign that it leads on
+            MakePress(m, go + e.n, options);
             break;
         case Row::Bind: case Row::Action:
             ShowName(m, ValueKey(e.row, e.n));
@@ -217,6 +217,20 @@ private:
         s.SetData(e, d);
     }
 };
+
+// Where one is in a long page: the game's own bar for that, which only some of its lists have. The list moves it (link lPosition) and turns it on and off
+int AddBar(Scene& s, int group, int bar, int list, int parent, Vec3 by) {
+    const Map m = s.Clone(group, parent);
+    Require(m.count(bar) && s.ComponentOf(bar, kMenuItem) >= 0, "bar of a list");
+    for (const auto& [from, to] : m)
+        if (s.Type(to) == kEntity) {
+            const Vec3 p = s.Position(to);
+            s.SetPosition(to, {p.x + by.x, p.y + by.y, p.z + by.z});
+        }
+    s.AddListEntry(list, m.at(bar), -1);
+    s.AddLink(list, lPosition, s.Guid(m.at(bar)));
+    return m.at(bar);
+}
 
 // ============================================================================ title screen > Options
 
@@ -636,6 +650,7 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vec
         s.SetProp(lists.back().comp, pNoWait, Bytes(1, 1));
     }
     std::vector<std::vector<int>> windows(pages.size());
+    std::vector<int> bars(pages.size(), -1);
     for (size_t k = 0; k < pages.size(); k++) {
         const int list = lists[k].comp;
         const bool scrolls = pages[k].size() > (size_t)kVisible;
@@ -649,6 +664,7 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vec
             place(pages[k][n], (int)n);
         }
         for (const TitleRow& r : pages[k]) s.AddListEntry(list, r.sub, -1);
+        if (scrolls) bars[k] = AddBar(s, 20739, 12375, list, kPage, {5.4f, -0.42f, 1});  // of the gallery's films
         s.SetProp(list, pVisible, Pack(kVisible));
         for (const TitleRow& r : pages[k]) {
             const int label = itemOf(r.item), value = itemOf(r.sub);
@@ -708,6 +724,10 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout, const std::vec
             for (int e : {r.item, r.sub}) s.Connect(sw, sFalse, mHide, itemOf(e));
         s.Connect(sw, sFalse, mListInput, list, -1, inputOff);
         s.Connect(sw, sFalse, mListOff, list);
+        if (bars[k] >= 0) {  // the list turns it on when it comes up, and never off
+            s.Connect(sw, sFalse, mDeactivate, bars[k]), s.Connect(kHidePage, sRelay, mDeactivate, bars[k]);
+            s.Connect(sw, sTrue, mActivate, bars[k]);
+        }
         if (k) {
             s.Connect(sw, sFalse, mDeactivate, subtitles[k]);
         } else {
@@ -967,6 +987,7 @@ Bytes BuildPause(const Bytes& file, bool ownTabs, Bytes* scrollingLayout) {
         }
         for (size_t n = 0; n < rows.size(); n++) s.AddListEntry(list, rows[n].at(Builder::IsSlider(entries[n]) ? slider.item : toggle.item), (int)n);
         for (size_t n = 0; n < rows.size(); n++) s.AddListEntry(list, rows[n].at(Builder::IsSlider(entries[n]) ? slider.sub : toggle.sub), -1);
+        if (entries.size() > (size_t)Get<int>(s.Prop(list, pVisible), 0)) AddBar(s, 21213, 16509, list, page.at(kPage), {0, 0, 0});  // of the game's page "Camera"
         const int greyHead = s.AddParams("SDAP", kItemState, {});
         for (size_t n = 0; n < rows.size(); n++) {
             const Entry& e = entries[n];
@@ -975,7 +996,7 @@ Bytes BuildPause(const Bytes& file, bool ownTabs, Bytes* scrollingLayout) {
             const Parts& p = k ? slider : toggle;
             b.MakeRow(m, e, go, options);
             if (e.row == Row::Setting) s.Connect(options, read[k].state, kRow + e.n, m.at(p.value), read[k].sdec, read[k].sdap);
-            if (e.row == Row::Bind || e.row == Row::Action)
+            if (e.row == Row::Bind || e.row == Row::Action || e.row == Row::Go)
                 Is(s.SetConnMsgTo(m.at(p.itemc), sFocus, s.Guid(kPromptSwitch), mFalse), 1, "prompts of a row");
             const float dy = kFirstY - kRowHeight * (float)n - y0[k];
             for (const auto& [from, to] : m)

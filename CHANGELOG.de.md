@@ -36,6 +36,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Neues Ziel auf der Karte:** Markiert die Story einen Ort, öffnet sich das Pausemenü wieder auf der Karte und zeigt ihn. Die Einstellung, die
   sich die letzte Seite merkt, kam dazwischen
 - **Seite „Vi-O-La“:** Im Pausemenü steht dort ein Bild des Motorrads statt des amiibo-Zeichens
+- **PC-Einstellungen auf einen Blick:** Lange Seiten zeigen mit dem Balken des Spiels, wo man ist, und Zeilen, die eine Seite öffnen, haben einen Pfeil.
+  Eine Zahl daneben sagt, wie viele Einstellungen dort geändert sind. „Jetzt neu starten“ zeigt, wie viele Änderungen darauf warten, und welche
 
 ## v0.5.0 (2027-01-01)
 

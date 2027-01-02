@@ -904,6 +904,11 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   follows "Resolution".
 - A list of the game scrolls to the row with the focus only after a press, and a row out of view reads no input. Who moves the focus by hand (FocusRow) must scroll too:
   KeepInView in launcher/PcMenu.cpp does it for our pages and the long columns, else the cursor is gone and the list is stuck.
+- Long pages have the game's own position bar (Build.cpp AddBar), a slider with two pictures that only some lists of the game have: in the title room the one of the gallery's films
+  (group E20739, item E12375), in the pause room that of the page "Camera" (E21213, E16509). The list knows it twice: as a row without a place (slot -1) and by link 0xABD349BF, which
+  makes it follow (only when there are more rows than places). The list turns it on with itself and never off, so in the title each page's switch does.
+- Rows that lead to a page (Row::Go) are slider rows like the actions, for the text beside them: LeadsTo (Restart.cpp) gives the sign kLeads and how many settings are changed there
+  (ChangedOn; with the pages below it). "Restart Now" counts what waits for it (Waits, Waiting) and names two of them in its description (RestartTip).
 - The map shows a new place of the story by itself when it opens (Fn_710087E7A4): the first entry of the MapDirectory (state +0x81C20, states at +0xA228) that is announced (3) or
   not yet finished (4); afterwards it is 6. The menu opens with the map for it: MapHasNews keeps "MenuMemory" from going to the last page. CHintSystem::AnnounceNext makes 3 of 2.
 - "PC Settings" in the game's menus: port/README.md. Pages.h holds the message numbers, Build.cpp copies parts of the two menu

@@ -37,7 +37,7 @@ Font LoadFont(const std::string& package, int set, const uint8_t* tables);  // U
 void PackageAt(const std::string& path);                                    // Overlay.cpp: where the game found it
 
 // Symbols.cpp: our signs in the game's font: for Xbox and PlayStation buttons, and for settings
-enum Symbol { kLb, kRb, kLt, kRt, kLs, kRs, kView, kMenu, kCross, kRound, kSquare, kTriangle, kL1, kR1, kL2, kR2, kL3, kR3, kCreate, kOptions, kChanged, kNeedsStart, kSymbols };  // the last two stand behind the name of a setting
+enum Symbol { kLb, kRb, kLt, kRt, kLs, kRs, kView, kMenu, kCross, kRound, kSquare, kTriangle, kL1, kR1, kL2, kR2, kL3, kR3, kCreate, kOptions, kChanged, kNeedsStart, kLeads, kSymbols };  // the last three: a setting is changed, needs a restart; a row leads to a page
 char16_t CodeOf(Symbol s);
 std::vector<uint8_t> SymbolPicture(Symbol s);  // 57 x 57 distances
 void AddSymbols(Bytes* font, Bytes* texture, Bytes* about, int set, const uint8_t* tables);  // throws SceneError

@@ -4,6 +4,47 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## v0.5.1 (2027-01-02)
+
+Bug fixes only. What is new in the code since v0.5.0 comes with the next larger version: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.1).
+
+**Mouse**
+- **Direct mouse aiming:** the mouse turns the view itself now, without the top speed, dead zone and smoothing of the stick. While a target is locked it
+  moves the aim point. In ball form, on the bike and in scenes it stays the right stick
+
+**Stutters**
+- **Fewer stops at doors (Vulkan):** the shaders the picture needs right now are compiled first. With a busy processor the picture could stand still for
+  many seconds after loading, which no longer happened in our tests
+- **Fewer waits on slow processors:** effects that count their own particles on the graphics card made the game wait for it once or twice per picture,
+  mostly to draw nothing. They no longer do
+
+**Picture**
+- **Black ground in Sol Valley:** on some graphics cards the sand turned black wherever two kinds of ground meet, mostly away from lamps. Fixed and tested
+  on Intel Iris Xe. The black ground reported with an RX 9060 XT very likely has the same cause, but we could not test that card, so please tell us
+  ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
+- **Intel graphics (Vulkan):** textures with depth, which these cards cannot read in the game's own format, are now converted
+- **Sharp full screen (Windows):** with Windows scaling such as 125 % the picture was drawn smaller and enlarged. It now uses the real pixels of the
+  screen. This can cost speed on slow PCs
+- **Upscaling 100 % with FSR 3.1 (Vulkan):** in some window sizes, such as 1760 x 990, it did nothing and the edges stayed jagged. It now works in every
+  size
+
+**Sound**
+- **No longer too quiet on stereo (Windows):** since v0.4.2 the game was about 10 dB too quiet on headphones, monitors and stereo speakers
+
+**Menus**
+- **Cursor stuck in PC Settings:** opening a page again after going back could leave the cursor out of sight, and scrolling no longer worked
+- **New destination on the map:** when the story marks a place, the pause menu opens on the map and shows it again. The setting that remembers the last
+  page got in the way
+- **Descriptions in PC Settings:** some were longer than the three lines the pause menu has room for and were cut off. They are shorter now, in all
+  languages
+
+**Other**
+- **Harder challenge:** after a stall during the entrance of the boss, the displays could stay away for the whole fight
+- **Boss rush:** the game could read past the end of a list
+- **Wrong answers inside the game code:** eleven functions returned a wrong value on the PC, for example "yes" where nothing was there. We do not know of a
+  visible effect
+- **Crash reports (Windows):** errors that a graphics driver handles itself no longer count as a crash in the log
+
 ## v0.5.0 (pre-release, 2027-01-01)
 
 Smoother and lighter on slow PCs, more picture with Vulkan, and fixes for what you reported. New to try, off by default: a title screen and story scenes drawn by the game itself: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).

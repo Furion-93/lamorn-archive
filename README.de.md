@@ -65,7 +65,7 @@ Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/por
 Schon im Code, aber noch nicht im Download:
 - Noch nichts
 
-Neu in v0.5.0: [CHANGELOG.de.md](CHANGELOG.de.md#v050-pre-release-2027-01-01).
+Neu in v0.5.1: [CHANGELOG.de.md](CHANGELOG.de.md#v051-2027-01-02).
 
 ## Was die PC-Version mitbringt
 
@@ -171,7 +171,7 @@ einer Funktion prüft es nur diese.
 
 ## Bekannte Probleme
 
-Stand v0.5.0:
+Stand v0.5.1:
 
 - **Erster Start:** Ab dem Titelbild werden Shader vorbereitet. Am flüssigsten läuft es, wenn du wartest, bis die
   Prozentanzeige verschwindet. Spielst du gleich los, kann der Ladebildschirm eines neuen Gebiets bis zu 60 Sekunden länger dauern. Einige

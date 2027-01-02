@@ -63,7 +63,7 @@ What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.m
 Already in the code, not in the download yet:
 - Nothing yet
 
-New in v0.5.0: [CHANGELOG.md](CHANGELOG.md#v050-pre-release-2027-01-01).
+New in v0.5.1: [CHANGELOG.md](CHANGELOG.md#v051-2027-01-02).
 
 ## What the PC version adds
 
@@ -170,7 +170,7 @@ function it checks only that one.
 
 ## Known problems
 
-State of v0.5.0:
+State of v0.5.1:
 
 - **First start:** shaders are prepared from the title on. For the smoothest game wait until the percentage is gone. If
   you play at once, the loading screen of a new area can take up to 60 seconds longer. A few shaders are not known ahead and can still cause a

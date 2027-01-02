@@ -4,6 +4,47 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## v0.5.1 (2027-01-02)
+
+Nur Fehlerbehebungen. Was seit v0.5.0 neu im Code ist, kommt mit der nächsten größeren Version: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.1).
+
+**Maus**
+- **Direkte Maussteuerung:** Die Maus dreht die Sicht jetzt selbst, ohne Höchsttempo, tote Zone und Glättung des Sticks. Bei einem anvisierten Ziel bewegt
+  sie den Zielpunkt. In Kugelform, auf dem Motorrad und in Szenen bleibt sie der rechte Stick
+
+**Ruckler**
+- **Weniger Stillstand an Türen (Vulkan):** Shader, die das Bild gerade braucht, werden zuerst übersetzt. Bei stark ausgelastetem Prozessor konnte das Bild
+  nach dem Laden viele Sekunden stehen, das trat in unseren Tests nicht mehr auf
+- **Weniger Wartezeiten auf langsamen Prozessoren:** Effekte, die ihre Teilchen auf der Grafikkarte selbst zählen, ließen das Spiel ein- bis zweimal pro
+  Bild auf sie warten, meist um nichts zu zeichnen. Das entfällt jetzt
+
+**Bild**
+- **Schwarzer Boden im Sol-Tal:** Auf manchen Grafikkarten wurde der Sand dort schwarz, wo zwei Bodenarten aneinanderstoßen, meist abseits von Lampen.
+  Behoben und auf Intel Iris Xe getestet. Der schwarze Boden, der mit einer RX 9060 XT gemeldet wurde, hat sehr wahrscheinlich dieselbe Ursache. Diese
+  Karte konnten wir nicht testen, also gebt uns gern Bescheid ([#48](https://github.com/Furion-93/lamorn-archive/issues/48))
+- **Intel-Grafik (Vulkan):** Texturen mit Tiefe, die diese Karten nicht im Format des Spiels lesen können, werden jetzt umgewandelt
+- **Scharfes Vollbild (Windows):** Bei einer Windows-Skalierung wie 125 % wurde das Bild kleiner gezeichnet und vergrößert. Jetzt nutzt es die echten Pixel
+  des Bildschirms. Auf langsamen PCs kann das Tempo kosten
+- **Hochskalierung 100 % mit FSR 3.1 (Vulkan):** In manchen Fenstergrößen, zum Beispiel 1760 x 990, tat sie nichts, und die Kanten blieben rau. Jetzt wirkt
+  sie in jeder Größe
+
+**Ton**
+- **Bei Stereo nicht mehr zu leise (Windows):** Seit v0.4.2 war das Spiel auf Kopfhörern, Monitoren und Stereo-Lautsprechern etwa 10 dB zu leise
+
+**Menüs**
+- **Cursor in den PC-Einstellungen:** Beim erneuten Öffnen einer Seite konnte der Cursor außer Sicht geraten, und das Blättern ging nicht mehr
+- **Neues Ziel auf der Karte:** Wenn die Handlung einen Ort markiert, öffnet das Pausemenü wieder die Karte und zeigt ihn. Die Einstellung, die sich die
+  letzte Seite merkt, kam dazwischen
+- **Beschreibungen in den PC-Einstellungen:** Manche waren länger als die drei Zeilen, für die das Pausemenü Platz hat, und wurden abgeschnitten. Sie sind
+  jetzt kürzer, in allen Sprachen
+
+**Sonstiges**
+- **Schwerere Herausforderung:** Nach einem Hänger beim Auftritt des Bosses konnten die Anzeigen den ganzen Kampf über fehlen
+- **Boss-Rush:** Das Spiel konnte über das Ende einer Liste hinaus lesen
+- **Falsche Antworten im Spielcode:** Elf Funktionen gaben auf dem PC einen falschen Wert zurück, zum Beispiel „ja“, wo nichts war. Eine sichtbare Folge
+  kennen wir nicht
+- **Absturzberichte (Windows):** Fehler, die ein Grafiktreiber selbst behandelt, gelten im Log nicht mehr als Absturz
+
 ## v0.5.0 (Pre-Release, 2027-01-01)
 
 Flüssiger und sparsamer auf schwachen PCs, mehr Bild mit Vulkan und Korrekturen für das, was ihr gemeldet habt. Neu zum Ausprobieren, ab Werk aus: ein Titelbild und Szenen der Handlung, die das Spiel selbst zeichnet: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.5.0).

@@ -61,7 +61,15 @@ What is new: [CHANGELOG.md](CHANGELOG.md). Open tasks: [docs/claude/port-tasks.m
 
 <!-- Only what is in the code already, without a date or version. At a release: move the points to the list below and empty this section. -->
 Already in the code, not in the download yet:
-- Nothing yet
+- **Sound** no longer too quiet on headphones and stereo speakers (Windows). Until then, set PC Settings > Audio > Speakers to Stereo and restart the game
+- **Black ground** in Sol Valley fixed, tested on Intel Iris Xe. More fixes for Intel graphics and for a sharp full screen with Windows scaling
+- **Upscaling 100 %** with FSR 3.1 (Vulkan) works in every window size
+- **Second harder challenge** (WIP): the boss of Fury Green, faster and with more vines. Chosen at the second drone in Base Camp
+- **Space Pirates** in Sol Valley, in groups of up to three (off by default)
+- **Stronger Charge Beam** (off by default)
+- **Clearer menus:** what is still missing in each area, marks for new database entries, easier to read, Game Mode page in groups
+
+All changes: [Not released yet](CHANGELOG.md#not-released-yet).
 
 New in v0.5.0: [CHANGELOG.md](CHANGELOG.md#v050-2027-01-01).
 

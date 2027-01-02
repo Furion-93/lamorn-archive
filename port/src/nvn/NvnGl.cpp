@@ -156,6 +156,7 @@ namespace {
     X(void, UniformBlockBinding, (GLuint, GLuint, GLuint))                                                       \
     X(GLint, GetUniformLocation, (GLuint, const GLchar*))                                                        \
     X(void, DrawArraysInstancedBaseInstance, (GLenum, GLint, GLsizei, GLsizei, GLuint))                          \
+    X(void, DrawArraysIndirect, (GLenum, const void*))                                                           \
     X(void, DrawElementsInstancedBaseVertexBaseInstance,                                                         \
       (GLenum, GLsizei, GLenum, const void*, GLsizei, GLint, GLuint))                                            \
     X(void, DispatchCompute, (GLuint, GLuint, GLuint))                                                           \
@@ -1556,7 +1557,7 @@ struct {
     std::atomic<uint64_t> late[gl::kLateCauses]{}, lateBytes[gl::kLateCauses]{};
 } gAheadCount;
 
-void FinishReads(const void* data, size_t size);
+void FinishReads(const void* data, size_t size, int line = __builtin_LINE());
 
 int AheadMs() {
     static const int env = EnvInt("MP4_GL_AHEAD", -1);
@@ -2432,6 +2433,7 @@ std::vector<ReadRange> gReads;             // what started reads will store; sto
 uintptr_t gReadsFrom = ~(uintptr_t)0, gReadsTo = 0;  // around all of them
 gl::ReadBackStats gReadStats;
 std::atomic<uint64_t> gReadWaits{0}, gReadWaitsFor[4];  // its waits and waitsFor, read by the log without the lock
+std::atomic<uint64_t> gReadWaitsAt[8];  // "read by the game": line of the command << 40 | waits
 std::function<bool(bool)> MakeSharedContext(SDL_Window* window);
 bool NanChecking();
 
@@ -2511,7 +2513,7 @@ struct ReadPatch {
 
 // Before anything reads or writes the game's memory there: started reads store into it first. With `patches` the
 // caller only wants the bytes for the GPU: instead of waiting it gets the places where the GPU has them, if all do.
-void FinishReads(const void* data, size_t size, std::vector<ReadPatch>* patches) {
+void FinishReads(const void* data, size_t size, std::vector<ReadPatch>* patches, int line = 0) {
     const uintptr_t from = (uintptr_t)data, to = from + size;
     if (!gHomes.empty() && data) {
         const bool both = PendingRead(from, to) != 0;
@@ -2553,10 +2555,19 @@ void FinishReads(const void* data, size_t size, std::vector<ReadPatch>* patches)
     if (!n) return;
     if (all) return;
     if (patches) patches->clear();
-    if (!readback::IsDone(n)) gReadWaitsFor[why]++;
+    if (!readback::IsDone(n)) {
+        gReadWaitsFor[why]++;
+        if (why == 2)
+            for (auto& at : gReadWaitsAt) {
+                const uint64_t was = at.load(std::memory_order_relaxed);
+                if (was && (int)(was >> 40) != line) continue;
+                at.store((was ? was : (uint64_t)line << 40) + 1, std::memory_order_relaxed);
+                break;
+            }
+    }
     WaitForRead(n);
 }
-void FinishReads(const void* data, size_t size) { FinishReads(data, size, nullptr); }
+void FinishReads(const void* data, size_t size, int line) { FinishReads(data, size, nullptr, line); }
 
 // Room for `size` bytes (at most a quarter of the ring) the GPU writes; `offset` is its place in gReadBuffer
 size_t AllocRead(size_t size, size_t* offset) {
@@ -5643,10 +5654,13 @@ std::pair<uint32_t, uint32_t> IndexRange(const T* p, size_t n, bool restart) {
     return {least, ones && !restart ? (T)~(T)0 : most};
 }
 
+size_t gIndirectAt = SIZE_MAX;  // the draw being made takes its numbers from there in gReadBuffer (gl::DrawIndirect)
+bool gIndirectDrawn = false;    // it did not have to be left out
+
 // The vertices a draw may read, first and last
 std::pair<uint64_t, uint64_t> DrawnVertices(const GpuState& g, const DrawCmd& d) {
     constexpr std::pair<uint64_t, uint64_t> all{0, ~0u};
-    if (d.count <= 0) return all;
+    if (d.count <= 0 || gIndirectAt != SIZE_MAX) return all;
     if (d.indexType < 0) return d.first < 0 ? all : std::pair<uint64_t, uint64_t>{d.first, (uint64_t)d.first + (uint64_t)d.count - 1};
     const void* p = reinterpret_cast<const void*>((uintptr_t)d.indexAddress);
     const size_t n = (size_t)d.count;
@@ -5720,7 +5734,9 @@ void BindVertexInput(GpuState& g, const DrawCmd& d) {
         if (TracingValues()) TraceBuffer("vertices", 0, s, r);
         const int stride = s < g.numStreams ? g.streams[s].stride : 0, divisor = s < g.numStreams ? (int)g.streams[s].divisor : 0;
         std::pair<uint64_t, uint64_t> read;
-        if (divisor > 0) {
+        if (divisor > 0 && gIndirectAt != SIZE_MAX) {
+            read = {0, ~0u};
+        } else if (divisor > 0) {
             read = {(uint64_t)std::max(0, d.baseInstance), (uint64_t)std::max(0, d.baseInstance) + (uint64_t)(std::max(1, d.instanceCount) - 1) / (uint64_t)divisor};
         } else {
             if (!asked && r.size > kVertexBlock) drawn = DrawnVertices(g, d), asked = true;
@@ -6428,10 +6444,10 @@ void CommandWrites(const void* data, size_t size) {
     gUploaded.clear();
 }
 
-void FinishReads(const void* data, size_t size) {
+void FinishReads(const void* data, size_t size, int line) {
     if (readback::Done() == readback::Added() && !gDirtyHomes) return;
     std::lock_guard<std::recursive_mutex> lock(gMutex);
-    if (Ensure()) port::nvn::FinishReads(data, size);
+    if (Ensure()) port::nvn::FinishReads(data, size, line);
 }
 
 void FinishReads() {
@@ -7153,12 +7169,14 @@ void Draw(GpuState& g, const DrawCmd& d) {
     }
     // MP4_GL_ASYNC: draws whose program still links in the background are left out (no stall, missing for a
     // frame or a few) instead of waited for; never draws that capture vertices
-    const bool wait = feedback || !gParallelCompile || !AsyncDraws() || (AsyncDraws() != 1 && !LeaveOut(g, d));
+    const bool indirect = gIndirectAt != SIZE_MAX;  // not ready: gl::DrawIndirect says so and its caller looks whether anything is drawn
+    const bool wait = !indirect && (feedback || !gParallelCompile || !AsyncDraws() || (AsyncDraws() != 1 && !LeaveOut(g, d)));
     bool dualSource;
     const uint64_t variant = VariantOf(g, feedback, &dualSource);
     GlProgram* p = g.program ? ProgramFor(g.program, variant, IntegerTextures(g, VariantsOf(g.program)), wait) : nullptr;
     if (p && p->pending) {
         PhaseTo(-1);
+        if (indirect) return void(gIndirectDrawn = false);
         gCounters[1].total++;  // an occlusion test counts as visible
         if (parts && d.indexType >= 0 && OnEarlierDepth(g)) gMissingMeshes[KeyOf(d)].colorsMissing = gPresents;
         // blended and without depth of its own: smoke, sparks, explosions
@@ -7253,10 +7271,11 @@ void Draw(GpuState& g, const DrawCmd& d) {
     if (quads) off = Stream((uint64_t)(uintptr_t)gQuadIndices.data(), gQuadIndices.size() * 4, 4, kCopyIndices, false);
     else if (d.indexType >= 0) off = Stream(d.indexAddress, (size_t)d.count * (size_t)NvnEnums::IndexSize(d.indexType), 4, kCopyIndices);
     // Vulkan's driver compiles only now that all state is known: left out as above until a thread has done it
-    if (vk::Running() && (noDepth || (parts && LeaveOut(g, d)))) {
+    if (vk::Running() && (noDepth || indirect || (parts && LeaveOut(g, d)))) {
         const bool ready = vk::PipelineReady(quads ? GL_TRIANGLES : NvnEnums::Primitive(d.primitive));
         if (!ready || noDepth) {
             PhaseTo(-1);
+            if (indirect) return void(gIndirectDrawn = false);
             gCounters[1].total++;
             if (OnEarlierDepth(g) || DrawsDepth(g)) gMissingNow.draws++;
             if (!ready && d.indexType >= 0 && OnEarlierDepth(g)) gMissingMeshes[KeyOf(d)].colorsMissing = gPresents;
@@ -7271,6 +7290,9 @@ void Draw(GpuState& g, const DrawCmd& d) {
             glf.DrawElementsInstancedBaseVertexBaseInstance(GL_TRIANGLES, (GLsizei)gQuadIndices.size(), GL_UNSIGNED_INT,
                                                             reinterpret_cast<const void*>((uintptr_t)off), instances,
                                                             d.indexType < 0 ? 0 : d.baseVertex, (GLuint)d.baseInstance);
+        } else if (indirect) {
+            glf.BindBuffer(GL_DRAW_INDIRECT_BUFFER, gReadBuffer);
+            glf.DrawArraysIndirect(NvnEnums::Primitive(d.primitive), reinterpret_cast<const void*>((uintptr_t)gIndirectAt));
         } else if (d.indexType < 0) {
             glf.DrawArraysInstancedBaseInstance(NvnEnums::Primitive(d.primitive), d.first, d.count, instances,
                                                 (GLuint)d.baseInstance);
@@ -7323,6 +7345,33 @@ void Draw(GpuState& g, const DrawCmd& d) {
         TraceTargets(what);
     }
     DrawDone();
+}
+
+// The game's particles count themselves in a shader and then draw that many, mostly none. Reading the count meant waiting for the
+// GPU once or twice per image, 4 ms on a slow processor
+bool DrawIndirect(GpuState& g, int primitive, const void* args) {
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    if (gReads.empty() || !Ensure() || (g.feedbackActive && g.feedback[0].address)) return false;
+    if (primitive == 2 || primitive > 6 || Skipped()) return false;  // line loops and quads are made from the number
+    const uintptr_t from = (uintptr_t)args, to = from + 16;
+    const ReadRange* last = nullptr;
+    for (const ReadRange& r : gReads)
+        if (r.from < to && from < r.to && r.number > readback::Done()) last = &r;
+    if (!last || !last->uploaded || last->from > from || last->to < to) return false;
+    uint32_t before[4];
+    std::memcpy(before, args, sizeof(before));
+    if (before[2] || before[3]) return false;  // the first vertex and instance are needed here; a shader only counts
+    static std::vector<ReadPatch> patches;
+    patches.clear();
+    FinishReads(args, 16, &patches);
+    if (patches.empty()) return false;
+    const ReadPatch& p = patches.back();
+    if (p.to || p.size != 16 || p.buffer != gReadBuffer) return false;
+    gIndirectAt = p.from, gIndirectDrawn = true;
+    Draw(g, DrawCmd{primitive, -1, 0, 1 << 20, 0, 0, 0, 1});
+    gIndirectAt = SIZE_MAX;
+    gReadStats.indirect += gIndirectDrawn;
+    return gIndirectDrawn;
 }
 
 void Dispatch(GpuState& g, int x, int y, int z) {
@@ -8002,6 +8051,7 @@ ReadBackStats ReadWaits() {
     ReadBackStats r;
     r.waits = gReadWaits;
     for (int i = 0; i < 4; i++) r.waitsFor[i] = gReadWaitsFor[i];
+    for (int i = 0; i < 8; i++) r.waitsAt[i] = gReadWaitsAt[i];
     return r;
 }
 void FinishStores(double seconds) {

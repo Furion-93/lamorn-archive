@@ -128,11 +128,15 @@ void Summary(Clock::time_point now) {
             std::snprintf(memory + std::strlen(memory), sizeof(memory) - std::strlen(memory), ", %llu textures given back (%.1f GiB)",
                           (unsigned long long)m.idleFreed, (double)m.idleBytes / (1 << 30));
         const ReadBackStats r = ReadWaits();
-        char waits[200] = "";
+        char waits[320] = "";
         if ((r.waits - gReadsLast.waits) * 4 > gSum.frame)  // it costs the frame rate: why
             std::snprintf(waits, sizeof(waits), "; waits before read-backs: %llu memory changed by the game, %llu not all on the GPU, %llu read by the game, %llu ring full",
                           (unsigned long long)(r.waitsFor[0] - gReadsLast.waitsFor[0]), (unsigned long long)(r.waitsFor[1] - gReadsLast.waitsFor[1]),
                           (unsigned long long)(r.waitsFor[2] - gReadsLast.waitsFor[2]), (unsigned long long)(r.waitsFor[3] - gReadsLast.waitsFor[3]));
+        if (*waits)
+            for (int i = 0; i < 8; i++)  // which commands read
+                if (const uint64_t n = (r.waitsAt[i] - gReadsLast.waitsAt[i]) & 0xFFFFFFFFFF; n && std::strlen(waits) + 40 < sizeof(waits))
+                    std::snprintf(waits + std::strlen(waits), sizeof(waits) - std::strlen(waits), ", line %d: %llu", (int)(r.waitsAt[i] >> 40), (unsigned long long)n);
         gReadsLast = r;
         char card[120] = "";
         if (gWork.busy)

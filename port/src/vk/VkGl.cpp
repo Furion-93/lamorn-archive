@@ -974,6 +974,7 @@ void APIENTRY BindBuffer(GLenum target, GLuint id) {
     if (target == GL_PIXEL_PACK_BUFFER) gState.pack = b;
     else if (target == GL_PIXEL_UNPACK_BUFFER) gState.unpack = b;
     else if (target == GL_QUERY_BUFFER) gState.queryBuffer = b;
+    else if (target == GL_DRAW_INDIRECT_BUFFER) gState.indirect = b;
     else SetError(GL_INVALID_ENUM);
 }
 void APIENTRY BindBufferRange(GLenum target, GLuint i, GLuint id, GLintptr offset, GLsizeiptr size) {
@@ -1187,6 +1188,12 @@ void APIENTRY DrawArraysInstancedBaseInstance(GLenum mode, GLint first, GLsizei 
 void APIENTRY DrawElementsInstancedBaseVertexBaseInstance(GLenum mode, GLsizei count, GLenum type, const void* indices, GLsizei instances, GLint baseVertex, GLuint base) {
     Draw(mode, 0, count, instances, baseVertex, base, type, (size_t)indices);
 }
+void APIENTRY DrawArraysIndirect(GLenum mode, const void* at) {  // not line loops
+    const auto& b = gState.indirect;
+    if (!b || !b->store || (size_t)at + 16 > b->size || (size_t)at % 4) return SetError(GL_INVALID_OPERATION);
+    if (b->HostWritesTo((size_t)at, 16)) WaitForGpu();
+    Draw(mode, 0, 1, 1, 0, 0, 0, 0, b->store.get(), (size_t)at);
+}
 void APIENTRY DispatchCompute(GLuint x, GLuint y, GLuint z) { Dispatch(x, y, z); }
 void APIENTRY MemoryBarrier(GLbitfield) { gStores++; }
 void APIENTRY Flush() {
@@ -1271,7 +1278,7 @@ const Entry kFunctions[] = {
     F(CompileShader), F(GetShaderiv), F(GetShaderInfoLog), F(DeleteShader), F(CreateProgram), F(IsProgram), F(DeleteProgram), F(AttachShader),
     F(DetachShader), F(ProgramParameteri), F(TransformFeedbackVaryings), F(LinkProgram), F(ProgramBinary), F(GetProgramiv), F(GetProgramInfoLog),
     F(GetProgramBinary), F(GetUniformBlockIndex), F(UniformBlockBinding), F(GetUniformLocation), F(ProgramUniform1i), F(ProgramUniform1ui),
-    F(ProgramUniform1f), F(ProgramUniform2f), F(ProgramUniform4f), F(ProgramUniform2ui), F(UseProgram), F(MaxShaderCompilerThreadsKHR), F(DrawArraysInstancedBaseInstance),
+    F(ProgramUniform1f), F(ProgramUniform2f), F(ProgramUniform4f), F(ProgramUniform2ui), F(UseProgram), F(MaxShaderCompilerThreadsKHR), F(DrawArraysInstancedBaseInstance), F(DrawArraysIndirect),
     F(DrawElementsInstancedBaseVertexBaseInstance), F(DispatchCompute), F(MemoryBarrier), F(Flush), F(Finish), F(FenceSync), F(ClientWaitSync),
     F(DeleteSync), F(BeginTransformFeedback), F(EndTransformFeedback), F(CreateQueries), {"glBeginQuery", reinterpret_cast<void*>(BeginQueryOf)},
     {"glEndQuery", reinterpret_cast<void*>(EndQueryOf)}, F(QueryCounter), F(GetQueryObjectui64v),

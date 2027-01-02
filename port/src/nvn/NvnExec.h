@@ -224,13 +224,16 @@ bool WantsPrograms();
 bool Coming(GpuState& g, const DrawCmd* d, ComingProgram* c);  // d null: a dispatch. False: nothing to prepare
 void Announce(std::vector<ComingProgram> programs);
 void EndSubmit();  // hands the started read-backs to their thread
-void FinishReads(const void* data, size_t size);
+void FinishReads(const void* data, size_t size, int line = __builtin_LINE());  // `line`: of the caller, for the log
 // A command of the submit writes there from the CPU: copies made earlier in the submit do not hold for the draws after it. Before the write
 void CommandWrites(const void* data, size_t size);  // before a command touches the game's memory on the CPU (ReadBack.h)
 void FinishReads();
 void ClearColor(GpuState& g, const ClearColorCmd& c);
 void ClearDepthStencil(GpuState& g, const ClearDepthCmd& c);
 void Draw(GpuState& g, const DrawCmd& d);
+// A draw without indices whose numbers {count, instances, first, base instance} at `args` a shader has just written: the GPU
+// takes them itself. false: nothing drawn, the numbers must be read (they are there already, or this draw needs them)
+bool DrawIndirect(GpuState& g, int primitive, const void* args);
 void Dispatch(GpuState& g, int x, int y, int z);
 void Hud(GpuState& g, const HudCmd& c);
 void Weather(GpuState& g, const WeatherCmd& c);

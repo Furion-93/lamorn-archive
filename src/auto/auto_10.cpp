@@ -2109,8 +2109,8 @@ void F_7100F86B10() __asm__("Fn_7100F86B10");
 void F_7100F86B10() {}
 
 // 0x7100F86F7C member-vcall
-void F_7100F86F7C(u64 a0, u64 a1) __asm__("Fn_7100F86F7C");
-void F_7100F86F7C(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 160); if (m) (*(void (***)(u64, u64))m)[5](m, a1); }
+u64 F_7100F86F7C(u64 a0, u64 a1) __asm__("Fn_7100F86F7C");
+u64 F_7100F86F7C(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 160); return m ? (*(u64 (***)(u64, u64))m)[5](m, a1) : 0; }
 
 // 0x7100F87160 const
 u32 F_7100F87160() __asm__("Fn_7100F87160");

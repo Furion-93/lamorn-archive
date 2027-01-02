@@ -46,6 +46,8 @@ What changed for players and for people who work on the code. The newest changes
 - **PC Settings at a glance:** long pages show where you are with the game's own bar, and rows that open a page have an arrow. A number beside it says how
   many settings are changed there. "Restart Now" shows how many changes wait for it, and which
 - **Descriptions in PC Settings:** some were longer than the three lines the pause menu has room for and were cut off. They are shorter now, in all languages
+- **Wrong answers inside the game code:** eleven functions returned a wrong value on the PC, for example "yes" where nothing was there, or no waiting time
+  where there should be one. We found them by comparing with the original code and do not know of a visible effect
 
 ## v0.5.0 (2027-01-01)
 

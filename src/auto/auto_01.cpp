@@ -4293,8 +4293,8 @@ void F_710087C4D4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7
 void F_710087C4D4(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) { T_710087C4D8(a0, a1, a2, a3, a4, a5, a6, a7); }
 
 // 0x710087F78C member-vcall
-void F_710087F78C(u64 a0) __asm__("Fn_710087F78C");
-void F_710087F78C(u64 a0) { u64 m = *(u64*)((u8*)a0 + 288); if (m) (*(void (***)(u64))m)[7](m); }
+u64 F_710087F78C(u64 a0) __asm__("Fn_710087F78C");
+u64 F_710087F78C(u64 a0) { u64 m = *(u64*)((u8*)a0 + 288); return m ? (*(u64 (***)(u64))m)[7](m) : 0; }
 
 // 0x7100880B04 jump
 void F_7100880B04(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100880B04");

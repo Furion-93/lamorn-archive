@@ -492,8 +492,8 @@ u8 F_7100EEE9BC(const u8* p) __asm__("Fn_7100EEE9BC");
 u8 F_7100EEE9BC(const u8* p) { return *(const u8*)(*(const u8* const*)(p + 0) + 1452); }
 
 // 0x7100EEE9D4 member-vcall
-void F_7100EEE9D4(u64 a0, u64 a1) __asm__("Fn_7100EEE9D4");
-void F_7100EEE9D4(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 8); if (m) (*(void (***)(u64, u64))m)[2](m, a1); }
+u64 F_7100EEE9D4(u64 a0, u64 a1) __asm__("Fn_7100EEE9D4");
+u64 F_7100EEE9D4(u64 a0, u64 a1) { u64 m = *(u64*)((u8*)a0 + 8); return m ? (*(u64 (***)(u64, u64))m)[2](m, a1) : 0; }
 
 // 0x7100EEF020 jump
 void F_7100EEF020(u64 a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100EEF020");
@@ -1100,8 +1100,8 @@ void F_7100F06360(u64 a0) __asm__("Fn_7100F06360");
 void F_7100F06360(u64 a0) { (*(void (***)(u64))a0)[3](a0); }
 
 // 0x7100F066F4 member-vcall
-void F_7100F066F4(u64 a0) __asm__("Fn_7100F066F4");
-void F_7100F066F4(u64 a0) { u64 m = *(u64*)((u8*)a0 + 56); if (m) (*(void (***)(u64))m)[2](m); }
+u64 F_7100F066F4(u64 a0) __asm__("Fn_7100F066F4");
+u64 F_7100F066F4(u64 a0) { u64 m = *(u64*)((u8*)a0 + 56); return m ? (*(u64 (***)(u64))m)[2](m) : 0; }
 
 // 0x7100F06850 thunk
 void F_7100F06850(u8* a0, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100F06850");

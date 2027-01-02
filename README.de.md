@@ -63,7 +63,17 @@ Was neu ist: [CHANGELOG.de.md](CHANGELOG.de.md). Offene Punkte: [docs/claude/por
 
 <!-- Nur was schon im Code ist, ohne Datum und Version. Beim Release: Punkte in die Liste darunter verschieben und den Abschnitt leeren. -->
 Schon im Code, aber noch nicht im Download:
-- Noch nichts
+- **Ton** auf Kopfhörern und Stereo-Lautsprechern nicht mehr zu leise (Windows). Bis dahin: PC-Einstellungen > Audio > Lautsprecher auf
+  Stereo stellen und das Spiel neu starten
+- **Schwarzer Boden** im Sol-Tal behoben, getestet auf Intel Iris Xe. Dazu weitere Korrekturen für Intel-Grafik und ein scharfes Vollbild bei
+  Windows-Skalierung
+- **Upscaling 100 %** mit FSR 3.1 (Vulkan) wirkt in jeder Fenstergröße
+- **Zweite schwerere Herausforderung** (WIP): der Boss von Fury Green, schneller und mit mehr Ranken. Auswahl an der zweiten Drohne im Basislager
+- **Weltraumpiraten** im Sol-Tal, in Gruppen von bis zu drei (ab Werk aus)
+- **Stärkerer Charge Beam** (ab Werk aus)
+- **Klarere Menüs:** was in jedem Gebiet noch fehlt, Zeichen für neue Datenbank-Einträge, besser lesbar, Seite „Spielmodus“ in Gruppen
+
+Alle Änderungen: [Noch nicht veröffentlicht](CHANGELOG.de.md#noch-nicht-veröffentlicht).
 
 Neu in v0.5.0: [CHANGELOG.de.md](CHANGELOG.de.md#v050-2027-01-01).
 

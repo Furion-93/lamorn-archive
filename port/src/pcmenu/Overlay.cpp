@@ -285,7 +285,7 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
     const bool chips = !rooms.empty();
     if (settings::DroneInCamp()) {
         try {
-            rooms.push_back(CampWithDrone(f, toc, path));
+            rooms.push_back(CampWithDrone(f, toc, path, &added));
         } catch (const std::exception& e) {
             Log("drone: nobody offers the Boss Rush in Base Camp: %s", e.what());
         }

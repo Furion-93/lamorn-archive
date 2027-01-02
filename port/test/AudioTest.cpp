@@ -883,28 +883,6 @@ int main(int, char**) {
     port::SoundGoesTo(at + 3), port::SoundGoesTo(-1);
     for (int i = 0; i < 20 && port::SoundSeconds() < at + 3; i++) later(40);
     CHECK(port::SoundSeconds() >= at + 3 && port::SoundSeconds() < at + 4);
-    // slowly, and lower
-    Record();
-    later(60);
-    const float usual = Frequency(Out(0), 2400, 9600);
-    port::SoundPace(0.4f);
-    later(60);
-    const auto place = [] { std::lock_guard<std::mutex> lock(gOutLock); return std::pair(gHeard, port::SoundSeconds()); };
-    const auto before = place();
-    Record();
-    later(100);
-    const auto after = place();
-    CHECK_NEAR(after.second - before.second, (double)(after.first - before.first) * 0.005 * 0.4, 0.03);
-    std::vector<float> smooth = Out(0);  // the tone is a rough one: smoothed, or its noise crosses zero too
-    for (size_t i = 0; i + 24 < smooth.size(); i++) smooth[i] = std::accumulate(smooth.begin() + (long)i, smooth.begin() + (long)i + 24, 0.0f);
-    CHECK_NEAR(Frequency(smooth, 2400, 21600) / usual, 0.4, 0.02);
-    CHECK_NEAR(Peak(Out(0)), loud, 0.02);
-    port::SoundPace(1);
-    later(60);
-    Record();
-    later(40);
-    CHECK_NEAR(Frequency(Out(0), 0, 7200) / usual, 1, 0.02);
-    CHECK_NEAR(Peak(Out(0)), loud, 1e-3);
     // a boss's fury: what is low gets louder, not by more than half; one low blow, as loud as the game; then nothing of it stays
     const auto power = [](const std::vector<float>& v) { double sum = 0; for (float x : v) sum += x * x; return std::sqrt(sum / (double)std::max<size_t>(v.size(), 1)); };
     Record();
@@ -933,6 +911,15 @@ int main(int, char**) {
             for (float x : block[0]) CHECK(std::fabs(x) <= 0.951f);
         }
         CHECK_NEAR(std::sqrt(then / first), tone < 100 ? 1.4 : 0.57, 0.06);
+        port::audio_out::Darker under;  // as under water: the same, and nearly nothing above
+        then = 0;
+        for (int k = 0; k < 400; k++) {
+            for (auto& c : block)
+                for (int i = 0; i < 240; i++) c[i] = 0.5f * std::sin(6.2831853f * tone * (float)(k * 240 + i) / 48000);
+            under.Process(block, 240, 48000, 1.5f, 0);
+            for (float x : block[0]) then += k >= 300 ? x * x : 0;
+        }
+        CHECK(tone < 100 ? then > first : std::sqrt(then / first) < 0.2);
     }
     port::SoundDark(0);
     later(130);

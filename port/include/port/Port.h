@@ -132,8 +132,7 @@ void QuietSound(int ms);  // the sound fades out, stays away that long from now 
 // For a scene that does not run at its own pace, whose sound is one long track. Any thread
 double SoundSeconds();             // of the game's sound mixed so far
 void SoundGoesTo(double seconds);  // silent and fast to there, or waiting there; -1: heard again, once it is there
-void SoundPace(float pace);        // 0.1..1: slower, and lower with it
-void SoundDark(float amount);      // 0..1: deeper and duller (audio/Darker.h)
+void SoundDark(float amount);      // 0..1, and up to 1.5 as if under water: deeper and duller (audio/Darker.h)
 void SoundBlow(float strong);      // 0..1: one low blow now, a heartbeat; as loud as the game is
 
 void LogOnce(const char* key, const char* fmt, ...);

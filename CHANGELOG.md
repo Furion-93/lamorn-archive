@@ -24,6 +24,9 @@ What changed for players and for people who work on the code. The newest changes
   It has an entrance and a defeat scene, and both can be skipped. After a defeat only the last seconds of the entrance come.
   Played in test runs with help, so please tell us if it is too hard or too easy
 - **Harder challenge, fixed:** after a stall during the entrance of the boss, the displays could stay away for the whole fight
+- **Harder challenges, smoother:** the slow motion at a change of phase and at the last hit sets in softly instead of at once, and sound and music no longer
+  drop in pitch. The aura of the boss also stays while you dash sideways with a locked target
+- **Drones in Base Camp:** they hum for as long as Samus has her hand on them, and the sound when you use one is easier to hear
 - **Clearer pause menu:** rows that are not chosen are brighter, and the names in the database have a dark edge. The names of the neighbouring pages
   stand below L and R
 - **What is still missing:** the overview and the inventory show the expansions found in each area, such as 2/17, without giving away the places. In a

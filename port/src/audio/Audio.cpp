@@ -19,7 +19,6 @@
 #include "AudioDsp.h"
 #include "AudioDump.h"
 #include "Darker.h"
-#include "Slowed.h"
 #include "AudioOut.h"
 #include "nn/audio.h"
 #include "nn/oe.h"
@@ -188,7 +187,6 @@ Effect* E(const T* e) { return (Effect*)e->info; }
 std::atomic<int64_t> sQuietTill{0};  // port::QuietSound, ns of the steady clock
 std::atomic<double> sMixed{0}, sGoal{-1};  // port::SoundSeconds; port::SoundGoesTo, -1: nowhere
 std::atomic<bool> sGoalLasts{false};       // it is still asked for
-std::atomic<float> sPace{1};               // port::SoundPace
 std::atomic<float> sDark{0}, sBlow{0};     // port::SoundDark, port::SoundBlow
 void (*sTap)(const float* const ch[6], int samples);
 os::SystemEventType* sDeviceEvent;
@@ -685,13 +683,9 @@ bool GoesOn(Renderer* r, Block* out) {
 void RenderFrame(Renderer* r) {
     int n = r->param.sampleCount, rate = r->param.sampleRate;
     static Block out[6];
-    static port::audio_out::Slowed slowed;
     static port::audio_out::Darker darker;
-    const float pace = sPace.load(std::memory_order_relaxed);
     const bool goes = GoesOn(r, out);
-    if (goes) slowed.Clear();
-    else if (pace == 1 && slowed.Empty()) MixFrame(r, out);
-    else slowed.Next(out, n, pace, [&](Block* in) { MixFrame(r, in); });
+    if (!goes) MixFrame(r, out);
     darker.Process(out, n, rate, sDark.load(std::memory_order_relaxed), sBlow.exchange(0));
     Hush(out, n, rate, goes);
     LogFrame(r, out, n);
@@ -1583,8 +1577,7 @@ void port::SoundGoesTo(double seconds) {
     if (seconds >= 0) nn::audio::sGoal = seconds;
     else if (nn::audio::sGoal >= 0 && nn::audio::sMixed >= nn::audio::sGoal) nn::audio::sGoal = -1;  // else the mixer does, when it is there
 }
-void port::SoundPace(float pace) { nn::audio::sPace = std::clamp(pace, 0.1f, 1.0f); }
-void port::SoundDark(float amount) { nn::audio::sDark = std::clamp(amount, 0.0f, 1.0f); }
+void port::SoundDark(float amount) { nn::audio::sDark = std::clamp(amount, 0.0f, 1.5f); }
 void port::SoundBlow(float strong) { nn::audio::sBlow = std::clamp(strong, 0.0f, 1.0f); }
 void port::NotifyAudioDevice() {
     if (nn::audio::sDeviceEvent)

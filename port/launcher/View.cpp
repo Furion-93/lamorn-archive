@@ -22,6 +22,7 @@ using u8 = uint8_t;
 extern "C" u8 mp4x_game_camera[] __asm__("g_71017B8BE8");   // the class of the cameras ...
 extern "C" u8 mp4x_blend_camera[] __asm__("g_71017B8C70");  // ... and of the one between two of them
 
+void mp4x_world_covered(const float* main_view, const float* view, float wider);  // Weather.cpp
 extern "C" float mp4x_bossrush_pace();  // BossRush.cpp: 1, or slower while the last hit is shown
 
 template <class T>
@@ -80,15 +81,13 @@ GAME void mp4x_mouse_pointer(float* pointers, int i, bool centred) {
     other.Step(centred, turned, pointers + 2, pointers + 6);
 }
 
-// projection: a copy of the main camera's {mode, angle, aspect, right, left, bottom, top, near, far}; the views are 3x4 matrices
-GAME void mp4x_overlay_projection(float* projection, const float* main_view, const float* view) {
-    int32_t mode;
-    std::memcpy(&mode, projection, sizeof(mode));
-    if (mode != 0 || !std::memcmp(main_view, view, 12 * sizeof(float))) return;  // seen by the main camera itself
+// Gives back how much wider the picture of what lies over the world is than that of the world
+static float OverlayProjection(float* projection) {
     if (mp4x_bossrush_pace() < 1) {  // the last hit is shown: what lies over the picture gets smaller than a pixel
+        const float angle = projection[1];
         projection[1] = 2 * std::atan(1e5f);
         for (int i = 3; i < 7; i++) projection[i] *= 1e5f;
-        return;
+        return 1e5f / std::tan(angle * 0.5f);
     }
     for (const auto& slot : gPairs) {
         const uint64_t word = slot.load(std::memory_order_relaxed);
@@ -98,8 +97,16 @@ GAME void mp4x_overlay_projection(float* projection, const float* main_view, con
         const float scale = std::tan(p.game * 0.5f) / std::tan(p.wide * 0.5f);
         projection[1] = p.game;
         for (int i = 3; i < 7; i++) projection[i] *= scale;
-        return;
+        return scale;
     }
+    return 1;
+}
+// projection: a copy of the main camera's {mode, angle, aspect, right, left, bottom, top, near, far}; the views are 3x4 matrices, camera to world
+GAME void mp4x_overlay_projection(float* projection, const float* main_view, const float* view) {
+    int32_t mode;
+    std::memcpy(&mode, projection, sizeof(mode));
+    if (mode != 0 || !std::memcmp(main_view, view, 12 * sizeof(float))) return;  // seen by the main camera itself
+    mp4x_world_covered(main_view, view, OverlayProjection(projection));
 }
 
 // ---- "Picture Format". Every camera has the aspect 16/9; with a wider picture the 3D ones get its aspect and show more at the

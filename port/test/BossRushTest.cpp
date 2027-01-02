@@ -811,7 +811,7 @@ int main() {
     }
     sStep = kStrikes + 10, Pass(0.05);
     gEx.sound = -gEx.time / 60, Pass(0.05);
-    CHECK(mp4x_bossrush_speed() == 1 && mp4x_bossrush_pace() == 1 && gEx.tone == 1 && !gEx.covers && !gEx.veils);
+    CHECK(mp4x_bossrush_speed() == 1 && mp4x_bossrush_pace() == 1 && !gEx.covers && !gEx.veils);
     gEx.sound = -(gEx.time + 20) / 60, Pass(0.05);  // a hitch: the picture comes after its track
     CHECK(mp4x_bossrush_speed() > 1.5f);
     sPaused = true, Pass(0.05);  // the menu does not hurry
@@ -852,11 +852,16 @@ int main() {
         return sTold;
     };
     CHECK(phase(0) == 1 && phase(1) == 1 && phase(1) == 2 && phase(2) == 2 && phase(2) == 2);
-    At<int>(sPhases, kPhase) = 2, At<float>(sModel, kPace) = 1, Pass(0.1);
+    At<int>(sPhases, kPhase) = 2, At<float>(sModel, kPace) = 1, Pass(0.05);
+    CHECK(mp4x_bossrush_speed() > kTurns && mp4x_bossrush_speed() < 1);  // on its way, no jump
+    for (float last = mp4x_bossrush_speed(); gEx.slowed < kSlows; last = mp4x_bossrush_speed()) {
+        Pass(0.05);
+        CHECK(mp4x_bossrush_speed() <= last);
+    }
     CHECK(mp4x_bossrush_aura(&aura) && aura.wavy > 0.2f && aura.arcs == 1 && aura.breaks == 0);  // a wave as it begins, and wild for a moment
-    CHECK(mp4x_bossrush_speed() == kTurns && gEx.tone == kTurns && mp4x_bossrush_pace() == 1);  // slow, sound and all, with the displays
+    CHECK(Near(mp4x_bossrush_speed() * 10, kTurns * 10) && mp4x_bossrush_pace() == 1);  // slow, with the displays; the music goes on as ever
     sPaused = true, Pass(0.05);
-    CHECK(mp4x_bossrush_speed() == 1 && gEx.tone == 1);
+    CHECK(mp4x_bossrush_speed() == 1);
     sPaused = false, Pass(kHeld);
     CHECK(mp4x_bossrush_speed() == 1);
     Pass(3);
@@ -882,8 +887,14 @@ int main() {
     }
     sActorInfo[0x10] ^= 0xFF, sScene = false, sStep = 0, Pass(2);
     CHECK(gEx.stands && !gEx.covers && mp4x_bossrush_speed() == 1);
-    mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), slowly(0.5);
-    CHECK(mp4x_bossrush_aura(&aura) && aura.amount > 0 && aura.amount < 0.1f && aura.breaks > 0.2f && aura.breaks < 0.5f && aura.wave > 5 && gEx.tone == kDeep);  // it bursts
+    mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u);
+    CHECK(mp4x_bossrush_pace() < 1 && mp4x_bossrush_speed() > 0.9f);  // without the displays, and it only begins to brake
+    slowly(0.05);
+    CHECK(mp4x_bossrush_speed() > 0.5f && mp4x_bossrush_speed() < 0.9f);
+    slowly(0.15);
+    CHECK(Near(mp4x_bossrush_speed() * 10, kSlow * 10));
+    slowly(0.3);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.amount > 0 && aura.amount < 0.1f && aura.breaks > 0.2f && aura.breaks < 0.5f && aura.wave > 5);  // it bursts
     gRun.blow = false, gPace = 1, Pass(0.05);  // ended early: it does not come back whole
     CHECK(!mp4x_bossrush_aura(&aura));
     gRun.blow = true, gPace = kSlow;
@@ -974,7 +985,7 @@ int main() {
     CHECK(Fights() && gRun.clock > 0 && mp4x_bossrush_aura(&aura) && aura.turned == 0 && aura.colour[1] > 0.9f && aura.size == kLookCarvex.size && mp4x_bossrush_harder(true) == kHurts);
     CHECK(Near(At<float>(sModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sCore, kCoreOpen) * 10, (1 + kCloses[0]) * 10));
     At<int>(sPhases, kPhase) = kCarvexLast, At<float>(sModel, kPace) = At<float>(sVineModel, kPace) = 1, Pass(0.05);
-    CHECK(gEx.phase == kCarvexLast && !gEx.fury && calls() == kCarvexLast + 1 && mp4x_bossrush_speed() == kTurns && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[kCarvexLast] * 10));
+    CHECK(gEx.phase == kCarvexLast && !gEx.fury && calls() == kCarvexLast + 1 && mp4x_bossrush_speed() > kTurns && mp4x_bossrush_speed() < 1 && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[kCarvexLast] * 10));
     __wrap_fn_7100317204(sVineModel, sWorld);
     CHECK(sTurned == kCarvexLast + 1 && At<int>(sPhases, kPhase) == kCarvexLast);
     At<int>(sPhases, kPhase) = 0, __wrap_fn_7100317204(sVineModel, sWorld), At<int>(sPhases, kPhase) = kCarvexLast;

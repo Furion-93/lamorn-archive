@@ -319,6 +319,7 @@ constexpr float kFades = 0.6f, kShows = 0.3f, kCovers = 45;  // the picture gets
 constexpr float kAgainAfter = 20;   // for a way that led nowhere
 constexpr float kCuts = 1.5f;        // of a scene after a win: the game skips none while it loads what comes next, which can take a minute
 constexpr float kBlow = 2, kSlow = 0.12f;  // seconds the last hit is shown; how fast the game runs then
+constexpr float kBegins = 0.99f;  // an EX: it brakes from here (ExEnds). Below 1 the displays are hidden
 constexpr float kLeast = 0.05f;  // health of a boss after his last hit
 constexpr float kTells = 1, kGoes = 6;  // after a boss's last scene: the message, the way to the next one
 
@@ -1036,7 +1037,7 @@ void __wrap__ZN6CWorld11RequestSaveEjPK12SaveLocation(u8* world, u32 flags, cons
 }
 bool mp4x_bossrush_fallen(const u8* name, const float* hit, u32 who) {
     if (!IsHeart(name)) return false;
-    if (!gRun.won) Falls(), AimBurst(hit, who), gRun.blow = true, gRun.since = 0, gPace = kSlow;
+    if (!gRun.won) Falls(), AimBurst(hit, who), gRun.blow = true, gRun.since = 0, gPace = gVisitsEx ? kBegins : kSlow;
     return true;  // after it too: a shot may still be on its way
 }
 // What a damage will do is worked out first, and who dies of it is told so whatever becomes of his health. The boss does not: he keeps kLeast,
@@ -1051,7 +1052,7 @@ Health __wrap__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInf
     return health;
 }
 float mp4x_bossrush_pace() { return gPace; }
-float mp4x_bossrush_speed() { return port::SoundPace(gEx.tone), gPace * gEx.pace; }
+float mp4x_bossrush_speed() { return gPace * gEx.pace; }
 bool mp4x_bossrush_eye(u8* world, float (*matrix)[4], float* angle) { return IsEx() && At<u32>(world, 8) == 1 && IntroEye(gEx, matrix, angle); }
 float mp4x_bossrush_harder(bool player) { return Fights() ? player ? kHurts : kTough : player && IsEx() && gRun.won ? 0 : 1; }
 // He is a phase ahead of his health; but when it has just changed the script that chooses his attacks asks first, and gets the true one

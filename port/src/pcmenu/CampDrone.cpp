@@ -16,7 +16,7 @@ namespace {
 constexpr uint32_t kFigure = 0xDF31EC16;  // a component that shows a character
 constexpr uint32_t kShows = 0x948D7F67, kCharacter = 0xF8771358, kFirstClip = 0x0ED62B08;  // its properties: what it shows, of this kind, with the animation it starts with
 constexpr uint32_t kRuns = 0xD432447E;     // message to a relay
-constexpr uint32_t kSound = 0xFDD83489, kPlays = 0x73263FA4;  // a component with a sound, and the message to it
+constexpr uint32_t kSound = 0xFDD83489, kPlays = 0x73263FA4, kStops = 0xA6396EF1;  // a component with a sound, and the messages to it
 
 // A list of properties: a number of them, then each with its name and its size
 size_t Property(const Bytes& d, size_t at, uint32_t name) {  // the place of its value in the list that begins there
@@ -44,11 +44,28 @@ Bytes Figure(const Bytes& data, const Bytes& clip) {
     return data.substr(0, 4) + Pack((uint16_t)1) + Named(kShows, Named(kCharacter, list) + rest);
 }
 
+// A sound event of its own that plays the same sample louder; what lists of assets call it. Made once, however many use it
+constexpr float kToneLoud = 0.4f, kHumLoud = 0.35f;  // the device's: 0.2 and 0.11
+Bytes Louder(const Bytes& event, float loud, AssetLibrary* library, std::vector<NewAsset>* own) {
+    constexpr size_t kSize = 333, kLoud = 129;  // of an event with one sample
+    const Bytes guid = OwnGuid(event, 5);
+    Bytes entry = library->Entry(event);
+    const Bytes called = Bytes(entry.rend() - 4, entry.rend()) + guid;
+    if (std::any_of(own->begin(), own->end(), [&](const NewAsset& a) { return !a.entry.compare(4, 16, guid); })) return called;
+    Bytes d = library->Content(event);
+    Require(d.size() == kSize && Get<float>(d, kLoud) > 0.01f && Get<float>(d, kLoud) < loud, "how loud the device is");
+    Replace(&d, event, guid), Set(d, kLoud, loud);  // it names itself too
+    entry.replace(4, 16, guid);
+    Set(entry, 36, (uint64_t)d.size()), Set(entry, 44, (uint64_t)d.size()), Set(entry, 52, (uint64_t)0);
+    own->push_back({std::move(entry), library->About(event), std::move(d)});
+    return called;
+}
+
 }  // namespace
 
 const Drone& TheDrone() {
     static const Drone drone{Hex("c5623a5931097b4c95859399cd031957"), 21796, Hex("f26553b37e23a947bc437502ff165e87"), 6567,
-                             4708, 4208, 3960, 1520, 1521, 1522, 1526, Hex(kDroneAsks), Hex(kDroneArms), "idle_guardian", {-15, 3.9f, 44}, 200, 2.2f, 1.93f, 7, {}, 1525, 1532, 3991, 4714};
+                             4708, 4208, 3960, 1520, 1521, 1522, 1526, Hex(kDroneAsks), Hex(kDroneArms), "idle_guardian", {-15, 3.9f, 44}, 200, 2.2f, 1.93f, 7, {}, 1525, 1532, 3991, 4714, 1529, {3993, 3997}};
     return drone;
 }
 const Drone& TheOtherDrone() {  // for Sylux EX
@@ -61,7 +78,7 @@ const Drone& TheOtherDrone() {  // for Sylux EX
     return drone;
 }
 
-static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* library, std::map<Bytes, Bytes>* loads) {
+static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* library, std::map<Bytes, Bytes>* loads, std::vector<NewAsset>* made) {
     const uint8_t kOwn = drone.own;
     Require((int)to.all.size() == drone.campCount && (int)from.all.size() == drone.towerCount, "rooms of another version");
     Require(OwnGuid(to.At(drone.asks)->guid, kOwn) == drone.ownAsks && OwnGuid(to.At(drone.arms)->guid, kOwn) == drone.ownArms, "the parts of the device");
@@ -93,8 +110,9 @@ static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* lib
     into.parts.push_back(keep(std::move(f))), into.parts.push_back(keep(std::move(e)));
 
     // ---- what is heard when it is used, each from an entity where the drone is, with what the device's own has beside its sound
-    std::vector<Bytes> heard;
-    const auto sounds = [&](const Part* sound, uint8_t own) {
+    std::vector<Bytes> heard, louder;
+    std::map<Bytes, Bytes> hums;  // those of it that go on until they are stopped, by what the device's own are called
+    const auto sounds = [&](const Part* sound, uint8_t own, float loud) {  // 0: as it is
         const Part* const like = to.At(drone.tone);
         auto at = std::make_unique<Part>(*like);
         at->guid = OwnGuid(like->guid, own), at->conns.clear(), at->links.clear();
@@ -107,14 +125,26 @@ static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* lib
             n->guid = OwnGuid(what->guid, own), n->conns.clear(), n->links.clear();
             members.push_back(n->guid);
             if (what == sound) heard.push_back(n->guid);
-            for (const Bytes& g : library->Named(n->data)) named.push_back(g);
+            for (const Bytes& g : library->Named(n->data)) {
+                if (what != sound || !loud) { named.push_back(g); continue; }
+                for (const Bytes& sample : library->Named(library->Content(g)))
+                    if (sample != g) named.push_back(sample);
+                louder.push_back(Louder(g, loud, library, made)), Replace(&n->data, g, louder.back().substr(4));
+            }
             into.parts.push_back(keep(std::move(n)));
         }
         at->data += Pack((uint32_t)members.size());
         for (const Bytes& g : members) at->data += g;
         into.parts.push_back(keep(std::move(at)));
     };
-    if (drone.used >= 0) sounds(to.Member(drone.tone, kSound), kOwn), sounds(from.Member(drone.stirs, kSound), (uint8_t)(kOwn + 16));
+    if (drone.used >= 0) sounds(to.Member(drone.tone, kSound), kOwn, kToneLoud), sounds(from.Member(drone.stirs, kSound), (uint8_t)(kOwn + 16), 0);
+    if (drone.ends >= 0) {
+        uint8_t own = kOwn + 32;
+        for (const int hum : drone.hums) {
+            const Part* const sound = to.Member(hum, kSound);
+            sounds(sound, own, kHumLoud), hums[sound->guid] = heard.back(), own += 16;
+        }
+    }
 
     // ---- a copy of what makes one use a device, in front of it: who stands there looks at the drone
     constexpr float kDegree = 3.14159265f / 180;
@@ -155,9 +185,21 @@ static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* lib
             Require(one != plays.end() && !(*one)[26] && !(*one)[31], "what plays the device's sound");
             for (const Bytes& is : heard) {
                 Bytes c = *one;
-                c.replace(8, 16, is).replace(39, 4, OwnGuid(is, kOwn).substr(0, 4)), Set(c, 24, (uint16_t)n->conns.size());
-                n->conns.push_back(c);
+                c.replace(8, 16, is).replace(39, 4, OwnGuid(is, kOwn).substr(0, 4));
+                Send(n.get(), std::move(c));
             }
+        }
+        // Her hand is gone, or the drone can be used again: as the device's own relay stops them
+        if (!hums.empty() && (p == done || p == broken || p == to.At(drone.arms))) {
+            size_t stopped = 0;
+            for (Bytes c : to.At(drone.ends)->conns) {
+                const auto hum = hums.find(To(c));
+                if (hum == hums.end() || MessageOf(c) != kStops) continue;
+                Require(!c[26] && !c[31], "what stops the device's hum");
+                c.replace(8, 16, hum->second).replace(39, 4, OwnGuid(hum->second, kOwn).substr(0, 4));
+                Send(n.get(), std::move(c)), stopped++;
+            }
+            Require(stopped == hums.size(), "a hum without an end");
         }
         copy[p] = keep(std::move(n));
     }
@@ -186,16 +228,17 @@ static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* lib
         const Bytes& type = library->Find(g)->type;
         more.push_back(Bytes(type.rbegin(), type.rend()) + g), loads->emplace(g, type);
     }
+    for (const Bytes& l : louder) more.push_back(l);
     Require(!more.empty(), "the drone's character");
     LoadMore(always, more);
 }
-Bytes AddDrone(const Bytes& camp, const Bytes& tower, const std::vector<Drone>& drones, AssetLibrary* library, std::map<Bytes, Bytes>* loads) {
+Bytes AddDrone(const Bytes& camp, const Bytes& tower, const std::vector<Drone>& drones, AssetLibrary* library, std::map<Bytes, Bytes>* loads, std::vector<NewAsset>* own) {
     World to(camp), from(tower);
-    for (const Drone& d : drones) AddOne(to, from, d, library, loads);  // in one go: written, the parts have other numbers
+    for (const Drone& d : drones) AddOne(to, from, d, library, loads, own);  // in one go: written, the parts have other numbers
     return to.Write();
 }
 
-std::pair<size_t, Bytes> CampWithDrone(std::ifstream& package, const Bytes& contents, const std::string& path) {
+std::pair<size_t, Bytes> CampWithDrone(std::ifstream& package, const Bytes& contents, const std::string& path, std::vector<NewAsset>* added) {
     const auto start = std::chrono::steady_clock::now();
     const std::filesystem::path romfs = HostPath(path).parent_path().parent_path(), suits = romfs / "Worlds" / "Suits";
     AssetLibrary library;  // the packages that are always open: what the drone is made of is in them
@@ -214,7 +257,9 @@ std::pair<size_t, Bytes> CampWithDrone(std::ifstream& package, const Bytes& cont
     }
     Require(!camp.empty() && !tower.empty(), "rooms of the patch package");
     std::map<Bytes, Bytes> loads;
-    Bytes room = AddDrone(camp, tower, {drone, TheOtherDrone()}, &library, &loads);
+    std::vector<NewAsset> own;
+    Bytes room = AddDrone(camp, tower, {drone, TheOtherDrone()}, &library, &loads, &own);
+    for (NewAsset& a : own) added->push_back(std::move(a));
     Log("drone: two guardians wait in Base Camp (%zu assets, %.2f s)", loads.size(),
         std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
     return {entry, std::move(room)};

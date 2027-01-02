@@ -6,6 +6,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
+- **Direkte Maussteuerung:** Die Maus dreht die Sicht jetzt selbst, ohne Höchsttempo, tote Zone und Glättung des Sticks. Bei einem anvisierten Ziel bewegt sie
+  den Zielpunkt. In Kugelform, auf dem Motorrad, in Szenen und beim Auswählen eines Zielpunkts bleibt sie der rechte Stick. Unter Windows und Linux getestet
+- **Weniger Stillstand an Türen (Vulkan):** Shader, die das Bild gerade braucht, werden zuerst übersetzt. Das Spiel bleibt dadurch seltener stehen, wenn ein
+  neuer Raum erscheint
 - **Weniger Wartezeiten auf langsamen Prozessoren:** Effekte, die ihre Teilchen auf der Grafikkarte selbst zählen, ließen das Spiel ein- bis zweimal
   pro Bild auf sie warten, meist um nichts zu zeichnen. Das entfällt jetzt. Das Protokoll nennt außerdem die Stelle im Code, die wartet
 - **Schwarzer Boden im Sol-Tal:** Auf manchen Grafikkarten wurde der Sand dort schwarz, wo zwei Bodenarten aneinanderstoßen, meist abseits von Lampen.

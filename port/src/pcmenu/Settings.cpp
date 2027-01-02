@@ -94,7 +94,7 @@ const Info kInfo[kIds] = {
     {"Speakers", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Auto", "V_Stereo"}, true},
     {"KeySet", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_KeysPc", "V_KeysSwitch"}},
     {"MouseLook", Kind::Switch, 1},
-    {"MouseSteers", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Stick", "V_Motion"}},
+    {"MouseSteers", Kind::Named, kMouseView, 0, 0, 0, {kMouseView, kMouseStick, kMouseMotion}, {"V_View", "V_Stick", "V_Motion"}},
     {"MouseSpeed", Kind::Slider, 100, 10, 10, 29},
     {"MouseInvert", Kind::Switch, 0},
     {"ButtonSymbols", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4}, {"V_Auto", "V_Switch", "=Xbox", "=PlayStation", "V_Keyboard"}},
@@ -732,6 +732,7 @@ void Load() {
                     const auto at = std::find(std::begin(kLanguages), std::end(kLanguages), value);
                     v = at == std::end(kLanguages) ? 0 : (int)(at - std::begin(kLanguages));
                 }
+                if (i == MouseSteers && v == 0) v = kMouseView;  // the stick of earlier versions: hardly anybody chose it, there was no better one
                 gValue[i] = ValueAt((Id)i, NearestPosition((Id)i, v));  // a file changed by hand cannot leave the ranges
                 gStored[i] = ok = true;
             }

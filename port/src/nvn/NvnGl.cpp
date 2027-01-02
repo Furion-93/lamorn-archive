@@ -2859,12 +2859,17 @@ struct LinkJob {
     bool allNames = false;
     std::atomic<bool> wanted{false}, effect{false};  // HurryLink
     std::atomic<bool> urgent{false};                 // a draw waits
+    std::atomic<bool> needed{false};                 // one will: it cannot be left out
     std::atomic<bool> ahead{false};                  // of a list, the game has not asked for it (AheadPrograms.inc)
-    std::atomic<uint32_t> rasters{0};                // bits: for these values of vk::PrepareProgram; none: the usual one
+    std::atomic<uint32_t> rasters{0};                // bits: for these values of vk::PrepareProgram; none: that of most draws
+    vk::Asks Who() const {
+        return urgent || needed ? vk::Asks::Needed : effect ? vk::Asks::Effect : wanted ? vk::Asks::Object : ahead ? vk::Asks::List : vk::Asks::Room;
+    }
     void Prepare() const {
-        const uint32_t all = rasters ? rasters.load() : 1u << (2 << 2);
+        const uint32_t all = rasters;
+        if (!all) vk::PrepareProgram(id, vk::kUsualRaster, Who());
         for (uint32_t r = 0; r < 32; r++)
-            if (all >> r & 1) vk::PrepareProgram(id, r);
+            if (all >> r & 1) vk::PrepareProgram(id, r, Who());
     }
     std::atomic<bool> done{false};
 };
@@ -3058,7 +3063,7 @@ std::string PatchDualSource(std::string src) {
 GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool background);
 GlProgram* FinishLink(ProgramImpl* impl, GlProgram* p);
 bool LinkReady(const GlProgram* p);
-void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect);
+void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect, bool needed = false);
 size_t LinksOpen();
 void CollectLinks(bool present);
 void LinkWithoutLimit();
@@ -3755,7 +3760,7 @@ GlProgram* Link(ProgramImpl* impl, uint64_t variant, uint64_t intTextures, bool 
     };
     if (gLinkingAhead && (!compiled || gShared.count(key) || gLinkJobs.count(key))) {
         // known, but perhaps not for this raster
-        if (const auto there = gShared.find(key); gVulkan && there != gShared.end()) vk::PrepareProgram(there->second.id, gAheadRaster);
+        if (const auto there = gShared.find(key); gVulkan && there != gShared.end()) vk::PrepareProgram(there->second.id, gAheadRaster, vk::Asks::List);
         if (const auto runs = gLinkJobs.find(key); runs != gLinkJobs.end()) runs->second->rasters |= 1u << (gAheadRaster & 31);
         delete p;
         return nullptr;
@@ -6519,12 +6524,17 @@ void Announce(std::vector<ComingProgram> programs) {
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     HitchTimer hitch(kHitchLink, 0);
     std::stable_partition(programs.begin(), programs.end(), [](const ComingProgram& c) { return c.needed; });
-    int fresh = 0, linking = 0;
+    int fresh = 0, linking = 0, seen = 0;
+    std::vector<char> again;  // one program may come with several variants, all of them for the first time
     for (const ComingProgram& c : programs) {
+        again.push_back(c.program->announced == c.program->generation + 1);
+        seen += !again.back();
+    }
+    for (const ComingProgram& c : programs) c.program->announced = c.program->generation + 1, c.program->announceAgain = false;
+    for (size_t i = 0; i < programs.size(); i++) {
+        const ComingProgram& c = programs[i];
         ProgramImpl* const impl = c.program;
-        ListProgram(impl, &c);
-        impl->announced = impl->generation + 1;
-        gAnnounced++;
+        if (!again[i]) ListProgram(impl, &c), gAnnounced++;
         GlProgram*& p = VariantsOf(impl)->variants[{c.variant, c.intTextures}];
         if (!p) {  // Prewarm's turn has not come, or it took another variant
             {
@@ -6540,15 +6550,15 @@ void Announce(std::vector<ComingProgram> programs) {
         if (p->pending && p->job && p->job->done && !gHoldLinks) FinishLink(impl, p);  // also so that DropIdlePrograms leaves it
         if (p->pending && p->job) {
             p->job->rasters |= 1u << (c.raster & 31);
-            HurryLink(p->job, c.needed);
+            HurryLink(p->job, c.needed, c.needed);
         } else if (p->pending) {
-            vk::HurryProgram(p->id, c.needed);
+            vk::HurryProgram(p->id, c.needed ? vk::Asks::Needed : vk::Asks::Object);
         } else if (p->ok) {
-            vk::PrepareProgram(p->id, c.raster);
+            vk::PrepareProgram(p->id, c.raster, c.needed ? vk::Asks::Needed : vk::Asks::Object);
         }
+        impl->announceAgain |= !c.needed && (p->pending || (p->ok && !vk::ShadersReady(p->id, c.raster)));
     }
-    if (gHitchDetails.load(std::memory_order_relaxed) && programs.size() > 1)
-        port::Log("hitch: a submit has %zu new programs: %d not begun, %d not linked", programs.size(), fresh, linking);
+    if (gHitchDetails.load(std::memory_order_relaxed) && seen > 1) port::Log("hitch: a submit has %d new programs: %d not begun, %d not linked", seen, fresh, linking);
 }
 
 // The game draws the depth of an opaque mesh first and its colors later, only where they match that depth. When only
@@ -6622,6 +6632,9 @@ bool HoldPicture() {
     gLateClock.fetch_add(1, std::memory_order_relaxed);
     // the game is up to two images ahead: the last covered ones come here after it has uncovered the world
     const bool unseen = gUnseen = gCovered.load(std::memory_order_acquire) || gLateClock.load(std::memory_order_relaxed) - gCoveredTill.load(std::memory_order_relaxed) <= 2;
+    // The screen stays for the level's programs long after LoadingScreen, which ends with the reading of files
+    const bool waits = gVulkan && ahead::Now().waits > 0;
+    if (gVulkan) vk::LaterAtOnce(waits);
     const int64_t now = SteadyMs();
     static uint64_t steps = 0;
     static int without = 4;  // presents since the last step of a scene: slow computers take long for one
@@ -6633,7 +6646,7 @@ bool HoldPicture() {
         if (since && now - since >= 100 && lines < kMaxLines && ++lines)
             port::Log("gl: the picture stood still for %d ms, up to %d objects had no program yet, %d still have none", (int)(now - since), most, missing.draws);
         since = 0, most = 0;
-        if (gVulkan) vk::ForgetMissing(), vk::AllAtOnce(LoadingScreen() || unseen);
+        if (gVulkan) vk::ForgetMissing(), vk::AllAtOnce(LoadingScreen() || unseen || waits);
         return false;
     };
     if (!missing.draws || gHoldLinks || LoadingScreen() || unseen) return show();
@@ -7182,7 +7195,7 @@ void Draw(GpuState& g, const DrawCmd& d) {
         // blended and without depth of its own: smoke, sparks, explosions
         const bool effect = (g.color.blendEnable & 1) && (g.depthStencil.flags & 2);
         if (p->job) HurryLink(p->job, effect);
-        else if (gVulkan) vk::HurryProgram(p->id, effect);
+        else if (gVulkan) vk::HurryProgram(p->id, effect ? vk::Asks::Effect : vk::Asks::Object);
         if (OnEarlierDepth(g) || DrawsDepth(g)) {
             gMissingNow.draws++;
             if (p->job) gMissingNow.jobs.push_back(p->job);

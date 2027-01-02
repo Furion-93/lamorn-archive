@@ -20,7 +20,7 @@ struct Linker {
 };
 Linker& gLinker = *new Linker;  // never destroyed, like gStore
 std::unordered_map<std::string, LinkJobRef> gLinkJobs;  // GL thread: queued or running, by key
-constexpr size_t kLinksAtOnce = 32;                     // given to the driver's compiler threads
+constexpr size_t kLinksAtOnce = 32;  // given to the driver's compiler threads; one somebody waits for goes past this (MayBegin)
 // While the driver links or loads a program for this thread, calls of the drawing thread wait (NVIDIA: a lock for all contexts
 // that share). In a new room that took 10 to 20 ms from several images in a row, so while the game is played the thread works
 // at most so many ms per image. 0: no limit
@@ -95,6 +95,10 @@ void AskNames(LinkJob& job) {
 // thread only reads files or passes the work on, and a program that stays here is compiled by the draw that needs it
 bool Unlimited(const LinkJob& job) { return job.effect || (gVulkan && job.wanted); }
 
+// Vulkan: those under way only wait for a thread, and may do so for seconds while nobody asks for them. One a draw waits for stood behind 32 of them
+// for up to 14 s. OpenGL: the driver works on them, and more of them do not make it faster; only a draw that waits goes past
+bool MayBegin(const LinkJob& job, size_t running) { return running < kLinksAtOnce || job.urgent || (gVulkan && (job.wanted || job.needed)); }
+
 void LinkThread() {
     Linker& w = gLinker;
     const bool ok = w.current(true);
@@ -114,7 +118,7 @@ void LinkThread() {
             continue;
         }
         LinkJobRef next;
-        if (!w.jobs.empty() && running.size() < kLinksAtOnce && (spare || Unlimited(*w.jobs.front()))) next = std::move(w.jobs.front()), w.jobs.pop_front();
+        if (!w.jobs.empty() && MayBegin(*w.jobs.front(), running.size()) && (spare || Unlimited(*w.jobs.front()))) next = std::move(w.jobs.front()), w.jobs.pop_front();
         else if (spare && w.jobs.empty() && running.empty()) next = std::move(w.preload.front()), w.preload.pop_front();
         lock.unlock();
         const auto start = std::chrono::steady_clock::now();
@@ -122,21 +126,23 @@ void LinkThread() {
             HitchTimer hitch(kHitchLink, next ? 1 : 0);
             if (next && (FromCache(*next) || next->sources.empty())) {
                 done.push_back(next);
-                if (gVulkan && next->id && (next->urgent || next->effect || next->wanted || next->ahead)) next->Prepare();
+                if (gVulkan && next->id && !next->sources.empty()) next->Prepare();  // else PreloadPrograms: it can wait
             }
             else if (next) {
                 StartLink(*next), running.push_back(next);
-                if (gVulkan && (next->urgent || next->effect || next->wanted)) vk::HurryProgram(next->id, next->urgent || next->effect);
+                if (gVulkan && (next->urgent || next->effect || next->wanted)) vk::HurryProgram(next->id, next->Who());
             }
             for (size_t i = 0; i < running.size();) {
                 GLint complete = GL_TRUE;
                 glr.GetProgramiv(running[i]->id, 0x91B1 /*GL_COMPLETION_STATUS_KHR*/, &complete);
-                if (!complete) {
+                // Vulkan: a draw waits, and its link for a thread. Each of them may just have begun with a large shader: this one links then
+                // (GL_LINK_STATUS, vk::LinkJob::Wait)
+                if (!complete && !(gVulkan && running[i]->urgent)) {
                     i++;
                     continue;
                 }
                 EndLink(*running[i]);
-                if (gVulkan && (running[i]->wanted || running[i]->ahead)) running[i]->Prepare();
+                if (gVulkan && (running[i]->urgent || running[i]->wanted || running[i]->ahead)) running[i]->Prepare();
                 done.push_back(std::move(running[i]));
                 running.erase(running.begin() + (ptrdiff_t)i);
             }
@@ -267,17 +273,19 @@ void LinkWithoutLimit() {
 // A draw was left out because this job is not done (MP4_GL_ASYNC): it goes before those nothing has asked for yet, or it would
 // take its turn behind all programs of the level. An explosion lasts half a second, so jobs of such effects also run when the
 // time for this image is used up. Objects can wait: a new room has dozens of them, which is what the limit is for.
-void HurryLink(const LinkJobRef& job, bool effect) {  // GL thread
-    if (!job || job->done || (job->wanted && (job->effect || !effect))) return;
+// needed: a draw that cannot be left out comes, before the driver nothing goes before its shaders (vk::Asks)
+void HurryLink(const LinkJobRef& job, bool effect, bool needed) {  // GL thread
+    if (!job || job->done || (job->wanted && (job->effect || !effect) && (job->needed || !needed))) return;
     Linker& w = gLinker;
     std::lock_guard<std::mutex> lock(w.mutex);
     if (job->done) return;
     const auto it = std::find(w.jobs.begin(), w.jobs.end(), job);
     const bool was = Unlimited(*job);
     if (effect) job->effect = true;
+    if (needed) job->needed = true;
     job->wanted = true;
     if (!was && Unlimited(*job)) w.hurried++;
-    if (gVulkan && it == w.jobs.end() && job->id) vk::HurryProgram(job->id, effect);
+    if (gVulkan && it == w.jobs.end() && job->id) vk::HurryProgram(job->id, job->Who());
     if (it != w.jobs.end()) {  // else the driver has it
         w.jobs.erase(it);
         const auto rank = [](const LinkJobRef& j) { return j->effect ? 0 : j->wanted ? 1 : j->ahead ? 3 : 2; };
@@ -299,6 +307,8 @@ void WaitForLink(const LinkJobRef& job) {  // GL thread; a draw needs it now
     Linker& w = gLinker;
     const auto start = std::chrono::steady_clock::now();
     const char* const was = job->done ? "done" : job->id ? "linking" : "queued";
+    size_t text = 0;
+    for (const auto& source : job->sources) text += source.second.size();
     {
         std::unique_lock<std::mutex> lock(w.mutex);
         const auto it = std::find(w.jobs.begin(), w.jobs.end(), job);
@@ -307,14 +317,16 @@ void WaitForLink(const LinkJobRef& job) {  // GL thread; a draw needs it now
             w.jobs.push_front(job);
         }
         job->urgent = true;
-        if (gVulkan && job->id) vk::HurryProgram(job->id, true);
+        if (gVulkan && job->id) vk::HurryProgram(job->id, vk::Asks::Needed);
         w.waiting++;
         w.wake.notify_all();
         w.ready.wait(lock, [&] { return job->done.load() || w.stop; });
         w.waiting--;
     }
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-    if (ms >= 2 && gHitchDetails.load(std::memory_order_relaxed)) port::Log("hitch: drawing waited %.1f ms for the link of a program (%s)", ms, was);
+    static int lines = 0;
+    if (gHitchDetails.load(std::memory_order_relaxed) ? ms >= 2 : ms >= 20 && ++lines <= 100) 
+        port::Log("hitch: drawing waited %.1f ms for the link of a program (%s, %s, %zu characters)", ms, was, job->cached ? "from the cache" : "translated", text);
     CollectLinks(false);
 }
 

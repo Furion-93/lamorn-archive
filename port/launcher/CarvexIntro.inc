@@ -4,6 +4,7 @@
 //  - His end: he writhes, falls and goes up in light, and while all is white the window comes. Behind that the scene leads on into the story.
 constexpr V3 kBud{-1345, 65, 1433};  // he stands in the ground there; she comes from 270 degrees
 constexpr int kBudShows = 330, kOpens = 372, kOpened = 410, kCarvexCalms = 520;
+constexpr int kBoth = 865;  // his second vine is called, so that it stands beside the first when the fight begins
 constexpr float kSprouts = 885, kCarvexHeard = 330, kCarvexOver = 940;
 constexpr Cut kBudShots[] = {
     {0, 20, Shot::Hidden, 1},

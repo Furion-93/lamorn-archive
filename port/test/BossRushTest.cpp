@@ -92,9 +92,11 @@ float sHealthNow = 600;
 float Fn_7100701694(u8*, u8*) { return sHealthNow; }
 int sTold = -1;  // the phase a script got
 void __real_Fn_710060B754(u8* self, u8*, void*, u64) { sTold = At<int>(self, 0x84) == 77 ? At<int>(self, 0x18) : -1; }
+int sTurned = -1;  // the phase a waiting vine turned by
 int sCalled = -1;  // the phase whose vines Carvex called, from 0
 u8* sPhasesHere = nullptr;
 void __real_Fn_71009F7DA8(u8*, u8*, u64, u64, u64, u64, u64, u64) { sCalled = At<int>(sPhasesHere, 0x18); }
+void __real_fn_7100317204(u8*, u8*) { sTurned = At<int>(sPhasesHere, 0x18); }
 void __real_Fn_71012162C4(u8*) {}
 u8* sArmsHere = nullptr;  // the relay that lets the drone be used
 int sArmed = 0;
@@ -962,6 +964,9 @@ int main() {
     CHECK(mp4x_bossrush_aura(&aura) && aura.amount < 0.6f && aura.turned == 0 && Near(aura.place[0], -1345) && aura.size == kLookCarvex.size);
     sStep = kOpened, Pass(0.05);
     CHECK(mp4x_bossrush_aura(&aura) && Near(aura.amount, 1) && aura.wavy > 0.8f && aura.colour[1] > 0.9f && !Fights());
+    CHECK(sFired.empty());
+    sStep = kBoth, Pass(0.05), Pass(0.05);
+    CHECK(sFired == std::vector<const u8*>{sRelays[0]} && !Fights());  // the second vine grows while he still is to be seen
     for (const Cut& cut : kBudShots) CHECK(cut.from < kCarvexHeard || (cut.pace == 1 && cut.shot != Shot::Hidden));
     sBudInfo[0x10] ^= 0xFF, sSceneName = nullptr, sScene = false, sStep = 0, Pass(2);
     CHECK(sFired == std::vector<const u8*>{sRelays[0]} && !gEx.covers && gEntered);
@@ -970,6 +975,10 @@ int main() {
     CHECK(Near(At<float>(sModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sCore, kCoreOpen) * 10, (1 + kCloses[0]) * 10));
     At<int>(sPhases, kPhase) = kCarvexLast, At<float>(sModel, kPace) = At<float>(sVineModel, kPace) = 1, Pass(0.05);
     CHECK(gEx.phase == kCarvexLast && !gEx.fury && calls() == kCarvexLast + 1 && mp4x_bossrush_speed() == kTurns && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[kCarvexLast] * 10));
+    __wrap_fn_7100317204(sVineModel, sWorld);
+    CHECK(sTurned == kCarvexLast + 1 && At<int>(sPhases, kPhase) == kCarvexLast);
+    At<int>(sPhases, kPhase) = 0, __wrap_fn_7100317204(sVineModel, sWorld), At<int>(sPhases, kPhase) = kCarvexLast;
+    CHECK(sTurned == 0);
     // his vines: in the last phases one that lies comes back while the core is open, once
     constexpr int kClosed = 2;
     static u8 sSecond[0x100], sHealths[2][0x100], sHealthInfo[2][0x20], sLefts[2][0x40], sTurns[2][0x140], sTurnsInfo[2][0x20];

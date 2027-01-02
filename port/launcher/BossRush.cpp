@@ -92,6 +92,8 @@ GAME void __real_Fn_710060B754(u8* self, u8* world, void* variable, u64 a);  // 
 GAME void __wrap_Fn_710060B754(u8* self, u8* world, void* variable, u64 a);
 GAME void __real_Fn_71009F7DA8(u8* self, u8* world, u64 a, u64 b, u64 c, u64 d, u64 e, u64 f);  // CarvexCore_SpawnVinesForPhase of the scripts
 GAME void __wrap_Fn_71009F7DA8(u8* self, u8* world, u64 a, u64 b, u64 c, u64 d, u64 e, u64 f);
+GAME void __real_fn_7100317204(u8* self, u8* world);  // CarvexVine_UpdateVineFacingForIdle: where a vine turns while it waits
+GAME void __wrap_fn_7100317204(u8* self, u8* world);
 GAME bool mp4x_story_equipped(const u8* world);                   // there
 GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);  // there
 GAME void mp4x_story_keep(u8* world, bool back);  // there: remembers what she has, or puts it back
@@ -1066,6 +1068,13 @@ void __wrap_Fn_71009F7DA8(u8* self, u8* world, u64 a, u64 b, u64 c, u64 d, u64 e
     int* const phase = VinesPhase(self, world);
     if (phase) ++*phase;
     __real_Fn_71009F7DA8(self, world, a, b, c, d, e, f);
+    if (phase) --*phase;
+}
+// As many vines stand as in the story's next phase, so they turn as there (CarvexEx.inc)
+void __wrap_fn_7100317204(u8* self, u8* world) {
+    int* const phase = FacingPhase(world);
+    if (phase) ++*phase;
+    __real_fn_7100317204(self, world);
     if (phase) --*phase;
 }
 float mp4x_bossrush_force() { return On() ? Force() : 1; }

@@ -2,7 +2,9 @@
 // the end it shares. The second drone in Base Camp offers it (RushCamp.inc).
 //  - He calls the vines of the phase after the one he is in (wrap of CarvexCore_SpawnVinesForPhase). The room has a fifth set of them, which the
 //    story with its four phases never calls: here it comes in the last one. His first vine comes with his scene and not by a script, so the relay
-//    that brings the second one is told when the fight begins.
+//    that brings the second one is told near the end of it (kBoth): both stand when she sees the room again. If the scene is left out, when the fight begins.
+//  - From phase 2 on the vines turn by the next phase too while they wait (FacingPhase): the story's rule for phase 2 keeps each at an angle to her,
+//    two of three at 120 degrees, so they went round with her and were behind him wherever she stood.
 //  - He and his vines are faster (Hastens): each vine is a figure of its own, with a pace of its own, and the pauses between blows go with it.
 //  - His core stays open for a shorter time, and each phase shorter than the one before: the clock of it runs ahead (Closes).
 //  - In the last two phases a vine comes back while it is open (Joins), and she has to look out for it besides the thorns, which the story has too.
@@ -36,6 +38,7 @@ struct Carvex {
     float stays = 0;               // seconds the core has been open, by the clock of the fight
     bool joined = false;           // a vine has come back since
     bool fights = false;           // the fight has begun
+    bool second = false;           // his second vine was called
     bool aims[kLastVines] = {};
     float lit[kLastVines] = {};    // seconds since it began to aim, 0: it does not
 } gCarvex;
@@ -66,6 +69,13 @@ u8* GAME PartOf(u8* world, u32 handle, u32 type) {  // of an entity, null: it is
     for (int i = 0; types && i < At<int>(entity, kTypeCount); i++)
         if (types[i] == type) return Awake(world, At<u32*>(entity, kComponents)[i] & 0x1FFFF);
     return nullptr;
+}
+// The same, for the vines while they wait. null in his first phase too: there both stay before her, in the story's next one they do not
+int* GAME FacingPhase(u8* world) {
+    if (!IsCarvex() || !Fights()) return nullptr;
+    u8* const heart = Kept(world, &gEx.heart, kBosses[kExCarvex].heart, false);
+    u8* const phases = heart ? At<u8*>(heart, kPhases) : nullptr;
+    return phases && At<int>(phases, kPhase) > 0 ? &At<int>(phases, kPhase) : nullptr;
 }
 void GAME Closes(u8* core, int phase) {
     float& open = At<float>(core, kCoreOpen);
@@ -169,17 +179,21 @@ void GAME CarvexFrame(u8* world, float seconds) {
     if (gRun.blow) gEx.bursts = true;
     else if (gEx.bursts) gEx.shows = 0;
     gEx.tone = gRun.blow && gEnd == End::Shows ? kDeep : 1;
-    if (enters) return;
+    if (enters) {
+        if (gEx.step >= kBoth && gEx.acts && !std::exchange(gCarvex.second, true)) Fires(world, kSecondVines), port::Log("excarvex: both vines grow");
+        return;
+    }
     if (gRun.won) {
         port::SoundDark(0);
         if (figure && gEnd == End::Shows) gEx.shows = std::max(0.0f, gEx.shows - seconds / kGoesOut), Seen(figure, seconds);
         return;
     }
-    if (gRun.again || mp4x_story_amount(world, kEnergy) == 0) return gEx.fury = gCarvex.fights = false, port::SoundDark(0);  // her end; then all of it anew
+    if (gRun.again || mp4x_story_amount(world, kEnergy) == 0) return gEx.fury = gCarvex.fights = gCarvex.second = false, port::SoundDark(0);  // her end; then all of it anew
     if (!gEx.stands || !figure || !phases || !core) return figure && gEx.acts && gEx.first ? Seen(figure, seconds) : NoAura();  // between the scene and the fight it goes on
     if (!std::exchange(gCarvex.fights, true)) {
         if (!gEx.first) gEx.first = true, gEx.flared = 0;  // his scene was left out
-        port::SoundBlow(1), Fires(world, kSecondVines), port::Log("excarvex: the fight begins");
+        if (!std::exchange(gCarvex.second, true)) Fires(world, kSecondVines);
+        port::SoundBlow(1), port::Log("excarvex: the fight begins");
     }
     const int phase = std::clamp(At<int>(phases, kPhase), 0, kCarvexLast);
     if (phase != gEx.phase) gEx.phase = phase, gEx.most = 0, Flares(), port::Log("excarvex: phase %d", phase + 1);

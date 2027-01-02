@@ -58,6 +58,7 @@ GAME u64 Fn_710018F034(u8* string, u64 length);                                 
 GAME u64 Fn_710018B4E0(u8* text, u8* world);                                        // builds the picture of a text again
 GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message, float f);
 GAME u64 __wrap__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message);
+GAME void ScrollToItem(u8* list, u8* world, int item) __asm__("_ZN15CListController12ScrollToItemEP12StateContexti");  // only as far as needed
 GAME u32 MoveFocus(u8* item, u8* world, u64 handle) __asm__("_ZN9CMenuItem9MoveFocusEP12StateContext10ItemHandle");  // to the item noted in it
 // the game's options: found by an id, null: none; set; back to what the game starts with
 GAME u8* Fn_71008C83F8(u8* switches, const void* option);
@@ -1049,14 +1050,42 @@ bool FocusRow(u8* list, u8* world, int row) {
     if (now != row && to && At<int>(to, 0x80)) FocusOn(ItemOf(list, world, now), to, world);
     return true;
 }
+// The game scrolls to the row with the focus only after a press. Where the focus was moved here (FocusRow: a page entered again begins at its first
+// row, the list still is where it was left), the row stayed out of view, and a hidden row reads no input: the cursor was gone and nothing moved.
+void GAME KeepInView(u8* list, u8* world, bool heads) {
+    const int first = At<int>(list, 0x11C);
+    if (!At<u8>(list, 0x114) || first < 0) return;
+    const int row = FocusOf(list, world);
+    if (row < 0 || row >= At<int>(list, 0xD8)) return;
+    int top = row;  // with the headers right above it, if they are what is missing
+    for (u8* o; heads && row <= first && top && (o = ItemOf(list, world, top - 1)) && !At<int>(o, 0x80);) top--;
+    ScrollToItem(list, world, top);
+}
 // The bar and the entries of the options: they get back what they had when the menu was closed. An entry is not opened by itself: with its rows
 // taking the input, L and R do not lead on to the other places of the bar
+// The map has something to show by itself: a place the story has announced (MapDirectory, include/game/MapDirectory.h). The map takes the first one
+// when it opens, moves there and ticks it off, so the menu has to open with it.
+bool MapHasNews(u8* world) {
+    constexpr size_t kGame = 0x10, kShared = 8, kMaps = 0x81C20, kPlaces = 0xA200, kStates = 0xA228, kKey = 0x14;
+    constexpr int kAnnounced = 3, kShowing = 4;
+    u8* maps = At<u8*>(At<u8*>(At<u8*>(world, kGame), kShared), kMaps);
+    if (!maps) return false;
+    u8 *keys = At<u8*>(maps, kStates + 8), *places = At<u8*>(maps, kPlaces + 8);
+    const int* states = At<const int*>(maps, kStates + 0x18);
+    const int count = At<int>(maps, kStates), known = At<int>(maps, kPlaces);
+    for (int i = 0; states && i < count; i++) {
+        if (states[i] != kAnnounced && states[i] != kShowing) continue;
+        for (int n = 0; n < known; n++)
+            if (At<u32>(places, (size_t)n * kKey) == At<u32>(keys, (size_t)i * kKey)) return true;
+    }
+    return false;
+}
 void Remember(u8* list, u8* world) {
     const i64 now = Ms();
     if (list == gTabList.Get(world)) {
         const int focus = FocusOf(list, world);
         if (focus < 0) return;
-        if (now - gTabsAt > 500 && Remembers() && gLeft.tab >= 0 && gLeft.tab != focus) {
+        if (now - gTabsAt > 500 && Remembers() && gLeft.tab >= 0 && gLeft.tab != focus && !MapHasNews(world)) {
             gOpened = now;
             FocusRow(list, world, gLeft.tab);
         } else {
@@ -1186,6 +1215,7 @@ void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
     if (RestartChosen()) port::Quit(true);
     MouseOnList(list, world, set ? set->Entries() : nullptr, set == &gBike && gBike.Parent() < 0);
     Remember(list, world);
+    if (set || LongColumn(list)) KeepInView(list, world, set != nullptr);
     if (!set) {
         GalleryRuns(list, world);
         // closed with "-" or left through the bar: the pages do not run any more

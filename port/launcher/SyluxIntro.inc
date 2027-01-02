@@ -28,10 +28,11 @@ constexpr Cut kShots[] = {
     // the ring of fire, and Samus takes aim. Then "Come on! Let's end this"
     {1422, 1572, Shot::Ours, 1, {{165, 10, 0.5f}, {182, 5.2f, 1.6f}}, {{0, 0, 2.8f}, {0, 0, 3.9f}}, {0.7f, 0.65f}, 0.03f, false, true},
 };
+constexpr float kSaid = 1596;  // his words end. What is left of the scene runs at pace 1: at its end the game brings back her displays, which a fast one misses
 // Once it has been seen: only its last two seconds, face to face, which lead into the fight without a cut
 constexpr Cut kBrief[] = {
     {0, 20, Shot::Hidden, 1},
-    {20, 1596, Shot::Hidden, kAhead},  // his words end there, also below the picture
+    {20, kSaid, Shot::Hidden, kAhead},  // his words, also below the picture
 };
 // His end, as the story has it: first he is not there yet, and it is left before its last steps
 constexpr Cut kFall[] = {
@@ -60,7 +61,7 @@ constexpr float kOff = 6, kOn = 2, kCatches = 6;         // steps: how far pictu
         if (!next && cut->from > ex->time && cut->shot == Shot::Hidden) next = cut;
     }
     ex->pace = ex->cut ? ex->cut->pace : 1;
-    if (!ex->falls && !ex->brief && ex->time >= kHeardFrom) Follows(ex);
+    if (!ex->falls && !ex->brief && ex->time >= kHeardFrom && ex->time < kSaid) Follows(ex);
     ex->veils = next && ex->time > kBurnsFrom && ex->time >= next->from - kVeils * 60 * ex->pace && !(ex->cut && ex->cut->shot == Shot::Hidden);
     // also in the first step after a hidden part, before Cover lets go: that one was still a long one
     if (ex->silent || (ex->cut && ex->cut->shot == Shot::Hidden && !ex->cut->heard)) port::SoundGoesTo(ex->sound + ex->time / 60);

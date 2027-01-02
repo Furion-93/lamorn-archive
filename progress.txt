@@ -1,0 +1,12 @@
+    status                                                  funcs        bytes   %code
+U   undecompiled                                                0            0   0.00%
+W   work in progress                                            0            0   0.00%
+M   decompiled, functionally equivalent, not matching       13161     10940092  53.63%
+m   decompiled, minor mismatch (regalloc / scheduling)         85        41912   0.21%
+O   matching                                                75117      8120592  39.81%
+L   library code (SDK, libc++) - not decompiled here           30         3236        
+D   exact duplicate of a decompiled function (dupes.py)     10311      1297504   6.36%
+
+decompiled: 88363 / 98674 functions, 93.640% of the game code (19102596 / 20400100 bytes); matching: 39.807%
+with exact duplicates (D): 98674 / 98674 functions, 100.000% of the game code (20400100 bytes)
+named: 88372 functions

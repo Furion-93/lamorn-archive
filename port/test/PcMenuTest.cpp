@@ -608,6 +608,7 @@ int main(int, char**) {
     {  // the pictures of the quick menu and of the photo mode's line
         pcmenu::Font font;
         for (char16_t c = 32; c < 127; c++) font.signs[c] = {0, 30, 20, 30, 0, 0, 1, 1, 24};
+        font.signs[u'2'].w = 8;  // one digit that looks different
         font.width = font.height = 4, font.picture.assign(16, 255);
         pcmenu::UseFont(font);
         const message::Picture* picture = nullptr;
@@ -635,6 +636,37 @@ int main(int, char**) {
         photo::Started(false);
         CHECK(!message::Next(1280, 720, &picture, &alpha));
 
+        // the clock of a boss rush: drawn on another thread, then only its digits change; it keeps its place and size
+        message::RunState run{61.25, 2, 10, false, false, "-0:01.20", 1};
+        const auto runs = [&](int w, int h) {
+            for (int i = 0; i < 25; i++) message::RunClock(run), message::Next(w, h, &picture, &alpha), Wait(20);
+            return message::Next(w, h, &picture, &alpha);
+        };
+        CHECK(runs(1280, 720) && alpha == 1 && picture->low && !picture->title && picture->width <= 1280 && picture->pixels.size() == (size_t)picture->width * picture->height);
+        const message::Picture before = *picture;
+        run.seconds = 62.25;
+        CHECK(runs(1280, 720) && picture->number != before.number && picture->width == before.width && picture->height == before.height && picture->pixels != before.pixels);
+        const uint32_t stands = picture->number;
+        run.pale = true;
+        CHECK(runs(1280, 720) && picture->number == stands && alpha < 0.6f);
+        run.pale = false, run.done = 10, run.best = true, run.seconds = 6000;  // more than an hour
+        CHECK(runs(1280, 720) && picture->number != stands && alpha > 0.9f);
+        CHECK(runs(160, 90) && picture->width <= 160 && picture->height <= 90);
+        // the name of a boss: instead of the clock, from the middle on, and then the clock is back
+        message::Title("Aberax", "Colossus", {1, 0.5f, 0});
+        bool opens = false, whole = false;
+        for (int i = 0; i < 90; i++) {
+            message::RunClock(run);
+            if (message::Next(1280, 720, &picture, &alpha) && picture->title) opens |= picture->open < 0.6f, whole |= picture->open == 1 && alpha == 1;
+            Wait(20);
+        }
+        CHECK(opens && whole && picture->title && picture->width <= 1280 && picture->height < 360);
+        for (int i = 0; i < 250 && picture->title; i++) message::RunClock(run), message::Next(1280, 720, &picture, &alpha), Wait(20);
+        CHECK(!picture->title && picture->low);
+        Wait(1100);
+        for (int i = 0; i < 3; i++) message::Next(1280, 720, &picture, &alpha);
+        CHECK(!message::Next(1280, 720, &picture, &alpha));  // nobody calls for it any more
+
         // messages: the game's own display takes them while it is seen and has settled, else they are drawn
         float seconds = 0;
         std::u16string text;
@@ -661,7 +693,8 @@ int main(int, char**) {
         // the pages of the scan visor: the game's own page end between them, the heading in the colour of what matters
         CHECK(message::ScanText({"\1Varmis\2\nA", "B"}) == on + u"Varmis" + off + u"\nA" + std::u16string({0xE, 0, 4, 0}) + u"B" && message::ScanText({}).empty());
         for (const char* boss : {"aberax", "fury", "archive", "volt", "ice", "pool", "core", "mines", "varmis", "finale"})
-            CHECK(!message::InGameLanguage((std::string("R_RushWords_") + boss).c_str()).empty());
+            CHECK(!message::InGameLanguage((std::string("R_RushWords_") + boss).c_str()).empty() && !message::InGameLanguage((std::string("R_RushTitle_") + boss).c_str()).empty());
+        CHECK(!message::InGameLanguage("R_RushTitle_ex").empty() && !message::InGameLanguage("R_RushTitle_excarvex").empty());
         message::Show("R_MsgTv");
         CHECK(seen(1200, false).empty() && !message::Next(1280, 720, &picture, &alpha));
         CHECK(seen(500, false).empty() && shows(1280, 720) && !picture->corner && !message::ForGame(&seconds));  // no world took it: drawn

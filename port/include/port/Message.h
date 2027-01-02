@@ -30,7 +30,19 @@ void Progress(const char* key, const std::string& value = "", int percent = -1);
 
 // A clock in the same corner, for as long as it is called: gone after a second without. Any thread
 void Clock(double seconds);
-void ClockStands(double seconds, const char* key = nullptr, bool pale = true);  // with hundredths, and the text of that key below it; without one it is pale
+
+// The clock of a boss rush, as long as it is called like Clock: in a frame like the helmet's, with a mark for each boss. Any thread
+struct RunState {
+    double seconds = 0;
+    int done = 0, all = 1;  // bosses; with one there are no marks
+    bool pale = false;      // it stands, and nothing else is to be seen in it
+    bool best = false;      // golden, "New best time!"
+    std::string gap;        // against the best time; empty: not shown
+    int tone = 0;           // of that: 1 good, -1 bad
+};
+void RunClock(const RunState& run);
+// The name of a boss, large in the middle for some seconds, and a line below it. The clock waits meanwhile. color: 0..1
+void Title(const std::string& name, const std::string& below, const float (&color)[3]);
 
 // The only line while the game stands still, also with settings::Messages off; null: it goes on. Any thread
 void Hold(const char* key);
@@ -65,6 +77,8 @@ struct Picture {
     bool middle = false;           // in the middle of the picture
     bool left = false;             // in the left half, beside the cross of the weapons
     bool low = false;              // in the middle at the lower edge
+    bool title = false;            // in the middle, in the lower third
+    float open = 1;                // so much of its width is seen, from the middle on
     bool corner = false;           // at the lower right, clear of the game's own texts; else in the middle near the top
 };
 // What to show now over a picture of this size, for whoever presents (one thread). false: nothing

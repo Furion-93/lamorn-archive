@@ -28,6 +28,7 @@
 // Tests: MP4X_BOSSRUSH=volt,ice takes these bosses only, in this order; with MP4X_BOSSRUSH_FORCE=<n> her hits count n times, and no best time is kept.
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -377,7 +378,7 @@ struct Run {
     bool best = false;       // this one is better
     int defeats = 0;
     bool begun = false;      // of kBosses' begins, since the room was loaded
-    bool equipped = false, greeted = false, there = false, won = false, told = false, lost = false;
+    bool equipped = false, greeted = false, named = false, there = false, won = false, told = false, lost = false;
     float settled = 0;       // seconds in control without a break
     bool passes = false, arrived = false;  // at the station only on the way to the first boss, behind a black picture; its scene has run
     float dark = 0;                        // seconds of that
@@ -402,6 +403,7 @@ struct Run {
 } gRun;
 float gStep = 0;        // seconds of this step
 bool gForward = false;  // the slot page was left towards the difficulty
+float gSinceWin = 1e9f;  // seconds, as the clock is told
 std::vector<double> gBests;  // the clock at each win of the best run, empty: not known
 
 // ---- texts and the best time, in functions of their own: g++ for Windows cannot clean up C++ objects in the game's calling convention
@@ -482,11 +484,32 @@ std::map<std::string, Foe> Foes() {
     char line[64];
     for (const auto& [name, f] : foes) std::snprintf(line, sizeof line, " %.2f %d\n", f.best, f.defeats), out << name << line;
 }
-[[gnu::noinline]] void TellBoss() {
-    port::message::ShowText(port::message::With("R_RushBoss", std::to_string(gRun.now + 1) + "/" + std::to_string(Order().size())) + "\n" + Time(gRun.clock));
+double Gap(size_t i) { return gRun.split[i] - gBests[i]; }  // both at that win: the seconds of healing show at the next one
+int ToneOf(double gap) { return gap >= 0.05 ? -1 : gap <= -0.05 ? 1 : 0; }
+std::string GapText(double gap) { return std::string(ToneOf(gap) < 0 ? "+" : ToneOf(gap) ? "-" : "") + Time(std::fabs(gap)); }
+constexpr float kGapStays = 6;  // seconds after a win
+// The clock, each step: it runs or stands. Just after a win it shows how that one compares to the best run
+[[gnu::noinline]] void TellClock(bool pale = false, bool best = false) {
+    port::message::RunState run{gRun.clock, std::min(gRun.now + (int)gRun.won, (int)Order().size()), (int)Order().size(), pale, best, "", 0};
+    const size_t last = (size_t)(run.done - 1);
+    if (run.done && last < gBests.size() && gSinceWin < kGapStays)
+        run.gap = GapText(Gap(last)), run.tone = ToneOf(Gap(last)), run.pale = false;
+    gSinceWin += gStep;
+    port::message::RunClock(run);
+}
+void ExColour(float (&to)[3]);  // SyluxEx.inc: of the aura he begins with
+// The name of the boss, large, once in a run
+[[gnu::noinline]] void TellName() {
+    const int i = Order()[(size_t)gRun.now];
+    const auto& boss = kBosses[i];
+    const bool sylux = boss.chosen == port::settings::RushArchive || boss.chosen == port::settings::RushCore || boss.chosen == port::settings::RushFinale;
+    float color[3] = {0.5f, 0.84f, 0.965f};  // as the lines of the helmet; an EX has the colour of his aura
+    if (i >= kEx) ExColour(color);
+    port::message::Title(i >= kEx ? ExName(i, false) : port::message::InGameLanguage(sylux ? "R_Sylux" : port::settings::Of(boss.chosen).key),
+                         port::message::InGameLanguage((std::string("R_RushTitle_") + boss.name).c_str()), color);
 }
 [[gnu::noinline]] void TellStart() {
-    if (Order()[0] >= kEx) return port::message::ShowText(ExName(Order()[0]));
+    if (Order()[0] >= kEx) return;  // his name comes alone
     const double best = Best();
     port::message::ShowText(port::message::InGameLanguage("BossRush") + " (" + std::to_string(Order().size()) + ")" + (best > 0 ? "\n" + port::message::With("R_RushBest", Time(best)) : ""));
 }
@@ -522,11 +545,7 @@ std::vector<port::message::Fact> Standing() {
     const size_t i = (size_t)gRun.now - 1;  // the last win
     std::vector<port::message::Fact> facts = {{InGameLanguage("R_RushLast"), Time(gRun.split[i] - (i ? gRun.split[i - 1] : 0))},
                                               {InGameLanguage("R_RushSum"), Time(gRun.clock)}};
-    if (i < gBests.size()) {  // both at that win: the seconds of healing show at the next one
-        const double gap = gRun.split[i] - gBests[i];
-        const int tone = gap >= 0.05 ? -1 : gap <= -0.05 ? 1 : 0;
-        facts.push_back({InGameLanguage("R_RushGap"), (tone < 0 ? "+" : tone ? "-" : "") + Time(std::fabs(gap)), tone});
-    }
+    if (i < gBests.size()) facts.push_back({InGameLanguage("R_RushGap"), GapText(Gap(i)), ToneOf(Gap(i))});
     return facts;
 }
 std::string Plain(const char* key, const std::string& value) {  // as message::With, without its colour
@@ -722,8 +741,9 @@ void GAME WithBoss(u8* world, float seconds) {
     if (boss.roams && !gRun.seated) gRun.seated = gRun.mounts = true;
     mp4x_story_keep(world, false);
     if (ExWaits()) return;
+    if (!gRun.named && gRun.settled >= kTells) gRun.named = true, TellName();
     gRun.clock += seconds;
-    port::message::Clock(gRun.clock);
+    if (!gRun.arrives) TellClock();  // not over the black before she is seen
 }
 // Nobody leaves a boss, before, in or after the fight, except the way the game goes on. A door there starts no change of rooms
 // (__wrap_Fn_71009B9730), and the doors are locked (LockDoors). Whatever other room of the zone she walks into has a fence: she is put back to where
@@ -850,20 +870,19 @@ bool GAME KeepIn(u8* world, const u8* room, double seconds) {
 void GAME Next(u8* world) {
     mp4x_story_keep(world, true);  // after Aberax the story takes everything from her
     for (u32 item : kAmmo) mp4x_story_set(world, item, 0, false);
-    gRun.now++, gRun.there = gRun.won = gRun.told = gRun.lost = false, gRun.waits = 0;
+    gRun.now++, gRun.there = gRun.named = gRun.won = gRun.told = gRun.lost = false, gRun.waits = 0;
     gRun.rests = gRests || gRun.now >= (int)Order().size(), gRun.rested = gRun.asks = gRun.asked = false;
 }
 void GAME OnFromHere(u8* world);  // below
 void GAME WonInScene(u8* world, float seconds) {  // what it tells does not matter here: away from it
     gRun.scene += seconds;
     if (gRun.scene < kCuts || !CanGo(world) || !Darkens(world)) return;
-    if (!gRun.told && gRun.now + 1 < (int)Order().size()) TellBoss();
     Next(world), OnFromHere(world);
 }
 void GAME Won(u8* world) {  // his last scene may take her to another room; the message waits for the scene's end, which would cover it
     const bool last = gRun.now + 1 == (int)Order().size();
-    port::message::Clock(gRun.clock);
-    if (!last && !gRun.told && gRun.settled >= kTells) gRun.told = true, TellBoss();
+    TellClock();
+    if (!last && gRun.settled >= kTells) gRun.told = true;
     if (last ? gRun.settled >= kTells : gRun.told && gRun.settled >= kGoes) Next(world), gVisitsEx ? OnFromHere(world) : (void)0;  // she fell together with Sylux EX: home
 }
 
@@ -878,6 +897,7 @@ int gImages = 0;  // drawn since the last step of the world
     gRun.won = true, gRun.told = gRun.lost = false, gRun.settled = gRun.scene = 0, gRun.split[gRun.now] = gRun.clock;
     port::Log("boss rush: %s is beaten, %.1f s", boss.name, gRun.clock);
     KeepFoe(true);
+    gSinceWin = 0, ReadBests();
     if (gRun.now + 1 == (int)Order().size()) KeepEnd();
 }
 float Smooth(float x) { return x = std::clamp(x, 0.0f, 1.0f), x * x * (3 - 2 * x); }
@@ -934,8 +954,7 @@ bool GAME ExEnds(u8* world, float seconds);  // SyluxEx.inc: true once it is ove
     gBursts = false;
 }
 void EndBurst(float pace) { gPace = pace, NoBurst(); }  // the picture of the last hit alone
-void GAME Blown(u8* world, bool last) {
-    if (!gRests && !last) TellBoss();
+void GAME Blown(u8* world) {
     const auto& boss = kBosses[Order()[(size_t)gRun.now]];  // what his death would have left in the save
     if (int* v = boss.beaten.Is(kNone.bytes) ? nullptr : mp4x_story_variable(world, boss.beaten.bytes)) *v = std::max(*v, boss.value);
     EndBlow(), Next(world), OnFromHere(world);
@@ -943,10 +962,10 @@ void GAME Blown(u8* world, bool last) {
 void GAME Blow(u8* world, float seconds) {
     const bool last = gRun.now + 1 == (int)Order().size();
     gStep = seconds / gPace, gRun.since += gStep;
-    if (gEnd != End::Shows) return ExEnds(world, seconds) ? Blown(world, last) : (void)0;
-    port::message::ClockStands(gRun.clock, last && gRun.best ? "R_RushNew" : nullptr);
+    if (gEnd != End::Shows) return ExEnds(world, seconds) ? Blown(world) : (void)0;
+    TellClock(true, last && gRun.best);
     FollowHurt(world), SetBurst();
-    if (gVisitsEx ? ExEnds(world, seconds) : gRun.since >= kBlow && Darkens(world)) Blown(world, last);
+    if (gVisitsEx ? ExEnds(world, seconds) : gRun.since >= kBlow && Darkens(world)) Blown(world);
 }
 [[gnu::noinline]] void SetMood(const u8* room) {
     std::lock_guard lock(gMoodLock);
@@ -984,7 +1003,7 @@ void GAME GiveUp(u8* world, float seconds) {
 }
 void GAME Rest(u8* world) {
     if (!gRun.rested) gRun.rested = true, gRun.waits = 0, TellStatue(), port::Log("boss rush: at rest");
-    port::message::ClockStands(gRun.clock);
+    TellClock(true);
     if (gRun.asks) {
         const int answer = port::message::Answer();
         if (answer == port::message::kNoAnswer) return;
@@ -1037,7 +1056,7 @@ void GAME AtEnd(u8* world, const u8* room, float seconds) {
     gRun.settled += seconds;
     if (!here) return OnTheWay(world, seconds);
     ShutIn(world, seconds);
-    port::message::ClockStands(gRun.clock, nullptr, false);
+    TellClock(false, gRun.best);
     if (gRun.told) return gVisits ? HomeFrame(world) : (void)0;
     if (gRun.settled < kTells) return;
     gRun.told = true, TellEnd();

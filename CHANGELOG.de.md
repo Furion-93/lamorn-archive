@@ -28,6 +28,8 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - **Schwerere Herausforderungen, flüssiger:** Die Zeitlupe beim Phasenwechsel und beim letzten Treffer setzt weich ein statt schlagartig, und Ton und Musik
   werden nicht mehr tiefer. Die Aura des Bosses bleibt auch sichtbar, wenn du beim Anvisieren schnell zur Seite springst
 - **Prüfung der Lamorn:** Der Boss-Rush hat jetzt einen eigenen Namen, in allen Sprachen. Spielstände und Bestzeiten bleiben
+- **Prüfung der Lamorn, Uhr und Bossnamen:** Die Uhr sitzt in einem Rahmen wie die Energie oben im Visier, mit einem Strich für jeden Boss. Nach jedem Sieg zeigt
+  sie sechs Sekunden lang den Abstand zur Bestzeit, und eine neue Bestzeit färbt sie golden. Zu Beginn eines Kampfes erscheint der Name des Bosses groß im Bild
 - **Prüfung der Lamorn, Zwischenraum:** Ein Scan der Statue startet keine Szene der Geschichte mehr. Er zeigt jetzt im Scan-Visier die Akte des nächsten Bosses:
   Worte der Lamorn, die Schwachstelle, deine Bestzeit gegen ihn und deine Niederlagen. Zeiten und Niederlagen zählen ab dieser Version
 - **Drohnen im Basislager:** Sie summen, solange Samus die Hand auf ihnen hat, und der Ton beim Benutzen ist besser zu hören

@@ -1110,6 +1110,7 @@ game takes no share below 0.71 of each side: PORT in port/tools/x86_src.py asks 
   there for 1.5 s, and what no world took after 1.5 s and three images more (or HUD Opacity 0, menus, cutscenes) Messages.cpp draws in the same look (Make).
 - "Radio Log" (Radio.cpp, Radio.h; page RadioLog in Pages.cpp, only in the pause menu): keeps text keys, not texts (channel 7: name, 5: line). The rows
   have keys of our own (Port_Log0...); PcMenu.cpp looks up the message's key in their place (Fn_710018BDA8 takes the key as a C string).
+- The clock and the boss names of the boss rush (src/pcmenu/RunHud.inc; message::RunClock each step from TellClock, message::Title from TellName in BossRush.cpp): lengths are those of 1920 x 1080. Frame and digits are prepared on another thread, each step of the clock (35 a second at most) lays only the digits on a copy; MessagePass.inc keeps the texture while the size stays. One picture shows at a time: the title goes before the clock. Picture::open is the title's wipe (uOpen). message::Clock, plain text, is left for the races. No scene plays before the bosses, as the user wants it.
 - Quick menu (src/pcmenu/Quick.cpp, port/Quick.h): Hid.cpp hands it player 1's pad before the menus' filter; Messages.cpp draws it (MakePanel).
 - Profiles (src/pcmenu/Profiles.cpp): values, not positions, are in the file; a setting that is not in it stays. The rows of the page are actions, their window
   is message::Choose, a typed name uses Input.cpp's capture like the seed.

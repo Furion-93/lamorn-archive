@@ -27,6 +27,8 @@ What changed for players and for people who work on the code. The newest changes
 - **Harder challenges, smoother:** the slow motion at a change of phase and at the last hit sets in softly instead of at once, and sound and music no longer
   drop in pitch. The aura of the boss also stays while you dash sideways with a locked target
 - **Trial of the Lamorn:** the boss rush has a name of its own now, in all languages. Saves and best times stay
+- **Trial of the Lamorn, clock and boss names:** the clock sits in a frame like the energy at the top of the visor, with a mark for each boss. After each win it shows
+  for six seconds how you compare to your best time, and a new best time turns it golden. The name of each boss appears in large when the fight begins
 - **Trial of the Lamorn, rest room:** scanning the statue no longer starts a scene of the story. It now shows a file on the next boss in the scan visor: words of
   the Lamorn, the weak spot, your best time against that boss and your defeats. Times and defeats count from this version on
 - **Drones in Base Camp:** they hum for as long as Samus has her hand on them, and the sound when you use one is easier to hear

@@ -968,6 +968,22 @@ int main(int, char**) {
             for (int l = 0; l < pcmenu::kLangs; l++)
                 if (e.label.compare(0, 5, "Bind_") && !(e.row == pcmenu::Row::Action && e.n >= pcmenu::kLogRow))
                     CHECK(pcmenu::Text(e.label.c_str(), (pcmenu::Lang)l) != nullptr);
+    // the pause menu shows three lines of a description, the rest would be cut off
+    {
+        auto all = pcmenu::Pages(false);
+        all.insert(all.end(), pcmenu::BikePages().begin(), pcmenu::BikePages().end());
+        std::set<std::string> tips{"FreeGame_Tip", "BossRush_Tip", "Randomizer_Tip"};  // "Game Mode" shows that of the chosen one
+        for (const auto& page : all)
+            for (const auto& e : page) tips.insert(e.tip + "_Tip");
+        for (const std::string& tip : tips)
+            for (int l = 0; l < pcmenu::kLangs; l++)
+                if (const char* text = pcmenu::Text(tip.c_str(), (pcmenu::Lang)l)) {
+                    const std::string lines = pcmenu::Wrap(text, (pcmenu::Lang)l);
+                    const bool fits = std::count(lines.begin(), lines.end(), '\n') < 3;
+                    if (!fits) std::printf("too long: %s %d\n", tip.c_str(), l);
+                    CHECK(fits);
+                }
+    }
     for (const auto& e : pcmenu::BikePages()[0])
         for (int l = 0; l < pcmenu::kLangs; l++)
             CHECK(pcmenu::Text(e.label.c_str(), (pcmenu::Lang)l) && (e.tip.empty() || pcmenu::Text((e.tip + "_Tip").c_str(), (pcmenu::Lang)l)));

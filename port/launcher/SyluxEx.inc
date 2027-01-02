@@ -26,6 +26,8 @@ constexpr int kRift = 170, kClenches = 905, kStrikes = 1033, kCalms = 1200;  // 
 constexpr float kTall = 4.5f, kSpare = 1;  // meters: with his horns; the box is so much larger than he is
 constexpr size_t kPhases = 0x88, kPhase = 0x18, kMost = 0x20, kLeft = 0x24;  // of kBosses' heart, what is behind it; of that (include/ai/AiEntity.h)
 constexpr int kLastPhase = 2;
+constexpr int kStill = 6;     // steps without one of the scene: it is over
+constexpr int kGone = 3;      // steps in a row
 constexpr float kHalts = 2;    // seconds: leaving out his scene takes less
 constexpr float kNoScene = 4;  // seconds: so long after he was sent for his scene can still begin
 constexpr float kPaces[] = {1.15f, 1.25f, 1.35f}, kFurious = 1.5f;
@@ -67,6 +69,7 @@ struct Ex {
     u32 actor = 0;       // a handle
     bool enters = false;  // his entrance is to be seen, or was
     int step = 0;         // of it, in 1/60 s of its time
+    int told6 = 0;        // for the log
     int counted = 0;      // the steps it has taken, and its time, the pace and the shot by it (SyluxIntro.inc)
     float time = 0, pace = 1;
     double sound = 0;     // port::SoundSeconds at its beginning
@@ -76,6 +79,8 @@ struct Ex {
     float leapt = 0;
     bool apart = false;   // the picture and its track, and they come together again
     int gone = 0;         // steps without the scene of his end
+    int was = 0, still = 0;  // the scene's step in the step before, and for how many steps it has been that
+    int left = 0;         // steps without him in that of his coming
     bool told = false;    // the window at the end was opened
     float tone = 1;       // the pace of the sound
     bool bursts = false;  // his aura has, at the last hit
@@ -90,6 +95,7 @@ struct Ex {
     bool acts = false;    // he in it was found: when he is gone, the scene is over or was left out
 } gEx;
 #include "SyluxIntro.inc"
+#include "CarvexIntro.inc"
 bool gEntered = false;  // he had his entrance, for this visit
 port::nvn::Aura gAura;  // under gMoodLock
 bool gGlows = false;
@@ -107,6 +113,9 @@ struct Look {
     float size, narrow, wide, most, spare;  // spare: the box is so much wider than he is, to each side
     float turned;  // how much of the green light of the picture is his
 };
+constexpr Film kFilmSylux{kEntrance, kActor, kHisPlace, kRift, kClenches, kStrikes, kCalms, kHeardFrom, kSaid, kBurnsFrom, kShots, kBrief, kFall,
+    "4fa4116c330f880da80416e63360394f", "7f29bf57295f8c049f018c33c6ad76e5", "1e2199c54a9e5f4c9a91ac5a0fc207b2", "c52b160b67558046ae98bf5cd6b8ac74", "93583f5bd1950c46be76973c5bb2b074", 985, {0, 0}, false};
+const Film& TheFilm() { return IsCarvex() ? kFilmCarvex : kFilmSylux; }
 constexpr Look kLookSylux{kAuras, kTips, kCores, kTall, 1.9f, 3.2f, 12, kSpare, 1};
 const Look* gLook = &kLookSylux;
 [[gnu::noinline]] float TestPace() {
@@ -140,8 +149,9 @@ struct Room { float place[3], wide, high; };  // where he is seen, and how much 
     if (!box) return room;
     const float half = std::max(box[3] - box[0], box[5] - box[2]) / 2;
     const float low = std::max(m ? m[7] : -1e9f, box[1] + kSpare), top = box[4] - kSpare / 2;
-    if (!(half > 0 && half < gLook->most && top > low && top - low < 1.5f * gLook->most)) return room;
-    return {{(box[0] + box[3]) / 2, low, (box[2] + box[5]) / 2}, std::clamp(half - gLook->spare, gLook->narrow, gLook->wide), top - low};
+    const float most = gLook->most * (m || IsSylux() ? 1 : 1.5f);  // in his scenes Carvex rears up
+    if (!(half > 0 && half < most && top > low && top - low < 1.5f * most)) return room;
+    return {{(box[0] + box[3]) / 2, low, (box[2] + box[5]) / 2}, std::clamp(half - gLook->spare, gLook->narrow, gLook->wide), std::min(top - low, 1.5f * gLook->most)};
 }
 [[gnu::always_inline]] inline float Rises(float at, float from, float to) {  // inline: a call to it is too much for g++ 13 (Windows) as well
     const float x = std::clamp((at - from) / (to - from), 0.0f, 1.0f);
@@ -150,10 +160,11 @@ struct Room { float place[3], wide, high; };  // where he is seen, and how much 
 // How far his entrance is: how much of the aura there is, and how wild it is
 struct Flames { float amount, rage; };
 [[gnu::noinline]] Flames Ignites(int step) {
-    const float at = (float)step, wild = Rises(at, kClenches, kStrikes) * (1 - Rises(at, kStrikes + 40, kCalms));
+    const Film& film = TheFilm();
+    const float at = (float)step, wild = Rises(at, (float)film.gathers, (float)film.strikes) * (1 - Rises(at, (float)film.strikes + 40, (float)film.calms));
     // from close by only a little of it, which flickers: his face is to be seen. With the blow all of it breaks out
     const float first = kGathers + 0.08f * std::sin(at * 0.9f) * std::sin(at * 0.37f);
-    return {step < kStrikes ? first : 0.6f + 0.4f * wild, wild};
+    return {step < film.strikes ? first : 0.6f + 0.4f * wild, wild};
 }
 void Waves(port::nvn::Aura* aura) {
     const float part = gEx.flared / (gEx.first ? kFirstLasts : kWaveLasts), left = std::max(1 - part, 0.0f);
@@ -195,15 +206,15 @@ void Waves(port::nvn::Aura* aura) {
 [[gnu::noinline]] void Entering(port::nvn::Aura* aura, const Room& room, float seconds) {
     const Flames flames = Ignites(gEx.step);
     if (room.wide > 0) Mixes(aura, room, seconds);
-    for (int i = 0; i < 3; i++) aura->colour[i] = kAuras[0][i], aura->tip[i] = kTips[0][i], aura->core[i] = kCores[0][i];
-    aura->rage = flames.rage, aura->turned = 1, aura->strict = 0, aura->amount = room.wide > 0 ? flames.amount : 0, aura->seconds = gEx.seconds;
-    aura->arcs = gEx.step < kStrikes ? 0.5f : 0.3f + 0.7f * flames.rage;  // they gather while he clenches his fist
+    for (int i = 0; i < 3; i++) aura->colour[i] = gLook->colour[0][i], aura->tip[i] = gLook->tip[0][i], aura->core[i] = gLook->core[0][i];
+    aura->rage = flames.rage, aura->turned = gLook->turned, aura->strict = 0, aura->amount = room.wide > 0 ? flames.amount : 0, aura->seconds = gEx.seconds;
+    aura->arcs = gEx.step < TheFilm().strikes ? 0.5f : 0.3f + 0.7f * flames.rage;  // they gather while he clenches his fist
     Waves(aura);
 }
 [[gnu::noinline]] void EntranceAura(const u8* actor, float seconds) {
     const Room room = RoomOf(actor ? At<const u8*>(actor, kActorRenderer) : nullptr, nullptr);
     std::lock_guard lock(gMoodLock);
-    gImages = 0, gStays = 240, gGlows = gEx.time >= kBurnsFrom;
+    gImages = 0, gStays = 240, gGlows = gEx.time >= TheFilm().burns;
     Entering(&gAura, room, seconds);
 }
 [[gnu::noinline]] void NoAura() {
@@ -254,22 +265,25 @@ void GAME Hastens(u8* figure, float by, float* set) {
     pace *= TestPace() > 0 ? TestPace() : by;
     *set = pace;
 }
-bool Enters(const u8* scene) { return IsSylux() && gEx.enters && scene && kEntrance.Is(scene); }
+bool Enters(const u8* scene) { return IsEx() && gEx.enters && scene && TheFilm().scene.Is(scene); }
 bool GAME Entrance(u8* world, float seconds) {  // true while it is to be seen
     int step = 0;
     const u8* const scene = mp4x_scene_name(&step);
     if (!gEx.enters && !gRun.lost && !gEx.stands && !gEx.fell) gEx.enters = true, gEx.brief = gEntered || gRun.defeats;
-    const u8* const actor = Kept(world, &gEx.actor, kActor, gEx.enters && !gEx.stands && gEx.frames % 8 == 0);
-    if (!Enters(scene) || gEx.stands || (gEx.acts && !actor)) {
+    const Film& film = TheFilm();
+    const u8* const actor = Kept(world, &gEx.actor, film.actor, gEx.enters && !gEx.stands && gEx.frames % 8 == 0);
+    // Carvex is not there while Samus is seen: there the scene is over when it stands still
+    gEx.left = gEx.acts && !actor && (!film.parts || step == gEx.counted) ? gEx.left + 1 : 0;
+    if (!Enters(scene) || gEx.stands || gEx.left > (film.parts ? kGone : 0)) {
         gEx.pace = 1, gEx.cut = nullptr, gEx.veils = false;
         return gEx.acts && actor && !gEx.stands;  // left out by a button: he is still to be seen while it gets black, with the aura he had
     }
     gEx.acts |= actor != nullptr;
     IntroStep(&gEx, seconds, step);
     step = gEx.step;
-    if (step < kRift) return false;
-    if (step >= kStrikes && !gEx.first) gEx.first = true, gEx.flared = 0;
-    gEntered = true, gEx.shows = step >= kStrikes ? 1.0f : 0.0f;  // the fight goes on with all of it
+    if (step < film.shows) return false;
+    if (step >= film.strikes && !gEx.first) gEx.first = true, gEx.flared = 0;
+    gEntered = true, gEx.shows = step >= film.strikes ? 1.0f : 0.0f;  // the fight goes on with all of it
     EntranceAura(actor, seconds);
     return true;
 }
@@ -281,14 +295,23 @@ bool GAME Waits(u8* world, float seconds, bool found) {
     if (gEx.stands) return false;
     if (!gRun.lost && gRun.begun) {
         gEx.begins += seconds, gEx.scene |= mp4x_scene_runs();
-        gEx.stands = found && !mp4x_scene_runs() && (gEx.scene ? gRun.settled >= kShows : gEx.begins > kNoScene);
+        // mp4x_scene_runs goes by the clock: images that take long look like the end of the scene to it. Its name can stay after it was left out
+        int step = 0;
+        mp4x_scene_name(&step);
+        gEx.still = std::exchange(gEx.was, step) == step ? gEx.still + 1 : 0;
+        gEx.stands = found && !mp4x_scene_runs() && gEx.still > kStill && (gEx.scene ? gRun.settled >= kShows : gEx.begins > kNoScene);
     }
-    return !gEx.stands && gEx.step < kRift && (gEx.black += seconds) < kCovers;
+    return !gEx.stands && gEx.step < TheFilm().shows && (gEx.black += seconds) < kCovers;
 }
 [[gnu::noinline]] void TrackWaits(bool waits) {  // in a pause the game stops its sounds, and the mixer runs on, unless it waits for the scene
     const double now = port::SoundSeconds();
     if (waits && !gEx.silent && gEx.mixed > 0) gEx.sound += now - gEx.mixed;
     gEx.mixed = now;
+}
+[[gnu::noinline]] void Halts(float seconds) {  // his scene is left out, or it is the pause menu, which is to be seen
+    if (gEx.covers && (gEx.halts += seconds / std::max(gEx.pace, 0.01f)) > kHalts) Cover(false);  // as they pass for the player
+    Keep(false), gEx.pace = 1, gEx.tone = 1, port::SoundDark(0);  // and heard as ever
+    TrackWaits(true);
 }
 void GAME ExFrame(u8* world, float seconds) {
     gLook = &kLookSylux;
@@ -297,12 +320,7 @@ void GAME ExFrame(u8* world, float seconds) {
         if (room && kBosses[kEx].room.Is(room)) return Cover(true);  // the room is there, and she not yet in control: the tunnel
         return EndEx();
     }
-    if (mp4x_paused(world)) {  // his scene is left out, or it is the pause menu, which is to be seen
-        if (gEx.covers && (gEx.halts += seconds / std::max(gEx.pace, 0.01f)) > kHalts) Cover(false);  // as they pass for the player
-        Keep(false), gEx.pace = 1, gEx.tone = 1, port::SoundDark(0);  // and heard as ever
-        TrackWaits(true);
-        return;
-    }
+    if (mp4x_paused(world)) return Halts(seconds);
     gEx.halts = 0, TrackWaits(false);
     gEx.seconds += seconds, gEx.flared += seconds;
     const bool looks = ++gEx.frames % ((gEx.step >= kCalms || (gEx.acts && !gEx.actor)) && !gEx.stands ? 2 : 16) == 0;  // through the whole list; he is needed at once after the scene
@@ -346,14 +364,13 @@ void GAME ExFrame(u8* world, float seconds) {
 constexpr float kDims = 0.2f;  // seconds until the window is gone
 // The room has a scene for it, both of them in it, which his death would begin: this relay does, and it also clears his shots away and puts him of the
 // fight to sleep. Behind the scene the way leads on into the story, and its room is loaded meanwhile: another relay puts all of that to sleep before.
-constexpr Guid kFalling("4fa4116c330f880da80416e63360394f"), kFallen("7f29bf57295f8c049f018c33c6ad76e5");  // the scene, and he in it
-constexpr Guid kStays("1e2199c54a9e5f4c9a91ac5a0fc207b2"), kFells("c52b160b67558046ae98bf5cd6b8ac74"), kMaySkip("93583f5bd1950c46be76973c5bb2b074");
+// Carvex EX has that too, without the one before. The guids are in kFilmSylux and kFilmCarvex.
 constexpr float kComes = 4;   // seconds until the scene has to be there
-constexpr int kGone = 3;      // steps in a row
 constexpr float kIdle = 0.02f;  // how fast the world goes on behind the window
 // also behind the window and on the way from there, or what is left of it would be skipped, and no step runs meanwhile
-bool Falling(const u8* scene) { return gVisitsEx && gEnd != End::Shows && scene && kFalling.Is(scene); }
+bool Falling(const u8* scene) { return gVisitsEx && gEnd != End::Shows && scene && IsEx() && TheFilm().falling.Is(scene); }
 bool GAME Fires(u8* world, const Guid& relay) {
+    if (relay.Is(kNone.bytes)) return true;
     u8* const c = Awake(world, relay);
     if (c) _ZN16CEntityComponent9SendStateEjP12StateContext(c, kFires, world);
     else port::Log("%s: a relay is missing", kBosses[Ex_()].name);
@@ -364,19 +381,22 @@ bool GAME Fires(u8* world, const Guid& relay) {
     std::lock_guard lock(gMoodLock);
     gImages = 0, gStays = 60, gGlows = true;
     if (room.wide > 0) Mixes(&gAura, room, seconds);
-    gAura.turned = 1, gAura.strict = 0, gAura.amount = gAura.arcs = gAura.wavy = gAura.breaks = 0;
+    const Film& film = TheFilm();
+    const float left = film.out[1] > film.out[0] && room.wide > 0 ? 1 - Rises(gEx.time, film.out[0], film.out[1]) : 0;
+    gAura.turned = gLook->turned, gAura.strict = 0, gAura.amount = 0.8f * left, gAura.arcs = left * left, gAura.wavy = gAura.breaks = 0;
 }
 [[gnu::noinline]] bool GAME HisEnd(u8* world, float seconds) {  // false: it is over, or does not come
     int step = 0;
+    const Film& film = TheFilm();
     const u8* const scene = mp4x_scene_name(&step);
     if (!gEx.falls) {
         gEx.falls = true, gEx.counted = 0, gEx.time = 0, gEx.acts = false, gEx.actor = 0;
-        if (!Fires(world, kStays)) return false;
+        if (!Fires(world, film.stays)) return false;
     } else if (!gEx.sent) {  // a step later: that has to be asleep by then
         gEx.sent = true;
-        if (!Fires(world, kFells)) return false;
+        if (!Fires(world, film.fells)) return false;
     }
-    const u8* const actor = Kept(world, &gEx.actor, kFallen, gEx.acts && !gEx.seen && gEx.frames % 8 == 0);
+    const u8* const actor = Kept(world, &gEx.actor, film.fallen, gEx.acts && !gEx.seen && gEx.frames % 8 == 0);
     gEx.seen |= actor != nullptr;
     // a button leaves it out: its name stays for a while, or for good, but he is gone. Not at once: after a pause or a long image it looks the same
     gEx.gone = gEx.acts && step == gEx.counted && (!mp4x_scene_runs() || (gEx.seen && !actor)) ? gEx.gone + 1 : 0;
@@ -384,12 +404,12 @@ bool GAME Fires(u8* world, const Guid& relay) {
         if (gEx.acts || gRun.since > kComes) return false;
         return Keep(true), true;
     }
-    if (!gEx.acts) gEx.acts = true, Fires(world, kMaySkip);
+    if (!gEx.acts) gEx.acts = true, Fires(world, film.maySkip);
     IntroStep(&gEx, seconds, step);
     gEx.tone = 1;
     const bool hidden = gEx.cut && gEx.cut->shot == Shot::Hidden;
     FallAura(actor, seconds);
-    if (hidden && gEx.time > kBurnsFrom) return false;
+    if (hidden && gEx.time >= film.ends) return false;
     Keep(hidden);
     if (gEx.veils) port::nvn::gl::HidePicture(100, true);  // as a film ends
     return true;
@@ -400,7 +420,7 @@ bool GAME ExEnds(u8* world, float seconds) {
         gEnd = End::Falls, gRun.since = 0, EndBurst(1);
     }
     if (gEnd == End::Falls) {
-        if (IsSylux() && HisEnd(world, seconds)) return false;
+        if (HisEnd(world, seconds)) return false;
         Keep(false), gEx.cut = nullptr, gEx.veils = false, gEx.pace = 1, port::SoundGoesTo(-1);
         if (!port::message::Ready()) return gEnd = End::Shows, true;  // no window then
         gEnd = End::Asks, gRun.leaves = 0, EndBurst(kIdle);

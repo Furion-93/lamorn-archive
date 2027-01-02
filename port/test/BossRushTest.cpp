@@ -119,7 +119,7 @@ u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u
     }
     if (std::find(std::begin(sEnds), std::end(sEnds), component) != std::end(sEnds)) return sFired.push_back(component), 0;
     if (state == kVineGrows) return sGrown.push_back(component), 0;
-    CHECK(component == sTimer && (state == 0x8B072938 || (state == kFires && IsEx())));
+    CHECK(component == sTimer && (state == 0x8B072938 || (state == (IsCarvex() ? kBosses[kExCarvex].state : kFires) && IsEx())));
     return sBegun++, 0;
 }
 
@@ -224,7 +224,7 @@ int main() {
     At<u8*>(sWorld, 0x570160 + 16 * 0x500) = sMusic, At<u32>(sMusic, 0x18) = 0x500, sMusic[0x1C] = 0xDB, At<u8*>(sMusic, 0x10) = sMusicInfo, At<u8*>(sMusic, 0x30) = sMusicData;
     std::memcpy(sMusicInfo + 0x10, kMusic.bytes, 16);
     for (const auto& boss : kBosses)
-        if (boss.state && &boss != &kBosses[kEx]) std::memcpy(sTimerInfo + 0x10, boss.begins.bytes, 16);
+        if (boss.state && &boss < &kBosses[kEx]) std::memcpy(sTimerInfo + 0x10, boss.begins.bytes, 16);
     const auto run = [&](double each, bool defeat) {
         std::fill(std::begin(sBeaten), std::end(sBeaten), 0);
         mp4x_bossrush_loaded(true, nullptr);
@@ -887,7 +887,7 @@ int main() {
     gRun.blow = true, gPace = kSlow;
     // the room's scene of his end: what would lead on from it is put to sleep a step before
     static u8 sRelays[3][0x20], sRelayInfo[3][0x40];
-    const Guid* const relays[3] = {&kStays, &kFells, &kMaySkip};
+    const Guid* const relays[3] = {&kFilmSylux.stays, &kFilmSylux.fells, &kFilmSylux.maySkip};
     for (size_t i = 0; i < 3; i++) part(0x720 + i, sRelays[i], sRelayInfo[i], *relays[i]), sEnds[i] = sRelays[i];
     const auto won = [&] {
         sFired.clear(), slowly(kBlow - gRun.since);
@@ -897,8 +897,8 @@ int main() {
         Pass(0.05);
         CHECK(sFired.size() == 2 && sFired[1] == sRelays[1] && gEx.keeps && !gEx.covers && !gEx.silent && mp4x_bossrush_harder(true) == 0);
     };
-    won(), sSceneName = kFalling.bytes, sScene = true, sStep = 5, Pass(0.05);
-    CHECK(gEx.keeps && sFired.size() == 3 && mp4x_bossrush_shows(kFalling.bytes) && !mp4x_bossrush_shows(kRest.bytes));
+    won(), sSceneName = kFilmSylux.falling.bytes, sScene = true, sStep = 5, Pass(0.05);
+    CHECK(gEx.keeps && sFired.size() == 3 && mp4x_bossrush_shows(kFilmSylux.falling.bytes) && !mp4x_bossrush_shows(kRest.bytes));
     sStep = 400, Pass(0.05);
     CHECK(!gEx.covers && !gEx.keeps && gEnd == End::Falls && mp4x_bossrush_pace() == 1 && !port::message::Choosing() && mp4x_bossrush_aura(&aura) && aura.turned == 1 && aura.amount == 0);
     sStep = 970, Pass(0.05);
@@ -917,14 +917,14 @@ int main() {
     CHECK(gEnd == End::Asks && port::message::Choosing());
     take(1), slowly(kDims + 0.1), Pass(2), Arrive(), Pass(3 + kNoScene + 2);
     // a button leaves it out: its name stays, but the scene runs no more
-    mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), won(), sSceneName = kFalling.bytes, sScene = true, sStep = 400, Pass(0.5);
+    mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), won(), sSceneName = kFilmSylux.falling.bytes, sScene = true, sStep = 400, Pass(0.5);
     CHECK(gEnd == End::Falls && !gEx.covers);
     sStands = true, Pass(0.1), sStands = false, Pass(0.1);  // only a long image
     CHECK(gEnd == End::Falls);
     sStands = true, Pass(0.3), sStands = false;
-    CHECK(gEnd == End::Asks && gEx.covers && mp4x_bossrush_shows(kFalling.bytes));
+    CHECK(gEnd == End::Asks && gEx.covers && mp4x_bossrush_shows(kFilmSylux.falling.bytes));
     take(-1), slowly(0.1);
-    CHECK(gEnd == End::Leaves && mp4x_bossrush_shows(kFalling.bytes));
+    CHECK(gEnd == End::Leaves && mp4x_bossrush_shows(kFilmSylux.falling.bytes));
     sSceneName = nullptr, sScene = false, sStep = 0, slowly(kDims + 0.1), Pass(2);
     CHECK(!On() && !gVisitsEx);
     CHECK(kCamp.Is(sTo) && gNews.empty());
@@ -932,7 +932,7 @@ int main() {
     CHECK(mp4x_bossrush_harder(true) == 1 && phase(0) == 0);
     Arrive(), Pass(2);
     CHECK(gNews.empty() && gCamp.visit == Visit::None && sAt[0] == 7);
-    // ---- Carvex EX: the second row of the same window. His fight begins after his scene, which is left out; before that no clock and no aura
+    // ---- Carvex EX: the second row of the same window. His fight begins after his scene, which is asked for at once; before that no clock
     static u8 sCore[0xE0], sCoreInfo[0x20], sVine[0x100], sVineFigure[0x300], sVineInfo[0x20], sVineModel[0x7C0];
     static u8* sVineModels = sVineModel;
     static u32 sVines[1] = {0x731}, sTypes[2] = {1, (u32)kFigureType}, sParts[2] = {~0u, 0x732};
@@ -945,11 +945,26 @@ int main() {
     part(0x720, sRelays[0], sRelayInfo[0], kSecondVines), sFired.clear();
     const auto calls = [&] { return __wrap_Fn_71009F7DA8(sCore, sWorld, 0, 0, 0, 0, 0, 0), sCalled; };
     CHECK(calls() == 1 && At<int>(sPhases, kPhase) == 0);  // already while she comes
+    static u8 sBudActor[0x150], sBudInfo[0x20];
+    static float sBudBox[6] = {-1355, 60, 1420, -1335, 85, 1440};
+    part(0x713, sBudActor, sBudInfo, kFilmCarvex.actor);
+    At<u8*>(sBudActor, kActorRenderer) = sLook, At<float*>(sNode, kBox) = sBudBox;
+    const int asked = sBegun;
+    std::memcpy(sTimerInfo + 0x10, kBosses[kExCarvex].begins.bytes, 16);
     Arrive(), Pass(3);
-    CHECK(gRun.there && !Fights() && gRun.clock == 0 && !mp4x_bossrush_aura(&aura) && !gEx.covers && mp4x_bossrush_harder(true) == 1);
-    CHECK(sFired.empty());
-    sScene = true, Pass(0.2), sScene = false, Pass(2);
-    CHECK(sFired == std::vector<const u8*>{sRelays[0]});
+    CHECK(gRun.there && sBegun == asked + 1 && !Fights() && gRun.clock == 0 && !mp4x_bossrush_aura(&aura) && gEx.covers && mp4x_bossrush_harder(true) == 1);
+    CHECK(sFired.empty() && mp4x_bossrush_shows(kFilmCarvex.scene.bytes) && !mp4x_bossrush_shows(kEntrance.bytes));
+    // the way to him is left out; the bud opens, seen by a camera of ours, and his aura breaks out, in its own colour and nothing else turned
+    gEntered = false, sSceneName = kFilmCarvex.scene.bytes, sScene = true, sStep = 100, Pass(0.05);
+    CHECK(gEx.covers && !gEx.brief && mp4x_bossrush_speed() == kAhead && !mp4x_bossrush_eye(sWorld, sEye, &angle));
+    sStep = kOpens, Pass(0.05), gEx.sound = -gEx.time / 60, Pass(0.05);
+    CHECK(!gEx.covers && mp4x_bossrush_eye(sWorld, sEye, &angle) && sEye[1][3] > kBud.y && sEye[2][3] < kBud.z && mp4x_bossrush_speed() == 1);
+    CHECK(mp4x_bossrush_aura(&aura) && aura.amount < 0.6f && aura.turned == 0 && Near(aura.place[0], -1345) && aura.size == kLookCarvex.size);
+    sStep = kOpened, Pass(0.05);
+    CHECK(mp4x_bossrush_aura(&aura) && Near(aura.amount, 1) && aura.wavy > 0.8f && aura.colour[1] > 0.9f && !Fights());
+    for (const Cut& cut : kBudShots) CHECK(cut.from < kCarvexHeard || (cut.pace == 1 && cut.shot != Shot::Hidden));
+    sBudInfo[0x10] ^= 0xFF, sSceneName = nullptr, sScene = false, sStep = 0, Pass(2);
+    CHECK(sFired == std::vector<const u8*>{sRelays[0]} && !gEx.covers && gEntered);
     At<float>(sModel, kPace) = At<float>(sVineModel, kPace) = 1, At<float>(sCore, kCoreOpen) = gCarvex.open + 1, Pass(0.05);
     CHECK(Fights() && gRun.clock > 0 && mp4x_bossrush_aura(&aura) && aura.turned == 0 && aura.colour[1] > 0.9f && aura.size == kLookCarvex.size && mp4x_bossrush_harder(true) == kHurts);
     CHECK(Near(At<float>(sModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sVineModel, kPace) * 10, kCarvexPaces[0] * 10) && Near(At<float>(sCore, kCoreOpen) * 10, (1 + kCloses[0]) * 10));
@@ -1009,11 +1024,20 @@ int main() {
     At<u8>(sTurns[0], kTurnsNow + 1) = 0, At<int>(sCore, kCoreState) = 0;
     sHealthNow = 50, Pass(2);
     CHECK(gEx.fury && mp4x_bossrush_speed() == 1 && mp4x_bossrush_aura(&aura) && aura.amount == 1 && aura.colour[1] < 0.2f);
-    // beaten: no scene, the window at once
+    // beaten: the room's scene of his end, without a relay before it; his aura goes out as he falls, and the window comes while all is white
+    part(0x721, sRelays[1], sRelayInfo[1], kFilmCarvex.fells), part(0x714, sBudActor, sBudInfo, kFilmCarvex.fallen);
     mp4x_bossrush_fallen(kBosses[kExCarvex].heart.bytes, nullptr, ~0u), sFired.clear();
     for (int i = 0; i < 200 && gEnd == End::Shows; i++) slowly(0.05);
-    slowly(0.05);
-    CHECK(gEnd == End::Asks && port::message::Choosing() && sFired.empty() && gEx.covers && !mp4x_bossrush_aura(&aura));
+    Pass(0.05);
+    CHECK(gEnd == End::Falls && sFired == std::vector<const u8*>{sRelays[1]});
+    gEx.bursts = true;  // the picture of the last hit was there: his own figure, which stays, has no aura any more
+    sSceneName = kFilmCarvex.falling.bytes, sScene = true, sStep = 30, Pass(0.5);
+    CHECK(gEnd == End::Falls && !gEx.covers && !gEx.keeps && mp4x_bossrush_shows(kFilmCarvex.falling.bytes) && mp4x_bossrush_aura(&aura) && Near(aura.amount, 0.8));
+    sStep = 300, Pass(0.05);
+    CHECK(gEnd == End::Falls && mp4x_bossrush_aura(&aura) && aura.amount == 0 && sFired.size() == 1);
+    sStep = (int)kFilmCarvex.ends + 1, Pass(0.05);
+    CHECK(gEnd == End::Asks && port::message::Choosing() && gEx.covers && !mp4x_bossrush_aura(&aura));
+    sSceneName = nullptr, sScene = false, sStep = 0;
     take(0), slowly(kDims + 0.1), Pass(2);
     CHECK(!On() && !gVisitsEx && kCamp.Is(sTo) && calls() == kCarvexLast);
     std::filesystem::remove_all(folder);

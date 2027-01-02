@@ -188,8 +188,10 @@ Ende 50 %, auch die Pausen zwischen seinen Angriffen werden so kürzer. Seine An
 
 **Carvex EX (WIP):** Derselbe zweite Wächter bietet auch eine schwerere Fassung von Carvex an; sein Fenster fragt, gegen wen es geht. Er ruft in jeder Phase schon die Ranken der nächsten: zwei ab Beginn, und in der letzten eine Gruppe, die im Raum liegt, in der Geschichte aber nie erscheint. Er und seine Ranken sind 15, 20,
 30 und 50 % schneller, in seiner Wut (unter der Hälfte in der letzten Phase) 65 %. Sein Kern schließt sich je Phase nach 15, 13,5, 12 und 10 statt immer 20 Sekunden. In den
-letzten beiden Phasen kommt auch bei offenem Kern eine Ranke zurück, nach 5 und 3 Sekunden. Eine Ranke leuchtet auf, bevor sie zuschlägt. Treffer und Schaden wie bei Sylux EX. Seine Aura wechselt von Giftgrün über Gold und Orange zu Rot. Einen eigenen Auftritt hat er nicht: Seine Szene wird übersprungen, danach beginnen Kampf und Uhr. Am Ende stehen dasselbe
-Ergebnisbild und eine eigene Bestzeit (`excarvex`). `launcher/CarvexEx.inc`; zum Testen: `MP4X_BOSSRUSH=excarvex`.
+letzten beiden Phasen kommt auch bei offenem Kern eine Ranke zurück, nach 5 und 3 Sekunden. Eine Ranke leuchtet auf, bevor sie zuschlägt. Treffer und Schaden wie bei Sylux EX. Seine Aura wechselt von Giftgrün über Gold und Orange zu Rot. Sein Auftritt (rund 12 Sekunden) beginnt, sobald sie im
+Raum steht: die Szene der Geschichte ohne den Weg durch den Raum. Die Knospe öffnet sich, von einer eigenen Kamera aus gesehen, seine Aura bricht aus, Samus legt an, und die erste Ranke wächst. Er kommt einmal je Herausforderung und lässt sich überspringen; nach einer Niederlage sind nur die letzten drei Sekunden zu sehen. Danach beginnen Kampf und Uhr.
+Nach dem letzten Treffer folgt die Szene seiner Niederlage (rund 8 Sekunden, überspringbar): Er windet sich, seine Aura erlischt, er bricht zusammen und vergeht im Licht. Danach kommt dasselbe
+Ergebnisbild, mit eigener Bestzeit (`excarvex`). `launcher/CarvexEx.inc`, `CarvexIntro.inc` (Schnitt der Szenen); zum Testen: `MP4X_BOSSRUSH=excarvex`.
 
 ## Grüne Kristalle
 

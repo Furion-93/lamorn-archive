@@ -9,7 +9,7 @@
 //    While it is closed the story itself brings a vine back after some 3 seconds, as long as another one stands (CarvexVine_ShouldRevive).
 //  - A vine that is about to strike lights up from its root to its head (Warns), about two seconds before the blow.
 //  - His aura goes from the green of his poison over gold and orange to red. Nothing else in the picture is turned: the whole place is green.
-// The fight, and the clock with it, begins after his scene, which is left out: before that she walks up to him.
+// The fight, and the clock with it, begins after his entrance; that and his end are cut out of the story's scenes (CarvexIntro.inc).
 // Tests: MP4X_BOSSRUSH=excarvex, MP4X_EX_PACE=<n>, MP4X_EX_LOG=1.
 constexpr Guid kCarvexFigure("d1e518b2c684020dae0a1d6c34339ab0"), kCarvexCore("56461c5033a5ba0caa0514b072bc936f");
 constexpr Guid kSecondVines("7bca6a1ea28b1d0dbe01dfdec47bec43");  // the relay of the room that brings those of phase 2
@@ -35,6 +35,7 @@ struct Carvex {
     float open = 0;                // kCoreOpen, as it was left
     float stays = 0;               // seconds the core has been open, by the clock of the fight
     bool joined = false;           // a vine has come back since
+    bool fights = false;           // the fight has begun
     bool aims[kLastVines] = {};
     float lit[kLastVines] = {};    // seconds since it began to aim, 0: it does not
 } gCarvex;
@@ -151,27 +152,34 @@ void GAME Warns(u8* world, u8* core, int phase, float seconds) {
 }
 void GAME CarvexFrame(u8* world, float seconds) {
     gLook = &kLookCarvex;
-    if (!gRun.there) return gCarvex = {}, Dark(), EndEx();
-    if (mp4x_paused(world)) return gEx.pace = gEx.tone = 1, port::SoundDark(0);
+    if (!gRun.there) {
+        gCarvex = {}, Dark();
+        const u8* const room = mp4x_story_room(world);
+        return room && kBosses[kExCarvex].room.Is(room) ? Cover(true) : EndEx();
+    }
+    if (mp4x_paused(world)) return Halts(seconds);
+    gEx.halts = 0, TrackWaits(false);
     gEx.seconds += seconds, gEx.flared += seconds, Dark();
-    const bool looks = ++gEx.frames % 16 == 0;
+    const bool looks = ++gEx.frames % ((gEx.step >= kCarvexCalms || (gEx.acts && !gEx.actor)) && !gEx.stands ? 2 : 16) == 0;
     u8 *const figure = Kept(world, &gEx.figure, kCarvexFigure, looks), *const heart = Kept(world, &gEx.heart, kBosses[kExCarvex].heart, looks),
        *const core = Kept(world, &gCarvex.core, kCarvexCore, looks);
     u8* const phases = heart ? At<u8*>(heart, kPhases) : nullptr;
+    const bool enters = Entrance(world, seconds), waits = Waits(world, seconds, figure && phases && core);
+    Cover(waits || (enters && gEx.cut && gEx.cut->shot == Shot::Hidden));
     if (gRun.blow) gEx.bursts = true;
     else if (gEx.bursts) gEx.shows = 0;
-    gEx.tone = gRun.blow && gEnd == End::Shows ? kDeep : 1, gEx.pace = 1;
+    gEx.tone = gRun.blow && gEnd == End::Shows ? kDeep : 1;
+    if (enters) return;
     if (gRun.won) {
         port::SoundDark(0);
-        if (figure) gEx.shows = std::max(0.0f, gEx.shows - seconds / kGoesOut), Seen(figure, seconds);
+        if (figure && gEnd == End::Shows) gEx.shows = std::max(0.0f, gEx.shows - seconds / kGoesOut), Seen(figure, seconds);
         return;
     }
-    if (gRun.again || mp4x_story_amount(world, kEnergy) == 0) return gEx.stands = gEx.fury = gEx.scene = false, port::SoundDark(0);  // her end; then all of it anew
-    if (!figure || !phases || !core) return NoAura();
-    if (!gEx.stands) {
-        gEx.scene |= mp4x_scene_runs();
-        if (gRun.lost || !gEx.scene || mp4x_scene_runs() || gRun.settled < kShows) return NoAura();
-        gEx.stands = gEx.first = true, gEx.flared = 0, port::SoundBlow(1), Fires(world, kSecondVines), port::Log("excarvex: the fight begins");
+    if (gRun.again || mp4x_story_amount(world, kEnergy) == 0) return gEx.fury = gCarvex.fights = false, port::SoundDark(0);  // her end; then all of it anew
+    if (!gEx.stands || !figure || !phases || !core) return figure && gEx.acts && gEx.first ? Seen(figure, seconds) : NoAura();  // between the scene and the fight it goes on
+    if (!std::exchange(gCarvex.fights, true)) {
+        if (!gEx.first) gEx.first = true, gEx.flared = 0;  // his scene was left out
+        port::SoundBlow(1), Fires(world, kSecondVines), port::Log("excarvex: the fight begins");
     }
     const int phase = std::clamp(At<int>(phases, kPhase), 0, kCarvexLast);
     if (phase != gEx.phase) gEx.phase = phase, gEx.most = 0, Flares(), port::Log("excarvex: phase %d", phase + 1);
